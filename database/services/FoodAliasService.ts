@@ -5,16 +5,96 @@ import type FoodAlias from '@/database/models/FoodAlias';
 import type Meal from '@/database/models/Meal';
 import { fetchByIds } from '@/database/queryByIds';
 import { FoodService } from '@/database/services/FoodService';
-import { normalizeFoodName } from '@/utils/foodName';
+import { aliasLabel, normalizeFoodName } from '@/utils/foodName';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
-export type FoodAliasPick = { name: string } & (
-  { foodId: string; mealId?: never } | { mealId: string; foodId?: never }
-);
+export type AliasTarget = { foodId: string; mealId?: never } | { mealId: string; foodId?: never };
+
+export type FoodAliasPick = { name: string } & AliasTarget;
 
 export type RememberedPick = { kind: 'food' | 'meal'; id: string };
 
+export type AliasEntry = { id: string; key: string; name: string };
+
+export type AliasIgnoredReason = 'archivedMeal' | 'perServing';
+
+export type AliasList = { entries: AliasEntry[]; ignoredReason: AliasIgnoredReason | null };
+
+export type AliasOwner = { kind: 'food' | 'meal'; name: string };
+
+export type AddAliasResult =
+  | { ok: true; entry: AliasEntry }
+  | { ok: false; reason: 'empty' | 'tooLong' | 'duplicate' | 'limit' | 'notFound' }
+  | { ok: false; reason: 'taken'; current: AliasOwner };
+
 function fetchLiveAliases(keys: readonly string[]): Promise<FoodAlias[]> {
   return fetchByIds<FoodAlias>('food_aliases', 'alias', keys, Q.where('deleted_at', Q.eq(null)));
+}
+
+function fetchTargetAliases(target: AliasTarget): Promise<FoodAlias[]> {
+  const [column, id] =
+    target.mealId === undefined
+      ? (['food_id', target.foodId] as const)
+      : (['meal_id', target.mealId] as const);
+
+  return database
+    .get<FoodAlias>('food_aliases')
+    .query(Q.where(column, id), Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.asc))
+    .fetch();
+}
+
+async function findLiveMeal(id: string): Promise<Meal | null> {
+  try {
+    const meal = await database.get<Meal>('meals').find(id);
+
+    return meal.deletedAt ? null : meal;
+  } catch {
+    return null;
+  }
+}
+
+function toEntry(row: FoodAlias): AliasEntry {
+  return { id: row.id, key: row.alias, name: aliasLabel(row.alias, row.displayName) };
+}
+
+function pointsAt(row: FoodAlias, target: AliasTarget): boolean {
+  return target.mealId === undefined
+    ? !row.mealId && row.foodId === target.foodId
+    : row.mealId === target.mealId;
+}
+
+async function ignoredReasonFor(target: AliasTarget): Promise<AliasIgnoredReason | null> {
+  if (target.mealId !== undefined) {
+    const meal = await findLiveMeal(target.mealId);
+
+    return meal?.isArchived ? 'archivedMeal' : null;
+  }
+
+  const food = await FoodService.getFoodById(target.foodId);
+
+  return food && !food.canScaleByGrams ? 'perServing' : null;
+}
+
+async function targetIsLive(target: AliasTarget): Promise<boolean> {
+  return target.mealId === undefined
+    ? (await FoodService.getFoodById(target.foodId)) !== null
+    : (await findLiveMeal(target.mealId)) !== null;
+}
+
+async function ownerOf(row: FoodAlias): Promise<AliasOwner> {
+  if (row.mealId) {
+    const meal = await findLiveMeal(row.mealId);
+
+    return { kind: 'meal', name: meal?.name ?? aliasLabel(row.alias, row.displayName) };
+  }
+
+  const food = await FoodService.getFoodById(row.foodId);
+
+  return { kind: 'food', name: food?.name ?? aliasLabel(row.alias, row.displayName) };
+}
+
+function writtenName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ');
 }
 
 export class FoodAliasService {
@@ -62,11 +142,12 @@ export class FoodAliasService {
     await database.write(async () => {
       const live = await fetchLiveAliases([...pickByKey.keys()]);
       const now = Date.now();
-      const writes = [...pickByKey].map(([key, { foodId, mealId }]) => {
+      const writes = [...pickByKey].map(([key, { name, foodId, mealId }]) => {
         const current = live.find((row) => row.alias === key);
         const point = (record: FoodAlias) => {
           record.foodId = foodId ?? '';
           record.mealId = mealId;
+          record.displayName = writtenName(name);
           record.updatedAt = now;
         };
 
@@ -80,6 +161,89 @@ export class FoodAliasService {
       });
 
       await database.batch(...writes);
+    });
+  }
+
+  static async listFor(target: AliasTarget): Promise<AliasList> {
+    const [rows, ignoredReason] = await Promise.all([
+      fetchTargetAliases(target),
+      ignoredReasonFor(target),
+    ]);
+
+    return { entries: rows.map(toEntry), ignoredReason };
+  }
+
+  static async add(
+    target: AliasTarget,
+    rawName: string,
+    options: { replace?: boolean } = {}
+  ): Promise<AddAliasResult> {
+    const name = writtenName(rawName);
+    const key = normalizeFoodName(name);
+    if (!key) {
+      return { ok: false, reason: 'empty' };
+    }
+
+    const { maxPerTarget, maxNameLength } = nutritionRules.foodAliases;
+    if (name.length > maxNameLength) {
+      return { ok: false, reason: 'tooLong' };
+    }
+
+    return database.write(async (): Promise<AddAliasResult> => {
+      if (!(await targetIsLive(target))) {
+        return { ok: false, reason: 'notFound' };
+      }
+
+      const holders = await fetchLiveAliases([key]);
+      if (holders.some((row) => pointsAt(row, target))) {
+        return { ok: false, reason: 'duplicate' };
+      }
+
+      if ((await fetchTargetAliases(target)).length >= maxPerTarget) {
+        return { ok: false, reason: 'limit' };
+      }
+
+      const [taken] = holders;
+      if (taken && !options.replace) {
+        return { ok: false, reason: 'taken', current: await ownerOf(taken) };
+      }
+
+      const now = Date.now();
+      const point = (record: FoodAlias) => {
+        record.foodId = target.foodId ?? '';
+        record.mealId = target.mealId;
+        record.displayName = name;
+        record.updatedAt = now;
+      };
+
+      const row = taken
+        ? taken.prepareUpdate(point)
+        : database.get<FoodAlias>('food_aliases').prepareCreate((record) => {
+            record.alias = key;
+            record.createdAt = now;
+            point(record);
+          });
+
+      await database.batch(row);
+
+      return { ok: true, entry: toEntry(row) };
+    });
+  }
+
+  static async remove(aliasId: string): Promise<void> {
+    await database.write(async (writer) => {
+      let row: FoodAlias;
+      try {
+        row = await database.get<FoodAlias>('food_aliases').find(aliasId);
+      } catch {
+        return;
+      }
+
+      if (row.deletedAt) {
+        return;
+      }
+
+      await writer.callWriter(() => row.markAsDeleted());
     });
   }
 }

@@ -11,6 +11,7 @@ import type FoodAlias from '@/database/models/FoodAlias';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 const food = (name: string, nutritionBasis?: 'per_serving') =>
   database.write(() =>
@@ -222,5 +223,356 @@ describe('FoodAliasService', () => {
     const restored = await database.get<Food>('foods').query(Q.where('name', 'Rice F')).fetch();
     expect(restored).toHaveLength(1);
     await expect(FoodAliasService.findFoodIds(['white rice'])).resolves.toEqual(new Map());
+  });
+});
+
+describe('FoodAliasService names and targets', () => {
+  const liveAliases = () =>
+    database
+      .get<FoodAlias>('food_aliases')
+      .query(Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+
+  const savedMeal = async (name: string) => {
+    const rice = await food(`${name} base`);
+
+    return MealService.createMealFromFoods(name, [{ foodId: rice.id, amount: 100 }]);
+  };
+
+  const { maxPerTarget, maxNameLength } = nutritionRules.foodAliases;
+
+  it('stores the typed name, trimmed with inner spaces collapsed, beside the key', async () => {
+    const creme = await food('Crème fraîche typed');
+
+    await FoodAliasService.remember([{ name: '  Crème    fraîche  ', foodId: creme.id }]);
+
+    const [row] = await liveAliases();
+    expect(row.alias).toBe('creme fraiche');
+    expect(row.displayName).toBe('Crème fraîche');
+  });
+
+  it('overwrites the typed name when the same key is remembered again', async () => {
+    const creme = await food('Crème again');
+    await FoodAliasService.remember([{ name: 'crème fraîche', foodId: creme.id }]);
+
+    await FoodAliasService.remember([{ name: 'CREME FRAICHE', foodId: creme.id }]);
+
+    const rows = await liveAliases();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].displayName).toBe('CREME FRAICHE');
+  });
+
+  it('lists a food target in creation order with the typed wording', async () => {
+    const rice = await food('List food');
+    await FoodAliasService.remember([{ name: 'Crème fraîche', foodId: rice.id }]);
+    await FoodAliasService.add({ foodId: rice.id }, 'Arroz');
+
+    const { entries, ignoredReason } = await FoodAliasService.listFor({ foodId: rice.id });
+
+    expect(entries.map(({ key, name }) => [key, name])).toEqual([
+      ['creme fraiche', 'Crème fraîche'],
+      ['arroz', 'Arroz'],
+    ]);
+    expect(ignoredReason).toBeNull();
+  });
+
+  it('shows the key with its first letter capitalized when no typed name was stored', async () => {
+    const rice = await food('No display');
+    await database.write(() =>
+      database.get<FoodAlias>('food_aliases').create((record) => {
+        record.alias = 'arroz integral';
+        record.foodId = rice.id;
+        record.mealId = undefined;
+        record.createdAt = Date.now();
+        record.updatedAt = Date.now();
+      })
+    );
+
+    const { entries } = await FoodAliasService.listFor({ foodId: rice.id });
+
+    expect(entries).toEqual([
+      expect.objectContaining({ key: 'arroz integral', name: 'Arroz integral' }),
+    ]);
+  });
+
+  it('keeps food and meal picks apart in listFor', async () => {
+    const rice = await food('Split food');
+    const pizza = await savedMeal('Split meal');
+    await FoodAliasService.add({ foodId: rice.id }, 'arroz');
+    await FoodAliasService.add({ mealId: pizza.id }, 'pizza');
+
+    await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [expect.objectContaining({ key: 'arroz' })] })
+    );
+    await expect(FoodAliasService.listFor({ mealId: pizza.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [expect.objectContaining({ key: 'pizza' })] })
+    );
+  });
+
+  it('lists nothing for a deleted food or a deleted meal', async () => {
+    const rice = await food('Deleted list food');
+    const pizza = await savedMeal('Deleted list meal');
+    await FoodAliasService.add({ foodId: rice.id }, 'arroz');
+    await FoodAliasService.add({ mealId: pizza.id }, 'pizza');
+
+    await FoodService.deleteFood(rice.id);
+    await MealService.deleteMeal(pizza.id);
+
+    await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [] })
+    );
+    await expect(FoodAliasService.listFor({ mealId: pizza.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [] })
+    );
+  });
+
+  it('reports a per-serving food as ignored, and still lists its names', async () => {
+    const bar = await food('Bar list', 'per_serving');
+    await FoodAliasService.add({ foodId: bar.id }, 'barrita');
+
+    const { entries, ignoredReason } = await FoodAliasService.listFor({ foodId: bar.id });
+
+    expect(ignoredReason).toBe('perServing');
+    expect(entries.map(({ key }) => key)).toEqual(['barrita']);
+  });
+
+  it('reports an archived meal as ignored, and still lists its names', async () => {
+    const pizza = await savedMeal('Archived list');
+    await FoodAliasService.add({ mealId: pizza.id }, 'pizza vieja');
+    await MealService.archiveMeal(pizza.id);
+
+    const { entries, ignoredReason } = await FoodAliasService.listFor({ mealId: pizza.id });
+
+    expect(ignoredReason).toBe('archivedMeal');
+    expect(entries.map(({ key }) => key)).toEqual(['pizza vieja']);
+  });
+
+  it('adds a name, returns the entry and finds it again', async () => {
+    const rice = await food('Add food');
+
+    const result = await FoodAliasService.add({ foodId: rice.id }, '  Arroz   blanco ');
+
+    expect(result).toEqual({
+      ok: true,
+      entry: expect.objectContaining({ key: 'arroz blanco', name: 'Arroz blanco' }),
+    });
+    await expect(FoodAliasService.findFoodIds(['arroz blanco'])).resolves.toEqual(
+      new Map([['arroz blanco', rice.id]])
+    );
+  });
+
+  it('refuses a blank name and writes nothing', async () => {
+    const rice = await food('Blank add');
+
+    await expect(FoodAliasService.add({ foodId: rice.id }, '   ')).resolves.toEqual({
+      ok: false,
+      reason: 'empty',
+    });
+    expect(await liveAliases()).toHaveLength(0);
+  });
+
+  it('refuses a name longer than the rule allows', async () => {
+    const rice = await food('Long add');
+
+    await expect(
+      FoodAliasService.add({ foodId: rice.id }, 'x'.repeat(maxNameLength + 1))
+    ).resolves.toEqual({ ok: false, reason: 'tooLong' });
+    expect(await liveAliases()).toHaveLength(0);
+  });
+
+  it('refuses the same name again for the same target in other case, accents or spacing', async () => {
+    const rice = await food('Dup add');
+    await FoodAliasService.add({ foodId: rice.id }, 'Crème fraîche');
+
+    await expect(FoodAliasService.add({ foodId: rice.id }, 'creme   FRAICHE')).resolves.toEqual({
+      ok: false,
+      reason: 'duplicate',
+    });
+    expect(await liveAliases()).toHaveLength(1);
+  });
+
+  it('fits exactly maxPerTarget names and refuses the next one as a limit', async () => {
+    const rice = await food('Limit food');
+    const letters = 'abcdefghijklmnopqrstuvwxyz';
+    const names = Array.from({ length: maxPerTarget }, (_, i) => `item${letters[i]}`);
+
+    for (const name of names) {
+      await expect(FoodAliasService.add({ foodId: rice.id }, name)).resolves.toEqual(
+        expect.objectContaining({ ok: true })
+      );
+    }
+
+    await expect(FoodAliasService.add({ foodId: rice.id }, 'itemextra')).resolves.toEqual({
+      ok: false,
+      reason: 'limit',
+    });
+    expect(await liveAliases()).toHaveLength(maxPerTarget);
+  });
+
+  it('refuses a name another food uses as taken, and writes nothing', async () => {
+    const first = await food('Owner food');
+    const second = await food('Other food');
+    await FoodAliasService.add({ foodId: first.id }, 'arroz');
+
+    await expect(FoodAliasService.add({ foodId: second.id }, 'Arroz')).resolves.toEqual({
+      ok: false,
+      reason: 'taken',
+      current: { kind: 'food', name: 'Owner food' },
+    });
+    expect(await liveAliases()).toHaveLength(1);
+    await expect(FoodAliasService.findFoodIds(['arroz'])).resolves.toEqual(
+      new Map([['arroz', first.id]])
+    );
+  });
+
+  it('reports a name a meal uses as taken by the meal', async () => {
+    const pizza = await savedMeal('Taken meal');
+    const rice = await food('Taken by meal food');
+    await FoodAliasService.add({ mealId: pizza.id }, 'pizza');
+
+    await expect(FoodAliasService.add({ foodId: rice.id }, 'pizza')).resolves.toEqual({
+      ok: false,
+      reason: 'taken',
+      current: { kind: 'meal', name: 'Taken meal' },
+    });
+  });
+
+  it('repoints the same live row when replacing a taken name, in both directions', async () => {
+    const rice = await food('Replace food');
+    const pizza = await savedMeal('Replace meal');
+    await FoodAliasService.add({ foodId: rice.id }, 'arroz');
+
+    await expect(
+      FoodAliasService.add({ mealId: pizza.id }, 'Arroz', { replace: true })
+    ).resolves.toEqual(expect.objectContaining({ ok: true }));
+
+    await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [] })
+    );
+    await expect(FoodAliasService.listFor({ mealId: pizza.id })).resolves.toEqual(
+      expect.objectContaining({ entries: [expect.objectContaining({ key: 'arroz' })] })
+    );
+    let rows = await liveAliases();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].foodId).toBe('');
+    await expect(FoodAliasService.findPicks(['arroz'])).resolves.toEqual(
+      new Map([['arroz', { kind: 'meal', id: pizza.id }]])
+    );
+
+    await expect(
+      FoodAliasService.add({ foodId: rice.id }, 'arroz', { replace: true })
+    ).resolves.toEqual(expect.objectContaining({ ok: true }));
+    rows = await liveAliases();
+    expect(rows).toHaveLength(1);
+    await expect(FoodAliasService.findFoodIds(['arroz'])).resolves.toEqual(
+      new Map([['arroz', rice.id]])
+    );
+  });
+
+  it('checks the limit before a taken name', async () => {
+    const owner = await food('Limit owner');
+    const full = await food('Limit full');
+    await FoodAliasService.add({ foodId: owner.id }, 'arroz');
+    const letters = 'abcdefghijklmnopqrstuvwxyz';
+    for (let i = 0; i < maxPerTarget; i++) {
+      await FoodAliasService.add({ foodId: full.id }, `item${letters[i]}`);
+    }
+
+    await expect(FoodAliasService.add({ foodId: full.id }, 'arroz')).resolves.toEqual({
+      ok: false,
+      reason: 'limit',
+    });
+  });
+
+  it('refuses to add to a deleted food or a deleted meal', async () => {
+    const rice = await food('Gone add food');
+    const pizza = await savedMeal('Gone add meal');
+    await FoodService.deleteFood(rice.id);
+    await MealService.deleteMeal(pizza.id);
+
+    await expect(FoodAliasService.add({ foodId: rice.id }, 'arroz')).resolves.toEqual({
+      ok: false,
+      reason: 'notFound',
+    });
+    await expect(FoodAliasService.add({ mealId: pizza.id }, 'pizza')).resolves.toEqual({
+      ok: false,
+      reason: 'notFound',
+    });
+  });
+
+  it('adds to an archived meal', async () => {
+    const pizza = await savedMeal('Archived add');
+    await MealService.archiveMeal(pizza.id);
+
+    await expect(FoodAliasService.add({ mealId: pizza.id }, 'pizza')).resolves.toEqual(
+      expect.objectContaining({ ok: true })
+    );
+  });
+
+  it('soft-deletes one pick and leaves the others', async () => {
+    const rice = await food('Remove food');
+    const kept = await FoodAliasService.add({ foodId: rice.id }, 'arroz');
+    const removed = await FoodAliasService.add({ foodId: rice.id }, 'arroz blanco');
+    if (!kept.ok || !removed.ok) {
+      throw new Error('setup add failed');
+    }
+
+    await FoodAliasService.remove(removed.entry.id);
+
+    const rows = await database.get<FoodAlias>('food_aliases').query().fetch();
+    const gone = rows.find((row) => row.id === removed.entry.id);
+    expect(gone?.deletedAt).toBeTruthy();
+    expect((await liveAliases()).map((row) => row.alias)).toEqual(['arroz']);
+    await expect(FoodAliasService.findFoodIds(['arroz blanco'])).resolves.toEqual(new Map());
+    await expect(FoodAliasService.findFoodIds(['arroz'])).resolves.toEqual(
+      new Map([['arroz', rice.id]])
+    );
+  });
+
+  it('resolves without throwing when a pick is removed twice or an unknown id is removed', async () => {
+    const rice = await food('Twice remove');
+    const added = await FoodAliasService.add({ foodId: rice.id }, 'arroz');
+    if (!added.ok) {
+      throw new Error('setup add failed');
+    }
+
+    await FoodAliasService.remove(added.entry.id);
+    await expect(FoodAliasService.remove(added.entry.id)).resolves.toBeUndefined();
+    await expect(FoodAliasService.remove('no-such-id')).resolves.toBeUndefined();
+  });
+
+  it('keeps the typed name through a backup round trip', async () => {
+    const rice = await food('Backup display');
+    await FoodAliasService.remember([{ name: 'Crème fraîche', foodId: rice.id }]);
+    const dump = await dumpDatabase();
+
+    await database.write(() => database.unsafeResetDatabase());
+    await restoreDatabase(dump);
+
+    await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
+      expect.objectContaining({
+        entries: [expect.objectContaining({ key: 'creme fraiche', name: 'Crème fraîche' })],
+      })
+    );
+  });
+
+  it('restores a backup whose food alias rows lack display_name to the capitalized key', async () => {
+    const rice = await food('Backup no display');
+    await FoodAliasService.remember([{ name: 'Crème fraîche', foodId: rice.id }]);
+    const dump = JSON.parse(await dumpDatabase());
+    dump.food_aliases = dump.food_aliases.map((row: Record<string, unknown>) => {
+      const { display_name: _omitted, ...rest } = row;
+
+      return rest;
+    });
+
+    await database.write(() => database.unsafeResetDatabase());
+    await restoreDatabase(JSON.stringify(dump));
+
+    await expect(FoodAliasService.listFor({ foodId: rice.id })).resolves.toEqual(
+      expect.objectContaining({
+        entries: [expect.objectContaining({ key: 'creme fraiche', name: 'Creme fraiche' })],
+      })
+    );
   });
 });

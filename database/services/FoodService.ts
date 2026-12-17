@@ -703,10 +703,11 @@ export class FoodService {
     id: string,
     updates: {
       name?: string;
-      brand?: string;
-      barcode?: string;
-      description?: string;
+      brand?: string | null;
+      barcode?: string | null;
+      description?: string | null;
       externalId?: string;
+      isFavorite?: boolean;
       calories?: number;
       protein?: number;
       carbs?: number;
@@ -729,19 +730,23 @@ export class FoodService {
         }
 
         if (updates.brand !== undefined) {
-          record.brand = updates.brand;
+          record.brand = updates.brand ?? undefined;
         }
 
         if (updates.barcode !== undefined) {
-          record.barcode = updates.barcode;
+          record.barcode = updates.barcode ?? undefined;
         }
 
         if (updates.description !== undefined) {
-          record.description = updates.description;
+          record.description = updates.description ?? undefined;
         }
 
         if (updates.externalId !== undefined) {
           record.externalId = updates.externalId;
+        }
+
+        if (updates.isFavorite !== undefined) {
+          record.isFavorite = updates.isFavorite;
         }
 
         if (updates.calories !== undefined) {

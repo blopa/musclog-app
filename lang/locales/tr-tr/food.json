@@ -898,6 +898,45 @@
         "depth": "Bu tarifler çok derine iç içe. Birini sadeleştirip tekrar deneyin.",
         "missing": "Bu öğündeki bir tarif artık yok. Kaldırıp tekrar deneyin."
       }
+    },
+    "namesYouUse": {
+      "title": "Kullandığınız adlar",
+      "rowCount_one": "{{count}} ad",
+      "rowCount_few": "{{count}} ad",
+      "rowCount_many": "{{count}} ad",
+      "rowCount_other": "{{count}} ad",
+      "hintFood": "Bir tahmin bu adlardan birini söylediğinde uygulama bu besini kullanır.",
+      "hintMeal": "Bir tahmin bu adlardan birini söylediğinde uygulama bu öğünü kullanır.",
+      "inputLabel": "Bir ad ekle",
+      "inputPlaceholder": "Bir tahminin kullanabileceği bir ad",
+      "add": "Ekle",
+      "remove": "{{name}} adını kaldır",
+      "errorEmpty": "Önce bir ad yazın.",
+      "errorTooLong_one": "En fazla {{count}} karakter kullanın.",
+      "errorTooLong_few": "En fazla {{count}} karakter kullanın.",
+      "errorTooLong_many": "En fazla {{count}} karakter kullanın.",
+      "errorTooLong_other": "En fazla {{count}} karakter kullanın.",
+      "errorDuplicateFood": "Bu besin zaten bu adı kullanıyor.",
+      "errorDuplicateMeal": "Bu öğün zaten bu adı kullanıyor.",
+      "errorLimit_one": "Burada en fazla {{count}} ad tutabilirsiniz. Yenisini eklemek için birini kaldırın.",
+      "errorLimit_few": "Burada en fazla {{count}} ad tutabilirsiniz. Yenisini eklemek için birini kaldırın.",
+      "errorLimit_many": "Burada en fazla {{count}} ad tutabilirsiniz. Yenisini eklemek için birini kaldırın.",
+      "errorLimit_other": "Burada en fazla {{count}} ad tutabilirsiniz. Yenisini eklemek için birini kaldırın.",
+      "errorNotFound": "Bu öğe artık kullanılamıyor.",
+      "errorFailed": "Bu ad kaydedilemedi. Tekrar deneyin.",
+      "removeFailed": "Bu ad kaldırılamadı. Tekrar deneyin.",
+      "loadFailed": "Adlar yüklenemedi. Tekrar deneyin.",
+      "ignoredArchivedMeal": "Bu öğün arşivdeyken kullanılmaz",
+      "ignoredPerServing": "Kullanılmaz: Bu besin ağırlıkla değil porsiyonla sayılır",
+      "replaceTitle": "Ad değiştirilsin mi?",
+      "replaceMessage": "{{name}} zaten {{target}} kullanıyor. Değiştirilsin mi?",
+      "replace": "Değiştir"
+    },
+    "editFood": {
+      "title": "Besini düzenle",
+      "servingPer100g": "Besin değerleri 100 g başınadır",
+      "servingPerServing": "Besin değerleri porsiyon başınadır",
+      "servingLocked": "Besin oluşturulduktan sonra porsiyon temeli ve porsiyon boyutları değiştirilemez."
     }
   }
 }

@@ -76,6 +76,10 @@ describe('nutrition rules', () => {
     expect(nutritionRules.savedItems).toEqual({ maxItems: 10, maxCandidates: 100 });
   });
 
+  it('pins the remembered food name limits', () => {
+    expect(nutritionRules.foodAliases).toEqual({ maxPerTarget: 10, maxNameLength: 40 });
+  });
+
   it('pins the smart scale rules', () => {
     expect(nutritionRules.scale).toEqual({
       weightKg: { min: 20, max: 300 },
@@ -167,6 +171,10 @@ describe('nutrition rules', () => {
       (raw: any) => (raw.healthPrefill.skipMaxWeightAgeDays = 400),
     ],
     ['prefill key removed from schema', (raw: any) => (raw.healthPrefill.stepsLookbackDays = 30)],
+    ['food alias count of zero', (raw: any) => (raw.foodAliases.maxPerTarget = 0)],
+    ['food alias count above bound', (raw: any) => (raw.foodAliases.maxPerTarget = 51)],
+    ['food alias name length below bound', (raw: any) => (raw.foodAliases.maxNameLength = 9)],
+    ['food alias unknown key', (raw: any) => (raw.foodAliases.surprise = true)],
     [
       'minimum days above lookback',
       (raw: any) => {

@@ -40,6 +40,7 @@
     "maxItems": 10,
     "maxCandidates": 100
   },
+  "foodAliases": { "maxPerTarget": 10, "maxNameLength": 40 },
   "mealGeneration": {
     "minDescriptionLength": 10
   },

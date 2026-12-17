@@ -898,6 +898,45 @@
         "depth": "Queste ricette sono annidate troppo in profondità. Semplificane una e riprova.",
         "missing": "Una ricetta di questo pasto non esiste più. Rimuovila e riprova."
       }
+    },
+    "namesYouUse": {
+      "title": "Nomi che usi",
+      "rowCount_one": "{{count}} nome",
+      "rowCount_few": "{{count}} nomi",
+      "rowCount_many": "{{count}} nomi",
+      "rowCount_other": "{{count}} nomi",
+      "hintFood": "Quando una stima indica uno di questi nomi, l'app usa questo alimento.",
+      "hintMeal": "Quando una stima indica uno di questi nomi, l'app usa questo pasto.",
+      "inputLabel": "Aggiungi un nome",
+      "inputPlaceholder": "Un nome che una stima potrebbe usare",
+      "add": "Aggiungi",
+      "remove": "Rimuovi {{name}}",
+      "errorEmpty": "Scrivi prima un nome.",
+      "errorTooLong_one": "Usa {{count}} carattere o meno.",
+      "errorTooLong_few": "Usa {{count}} caratteri o meno.",
+      "errorTooLong_many": "Usa {{count}} caratteri o meno.",
+      "errorTooLong_other": "Usa {{count}} caratteri o meno.",
+      "errorDuplicateFood": "Questo alimento ha già quel nome.",
+      "errorDuplicateMeal": "Questo pasto ha già quel nome.",
+      "errorLimit_one": "Qui puoi tenerne al massimo {{count}}. Rimuovilo per aggiungerne un altro.",
+      "errorLimit_few": "Qui puoi tenerne al massimo {{count}}. Rimuovine uno per aggiungerne un altro.",
+      "errorLimit_many": "Qui puoi tenerne al massimo {{count}}. Rimuovine uno per aggiungerne un altro.",
+      "errorLimit_other": "Qui puoi tenerne al massimo {{count}}. Rimuovine uno per aggiungerne un altro.",
+      "errorNotFound": "Questo elemento non è più disponibile.",
+      "errorFailed": "Impossibile salvare questo nome. Riprova.",
+      "removeFailed": "Impossibile rimuovere questo nome. Riprova.",
+      "loadFailed": "Impossibile caricare i nomi. Riprova.",
+      "ignoredArchivedMeal": "Non usato finché questo pasto è archiviato",
+      "ignoredPerServing": "Non usato: questo alimento si conta per porzione, non a peso",
+      "replaceTitle": "Sostituire il nome?",
+      "replaceMessage": "{{name}} usa già {{target}}. Sostituire?",
+      "replace": "Sostituisci"
+    },
+    "editFood": {
+      "title": "Modifica alimento",
+      "servingPer100g": "I valori nutrizionali sono per 100 g",
+      "servingPerServing": "I valori nutrizionali sono per porzione",
+      "servingLocked": "La base della porzione e le dimensioni delle porzioni non si possono cambiare dopo la creazione di un alimento."
     }
   }
 }

@@ -38,6 +38,8 @@ import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MacroInput } from '@/components/MacroInput';
 import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
+import { NamesYouUseRow } from '@/components/nutrition/NamesYouUseRow';
+import { NamesYouUseSheet } from '@/components/nutrition/NamesYouUseSheet';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -51,6 +53,7 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodService } from '@/database/services/FoodService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFoodAliases } from '@/hooks/useFoodAliases';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
@@ -66,6 +69,7 @@ import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { type FoodDraft, foodDraftSchema } from '@/utils/drafts/schemas';
 import { displayToEnergyKcal, energyToDisplay } from '@/utils/energyUnit';
 import { deleteFoodImage, saveFoodImage } from '@/utils/file';
+import { foodEditFields, type FoodEditSource, foodEditUpdates } from '@/utils/foodEditForm';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
@@ -91,6 +95,7 @@ type NewCustomFoodModalProps = {
   initialMealType?: MealType;
   initialName?: string;
   logDate?: Date;
+  food?: Food;
 };
 
 export default function CreateCustomFoodModal(props: NewCustomFoodModalProps) {
@@ -165,6 +170,23 @@ const BLANK_FOOD: FoodFields = {
   servingName: '',
 };
 
+function foodEditSource(food: Food): FoodEditSource {
+  return {
+    name: food.name,
+    brand: food.brand,
+    description: food.description,
+    barcode: food.barcode,
+    imageUrl: food.imageUrl,
+    isFavorite: Boolean(food.isFavorite),
+    calories: food.calories,
+    protein: food.protein,
+    carbs: food.carbs,
+    fat: food.fat,
+    fiber: food.fiber,
+    micros: food.micros ?? {},
+  };
+}
+
 function CreateCustomFoodForm({
   visible,
   onClose,
@@ -174,6 +196,7 @@ function CreateCustomFoodForm({
   initialMealType,
   initialName,
   logDate,
+  food,
 }: NewCustomFoodModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -183,10 +206,22 @@ function CreateCustomFoodForm({
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
   const [microOpen, setMicroOpen] = useState(false);
   const [showPortionPicker, setShowPortionPicker] = useSubModalVisibility(visible);
-  const [form, setField, setForm] = useFormFields<FoodFields>(() => ({
-    ...BLANK_FOOD,
-    foodName: initialName ?? '',
-  }));
+  const { t, i18n } = useTranslation();
+  const decimalSeparator = useMemo(
+    () => getDecimalSeparator(i18n.resolvedLanguage ?? i18n.language),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+  const { energyUnit, unitLabel, fromDisplay } = useEnergyUnit();
+  const isEdit = food !== undefined;
+  const editOptions = { decimalSeparator, energyUnit, includeFiberInCarbs };
+  const [initialEdit] = useState(() =>
+    food ? foodEditFields(foodEditSource(food), editOptions) : null
+  );
+  const [form, setField, setForm] = useFormFields<FoodFields>(() =>
+    food && initialEdit
+      ? { ...BLANK_FOOD, ...initialEdit, nutritionBasis: food.resolvedNutritionBasis }
+      : { ...BLANK_FOOD, foodName: initialName ?? '' }
+  );
   const {
     foodName,
     brand,
@@ -205,21 +240,28 @@ function CreateCustomFoodForm({
     servingName,
   } = form;
   const isDirty = useFormBaseline(form, { resetKeys: [] });
-  const draftEnabled = !initialName;
+  const draftEnabled = !initialName && !isEdit;
+  const originalImage = food?.imageUrl ?? '';
+  const sessionImage = imageUrl && imageUrl !== originalImage ? imageUrl : undefined;
+  const discardEdit = () => {
+    if (isEdit && sessionImage) {
+      void deleteFoodImage(sessionImage);
+    }
+
+    nested.closeAfterNested();
+  };
+
   const discardGuard = useDiscardGuard({
     visible,
     isDirty: isDirty && !draftEnabled,
-    onDiscard: nested.closeAfterNested,
+    onDiscard: discardEdit,
   });
+  const aliasTarget = useMemo(() => (food ? { foodId: food.id } : null), [food]);
+  const aliases = useFoodAliases(aliasTarget, visible);
+  const [namesVisible, setNamesVisible] = useSubModalVisibility(visible);
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, (code) =>
     setField('barcode', code)
-  );
-
-  const { t, i18n } = useTranslation();
-  const decimalSeparator = useMemo(
-    () => getDecimalSeparator(i18n.resolvedLanguage ?? i18n.language),
-    [i18n.resolvedLanguage, i18n.language]
   );
 
   const {
@@ -232,7 +274,6 @@ function CreateCustomFoodForm({
     includeAllPortionSources: true,
   });
   const { formatInteger } = useFormatAppNumber();
-  const { energyUnit, unitLabel, fromDisplay } = useEnergyUnit();
 
   const selectedPortionsOrdered = useMemo(() => {
     return selectedPortionIds
@@ -282,7 +323,36 @@ function CreateCustomFoodForm({
     setField('selectedPortionIds', (previous) => previous.filter((id) => id !== portionId));
   };
 
+  const handleSaveEdit = async (existing: Food, initial: NonNullable<typeof initialEdit>) => {
+    setIsSaving(true);
+    try {
+      const updates = foodEditUpdates(foodEditSource(existing), initial, form, editOptions);
+      if (Object.keys(updates).length > 0) {
+        await FoodService.updateFood(existing.id, updates);
+      }
+
+      if ('imageUrl' in updates && originalImage) {
+        await deleteFoodImage(originalImage);
+      }
+
+      onSave?.({ foodId: existing.id });
+      nested.closeAfterNested();
+    } catch (err) {
+      handleError(err, 'CreateCustomFoodModal.handleSaveEdit', {
+        snackbarMessage: t('food.newCustomFood.errorSaving'),
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleSave = async () => {
+    if (food && initialEdit) {
+      await handleSaveEdit(food, initialEdit);
+
+      return;
+    }
+
     const foodData = {
       foodName,
       brand,
@@ -396,7 +466,7 @@ function CreateCustomFoodForm({
         return;
       }
 
-      const permanentUri = await saveFoodImage(croppedPath, imageUrl || undefined);
+      const permanentUri = await saveFoodImage(croppedPath, sessionImage);
       setField('imageUrl', permanentUri);
     } catch (error) {
       handleError(error, 'CreateCustomFoodModal.handlePickImage', {
@@ -406,8 +476,8 @@ function CreateCustomFoodForm({
   };
 
   const handleRemoveImage = async () => {
-    if (imageUrl) {
-      await deleteFoodImage(imageUrl);
+    if (sessionImage) {
+      await deleteFoodImage(sessionImage);
     }
 
     setField('imageUrl', '');
@@ -726,10 +796,10 @@ function CreateCustomFoodForm({
         visible={visible}
         onClose={discardGuard.requestClose}
         scrollable={false}
-        title={t('food.newCustomFood.title')}
+        title={isEdit ? t('food.editFood.title') : t('food.newCustomFood.title')}
         footer={
           <FormFooter
-            label={t('food.newCustomFood.save')}
+            label={isEdit ? t('common.saveChanges') : t('food.newCustomFood.save')}
             disabled={isSaveDisabled || isSaving}
             loading={isSaving}
             onPress={handleSave}
@@ -856,139 +926,168 @@ function CreateCustomFoodForm({
               ]}
             />
 
-            <View>
-              <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
-                {t('food.foodDetails.serving')}
-              </Text>
-              <FilterTabs
-                tabs={[
-                  { id: 'per_100g', label: t('food.portions.100g') },
-                  {
-                    id: 'per_serving',
-                    label: t('food.foodDetails.perServing'),
-                  },
-                ]}
-                activeTab={nutritionBasis}
-                onTabChange={(id) => setField('nutritionBasis', id as FoodFields['nutritionBasis'])}
-                showContainer={false}
-              />
-            </View>
-
-            {nutritionBasis === 'per_serving' ? (
-              <TextInput
-                label={t('food.foodDetails.servingName')}
-                value={servingName}
-                onChangeText={(value) => setField('servingName', value)}
-                placeholder={t('food.foodDetails.servingNamePlaceholder')}
+            {isEdit ? (
+              <NamesYouUseRow
+                count={aliases.list?.entries.length ?? null}
+                onEdit={() => setNamesVisible(true)}
               />
             ) : null}
 
-            <View>
-              <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
-                {t('food.newCustomFood.portionSizes')}
-              </Text>
-              {isLoadingPortions ? (
-                <SkeletonLoader width="100%" height={56} borderRadius={theme.borderRadius.lg} />
-              ) : (
-                <View
-                  style={{
-                    gap: theme.spacing.gap.base,
-                  }}
-                >
-                  {selectedPortionsOrdered.length === 0 ? (
-                    <Text className="mb-1 ml-1 text-sm text-text-tertiary">
-                      {t('food.newCustomFood.selectPortionSizes')}
-                    </Text>
-                  ) : null}
-                  {selectedPortionsOrdered.map((portion) => {
-                    const IconComponent = getFoodPortionIconComponent(portion.icon) ?? Scale;
-                    const displayWeight =
-                      portion.gramWeight != null ? gramsToDisplay(portion.gramWeight, units) : null;
-                    const gramsLabel =
-                      displayWeight != null ? formatInteger(Math.round(displayWeight)) : null;
-                    const massUnit = getMassUnitLabel(units);
-                    return (
-                      <View
-                        key={portion.id}
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          borderRadius: theme.borderRadius.lg,
-                          borderWidth: 1,
-                          borderColor: theme.colors.background.ink20,
-                          backgroundColor: theme.colors.background.primary,
-                          paddingHorizontal: theme.spacing.padding.md,
-                          paddingVertical: theme.spacing.padding.sm,
-                          gap: theme.spacing.gap.sm,
-                        }}
-                      >
-                        <View
-                          style={{
-                            width: 44,
-                            height: 44,
-                            flexShrink: 0,
-                            borderRadius: theme.borderRadius.md,
-                            backgroundColor: theme.colors.accent.primary10,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          <IconComponent
-                            size={theme.iconSize.md}
-                            color={theme.colors.accent.primary}
-                          />
-                        </View>
-                        <Text
-                          className="min-w-0 flex-1 text-base font-medium text-text-primary"
-                          numberOfLines={2}
-                        >
-                          {portion.name}
-                        </Text>
-                        <View
-                          style={{
-                            flexShrink: 0,
-                            borderRadius: theme.borderRadius.full,
-                            backgroundColor: theme.colors.accent.primary,
-                            paddingHorizontal: theme.spacing.padding.sm,
-                            paddingVertical: theme.spacing.padding.xs,
-                          }}
-                        >
-                          <Text
-                            style={{
-                              fontSize: theme.typography.fontSize.sm,
-                              fontWeight: theme.typography.fontWeight.semibold,
-                              color: theme.colors.text.primary,
-                            }}
-                          >
-                            {displayWeight != null
-                              ? `(${gramsLabel}${massUnit})`
-                              : t('food.foodDetails.namedServing')}
-                          </Text>
-                        </View>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t('food.newCustomFood.removePortion')}
-                          hitSlop={12}
-                          style={{ flexShrink: 0 }}
-                          onPress={() => handleRemovePortion(portion.id)}
-                        >
-                          <X size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-                        </Pressable>
-                      </View>
-                    );
-                  })}
-                  <ListAddButton
-                    disabled={isLoadingPortions}
-                    onPress={() => setShowPortionPicker(true)}
-                    label={
-                      selectedPortionIds.length === 0
-                        ? t('food.newCustomFood.addPortionSizes')
-                        : t('food.newCustomFood.addAnotherPortion')
+            {isEdit ? (
+              <View>
+                <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
+                  {t('food.foodDetails.serving')}
+                </Text>
+                <Text className="ml-1 text-base text-text-primary">
+                  {nutritionBasis === 'per_serving'
+                    ? t('food.editFood.servingPerServing')
+                    : t('food.editFood.servingPer100g')}
+                </Text>
+                <Text className="ml-1 mt-1 text-sm text-text-tertiary">
+                  {t('food.editFood.servingLocked')}
+                </Text>
+              </View>
+            ) : (
+              <>
+                <View>
+                  <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
+                    {t('food.foodDetails.serving')}
+                  </Text>
+                  <FilterTabs
+                    tabs={[
+                      { id: 'per_100g', label: t('food.portions.100g') },
+                      {
+                        id: 'per_serving',
+                        label: t('food.foodDetails.perServing'),
+                      },
+                    ]}
+                    activeTab={nutritionBasis}
+                    onTabChange={(id) =>
+                      setField('nutritionBasis', id as FoodFields['nutritionBasis'])
                     }
+                    showContainer={false}
                   />
                 </View>
-              )}
-            </View>
+
+                {nutritionBasis === 'per_serving' ? (
+                  <TextInput
+                    label={t('food.foodDetails.servingName')}
+                    value={servingName}
+                    onChangeText={(value) => setField('servingName', value)}
+                    placeholder={t('food.foodDetails.servingNamePlaceholder')}
+                  />
+                ) : null}
+
+                <View>
+                  <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
+                    {t('food.newCustomFood.portionSizes')}
+                  </Text>
+                  {isLoadingPortions ? (
+                    <SkeletonLoader width="100%" height={56} borderRadius={theme.borderRadius.lg} />
+                  ) : (
+                    <View
+                      style={{
+                        gap: theme.spacing.gap.base,
+                      }}
+                    >
+                      {selectedPortionsOrdered.length === 0 ? (
+                        <Text className="mb-1 ml-1 text-sm text-text-tertiary">
+                          {t('food.newCustomFood.selectPortionSizes')}
+                        </Text>
+                      ) : null}
+                      {selectedPortionsOrdered.map((portion) => {
+                        const IconComponent = getFoodPortionIconComponent(portion.icon) ?? Scale;
+                        const displayWeight =
+                          portion.gramWeight != null
+                            ? gramsToDisplay(portion.gramWeight, units)
+                            : null;
+                        const gramsLabel =
+                          displayWeight != null ? formatInteger(Math.round(displayWeight)) : null;
+                        const massUnit = getMassUnitLabel(units);
+                        return (
+                          <View
+                            key={portion.id}
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              borderRadius: theme.borderRadius.lg,
+                              borderWidth: 1,
+                              borderColor: theme.colors.background.ink20,
+                              backgroundColor: theme.colors.background.primary,
+                              paddingHorizontal: theme.spacing.padding.md,
+                              paddingVertical: theme.spacing.padding.sm,
+                              gap: theme.spacing.gap.sm,
+                            }}
+                          >
+                            <View
+                              style={{
+                                width: 44,
+                                height: 44,
+                                flexShrink: 0,
+                                borderRadius: theme.borderRadius.md,
+                                backgroundColor: theme.colors.accent.primary10,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <IconComponent
+                                size={theme.iconSize.md}
+                                color={theme.colors.accent.primary}
+                              />
+                            </View>
+                            <Text
+                              className="min-w-0 flex-1 text-base font-medium text-text-primary"
+                              numberOfLines={2}
+                            >
+                              {portion.name}
+                            </Text>
+                            <View
+                              style={{
+                                flexShrink: 0,
+                                borderRadius: theme.borderRadius.full,
+                                backgroundColor: theme.colors.accent.primary,
+                                paddingHorizontal: theme.spacing.padding.sm,
+                                paddingVertical: theme.spacing.padding.xs,
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  fontSize: theme.typography.fontSize.sm,
+                                  fontWeight: theme.typography.fontWeight.semibold,
+                                  color: theme.colors.text.primary,
+                                }}
+                              >
+                                {displayWeight != null
+                                  ? `(${gramsLabel}${massUnit})`
+                                  : t('food.foodDetails.namedServing')}
+                              </Text>
+                            </View>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={t('food.newCustomFood.removePortion')}
+                              hitSlop={12}
+                              style={{ flexShrink: 0 }}
+                              onPress={() => handleRemovePortion(portion.id)}
+                            >
+                              <X size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                            </Pressable>
+                          </View>
+                        );
+                      })}
+                      <ListAddButton
+                        disabled={isLoadingPortions}
+                        onPress={() => setShowPortionPicker(true)}
+                        label={
+                          selectedPortionIds.length === 0
+                            ? t('food.newCustomFood.addPortionSizes')
+                            : t('food.newCustomFood.addAnotherPortion')
+                        }
+                      />
+                    </View>
+                  )}
+                </View>
+              </>
+            )}
 
             <View className="flex-row items-center gap-2">
               <BarChart size={theme.iconSize.lg} color={theme.colors.accent.primary} />
@@ -1128,6 +1227,14 @@ function CreateCustomFoodForm({
               isAiEnabled={isAiEnabled}
               initialMealType={initialMealType}
               initialDate={logDate}
+            />
+          ) : null}
+          {aliasTarget ? (
+            <NamesYouUseSheet
+              visible={namesVisible}
+              onClose={() => setNamesVisible(false)}
+              target={aliasTarget}
+              aliases={aliases}
             />
           ) : null}
           <DiscardChangesModal {...discardGuard.confirmationProps} />

@@ -23,6 +23,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { MicrosData } from '@/database/models/Food';
 import { useTheme } from '@/hooks/useTheme';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
@@ -32,47 +33,6 @@ import {
 } from '@/utils/localizedDecimalInput';
 
 import { MacroInput } from './MacroInput';
-
-export const MICRONUTRIENT_FORM_KEYS = [
-  'sugar',
-  'alcohol',
-  'monoFat',
-  'polyFat',
-  'monounsaturatedFat',
-  'saturatedFat',
-  'transFat',
-  'unsaturatedFat',
-  'zinc',
-  'vitaminK',
-  'vitaminC',
-  'vitaminB12',
-  'vitaminA',
-  'vitaminE',
-  'thiamin',
-  'selenium',
-  'vitaminB6',
-  'pantothenicAcid',
-  'niacin',
-  'calcium',
-  'iodine',
-  'molybdenum',
-  'vitaminD',
-  'manganese',
-  'magnesium',
-  'folicAcid',
-  'copper',
-  'iron',
-  'chromium',
-  'caffeine',
-  'cholesterol',
-  'phosphorus',
-  'chloride',
-  'folate',
-  'biotin',
-  'sodium',
-  'riboflavin',
-  'potassium',
-] as const satisfies readonly (keyof MicrosData)[];
 
 export type MicronutrientFormKey = (typeof MICRONUTRIENT_FORM_KEYS)[number];
 

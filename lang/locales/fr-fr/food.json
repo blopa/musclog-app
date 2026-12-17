@@ -898,6 +898,45 @@
         "depth": "Ces recettes sont imbriquées trop profondément. Simplifie l'une d'elles et réessaie.",
         "missing": "Une recette de ce repas n'existe plus. Retire-la et réessaie."
       }
+    },
+    "namesYouUse": {
+      "title": "Noms que vous utilisez",
+      "rowCount_one": "{{count}} nom",
+      "rowCount_few": "{{count}} noms",
+      "rowCount_many": "{{count}} noms",
+      "rowCount_other": "{{count}} noms",
+      "hintFood": "Quand une estimation indique l'un de ces noms, l'application utilise cet aliment.",
+      "hintMeal": "Quand une estimation indique l'un de ces noms, l'application utilise ce repas.",
+      "inputLabel": "Ajouter un nom",
+      "inputPlaceholder": "Un nom qu’une estimation pourrait utiliser",
+      "add": "Ajouter",
+      "remove": "Retirer {{name}}",
+      "errorEmpty": "Saisissez d’abord un nom.",
+      "errorTooLong_one": "Utilisez {{count}} caractère maximum.",
+      "errorTooLong_few": "Utilisez {{count}} caractères maximum.",
+      "errorTooLong_many": "Utilisez {{count}} caractères maximum.",
+      "errorTooLong_other": "Utilisez {{count}} caractères maximum.",
+      "errorDuplicateFood": "Cet aliment porte déjà ce nom.",
+      "errorDuplicateMeal": "Ce repas porte déjà ce nom.",
+      "errorLimit_one": "Vous pouvez garder jusqu'à {{count}} nom ici. Retirez-le pour en ajouter un autre.",
+      "errorLimit_few": "Vous pouvez garder jusqu'à {{count}} noms ici. Retirez-en un pour en ajouter un autre.",
+      "errorLimit_many": "Vous pouvez garder jusqu'à {{count}} noms ici. Retirez-en un pour en ajouter un autre.",
+      "errorLimit_other": "Vous pouvez garder jusqu'à {{count}} noms ici. Retirez-en un pour en ajouter un autre.",
+      "errorNotFound": "Cet élément n'est plus disponible.",
+      "errorFailed": "Impossible d'enregistrer ce nom. Réessayez.",
+      "removeFailed": "Impossible de retirer ce nom. Réessayez.",
+      "loadFailed": "Impossible de charger les noms. Réessayez.",
+      "ignoredArchivedMeal": "Non utilisé tant que ce repas est archivé",
+      "ignoredPerServing": "Non utilisé : cet aliment est compté par portion, pas au poids",
+      "replaceTitle": "Remplacer le nom ?",
+      "replaceMessage": "{{name}} utilise déjà {{target}}. Remplacer ?",
+      "replace": "Remplacer"
+    },
+    "editFood": {
+      "title": "Modifier l'aliment",
+      "servingPer100g": "La valeur nutritionnelle est pour 100 g",
+      "servingPerServing": "La valeur nutritionnelle est par portion",
+      "servingLocked": "La base de portion et les tailles de portion ne peuvent pas être modifiées après la création d'un aliment."
     }
   }
 }

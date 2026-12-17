@@ -898,6 +898,45 @@
         "depth": "These recipes are nested too deeply. Simplify one of them and try again.",
         "missing": "A recipe in this meal no longer exists. Remove it and try again."
       }
+    },
+    "namesYouUse": {
+      "title": "Names you use",
+      "rowCount_one": "{{count}} name",
+      "rowCount_few": "{{count}} names",
+      "rowCount_many": "{{count}} names",
+      "rowCount_other": "{{count}} names",
+      "hintFood": "When an estimate says one of these names, the app uses this food.",
+      "hintMeal": "When an estimate says one of these names, the app uses this meal.",
+      "inputLabel": "Add a name",
+      "inputPlaceholder": "A name an estimate might use",
+      "add": "Add",
+      "remove": "Remove {{name}}",
+      "errorEmpty": "Type a name first.",
+      "errorTooLong_one": "Use {{count}} character or fewer.",
+      "errorTooLong_few": "Use {{count}} characters or fewer.",
+      "errorTooLong_many": "Use {{count}} characters or fewer.",
+      "errorTooLong_other": "Use {{count}} characters or fewer.",
+      "errorDuplicateFood": "This food already has that name.",
+      "errorDuplicateMeal": "This meal already has that name.",
+      "errorLimit_one": "You can keep up to {{count}} name here. Remove it to add another.",
+      "errorLimit_few": "You can keep up to {{count}} names here. Remove one to add another.",
+      "errorLimit_many": "You can keep up to {{count}} names here. Remove one to add another.",
+      "errorLimit_other": "You can keep up to {{count}} names here. Remove one to add another.",
+      "errorNotFound": "This item is no longer available.",
+      "errorFailed": "Couldn't save that name. Try again.",
+      "removeFailed": "Couldn't remove that name. Try again.",
+      "loadFailed": "Couldn't load the names. Try again.",
+      "ignoredArchivedMeal": "Not used while this meal is archived",
+      "ignoredPerServing": "Not used: this food is counted per serving, not by weight",
+      "replaceTitle": "Replace name?",
+      "replaceMessage": "{{name}} already uses {{target}}. Replace?",
+      "replace": "Replace"
+    },
+    "editFood": {
+      "title": "Edit food",
+      "servingPer100g": "Nutrition is per 100 g",
+      "servingPerServing": "Nutrition is per serving",
+      "servingLocked": "The serving basis and portion sizes can't be changed after a food is created."
     }
   }
 }

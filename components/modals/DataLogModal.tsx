@@ -13,6 +13,7 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
+import { FoodService } from '@/database/services/FoodService';
 import type { ChatMessageDataDisplayItem } from '@/hooks/useChatMessageDataLogs';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import type { ExerciseDataDisplayItem } from '@/hooks/useExerciseDataLogs';
@@ -20,6 +21,7 @@ import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type { FoodPortionDisplayItem } from '@/hooks/useFoodPortionDataLogs';
 import type { FoodLibraryDisplayItem } from '@/hooks/useFoodsDataLogs';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import type { MealDataDisplayItem } from '@/hooks/useMealDataLogs';
 import type { NutritionCheckinDisplayItem } from '@/hooks/useNutritionCheckinDataLogs';
 import type { NutritionGoalDisplayItem } from '@/hooks/useNutritionGoalDataLogs';
@@ -244,9 +246,17 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     isLoading: isLoadingEdit,
     error: editError,
     save: saveEdit,
-  } = useEditRecord(variant, editRecordId, editModalVisible);
+  } = useEditRecord(variant, variant === 'food' ? null : editRecordId, editModalVisible);
+  const { value: foodToEdit } = useKeyedAsync(
+    variant === 'food' && editModalVisible ? editRecordId : null,
+    FoodService.getFoodById,
+    null,
+    { scope: 'DataLogModal.loadFood' }
+  );
 
   const editFields = getEditFields(variant, units);
+
+  const isGenericEditVisible = editModalVisible && variant !== 'food';
 
   const handleCloseEditModal = () => {
     setEditModalVisible(false);
@@ -707,8 +717,18 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
         isLoading={isDeleting}
         warning={dependencyWarning}
       />
+      {variant === 'food' && editModalVisible && foodToEdit ? (
+        <CreateCustomFoodModal
+          visible
+          food={foodToEdit}
+          onClose={() => {
+            handleCloseEditModal();
+            inBackground(refresh(), 'DataLogModal.refresh');
+          }}
+        />
+      ) : null}
       <GenericEditModal
-        visible={editModalVisible}
+        visible={isGenericEditVisible}
         onClose={handleCloseEditModal}
         title={translations.editTitle}
         fields={editFields}

@@ -849,6 +849,29 @@ describe('FoodService', () => {
       expect(food.imageUrl).toBeUndefined();
     });
 
+    it('clears brand, barcode and description when they are null, and leaves them when omitted', async () => {
+      const food = stubFood();
+      wire({ foods: { find: food } });
+
+      await FoodService.updateFood('food-1', { brand: null, barcode: null, description: null });
+
+      expect(food.brand).toBeUndefined();
+      expect(food.barcode).toBeUndefined();
+      expect(food.description).toBeUndefined();
+      expect(food.name).toBe('Greek yogurt');
+    });
+
+    it('writes the favorite flag only when it is in the patch', async () => {
+      const food = stubFood({ isFavorite: true });
+      wire({ foods: { find: food } });
+
+      await FoodService.updateFood('food-1', { protein: 10 });
+      expect(food.isFavorite).toBe(true);
+
+      await FoodService.updateFood('food-1', { isFavorite: false });
+      expect(food.isFavorite).toBe(false);
+    });
+
     it('refuses to update a soft-deleted food', async () => {
       const food = stubFood({ deletedAt: 9 });
       wire({ foods: { find: food } });

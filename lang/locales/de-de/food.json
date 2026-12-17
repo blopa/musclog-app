@@ -898,6 +898,45 @@
         "depth": "Diese Rezepte sind zu tief verschachtelt. Vereinfache eines davon und versuche es erneut.",
         "missing": "Ein Rezept in dieser Mahlzeit existiert nicht mehr. Entferne es und versuche es erneut."
       }
+    },
+    "namesYouUse": {
+      "title": "Namen, die du verwendest",
+      "rowCount_one": "{{count}} Name",
+      "rowCount_few": "{{count}} Namen",
+      "rowCount_many": "{{count}} Namen",
+      "rowCount_other": "{{count}} Namen",
+      "hintFood": "Wenn eine Schätzung einen dieser Namen nennt, verwendet die App dieses Lebensmittel.",
+      "hintMeal": "Wenn eine Schätzung einen dieser Namen nennt, verwendet die App diese Mahlzeit.",
+      "inputLabel": "Name hinzufügen",
+      "inputPlaceholder": "Ein Name, den eine Schätzung verwenden könnte",
+      "add": "Hinzufügen",
+      "remove": "{{name}} entfernen",
+      "errorEmpty": "Gib zuerst einen Namen ein.",
+      "errorTooLong_one": "Verwende höchstens {{count}} Zeichen.",
+      "errorTooLong_few": "Verwende höchstens {{count}} Zeichen.",
+      "errorTooLong_many": "Verwende höchstens {{count}} Zeichen.",
+      "errorTooLong_other": "Verwende höchstens {{count}} Zeichen.",
+      "errorDuplicateFood": "Dieses Lebensmittel hat diesen Namen bereits.",
+      "errorDuplicateMeal": "Diese Mahlzeit hat diesen Namen bereits.",
+      "errorLimit_one": "Hier sind höchstens {{count}} Name möglich. Entferne ihn, um einen anderen hinzuzufügen.",
+      "errorLimit_few": "Hier sind höchstens {{count}} Namen möglich. Entferne einen, um einen weiteren hinzuzufügen.",
+      "errorLimit_many": "Hier sind höchstens {{count}} Namen möglich. Entferne einen, um einen weiteren hinzuzufügen.",
+      "errorLimit_other": "Hier sind höchstens {{count}} Namen möglich. Entferne einen, um einen weiteren hinzuzufügen.",
+      "errorNotFound": "Dieses Element ist nicht mehr verfügbar.",
+      "errorFailed": "Der Name konnte nicht gespeichert werden. Versuche es erneut.",
+      "removeFailed": "Der Name konnte nicht entfernt werden. Versuche es erneut.",
+      "loadFailed": "Die Namen konnten nicht geladen werden. Versuche es erneut.",
+      "ignoredArchivedMeal": "Wird nicht verwendet, solange diese Mahlzeit archiviert ist",
+      "ignoredPerServing": "Wird nicht verwendet: Dieses Lebensmittel wird pro Portion gezählt, nicht nach Gewicht",
+      "replaceTitle": "Name ersetzen?",
+      "replaceMessage": "{{name}} verwendet bereits {{target}}. Ersetzen?",
+      "replace": "Ersetzen"
+    },
+    "editFood": {
+      "title": "Lebensmittel bearbeiten",
+      "servingPer100g": "Nährwerte beziehen sich auf 100 g",
+      "servingPerServing": "Nährwerte beziehen sich auf eine Portion",
+      "servingLocked": "Die Bezugsmenge und die Portionsgrößen können nach dem Erstellen eines Lebensmittels nicht mehr geändert werden."
     }
   }
 }

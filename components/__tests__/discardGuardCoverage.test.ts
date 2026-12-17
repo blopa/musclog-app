@@ -75,11 +75,17 @@ describe('forms that ask before discarding typed work', () => {
 
   it('keeps a nested form closing through its closer', () => {
     for (const path of [
-      'components/modals/CreateCustomFoodModal.tsx',
       'components/modals/CreateMealModal.tsx',
       'components/modals/DynamicMealCreatorModal.tsx',
     ]) {
       expect(source(path)).toContain('onDiscard: nested.closeAfterNested');
     }
+  });
+
+  it('keeps the edit food discard closing through the closer after removing its new photo', () => {
+    const text = source('components/modals/CreateCustomFoodModal.tsx');
+
+    expect(text).toContain('onDiscard: discardEdit');
+    expect(text).toMatch(/const discardEdit = \(\) => \{[^}]*\}\s*nested\.closeAfterNested\(\);/);
   });
 });

@@ -2,6 +2,15 @@ export function normalizeFoodName(name: string): string {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
+export function aliasLabel(alias: string, displayName?: string | null): string {
+  const written = displayName?.trim();
+  if (written) {
+    return written;
+  }
+
+  return alias.charAt(0).toLocaleUpperCase() + alias.slice(1);
+}
+
 export function alignEstimates<T extends { name: string }>(
   targets: readonly { name: string }[],
   estimates: readonly T[]

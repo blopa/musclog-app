@@ -7,7 +7,6 @@ import type UserMetric from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -296,73 +295,6 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
         },
       ];
 
-    case 'food':
-      return [
-        {
-          type: 'text',
-          key: 'name',
-          label: 'common.name',
-          placeholder: 'common.name',
-          required: true,
-        },
-        {
-          type: 'text',
-          key: 'brand',
-          label: 'food.newCustomFood.brand',
-          placeholder: 'food.newCustomFood.brandPlaceholder',
-        },
-        {
-          type: 'text',
-          key: 'barcode',
-          label: 'food.newCustomFood.barcode',
-          placeholder: 'food.newCustomFood.barcodePlaceholder',
-        },
-        {
-          type: 'number',
-          key: 'calories',
-          label: 'food.calories',
-          min: 0,
-          step: 1,
-          unit: 'kcal',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'protein',
-          label: 'food.macros.protein',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'carbs',
-          label: 'food.macros.carbs',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'fat',
-          label: 'food.macros.fat',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-          required: true,
-        },
-        {
-          type: 'number',
-          key: 'fiber',
-          label: 'food.macros.fiber',
-          min: 0,
-          step: 0.1,
-          unit: 'g',
-        },
-      ];
-
     case 'nutrition_log':
       return [
         {
@@ -557,6 +489,7 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
         },
       ];
 
+    case 'food':
     default:
       return [];
   }
@@ -611,18 +544,6 @@ export async function getInitialValues(
         isArchived: recordAny.isArchived ?? false,
       };
 
-    case 'food':
-      return {
-        name: recordAny.name ?? '',
-        brand: recordAny.brand ?? '',
-        barcode: recordAny.barcode ?? '',
-        calories: recordAny.calories ?? 0,
-        protein: recordAny.protein ?? 0,
-        carbs: recordAny.carbs ?? 0,
-        fat: recordAny.fat ?? 0,
-        fiber: recordAny.fiber ?? 0,
-      };
-
     case 'nutrition_log':
       return {
         amount: recordAny.amount ?? 0,
@@ -667,6 +588,7 @@ export async function getInitialValues(
         timezone: recordAny.timezone ?? getCurrentTimezone(),
       };
 
+    case 'food':
     default:
       return {};
   }
@@ -748,19 +670,6 @@ export async function saveRecord(
       });
       break;
 
-    case 'food':
-      await FoodService.updateFood(recordId, {
-        name: values.name as string | undefined,
-        brand: values.brand as string | undefined,
-        barcode: values.barcode as string | undefined,
-        calories: values.calories as number | undefined,
-        protein: values.protein as number | undefined,
-        carbs: values.carbs as number | undefined,
-        fat: values.fat as number | undefined,
-        fiber: values.fiber as number | undefined,
-      });
-      break;
-
     case 'nutrition_log':
       await NutritionService.updateNutritionLog(recordId, {
         amount: values.amount as number | undefined,
@@ -827,6 +736,7 @@ export async function saveRecord(
       break;
     }
 
+    case 'food':
     default:
       throw new Error(`Saving not implemented for entity type: ${entityType}`);
   }

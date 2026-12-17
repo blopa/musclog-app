@@ -19,6 +19,14 @@ sources:
   - database/services/FoodService.ts
   - database/services/FoodPortionService.ts
   - database/services/FoodAliasService.ts
+  - components/nutrition/NamesYouUseRow.tsx
+  - components/nutrition/NamesYouUseSheet.tsx
+  - hooks/useFoodAliases.ts
+  - utils/foodEditForm.ts
+  - utils/foodName.ts
+  - components/MicronutrientsExpandableSection.tsx
+  - constants/micronutrientFormKeys.ts
+  - data/rules/nutrition.json
   - database/services/CatalogueTranslationService.ts
   - database/services/FoodDensityBackfill.ts
   - database/services/DuplicateFoodMerge.ts
@@ -46,6 +54,10 @@ sources:
   - utils/localFoodPhoto.ts
 tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
+  - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
+  - hooks/__tests__/useFoodAliases.test.ts
+  - utils/__tests__/foodEditForm.test.ts
+  - utils/rules/__tests__/nutrition.test.ts
   - database/services/__tests__/FoodPortionServiceUsage.test.ts
   - database/services/__tests__/FoodService.test.ts
   - database/services/__tests__/FoodDensityBackfill.integration.test.ts
@@ -102,14 +114,15 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
 - `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
-- `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas).
+- `edit-food`: "Edit food" opens `CreateCustomFoodModal` with a stored food (`food` prop), prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft.
+- `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
 - `translate-foods`: Settings → Profile and units → Localization → "Translate foods" renames the built-in foundation foods into the app language.
 
 ## User navigation
 
 - Food tab (`/app/nutrition/food`) → the food search via the add-food action. The search sheet title is "What did you eat?" (`food.addFoodModal.title`).
 - Create a food: from the search sheet, "Create custom food"; from food search, "Create food" or `Create "{name}"`. Opened with a searched name the form starts blank with that name.
-- Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`) and supports query-backed name search (including localized foundation foods) and source / favorites filters (`DataLogFilterSheet`).
+- Food library and portions: Settings → Data → Advanced → "Manage portions data" (`settings.advancedSettings.managePortionsData`). The food library list is titled "Food library" (`food.manageFoodLibrary.title`) and supports query-backed name search (including localized foundation foods) and source / favorites filters (`DataLogFilterSheet`). Tapping a food opens its options and "Edit food" opens the Edit food form (for every stored food, whatever its source). The list is reached from Settings → Data → Advanced → "Manage food data".
 - Food search sources: Settings → Basic settings → "Food search sources".
 - Leave a sheet with its Close button or the header back action.
 
@@ -123,11 +136,13 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 6. Translate built-in foods. Settings → Profile and units → Localization → "Translate foods" → confirm in the dialog. A snackbar reports "Foods translated: {{total}}", or "Foods are already in this language".
 7. Empty search. With no match the list says "No foods yet" in the library or no results in the search.
 8. Error. A failed search or network error shows the search error and keeps previous local results.
+9. Edit a food. Settings → Data → Advanced → "Manage food data" → tap a food → "Edit food" → change a value → "Save changes". The library list shows the new name; the serving basis stays as it was.
+10. Manage names. In Edit food → "Names you use" → type a name under "Add a name" → "Add". The row count goes up. Add a name another food already uses to get the "Replace?" question. Use a name's remove button to forget it.
 
 ## Programmatic interaction
 
 - Route: `/app/nutrition/food`. Seed data first on a fresh profile (see the test data notes in the verification skill).
-- No `testID` attributes in these components. Locate by visible text: "Add food", "Create custom food", "Food name", "Portion size", "Food search sources", "Translate foods".
+- `testID`s only on the names section: `names-you-use-row` (the row in Edit food and Edit meal), `names-you-use-input` (the field's wrapper) and `names-you-use-add` (the Add button). Elsewhere locate by visible text: "Add food", "Create custom food", "Food name", "Portion size", "Food search sources", "Translate foods", "Save changes".
 - Existing automation: `tests/layoutAudit/routes.ts` lists the food route; no end-to-end test drives food search.
 
 ## Verification
@@ -135,12 +150,15 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - After creating a custom food, `foods` has one new live row (`deleted_at` empty) with the name and macros entered; `food_portions` has a row per portion.
 - Changing "Food search sources" writes the `food_search_source` setting; search and barcode lookups use enabled sources.
 - After "Translate foods", names of built-in foods change, and foods you renamed keep their text.
+- After saving Edit food, the `foods` row holds the new values and `updated_at` moved; carbs are stored as total including fiber whichever way they were typed. An untouched field keeps its exact stored value.
+- After "Add" in Names you use, `food_aliases` gets one live row with `alias` (the normalized key), `food_id` and `display_name` (what you typed); after a remove its `deleted_at` is set. A name added for an old row has no `display_name` and shows its normalized key with a capital first letter.
 - Quality badges appear only on foods whose source provides them.
-- Tests: `FoodAliasService.integration.test.ts` (remembered picks), `FoodPortionServiceUsage.test.ts`, `CatalogueTranslationService.test.ts`, `foodDisplayQuality.test.ts`, `carbsConvention.test.ts`, `foodDensity.test.ts`, `foundationFoodCatalogue.test.ts`. No test covers the search sheet UI.
+- Tests: `FoodAliasService.integration.test.ts` (remembered picks and the names section: add, remove, replace, limits, deleted food, archived meal, backup round trip), `NamesYouUseSheet.dom.test.tsx`, `useFoodAliases.test.ts`, `foodEditForm.test.ts` (edit-form mapping), `CreateCustomFoodModal.dom.test.tsx` (edit mode), `FoodPortionServiceUsage.test.ts`, `CatalogueTranslationService.test.ts`, `foodDisplayQuality.test.ts`, `carbsConvention.test.ts`, `foodDensity.test.ts`, `foundationFoodCatalogue.test.ts`. No test covers the search sheet UI.
 
 ## Implementation references
 
-- Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx`, `components/cards/FoodSearchItemCard.tsx`.
+- Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx` (create and edit; the edit mapping is `utils/foodEditForm.ts`), `components/cards/FoodSearchItemCard.tsx`.
+- Names you use: `components/nutrition/NamesYouUseRow.tsx`, `NamesYouUseSheet.tsx`, `hooks/useFoodAliases.ts`, and `FoodAliasService` (`listFor`, `add`, `remove`; `remember` for review picks). The sheet is a child of the edit modal's nested-modal scope.
 - Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/ServingSizeSelector.tsx`.
 - The food library in Data management uses `getFoodsPaginated` to match stored names and the English and localized foundation catalogue before paging. See [Data management](data-management.md).
 - Data: `database/services/FoodService.ts` (`searchFoodsByTerms`, `createCustomFood`), `FoodAliasService.ts`, `CatalogueTranslationService.ts`, `FoodDensityBackfill.ts`.
@@ -155,6 +173,9 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
 - Intended: "Translate foods" never runs by itself. It renames only untouched rows and rows whose text matches a built-in copy; your own wording is kept.
 - Intended: a remembered pick (`food_aliases`) is keyed by the normalized ingredient name, exact match only. "Fried rice" is not "rice". Deleting a food soft-deletes its picks.
+- Intended: the 10-name limit applies to adding by hand only. A pick made in an estimate review always saves, so a food can hold more than 10 names; removing is always allowed. The original wording is kept in `display_name` (migration v46).
+- Intended: a name points to one thing. Replacing moves the same row to the new food or meal; there is no inline rename (remove, then add).
+- Observed: `DuplicateFoodMerge` repoints a merged copy's picks to the kept food without re-checking the 10-name limit.
 - Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only.
 - Intended: the dataset file is published on musclog.app (website deploy), so the download works only after that deploy.
 - Intended: a nutrient the Canadian Nutrient File does not publish is left blank, not 0.
@@ -164,5 +185,5 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Verification status
 
 - Source: inspected the search, create and portion modals, the food services and the carbs and badge utilities.
-- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the search UI has no automated test.
+- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the names section and the edit mode of the create-food form have DOM tests; the search UI has no automated test.
 - Runtime: not exercised.
