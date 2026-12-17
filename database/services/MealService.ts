@@ -17,6 +17,7 @@ import i18n from '@/lang/lang';
 import { type FoodDensityUpdate } from '@/utils/foodDensity';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
+import { copyMealImageFile, removeMealImageFile } from '@/utils/mealImageFiles';
 import {
   longestRecipeChain,
   MAX_RECIPE_DEPTH,
@@ -193,6 +194,23 @@ function reconcileRows<
   return operations;
 }
 
+async function copyMealImage(imageUrl: string | null | undefined): Promise<string | undefined> {
+  if (!imageUrl) {
+    return undefined;
+  }
+
+  if (!imageUrl.startsWith('file://')) {
+    return imageUrl;
+  }
+
+  try {
+    return copyMealImageFile(imageUrl);
+  } catch (error) {
+    handleError(error, 'MealService.duplicateMeal.copyImage', { showSnackbar: false });
+    return undefined;
+  }
+}
+
 export class MealService {
   static async getAllMeals(scope: 'active' | 'archived' = 'active'): Promise<Meal[]> {
     return withRepair(REPAIR_DESCRIPTORS.meals, async () => {
@@ -356,6 +374,7 @@ export class MealService {
           .fetch(),
       ]);
     const now = Date.now();
+    const copiedImageUrl = await copyMealImage(originalMeal.imageUrl);
 
     const newMeal = mealCollection.prepareCreate((meal) => {
       applyMealFields(
@@ -363,7 +382,7 @@ export class MealService {
         {
           name: newName || i18n.t('common.copyName', { name: originalMeal.name }),
           description: originalMeal.description ?? '',
-          imageUrl: originalMeal.imageUrl,
+          imageUrl: copiedImageUrl,
           isAiGenerated: false,
           isFavorite: Boolean(originalMeal.isFavorite),
           preparedWeightGrams: originalMeal.preparedWeightGrams,
@@ -438,15 +457,24 @@ export class MealService {
         })
       );
 
-    await database.write(async () => {
-      await database.batch(
-        newMeal,
-        ...newOwnedPortions,
-        ...newMealPortionLinks,
-        ...newMealFoods,
-        ...newSubrecipes
-      );
-    });
+    try {
+      await database.write(async () => {
+        await database.batch(
+          newMeal,
+          ...newOwnedPortions,
+          ...newMealPortionLinks,
+          ...newMealFoods,
+          ...newSubrecipes
+        );
+      });
+    } catch (error) {
+      if (copiedImageUrl && copiedImageUrl !== originalMeal.imageUrl) {
+        removeMealImageFile(copiedImageUrl);
+      }
+
+      throw error;
+    }
+
     return newMeal;
   }
 

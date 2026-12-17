@@ -11,6 +11,10 @@ import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import SavedForLaterGroup from '@/database/models/SavedForLaterGroup';
 import SavedForLaterItem from '@/database/models/SavedForLaterItem';
 import { fetchByIds } from '@/database/queryByIds';
+import {
+  exportLogsToHealthPlatform,
+  removeLogsFromHealthPlatform,
+} from '@/services/nutritionHealthExport';
 import { consumedDateTimeOnDay } from '@/utils/calendarDate';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -36,7 +40,7 @@ export class SavedForLaterService {
     percentage: number = 100,
     note?: string
   ): Promise<SavedForLaterGroup> {
-    return withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
+    const group = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       const encryptedNote = await encryptOptionalString(note);
 
       return await database.write(async () => {
@@ -110,6 +114,14 @@ export class SavedForLaterService {
         return group;
       });
     });
+
+    if (percentage >= 100) {
+      void removeLogsFromHealthPlatform(logs, 'SavedForLaterService.saveGroupForLater');
+    } else {
+      void exportLogsToHealthPlatform(logs, 'SavedForLaterService.saveGroupForLater');
+    }
+
+    return group;
   }
 
   static async getAllGroups(): Promise<SavedForLaterGroup[]> {
@@ -181,11 +193,11 @@ export class SavedForLaterService {
   ): Promise<void> {
     const consumed = consumedDateTimeOnDay(targetDate);
 
-    const tracked = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
+    const trackedLogs = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       return await database.write(async () => {
         const { group, items } = await this.fetchGroupWithItems(groupId);
         if (group.deletedAt != null) {
-          return false;
+          return null;
         }
 
         const foodIds = items.map((item) => item.foodId).filter((id): id is string => Boolean(id));
@@ -246,16 +258,17 @@ export class SavedForLaterService {
         );
 
         await database.batch(...logsPrepared, groupToDelete, ...itemsToDelete);
-        return true;
+        return logsPrepared;
       });
     });
 
-    if (!tracked) {
+    if (!trackedLogs) {
       return;
     }
 
     triggerWidgetUpdate();
     await invalidateMacroStreakCache();
+    void exportLogsToHealthPlatform(trackedLogs, 'SavedForLaterService.trackGroup');
   }
 
   static async deleteGroup(groupId: string): Promise<void> {

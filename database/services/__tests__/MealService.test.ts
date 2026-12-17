@@ -3,6 +3,7 @@ import { Q } from '@nozbe/watermelondb';
 import { database } from '@/database/database-instance';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
+import { copyMealImageFile, removeMealImageFile } from '@/utils/mealImageFiles';
 import i18n from '@/lang/lang';
 
 jest.mock('@nozbe/watermelondb', () => ({
@@ -33,6 +34,11 @@ jest.mock('@/database/database-instance', () => ({
 }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+
+jest.mock('@/utils/mealImageFiles', () => ({
+  copyMealImageFile: jest.fn((uri: string) => uri.replace('file://', 'file://copy-of-')),
+  removeMealImageFile: jest.fn(),
+}));
 
 jest.mock('@/constants/database', () => ({
   REPAIR_DESCRIPTORS: { meals: 'meals' },
@@ -627,7 +633,8 @@ describe('MealService', () => {
 
       expect(meals.created[0].name).toBe('Chicken bowl (Copy)');
       expect(meals.created[0].isFavorite).toBe(true);
-      expect(meals.created[0].imageUrl).toBe('file://meal.jpg');
+      expect(copyMealImageFile).toHaveBeenCalledWith('file://meal.jpg');
+      expect(meals.created[0].imageUrl).toBe('file://copy-of-meal.jpg');
       expect(meals.created[0].isArchived).toBe(false);
       expect(mealFoods.created).toHaveLength(1);
       expect(mealFoods.created[0]).toMatchObject({ mealId: copy.id, amount: 120 });
@@ -692,7 +699,7 @@ describe('MealService', () => {
 
       expect(meals.created[0]).toMatchObject({
         isFavorite: true,
-        imageUrl: 'file://bowl.png',
+        imageUrl: 'file://copy-of-bowl.png',
       });
       expect(foodPortions.created).toHaveLength(1);
       const clonedPortion = foodPortions.created[0];
@@ -750,6 +757,50 @@ describe('MealService', () => {
         servingGrams: 250,
         preparedWeightGrams: 500,
       });
+    });
+
+    it('gives the copy its own photo file so deleting one meal never breaks the other', async () => {
+      const original = stubMeal({ imageUrl: 'file://meals/original.jpg' }, []);
+      const { meals } = wire({ mealFind: original });
+
+      await MealService.duplicateMeal('meal-1');
+
+      expect(copyMealImageFile).toHaveBeenCalledWith('file://meals/original.jpg');
+      expect(meals.created[0].imageUrl).not.toBe('file://meals/original.jpg');
+      expect(removeMealImageFile).not.toHaveBeenCalled();
+    });
+
+    it('keeps a remote photo address as is, since there is no file to share', async () => {
+      const { meals } = wire({
+        mealFind: stubMeal({ imageUrl: 'https://example.com/bowl.jpg' }, []),
+      });
+
+      await MealService.duplicateMeal('meal-1');
+
+      expect(copyMealImageFile).not.toHaveBeenCalled();
+      expect(meals.created[0].imageUrl).toBe('https://example.com/bowl.jpg');
+    });
+
+    it('still duplicates the meal, without a photo, when the photo cannot be copied', async () => {
+      (copyMealImageFile as jest.Mock).mockImplementationOnce(() => {
+        throw new Error('file is gone');
+      });
+      const { meals } = wire({ mealFind: stubMeal({ imageUrl: 'file://meals/missing.jpg' }, []) });
+
+      await MealService.duplicateMeal('meal-1');
+
+      expect(meals.created[0].imageUrl).toBeUndefined();
+      expect(handleError).toHaveBeenCalled();
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the copied photo when the meal cannot be written', async () => {
+      (mockDatabase.batch as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+      wire({ mealFind: stubMeal({ imageUrl: 'file://meals/original.jpg' }, []) });
+
+      await expect(MealService.duplicateMeal('meal-1')).rejects.toThrow('disk full');
+
+      expect(removeMealImageFile).toHaveBeenCalledWith('file://copy-of-meals/original.jpg');
     });
 
     it('refuses to duplicate a soft-deleted meal', async () => {

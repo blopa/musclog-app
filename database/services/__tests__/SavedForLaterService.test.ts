@@ -7,6 +7,10 @@ import { decryptOptionalString } from '@/database/encryptionHelpers';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { fetchByIds } from '@/database/queryByIds';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
+import {
+  exportLogsToHealthPlatform,
+  removeLogsFromHealthPlatform,
+} from '@/services/nutritionHealthExport';
 import { utcDayKeyFromLocalDate, utcNormalizedDayKey } from '@/utils/calendarDate';
 import { widgetEvents } from '@/utils/widgetEvents';
 
@@ -29,6 +33,11 @@ jest.mock('@/database', () => ({
 }));
 
 jest.mock('@/database/queryByIds', () => ({ fetchByIds: jest.fn() }));
+
+jest.mock('@/services/nutritionHealthExport', () => ({
+  exportLogsToHealthPlatform: jest.fn(async () => undefined),
+  removeLogsFromHealthPlatform: jest.fn(async () => undefined),
+}));
 
 jest.mock('@/utils/widgetEvents', () => ({
   widgetEvents: { emitNutritionWidgetUpdate: jest.fn() },
@@ -202,6 +211,76 @@ describe('SavedForLaterService', () => {
 
       await promise;
       expect(writeOpened).toBe(true);
+    });
+  });
+
+  describe('Health platform mirroring', () => {
+    it('removes a fully saved log from the health platform', async () => {
+      const log = stubLog({ id: 'log-full', externalId: 'hc-1' });
+      wireDatabase({});
+
+      await SavedForLaterService.saveGroupForLater([log], 'All', 'lunch', Date.now(), 100);
+
+      expect(removeLogsFromHealthPlatform).toHaveBeenCalledWith(
+        [log],
+        'SavedForLaterService.saveGroupForLater'
+      );
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('re-exports a partially saved log at its reduced amount', async () => {
+      const log = stubLog({ id: 'log-part', amount: 200, externalId: 'hc-2' });
+      wireDatabase({});
+
+      await SavedForLaterService.saveGroupForLater([log], 'Half', 'lunch', Date.now(), 40);
+
+      expect(exportLogsToHealthPlatform).toHaveBeenCalledWith(
+        [log],
+        'SavedForLaterService.saveGroupForLater'
+      );
+      expect((log as any).amount).toBeCloseTo(120);
+      expect(removeLogsFromHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('exports the logs created when a saved group is tracked', async () => {
+      const map = wireDatabase({
+        saved_for_later_groups: makeCollection('g', { find: stubGroup() }),
+        saved_for_later_items: makeCollection('i', {
+          rows: [stubItem({ id: 'i1' }), stubItem({ id: 'i2' })],
+        }),
+      });
+
+      await SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'dinner');
+
+      expect(exportLogsToHealthPlatform).toHaveBeenCalledWith(
+        map.nutrition_logs.created,
+        'SavedForLaterService.trackGroup'
+      );
+      expect(map.nutrition_logs.created).toHaveLength(2);
+    });
+
+    it('exports nothing when the group was already tracked by a concurrent call', async () => {
+      wireDatabase({
+        saved_for_later_groups: makeCollection('g', {
+          find: stubGroup({ deletedAt: Date.now() }),
+        }),
+        saved_for_later_items: makeCollection('i', { rows: [stubItem()] }),
+      });
+
+      await SavedForLaterService.trackGroup('group-1', new Date(2026, 7, 1), 'dinner');
+
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
+    });
+
+    it('does not mirror anything when the write fails', async () => {
+      wireDatabase({});
+      (mockDatabase.write as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+
+      await expect(
+        SavedForLaterService.saveGroupForLater([stubLog()], 'x', 'lunch', Date.now())
+      ).rejects.toThrow('disk full');
+      expect(removeLogsFromHealthPlatform).not.toHaveBeenCalled();
+      expect(exportLogsToHealthPlatform).not.toHaveBeenCalled();
     });
   });
 
