@@ -550,7 +550,9 @@
       "identifyingPhoto_one": "Oglądamy zdjęcie {{index}} z {{count}}…",
       "identifyingPhoto_few": "Oglądamy zdjęcie {{index}} z {{count}}…",
       "identifyingPhoto_many": "Oglądamy zdjęcie {{index}} z {{count}}…",
-      "identifyingPhoto_other": "Oglądamy zdjęcie {{index}} z {{count}}…"
+      "identifyingPhoto_other": "Oglądamy zdjęcie {{index}} z {{count}}…",
+      "listing": "Wypisuję dania…",
+      "matching": "Przeglądam twoje zapisane posiłki i produkty…"
     },
     "aiLabelContext": {
       "title": "O tej etykiecie",
@@ -819,7 +821,11 @@
       "chooseFood": "Wybierz produkt",
       "perServing": "Ten produkt jest liczony na porcje i nie można go podać wagowo. Wybierz inny.",
       "noNutrition": "Ten produkt nie ma wartości odżywczych. Wybierz inny.",
-      "replaceFailed": "Nie udało się użyć tego produktu. Spróbuj ponownie."
+      "replaceFailed": "Nie udało się użyć tego produktu. Spróbuj ponownie.",
+      "yourMeal": "Twój posiłek",
+      "changeDish": "Zmień danie",
+      "mealUnusable": "Ten posiłek nie ma wagi, więc nie można go tutaj użyć.",
+      "amountOf": "Ilość: {{name}}"
     },
     "volume": {
       "unitPicker": "Jednostka",

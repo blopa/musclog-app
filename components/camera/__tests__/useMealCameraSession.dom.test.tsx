@@ -91,7 +91,7 @@ beforeEach(() => {
   mockFlow = 'quick';
   jest.mocked(findLiveIds).mockResolvedValue(new Set(['food-live']));
   jest.mocked(copyImageToDocumentDirectory).mockResolvedValue('file:///documents/food.jpg');
-  jest.mocked(logTrackedMeal).mockResolvedValue(undefined);
+  jest.mocked(logTrackedMeal).mockResolvedValue({ usedImage: true });
 });
 
 describe('the quick flow', () => {

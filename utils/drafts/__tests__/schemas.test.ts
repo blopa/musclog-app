@@ -1,4 +1,4 @@
-import { mealDraftSchema } from '@/utils/drafts/schemas';
+import { mealDraftSchema, mealEstimateDraftSchema } from '@/utils/drafts/schemas';
 
 const baseDraft = {
   mealName: 'Bowl',
@@ -118,6 +118,56 @@ describe('mealDraftSchema ingredients', () => {
     };
 
     expect(mealDraftSchema.safeParse(draft).success).toBe(false);
+  });
+});
+
+describe('mealEstimateDraftSchema ingredients', () => {
+  it('keeps the saved meal id and the dish tag on each ingredient through a parse', () => {
+    const draft = {
+      meal: {
+        name: 'Dinner',
+        type: 'Custom meal',
+        calories: 1230,
+        protein: 47,
+        carbs: 139,
+        fat: 42,
+        grams: 370,
+      },
+      ingredients: [
+        {
+          name: 'Pasta bowl',
+          kcal: 1100,
+          protein: 44,
+          carbs: 122,
+          fat: 36,
+          fiber: 20,
+          grams: 300,
+          mealId: 'meal-1',
+          item: { index: 0, name: 'Pasta bowl', said: false },
+        },
+        {
+          name: 'Sauce',
+          kcal: 100,
+          protein: 2,
+          carbs: 10,
+          fat: 5,
+          grams: 50,
+          item: { index: 1, name: 'Stew', said: true },
+        },
+      ],
+      changedRows: [0],
+      portionGrams: 370,
+    };
+
+    const parsed = mealEstimateDraftSchema.parse(draft);
+
+    expect(parsed.ingredients[0]).toMatchObject({
+      mealId: 'meal-1',
+      item: { index: 0, name: 'Pasta bowl', said: false },
+    });
+    expect(parsed.ingredients[1]).toMatchObject({ item: { index: 1, name: 'Stew', said: true } });
+    expect(parsed.ingredients[1]).not.toHaveProperty('mealId');
+    expect(parsed).toEqual(draft);
   });
 });
 

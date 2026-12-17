@@ -550,7 +550,9 @@
       "identifyingPhoto_one": "Смотрим на фото {{index}} из {{count}}…",
       "identifyingPhoto_few": "Смотрим на фото {{index}} из {{count}}…",
       "identifyingPhoto_many": "Смотрим на фото {{index}} из {{count}}…",
-      "identifyingPhoto_other": "Смотрим на фото {{index}} из {{count}}…"
+      "identifyingPhoto_other": "Смотрим на фото {{index}} из {{count}}…",
+      "listing": "Перечисляю блюда…",
+      "matching": "Сверяю с сохранёнными приёмами пищи и продуктами…"
     },
     "aiLabelContext": {
       "title": "Об этой этикетке",
@@ -819,7 +821,11 @@
       "chooseFood": "Выберите продукт",
       "perServing": "Этот продукт считается порциями, и его нельзя указать по весу. Выберите другой.",
       "noNutrition": "У этого продукта нет пищевой ценности. Выберите другой.",
-      "replaceFailed": "Не удалось использовать этот продукт. Попробуйте ещё раз."
+      "replaceFailed": "Не удалось использовать этот продукт. Попробуйте ещё раз.",
+      "yourMeal": "Ваш приём пищи",
+      "changeDish": "Заменить блюдо",
+      "mealUnusable": "У этого приёма пищи нет веса, поэтому его нельзя использовать здесь.",
+      "amountOf": "Количество: {{name}}"
     },
     "volume": {
       "unitPicker": "Единица",

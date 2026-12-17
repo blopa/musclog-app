@@ -550,7 +550,9 @@
       "observingPhotos_few": "Dando uma olhada cuidadosa nas suas {{count}} fotos…",
       "observingPhotos_many": "Dando uma olhada cuidadosa nas suas {{count}} fotos…",
       "identifyingPhoto_few": "Olhando a foto {{index}} de {{count}}…",
-      "identifyingPhoto_many": "Olhando a foto {{index}} de {{count}}…"
+      "identifyingPhoto_many": "Olhando a foto {{index}} de {{count}}…",
+      "listing": "Listando os pratos…",
+      "matching": "Procurando nas suas refeições e alimentos salvos…"
     },
     "aiLabelContext": {
       "title": "Sobre este rótulo",
@@ -819,7 +821,11 @@
       "chooseFood": "Escolha um alimento",
       "perServing": "Esse alimento é contado por porção e não aceita quantidade por peso. Escolha outro.",
       "noNutrition": "Esse alimento não tem valores nutricionais. Escolha outro.",
-      "replaceFailed": "Não foi possível usar esse alimento. Tente de novo."
+      "replaceFailed": "Não foi possível usar esse alimento. Tente de novo.",
+      "yourMeal": "Sua refeição",
+      "changeDish": "Trocar prato",
+      "mealUnusable": "Esta refeição não tem peso, então não pode ser usada aqui.",
+      "amountOf": "Quantidade de {{name}}"
     },
     "volume": {
       "unitPicker": "Unidade",

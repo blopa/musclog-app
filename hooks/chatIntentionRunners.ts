@@ -108,8 +108,12 @@ export async function runTrackMealIntention(
   formatEnergy: (kcal: number) => string,
   t: TFunction
 ): Promise<IntentionRun> {
-  const result = await trackMeal(aiConfig, text, base64Image, (progress) =>
-    onProgress(mealEstimateProgressLine(progress))
+  const result = await trackMeal(
+    aiConfig,
+    text,
+    base64Image,
+    (progress) => onProgress(mealEstimateProgressLine(progress)),
+    { matchSaved: true }
   );
   if (!result || result.meals.length === 0) {
     return { ok: false, failure: 'trackMeal' };

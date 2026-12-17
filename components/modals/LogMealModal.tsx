@@ -18,6 +18,7 @@ import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { dishGrams } from '@/utils/mealReviewDishes';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
@@ -25,6 +26,7 @@ import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
+import { type MealReviewDish, MealReviewDishList } from './MealReviewDishList';
 import { MealReviewFoodList, type MealReviewFoodSource } from './MealReviewFoodList';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
@@ -69,6 +71,7 @@ export type LogMealData = {
 };
 
 const SINGLE_FOOD_SOURCES = {
+  savedMeal: { labelKey: 'food.estimateReview.yourMeal' },
   yours: { labelKey: 'food.estimateReview.fromDatabase' },
   savedEstimate: { labelKey: 'food.estimateReview.savedEstimate' },
   estimate: { labelKey: 'food.estimateReview.newFood' },
@@ -117,11 +120,13 @@ export function LogMealModal({
   const {
     foods,
     items,
-    changingFood,
+    dishes,
+    changing,
     isReplacing,
     startChange,
     cancelChange,
     replace,
+    setGrams,
     rememberChanged,
   } = useMealReviewFoods({ ingredients, edit, onEdit: applyEdit, visible });
   const syncKeyDeps = [visible, initialDate, initialMealType];
@@ -147,13 +152,13 @@ export function LogMealModal({
   );
   const [isLogging, setIsLogging] = useState(false);
 
-  const referenceGrams = useMemo(() => Math.max(meal.grams ?? 100, 1), [meal.grams]);
+  const totals = useMemo(() => (foods.length > 0 ? trackedMealTotals(foods) : meal), [foods, meal]);
 
-  const portionGrams = edit.portionGrams ?? referenceGrams;
+  const referenceGrams = Math.max(totals.grams ?? 100, 1);
+  const hasDishCards = dishes.length > 1;
+  const portionGrams = hasDishCards ? referenceGrams : (edit.portionGrams ?? referenceGrams);
 
   const portionScale = portionGrams / referenceGrams;
-
-  const totals = useMemo(() => (foods.length > 0 ? trackedMealTotals(foods) : meal), [foods, meal]);
 
   const scaledMeal = {
     calories: totals.calories * portionScale,
@@ -173,11 +178,34 @@ export function LogMealModal({
   }));
 
   const singleFood = singleFoodOf(reviewFoods);
-  const heading = singleFood ? t('food.estimateReview.logFood') : t('meals.logMeal');
+  const heading =
+    singleFood && singleFood.source !== 'savedMeal'
+      ? t('food.estimateReview.logFood')
+      : t('meals.logMeal');
   let cardCategory = meal.type;
   if (singleFood) {
     cardCategory = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
   }
+
+  const dishCards: MealReviewDish[] = hasDishCards
+    ? dishes.map(({ positions, tag }) => {
+        const ingredients = positions.map((position) => reviewFoods[position]);
+        const [first] = ingredients;
+        const single = ingredients.length === 1;
+
+        return {
+          positions,
+          canChange: single || tag !== undefined,
+          ingredients,
+          name: single ? first.name : (tag?.name ?? meal.name),
+          grams: dishGrams(foods, positions),
+          kcal: ingredients.reduce((total, ingredient) => total + ingredient.kcal, 0),
+          source: single ? first.source : null,
+        };
+      })
+    : [];
+  const onlyDish = dishes.length === 1 ? dishes[0] : undefined;
+  const canChangeDish = !singleFood && onlyDish?.tag !== undefined;
 
   const handlePortionGramsChange = useCallback(
     (g: number) => applyEdit({ portionGrams: clampPortionGrams(g) }),
@@ -193,7 +221,7 @@ export function LogMealModal({
         date: selectedDate,
         time: selectedTime,
         mealType: selectedMealType,
-        portionGrams: clampPortionGrams(portionGrams),
+        portionGrams: hasDishCards ? portionGrams : clampPortionGrams(portionGrams),
         ingredients: foods,
       });
       await rememberChanged();
@@ -205,6 +233,7 @@ export function LogMealModal({
     }
   }, [
     foods,
+    hasDishCards,
     onClose,
     onLogMeal,
     portionGrams,
@@ -265,20 +294,42 @@ export function LogMealModal({
             align="center"
             icon={Repeat}
             disabled={isLogging || isReplacing}
-            onPress={() => startChange(0)}
+            onPress={() => startChange([0])}
           />
         ) : null}
 
-        {reviewFoods.length > 1 ? (
+        {canChangeDish ? (
+          <TextButton
+            label={t('food.estimateReview.changeDish')}
+            align="center"
+            icon={Repeat}
+            disabled={isLogging || isReplacing}
+            onPress={() => startChange(onlyDish.positions)}
+          />
+        ) : null}
+
+        {hasDishCards ? (
+          <MealReviewDishList
+            dishes={dishCards}
+            intuitiveMode={intuitiveEatingMode}
+            disabled={isLogging || isReplacing}
+            onChange={startChange}
+            onGrams={setGrams}
+          />
+        ) : null}
+
+        {!hasDishCards && reviewFoods.length > 1 ? (
           <MealReviewFoodList
             foods={reviewFoods}
             intuitiveMode={intuitiveEatingMode}
             disabled={isLogging || isReplacing}
-            onChange={startChange}
+            onChange={(index) => startChange([index])}
           />
         ) : null}
 
-        <ServingSizeSelector value={portionGrams} onChange={handlePortionGramsChange} />
+        {hasDishCards ? null : (
+          <ServingSizeSelector value={portionGrams} onChange={handlePortionGramsChange} />
+        )}
 
         <DatePickerInput
           selectedDate={selectedDate}
@@ -332,13 +383,14 @@ export function LogMealModal({
         title={t('timePicker.selectTime')}
         onTimeSelect={setSelectedTime}
       />
-      {changingFood ? (
+      {changing ? (
         <FoodSearchModal
           visible
           onClose={cancelChange}
-          initialQuery={changingFood.name}
+          initialQuery={changing.name}
           mealType={selectedMealType}
-          onFoodPicked={(picked) => void replace(picked)}
+          onFoodPicked={(food) => void replace({ food })}
+          onMealPicked={changing.isWholeDish ? (meal) => void replace({ meal }) : undefined}
         />
       ) : null}
     </FullScreenModal>

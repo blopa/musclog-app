@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 
@@ -14,16 +14,23 @@ jest.mock('@/hooks/useTheme', () => {
   const anyValue: unknown = new Proxy(function () {}, {
     get: (_target, key) => (key === Symbol.toPrimitive ? () => 0 : anyValue),
   });
-  return { useTheme: () => anyValue };
+  return { useTheme: () => anyValue, useThemeIdOrNull: () => null };
 });
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ foodSearchSource: 'local', intuitiveEatingMode: false, units: 'metric' }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
-  useEnergyUnit: () => ({ formatEnergyWithUnit: (v: number) => `${v}` }),
+  useEnergyUnit: () => ({
+    formatEnergyWithUnit: (v: number) => `${v}`,
+    toDisplay: (v: number) => v,
+    unitLabel: 'kcal',
+  }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ formatNumber: (v: number) => `${v}` }),
+  useFormatAppNumber: () => ({
+    formatNumber: (v: number) => `${v}`,
+    formatRoundedDecimal: (v: number) => `${v}`,
+  }),
 }));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
 const mockYesterday = {
@@ -84,7 +91,7 @@ jest.mock('@/hooks/useFavoriteFoods', () => ({
   useFavoriteFoods: () => mockFavorites,
 }));
 const mockMeals = {
-  meals: [],
+  meals: [] as { id: string; name: string }[],
   isLoading: false,
   isLoadingMore: false,
   hasMore: false,
@@ -110,7 +117,16 @@ jest.mock('@/components/cards/SameAsYesterdayCard', () => ({
 }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
-  FoodMealTrackingDetailsModal: () => null,
+  FoodMealTrackingDetailsModal: ({ visible }: { visible: boolean }) =>
+    visible ? <div>MEAL_OR_FOOD_DETAILS</div> : null,
+}));
+jest.mock('@/database/services/mealResolution', () => ({
+  withMealTotals: jest.fn(async (meals: { id: string }[]) =>
+    meals.map((meal) => ({
+      meal,
+      totals: { calories: 550, protein: 20, carbs: 60, fat: 22, fiber: 3, grams: 250 },
+    }))
+  ),
 }));
 jest.mock('@/components/modals/RecentNutritionHistoryModal', () => ({
   RecentNutritionHistoryModal: () => null,
@@ -152,5 +168,27 @@ describe('FoodSearchModal pick mode', () => {
     expect(screen.getByText('foodSearch.createFood')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'food.meals.addFoodTo' })).toBeTruthy();
     expect(screen.getByText(/foodSearch\.filters\.meals/)).toBeTruthy();
+  });
+
+  it('shows the saved meals with onMealPicked and hands a picked meal to it, opening no details', async () => {
+    const meal = { id: 'meal-1', name: 'Pizza night' };
+    mockMeals.meals = [meal] as typeof mockMeals.meals;
+    const onMealPicked = jest.fn();
+
+    render(
+      <FoodSearchModal
+        {...baseProps}
+        initialTab="meals"
+        onFoodPicked={jest.fn()}
+        onMealPicked={onMealPicked}
+      />
+    );
+
+    expect(await screen.findByText('Pizza night')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('common.a11y.add'));
+
+    expect(onMealPicked).toHaveBeenCalledWith(meal);
+    expect(screen.queryByText('MEAL_OR_FOOD_DETAILS')).toBeNull();
+    mockMeals.meals = [];
   });
 });

@@ -7,7 +7,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useTheme } from '@/hooks/useTheme';
 
-export type MealReviewFoodSource = 'yours' | 'savedEstimate' | 'estimate';
+export type MealReviewFoodSource = 'savedMeal' | 'yours' | 'savedEstimate' | 'estimate';
 
 export type MealReviewFood = {
   name: string;
@@ -23,11 +23,63 @@ type MealReviewFoodListProps = {
   disabled: boolean;
 };
 
-const SOURCE_LABELS = {
+export const SOURCE_LABELS = {
+  savedMeal: { labelKey: 'food.estimateReview.yourMeal' },
   yours: { labelKey: 'food.estimateReview.yourFood' },
   savedEstimate: { labelKey: 'food.estimateReview.savedEstimate' },
   estimate: { labelKey: 'food.estimateReview.estimate' },
 } as const;
+
+export function useReviewDetails() {
+  const { t } = useTranslation();
+
+  return (details: readonly string[]) =>
+    details.reduce(
+      (first, second) => (first ? t('common.joinDot', { first, second }) : second),
+      ''
+    );
+}
+
+type MealReviewFoodRowProps = {
+  food: MealReviewFood;
+  onChange: () => void;
+  intuitiveMode: boolean;
+  disabled: boolean;
+};
+
+export function MealReviewFoodRow({
+  food,
+  onChange,
+  intuitiveMode,
+  disabled,
+}: MealReviewFoodRowProps) {
+  const { t } = useTranslation();
+  const { formatMass } = useFoodMass();
+  const { formatEnergyWithUnit } = useEnergyUnit();
+  const joinDetails = useReviewDetails();
+  const details = [
+    formatMass(food.grams),
+    ...(intuitiveMode ? [] : [formatEnergyWithUnit(food.kcal)]),
+    ...(food.source ? [t(SOURCE_LABELS[food.source].labelKey)] : []),
+  ];
+
+  return (
+    <View className="flex-row flex-wrap items-center gap-x-3">
+      <View className="min-w-0 grow basis-[160px]">
+        <Text className="text-sm font-semibold text-text-primary">{food.name}</Text>
+        <Text className="text-xs text-text-secondary">{joinDetails(details)}</Text>
+      </View>
+      <View className="ml-auto shrink-0">
+        <TextButton
+          label={t('food.estimateReview.change')}
+          accessibilityLabel={t('food.estimateReview.changeFood', { name: food.name })}
+          disabled={disabled}
+          onPress={onChange}
+        />
+      </View>
+    </View>
+  );
+}
 
 export function MealReviewFoodList({
   foods,
@@ -37,8 +89,6 @@ export function MealReviewFoodList({
 }: MealReviewFoodListProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { formatMass } = useFoodMass();
-  const { formatEnergyWithUnit } = useEnergyUnit();
 
   return (
     <View>
@@ -46,41 +96,20 @@ export function MealReviewFoodList({
         {t('food.quickTrackMeal.ingredients')}
       </Text>
       <View className="gap-2">
-        {foods.map((food, index) => {
-          const details = [
-            formatMass(food.grams),
-            ...(intuitiveMode ? [] : [formatEnergyWithUnit(food.kcal)]),
-            ...(food.source ? [t(SOURCE_LABELS[food.source].labelKey)] : []),
-          ];
-
-          return (
-            <SkinBox
-              nested
-              key={`${food.name}-${index}`}
-              className="rounded-control bg-bg-tint px-3 py-2"
-            >
-              <View className="flex-row flex-wrap items-center gap-x-3">
-                <View className="min-w-0 grow basis-[160px]">
-                  <Text className="text-sm font-semibold text-text-primary">{food.name}</Text>
-                  <Text className="text-xs text-text-secondary">
-                    {details.reduce(
-                      (first, second) => (first ? t('common.joinDot', { first, second }) : second),
-                      ''
-                    )}
-                  </Text>
-                </View>
-                <View className="ml-auto shrink-0">
-                  <TextButton
-                    label={t('food.estimateReview.change')}
-                    accessibilityLabel={t('food.estimateReview.changeFood', { name: food.name })}
-                    disabled={disabled}
-                    onPress={() => onChange(index)}
-                  />
-                </View>
-              </View>
-            </SkinBox>
-          );
-        })}
+        {foods.map((food, index) => (
+          <SkinBox
+            nested
+            key={`${food.name}-${index}`}
+            className="rounded-control bg-bg-tint px-3 py-2"
+          >
+            <MealReviewFoodRow
+              food={food}
+              intuitiveMode={intuitiveMode}
+              disabled={disabled}
+              onChange={() => onChange(index)}
+            />
+          </SkinBox>
+        ))}
       </View>
     </View>
   );

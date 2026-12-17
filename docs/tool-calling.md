@@ -26,7 +26,7 @@ Hold the centre button, speak, and the app turns the transcript into one command
 | ----------------- | -------- | ----------------------------------------------------------------------------- |
 | `copy_meal`       | prefill  | Opens the copy review for food already logged on an earlier day               |
 | `search_food`     | prefill  | Opens food search with the food name filled in                                |
-| `log_meal`        | prefill  | Opens a meal estimate for several foods, then the meal review                 |
+| `log_meal`        | prefill  | Estimates a meal, reusing saved meals and foods, then the meal review         |
 | `log_weight`      | confirm  | Opens a sheet to confirm a weigh-in (past days only)                          |
 | `log_body_fat`    | confirm  | Opens a sheet to confirm a body-fat percentage (past days only)               |
 | `log_measurement` | confirm  | Opens a sheet with each body measurement read from the words (past days only) |
@@ -127,7 +127,7 @@ The chat chips and the pending intentions (`CHAT_INTENTIONS` in `constants/chat.
 | --------------------------------------- | -------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Create workout (`GENERATE_MY_WORKOUTS`) | `generateWorkoutPlan`, then `processWorkoutPlanResponse` | A plan card listing the workouts created | The plan and its workouts (`WorkoutTemplateService.createPlanWithTemplates`) **when generated, before any tap** |
 | Meal plan (`GENERATE_MEAL_PLAN`)        | `generateMealPlan`, then `processMealPlanResponse`       | A meal-plan card                         | The meals of the plan **when generated, before any tap**                                                        |
-| Track meal (`TRACK_MEAL`)               | `trackMeal` (may include a photo)                        | A card with the estimated meals          | Nothing until the person taps to log it (`markMealAsTracked` → `logTrackedMeal`)                                |
+| Track meal (`TRACK_MEAL`)               | `trackMeal`, saved meals and foods first (+ photo)       | A card with the estimated meals          | Nothing until the person taps to log it (`markMealAsTracked` → `logTrackedMeal`)                                |
 | Analyse progress (`ANALYZE_PROGRESS`)   | Streamed reply over the last seven days                  | Text                                     | The reply, its summary and any memory                                                                           |
 | Nutrition check (`NUTRITION_CHECK`)     | Streamed reply over the last seven days                  | Text                                     | The reply, its summary and any memory                                                                           |
 
@@ -136,6 +136,7 @@ The plan intentions write on generation, so a plan the person does not keep stil
 ### Where the code lives
 
 - `utils/coachAI.ts` (`CoachResponse`, the chat schema, `requestStructured`), `utils/coachFeatures.ts` (insights, critique, plans), `utils/coachMealEstimate.ts` (`trackMeal`).
+- `utils/coachMealItems.ts`: the dish list (`listMealItems`) and saved-item match (`matchSavedItems`) requests that run before a meal estimate, both structured replies (`docs/THINKING_LEVELS.md` → Saved meals and foods first).
 - `hooks/chatIntentionRunners.ts` (`runMealPlanIntention`, `runWorkoutPlanIntention`, `runTrackMealIntention`), `hooks/useChatMessages.ts` (`sendMessage`, `markMealAsTracked`), `services/coachReplyStream.ts`, `services/trackedMealLogging.ts`.
 
 ## Plumbing that exists but is not used

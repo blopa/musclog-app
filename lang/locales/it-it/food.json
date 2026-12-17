@@ -550,7 +550,9 @@
       "observingPhotos_few": "Guardo con attenzione le tue {{count}} foto…",
       "observingPhotos_many": "Guardo con attenzione le tue {{count}} foto…",
       "identifyingPhoto_few": "Guardo la foto {{index}} di {{count}}…",
-      "identifyingPhoto_many": "Guardo la foto {{index}} di {{count}}…"
+      "identifyingPhoto_many": "Guardo la foto {{index}} di {{count}}…",
+      "listing": "Elenco dei piatti…",
+      "matching": "Cerco tra i pasti e gli alimenti salvati…"
     },
     "aiLabelContext": {
       "title": "Informazioni sull’etichetta",
@@ -819,7 +821,11 @@
       "chooseFood": "Scegli un alimento",
       "perServing": "Questo alimento è contato a porzioni e non può essere inserito a peso. Scegline un altro.",
       "noNutrition": "Questo alimento non ha valori nutrizionali. Scegline un altro.",
-      "replaceFailed": "Impossibile usare questo alimento. Riprova."
+      "replaceFailed": "Impossibile usare questo alimento. Riprova.",
+      "yourMeal": "Tuo pasto",
+      "changeDish": "Cambia piatto",
+      "mealUnusable": "Questo pasto non ha un peso, quindi non può essere usato qui.",
+      "amountOf": "Quantità di {{name}}"
     },
     "volume": {
       "unitPicker": "Unità",

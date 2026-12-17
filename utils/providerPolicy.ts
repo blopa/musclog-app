@@ -19,6 +19,7 @@ export type ChatPenalties = { frequency_penalty: number; presence_penalty: numbe
 export type ProviderPolicy = {
   contextChars?: number;
   omitsFoundationFoods?: boolean;
+  skipsSavedItemRequests?: boolean;
   requestHeaders?: (config: CoachAIConfig) => Record<string, string>;
   assertUsable?: (config: CoachAIConfig) => void;
   classifyFailure?: (
@@ -133,6 +134,7 @@ const SMALL_MODEL_POLICY: ProviderPolicy = {
 
 const ON_DEVICE_CAPABILITIES: ProviderPolicy = {
   omitsFoundationFoods: true,
+  skipsSavedItemRequests: true,
   skipsMealFirstLook: true,
   estimatesFoodsFromLabels: true,
   structuredFailureIsNoAnswer: true,

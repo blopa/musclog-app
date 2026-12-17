@@ -36,6 +36,10 @@
     "minDaysWithNutrition": 7,
     "minWeightEntries": 2
   },
+  "savedItems": {
+    "maxItems": 10,
+    "maxCandidates": 100
+  },
   "mealGeneration": {
     "minDescriptionLength": 10
   },

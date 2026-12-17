@@ -10,6 +10,7 @@ import Food from '@/database/models/Food';
 import type FoodAlias from '@/database/models/FoodAlias';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { FoodService } from '@/database/services/FoodService';
+import { MealService } from '@/database/services/MealService';
 
 const food = (name: string, nutritionBasis?: 'per_serving') =>
   database.write(() =>
@@ -137,6 +138,75 @@ describe('FoodAliasService', () => {
     await expect(FoodAliasService.findFoodIds(['brown rice'])).resolves.toEqual(
       new Map([['brown rice', rice.id]])
     );
+  });
+
+  describe('saved meal picks', () => {
+    const savedMeal = async (name: string) => {
+      const rice = await food(`${name} rice`);
+
+      return MealService.createMealFromFoods(name, [{ foodId: rice.id, amount: 100 }]);
+    };
+
+    const liveAliases = () =>
+      database
+        .get<FoodAlias>('food_aliases')
+        .query(Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+
+    it('returns a remembered meal as a meal pick, and leaves it out of the food ids', async () => {
+      const pizza = await savedMeal('Pizza night');
+
+      await FoodAliasService.remember([{ name: 'pizza', mealId: pizza.id }]);
+
+      await expect(FoodAliasService.findPicks(['pizza'])).resolves.toEqual(
+        new Map([['pizza', { kind: 'meal', id: pizza.id }]])
+      );
+      await expect(FoodAliasService.findFoodIds(['pizza'])).resolves.toEqual(new Map());
+    });
+
+    it('replaces a meal pick with a later food pick for the same name, keeping one live row', async () => {
+      const pizza = await savedMeal('Pizza week');
+      const slice = await food('Pizza slice');
+
+      await FoodAliasService.remember([{ name: 'pizza', mealId: pizza.id }]);
+      await FoodAliasService.remember([{ name: 'Pizza', foodId: slice.id }]);
+
+      await expect(FoodAliasService.findPicks(['pizza'])).resolves.toEqual(
+        new Map([['pizza', { kind: 'food', id: slice.id }]])
+      );
+      expect(await liveAliases()).toHaveLength(1);
+    });
+
+    it('forgets the picks of a meal when the meal is deleted', async () => {
+      const pizza = await savedMeal('Pizza gone');
+      await FoodAliasService.remember([{ name: 'pizza gone', mealId: pizza.id }]);
+
+      await MealService.deleteMeal(pizza.id);
+
+      await expect(FoodAliasService.findPicks(['pizza gone'])).resolves.toEqual(new Map());
+      expect(await liveAliases()).toHaveLength(0);
+    });
+
+    it('does not return the pick of an archived meal', async () => {
+      const pizza = await savedMeal('Pizza archived');
+      await FoodAliasService.remember([{ name: 'pizza archived', mealId: pizza.id }]);
+      await pizza.archive();
+
+      await expect(FoodAliasService.findPicks(['pizza archived'])).resolves.toEqual(new Map());
+    });
+
+    it('carries a remembered meal pick through a backup round trip', async () => {
+      const pizza = await savedMeal('Pizza backup');
+      await FoodAliasService.remember([{ name: 'pizza backup', mealId: pizza.id }]);
+      const dump = await dumpDatabase();
+
+      await database.write(() => database.unsafeResetDatabase());
+      await restoreDatabase(dump);
+
+      await expect(FoodAliasService.findPicks(['pizza backup'])).resolves.toEqual(
+        new Map([['pizza backup', { kind: 'meal', id: pizza.id }]])
+      );
+    });
   });
 
   it('restores an older backup that has no food alias table', async () => {

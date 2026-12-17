@@ -43,7 +43,27 @@ const LONG_DICTATION =
   'squat at the same weight until all five sets feel easy, buy more oats and Greek yogurt, and ' +
   'ask the coach whether I should eat more on training days than on rest days';
 
-const MEAL_SENTENCE = 'I had two scrambled eggs and a slice of buttered sourdough for breakfast';
+const MEAL_SENTENCE =
+  'I had two scrambled eggs on buttered sourdough and my oatmeal and berries for breakfast';
+// The second dish is one of the demo data's saved meals.
+const MEAL_ITEMS = {
+  items: [
+    {
+      name: 'Eggs on sourdough',
+      englishName: 'Eggs on sourdough',
+      phrase: 'two scrambled eggs on buttered sourdough',
+      grams: null,
+      mealType: 'breakfast',
+    },
+    {
+      name: 'Oatmeal & Berries',
+      englishName: 'Oatmeal and berries',
+      phrase: 'my oatmeal and berries',
+      grams: null,
+      mealType: 'breakfast',
+    },
+  ],
+};
 const MEAL_RECIPE = {
   meals: [
     {
@@ -349,6 +369,8 @@ test.describe('Voice command screenshots', () => {
 
     await openHome();
     ai.reply('voice_command', command('log_meal', { meal: 'breakfast' }));
+    ai.reply('listMealItems', MEAL_ITEMS);
+    ai.reply('matchSavedItems', { matches: [{ item: 1, ref: 0 }] });
     const answerRecipe = ai.hold('extractRecipe');
     const answerMacros = ai.hold('estimateMissingIngredients');
     await speak(MEAL_SENTENCE);

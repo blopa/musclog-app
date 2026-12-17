@@ -155,8 +155,9 @@ export function storedMealCarbs(ingredient: {
   carbs: number;
   fiber?: number;
   foodId?: string;
+  mealId?: string;
 }): number {
-  return ingredient.foodId
+  return ingredient.foodId || ingredient.mealId
     ? ingredient.carbs
     : totalCarbsForFoodSource('ai', { carbs: ingredient.carbs, fiber: ingredient.fiber ?? 0 });
 }

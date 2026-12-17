@@ -550,7 +550,9 @@
       "observingPhotos_few": "Premier examen attentif de vos {{count}} photos…",
       "observingPhotos_many": "Premier examen attentif de vos {{count}} photos…",
       "identifyingPhoto_few": "Analyse de la photo {{index}} sur {{count}}…",
-      "identifyingPhoto_many": "Analyse de la photo {{index}} sur {{count}}…"
+      "identifyingPhoto_many": "Analyse de la photo {{index}} sur {{count}}…",
+      "listing": "Recensement des plats…",
+      "matching": "Recherche parmi tes repas et aliments enregistrés…"
     },
     "aiLabelContext": {
       "title": "À propos de cette étiquette",
@@ -819,7 +821,11 @@
       "chooseFood": "Choisis un aliment",
       "perServing": "Cet aliment est compté par portion et ne peut pas être saisi au poids. Choisis-en un autre.",
       "noNutrition": "Cet aliment n'a pas de valeurs nutritionnelles. Choisis-en un autre.",
-      "replaceFailed": "Impossible d'utiliser cet aliment. Réessaie."
+      "replaceFailed": "Impossible d'utiliser cet aliment. Réessaie.",
+      "yourMeal": "Ton repas",
+      "changeDish": "Changer de plat",
+      "mealUnusable": "Ce repas n'a pas de poids, il ne peut donc pas être utilisé ici.",
+      "amountOf": "Quantité de {{name}}"
     },
     "volume": {
       "unitPicker": "Unité",

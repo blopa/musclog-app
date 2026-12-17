@@ -550,7 +550,9 @@
       "observingPhotos_few": "Taking a careful first look at your {{count}} photos…",
       "observingPhotos_many": "Taking a careful first look at your {{count}} photos…",
       "identifyingPhoto_few": "Looking at photo {{index}} of {{count}}…",
-      "identifyingPhoto_many": "Looking at photo {{index}} of {{count}}…"
+      "identifyingPhoto_many": "Looking at photo {{index}} of {{count}}…",
+      "listing": "Listing the dishes…",
+      "matching": "Looking through your saved meals and foods…"
     },
     "aiLabelContext": {
       "title": "About this label",
@@ -819,7 +821,11 @@
       "chooseFood": "Choose a food",
       "perServing": "That food is counted per serving, so it can't take an amount by weight. Pick another.",
       "noNutrition": "That food has no nutrition values. Pick another.",
-      "replaceFailed": "Couldn't use that food. Try again."
+      "replaceFailed": "Couldn't use that food. Try again.",
+      "yourMeal": "Your meal",
+      "changeDish": "Change dish",
+      "mealUnusable": "This meal has no weight, so it can't be used here.",
+      "amountOf": "Amount of {{name}}"
     },
     "volume": {
       "unitPicker": "Unit",

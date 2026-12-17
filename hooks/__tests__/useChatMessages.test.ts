@@ -524,7 +524,8 @@ describe('useChatMessages with the reply service', () => {
         expect.anything(),
         'Lunch',
         'base64-photo',
-        expect.any(Function)
+        expect.any(Function),
+        { matchSaved: true }
       );
       expect(mockSaveMessage).not.toHaveBeenCalled();
       expect(result.current.messages).toHaveLength(0);

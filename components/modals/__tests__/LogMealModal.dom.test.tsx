@@ -18,8 +18,18 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/database/queryByIds', () => ({
+  fetchByIds: jest.fn(async () => []),
+  fetchMapByIds: jest.fn(async () => new Map()),
+}));
 jest.mock('@/hooks/useFoodMass', () => ({
-  useFoodMass: () => ({ formatMass: (grams: number) => `${grams}g` }),
+  useFoodMass: () => ({
+    formatMass: (grams: number) => `${grams}g`,
+    toDisplay: (grams: number) => grams,
+    fromDisplay: (value: number) => value,
+    unitLabel: 'g',
+    fractionDigits: 0,
+  }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
@@ -28,17 +38,28 @@ jest.mock('@/components/modals/FoodSearchModal', () => ({
   FoodSearchModal: ({
     initialQuery,
     onFoodPicked,
+    onMealPicked,
   }: {
     initialQuery: string;
     onFoodPicked: (food: unknown) => void;
+    onMealPicked?: (meal: unknown) => void;
   }) => (
     <div>
       <span>search:{initialQuery}</span>
       <button onClick={() => onFoodPicked({ id: 'p1', name: 'Picked', source: 'local' })}>
         pick
       </button>
+      {onMealPicked ? (
+        <button onClick={() => onMealPicked({ id: 'm9', name: 'Pizza night' })}>pickMeal</button>
+      ) : (
+        <span>no-meals</span>
+      )}
     </div>
   ),
+}));
+const mockSavedRow = jest.fn();
+jest.mock('@/services/savedItemMatch', () => ({
+  savedRow: (...args: unknown[]) => mockSavedRow(...args),
 }));
 jest.mock('@/components/theme/TextButton', () => ({
   TextButton: ({
@@ -60,6 +81,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, values?: { first: string; second: string }) =>
       key === 'common.joinDot' && values ? `${values.first} · ${values.second}` : key,
+    i18n: { resolvedLanguage: 'en-US', language: 'en-US' },
   }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -122,7 +144,9 @@ jest.mock('@/components/theme/Button', () => ({
   ),
 }));
 jest.mock('@/components/ServingSizeSelector', () => ({
-  ServingSizeSelector: () => null,
+  ServingSizeSelector: ({ value }: { value: number }) => (
+    <span data-testid="serving-size">{value}</span>
+  ),
 }));
 jest.mock('@/components/FilterTabs', () => ({
   FilterTabs: () => null,
@@ -302,7 +326,7 @@ describe('LogMealModal', () => {
     await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
     expect(onLogMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        portionGrams: 92,
+        portionGrams: 232,
         ingredients: [
           rice,
           { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40, foodId: 'p1' },
@@ -463,6 +487,133 @@ describe('LogMealModal', () => {
           showSnackbar: false,
         })
       );
+    });
+  });
+
+  describe('dishes and saved meals', () => {
+    const pizza = {
+      name: 'Pizza',
+      kcal: 300,
+      protein: 12,
+      carbs: 36,
+      fat: 12,
+      grams: 200,
+      item: { index: 0, name: 'Pizza', said: false },
+    };
+    const salad = {
+      name: 'Salad',
+      kcal: 50,
+      protein: 2,
+      carbs: 6,
+      fat: 1,
+      grams: 100,
+      item: { index: 1, name: 'Salad', said: false },
+    };
+    const cheese = {
+      name: 'Cheese',
+      kcal: 100,
+      protein: 7,
+      carbs: 1,
+      fat: 8,
+      grams: 50,
+      item: { index: 0, name: 'Pizza', said: false },
+    };
+
+    const amountInputs = () => screen.getAllByLabelText('food.estimateReview.amountOf');
+    const changeButtons = () =>
+      screen.getAllByRole('button', { name: 'food.estimateReview.change' });
+    const log = () => fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    it('gives each dish its own amount and change button, and no serving size selector', () => {
+      renderModal([pizza, salad]);
+
+      expect(amountInputs()).toHaveLength(2);
+      expect(changeButtons()).toHaveLength(2);
+      expect(screen.queryByTestId('serving-size')).toBeNull();
+    });
+
+    it('logs a dish scaled to the grams typed for it, with the total as the portion', async () => {
+      const onLogMeal = jest.fn();
+      renderModal([pizza, salad], onLogMeal);
+
+      fireEvent.change(amountInputs()[0], { target: { value: '100' } });
+      log();
+
+      await waitFor(() =>
+        expect(onLogMeal).toHaveBeenCalledWith(
+          expect.objectContaining({
+            portionGrams: 200,
+            ingredients: [
+              expect.objectContaining({ name: 'Pizza', grams: 100, kcal: 150, protein: 6 }),
+              salad,
+            ],
+          })
+        )
+      );
+    });
+
+    it('shows a single saved meal as your meal and logs it as a meal', () => {
+      renderModal([
+        {
+          name: 'Pizza night',
+          kcal: 600,
+          protein: 24,
+          carbs: 70,
+          fat: 24,
+          grams: 400,
+          mealId: 'm1',
+        },
+      ]);
+
+      expect(screen.getByText('food.estimateReview.yourMeal')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'meals.logMeal' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'food.estimateReview.logFood' })).toBeNull();
+    });
+
+    it('offers saved meals for a whole dish, replaces its rows with the meal picked and remembers it', async () => {
+      mockSavedRow.mockResolvedValue({
+        name: 'Pizza night',
+        kcal: 550,
+        protein: 20,
+        carbs: 60,
+        fat: 22,
+        fiber: 3,
+        grams: 250,
+        mealId: 'm9',
+        item: { index: 0, name: 'Pizza', said: false },
+      });
+      const onLogMeal = jest.fn();
+      renderModal([pizza, cheese, salad], onLogMeal);
+
+      fireEvent.click(changeButtons()[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'pickMeal' }));
+
+      await waitFor(() => expect(screen.getByText('Pizza night')).toBeTruthy());
+      expect(mockSavedRow).toHaveBeenCalledWith({ kind: 'meal', id: 'm9' }, undefined, {
+        index: 0,
+        name: 'Pizza',
+        said: false,
+      });
+
+      log();
+
+      await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+      expect(onLogMeal.mock.calls[0][0].ingredients).toEqual([
+        expect.objectContaining({ mealId: 'm9', name: 'Pizza night' }),
+        salad,
+      ]);
+      await waitFor(() =>
+        expect(mockRemember).toHaveBeenCalledWith([{ name: 'Pizza', mealId: 'm9' }])
+      );
+    });
+
+    it('offers no saved meals for one food of a dish', () => {
+      renderModal([pizza, cheese, salad]);
+
+      fireEvent.click(changeButtons()[1]);
+
+      expect(screen.getByText('no-meals')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'pickMeal' })).toBeNull();
     });
   });
 });

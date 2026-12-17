@@ -550,7 +550,9 @@
       "observingPhotos_few": "Je {{count}} foto's zorgvuldig bekijken…",
       "observingPhotos_many": "Je {{count}} foto's zorgvuldig bekijken…",
       "identifyingPhoto_few": "Foto {{index}} van {{count}} bekijken…",
-      "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…"
+      "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…",
+      "listing": "Gerechten worden opgesomd…",
+      "matching": "Je opgeslagen maaltijden en items worden doorzocht…"
     },
     "aiLabelContext": {
       "title": "Over dit etiket",
@@ -819,7 +821,11 @@
       "chooseFood": "Kies een item",
       "perServing": "Dit item wordt per portie geteld en kan niet op gewicht worden ingevoerd. Kies een ander.",
       "noNutrition": "Dit item heeft geen voedingswaarden. Kies een ander.",
-      "replaceFailed": "Dit item kon niet worden gebruikt. Probeer het opnieuw."
+      "replaceFailed": "Dit item kon niet worden gebruikt. Probeer het opnieuw.",
+      "yourMeal": "Jouw maaltijd",
+      "changeDish": "Gerecht wijzigen",
+      "mealUnusable": "Deze maaltijd heeft geen gewicht, dus die kan hier niet worden gebruikt.",
+      "amountOf": "Hoeveelheid van {{name}}"
     },
     "volume": {
       "unitPicker": "Eenheid",

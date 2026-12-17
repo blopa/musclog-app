@@ -105,6 +105,7 @@ function wire(
     mealSubrecipeRows?: unknown[];
     mealFoodPortionRows?: unknown[];
     foodPortionRows?: unknown[];
+    foodAliasRows?: unknown[];
     nutritionLogRows?: unknown[];
   } = {}
 ): Wired {
@@ -125,6 +126,7 @@ function wire(
   const nutritionLogs = makeCollection('nutrition-log', {
     rows: options.nutritionLogRows,
   });
+  const foodAliases = makeCollection('food-alias', { rows: options.foodAliasRows });
 
   mockDatabase.get.mockImplementation(((table: string) => {
     if (table === 'meals') return meals;
@@ -132,6 +134,7 @@ function wire(
     if (table === 'meal_food_portions') return mealFoodPortions;
     if (table === 'food_portions') return foodPortions;
     if (table === 'nutrition_logs') return nutritionLogs;
+    if (table === 'food_aliases') return foodAliases;
     return mealFoods;
   }) as any);
 
@@ -512,7 +515,6 @@ describe('MealService', () => {
 
   describe('writer nesting', () => {
     it.each([
-      ['deleteMeal', () => MealService.deleteMeal('meal-1')],
       ['toggleMealFavorite', () => MealService.toggleMealFavorite('meal-1')],
       ['archiveMeal', () => MealService.archiveMeal('meal-1')],
       ['unarchiveMeal', () => MealService.unarchiveMeal('meal-1')],
@@ -522,6 +524,20 @@ describe('MealService', () => {
       await run();
 
       expect(mockDatabase.write).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteMeal', () => {
+    it('deletes the meal and the picks that point at it in one write', async () => {
+      const meal = stubMeal();
+      const alias = { markAsDeleted: jest.fn(async () => undefined) };
+      wire({ mealFind: meal, foodAliasRows: [alias] });
+
+      await MealService.deleteMeal('meal-1');
+
+      expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+      expect(meal.markAsDeleted).toHaveBeenCalledTimes(1);
+      expect(alias.markAsDeleted).toHaveBeenCalledTimes(1);
     });
   });
 

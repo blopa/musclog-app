@@ -3,6 +3,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
+import type FoodAlias from '@/database/models/FoodAlias';
 import FoodPortion from '@/database/models/FoodPortion';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
@@ -335,8 +336,18 @@ export class MealService {
   }
 
   static async deleteMeal(mealId: string): Promise<void> {
-    const meal = await database.get<Meal>('meals').find(mealId);
-    await meal.markAsDeleted();
+    await database.write(async (writer) => {
+      const meal = await database.get<Meal>('meals').find(mealId);
+      await writer.callWriter(() => meal.markAsDeleted());
+
+      const aliases = await database
+        .get<FoodAlias>('food_aliases')
+        .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      for (const alias of aliases) {
+        await writer.callWriter(() => alias.markAsDeleted());
+      }
+    });
   }
 
   static async toggleMealFavorite(mealId: string): Promise<Meal> {

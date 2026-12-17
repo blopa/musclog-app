@@ -550,7 +550,9 @@
       "observingPhotos_few": "Deine {{count}} Fotos werden genau betrachtet…",
       "observingPhotos_many": "Deine {{count}} Fotos werden genau betrachtet…",
       "identifyingPhoto_few": "Foto {{index}} von {{count}} wird betrachtet…",
-      "identifyingPhoto_many": "Foto {{index}} von {{count}} wird betrachtet…"
+      "identifyingPhoto_many": "Foto {{index}} von {{count}} wird betrachtet…",
+      "listing": "Die Gerichte werden aufgelistet…",
+      "matching": "Deine gespeicherten Mahlzeiten und Lebensmittel werden durchsucht…"
     },
     "aiLabelContext": {
       "title": "Zu diesem Etikett",
@@ -819,7 +821,11 @@
       "chooseFood": "Lebensmittel auswählen",
       "perServing": "Dieses Lebensmittel wird pro Portion gezählt und kann nicht nach Gewicht eingetragen werden. Wähle ein anderes.",
       "noNutrition": "Dieses Lebensmittel hat keine Nährwerte. Wähle ein anderes.",
-      "replaceFailed": "Dieses Lebensmittel konnte nicht verwendet werden. Versuche es erneut."
+      "replaceFailed": "Dieses Lebensmittel konnte nicht verwendet werden. Versuche es erneut.",
+      "yourMeal": "Deine Mahlzeit",
+      "changeDish": "Gericht ändern",
+      "mealUnusable": "Diese Mahlzeit hat kein Gewicht und kann hier nicht verwendet werden.",
+      "amountOf": "Menge von {{name}}"
     },
     "volume": {
       "unitPicker": "Einheit",

@@ -14,6 +14,7 @@ import {
   thinkingLevelFor,
   type TrackMealResponse,
 } from './coachAI';
+import { estimateWithSavedItems } from './coachMealItems';
 import { estimateMealFromPhotoOnDevice } from './coachMealPhotoOnDevice';
 import { trackMealThinking } from './coachMealSampling';
 import { generateMealStructured, refineTrackedMeals, reportMealProgress } from './coachMealSteps';
@@ -27,11 +28,12 @@ type MealEstimateRequest = {
   text: string;
   photos: readonly MealImage[];
   minLevel?: ThinkingLevel;
+  matchSaved?: boolean;
 };
 
 async function estimateMeal(
   config: CoachAIConfig,
-  { text, photos, minLevel }: MealEstimateRequest,
+  { text, photos, minLevel, matchSaved }: MealEstimateRequest,
   onProgress?: MealEstimateProgressListener
 ): Promise<TrackMealResponse | null> {
   try {
@@ -45,20 +47,25 @@ async function estimateMeal(
     const stored = await thinkingLevelFor(config);
     const level =
       minLevel && thinkingLevelRank(minLevel) > thinkingLevelRank(stored) ? minLevel : stored;
-    let estimate: TrackMealResponse | null;
-    if (THINKING_PIPELINE[level].verifiedMeal) {
+    const run = async (input: string): Promise<TrackMealResponse | null> => {
+      if (!THINKING_PIPELINE[level].verifiedMeal) {
+        return estimateInOneRequest(config, input, images, onProgress);
+      }
+
       const lead = images.length > 1 ? 'Analyze these meal photos.' : 'Analyze this meal photo.';
 
-      estimate = await trackMealThinking(
+      return trackMealThinking(
         config,
         level,
-        images.length > 0 ? [lead, text].filter(Boolean).join('\n') : text,
+        images.length > 0 ? [lead, input].filter(Boolean).join('\n') : input,
         images,
         onProgress
       );
-    } else {
-      estimate = await estimateInOneRequest(config, text, images, onProgress);
-    }
+    };
+
+    const estimate = matchSaved
+      ? await estimateWithSavedItems(config, { text, images }, run, onProgress)
+      : await run(text);
 
     if (!estimate?.meals?.some((meal) => meal.ingredients?.length > 0)) {
       reportAiEvent('ai-meal-estimate-empty', {
@@ -101,24 +108,28 @@ async function estimateInOneRequest(
   return parsed ? await refineTrackedMeals(config, parsed, onProgress, foundation) : null;
 }
 
+export type MealMatchOptions = { matchSaved?: boolean };
+
 async function trackMealJob(
   config: CoachAIConfig,
   userMessage: string,
   base64Image?: string,
-  onProgress?: MealEstimateProgressListener
+  onProgress?: MealEstimateProgressListener,
+  { matchSaved }: MealMatchOptions = {}
 ): Promise<TrackMealResponse | null> {
   if (config.provider === 'on-device' && base64Image) {
     return estimateNutritionFromPhotoJob(
       config,
       base64Image,
       { description: userMessage, tags: [] },
-      onProgress
+      onProgress,
+      { matchSaved }
     );
   }
 
   return estimateMeal(
     config,
-    { text: userMessage, photos: base64Image ? [toMealImage(base64Image)] : [] },
+    { text: userMessage, photos: base64Image ? [toMealImage(base64Image)] : [], matchSaved },
     onProgress
   );
 }
@@ -127,11 +138,12 @@ export function trackMeal(
   config: CoachAIConfig,
   userMessage: string,
   base64Image?: string,
-  onProgress?: MealEstimateProgressListener
+  onProgress?: MealEstimateProgressListener,
+  options?: MealMatchOptions
 ): Promise<TrackMealResponse | null> {
   return runWithFailover(
     config,
-    (active) => trackMealJob(active, userMessage, base64Image, onProgress),
+    (active) => trackMealJob(active, userMessage, base64Image, onProgress, options),
     base64Image ? { vision: true } : {}
   );
 }
@@ -141,7 +153,11 @@ async function trackMealFromVoiceJob(
   transcript: string,
   onProgress?: MealEstimateProgressListener
 ): Promise<TrackMealResponse | null> {
-  return estimateMeal(config, { text: transcript, photos: [], minLevel: 'medium' }, onProgress);
+  return estimateMeal(
+    config,
+    { text: transcript, photos: [], minLevel: 'medium', matchSaved: true },
+    onProgress
+  );
 }
 
 export const trackMealFromVoice = withFailover(trackMealFromVoiceJob);
@@ -150,7 +166,8 @@ async function estimateNutritionFromPhotoJob(
   config: CoachAIConfig,
   photos: string | readonly string[],
   context?: MealPhotoContext | null,
-  onProgress?: MealEstimateProgressListener
+  onProgress?: MealEstimateProgressListener,
+  { matchSaved }: MealMatchOptions = {}
 ): Promise<TrackMealResponse | null> {
   const images = toMealImages(photos).slice(0, MAX_MEAL_IMAGES);
   if (images.length === 0) {
@@ -170,7 +187,7 @@ async function estimateNutritionFromPhotoJob(
       throw error;
     }
 
-    return estimateMealFromPhotoOnDevice(config, images, context, onProgress);
+    return estimateMealFromPhotoOnDevice(config, images, context, onProgress, matchSaved);
   }
 
   return estimateMeal(
@@ -180,6 +197,7 @@ async function estimateNutritionFromPhotoJob(
         .filter(Boolean)
         .join('\n'),
       photos: images,
+      matchSaved,
     },
     onProgress
   );

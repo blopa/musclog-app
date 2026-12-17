@@ -550,7 +550,9 @@
       "observingPhotos_few": "{{count}} fotoğrafınıza dikkatle ilk bakış atılıyor…",
       "observingPhotos_many": "{{count}} fotoğrafınıza dikkatle ilk bakış atılıyor…",
       "identifyingPhoto_few": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…",
-      "identifyingPhoto_many": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…"
+      "identifyingPhoto_many": "{{count}} fotoğrafın {{index}}. fotoğrafına bakılıyor…",
+      "listing": "Yemekler listeleniyor…",
+      "matching": "Kaydettiğin öğünler ve besinler taranıyor…"
     },
     "aiLabelContext": {
       "title": "Bu etiket hakkında",
@@ -819,7 +821,11 @@
       "chooseFood": "Bir besin seç",
       "perServing": "Bu besin porsiyonla sayılıyor, ağırlıkla girilemez. Başka birini seç.",
       "noNutrition": "Bu besinin besin değeri yok. Başka birini seç.",
-      "replaceFailed": "Bu besin kullanılamadı. Tekrar dene."
+      "replaceFailed": "Bu besin kullanılamadı. Tekrar dene.",
+      "yourMeal": "Senin öğünün",
+      "changeDish": "Yemeği değiştir",
+      "mealUnusable": "Bu öğünün ağırlığı yok, bu yüzden burada kullanılamaz.",
+      "amountOf": "{{name}} miktarı"
     },
     "volume": {
       "unitPicker": "Birim",

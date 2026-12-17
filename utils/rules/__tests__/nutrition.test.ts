@@ -72,6 +72,10 @@ describe('nutrition rules', () => {
     ).toThrow();
   });
 
+  it('pins the saved items limits', () => {
+    expect(nutritionRules.savedItems).toEqual({ maxItems: 10, maxCandidates: 100 });
+  });
+
   it('pins the smart scale rules', () => {
     expect(nutritionRules.scale).toEqual({
       weightKg: { min: 20, max: 300 },

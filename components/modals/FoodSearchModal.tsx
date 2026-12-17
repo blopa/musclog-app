@@ -172,6 +172,7 @@ type FoodSearchModalProps = {
   onBarcodeScanPress?: () => void;
   onFoodSelect?: (food: FoodItem) => void;
   onFoodPicked?: (food: FoodItem) => void;
+  onMealPicked?: (meal: Meal) => void;
   children?: ReactNode;
   onFoodTracked?: () => void;
   onFirstNutritionLog?: () => void;
@@ -435,6 +436,7 @@ export function FoodSearchModal({
   onBarcodeScanPress,
   onFoodSelect,
   onFoodPicked,
+  onMealPicked,
   children,
   onFoodTracked,
   onFirstNutritionLog,
@@ -446,7 +448,7 @@ export function FoodSearchModal({
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
-  const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
+  const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked || !!onMealPicked };
   const [clockMealType] = useKeyedState<MealType>(
     () => mealTypeForHour(new Date().getHours()),
     [visible]
@@ -737,6 +739,11 @@ export function FoodSearchModal({
   const suggestedTitle = suggestedTitleKey ? t(suggestedTitleKey) : '';
 
   const handleMealSelect = (meal: Meal) => {
+    if (onMealPicked) {
+      onMealPicked(meal);
+      return;
+    }
+
     setSelectedMeal(meal);
     setIsMealDetailsVisible(true);
   };
