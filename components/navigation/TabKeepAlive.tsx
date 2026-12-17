@@ -3,6 +3,7 @@ import { useIsFocused } from 'expo-router';
 import { type ReactElement, type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { ThemeFreeze } from '@/context/ThemeContext';
 import {
   evictHiddenTabs,
   keepAliveLimit,
@@ -42,7 +43,9 @@ function TabKeepAlive({ routeKey, children }: { routeKey: string; children: Reac
     }
   }, [focused, routeKey]);
 
-  return shouldRenderTab(kept, routeKey, focused) ? children : null;
+  return shouldRenderTab(kept, routeKey, focused) ? (
+    <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
+  ) : null;
 }
 
 export function renderTabScreenLayout({
