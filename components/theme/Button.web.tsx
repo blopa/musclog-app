@@ -52,7 +52,7 @@ function getWidthStyle(width: ThemeButtonWidth): React.CSSProperties {
     case 'flex-2':
       return { flex: 2, minWidth: 'min-content' };
     default:
-      return { alignSelf: 'flex-start', flexShrink: 0, maxWidth: '100%' };
+      return { width: 'fit-content', flexShrink: 0, maxWidth: '100%' };
   }
 }
 
