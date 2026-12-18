@@ -32,6 +32,7 @@ tests:
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
   - components/home/__tests__/HomePlatedActivity.dom.test.tsx
+  - components/home/__tests__/PlatedWorkoutCards.dom.test.tsx
   - components/home/__tests__/homeNutritionOwnership.test.ts
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
@@ -69,11 +70,11 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## Sub-features
 
 - `focus-layouts`: one `HomeBody` whose sections come from `homeSections(focus, card, showHomeSteps)`. `both` shows `WorkoutTodayCard activeOnly`, the summary card chosen by `home_summary_card` and both Recent lists; `workout` shows the full `WorkoutTodayCard` (via `useWorkoutTodayActions` + `WorkoutTodayModals`), `WeeklyHomeSummary` with `includeFoodStreak={false}`, `DailyHomeFooter` with `consumedKcal={null}`, mood + supplement prompts without water, and Recent workouts; `nutrition` shows `WorkoutTodayCard activeOnly`, always `DailyHomeSummary` + `DailyHomeFooter`, mood/water/supplement prompts and Recent foods with no Recent workouts. `HomeActionsRow`, `WeeklyReviewCard` and `HomeHeatmaps` are shown in every focus.
-- `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak, on `both` focus).
+- `summary-card`: `daily_summary` (calories and macros for the day) or `weekly_streak` (workouts this week and logging streak, on `both` focus). With Plated style enabled, the weekly card uses square goal markers and a separate plate for the streak, when shown.
 - `daily-stat-strip`: steps, burned so far, eaten, and the deficit/surplus balance (`show_home_steps`). With Plated style enabled, the figures appear as individual plated tiles; only the steps tile opens history. The weekly-average page uses the same treatment for its macros, and the compact mood prompt uses plated keys with a distinct selected state.
 - `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions; `reconcileHomeActions` tops up according to focus (e.g. `nutrition` with no camera gets `my_meals`, never `start_workout`). Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`. With Plated style enabled, the compact chart frames each activity row and gives the day cells a raised edge. Tapping still shows the date and count.
-- `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
+- `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button, and populated workout rows show metric chips and one row-wide action. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
 - `prompts`: comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
 - `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
 
