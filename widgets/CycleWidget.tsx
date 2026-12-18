@@ -1,11 +1,15 @@
 import { HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
+  background,
+  border,
   containerBackground,
   font,
   foregroundStyle,
   frame,
+  italic,
   lineLimit,
   minimumScaleFactor,
+  padding,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
@@ -15,10 +19,23 @@ import { type CycleWidgetSnapshot, INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetS
 function CycleWidget(props: CycleWidgetSnapshot) {
   'widget';
   const { palette } = props;
+  const { retro } = palette;
   return (
     <Link
       destination={props.url}
-      modifiers={[containerBackground(palette.background, 'widget'), widgetURL(props.url)]}
+      modifiers={[
+        ...(retro
+          ? [
+              padding({ all: 4 }),
+              background(palette.background),
+              border({ content: retro.outline, width: retro.outlineWidth }),
+              padding({ trailing: retro.offset, bottom: retro.offset }),
+              background(retro.plate),
+            ]
+          : []),
+        containerBackground(palette.background, 'widget'),
+        widgetURL(props.url),
+      ]}
     >
       <VStack
         alignment="leading"
@@ -33,7 +50,12 @@ function CycleWidget(props: CycleWidgetSnapshot) {
           <VStack alignment="leading" spacing={0}>
             <Text
               modifiers={[
-                font({ size: 52, weight: 'bold', design: 'rounded' }),
+                font({
+                  size: 52,
+                  weight: retro ? 'heavy' : 'bold',
+                  design: retro ? 'default' : 'rounded',
+                }),
+                ...(retro ? [italic()] : []),
                 foregroundStyle(palette.text),
                 lineLimit(1),
                 minimumScaleFactor(0.5),

@@ -3,6 +3,7 @@ import type { Theme } from '@/theme';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { energyToDisplay } from '@/utils/energyUnit';
 import { formatAppInteger } from '@/utils/formatAppNumber';
+import { isPlated } from '@/utils/skin';
 
 // eslint-disable-next-line no-relative-import-paths/no-relative-import-paths -- Expo's initial-layout registry stubs project aliases.
 import { DEFAULT_THEME_BY_MODE } from '../theme.registry';
@@ -18,6 +19,29 @@ export type WidgetPalette = {
   carbs: string;
   fat: string;
   track: string;
+  // Optional so stored snapshots from older builds still render as flat widgets.
+  retro?: {
+    outline: string;
+    plate: string;
+    outlineWidth: number;
+    offset: number;
+    cameraFill: string;
+    cameraInk: string;
+    activity: {
+      activeFill: string;
+      emptyFill: string;
+      cellEdge: string;
+      laneFill: string;
+      laneOutline: string;
+      lanePlate: string;
+      labelFill: string;
+      labelInk: string;
+      workoutFill: string;
+      workoutInk: string;
+      foodFill: string;
+      foodInk: string;
+    };
+  };
 };
 
 export type NutritionWidgetState = 'ready' | 'stale';
@@ -61,7 +85,8 @@ export function widgetTrackColor(text: string): string {
 }
 
 export function widgetPalette(
-  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>
+  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>,
+  skin?: Theme['skin']
 ): WidgetPalette {
   return {
     background: colors.background.primary,
@@ -72,6 +97,31 @@ export function widgetPalette(
     carbs: colors.macros.carbs.bg,
     fat: colors.macros.fat.bg,
     track: widgetTrackColor(colors.text.primary),
+    ...(skin &&
+      isPlated(skin) && {
+        retro: {
+          outline: skin.tones.dark.outline,
+          plate: skin.tones.primary.plate,
+          outlineWidth: skin.outline.regular,
+          offset: skin.plateOffset.sm,
+          cameraFill: skin.tones.yellow.fill,
+          cameraInk: skin.tones.yellow.ink,
+          activity: {
+            activeFill: skin.tones.primary.fill,
+            emptyFill: colors.background.cardElevated,
+            cellEdge: colors.background.primary,
+            laneFill: skin.tones.paper.fill,
+            laneOutline: skin.tones.paper.outline,
+            lanePlate: skin.tones.paper.plate,
+            labelFill: skin.tones.yellow.fill,
+            labelInk: skin.tones.yellow.ink,
+            workoutFill: skin.tones.cyan.fill,
+            workoutInk: skin.tones.cyan.ink,
+            foodFill: skin.tones.primary.fill,
+            foodInk: skin.tones.primary.ink,
+          },
+        },
+      }),
   };
 }
 

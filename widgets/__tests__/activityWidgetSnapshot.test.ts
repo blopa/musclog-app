@@ -1,3 +1,5 @@
+import { resolveTheme } from '@/theme';
+
 import {
   ACTIVITY_WIDGET_DAYS,
   activityLevelColors,
@@ -5,7 +7,7 @@ import {
   expiredActivityWidgetSnapshot,
   INITIAL_ACTIVITY_SNAPSHOT,
 } from '../activityWidgetSnapshot';
-import { INITIAL_WIDGET_PALETTE } from '../widgetSnapshot';
+import { INITIAL_WIDGET_PALETTE, widgetPalette } from '../widgetSnapshot';
 
 const today = new Date(2026, 9, 17, 12);
 const palette = { ...INITIAL_WIDGET_PALETTE, accent: '#112233', track: '#ffffff1f' };
@@ -70,6 +72,21 @@ describe('activity widget snapshot', () => {
       '#112233ff',
     ]);
     expect(build().levelColors).toEqual(activityLevelColors(palette));
+  });
+
+  it('uses the active Plated palette for opaque heatmap levels, including non-Retro colors', () => {
+    const { colors, skin } = resolveTheme('kinetic-scope', { isPlated: true });
+    const styled = widgetPalette(colors, skin);
+    const tokens = styled.retro?.activity;
+    expect(tokens).toBeDefined();
+    const levels = activityLevelColors(styled);
+    expect(levels[0]).toBe(tokens?.emptyFill);
+    expect(levels[4]?.toLowerCase()).toBe(tokens?.activeFill.toLowerCase());
+    expect(new Set(levels).size).toBe(5);
+    expect(levels.every((color) => /^#[0-9a-f]{6}$/i.test(color))).toBe(true);
+    expect(
+      widgetPalette(colors, resolveTheme('kinetic-scope', { isPlated: false }).skin)
+    ).not.toHaveProperty('retro');
   });
 
   it('is plain JSON with no null, which iOS UserDefaults rejects as NSNull', () => {
