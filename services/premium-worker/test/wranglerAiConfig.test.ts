@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import wranglerToml from '../wrangler.toml?raw';
 
-import { OFFICIAL_OTARI_BASE_URL } from '../src/config';
+import {
+  OFFICIAL_OPENROUTER_BASE_URL,
+  OFFICIAL_OTARI_BASE_URL,
+  OFFICIAL_REVENUECAT_BASE_URL,
+} from '../src/config';
 import { parseConfig } from '../src/configSchema';
 import { testConfig } from './fakes/ctx';
 
@@ -53,6 +57,24 @@ describe('wrangler.toml AI_CONFIG_JSON', () => {
       });
       expect(r.ok, `${env}: ${r.ok ? '' : r.errors.join(', ')}`).toBe(true);
     }
+  });
+
+  it('production passes the production rules and serves store test purchases on a budget', () => {
+    const json = values.find((v) => v.env === 'env.production.vars')?.json;
+    const r = parseConfig({
+      AI_CONFIG_JSON: JSON.stringify(json),
+      WORKER_ENV: 'production',
+      OPENROUTER_BASE_URL: OFFICIAL_OPENROUTER_BASE_URL,
+      REVENUECAT_BASE_URL: OFFICIAL_REVENUECAT_BASE_URL,
+      OTARI_BASE_URL: OFFICIAL_OTARI_BASE_URL,
+    });
+    expect(r.ok, r.ok ? '' : r.errors.join(', ')).toBe(true);
+    expect(json).toMatchObject({
+      revenuecat: {
+        environments: ['production', 'sandbox'],
+        sandbox: { period_cap_u: 250_000, total_cap_u: 1_000_000 },
+      },
+    });
   });
 
   it('every environment block sets OTARI_BASE_URL, official in production and staging', () => {

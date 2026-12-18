@@ -16,7 +16,9 @@ const GUARDS = `
         AND p.spent_u + p.reserved_u + :r <= CASE WHEN :now < p.early_until THEN p.early_cap_u ELSE p.cap_u END
         AND (CASE WHEN p.day = :day THEN p.day_spent_u ELSE 0 END) + p.reserved_u + :r <= p.daily_cap_u
         AND (CASE WHEN p.day = :day THEN p.day_requests ELSE 0 END) < :max_requests_per_day
-        AND p.inflight < :max_inflight)`;
+        AND p.inflight < :max_inflight
+        AND (p.sandbox = 0 OR (SELECT COALESCE(SUM(s.spent_u + s.reserved_u), 0) FROM periods s
+              WHERE s.sandbox = 1 AND s.period_end > :sandbox_since) + :r <= :sandbox_total))`;
 
 export const RESERVE_INSERT = `INSERT OR IGNORE INTO reservations
   (payment_key, req_id, body_hash, reserved_u, state, hold_token, created_at, expires_at)
@@ -83,6 +85,7 @@ export interface PeriodRow {
   day_spent_u: number;
   day_requests: number;
   status: 'active' | 'revoked';
+  sandbox: 0 | 1;
   last_activity_at: number;
   created_at: number;
 }
@@ -100,6 +103,8 @@ export interface ReserveInput {
   day: string;
   maxReq: number;
   maxInflight: number;
+  /** Ceiling over all sandbox periods of about the last day; 0 refuses every sandbox reservation. */
+  sandboxTotalU?: number;
 }
 export type ReserveOutcome =
   | 'admitted'
@@ -126,6 +131,8 @@ const rp = (i: ReserveInput): Params => ({
   day: i.day,
   max_requests_per_day: i.maxReq,
   max_inflight: i.maxInflight,
+  sandbox_since: i.now - DAY_MS,
+  sandbox_total: i.sandboxTotalU ?? 0,
 });
 
 /** Statements of one reserve attempt. `readmit` swaps statement 1 for the refunded variant. */
@@ -215,6 +222,16 @@ async function diagnose(db: D1Database, i: ReserveInput): Promise<ReserveOutcome
   if ((sameDay ? p.day_spent_u : 0) + p.reserved_u + i.r > p.daily_cap_u) return 'daily_limit';
   if ((sameDay ? p.day_requests : 0) >= i.maxReq) return 'daily_limit';
   if (p.inflight >= i.maxInflight) return 'busy';
+  if (p.sandbox === 1) {
+    const t = await db
+      .prepare(
+        `SELECT COALESCE(SUM(spent_u + reserved_u), 0) AS used FROM periods
+         WHERE sandbox = 1 AND period_end > ?1`
+      )
+      .bind(i.now - DAY_MS)
+      .first<{ used: number }>();
+    if ((t?.used ?? 0) + i.r > (i.sandboxTotalU ?? 0)) return 'daily_limit';
+  }
   return 'no_period';
 }
 

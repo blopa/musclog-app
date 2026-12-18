@@ -12,7 +12,11 @@
 // can only lower the cap. early and daily caps are taken from the already-capped cap_u, so they
 // never exceed it. Every deduction rounds against us (proceeds floored, fees ceiled).
 
-import type { AiConfig } from './config';
+import {
+  SCHEMA_OPENROUTER_FEE_PERMILLE,
+  SCHEMA_SPEND_SHARE_PERMILLE,
+  type AiConfig,
+} from './config';
 
 export const DAY_MS = 86_400_000;
 export const MICRO = 1_000_000;
@@ -71,6 +75,22 @@ export function computePeriodCaps(
   return {
     ok: true,
     caps: { proceeds_u, net_proceeds_u, cap_u, early_cap_u, daily_cap_u, early_until },
+  };
+}
+
+/**
+ * Caps of a test purchase, which pays nothing. The proceeds are the smallest ones the periods CHECK
+ * accepts for this cap; every query that sums proceeds leaves these periods out.
+ */
+export function fixedPeriodCaps(capU: number): PeriodCaps {
+  const net = Math.ceil((capU * SCHEMA_OPENROUTER_FEE_PERMILLE) / SCHEMA_SPEND_SHARE_PERMILLE);
+  return {
+    proceeds_u: net,
+    net_proceeds_u: net,
+    cap_u: capU,
+    early_cap_u: capU,
+    daily_cap_u: capU,
+    early_until: 0,
   };
 }
 

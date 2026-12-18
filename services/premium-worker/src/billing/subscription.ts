@@ -27,7 +27,10 @@ export function selectEnrollSubscription(
   rcId: string,
   config: AiConfig
 ): EnrollSelection {
-  const ok = subs.filter((s) => qualifies(s, { rcId, config, checkCustomer: true }));
+  const all = subs.filter((s) => qualifies(s, { rcId, config, checkCustomer: true }));
+  // One device can hold a test subscription (TestFlight) and then buy a real one.
+  const real = all.filter((s) => s.environment === 'production');
+  const ok = real.length > 0 ? real : all;
   if (ok.length === 0) return { ok: false, status: 403, code: 'subscription_required' };
   if (ok.length > 1) return { ok: false, status: 503, code: 'entitlement_unavailable' };
   return { ok: true, sub: ok[0]! };

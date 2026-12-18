@@ -57,7 +57,7 @@ export async function runQuarterHourly(ctx: Ctx): Promise<void> {
         .prepare(
           `SELECT COALESCE(SUM(spent_u + reserved_u), 0) AS used,
                   COALESCE(SUM(CASE WHEN status = 'active' THEN net_proceeds_u ELSE 0 END), 0) AS net
-           FROM periods WHERE period_end > ?1`
+           FROM periods WHERE period_end > ?1 AND sandbox = 0`
         )
         .bind(now - DAY_MS)
         .first<{ used: number; net: number }>();
@@ -228,7 +228,7 @@ export async function runDaily(ctx: Ctx): Promise<void> {
         .prepare(
           `INSERT INTO meta (key, value)
            SELECT 'accepting_new', CASE WHEN COUNT(DISTINCT lineage_key) >= ?1 THEN '0' ELSE '1' END
-           FROM periods WHERE status = 'active' AND period_start <= ?2 AND ?2 < period_end
+           FROM periods WHERE status = 'active' AND sandbox = 0 AND period_start <= ?2 AND ?2 < period_end
            ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE value != excluded.value`
         )
         .bind(ctx.config.limits.max_subscribers, now)

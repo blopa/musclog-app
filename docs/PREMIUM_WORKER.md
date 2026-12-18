@@ -13,10 +13,10 @@ A Cloudflare Worker (Free plan, D1 database, two cron triggers) that checks a Re
 
 ## Environments
 
-| Environment | Worker name               | URL                                             | RevenueCat | Database                     |
-| ----------- | ------------------------- | ----------------------------------------------- | ---------- | ---------------------------- |
-| staging     | `musclog-premium-staging` | workers.dev (previews off)                      | sandbox    | `musclog-premium-staging-db` |
-| production  | `musclog-premium`         | `ai.musclog.app` (workers.dev and previews off) | production | `musclog-premium-db`         |
+| Environment | Worker name               | URL                                             | RevenueCat                                 | Database                     |
+| ----------- | ------------------------- | ----------------------------------------------- | ------------------------------------------ | ---------------------------- |
+| staging     | `musclog-premium-staging` | workers.dev (previews off)                      | sandbox                                    | `musclog-premium-staging-db` |
+| production  | `musclog-premium`         | `ai.musclog.app` (workers.dev and previews off) | production, plus sandbox on a fixed budget | `musclog-premium-db`         |
 
 `api.musclog.app` is the live Barcode API and is never used (a Terraform validation refuses it). The names in `infra/premium/main.tf` (`locals`) must equal `name` and `database_name` in `wrangler.toml`.
 
@@ -84,16 +84,16 @@ scripts/premium-upstream.sh <staging|production> set <openrouter|otari> --yes  #
 
 `meta.breaker` is `open` or `closed`; `meta.breaker_reason` says why. While open, requests are refused. `meta.daily_full` resets itself the next UTC day (cron); `accepting_new` is recomputed by cron.
 
-| Reason                         | Meaning                                                | Check before resetting                                                         |
-| ------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `global_spend`                 | ledger spend exceeded `global_share` of net proceeds   | the ledger rows; refunds; is `finance` still right                             |
-| `zdr_unavailable`              | the daily check found no ZDR endpoint at pinned prices | OpenRouter model page; change model or prices first                            |
-| `zdr_check_failed`             | the ZDR check itself failed                            | OpenRouter reachable? Re-run the cron before resetting                         |
-| `reconciliation`               | OpenRouter `usage_daily` differs from the ledger       | unmetered cost: find it, do not just reset                                     |
-| `overruns`                     | 3 settlements above their reservation in 24 h          | prices in config vs OpenRouter; `meta.overruns`                                |
-| `upstream_402`                 | OpenRouter out of credit                               | top up first (below)                                                           |
-| `upstream_403`                 | key limit reached or key revoked                       | key limit and key status in OpenRouter                                         |
-| `upstream_unexpected_provider` | Otari served from another provider or fell back        | `wrangler tail`; the workspace providers and key models in the Otari dashboard |
+| Reason                         | Meaning                                                                        | Check before resetting                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `global_spend`                 | ledger spend exceeded `global_share` of net proceeds (test purchases left out) | the ledger rows; refunds; is `finance` still right                             |
+| `zdr_unavailable`              | the daily check found no ZDR endpoint at pinned prices                         | OpenRouter model page; change model or prices first                            |
+| `zdr_check_failed`             | the ZDR check itself failed                                                    | OpenRouter reachable? Re-run the cron before resetting                         |
+| `reconciliation`               | OpenRouter `usage_daily` differs from the ledger                               | unmetered cost: find it, do not just reset                                     |
+| `overruns`                     | 3 settlements above their reservation in 24 h                                  | prices in config vs OpenRouter; `meta.overruns`                                |
+| `upstream_402`                 | OpenRouter out of credit                                                       | top up first (below)                                                           |
+| `upstream_403`                 | key limit reached or key revoked                                               | key limit and key status in OpenRouter                                         |
+| `upstream_unexpected_provider` | Otari served from another provider or fell back                                | `wrangler tail`; the workspace providers and key models in the Otari dashboard |
 
 On Otari, 402 means the balance is used up and 403 a budget (`Otari-Error-Code: budget_exceeded`), a model the key may not call, or a provider the workspace refuses; both open the same breaker reasons.
 
@@ -111,7 +111,18 @@ Otari (only while it is the upstream, or about to be): prepaid balance, auto top
 
 ## RevenueCat
 
-The v2 secret key gets only `customer_information:subscriptions:read` and `customer_information:customers:read`. Restore behaviour stays "Transfer to new App User ID" in production and sandbox; any other setting breaks enrollment (the Worker fails closed).
+The v2 secret key gets only `customer_information:subscriptions:read` and `customer_information:customers:read`. Restore behaviour stays "Transfer to new App User ID" in production and sandbox; any other setting breaks enrollment (the Worker fails closed). "Sandbox testing access" (project settings, General) stays "Anybody": the other two values stop a sandbox purchase from granting access, so the Worker would refuse App Review's.
+
+### Test purchases on production
+
+App Review buys in the store sandbox on the production build, so production accepts `sandbox` subscriptions (TestFlight and Play license testers are sandbox too, at no cost to them). Their budget is `revenuecat.sandbox` in `AI_CONFIG_JSON`, never the revenue RevenueCat reports:
+
+- `period_cap_u` (250000, $0.25) is the whole budget of one renewal, with no early window. A sandbox subscription renews every few minutes (daily on TestFlight), and each renewal is a new period with a new budget.
+- `total_cap_u` (1000000, $1) is the ceiling over every sandbox period that ended less than a day ago or is still running, checked in the reservation itself. At the ceiling a test purchase gets `daily_limit`; real subscribers are not affected.
+- Those periods carry `periods.sandbox = 1` (migration `0002`). Their `proceeds_u` is a placeholder that satisfies the table CHECK, so any query that sums proceeds or counts subscribers filters `sandbox = 0`. Spend and reconciliation include them: the money is real.
+- A real subscription wins over a test one for the same device.
+
+To stop accepting test purchases, remove `"sandbox"` from production `environments` and deploy; App Review can then not buy, so do it only between submissions.
 
 ## Production EAS variables and links (checklist; no real value is in the repo)
 
@@ -125,7 +136,7 @@ Set by the maintainer in EAS (`eas env:create`, environment `production`, visibi
 | `EXPO_PUBLIC_HIDE_PREMIUM_UI`        | `1` hides Premium (kill switch); unset shows it         | `utils/premium/premiumUiFlag.ts`                      | Default on since 2.17.0; `premiumUiFlag.test.ts` forbids it in `eas.json`, `app.json`, `package.json`, so set it as an EAS environment variable only. |
 | `EXPO_PUBLIC_PREMIUM_HARNESS`        | `1` only through the `premium-harness` profile          | `utils/premium/harnessGuard.ts`                       | Never in production.                                                                                                                                  |
 
-Worker side (in `wrangler.toml`, then deploy; not EAS): `revenuecat.project_id`, `revenuecat.product_ids` (the **RevenueCat product ids** `prod…`, which is what API v2 puts in a subscription's `product_id`; NOT the store identifiers `musclog_premium_monthly` / `musclog_premium_monthly:monthly`, which match nothing so every enroll fails with `subscription_required`; the validator refuses a non-`prod` id in staging and production), `revenuecat.environments` (`["sandbox"]` staging, `["production"]` production; sandbox testing goes through the staging Worker by building the harness with `EXPO_PUBLIC_HOSTED_AI_BASE_URL` set to it, never by a client flag, since the Worker cannot trust one), `HOSTED_AI_ENABLED = "true"` only when intended, and `min_app_version` equal to the first app version that ships Premium.
+Worker side (in `wrangler.toml`, then deploy; not EAS): `revenuecat.project_id`, `revenuecat.product_ids` (the **RevenueCat product ids** `prod…`, which is what API v2 puts in a subscription's `product_id`; NOT the store identifiers `musclog_premium_monthly` / `musclog_premium_monthly:monthly`, which match nothing so every enroll fails with `subscription_required`; the validator refuses a non-`prod` id in staging and production), `revenuecat.environments` (`["sandbox"]` staging, `["production","sandbox"]` production with a `revenuecat.sandbox` budget, see Test purchases on production; the G2/G9 matrix still goes through the staging Worker by building the harness with `EXPO_PUBLIC_HOSTED_AI_BASE_URL` set to it, never by a client flag, since the Worker cannot trust one), `HOSTED_AI_ENABLED = "true"` only when intended, and `min_app_version` equal to the first app version that ships Premium.
 
 **Links.** The Terms, Privacy and subscription-management URLs are NOT in `constants/projectLinks.json` (the plan's P7 checklist said they would be): they are constants in `utils/premium/premiumLinks.ts` (`PREMIUM_TERMS_PATH` and `PREMIUM_PRIVACY_PATH` are the website's `/terms` and `/privacy`, opened in the app's language through `websitePageUrl`; `MANAGE_SUBSCRIPTION_URLS` are Apple's and Google's own subscription pages). Nothing to set; on deploy day only check that the two website pages are live and carry the Premium sections.
 

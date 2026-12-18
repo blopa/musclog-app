@@ -121,6 +121,8 @@ Version 2.19.10, build 377, sent to App Review with the `musclog_premium_monthly
 - Regulated medical device: No. App Privacy: published with the eight types in the table under "What stays in App Store Connect".
 - The subscription and its group show "Musclog Iron" (the internal reference name is still "Musclog Premium"). The supporter purchases were not attached.
 
+App Review answered on 2026-12-18 with guideline 2.1(b): they could not find the in-app purchase. Every submission's reply or notes spell out the whole path (on Home, the account button, Settings, AI providers, the Musclog Iron card): build 377's quick setup shows Iron on its "Track faster with AI?" screen, while in newer code quick setup and Skip never show it. Their purchase is a sandbox one, which the production Worker must accept (`docs/PREMIUM_WORKER.md` → Test purchases on production).
+
 What the scripts could not do, done with `asc` directly:
 
 - `appstore.sh` only handles the version in `app.json`; an older build needs `asc metadata push` and `asc screenshots upload` with `--version`, from a copy of the metadata.

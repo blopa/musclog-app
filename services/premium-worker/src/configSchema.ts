@@ -136,6 +136,17 @@ const schema = z
           .array(z.enum(['production', 'sandbox']))
           .min(1)
           .refine(uniqueStrings, 'must be unique'),
+        sandbox: z
+          .object({
+            period_cap_u: int.min(1).max(1_000_000),
+            total_cap_u: int.min(1).max(5_000_000),
+          })
+          .strict()
+          .refine((s) => s.total_cap_u >= s.period_cap_u, {
+            path: ['total_cap_u'],
+            message: 'must be >= period_cap_u',
+          })
+          .optional(),
         grace_ms: z
           .object({
             app_store: int.min(0).max(2592000000),
@@ -222,10 +233,12 @@ export function parseConfig(
     }
     if (workerEnv === 'production') {
       const e = c.revenuecat.environments;
-      // Production accepts real purchases only: a sandbox (test) purchase never unlocks the
-      // production Worker. Sandbox testing goes through the staging Worker.
-      if (e.length !== 1 || e[0] !== 'production') {
-        errors.push("revenuecat.environments: must be exactly ['production'] in production");
+      if (!e.includes('production')) {
+        errors.push("revenuecat.environments: must include 'production' in production");
+      }
+      // App Review buys in the sandbox on the production build, at no cost to the buyer.
+      if (e.includes('sandbox') && !c.revenuecat.sandbox) {
+        errors.push('revenuecat.sandbox: required when production accepts sandbox purchases');
       }
       if (c.revenuecat.product_ids.length === 0) {
         errors.push('revenuecat.product_ids: must be non-empty in production');
