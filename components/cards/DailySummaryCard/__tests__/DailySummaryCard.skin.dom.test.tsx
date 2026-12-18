@@ -19,13 +19,17 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatDecimal: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('lucide-react-native', () => ({
-  ...jest.requireActual('lucide-react-native'),
-  MoreVertical: () => null,
-}));
 jest.mock('@/components/theme/MenuButton', () => ({
-  MenuButton: ({ color, onPress }: { color: string; onPress: () => void }) => (
-    <button style={{ color }} onClick={onPress}>
+  MenuButton: ({
+    color,
+    onPress,
+    testID,
+  }: {
+    color: string;
+    onPress: () => void;
+    testID?: string;
+  }) => (
+    <button style={{ color }} onClick={onPress} data-testid={testID}>
       menu
     </button>
   ),
@@ -127,7 +131,7 @@ it('uses separate macro plates and keeps the weekly menu and hidden values worki
   jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-retro']);
   const onPress = jest.fn();
   const amount = { value: 8, goal: 20 };
-  const { getByTestId, queryByText } = render(
+  const { getByTestId, getAllByTestId, queryByText } = render(
     <DailySummaryCard
       calories={{ consumed: 500, goal: 2000 }}
       macros={{ protein: amount, carbs: amount, fats: amount, fiber: amount }}
@@ -140,6 +144,6 @@ it('uses separate macro plates and keeps the weekly menu and hidden values worki
   expect(getByTestId('stat-plate-fiber')).toBeTruthy();
   expect(queryByText('111')).toBeNull();
   expect(queryByText('2661')).toBeNull();
-  fireEvent.click(getByTestId('summary-menu'));
+  fireEvent.click(getAllByTestId('summary-menu')[1]);
   expect(onPress).toHaveBeenCalledTimes(1);
 });

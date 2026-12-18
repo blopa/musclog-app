@@ -1,11 +1,10 @@
 import i18n from 'i18next';
-import { AlertCircle, CheckCircle2, MoreVertical } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { StatStrip } from '@/components/StatStrip';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
@@ -255,21 +254,6 @@ export function DailySummaryCard({
   const menuButton = menu ? (
     <MenuButton {...menu} size="sm" color={theme.colors.colorfulCard.ink} />
   ) : null;
-  const weeklyMenuButton =
-    menu && platedSkin ? (
-      <SkinPressable
-        {...menu}
-        accessibilityRole="button"
-        hitSlop={8}
-        tone="highlight"
-        className="items-center justify-center p-2"
-      >
-        <MoreVertical size={theme.iconSize.sm} color={platedSkin.tones.yellow.ink} />
-      </SkinPressable>
-    ) : (
-      menuButton
-    );
-
   const card = (
     <GenericCard
       variant="hero"
@@ -551,7 +535,7 @@ export function DailySummaryCard({
                     </Text>
                   </View>
                 </View>
-                {weeklyMenuButton}
+                {menuButton}
               </View>
 
               <StatStrip
