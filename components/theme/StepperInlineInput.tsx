@@ -8,6 +8,7 @@ import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import {
   getDecimalSeparator,
   parseLocalizedDecimalString,
@@ -203,6 +204,7 @@ export function StepperInlineInput({
                 }
           }
           onPress={() => {
+            selectionHaptic();
             if (editing) {
               setInputValue((prev) => formatValue(parseCurrent(prev) - step));
             }
@@ -288,6 +290,7 @@ export function StepperInlineInput({
                 }
           }
           onPress={() => {
+            selectionHaptic();
             if (editing) {
               setInputValue((prev) => formatValue(parseCurrent(prev) + step));
             }

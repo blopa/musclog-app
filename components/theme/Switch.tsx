@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import { toggleHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 
 export const FLAT_SWITCH_WIDTH = 52;
@@ -56,7 +57,10 @@ function PlatedSwitch({
       aria-disabled={disabled}
       disabled={disabled}
       hitSlop={8}
-      onPress={() => onValueChange(!value)}
+      onPress={() => {
+        toggleHaptic(!value);
+        onValueChange(!value);
+      }}
       testID={testID}
       style={{ width: PLATED_TRACK_WIDTH + plate, height: TRACK_HEIGHT + plate }}
     >

@@ -614,6 +614,14 @@
         "description": "Loggy bewegt sich ein wenig, wenn er auftaucht. Schalte es aus, damit er immer still stehend zu sehen ist."
       }
     },
+    "haptics": {
+      "sectionTitle": "Haptisches Feedback",
+      "sectionSubtitle": "Vibrationsfeedback bei der Nutzung der App.",
+      "feedback": {
+        "title": "Haptisches Feedback",
+        "description": "Ein kurzes Vibrieren, wenn du einen Satz erfasst, einen Eintrag speicherst, eine Einstellung änderst oder etwas löschst. Die Vibration des Pausentimers hat einen eigenen Schalter in den Trainingseinstellungen, und die haptische Systemeinstellung deines Telefons gilt weiterhin."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Ernährungstagebuch",
       "sectionSubtitle": "Wähle, wie das Ernährungstagebuch aufgebaut und gruppiert ist.",

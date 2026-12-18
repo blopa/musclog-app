@@ -5,6 +5,7 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { labelsFitEvenly } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 
@@ -81,7 +82,13 @@ function SegmentOption({
       accessibilityRole="radio"
       accessibilityLabel={option.label}
       accessibilityState={{ selected: isSelected, checked: isSelected }}
-      onPress={() => onValueChange(option.value)}
+      onPress={() => {
+        if (!isSelected) {
+          selectionHaptic();
+        }
+
+        onValueChange(option.value);
+      }}
     >
       {children}
     </Pressable>

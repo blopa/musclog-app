@@ -1,6 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import i18n, { type TFunction } from 'i18next';
 import {
@@ -88,6 +87,7 @@ import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { type TrackMealIngredient } from '@/utils/coachAI';
 import { type CoachContextReport } from '@/utils/coachContext/contextSources';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
+import { longPressHaptic } from '@/utils/feedbackHaptics';
 import { buildAiReplyReportMailto } from '@/utils/feedbackLinks';
 import { createThumbnail } from '@/utils/file';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -975,7 +975,7 @@ export function CoachModal({
 
   const handleMessageLongPress = useCallback(
     (message: ExtendedIMessage) => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      longPressHaptic();
       setSelectedMessage(message);
     },
     [setSelectedMessage]

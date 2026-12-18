@@ -9,6 +9,7 @@ import { Modal } from '@/components/theme/Modal';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { warningHaptic } from '@/utils/feedbackHaptics';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 export type ConfirmationModalVariant = 'destructive' | 'primary' | 'default';
@@ -76,9 +77,13 @@ export function ConfirmationModal({
       return;
     }
 
+    if (variant === 'destructive') {
+      warningHaptic();
+    }
+
     await Promise.resolve(onConfirm());
     onClose();
-  }, [isLoading, onClose, onConfirm]);
+  }, [isLoading, onClose, onConfirm, variant]);
 
   const getConfirmButtonVariant = (): 'accent' | 'discard' => {
     return variant === 'destructive' ? 'discard' : 'accent';

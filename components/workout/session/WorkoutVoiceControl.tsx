@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { Mic, SendHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +35,7 @@ import {
   NO_CENTER_DRAG,
   stepCenterGesture,
 } from '@/utils/centerButtonGesture';
+import { lightImpactHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 import { isSpeechReady } from '@/utils/speechAvailability';
 
@@ -391,7 +391,7 @@ export function WorkoutVoiceControl({
           }
 
           if (micUnavailable) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            lightImpactHaptic();
             openSpeechSetup('microphone');
             return;
           }

@@ -148,9 +148,52 @@ describe('Android widget layouts', () => {
     }
   );
 
-  it('leaves the macro column room to fill on the narrowest 4x2 footprint', () => {
-    const root = layouts.Nutrition()(nutrition);
-    const row = root.children[0];
+  const retro = {
+    outline: '#101112',
+    plate: '#212223',
+    outlineWidth: 2,
+    offset: 4,
+    cameraFill: '#313233',
+    cameraInk: '#414243',
+    activity: {
+      activeFill: '#aabbcc',
+      emptyFill: '#191919',
+      cellEdge: '#111000',
+      laneFill: '#e1e2e3',
+      laneOutline: '#141516',
+      lanePlate: '#313131',
+      labelFill: '#f1f2f3',
+      labelInk: '#121314',
+      workoutFill: '#a1e2e3',
+      workoutInk: '#151515',
+      foodFill: '#dafaaa',
+      foodInk: '#131313',
+    },
+  };
+  const retroPalette = { ...palette, retro };
+
+  it.each(cases)('%s keeps its tap target and displays the retro frame', (_label, key, props) => {
+    const root = layouts[key]()({ ...props, palette: retroPalette });
+
+    expect(root.name).toBe('Button');
+    expect(root.props.colors).toMatchObject({ containerColor: retro.plate });
+    expect(root.props.contentPadding).toMatchObject({ end: retro.offset, bottom: retro.offset });
+    expect(root.children[0].props.modifiers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ $type: 'background', color: retro.outline }),
+      ])
+    );
+    walk(root, (node) => {
+      expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
+      expect(SUPPORTED_VIEWS.has(node.name)).toBe(true);
+      const modifiers = (node.props.modifiers ?? []) as { $type: string }[];
+      modifiers.forEach((modifier) => expect(SUPPORTED_MODIFIERS.has(modifier.$type)).toBe(true));
+    });
+  });
+
+  it.each([false, true])('leaves the macro column room at minimum width (retro: %s)', (styled) => {
+    const root = layouts.Nutrition()({ ...nutrition, palette: styled ? retroPalette : palette });
+    const row = styled ? root.children[0].children[0] : root.children[0];
     type Modifier = { $type: string; width?: number; all?: number };
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const fixedWidth = (node: Node) =>
@@ -165,74 +208,83 @@ describe('Android widget layouts', () => {
     expect(modifiersOf(macroColumn).some((modifier) => modifier.$type === 'fillMaxWidth')).toBe(
       true
     );
-    const used = 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
+    const frameWidth = styled ? 2 * retro.outlineWidth + retro.offset : 0;
+    const used = frameWidth + 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
     expect(NUTRITION_MIN_WIDTH_DP - used).toBeGreaterThanOrEqual(MIN_MACRO_COLUMN_DP);
     expect(macroColumn.children).toHaveLength(nutrition.macros.length);
   });
 
-  it('keeps every container within the child limit and the squares within the narrowest footprint', () => {
+  it.each([false, true])('fits the heatmap cells at the minimum size (retro: %s)', (styled) => {
     type Modifier = { $type: string; width?: number; height?: number; color?: string };
-    const root = layouts.ActivityHeatmap()(activity);
+    const root = layouts.ActivityHeatmap()({
+      ...activity,
+      palette: styled ? retroPalette : palette,
+    });
+    const content = styled ? root.children[0].children[0] : root.children[0];
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const squares: Node[] = [];
-    walk(root, (node) => {
+    walk(content, (node) => {
       expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
-      if (node.name === 'Box') {
+      const size = modifiersOf(node).find((modifier) => modifier.$type === 'size');
+      if (node.name === 'Box' && size?.width === (styled ? 7 : 8)) {
         squares.push(node);
       }
     });
 
     expect(squares).toHaveLength(2 * 30);
     const colors = new Set(activity.levelColors);
-    const SQUARE = { width: 8, height: 9 };
+    const squareHeight = styled ? 6 : 9;
     for (const square of squares) {
-      const size = modifiersOf(square).find((modifier) => modifier.$type === 'size');
-      const fill = modifiersOf(square).find((modifier) => modifier.$type === 'background');
-      expect(size).toMatchObject(SQUARE);
+      expect(modifiersOf(square)).toEqual(
+        expect.arrayContaining([expect.objectContaining({ $type: 'size', height: squareHeight })])
+      );
+      const face = styled ? square.children[0] : square;
+      const fill = modifiersOf(face).find((modifier) => modifier.$type === 'background');
       expect(colors.has(fill?.color as string)).toBe(true);
-    }
-
-    // The runtime has no weights to shrink a row, so its squares and gaps (one between each pair,
-    // none trailing) must fit the narrowest footprint.
-    const content = root.children[0];
-    const padding = modifiersOf(content).find((modifier) => modifier.$type === 'padding') as {
-      $type: string;
-      start: number;
-      end: number;
-      top: number;
-      bottom: number;
-    };
-    const strips: Node[] = [];
-    walk(content, (node) => {
-      if (node.name === 'Row' && node.children.every((child) => child.name === 'Row')) {
-        strips.push(node);
-      }
-    });
-    expect(strips).toHaveLength(4);
-    for (const strip of strips) {
-      let rowWidth = 0;
-      walk(strip, (node) => {
-        const fixed = modifiersOf(node).find(
-          (modifier) => modifier.$type === 'size' || modifier.$type === 'width'
+      if (styled) {
+        expect(modifiersOf(square)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ $type: 'background', color: retro.activity.cellEdge }),
+          ])
         );
-        if (node.name !== 'Row' && fixed) {
-          rowWidth += fixed.width as number;
-        }
-      });
-      expect(rowWidth).toBe(15 * SQUARE.width + 14 * 2);
-      expect(rowWidth + padding.start + padding.end).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
+      }
     }
 
-    let spacers = 0;
-    walk(content, (node) => {
-      const fixed = modifiersOf(node).find((modifier) => modifier.$type === 'height');
-      if (node.name === 'Spacer' && fixed) {
-        spacers += fixed.height as number;
-      }
-    });
-    const LABEL_DP = 13;
-    const columnHeight = 2 * LABEL_DP + 4 * SQUARE.height + spacers;
-    expect(columnHeight + padding.top + padding.bottom).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
+    // Intrinsic Android layout: rows sum widths, columns sum heights, boxes overlay
+    // children. Count the declared padding and cell sizes, not the available fitMax space.
+    const measure = (node: Node, axis: 'width' | 'height'): number => {
+      const mods = modifiersOf(node) as (Modifier & {
+        all?: number;
+        start?: number;
+        end?: number;
+        top?: number;
+        bottom?: number;
+      })[];
+      const fixed = mods.find((mod) => mod.$type === 'size' || mod.$type === axis)?.[axis];
+      if (fixed !== undefined) return fixed;
+      const lengths = node.children.map((child) => measure(child, axis));
+      const sums = axis === 'width' ? node.name === 'Row' : node.name === 'Column';
+      const text = node.props.style as { fontSize?: number } | undefined;
+      const estimatedLineHeight =
+        node.name === 'Text' && axis === 'height' ? Math.ceil((text?.fontSize ?? 11) * 1.25) : 0;
+      const body = sums
+        ? lengths.reduce((sum, length) => sum + length, 0)
+        : Math.max(0, ...lengths);
+      const padding = mods.reduce((sum, mod) => {
+        if (mod.$type === 'paddingAll') return sum + 2 * (mod.all ?? 0);
+        if (mod.$type !== 'padding') return sum;
+        return (
+          sum +
+          (axis === 'width'
+            ? (mod.start ?? 0) + (mod.end ?? 0)
+            : (mod.top ?? 0) + (mod.bottom ?? 0))
+        );
+      }, 0);
+      return body + estimatedLineHeight + padding;
+    };
+    const frame = styled ? 2 * retro.outlineWidth + retro.offset : 0;
+    expect(frame + measure(content, 'width')).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
+    expect(frame + measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
   });
 
   it('draws the calories on a ring tinted from the palette', () => {

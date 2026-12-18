@@ -11,7 +11,9 @@ import { type FrameHeader, packFrame } from '@/utils/optical/frameProtocol';
 
 jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Medium: 'medium' },
+  AndroidHaptics: { Context_Click: 'context-click' },
   impactAsync: jest.fn().mockResolvedValue(undefined),
+  performAndroidHapticsAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock('react-i18next', () => ({

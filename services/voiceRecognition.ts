@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import type {
   ExpoSpeechRecognitionErrorEvent,
   ExpoSpeechRecognitionNativeEventMap,
@@ -9,6 +8,7 @@ import { Platform } from 'react-native';
 import type { SpeechRecognizer } from '@/services/speech/localRecognizer';
 import { loadSpeechModule } from '@/services/speech/speechModule';
 import { acceptBrowserVoice, browserVoiceBlocker } from '@/utils/browserVoice';
+import { lightImpactHaptic, mediumImpactHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import {
   applySpeechResult,
@@ -275,7 +275,7 @@ function startRecognitionSession(
   hold.session = session;
 
   recognize();
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  lightImpactHaptic();
 }
 
 type RecognitionProvider = 'system' | 'local' | 'unavailable';
@@ -417,13 +417,13 @@ function lockRecognitionHold(hold: Hold): boolean {
   }
 
   hold.locked = true;
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  mediumImpactHaptic();
   return true;
 }
 
 function cancelRecognitionHold(hold: Hold): void {
   closeRecognitionSession(hold)?.speech.abort();
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  mediumImpactHaptic();
 }
 
 export type RecognitionHost = {

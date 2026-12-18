@@ -14,6 +14,7 @@ import { Image, ScrollView, Text, View } from 'react-native';
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { PlatedExerciseCard, PlatedWorkoutInfo } from '@/components/workout/PlatedSessionOverview';
 import { isWorkoutType } from '@/constants/workoutTypes';
@@ -235,7 +236,11 @@ function ExerciseCard({
             {isCompleted ? (
               <CheckCircle size={theme.iconSize.lg} color={theme.colors.accent.primary} />
             ) : (
-              <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+              <ChevronIndicator
+                icon={ChevronRight}
+                size={theme.iconSize.lg}
+                color={theme.colors.text.secondary}
+              />
             )}
           </View>
         </View>

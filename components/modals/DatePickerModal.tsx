@@ -20,6 +20,7 @@ import { Platform, Pressable, ScrollView, Text, View, type ViewStyle } from 'rea
 
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
@@ -244,22 +245,36 @@ export function DatePickerModal({
             >
               <View className="mb-6 flex-row items-center justify-between px-1">
                 <Pressable
-                  className="flex-row items-center gap-1 rounded-control px-2 py-1"
+                  className={`flex-row items-center gap-1 rounded-control px-2 py-1 ${plated ? 'min-w-0 shrink' : ''}`}
                   onPress={handleMonthYearPickerOpen}
                 >
-                  <Text className="text-base font-semibold text-text-primary" style={displayFont}>
+                  <Text
+                    className={`text-base font-semibold text-text-primary ${plated ? 'min-w-0 shrink' : ''}`}
+                    numberOfLines={plated ? 1 : undefined}
+                    style={displayFont}
+                  >
                     {format(currentMonth, 'MMMM yyyy', { locale })}
                   </Text>
-                  <ChevronDown size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                  <ChevronIndicator
+                    compact
+                    icon={ChevronDown}
+                    size={theme.iconSize.sm}
+                    color={theme.colors.text.secondary}
+                  />
                 </Pressable>
-                <View className="flex-row items-center gap-1">
+                <View className={`flex-row items-center gap-1 ${plated ? 'shrink-0' : ''}`}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('common.a11y.previousMonth')}
                     className="rounded-full p-1"
                     onPress={handlePreviousMonth}
                   >
-                    <ChevronLeft size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                    <ChevronIndicator
+                      compact
+                      icon={ChevronLeft}
+                      size={theme.iconSize.md}
+                      color={theme.colors.text.secondary}
+                    />
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -267,7 +282,12 @@ export function DatePickerModal({
                     className="rounded-full p-1"
                     onPress={handleNextMonth}
                   >
-                    <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                    <ChevronIndicator
+                      compact
+                      icon={ChevronRight}
+                      size={theme.iconSize.md}
+                      color={theme.colors.text.secondary}
+                    />
                   </Pressable>
                 </View>
               </View>

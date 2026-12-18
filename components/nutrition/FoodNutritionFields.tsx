@@ -13,6 +13,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { MacroInput } from '@/components/MacroInput';
 import { foodMicronutrientRows } from '@/components/nutrition/foodMicronutrientRows';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -145,7 +146,8 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
               {t('food.newCustomFood.micronutrients')}
             </Text>
           </View>
-          <ChevronDown
+          <ChevronIndicator
+            icon={ChevronDown}
             size={theme.iconSize.lg}
             color={theme.colors.text.tertiary}
             style={{

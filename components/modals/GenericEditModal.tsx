@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { IconPicker } from '@/components/theme/IconPicker';
@@ -371,7 +372,11 @@ export function GenericEditModal({
               <View className="flex-row items-center justify-between px-4 py-3">
                 <Text className="min-w-0 flex-1 text-base text-text-primary">{selectedLabel}</Text>
                 <View className="shrink-0 justify-center pl-2">
-                  <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                  <ChevronIndicator
+                    icon={ChevronDown}
+                    size={theme.iconSize.md}
+                    color={theme.colors.text.secondary}
+                  />
                 </View>
               </View>
             </SkinPressable>

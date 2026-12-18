@@ -1,3 +1,5 @@
+jest.mock('@/components/skin/SkinBox', () => ({ SkinPressable: () => null }));
+jest.mock('@/components/skin/SkinSurface', () => ({ SkinSurface: () => null }));
 jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
 jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: () => null }));
 

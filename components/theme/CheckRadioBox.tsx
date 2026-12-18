@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
+import { toggleHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 
 type TestToggleProps = {
@@ -93,7 +94,10 @@ export function CheckRadioBox({
       accessibilityRole={type}
       aria-checked={value}
       className={`flex-row gap-3 active:opacity-90 ${description ? 'items-start' : 'items-center'}`}
-      onPress={() => onValueChange(!value)}
+      onPress={() => {
+        toggleHaptic(!value);
+        onValueChange(!value);
+      }}
     >
       <CheckBoxIndicator checked={value} type={type} />
       <View className="shrink gap-1">

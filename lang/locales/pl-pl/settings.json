@@ -614,6 +614,14 @@
         "description": "Loggy trochę się rusza, gdy się pojawia. Wyłącz, aby zawsze widzieć go nieruchomego."
       }
     },
+    "haptics": {
+      "sectionTitle": "Reakcja haptyczna",
+      "sectionSubtitle": "Wibracje podczas korzystania z aplikacji.",
+      "feedback": {
+        "title": "Reakcja haptyczna",
+        "description": "Krótka wibracja, gdy zapisujesz serię, zapisujesz wpis, zmieniasz ustawienie lub usuwasz coś. Wibracja timera odpoczynku ma osobny przełącznik w Ustawieniach treningu, a systemowe ustawienie wibracji telefonu nadal obowiązuje."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Dziennik posiłków",
       "sectionSubtitle": "Wybierz układ i grupowanie dziennika posiłków.",

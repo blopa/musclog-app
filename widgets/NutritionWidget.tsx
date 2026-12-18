@@ -1,12 +1,16 @@
 import { Gauge, HStack, Link, ProgressView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
+  background,
+  border,
   containerBackground,
   font,
   foregroundStyle,
   frame,
   gaugeStyle,
+  italic,
   lineLimit,
   minimumScaleFactor,
+  padding,
   scaleEffect,
   tint,
   widgetURL,
@@ -20,6 +24,7 @@ import { INITIAL_NUTRITION_SNAPSHOT, type NutritionWidgetSnapshot } from './widg
 function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvironment) {
   'widget';
   const { palette } = props;
+  const { retro } = palette;
   const isMedium = environment.widgetFamily === 'systemMedium';
   const ringSize = isMedium ? 104 : 96;
   const gaugeInset = 0.7;
@@ -47,7 +52,12 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
       <VStack spacing={0} modifiers={[frame({ width: ringSize - 28 })]}>
         <Text
           modifiers={[
-            font({ size: 23, weight: 'bold', design: 'rounded' }),
+            font({
+              size: 23,
+              weight: retro ? 'heavy' : 'bold',
+              design: retro ? 'default' : 'rounded',
+            }),
+            ...(retro ? [italic()] : []),
             foregroundStyle(palette.text),
             lineLimit(1),
             minimumScaleFactor(0.5),
@@ -151,7 +161,19 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
   return (
     <Link
       destination={props.url}
-      modifiers={[containerBackground(palette.background, 'widget'), widgetURL(props.url)]}
+      modifiers={[
+        ...(retro
+          ? [
+              padding({ all: 4 }),
+              background(palette.background),
+              border({ content: retro.outline, width: retro.outlineWidth }),
+              padding({ trailing: retro.offset, bottom: retro.offset }),
+              background(retro.plate),
+            ]
+          : []),
+        containerBackground(palette.background, 'widget'),
+        widgetURL(props.url),
+      ]}
     >
       {body()}
     </Link>

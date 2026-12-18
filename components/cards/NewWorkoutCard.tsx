@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { Sticker } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
@@ -89,7 +90,11 @@ export function NewWorkoutCard({
           ) : null}
         </View>
         {isCramped ? null : (
-          <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+          <ChevronIndicator
+            icon={ChevronRight}
+            size={theme.iconSize.lg}
+            color={theme.colors.text.tertiary}
+          />
         )}
       </View>
     </GenericCard>

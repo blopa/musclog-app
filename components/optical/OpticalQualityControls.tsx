@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { OPTICAL_MAX_DISPLAY_FPS } from '@/utils/optical/bench';
 import { OPTICAL_PRESETS, type OpticalPresetId } from '@/utils/optical/presets';
@@ -47,9 +48,19 @@ export function OpticalQualityControls({
           {t('opticalTransfer.quality.trigger')}
         </Text>
         {expanded ? (
-          <ChevronUp color={theme.colors.accent.primary} size={theme.iconSize.sm} />
+          <ChevronIndicator
+            compact
+            icon={ChevronUp}
+            color={theme.colors.accent.primary}
+            size={theme.iconSize.sm}
+          />
         ) : (
-          <ChevronDown color={theme.colors.accent.primary} size={theme.iconSize.sm} />
+          <ChevronIndicator
+            compact
+            icon={ChevronDown}
+            color={theme.colors.accent.primary}
+            size={theme.iconSize.sm}
+          />
         )}
       </Pressable>
 

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useTheme } from '@/hooks/useTheme';
@@ -128,7 +129,12 @@ export function ImportReviewRow({
           </Text>
         </View>
         <Text className="text-sm tabular-nums text-text-secondary">{setCount}</Text>
-        <ToggleIcon size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+        <ChevronIndicator
+          compact
+          icon={ToggleIcon}
+          size={theme.iconSize.sm}
+          color={theme.colors.text.tertiary}
+        />
       </Pressable>
 
       {expanded ? (

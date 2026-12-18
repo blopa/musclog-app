@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Pressable, Text, TextStyle, View, ViewStyle } from 'react-native';
 
 import { type ButtonIcon, renderButtonIcon } from '@/components/theme/buttonIcon';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/components/theme/buttonMetrics';
 import { SkinButton } from '@/components/theme/SkinButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 
@@ -59,6 +60,7 @@ function FlatButton({
 }: ThemeButtonProps) {
   const theme = useTheme();
   const metrics = getButtonMetrics(theme)[size];
+  const ripple = usePressRipple();
   const [isPressed, setIsPressed] = useState(false);
   const isDisabled = disabled || loading;
   const isOutlined = variant === 'outline' || variant === 'roseOutline';
@@ -176,11 +178,7 @@ function FlatButton({
       onPress={onPress}
       onPressIn={() => setIsPressed(true)}
       onPressOut={() => setIsPressed(false)}
-      {...(Platform.OS === 'android' && {
-        unstable_pressDelay: 130,
-        // Bounded to the button's own radius by the `overflow: hidden` on `buttonStyle`.
-        android_ripple: { color: theme.colors.background.ink10, borderless: false },
-      })}
+      {...ripple}
     >
       {content}
     </Pressable>

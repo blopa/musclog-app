@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -96,9 +97,14 @@ export function Accordion({
             )}
           </View>
           <View className="shrink-0 justify-center pl-2">
-            <Animated.View style={animatedChevronStyle}>
-              <ChevronDown size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-            </Animated.View>
+            <ChevronIndicator
+              icon={ChevronDown}
+              size={theme.iconSize.md}
+              color={theme.colors.text.tertiary}
+              wrapGlyph={(glyph) => (
+                <Animated.View style={animatedChevronStyle}>{glyph}</Animated.View>
+              )}
+            />
           </View>
         </View>
       </Pressable>

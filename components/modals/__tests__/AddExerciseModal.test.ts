@@ -8,6 +8,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }
 jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCard: () => null }));
 jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: () => null, SkinPressable: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
 jest.mock('@/components/theme/Switch', () => ({ Switch: () => null }));
 jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));

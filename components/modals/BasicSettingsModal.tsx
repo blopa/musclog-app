@@ -7,6 +7,7 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { CnfDatasetControls } from '@/components/settings/CnfDatasetControls';
 import { HealthSyncPanel } from '@/components/settings/HealthSyncPanel';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -353,7 +354,12 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
                   >
                     {currentLanguageLabel}
                   </Text>
-                  <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+                  <ChevronIndicator
+                    compact
+                    icon={ChevronRight}
+                    size={theme.iconSize.sm}
+                    color={theme.colors.text.tertiary}
+                  />
                 </View>
               }
             />

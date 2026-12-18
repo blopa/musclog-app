@@ -351,7 +351,7 @@ or in Spanish):
   render-function form, `(selected) => …`, with those two inks — a static accent icon vanishes on
   the selected fill.
 - Every button is on the control radius (8); see the radius table under Spacing, shape, and touch.
-  Android buttons show a ripple bounded to the button.
+  Android buttons show a ripple bounded to the button (see Press feedback on Android).
 - One primary action per screen. When a screen has a hero (the Workouts screen's Today card), the
   cards below it use their standard, secondary treatment rather than a second filled button.
 - Secondary: low-emphasis surface or outline treatment.
@@ -740,8 +740,8 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 
 The change on screen is the confirmation. A food appears in the diary, a card leaves the list, the
 editor opens on the copy: none of these gets a "saved successfully" message. Successful logging,
-scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`, a no-op on web)
-instead. A snackbar is shown only for one of three reasons:
+scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`, a no-op on web;
+see Haptics below) instead. A snackbar is shown only for one of three reasons:
 
 - **Undo.** A delete or archive that can be put back happens at once and offers Undo, instead of
   asking first (diary entries, notes, deleting or archiving a workout). A delete that cannot be put back keeps
@@ -759,7 +759,76 @@ an action; only a snackbar that stays until dismissed gets OK. Timing is `snackb
 (`utils/snackbarTiming.ts`): 4 s, 7 s for an error, at least 8 s with an action, raised to the
 person's accessibility timeout on Android. It is announced to screen readers (`role="status"`, or
 `alert` for an error) and, on the root host, sits above the bottom bar (`utils/bottomBarInset.ts`,
-which the focused `NavigationMenu` registers its height in).
+which the focused `NavigationMenu` registers its height in). An error snackbar also plays
+`errorHaptic()`; a success one plays nothing, because the action that succeeded has its own cue.
+
+### Haptics
+
+A haptic answers a touch or confirms a result; it never replaces something on screen. Every call goes
+through `utils/feedbackHaptics.ts`, never `expo-haptics` (ESLint forbids the import outside that file
+and `utils/restTimerHaptics.ts`). The helpers do nothing on web and while Settings → Appearance and
+home → "Haptic feedback" is off (`SETTINGS.hapticFeedback`, on by default, pushed into the module by
+`SettingsProvider`). Pick the call by what the moment means:
+
+| Moment                                                                                   | Call                                                                    |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A discrete value or choice changes (stepper, segmented option, selection chip, tick box) | `selectionHaptic()`                                                     |
+| A switch flips                                                                           | `toggleHaptic(on)` (the plated `Switch`; the platform vibrates its own) |
+| A set is logged, an entry saved or a copy made                                           | `confirmHaptic()`                                                       |
+| A set is re-opened / skipped                                                             | `selectionHaptic()` / `lightImpactHaptic()`                             |
+| A long press engages (selection mode, message menu)                                      | `longPressHaptic()`                                                     |
+| A sensor or recogniser caught something (barcode, voice lock)                            | `mediumImpactHaptic()`                                                  |
+| A destructive confirmation is accepted, or an undoable delete runs                       | `warningHaptic()` (`ConfirmationModal variant="destructive"` plays it)  |
+| An action failed                                                                         | `errorHaptic()` (every error snackbar plays it)                         |
+| A workout was just finished (summary, within 15 minutes)                                 | `celebrationHaptic()`, or `recordHaptic()` with a personal record       |
+
+- **One haptic per action.** The owner of the moment plays it. A control that already does
+  (steppers, segmented controls, selection chips, the plated switch, `ConfirmationModal`) means its
+  caller adds none; check callers before adding one. A plain `Button`, a pushed screen and
+  scrolling play none (the bottom bar's tabs and the centre button are the exception: switching
+  tabs is a selection change). A haptic on everything stops meaning anything and gets switched off.
+  A stepper cannot see the limits its caller clamps to, so a press at a limit still ticks.
+- **Fire when the result is known.** After a save resolves, not on the tap, so a failure never buzzes
+  success first. A destructive confirmation lands on the tap.
+- **Android uses the platform's own constants** through `performAndroidHapticsAsync` (`Confirm`,
+  `Reject`, `Clock_Tick`, `Toggle_On`/`Toggle_Off`, `Virtual_Key`, `Long_Press`, `Context_Click`).
+  They follow the phone's touch-feedback setting, unlike `Vibrator` patterns. `Confirm` and `Reject`
+  need Android 11 and the toggles Android 14; where a constant is missing the helper falls back to the
+  generic pattern.
+- **Sequences stay short.** `celebrationHaptic` and `recordHaptic` start from the system success
+  pattern, so its meaning survives, then add impacts for size; both finish well inside 300 ms.
+- **The rest timer is not part of this.** Its vibration is an alert with its own switch and
+  firmness (`restTimerHaptics`, `restHapticStrength`, `utils/restTimerHaptics.ts`), so the Haptic
+  feedback switch does not silence it.
+- **Haptics do not follow Reduce Motion.** That setting is about movement; the system's own
+  haptics setting is honoured by the platform. Animations stay reduced-motion aware as before.
+
+### Press feedback on Android
+
+A pressed flat control shows the Material ripple on Android, on top of its existing pressed fade (the
+fade stays, so feedback never depends on the ripple alone). iOS and web are unchanged.
+
+- **One source.** `usePressRipple(surface)` (`hooks/usePressRipple.ts` over the pure
+  `utils/pressRipple.ts`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
+  elsewhere; spread it onto the `Pressable`, never write `android_ripple` by hand. The colour is ink at
+  10% (`neutral`) or white at 20% (`media`, a control over a photo or scrim).
+- **A rounded control clips itself.** The ripple is bounded to the control's own radius by
+  `overflow-hidden` (`Button`, `IconButton`, `Chip`, non-grouped `ListRow`, the note cards and the
+  date selector all carry it). A rounded control without it would show a square ripple, so add the
+  class together with the hook.
+- **A short press delay** (`PRESS_RIPPLE_DELAY_MS`, 130 ms) keeps a ripple from flashing while a list
+  or a chip row is scrolled; a tap shorter than that still shows it on release.
+- **Plated skins take none.** They draw their own press travel (`usePressTravel`), so `PlatedChip` and
+  `PlatedIconButton` never call the hook and `SkinPressable` drops `android_ripple` and
+  `unstable_pressDelay` on a plated skin. `PlatedSettingsCard` keeps the ripple it had before but not
+  the delay, which would hold back its press travel (its `onPressIn` starts it).
+- **The delay holds back every pressed state, not only the ripple.** `onPressIn` fires after it, so an
+  `active:` fade on these controls also starts late on Android (a tap shorter than the delay shows
+  both on release). Only a control whose animation starts from `onPressIn` opts out.
+- **`SkinPressable` is not rippled globally.** Many of its callers are rounded without
+  `overflow-hidden`, so a blanket ripple would draw square corners on them; a card gets the hook when
+  it clips.
+- `components/__tests__/pressRippleCoverage.test.ts` lists the controls that must call the hook.
 
 ### Loading placeholders
 

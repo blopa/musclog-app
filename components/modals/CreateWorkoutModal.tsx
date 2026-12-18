@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
@@ -564,7 +565,11 @@ function CreateWorkoutForm({
                     : t('createWorkout.plan.none')}
                 </Text>
               </View>
-              <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+              <ChevronIndicator
+                icon={ChevronRight}
+                size={theme.iconSize.md}
+                color={theme.colors.text.tertiary}
+              />
             </SkinPressable>
 
             {selectedPlanIds.length === 0 ? (

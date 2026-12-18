@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { Chip } from '@/components/theme/Chip';
 import { RestGame, useRestGameAvailable } from '@/components/workout/session/RestGame';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -126,9 +127,19 @@ export function RestTimerBar({
             {resting ? clock(remaining) : clock(defaultRest)}
           </Text>
           {expanded ? (
-            <ChevronDown size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+            <ChevronIndicator
+              compact
+              icon={ChevronDown}
+              size={theme.iconSize.sm}
+              color={theme.colors.text.tertiary}
+            />
           ) : (
-            <ChevronUp size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+            <ChevronIndicator
+              compact
+              icon={ChevronUp}
+              size={theme.iconSize.sm}
+              color={theme.colors.text.tertiary}
+            />
           )}
         </Pressable>
         {!resting && onOpenWorkTimer ? (

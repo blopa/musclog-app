@@ -112,7 +112,7 @@ return cancellation or operational failures as successful data; genuine missing 
 
 ## Testing Commands
 
-- `npm test`: Run Jest tests (watch mode, two projects: `node` + `jsdom`)
+- `npm test`: Jest watch mode on files changed since the last commit (`a` = all; two projects: `node` + `jsdom`). Workers are capped at half the cores and recycled at 1 GB (a full run swapped a 16 GB Mac); CI shards `test:ci` (`docs/FIXES.md`) and runs its web job only when `scripts/ci-web-changes.js` finds a file that reaches the web build (`docs/RESEARCH.md`)
 - `npx jest --selectProjects node --runTestsByPath [path]`: Run specific unit tests in Node environment (avoids ESM/JSI issues)
 - `npx jest --selectProjects jsdom --runTestsByPath [path]`: Run hook tests requiring DOM (e.g., hooks using `useColorScheme`)
 - Put the path BEFORE `--selectProjects` (or use `--runTestsByPath`): the flag is variadic and swallows a path after it, running the whole suite.

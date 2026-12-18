@@ -16,6 +16,7 @@ import { Snackbar, type SnackbarType } from '@/components/Snackbar';
 import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
 import { useBottomBarHeight } from '@/utils/bottomBarInset';
+import { errorHaptic } from '@/utils/feedbackHaptics';
 import { createOutsideTouchDismissal, topSnackbarHost } from '@/utils/snackbarLayer';
 import {
   registerSnackbarService,
@@ -62,6 +63,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
   const showSnackbar = useCallback(
     (type: SnackbarKind, message: string, options?: SnackbarOptions) => {
+      if (type === 'error') {
+        errorHaptic();
+      }
+
       lastIdRef.current += 1;
       const hasAction = Boolean(options?.action || options?.secondaryAction);
       const durationMs = snackbarDurationMs(type, { duration: options?.duration, hasAction });

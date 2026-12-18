@@ -1,16 +1,26 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Dumbbell } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
 import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
+import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
+}));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'en-US' } }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('react-native'),
@@ -97,6 +107,73 @@ describe('plated layout rules', () => {
 
     expect(Array.from(container.querySelectorAll('*')).some(grows)).toBe(true);
     expect(boxesStretchedOnPhones(container)).toEqual([]);
+  });
+
+  it('bounds the compact stats plates and their contents by strict rules, including tappable cells', () => {
+    const { skin } = THEMES['kinetic-retro'];
+    if (!isPlated(skin)) throw new Error('Expected the plated theme');
+    const onPress = jest.fn();
+    render(
+      <StatStrip
+        items={[
+          { key: 'protein', value: '111', label: 'Protein', valueColor: '#fff' },
+          {
+            key: 'carbs',
+            value: '312',
+            label: 'Carbs',
+            valueColor: '#fff',
+            onPress,
+            accessibilityLabel: 'Carbs details',
+          },
+        ]}
+        palette={{ background: '#000', border: '#fff', label: '#fff', unit: '#fff' }}
+        platedSkin={skin}
+      />
+    );
+
+    for (const [key, value] of [
+      ['protein', '111'],
+      ['carbs', '312'],
+    ]) {
+      const plate = screen.getByTestId(`stat-plate-${key}`);
+      expect(rulesOf(holderOf(plate)!)).toBe('strict');
+      expect(rulesOf(screen.getByText(value))).toBe('strict');
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Carbs details' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('bounds the 30-day heatmap lane and its day cells by strict rules', () => {
+    render(
+      <ChartTooltipProvider>
+        <ActivityHeatmapStrip
+          rows={[
+            {
+              key: 'training',
+              label: 'Training',
+              icon: Dumbbell,
+              days: [],
+              describeValue: (value) => `${value} workouts`,
+            },
+          ]}
+          dayCount={30}
+          endDate={new Date(2026, 11, 18)}
+          title="Last 30 days"
+        />
+      </ChartTooltipProvider>
+    );
+
+    const days = screen.getAllByRole('button');
+    expect(days).toHaveLength(30);
+    const day = days[0];
+    const faceRules = day.closest('[data-layout]')!;
+    const surfaceRules = faceRules.parentElement!.closest('[data-layout]')!;
+    const laneRules = surfaceRules.parentElement!.closest('[data-layout]');
+    expect(faceRules.getAttribute('data-layout')).toBe('strict');
+    expect(laneRules?.getAttribute('data-layout')).toBe('strict');
+    fireEvent.click(day);
+    expect(screen.getByRole('heading').textContent).toContain('0 workouts');
   });
 
   it('keeps the usual rules for a surface its parent bounds, whose body fills it', () => {
