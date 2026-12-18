@@ -1,10 +1,11 @@
 import i18n from 'i18next';
-import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2, MoreVertical } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { StatStrip } from '@/components/StatStrip';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
@@ -13,7 +14,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
-import { isPlated } from '@/utils/skin';
+import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';
 import {
@@ -76,7 +77,8 @@ export function DailySummaryCard({
   const { width: windowWidth } = useWindowDimensions();
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
+  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
+  const plated = !!platedSkin;
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -195,6 +197,8 @@ export function DailySummaryCard({
                   label: isNarrowProtein
                     ? t('dailySummaryCard.proteinShort')
                     : t('dailySummaryCard.protein'),
+                  key: 'protein',
+                  plateTone: MACRO_TONES.protein,
                   value: weeklyAverages.protein,
                 },
               ]
@@ -205,6 +209,8 @@ export function DailySummaryCard({
                   label: isNarrowCarbs
                     ? t('dailySummaryCard.carbsShort')
                     : t('dailySummaryCard.carbs'),
+                  key: 'carbs',
+                  plateTone: MACRO_TONES.carbs,
                   value: weeklyAverages.carbs,
                 },
               ]
@@ -215,6 +221,8 @@ export function DailySummaryCard({
                   label: isNarrowFats
                     ? t('dailySummaryCard.fatsShort')
                     : t('dailySummaryCard.fats'),
+                  key: 'fats',
+                  plateTone: MACRO_TONES.fat,
                   value: weeklyAverages.fats,
                 },
               ]
@@ -225,6 +233,8 @@ export function DailySummaryCard({
                   label: isNarrowFiber
                     ? t('dailySummaryCard.fiberShort')
                     : t('dailySummaryCard.fiber'),
+                  key: 'fiber',
+                  plateTone: 'cyan' as const,
                   value: weeklyAverages.fiber,
                 },
               ]
@@ -238,6 +248,21 @@ export function DailySummaryCard({
   const menuButton = menu ? (
     <MenuButton {...menu} size="sm" color={theme.colors.colorfulCard.ink} />
   ) : null;
+  const weeklyMenuButton =
+    menu && platedSkin ? (
+      <SkinPressable
+        {...menu}
+        accessibilityRole="button"
+        hitSlop={8}
+        tone="highlight"
+        className="items-center justify-center p-2"
+      >
+        <MoreVertical size={theme.iconSize.sm} color={platedSkin.tones.yellow.ink} />
+      </SkinPressable>
+    ) : (
+      menuButton
+    );
+
   const card = (
     <GenericCard
       variant="hero"
@@ -519,12 +544,14 @@ export function DailySummaryCard({
                     </Text>
                   </View>
                 </View>
-                {menuButton}
+                {weeklyMenuButton}
               </View>
 
               <StatStrip
+                platedSkin={platedSkin}
                 items={weeklyMacroItems.map((macro) => ({
-                  key: macro.label,
+                  key: macro.key,
+                  plateTone: macro.plateTone,
                   value: intuitiveMode ? '0' : formatInteger(Math.round(macro.value)),
                   unit: 'g',
                   label: macro.label,

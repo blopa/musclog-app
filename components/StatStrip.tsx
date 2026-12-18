@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
 
 export type StatStripItem = {
   key: string;
@@ -12,6 +14,7 @@ export type StatStripItem = {
   valueColor: string;
   icon?: ReactNode;
   valueStyle?: StyleProp<TextStyle>;
+  plateTone?: ToneName;
   onPress?: () => void;
   accessibilityLabel?: string;
 };
@@ -29,6 +32,7 @@ type StatStripProps = {
   className?: string;
   size?: 'md' | 'lg';
   boxed?: boolean;
+  platedSkin?: PlatedSkin;
 };
 
 const SIZE = {
@@ -41,6 +45,7 @@ export function StatStrip({
   className,
   items,
   palette,
+  platedSkin,
   size = 'md',
 }: StatStripProps) {
   if (items.length === 0) {
@@ -49,15 +54,17 @@ export function StatStrip({
 
   const type = SIZE[size];
 
-  const renderBody = (item: StatStripItem) => (
+  const renderBody = (item: StatStripItem, tone?: SkinTone) => (
     <View className={`flex-1 items-center justify-center px-1 ${type.cell}`}>
-      <View className="flex-row items-center">
+      <View className={tone ? 'max-w-full flex-row items-baseline' : 'flex-row items-center'}>
         {item.icon ?? null}
         <Text
-          className={`font-semibold tabular-nums ${type.value}`}
+          className={`tabular-nums ${type.value} ${tone ? 'min-w-0 shrink font-extrabold italic' : 'font-semibold'}`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
-          style={[{ color: item.valueColor }, item.valueStyle]}
+          adjustsFontSizeToFit={tone ? true : undefined}
+          minimumFontScale={tone ? 0.75 : undefined}
+          style={[{ color: tone?.ink ?? item.valueColor }, item.valueStyle]}
         >
           {item.value}
         </Text>
@@ -65,7 +72,7 @@ export function StatStrip({
           <Text
             className={`ml-1 font-medium ${type.unit}`}
             maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-            style={{ color: palette.unit }}
+            style={{ color: tone?.inkSoft ?? palette.unit }}
           >
             {item.unit}
           </Text>
@@ -75,7 +82,7 @@ export function StatStrip({
         className={`mt-0.5 text-center font-medium ${type.label}`}
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         numberOfLines={2}
-        style={{ color: palette.label }}
+        style={{ color: tone?.inkSoft ?? palette.label }}
       >
         {item.label}
       </Text>
@@ -83,8 +90,23 @@ export function StatStrip({
   );
 
   const renderCell = (item: StatStripItem) => {
+    const toneName = item.plateTone ?? 'dark';
+    const body = platedSkin ? (
+      <SkinSurface
+        className="min-w-0 flex-1"
+        tone={toneName}
+        plate="sm"
+        radius={4}
+        testID={`stat-plate-${item.key}`}
+      >
+        {renderBody(item, platedSkin.tones[toneName])}
+      </SkinSurface>
+    ) : (
+      renderBody(item)
+    );
+
     if (!item.onPress) {
-      return renderBody(item);
+      return body;
     }
 
     return (
@@ -94,10 +116,22 @@ export function StatStrip({
         className="flex-1 flex-row"
         onPress={item.onPress}
       >
-        {renderBody(item)}
+        {body}
       </Pressable>
     );
   };
+
+  if (platedSkin) {
+    return (
+      <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
+        {items.map((item) => (
+          <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
+            {renderCell(item)}
+          </View>
+        ))}
+      </View>
+    );
+  }
 
   const Container = boxed ? SkinBox : View;
 

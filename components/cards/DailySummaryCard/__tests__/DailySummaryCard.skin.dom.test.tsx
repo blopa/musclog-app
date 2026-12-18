@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
@@ -117,4 +117,25 @@ describe('DailySummaryCard loading', () => {
       expect(bar).not.toBe(card);
     }
   });
+});
+
+it('uses separate macro plates and keeps the weekly menu and hidden values working', () => {
+  jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-retro']);
+  const onPress = jest.fn();
+  const amount = { value: 8, goal: 20 };
+  const { getByTestId, queryByText } = render(
+    <DailySummaryCard
+      calories={{ consumed: 500, goal: 2000 }}
+      macros={{ protein: amount, carbs: amount, fats: amount, fiber: amount }}
+      weeklyAverages={{ calories: 2661, protein: 111, carbs: 312, fats: 110, fiber: 20 }}
+      menu={{ onPress, accessibilityLabel: 'Open summary menu', testID: 'summary-menu' }}
+      intuitiveMode
+    />
+  );
+  expect(getByTestId('stat-plate-protein').textContent).toContain('0');
+  expect(getByTestId('stat-plate-fiber')).toBeTruthy();
+  expect(queryByText('111')).toBeNull();
+  expect(queryByText('2661')).toBeNull();
+  fireEvent.click(getByTestId('summary-menu'));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
