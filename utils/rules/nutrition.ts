@@ -65,6 +65,9 @@ const nutritionRulesSchema = z.strictObject({
     maxPerTarget: z.number().int().min(1).max(50),
     maxNameLength: z.number().int().min(10).max(100),
   }),
+  mealTypeInference: z.strictObject({
+    recentLogWindowMinutes: z.number().int().min(1).max(180),
+  }),
   mealGeneration: z.strictObject({
     minDescriptionLength: z.number().int().min(1).max(100),
   }),

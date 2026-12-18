@@ -17,9 +17,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { dishGrams } from '@/utils/mealReviewDishes';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -145,9 +145,7 @@ export function LogMealModal({
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
     (previous) =>
-      previous === undefined || visible
-        ? (initialMealType ?? mealTypeForHour(new Date().getHours()))
-        : previous.value,
+      previous === undefined || visible ? (initialMealType ?? defaultMealType()) : previous.value,
     syncKeyDeps
   );
   const [isLogging, setIsLogging] = useState(false);

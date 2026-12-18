@@ -79,6 +79,7 @@ import {
 import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import { cnfExternalId } from '@/utils/cnf/cnfTypes';
+import { defaultMealType } from '@/utils/defaultMealType';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
@@ -105,7 +106,6 @@ import {
 } from '@/utils/inferCaloriesFromMacros';
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -269,9 +269,7 @@ export function FoodMealTrackingDetailsModal({
 
       const justOpened = visible && !previous?.deps[1];
 
-      return previous && !justOpened
-        ? previous.value
-        : (initialMealType ?? mealTypeForHour(new Date().getHours()));
+      return previous && !justOpened ? previous.value : (initialMealType ?? defaultMealType());
     },
     [foodLog, visible]
   );

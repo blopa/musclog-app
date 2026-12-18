@@ -26,6 +26,10 @@ sources:
   - components/nutrition/AddFoodSheetModals.tsx
   - components/nutrition/FavoriteMealShortcuts.tsx
   - utils/mealPortion.ts
+  - utils/defaultMealType.ts
+  - utils/mealTypeForHour.ts
+  - services/recentMealTypeWatcher.ts
+  - hooks/boot/useRecentMealTypeWatch.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
   - components/modals/mealDetailsLoad.ts
@@ -115,13 +119,13 @@ The set of entry points that write a food into the diary. The person taps "Add f
 ## User navigation
 
 - From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal` with no meal chips, because the meal was already chosen and every method below uses it (`lockMealType`, set by `food.tsx` only when the add started from a meal). The title names the meal instead ("What did you eat for breakfast?", "…for lunch?", "…for dinner?", "What did you have as a snack?", from `food.addFoodModal.titleForMeal.*`); "Other" has no such sentence, so it keeps "What did you eat?" with the subtitle "Add food to Other".
-- Opened from the Food screen's "More options" (or from Home, or inside the camera), the same sheet is titled "What did you eat?" with the subtitle "Choose a method to track your meal" and, under "Meal", a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) preselected from the meal the add started from, otherwise from the time of day, never from the last choice (the one exception is the sheet coming back after a method was closed unfinished, below); every method below uses the chosen meal.
+- Opened from the Food screen's "More options" (or from Home, or inside the camera), the same sheet is titled "What did you eat?" with the subtitle "Choose a method to track your meal" and, under "Meal", a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) preselected from the meal the add started from, otherwise from the default meal (below), never from a chip picked without saving anything (the one exception is the sheet coming back after a method was closed unfinished, below); every method below uses the chosen meal.
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
 - Back from a method: closing "Search for food", "Track meal", "Create custom food", "Quick track meal", "Track from saved for later", "Track with ChatGPT or Claude" or a favorite meal's amount editor without saving makes the sheet return after a short pause, on the same meal chip (and still without chips when the add started from a meal). Logging a food, saving a custom food or logging a meal ends the flow and leaves the sheet closed. "Scan barcode" and "AI camera" do not return to the sheet yet, and neither does a barcode scan started from inside the search screen.
 - Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). The "Favorites" tab lists favorited individual foods (and filters to matching favorites when a search query is typed). Picking a row opens the amount step; "Add to <meal> · <day>" saves (reusing an existing local food when an Open Food Facts, USDA, Musclog, or CNF product already matches by barcode or external ID, and allowing foods to be favorited or un-favorited from the header button). A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
 - Home's "Track food" action opens the same sheet.
-- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track) takes the meal of the time of day. A food's detail screen shows the "Meal type" chips above the date and time, in the scrolling body, and its pinned button reads "Add to <meal> · <day>" ("Update food" when editing).
+- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track, voice) takes the default meal: the meal of the newest diary entry saved in the last 20 minutes (`mealTypeInference.recentLogWindowMinutes` in `data/rules/nutrition.json`; the save time, not the eaten time, on any day of the diary), otherwise the time of day (breakfast 05–11, lunch 11–15, dinner 15–22, snack otherwise). Health Connect and HealthKit imports do not count, and one save that covers several meals (a copied day) gives no hint. A meal the person names, or one an assistant or the coach model returns, wins over the default. A food's detail screen shows the "Meal type" chips above the date and time, in the scrolling body, and its pinned button reads "Add to <meal> · <day>" ("Update food" when editing).
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 

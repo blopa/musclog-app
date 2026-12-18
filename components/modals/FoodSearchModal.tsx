@@ -90,11 +90,11 @@ import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { isPlated } from '@/utils/skin';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
@@ -449,10 +449,7 @@ export function FoodSearchModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked || !!onMealPicked };
-  const [clockMealType] = useKeyedState<MealType>(
-    () => mealTypeForHour(new Date().getHours()),
-    [visible]
-  );
+  const [clockMealType] = useKeyedState<MealType>(() => defaultMealType(), [visible]);
   const mealType = launchMealType ?? clockMealType;
   const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
   const [searchQuery, setSearchQuery] = useKeyedState<string>((previous) => {

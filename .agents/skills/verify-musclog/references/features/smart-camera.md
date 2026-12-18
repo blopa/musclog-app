@@ -86,6 +86,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 ## Sub-features
 
+- Meal type: the camera keeps the meal it was opened from, or the one picked on its own Add food sheet. Without either, each review preselects the default meal described in [food-logging](food-logging.md).
 - `barcode-scan`: live scan with no shutter; a result sheet shows the product. "Search barcode" lets the person type the number instead.
 - `ai-label-scan`: one photo of a nutrition label, read by AI, shown for review.
 - `label-energy-unit`: in "AI label" mode a button beside the context button shows "Auto", "kcal" or "kJ" and cycles through them; the context sheet ("About this label") has the same three under "Energy on the label", saved by "Apply context" (Cancel changes nothing), plus "Note about the label" (no description or quick tags). The unit choice is remembered until changed; it starts at "Auto", does not follow the Energy unit setting and does not change it. A note is dropped when the camera closes, and the meal's note is never sent with a label.

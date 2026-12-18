@@ -4,6 +4,7 @@ import { useForegroundTasks } from '@/hooks/boot/useForegroundTasks';
 import { useNativeBootTasks } from '@/hooks/boot/useNativeBootTasks';
 import { useNotificationResponses } from '@/hooks/boot/useNotificationResponses';
 import { useOrphanCleanup } from '@/hooks/boot/useOrphanCleanup';
+import { useRecentMealTypeWatch } from '@/hooks/boot/useRecentMealTypeWatch';
 
 export function AppBoot() {
   useDatabaseBoot();
@@ -12,6 +13,7 @@ export function AppBoot() {
   useNativeBootTasks();
   useForegroundTasks();
   useNotificationResponses();
+  useRecentMealTypeWatch();
 
   return null;
 }

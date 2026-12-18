@@ -1,6 +1,6 @@
 import type { CameraMode } from '@/constants/camera';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { isFoodSaid, isMostlySaid } from '@/utils/voiceCommand/grounding';
 import { mealOfWord } from '@/utils/voiceCommand/mealWords';
 import { readSpokenBodyFat } from '@/utils/voiceCommand/spokenBodyFat';
@@ -123,7 +123,7 @@ export function resolveSearchFood(
     action: {
       kind: 'searchFood',
       day: relativeDay(command.day, now),
-      mealType: command.meal ?? mealTypeForHour(now.getHours()),
+      mealType: command.meal ?? defaultMealType(now),
       query,
     },
   };
@@ -202,7 +202,7 @@ export function resolveLogMeal(
     action: {
       kind: 'logMeal',
       day: relativeDay(command.day, now),
-      mealType: command.meal ?? mealTypeForHour(now.getHours()),
+      mealType: command.meal ?? defaultMealType(now),
       description: transcript.trim(),
     },
   };
