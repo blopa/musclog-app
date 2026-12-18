@@ -12,6 +12,7 @@ import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { ListRow } from '@/components/theme/ListRow';
 import { SecretInput } from '@/components/theme/SecretInput';
@@ -81,7 +82,11 @@ function ModelSelectorRow({
       </View>
       {onPress ? (
         <View className="shrink-0 justify-center pl-2">
-          <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+          <ChevronIndicator
+            icon={ChevronDown}
+            size={theme.iconSize.lg}
+            color={theme.colors.text.tertiary}
+          />
         </View>
       ) : null}
     </View>

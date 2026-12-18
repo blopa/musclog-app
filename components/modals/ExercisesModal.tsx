@@ -8,6 +8,7 @@ import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOpti
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Accordion } from '@/components/theme/Accordion';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { SkinTag } from '@/components/theme/SkinTag';
 import { TextInput } from '@/components/theme/TextInput';
@@ -92,7 +93,11 @@ function ExerciseListItem({
                   className="self-start rounded-tag px-2 py-0.5"
                 />
               </View>
-              <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+              <ChevronIndicator
+                icon={ChevronRight}
+                size={theme.iconSize.md}
+                color={theme.colors.text.tertiary}
+              />
             </>
           )}
         </PlatedOptionCard>
@@ -140,7 +145,11 @@ function ExerciseListItem({
           </View>
         </View>
       </View>
-      <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+      <ChevronIndicator
+        icon={ChevronRight}
+        size={theme.iconSize.md}
+        color={theme.colors.text.tertiary}
+      />
     </Pressable>
   );
 }

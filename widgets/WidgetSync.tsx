@@ -100,7 +100,7 @@ export function WidgetSync() {
       return;
     }
 
-    const palette = widgetPalette(theme.colors);
+    const palette = widgetPalette(theme.colors, theme.skin);
     const report = (error: unknown) => {
       handleError(error, 'widgets.refresh', { showSnackbar: false });
     };

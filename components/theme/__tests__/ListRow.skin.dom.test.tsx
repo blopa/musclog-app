@@ -151,12 +151,20 @@ describe.each(['card', 'filled'] as const)('a %s ListRow on the memphis skin', (
   });
 });
 
-it('a grouped row is left to the list around it, which already draws the plate', () => {
+it('groups the row without an extra row plate and plates only the passive chevron', () => {
   mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
   mockedCramped.mockReturnValue(false);
-  const { getByRole } = render(<ListRow variant="grouped" title="Units" onPress={jest.fn()} />);
+  const onPress = jest.fn();
+  const { getByRole } = render(<ListRow variant="grouped" title="Units" onPress={onPress} />);
 
-  expect(plates(getByRole('button'))).toBe(0);
+  const row = getByRole('button');
+  const chevron = row.querySelector('[aria-hidden="true"]');
+  expect(chevron).not.toBeNull();
+  expect(plates(chevron!)).toBe(1);
+  expect(plates(row)).toBe(1);
+  expect(row.querySelector('[role="button"]')).toBeNull();
+  fireEvent.click(row);
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 describe('a picked row in a grouped picker', () => {

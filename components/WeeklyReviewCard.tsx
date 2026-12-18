@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
@@ -76,7 +77,11 @@ export function WeeklyReviewCard({
         ) : (
           <View className="flex-1" />
         )}
-        <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+        <ChevronIndicator
+          icon={ChevronRight}
+          size={theme.iconSize.sm}
+          color={theme.colors.text.tertiary}
+        />
       </SkinPressable>
     );
   }
@@ -124,7 +129,11 @@ export function WeeklyReviewCard({
           <Text className="text-xs text-text-tertiary">{t('weeklyReview.cardHint')}</Text>
         ) : null}
       </View>
-      <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+      <ChevronIndicator
+        icon={ChevronRight}
+        size={theme.iconSize.md}
+        color={theme.colors.text.tertiary}
+      />
     </Pressable>
   );
 

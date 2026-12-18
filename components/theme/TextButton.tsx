@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable, Text } from 'react-native';
 
+import { ChevronIndicator, isChevronIcon } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 export type TextButtonTone = 'accent' | 'danger' | 'muted' | 'inherit';
@@ -40,6 +41,14 @@ export function TextButton({
           muted: theme.colors.text.secondary,
         }[tone];
   const iconColor = toneColor ?? theme.colors.text.primary;
+  let iconNode = null;
+  if (Icon) {
+    iconNode = isChevronIcon(Icon) ? (
+      <ChevronIndicator compact icon={Icon} size={theme.iconSize.sm} color={iconColor} />
+    ) : (
+      <Icon size={theme.iconSize.sm} color={iconColor} />
+    );
+  }
 
   return (
     <Pressable
@@ -51,16 +60,14 @@ export function TextButton({
       testID={testID}
       className={`min-h-11 flex-row items-center gap-2 active:opacity-70 ${align === 'start' ? 'self-start' : 'justify-center'} ${disabled ? 'opacity-50' : ''}`}
     >
-      {Icon && iconPosition === 'left' ? <Icon size={theme.iconSize.sm} color={iconColor} /> : null}
+      {iconPosition === 'left' ? iconNode : null}
       <Text
         className={`text-sm font-semibold ${tone === 'inherit' ? 'text-text-primary' : ''}`}
         style={toneColor ? { color: toneColor, flexShrink: 1 } : { flexShrink: 1 }}
       >
         {label}
       </Text>
-      {Icon && iconPosition === 'right' ? (
-        <Icon size={theme.iconSize.sm} color={iconColor} />
-      ) : null}
+      {iconPosition === 'right' ? iconNode : null}
     </Pressable>
   );
 }

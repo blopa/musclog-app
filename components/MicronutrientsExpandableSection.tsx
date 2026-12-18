@@ -23,6 +23,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { MICRONUTRIENT_FORM_KEYS } from '@/constants/micronutrientFormKeys';
 import type { MicrosData } from '@/database/models/Food';
 import { useTheme } from '@/hooks/useTheme';
@@ -424,7 +425,8 @@ export function MicronutrientsExpandableSection({
             {t('food.newCustomFood.micronutrients')}
           </Text>
         </View>
-        <ChevronDown
+        <ChevronIndicator
+          icon={ChevronDown}
           size={theme.iconSize.lg}
           color={theme.colors.text.tertiary}
           style={{

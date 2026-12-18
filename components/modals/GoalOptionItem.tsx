@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -56,7 +57,7 @@ export function GoalOptionItem({
               </Text>
             </View>
             {showChevron && !disabled ? (
-              <ChevronRight size={theme.iconSize.md} color={ink} />
+              <ChevronIndicator icon={ChevronRight} size={theme.iconSize.md} color={ink} />
             ) : null}
           </>
         )}
@@ -123,7 +124,8 @@ export function GoalOptionItem({
             </Text>
           </View>
           {showChevron && !disabled ? (
-            <ChevronRight
+            <ChevronIndicator
+              icon={ChevronRight}
               size={theme.iconSize.sm}
               color={isActive ? theme.colors.accent.primary : theme.colors.text.secondary}
               style={{ marginTop: 2 }}

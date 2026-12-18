@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { isChevronIcon } from '@/components/theme/ChevronIndicator';
 import {
   isOverflowMenuIcon,
   PlatedOverflowMenuKey,
@@ -48,7 +49,10 @@ const SURFACE: Record<IconButtonVariant, string> = {
 export function IconButton(props: IconButtonProps) {
   const theme = useTheme();
 
-  if (isPlated(theme.skin) && (props.variant !== 'ghost' || isOverflowMenuIcon(props.icon))) {
+  if (
+    isPlated(theme.skin) &&
+    (props.variant !== 'ghost' || isOverflowMenuIcon(props.icon) || isChevronIcon(props.icon))
+  ) {
     return <PlatedIconButton {...props} />;
   }
 
@@ -89,11 +93,13 @@ function PlatedIconButton({
     );
   }
 
+  const compactChevron = variant === 'ghost' && isChevronIcon(Icon);
   return (
     <PlatedKey
-      face={config.side - skin.plateOffset.sm}
+      className={compactChevron ? `items-center justify-center ${config.box}` : undefined}
+      face={compactChevron ? 22 : config.side - skin.plateOffset.sm}
       tone={variant === 'media' ? 'paper' : 'dark'}
-      radius={theme.borderRadius.control}
+      radius={compactChevron ? 4 : theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ ...accessibilityState, disabled }}
@@ -105,7 +111,7 @@ function PlatedIconButton({
     >
       {(ink) => (
         <Icon
-          size={theme.iconSize[config.icon]}
+          size={compactChevron ? 16 : theme.iconSize[config.icon]}
           color={color ?? ink}
           fill={filled ? (color ?? ink) : 'none'}
         />

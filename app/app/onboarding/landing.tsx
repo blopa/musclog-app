@@ -31,6 +31,7 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { TextInput } from '@/components/theme/TextInput';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
@@ -193,7 +194,12 @@ function FocusOptionCard({
                 </Text>
               </View>
             </View>
-            <ChevronRight size={theme.iconSize.sm} color={inkSoft} />
+            <ChevronIndicator
+              compact
+              icon={ChevronRight}
+              size={theme.iconSize.sm}
+              color={inkSoft}
+            />
           </>
         )}
       </PlatedOptionCard>
@@ -246,7 +252,12 @@ function FocusOptionCard({
           </Text>
         </View>
       </View>
-      <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+      <ChevronIndicator
+        compact
+        icon={ChevronRight}
+        size={theme.iconSize.sm}
+        color={theme.colors.text.tertiary}
+      />
     </Pressable>
   );
 }

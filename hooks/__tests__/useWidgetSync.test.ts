@@ -1,7 +1,10 @@
 import { render, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
+import type { ThemeId } from '@/constants/settings';
 import { NutritionService } from '@/database/services/NutritionService';
+import { resolveTheme } from '@/theme';
+import { isPlated } from '@/utils/skin';
 import { widgetEvents } from '@/utils/widgetEvents';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -13,7 +16,7 @@ const mockCameraSnapshot = jest.fn();
 const mockReadCycleInputs = jest.fn();
 const mockReport = jest.fn();
 const mockTranslate = (key: string) => key;
-const mockTheme = { colors: {} };
+let mockTheme = resolveTheme('kinetic-depth');
 let mockSettings = {
   isLoading: false,
   appLockScopes: [] as string[],
@@ -45,6 +48,7 @@ jest.mock('@/database/services/NutritionTargetService', () => ({ NutritionTarget
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockReport(...args),
 }));
+const mockActivitySnapshot = jest.fn();
 const mockActivityTimeline = jest.fn();
 const mockActivityDays = jest.fn();
 
@@ -55,7 +59,7 @@ jest.mock('@/widgets/activityWidgetData', () => ({
 jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
   __esModule: true,
   default: {
-    updateSnapshot: jest.fn(),
+    updateSnapshot: (...args: unknown[]) => mockActivitySnapshot(...args),
     updateTimeline: (...args: unknown[]) => mockActivityTimeline(...args),
   },
 }));
@@ -81,19 +85,19 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockCameraSnapshot(...args) },
 }));
-jest.mock('@/widgets/widgetSnapshot', () => ({
-  widgetPalette: () => ({}),
-  buildNutritionWidgetSnapshot: () => ({ value: 'nutrition' }),
-  expiredWidgetSnapshot: () => ({ value: '' }),
-  widgetColorWithAlpha: (color: string) => color,
-}));
-
 beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = { isLoading: false, appLockScopes: [] };
+  mockTheme = resolveTheme('kinetic-depth');
   mockReadCycleInputs.mockResolvedValue({ lockScopes: [], elapsedDay: 12 });
-  mockActivityDays.mockResolvedValue({ workoutDays: [], mealDays: [] });
-  jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({} as never);
+  mockActivityDays.mockResolvedValue({ workouts: [], nutrition: [] });
+  jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
+    calories: 100,
+    protein: 10,
+    carbs: 10,
+    fat: 4,
+    fiber: 0,
+  } as Awaited<ReturnType<typeof NutritionService.getDailyNutrients>>);
 });
 
 it.each(['android', 'ios'])(
@@ -148,6 +152,62 @@ it('keeps the other widgets publishing when the activity read fails', async () =
   expect(mockActivityTimeline).not.toHaveBeenCalled();
   expect(mockCameraSnapshot).toHaveBeenCalled();
 });
+
+it.each(['android', 'ios'])(
+  'refreshes all four widgets when switching Plated style or palette on %s',
+  async (platform) => {
+    const { Platform } = jest.requireMock('react-native');
+    Platform.OS = platform;
+    const view = render(createElement(WidgetSync));
+    const dailyCalls =
+      platform === 'ios'
+        ? [mockNutritionTimeline, mockCycleTimeline, mockActivityTimeline]
+        : [mockNutritionSnapshot, mockCycleSnapshot, mockActivitySnapshot];
+
+    const looks: [ThemeId, boolean][] = [
+      ['kinetic-retro', true],
+      ['kinetic-retro-light', true],
+      ['kinetic-scope', true],
+      ['kinetic-scope', false],
+      ['kinetic-retro', false],
+    ];
+    for (const [id, plated] of looks) {
+      mockTheme = resolveTheme(id, { isPlated: plated });
+      const { skin } = mockTheme;
+      view.rerender(createElement(WidgetSync));
+      await waitFor(() => {
+        const expectedBackground = mockTheme.colors.background.primary;
+        const checkPalette = (snapshot: { palette: Record<string, unknown> }) => {
+          expect(snapshot.palette.background).toBe(expectedBackground);
+          if (plated && isPlated(skin)) {
+            expect(snapshot.palette.retro).toMatchObject({
+              outline: skin.tones.dark.outline,
+              offset: skin.plateOffset.sm,
+              outlineWidth: skin.outline.regular,
+              activity: { activeFill: skin.tones.primary.fill },
+            });
+          } else {
+            expect(snapshot.palette).not.toHaveProperty('retro');
+          }
+        };
+        for (const spy of dailyCalls) {
+          expect(spy).toHaveBeenCalled();
+          const latest = spy.mock.calls.at(-1)?.[0];
+          if (platform === 'ios') {
+            expect(latest).toHaveLength(2);
+            latest.forEach((entry: { props: Parameters<typeof checkPalette>[0] }) => {
+              checkPalette(entry.props);
+            });
+          } else {
+            checkPalette(latest);
+          }
+        }
+        expect(mockCameraSnapshot).toHaveBeenCalled();
+        checkPalette(mockCameraSnapshot.mock.calls.at(-1)?.[0]);
+      });
+    }
+  }
+);
 
 it('keeps widgets updating after widgetEvents.emitReset() and discards stale pre-reset reads', async () => {
   const { Platform } = jest.requireMock('react-native');

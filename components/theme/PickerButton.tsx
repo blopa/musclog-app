@@ -3,6 +3,7 @@ import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -56,7 +57,12 @@ function PlatedPickerButton({ label, icon, onPress, testID }: TestPickerButtonPr
             </Text>
           </View>
           <View className="shrink-0 justify-center pl-2">
-            <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+            <ChevronIndicator
+              compact
+              icon={ChevronDown}
+              size={theme.iconSize.lg}
+              color={theme.colors.text.tertiary}
+            />
           </View>
         </View>
       </FieldSurface>

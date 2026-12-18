@@ -33,10 +33,11 @@ try {
     vm.runInContext(fs.readFileSync(runtimePath, 'utf8'), context);
     for (const [name, widget] of Object.entries(registry)) {
       context.__expoWidgetLayout = vm.runInContext(`(${widget.layout})`, context);
-      const render = (props) => {
+      const render = (props, widgetFamily = 'systemSmall') => {
         context.props = props;
+        context.widgetFamily = widgetFamily;
         return vm.runInContext(
-          '__expoWidgetRender(props, {widgetFamily: "systemSmall", colorScheme: "dark"})',
+          '__expoWidgetRender(props, {widgetFamily, colorScheme: "dark"})',
           context
         );
       };
@@ -65,7 +66,18 @@ try {
         caption: 'Day',
         // The activity widget draws one square per level, in the color of that level.
         title: 'Last 30 days',
-        rows: [{ key: 'workouts', label: 'Workouts', levels: [0, 1, 2, 3, 4] }],
+        rows: [
+          {
+            key: 'workouts',
+            label: 'Workouts',
+            levels: Array.from({ length: 30 }, (_, index) => index % 5),
+          },
+          {
+            key: 'nutrition',
+            label: 'Food',
+            levels: Array.from({ length: 30 }, (_, index) => (index + 2) % 5),
+          },
+        ],
         levelColors: ['#000000', '#111111', '#222222', '#333333', '#abcdef'],
       };
       const rendered = JSON.stringify(render(populated));
@@ -77,8 +89,11 @@ try {
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
       if (name === 'Nutrition') {
-        assert.ok(rendered.includes('42 g'));
-        assert.ok(rendered.includes('#abcdef'));
+        // iOS intentionally uses the small widget for the ring alone.
+        const withMacros =
+          platform === 'ios' ? JSON.stringify(render(populated, 'systemMedium')) : rendered;
+        assert.ok(withMacros.includes('42 g'));
+        assert.ok(withMacros.includes('#abcdef'));
         assert.ok(
           !JSON.stringify(
             render({ ...populated, message: 'Refresh', calories: '—', macros: [] })
@@ -86,7 +101,83 @@ try {
         );
       }
 
-      console.log(`Verified ${platform}/${name}: initial, populated, and isolated rendering`);
+      // Older snapshots have no retro styling. Feed the isolated runtime a new snapshot as
+      // well, and confirm the plated frame doesn't replace its data or tap target.
+      const retro = {
+        outline: '#101112',
+        plate: '#212223',
+        outlineWidth: 2,
+        offset: 4,
+        cameraFill: '#313233',
+        cameraInk: '#414243',
+        activity: {
+          activeFill: '#aabbcc',
+          emptyFill: '#191919',
+          cellEdge: '#111000',
+          laneFill: '#e1e2e3',
+          laneOutline: '#141516',
+          lanePlate: '#313131',
+          labelFill: '#f1f2f3',
+          labelInk: '#121314',
+          workoutFill: '#a1e2e3',
+          workoutInk: '#151515',
+          foodFill: '#dafaaa',
+          foodInk: '#131313',
+        },
+      };
+      const styled = render({ ...populated, palette: { ...populated.palette, retro } });
+      assert.equal(styled.type, initial.type);
+      if (platform === 'android') {
+        assert.equal(styled.props.target, initial.props.target);
+      } else {
+        assert.equal(styled.props.destination, initial.props.destination);
+      }
+
+      const styledJson = JSON.stringify(styled);
+      for (const token of [retro.plate, retro.outline, expected]) {
+        assert.ok(styledJson.includes(token), `${platform}/${name} renders ${token} in retro`);
+      }
+
+      assert.ok(!rendered.includes(retro.plate), `${platform}/${name} stays flat by default`);
+      if (name === 'ActivityHeatmap') {
+        const families = platform === 'ios' ? ['systemSmall', 'systemMedium'] : ['systemSmall'];
+        for (const family of families) {
+          const styledHeatmap = JSON.stringify(
+            render({ ...populated, palette: { ...populated.palette, retro } }, family)
+          );
+          for (const token of [
+            'Last 30 days',
+            retro.activity.laneFill,
+            retro.activity.labelFill,
+            retro.activity.cellEdge,
+          ]) {
+            assert.ok(
+              styledHeatmap.includes(token),
+              `${platform}/${family} heatmap renders ${token}`
+            );
+          }
+
+          if (platform === 'ios') {
+            assert.equal((styledHeatmap.match(/"type":"RoundedRectangleView"/g) ?? []).length, 60);
+            assert.ok(styledHeatmap.includes('dumbbell.fill'));
+            assert.ok(styledHeatmap.includes('fork.knife'));
+          }
+        }
+      }
+
+      if (name === 'SmartCamera') {
+        assert.ok(styledJson.includes(retro.cameraFill));
+      }
+
+      if (platform === 'ios' && name === 'Nutrition') {
+        const styledMedium = JSON.stringify(
+          render({ ...populated, palette: { ...populated.palette, retro } }, 'systemMedium')
+        );
+        assert.ok(styledMedium.includes('42 g'));
+        assert.ok(styledMedium.includes(retro.outline));
+      }
+
+      console.log(`Verified ${platform}/${name}: initial, populated, and retro rendering`);
     }
   }
 } finally {

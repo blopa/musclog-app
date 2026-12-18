@@ -1,5 +1,6 @@
 import { X } from 'lucide-react-native';
-import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
 import {
   Keyboard,
@@ -10,13 +11,18 @@ import {
   TouchableWithoutFeedback, // it's deprecated, but using Pressable instead causes a gap below the modal on mobile
   View,
 } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
+import { shouldDismissBottomSheet } from '@/components/bottomSheetSwipe';
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
@@ -33,6 +39,15 @@ import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 import { Modal } from './theme/Modal';
 
 const SHEET_SPRING = { damping: 34, mass: 1, stiffness: 321 };
+
+function SheetGestureRoot({ children }: { children: ReactNode }) {
+  // Android RN Modal content lives in its own window, outside the app's gesture root.
+  return Platform.OS === 'android' ? (
+    <GestureHandlerRootView style={{ flex: 1 }}>{children}</GestureHandlerRootView>
+  ) : (
+    children
+  );
+}
 
 type BottomPopUpProps = {
   visible: boolean;
@@ -64,6 +79,7 @@ export function BottomPopUp({
   const sheetHeightStyle =
     !scrollable && Platform.OS !== 'web' ? { height: effectiveMaxHeight } : undefined;
 
+  const { t } = useTranslation();
   const theme = useTheme();
   const { skin } = theme;
   const plated = isPlated(skin);
@@ -123,8 +139,54 @@ export function BottomPopUp({
 
   const hiddenOffset = theme.size['300'];
   const translateY = useSharedValue<number>(hiddenOffset);
+  const dragY = useSharedValue(0);
+  const canDismiss = onClose != null;
+  const closeFromDrag = useCallback(() => {
+    if (visible) {
+      onClose?.();
+    }
+  }, [onClose, visible]);
+  const dismissGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(canDismiss && visible)
+        .maxPointers(1)
+        .activeOffsetY(8)
+        .failOffsetY(-12)
+        .failOffsetX([-18, 18])
+        .onUpdate(({ translationY }) => {
+          dragY.set(Math.max(translationY, 0));
+        })
+        .onEnd(({ translationY, velocityY }, success) => {
+          if (!success) {
+            return;
+          }
+
+          if (shouldDismissBottomSheet(translationY, velocityY)) {
+            // Let the existing close callback control visibility. Recover if it keeps the sheet open.
+            dragY.set(withDelay(180, withSpring(0, SHEET_SPRING)));
+            scheduleOnRN(closeFromDrag);
+          } else {
+            dragY.set(withSpring(0, SHEET_SPRING));
+          }
+        })
+        .onFinalize((_event, success) => {
+          if (!success) {
+            dragY.set(withSpring(0, SHEET_SPRING));
+          }
+        }),
+    [canDismiss, closeFromDrag, dragY, visible]
+  );
+  useEffect(() => {
+    if (visible) {
+      dragY.set(0);
+    } else {
+      cancelAnimation(dragY);
+    }
+  }, [canDismiss, dragY, visible]);
+
   const slideStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.get() }],
+    transform: [{ translateY: translateY.get() + dragY.get() }],
   }));
   const sheetRef = useRef<ViewInstance>(null);
   const [rawKeyboardBottomLift, setKeyboardBottomLift] = useState(0);
@@ -203,7 +265,32 @@ export function BottomPopUp({
   const sheetContent = () => (
     <>
       <View className="border-b border-border-dark">
-        <View className="flex-row items-center justify-between gap-3 px-6 py-4">
+        {canDismiss ? (
+          <GestureDetector gesture={dismissGesture} touchAction="none">
+            <View
+              testID="bottom-sheet-drag-handle"
+              aria-hidden
+              collapsable={false}
+              style={{ alignItems: 'center', height: 24, justifyContent: 'center' }}
+            >
+              <View
+                testID="bottom-sheet-grip"
+                pointerEvents="none"
+                style={{
+                  width: theme.size['10'],
+                  height: plated ? skin.outline.strong * 2 : 4,
+                  backgroundColor: plated ? skin.tones.primary.fill : theme.colors.text.tertiary,
+                  borderColor: plated ? skin.tones.primary.ink : undefined,
+                  borderWidth: plated ? skin.outline.regular : 0,
+                  borderRadius: theme.borderRadius.full,
+                }}
+              />
+            </View>
+          </GestureDetector>
+        ) : null}
+        <View
+          className={`flex-row items-center justify-between gap-3 px-6 pb-4 ${canDismiss ? 'pt-1' : 'pt-4'}`}
+        >
           <View className="min-w-0 flex-1 flex-row items-center gap-3">
             {headerIcon && !isCramped ? <View className="shrink-0">{headerIcon}</View> : null}
             <View className="min-w-0 flex-1">
@@ -218,6 +305,7 @@ export function BottomPopUp({
           {onClose ? (
             <SkinPressable
               accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
               hitSlop={4}
               className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
               onPress={() => onClose?.()}
@@ -253,86 +341,72 @@ export function BottomPopUp({
         onRequestClose={() => onClose?.()}
         statusBarTranslucent={Platform.OS !== 'web'}
       >
-        <View
-          className="flex-1"
-          style={[{ backgroundColor: 'transparent' }, webBackdropStyle]}
-          pointerEvents="box-none"
-        >
-          <TouchableWithoutFeedback onPress={() => onClose?.()}>
-            <View
-              style={[
-                { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-                { backgroundColor: theme.colors.overlay.scrim60 },
-              ]}
-            />
-          </TouchableWithoutFeedback>
+        <SheetGestureRoot>
           <View
-            className="flex-1 justify-end"
-            style={
-              Platform.OS === 'web'
-                ? { display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }
-                : undefined
-            }
+            className="flex-1"
+            style={[{ backgroundColor: 'transparent' }, webBackdropStyle]}
             pointerEvents="box-none"
           >
-            <Animated.View
-              ref={sheetRef}
-              style={[
-                {
-                  borderTopWidth: plated ? 0 : theme.borderWidth.thin,
-                  borderColor: theme.colors.border.dark,
-                  backgroundColor: sheetSurfaceColorValue,
-                  overflow: 'hidden',
-                  borderTopLeftRadius: theme.borderRadius['3xl'],
-                  borderTopRightRadius: theme.borderRadius['3xl'],
-                  maxHeight: effectiveMaxHeight,
-                  width: '100%',
-                  marginBottom: androidSheetBottomMargin + keyboardBottomLift,
-                },
-                sheetHeightStyle,
-                slideStyle,
-              ]}
+            <TouchableWithoutFeedback onPress={() => onClose?.()}>
+              <View
+                style={[
+                  { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+                  { backgroundColor: theme.colors.overlay.scrim60 },
+                ]}
+              />
+            </TouchableWithoutFeedback>
+            <View
+              className="flex-1 justify-end"
+              style={
+                Platform.OS === 'web'
+                  ? { display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }
+                  : undefined
+              }
+              pointerEvents="box-none"
             >
-              {plated ? (
-                <SkinSurface
-                  testID="sheet-surface"
-                  tone="dark"
-                  plate="none"
-                  outline="strong"
-                  radius={theme.borderRadius['3xl']}
-                  constrainContent
-                  style={{ flexShrink: 1, flexGrow: scrollable ? undefined : 1 }}
-                  faceStyle={{
-                    borderBottomWidth: 0,
-                    borderBottomLeftRadius: 0,
-                    borderBottomRightRadius: 0,
-                  }}
-                >
-                  <MemphisBackground surface="sheet" />
-                  <View
-                    pointerEvents="none"
-                    style={{
-                      position: 'absolute',
-                      alignSelf: 'center',
-                      top: 0,
-                      zIndex: 1,
-                      width: theme.size['10'],
-                      height: theme.skin.outline.strong * 2,
-                      marginTop: theme.spacing.padding.sm,
-                      backgroundColor: skin.tones.primary.fill,
-                      borderColor: skin.tones.primary.ink,
-                      borderWidth: theme.skin.outline.regular,
-                      borderRadius: theme.borderRadius.full,
+              <Animated.View
+                ref={sheetRef}
+                style={[
+                  {
+                    borderTopWidth: plated ? 0 : theme.borderWidth.thin,
+                    borderColor: theme.colors.border.dark,
+                    backgroundColor: sheetSurfaceColorValue,
+                    overflow: 'hidden',
+                    borderTopLeftRadius: theme.borderRadius['3xl'],
+                    borderTopRightRadius: theme.borderRadius['3xl'],
+                    maxHeight: effectiveMaxHeight,
+                    width: '100%',
+                    marginBottom: androidSheetBottomMargin + keyboardBottomLift,
+                  },
+                  sheetHeightStyle,
+                  slideStyle,
+                ]}
+              >
+                {plated ? (
+                  <SkinSurface
+                    testID="sheet-surface"
+                    tone="dark"
+                    plate="none"
+                    outline="strong"
+                    radius={theme.borderRadius['3xl']}
+                    constrainContent
+                    style={{ flexShrink: 1, flexGrow: scrollable ? undefined : 1 }}
+                    faceStyle={{
+                      borderBottomWidth: 0,
+                      borderBottomLeftRadius: 0,
+                      borderBottomRightRadius: 0,
                     }}
-                  />
-                  {sheetContent()}
-                </SkinSurface>
-              ) : (
-                sheetContent()
-              )}
-            </Animated.View>
+                  >
+                    <MemphisBackground surface="sheet" />
+                    {sheetContent()}
+                  </SkinSurface>
+                ) : (
+                  sheetContent()
+                )}
+              </Animated.View>
+            </View>
           </View>
-        </View>
+        </SheetGestureRoot>
       </Modal>
     </SurfaceColorProvider>
   );

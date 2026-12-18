@@ -1,4 +1,5 @@
 import { ACTIVITY_HEATMAP_SOURCES, type ActivityHeatmapSource } from '@/constants/settings';
+import { mixHex } from '@/theme.color';
 import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 import { ACTIVITY_LEVEL_OPACITY, buildActivityStrip } from '@/utils/activityHeatmap';
 import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';
@@ -18,7 +19,7 @@ export type ActivityWidgetSnapshot = {
   state: ActivityWidgetState;
   title: string;
   rows: ActivityWidgetRow[];
-  /** `#rrggbbaa` for levels 0-4, composed here because the widget runtimes have no opacity. */
+  /** The flat look uses alpha; Plated uses opaque blends over its framed lanes. */
   levelColors: string[];
   palette: WidgetPalette;
   refreshMessage: string;
@@ -40,6 +41,16 @@ export const INITIAL_ACTIVITY_SNAPSHOT: ActivityWidgetSnapshot = {
 };
 
 export function activityLevelColors(palette: WidgetPalette): string[] {
+  const plated = palette.retro?.activity;
+  if (plated) {
+    return [
+      plated.emptyFill,
+      ...([1, 2, 3, 4] as const).map((level) =>
+        mixHex(plated.emptyFill, plated.activeFill, ACTIVITY_LEVEL_OPACITY[level])
+      ),
+    ];
+  }
+
   return ([0, 1, 2, 3, 4] as const).map((level) =>
     level === 0
       ? palette.track

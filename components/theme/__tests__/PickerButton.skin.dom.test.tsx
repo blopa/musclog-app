@@ -22,6 +22,12 @@ jest.mock('react-native-svg', () => {
 const mockedTheme = jest.mocked(useTheme);
 const icon = <Text>icon</Text>;
 
+function chevronFace(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>('[aria-hidden="true"] div')).find(
+    (node) => node.style.width === '16px' && node.style.height === '16px'
+  );
+}
+
 describe('PickerButton on the flat skin', () => {
   it('draws no plate and keeps label and press', () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
@@ -31,6 +37,7 @@ describe('PickerButton on the flat skin', () => {
     );
 
     expect(container.querySelector('svg')).toBeNull();
+    expect(chevronFace(container)).toBeUndefined();
     fireEvent.click(getByText('Kilograms'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -45,6 +52,7 @@ describe('PickerButton on the memphis skin', () => {
     );
 
     expect(container.innerHTML).toContain(`${THEMES['kinetic-retro'].skin.outline.regular}px`);
+    expect(chevronFace(container)).toBeDefined();
     fireEvent.click(getByText('Kilograms'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

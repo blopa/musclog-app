@@ -9,6 +9,7 @@ import {
   PlatedOptionIndicator,
   PlatedOptionTile,
 } from '@/components/skin/PlatedOptionRow';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
@@ -326,7 +327,7 @@ export function OptionsMultiSelector<T extends string | number>({
         {showArrows ? (
           <View
             style={{
-              width: theme.size['4'],
+              width: isPlated(theme.skin) ? 16 + theme.skin.plateOffset.sm : theme.size['4'],
               alignItems: 'center',
               justifyContent: 'center',
               marginRight: theme.spacing.gap.sm,
@@ -341,7 +342,9 @@ export function OptionsMultiSelector<T extends string | number>({
               hitSlop={8}
               style={{ opacity: isGroupFirst ? theme.colors.opacity.medium : 1 }}
             >
-              <ChevronUp
+              <ChevronIndicator
+                compact
+                icon={ChevronUp}
                 size={theme.iconSize.md}
                 color={theme.colors.accent.primary}
                 strokeWidth={theme.strokeWidth.medium}
@@ -357,7 +360,9 @@ export function OptionsMultiSelector<T extends string | number>({
                 opacity: isGroupLast ? theme.colors.opacity.medium : 1,
               }}
             >
-              <ChevronDown
+              <ChevronIndicator
+                compact
+                icon={ChevronDown}
                 size={theme.iconSize.md}
                 color={theme.colors.accent.primary}
                 strokeWidth={theme.strokeWidth.medium}
