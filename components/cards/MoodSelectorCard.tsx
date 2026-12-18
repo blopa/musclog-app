@@ -2,9 +2,12 @@ import { Annoyed, Frown, Laugh, type LucideIcon, Meh, Smile } from 'lucide-react
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Slider } from '@/components/theme/Slider';
 import { useTheme } from '@/hooks/useTheme';
 import { isCrampedLayout } from '@/utils/crampedLayout';
+import { isPlated } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
 
@@ -33,6 +36,10 @@ export function MoodSelectorCard({
   const { t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
   const showCaptions = showMoodCaptions(width, fontScale);
+  // Only the compact Home prompt opts in; keep the larger form and Cycle sheet as they were.
+  const platedSkin = compact && isPlated(theme.skin) ? theme.skin : undefined;
+  const selectionLabel =
+    value < 0 ? t('cycle.personalize.moodUnlogged') : t(`bodyMetrics.addEntry.moods.${value}`);
 
   return (
     <GenericCard variant="flat">
@@ -45,19 +52,29 @@ export function MoodSelectorCard({
               {t('bodyMetrics.addEntry.moodQuestion')}
             </Text>
           </View>
-          <View
-            className="flex-shrink-0 rounded-tag px-2 py-0.5"
-            style={{ backgroundColor: theme.colors.accent.primary10 }}
-          >
-            <Text className="text-xs font-semibold text-accent-primary" numberOfLines={1}>
-              {value < 0
-                ? t('cycle.personalize.moodUnlogged')
-                : t(`bodyMetrics.addEntry.moods.${value}`)}
-            </Text>
-          </View>
+          {platedSkin ? (
+            <SkinSurface tone="yellow" plate="sm" radius={4} faceClassName="px-2 py-0.5">
+              <Text
+                className="text-xs font-semibold"
+                numberOfLines={1}
+                style={{ color: platedSkin.tones.yellow.ink }}
+              >
+                {selectionLabel}
+              </Text>
+            </SkinSurface>
+          ) : (
+            <View
+              className="flex-shrink-0 rounded-tag px-2 py-0.5"
+              style={{ backgroundColor: theme.colors.accent.primary10 }}
+            >
+              <Text className="text-xs font-semibold text-accent-primary" numberOfLines={1}>
+                {selectionLabel}
+              </Text>
+            </View>
+          )}
         </View>
 
-        <View className="relative px-2">
+        <View className={platedSkin ? 'relative' : 'relative px-2'}>
           {variant === 'enhanced' ? (
             <Slider
               value={value}
@@ -73,17 +90,56 @@ export function MoodSelectorCard({
             />
           ) : null}
 
-          <View className={`flex-row justify-between px-1 ${variant === 'enhanced' ? 'mt-4' : ''}`}>
+          <View
+            className={`flex-row ${platedSkin ? 'items-stretch gap-1.5' : 'justify-between px-1'} ${variant === 'enhanced' ? 'mt-4' : ''}`}
+            accessibilityRole={platedSkin ? 'radiogroup' : undefined}
+            accessibilityLabel={platedSkin ? t('bodyMetrics.addEntry.moodQuestion') : undefined}
+          >
             {[0, 1, 2, 3, 4].map((moodValue) => {
               const isSelected = value === moodValue;
               const MoodIcon = MOOD_ICONS[moodValue];
+              const label = t(`bodyMetrics.addEntry.moods.${moodValue}`);
+
+              if (platedSkin) {
+                const tone = platedSkin.tones[isSelected ? 'primary' : 'dark'];
+
+                return (
+                  <SkinPressable
+                    key={moodValue}
+                    tone={isSelected ? 'primary' : 'neutral'}
+                    className="min-w-0 flex-1 items-center justify-center gap-0.5 px-0.5 py-1"
+                    style={{ minHeight: 44 }}
+                    disabled={disabled}
+                    onPress={() => onChange(moodValue)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={label}
+                    accessibilityState={{ checked: isSelected, disabled }}
+                    aria-checked={isSelected}
+                    aria-disabled={disabled}
+                  >
+                    <MoodIcon size={theme.iconSize.md} color={tone.ink} strokeWidth={2.25} />
+                    {showCaptions ? (
+                      <Text
+                        className="w-full text-center text-xs font-semibold"
+                        style={{ color: tone.ink }}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.7}
+                      >
+                        {label}
+                      </Text>
+                    ) : null}
+                  </SkinPressable>
+                );
+              }
+
               return (
                 <Pressable
                   key={moodValue}
                   disabled={disabled}
                   onPress={() => onChange(moodValue)}
                   accessibilityRole="button"
-                  accessibilityLabel={t(`bodyMetrics.addEntry.moods.${moodValue}`)}
+                  accessibilityLabel={label}
                   accessibilityState={{ selected: isSelected, disabled }}
                   className={`flex-col items-center ${compact ? 'gap-0.5' : 'gap-1'}`}
                 >
@@ -102,7 +158,7 @@ export function MoodSelectorCard({
                       adjustsFontSizeToFit
                       minimumFontScale={0.7}
                     >
-                      {t(`bodyMetrics.addEntry.moods.${moodValue}`)}
+                      {label}
                     </Text>
                   ) : null}
                 </Pressable>

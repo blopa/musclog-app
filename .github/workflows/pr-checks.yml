@@ -12,11 +12,10 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Tests, lint, and types
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -33,6 +32,24 @@ jobs:
 
       - name: Lint
         run: npm run lint:eslint
+
+  types:
+    name: Types and palette
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Check types
         run: npm run typecheck
@@ -52,8 +69,50 @@ jobs:
       #      - name: Check locale consistency
       #        run: npm run check-locale-consistency
 
+  # Why the suite is sharded and never limited to touched files: docs/FIXES.md.
+  tests:
+    name: Tests (shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
       - name: Run tests
-        run: npm run test:ci
+        run: npm run test:ci -- --shard=${{ matrix.shard }}/4 --maxWorkers=100%
+
+  # Keeps the check name a branch rule may require; passes only when every job above did.
+  checks:
+    name: Tests, lint, and types
+    needs: [lint, types, tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every check passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              exit 1
+            fi
+          done
 
   feature-map:
     name: Feature Map
@@ -77,8 +136,27 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: node scripts/feature-map.js impact --base "$BASE_REF" --enforce
 
+  changes:
+    name: Detect web changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.paths.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: paths
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-web-changes.js
+
+  # Skipped (reported as passing) when no changed file can reach the web build: docs/RESEARCH.md.
   web:
     name: Static SEO and browser compatibility
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -88,6 +166,14 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # Why this key has no commit suffix and what it saves: docs/RESEARCH.md.
+      - name: Restore Metro's transform cache
+        uses: actions/cache@v5
+        with:
+          path: /tmp/metro-cache
+          key: metro-web-${{ runner.os }}-${{ hashFiles('package-lock.json', 'babel.config.js', 'metro.config.js') }}
+          restore-keys: |
+            metro-web-${{ runner.os }}-
       - run: npm run build-android-web
       # The browser comes from Playwright's own CDN. The system packages it wants
       # (mostly fonts) come from Ubuntu's mirrors, which fail now and then with

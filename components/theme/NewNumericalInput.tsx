@@ -8,6 +8,7 @@ import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 
 interface NewNumericalInputProps {
@@ -61,10 +62,15 @@ export default function NewNumericalInput({
 
   const handleDecrement = () => {
     const newValue = Math.max(min, value - step);
+    if (newValue !== value) {
+      selectionHaptic();
+    }
+
     onChange(newValue);
   };
 
   const handleIncrement = () => {
+    selectionHaptic();
     onChange(value + step);
   };
 

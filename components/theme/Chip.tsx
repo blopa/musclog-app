@@ -5,7 +5,9 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ChipVariant = 'outline' | 'solid' | 'speech';
@@ -24,6 +26,17 @@ type ChipProps = {
   accessibilityLabel?: string;
   testID?: string;
 };
+
+function selectionPress(onPress: ChipProps['onPress'], role: ChipRole, disabled: boolean) {
+  if (!onPress || disabled || role === 'button') {
+    return onPress;
+  }
+
+  return () => {
+    selectionHaptic();
+    onPress();
+  };
+}
 
 export function Chip(props: ChipProps) {
   const theme = useTheme();
@@ -47,6 +60,7 @@ function FlatChip({
   testID,
 }: ChipProps) {
   const theme = useTheme();
+  const ripple = usePressRipple();
   const isOutline = variant === 'outline';
   const isSpeech = variant === 'speech';
 
@@ -74,16 +88,17 @@ function FlatChip({
 
   return (
     <Pressable
+      {...ripple}
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked, selected: checked, disabled }}
       aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={onPress}
+      onPress={selectionPress(onPress, role, disabled)}
       testID={testID}
       hitSlop={4}
-      className={`min-h-9 min-w-9 flex-row items-center justify-center border active:opacity-70 ${
+      className={`min-h-9 min-w-9 flex-row items-center justify-center overflow-hidden border active:opacity-70 ${
         isSpeech
           ? 'max-w-full gap-2 rounded-card rounded-bl-tag px-3 py-2'
           : 'gap-1.5 rounded-control px-3'
@@ -127,7 +142,7 @@ function PlatedChip({
       aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={onPress}
+      onPress={selectionPress(onPress, role, disabled)}
       onPressIn={drawsPlate ? press.onPressIn : undefined}
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}

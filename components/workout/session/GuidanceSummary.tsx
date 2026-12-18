@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
@@ -140,7 +141,7 @@ export function GuidanceSummary({
           <Text className="text-sm font-semibold text-accent-primary">
             {t('trainingFlow.actions.guidance')}
           </Text>
-          <ChevronRight size={theme.iconSize.sm} color={infoInk} />
+          <ChevronIndicator compact icon={ChevronRight} size={theme.iconSize.sm} color={infoInk} />
         </View>
       </Pressable>
       {hint ? (

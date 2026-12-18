@@ -42,8 +42,8 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
+import { JUST_FINISHED_WINDOW_MS, playWorkoutSummaryHaptic } from '@/utils/workoutSummaryHaptic';
 
-const JUST_FINISHED_WINDOW_MS = 15 * 60 * 1000;
 const REVIEW_MOMENT_DELAY_MS = 2500;
 
 export default function WorkoutSummaryScreen() {
@@ -235,6 +235,10 @@ export default function WorkoutSummaryScreen() {
         );
 
         setShowConfetti(true);
+        playWorkoutSummaryHaptic({
+          personalRecords: prsCount,
+          completedAt: completedWorkout.completedAt,
+        });
         setIsLoading(false);
 
         const finishedAt = completedWorkout.completedAt;

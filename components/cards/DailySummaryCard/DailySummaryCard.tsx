@@ -13,7 +13,8 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
-import { isPlated } from '@/utils/skin';
+import { isCrampedLayout } from '@/utils/crampedLayout';
+import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';
 import {
@@ -73,10 +74,11 @@ export function DailySummaryCard({
 }: DailySummaryCardProps) {
   const { showCarbs, showProtein, showFats, showFiber, showAlcohol } =
     parseNutritionDisplay(nutritionDisplay);
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, fontScale } = useWindowDimensions();
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const plated = isPlated(theme.skin);
+  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
+  const plated = !!platedSkin;
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -186,15 +188,20 @@ export function DailySummaryCard({
       ]
     : [];
 
+  // Unlike the daily goal fractions, weekly tiles can wrap a full caption onto two lines.
+  const useFullWeeklyLabels = plated && !isCrampedLayout(windowWidth, fontScale);
   const weeklyMacroItems =
     macros && weeklyAverages
       ? [
           ...(showProtein
             ? [
                 {
-                  label: isNarrowProtein
-                    ? t('dailySummaryCard.proteinShort')
-                    : t('dailySummaryCard.protein'),
+                  label:
+                    !useFullWeeklyLabels && isNarrowProtein
+                      ? t('dailySummaryCard.proteinShort')
+                      : t('dailySummaryCard.protein'),
+                  key: 'protein',
+                  plateTone: MACRO_TONES.protein,
                   value: weeklyAverages.protein,
                 },
               ]
@@ -202,9 +209,12 @@ export function DailySummaryCard({
           ...(showCarbs
             ? [
                 {
-                  label: isNarrowCarbs
-                    ? t('dailySummaryCard.carbsShort')
-                    : t('dailySummaryCard.carbs'),
+                  label:
+                    !useFullWeeklyLabels && isNarrowCarbs
+                      ? t('dailySummaryCard.carbsShort')
+                      : t('dailySummaryCard.carbs'),
+                  key: 'carbs',
+                  plateTone: MACRO_TONES.carbs,
                   value: weeklyAverages.carbs,
                 },
               ]
@@ -212,9 +222,12 @@ export function DailySummaryCard({
           ...(showFats
             ? [
                 {
-                  label: isNarrowFats
-                    ? t('dailySummaryCard.fatsShort')
-                    : t('dailySummaryCard.fats'),
+                  label:
+                    !useFullWeeklyLabels && isNarrowFats
+                      ? t('dailySummaryCard.fatsShort')
+                      : t('dailySummaryCard.fats'),
+                  key: 'fats',
+                  plateTone: MACRO_TONES.fat,
                   value: weeklyAverages.fats,
                 },
               ]
@@ -222,9 +235,12 @@ export function DailySummaryCard({
           ...(showFiber && macros.fiber.goal > 0
             ? [
                 {
-                  label: isNarrowFiber
-                    ? t('dailySummaryCard.fiberShort')
-                    : t('dailySummaryCard.fiber'),
+                  label:
+                    !useFullWeeklyLabels && isNarrowFiber
+                      ? t('dailySummaryCard.fiberShort')
+                      : t('dailySummaryCard.fiber'),
+                  key: 'fiber',
+                  plateTone: 'cyan' as const,
                   value: weeklyAverages.fiber,
                 },
               ]
@@ -523,8 +539,10 @@ export function DailySummaryCard({
               </View>
 
               <StatStrip
+                platedSkin={platedSkin}
                 items={weeklyMacroItems.map((macro) => ({
-                  key: macro.label,
+                  key: macro.key,
+                  plateTone: macro.plateTone,
                   value: intuitiveMode ? '0' : formatInteger(Math.round(macro.value)),
                   unit: 'g',
                   label: macro.label,

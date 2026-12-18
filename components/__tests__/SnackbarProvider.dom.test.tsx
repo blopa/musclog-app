@@ -2,9 +2,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Pressable, Text } from 'react-native';
 
 import { SnackbarProvider, useSnackbar } from '@/context/SnackbarContext';
+import { errorHaptic } from '@/utils/feedbackHaptics';
 import type { SnackbarOptions } from '@/utils/snackbarService';
 import { SNACKBAR_DEFAULT_MS } from '@/utils/snackbarTiming';
 
+jest.mock('@/utils/feedbackHaptics');
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -150,6 +152,46 @@ function Messages({ options }: { options?: SnackbarOptions }) {
     </>
   );
 }
+
+function Kinded({ type }: { type: 'success' | 'error' }) {
+  const { showSnackbar } = useSnackbar();
+
+  return (
+    <Pressable onPress={() => showSnackbar(type, 'Saved', { duration: 0 })}>
+      <Text>Show kind</Text>
+    </Pressable>
+  );
+}
+
+describe('SnackbarProvider haptics', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('plays the error haptic once for an error snackbar', () => {
+    render(
+      <SnackbarProvider>
+        <Kinded type="error" />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show kind'));
+
+    expect(errorHaptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays no haptic for a success snackbar', () => {
+    render(
+      <SnackbarProvider>
+        <Kinded type="success" />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show kind'));
+
+    expect(errorHaptic).not.toHaveBeenCalled();
+  });
+});
 
 describe('SnackbarProvider queueing and timing', () => {
   afterEach(() => {

@@ -399,13 +399,6 @@ test.describe('Voice command screenshots', () => {
     };
     const typed = (selector: string, value: string) => () =>
       expect(page.locator(`${selector}:visible`).last()).toHaveValue(value, { timeout: 30000 });
-    const visitDiaryFirst = async () => {
-      await tap(homeCopy.home.navigation.food);
-      await page.waitForURL(/\/nutrition\/food/, { timeout: 30000 });
-      await page.waitForTimeout(3000);
-      await page.goBack();
-      await microphone(page).locator('visible=true').last().waitFor({ timeout: 30000 });
-    };
 
     await runCommand(
       '29-copy-meal',
@@ -414,15 +407,13 @@ test.describe('Voice command screenshots', () => {
       () =>
         visibleText(
           foodCopy.food.actions.copyMealTitle.replace('{{meal}}', foodCopy.food.meals.breakfast)
-        ),
-      visitDiaryFirst
+        )
     );
     await runCommand(
       '30-search-food',
       'Search for chicken for lunch',
       command('search_food', { food: 'chicken', meal: 'lunch' }),
-      typed('input', 'chicken'),
-      visitDiaryFirst
+      typed('input', 'chicken')
     );
     await runCommand(
       '31-note',

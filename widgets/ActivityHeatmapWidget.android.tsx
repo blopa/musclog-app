@@ -13,17 +13,14 @@ import { createWidget } from 'expo-widgets';
 
 import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activityWidgetSnapshot';
 
-// A 2×1 widget: a label and two rows of 15 squares per source, nothing else (the squares are the
-// content; a title row would not fit one cell's height). The widget runtime has no weights and no
-// gap arrangement, so a square is a fixed-size Box with a Spacer before every square but the first:
-// 15 squares at 8dp with 2dp gaps are 148dp, which with 4dp of padding a side fits a 2-cell
-// footprint (about 156dp or more on phones). A launcher cell is often wider, so the block is centred rather than
-// left-aligned against an empty right half. Glance containers take at most 10 children, so each
-// row is three groups of five squares, never fifteen loose ones. The root must stay a Button: it
-// is the interaction target the native provider turns into the deep link.
+// The 2×1 launcher slot wraps each source into two lines of 15. Glance allows at most
+// 10 children per container and no weights for shrinking, so a line has three groups
+// of five fixed cells. The root Button remains the whole-widget deep-link target.
 function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
   'widget';
   const { palette } = props;
+  const { retro } = palette;
+  const plated = retro?.activity;
   const groupSize = 5;
   const squaresPerRow = 15;
 
@@ -41,8 +38,22 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
               const square = (
                 <Box
                   key={`${rowKey}-${groupIndex}-${index}`}
-                  modifiers={[size(8, 9), background(props.levelColors[level]), cornerRadius(2)]}
-                />
+                  modifiers={[
+                    size(plated ? 7 : 8, plated ? 6 : 9),
+                    background(plated?.cellEdge ?? props.levelColors[level]),
+                    cornerRadius(plated ? 1 : 2),
+                  ]}
+                >
+                  {plated ? (
+                    <Box
+                      modifiers={[
+                        size(6, 4),
+                        background(props.levelColors[level]),
+                        cornerRadius(1),
+                      ]}
+                    />
+                  ) : null}
+                </Box>
               );
               return groupIndex === 0 && index === 0
                 ? [square]
@@ -60,49 +71,117 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
   const squares = (levels: number[], rowKey: string) => (
     <Column horizontalAlignment="start">
       {squareRow(levels.slice(0, squaresPerRow), `${rowKey}-a`)}
-      <Spacer modifiers={[height(2)]} />
+      <Spacer modifiers={[height(plated ? 1 : 2)]} />
       {squareRow(levels.slice(squaresPerRow), `${rowKey}-b`)}
     </Column>
   );
 
+  const badge = (label: string, fill: string, ink: string, fontSize: number) => (
+    <Box modifiers={[background(plated?.cellEdge ?? palette.background), padding(0, 0, 1, 1)]}>
+      <Text
+        modifiers={[background(fill), padding(3, 0, 3, 0), cornerRadius(1)]}
+        style={{ fontSize, fontWeight: 'bold' }}
+        color={ink}
+        maxLines={1}
+      >
+        {label}
+      </Text>
+    </Box>
+  );
+
+  const platedRows = plated && (
+    <Column horizontalAlignment="start">
+      {badge(props.title, plated.labelFill, plated.labelInk, 10)}
+      <Spacer modifiers={[height(2)]} />
+      {props.rows.map((row, index) => {
+        const workouts = row.key === 'workouts';
+        return (
+          <Column key={row.key} horizontalAlignment="start">
+            {index ? <Spacer modifiers={[height(3)]} /> : null}
+            <Box modifiers={[background(plated.lanePlate), padding(0, 0, 2, 1)]}>
+              <Box modifiers={[background(plated.laneOutline), paddingAll(1)]}>
+                <Column
+                  horizontalAlignment="start"
+                  modifiers={[background(plated.laneFill), padding(2, 1, 2, 1)]}
+                >
+                  {badge(
+                    row.label,
+                    workouts ? plated.workoutFill : plated.foodFill,
+                    workouts ? plated.workoutInk : plated.foodInk,
+                    9
+                  )}
+                  <Spacer modifiers={[height(1)]} />
+                  {squares(row.levels, row.key)}
+                </Column>
+              </Box>
+            </Box>
+          </Column>
+        );
+      })}
+    </Column>
+  );
+
+  const faceModifiers = [fillMaxSize(), ...(retro ? [background(palette.background)] : [])];
+  const readyBody = platedRows ? (
+    <Column
+      verticalArrangement="center"
+      horizontalAlignment="center"
+      modifiers={[...faceModifiers, paddingAll(1)]}
+    >
+      {platedRows}
+    </Column>
+  ) : (
+    <Column
+      verticalArrangement="center"
+      horizontalAlignment="center"
+      modifiers={[...faceModifiers, padding(4, 6, 4, 6)]}
+    >
+      <Column horizontalAlignment="start">
+        {props.rows.map((row, rowIndex) => (
+          <Column key={row.key} horizontalAlignment="start">
+            {rowIndex > 0 ? <Spacer modifiers={[height(6)]} /> : null}
+            <Text style={{ fontSize: 11 }} color={palette.secondary} maxLines={1}>
+              {row.label}
+            </Text>
+            <Spacer modifiers={[height(2)]} />
+            {squares(row.levels, row.key)}
+          </Column>
+        ))}
+      </Column>
+    </Column>
+  );
+
+  const body =
+    props.state === 'stale' ? (
+      <Column
+        verticalArrangement="center"
+        horizontalAlignment="start"
+        modifiers={[...faceModifiers, paddingAll(12)]}
+      >
+        <Text style={{ fontSize: 11, fontWeight: 'bold' }} color={palette.accent}>
+          {props.title}
+        </Text>
+        <Spacer modifiers={[height(2)]} />
+        <Text style={{ fontSize: 13, fontWeight: 'bold' }} color={palette.text} maxLines={2}>
+          {props.refreshMessage}
+        </Text>
+      </Column>
+    ) : (
+      readyBody
+    );
+
   return (
     <Button
-      colors={{ containerColor: palette.background, contentColor: palette.text }}
-      modifiers={[fillMaxSize(), cornerRadius(24)]}
+      colors={{ containerColor: retro?.plate ?? palette.background, contentColor: palette.text }}
+      modifiers={[fillMaxSize(), cornerRadius(retro ? 0 : 24)]}
+      contentPadding={retro ? { end: retro.offset, bottom: retro.offset } : undefined}
     >
-      {props.state === 'stale' ? (
-        <Column
-          verticalArrangement="center"
-          horizontalAlignment="start"
-          modifiers={[fillMaxSize(), paddingAll(12)]}
-        >
-          <Text style={{ fontSize: 11, fontWeight: 'bold' }} color={palette.accent}>
-            {props.title}
-          </Text>
-          <Spacer modifiers={[height(2)]} />
-          <Text style={{ fontSize: 13, fontWeight: 'bold' }} color={palette.text} maxLines={2}>
-            {props.refreshMessage}
-          </Text>
-        </Column>
+      {retro ? (
+        <Box modifiers={[fillMaxSize(), background(retro.outline), paddingAll(retro.outlineWidth)]}>
+          {body}
+        </Box>
       ) : (
-        <Column
-          verticalArrangement="center"
-          horizontalAlignment="center"
-          modifiers={[fillMaxSize(), padding(4, 6, 4, 6)]}
-        >
-          <Column horizontalAlignment="start">
-            {props.rows.map((row, rowIndex) => (
-              <Column key={row.key} horizontalAlignment="start">
-                {rowIndex > 0 ? <Spacer modifiers={[height(6)]} /> : null}
-                <Text style={{ fontSize: 11 }} color={palette.secondary} maxLines={1}>
-                  {row.label}
-                </Text>
-                <Spacer modifiers={[height(2)]} />
-                {squares(row.levels, row.key)}
-              </Column>
-            ))}
-          </Column>
-        </Column>
+        body
       )}
     </Button>
   );

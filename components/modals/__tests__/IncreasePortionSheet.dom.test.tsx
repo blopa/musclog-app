@@ -63,7 +63,10 @@ const mockTranslate = translate;
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { increaseNutritionLogAmount: jest.fn() },
 }));
-jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
+jest.mock('@/utils/feedbackHaptics', () => ({
+  confirmHaptic: jest.fn(),
+  selectionHaptic: jest.fn(),
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => mockSettings }));

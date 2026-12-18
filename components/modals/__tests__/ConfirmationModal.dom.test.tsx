@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { warningHaptic } from '@/utils/feedbackHaptics';
 
+jest.mock('@/utils/feedbackHaptics');
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 // jsdom has no layout, so the real hook never sees an overflow: stand in for its cue.
 jest.mock('@/hooks/useScrollFade', () => ({
@@ -57,6 +59,71 @@ function renderDialog(scrollable?: boolean) {
 
   return { onConfirm, onClose };
 }
+
+function renderVariant(variant: 'destructive' | 'primary' | 'default', isLoading = false) {
+  const onConfirm = jest.fn();
+  const onClose = jest.fn();
+
+  render(
+    <ConfirmationModal
+      visible
+      onClose={onClose}
+      onConfirm={onConfirm}
+      title="Dialog title"
+      message="Message"
+      confirmLabel="Agree"
+      cancelLabel="Not now"
+      variant={variant}
+      isLoading={isLoading}
+    />
+  );
+
+  return { onConfirm, onClose };
+}
+
+describe('ConfirmationModal haptics', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('plays the warning haptic once when a destructive action is confirmed', async () => {
+    const { onConfirm } = renderVariant('destructive');
+
+    fireEvent.click(screen.getByText('Agree'));
+    await Promise.resolve();
+
+    expect(warningHaptic).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays no haptic when a destructive dialog is cancelled', () => {
+    renderVariant('destructive');
+
+    fireEvent.click(screen.getByText('Not now'));
+
+    expect(warningHaptic).not.toHaveBeenCalled();
+  });
+
+  it.each(['default', 'primary'] as const)(
+    'plays no haptic on confirm for the %s variant',
+    async (variant) => {
+      renderVariant(variant);
+
+      fireEvent.click(screen.getByText('Agree'));
+      await Promise.resolve();
+
+      expect(warningHaptic).not.toHaveBeenCalled();
+    }
+  );
+
+  it('plays no haptic while loading', () => {
+    renderVariant('destructive', true);
+
+    fireEvent.click(screen.getByText('Agree'));
+
+    expect(warningHaptic).not.toHaveBeenCalled();
+  });
+});
 
 describe('ConfirmationModal', () => {
   it('keeps the message in a scroll container, and the title and both buttons outside it, when scrollable', () => {

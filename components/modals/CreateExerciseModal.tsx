@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
@@ -277,7 +278,11 @@ function CreateExerciseForm({
                     >
                       {primaryMuscleLabel}
                     </Text>
-                    <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+                    <ChevronIndicator
+                      icon={ChevronDown}
+                      size={theme.iconSize.lg}
+                      color={theme.colors.text.tertiary}
+                    />
                   </SkinBox>
                 </View>
               </Pressable>

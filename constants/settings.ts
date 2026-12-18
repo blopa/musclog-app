@@ -165,6 +165,8 @@ export const AUTO_START_REST_TIMER_SETTING_TYPE = 'auto_start_rest_timer';
 export const REST_GAME_SETTING_TYPE = 'rest_game';
 export const REST_TIMER_HAPTICS_SETTING_TYPE = 'rest_timer_haptics';
 
+export const HAPTIC_FEEDBACK_SETTING_TYPE = 'haptic_feedback';
+
 export const REST_ALERT_SOUND_SETTING_TYPE = 'rest_alert_sound';
 
 export const REST_HAPTIC_STRENGTH_SETTING_TYPE = 'rest_haptic_strength';

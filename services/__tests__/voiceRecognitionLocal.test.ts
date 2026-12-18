@@ -53,7 +53,9 @@ jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 34 } }));
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
+  performAndroidHapticsAsync: jest.fn(() => Promise.resolve()),
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  AndroidHaptics: { Virtual_Key: 'virtual_key', Context_Click: 'context_click' },
 }));
 
 jest.mock('@/utils/handleError', () => ({

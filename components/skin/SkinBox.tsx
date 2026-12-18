@@ -209,6 +209,8 @@ export function SkinPressable({
     <FlexRules mode="strict">
       <Pressable
         {...rest}
+        android_ripple={undefined}
+        unstable_pressDelay={undefined}
         className={classes.outer}
         style={styles.outer}
         disabled={disabled}

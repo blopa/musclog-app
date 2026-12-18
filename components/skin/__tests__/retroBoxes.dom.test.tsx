@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Text } from 'react-native';
 
 import { StatStrip } from '@/components/StatStrip';
 import { Sticker } from '@/components/skin/Sticker';
 import { useTheme } from '@/hooks/useTheme';
-import { THEMES } from '@/theme';
+import { resolveTheme, THEMES } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
@@ -68,4 +69,48 @@ describe('Retro boxes', () => {
     const surface = boxed.container.firstElementChild!.firstElementChild as HTMLElement;
     expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
   });
+  it.each([retro, resolveTheme('kinetic-depth', { isPlated: true })])(
+    'plates opted-in stat tiles in both skin palettes without making passive stats buttons',
+    (theme) => {
+      mockedTheme.mockReturnValue(theme);
+      const skin = theme.skin;
+      if (!isPlated(skin)) {
+        throw new Error('Expected plated skin');
+      }
+      const onPress = jest.fn();
+      render(
+        <StatStrip
+          palette={palette}
+          platedSkin={skin}
+          items={[
+            {
+              key: 'burned',
+              value: '64',
+              unit: 'kcal',
+              label: 'Burned so far',
+              valueColor: '#ffffff',
+              plateTone: 'yellow',
+            },
+            {
+              key: 'steps',
+              value: '110',
+              label: 'Steps',
+              valueColor: '#ffffff',
+              onPress,
+              accessibilityLabel: 'Steps: 110',
+            },
+          ]}
+        />
+      );
+      const burned = screen.getByTestId('stat-plate-burned');
+      expect(burned.style.paddingRight).toBe(`${skin.plateOffset.sm}px`);
+      const ink = document.createElement('span');
+      ink.style.color = skin.tones.yellow.ink;
+      expect(screen.getByText('64').style.color).toBe(ink.style.color);
+      expect(screen.getByText('kcal')).toBeTruthy();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Steps: 110' }));
+      expect(onPress).toHaveBeenCalledTimes(1);
+    }
+  );
 });

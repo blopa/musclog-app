@@ -13,6 +13,7 @@ import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
 import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconBadge } from '@/components/theme/IconBadge';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -282,7 +283,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                   </View>
                 </View>
                 <View className="shrink-0 justify-center pl-2">
-                  <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                  <ChevronIndicator
+                    icon={ChevronRight}
+                    size={theme.iconSize.md}
+                    color={theme.colors.text.tertiary}
+                  />
                 </View>
               </View>
             </SkinPressable>
@@ -320,7 +325,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                       </View>
                     </View>
                     <View className="shrink-0 justify-center pl-2">
-                      <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                      <ChevronIndicator
+                        icon={ChevronRight}
+                        size={theme.iconSize.md}
+                        color={theme.colors.text.tertiary}
+                      />
                     </View>
                   </View>
                 </SkinPressable>
@@ -359,7 +368,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 </View>
               </View>
               <View className="shrink-0 justify-center pl-2">
-                <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                <ChevronIndicator
+                  icon={ChevronRight}
+                  size={theme.iconSize.md}
+                  color={theme.colors.text.tertiary}
+                />
               </View>
             </View>
           </SkinPressable>

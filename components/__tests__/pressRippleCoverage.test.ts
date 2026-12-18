@@ -1,0 +1,70 @@
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+const ROOT = join(__dirname, '..', '..');
+
+function source(relativePath: string): string {
+  return readFileSync(join(ROOT, relativePath), 'utf8').replace(/\s+/g, ' ');
+}
+
+function sourceFiles(directory: string): string[] {
+  return readdirSync(join(ROOT, directory), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      return entry.name === '__tests__' ? [] : sourceFiles(path);
+    }
+
+    return /\.(ts|tsx)$/.test(entry.name) ? [path] : [];
+  });
+}
+
+const RIPPLED_CONTROLS = [
+  'components/theme/Button.tsx',
+  'components/theme/IconButton.tsx',
+  'components/theme/Chip.tsx',
+  'components/theme/ListRow.tsx',
+  'components/cards/SettingsCard.tsx',
+  'components/cards/NoteCard.tsx',
+  'components/cards/NoteRow.tsx',
+  'components/cards/DateTimeSelectorCard.tsx',
+];
+
+const CLIPPING_BY_CLASS = [
+  'components/theme/IconButton.tsx',
+  'components/theme/Chip.tsx',
+  'components/theme/ListRow.tsx',
+  'components/cards/NoteCard.tsx',
+  'components/cards/NoteRow.tsx',
+  'components/cards/DateTimeSelectorCard.tsx',
+];
+
+const MAY_NAME_THE_RIPPLE_PROP = ['utils/pressRipple.ts', 'components/skin/SkinBox.tsx'];
+
+describe('Android press ripple', () => {
+  it.each(RIPPLED_CONTROLS)('%s takes its ripple from usePressRipple', (file) => {
+    expect(source(file)).toContain('usePressRipple(');
+  });
+
+  it.each(CLIPPING_BY_CLASS)('%s clips its ripple to its own shape', (file) => {
+    expect(source(file)).toContain('overflow-hidden');
+  });
+
+  it('Button clips its ripple through its style', () => {
+    expect(source('components/theme/Button.tsx')).toContain("overflow: 'hidden'");
+  });
+
+  it('writes android_ripple only in the helper and in SkinPressable', () => {
+    const offenders = ['components', 'app', 'hooks', 'services']
+      .flatMap(sourceFiles)
+      .filter((file) => source(file).includes('android_ripple'))
+      .filter((file) => !MAY_NAME_THE_RIPPLE_PROP.includes(file));
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps a ripple off plated skins, which move the key instead', () => {
+    expect(source('components/skin/SkinBox.tsx')).toContain(
+      'android_ripple={undefined} unstable_pressDelay={undefined}'
+    );
+  });
+});

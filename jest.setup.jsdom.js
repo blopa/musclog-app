@@ -34,6 +34,36 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
+// Sheets use a native gesture recognizer; jsdom tests exercise the rendered rows, not
+// gesture recognition. Keep the module out of Jest's CommonJS runtime, just like worklets.
+jest.mock('react-native-gesture-handler', () => {
+  const { ScrollView, View } = require('react-native');
+  const pan = () => {
+    const gesture = {};
+    for (const method of [
+      'enabled',
+      'maxPointers',
+      'activeOffsetY',
+      'failOffsetY',
+      'failOffsetX',
+      'onUpdate',
+      'onEnd',
+      'onFinalize',
+    ]) {
+      gesture[method] = () => gesture;
+    }
+
+    return gesture;
+  };
+
+  return {
+    Gesture: { Pan: pan },
+    GestureDetector: ({ children }) => children,
+    GestureHandlerRootView: View,
+    ScrollView,
+  };
+});
+
 // `react-native-reanimated` and `react-native-worklets` ship ESM and need a native runtime. Every
 // sheet imports them, so these stand in for all suites; a suite with its own `jest.mock` overrides it.
 jest.mock('react-native-worklets', () => ({
@@ -70,6 +100,7 @@ jest.mock('react-native-reanimated', () => {
     useReducedMotion: () => false,
     FadeIn: { duration: () => undefined },
     FadeOut: { duration: () => undefined },
+    withDelay: (_delay, animation) => animation,
     withRepeat: identity,
     withSpring: identity,
     withTiming: identity,
@@ -92,8 +123,25 @@ jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
   notificationAsync: jest.fn(() => Promise.resolve()),
   selectionAsync: jest.fn(() => Promise.resolve()),
-  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  performAndroidHapticsAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: {
+    Light: 'light',
+    Medium: 'medium',
+    Heavy: 'heavy',
+    Soft: 'soft',
+    Rigid: 'rigid',
+  },
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+  AndroidHaptics: {
+    Confirm: 'confirm',
+    Reject: 'reject',
+    Toggle_On: 'toggle-on',
+    Toggle_Off: 'toggle-off',
+    Clock_Tick: 'clock-tick',
+    Context_Click: 'context-click',
+    Long_Press: 'long-press',
+    Virtual_Key: 'virtual-key',
+  },
 }));
 
 jest.mock('expo-crypto', () => {

@@ -9,9 +9,11 @@ import { ListGroupContext } from '@/components/theme/ListGroup';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { insetWidth, layoutIconRow } from '@/utils/fitText';
+import type { PressRippleProps } from '@/utils/pressRipple';
 import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 const MIN_TITLE_SIZE = 14;
@@ -57,14 +59,14 @@ function withIconStyle(icon: ReactNode, size: number, color: string): ReactNode 
 
 function settingsPressProps(
   { title, subtitle, onPress }: Pick<SettingsCardProps, 'title' | 'subtitle' | 'onPress'>,
-  rippleColor: string
+  ripple: PressRippleProps
 ): PressableProps {
   return {
     accessibilityRole: 'button',
     accessibilityLabel: title,
     accessibilityHint: subtitle,
     onPress,
-    android_ripple: { color: rippleColor },
+    ...ripple,
   };
 }
 
@@ -125,6 +127,7 @@ function FlatSettingsCard({
   titleColor,
 }: SettingsCardProps) {
   const theme = useTheme();
+  const ripple = usePressRipple();
   const { gap, rowPadding, showIcon, fontSize, onLayout } = useSettingsRow(theme, title, {
     icon: theme.size['6'],
     trailing: theme.iconSize.sm,
@@ -135,7 +138,7 @@ function FlatSettingsCard({
 
   return (
     <Pressable
-      {...settingsPressProps({ title, subtitle, onPress }, theme.colors.background.ink10)}
+      {...settingsPressProps({ title, subtitle, onPress }, ripple)}
       onLayout={onLayout}
       className="min-h-[52px] flex-row items-center py-3 active:opacity-80"
       style={{ paddingHorizontal: rowPadding, gap }}
@@ -174,6 +177,7 @@ function PlatedSettingsCard({
   const { index } = useContext(ListGroupContext);
   const theme = useTheme();
   const { iconSize, colors } = theme;
+  const ripple = usePressRipple('neutral', { delayed: false });
   const skin = usePlatedSkin();
   const plate = skin.plateOffset.sm;
   const { gap, rowPadding, showIcon, fontSize, onLayout } = useSettingsRow(theme, title, {
@@ -187,7 +191,7 @@ function PlatedSettingsCard({
 
   return (
     <Pressable
-      {...settingsPressProps({ title, subtitle, onPress }, colors.background.ink10)}
+      {...settingsPressProps({ title, subtitle, onPress }, ripple)}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       onLayout={onLayout}

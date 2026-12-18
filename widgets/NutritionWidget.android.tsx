@@ -9,6 +9,7 @@ import {
   Text,
 } from '@expo/ui/jetpack-compose';
 import {
+  background,
   cornerRadius,
   fillMaxSize,
   fillMaxWidth,
@@ -32,97 +33,114 @@ import { INITIAL_NUTRITION_SNAPSHOT, type NutritionWidgetSnapshot } from './widg
 function NutritionWidget(props: NutritionWidgetSnapshot) {
   'widget';
   const { palette } = props;
+  const { retro } = palette;
   const ringSize = 64;
 
-  return (
-    <Button
-      colors={{ containerColor: palette.background, contentColor: palette.text }}
-      modifiers={[fillMaxSize(), cornerRadius(24)]}
-    >
-      {props.state === 'stale' ? (
+  const faceModifiers = [fillMaxSize(), ...(retro ? [background(palette.background)] : [])];
+  const body =
+    props.state === 'stale' ? (
+      <Column
+        verticalArrangement="center"
+        horizontalAlignment="start"
+        modifiers={[...faceModifiers, paddingAll(16)]}
+      >
+        <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.accent}>
+          {props.dateLabel}
+        </Text>
+        <Spacer modifiers={[height(6)]} />
+        <Text style={{ fontSize: 15, fontWeight: 'bold' }} color={palette.text}>
+          {props.refreshMessage}
+        </Text>
+      </Column>
+    ) : (
+      <Row
+        verticalAlignment="center"
+        horizontalArrangement="start"
+        modifiers={[...faceModifiers, paddingAll(10)]}
+      >
         <Column
           verticalArrangement="center"
           horizontalAlignment="start"
-          modifiers={[fillMaxSize(), paddingAll(16)]}
+          modifiers={[width(ringSize)]}
         >
-          <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.accent}>
+          <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.secondary}>
             {props.dateLabel}
           </Text>
-          <Spacer modifiers={[height(6)]} />
-          <Text style={{ fontSize: 15, fontWeight: 'bold' }} color={palette.text}>
-            {props.refreshMessage}
-          </Text>
+          <Spacer modifiers={[height(2)]} />
+          <Box contentAlignment="center" modifiers={[size(ringSize, ringSize)]}>
+            <CircularProgressIndicator
+              progress={props.calorieProgress}
+              color={palette.accent}
+              trackColor={palette.track}
+              modifiers={[size(ringSize, ringSize)]}
+            />
+            <Column verticalArrangement="center" horizontalAlignment="center">
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  textAlign: 'center',
+                  fontStyle: retro ? 'italic' : 'normal',
+                }}
+                color={palette.text}
+                maxLines={1}
+              >
+                {props.calories}
+              </Text>
+              <Text
+                style={{ fontSize: 9, textAlign: 'center' }}
+                color={palette.secondary}
+                maxLines={1}
+              >
+                {props.calorieTarget}
+              </Text>
+            </Column>
+          </Box>
         </Column>
-      ) : (
-        <Row
-          verticalAlignment="center"
-          horizontalArrangement="start"
-          modifiers={[fillMaxSize(), paddingAll(10)]}
+        <Spacer modifiers={[width(16)]} />
+        <Column
+          verticalArrangement="center"
+          horizontalAlignment="start"
+          modifiers={[fillMaxWidth()]}
         >
-          <Column
-            verticalArrangement="center"
-            horizontalAlignment="start"
-            modifiers={[width(ringSize)]}
-          >
-            <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.secondary}>
-              {props.dateLabel}
-            </Text>
-            <Spacer modifiers={[height(2)]} />
-            <Box contentAlignment="center" modifiers={[size(ringSize, ringSize)]}>
-              <CircularProgressIndicator
-                progress={props.calorieProgress}
-                color={palette.accent}
-                trackColor={palette.track}
-                modifiers={[size(ringSize, ringSize)]}
-              />
-              <Column verticalArrangement="center" horizontalAlignment="center">
-                <Text
-                  style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'center' }}
-                  color={palette.text}
-                  maxLines={1}
-                >
-                  {props.calories}
+          {props.macros.map((macro, index) => (
+            <Column key={macro.label} modifiers={[fillMaxWidth()]}>
+              {index > 0 ? <Spacer modifiers={[height(3)]} /> : null}
+              <Box contentAlignment="centerStart" modifiers={[fillMaxWidth()]}>
+                <Text style={{ fontSize: 12 }} color={palette.secondary} maxLines={1}>
+                  {macro.label}
                 </Text>
-                <Text
-                  style={{ fontSize: 9, textAlign: 'center' }}
-                  color={palette.secondary}
-                  maxLines={1}
-                >
-                  {props.calorieTarget}
-                </Text>
-              </Column>
-            </Box>
-          </Column>
-          <Spacer modifiers={[width(16)]} />
-          <Column
-            verticalArrangement="center"
-            horizontalAlignment="start"
-            modifiers={[fillMaxWidth()]}
-          >
-            {props.macros.map((macro, index) => (
-              <Column key={macro.label} modifiers={[fillMaxWidth()]}>
-                {index > 0 ? <Spacer modifiers={[height(3)]} /> : null}
-                <Box contentAlignment="centerStart" modifiers={[fillMaxWidth()]}>
-                  <Text style={{ fontSize: 12 }} color={palette.secondary} maxLines={1}>
-                    {macro.label}
+                <Row horizontalArrangement="end" modifiers={[fillMaxWidth()]}>
+                  <Text style={{ fontSize: 14, fontWeight: 'bold' }} color={palette.text}>
+                    {macro.value}
                   </Text>
-                  <Row horizontalArrangement="end" modifiers={[fillMaxWidth()]}>
-                    <Text style={{ fontSize: 14, fontWeight: 'bold' }} color={palette.text}>
-                      {macro.value}
-                    </Text>
-                  </Row>
-                </Box>
-                <Spacer modifiers={[height(2)]} />
-                <LinearProgressIndicator
-                  progress={macro.progress}
-                  color={macro.color}
-                  trackColor={palette.track}
-                  modifiers={[fillMaxWidth(), height(4)]}
-                />
-              </Column>
-            ))}
-          </Column>
-        </Row>
+                </Row>
+              </Box>
+              <Spacer modifiers={[height(2)]} />
+              <LinearProgressIndicator
+                progress={macro.progress}
+                color={macro.color}
+                trackColor={palette.track}
+                modifiers={[fillMaxWidth(), height(4)]}
+              />
+            </Column>
+          ))}
+        </Column>
+      </Row>
+    );
+
+  return (
+    <Button
+      colors={{ containerColor: retro?.plate ?? palette.background, contentColor: palette.text }}
+      modifiers={[fillMaxSize(), cornerRadius(retro ? 0 : 24)]}
+      contentPadding={retro ? { end: retro.offset, bottom: retro.offset } : undefined}
+    >
+      {retro ? (
+        <Box modifiers={[fillMaxSize(), background(retro.outline), paddingAll(retro.outlineWidth)]}>
+          {body}
+        </Box>
+      ) : (
+        body
       )}
     </Button>
   );

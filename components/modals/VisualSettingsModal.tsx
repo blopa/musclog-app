@@ -203,6 +203,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     foodDiaryGrouping,
     animatedLoggy,
     showLoggy,
+    hapticFeedback,
   } = useSettings();
   const {
     choice: centerChoice,
@@ -663,6 +664,26 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
                     },
                   ]
                 : []),
+            ]}
+          />
+        </View>
+
+        <View style={{ marginHorizontal: theme.spacing.padding.base }}>
+          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
+            {t('settings.haptics.sectionTitle')}
+          </Text>
+          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
+            {t('settings.haptics.sectionSubtitle')}
+          </Text>
+          <ToggleInput
+            items={[
+              {
+                key: 'haptic_feedback',
+                label: t('settings.haptics.feedback.title'),
+                subtitle: t('settings.haptics.feedback.description'),
+                value: hapticFeedback,
+                onValueChange: (v: boolean) => void SettingsService.set(SETTINGS.hapticFeedback, v),
+              },
             ]}
           />
         </View>

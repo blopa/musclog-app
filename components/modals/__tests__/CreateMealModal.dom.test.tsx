@@ -59,7 +59,10 @@ jest.mock('@/database/findLiveIds', () => ({
 jest.mock('@/utils/galleryImagePicker', () => ({ pickAndCropImageFromGallery: jest.fn() }));
 jest.mock('@/utils/dateFnsLocale', () => ({ getDateFnsLocale: () => undefined }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
+jest.mock('@/utils/feedbackHaptics', () => ({
+  confirmHaptic: jest.fn(),
+  selectionHaptic: jest.fn(),
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,

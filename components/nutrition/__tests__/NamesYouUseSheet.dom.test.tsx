@@ -70,14 +70,6 @@ function addButton() {
   return screen.getByText('Add').closest('button') as HTMLButtonElement;
 }
 
-function closeButton() {
-  return screen
-    .getAllByRole('button')
-    .find(
-      (button) => !button.getAttribute('aria-label') && button.textContent === ''
-    ) as HTMLElement;
-}
-
 describe('NamesYouUseSheet', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -275,7 +267,7 @@ describe('NamesYouUseSheet', () => {
   it('closes directly when the field is empty', () => {
     const { onClose } = renderSheet();
 
-    fireEvent.click(closeButton());
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -284,7 +276,7 @@ describe('NamesYouUseSheet', () => {
     const { onClose } = renderSheet();
 
     typeName('Rice');
-    fireEvent.click(closeButton());
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText('Discard your changes?')).toBeTruthy();

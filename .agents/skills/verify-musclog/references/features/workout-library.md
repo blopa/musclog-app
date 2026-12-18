@@ -167,6 +167,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: a plan is the only membership store. A workout can be in several plans. Templates carry no `plan_id`.
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
+- Intended: accepting "Delete workout plan?" gives one warning haptic, from the dialog itself; deleting a workout from its card menu has no dialog, offers Undo and gives the same warning haptic once the delete went through.
 - Intended: a workout in a weekly plan takes its weekdays from the plan. A standalone schedule is ignored for a workout that belongs to any plan.
 - Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft instead ("Draft restored · Start over"), deleted on save; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".

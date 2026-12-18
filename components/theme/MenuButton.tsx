@@ -2,8 +2,13 @@ import classNames from 'classnames';
 import { LucideIcon, MoreVertical } from 'lucide-react-native';
 import { Pressable, ViewStyle } from 'react-native';
 
+import {
+  isOverflowMenuIcon,
+  PlatedOverflowMenuKey,
+} from '@/components/theme/PlatedOverflowMenuKey';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
+import { isPlated } from '@/utils/skin';
 
 type MenuButtonSize = 'sm' | 'md' | 'lg';
 
@@ -51,6 +56,20 @@ export function MenuButton({
   const theme = useTheme();
   const sizeConfig = getSizeConfig(theme);
   const config = sizeConfig[size];
+  if (isPlated(theme.skin) && isOverflowMenuIcon(Icon)) {
+    return (
+      <PlatedOverflowMenuKey
+        icon={Icon}
+        className={classNames('items-center justify-center', config.touchableSize, className)}
+        onPress={onPress}
+        style={style}
+        hitSlop={12}
+        accessibilityLabel={accessibilityLabel}
+        testID={testID}
+      />
+    );
+  }
+
   const iconColor = color || theme.colors.text.secondary;
 
   return (

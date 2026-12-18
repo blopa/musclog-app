@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { MenuButton } from '@/components/theme/MenuButton';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 
 import type { NoteListItemProps } from './noteListItem';
@@ -10,10 +11,12 @@ import type { NoteListItemProps } from './noteListItem';
 export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListItemProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const ripple = usePressRipple();
 
   return (
     <SkinPressable
       onPress={onPress}
+      {...ripple}
       className="overflow-hidden bg-bg-card active:opacity-80"
       style={{ borderRadius: theme.borderRadius.lg }}
     >

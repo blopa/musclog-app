@@ -2,6 +2,7 @@ import { ChevronRight, HeartPulse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 
 type HealthPrefillCardProps = {
@@ -62,7 +63,12 @@ export function HealthPrefillCard({ loading, note, onPress }: HealthPrefillCardP
         {loading ? (
           <ActivityIndicator color={theme.colors.accent.primary} />
         ) : (
-          <ChevronRight size={18} color={theme.colors.text.secondary} />
+          <ChevronIndicator
+            compact
+            icon={ChevronRight}
+            size={18}
+            color={theme.colors.text.secondary}
+          />
         )}
       </Pressable>
       {note ? (

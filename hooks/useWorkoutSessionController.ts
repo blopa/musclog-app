@@ -19,6 +19,7 @@ import {
   getRestTimerEndAt,
   setRestTimerEndAt,
 } from '@/utils/activeWorkoutStorage';
+import { confirmHaptic, lightImpactHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { resolveRestSeconds } from '@/utils/restTimer';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
@@ -282,10 +283,12 @@ export function useWorkoutSessionController(
 
       if (isPerformedWorkoutSet(set)) {
         await WorkoutSessionService.saveSet(logId!, id, 'planned');
+        selectionHaptic();
         return;
       }
 
       await WorkoutSessionService.saveSet(logId!, id, 'performed', values);
+      confirmHaptic();
       const next = { ...draftsRef.current };
       delete next[id];
       commitDrafts(next);
@@ -297,6 +300,7 @@ export function useWorkoutSessionController(
   const skip = (id: string) =>
     run(async () => {
       await WorkoutSessionService.saveSet(logId!, id, 'skipped');
+      lightImpactHaptic();
     });
 
   const clearValueDrafts = (logExerciseId: string) => {

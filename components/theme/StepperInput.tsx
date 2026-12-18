@@ -10,6 +10,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { fitLineFontSize } from '@/utils/fitText';
 import {
   getDecimalSeparator,
@@ -376,6 +377,7 @@ export const StepperInput: FC<StepperInputProps> = ({
           kind="decrease"
           isPortion={isPortion}
           onPress={() => {
+            selectionHaptic();
             stepBy(-step);
             onDecrement();
           }}
@@ -392,6 +394,7 @@ export const StepperInput: FC<StepperInputProps> = ({
           kind="increase"
           isPortion={isPortion}
           onPress={() => {
+            selectionHaptic();
             stepBy(step);
             onIncrement();
           }}

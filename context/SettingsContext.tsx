@@ -98,6 +98,7 @@ import { getInstallTheme } from '@/services/installTheme';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
 import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
+import { setHapticFeedbackEnabled } from '@/utils/feedbackHaptics';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import {
@@ -127,6 +128,7 @@ const REGISTERED_SETTINGS = [
   'autoStartRestTimer',
   'restGame',
   'restTimerHaptics',
+  'hapticFeedback',
   'restAlertSound',
   'restHapticStrength',
   'restHeadsUpSeconds',
@@ -615,6 +617,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       void refreshOnDeviceStatus();
     }
   }, [state.isLoading, state.useOnDeviceAi, state.onDeviceEngine]);
+
+  useEffect(() => {
+    setHapticFeedbackEnabled(state.hapticFeedback);
+  }, [state.hapticFeedback]);
 
   const homeActions = useMemo(() => parseHomeActions(state.homeActionsRaw), [state.homeActionsRaw]);
 

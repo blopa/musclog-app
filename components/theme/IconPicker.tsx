@@ -8,6 +8,7 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -71,7 +72,11 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
         </Text>
       </View>
       <View className="shrink-0 justify-center pl-2">
-        <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
+        <ChevronIndicator
+          icon={ChevronDown}
+          size={theme.iconSize.md}
+          color={theme.colors.text.secondary}
+        />
       </View>
     </View>
   );

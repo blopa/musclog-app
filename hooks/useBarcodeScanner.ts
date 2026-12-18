@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { mediumImpactHaptic } from '@/utils/feedbackHaptics';
 import { detectBarcodes } from '@/utils/file';
 import { OpticalFrameProbe } from '@/utils/optical/frameProbe';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -57,7 +57,7 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
       }
 
       isSearchingBarcodeRef.current = true;
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      mediumImpactHaptic();
       if (onBarcodeScanned) {
         onBarcodeScanned(data);
         onClose();
@@ -84,7 +84,7 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
       }
 
       isSearchingBarcodeRef.current = true;
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      mediumImpactHaptic();
       if (onBarcodeScanned) {
         onBarcodeScanned(barcode);
         onClose();

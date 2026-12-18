@@ -614,6 +614,14 @@
         "description": "Loggy si muove un po' quando compare. Disattivalo per vederlo sempre fermo."
       }
     },
+    "haptics": {
+      "sectionTitle": "Feedback aptico",
+      "sectionSubtitle": "Vibrazioni mentre usi l'app.",
+      "feedback": {
+        "title": "Feedback aptico",
+        "description": "Una breve vibrazione quando registri una serie, salvi una voce, cambi un'impostazione o elimini qualcosa. La vibrazione del timer di recupero ha un interruttore suo nelle Impostazioni allenamento, e vale ancora l'impostazione aptica di sistema del telefono."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Diario alimentare",
       "sectionSubtitle": "Scegli come sono disposti e raggruppati i dati nel diario alimentare.",

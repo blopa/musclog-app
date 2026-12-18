@@ -39,9 +39,11 @@ sources:
   - hooks/useSessionTotalTime.ts
   - hooks/useWorkTimer.ts
   - utils/activeWorkoutStorage.ts
+  - utils/workoutSummaryHaptic.ts
   - utils/workoutCalculator.ts
 tests:
   - hooks/__tests__/useWorkoutSessionController.test.ts
+  - utils/__tests__/workoutSummaryHaptic.test.ts
   - database/services/__tests__/WorkoutSessionService.test.ts
   - database/services/__tests__/WorkoutProgressionService.test.ts
   - database/services/__tests__/WorkoutLogExerciseService.test.ts
@@ -95,6 +97,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `create-exercise`: searching in the add or swap sheet for a name that is not listed offers `Create "{name}"`; the new exercise comes back selected.
 - `notes`: session note and per-exercise note ("Add note", "Save notes").
 - `skip-set`: "Skip this set?" confirmation with "Yes, skip".
+- `haptics`: logging a set gives one success tap once the save went through, re-opening a logged set a light tick and skipping a set a light tap; a failed save gives none. Finishing a workout gives a stronger pattern on the summary when the workout ended in the last 15 minutes, stronger still with a personal record; re-opening an older summary stays silent. All of it follows "Haptic feedback" in Appearance and home (see [appearance](appearance.md)); the rest countdown has its own settings.
 - `plate-calculator`: a sheet for loading a bar (`PlateCalculatorSheet`, `components/workout/PlateCalculatorSheet.tsx`, opened from `app/app/workout/workout-session.tsx`).
 - `rir-quick-pick`: a quick "Reps left in the tank?" picker for a set's reps in reserve (`RirQuickPick`).
 - `first-session-tip`: a one-time "How a session works" card with a "Got it" button (`FirstSessionTip`).
@@ -163,6 +166,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 ## Gotchas
 
 - Intended: a set is saved as completed by the person's tap, not by a timer.
+- Intended: the set haptic comes from `useWorkoutSessionController` only, so the inline row, the Guided button and the voice sheet buzz once each, never twice.
 - Intended: an automatic change to weight or reps is never shown as the person's own choice; it is labelled and can be reverted with "Use the plan's".
 - Intended: an added set that was never done is left out of the next session's progression, so it cannot count as a missed set.
 - Intended: only a set added in the session can be removed; a planned one is skipped.

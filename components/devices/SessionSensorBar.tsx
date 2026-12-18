@@ -10,6 +10,7 @@ import {
 import { ANNOUNCED_STATUSES, DeviceStatusIcon } from '@/components/devices/DeviceStatusLabel';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import type BleDevice from '@/database/models/BleDevice';
 import { useClock } from '@/hooks/useClock';
 import { useStatusAnnouncement } from '@/hooks/useStatusAnnouncement';
@@ -168,7 +169,12 @@ export function SessionSensorBar({
           </Text>
           {hint ? <Text className="text-xs text-text-secondary">{hint}</Text> : null}
         </View>
-        <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+        <ChevronIndicator
+          compact
+          icon={ChevronRight}
+          size={theme.iconSize.sm}
+          color={theme.colors.text.tertiary}
+        />
       </Pressable>
       {action ? (
         <Button

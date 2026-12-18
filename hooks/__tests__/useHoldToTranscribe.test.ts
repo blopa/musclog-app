@@ -21,7 +21,9 @@ jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 34 } }));
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn().mockResolvedValue(undefined),
+  performAndroidHapticsAsync: jest.fn().mockResolvedValue(undefined),
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  AndroidHaptics: { Virtual_Key: 'virtual-key', Context_Click: 'context-click' },
 }));
 
 jest.mock('@/context/SnackbarContext', () => ({

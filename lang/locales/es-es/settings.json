@@ -614,6 +614,14 @@
         "description": "Loggy se mueve un poco cuando aparece. Desactívalo para verlo siempre quieto."
       }
     },
+    "haptics": {
+      "sectionTitle": "Respuesta háptica",
+      "sectionSubtitle": "Vibración al usar la app.",
+      "feedback": {
+        "title": "Respuesta háptica",
+        "description": "Una vibración breve al registrar una serie, guardar un registro, cambiar un ajuste o eliminar algo. La vibración del temporizador de descanso tiene su propio interruptor en Ajustes de entrenamiento, y la configuración háptica de tu teléfono sigue aplicándose."
+      }
+    },
     "foodDiary": {
       "sectionTitle": "Diario de comidas",
       "sectionSubtitle": "Elige cómo se organiza y agrupa el diario de comidas.",

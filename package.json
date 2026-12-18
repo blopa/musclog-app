@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.21.1",
+  "version": "2.21.4",
   "engines": {
     "node": "26.x"
   },
@@ -114,8 +114,8 @@
     "web:app:fast": "node scripts/sync-web-images.js && node scripts/sync-web-wasm.js && MUSCLOG_WEB_TARGET=app MUSCLOG_WEB_SPA=1 NODE_ENV=development EXPO_NO_METRO_LAZY=1 expo start --web",
     "web:site": "MUSCLOG_WEB_TARGET=website npm run web",
     "web:local-llm": "bash scripts/web-with-local-llm.sh",
-    "test": "jest --watchAll",
-    "test:ci": "jest --ci --runInBand --silent",
+    "test": "jest --watch",
+    "test:ci": "jest --ci --silent",
     "lint": "expo lint",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}\" --cache --cache-location node_modules/.cache/musclog/prettier",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}\" --cache --cache-location node_modules/.cache/musclog/prettier",

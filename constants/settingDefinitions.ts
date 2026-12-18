@@ -44,6 +44,7 @@ import {
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   type FoodDiaryGrouping,
   GUEST_USERNAME_SETTING_TYPE,
+  HAPTIC_FEEDBACK_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
   type HomeHeatmapLayout,
@@ -319,6 +320,7 @@ export const SETTINGS = {
   foodDiaryCompact: booleanSetting(FOOD_DIARY_COMPACT_SETTING_TYPE, false),
   animatedLoggy: booleanSetting(ANIMATED_LOGGY_SETTING_TYPE, true),
   showLoggy: booleanSetting(SHOW_LOGGY_SETTING_TYPE, true),
+  hapticFeedback: booleanSetting(HAPTIC_FEEDBACK_SETTING_TYPE, true),
   themePlated: optionalBooleanSetting(THEME_PLATED_SETTING_TYPE),
   themeBackground: optionalBooleanSetting(THEME_BACKGROUND_SETTING_TYPE),
   aiMealCameraFlow: choiceSetting<AiMealCameraFlow>(

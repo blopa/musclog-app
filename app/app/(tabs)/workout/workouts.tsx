@@ -55,7 +55,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
 import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { confirmHaptic, warningHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import { runWithUndo } from '@/utils/undoSnackbar';
@@ -184,7 +184,7 @@ export default function WorkoutsScreen() {
         undoContext: 'workouts.restoreTemplate',
       });
       if (deleted) {
-        confirmHaptic();
+        warningHaptic();
       }
     },
     [t]
@@ -638,7 +638,6 @@ export default function WorkoutsScreen() {
             setIsDeletingPlan(true);
             try {
               await WorkoutPlanService.deletePlan(selectedPlanId);
-              confirmHaptic();
             } catch (error) {
               handleError(error, 'workouts.deletePlan', {
                 snackbarMessage: t('workouts.plans.deleteError'),

@@ -30,6 +30,7 @@ import { SettingsCard } from '@/components/cards/SettingsCard';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
@@ -292,6 +293,14 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const [showChatMessagesModal, setShowChatMessagesModal] = useState(false);
   const [showBleWorkoutDataModal, setShowBleWorkoutDataModal] = useState(false);
 
+  const settingsChevron = (
+    <ChevronIndicator
+      icon={ChevronRight}
+      size={theme.iconSize.lg}
+      color={theme.colors.text.tertiary}
+    />
+  );
+
   return (
     <FullScreenModal
       visible={visible}
@@ -430,81 +439,63 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                 title={t('settings.advancedSettings.manageFoodData')}
                 subtitle={t('settings.advancedSettings.manageFoodDataSubtitle')}
                 onPress={() => setShowFoodDataModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Apple size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageNutritionLogsData')}
                 subtitle={t('settings.advancedSettings.manageNutritionLogsDataSubtitle')}
                 onPress={() => setShowNutritionLogsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Coffee size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageMealsData')}
                 subtitle={t('settings.advancedSettings.manageMealsDataSubtitle')}
                 onPress={() => setShowMealsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Database size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.managePortionsData')}
                 subtitle={t('settings.advancedSettings.managePortionsDataSubtitle')}
                 onPress={() => setShowPortionsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Dumbbell size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageWorkoutsData')}
                 subtitle={t('settings.advancedSettings.manageWorkoutsDataSubtitle')}
                 onPress={() => setShowWorkoutsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Target size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageWorkoutsLogData')}
                 subtitle={t('settings.advancedSettings.manageWorkoutsLogDataSubtitle')}
                 onPress={() => setShowWorkoutLogsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<TrendingUp size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageMetricsData')}
                 subtitle={t('settings.advancedSettings.manageMetricsDataSubtitle')}
                 onPress={() => setShowMetricsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageExercisesData')}
                 subtitle={t('settings.advancedSettings.manageExercisesDataSubtitle')}
                 onPress={() => setShowExercisesModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={<Flag size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
                 title={t('settings.advancedSettings.manageGoalsData')}
                 subtitle={t('settings.advancedSettings.manageGoalsDataSubtitle')}
                 onPress={() => setShowNutritionGoalsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={
@@ -513,9 +504,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                 title={t('settings.advancedSettings.manageCheckinsData')}
                 subtitle={t('settings.advancedSettings.manageCheckinsDataSubtitle')}
                 onPress={() => setShowNutritionCheckinsModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
               <SettingsCard
                 icon={
@@ -527,9 +516,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                   'View and edit your conversation history'
                 )}
                 onPress={() => setShowChatMessagesModal(true)}
-                rightIcon={
-                  <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                }
+                rightIcon={settingsChevron}
               />
             </ListGroup>
           </View>
