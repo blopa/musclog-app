@@ -75,15 +75,23 @@ describe('FoodInfoCard skin', () => {
     expect(screen.getAllByText('4g')[0]).toBeTruthy();
   });
 
-  it('takes each macro tile label ink from the retro tone for that macro', () => {
-    useThemeMock.mockReturnValue(THEMES['kinetic-retro']);
+  it('uses readable text and a thin accent on the passive protein readout', () => {
+    const theme = THEMES['kinetic-retro'];
+    useThemeMock.mockReturnValue(theme);
     render(<FoodInfoCard food={food} />);
 
-    const tones = THEMES['kinetic-retro'].skin.tones;
+    const tones = theme.skin.tones!;
     const proteinLabel = screen.getAllByText('P')[0];
     const probe = document.createElement('div');
-    probe.style.color = tones?.[MACRO_TONES.protein].ink ?? '';
+    probe.style.color = theme.colors.text.primary;
     expect(proteinLabel.style.color).toBe(probe.style.color);
+    probe.style.color = tones[MACRO_TONES.protein].fill;
+    const readout = proteinLabel.closest<HTMLElement>('[style*="border-top-color"]');
+    const accent = probe.style.color;
+    probe.style.color = readout?.style.borderTopColor ?? '';
+    expect(probe.style.color).toBe(accent);
+    expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+    expect(proteinLabel.closest('[role="button"]')).toBeNull();
   });
 
   it('hides the real values on the retro skin in intuitive mode', () => {
