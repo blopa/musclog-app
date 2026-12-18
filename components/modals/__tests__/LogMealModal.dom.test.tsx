@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { darkTheme as mockDarkTheme } from '@/theme';
 import { handleError } from '@/utils/handleError';
 
 const mockGetLiveFoodsByIds = jest.fn();
@@ -84,7 +85,8 @@ jest.mock('react-i18next', () => ({
     i18n: { resolvedLanguage: 'en-US', language: 'en-US' },
   }),
 }));
-jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+// Load the theme during suite setup, not during the first test's timed render.
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => mockDarkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: false }),
 }));
