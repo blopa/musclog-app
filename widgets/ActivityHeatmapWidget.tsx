@@ -9,6 +9,7 @@ import {
   lineLimit,
   minimumScaleFactor,
   padding,
+  shadow,
   shapes,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
@@ -26,10 +27,34 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
   const { palette } = props;
   const { retro } = palette;
   const activity = retro?.activity;
+  const chrome = palette.retro?.activity.chrome ?? {
+    labelFill: palette.text,
+    labelInk: palette.background,
+    workoutFill: palette.track,
+    workoutInk: palette.text,
+    foodFill: palette.accent,
+    foodInk: palette.background,
+    laneFill: palette.track,
+    laneOutline: palette.secondary,
+    lanePlate: palette.track,
+  };
   const isSmall = environment.widgetFamily === 'systemSmall';
   const smallRowLength = 10;
   const compactLaneSpacing = activity ? 5 : 6;
   const wideLaneSpacing = activity ? 8 : 12;
+
+  const badge = (fill: string) => [
+    padding({ horizontal: 4, vertical: 1 }),
+    background(fill, shapes.roundedRectangle({ cornerRadius: 2 })),
+  ];
+  const lane = [
+    padding({ horizontal: 3, vertical: 1 }),
+    background(chrome.laneFill, shapes.roundedRectangle({ cornerRadius: 3 })),
+    padding({ all: 1 }),
+    background(chrome.laneOutline, shapes.roundedRectangle({ cornerRadius: 4 })),
+    shadow({ color: chrome.lanePlate, radius: 0, x: 1, y: 1 }),
+    padding({ trailing: 1, bottom: 1 }),
+  ];
 
   const strip = (levels: number[], key: string, squareHeight: number) => (
     <HStack key={key} spacing={activity ? 1 : 2}>
@@ -101,7 +126,8 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
         <Text
           modifiers={[
             font({ size: 12, weight: 'semibold' }),
-            foregroundStyle(palette.accent),
+            foregroundStyle(activity ? chrome.labelInk : palette.accent),
+            ...(activity ? badge(chrome.labelFill) : []),
             lineLimit(1),
             minimumScaleFactor(0.7),
           ]}
@@ -136,12 +162,13 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
                   systemName={isFood ? 'fork.knife' : 'dumbbell.fill'}
                   modifiers={[
                     font({ size: isSmall ? 9 : 13, weight: 'semibold' }),
-                    foregroundStyle(palette.secondary),
+                    foregroundStyle(isFood ? chrome.foodInk : chrome.workoutInk),
                     frame({ width: isSmall ? 13 : 19, height: isSmall ? 13 : 19 }),
+                    ...badge(isFood ? chrome.foodFill : chrome.workoutFill),
                     accessibilityLabel(row.label),
                   ]}
                 />
-                {days}
+                <VStack modifiers={lane}>{days}</VStack>
               </HStack>
             );
           })}

@@ -25,6 +25,18 @@ export type WidgetPalette = {
       activeFill: string;
       emptyFill: string;
       cellEdge: string;
+      // Optional so a cached snapshot from the frame-removal build still works.
+      chrome?: {
+        labelFill: string;
+        labelInk: string;
+        workoutFill: string;
+        workoutInk: string;
+        foodFill: string;
+        foodInk: string;
+        laneFill: string;
+        laneOutline: string;
+        lanePlate: string;
+      };
     };
   };
 };
@@ -89,6 +101,17 @@ export function widgetPalette(
             activeFill: skin.tones.primary.fill,
             emptyFill: colors.background.cardElevated,
             cellEdge: colors.background.primary,
+            chrome: {
+              labelFill: skin.tones.yellow.fill,
+              labelInk: skin.tones.yellow.ink,
+              workoutFill: skin.tones.cyan.fill,
+              workoutInk: skin.tones.cyan.ink,
+              foodFill: skin.tones.primary.fill,
+              foodInk: skin.tones.primary.ink,
+              laneFill: colors.background.cardElevated,
+              laneOutline: skin.tones.paper.outline,
+              lanePlate: skin.tones.primary.plate,
+            },
           },
         },
       }),

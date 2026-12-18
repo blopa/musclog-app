@@ -159,6 +159,17 @@ describe('Android widget layouts', () => {
       emptyFill: '#191919',
       cellEdge: '#111000',
       lanePlate: '#313131',
+      chrome: {
+        labelFill: '#eaeff5',
+        labelInk: '#17191b',
+        workoutFill: '#22372f',
+        workoutInk: '#fafafa',
+        foodFill: '#bdf532',
+        foodInk: '#101000',
+        laneFill: '#272929',
+        laneOutline: '#73797e',
+        lanePlate: '#516226',
+      },
     },
   };
   const retroPalette = { ...palette, retro };
@@ -280,6 +291,22 @@ describe('Android widget layouts', () => {
     };
     expect(measure(content, 'width')).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
     expect(measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
+  });
+
+  it('uses the heatmap badge and lane accents only inside the Plated widget', () => {
+    const normal = layouts.ActivityHeatmap()(activity);
+    const styled = layouts.ActivityHeatmap()({ ...activity, palette: retroPalette });
+    const serialized = JSON.stringify(styled.children);
+    for (const token of [
+      retro.activity.chrome.labelFill,
+      retro.activity.chrome.foodFill,
+      retro.activity.chrome.laneOutline,
+      retro.activity.chrome.lanePlate,
+    ]) {
+      expect(serialized).toContain(token);
+      expect(JSON.stringify(normal)).not.toContain(token);
+      expect(JSON.stringify(styled.props)).not.toContain(token);
+    }
   });
 
   it('increases the camera artwork without adding a nested tile', () => {

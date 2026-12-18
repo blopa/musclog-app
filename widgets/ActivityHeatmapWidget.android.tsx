@@ -21,6 +21,17 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
   const { palette } = props;
   const { retro } = palette;
   const plated = retro?.activity;
+  const chrome = palette.retro?.activity.chrome ?? {
+    labelFill: palette.text,
+    labelInk: palette.background,
+    workoutFill: palette.track,
+    workoutInk: palette.text,
+    foodFill: palette.accent,
+    foodInk: palette.background,
+    laneFill: palette.track,
+    laneOutline: palette.secondary,
+    lanePlate: palette.track,
+  };
   const groupSize = 5;
   const squaresPerRow = 15;
 
@@ -58,7 +69,10 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
               return groupIndex === 0 && index === 0
                 ? [square]
                 : [
-                    <Spacer key={`${rowKey}-${groupIndex}-${index}-gap`} modifiers={[width(2)]} />,
+                    <Spacer
+                      key={`${rowKey}-${groupIndex}-${index}-gap`}
+                      modifiers={[width(plated && index % 2 === 0 ? 1 : 2)]}
+                    />,
                     square,
                   ];
             })}
@@ -76,32 +90,60 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
     </Column>
   );
 
+  const badge = (label: string, fill: string, ink: string, fontSize: number) => (
+    <Text
+      modifiers={[background(fill), padding(3, 0, 3, 0), cornerRadius(1)]}
+      style={{ fontSize, fontWeight: 'bold' }}
+      color={ink}
+      maxLines={1}
+    >
+      {label}
+    </Text>
+  );
+
   const readyBody = (
     <Column
       verticalArrangement="center"
       horizontalAlignment="center"
-      modifiers={[fillMaxSize(), padding(4, 6, 4, 6)]}
+      modifiers={[fillMaxSize(), padding(4, plated ? 3 : 6, 4, plated ? 3 : 6)]}
     >
       <Column horizontalAlignment="start">
-        {plated ? (
-          <Text style={{ fontSize: 11, fontWeight: 'bold' }} color={palette.accent} maxLines={1}>
-            {props.title}
-          </Text>
-        ) : null}
-        {props.rows.map((row, rowIndex) => (
-          <Column key={row.key} horizontalAlignment="start">
-            {rowIndex > 0 || plated ? <Spacer modifiers={[height(plated ? 3 : 6)]} /> : null}
-            <Text
-              style={{ fontSize: 11, fontWeight: plated ? 'bold' : 'normal' }}
-              color={palette.secondary}
-              maxLines={1}
-            >
-              {row.label}
-            </Text>
-            <Spacer modifiers={[height(2)]} />
-            {squares(row.levels, row.key)}
-          </Column>
-        ))}
+        {plated ? badge(props.title, chrome.labelFill, chrome.labelInk, 11) : null}
+        {props.rows.map((row, rowIndex) => {
+          const food = row.key === 'nutrition';
+          return (
+            <Column key={row.key} horizontalAlignment="start">
+              {rowIndex > 0 || plated ? <Spacer modifiers={[height(plated ? 3 : 6)]} /> : null}
+              {plated ? (
+                <Box modifiers={[background(chrome.lanePlate), padding(0, 0, 1, 1)]}>
+                  <Box modifiers={[background(chrome.laneOutline), paddingAll(1)]}>
+                    <Column
+                      horizontalAlignment="start"
+                      modifiers={[background(chrome.laneFill), padding(2, 0, 2, 0)]}
+                    >
+                      {badge(
+                        row.label,
+                        food ? chrome.foodFill : chrome.workoutFill,
+                        food ? chrome.foodInk : chrome.workoutInk,
+                        10
+                      )}
+                      <Spacer modifiers={[height(2)]} />
+                      {squares(row.levels, row.key)}
+                    </Column>
+                  </Box>
+                </Box>
+              ) : (
+                <Column horizontalAlignment="start">
+                  <Text style={{ fontSize: 11 }} color={palette.secondary} maxLines={1}>
+                    {row.label}
+                  </Text>
+                  <Spacer modifiers={[height(2)]} />
+                  {squares(row.levels, row.key)}
+                </Column>
+              )}
+            </Column>
+          );
+        })}
       </Column>
     </Column>
   );

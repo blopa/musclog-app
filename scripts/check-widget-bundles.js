@@ -113,6 +113,17 @@ try {
           cellEdge: '#111000',
           lanePlate: '#313131',
           labelFill: '#f1f2f3',
+          chrome: {
+            labelFill: '#eaeff5',
+            labelInk: '#17191b',
+            workoutFill: '#22372f',
+            workoutInk: '#fafafa',
+            foodFill: '#bdf532',
+            foodInk: '#101000',
+            laneFill: '#272929',
+            laneOutline: '#73797e',
+            lanePlate: '#516226',
+          },
         },
       };
       const styled = render({ ...populated, palette: { ...populated.palette, retro } });
@@ -152,12 +163,25 @@ try {
       }
 
       if (name === 'ActivityHeatmap') {
+        const { activeFill, emptyFill, cellEdge } = retro.activity;
+        const earlierPalette = {
+          ...populated.palette,
+          retro: { activity: { activeFill, emptyFill, cellEdge } },
+        };
+        const earlier = render({ ...populated, palette: earlierPalette });
+        assert.ok(JSON.stringify(earlier).includes('Last 30 days'));
         const families = platform === 'ios' ? ['systemSmall', 'systemMedium'] : ['systemSmall'];
         for (const family of families) {
           const styledHeatmap = JSON.stringify(
             render({ ...populated, palette: { ...populated.palette, retro } }, family)
           );
-          for (const token of ['Last 30 days', retro.activity.cellEdge]) {
+          for (const token of [
+            'Last 30 days',
+            retro.activity.cellEdge,
+            retro.activity.chrome.labelFill,
+            retro.activity.chrome.laneOutline,
+            retro.activity.chrome.lanePlate,
+          ]) {
             assert.ok(
               styledHeatmap.includes(token),
               `${platform}/${family} heatmap renders ${token}`
