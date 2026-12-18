@@ -59,7 +59,9 @@ jest.mock('expo-widgets', () => ({
 
 // expo-widgets' babel plugin replaces each layout function with its source text, which the widget
 // runtime evaluates with its own imports in scope; do the same here with the mocked views.
-function loadLayout(file: string): (props: object) => Node {
+function loadLayout(
+  file: string
+): (props: object, environment?: { widgetWidthDp: number }) => Node {
   const source = require(file).default as string;
   const views = jest.requireMock('@expo/ui/jetpack-compose') as Record<string, unknown>;
   const modifiers = jest.requireActual('@expo/ui/jetpack-compose/modifiers') as Record<
@@ -182,7 +184,11 @@ describe('Android widget layouts', () => {
       expect(root.name).toBe('Button');
       const hasCameraArtwork = key === 'SmartCamera' && 'imageUri' in props && !!props.imageUri;
       expect(root.props.colors).toMatchObject({
-        containerColor: hasCameraArtwork ? '#FFFFFF' : palette.background,
+        containerColor: hasCameraArtwork
+          ? '#FFFFFF'
+          : key === 'ActivityHeatmap' && 'state' in props && props.state === 'ready'
+            ? '#00000000'
+            : palette.background,
       });
       expect(root.props.modifiers).toEqual([{ $type: 'fillMaxSize' }]);
       expect(root.props.contentPadding).toBeUndefined();
@@ -221,19 +227,27 @@ describe('Android widget layouts', () => {
     expect(macroColumn.children).toHaveLength(nutrition.macros.length);
   });
 
-  it.each([false, true])('fits the heatmap cells at the minimum size (retro: %s)', (styled) => {
+  it.each([
+    [false, undefined, ACTIVITY_MIN_WIDTH_DP],
+    [true, undefined, ACTIVITY_MIN_WIDTH_DP],
+    [false, 110, 110],
+    [true, 110, 110],
+    [true, 156, 156],
+    [true, 212, 212],
+    [true, 304, 304],
+  ])('fits all 60 heatmap cells (plated: %s, reported width: %s)', (styled, reported, budget) => {
     type Modifier = { $type: string; width?: number; height?: number; color?: string };
-    const root = layouts.ActivityHeatmap()({
-      ...activity,
-      palette: styled ? retroPalette : palette,
-    });
+    const root = layouts.ActivityHeatmap()(
+      { ...activity, palette: styled ? retroPalette : palette },
+      reported === undefined ? undefined : { widgetWidthDp: reported }
+    );
     const content = root.children[0];
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const squares: Node[] = [];
     walk(content, (node) => {
       expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
       const size = modifiersOf(node).find((modifier) => modifier.$type === 'size');
-      if (node.name === 'Box' && size?.width === 8) {
+      if (node.name === 'Box' && size?.height === (styled ? 8 : 9)) {
         squares.push(node);
       }
     });
@@ -289,7 +303,9 @@ describe('Android widget layouts', () => {
       }, 0);
       return body + estimatedLineHeight + padding;
     };
-    expect(measure(content, 'width')).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
+    const width = measure(content, 'width');
+    expect(width).toBeLessThanOrEqual(budget);
+    expect(width).toBeGreaterThanOrEqual(budget - 6);
     expect(measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
   });
 
