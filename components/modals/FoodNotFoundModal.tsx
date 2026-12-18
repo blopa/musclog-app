@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Sticker } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
@@ -110,7 +111,7 @@ export function FoodNotFoundModal({
                       {option.description}
                     </Text>
                   </View>
-                  <ChevronRight size={theme.iconSize.md} color={ink} />
+                  <ChevronIndicator icon={ChevronRight} size={theme.iconSize.md} color={ink} />
                 </>
               )}
             </PlatedOptionCard>
@@ -151,7 +152,11 @@ export function FoodNotFoundModal({
                     {t('nutrition.tryAICameraDesc')}
                   </Text>
                 </View>
-                <ChevronRight size={theme.iconSize.md} color={theme.colors.text.onAccent} />
+                <ChevronIndicator
+                  icon={ChevronRight}
+                  size={theme.iconSize.md}
+                  color={theme.colors.text.onAccent}
+                />
               </View>
             </Pressable>
           ) : null}
@@ -174,7 +179,11 @@ export function FoodNotFoundModal({
               </Text>
               <Text className="text-xs text-text-secondary">{t('nutrition.searchAgainDesc')}</Text>
             </View>
-            <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
+            <ChevronIndicator
+              icon={ChevronRight}
+              size={theme.iconSize.md}
+              color={theme.colors.text.secondary}
+            />
           </Pressable>
 
           <Pressable
@@ -195,7 +204,11 @@ export function FoodNotFoundModal({
               </Text>
               <Text className="text-xs text-text-secondary">{t('nutrition.createCustomDesc')}</Text>
             </View>
-            <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
+            <ChevronIndicator
+              icon={ChevronRight}
+              size={theme.iconSize.md}
+              color={theme.colors.text.secondary}
+            />
           </Pressable>
         </View>
       )}

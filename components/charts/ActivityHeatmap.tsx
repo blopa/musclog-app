@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import {
   hidesContentToTheLeft,
   hidesContentToTheRight,
@@ -113,7 +114,7 @@ function EdgeArrow({
         justifyContent: 'center',
       }}
     >
-      <Icon size={iconSize} color={color} />
+      <ChevronIndicator compact icon={Icon} size={iconSize} color={color} />
     </Pressable>
   );
 }

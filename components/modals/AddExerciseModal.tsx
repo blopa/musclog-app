@@ -7,6 +7,7 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { SelectedExerciseCard } from '@/components/cards/SelectedExerciseCard';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
@@ -383,7 +384,11 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                     {selectedSetTypeLabel}
                   </Text>
                   <View className="shrink-0 justify-center pl-2">
-                    <ChevronDown size={theme.iconSize.md} color={theme.colors.text.secondary} />
+                    <ChevronIndicator
+                      icon={ChevronDown}
+                      size={theme.iconSize.md}
+                      color={theme.colors.text.secondary}
+                    />
                   </View>
                 </View>
               </SkinPressable>

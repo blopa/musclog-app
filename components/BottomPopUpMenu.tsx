@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { ComponentType, ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { useTheme } from '@/hooks/useTheme';
@@ -69,7 +70,12 @@ export function BottomPopUpMenu({
     }
 
     return item.showChevron ? (
-      <ChevronRight size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+      <ChevronIndicator
+        compact
+        icon={ChevronRight}
+        size={theme.iconSize.sm}
+        color={theme.colors.text.tertiary}
+      />
     ) : null;
   };
 

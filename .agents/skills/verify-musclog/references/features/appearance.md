@@ -24,6 +24,7 @@ sources:
   - components/theme/MenuButton.tsx
   - components/theme/IconButton.tsx
   - components/theme/PlatedOverflowMenuKey.tsx
+  - components/theme/ChevronIndicator.tsx
   - services/themeAppIcon.ts
   - constants/themeAppIcons.js
   - plugins/withThemeAppIcons.js
@@ -39,6 +40,7 @@ sources:
   - public/get.html
 tests:
   - components/theme/__tests__/PlatedOverflowMenuKey.dom.test.tsx
+  - components/theme/__tests__/ChevronIndicator.dom.test.tsx
   - utils/__tests__/feedbackHaptics.test.ts
   - components/theme/__tests__/controlHaptics.dom.test.tsx
   - utils/__tests__/pressRipple.test.ts
@@ -77,6 +79,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 - Plated style (`theme_plated`): independent toggle right above the theme picker that switches any of the nine themes (or System) between flat controls and plated geometry — thick outlines, hard offset plates, chamfered slabs, sticker icons in date/time fields, tone-coloured calendar selection, outlined time-wheel highlights and italic clock numbers, plus accented fullscreen modal headings and plated close keys in centered dialogs. Retro Dark and Retro Light (`skinPalette: "memphis"`) default to plated on using bright Memphis candy colours (`memphis`); the other seven themes (`skinPalette: "theme"`) default to plated off (`flat`) and derive plated tones from their own neutral surfaces and brand ramp (`plated`) when toggled on. Toggling it also switches the native launcher icon between flat/glossy and plated (or Memphis retro) variants.
 - Overflow menus: with Plated style on, the three-dot menu in cards, rows and headers uses the same compact neutral key. Other actions such as back, close, share and info keep their own styles. Flat style keeps the original unplated menus.
+- Chevron controls: expand a section, open a linked row, open a picker, or step through a date or exercise. With Plated on, the chevron uses a small neutral face unless its control is already plated. The original tap target remains the only action; flat style and noninteractive gesture hints are unchanged.
 - Background pattern (`theme_background`): independent toggle right above the theme picker that turns on the stationary, low-contrast `MemphisBackground` texture (fine grain, zigzags, triangles, halftone dots and arcs) behind screens, `ScreenLayout`, `FullScreenModal`, and every page of the public website (where it repeats at phone size). Like Plated style, Retro Dark and Retro Light default to on (tuned to Memphis dark/light swatches) and the other seven themes default to off (drawing strokes from their own theme palette when toggled on).
 - Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia, Scope, Retro Dark and Retro Light (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme. Changing the theme or either skin toggle crossfades from the old screen to the new one; reduce motion (the OS setting) skips it.
 - Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.

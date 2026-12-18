@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
@@ -100,7 +101,7 @@ export function CycleCalendar({
           hitSlop={8}
           className="h-10 w-10 items-center justify-center"
         >
-          <ChevronLeft size={22} color={theme.colors.text.secondary} />
+          <ChevronIndicator icon={ChevronLeft} size={22} color={theme.colors.text.secondary} />
         </Pressable>
         <Text
           className="text-base font-semibold capitalize text-text-primary"
@@ -117,7 +118,7 @@ export function CycleCalendar({
           className="h-10 w-10 items-center justify-center"
           style={{ opacity: canGoForward ? 1 : 0.3 }}
         >
-          <ChevronRight size={22} color={theme.colors.text.secondary} />
+          <ChevronIndicator icon={ChevronRight} size={22} color={theme.colors.text.secondary} />
         </Pressable>
       </View>
 

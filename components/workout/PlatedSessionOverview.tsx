@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { PlatedChip } from '@/components/skin/PlatedChip';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { SkinTag } from '@/components/theme/SkinTag';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
@@ -121,7 +122,11 @@ export function PlatedExerciseCard({
           {isCompleted ? (
             <CheckCircle size={theme.iconSize.lg} color={theme.colors.accent.primary} />
           ) : (
-            <ChevronRight size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+            <ChevronIndicator
+              icon={ChevronRight}
+              size={theme.iconSize.lg}
+              color={theme.colors.text.secondary}
+            />
           )}
         </>
       )}

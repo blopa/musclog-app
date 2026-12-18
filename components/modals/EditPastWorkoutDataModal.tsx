@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
@@ -92,7 +93,9 @@ function SetCard({
                   hitSlop={8}
                   style={{ opacity: isFirst ? theme.colors.opacity.medium : 1 }}
                 >
-                  <ChevronUp
+                  <ChevronIndicator
+                    compact
+                    icon={ChevronUp}
                     size={theme.iconSize.md}
                     color={theme.colors.accent.primary}
                     strokeWidth={theme.strokeWidth.medium}
@@ -106,7 +109,9 @@ function SetCard({
                   hitSlop={8}
                   style={{ opacity: isLast ? theme.colors.opacity.medium : 1 }}
                 >
-                  <ChevronDown
+                  <ChevronIndicator
+                    compact
+                    icon={ChevronDown}
                     size={theme.iconSize.md}
                     color={theme.colors.accent.primary}
                     strokeWidth={theme.strokeWidth.medium}

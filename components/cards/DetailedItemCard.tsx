@@ -5,6 +5,7 @@ import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
@@ -161,7 +162,11 @@ export function DetailedItemCard({ item, onPress, ctaLabel, description }: Detai
         </View>
 
         <View className="self-center">
-          <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+          <ChevronIndicator
+            icon={ChevronRight}
+            size={theme.iconSize.md}
+            color={theme.colors.text.tertiary}
+          />
         </View>
       </View>
     </GenericCard>

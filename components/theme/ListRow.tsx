@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListGroupContext } from '@/components/theme/ListGroup';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -119,7 +120,9 @@ function ListRowBody({
     choiceBorder = selected ? 'border-2 border-accent-primary' : 'border-2 border-transparent';
   }
 
-  let defaultTrailing: ReactNode = <ChevronRight size={theme.iconSize.sm} color={faint} />;
+  let defaultTrailing: ReactNode = (
+    <ChevronIndicator compact icon={ChevronRight} size={theme.iconSize.sm} color={faint} />
+  );
   if (picked) {
     defaultTrailing = plated ? (
       <PlatedOptionIndicator selected round />

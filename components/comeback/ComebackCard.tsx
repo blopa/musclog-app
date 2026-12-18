@@ -8,6 +8,7 @@ import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { LoggyPose } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { TextButton } from '@/components/theme/TextButton';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
@@ -166,7 +167,11 @@ export function ComebackCard() {
               ) : null}
             </View>
             {cramped ? null : (
-              <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+              <ChevronIndicator
+                icon={ChevronRight}
+                size={theme.iconSize.md}
+                color={theme.colors.text.tertiary}
+              />
             )}
           </Pressable>
           <Button
