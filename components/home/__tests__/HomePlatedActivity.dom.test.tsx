@@ -7,6 +7,10 @@ import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme } from '@/theme';
 import { WorkoutFoodEmptyState } from '@/components/WorkoutFoodEmptyState';
 
+jest.mock('@/components/LoggyPose', () => ({
+  LoggyPose: () => null,
+  useLoggyVisible: () => false,
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/lang/lang', () => ({
