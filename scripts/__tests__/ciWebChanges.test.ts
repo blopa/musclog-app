@@ -222,4 +222,24 @@ describe('pr-checks workflow wiring', () => {
     expect(web).toContain('needs: changes');
     expect(web).toContain("if: ${{ needs.changes.outputs.web == 'true' }}");
   });
+
+  describe('Metro cache', () => {
+    const web = jobBlock('web');
+    const key = web.match(/^\s+key: (metro-web-.*)$/m)?.[1] ?? '';
+
+    it('restores the directory Expo writes its Metro cache to, before the build', () => {
+      const restore = web.indexOf('actions/cache@');
+      const build = web.indexOf('npm run build-android-web');
+
+      expect(web).toContain('path: /tmp/metro-cache');
+      expect(restore).toBeGreaterThan(web.indexOf('npm ci'));
+      expect(restore).toBeLessThan(build);
+    });
+
+    it('starts a new entry only when the lockfile or the Babel or Metro config change', () => {
+      expect(key).toContain("hashFiles('package-lock.json', 'babel.config.js', 'metro.config.js')");
+      expect(key).not.toMatch(/github\.(sha|run_id|run_number|ref)/);
+      expect(web).toContain('restore-keys: |\n            metro-web-${{ runner.os }}-');
+    });
+  });
 });

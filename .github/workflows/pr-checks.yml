@@ -166,6 +166,14 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # Why this key has no commit suffix and what it saves: docs/RESEARCH.md.
+      - name: Restore Metro's transform cache
+        uses: actions/cache@v5
+        with:
+          path: /tmp/metro-cache
+          key: metro-web-${{ runner.os }}-${{ hashFiles('package-lock.json', 'babel.config.js', 'metro.config.js') }}
+          restore-keys: |
+            metro-web-${{ runner.os }}-
       - run: npm run build-android-web
       # The browser comes from Playwright's own CDN. The system packages it wants
       # (mostly fonts) come from Ubuntu's mirrors, which fail now and then with
