@@ -10,6 +10,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { computeEnergyBalance } from '@/utils/energyBalance';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 
@@ -27,6 +28,7 @@ export function DailyHomeFooter({
   tdee,
 }: DailyHomeFooterProps) {
   const theme = useTheme();
+  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -57,6 +59,10 @@ export function DailyHomeFooter({
     const value = cell.showsUnit ? formatEnergy(cell.value) : formatInteger(cell.value);
 
     const isSteps = cell.key === 'steps';
+    const plateTone: ToneName =
+      cell.key === 'balance'
+        ? ({ neutral: 'paper', good: 'primary', caution: 'orange' } as const)[cell.tone]
+        : ({ steps: 'cyan', burned: 'yellow', eaten: 'lilac' } as const)[cell.key];
 
     return {
       key: cell.key,
@@ -64,9 +70,10 @@ export function DailyHomeFooter({
       unit: cell.showsUnit ? unitLabel : undefined,
       label,
       valueColor: toneColor[cell.tone],
+      plateTone,
       icon: isSteps ? (
         <MaterialIcons
-          color={theme.colors.accent.primary}
+          color={platedSkin?.tones[plateTone].ink ?? theme.colors.accent.primary}
           name="directions-walk"
           size={13}
           style={{ marginRight: 3 }}
@@ -83,6 +90,7 @@ export function DailyHomeFooter({
         boxed
         className="mt-3"
         items={items}
+        platedSkin={platedSkin}
         palette={{
           background: theme.colors.background.card,
           border: theme.colors.border.light,

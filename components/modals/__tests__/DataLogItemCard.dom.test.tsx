@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 
 import { DataLogItemCard, DataLogItemCardSkeleton } from '@/components/modals/DataLogItemCard';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -24,22 +23,6 @@ jest.mock('@react-native-vector-icons/material-icons/static', () => ({
   default: ({ name }: { name: string }) =>
     require('react').createElement('span', { 'data-icon': name }),
 }));
-jest.mock('react-native-svg', () => {
-  const host =
-    (tag: string) =>
-    ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
-      require('react').createElement(tag, props, children);
-
-  return {
-    __esModule: true,
-    default: host('svg'),
-    Circle: host('circle'),
-    G: host('g'),
-    Path: host('path'),
-    Polygon: host('polygon'),
-    Rect: host('rect'),
-  };
-});
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,

@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { PlatedOverflowMenuKey } from '@/components/theme/PlatedOverflowMenuKey';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -61,10 +62,18 @@ export function DataLogItemCard({
       <Text className="text-sm font-medium text-text-secondary">{subtitle}</Text>
     </>
   );
-  const moreButton = (
+  const menuLabel = t('common.a11y.moreOptions');
+  const moreButton = plated ? (
+    <PlatedOverflowMenuKey
+      accessibilityLabel={menuLabel}
+      className="size-8 shrink-0 items-center justify-center"
+      onPress={onPress}
+      hitSlop={6}
+    />
+  ) : (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('common.a11y.moreOptions')}
+      accessibilityLabel={menuLabel}
       className="size-8 shrink-0 items-center justify-center rounded-full active:opacity-70"
       onPress={onPress}
     >

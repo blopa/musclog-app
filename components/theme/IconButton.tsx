@@ -2,6 +2,10 @@ import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import {
+  isOverflowMenuIcon,
+  PlatedOverflowMenuKey,
+} from '@/components/theme/PlatedOverflowMenuKey';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
@@ -44,7 +48,7 @@ const SURFACE: Record<IconButtonVariant, string> = {
 export function IconButton(props: IconButtonProps) {
   const theme = useTheme();
 
-  if (props.variant !== 'ghost' && isPlated(theme.skin)) {
+  if (isPlated(theme.skin) && (props.variant !== 'ghost' || isOverflowMenuIcon(props.icon))) {
     return <PlatedIconButton {...props} />;
   }
 
@@ -67,6 +71,23 @@ function PlatedIconButton({
   const theme = useTheme();
   const skin = usePlatedSkin();
   const config = SIZE[size];
+
+  if (isOverflowMenuIcon(Icon)) {
+    return (
+      <PlatedOverflowMenuKey
+        icon={Icon}
+        className={`items-center justify-center ${config.box}`}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ ...accessibilityState, disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        hitSlop={config.hitSlop}
+        testID={testID}
+        style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
+      />
+    );
+  }
 
   return (
     <PlatedKey

@@ -59,6 +59,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## Sub-features
 
+- Metrics row menu: the three-dot shortcut still opens the row’s options; with Plated style on it uses the shared neutral overflow key.
 - `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height). A weight outside 30–300 kg or a height outside 100–250 cm is not saved: the sheet jumps to it and shows the range.
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
