@@ -3,8 +3,8 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { computePopoverTop } from '@/components/website/popoverPlacement';
+import { SiteBackground } from '@/components/website/SiteBackground';
 import { StoreButtons } from '@/components/website/StoreButtons';
 import { useWebsiteHref } from '@/components/website/useWebsiteHref';
 import {
@@ -20,7 +20,6 @@ import {
 } from '@/components/website/websiteColors';
 import { languageName, WebsitePreferences } from '@/components/website/WebsitePreferences';
 import { GITHUB_LICENSE_URL, GITHUB_REPO_URL } from '@/constants/misc';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import packageJson from '@/package.json';
 import { copyrightYears } from '@/utils/copyrightYears';
 import { resetAnalyticsConsent } from '@/utils/websiteAnalytics';
@@ -561,12 +560,10 @@ export function Footer() {
 }
 
 export function WebsiteWrapper({ children }: { children: ReactNode }) {
-  useDisplayFont();
-
   return (
     <div className="relative isolate min-h-screen bg-bg-primary text-text-secondary">
       <div className="pointer-events-none fixed inset-0 -z-10">
-        <MemphisBackground repeat />
+        <SiteBackground />
       </div>
       <Header />
       {children}

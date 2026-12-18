@@ -5,6 +5,7 @@
 import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
 import { THEME_MIRROR_STORAGE_KEY, type ThemeMirror } from '@/utils/themeMirror';
+import { siteBackgroundDefaults } from '@/components/website/siteBackground';
 import { themePrepainter } from '@/utils/themePrepaint';
 
 const fallbacks = {
@@ -14,10 +15,20 @@ const fallbacks = {
 const fallbackIds = { dark: DEFAULT_THEME_BY_MODE.dark, light: DEFAULT_THEME_BY_MODE.light };
 const skins = Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)]));
 
+const backgrounds = siteBackgroundDefaults();
+const fontPreloads = { memphis: ['/fonts/x.ttf'] };
+
 let prefersLight = false;
 
 function prepaint() {
-  themePrepainter(THEME_MIRROR_STORAGE_KEY, fallbacks, fallbackIds, skins);
+  themePrepainter(
+    THEME_MIRROR_STORAGE_KEY,
+    fallbacks,
+    fallbackIds,
+    skins,
+    backgrounds,
+    fontPreloads
+  );
 }
 
 function painted() {
@@ -41,6 +52,8 @@ describe('themePrepainter', () => {
     document.documentElement.removeAttribute('style');
     document.documentElement.removeAttribute('data-theme-id');
     document.documentElement.removeAttribute('data-skin');
+    document.documentElement.removeAttribute('data-background');
+    document.head.querySelectorAll('link[rel="preload"]').forEach((link) => link.remove());
     prefersLight = false;
     window.matchMedia = ((query: string) => ({
       matches: query === '(prefers-color-scheme: light)' && prefersLight,
@@ -155,9 +168,73 @@ describe('themePrepainter', () => {
     new Function(
       `(${themePrepainter.toString()})(${JSON.stringify(THEME_MIRROR_STORAGE_KEY)}, ${JSON.stringify(
         fallbacks
-      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)});`
+      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)}, ${JSON.stringify(backgrounds)}, ${JSON.stringify(fontPreloads)});`
     )();
 
     expect(painted().themeId).toBe('kinetic-shock');
+    expect(document.head.querySelectorAll('link[rel="preload"]')).toHaveLength(0);
+  });
+
+  function storeThemeMirror(themeId: string, extra: Partial<ThemeMirror> = {}) {
+    storeMirror({
+      preference: themeId,
+      themeId,
+      variables: themeCssVariables[themeId as 'kinetic-retro'] as Record<string, string>,
+      ...extra,
+    } as ThemeMirror);
+  }
+
+  function paintedBackground() {
+    return document.documentElement.getAttribute('data-background');
+  }
+
+  it('marks the pattern background on for the retro theme', () => {
+    storeThemeMirror('kinetic-retro');
+
+    prepaint();
+
+    expect(paintedBackground()).toBe('on');
+  });
+
+  it('marks the pattern background off for a flat theme', () => {
+    storeThemeMirror('kinetic-depth');
+
+    prepaint();
+
+    expect(paintedBackground()).toBe('off');
+  });
+
+  it('lets a mirrored background choice of false turn the retro pattern off', () => {
+    storeThemeMirror('kinetic-retro', { background: false });
+
+    prepaint();
+
+    expect(paintedBackground()).toBe('off');
+  });
+
+  it('lets a mirrored background choice of true turn the pattern on for a flat theme', () => {
+    storeThemeMirror('kinetic-depth', { background: true });
+
+    prepaint();
+
+    expect(paintedBackground()).toBe('on');
+  });
+
+  it('preloads the display font for a memphis skin', () => {
+    storeThemeMirror('kinetic-retro');
+
+    prepaint();
+
+    const link = document.head.querySelector('link[rel="preload"]') as HTMLLinkElement;
+    expect(link.getAttribute('href')).toBe('/fonts/x.ttf');
+    expect(link.crossOrigin).toBe('anonymous');
+  });
+
+  it('preloads no font for a flat skin', () => {
+    storeThemeMirror('kinetic-depth');
+
+    prepaint();
+
+    expect(document.head.querySelectorAll('link[rel="preload"]')).toHaveLength(0);
   });
 });

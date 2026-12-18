@@ -3,30 +3,17 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
-import { LAUNCH_ART, MEMPHIS_ART, type MemphisSurface } from '@/components/skin/memphisArt';
+import {
+  LAUNCH_ART,
+  MEMPHIS_ART,
+  MEMPHIS_ART_HEIGHT as ART_HEIGHT,
+  MEMPHIS_ART_WIDTH as ART_WIDTH,
+  MEMPHIS_GRAIN,
+  MEMPHIS_TILE_SIZE as TILE_SIZE,
+  MEMPHIS_WRAPPED_COLUMNS as WRAPPED_COLUMNS,
+  type MemphisSurface,
+} from '@/components/skin/memphisArt';
 import { useTheme } from '@/hooks/useTheme';
-
-const TILE_SIZE = 96;
-const ART_WIDTH = 360;
-const ART_HEIGHT = 760;
-const WRAPPED_COLUMNS = [-ART_WIDTH, 0, ART_WIDTH];
-
-function grainPath(seed: number, count: number): string {
-  let state = seed;
-  const next = () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-
-  return Array.from({ length: count }, () => {
-    const x = (next() * (TILE_SIZE - 1)).toFixed(1);
-    const y = (next() * (TILE_SIZE - 1)).toFixed(1);
-    return `M${x} ${y}h0.5`;
-  }).join(' ');
-}
-
-const LIGHT_GRAIN = grainPath(19, 650);
-const TINT_GRAIN = grainPath(73, 450);
 
 type MemphisBackgroundProps = {
   surface?: MemphisSurface;
@@ -106,14 +93,14 @@ export function MemphisBackground({ surface = 'screen', repeat = false }: Memphi
         <Defs>
           <Pattern id={grainId} width={TILE_SIZE} height={TILE_SIZE} patternUnits="userSpaceOnUse">
             <Path
-              d={LIGHT_GRAIN}
+              d={MEMPHIS_GRAIN.ink}
               stroke={palette.grainInk}
               strokeWidth={0.65}
               strokeOpacity={palette.grainInkOpacity}
               strokeLinecap="round"
             />
             <Path
-              d={TINT_GRAIN}
+              d={MEMPHIS_GRAIN.tint}
               stroke={palette.grainTint}
               strokeWidth={0.85}
               strokeOpacity={palette.grainTintOpacity}

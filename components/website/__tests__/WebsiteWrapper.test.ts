@@ -184,6 +184,6 @@ describe('website background', () => {
     const wrapper = source.slice(source.indexOf('export function WebsiteWrapper'));
 
     expect(wrapper).toContain('relative isolate');
-    expect(wrapper).toMatch(/fixed inset-0 -z-10">\s*<MemphisBackground repeat \/>/);
+    expect(wrapper).toMatch(/fixed inset-0 -z-10">\s*<SiteBackground \/>/);
   });
 });

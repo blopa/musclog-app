@@ -112,7 +112,9 @@ The toggles are independent: `isPlated` picks the plated geometry, and `hasBackg
   (`components/website/retroSkinCss.ts`): `memphis` styles `<html data-skin="memphis">` with `MEMPHIS_SWATCHES` and
   `MEMPHIS_TONES`, and `plated` uses CSS variables derived from the theme under `html[data-skin="plated"]`. Pages name
   their blocks with inert `site-*` classes and carry no skin styles of their own. Behind every page `WebsiteWrapper` draws
-  the app's `MemphisBackground` (coloured from `skin.background`), repeated at its own 360 by 760 size (stretched over a
+  `SiteBackground`, the app's Memphis drawing as static SVG coloured from `skin.background` through per-theme CSS
+  variables (`siteBackgroundCss`) and shown by the pre-paint script's `data-background`, so it is there on the first
+  paint (never through `useTheme`, which knows the theme only after hydration), repeated at its own 360 by 760 size (stretched over a
   desktop window it would grow about five times), so an outlined control with no solid fill of its own takes `site-solid`
   to stay opaque. The background has
   four drawings (`components/skin/memphisArt.ts`) sharing its colours and line weights: when the app starts it picks

@@ -3,6 +3,28 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The website's Retro font and patterned background appeared seconds after every page (2026-12-18)
+
+**Symptom:** on musclog.app with a Retro theme (or the background switched on), every page painted with
+the system font and a plain background, then a few seconds later the headings switched to Rubik and the
+pattern appeared. Every navigation is a full page load, so it happened on every page.
+
+**Cause:** neither existed in the static HTML. The Rubik face was injected by expo-font's `loadAsync`
+from `useDisplayFont`, which runs only after the bundle downloads and hydrates; the pattern was
+`MemphisBackground`, which reads `useTheme()`, and the static export can only render the default theme
+(flat, no background), so it appeared only after hydration resolved the visitor's theme. HTTP caching
+could not help: the file was discovered late, not slow.
+
+**Fix:** `+html.tsx` declares the display font with a static `@font-face` (`utils/webDisplayFont.ts`,
+file in `public/fonts/`, byte-identical to the native copy in `assets/fonts/`), and the pre-paint script
+preloads it for skins that have a display font. `useDisplayFont` waits for a face the page already
+declares (`utils/declaredFontFace.web.ts`) instead of injecting a second one, since expo-font only
+recognises faces it injected itself. The website draws `SiteBackground`, plain SVG coloured by per-theme
+CSS variables (`siteBackgroundCss`), shown by the `data-background` attribute the pre-paint script sets
+from the mirror (and `ThemeProvider` keeps in step), so both are on the first paint with JavaScript
+blocked. Pinned by `components/website/__tests__/siteBackground.test.ts`, `utils/__tests__/themePrepaint.test.ts`,
+`hooks/__tests__/useDisplayFont.test.ts`, `utils/__tests__/declaredFontFace.web.test.ts`.
+
 ## The full Jest run took 10 minutes on CI and swapped a 16 GB Mac (2026-12-18)
 
 **Cause:** `test:ci` ran `--runInBand`, so the PR check ran all 1,500 test files one after another on one core (614 s of a 15-minute job, measured on run 50174210902), next to lint and typecheck in the same job. Locally, `npm test` was `jest --watchAll`, which starts by running every file, with Jest's default of one worker per core minus one: on 8 cores that is 7 workers, and each grew to about 3 GB over a full run. 7 × 3 GB does not fit in 16 GB, so macOS filled its 17 GB of swap and the workers sat waiting on it (about 5 CPU-minutes used in 22 minutes of wall time, and tests such as `EditPastWorkoutDataModal` hit their 5 s timeout). The slowdown was memory, not compute.

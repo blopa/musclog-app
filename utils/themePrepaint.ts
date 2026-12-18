@@ -4,7 +4,9 @@ export function themePrepainter(
   storageKey: string,
   fallbacks: { dark: Record<string, string>; light: Record<string, string> },
   fallbackIds: { dark: string; light: string },
-  skins: Record<string, string>
+  skins: Record<string, string>,
+  backgrounds: Record<string, boolean>,
+  fontPreloads: Record<string, string[]>
 ) {
   let mirrored: ThemeMirror | null = null;
   try {
@@ -31,5 +33,19 @@ export function themePrepainter(
     document.documentElement.setAttribute('data-theme-id', themeId);
     const skin = (mirrored && mirrored.skinId) || skins[themeId] || 'flat';
     document.documentElement.setAttribute('data-skin', skin);
+    const background =
+      mirrored && typeof mirrored.background === 'boolean'
+        ? mirrored.background
+        : Boolean(backgrounds[themeId]);
+    document.documentElement.setAttribute('data-background', background ? 'on' : 'off');
+
+    for (const href of fontPreloads[skin] || []) {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'font';
+      link.crossOrigin = 'anonymous';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   } catch {}
 }
