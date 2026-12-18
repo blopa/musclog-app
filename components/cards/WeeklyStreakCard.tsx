@@ -71,7 +71,7 @@ export function WeeklyStreakCard({
   const streakText = streakLabel ?? t('weeklyStreakCard.dayStreak');
   const fittedStreakSize = fitWords(streakText, streakColumn);
   const streakSize = skin
-    ? Math.min(theme.typography.fontSize.md, fittedStreakSize)
+    ? Math.min(theme.typography.fontSize.sm, fittedStreakSize)
     : fittedStreakSize;
   const streakTone = skin?.tones.yellow;
 
