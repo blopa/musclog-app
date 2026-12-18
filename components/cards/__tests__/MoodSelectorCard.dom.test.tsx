@@ -4,6 +4,10 @@ import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key, language: 'en-US' },
+}));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

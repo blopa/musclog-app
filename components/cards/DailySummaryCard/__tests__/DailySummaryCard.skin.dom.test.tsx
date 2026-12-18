@@ -19,6 +19,10 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String, formatDecimal: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('lucide-react-native', () => ({
+  ...jest.requireActual('lucide-react-native'),
+  MoreVertical: () => null,
+}));
 jest.mock('@/components/theme/MenuButton', () => ({
   MenuButton: ({ color, onPress }: { color: string; onPress: () => void }) => (
     <button style={{ color }} onClick={onPress}>
