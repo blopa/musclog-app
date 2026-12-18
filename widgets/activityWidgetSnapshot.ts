@@ -19,7 +19,7 @@ export type ActivityWidgetSnapshot = {
   state: ActivityWidgetState;
   title: string;
   rows: ActivityWidgetRow[];
-  /** The flat look uses alpha; Plated uses opaque blends over its framed lanes. */
+  /** The flat look uses alpha; Plated uses opaque blends for the individual cells. */
   levelColors: string[];
   palette: WidgetPalette;
   refreshMessage: string;

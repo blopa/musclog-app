@@ -9,8 +9,6 @@ import {
   Text,
 } from '@expo/ui/jetpack-compose';
 import {
-  background,
-  cornerRadius,
   fillMaxSize,
   fillMaxWidth,
   height,
@@ -36,13 +34,12 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
   const { retro } = palette;
   const ringSize = 64;
 
-  const faceModifiers = [fillMaxSize(), ...(retro ? [background(palette.background)] : [])];
   const body =
     props.state === 'stale' ? (
       <Column
         verticalArrangement="center"
         horizontalAlignment="start"
-        modifiers={[...faceModifiers, paddingAll(16)]}
+        modifiers={[fillMaxSize(), paddingAll(16)]}
       >
         <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.accent}>
           {props.dateLabel}
@@ -56,7 +53,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
       <Row
         verticalAlignment="center"
         horizontalArrangement="start"
-        modifiers={[...faceModifiers, paddingAll(10)]}
+        modifiers={[fillMaxSize(), paddingAll(10)]}
       >
         <Column
           verticalArrangement="center"
@@ -131,17 +128,10 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
 
   return (
     <Button
-      colors={{ containerColor: retro?.plate ?? palette.background, contentColor: palette.text }}
-      modifiers={[fillMaxSize(), cornerRadius(retro ? 0 : 24)]}
-      contentPadding={retro ? { end: retro.offset, bottom: retro.offset } : undefined}
+      colors={{ containerColor: palette.background, contentColor: palette.text }}
+      modifiers={[fillMaxSize()]}
     >
-      {retro ? (
-        <Box modifiers={[fillMaxSize(), background(retro.outline), paddingAll(retro.outlineWidth)]}>
-          {body}
-        </Box>
-      ) : (
-        body
-      )}
+      {body}
     </Button>
   );
 }

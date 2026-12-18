@@ -181,9 +181,6 @@ it.each(['android', 'ios'])(
           expect(snapshot.palette.background).toBe(expectedBackground);
           if (plated && isPlated(skin)) {
             expect(snapshot.palette.retro).toMatchObject({
-              outline: skin.tones.dark.outline,
-              offset: skin.plateOffset.sm,
-              outlineWidth: skin.outline.regular,
               activity: { activeFill: skin.tones.primary.fill },
             });
           } else {

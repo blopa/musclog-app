@@ -60,7 +60,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
 7. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry).
 8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
-9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, all widgets use their palette's outlines and offset plates. Heatmap sources sit in labeled lanes with raised cells; Camera has an accent face around its artwork. Turn Plated off to restore the flat look without changing the palette.
+9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outlines, offset plates or sticker badges. Plated style changes calorie and cycle typography and heatmap cells only. The camera artwork is larger and centered on a single white background.
 
 ## Programmatic interaction
 

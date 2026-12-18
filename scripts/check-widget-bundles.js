@@ -101,28 +101,18 @@ try {
         );
       }
 
-      // Older snapshots have no retro styling. Feed the isolated runtime a new snapshot as
-      // well, and confirm the plated frame doesn't replace its data or tap target.
+      // Feed the runtime a cached snapshot with retired styling fields as well.
       const retro = {
         outline: '#101112',
         plate: '#212223',
-        outlineWidth: 2,
         offset: 4,
         cameraFill: '#313233',
-        cameraInk: '#414243',
         activity: {
           activeFill: '#aabbcc',
           emptyFill: '#191919',
           cellEdge: '#111000',
-          laneFill: '#e1e2e3',
-          laneOutline: '#141516',
           lanePlate: '#313131',
           labelFill: '#f1f2f3',
-          labelInk: '#121314',
-          workoutFill: '#a1e2e3',
-          workoutInk: '#151515',
-          foodFill: '#dafaaa',
-          foodInk: '#131313',
         },
       };
       const styled = render({ ...populated, palette: { ...populated.palette, retro } });
@@ -134,23 +124,40 @@ try {
       }
 
       const styledJson = JSON.stringify(styled);
-      for (const token of [retro.plate, retro.outline, expected]) {
-        assert.ok(styledJson.includes(token), `${platform}/${name} renders ${token} in retro`);
+      assert.ok(
+        styledJson.includes(expected),
+        `${platform}/${name} renders its data with Plated on`
+      );
+      for (const oldColor of [
+        retro.plate,
+        retro.outline,
+        retro.cameraFill,
+        retro.activity.lanePlate,
+        retro.activity.labelFill,
+      ]) {
+        assert.ok(!styledJson.includes(oldColor), `${platform}/${name} ignores ${oldColor}`);
       }
 
-      assert.ok(!rendered.includes(retro.plate), `${platform}/${name} stays flat by default`);
+      const rootModifiers = styled.props.modifiers ?? [];
+      if (platform === 'android') {
+        assert.deepEqual(
+          Array.from(rootModifiers, (mod) => mod.$type),
+          ['fillMaxSize']
+        );
+        assert.equal(styled.props.contentPadding, undefined);
+      } else {
+        const types = Array.from(rootModifiers, (mod) => mod.$type);
+        assert.equal(types.filter((type) => type === 'containerBackground').length, 1);
+        assert.ok(!types.some((type) => ['border', 'shadow', 'background'].includes(type)));
+      }
+
       if (name === 'ActivityHeatmap') {
         const families = platform === 'ios' ? ['systemSmall', 'systemMedium'] : ['systemSmall'];
         for (const family of families) {
           const styledHeatmap = JSON.stringify(
             render({ ...populated, palette: { ...populated.palette, retro } }, family)
           );
-          for (const token of [
-            'Last 30 days',
-            retro.activity.laneFill,
-            retro.activity.labelFill,
-            retro.activity.cellEdge,
-          ]) {
+          for (const token of ['Last 30 days', retro.activity.cellEdge]) {
             assert.ok(
               styledHeatmap.includes(token),
               `${platform}/${family} heatmap renders ${token}`
@@ -166,7 +173,8 @@ try {
       }
 
       if (name === 'SmartCamera') {
-        assert.ok(styledJson.includes(retro.cameraFill));
+        assert.ok(styledJson.includes('#FFFFFF'));
+        assert.ok(styledJson.includes(platform === 'ios' ? '104' : '64'));
       }
 
       if (platform === 'ios' && name === 'Nutrition') {
@@ -174,10 +182,12 @@ try {
           render({ ...populated, palette: { ...populated.palette, retro } }, 'systemMedium')
         );
         assert.ok(styledMedium.includes('42 g'));
-        assert.ok(styledMedium.includes(retro.outline));
+        assert.ok(!styledMedium.includes(retro.outline));
       }
 
-      console.log(`Verified ${platform}/${name}: initial, populated, and retro rendering`);
+      console.log(
+        `Verified ${platform}/${name}: initial, populated, and content-only Plated rendering`
+      );
     }
   }
 } finally {
