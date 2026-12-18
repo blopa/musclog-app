@@ -86,7 +86,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 4. Filter history. Open the filter control in history, choose a trend or sort order, press "Apply". Press "Reset" to clear.
 5. Empty history. With no entries the history shows "No history data available" (`bodyMetrics.noHistoryDataAvailable`).
 6. Failed save. If saving fails the sheet stays open and shows a snackbar error (`bodyMetrics.addEntry.errorSaving`).
-7. Mood. On Home answer "How do you feel today?"; the value is saved as a `mood` entry and appears in the mood history.
+7. Mood. In Plated style, only the choices are raised; the current mood is a plain label. On Home answer "How do you feel today?"; the value is saved as a `mood` entry and appears in the mood history.
 8. Steps. On Home tap the steps stat; the history opens with only `daily_steps` rows. Steps come from the health sync, not from manual entry.
 9. Older entries. The chart opens on 30D. If that period has no entries for the chosen metric, the card says "No entries in this period" (`bodyMetrics.emptyPeriod.title`), names the latest entry ("Last entry: {{value}} on {{date}}") and offers "Show all time"; the 30D/3M/6M/1Y/ALL selector stays on the card, so a wider period can be picked instead. With ALL selected and no entries at all, the card reads "No data available".
 

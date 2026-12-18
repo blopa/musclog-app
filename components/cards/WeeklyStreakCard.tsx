@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
 import { TextButton } from '@/components/theme/TextButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -73,7 +73,7 @@ export function WeeklyStreakCard({
   const streakSize = skin
     ? Math.min(theme.typography.fontSize.sm, fittedStreakSize)
     : fittedStreakSize;
-  const streakTone = skin?.tones.yellow;
+  const streakTone = skin?.tones.dark;
 
   const workoutsThisWeekText = (
     <Text
@@ -249,15 +249,9 @@ export function WeeklyStreakCard({
 
             <View className={isCramped ? 'px-5 py-3' : 'flex-1 justify-center px-4 py-3'}>
               {skin ? (
-                <SkinSurface
-                  tone="yellow"
-                  plate="sm"
-                  radius={5}
-                  faceClassName="p-3"
-                  testID="weekly-streak-plate"
-                >
+                <SkinReadout className="p-3" testID="weekly-streak-readout">
                   {streakContent}
-                </SkinSurface>
+                </SkinReadout>
               ) : (
                 streakContent
               )}

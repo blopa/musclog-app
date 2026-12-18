@@ -3,6 +3,7 @@ import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-nat
 
 import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
@@ -58,14 +59,14 @@ export function StatStrip({
 
   const renderBody = (item: StatStripItem, tone?: SkinTone) => (
     <View className={`flex-1 items-center justify-center px-1 ${type.cell}`}>
-      <View className={tone ? 'max-w-full flex-row items-baseline' : 'flex-row items-center'}>
+      <View className={platedSkin ? 'max-w-full flex-row items-baseline' : 'flex-row items-center'}>
         {item.icon ?? null}
         <Text
-          className={`tabular-nums ${type.value} ${tone ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
+          className={`tabular-nums ${type.value} ${platedSkin ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
-          adjustsFontSizeToFit={tone ? true : undefined}
-          minimumFontScale={tone ? 0.75 : undefined}
+          adjustsFontSizeToFit={platedSkin ? true : undefined}
+          minimumFontScale={platedSkin ? 0.75 : undefined}
           style={[{ color: tone?.ink ?? item.valueColor }, item.valueStyle]}
         >
           {item.value}
@@ -93,6 +94,21 @@ export function StatStrip({
 
   const renderCell = (item: StatStripItem) => {
     const toneName = item.plateTone ?? 'dark';
+
+    if (platedSkin && !item.onPress) {
+      return (
+        <SkinReadout
+          accent={item.plateTone ? platedSkin.tones[toneName].fill : undefined}
+          background={palette.background}
+          border={palette.border}
+          className="min-w-0 flex-1"
+          testID={`stat-readout-${item.key}`}
+        >
+          {renderBody(item)}
+        </SkinReadout>
+      );
+    }
+
     const body = platedSkin ? (
       <SkinSurface
         className="min-w-0 flex-1"
