@@ -32,6 +32,7 @@ tests:
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
   - components/home/__tests__/HomePlatedActivity.dom.test.tsx
+  - components/skin/__tests__/flexRules.dom.test.tsx
   - components/home/__tests__/PlatedWorkoutCards.dom.test.tsx
   - components/home/__tests__/homeNutritionOwnership.test.ts
   - components/home/__tests__/HomeBody.dom.test.tsx
@@ -95,7 +96,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 3. Start a workout. Tap "Start workout": the workouts list opens; pick a workout to begin a session.
 4. Change the actions. Settings → Home actions → "Edit actions": pick 2 to 4 actions. They appear in pick order on Home.
 5. Switch the summary card. Settings → Home summary card → "Weekly streak": the card shows this week's workouts and logging streak.
-6. Turn heatmaps on. Settings → Home heatmaps: pick workouts, nutrition or both; the layout options appear with it.
+6. Turn heatmaps on. Settings → Home heatmaps: pick workouts, nutrition or both; the layout options appear with it. With Plated enabled on a narrow phone, check that the activity lanes and summary stat tiles stay in their rows and that a day tap updates the readout.
 7. Empty day. A new install with no entries shows empty recent sections and a summary with zero consumed. After "Skip setup for now" on the landing screen the header greets the username generated when setup was skipped (`guest_username`), the summary card asks to "Finish setup" and the burned and balance figures are left out of the strip. Once something has been tracked, a setup card replaces that summary card (see [onboarding](onboarding.md)).
 8. Mood prompt. With `show_daily_mood_prompt` on, Home can show a mood prompt (`HomeMoodPrompt`); the once-per-day rule was not confirmed from source.
 9. Due Weekly Review. When a review is ready, a compact Weekly Review card appears; tapping it opens the review.

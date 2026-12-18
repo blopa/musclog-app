@@ -55,7 +55,7 @@ export function MoodSelectorCard({
           {platedSkin ? (
             <SkinSurface tone="yellow" plate="sm" radius={4} faceClassName="px-2 py-0.5">
               <Text
-                className="text-xs font-bold"
+                className="text-xs font-semibold"
                 numberOfLines={1}
                 style={{ color: platedSkin.tones.yellow.ink }}
               >

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
+import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
@@ -53,13 +54,14 @@ export function StatStrip({
   }
 
   const type = SIZE[size];
+  const platedValueWeight = size === 'lg' ? 'font-bold' : 'font-semibold';
 
   const renderBody = (item: StatStripItem, tone?: SkinTone) => (
     <View className={`flex-1 items-center justify-center px-1 ${type.cell}`}>
       <View className={tone ? 'max-w-full flex-row items-baseline' : 'flex-row items-center'}>
         {item.icon ?? null}
         <Text
-          className={`tabular-nums ${type.value} ${tone ? 'min-w-0 shrink font-extrabold italic' : 'font-semibold'}`}
+          className={`tabular-nums ${type.value} ${tone ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
           adjustsFontSizeToFit={tone ? true : undefined}
@@ -94,6 +96,7 @@ export function StatStrip({
     const body = platedSkin ? (
       <SkinSurface
         className="min-w-0 flex-1"
+        faceRules="strict"
         tone={toneName}
         plate="sm"
         radius={4}
@@ -123,13 +126,15 @@ export function StatStrip({
 
   if (platedSkin) {
     return (
-      <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
-        {items.map((item) => (
-          <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
-            {renderCell(item)}
-          </View>
-        ))}
-      </View>
+      <FlexRules mode="strict">
+        <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
+          {items.map((item) => (
+            <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
+              {renderCell(item)}
+            </View>
+          ))}
+        </View>
+      </FlexRules>
     );
   }
 

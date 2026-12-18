@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
@@ -201,7 +202,7 @@ export function ActivityHeatmapStrip({
             </View>
           );
 
-          return (
+          const lane = (
             <View key={row.key} className="flex-row items-center" style={{ gap: 8 }}>
               {skin ? (
                 <View accessibilityLabel={row.label} accessible>
@@ -221,6 +222,7 @@ export function ActivityHeatmapStrip({
                   radius={4}
                   className="min-w-0 flex-1"
                   faceClassName="flex-row p-1"
+                  faceRules="strict"
                 >
                   {strip}
                 </SkinSurface>
@@ -228,6 +230,14 @@ export function ActivityHeatmapStrip({
                 strip
               )}
             </View>
+          );
+
+          return skin ? (
+            <FlexRules key={row.key} mode="strict">
+              {lane}
+            </FlexRules>
+          ) : (
+            lane
           );
         })}
       </View>
