@@ -136,8 +136,27 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: node scripts/feature-map.js impact --base "$BASE_REF" --enforce
 
+  changes:
+    name: Detect web changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.paths.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: paths
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-web-changes.js
+
+  # Skipped (reported as passing) when no changed file can reach the web build: docs/RESEARCH.md.
   web:
     name: Static SEO and browser compatibility
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
