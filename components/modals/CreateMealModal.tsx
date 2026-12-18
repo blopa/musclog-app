@@ -50,6 +50,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
@@ -68,7 +69,6 @@ import {
   toSaveIngredients,
 } from '@/utils/mealIngredients';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
@@ -200,9 +200,7 @@ function CreateMealForm({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
     (previous) =>
-      previous === undefined || visible
-        ? (initialMealType ?? mealTypeForHour(new Date().getHours()))
-        : previous.value,
+      previous === undefined || visible ? (initialMealType ?? defaultMealType()) : previous.value,
     [visible, initialMealType]
   );
   const {

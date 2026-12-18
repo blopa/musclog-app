@@ -13,6 +13,7 @@ import {
 } from './coachAI';
 import { savedMealRowsFor } from './coachMealItems';
 import { bestEffort, completeAndCheckMealIngredients, reportMealProgress } from './coachMealSteps';
+import { defaultTrackedMealType } from './defaultMealType';
 import {
   type IdentifiedFood,
   LOCAL_FOOD_IDENTIFY_SCHEMA,
@@ -27,7 +28,6 @@ import { checkStructuredShape, type StructuredResult } from './localReplyShape';
 import type { MealEstimateProgressListener } from './mealEstimateProgress';
 import type { MealImage } from './mealImages';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
-import { mealTypeForHour } from './mealTypeForHour';
 import { wrapUserContent } from './promptSanitizer';
 
 const OPERATION = 'estimateNutritionFromPhoto';
@@ -175,7 +175,7 @@ export async function estimateMealFromPhotoOnDevice(
         () => ({ rows: [], rest: foods })
       )
     : { rows: [], rest: foods };
-  const mealType = mealTypeForHour(new Date().getHours());
+  const mealType = defaultTrackedMealType();
   const savedMeals =
     saved.rows.length > 0
       ? [

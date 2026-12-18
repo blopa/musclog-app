@@ -127,7 +127,7 @@ describe('DailySummaryCard loading', () => {
   });
 });
 
-it('uses separate macro plates and keeps the weekly menu and hidden values working', () => {
+it('uses separate inset macro readouts and keeps the weekly menu and hidden values working', () => {
   jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-retro']);
   const onPress = jest.fn();
   const amount = { value: 8, goal: 20 };
@@ -140,8 +140,8 @@ it('uses separate macro plates and keeps the weekly menu and hidden values worki
       intuitiveMode
     />
   );
-  expect(getByTestId('stat-plate-protein').textContent).toContain('0');
-  expect(getByTestId('stat-plate-fiber')).toBeTruthy();
+  expect(getByTestId('stat-readout-protein').textContent).toContain('0');
+  expect(getByTestId('stat-readout-fiber')).toBeTruthy();
   expect(queryByText('111')).toBeNull();
   expect(queryByText('2661')).toBeNull();
   fireEvent.click(getAllByTestId('summary-menu')[1]);

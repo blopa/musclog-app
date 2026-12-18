@@ -152,6 +152,7 @@ async function run(request: Request, ctx: Ctx, rl: RequestLog, emit: EmitLog): P
         day: dayKey(now),
         maxReq: config.limits.max_requests_per_day,
         maxInflight: config.limits.max_inflight,
+        sandboxTotalU: config.revenuecat.sandbox?.total_cap_u,
       })
     ).outcome;
   } catch {

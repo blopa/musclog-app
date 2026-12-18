@@ -30,15 +30,15 @@ const weekly = {
 it('plates the weekly streak only in Plated style and when the streak is shown', () => {
   jest.mocked(useTheme).mockReturnValue(plated);
   const { rerender } = render(<WeeklyStreakCard {...weekly} />);
-  expect(screen.getByTestId('weekly-streak-plate').textContent).toContain('8');
+  expect(screen.getByTestId('weekly-streak-readout').textContent).toContain('8');
   expect(screen.getByText('Best streak:')).toBeTruthy();
 
   rerender(<WeeklyStreakCard {...weekly} hideStreak />);
-  expect(screen.queryByTestId('weekly-streak-plate')).toBeNull();
+  expect(screen.queryByTestId('weekly-streak-readout')).toBeNull();
 
   jest.mocked(useTheme).mockReturnValue(flat);
   rerender(<WeeklyStreakCard {...weekly} />);
-  expect(screen.queryByTestId('weekly-streak-plate')).toBeNull();
+  expect(screen.queryByTestId('weekly-streak-readout')).toBeNull();
   expect(screen.getByText('Best streak:')).toBeTruthy();
 });
 

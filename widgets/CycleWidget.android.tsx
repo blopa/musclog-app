@@ -1,12 +1,5 @@
-import { Box, Button, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
-import {
-  background,
-  cornerRadius,
-  fillMaxSize,
-  height,
-  paddingAll,
-  width,
-} from '@expo/ui/jetpack-compose/modifiers';
+import { Button, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { fillMaxSize, height, paddingAll, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { type CycleWidgetSnapshot, INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetSnapshot';
@@ -16,12 +9,11 @@ function CycleWidget(props: CycleWidgetSnapshot) {
   'widget';
   const { palette } = props;
   const { retro } = palette;
-  const faceModifiers = [fillMaxSize(), ...(retro ? [background(palette.background)] : [])];
   const body = (
     <Column
       verticalArrangement="center"
       horizontalAlignment="start"
-      modifiers={[...faceModifiers, paddingAll(14)]}
+      modifiers={[fillMaxSize(), paddingAll(14)]}
     >
       <Text style={{ fontSize: 11, fontWeight: 'bold' }} color={palette.accent}>
         {props.title}
@@ -50,17 +42,10 @@ function CycleWidget(props: CycleWidgetSnapshot) {
 
   return (
     <Button
-      colors={{ containerColor: retro?.plate ?? palette.background, contentColor: palette.text }}
-      modifiers={[fillMaxSize(), cornerRadius(retro ? 0 : 24)]}
-      contentPadding={retro ? { end: retro.offset, bottom: retro.offset } : undefined}
+      colors={{ containerColor: palette.background, contentColor: palette.text }}
+      modifiers={[fillMaxSize()]}
     >
-      {retro ? (
-        <Box modifiers={[fillMaxSize(), background(retro.outline), paddingAll(retro.outlineWidth)]}>
-          {body}
-        </Box>
-      ) : (
-        body
-      )}
+      {body}
     </Button>
   );
 }

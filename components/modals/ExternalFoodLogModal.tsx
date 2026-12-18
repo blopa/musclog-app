@@ -47,9 +47,9 @@ import {
 } from '@/utils/aiFoodLog/logPlan';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -153,7 +153,7 @@ export function ExternalFoodLogModal({
         grouping: defaultGrouping(result.ingredients.length, result.log.mealName),
         date: localCalendarDayDate(logDate),
         time: now,
-        mealType: result.log.mealType ?? initialMealType ?? mealTypeForHour(now.getHours()),
+        mealType: result.log.mealType ?? initialMealType ?? defaultMealType(now),
       });
       return null;
     } catch (error) {

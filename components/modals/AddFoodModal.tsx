@@ -25,7 +25,7 @@ import { TrackingMethodButton } from '@/components/TrackingMethodButton';
 import { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
+import { defaultMealType } from '@/utils/defaultMealType';
 
 const LOCKED_MEAL_TITLES: Partial<Record<MealType, { titleKey: string }>> = {
   breakfast: { titleKey: 'food.addFoodModal.titleForMeal.breakfast' },
@@ -73,7 +73,7 @@ export function AddFoodModal({
   const { t } = useTranslation();
 
   const [selectedMeal, setSelectedMeal] = useKeyedState<MealType>(
-    () => preselectedMealType ?? mealTypeForHour(new Date().getHours()),
+    () => preselectedMealType ?? defaultMealType(),
     [visible, preselectedMealType]
   );
   const mealTypes = getMealTypeOptions(theme, t);

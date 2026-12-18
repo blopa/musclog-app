@@ -21,25 +21,22 @@ export type WidgetPalette = {
   track: string;
   // Optional so stored snapshots from older builds still render as flat widgets.
   retro?: {
-    outline: string;
-    plate: string;
-    outlineWidth: number;
-    offset: number;
-    cameraFill: string;
-    cameraInk: string;
     activity: {
       activeFill: string;
       emptyFill: string;
       cellEdge: string;
-      laneFill: string;
-      laneOutline: string;
-      lanePlate: string;
-      labelFill: string;
-      labelInk: string;
-      workoutFill: string;
-      workoutInk: string;
-      foodFill: string;
-      foodInk: string;
+      // Optional so a cached snapshot from the frame-removal build still works.
+      chrome?: {
+        labelFill: string;
+        labelInk: string;
+        workoutFill: string;
+        workoutInk: string;
+        foodFill: string;
+        foodInk: string;
+        laneFill: string;
+        laneOutline: string;
+        lanePlate: string;
+      };
     };
   };
 };
@@ -100,25 +97,21 @@ export function widgetPalette(
     ...(skin &&
       isPlated(skin) && {
         retro: {
-          outline: skin.tones.dark.outline,
-          plate: skin.tones.primary.plate,
-          outlineWidth: skin.outline.regular,
-          offset: skin.plateOffset.sm,
-          cameraFill: skin.tones.yellow.fill,
-          cameraInk: skin.tones.yellow.ink,
           activity: {
             activeFill: skin.tones.primary.fill,
             emptyFill: colors.background.cardElevated,
             cellEdge: colors.background.primary,
-            laneFill: skin.tones.paper.fill,
-            laneOutline: skin.tones.paper.outline,
-            lanePlate: skin.tones.paper.plate,
-            labelFill: skin.tones.yellow.fill,
-            labelInk: skin.tones.yellow.ink,
-            workoutFill: skin.tones.cyan.fill,
-            workoutInk: skin.tones.cyan.ink,
-            foodFill: skin.tones.primary.fill,
-            foodInk: skin.tones.primary.ink,
+            chrome: {
+              labelFill: skin.tones.yellow.fill,
+              labelInk: skin.tones.yellow.ink,
+              workoutFill: skin.tones.cyan.fill,
+              workoutInk: skin.tones.cyan.ink,
+              foodFill: skin.tones.primary.fill,
+              foodInk: skin.tones.primary.ink,
+              laneFill: colors.background.cardElevated,
+              laneOutline: skin.tones.paper.outline,
+              lanePlate: skin.tones.primary.plate,
+            },
           },
         },
       }),

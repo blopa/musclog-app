@@ -317,7 +317,7 @@ noble 2.4.0 `p256.sign(msg, sk)` prehashes with SHA-256 by default, which is exa
 
 1. `public_key` is 65 bytes and on the curve, and `rc_id === "mlg1_" + hex(sha256(public_key))`. Else 400 `id_key_mismatch`.
 2. The nonce is valid, fresh and newer than `last_nonce_ts`; the signature verifies and is low-S. Else 401 `bad_signature`.
-3. RevenueCat v2 `GET customers/{rc_id}/subscriptions`, keeping only subscriptions with `store ∈ {app_store, play_store}`, `environment = production` (sandbox only on staging), `ownership = purchased`, `gives_access`, and `product_id` in the allowlist. **The subscription's `customer_id` must equal `rc_id`.** None qualifying: 403 `subscription_required`. More than one: 503 (fail closed, never guess).
+3. RevenueCat v2 `GET customers/{rc_id}/subscriptions`, keeping only subscriptions with `store ∈ {app_store, play_store}`, `environment = production` (sandbox on staging, and on production under a fixed test budget since 2026-12-18), `ownership = purchased`, `gives_access`, and `product_id` in the allowlist. **The subscription's `customer_id` must equal `rc_id`.** None qualifying: 403 `subscription_required`. More than one: 503 (fail closed, never guess).
 4. `GET subscriptions/{sub}/transactions` gives the transaction covering now, and `revenue_in_usd.proceeds` (403 `revenue_unverified` if missing). The Worker derives `lineage_key` and `payment_key` (6.2).
 5. **At most `MAX_DEVICES` = 3 active devices per `lineage_key`.** Enrolling a fourth revokes the least recently used one (by `last_nonce_ts`) in the same batch. The device row is inserted, and the period row is created or reused.
 
@@ -366,7 +366,7 @@ noble 2.4.0 `p256.sign(msg, sk)` prehashes with SHA-256 by default, which is exa
 - **Source of truth:** `GET subscriptions/{sub}/transactions` gives the transaction covering `now`: its store ID, `purchased_at`, `expiration_date` and `revenue_in_usd`. The period window is `[purchased_at, expiration_date + grace_ms[store])`; `grace_ms` is config and 0 until G2 (implementation decision 2). The RevenueCat subscription ID is kept in `periods.rc_subscription_id`.
 - **Duplicate guard, fail closed:** creating a period runs `INSERT ... WHERE NOT EXISTS (another active period of the same lineage_key whose window overlaps by more than 1 hour)`. A conflict returns 503 `identity_conflict` and a high-severity log line, and **no second budget is created**.
 - **G2 must pass before any ledger code runs against real RevenueCat data.** If the keys are not stable, Premium does not launch.
-- **Excluded, all fail closed:** promotional or RevenueCat-granted entitlements and anything without store revenue; Family Sharing (never enabled); free trials and introductory offers (not offered); the Test Store and sandbox on production.
+- **Excluded, all fail closed:** promotional or RevenueCat-granted entitlements and anything without store revenue; Family Sharing (never enabled); free trials and introductory offers (not offered); the Test Store. Sandbox on production was excluded until 2026-12-18; App Review buys there, so it is accepted under a fixed budget (`docs/PREMIUM_WORKER.md` → Test purchases on production).
 
 ---
 

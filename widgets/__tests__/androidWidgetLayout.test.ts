@@ -148,52 +148,60 @@ describe('Android widget layouts', () => {
     }
   );
 
+  // The retired values model cached snapshots from the old version.
   const retro = {
     outline: '#101112',
     plate: '#212223',
     outlineWidth: 2,
     offset: 4,
-    cameraFill: '#313233',
-    cameraInk: '#414243',
     activity: {
       activeFill: '#aabbcc',
       emptyFill: '#191919',
       cellEdge: '#111000',
-      laneFill: '#e1e2e3',
-      laneOutline: '#141516',
       lanePlate: '#313131',
-      labelFill: '#f1f2f3',
-      labelInk: '#121314',
-      workoutFill: '#a1e2e3',
-      workoutInk: '#151515',
-      foodFill: '#dafaaa',
-      foodInk: '#131313',
+      chrome: {
+        labelFill: '#eaeff5',
+        labelInk: '#17191b',
+        workoutFill: '#22372f',
+        workoutInk: '#fafafa',
+        foodFill: '#bdf532',
+        foodInk: '#101000',
+        laneFill: '#272929',
+        laneOutline: '#73797e',
+        lanePlate: '#516226',
+      },
     },
   };
   const retroPalette = { ...palette, retro };
 
-  it.each(cases)('%s keeps its tap target and displays the retro frame', (_label, key, props) => {
-    const root = layouts[key]()({ ...props, palette: retroPalette });
+  it.each(cases)(
+    '%s keeps its tap target and lets the launcher shape the background',
+    (_label, key, props) => {
+      const root = layouts[key]()({ ...props, palette: retroPalette });
 
-    expect(root.name).toBe('Button');
-    expect(root.props.colors).toMatchObject({ containerColor: retro.plate });
-    expect(root.props.contentPadding).toMatchObject({ end: retro.offset, bottom: retro.offset });
-    expect(root.children[0].props.modifiers).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ $type: 'background', color: retro.outline }),
-      ])
-    );
-    walk(root, (node) => {
-      expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
-      expect(SUPPORTED_VIEWS.has(node.name)).toBe(true);
-      const modifiers = (node.props.modifiers ?? []) as { $type: string }[];
-      modifiers.forEach((modifier) => expect(SUPPORTED_MODIFIERS.has(modifier.$type)).toBe(true));
-    });
-  });
+      expect(root.name).toBe('Button');
+      const hasCameraArtwork = key === 'SmartCamera' && 'imageUri' in props && !!props.imageUri;
+      expect(root.props.colors).toMatchObject({
+        containerColor: hasCameraArtwork ? '#FFFFFF' : palette.background,
+      });
+      expect(root.props.modifiers).toEqual([{ $type: 'fillMaxSize' }]);
+      expect(root.props.contentPadding).toBeUndefined();
+      const layout = JSON.stringify(root);
+      for (const oldColor of [retro.outline, retro.plate, retro.activity.lanePlate]) {
+        expect(layout).not.toContain(oldColor);
+      }
+      walk(root, (node) => {
+        expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
+        expect(SUPPORTED_VIEWS.has(node.name)).toBe(true);
+        const modifiers = (node.props.modifiers ?? []) as { $type: string }[];
+        modifiers.forEach((modifier) => expect(SUPPORTED_MODIFIERS.has(modifier.$type)).toBe(true));
+      });
+    }
+  );
 
   it.each([false, true])('leaves the macro column room at minimum width (retro: %s)', (styled) => {
     const root = layouts.Nutrition()({ ...nutrition, palette: styled ? retroPalette : palette });
-    const row = styled ? root.children[0].children[0] : root.children[0];
+    const row = root.children[0];
     type Modifier = { $type: string; width?: number; all?: number };
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const fixedWidth = (node: Node) =>
@@ -208,8 +216,7 @@ describe('Android widget layouts', () => {
     expect(modifiersOf(macroColumn).some((modifier) => modifier.$type === 'fillMaxWidth')).toBe(
       true
     );
-    const frameWidth = styled ? 2 * retro.outlineWidth + retro.offset : 0;
-    const used = frameWidth + 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
+    const used = 2 * padding + (fixed as number[]).reduce((a, b) => a + b, 0);
     expect(NUTRITION_MIN_WIDTH_DP - used).toBeGreaterThanOrEqual(MIN_MACRO_COLUMN_DP);
     expect(macroColumn.children).toHaveLength(nutrition.macros.length);
   });
@@ -220,20 +227,20 @@ describe('Android widget layouts', () => {
       ...activity,
       palette: styled ? retroPalette : palette,
     });
-    const content = styled ? root.children[0].children[0] : root.children[0];
+    const content = root.children[0];
     const modifiersOf = (node: Node) => (node.props.modifiers ?? []) as Modifier[];
     const squares: Node[] = [];
     walk(content, (node) => {
       expect(node.children.length).toBeLessThanOrEqual(MAX_CHILDREN);
       const size = modifiersOf(node).find((modifier) => modifier.$type === 'size');
-      if (node.name === 'Box' && size?.width === (styled ? 7 : 8)) {
+      if (node.name === 'Box' && size?.width === 8) {
         squares.push(node);
       }
     });
 
     expect(squares).toHaveLength(2 * 30);
     const colors = new Set(activity.levelColors);
-    const squareHeight = styled ? 6 : 9;
+    const squareHeight = styled ? 8 : 9;
     for (const square of squares) {
       expect(modifiersOf(square)).toEqual(
         expect.arrayContaining([expect.objectContaining({ $type: 'size', height: squareHeight })])
@@ -282,9 +289,35 @@ describe('Android widget layouts', () => {
       }, 0);
       return body + estimatedLineHeight + padding;
     };
-    const frame = styled ? 2 * retro.outlineWidth + retro.offset : 0;
-    expect(frame + measure(content, 'width')).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
-    expect(frame + measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
+    expect(measure(content, 'width')).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
+    expect(measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
+  });
+
+  it('uses the heatmap badge and lane accents only inside the Plated widget', () => {
+    const normal = layouts.ActivityHeatmap()(activity);
+    const styled = layouts.ActivityHeatmap()({ ...activity, palette: retroPalette });
+    const serialized = JSON.stringify(styled.children);
+    for (const token of [
+      retro.activity.chrome.labelFill,
+      retro.activity.chrome.foodFill,
+      retro.activity.chrome.laneOutline,
+      retro.activity.chrome.lanePlate,
+    ]) {
+      expect(serialized).toContain(token);
+      expect(JSON.stringify(normal)).not.toContain(token);
+      expect(JSON.stringify(styled.props)).not.toContain(token);
+    }
+  });
+
+  it('increases the camera artwork without adding a nested tile', () => {
+    const root = layouts.SmartCamera()({
+      ...INITIAL_CAMERA_SNAPSHOT,
+      imageUri: 'file:///a.png',
+      palette: retroPalette,
+    });
+    const [image] = root.children[0].children;
+    expect(image.name).toBe('Image');
+    expect(image.props.modifiers).toEqual([{ $type: 'size', width: 64, height: 64 }]);
   });
 
   it('draws the calories on a ring tinted from the palette', () => {

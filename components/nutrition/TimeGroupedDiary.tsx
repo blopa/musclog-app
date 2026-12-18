@@ -7,7 +7,7 @@ import { MealSectionHeader } from '@/components/MealSection';
 import { Chip } from '@/components/theme/Chip';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import type { MealType } from '@/database/models/NutritionLog';
-import { mealTypeForHour } from '@/utils/mealTypeForHour';
+import { defaultMealType } from '@/utils/defaultMealType';
 
 import { type DiaryCardsProps, DiaryFoodCard, DiaryGroupCard } from './DiaryCards';
 import { buildTimeSections, formatHourLabel, formatItemTime } from './foodDiaryLayout';
@@ -32,7 +32,7 @@ export function TimeGroupedDiary({
     () => buildTimeSections(ungroupedByType, mealGroupsByType),
     [ungroupedByType, mealGroupsByType]
   );
-  const addFood = () => callbacks.onAddFood(mealTypeForHour(new Date().getHours()));
+  const addFood = () => callbacks.onAddFood(defaultMealType());
 
   return (
     <>

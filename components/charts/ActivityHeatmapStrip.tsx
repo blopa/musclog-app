@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { FlexRules } from '@/components/skin/FlexRules';
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
+import { SkinReadout } from '@/components/skin/SkinReadout';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useChartTooltip } from '@/context/ChartTooltipContext';
 import { useTheme } from '@/hooks/useTheme';
@@ -118,7 +117,6 @@ export function ActivityHeatmapStrip({
           ? 'text-xs font-medium tabular-nums text-text-primary'
           : 'text-xs font-medium text-text-tertiary'
       }
-      style={skin ? { color: skin.tones.yellow.ink } : undefined}
       maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
       numberOfLines={1}
     >
@@ -128,21 +126,7 @@ export function ActivityHeatmapStrip({
 
   return (
     <View className={className}>
-      <View className="mb-2 min-h-[16px] justify-center">
-        {skin ? (
-          <SkinSurface
-            tone="yellow"
-            plate="sm"
-            radius={4}
-            className="max-w-full self-start"
-            faceClassName="px-2 py-0.5"
-          >
-            {heading}
-          </SkinSurface>
-        ) : (
-          heading
-        )}
-      </View>
+      <View className="mb-2 min-h-[16px] justify-center">{heading}</View>
 
       <View style={{ gap: skin ? 8 : 6 }}>
         {models.map(({ row, cells }) => {
@@ -204,28 +188,11 @@ export function ActivityHeatmapStrip({
 
           const lane = (
             <View key={row.key} className="flex-row items-center" style={{ gap: 8 }}>
+              <View accessibilityLabel={row.label} accessible style={{ width: LABEL_ICON_WIDTH }}>
+                <Icon size={LABEL_ICON_WIDTH} color={theme.colors.text.tertiary} />
+              </View>
               {skin ? (
-                <View accessibilityLabel={row.label} accessible>
-                  <Sticker size={22} tone={row.key === 'nutrition' ? 'primary' : 'cyan'}>
-                    {(ink) => <Icon size={LABEL_ICON_WIDTH} color={ink} />}
-                  </Sticker>
-                </View>
-              ) : (
-                <View accessibilityLabel={row.label} accessible style={{ width: LABEL_ICON_WIDTH }}>
-                  <Icon size={LABEL_ICON_WIDTH} color={theme.colors.text.tertiary} />
-                </View>
-              )}
-              {skin ? (
-                <SkinSurface
-                  tone="paper"
-                  plate="sm"
-                  radius={4}
-                  className="min-w-0 flex-1"
-                  faceClassName="flex-row p-1"
-                  faceRules="strict"
-                >
-                  {strip}
-                </SkinSurface>
+                <SkinReadout className="min-w-0 flex-1 flex-row p-1">{strip}</SkinReadout>
               ) : (
                 strip
               )}

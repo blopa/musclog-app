@@ -2,7 +2,7 @@
 import type { Store } from '../config';
 import type { Ctx } from '../context';
 import { stmt } from '../db';
-import { computePeriodCaps } from '../finance';
+import { computePeriodCaps, fixedPeriodCaps, type CapsResult } from '../finance';
 import { latestPeriod } from '../identity/devices';
 import { ApiError } from '../http';
 import { findLivePeriod, type PeriodRow } from '../ledger';
@@ -36,13 +36,14 @@ export interface PreparedPeriod {
     early_cap_u: number;
     early_until: number;
     daily_cap_u: number;
+    sandbox: 0 | 1;
     created_at: number;
   };
   statement: D1PreparedStatement;
 }
 
-const INSERT_SQL = `INSERT INTO periods (payment_key, lineage_key, rc_subscription_id, store, period_start, period_end, proceeds_u, net_proceeds_u, cap_u, early_cap_u, early_until, daily_cap_u, created_at)
-SELECT :pk, :lk, :sub, :store, :start, :end, :proceeds, :net, :cap, :early, :early_until, :daily, :now
+const INSERT_SQL = `INSERT INTO periods (payment_key, lineage_key, rc_subscription_id, store, period_start, period_end, proceeds_u, net_proceeds_u, cap_u, early_cap_u, early_until, daily_cap_u, sandbox, created_at)
+SELECT :pk, :lk, :sub, :store, :start, :end, :proceeds, :net, :cap, :early, :early_until, :daily, :sandbox, :now
 WHERE NOT EXISTS (SELECT 1 FROM periods WHERE lineage_key = :lk AND payment_key != :pk AND status = 'active' AND MIN(period_end, :end) - MAX(period_start, :start) > 3600000)
 ON CONFLICT(payment_key) DO NOTHING`;
 
@@ -56,11 +57,14 @@ export async function preparePeriod(
   const grace = ctx.config.revenuecat.grace_ms[store] ?? 0;
   const tx = coveringTransaction(txs, now, grace);
   if (!tx || tx.expiration_date === null) throw new ApiError(403, 'revenue_unverified');
-  const res = computePeriodCaps(
-    { proceedsUsd: tx.revenue_in_usd?.proceeds, grossUsd: tx.revenue_in_usd?.gross },
-    ctx.config.finance,
-    { purchasedAt: tx.purchased_at, isFirstPeriodOfLineage: isFirstTransaction(txs, tx) }
-  );
+  const testBudget = sub.environment === 'sandbox' ? ctx.config.revenuecat.sandbox : undefined;
+  const res: CapsResult = testBudget
+    ? { ok: true, caps: fixedPeriodCaps(testBudget.period_cap_u) }
+    : computePeriodCaps(
+        { proceedsUsd: tx.revenue_in_usd?.proceeds, grossUsd: tx.revenue_in_usd?.gross },
+        ctx.config.finance,
+        { purchasedAt: tx.purchased_at, isFirstPeriodOfLineage: isFirstTransaction(txs, tx) }
+      );
   if (!res.ok) throw new ApiError(403, 'revenue_unverified');
   const { caps } = res;
   const [pk, lk] = await Promise.all([makePaymentKey(store, tx.id), makeLineageKey(store, sub.id)]);
@@ -77,6 +81,7 @@ export async function preparePeriod(
     early_cap_u: caps.early_cap_u,
     early_until: caps.early_until,
     daily_cap_u: caps.daily_cap_u,
+    sandbox: testBudget ? (1 as const) : (0 as const),
     created_at: now,
   };
   const statement = stmt(ctx.env.DB, INSERT_SQL, {
@@ -92,6 +97,7 @@ export async function preparePeriod(
     early: row.early_cap_u,
     early_until: row.early_until,
     daily: row.daily_cap_u,
+    sandbox: row.sandbox,
     now,
   });
   return { paymentKey: pk, lineageKey: lk, row, statement };

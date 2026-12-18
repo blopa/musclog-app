@@ -1,7 +1,5 @@
 import { Gauge, HStack, Link, ProgressView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
-  background,
-  border,
   containerBackground,
   font,
   foregroundStyle,
@@ -10,7 +8,6 @@ import {
   italic,
   lineLimit,
   minimumScaleFactor,
-  padding,
   scaleEffect,
   tint,
   widgetURL,
@@ -161,19 +158,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
   return (
     <Link
       destination={props.url}
-      modifiers={[
-        ...(retro
-          ? [
-              padding({ all: 4 }),
-              background(palette.background),
-              border({ content: retro.outline, width: retro.outlineWidth }),
-              padding({ trailing: retro.offset, bottom: retro.offset }),
-              background(retro.plate),
-            ]
-          : []),
-        containerBackground(palette.background, 'widget'),
-        widgetURL(props.url),
-      ]}
+      modifiers={[containerBackground(palette.background, 'widget'), widgetURL(props.url)]}
     >
       {body()}
     </Link>

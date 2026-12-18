@@ -44,6 +44,9 @@
     "maxGrams": 5000
   },
   "foodAliases": { "maxPerTarget": 10, "maxNameLength": 40 },
+  "mealTypeInference": {
+    "recentLogWindowMinutes": 20
+  },
   "mealGeneration": {
     "minDescriptionLength": 10
   },

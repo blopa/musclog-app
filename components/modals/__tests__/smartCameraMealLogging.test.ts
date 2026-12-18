@@ -19,3 +19,13 @@ describe('SmartCameraModal logs an estimated meal food by food', () => {
     );
   });
 });
+
+describe('SmartCameraModal meal type', () => {
+  it('never assumes a fixed meal', () => {
+    expect(source).not.toMatch(/useState<MealType>\('/);
+  });
+
+  it('hands the camera meal type to the estimate review', () => {
+    expect(source).toMatch(/<LogMealModal .*?initialMealType=\{cameraMealType\}/);
+  });
+});

@@ -128,8 +128,13 @@ export interface AiConfig {
     project_id: string;
     /** RevenueCat v2 `product_id`s that qualify. */
     product_ids: string[];
-    /** Production must be exactly ['production']; sandbox is accepted only off production. */
+    /** Production must include 'production', and may include 'sandbox' only with `sandbox` set. */
     environments: RcEnvironment[];
+    /**
+     * Fixed budget for sandbox purchases (micro-USD): `period_cap_u` per renewal, `total_cap_u` for
+     * all sandbox periods of about the last day. Without it they are priced like real ones.
+     */
+    sandbox?: { period_cap_u: number; total_cap_u: number };
     /**
      * Billing grace added to a transaction's expiration_date to form period_end. 0 until G2
      * shows how grace appears in RevenueCat v2. Values above 1 h need the duplicate-period

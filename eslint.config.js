@@ -23,6 +23,12 @@ const TYPE_AWARE_FILES = require('./tsconfig.json').include.map((entry) =>
 
 const RESTRICTED_IMPORTS = [
   {
+    name: '@/utils/mealTypeForHour',
+    message:
+      'Default a meal type with utils/defaultMealType.ts: a meal tracked minutes ago outranks the clock.',
+    allow: [],
+  },
+  {
     name: 'expo-camera',
     message: 'Camera work goes through react-native-vision-camera (components/CameraView.tsx).',
     allow: [],

@@ -70,7 +70,7 @@ describe('Retro boxes', () => {
     expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
   });
   it.each([retro, resolveTheme('kinetic-depth', { isPlated: true })])(
-    'plates opted-in stat tiles in both skin palettes without making passive stats buttons',
+    'only raises actionable stats in both plated palettes',
     (theme) => {
       mockedTheme.mockReturnValue(theme);
       const skin = theme.skin;
@@ -102,11 +102,14 @@ describe('Retro boxes', () => {
           ]}
         />
       );
-      const burned = screen.getByTestId('stat-plate-burned');
-      expect(burned.style.paddingRight).toBe(`${skin.plateOffset.sm}px`);
-      const ink = document.createElement('span');
-      ink.style.color = skin.tones.yellow.ink;
-      expect(screen.getByText('64').style.color).toBe(ink.style.color);
+      const burned = screen.getByTestId('stat-readout-burned');
+      expect(burned.style.paddingRight).toBe('');
+      expect(burned.style.backgroundColor).toBe('rgb(17, 34, 51)');
+      expect(burned.closest('[role=button]')).toBeNull();
+      expect(screen.getByTestId('stat-plate-steps').style.paddingRight).toBe(
+        `${skin.plateOffset.sm}px`
+      );
+      expect(screen.getByText('64').style.color).toBe('rgb(255, 255, 255)');
       expect(screen.getByText('kcal')).toBeTruthy();
       expect(screen.getAllByRole('button')).toHaveLength(1);
       fireEvent.click(screen.getByRole('button', { name: 'Steps: 110' }));

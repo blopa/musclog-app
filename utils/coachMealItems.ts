@@ -17,6 +17,7 @@ import {
   type TrackMealResponse,
 } from './coachAI';
 import { bestEffort, generateMealStructured, reportMealProgress } from './coachMealSteps';
+import { defaultTrackedMealType } from './defaultMealType';
 import { normalizeFoodName } from './foodName';
 import type { IdentifiedFood } from './localFoodPhoto';
 import type { MealEstimateProgressListener } from './mealEstimateProgress';
@@ -38,7 +39,6 @@ import {
   type SavedCandidate,
   tagEstimatedMeals,
 } from './mealItems';
-import { mealTypeForHour } from './mealTypeForHour';
 import { withCustomPrompts } from './prompts';
 import { providerPolicyFor } from './providerPolicy';
 import { nutritionRules } from './rules/nutrition';
@@ -70,7 +70,7 @@ async function listMealItems(
 
   const items = readListedItems(raw, {
     maxItems,
-    fallbackMealType: mealTypeForHour(new Date().getHours()),
+    fallbackMealType: defaultTrackedMealType(),
   });
 
   if (raw != null && !items) {
