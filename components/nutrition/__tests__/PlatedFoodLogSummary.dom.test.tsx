@@ -44,7 +44,7 @@ function cssColor(color: string) {
 }
 
 describe('PlatedFoodLogSummary', () => {
-  it('shows the logged food on the slab and its meal type and portion on two tiles', () => {
+  it('shows the logged food on the slab and its meal type and portion in passive readouts', () => {
     render(
       <PlatedFoodLogSummary
         name="Penne Gorgonzola"
@@ -54,12 +54,22 @@ describe('PlatedFoodLogSummary', () => {
       />
     );
 
-    const tones = THEMES['kinetic-retro'].skin.tones!;
+    const theme = THEMES['kinetic-retro'];
+    const tones = theme.skin.tones!;
 
     expect(screen.getByText('Penne Gorgonzola').style.color).toBe(cssColor(tones.primary.ink));
     expect(screen.getByText('Today, 4:34 PM')).toBeTruthy();
     expect(screen.getByText('food.logDetails.mealType')).toBeTruthy();
-    expect(screen.getByText('Lunch').style.color).toBe(cssColor(tones.orange.ink));
-    expect(screen.getByText('400 g').style.color).toBe(cssColor(tones.cyan.ink));
+    for (const [text, tone] of [
+      ['Lunch', 'orange'],
+      ['400 g', 'cyan'],
+    ] as const) {
+      const value = screen.getByText(text);
+      expect(value.style.color).toBe(cssColor(theme.colors.text.primary));
+      const readout = value.closest<HTMLElement>('[style*="border-top-color"]');
+      expect(cssColor(readout?.style.borderTopColor ?? '')).toBe(cssColor(tones[tone].fill));
+      expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+      expect(value.closest('[role="button"]')).toBeNull();
+    }
   });
 });

@@ -1,8 +1,7 @@
 import type { ComponentType } from 'react';
 import { Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
-import { Sticker } from '@/components/skin/Sticker';
+import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
@@ -36,8 +35,7 @@ export function PlatedStatTile({
   const skin = usePlatedSkin();
   const displayFont = useDisplayFont();
   const { width, fontScale, onLayout } = useMeasuredWidth();
-  const palette = skin.tones[tone];
-  const ink = palette.ink;
+  const { primary: ink, secondary: mutedInk } = theme.colors.text;
   const room = width === null ? null : width / fontScale;
   const maxSize = theme.typography.fontSize.xl;
   const fontSize = room === null ? maxSize : fitFontSize(value, room, maxSize, DISPLAY_GLYPH_RATIO);
@@ -49,14 +47,10 @@ export function PlatedStatTile({
   const align = centered ? 'text-center' : '';
 
   return (
-    <SkinSurface
-      tone={tone}
-      plate="sm"
-      outline="regular"
-      tier="rect"
-      radius={theme.borderRadius.control}
-      style={{ flex: 1 }}
-      faceStyle={{
+    <SkinReadout
+      accent={skin.tones[tone].fill}
+      className="min-w-0 flex-1"
+      padding={{
         paddingHorizontal: centered ? theme.spacing.padding.xs : theme.spacing.padding.sm,
         paddingVertical: theme.spacing.padding.md,
       }}
@@ -64,11 +58,7 @@ export function PlatedStatTile({
       <View onLayout={onLayout}>
         {Icon ? (
           <View className="mb-2 self-start">
-            <Sticker size={theme.size['8']} tone="paper" tilt={-4}>
-              {(stickerInk) => (
-                <Icon size={theme.iconSize.md} color={stickerInk} strokeWidth={2.5} />
-              )}
-            </Sticker>
+            <Icon size={theme.iconSize.md} color={mutedInk} strokeWidth={2.5} />
           </View>
         ) : null}
         <Text className={`mb-1 font-semibold ${align}`} style={{ color: ink, fontSize: labelSize }}>
@@ -82,11 +72,11 @@ export function PlatedStatTile({
           {value}
         </Text>
         {detail ? (
-          <Text className={`text-xs font-semibold ${align}`} style={{ color: palette.inkSoft }}>
+          <Text className={`text-xs font-semibold ${align}`} style={{ color: mutedInk }}>
             {detail}
           </Text>
         ) : null}
       </View>
-    </SkinSurface>
+    </SkinReadout>
   );
 }

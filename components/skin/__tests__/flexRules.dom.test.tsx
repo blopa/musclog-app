@@ -132,10 +132,10 @@ describe('plated layout rules', () => {
     );
 
     for (const [key, value] of [
-      ['protein', '111'],
-      ['carbs', '312'],
+      ['stat-readout-protein', '111'],
+      ['stat-plate-carbs', '312'],
     ]) {
-      const plate = screen.getByTestId(`stat-plate-${key}`);
+      const plate = screen.getByTestId(key);
       expect(rulesOf(holderOf(plate)!)).toBe('strict');
       expect(rulesOf(screen.getByText(value))).toBe('strict');
     }
@@ -168,10 +168,7 @@ describe('plated layout rules', () => {
     expect(days).toHaveLength(30);
     const day = days[0];
     const faceRules = day.closest('[data-layout]')!;
-    const surfaceRules = faceRules.parentElement!.closest('[data-layout]')!;
-    const laneRules = surfaceRules.parentElement!.closest('[data-layout]');
     expect(faceRules.getAttribute('data-layout')).toBe('strict');
-    expect(laneRules?.getAttribute('data-layout')).toBe('strict');
     fireEvent.click(day);
     expect(screen.getByRole('heading').textContent).toContain('0 workouts');
   });

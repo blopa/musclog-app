@@ -175,7 +175,7 @@ describe('CurrentGoalsCard skin', () => {
     ).toBe(false);
   });
 
-  it('renders PlatedStatTile, info SkinBox icon ink, and displayFont metrics on retro', () => {
+  it('renders inset macro readouts and preserves the retro info icons and display font', () => {
     mockedTheme.mockReturnValue(retro);
     const { container } = render(<CurrentGoalsCard goal={goal} />);
     const tones = retro.skin.tones!;
@@ -183,9 +183,19 @@ describe('CurrentGoalsCard skin', () => {
     const proteinLabel = screen.getByText(/currentGoalsCard\.protein/);
     const carbsLabel = screen.getByText(/currentGoalsCard\.carbs/);
     const fatsLabel = screen.getByText(/currentGoalsCard\.fats/);
-    expect(proteinLabel.style.color).toBe(cssColor(tones[MACRO_TONES.protein].ink));
-    expect(carbsLabel.style.color).toBe(cssColor(tones[MACRO_TONES.carbs].ink));
-    expect(fatsLabel.style.color).toBe(cssColor(tones[MACRO_TONES.fat].ink));
+    for (const [label, macro] of [
+      [proteinLabel, 'protein'],
+      [carbsLabel, 'carbs'],
+      [fatsLabel, 'fat'],
+    ] as const) {
+      expect(label.style.color).toBe(cssColor(retro.colors.text.primary));
+      const readout = label.closest<HTMLElement>('[style*="border-top-color"]');
+      expect(cssColor(readout?.style.borderTopColor ?? '')).toBe(
+        cssColor(tones[MACRO_TONES[macro]].fill)
+      );
+      expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+      expect(label.closest('[role="button"]')).toBeNull();
+    }
 
     expect(screen.getByText('180currentGoalsCard.g').style.fontStyle).toBe('italic');
     expect(screen.getByText('200currentGoalsCard.g').style.fontStyle).toBe('italic');

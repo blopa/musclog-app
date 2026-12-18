@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Slider } from '@/components/theme/Slider';
 import { useTheme } from '@/hooks/useTheme';
 import { isCrampedLayout } from '@/utils/crampedLayout';
@@ -53,15 +52,9 @@ export function MoodSelectorCard({
             </Text>
           </View>
           {platedSkin ? (
-            <SkinSurface tone="yellow" plate="sm" radius={4} faceClassName="px-2 py-0.5">
-              <Text
-                className="text-xs font-semibold"
-                numberOfLines={1}
-                style={{ color: platedSkin.tones.yellow.ink }}
-              >
-                {selectionLabel}
-              </Text>
-            </SkinSurface>
+            <Text className="text-xs font-semibold text-text-secondary" numberOfLines={1}>
+              {selectionLabel}
+            </Text>
           ) : (
             <View
               className="flex-shrink-0 rounded-tag px-2 py-0.5"
