@@ -153,7 +153,34 @@ describe('release-android-apk workflow', () => {
   });
 
   describe('publishing the release', () => {
-    const publish = (apiResponse: string, tagExists = 'true', taggedSha = '') => {
+    const version = '2.18.10';
+    let repo: string;
+    let builtSha: string;
+    let dispatchSha: string;
+
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+        cwd: repo,
+        env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' },
+        stdio: 'pipe',
+        encoding: 'utf8',
+      }).trim();
+
+    beforeEach(() => {
+      repo = path.join(sandbox, 'owner/repo.git');
+      fs.mkdirSync(repo, { recursive: true });
+      git('init', '-q');
+      git('commit', '-q', '--allow-empty', '-m', 'built');
+      builtSha = git('rev-parse', 'HEAD');
+      git('commit', '-q', '--allow-empty', '-m', 'dispatch');
+      dispatchSha = git('rev-parse', 'HEAD');
+    });
+
+    const publish = (
+      apiResponse = 'HTTP/2 404 Not Found',
+      tagExistedAtStart = 'true',
+      overrides: Record<string, string> = {}
+    ) => {
       const bin = path.join(sandbox, 'bin');
       fs.mkdirSync(bin, { recursive: true });
       fs.writeFileSync(
@@ -164,8 +191,7 @@ if [ "$1" = "api" ]; then
   if [ "$endpoint" = "--include" ]; then endpoint="$3"; fi
   case "$endpoint" in
     */releases/tags/*) printf '%s\\n' "$MOCK_GH_RESPONSE" ;;
-    */releases/generate-notes) printf 'Generated notes\\n' ;;
-    */git/matching-refs/tags/*) printf '%s' "$MOCK_TAGGED_SHA" ;;
+    */releases/generate-notes) printf '%s\\n' "$*" >> "$GH_CALLS"; printf 'Generated notes\\n' ;;
   esac
 elif [ "$1" = "release" ] && [ "$2" = "create" ]; then
   printf '%s\\n' "$*" >> "$GH_CALLS"
@@ -179,50 +205,99 @@ fi
       const result = runScript(script('Create the tag and the release'), sandbox, {
         APK: apk,
         BUILD_NUMBER: '1',
+        BUILT_SHA: builtSha,
         GH_CALLS: calls,
         GH_REPO: 'owner/repo',
         GH_TOKEN: 'test-token',
-        GITHUB_SHA: 'commit-sha',
+        GITHUB_SERVER_URL: sandbox,
+        GITHUB_SHA: dispatchSha,
         MOCK_GH_RESPONSE: apiResponse,
-        TAG_EXISTS: tagExists,
-        MOCK_TAGGED_SHA: taggedSha,
-        VERSION: '2.18.10',
+        TAG_EXISTED_AT_START: tagExistedAtStart,
+        VERSION: version,
         VERSION_CODE: '123',
         PATH: `${bin}:${process.env.PATH}`,
+        ...overrides,
       });
 
+      const commands = fs.existsSync(calls)
+        ? fs.readFileSync(calls, 'utf8').trim().split('\n')
+        : [];
       return {
         status: result.status,
-        calls: fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8') : '',
+        stdout: result.stdout,
+        notes: commands.find((command) => command.startsWith('api ')),
+        release: commands.find((command) => command.startsWith('release create ')),
       };
     };
 
-    it('creates a release for the existing tag when none exists', () => {
-      const result = publish('HTTP/2 404 Not Found');
+    it.each(['lightweight', 'annotated'])(
+      'verifies and reuses an existing %s tag without passing the newer dispatch commit',
+      (type) => {
+        if (type === 'annotated') {
+          git('tag', '-a', version, '-m', version, builtSha);
+        } else {
+          git('tag', version, builtSha);
+        }
 
-      expect(result.status).toBe(0);
-      expect(result.calls).toContain('release create 2.18.10 musclog-2.18.10-123.apk');
-    });
-
-    it.each(['', 'commit-sha'])(
-      'releases when the new tag is missing or on the built commit (%s)',
-      (taggedSha) => {
-        const result = publish('HTTP/2 404 Not Found', 'false', taggedSha);
+        const result = publish();
 
         expect(result.status).toBe(0);
-        expect(result.calls).toContain('release create 2.18.10');
+        expect(result.notes).toContain(`target_commitish=${builtSha}`);
+        expect(result.release).toContain(
+          'release create 2.18.10 musclog-2.18.10-123.apk --verify-tag'
+        );
+        expect(result.release).not.toContain('--target');
+        expect(result.release).not.toContain(dispatchSha);
       }
     );
 
-    it('refuses a tag that appeared on another commit during the build', () => {
-      const result = publish('HTTP/2 404 Not Found', 'false', 'other-sha');
+    it('targets the built commit only when the tag is new', () => {
+      git('tag', `${version}0`, dispatchSha);
+      const result = publish(undefined, 'false', { BUILT_SHA: dispatchSha });
+
+      expect(result.status).toBe(0);
+      expect(result.release).toContain(`--target ${dispatchSha}`);
+      expect(result.release).not.toContain('--verify-tag');
+    });
+
+    it('uses the existing tag path if a matching tag appeared during the build', () => {
+      git('tag', version, builtSha);
+      expect(publish(undefined, 'false').release).toContain('--verify-tag');
+    });
+
+    it.each(['true', 'false'])(
+      'refuses a tag that points at another commit (existed: %s)',
+      (existed) => {
+        git('tag', version, dispatchSha);
+        const result = publish(undefined, existed);
+
+        expect(result.status).not.toBe(0);
+        expect(result.stdout).toContain('Refusing to publish');
+        expect(result.release).toBeUndefined();
+      }
+    );
+
+    it('does not recreate a tag that disappeared', () => {
+      const result = publish();
 
       expect(result.status).not.toBe(0);
-      expect(result.calls).toBe('');
+      expect(result.stdout).toContain('Refusing to recreate');
+      expect(result.release).toBeUndefined();
+    });
+
+    it('fails closed on a tag lookup error', () => {
+      const result = publish(undefined, 'false', { GH_REPO: 'owner/missing' });
+
+      expect(result.status).not.toBe(0);
+      expect(result.stdout).toContain('Could not verify tag');
+      expect(result.release).toBeUndefined();
     });
 
     it('does not create a duplicate release if one appeared during the build', () => {
-      expect(publish('HTTP/2 200 OK')).toEqual({ status: 0, calls: '' });
+      const result = publish('HTTP/2 200 OK');
+
+      expect(result.status).toBe(0);
+      expect(result.release).toBeUndefined();
     });
   });
 
@@ -263,11 +338,9 @@ fi
     expect(workflow.match(/contents: write/g)).toHaveLength(1);
     expect(job('release')).toContain('contents: write');
     expect(job('release')).toContain('needs: [version, build]');
-    expect(job('release')).toContain('TAG_EXISTS: ${{ needs.version.outputs.tag_exists }}');
-    expect(script('Create the tag and the release')).toContain('if [ "$TAG_EXISTS" != "true" ]');
-    expect(job('release')).toMatch(
-      /gh release create "\$VERSION" "\$APK" \\\n\s+--target "\$GITHUB_SHA"/
-    );
+    expect(job('build')).toContain('built_sha: ${{ steps.checkout.outputs.commit }}');
+    expect(job('release')).toContain('BUILT_SHA: ${{ needs.build.outputs.built_sha }}');
+    expect(script('Create the tag and the release')).toContain('release_target=(--verify-tag)');
     expect(`${job('version')}${job('build')}`).not.toMatch(
       /git tag |git push|gh release create|git\/refs/
     );
