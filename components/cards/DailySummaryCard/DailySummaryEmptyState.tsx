@@ -18,7 +18,7 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetG
 
   return (
     <GenericCard variant="hero">
-      <View className="relative z-10 flex h-full flex-col gap-4 p-5">
+      <View className="gap-4 p-5">
         <View className="flex-row items-center justify-between">
           <Text
             className="font-medium"
@@ -31,7 +31,7 @@ export const DailySummaryEmptyState: FC<DailySummaryEmptyStateProps> = ({ onSetG
           </Text>
         </View>
 
-        <View className="flex flex-1 flex-col items-center justify-center gap-4 py-1">
+        <View className="items-center gap-4 py-1">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: theme.colors.colorfulCard.inkSecondary }}
