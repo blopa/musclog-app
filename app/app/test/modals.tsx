@@ -90,6 +90,7 @@ import { SelectModal } from '@/components/modals/SelectModal';
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
+import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
@@ -385,6 +386,7 @@ export default function ModalsTestScreen() {
 
   const [isScannedFoodDetailsVisible, setIsScannedFoodDetailsVisible] = useState(false);
 
+  const [isThemePickerVisible, setIsThemePickerVisible] = useState(false);
   const [isVisualSettingsVisible, setIsVisualSettingsVisible] = useState(false);
 
   const [isAddExerciseToSessionVisible, setIsAddExerciseToSessionVisible] = useState(false);
@@ -1876,6 +1878,14 @@ export default function ModalsTestScreen() {
               width="full"
               onPress={() => setIsVisualSettingsVisible(true)}
             />
+            <View className="mt-2">
+              <Button
+                label="Open Theme Picker"
+                variant="accent"
+                width="full"
+                onPress={() => setIsThemePickerVisible(true)}
+              />
+            </View>
           </View>
 
           <View className="mb-6">
@@ -2728,6 +2738,14 @@ export default function ModalsTestScreen() {
         barcode="3017620425035"
         onAddFood={(food) => console.log('Food added from scan:', food)}
       />
+
+      {isThemePickerVisible ? (
+        <ThemePickerModal
+          initial={{ preference: 'kinetic-retro', plated: null, background: null }}
+          onClose={() => setIsThemePickerVisible(false)}
+          onApply={() => Promise.resolve()}
+        />
+      ) : null}
 
       <VisualSettingsModal
         visible={isVisualSettingsVisible}

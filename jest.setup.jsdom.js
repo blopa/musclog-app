@@ -34,7 +34,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-// Sheets use a native gesture recognizer; jsdom tests exercise the rendered rows, not
+// Sheets and the theme picker use a native gesture recognizer; jsdom tests exercise rendered UI, not
 // gesture recognition. Keep the module out of Jest's CommonJS runtime, just like worklets.
 jest.mock('react-native-gesture-handler', () => {
   const { ScrollView, View } = require('react-native');
@@ -43,12 +43,14 @@ jest.mock('react-native-gesture-handler', () => {
     for (const method of [
       'enabled',
       'maxPointers',
+      'activeOffsetX',
       'activeOffsetY',
       'failOffsetY',
       'failOffsetX',
       'onUpdate',
       'onEnd',
       'onFinalize',
+      'runOnJS',
     ]) {
       gesture[method] = () => gesture;
     }

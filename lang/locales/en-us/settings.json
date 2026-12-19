@@ -765,6 +765,23 @@
       "sectionSubtitle": "Choose how Musclog looks. System follows your device setting.",
       "popupTitle": "Appearance",
       "popupSubtitle": "Select a theme",
+      "picker": {
+        "title": "Choose a theme",
+        "subtitle": "Preview a look before applying it.",
+        "demoLabel": "Sample preview",
+        "previous": "Previous theme",
+        "next": "Next theme",
+        "position": "{{current}} of {{total}}",
+        "browse": "Browse all themes",
+        "hideGallery": "Hide all themes",
+        "apply": "Use {{theme}}",
+        "sampleToday": "Today",
+        "sampleNutrition": "Nutrition",
+        "sampleProgress": "62% of goal",
+        "sampleEnergy": "1,640 / 2,650 kcal",
+        "sampleWorkout": "Start workout",
+        "applyError": "Could not save your appearance. Try again."
+      },
       "options": {
         "system": {
           "label": "System",

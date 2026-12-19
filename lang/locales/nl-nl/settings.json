@@ -769,6 +769,23 @@
       "sectionSubtitle": "Kies hoe Musclog eruitziet. 'Systeem' volgt de instelling van je apparaat.",
       "popupTitle": "Weergave",
       "popupSubtitle": "Kies een thema",
+      "picker": {
+        "title": "Kies een thema",
+        "subtitle": "Bekijk hoe het thema eruitziet voordat je het toepast.",
+        "demoLabel": "Voorbeeldweergave",
+        "previous": "Vorig thema",
+        "next": "Volgend thema",
+        "position": "{{current}} van {{total}}",
+        "browse": "Bekijk alle thema’s",
+        "hideGallery": "Verberg alle thema’s",
+        "apply": "Gebruik {{theme}}",
+        "sampleToday": "Vandaag",
+        "sampleNutrition": "Voeding",
+        "sampleProgress": "62% van je doel",
+        "sampleEnergy": "1.640 / 2.650 kcal",
+        "sampleWorkout": "Start workout",
+        "applyError": "Je weergave kon niet worden opgeslagen. Probeer het opnieuw."
+      },
       "options": {
         "system": {
           "label": "Systeem",

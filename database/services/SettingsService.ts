@@ -218,6 +218,19 @@ export class SettingsService {
     });
   }
 
+  static setAppearance(
+    theme: ThemeOption,
+    plated: boolean | null,
+    background: boolean | null
+  ): Promise<void> {
+    const { themePlated, themeBackground } = SETTINGS;
+    return SettingsService.setSettingValues([
+      { type: THEME_SETTING_TYPE, value: theme },
+      { type: themePlated.type, value: themePlated.serialize(plated) },
+      { type: themeBackground.type, value: themeBackground.serialize(background) },
+    ]);
+  }
+
   static async setConnectHealthData(value: boolean) {
     await SettingsService.setBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, value);
   }

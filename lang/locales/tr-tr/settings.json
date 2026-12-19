@@ -769,6 +769,23 @@
       "sectionSubtitle": "Musclog'un nasıl görüneceğini seç. Sistem, cihazının ayarını takip eder.",
       "popupTitle": "Görünüm",
       "popupSubtitle": "Bir tema seç",
+      "picker": {
+        "title": "Bir tema seç",
+        "subtitle": "Temayı uygulamadan önce nasıl göründüğüne bak.",
+        "demoLabel": "Örnek önizleme",
+        "previous": "Önceki tema",
+        "next": "Sonraki tema",
+        "position": "{{current}} / {{total}}",
+        "browse": "Tüm temaları gör",
+        "hideGallery": "Tüm temaları gizle",
+        "apply": "{{theme}} temasını kullan",
+        "sampleToday": "Bugün",
+        "sampleNutrition": "Beslenme",
+        "sampleProgress": "Hedefin %62’si",
+        "sampleEnergy": "1.640 / 2.650 kcal",
+        "sampleWorkout": "Antrenmanı başlat",
+        "applyError": "Görünüm kaydedilemedi. Tekrar dene."
+      },
       "options": {
         "system": {
           "label": "Sistem",
