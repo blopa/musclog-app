@@ -305,6 +305,36 @@ describe('SettingsService', () => {
       expect(await SettingsService.getThemePreference()).toBe('kinetic-volt');
     });
 
+    it.each([
+      { plated: true, background: false, storedPlated: 'true', storedBackground: 'false' },
+      { plated: false, background: true, storedPlated: 'false', storedBackground: 'true' },
+      { plated: null, background: null, storedPlated: '', storedBackground: '' },
+    ])(
+      'commits the theme, plated=$plated and background=$background together',
+      async ({ plated, background, storedPlated, storedBackground }) => {
+        const rows = installSettingsTable([
+          { type: THEME_SETTING_TYPE, value: 'system', updatedAt: 1 },
+          { type: SETTINGS.themePlated.type, value: 'true', updatedAt: 1 },
+        ]);
+
+        await SettingsService.setAppearance('kinetic-retro', plated, background);
+
+        expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+        expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+        expect(mockDatabase.batch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: THEME_SETTING_TYPE, value: 'kinetic-retro' }),
+          expect.objectContaining({ type: SETTINGS.themePlated.type, value: storedPlated }),
+          expect.objectContaining({ type: SETTINGS.themeBackground.type, value: storedBackground })
+        );
+        expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
+        expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual([storedPlated]);
+        expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([storedBackground]);
+        expect(await SettingsService.getThemePreference()).toBe('kinetic-retro');
+        expect(await SettingsService.get(SETTINGS.themePlated)).toBe(plated);
+        expect(await SettingsService.get(SETTINGS.themeBackground)).toBe(background);
+      }
+    );
+
     it('queries inside database.write so concurrent setTheme calls do not create duplicate rows', async () => {
       const rows = installSettingsTable();
       let queue = Promise.resolve();

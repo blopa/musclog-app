@@ -769,6 +769,23 @@
       "sectionSubtitle": "Выберите, как выглядит Musclog. «Системная» следует настройке устройства.",
       "popupTitle": "Оформление",
       "popupSubtitle": "Выберите тему",
+      "picker": {
+        "title": "Выберите тему",
+        "subtitle": "Посмотрите, как выглядит тема, прежде чем применить её.",
+        "demoLabel": "Пример оформления",
+        "previous": "Предыдущая тема",
+        "next": "Следующая тема",
+        "position": "{{current}} из {{total}}",
+        "browse": "Посмотреть все темы",
+        "hideGallery": "Скрыть список тем",
+        "apply": "Применить: {{theme}}",
+        "sampleToday": "Сегодня",
+        "sampleNutrition": "Питание",
+        "sampleProgress": "62 % от цели",
+        "sampleEnergy": "1 640 / 2 650 ккал",
+        "sampleWorkout": "Начать тренировку",
+        "applyError": "Не удалось сохранить оформление. Попробуйте ещё раз."
+      },
       "options": {
         "system": {
           "label": "Системная",

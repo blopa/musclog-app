@@ -53,7 +53,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Sub-features
 
 - Group "You": Profile and units (`BasicSettingsModal`).
-- Group "App": Appearance and home (`VisualSettingsModal`, including "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
+- Group "App": Appearance and home (`VisualSettingsModal`, including the full-screen live theme picker, "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
 - Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).

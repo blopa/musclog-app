@@ -769,6 +769,23 @@
       "sectionSubtitle": "Choisis l'apparence de Musclog. Système suit le réglage de ton appareil.",
       "popupTitle": "Apparence",
       "popupSubtitle": "Sélectionne un thème",
+      "picker": {
+        "title": "Choisis un thème",
+        "subtitle": "Regarde à quoi ressemble le thème avant de l’appliquer.",
+        "demoLabel": "Exemple d’aperçu",
+        "previous": "Thème précédent",
+        "next": "Thème suivant",
+        "position": "{{current}} sur {{total}}",
+        "browse": "Voir tous les thèmes",
+        "hideGallery": "Masquer tous les thèmes",
+        "apply": "Utiliser {{theme}}",
+        "sampleToday": "Aujourd’hui",
+        "sampleNutrition": "Nutrition",
+        "sampleProgress": "62 % de l’objectif",
+        "sampleEnergy": "1 640 / 2 650 kcal",
+        "sampleWorkout": "Démarrer l’entraînement",
+        "applyError": "Impossible d’enregistrer l’apparence. Réessaie."
+      },
       "options": {
         "system": {
           "label": "Système",

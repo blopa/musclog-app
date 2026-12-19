@@ -192,13 +192,20 @@ export function ThemeProvider({
 export function ThemeScope({
   children,
   themeId,
+  isPlated,
+  hasBackground,
   fill = true,
 }: {
   children: ReactNode;
   themeId: ThemeId;
+  isPlated?: boolean;
+  hasBackground?: boolean;
   fill?: boolean;
 }) {
-  const value = useMemo(() => valueForTheme(themeId, themeId), [themeId]);
+  const value = useMemo(
+    () => valueForTheme(themeId, themeId, isPlated, hasBackground),
+    [themeId, isPlated, hasBackground]
+  );
   return (
     <ThemeContext.Provider value={value}>
       <View style={[fill && { flex: 1 }, THEME_VARIABLES[themeId]]}>{children}</View>
