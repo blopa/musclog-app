@@ -62,7 +62,7 @@ export function HomeRecentFoods({
                 </View>
               </View>
             </View>
-            <SkeletonLoader width={theme.size['12']} height={theme.size['4']} />
+            <SkeletonLoader width={theme.size['5']} height={theme.size['5']} />
           </SkinBox>
         ))}
       </View>

@@ -6,12 +6,15 @@ export function themePrepainter(
   fallbackIds: { dark: string; light: string },
   skins: Record<string, string>,
   backgrounds: Record<string, boolean>,
-  fontPreloads: Record<string, string[]>
+  fontPreloads: Record<string, string[]>,
+  firstVisit: ThemeMirror
 ) {
-  let mirrored: ThemeMirror | null = null;
+  let mirrored: ThemeMirror | null = firstVisit;
   try {
     const raw = localStorage.getItem(storageKey);
-    mirrored = raw ? (JSON.parse(raw) as ThemeMirror) : null;
+    if (raw) {
+      mirrored = JSON.parse(raw) as ThemeMirror;
+    }
   } catch {}
 
   try {

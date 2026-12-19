@@ -171,15 +171,15 @@ export class SettingsService {
     );
   }
 
-  static async setInitialTheme(theme: ThemeOption): Promise<void> {
-    await database.write(async () => {
+  static async setInitialTheme(theme: ThemeOption): Promise<boolean> {
+    return database.write(async () => {
       const settings = database.get<Setting>('settings');
       const stored = await settings
         .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
         .fetchCount();
 
       if (stored > 0) {
-        return;
+        return false;
       }
 
       const now = Date.now();
@@ -189,6 +189,8 @@ export class SettingsService {
         setting.createdAt = now;
         setting.updatedAt = now;
       });
+
+      return true;
     });
   }
 

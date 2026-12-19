@@ -33,7 +33,7 @@ import {
 import { MuscleService } from '@/database/services/MuscleService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { AVAILABLE_LANGUAGES, EN_US } from '@/lang/lang';
-import { persistInstallTheme } from '@/services/installTheme';
+import { persistInstallTheme, persistNewInstallLook } from '@/services/installTheme';
 import { getEncryptionKey } from '@/utils/encryption';
 import { foundationFoodDensity } from '@/utils/foodDensity';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
@@ -382,8 +382,11 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
 
     await AsyncStorage.setItem(CONFETTI_INTERACTIONS_KEY, JSON.stringify(ALL_CONFETTI_ACTIVITIES));
 
-    await seedDatabaseContents(new MigrationService(), onProgress);
+    const migration = await seedDatabaseContents(new MigrationService(), onProgress);
     await persistInstallTheme();
+    if (!migration) {
+      await persistNewInstallLook();
+    }
 
     await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
     console.log('Production data seeding completed successfully');

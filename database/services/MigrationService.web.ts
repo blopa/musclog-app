@@ -12,8 +12,7 @@ export class MigrationService {
   }
 
   async checkOldDatabaseExists(): Promise<boolean> {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return true;
+    return false;
   }
 
   async getOldDatabaseTables(): Promise<string[]> {

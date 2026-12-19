@@ -8,7 +8,8 @@ like `theme.shape.js`); `isPlated` and `hasBackground` are independent user togg
 exposed in Appearance settings above the theme picker and in the website theme popover) rather than theme JSON flags.
 When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
 `true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
-other seven themes, including Scope). `skinIdOf(themeId, isPlated)` picks `'flat'` when `!isPlated`, `'memphis'` when
+other seven themes, including Scope). A new install stores `NEW_INSTALL_LOOK` (Scope with both toggles on) over those
+per-theme defaults, and the website shows it to a visitor with nothing stored. `skinIdOf(themeId, isPlated)` picks `'flat'` when `!isPlated`, `'memphis'` when
 `skinPalette === 'memphis'`, and `'plated'` when `skinPalette === 'theme'`. `resolveTheme(themeId, { isPlated, hasBackground })`
 in `theme.ts` caches the four `(isPlated, hasBackground)` combinations per theme (returning `THEMES[themeId]` when matching
 the defaults) and resolves the skin via `resolveSkin` (`utils/skin.ts`) into `useTheme().skin`. Both plated skins share the same

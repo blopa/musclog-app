@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
+import { NEW_INSTALL_LOOK } from '@/theme.registry';
 import { darkColors, lightColors, themeColorSetsById } from '@/theme.tokens';
 import {
   getServerSettingsMirror,
@@ -11,7 +12,9 @@ import { getThemeMirror } from '@/utils/themeMirror';
 import { resolveThemeId } from '@/utils/themeSelection';
 
 const MIRRORED_COLORS =
-  Platform.OS === 'web' ? themeColorSetsById[getThemeMirror()?.themeId ?? ''] : undefined;
+  Platform.OS === 'web'
+    ? themeColorSetsById[getThemeMirror()?.themeId ?? NEW_INSTALL_LOOK.themeId]
+    : undefined;
 
 export function useBootColors(): typeof darkColors {
   const systemScheme = useColorScheme();

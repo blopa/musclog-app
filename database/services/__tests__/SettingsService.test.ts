@@ -189,7 +189,7 @@ describe('SettingsService', () => {
     it('stores the theme an install chose when none is stored', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setInitialTheme('kinetic-retro');
+      await expect(SettingsService.setInitialTheme('kinetic-retro')).resolves.toBe(true);
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
     });
@@ -197,7 +197,7 @@ describe('SettingsService', () => {
     it('never overrides a stored theme', async () => {
       const rows = installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'kinetic-light' }]);
 
-      await SettingsService.setInitialTheme('kinetic-retro');
+      await expect(SettingsService.setInitialTheme('kinetic-retro')).resolves.toBe(false);
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-light']);
     });

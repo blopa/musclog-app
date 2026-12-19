@@ -7,7 +7,8 @@ describes how to use them.
 
 ## Theme status
 
-Nine named palettes ship. Six are dark: Kinetic Depth (emerald, the default), Kinetic Shock
+Nine named palettes ship. New installs and first website visits start on Scope with the plated skin and
+background pattern. Six are dark: Kinetic Depth (emerald, what System means on a dark device), Kinetic Shock
 (pink), Kinetic Volt (electric yellow), Kinetic Varia (orange), Scope (`kinetic-scope`, lime) and
 Retro Dark (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
 described in [Skins](DESIGN_SKINS.md)). Three are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and

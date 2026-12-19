@@ -20,6 +20,7 @@ import type { SkinId } from '@/utils/skin';
 import {
   getServerThemeMirror,
   getThemeMirror,
+  NEW_VISITOR_MIRROR,
   recordResolvedTheme,
   subscribeToThemeMirror,
 } from '@/utils/themeMirror';
@@ -88,7 +89,12 @@ export function ThemeProvider({
     themePlated: storedPlated = null,
     themeBackground: storedBackground = null,
   } = useSettings();
-  const mirror = useSyncExternalStore(subscribeToThemeMirror, getThemeMirror, getServerThemeMirror);
+  const storedMirror = useSyncExternalStore(
+    subscribeToThemeMirror,
+    getThemeMirror,
+    getServerThemeMirror
+  );
+  const mirror = storedMirror ?? (preferMirror && isLoading ? NEW_VISITOR_MIRROR : null);
   const systemColorScheme = useColorScheme();
   const hydrated = useIsHydrated();
 
@@ -113,7 +119,7 @@ export function ThemeProvider({
   );
 
   useEffect(() => {
-    if (isLoading && !mirror) {
+    if (isLoading && !storedMirror) {
       return;
     }
 
@@ -126,7 +132,7 @@ export function ThemeProvider({
     );
   }, [
     isLoading,
-    mirror,
+    storedMirror,
     skinId,
     themeBackgroundPreference,
     themeId,

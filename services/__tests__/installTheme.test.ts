@@ -1,4 +1,5 @@
 import { INSTALL_THEME_KEY } from '@/constants/misc';
+import { SETTINGS } from '@/constants/settingDefinitions';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
@@ -6,13 +7,17 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { setInitialTheme: jest.fn(async () => undefined) },
+  SettingsService: {
+    setInitialTheme: jest.fn(async () => true),
+    set: jest.fn(async () => undefined),
+  },
 }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const RETRO = 'utm_source=musclog&utm_medium=experiment&utm_campaign=retro_theme&utm_content=retro';
 const ORGANIC = 'utm_source=google-play&utm_medium=organic';
+const NEW_INSTALL = { theme: 'kinetic-scope', themePlated: true, themeBackground: true };
 
 function launch({
   referrer = RETRO,
@@ -59,7 +64,7 @@ describe('install theme', () => {
 
       await service.resolveInstallTheme();
 
-      expect(service.getInstallTheme()).toBe(expectedTheme);
+      expect(service.getInstallLook()).toEqual({ theme: expectedTheme });
       expect(storage.setItem).toHaveBeenCalledWith(INSTALL_THEME_KEY, expectedTheme);
 
       await service.persistInstallTheme();
@@ -73,21 +78,21 @@ describe('install theme', () => {
 
     await service.resolveInstallTheme();
 
-    expect(service.getInstallTheme()).toBeNull();
+    expect(service.getInstallLook()).toEqual(NEW_INSTALL);
     expect(storage.setItem).toHaveBeenCalledWith(INSTALL_THEME_KEY, 'none');
   });
 
   it.each([
-    ['kinetic-retro', 'kinetic-retro'],
-    ['kinetic-retro-light', 'kinetic-retro-light'],
-    ['none', null],
-    ['a-removed-theme', null],
-  ])('keeps the stored decision %s without reading the referrer again', async (stored, theme) => {
+    ['kinetic-retro', { theme: 'kinetic-retro' }],
+    ['kinetic-retro-light', { theme: 'kinetic-retro-light' }],
+    ['none', NEW_INSTALL],
+    ['a-removed-theme', NEW_INSTALL],
+  ])('keeps the stored decision %s without reading the referrer again', async (stored, look) => {
     const { service, storage, application } = launch({ stored });
 
     await service.resolveInstallTheme();
 
-    expect(service.getInstallTheme()).toBe(theme);
+    expect(service.getInstallLook()).toEqual(look);
     expect(application.getInstallReferrerAsync).not.toHaveBeenCalled();
     expect(storage.setItem).not.toHaveBeenCalled();
   });
@@ -98,7 +103,7 @@ describe('install theme', () => {
 
     await service.resolveInstallTheme();
 
-    expect(service.getInstallTheme()).toBeNull();
+    expect(service.getInstallLook()).toEqual(NEW_INSTALL);
     expect(storage.setItem).not.toHaveBeenCalled();
     expect(handleError).not.toHaveBeenCalled();
   });
@@ -112,18 +117,56 @@ describe('install theme', () => {
     await jest.advanceTimersByTimeAsync(3000);
     await resolved;
 
-    expect(service.getInstallTheme()).toBeNull();
+    expect(service.getInstallLook()).toEqual(NEW_INSTALL);
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  it('does nothing outside Android', async () => {
+  it('reads no referrer outside Android', async () => {
     const { service, storage, application } = launch({ platform: 'ios' });
 
     await service.resolveInstallTheme();
 
     expect(storage.getItem).not.toHaveBeenCalled();
     expect(application.getInstallReferrerAsync).not.toHaveBeenCalled();
-    expect(service.getInstallTheme()).toBeNull();
+    expect(service.getInstallLook()).toEqual(NEW_INSTALL);
+  });
+
+  it('gives no first-frame look when setup is not awaited', () => {
+    const { service } = launch();
+
+    expect(service.getInstallLook()).toEqual({});
+  });
+
+  it('starts a new install on Scope with plates and background', async () => {
+    const { service, settings } = launch({ referrer: ORGANIC });
+
+    await service.persistNewInstallLook();
+
+    expect(settings.setInitialTheme).toHaveBeenCalledWith('kinetic-scope');
+    expect(settings.set.mock.calls).toEqual([
+      [expect.objectContaining({ type: SETTINGS.themePlated.type }), true],
+      [expect.objectContaining({ type: SETTINGS.themeBackground.type }), true],
+    ]);
+  });
+
+  it('leaves plates and background alone when a theme is already stored', async () => {
+    const { service, settings } = launch();
+    settings.setInitialTheme.mockResolvedValue(false);
+
+    await service.persistNewInstallLook();
+
+    expect(settings.set).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed new-install write without throwing', async () => {
+    const failure = new Error('database closed');
+    const { service, settings, handleError } = launch();
+    settings.setInitialTheme.mockRejectedValue(failure);
+
+    await expect(service.persistNewInstallLook()).resolves.toBeUndefined();
+    expect(handleError).toHaveBeenCalledWith(failure, 'installTheme.persistNewInstallLook', {
+      showSnackbar: false,
+    });
   });
 
   it('writes nothing for an ordinary install', async () => {

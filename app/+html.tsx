@@ -19,7 +19,7 @@ import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
 import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { darkColors, themeCssVariables } from '@/theme.tokens';
-import { THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
+import { NEW_VISITOR_MIRROR, THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
 import { webDisplayFontCss, webDisplayFontPreloads } from '@/utils/webDisplayFont';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
@@ -88,7 +88,9 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
   light: DEFAULT_THEME_BY_MODE.light,
 })}, ${JSON.stringify(Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)])))}, ${JSON.stringify(
   siteBackgroundDefaults()
-)}, ${JSON.stringify(webDisplayFontPreloads(process.env.EXPO_BASE_URL))});`;
+)}, ${JSON.stringify(webDisplayFontPreloads(process.env.EXPO_BASE_URL))}, ${JSON.stringify(
+  NEW_VISITOR_MIRROR
+)});`;
 
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 const RETRO_SKIN_CSS = retroSkinCss();

@@ -4,7 +4,11 @@
 
 import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
-import { THEME_MIRROR_STORAGE_KEY, type ThemeMirror } from '@/utils/themeMirror';
+import {
+  NEW_VISITOR_MIRROR,
+  THEME_MIRROR_STORAGE_KEY,
+  type ThemeMirror,
+} from '@/utils/themeMirror';
 import { siteBackgroundDefaults } from '@/components/website/siteBackground';
 import { themePrepainter } from '@/utils/themePrepaint';
 
@@ -27,7 +31,8 @@ function prepaint() {
     fallbackIds,
     skins,
     backgrounds,
-    fontPreloads
+    fontPreloads,
+    NEW_VISITOR_MIRROR
   );
 }
 
@@ -111,15 +116,17 @@ describe('themePrepainter', () => {
     }
   );
 
-  it('follows the OS scheme for a first visit', () => {
+  it('paints the new-install look on a first visit, whatever the OS scheme', () => {
     prefersLight = true;
 
     prepaint();
 
     expect(painted()).toEqual({
-      background: fallbacks.light['--c-bg-primary'],
-      themeId: DEFAULT_THEME_BY_MODE.light,
+      background: themeCssVariables['kinetic-scope']['--c-bg-primary'],
+      themeId: 'kinetic-scope',
     });
+    expect(paintedSkin()).toBe('plated');
+    expect(paintedBackground()).toBe('on');
   });
 
   it('follows the OS scheme for a system preference, not the palette recorded under it', () => {
@@ -155,7 +162,7 @@ describe('themePrepainter', () => {
       getItem.mockRestore();
     }
 
-    expect(painted().background).toBe(fallbacks.dark['--c-bg-primary']);
+    expect(painted().themeId).toBe('kinetic-scope');
   });
 
   it('survives being serialized into a script, as app/+html.tsx inlines it', () => {
@@ -168,7 +175,7 @@ describe('themePrepainter', () => {
     new Function(
       `(${themePrepainter.toString()})(${JSON.stringify(THEME_MIRROR_STORAGE_KEY)}, ${JSON.stringify(
         fallbacks
-      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)}, ${JSON.stringify(backgrounds)}, ${JSON.stringify(fontPreloads)});`
+      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)}, ${JSON.stringify(backgrounds)}, ${JSON.stringify(fontPreloads)}, ${JSON.stringify(NEW_VISITOR_MIRROR)});`
     )();
 
     expect(painted().themeId).toBe('kinetic-shock');
