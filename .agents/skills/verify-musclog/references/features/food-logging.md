@@ -116,7 +116,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved.
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
 - `quick-actions`: the one-tap shortcuts on a meal (scan, search) in `FoodQuickActions`.
-- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the editor.
+- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the editor. Copying or moving a single entry from the diary also lets the person pick a new time.
 
 ## User navigation
 

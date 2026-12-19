@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CombineIntoMealModal } from '@/components/modals/CombineIntoMealModal';
@@ -6,14 +7,16 @@ import { IncreasePortionSheet } from '@/components/modals/IncreasePortionSheet';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
+import { KEEP_MEAL_TYPES } from '@/database/models/mealTypeTarget';
 import type { MealType } from '@/database/models/NutritionLog';
 import {
   NutritionService,
   scaleMealNutritionLogsToTotalGrams,
 } from '@/database/services/NutritionService';
+import { timeOfDayMsInTimezone } from '@/utils/calendarDate';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { getTimezoneAt, parseTimezoneOffsetMinutes } from '@/utils/timezone';
 
 import {
   DIARY_SCOPE_COPY,
@@ -22,6 +25,8 @@ import {
   type DiaryTransferMode,
 } from './diaryActions';
 
+type ConfirmTransfer = ComponentProps<typeof MoveCopyMealModal>['onConfirm'];
+
 type DiaryActionPanelsProps = {
   request: DiaryActionRequest | null;
   selectedDate: Date;
@@ -29,6 +34,13 @@ type DiaryActionPanelsProps = {
   onDone: () => void;
   refresh: () => Promise<unknown>;
 };
+
+function transferPickerTime(timestamp: number, timezone?: string): Date {
+  const offset =
+    timezone && parseTimezoneOffsetMinutes(timezone) !== null ? timezone : getTimezoneAt(timestamp);
+  // A local calendar date without a DST transition lets the picker represent any clock time.
+  return new Date(2000, 0, 15, 0, 0, 0, timeOfDayMsInTimezone(timestamp, offset));
+}
 
 export function DiaryActionPanels({
   request,
@@ -81,11 +93,11 @@ export function DiaryActionPanels({
   };
 
   const confirmTransfer =
-    (mode: DiaryTransferMode) =>
-    async (targetDate: Date, target: MealTypeTarget, splitPercentage?: number) => {
+    (mode: DiaryTransferMode): ConfirmTransfer =>
+    async ({ targetDate, targetMealType: target, splitPercentage, targetTime }) => {
       await attempt(`food.diary.${mode}`, t(DIARY_TRANSFER_ERROR_KEYS[mode]), () => {
         if (mode !== 'split') {
-          return NutritionService.transferNutritionLogs(logs, mode, targetDate, target);
+          return NutritionService.transferNutritionLogs(logs, mode, targetDate, target, targetTime);
         }
 
         if (target === KEEP_MEAL_TYPES || splitPercentage === undefined) {
@@ -130,6 +142,10 @@ export function DiaryActionPanels({
     case 'move':
     case 'split': {
       const { titleKey } = scopeCopy.transfer[panel];
+      const singleLog = panel !== 'split' && logs.length === 1 ? logs[0] : undefined;
+      const sourceTime = singleLog
+        ? transferPickerTime(singleLog.date, singleLog.timezone)
+        : undefined;
 
       return (
         <MoveCopyMealModal
@@ -141,6 +157,7 @@ export function DiaryActionPanels({
           title={titleKey ? t(titleKey, { count }) : undefined}
           sourceMealType={sourceMealType}
           sourceDate={selectedDate}
+          sourceTime={sourceTime}
         />
       );
     }
