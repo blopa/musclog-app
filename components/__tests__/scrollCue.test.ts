@@ -41,6 +41,7 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toContain('{...(showsScrollCue ? scrollHandlers : {})}');
     expect(modal).toContain('topAccessory={showsScrollCue ? FadeIndicator : null}');
     expect(modal).toContain('topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}');
+    expect(modal).toContain('topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}');
     expect(modal).toContain('const bodyRef = scrollViewRef ?? ownScrollRef');
     expect(read('components/modals/PremiumModal.tsx')).toContain(
       "scrollCue={isPaywall ? 'full' : 'subtle'}"
@@ -71,12 +72,13 @@ describe('the "more below" scroll cue', () => {
   it('ends above a floating footer where its gradient starts, not at its full height', () => {
     const {
       BOTTOM_BUTTON_TOP_FADE,
+      SCROLL_CUE_MAX_HEIGHT,
       scrollCueBottom,
     } = require('@/components/modals/footerClearance');
 
     expect(scrollCueBottom(0)).toBe(0);
     expect(scrollCueBottom(Number.NaN)).toBe(0);
-    expect(scrollCueBottom(150)).toBe(150 - BOTTOM_BUTTON_TOP_FADE);
+    expect(scrollCueBottom(150)).toBe(150 - SCROLL_CUE_MAX_HEIGHT);
     expect(scrollCueBottom(10)).toBe(0);
     expect(BOTTOM_BUTTON_TOP_FADE).toBe(24);
     expect(read('components/BottomButtonWrapper.tsx')).toContain('className="px-6 pb-6 pt-6"');
@@ -98,4 +100,11 @@ describe('the "more below" scroll cue', () => {
       /FadeIndicator && footer \? \([^<]*<Animated\.View[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
     );
   });
+});
+
+it('keeps the footer accessory inside its parent bounds on Android', () => {
+  const wrapper = read('components/BottomButtonWrapper.tsx');
+  expect(wrapper).toContain('height: Math.max(0, topAccessoryHeight - topAccessoryOverlap)');
+  expect(wrapper).toContain('top: 0');
+  expect(wrapper).not.toContain('top: topAccessoryOverlap - topAccessoryHeight');
 });

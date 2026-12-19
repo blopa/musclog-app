@@ -45,11 +45,16 @@ export function BottomButtonWrapper({
   return (
     <View
       className="absolute bottom-0 left-0 right-0"
+      pointerEvents="box-none"
       style={wrapperStyle}
       onLayout={
         onHeightChange ? (event) => onHeightChange(event.nativeEvent.layout.height) : undefined
       }
     >
+      <View
+        pointerEvents="none"
+        style={{ height: Math.max(0, topAccessoryHeight - topAccessoryOverlap) }}
+      />
       {effect === 'blur' ? (
         <BlurView intensity={60} tint="dark" className="w-full">
           {renderContent()}
@@ -75,7 +80,7 @@ export function BottomButtonWrapper({
             position: 'absolute',
             left: 0,
             right: 0,
-            top: topAccessoryOverlap - topAccessoryHeight,
+            top: 0,
             height: topAccessoryHeight,
           }}
         >

@@ -47,7 +47,7 @@ describe('useScrollFade', () => {
     });
 
     const indicator = result.current.FadeIndicator as any;
-    const gradientProps = indicator.props.children[0].props;
+    const gradientProps = indicator.props.children.props.children[0].props;
     expect(gradientProps.colors).toEqual(['rgba(26, 43, 60, 0)', SURFACE]);
   });
 
