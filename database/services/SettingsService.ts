@@ -171,49 +171,8 @@ export class SettingsService {
     );
   }
 
-  static async setInitialTheme(theme: ThemeOption): Promise<void> {
-    await database.write(async () => {
-      const settings = database.get<Setting>('settings');
-      const stored = await settings
-        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-        .fetchCount();
-
-      if (stored > 0) {
-        return;
-      }
-
-      const now = Date.now();
-      await settings.create((setting) => {
-        setting.type = THEME_SETTING_TYPE;
-        setting.value = theme;
-        setting.createdAt = now;
-        setting.updatedAt = now;
-      });
-    });
-  }
-
   static async setTheme(theme: ThemeOption) {
-    await database.write(async () => {
-      const now = Date.now();
-      const existingThemeSetting = await database
-        .get<Setting>('settings')
-        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (existingThemeSetting.length > 0) {
-        await existingThemeSetting[0].update((setting) => {
-          setting.value = theme;
-          setting.updatedAt = now;
-        });
-      } else {
-        await database.get<Setting>('settings').create((setting) => {
-          setting.type = THEME_SETTING_TYPE;
-          setting.value = theme;
-          setting.createdAt = now;
-          setting.updatedAt = now;
-        });
-      }
-    });
+    await SettingsService.setStringSetting(THEME_SETTING_TYPE, theme);
   }
 
   static async setConnectHealthData(value: boolean) {

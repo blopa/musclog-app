@@ -126,10 +126,17 @@ const DEFAULT_THEME_BY_MODE = Object.freeze({
   light: 'kinetic-light',
 });
 
+const NEW_INSTALL_LOOK = Object.freeze({
+  themeId: 'kinetic-scope',
+  isPlated: true,
+  hasBackground: true,
+});
+
 module.exports = {
   DEFAULT_THEME_BY_MODE,
   defaultBackgroundFor,
   defaultPlatedFor,
+  NEW_INSTALL_LOOK,
   skinIdOf,
   THEME_DEFINITIONS,
   THEME_IDS,

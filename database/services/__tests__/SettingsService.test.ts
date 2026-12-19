@@ -19,6 +19,7 @@ import {
   UNITS_SETTING_TYPE,
 } from '@/constants/settings';
 import { database } from '@/database/database-instance';
+import { setAppearance, setInitialAppearance } from '@/database/services/appearanceSettings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { syncCrashReporting } from '@/utils/crashReporting';
 import { decryptDatabaseValue } from '@/utils/encryption';
@@ -186,20 +187,55 @@ describe('SettingsService', () => {
   });
 
   describe('initial theme', () => {
-    it('stores the theme an install chose when none is stored', async () => {
-      const rows = installSettingsTable();
+    const defaults = { preference: 'kinetic-scope', plated: true, background: true } as const;
 
-      await SettingsService.setInitialTheme('kinetic-retro');
+    it('stores only the referrer theme and leaves style preferences alone', async () => {
+      const rows = installSettingsTable([{ type: SETTINGS.themePlated.type, value: 'false' }]);
+
+      await setInitialAppearance('kinetic-retro');
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
+      expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual(['false']);
+      expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([]);
     });
 
     it('never overrides a stored theme', async () => {
       const rows = installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'kinetic-light' }]);
 
-      await SettingsService.setInitialTheme('kinetic-retro');
+      await setInitialAppearance('kinetic-retro');
 
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-light']);
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+
+    it('treats an explicit System preference as an existing choice for all defaults', async () => {
+      const rows = installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'system' }]);
+
+      await setInitialAppearance(defaults);
+
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['system']);
+      expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual([]);
+      expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([]);
+    });
+
+    it('does not leave a partial appearance when the initial batch fails and can retry', async () => {
+      const rows = installSettingsTable();
+      mockDatabase.batch.mockRejectedValueOnce(new Error('database closed'));
+
+      await expect(setInitialAppearance(defaults)).rejects.toThrow('database closed');
+
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual([]);
+      expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual([]);
+      expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([]);
+
+      await setInitialAppearance(defaults);
+
+      expect(mockDatabase.write).toHaveBeenCalledTimes(2);
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(2);
+      expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-scope']);
+      expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual(['true']);
+      expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual(['true']);
     });
   });
 
@@ -304,6 +340,36 @@ describe('SettingsService', () => {
       expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-volt']);
       expect(await SettingsService.getThemePreference()).toBe('kinetic-volt');
     });
+
+    it.each([
+      { plated: true, background: false, storedPlated: 'true', storedBackground: 'false' },
+      { plated: false, background: true, storedPlated: 'false', storedBackground: 'true' },
+      { plated: null, background: null, storedPlated: '', storedBackground: '' },
+    ])(
+      'commits the theme, plated=$plated and background=$background together',
+      async ({ plated, background, storedPlated, storedBackground }) => {
+        const rows = installSettingsTable([
+          { type: THEME_SETTING_TYPE, value: 'system', updatedAt: 1 },
+          { type: SETTINGS.themePlated.type, value: 'true', updatedAt: 1 },
+        ]);
+
+        await setAppearance({ preference: 'kinetic-retro', plated, background });
+
+        expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+        expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+        expect(mockDatabase.batch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: THEME_SETTING_TYPE, value: 'kinetic-retro' }),
+          expect.objectContaining({ type: SETTINGS.themePlated.type, value: storedPlated }),
+          expect.objectContaining({ type: SETTINGS.themeBackground.type, value: storedBackground })
+        );
+        expect(valuesFor(rows, THEME_SETTING_TYPE)).toEqual(['kinetic-retro']);
+        expect(valuesFor(rows, SETTINGS.themePlated.type)).toEqual([storedPlated]);
+        expect(valuesFor(rows, SETTINGS.themeBackground.type)).toEqual([storedBackground]);
+        expect(await SettingsService.getThemePreference()).toBe('kinetic-retro');
+        expect(await SettingsService.get(SETTINGS.themePlated)).toBe(plated);
+        expect(await SettingsService.get(SETTINGS.themeBackground)).toBe(background);
+      }
+    );
 
     it('queries inside database.write so concurrent setTheme calls do not create duplicate rows', async () => {
       const rows = installSettingsTable();

@@ -238,6 +238,12 @@ class HealthKitBridgeService {
       ? await requestAuthorization({
           toRead: Array.from(toRead),
           toShare: Array.from(toShare),
+        }).catch((error: unknown) => {
+          throw new HealthConnectError(
+            HealthConnectErrorCode.PERMISSION_REQUEST_FAILED,
+            'Failed to request Apple Health permissions',
+            { originalError: error as Error, retryable: true }
+          );
         })
       : true;
 

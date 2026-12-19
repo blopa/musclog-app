@@ -157,6 +157,12 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
 }));
 jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: mockGenericCard }));
 
+function mockChevron() {
+  return <span data-testid="ingredient-chevron" />;
+}
+
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: mockChevron }));
+
 const nutrients = { calories: 200, protein: 10, carbs: 20, fat: 5, fiber: 2, alcohol: 0 };
 
 function makeLog(id: string) {
@@ -413,5 +419,23 @@ describe('MealGroupDetailsModal edit and scale', () => {
     );
 
     expect(screen.queryAllByLabelText('food.increasePortion.rowA11y')).toHaveLength(0);
+  });
+
+  it.each([
+    ['gives the arrow up to the +', false, 0],
+    ['ends a row without a + in an arrow', true, 2],
+  ])('%s', (_name, zeroWeight, arrows) => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries(zeroWeight) as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    expect(screen.queryAllByTestId('ingredient-chevron')).toHaveLength(arrows);
   });
 });

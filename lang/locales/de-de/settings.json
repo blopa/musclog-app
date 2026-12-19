@@ -769,6 +769,23 @@
       "sectionSubtitle": "Wähle, wie Musclog aussieht. „System“ folgt der Geräteeinstellung.",
       "popupTitle": "Erscheinungsbild",
       "popupSubtitle": "Wähle ein Design",
+      "picker": {
+        "title": "Wähle ein Design",
+        "subtitle": "Sieh dir ein Design an, bevor du es übernimmst.",
+        "demoLabel": "Beispielvorschau",
+        "previous": "Vorheriges Design",
+        "next": "Nächstes Design",
+        "position": "{{current}} von {{total}}",
+        "browse": "Alle Designs ansehen",
+        "hideGallery": "Alle Designs ausblenden",
+        "apply": "{{theme}} verwenden",
+        "sampleToday": "Heute",
+        "sampleNutrition": "Ernährung",
+        "sampleProgress": "62 % des Ziels",
+        "sampleEnergy": "1.640 / 2.650 kcal",
+        "sampleWorkout": "Training starten",
+        "applyError": "Das Erscheinungsbild konnte nicht gespeichert werden. Versuch es erneut."
+      },
       "options": {
         "system": {
           "label": "System",

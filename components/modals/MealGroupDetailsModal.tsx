@@ -1,9 +1,9 @@
 import {
+  ChevronRight,
   Droplet,
   EggFried,
   Flame,
   type LucideIcon,
-  Pencil,
   Plus,
   Scale,
   Wheat,
@@ -15,6 +15,7 @@ import { Pressable, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconButton } from '@/components/theme/IconButton';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -194,7 +195,7 @@ export function MealGroupDetailsModal({
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => setEditingEntry(entry)}
-                    className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-2' : 'pr-4'}`}
+                    className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
                     {isCramped ? null : (
@@ -227,7 +228,13 @@ export function MealGroupDetailsModal({
                       </Text>
                     </View>
 
-                    <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                    {canIncrease ? null : (
+                      <ChevronIndicator
+                        icon={ChevronRight}
+                        size={theme.iconSize.md}
+                        color={theme.colors.text.tertiary}
+                      />
+                    )}
                   </Pressable>
                   {canIncrease ? (
                     <View className="pr-3">

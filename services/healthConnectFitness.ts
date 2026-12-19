@@ -11,8 +11,13 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
+import {
+  type DailyStepsBucket,
+  type DailyStepsCounts,
+  saveDailySteps,
+} from '@/database/services/dailySteps';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
-import { localDayStartMs } from '@/utils/calendarDate';
+import { localDayStartMsFromIsoDateOnly } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
 import { healthConnectService, HealthConnectStatus } from './healthConnect';
@@ -271,101 +276,26 @@ export async function syncFitnessMetrics(
 export async function syncDailySteps(timeRange: {
   startTime: number;
   endTime: number;
-}): Promise<Pick<FitnessSyncCounts, 'totalRead' | 'written' | 'updated'>> {
-  const counts = { totalRead: 0, written: 0, updated: 0 };
-
+}): Promise<DailyStepsCounts> {
   const stepsTimeRangeFilter = {
     operator: 'between' as const,
     startTime: TimestampConverter.unixToIso(timeRange.startTime),
     endTime: TimestampConverter.unixToIso(timeRange.endTime),
   };
-  const STEPS_MAX_PAGES = 100;
-  const allHcRecords: RecordResult<'Steps'>[] = [];
-  let stepsPageToken: string | undefined;
-  let stepsPageCount = 0;
-  let stepsResult = await healthConnectService.readRecords('Steps', stepsTimeRangeFilter);
+  const days = await healthConnectService.aggregateRecordsByDay('Steps', stepsTimeRangeFilter);
 
-  do {
-    allHcRecords.push(...(stepsResult.records ?? []));
-    stepsPageToken = stepsResult.pageToken;
-    stepsPageCount++;
-    if (stepsPageToken && stepsPageCount < STEPS_MAX_PAGES) {
-      stepsResult = await healthConnectService.readRecords('Steps', stepsTimeRangeFilter, {
-        pageToken: stepsPageToken,
+  const buckets: DailyStepsBucket[] = [];
+  for (const { startTime, result } of days) {
+    if (result.COUNT_TOTAL > 0) {
+      // The bucket start is a local date-time with no zone, such as 2026-05-10T00:00.
+      buckets.push({
+        startTime: localDayStartMsFromIsoDateOnly(startTime.slice(0, 10)),
+        steps: result.COUNT_TOTAL,
       });
     }
-  } while (stepsPageToken && stepsPageCount < STEPS_MAX_PAGES);
-
-  const hcRecords = allHcRecords;
-  counts.totalRead = hcRecords.length;
-
-  const stepsByDay = new Map<number, number>();
-  for (const record of hcRecords) {
-    try {
-      const ts = TimestampConverter.isoToUnix(record.startTime);
-      const dayMs = localDayStartMs(new Date(ts));
-      stepsByDay.set(dayMs, (stepsByDay.get(dayMs) ?? 0) + (record.count ?? 0));
-    } catch {}
   }
 
-  if (stepsByDay.size === 0) {
-    return counts;
-  }
-
-  const existingMetrics = await database
-    .get<UserMetric>('user_metrics')
-    .query(
-      Q.where('type', MetricType.STEPS),
-      Q.where('deleted_at', Q.eq(null)),
-      Q.where('date', Q.gte(timeRange.startTime)),
-      Q.where('date', Q.lte(timeRange.endTime))
-    )
-    .fetch();
-
-  const existingByDay = new Map<number, UserMetric>();
-  for (const m of existingMetrics) {
-    existingByDay.set(m.date, m);
-  }
-
-  const now = Date.now();
-  const timezone = TimestampConverter.getTimezone();
-
-  await database.write(async () => {
-    for (const [dayMs, totalSteps] of stepsByDay.entries()) {
-      const transformed = HealthDataTransformer.transformSteps(totalSteps, dayMs);
-      const encrypted = await encryptUserMetricFields({
-        value: transformed.value,
-        unit: transformed.unit,
-        date: transformed.date,
-      });
-
-      const existing = existingByDay.get(dayMs);
-      if (!existing) {
-        await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = MetricType.STEPS as UserMetricType;
-          metric.valueRaw = encrypted.value;
-          metric.unitRaw = encrypted.unit;
-          metric.date = dayMs;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-        counts.written++;
-      } else {
-        const decrypted = await existing.getDecrypted();
-        if (Math.abs(decrypted.value - totalSteps) > 0) {
-          await existing.update((m) => {
-            m.valueRaw = encrypted.value;
-            m.unitRaw = encrypted.unit;
-            m.updatedAt = now;
-          });
-          counts.updated++;
-        }
-      }
-    }
-  });
-
-  return counts;
+  return saveDailySteps(timeRange, buckets);
 }
 
 async function syncMetricTypeWithRetry(

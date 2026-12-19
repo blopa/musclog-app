@@ -39,6 +39,7 @@ type FullScreenModalProps = {
   children: ReactNode;
   scrollable?: boolean;
   showHeader?: boolean;
+  showBackgroundPattern?: boolean;
   closable?: boolean;
   scrollViewRef?: RefObject<KeyboardAwareScrollViewRef | null>;
   showConfetti?: boolean;
@@ -58,6 +59,7 @@ export function FullScreenModal({
   scrollable = true,
   footer,
   showHeader = true,
+  showBackgroundPattern = true,
   closable = true,
   scrollViewRef,
   showConfetti = false,
@@ -170,7 +172,7 @@ export function FullScreenModal({
           ) : null}
 
           <View className="flex-1" pointerEvents="box-none">
-            <MemphisBackground surface="modal" />
+            {showBackgroundPattern ? <MemphisBackground surface="modal" /> : null}
             {scrollable ? (
               <KeyboardAwareScrollView
                 ref={bodyRef}

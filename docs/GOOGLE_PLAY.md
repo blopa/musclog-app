@@ -185,7 +185,7 @@ The question: does the Retro look (theme, icon, screenshots, feature graphic) ge
 
 ### What runs
 
-A native Play store listing experiment, "Retro theme", submitted for review on 2026-12-14 (it starts once approved). It was chosen over the link split below because installs come mostly from organic Play traffic, which only a native experiment reaches. Its limit: the app cannot tell which page a person saw, so everyone opens in the default theme.
+A native Play store listing experiment, "Retro theme", submitted for review on 2026-12-14 (it starts once approved). It was chosen over the link split below because installs come mostly from organic Play traffic, which only a native experiment reaches. Its limit: the app cannot tell which page a person saw, so everyone opens in the default theme (since the release with `NEW_INSTALL_LOOK`, Scope with the plated style and background on).
 
 - Default store listing, graphics experiment on the default language (English, and every language without graphics of its own). One variant at 50%, unique user install clicks, 6% minimum detectable effect, 90% confidence, assets not labelled as AI.
 - The variant has the `retro/en-US` icon, feature graphic and screenshots, and no video. The control is the live listing, whose images are from an older build. Leave the live English graphics alone while it runs.

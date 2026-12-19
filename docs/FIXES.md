@@ -3,6 +3,20 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Steps were added up from raw health records (2026-12-19)
+
+**Symptom**: Sentry `Failed to read Steps from Health Connect (ARGUMENT_VALIDATION_ERROR)`, build
+2.21.6+414, one Samsung phone. The same code also added every raw step record together, so a phone
+and a watch that counted the same walk were both counted.
+
+**Fix**: the day totals come from the health store, which merges overlapping sources:
+`aggregateGroupByPeriod` on Health Connect and a `cumulativeSum` statistics collection on HealthKit.
+Do not go back to summing records. Days inside the sync lookback are rewritten with the new total;
+older days keep the old one.
+
+**Not proven**: the cause of the Sentry event. A stored record the Android client refuses to decode
+is a guess; the total query does not decode records, so it should avoid that case.
+
 ## The website's Retro font and patterned background appeared seconds after every page (2026-12-18)
 
 **Symptom:** on musclog.app with a Retro theme (or the background switched on), every page painted with
@@ -63,6 +77,18 @@ Five bugs surfaced while making quick onboarding health-first:
 **Cause**: exported web builds (`npm run build-android-web`, `npm run screenshots:build`, `npm run web:serve-build`, Playwright and `verify-musclog` runs) compile with `__DEV__` off, so `isProduction()` returns `true` and `sentry-init.ts` started Sentry with `enabled: true` and `environment: 'production'` whenever `.env` supplied `EXPO_PUBLIC_SENTRY_DSN`.
 
 **Fix**: `sentry-init.ts` now gates live production reporting (`isLiveProduction`) on `!isLocalWebHost()` (web loopback hosts `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`, `[::1]`, `0.0.0.0`, and `file:` origins) and `EXPO_PUBLIC_SCREENSHOT_MODE !== '1'`. Locally served exports and screenshot builds stay off unless `EXPO_PUBLIC_SENTRY_IN_DEV=1` is set, in which case they report under `environment: 'development'`. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
+
+## A release build on an iOS simulator reported an app hang (2026-12-19)
+
+**Symptom** (Sentry WORKOUT-NN): a 2 to 2.8 second app hang six seconds after launch,
+`environment: production`, on a simulator, with the main thread waiting in its run loop.
+
+**Cause**: a release build compiles with `__DEV__` off, so on a simulator it passed for live
+production. A simulator's timing says nothing about a phone, and no App Store build runs on one.
+
+**Fix**: `sentry-init.ts` leaves an iOS simulator out of `isLiveProduction`, which keeps both SDKs
+from starting unless `EXPO_PUBLIC_SENTRY_IN_DEV=1`. Android emulators still report, since people do
+run released builds on them. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
 
 ## Creating a custom food flooded the console with "Maximum update depth exceeded" (2026-12-15)
 
@@ -1251,6 +1277,16 @@ records pending, so the save goes through. It reports each time it clears someth
 `getLastCommitFailure()`, the last failed `commitPrepared` of the session and how long ago). When that event
 shows up, its `lastCommitFailure` is the lead to the real cause; remove the cleanup only once that is fixed.
 Pinned by `database/services/__tests__/WorkoutTemplateService.test.ts`.
+
+### The cause for template sets (December 2026)
+
+`prepareTemplateExerciseGraph` picked each old set by filtering and sorting the exercise's sets by
+`setOrder` again for every new set, while `prepareUpdate` had already written the new `setOrder` on the
+sets taken so far. Saving after an exercise moved later (reordered, or one added above it) sorted a
+rewritten set behind the others and prepared it a second time, so the save failed on every retry
+(`commitPrepared` restored the records, and the same edit hit the same path). The old sets are now sorted
+once per exercise, before any of them is prepared. `clearStalePending` could not help, since the set went
+pending inside the same pass.
 
 ## Nutrition kept disagreeing with Health Connect / Apple Health (November 2026)
 
@@ -2836,3 +2872,11 @@ vision-camera 4.7.3 resolves the camera's native view by tag in `CameraViewModul
 **Fix:** only the deepest host is snapshotted (`hostOnScreen`, `utils/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
 
 **Guard:** `utils/__tests__/themeTransition.test.ts` (deepest host only, newest on a tie) and `components/theme/__tests__/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
+
+## A refused speech language download was reported as a crash-level error (2.21.6)
+
+**Symptom:** Sentry WORKOUT-MM, `Failed to download offline model download with error: 5`, 42 events. **Cause:** Android's on-device recognizer refused `triggerModelDownload` (5 is `SpeechRecognizer.ERROR_CLIENT`; why that phone's recognizer refused is not known). The person already sees "could not be downloaded", and the app cannot change the answer. **Fix:** `triggerLanguageDownload` (`services/voiceRecognition.ts`) keeps the snackbar and does not send `error_<code>` rejections to Sentry; any other failure is still reported. Pinned by `hooks/__tests__/useHoldToTranscribe.test.ts`.
+
+## The Health onboarding screen crashed when Apple Health refused the request (2.21.9)
+
+**Symptom:** Sentry WORKOUT-NK, fatal `TypeError: undefined is not a function` in `HealthConnectScreen`, 2.19.10 on an iPad. **Cause:** `requestPermissions` of the iOS health service let HealthKit's raw error through (Android wraps it), the hook cast it with `as HealthConnectError` and stored it, and the screen called `getUserMessage()` on it while rendering. Why HealthKit refused that request is not known. **Fix:** `toHealthConnectError` (`services/healthConnectErrors.ts`) replaces every such cast in `useHealthConnectPermissions` and `useSyncTracking`, and iOS throws `PERMISSION_REQUEST_FAILED` like Android. A caught value is converted, never cast. Pinned by `hooks/__tests__/useHealthConnectPermissions.test.ts` and `services/__tests__/healthConnect.ios.test.ts`.

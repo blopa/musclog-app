@@ -1,12 +1,14 @@
 const mockAuthorization = jest.fn();
 const mockQuerySamples = jest.fn();
 const mockSaveQuantity = jest.fn();
+const mockStatistics = jest.fn();
 
 jest.mock('@kingstinct/react-native-healthkit', () => ({
   AuthorizationStatus: { sharingAuthorized: 2 },
   authorizationStatusFor: (...args: unknown[]) => mockAuthorization(...args),
   queryQuantitySamples: (...args: unknown[]) => mockQuerySamples(...args),
   saveQuantitySample: (...args: unknown[]) => mockSaveQuantity(...args),
+  queryStatisticsCollectionForQuantity: (...args: unknown[]) => mockStatistics(...args),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
@@ -23,7 +25,11 @@ import {
   WRITE_HEALTH_DATA_SETTING_TYPE,
 } from '@/constants/settings';
 
-import { syncFitnessMetrics, writeUserMetricToHealthConnect } from '../healthConnectFitness.ios';
+import {
+  syncDailySteps,
+  syncFitnessMetrics,
+  writeUserMetricToHealthConnect,
+} from '../healthConnectFitness.ios';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
@@ -110,6 +116,7 @@ beforeEach(async () => {
     return [];
   });
   mockSaveQuantity.mockResolvedValue({ uuid: 'written-uuid' });
+  mockStatistics.mockResolvedValue([]);
   await database.write(() => database.unsafeResetDatabase());
   await seedSettings();
 });
@@ -326,5 +333,71 @@ describe('writeUserMetricToHealthConnect recording marker', () => {
       expect.any(Date),
       { HKExternalUUID: 'metric-2' }
     );
+  });
+});
+
+describe('iOS daily steps', () => {
+  const day = (offset: number) => new Date(2026, 4, 10 + offset);
+  const range = { startTime: day(0).getTime(), endTime: day(3).getTime() };
+  const total = (date: Date, quantity?: number) => ({
+    startDate: date,
+    sumQuantity: quantity === undefined ? undefined : { unit: 'count', quantity },
+  });
+
+  it('stores the total HealthKit works out for each day, without reading raw samples', async () => {
+    mockStatistics.mockResolvedValue([
+      total(day(-1), 700),
+      total(day(0), 4200.4),
+      total(day(1)),
+      total(day(2), 9100),
+    ]);
+
+    const counts = await syncDailySteps(range);
+
+    expect(counts).toEqual({ totalRead: 2, written: 2, updated: 0 });
+    const rows = await allMetrics('daily_steps');
+    const stored = await Promise.all(
+      rows.map(async (row) => ({ date: row.date, value: (await row.getDecrypted()).value }))
+    );
+    expect(stored.sort((a, b) => a.date - b.date)).toEqual([
+      { date: day(0).getTime(), value: 4200 },
+      { date: day(2).getTime(), value: 9100 },
+    ]);
+    expect(mockStatistics).toHaveBeenCalledWith(
+      'HKQuantityTypeIdentifierStepCount',
+      ['cumulativeSum'],
+      day(0),
+      { day: 1 },
+      { unit: 'count', filter: { date: { startDate: day(0), endDate: day(3) } } }
+    );
+    expect(mockQuerySamples).not.toHaveBeenCalled();
+  });
+
+  it('ignores statistics buckets outside the requested half-open range', async () => {
+    mockStatistics.mockResolvedValue([
+      total(day(0), 4200),
+      total(day(3), 9100),
+      total(day(4), 12000),
+    ]);
+
+    const counts = await syncDailySteps(range);
+
+    expect(counts).toEqual({ totalRead: 1, written: 1, updated: 0 });
+    expect((await allMetrics('daily_steps')).map((row) => row.date)).toEqual([day(0).getTime()]);
+  });
+
+  it('uses local midnight as the day key even for a later HealthKit timestamp', async () => {
+    mockStatistics.mockResolvedValue([total(new Date(2026, 4, 10, 1), 4200)]);
+    await syncDailySteps(range);
+
+    expect((await allMetrics('daily_steps')).map((row) => row.date)).toEqual([range.startTime]);
+  });
+
+  it('serializes overlapping refreshes so a day is inserted once', async () => {
+    mockStatistics.mockResolvedValue([total(day(0), 4200)]);
+
+    await Promise.all([syncDailySteps(range), syncDailySteps(range)]);
+
+    expect(await allMetrics('daily_steps')).toHaveLength(1);
   });
 });

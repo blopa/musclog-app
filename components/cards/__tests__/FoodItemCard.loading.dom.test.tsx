@@ -10,6 +10,7 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('lucide-react-native', () => ({
   Apple: () => null,
+  ChevronRight: () => null,
   Coffee: () => null,
   Droplet: () => null,
   EggFried: () => null,
@@ -33,6 +34,9 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   }),
 }));
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
+jest.mock('@/components/theme/ChevronIndicator', () => ({
+  ChevronIndicator: () => <span data-testid="food-item-chevron" />,
+}));
 jest.mock('@/components/theme/MenuButton', () => ({
   MenuButton: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
 }));
@@ -98,5 +102,35 @@ describe('FoodItemCard loading', () => {
     expect((container.firstChild as HTMLElement).getAttribute('aria-hidden')).toBeNull();
     expect(getByText('Oats')).toBeTruthy();
     expect(queryByTestId('food-item-menu')).not.toBeNull();
+  });
+});
+
+describe('FoodItemCard arrow', () => {
+  beforeEach(() => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+  });
+
+  it('points onward when the card opens something', () => {
+    const { queryByTestId } = render(<FoodItemCard {...baseProps} onPress={jest.fn()} />);
+
+    expect(queryByTestId('food-item-chevron')).not.toBeNull();
+  });
+
+  it('is left out of a card that opens nothing', () => {
+    const { queryByTestId } = render(<FoodItemCard {...baseProps} />);
+
+    expect(queryByTestId('food-item-chevron')).toBeNull();
+  });
+
+  it.each([
+    ['a menu button', { onMorePress: jest.fn() }],
+    ['a selection check', { selectionMode: true }],
+    ['a loading placeholder', { isLoading: true }],
+  ])('gives the arrow up to %s', (_label, props) => {
+    const { queryByTestId } = render(
+      <FoodItemCard {...baseProps} onPress={jest.fn()} {...props} />
+    );
+
+    expect(queryByTestId('food-item-chevron')).toBeNull();
   });
 });

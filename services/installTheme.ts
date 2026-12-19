@@ -3,8 +3,9 @@ import * as Application from 'expo-application';
 import { Appearance, Platform } from 'react-native';
 
 import { INSTALL_THEME_KEY } from '@/constants/misc';
-import { THEME_IDS, type ThemeId } from '@/constants/settings';
-import { SettingsService } from '@/database/services/SettingsService';
+import { THEME_IDS, type ThemeId, type ThemeOption } from '@/constants/settings';
+import { setInitialAppearance } from '@/database/services/appearanceSettings';
+import { NEW_INSTALL_LOOK } from '@/theme.registry';
 import { handleError } from '@/utils/handleError';
 import { themeForInstallReferrer } from '@/utils/installReferrerTheme';
 
@@ -12,9 +13,28 @@ const REFERRER_TIMEOUT_MS = 3000;
 const NO_THEME = 'none';
 
 let installTheme: ThemeId | null = null;
+let isAwaitingSetup = false;
 
-export function getInstallTheme(): ThemeId | null {
-  return installTheme;
+export type InstallLook = {
+  theme?: ThemeOption;
+  themePlated?: boolean;
+  themeBackground?: boolean;
+};
+
+export function getInstallLook(): InstallLook {
+  if (installTheme) {
+    return { theme: installTheme };
+  }
+
+  if (!isAwaitingSetup) {
+    return {};
+  }
+
+  return {
+    theme: NEW_INSTALL_LOOK.themeId,
+    themePlated: NEW_INSTALL_LOOK.isPlated,
+    themeBackground: NEW_INSTALL_LOOK.hasBackground,
+  };
 }
 
 async function readInstallReferrer(): Promise<string> {
@@ -31,6 +51,8 @@ async function readInstallReferrer(): Promise<string> {
 }
 
 export async function resolveInstallTheme(): Promise<void> {
+  isAwaitingSetup = true;
+
   if (Platform.OS !== 'android') {
     return;
   }
@@ -51,13 +73,23 @@ export async function resolveInstallTheme(): Promise<void> {
   }
 }
 
-export async function persistInstallTheme(): Promise<void> {
-  if (!installTheme) {
+export async function persistInstallTheme({
+  freshInstall,
+}: {
+  freshInstall: boolean;
+}): Promise<void> {
+  if (!installTheme && !freshInstall) {
     return;
   }
 
   try {
-    await SettingsService.setInitialTheme(installTheme);
+    await setInitialAppearance(
+      installTheme ?? {
+        preference: NEW_INSTALL_LOOK.themeId,
+        plated: NEW_INSTALL_LOOK.isPlated,
+        background: NEW_INSTALL_LOOK.hasBackground,
+      }
+    );
   } catch (error) {
     handleError(error, 'installTheme.persist', { showSnackbar: false });
   }

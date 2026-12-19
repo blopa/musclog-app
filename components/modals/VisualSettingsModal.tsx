@@ -63,16 +63,17 @@ import {
   NAV_ITEM_KEYS,
   type NavCenterAction,
   type NavItemKey,
-  THEME_IDS,
   type ThemeOption,
 } from '@/constants/settings';
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
-import SettingsService from '@/database/services/SettingsService';
+import { type AppearanceSettings, setAppearance } from '@/database/services/appearanceSettings';
+import { SettingsService } from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { useNavCenterAction } from '@/hooks/useNavCenterAction';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import { setTrackingFocus } from '@/services/trackingFocus';
@@ -83,11 +84,11 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
-import { isPlated } from '@/utils/skin';
 import { speechCanBeSetUp } from '@/utils/speechAvailability';
 import { changeThemeAnimated } from '@/utils/themeTransition';
 
 import { FullScreenModal } from './FullScreenModal';
+import { ThemePickerModal } from './ThemePickerModal';
 
 type VisualSettingsModalProps = {
   visible: boolean;
@@ -173,8 +174,6 @@ const TRACKING_FOCUS_ICON: Record<TrackingFocus, typeof LayoutGrid> = {
   nutrition: UtensilsCrossed,
 };
 
-const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
-
 const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
   system: Monitor,
   'kinetic-depth': Moon,
@@ -195,6 +194,8 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const { rawSlots, isCycleActive, setNavSlot } = useNavigationItems();
   const {
     theme: themePreference,
+    themePlated,
+    themeBackground,
     trackingFocus,
     showHomeSteps,
     homeHeatmaps,
@@ -213,7 +214,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
   const [trackingFocusPopupVisible, setTrackingFocusPopupVisible] = useState(false);
   const [centerActionPopupVisible, setCenterActionPopupVisible] = useState(false);
-  const [themePopupVisible, setThemePopupVisible] = useState(false);
+  const [themePopupVisible, setThemePopupVisible] = useSubModalVisibility(visible);
   const [activeSlot, setActiveSlot] = useState<SlotNumber | null>(null);
   const [macrosPopupVisible, setMacrosPopupVisible] = useState(false);
   const [selectedMacros, setSelectedMacros] = useState<MacroKey[]>([...MACRO_KEYS]);
@@ -254,23 +255,24 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     );
   }, [visible, trackingFocus]);
 
-  const handleThemeChange = async (option: ThemeOption) => {
-    setThemePopupVisible(false);
-    await changeThemeAnimated(() => SettingsService.setTheme(option));
-    if (await syncAppIconWithTheme(option)) {
-      showSnackbar('success', t('settings.theme.iconAppliesLater'));
+  const handleAppearanceChange = async (appearance: AppearanceSettings) => {
+    const { preference, plated, background } = appearance;
+    const shouldSyncIcon = preference !== themePreference || plated !== themePlated;
+    if (!shouldSyncIcon && background === themeBackground) {
+      return;
     }
-  };
 
-  const handlePlatedChange = async (value: boolean) => {
-    await changeThemeAnimated(() => SettingsService.set(SETTINGS.themePlated, value));
-    if (await syncAppIconWithTheme(themePreference)) {
-      showSnackbar('success', t('settings.theme.iconAppliesLater'));
+    await changeThemeAnimated(() => setAppearance(appearance));
+    if (shouldSyncIcon) {
+      inBackground(
+        syncAppIconWithTheme(preference).then((willChange) => {
+          if (willChange) {
+            showSnackbar('success', t('settings.theme.iconAppliesLater'));
+          }
+        }),
+        'VisualSettingsModal.syncAppIconWithTheme'
+      );
     }
-  };
-
-  const handleBackgroundChange = async (value: boolean) => {
-    await changeThemeAnimated(() => SettingsService.set(SETTINGS.themeBackground, value));
   };
 
   const handleHomeSummaryCardChange = async (card: HomeSummaryCard) => {
@@ -458,31 +460,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
             {t('settings.theme.sectionSubtitle')}
           </Text>
-          <View className="mb-3">
-            <ToggleInput
-              items={[
-                {
-                  key: 'theme_plated',
-                  label: t('settings.theme.plated.title'),
-                  subtitle: t('settings.theme.plated.description'),
-                  value: isPlated(theme.skin),
-                  onValueChange: (v: boolean) =>
-                    inBackground(handlePlatedChange(v), 'VisualSettingsModal.setThemePlated'),
-                },
-                {
-                  key: 'theme_background',
-                  label: t('settings.theme.background.title'),
-                  subtitle: t('settings.theme.background.description'),
-                  value: theme.skin.hasBackground,
-                  onValueChange: (v: boolean) =>
-                    inBackground(
-                      handleBackgroundChange(v),
-                      'VisualSettingsModal.setThemeBackground'
-                    ),
-                },
-              ]}
-            />
-          </View>
           <PickerButton
             icon={<ThemeIcon size={theme.iconSize.md} color={theme.colors.accent.primary} />}
             label={t(`settings.theme.options.${themePreference}.label`)}
@@ -757,19 +734,17 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           onPress: () => handleCenterActionChange(choice),
         }))}
       />
-      <BottomPopUpMenu
-        visible={themePopupVisible}
-        onClose={() => setThemePopupVisible(false)}
-        title={t('settings.theme.popupTitle')}
-        subtitle={t('settings.theme.popupSubtitle')}
-        items={THEME_OPTIONS.map((option) => ({
-          icon: THEME_ICON[option],
-          selected: option === themePreference,
-          title: t(`settings.theme.options.${option}.label`),
-          description: t(`settings.theme.options.${option}.description`),
-          onPress: () => handleThemeChange(option),
-        }))}
-      />
+      {visible && themePopupVisible ? (
+        <ThemePickerModal
+          initial={{
+            preference: themePreference,
+            plated: themePlated ?? null,
+            background: themeBackground ?? null,
+          }}
+          onClose={() => setThemePopupVisible(false)}
+          onApply={handleAppearanceChange}
+        />
+      ) : null}
       <BottomPopUpMenu
         visible={homeCardPopupVisible}
         onClose={() => setHomeCardPopupVisible(false)}

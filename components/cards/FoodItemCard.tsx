@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import {
   Apple,
+  ChevronRight,
   Coffee,
   Droplet,
   EggFried,
@@ -15,6 +16,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
 
+import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { MenuButton } from '@/components/theme/MenuButton';
 import {
   SKELETON_HIDDEN_PROPS,
@@ -185,6 +187,14 @@ export const FoodItemCard = memo(function FoodItemCard({
         className="flex-shrink-0"
         accessibilityLabel={t('common.a11y.moreOptions')}
         testID="food-item-menu"
+      />
+    );
+  } else if (onPress) {
+    trailingControl = (
+      <ChevronIndicator
+        icon={ChevronRight}
+        size={theme.iconSize.md}
+        color={theme.colors.text.tertiary}
       />
     );
   }

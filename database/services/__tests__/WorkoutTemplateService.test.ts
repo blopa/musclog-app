@@ -1064,6 +1064,51 @@ describe('WorkoutTemplateService', () => {
       expect(captureMessage).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ['later', ['ex-2', 'ex-1'], [3, 4, 5]],
+      ['earlier', ['ex-1', 'ex-2'], [1, 2, 3]],
+    ])(
+      'keeps each set once, in order, when an exercise moves %s',
+      async (_direction, order, expectedSetOrders) => {
+        const existingTemplate = pendingAwareRecord(
+          createMockWorkoutTemplate({ id: 'template-1' })
+        );
+        const existingExercise = pendingAwareRecord(
+          createMockWorkoutTemplateExercise({
+            id: 'te-1',
+            exerciseId: 'ex-1',
+            templateId: 'template-1',
+          })
+        );
+        const firstOldOrder = order[0] === 'ex-1' ? 3 : 1;
+        const existingSets = [0, 1, 2].map((index) =>
+          pendingAwareRecord(
+            createMockWorkoutTemplateSet({
+              id: `set-${index + 1}`,
+              templateExerciseId: 'te-1',
+              setOrder: firstOldOrder + index,
+            })
+          )
+        );
+        stubCollections({
+          existingTemplate,
+          rowsByTable: {
+            workout_template_exercises: [existingExercise],
+            workout_template_sets: existingSets,
+          },
+        });
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          templateId: 'template-1',
+          exercises: order.map((id) => mockExercises.find((exercise) => exercise.id === id)!),
+        });
+
+        expect(existingSets.map((set: any) => set.setOrder)).toEqual(expectedSetOrders);
+        expect(existingSets.map((set: any) => set.deletedAt ?? null)).toEqual([null, null, null]);
+      }
+    );
+
     it('prepares a standalone schedule once when the workout joins a plan', async () => {
       const existingTemplate = pendingAwareRecord(createMockWorkoutTemplate({ id: 'template-1' }));
       const existingSchedule = pendingAwareRecord(createMockSchedule({ id: 'schedule-1' }));

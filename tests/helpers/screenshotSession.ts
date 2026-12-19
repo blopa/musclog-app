@@ -4,7 +4,12 @@ import path from 'path';
 
 import settingsCopy from '@/lang/locales/en-us/settings.json';
 import { clickTopmost, localeCopy } from '@/tests/layoutAudit/flowKit';
-import { DEFAULT_THEME_BY_MODE, THEME_IDS } from '@/theme.registry';
+import {
+  DEFAULT_THEME_BY_MODE,
+  defaultBackgroundFor,
+  defaultPlatedFor,
+  THEME_IDS,
+} from '@/theme.registry';
 
 export const BASE_URL =
   process.env.MUSCLOG_TEST_BASE_URL ?? `http://localhost:${process.env.MUSCLOG_TEST_PORT ?? 8081}`;
@@ -53,7 +58,14 @@ export async function seedDemoData(
   await page.waitForTimeout(2000);
 }
 
-export async function selectTheme(page: Page, themeId: string) {
+export async function selectTheme(
+  page: Page,
+  themeId: string,
+  {
+    plated = defaultPlatedFor(themeId),
+    background = defaultBackgroundFor(themeId),
+  }: { plated?: boolean; background?: boolean } = {}
+) {
   const phoneViewport = page.viewportSize();
   await page.setViewportSize(DESKTOP_VIEWPORT);
   await navigateTo(page, `${BASE_URL}/`);
@@ -64,6 +76,20 @@ export async function selectTheme(page: Page, themeId: string) {
       .label;
   await page.getByRole('radiogroup').getByText(themeLabel, { exact: true }).click();
   await expect(page.getByRole('radio', { name: themeLabel, exact: true })).toBeChecked();
+  const toggles = [
+    [settingsCopy.settings.theme.plated.title, plated],
+    [settingsCopy.settings.theme.background.title, background],
+  ] as const;
+
+  for (const [name, checked] of toggles) {
+    const toggle = page.getByRole('switch', { name, exact: true });
+    if ((await toggle.getAttribute('aria-checked')) !== String(checked)) {
+      await toggle.click();
+    }
+
+    await expect(toggle).toHaveAttribute('aria-checked', String(checked));
+  }
+
   // The radio reflects the synchronous mirror; wait out LokiJS's 500ms autosave.
   await page.waitForTimeout(1500);
   if (phoneViewport) {

@@ -339,7 +339,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     const seedingComplete = await AsyncStorage.getItem(SEEDING_COMPLETE_KEY);
     if (seedingComplete === 'true') {
       console.log('Production data seeding already completed, skipping');
-      await persistInstallTheme();
+      await persistInstallTheme({ freshInstall: false });
       markDbReady();
       return true;
     }
@@ -382,8 +382,8 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
 
     await AsyncStorage.setItem(CONFETTI_INTERACTIONS_KEY, JSON.stringify(ALL_CONFETTI_ACTIVITIES));
 
-    await seedDatabaseContents(new MigrationService(), onProgress);
-    await persistInstallTheme();
+    const migration = await seedDatabaseContents(new MigrationService(), onProgress);
+    await persistInstallTheme({ freshInstall: !migration });
 
     await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
     console.log('Production data seeding completed successfully');
