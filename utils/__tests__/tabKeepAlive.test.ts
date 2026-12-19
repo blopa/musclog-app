@@ -1,10 +1,12 @@
 import {
+  addPreloadedTab,
   evictHiddenTabs,
   KEEP_ALIVE_TABS,
   keepAliveLimit,
   LOW_MEMORY_DEVICE_BYTES,
   LOW_MEMORY_KEEP_ALIVE_TABS,
   shouldRenderTab,
+  tabsToPreload,
   touchKeptTab,
 } from '@/utils/tabKeepAlive';
 
@@ -69,5 +71,31 @@ describe('evictHiddenTabs / shouldRenderTab', () => {
     expect(shouldRenderTab(order, 'home', false)).toBe(true);
     expect(shouldRenderTab(order, 'workouts', false)).toBe(false);
     expect(shouldRenderTab([], 'workouts', true)).toBe(true);
+  });
+});
+
+describe('addPreloadedTab', () => {
+  it('adds a tab behind the ones already used, only while there is room', () => {
+    expect(addPreloadedTab(['index'], 'nutrition/food', 4)).toEqual(['index', 'nutrition/food']);
+    const full = ['a', 'b'];
+    expect(addPreloadedTab(full, 'nutrition/food', 2)).toBe(full);
+    const kept = ['nutrition/food'];
+    expect(addPreloadedTab(kept, 'nutrition/food', 4)).toBe(kept);
+  });
+});
+
+describe('tabsToPreload', () => {
+  it('preloads Food and Workouts when they are in the bar, in bar order', () => {
+    expect(tabsToPreload(['food', 'coach', 'workouts'], [])).toEqual([
+      'nutrition/food',
+      'workout/workouts',
+    ]);
+    expect(tabsToPreload(['profile', 'coach', 'progress'], [])).toEqual([]);
+  });
+
+  it('never preloads a locked area, whose lock screen would prompt while hidden', () => {
+    expect(tabsToPreload(['food', 'workouts'], ['nutrition'])).toEqual(['workout/workouts']);
+    expect(tabsToPreload(['food', 'workouts'], ['app'])).toEqual([]);
+    expect(tabsToPreload(['food', 'workouts'], ['cycle', 'progress'])).toHaveLength(2);
   });
 });

@@ -1,9 +1,6 @@
 import { Tabs } from 'expo-router';
 
-import {
-  renderTabScreenLayout,
-  useReleaseHiddenTabsOnMemoryWarning,
-} from '@/components/navigation/TabKeepAlive';
+import { renderTabScreenLayout, TabKeepAliveProvider } from '@/components/navigation/TabKeepAlive';
 import { useTheme } from '@/hooks/useTheme';
 
 export const unstable_settings = {
@@ -31,21 +28,22 @@ const renderNoTabBar = () => null;
 
 export default function TabsLayout() {
   const theme = useTheme();
-  useReleaseHiddenTabsOnMemoryWarning();
 
   return (
-    <Tabs
-      backBehavior="initialRoute"
-      tabBar={renderNoTabBar}
-      screenLayout={renderTabScreenLayout}
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor: theme.colors.background.primary },
-      }}
-    >
-      {TAB_ROUTE_NAMES.map((name) => (
-        <Tabs.Screen key={name} name={name} />
-      ))}
-    </Tabs>
+    <TabKeepAliveProvider>
+      <Tabs
+        backBehavior="initialRoute"
+        tabBar={renderNoTabBar}
+        screenLayout={renderTabScreenLayout}
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: theme.colors.background.primary },
+        }}
+      >
+        {TAB_ROUTE_NAMES.map((name) => (
+          <Tabs.Screen key={name} name={name} />
+        ))}
+      </Tabs>
+    </TabKeepAliveProvider>
   );
 }

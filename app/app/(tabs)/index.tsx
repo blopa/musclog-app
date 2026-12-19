@@ -6,10 +6,12 @@ import { HomeHeader } from '@/components/home/HomeHeader';
 import { HomeModals } from '@/components/home/HomeModals';
 import { useHomeShell } from '@/components/home/useHomeShell';
 import { MasterLayout } from '@/components/MasterLayout';
+import { usePreloadTabs } from '@/components/navigation/TabKeepAlive';
 import { WhatsNewAutoPrompt } from '@/components/whatsNew/WhatsNewAutoPrompt';
 
 export default function HomeScreen() {
   const shell = useHomeShell();
+  usePreloadTabs();
 
   return (
     <MasterLayout>

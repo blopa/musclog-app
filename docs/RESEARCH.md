@@ -1308,4 +1308,26 @@ Measured on a Pixel 6 (Android 17), release arm64 builds that differ only in the
 
 The four changes were not measured one by one, and a database with a long history was not measured.
 
-Switching screens was not part of this change. One lead for it: Android logs `JSI SQLiteAdapter not available` on both builds, so WatermelonDB queries go over the asynchronous bridge there although `database/adapter.ts` asks for JSI. The gain from registering the JSI package has not been measured.
+Switching screens is the next section. One lead still open: Android logs `JSI SQLiteAdapter not available`, so WatermelonDB queries go over the asynchronous bridge there although `database/adapter.ts` asks for JSI. The gain from registering the JSI package has not been measured.
+
+## Switching tabs (2026-12-19)
+
+The slow switch was the first visit to a tab. Food's first mount renders about 2,000 components and then re-renders about 3,300 more as its data arrives. Home now preloads the bar's Food and Workouts tabs (`usePreloadTabs`, `components/navigation/TabKeepAlive.tsx`):
+
+- **The mount is a React transition**, so a tap interrupts it. That is why the delays can be short (500 ms after Home mounts, 500 ms between tabs, each when the JavaScript thread is idle). With 1.5 s and 1 s, a tap in the first three seconds gained nothing.
+- **The kept-tab list and the actions are two contexts.** With one, every tab switch re-rendered Home, because the preload hook read the list (visible in the measurements as a slower switch back to Home).
+- **Never a locked area**: `LockScreen` asks for the fingerprint when it mounts, even behind another tab.
+- **Only Food and Workouts.** Weekly Review can open its welcome sheet on mount, and the others were not checked.
+- **The keep-alive limit still applies**, so a low-memory phone preloads one tab.
+
+Measured on a Pixel 6 (Android 17) with demo data, release builds that differ only in the JavaScript bundle, medians. Time is from releasing a tap to the finished screen in a screen recording; four cold starts per build, three per early-tap time, about fourteen for the launch.
+
+|                                    | before             | after              |
+| ---------------------------------- | ------------------ | ------------------ |
+| First visit to Food                | 778 ms             | 222 ms             |
+| First visit to Workouts            | 701 ms             | 299 ms             |
+| Food tapped 1.8 s after launch     | 790 ms             | 309 ms             |
+| Food again / Workouts again / Home | 138 / 238 / 155 ms | 154 / 227 / 180 ms |
+| Home drawn at launch               | 1,023 ms           | 1,032 ms           |
+
+A return visit still re-renders the whole screen (about 2,100 components for Food or Workouts), and preloading does not change it: the revisit row above is noisy at four runs, so it was measured again with 20 return visits per build, alternating builds, timed to the first visible change. Workouts was 122 ms before and 132 ms after, Home 166 and 156. Not measured: React Compiler, which targets exactly that, mounting a modal only once it is first opened, and a database with a long history.

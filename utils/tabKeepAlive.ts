@@ -1,3 +1,5 @@
+import type { AppLockArea, AppLockScope, NavItemKey } from '@/constants/settings';
+
 export const KEEP_ALIVE_TABS = 4;
 
 export const LOW_MEMORY_KEEP_ALIVE_TABS = 2;
@@ -25,6 +27,34 @@ export function touchKeptTab(
   }
 
   return [key, ...order.filter((kept) => kept !== key)].slice(0, max);
+}
+
+export function addPreloadedTab(
+  order: readonly string[],
+  name: string,
+  limit: number
+): readonly string[] {
+  const max = Math.max(1, Math.floor(limit));
+  return order.includes(name) || order.length >= max ? order : [...order, name];
+}
+
+const PRELOADABLE_TABS: Partial<Record<NavItemKey, { name: string; area: AppLockArea }>> = {
+  workouts: { name: 'workout/workouts', area: 'workout' },
+  food: { name: 'nutrition/food', area: 'nutrition' },
+};
+
+export function tabsToPreload(
+  slots: readonly NavItemKey[],
+  lockScopes: readonly AppLockScope[]
+): string[] {
+  if (lockScopes.includes('app')) {
+    return [];
+  }
+
+  return slots.flatMap((slot) => {
+    const tab = PRELOADABLE_TABS[slot];
+    return tab && !lockScopes.includes(tab.area) ? [tab.name] : [];
+  });
 }
 
 export function evictHiddenTabs(order: readonly string[]): readonly string[] {
