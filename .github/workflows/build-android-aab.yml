@@ -9,22 +9,35 @@ name: Build Android AAB
 #
 # It builds, checks the signature and uploads the .aab as a run artifact. It never bumps the version.
 #
-# When Play internal testing is selected, a successful run also tags the built commit with the app
-# version, unless that tag already exists. It creates no GitHub release. Only the tag job can write
-# to the repository.
+# A successful submission also tags the built commit with the app version, unless that tag already
+# exists. It creates no GitHub release. Only the tag job can write to the repository.
 # utils/__tests__/androidAabTagWorkflow.test.ts pins these rules.
 #
-# Google Play: only when "Also submit to Play internal testing" is ticked, and only to the INTERNAL
-# track (the track is written in the step, not an input, so this workflow cannot reach production;
-# promoting stays `scripts/release-android.sh promote`, run by hand). It goes through the same
-# scripts/release-android.sh upload as a local release (preflight, versionCode above Play's).
+# Google Play: `submit_to` is `none` (the default), `internal` or `production`. Production is only
+# allowed from main, goes to the `production_rollout` share of users and still goes through Google's
+# review. The upload is the same scripts/release-android.sh upload as a local release (preflight,
+# versionCode above Play's). A versionCode already on internal testing cannot be uploaded again:
+# promote it by hand with `scripts/release-android.sh promote`.
 on:
   workflow_dispatch:
     inputs:
-      submit_to_internal:
-        description: Also submit to Play internal testing
-        type: boolean
-        default: false
+      submit_to:
+        description: Submit to Google Play (none = only build the AAB)
+        type: choice
+        options:
+          - none
+          - internal
+          - production
+        default: none
+      production_rollout:
+        description: Share of users that get a production release (ignored otherwise)
+        type: choice
+        options:
+          - '0.1'
+          - '0.2'
+          - '0.5'
+          - '1'
+        default: '0.1'
 
 permissions:
   contents: read
@@ -41,8 +54,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check required secrets
+      - name: Check the run can go ahead
         env:
+          SUBMIT_TO: ${{ inputs.submit_to }}
           EXPO_TOKEN_SECRET: ${{ secrets.EXPO_TOKEN }}
           PLAY_SERVICE_ACCOUNT_JSON_SECRET: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -50,8 +64,12 @@ jobs:
             echo "::error::Add the repository secret EXPO_TOKEN (Settings -> Secrets and variables -> Actions)."
             exit 1
           fi
-          if [ "${{ inputs.submit_to_internal }}" = "true" ] && [ -z "$PLAY_SERVICE_ACCOUNT_JSON_SECRET" ]; then
+          if [ "$SUBMIT_TO" != "none" ] && [ -z "$PLAY_SERVICE_ACCOUNT_JSON_SECRET" ]; then
             echo "::error::Submitting needs the repository secret PLAY_SERVICE_ACCOUNT_JSON (the Play service account key, whole JSON)."
+            exit 1
+          fi
+          if [ "$SUBMIT_TO" = "production" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production releases are only built from main."
             exit 1
           fi
 
@@ -123,7 +141,7 @@ jobs:
       # below before it is installed. Upgrading gplay changes both the version in the URL and this checksum:
       # take the new checksum from the release's published digest, never from this run's download.
       - name: Install gplay
-        if: inputs.submit_to_internal
+        if: inputs.submit_to != 'none'
         run: |
           gplay_sha256=e951a13d8a35bdab43e8b4ba25ab22e45bb1487a7d27ae5b97faf2f9bb66c72e
           gplay_file="$RUNNER_TEMP/gplay-linux-amd64"
@@ -135,7 +153,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Sign in to Google Play
-        if: inputs.submit_to_internal
+        if: inputs.submit_to != 'none'
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -150,23 +168,28 @@ jobs:
           gplay auth login --service-account "$HOME/keys/musclog-play-service-account.json" \
             --profile musclog --set-default=false >/dev/null
 
-      - name: Submit to Play internal testing
-        if: inputs.submit_to_internal
+      - name: Submit to Google Play
+        if: inputs.submit_to != 'none'
+        env:
+          TRACK: ${{ inputs.submit_to }}
+          ROLLOUT: ${{ inputs.production_rollout }}
+          AAB: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          scripts/release-android.sh upload \
-            --track internal \
-            --skip-build \
-            --file "$RUNNER_TEMP/out/${{ steps.version.outputs.file }}"
+          args=(upload --track "$TRACK" --skip-build --file "$AAB")
+          if [ "$TRACK" = "production" ]; then
+            args+=(--rollout "$ROLLOUT" --confirm-not-harness)
+          fi
+          scripts/release-android.sh "${args[@]}"
 
       - name: Remove the Play key
-        if: always() && inputs.submit_to_internal
+        if: always() && inputs.submit_to != 'none'
         run: rm -rf "$HOME/keys/musclog-play-service-account.json" "$HOME/.gplay"
 
   tag:
     name: Tag the version
     needs: build
-    if: inputs.submit_to_internal
+    if: inputs.submit_to != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

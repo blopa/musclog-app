@@ -4,7 +4,7 @@
 #   scripts/release-android.sh build [--local]
 #   scripts/release-android.sh check [--file AAB]
 #   scripts/release-android.sh upload [--track internal|alpha|beta|production] [--rollout F]
-#                                     [--notes FILE] [--file AAB] [--skip-build] [--dry-run]
+#                                     [--notes FILE] [--file AAB [--confirm-not-harness]] [--skip-build] [--dry-run]
 #   scripts/release-android.sh promote FROM TO [--rollout F] [--confirm-not-harness]   (required when TO is production)
 #   scripts/release-android.sh rollout update F | halt | resume | complete [--track T]
 #   scripts/release-android.sh status
@@ -135,7 +135,7 @@ assert_version_code_is_new() {
 }
 
 cmd_upload() {
-  local track="internal" rollout="" notes="" aab="" skip_build=0 dry=0
+  local track="internal" rollout="" notes="" aab="" skip_build=0 dry=0 not_harness=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --track) track="${2:?}"; shift 2 ;;
@@ -143,6 +143,7 @@ cmd_upload() {
       --notes) notes="${2:?}"; shift 2 ;;
       --file) aab="${2:?}"; shift 2 ;;
       --skip-build) skip_build=1; shift ;;
+      --confirm-not-harness) not_harness=1; shift ;;
       --dry-run) dry=1; shift ;;
       *) die "upload: unknown option $1" ;;
     esac
@@ -153,10 +154,10 @@ cmd_upload() {
   fi
   rollout="${rollout:-1}"
   valid_fraction "$rollout" || die "--rollout must be a number above 0 and at most 1."
-  # A premium-harness build (docs/PREMIUM_WORKER.md) carries the identity test screen: only the bundle this
-  # script builds with the production profile may reach the production track, never one passed by path.
-  if [[ "$track" == "production" && -n "$aab" ]]; then
-    die "--file is refused on the production track: a premium-harness bundle must never go there. Let 'upload' build it."
+  # A premium-harness build (docs/PREMIUM_WORKER.md) carries the identity test screen: only a bundle
+  # built with the production profile may reach the production track.
+  if [[ "$track" == "production" && -n "$aab" && "$not_harness" -eq 0 ]]; then
+    die "--file on the production track needs --confirm-not-harness: a premium-harness bundle must never go there. Pass it only for a bundle built with the production EAS profile, or let 'upload' build it."
   fi
   [[ -z "$notes" || -s "$notes" ]] || die "--notes file '$notes' is missing or empty."
 

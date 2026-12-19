@@ -117,8 +117,8 @@ describe('release scripts keep a premium-harness build off production', () => {
   const android = readRoot('scripts/release-android.sh');
   const ios = readRoot('scripts/release-ios.sh');
 
-  it('refuses a bundle passed by path on the production track', () => {
-    expect(android).toMatch(/"\$track" == "production" && -n "\$aab"/);
+  it('refuses an unconfirmed bundle passed by path on the production track', () => {
+    expect(android).toMatch(/"\$track" == "production" && -n "\$aab" && "\$not_harness" -eq 0/);
   });
 
   it('needs an explicit confirmation to promote to production or submit for review', () => {
