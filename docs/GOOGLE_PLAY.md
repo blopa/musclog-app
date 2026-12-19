@@ -56,11 +56,11 @@ scripts/release-android.sh upload --track production --rollout 0.1
 scripts/release-android.sh rollout update 0.5 | halt | resume | complete
 ```
 
-**Bump from GitHub:** Open **Actions → Bump app version → Run workflow**. Leave the workflow branch on
-`main`, and enter the existing branch you want to bump in **Target branch**. The workflow runs the
+**Bump from GitHub:** Open **Actions → Bump app version → Run workflow**. Pick the branch you want to
+bump in **Use workflow from**. That branch must already contain this workflow. The workflow runs the
 same patch bump and checks that all version files agree before committing to that branch. It does
 not build, tag, or publish a release. It respects branch protection and refuses to push over a branch
-that changed during the run. Push-triggered workflows do not run automatically from this bot commit.
+that changed since dispatch. Push-triggered workflows do not run automatically from this bot commit.
 
 **No EAS cloud minutes, no computer needed:** `.github/workflows/build-android-aab.yml` ("Build Android AAB",
 manual `workflow_dispatch` only) runs `eas build --local` with the `production` profile on a GitHub runner,
