@@ -3,6 +3,20 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Steps were added up from raw health records (2026-12-19)
+
+**Symptom**: Sentry `Failed to read Steps from Health Connect (ARGUMENT_VALIDATION_ERROR)`, build
+2.21.6+414, one Samsung phone. The same code also added every raw step record together, so a phone
+and a watch that counted the same walk were both counted.
+
+**Fix**: the day totals come from the health store, which merges overlapping sources:
+`aggregateGroupByPeriod` on Health Connect and a `cumulativeSum` statistics collection on HealthKit.
+Do not go back to summing records. Days inside the sync lookback are rewritten with the new total;
+older days keep the old one.
+
+**Not proven**: the cause of the Sentry event. A stored record the Android client refuses to decode
+is a guess; the total query does not decode records, so it should avoid that case.
+
 ## The website's Retro font and patterned background appeared seconds after every page (2026-12-18)
 
 **Symptom:** on musclog.app with a Retro theme (or the background switched on), every page painted with

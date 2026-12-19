@@ -2,6 +2,7 @@ import {
   AuthorizationStatus,
   authorizationStatusFor,
   queryQuantitySamples,
+  queryStatisticsCollectionForQuantity,
   saveQuantitySample,
 } from '@kingstinct/react-native-healthkit';
 import type {
@@ -299,25 +300,26 @@ export async function syncDailySteps(timeRange: {
 }): Promise<Pick<FitnessSyncCounts, 'totalRead' | 'written' | 'updated'>> {
   const counts = { totalRead: 0, written: 0, updated: 0 };
 
-  const samples = await queryQuantitySamples('HKQuantityTypeIdentifierStepCount', {
-    limit: 0,
-    unit: 'count',
-    ascending: false,
-    filter: {
-      date: {
-        startDate: new Date(timeRange.startTime),
-        endDate: new Date(timeRange.endTime),
-      },
-    },
-  });
-
-  counts.totalRead = samples.length;
+  const startDate = new Date(timeRange.startTime);
+  const days = await queryStatisticsCollectionForQuantity(
+    'HKQuantityTypeIdentifierStepCount',
+    ['cumulativeSum'],
+    startDate,
+    { day: 1 },
+    { unit: 'count', filter: { date: { startDate, endDate: new Date(timeRange.endTime) } } }
+  );
 
   const stepsByDay = new Map<number, number>();
-  for (const sample of samples) {
-    const dayMs = localDayStartMs(sample.startDate);
-    stepsByDay.set(dayMs, (stepsByDay.get(dayMs) ?? 0) + sample.quantity);
+  for (const { startDate: dayStart, sumQuantity } of days) {
+    // A sample that began before the range gets a day of its own, holding only part of that day.
+    if (!dayStart || dayStart.getTime() < timeRange.startTime || !sumQuantity?.quantity) {
+      continue;
+    }
+
+    stepsByDay.set(localDayStartMs(dayStart), Math.round(sumQuantity.quantity));
   }
+
+  counts.totalRead = stepsByDay.size;
 
   if (stepsByDay.size === 0) {
     return counts;

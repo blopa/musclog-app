@@ -12,7 +12,7 @@ import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
-import { localDayStartMs } from '@/utils/calendarDate';
+import { localDayStartMsFromIsoDateOnly } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
 import { healthConnectService, HealthConnectStatus } from './healthConnect';
@@ -279,34 +279,17 @@ export async function syncDailySteps(timeRange: {
     startTime: TimestampConverter.unixToIso(timeRange.startTime),
     endTime: TimestampConverter.unixToIso(timeRange.endTime),
   };
-  const STEPS_MAX_PAGES = 100;
-  const allHcRecords: RecordResult<'Steps'>[] = [];
-  let stepsPageToken: string | undefined;
-  let stepsPageCount = 0;
-  let stepsResult = await healthConnectService.readRecords('Steps', stepsTimeRangeFilter);
-
-  do {
-    allHcRecords.push(...(stepsResult.records ?? []));
-    stepsPageToken = stepsResult.pageToken;
-    stepsPageCount++;
-    if (stepsPageToken && stepsPageCount < STEPS_MAX_PAGES) {
-      stepsResult = await healthConnectService.readRecords('Steps', stepsTimeRangeFilter, {
-        pageToken: stepsPageToken,
-      });
-    }
-  } while (stepsPageToken && stepsPageCount < STEPS_MAX_PAGES);
-
-  const hcRecords = allHcRecords;
-  counts.totalRead = hcRecords.length;
+  const days = await healthConnectService.aggregateRecordsByDay('Steps', stepsTimeRangeFilter);
 
   const stepsByDay = new Map<number, number>();
-  for (const record of hcRecords) {
-    try {
-      const ts = TimestampConverter.isoToUnix(record.startTime);
-      const dayMs = localDayStartMs(new Date(ts));
-      stepsByDay.set(dayMs, (stepsByDay.get(dayMs) ?? 0) + (record.count ?? 0));
-    } catch {}
+  for (const { startTime, result } of days) {
+    if (result.COUNT_TOTAL > 0) {
+      // The bucket start is a local date-time with no zone, such as 2026-05-10T00:00.
+      stepsByDay.set(localDayStartMsFromIsoDateOnly(startTime.slice(0, 10)), result.COUNT_TOTAL);
+    }
   }
+
+  counts.totalRead = stepsByDay.size;
 
   if (stepsByDay.size === 0) {
     return counts;

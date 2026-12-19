@@ -1,8 +1,10 @@
 import { Platform } from 'react-native';
 import {
+  aggregateGroupByPeriod,
   aggregateRecord,
   type AggregateResult,
   type AggregateResultRecordType,
+  type AggregationGroupResult,
   deleteRecordsByTimeRange,
   deleteRecordsByUuids,
   FeatureStatus,
@@ -390,6 +392,25 @@ class HealthConnectService {
       return result as AggregateResult<T>;
     } catch (error) {
       console.error(`Error aggregating ${recordType} records:`, error);
+      throw HealthConnectErrorFactory.readFailed(recordType, error as Error);
+    }
+  }
+
+  async aggregateRecordsByDay<T extends AggregateResultRecordType>(
+    recordType: T,
+    timeRangeFilter: TimeRangeFilter
+  ): Promise<AggregationGroupResult<T>[]> {
+    try {
+      await this.ensureInitialized();
+
+      return await aggregateGroupByPeriod<T>({
+        recordType,
+        timeRangeFilter,
+        timeRangeSlicer: { period: 'DAYS', length: 1 },
+        dataOriginFilter: [],
+      });
+    } catch (error) {
+      console.error(`Error aggregating ${recordType} records by day:`, error);
       throw HealthConnectErrorFactory.readFailed(recordType, error as Error);
     }
   }
