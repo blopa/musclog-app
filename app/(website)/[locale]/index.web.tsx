@@ -23,9 +23,11 @@ import { SoftwareApplicationJsonLd } from '@/components/website/WebsiteStructure
 import { DownloadModal } from '@/components/website/WebsiteWrapper';
 import { GITHUB_REPO_URL } from '@/constants/misc';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useThemeId } from '@/hooks/useTheme';
-import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from '@/theme.registry';
+import { useTheme, useThemeId } from '@/hooks/useTheme';
+import { NEW_INSTALL_LOOK, THEME_DEFINITIONS } from '@/theme.registry';
+import { isPlated } from '@/utils/skin';
 import { trackDemoStart } from '@/utils/websiteAnalytics';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
@@ -39,6 +41,15 @@ const THEME_SHOWCASE = THEME_IDS.map((id) => ({
 }));
 
 type ThemeShowcaseId = ThemeId;
+
+// The theme captures are drawn in each theme's own defaults, the phone slides in the new install look.
+function useHomeScreenshot(themeId: ThemeShowcaseId) {
+  const plated = isPlated(useTheme().skin);
+
+  return themeId === NEW_INSTALL_LOOK.themeId && plated === NEW_INSTALL_LOOK.isPlated
+    ? PHONE_SCREENSHOT('screenshot-1.png')
+    : THEME_SCREENSHOT(themeId);
+}
 
 const SECTION_RULE = { borderColor: ink(0.08) };
 
@@ -470,7 +481,12 @@ export function ScreenshotShowcase() {
 
 export function Themes() {
   const { t } = useTranslation();
-  const [activeThemeId, setActiveThemeId] = useState<ThemeShowcaseId>(THEME_SHOWCASE[0].id);
+  const currentThemeId = useThemeId();
+  const [activeThemeId, setActiveThemeId] = useKeyedState<ThemeShowcaseId>(
+    () => currentThemeId,
+    [currentThemeId]
+  );
+  const screenshot = useHomeScreenshot(activeThemeId);
 
   const activeTheme =
     THEME_SHOWCASE.find((theme) => theme.id === activeThemeId) ?? THEME_SHOWCASE[0];
@@ -526,7 +542,7 @@ export function Themes() {
               style={{ borderColor: ink(0.12) }}
             >
               <img
-                src={THEME_SCREENSHOT(activeTheme.id)}
+                src={screenshot}
                 alt={t(`settings.theme.options.${activeTheme.id}.description`)}
                 className="aspect-[1083/2340] w-full object-cover object-top"
               />
@@ -593,7 +609,8 @@ export function Hero() {
   const themeId = useThemeId();
   const { t } = useTranslation(undefined, { keyPrefix: 'website.hero' });
   const { t: tSlides } = useTranslation(undefined, { keyPrefix: 'website.screenshots.slides' });
-  const sideScreensMuted = themeId !== DEFAULT_THEME_BY_MODE.dark;
+  const screenshot = useHomeScreenshot(themeId);
+  const sideScreensMuted = themeId !== NEW_INSTALL_LOOK.themeId;
 
   return (
     <section className="overflow-hidden pt-24 md:pt-28">
@@ -647,7 +664,7 @@ export function Hero() {
               className="right-[4%] top-[26%] w-[38%] max-w-[250px]"
             />
             <HeroPhone
-              src={THEME_SCREENSHOT(themeId)}
+              src={screenshot}
               alt={t('screenshotAlt')}
               eager
               className="left-1/2 top-[9%] w-[48%] max-w-[320px] -translate-x-1/2"
