@@ -372,4 +372,32 @@ describe('iOS daily steps', () => {
     );
     expect(mockQuerySamples).not.toHaveBeenCalled();
   });
+
+  it('ignores statistics buckets outside the requested half-open range', async () => {
+    mockStatistics.mockResolvedValue([
+      total(day(0), 4200),
+      total(day(3), 9100),
+      total(day(4), 12000),
+    ]);
+
+    const counts = await syncDailySteps(range);
+
+    expect(counts).toEqual({ totalRead: 1, written: 1, updated: 0 });
+    expect((await allMetrics('daily_steps')).map((row) => row.date)).toEqual([day(0).getTime()]);
+  });
+
+  it('uses local midnight as the day key even for a later HealthKit timestamp', async () => {
+    mockStatistics.mockResolvedValue([total(new Date(2026, 4, 10, 1), 4200)]);
+    await syncDailySteps(range);
+
+    expect((await allMetrics('daily_steps')).map((row) => row.date)).toEqual([range.startTime]);
+  });
+
+  it('serializes overlapping refreshes so a day is inserted once', async () => {
+    mockStatistics.mockResolvedValue([total(day(0), 4200)]);
+
+    await Promise.all([syncDailySteps(range), syncDailySteps(range)]);
+
+    expect(await allMetrics('daily_steps')).toHaveLength(1);
+  });
 });

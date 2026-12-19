@@ -5,7 +5,7 @@ See [Design system](DESIGN.md) for the broader design system.
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
 type and press motion. `theme.skin.js` defines the three skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
 like `theme.shape.js`); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
-exposed in Appearance settings above the theme picker and in the website theme popover) rather than theme JSON flags.
+available inside the theme picker and in the website theme popover) rather than theme JSON flags.
 When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
 `true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
 other seven themes, including Scope). A new install stores `NEW_INSTALL_LOOK` (Scope with both toggles on) over those
@@ -19,6 +19,7 @@ theme file's `skinPalette` (`'theme' | 'memphis'`) decides whether `tones` (`cre
 strokes (`createBackgroundPalette`, stored on `skin.background`) derive from the theme's own neutral surfaces and brand ramp
 (`plated`) or use `MEMPHIS_SWATCHES` and `MEMPHIS_TONES` (`memphis`). The plan and its status are in `docs/RETRO_THEME_PLAN.md`.
 The toggles are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
+For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` because the current app theme can override the colour scheme reported by React Native. Applying System restores device control.
 
 | Skin property                  | flat                              | plated                            | memphis                              |
 | ------------------------------ | --------------------------------- | --------------------------------- | ------------------------------------ |

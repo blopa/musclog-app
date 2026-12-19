@@ -391,4 +391,55 @@ describe('daily steps', () => {
     expect(counts.updated).toBe(1);
     expect(await stepsInDatabase()).toEqual([{ date: day(0).getTime(), value: 4200 }]);
   });
+
+  it('ignores aggregation buckets at or after the exclusive end of the range', async () => {
+    mockAggregateByDay.mockResolvedValue([
+      bucket('2026-05-10', 4200),
+      bucket('2026-05-13', 9100),
+      bucket('2026-05-14', 12000),
+    ]);
+
+    const counts = await syncDailySteps(range);
+
+    expect(counts).toEqual({ totalRead: 1, written: 1, updated: 0 });
+    expect(await stepsInDatabase()).toEqual([{ date: day(0).getTime(), value: 4200 }]);
+  });
+
+  it('ignores a partial first day when the request starts after midnight', async () => {
+    mockAggregateByDay.mockResolvedValue([bucket('2026-05-10', 4200)]);
+    const counts = await syncDailySteps({ ...range, startTime: range.startTime + 1 });
+
+    expect(counts).toEqual({ totalRead: 0, written: 0, updated: 0 });
+    expect(await stepsInDatabase()).toEqual([]);
+  });
+
+  it('serializes overlapping refreshes so a day is inserted once', async () => {
+    mockAggregateByDay.mockResolvedValue([bucket('2026-05-10', 4200)]);
+
+    await Promise.all([syncDailySteps(range), syncDailySteps(range)]);
+
+    expect(await stepsInDatabase()).toHaveLength(1);
+  });
+
+  it('restores prepared records when a multi-day batch fails, so a retry can update', async () => {
+    mockAggregateByDay.mockResolvedValue([bucket('2026-05-10', 8000)]);
+    await syncDailySteps(range);
+
+    mockAggregateByDay.mockResolvedValue([bucket('2026-05-10', 4200), bucket('2026-05-11', 9100)]);
+    const batch = jest.spyOn(database, 'batch').mockRejectedValueOnce(new Error('batch failed'));
+    try {
+      await expect(syncDailySteps(range)).rejects.toThrow('batch failed');
+      expect(await stepsInDatabase()).toEqual([{ date: day(0).getTime(), value: 8000 }]);
+    } finally {
+      batch.mockRestore();
+    }
+
+    const counts = await syncDailySteps(range);
+
+    expect(counts).toEqual({ totalRead: 2, written: 1, updated: 1 });
+    expect(await stepsInDatabase()).toEqual([
+      { date: day(0).getTime(), value: 4200 },
+      { date: day(1).getTime(), value: 9100 },
+    ]);
+  });
 });

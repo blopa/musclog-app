@@ -16,6 +16,8 @@ sources:
   - components/modals/BasicSettingsModal.tsx
   - theme.registry.js
   - services/installTheme.ts
+  - database/seeders/prod.ts
+  - database/services/appearanceSettings.ts
   - data/themes/
   - theme.skin.js
   - constants/loggyTheme.js
@@ -42,7 +44,6 @@ sources:
   - utils/themeTransition.web.ts
   - components/theme/ThemeTransitionHost.tsx
   - components/theme/ThemeTransitionHost.web.tsx
-  - services/installTheme.ts
   - utils/installReferrerTheme.ts
   - public/get.html
 tests:
@@ -113,7 +114,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 ## User journeys
 
 1. Change the theme. Settings → "Appearance and home" → tap the current theme. Swipe on the live sample, use the arrows, or open "Browse all themes". The sample uses the same fixed demo content in each theme. Change either style toggle to see it in the sample. Tap "Use [theme]" to save all three choices and close; Back discards the preview. On a short screen the body scrolls and the footer stays reachable.
-2. Switch to System. Preview "System", then tap "Use System". The app follows the device light or dark setting from then on.
+2. Switch to System. On Android and iOS, preview both Kinetic Light and Kinetic Depth. On web the sample follows the browser. Tap "Use System" to follow the device setting.
 3. Launcher icon, Android. Apply a new theme or a changed "Plated style". A snackbar says "The app icon will change when you leave the app." The new icon shows after the app goes to the background.
 4. Launcher icon, iOS. Apply a new theme or a changed "Plated style". The system asks to confirm the icon change; the app does not switch the icon on launch or after a restore.
 5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
@@ -132,7 +133,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## Verification
 
-- Previewing themes and toggles does not write settings. `ThemeScope` pins the sample palette and local style overrides. Apply batches all three settings through `SettingsService.setAppearance`; untouched style overrides stay automatic.
+- Previewing themes and toggles does not write settings. `ThemeScope` pins the sample palette and local style overrides. Apply saves all three settings together through `setAppearance` in `database/services/appearanceSettings.ts`. Untouched style overrides stay automatic. On a fresh install, `setInitialAppearance` saves Scope and both switches in one batch unless a theme is already stored or an install referrer chose one.
 - On Home, Food, Workouts and a full-screen modal (Food details, Goals), switch to Retro Dark or Retro Light and check that the pattern appears in the gaps, remains fixed when scrolling and does not intercept taps. Switch to a flat theme and check that the pattern disappears. Open a bottom sheet too (a food diary menu): screens, full-screen modals and bottom sheets each draw a different one of four patterns. Restart the app (on web, reload) a few times: the three picks stay the same until the next restart. `components/skin/__tests__/MemphisBackground.dom.test.tsx` covers the theme gate, dark/light palette tuning and decorative accessibility props, and `memphisArt.test.ts` the pick.
 - Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
 - Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
@@ -140,7 +141,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Press ripple: needs an Android phone or emulator. On a flat theme, press and hold a Settings row, a chip, a header icon button and a note card: a soft circle spreads from the finger and stays inside the rounded shape. Press a chip row while scrolling it: no ripple flashes. On Retro the key moves instead. Not yet looked at on a device; only the props reaching `Pressable` are covered by Jest (`components/theme/__tests__/pressRipple.dom.test.tsx`).
 - Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).
 - Language: the labels on the Settings screen change language; the food and exercise names do not.
-- Covered by Jest: `constants/__tests__/themeAppIcons.test.ts` (icon names per theme), `services/__tests__/themeAppIcon.test.ts` (when the switch runs), `plugins/__tests__/withThemeAppIcons.test.ts` (the native icon files). `ThemePickerModal.dom.test.tsx` checks preview isolation, Apply, cancel and retry, and `SettingsService.test.ts` checks the single settings write.
+- Covered by Jest: `constants/__tests__/themeAppIcons.test.ts` (icon names per theme), `services/__tests__/themeAppIcon.test.ts` (when the switch runs), `plugins/__tests__/withThemeAppIcons.test.ts` (the native icon files). `ThemePickerModal.dom.test.tsx` checks isolated previews, shared controls and Apply. `SettingsService.test.ts` checks atomic initialization, retry and saved choices.
 
 ## Implementation references
 
@@ -168,5 +169,5 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 ## Verification status
 
 - Source: read the picker modal, the theme registry, the icon service and its native module index.
-- Tests: the icon name, icon behaviour and icon plugin tests exist, and the install theme is covered from the referrer to the stored setting and the split page; no test covers the picker screens, and the referrer has not been read from a real Play install.
+- Tests: the icon name, icon behaviour and icon plugin tests exist, and the install theme is covered from the referrer to the stored setting and the split page. The picker tests cover both System palettes, style changes, cancellation, Apply and retry. The install referrer has not been read from a real Play install.
 - Runtime: 2026-12-12, selected Retro Light in Appearance on a Pixel 6 development build and confirmed the selected label and light plated controls. On a fresh web export, selected it through website preferences, opened app Home and confirmed the `theme` row held `kinetic-retro-light` after reload.

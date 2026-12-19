@@ -20,14 +20,17 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
+import {
+  type DailyStepsBucket,
+  type DailyStepsCounts,
+  saveDailySteps,
+} from '@/database/services/dailySteps';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
-import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
 import { RETRY_CONFIG } from './healthConnectErrors';
 import {
   DataValidator,
-  HealthDataTransformer,
   HealthKitBodyFatConverter,
   HeightConverter,
   MetricType,
@@ -297,9 +300,7 @@ export async function syncFitnessMetrics(
 export async function syncDailySteps(timeRange: {
   startTime: number;
   endTime: number;
-}): Promise<Pick<FitnessSyncCounts, 'totalRead' | 'written' | 'updated'>> {
-  const counts = { totalRead: 0, written: 0, updated: 0 };
-
+}): Promise<DailyStepsCounts> {
   const startDate = new Date(timeRange.startTime);
   const days = await queryStatisticsCollectionForQuantity(
     'HKQuantityTypeIdentifierStepCount',
@@ -309,76 +310,16 @@ export async function syncDailySteps(timeRange: {
     { unit: 'count', filter: { date: { startDate, endDate: new Date(timeRange.endTime) } } }
   );
 
-  const stepsByDay = new Map<number, number>();
+  const buckets: DailyStepsBucket[] = [];
   for (const { startDate: dayStart, sumQuantity } of days) {
-    // A sample that began before the range gets a day of its own, holding only part of that day.
-    if (!dayStart || dayStart.getTime() < timeRange.startTime || !sumQuantity?.quantity) {
+    if (!dayStart || !sumQuantity?.quantity) {
       continue;
     }
 
-    stepsByDay.set(localDayStartMs(dayStart), Math.round(sumQuantity.quantity));
+    buckets.push({ startTime: dayStart.getTime(), steps: Math.round(sumQuantity.quantity) });
   }
 
-  counts.totalRead = stepsByDay.size;
-
-  if (stepsByDay.size === 0) {
-    return counts;
-  }
-
-  const existingMetrics = await database
-    .get<UserMetric>('user_metrics')
-    .query(
-      Q.where('type', MetricType.STEPS),
-      Q.where('deleted_at', Q.eq(null)),
-      Q.where('date', Q.gte(timeRange.startTime)),
-      Q.where('date', Q.lte(timeRange.endTime))
-    )
-    .fetch();
-
-  const existingByDay = new Map<number, UserMetric>();
-  for (const m of existingMetrics) {
-    existingByDay.set(m.date, m);
-  }
-
-  const now = Date.now();
-  const timezone = TimestampConverter.getTimezone();
-
-  await database.write(async () => {
-    for (const [dayMs, totalSteps] of stepsByDay.entries()) {
-      const transformed = HealthDataTransformer.transformSteps(totalSteps, dayMs);
-      const encrypted = await encryptUserMetricFields({
-        value: transformed.value,
-        unit: transformed.unit,
-        date: transformed.date,
-      });
-
-      const existing = existingByDay.get(dayMs);
-      if (!existing) {
-        await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = MetricType.STEPS as UserMetricType;
-          metric.valueRaw = encrypted.value;
-          metric.unitRaw = encrypted.unit;
-          metric.date = dayMs;
-          metric.timezone = timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-        counts.written++;
-      } else {
-        const decrypted = await existing.getDecrypted();
-        if (Math.abs(decrypted.value - totalSteps) > 0) {
-          await existing.update((m) => {
-            m.valueRaw = encrypted.value;
-            m.unitRaw = encrypted.unit;
-            m.updatedAt = now;
-          });
-          counts.updated++;
-        }
-      }
-    }
-  });
-
-  return counts;
+  return saveDailySteps(timeRange, buckets);
 }
 
 async function syncMetricTypeWithRetry(

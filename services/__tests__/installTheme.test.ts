@@ -1,16 +1,12 @@
 import { INSTALL_THEME_KEY } from '@/constants/misc';
-import { SETTINGS } from '@/constants/settingDefinitions';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
   setItem: jest.fn(async () => undefined),
 }));
 
-jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: {
-    setInitialTheme: jest.fn(async () => true),
-    set: jest.fn(async () => undefined),
-  },
+jest.mock('@/database/services/appearanceSettings', () => ({
+  setInitialAppearance: jest.fn(async () => undefined),
 }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -43,7 +39,8 @@ function launch({
     service: require('@/services/installTheme') as typeof import('@/services/installTheme'),
     storage,
     application,
-    settings: require('@/database/services/SettingsService').SettingsService,
+    setInitialAppearance: jest.requireMock('@/database/services/appearanceSettings')
+      .setInitialAppearance,
     handleError: require('@/utils/handleError').handleError as jest.Mock,
   };
 }
@@ -60,16 +57,17 @@ describe('install theme', () => {
   ] as const)(
     'when colorScheme is %s, selects %s from the install referrer, stores, and persists it',
     async (colorScheme, expectedTheme) => {
-      const { service, storage, settings } = launch({ colorScheme });
+      const { service, storage, setInitialAppearance } = launch({ colorScheme });
 
       await service.resolveInstallTheme();
 
       expect(service.getInstallLook()).toEqual({ theme: expectedTheme });
       expect(storage.setItem).toHaveBeenCalledWith(INSTALL_THEME_KEY, expectedTheme);
 
-      await service.persistInstallTheme();
+      await service.persistInstallTheme({ freshInstall: true });
 
-      expect(settings.setInitialTheme).toHaveBeenCalledWith(expectedTheme);
+      expect(setInitialAppearance).toHaveBeenCalledTimes(1);
+      expect(setInitialAppearance).toHaveBeenCalledWith(expectedTheme);
     }
   );
 
@@ -138,64 +136,60 @@ describe('install theme', () => {
   });
 
   it('starts a new install on Scope with plates and background', async () => {
-    const { service, settings } = launch({ referrer: ORGANIC });
+    const { service, setInitialAppearance } = launch({ referrer: ORGANIC });
+    await service.resolveInstallTheme();
+    await service.persistInstallTheme({ freshInstall: true });
 
-    await service.persistNewInstallLook();
-
-    expect(settings.setInitialTheme).toHaveBeenCalledWith('kinetic-scope');
-    expect(settings.set.mock.calls).toEqual([
-      [expect.objectContaining({ type: SETTINGS.themePlated.type }), true],
-      [expect.objectContaining({ type: SETTINGS.themeBackground.type }), true],
-    ]);
-  });
-
-  it('leaves plates and background alone when a theme is already stored', async () => {
-    const { service, settings } = launch();
-    settings.setInitialTheme.mockResolvedValue(false);
-
-    await service.persistNewInstallLook();
-
-    expect(settings.set).not.toHaveBeenCalled();
+    expect(setInitialAppearance).toHaveBeenCalledTimes(1);
+    expect(setInitialAppearance).toHaveBeenCalledWith({
+      preference: 'kinetic-scope',
+      plated: true,
+      background: true,
+    });
   });
 
   it('reports a failed new-install write without throwing', async () => {
     const failure = new Error('database closed');
-    const { service, settings, handleError } = launch();
-    settings.setInitialTheme.mockRejectedValue(failure);
-
-    await expect(service.persistNewInstallLook()).resolves.toBeUndefined();
-    expect(handleError).toHaveBeenCalledWith(failure, 'installTheme.persistNewInstallLook', {
-      showSnackbar: false,
-    });
-  });
-
-  it('writes nothing for an ordinary install', async () => {
-    const { service, settings } = launch({ referrer: ORGANIC });
+    const { service, handleError, setInitialAppearance } = launch({ referrer: ORGANIC });
     await service.resolveInstallTheme();
+    setInitialAppearance.mockRejectedValueOnce(failure);
 
-    await service.persistInstallTheme();
-
-    expect(settings.setInitialTheme).not.toHaveBeenCalled();
-  });
-
-  it('writes the theme a retro install selected', async () => {
-    const { service, settings } = launch();
-    await service.resolveInstallTheme();
-
-    await service.persistInstallTheme();
-
-    expect(settings.setInitialTheme).toHaveBeenCalledWith('kinetic-retro');
-  });
-
-  it('reports a failed write without throwing', async () => {
-    const failure = new Error('database closed');
-    const { service, settings, handleError } = launch();
-    settings.setInitialTheme.mockRejectedValue(failure);
-    await service.resolveInstallTheme();
-
-    await expect(service.persistInstallTheme()).resolves.toBeUndefined();
+    await expect(service.persistInstallTheme({ freshInstall: true })).resolves.toBeUndefined();
     expect(handleError).toHaveBeenCalledWith(failure, 'installTheme.persist', {
       showSnackbar: false,
     });
+  });
+
+  it('leaves existing installs without a referrer alone', async () => {
+    const { service, setInitialAppearance } = launch({ referrer: ORGANIC });
+    await service.resolveInstallTheme();
+
+    await service.persistInstallTheme({ freshInstall: false });
+
+    expect(setInitialAppearance).not.toHaveBeenCalled();
+  });
+
+  it('still checks for a referrer when resuming onboarding after seeding', async () => {
+    const { service, setInitialAppearance } = launch();
+    await service.resolveInstallTheme();
+
+    await service.persistInstallTheme({ freshInstall: false });
+
+    expect(setInitialAppearance).toHaveBeenCalledWith('kinetic-retro');
+  });
+
+  it('does not fall back to the default look when a fresh install referrer write fails', async () => {
+    const { service, handleError, setInitialAppearance } = launch();
+    const failure = new Error('database closed');
+    await service.resolveInstallTheme();
+    setInitialAppearance.mockRejectedValueOnce(failure);
+
+    await expect(service.persistInstallTheme({ freshInstall: true })).resolves.toBeUndefined();
+
+    expect(handleError).toHaveBeenCalledWith(failure, 'installTheme.persist', {
+      showSnackbar: false,
+    });
+    expect(setInitialAppearance).toHaveBeenCalledTimes(1);
+    expect(setInitialAppearance).toHaveBeenCalledWith('kinetic-retro');
   });
 });

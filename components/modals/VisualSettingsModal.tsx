@@ -67,7 +67,8 @@ import {
 } from '@/constants/settings';
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { useSnackbar } from '@/context/SnackbarContext';
-import SettingsService from '@/database/services/SettingsService';
+import { type AppearanceSettings, setAppearance } from '@/database/services/appearanceSettings';
+import { SettingsService } from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { useNavCenterAction } from '@/hooks/useNavCenterAction';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
@@ -254,25 +255,15 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     );
   }, [visible, trackingFocus]);
 
-  const handleAppearanceChange = async ({
-    preference,
-    plated,
-    background,
-  }: {
-    preference: ThemeOption;
-    plated: boolean | null;
-    background: boolean | null;
-  }) => {
-    if (
-      preference === themePreference &&
-      plated === themePlated &&
-      background === themeBackground
-    ) {
+  const handleAppearanceChange = async (appearance: AppearanceSettings) => {
+    const { preference, plated, background } = appearance;
+    const shouldSyncIcon = preference !== themePreference || plated !== themePlated;
+    if (!shouldSyncIcon && background === themeBackground) {
       return;
     }
 
-    await changeThemeAnimated(() => SettingsService.setAppearance(preference, plated, background));
-    if (preference !== themePreference || plated !== themePlated) {
+    await changeThemeAnimated(() => setAppearance(appearance));
+    if (shouldSyncIcon) {
       inBackground(
         syncAppIconWithTheme(preference).then((willChange) => {
           if (willChange) {

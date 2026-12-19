@@ -2,11 +2,13 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { useTheme } from '@/hooks/useTheme';
 import settingsCopy from '@/lang/locales/en-us/settings.json';
 import { THEMES } from '@/theme';
+import { DEFAULT_THEME_BY_MODE } from '@/theme.registry';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
@@ -76,6 +78,12 @@ function sample() {
 }
 
 describe('live theme picker', () => {
+  const originalPlatform = Platform.OS;
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+  });
+
   it('starts on the saved theme, then previews theme defaults and cancels without applying', () => {
     const { onApply, onClose } = setup();
     expect(sample().getAttribute('data-theme')).toBe('kinetic-scope');
@@ -127,5 +135,42 @@ describe('live theme picker', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Use Retro Dark' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it.each(['ios', 'android'])(
+    'previews both system palettes on %s and applies the system preference',
+    async (platform) => {
+      Object.defineProperty(Platform, 'OS', { configurable: true, value: platform });
+      const { onApply, onClose } = setup();
+      fireEvent.click(screen.getByRole('button', { name: 'Browse all themes' }));
+      fireEvent.click(screen.getByRole('button', { name: 'System' }));
+      expect(screen.getByText('Kinetic Light')).toBeTruthy();
+      expect(screen.getByText('Kinetic Depth')).toBeTruthy();
+      expect(
+        screen.getAllByTestId('sample').map((node) => node.getAttribute('data-theme'))
+      ).toEqual([DEFAULT_THEME_BY_MODE.light, DEFAULT_THEME_BY_MODE.dark]);
+      flip('Plated style');
+      expect(
+        screen.getAllByTestId('sample').map((node) => node.getAttribute('data-plated'))
+      ).toEqual(['true', 'true']);
+      flip('Background pattern');
+      expect(
+        screen.getAllByTestId('sample').map((node) => node.getAttribute('data-pattern'))
+      ).toEqual(['true', 'true']);
+      fireEvent.click(screen.getByRole('button', { name: 'Use System' }));
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(onApply).toHaveBeenCalledWith({
+        preference: 'system',
+        plated: true,
+        background: true,
+      });
+    }
+  );
+
+  it('shows one system sample on web', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Browse all themes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'System' }));
+    expect(screen.getAllByTestId('sample')).toHaveLength(1);
   });
 });

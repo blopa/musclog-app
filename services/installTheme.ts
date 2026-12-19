@@ -3,9 +3,8 @@ import * as Application from 'expo-application';
 import { Appearance, Platform } from 'react-native';
 
 import { INSTALL_THEME_KEY } from '@/constants/misc';
-import { SETTINGS } from '@/constants/settingDefinitions';
 import { THEME_IDS, type ThemeId, type ThemeOption } from '@/constants/settings';
-import { SettingsService } from '@/database/services/SettingsService';
+import { setInitialAppearance } from '@/database/services/appearanceSettings';
 import { NEW_INSTALL_LOOK } from '@/theme.registry';
 import { handleError } from '@/utils/handleError';
 import { themeForInstallReferrer } from '@/utils/installReferrerTheme';
@@ -74,25 +73,24 @@ export async function resolveInstallTheme(): Promise<void> {
   }
 }
 
-export async function persistInstallTheme(): Promise<void> {
-  if (!installTheme) {
+export async function persistInstallTheme({
+  freshInstall,
+}: {
+  freshInstall: boolean;
+}): Promise<void> {
+  if (!installTheme && !freshInstall) {
     return;
   }
 
   try {
-    await SettingsService.setInitialTheme(installTheme);
+    await setInitialAppearance(
+      installTheme ?? {
+        preference: NEW_INSTALL_LOOK.themeId,
+        plated: NEW_INSTALL_LOOK.isPlated,
+        background: NEW_INSTALL_LOOK.hasBackground,
+      }
+    );
   } catch (error) {
     handleError(error, 'installTheme.persist', { showSnackbar: false });
-  }
-}
-
-export async function persistNewInstallLook(): Promise<void> {
-  try {
-    if (await SettingsService.setInitialTheme(NEW_INSTALL_LOOK.themeId)) {
-      await SettingsService.set(SETTINGS.themePlated, NEW_INSTALL_LOOK.isPlated);
-      await SettingsService.set(SETTINGS.themeBackground, NEW_INSTALL_LOOK.hasBackground);
-    }
-  } catch (error) {
-    handleError(error, 'installTheme.persistNewInstallLook', { showSnackbar: false });
   }
 }

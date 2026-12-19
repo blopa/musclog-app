@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { markDbReady } from '@/database/dbReady';
 import { seedProductionData } from '@/database/seeders/prod';
-import { persistInstallTheme, persistNewInstallLook } from '@/services/installTheme';
+import { persistInstallTheme } from '@/services/installTheme';
 
 const mockHasOldDatabase = jest.fn(async () => false);
 
@@ -50,7 +50,6 @@ jest.mock('@/database/services/AppExerciseCatalogueService', () => ({
 jest.mock('@/utils/encryption', () => ({ getEncryptionKey: jest.fn(async () => 'key') }));
 jest.mock('@/services/installTheme', () => ({
   persistInstallTheme: jest.fn(async () => undefined),
-  persistNewInstallLook: jest.fn(async () => undefined),
 }));
 
 const orderOf = (mock: unknown) => jest.mocked(mock as jest.Mock).mock.invocationCallOrder[0];
@@ -62,27 +61,22 @@ describe('seeding and the install theme', () => {
     mockHasOldDatabase.mockResolvedValue(false);
   });
 
-  it('writes the install theme before the database is announced as ready', async () => {
+  it('checks for a referrer without applying fresh defaults to a seeded install', async () => {
     await seedProductionData();
 
     expect(persistInstallTheme).toHaveBeenCalledTimes(1);
+    expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: false });
     expect(orderOf(persistInstallTheme)).toBeLessThan(orderOf(markDbReady));
   });
 
-  it('never gives an already seeded install the new look', async () => {
-    await seedProductionData();
-
-    expect(persistNewInstallLook).not.toHaveBeenCalled();
-  });
-
-  it('gives a new install the new look, after any install theme', async () => {
+  it('persists the fresh install appearance once before announcing the database is ready', async () => {
     jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
 
     await seedProductionData();
 
-    expect(persistNewInstallLook).toHaveBeenCalledTimes(1);
-    expect(orderOf(persistInstallTheme)).toBeLessThan(orderOf(persistNewInstallLook));
-    expect(orderOf(persistNewInstallLook)).toBeLessThan(orderOf(markDbReady));
+    expect(persistInstallTheme).toHaveBeenCalledTimes(1);
+    expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: true });
+    expect(orderOf(persistInstallTheme)).toBeLessThan(orderOf(markDbReady));
   });
 
   it('keeps the old look for someone upgrading from 1.x', async () => {
@@ -91,7 +85,7 @@ describe('seeding and the install theme', () => {
 
     await seedProductionData();
 
-    expect(persistNewInstallLook).not.toHaveBeenCalled();
+    expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: false });
     expect(markDbReady).toHaveBeenCalled();
   });
 });

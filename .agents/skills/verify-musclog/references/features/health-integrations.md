@@ -33,6 +33,7 @@ sources:
   - services/nutritionHealthExport.ts
   - services/nutritionHealthOwnership.ts
   - services/dailyStepsRefresh.ts
+  - database/services/dailySteps.ts
   - hooks/useHealthConnectPermissions.ts
   - hooks/useDailySteps.ts
   - utils/healthConnectInstall.ts
@@ -125,6 +126,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 
 ## Verification
 
+- Overlapping Home and full sync refreshes leave one `daily_steps` row for a new day. Both platforms skip buckets before the requested start or at or after the end.
 - Android release smoke test: install a native build over an existing installation with Health Connect enabled. Open Basic settings and check that granted types still show as connected. Import a test weigh-in from Health Connect, then log a test meal in Musclog and confirm one nutrition record appears in Health Connect. Delete the test meal and confirm its mirror is removed. On a clean install, also check that the OS permission sheet opens.
 - Database: `nutrition_health_ownership` gains a row for each log Musclog owns; deleting the log keeps the fact.
 - Safety rule (intended): a missing mirror record never deletes a local log. Pulls check owned log ids first.
@@ -138,7 +140,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Reads: `services/healthConnectFitness.ts` (Weight, Height, BodyFat, LeanBodyMass, calories, BMR, Steps), `services/healthDataSync.ts` (the sync orchestration and the last-sync setting `health_connect_last_sync`).
 - Writes: `services/healthConnectNutrition.ts`, `services/healthConnectWorkout.ts`, and the metric write in `services/healthConnectFitness.ts`.
 - Nutrition ownership: `services/nutritionHealthExport.ts`, `services/nutritionHealthOwnership.ts`, `database/repositories/NutritionHealthRepository.ts`.
-- Steps: `services/dailyStepsRefresh.ts` (refresh throttle, success-only timestamp), `hooks/useDailySteps.ts`.
+- `services/dailyStepsRefresh.ts` throttles Home refreshes after a successful sync. Both platforms use `saveDailySteps` in `database/services/dailySteps.ts` to check for existing rows inside the writer and commit the days in one batch. `hooks/useDailySteps.ts` observes the result.
 - Body metrics prefill: `services/healthBodyMetricsPrefill.ts`, `services/healthBodyMetricsPrefill.android.ts`, `services/healthBodyMetricsPrefill.ios.ts`, `services/healthSimulation.ts`, `services/healthSimulation.web.ts`, `utils/healthProfilePrefill.ts`, `hooks/useHealthBodyMetricsPrefill.ts`.
 - Permissions UI: `hooks/useHealthConnectPermissions.ts`, `app/app/onboarding/health-connect.tsx`.
 

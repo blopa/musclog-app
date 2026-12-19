@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Monitor } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
@@ -10,8 +10,14 @@ import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { THEME_IDS, type ThemeOption } from '@/constants/settings';
+import type { AppearanceSettings } from '@/database/services/appearanceSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { defaultBackgroundFor, defaultPlatedFor, THEME_DEFINITIONS } from '@/theme.registry';
+import {
+  DEFAULT_THEME_BY_MODE,
+  defaultBackgroundFor,
+  defaultPlatedFor,
+  THEME_DEFINITIONS,
+} from '@/theme.registry';
 import { resolveThemeId } from '@/utils/themeSelection';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -20,15 +26,9 @@ import { ThemePickerPreview } from './ThemePickerPreview';
 const OPTIONS: readonly ThemeOption[] = ['system', ...THEME_IDS];
 const MIN_SWIPE_DISTANCE = 40;
 
-type AppearanceDraft = {
-  preference: ThemeOption;
-  plated: boolean | null;
-  background: boolean | null;
-};
-
 type ThemePickerModalProps = {
-  initial: AppearanceDraft;
-  onApply: (draft: AppearanceDraft) => Promise<void>;
+  initial: AppearanceSettings;
+  onApply: (draft: AppearanceSettings) => Promise<void>;
   onClose: () => void;
 };
 
@@ -46,9 +46,13 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const index = OPTIONS.indexOf(draft.preference);
-  const themeId = resolveThemeId(draft.preference, systemScheme);
-  const plated = draft.plated ?? defaultPlatedFor(themeId);
-  const background = draft.background ?? defaultBackgroundFor(themeId);
+  // On native, a fixed app theme can override the scheme reported by React Native.
+  const systemPreviews = Platform.OS !== 'web' && draft.preference === 'system';
+  const previewIds = systemPreviews
+    ? [DEFAULT_THEME_BY_MODE.light, DEFAULT_THEME_BY_MODE.dark]
+    : [resolveThemeId(draft.preference, systemScheme)];
+  const plated = draft.plated ?? defaultPlatedFor(previewIds[0]);
+  const background = draft.background ?? defaultBackgroundFor(previewIds[0]);
   const label = t(`settings.theme.options.${draft.preference}.label`);
   const page = t('settings.theme.picker.position', { current: index + 1, total: OPTIONS.length });
 
@@ -104,8 +108,21 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
 
   const sample = (
     <GestureDetector gesture={gesture} touchAction="pan-y">
-      <View collapsable={false} testID="theme-picker-swipe">
-        <ThemePickerPreview themeId={themeId} isPlated={plated} hasBackground={background} />
+      <View collapsable={false} className="gap-3" testID="theme-picker-swipe">
+        {previewIds.map((previewId) => (
+          <View key={previewId}>
+            {systemPreviews ? (
+              <Text className="mb-2 text-sm font-semibold text-text-secondary">
+                {t(`settings.theme.options.${previewId}.label`)}
+              </Text>
+            ) : null}
+            <ThemePickerPreview
+              themeId={previewId}
+              isPlated={draft.plated ?? defaultPlatedFor(previewId)}
+              hasBackground={draft.background ?? defaultBackgroundFor(previewId)}
+            />
+          </View>
+        ))}
       </View>
     </GestureDetector>
   );
@@ -224,7 +241,6 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
         {galleryOpen ? (
           <View className="flex-row flex-wrap gap-2">
             {OPTIONS.map((option) => {
-              const { palette } = THEME_DEFINITIONS[resolveThemeId(option, systemScheme)];
               const selected = draft.preference === option;
               return (
                 <SkinPressable
@@ -243,14 +259,18 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
                     borderColor: selected ? theme.colors.accent.primary : theme.colors.border.light,
                   }}
                 >
-                  <View
-                    className="h-4 w-4 rounded-full border"
-                    style={{
-                      backgroundColor: palette.brandPrimary,
-                      borderColor: theme.colors.border.light,
-                    }}
-                    accessible={false}
-                  />
+                  {option === 'system' ? (
+                    <Monitor size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                  ) : (
+                    <View
+                      className="h-4 w-4 rounded-full border"
+                      style={{
+                        backgroundColor: THEME_DEFINITIONS[option].palette.brandPrimary,
+                        borderColor: theme.colors.border.light,
+                      }}
+                      accessible={false}
+                    />
+                  )}
                   <Text className="min-w-0 flex-1 text-sm text-text-primary">
                     {t(`settings.theme.options.${option}.label`)}
                   </Text>

@@ -171,64 +171,8 @@ export class SettingsService {
     );
   }
 
-  static async setInitialTheme(theme: ThemeOption): Promise<boolean> {
-    return database.write(async () => {
-      const settings = database.get<Setting>('settings');
-      const stored = await settings
-        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-        .fetchCount();
-
-      if (stored > 0) {
-        return false;
-      }
-
-      const now = Date.now();
-      await settings.create((setting) => {
-        setting.type = THEME_SETTING_TYPE;
-        setting.value = theme;
-        setting.createdAt = now;
-        setting.updatedAt = now;
-      });
-
-      return true;
-    });
-  }
-
   static async setTheme(theme: ThemeOption) {
-    await database.write(async () => {
-      const now = Date.now();
-      const existingThemeSetting = await database
-        .get<Setting>('settings')
-        .query(Q.where('type', THEME_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
-
-      if (existingThemeSetting.length > 0) {
-        await existingThemeSetting[0].update((setting) => {
-          setting.value = theme;
-          setting.updatedAt = now;
-        });
-      } else {
-        await database.get<Setting>('settings').create((setting) => {
-          setting.type = THEME_SETTING_TYPE;
-          setting.value = theme;
-          setting.createdAt = now;
-          setting.updatedAt = now;
-        });
-      }
-    });
-  }
-
-  static setAppearance(
-    theme: ThemeOption,
-    plated: boolean | null,
-    background: boolean | null
-  ): Promise<void> {
-    const { themePlated, themeBackground } = SETTINGS;
-    return SettingsService.setSettingValues([
-      { type: THEME_SETTING_TYPE, value: theme },
-      { type: themePlated.type, value: themePlated.serialize(plated) },
-      { type: themeBackground.type, value: themeBackground.serialize(background) },
-    ]);
+    await SettingsService.setStringSetting(THEME_SETTING_TYPE, theme);
   }
 
   static async setConnectHealthData(value: boolean) {
