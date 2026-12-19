@@ -202,7 +202,7 @@ export function FoodMealDetailsModal({
         ) : (
           <GenericCard variant="raised">
             <View className="p-5">
-              <Text className="mb-4 text-xl font-semibold text-text-primary">{displayName}</Text>
+              <Text className="mb-2 text-xl font-semibold text-text-primary">{displayName}</Text>
 
               <FoodLogDateTime dateTime={dateTimeLabel} />
 

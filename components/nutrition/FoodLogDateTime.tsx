@@ -1,29 +1,29 @@
 import { Clock } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export function FoodLogDateTime({ dateTime }: { dateTime: string }) {
-  const { t } = useTranslation();
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
+  const { primary, secondary } = theme.colors.text;
 
   return (
-    <SkinReadout
-      padding={{
-        paddingHorizontal: theme.spacing.padding.md,
-        paddingVertical: theme.spacing.padding.sm,
-      }}
+    <View
       testID="food-log-date-time"
+      className={
+        plated ? 'flex-row items-center gap-2 border-l-2 py-1 pl-3' : 'flex-row items-center gap-2'
+      }
+      style={plated ? { borderColor: secondary } : undefined}
     >
-      <View className="flex-row items-center gap-3">
-        <Clock size={theme.iconSize.md} color={theme.colors.text.primary} />
-        <View className="min-w-0 flex-1 gap-1">
-          <Text className="text-sm text-text-secondary">{t('food.logDetails.dateAndTime')}</Text>
-          <Text className="text-xl font-semibold text-text-primary">{dateTime}</Text>
-        </View>
-      </View>
-    </SkinReadout>
+      <Clock size={plated ? theme.iconSize.sm : theme.iconSize.xs} color={secondary} />
+      <Text
+        className={plated ? 'min-w-0 flex-1 text-sm font-medium' : 'min-w-0 flex-1 text-sm'}
+        style={{ color: plated ? primary : secondary }}
+      >
+        {dateTime}
+      </Text>
+    </View>
   );
 }

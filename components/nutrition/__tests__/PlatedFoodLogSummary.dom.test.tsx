@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
 import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
-import { THEMES } from '@/theme';
+import { useTheme } from '@/hooks/useTheme';
+import { resolveTheme, THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => require('@/theme').THEMES['kinetic-retro'],
+  useTheme: jest.fn(() => require('@/theme').THEMES['kinetic-retro']),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('react-i18next', () => ({
@@ -59,7 +61,12 @@ describe('PlatedFoodLogSummary', () => {
 
     expect(screen.getByText('Penne Gorgonzola').style.color).toBe(cssColor(tones.primary.ink));
     const timestamp = screen.getByTestId('food-log-date-time');
-    expect(timestamp.textContent).toBe('food.logDetails.dateAndTimeToday, 4:34 PM');
+    expect(timestamp.textContent).toBe('Today, 4:34 PM');
+    expect(cssColor(timestamp.style.borderLeftColor)).toBe(cssColor(theme.colors.text.secondary));
+    expect(timestamp.style.backgroundColor).toBe('');
+    expect(screen.getByText('Today, 4:34 PM').style.color).toBe(
+      cssColor(theme.colors.text.primary)
+    );
     expect(timestamp.closest('[role="button"]')).toBeNull();
     expect(timestamp.compareDocumentPosition(screen.getByText('Lunch'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
@@ -76,5 +83,22 @@ describe('PlatedFoodLogSummary', () => {
       expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
       expect(value.closest('[role="button"]')).toBeNull();
     }
+  });
+});
+
+describe('FoodLogDateTime with Plated off', () => {
+  it('uses a muted line without a rule or panel', () => {
+    const theme = resolveTheme('kinetic-retro', { isPlated: false });
+    jest.mocked(useTheme).mockReturnValueOnce(theme);
+    render(<FoodLogDateTime dateTime="Yesterday, 4:34 PM" />);
+
+    const row = screen.getByTestId('food-log-date-time');
+    expect(row.textContent).toBe('Yesterday, 4:34 PM');
+    expect(row.style.borderLeftColor).toBe('');
+    expect(row.style.backgroundColor).toBe('');
+    expect(screen.getByText('Yesterday, 4:34 PM').style.color).toBe(
+      cssColor(theme.colors.text.secondary)
+    );
+    expect(row.closest('[role="button"]')).toBeNull();
   });
 });
