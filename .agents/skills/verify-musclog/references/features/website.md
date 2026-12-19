@@ -34,6 +34,10 @@ sources:
   - components/website/retroSkinCss.ts
   - components/skin/MemphisBackground.tsx
   - components/skin/memphisArt.ts
+  - components/website/SiteBackground.tsx
+  - components/website/siteBackground.ts
+  - utils/webDisplayFont.ts
+  - utils/declaredFontFace.web.ts
   - public/images/themes/*.webp
   - components/website/useWebsiteHref.ts
   - components/website/websiteMetadata.ts
@@ -141,7 +145,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Metadata: `components/website/websiteMetadata.ts` (`metadataForPage`, canonical and `hreflang`).
 - Exercise search: `components/website/exerciseSearchParam.ts`.
 - Layout shell: `app/(website)/_layout.web.tsx` (language read from the address, forwarding of old addresses in development).
-- Both Retro themes on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`.
+- Both Retro themes on the website: `components/website/retroSkinCss.ts` (inlined by `app/+html.tsx`) styles the `site-*` classes; `data-skin` is set before paint by `utils/themePrepaint.ts` and then by `context/ThemeContext.tsx`. The background pattern (`SiteBackground`, coloured by per-theme CSS variables from `siteBackgroundCss`) and the Rubik heading face (a static `@font-face` from `utils/webDisplayFont.ts`, file in `public/fonts/`) are in the static HTML: `data-background` is set before paint the same way, and the pre-paint script preloads the font for skins that use it, so neither waits for the bundle. To prove it, block the `.bundle` request in the browser and reload: the pattern and the italic headings are still there.
 - Open bridge: `app/(website)/open.web.tsx`.
 
 ## Gotchas

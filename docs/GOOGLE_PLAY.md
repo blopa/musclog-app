@@ -61,13 +61,17 @@ manual `workflow_dispatch` only) runs `eas build --local` with the `production` 
 refuses a debug-signed bundle and attaches `musclog-<version>-<code>.aab` to the run as an artifact (14 days).
 It needs the repository secret `EXPO_TOKEN` (signing credentials and the plain-text/sensitive EAS environment
 variables come from EAS; a variable with visibility "Secret" does not reach a local build, so
-`SENTRY_AUTH_TOKEN` can be added as a repository secret too). By default it never uploads to Play: download the
-artifact and use `scripts/release-android.sh upload --file <aab>` when you decide to. A successful run on `main` also tags the
-built commit with the bare app version (e.g. `2.18.10`) if that tag is missing; it creates no release, and a failed build or
-submission creates no tag. Ticking "Also submit to Play
-internal testing" adds a step that runs that same script against the internal track (the track is written in the
-workflow, so it cannot reach production) and needs the repository secret `PLAY_SERVICE_ACCOUNT_JSON` (the whole
-service-account key). The AAB is uploaded as an artifact before that step, so a failed submission never loses the build.
+`SENTRY_AUTH_TOKEN` can be added as a repository secret too).
+
+Its `submit_to` choice decides where the build goes: `none` (the default, never uploads to Play), `internal` or
+`production`. A submission runs that same `upload` script and needs the repository secret `PLAY_SERVICE_ACCOUNT_JSON`
+(the whole service-account key). `production` is only allowed from `main`, goes to the `production_rollout` share of
+users (default `0.1`; raise it with `rollout update`), is reviewed by Google before users get it and carries no
+release notes. A versionCode that is already on internal testing cannot be uploaded a second time: promote it instead
+(`scripts/release-android.sh promote internal production --rollout 0.1 --confirm-not-harness`). The AAB is uploaded as
+an artifact before the submission, so a failed one never loses the build; to upload that file to production by hand,
+pass `--file <aab> --confirm-not-harness`. A successful submission also tags the built commit with the bare app version
+(e.g. `2.18.10`) if that tag is missing; it creates no release, and a failed build or submission creates no tag.
 
 **APK on GitHub Releases:** `.github/workflows/release-android-apk.yml` ("Release Android APK", manual only, `main` only)
 reads the version from `package.json`. If the tag with that name (bare, e.g. `2.18.10`) exists, the run ends without

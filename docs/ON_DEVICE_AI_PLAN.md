@@ -97,7 +97,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 - Local Expo modules: `modules/theme-app-icon`, `modules/witmotion-ble`, loaded through `requireOptionalNativeModule` and autolinked from `modules/`.
 - `expo-file-system` ~58: the new `File`/`Directory`/`Paths` API, with `Paths.availableDiskSpace` and `File.downloadFileAsync({ onProgress, signal })`, and the legacy `createDownloadResumable` (pause/resume, `savable()`).
 - No checksum on any download today. `@noble/hashes` exists but hashing 300 MB in JS is too slow.
-- `Device.totalMemory` gate: `utils/tabKeepAlive.ts` (`LOW_MEMORY_DEVICE_BYTES` 3.3e9). iOS `memoryWarning` listener: `TabKeepAlive.tsx:75`.
+- `Device.totalMemory` gate: `utils/tabKeepAlive.ts` (`LOW_MEMORY_DEVICE_BYTES` 3.3e9). iOS `memoryWarning` listener: `TabKeepAliveProvider` in `TabKeepAlive.tsx`.
 - Storage screen: `services/storageUsage.ts` + `utils/storageUsage.ts` + `StorageUsageModal`.
 - Bench precedents: `app/app/test/optical-bench.tsx` (on-device bench screen), `spikes/premium-p0/bench` + `docs/PHOTO_BENCHMARK.md` (photo set and manifest, Nutrition5k fetch).
 - No third-party-licenses screen exists. The About group is at `app/app/(tabs)/settings.tsx:212`, with `components/cards/LegalLinksCard.tsx`.

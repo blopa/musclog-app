@@ -4,6 +4,7 @@ import { type PropsWithChildren } from 'react';
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import { qrCodeSvgData } from '@/components/website/qrCodeSvg';
 import { retroSkinCss } from '@/components/website/retroSkinCss';
+import { siteBackgroundCss, siteBackgroundDefaults } from '@/components/website/siteBackground';
 import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import deDeWebsite from '@/lang/locales/de-de/website.json';
@@ -20,6 +21,7 @@ import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { darkColors, themeCssVariables } from '@/theme.tokens';
 import { THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
+import { webDisplayFontCss, webDisplayFontPreloads } from '@/utils/webDisplayFont';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 const PHONE_FRAME_SRC = '/images/phone-wrapper.png';
@@ -84,10 +86,14 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
 })}, ${JSON.stringify({
   dark: DEFAULT_THEME_BY_MODE.dark,
   light: DEFAULT_THEME_BY_MODE.light,
-})}, ${JSON.stringify(Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)])))});`;
+})}, ${JSON.stringify(Object.fromEntries(THEME_IDS.map((id) => [id, skinIdOf(id)])))}, ${JSON.stringify(
+  siteBackgroundDefaults()
+)}, ${JSON.stringify(webDisplayFontPreloads(process.env.EXPO_BASE_URL))});`;
 
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 const RETRO_SKIN_CSS = retroSkinCss();
+const SITE_BACKGROUND_CSS = siteBackgroundCss();
+const DISPLAY_FONT_CSS = webDisplayFontCss(process.env.EXPO_BASE_URL);
 
 function phoneFrameScaler(naturalH: number) {
   try {
@@ -190,7 +196,9 @@ export default function Root({ children }: PropsWithChildren) {
           }
         `}</style>
         <style dangerouslySetInnerHTML={{ __html: LOGGY_CSS }} />
+        <style dangerouslySetInnerHTML={{ __html: DISPLAY_FONT_CSS }} />
         <style dangerouslySetInnerHTML={{ __html: RETRO_SKIN_CSS }} />
+        <style dangerouslySetInnerHTML={{ __html: SITE_BACKGROUND_CSS }} />
         {headNodes}
       </head>
       <body

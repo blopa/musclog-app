@@ -1286,3 +1286,48 @@ Before adding a path to that list, check that no script of `build-android-web` a
 **Not shardable the way Jest is, and splitting it is not worth it (measured 2026-12-18 on an 8-core Mac, Metro cache cleared before each run):** the 289 s is one `expo export` that renders every page in ten languages, and the test is 22 s. Exporting the two halves separately (`MUSCLOG_WEB_TARGET=app` or `website`, which static exports deliberately leave unset) works: the app half has all 72 `/app` pages in 112 s, the website half has every public page and no `/app` page in 162 s, against 205 s for the combined export. In parallel the job waits for the website half, so the split saves about 45 s of a 6.6-minute job and costs a second job, two build recipes and the app test selected by name. Not done; the Playwright spec was not run against either half (no browser was installed).
 
 **Metro's transform cache is the lever:** the same combined export took 28.5 s with a warm cache against 205 s cold. The job restores `/tmp/metro-cache` (`os.tmpdir()/metro-cache`, where `@expo/metro-config` writes it; about 350 MB) with `actions/cache`. Metro keys every entry on file content and transformer config, so a stale entry is never served and the key only decides when to start a fresh one: the lockfile and the Babel and Metro config, **deliberately with no commit suffix**. A per-commit key would save a new 350 MB entry on every run and push the Android build caches out of GitHub's 10 GB limit. On an exact hit nothing is saved, so the entry stays as first built and files changed since are transformed again, which is a small share. A pull request can only restore its own caches and its base branch's, and this workflow does not run on pushes, so the first run of each pull request is cold. `EXPO_PUBLIC_*` values are inlined by the serializer, not stored in cached transforms, so they are not part of the key. The saving on CI (estimated, not measured: roughly 2 to 3 of the 4.8 minutes of build) is for the next real run to confirm.
+
+## Launch time (2026-12-19)
+
+Before Home can draw, Hermes evaluates every module the root layout reaches. The Android release bundle then held about 36 MB of JavaScript: 12 MB of `data/`, 5 MB of locale JSON and 2.3 MB of lucide icons, nearly all of it run at launch whatever the person's language or screen. Four changes, chosen to need no call-site edits:
+
+- **A language is read when first asked for.** `scripts/generateLangFile.js` wraps the i18next `resources`, `EXERCISES_JSON` and the workout template and foundation food copies in `lazyRecord` (`utils/lazyRecord.ts`: one getter per language that `require`s on first read). i18next keeps the `resources` object by reference and reads only the active language and the fallback, so switching language stays synchronous. Code that walks every value still loads every language, on purpose: an exercise's `search_text` and the voice command's meal words.
+- **The built-in exercise catalogue is synced once per app build**, not on every launch. `database/exerciseCatalogueSyncState.ts` records app version, build number and database version in WatermelonDB's `local_storage`, which `unsafeResetDatabase` clears, so a restore or a wipe syncs again. Editing a built-in exercise forgets the record, so the next launch still puts its structural fields back. Development builds always sync, because the data changes without a version bump. A content hash was rejected: computing it would load every language. The other every-launch tasks already had cheap preflights except the retired-catalogue migration, which loaded every exercise and now counts the retired ones.
+- **`lucide-react-native` and `date-fns` imports are split per file** by `scripts/barrelImports.js` on native and web dev builds, so an app using a few hundred icons does not ship and run all of them.
+- **Metro `inlineRequires` is on for Android and iOS**, off for web. A module is evaluated when a value it exports is first used. The trap: a module needed for its side effect at launch must be imported as `import 'x'` or called directly, never only through an import binding that nothing reads until later.
+
+Measured on a Pixel 6 (Android 17), release arm64 builds that differ only in the JavaScript bundle, a test install with an empty database, 12 cold starts each in alternating rounds, medians:
+
+|                               | before         | after       |
+| ----------------------------- | -------------- | ----------- |
+| First frame (`am start -W`)   | 660 ms         | 408 ms      |
+| Home drawn (screen recording) | 1,228 ms       | 944 ms      |
+| JavaScript, unminified        | 58.0 MB        | 52.2 MB     |
+| Hermes bytecode               | 47.0 MB        | 44.9 MB     |
+| Modules / lucide icons        | 10,817 / 2,181 | 8,668 / 244 |
+
+The four changes were not measured one by one, and a database with a long history was not measured.
+
+Switching screens is the next section. One lead still open: Android logs `JSI SQLiteAdapter not available`, so WatermelonDB queries go over the asynchronous bridge there although `database/adapter.ts` asks for JSI. The gain from registering the JSI package has not been measured.
+
+## Switching tabs (2026-12-19)
+
+The slow switch was the first visit to a tab. Food's first mount renders about 2,000 components and then re-renders about 3,300 more as its data arrives. Home now preloads the bottom bar's tabs (`usePreloadTabs`, `components/navigation/TabKeepAlive.tsx`):
+
+- **The mount is a React transition**, so a tap interrupts it. That is why the delays can be short (500 ms after Home mounts, 500 ms between tabs, each when the JavaScript thread is idle). With 1.5 s and 1 s, a tap in the first three seconds gained nothing.
+- **The kept-tab list and the actions are two contexts.** With one, every tab switch re-rendered Home, because the preload hook read the list (visible in the measurements as a slower switch back to Home).
+- **Never a locked area**: `LockScreen` asks for the fingerprint when it mounts, even behind another tab.
+- **Whatever the bar holds** (Coach is a modal and has no tab). So a tab screen waits for focus before it acts: Weekly Review's welcome sheet and Profile's health sync do, and Cycle's selected day follows midnight like the food diary's. The measurements below are of Food and Workouts only.
+- **The keep-alive limit still applies**, so a low-memory phone preloads one tab.
+
+Measured on a Pixel 6 (Android 17) with demo data, release builds that differ only in the JavaScript bundle, medians. Time is from releasing a tap to the finished screen in a screen recording; four cold starts per build, three per early-tap time, about fourteen for the launch.
+
+|                                    | before             | after              |
+| ---------------------------------- | ------------------ | ------------------ |
+| First visit to Food                | 778 ms             | 222 ms             |
+| First visit to Workouts            | 701 ms             | 299 ms             |
+| Food tapped 1.8 s after launch     | 790 ms             | 309 ms             |
+| Food again / Workouts again / Home | 138 / 238 / 155 ms | 154 / 227 / 180 ms |
+| Home drawn at launch               | 1,023 ms           | 1,032 ms           |
+
+A return visit still re-renders the whole screen (about 2,100 components for Food or Workouts), and preloading does not change it: the revisit row above is noisy at four runs, so it was measured again with 20 return visits per build, alternating builds, timed to the first visible change. Workouts was 122 ms before and 132 ms after, Home 166 and 156. Not measured: React Compiler, which targets exactly that, mounting a modal only once it is first opened, and a database with a long history.

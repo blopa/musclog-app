@@ -20,6 +20,7 @@ const mockEditFitnessModalPropsSpy = jest.fn();
 const mockPersonalInfoSaveRef: { fn?: (data: any) => Promise<void> } = {};
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useRouter: () => ({ navigate: mockRouterNavigate }),
 }));
 jest.mock('@/lang/lang', () => ({

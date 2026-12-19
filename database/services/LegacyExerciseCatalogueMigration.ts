@@ -1,4 +1,4 @@
-import { type Model } from '@nozbe/watermelondb';
+import { type Model, Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
@@ -58,8 +58,11 @@ function retiredExerciseImageUrl(exercise: Exercise): string | undefined {
 
 export class LegacyExerciseCatalogueMigration {
   static async run(): Promise<LegacyCatalogueMigrationReport | null> {
-    const preCheck = await database.get<Exercise>('exercises').query().fetch();
-    if (!preCheck.some(isRetiredCatalogueExercise)) {
+    const retiredCount = await database
+      .get<Exercise>('exercises')
+      .query(Q.where('source', 'app'), Q.where('id', Q.notLike(`${APP_EXERCISE_ID_PREFIX}%`)))
+      .fetchCount();
+    if (retiredCount === 0) {
       return null;
     }
 

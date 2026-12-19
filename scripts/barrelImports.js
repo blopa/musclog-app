@@ -32,8 +32,8 @@ function getIconPaths() {
 const icons = getIconPaths();
 const dateFns = require('date-fns/package.json').exports;
 
-// Metro dev builds follow the entire package index even for a single named import.
-module.exports = function webDevImports({ types: t }) {
+// Metro bundles follow the entire package index even for a single named import, so the rewrite runs for every native and web-dev bundle.
+module.exports = function barrelImports({ types: t }) {
   return {
     visitor: {
       ImportDeclaration(path) {

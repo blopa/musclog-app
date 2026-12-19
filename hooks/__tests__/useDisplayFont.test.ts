@@ -22,6 +22,11 @@ jest.mock('expo-font', () => ({
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: (task: Promise<unknown>) => void task }));
 
+const mockDeclared = jest.fn<Promise<void> | null, [string]>(() => null);
+jest.mock('@/utils/declaredFontFace', () => ({
+  loadDeclaredFontFace: (family: string) => mockDeclared(family),
+}));
+
 const mockedTheme = jest.mocked(useTheme);
 
 describe('useDisplayFont', () => {
@@ -29,6 +34,8 @@ describe('useDisplayFont', () => {
     mockLoaded.clear();
     mockPending.length = 0;
     mockLoadAsync.mockClear();
+    mockDeclared.mockReset();
+    mockDeclared.mockReturnValue(null);
   });
 
   afterEach(async () => {
@@ -71,5 +78,28 @@ describe('useDisplayFont', () => {
     renderHook(() => useDisplayFont());
 
     expect(mockLoadAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a font face the page already declares instead of loading the file', async () => {
+    let finish: () => void = () => undefined;
+    mockDeclared.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    mockedTheme.mockReturnValue(THEMES['kinetic-retro']);
+    const { result } = renderHook(() => useDisplayFont());
+
+    expect(mockDeclared).toHaveBeenCalledWith('Rubik_800ExtraBold_Italic');
+    expect(mockLoadAsync).not.toHaveBeenCalled();
+    expect(result.current).toEqual({ fontStyle: 'italic', fontWeight: '700' });
+
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current).toEqual({
+      fontFamily: 'Rubik_800ExtraBold_Italic',
+      fontStyle: 'normal',
+    });
+    expect(mockLoadAsync).not.toHaveBeenCalled();
   });
 });

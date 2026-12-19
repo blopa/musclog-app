@@ -1,49 +1,95 @@
 import * as Device from 'expo-device';
-import { useIsFocused } from 'expo-router';
-import { type ReactElement, type ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { useIsFocused, useNavigation } from 'expo-router';
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  startTransition,
+  use,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { ThemeFreeze } from '@/context/ThemeContext';
+import { useNavigationItems } from '@/hooks/useNavigationItems';
+import { useSettings } from '@/hooks/useSettings';
+import { scheduleIdle } from '@/utils/scheduleIdle';
 import {
+  addPreloadedTab,
   evictHiddenTabs,
   keepAliveLimit,
   shouldRenderTab,
+  tabsToPreload,
   touchKeptTab,
 } from '@/utils/tabKeepAlive';
 
+export const PRELOAD_DELAY_MS = 500;
+export const PRELOAD_GAP_MS = 500;
+
 const limit = keepAliveLimit(Device.totalMemory);
-let order: readonly string[] = [];
-const listeners = new Set<() => void>();
 
-function setOrder(next: readonly string[]) {
-  if (next === order) {
-    return;
-  }
+type TabKeepAliveActions = {
+  touch: (name: string) => void;
+  preload: (name: string) => void;
+};
 
-  order = next;
-  listeners.forEach((listener) => listener());
+const KeptTabsContext = createContext<readonly string[]>([]);
+const TabKeepAliveActionsContext = createContext<TabKeepAliveActions>({
+  touch: () => {},
+  preload: () => {},
+});
+
+export function TabKeepAliveProvider({ children }: { children: ReactNode }) {
+  const [kept, setKept] = useState<readonly string[]>([]);
+  const touch = useCallback(
+    (name: string) => setKept((order) => touchKeptTab(order, name, limit)),
+    []
+  );
+  const preload = useCallback(
+    (name: string) => setKept((order) => addPreloadedTab(order, name, limit)),
+    []
+  );
+  const actions = useMemo(() => ({ touch, preload }), [touch, preload]);
+
+  /**
+   * When the OS says memory is short, unmount every hidden tab. Only iOS forwards that warning to
+   * JavaScript: React Native's Android `AppStateModule` never emits `memoryWarning`, so Android
+   * relies on the RAM-sized limit alone.
+   */
+  useEffect(() => {
+    if (Platform.OS !== 'ios') {
+      return;
+    }
+
+    const subscription = AppState.addEventListener('memoryWarning', () => {
+      setKept(evictHiddenTabs);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <TabKeepAliveActionsContext value={actions}>
+      <KeptTabsContext value={kept}>{children}</KeptTabsContext>
+    </TabKeepAliveActionsContext>
+  );
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-const getSnapshot = () => order;
-
-function TabKeepAlive({ routeKey, children }: { routeKey: string; children: ReactNode }) {
+function TabKeepAlive({ name, children }: { name: string; children: ReactNode }) {
   const focused = useIsFocused();
-  const kept = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const kept = use(KeptTabsContext);
+  const { touch } = use(TabKeepAliveActionsContext);
 
   useEffect(() => {
     if (focused) {
-      setOrder(touchKeptTab(order, routeKey, limit));
+      touch(name);
     }
-  }, [focused, routeKey]);
+  }, [focused, name, touch]);
 
-  return shouldRenderTab(kept, routeKey, focused) ? (
+  return shouldRenderTab(kept, name, focused) ? (
     <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
   ) : null;
 }
@@ -52,26 +98,40 @@ export function renderTabScreenLayout({
   route,
   children,
 }: {
-  route: { key: string };
+  route: { name: string };
   children: ReactElement;
 }): ReactElement {
-  return <TabKeepAlive routeKey={route.key}>{children}</TabKeepAlive>;
+  return <TabKeepAlive name={route.name}>{children}</TabKeepAlive>;
 }
 
-/**
- * When the OS says memory is short, unmount every hidden tab. Only iOS forwards that warning to
- * JavaScript: React Native's Android `AppStateModule` never emits `memoryWarning`, so Android
- * relies on the RAM-sized limit alone.
- */
-export function useReleaseHiddenTabsOnMemoryWarning() {
-  useEffect(() => {
-    if (Platform.OS !== 'ios') {
-      return;
-    }
+export function usePreloadTabs() {
+  const navigation = useNavigation<{ preload: (name: string) => void }>();
+  const { preload } = use(TabKeepAliveActionsContext);
+  const { rawSlots } = useNavigationItems();
+  const { appLockScopes, appLockScopesPending } = useSettings();
+  const names = appLockScopesPending
+    ? ''
+    : tabsToPreload([rawSlots[1], rawSlots[2], rawSlots[3]], appLockScopes).join(' ');
 
-    const subscription = AppState.addEventListener('memoryWarning', () => {
-      setOrder(evictHiddenTabs(order));
-    });
-    return () => subscription.remove();
-  }, []);
+  const preloadTab = useEffectEvent((name: string) => {
+    navigation.preload(name);
+    startTransition(() => preload(name));
+  });
+
+  useEffect(() => {
+    const cancels: (() => void)[] = [];
+    const timers = names
+      .split(' ')
+      .filter(Boolean)
+      .map((name, index) =>
+        setTimeout(
+          () => cancels.push(scheduleIdle(() => preloadTab(name))),
+          PRELOAD_DELAY_MS + index * PRELOAD_GAP_MS
+        )
+      );
+    return () => {
+      timers.forEach(clearTimeout);
+      cancels.forEach((cancel) => cancel());
+    };
+  }, [names]);
 }

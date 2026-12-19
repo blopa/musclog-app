@@ -125,4 +125,13 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return resolution;
 };
 
+const defaultGetTransformOptions = config.transformer.getTransformOptions;
+config.transformer.getTransformOptions = async (entryPoints, options, getDependenciesOf) => {
+  const defaults = await defaultGetTransformOptions?.(entryPoints, options, getDependenciesOf);
+  return {
+    ...defaults,
+    transform: { ...defaults?.transform, inlineRequires: options.platform !== 'web' },
+  };
+};
+
 module.exports = withNativeWind(config, { input: './global.css' });

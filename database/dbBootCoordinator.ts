@@ -114,8 +114,8 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     run: () => FoodPortionService.backfillPortionSources(),
   },
   {
-    tag: 'AppExerciseCatalogueService.sync',
-    run: () => AppExerciseCatalogueService.sync(),
+    tag: 'AppExerciseCatalogueService.syncIfStale',
+    run: () => AppExerciseCatalogueService.syncIfStale(),
   },
   {
     tag: 'LegacyExerciseCatalogueMigration.run',

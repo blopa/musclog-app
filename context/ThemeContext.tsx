@@ -161,7 +161,8 @@ export function ThemeProvider({
 
     document.documentElement.setAttribute('data-theme-id', themeId);
     document.documentElement.setAttribute('data-skin', skinId);
-  }, [hydrated, skinId, themeId]);
+    document.documentElement.setAttribute('data-background', hasBackground ? 'on' : 'off');
+  }, [hasBackground, hydrated, skinId, themeId]);
 
   return (
     <ThemeContext.Provider value={value}>

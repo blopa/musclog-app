@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { CheckCircle2, ChevronLeft, Circle } from 'lucide-react-native';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,6 +78,7 @@ export default function WeeklyReviewScreen() {
   const showNutrition = tracksNutrition(trackingFocus);
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
+  const isFocused = useIsFocused();
   const params = useLocalSearchParams<{
     reviewId?: string;
     checkinId?: string;
@@ -360,6 +361,7 @@ export default function WeeklyReviewScreen() {
   // One modal at a time: sibling modals break presentation on iOS (see docs/FIXES.md).
   let modal: ReactNode = null;
   if (
+    isFocused &&
     data &&
     welcomeSeen !== null &&
     shouldShowWeeklyReviewWelcome({

@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
+import { forgetExerciseCatalogueSync } from '@/database/exerciseCatalogueSyncState';
 import { exerciseSearchCondition } from '@/database/exerciseSearchCondition';
 import { computeExerciseSearchText, missingSearchTextClause } from '@/database/exerciseSearchText';
 import Exercise, {
@@ -174,6 +175,10 @@ export class ExerciseService {
       }
 
       const aliases = updates.name !== undefined ? await fetchAliasTexts(id) : [];
+
+      if (exercise.source === 'app') {
+        await forgetExerciseCatalogueSync();
+      }
 
       await exercise.update((record) => {
         if (updates.name !== undefined) {

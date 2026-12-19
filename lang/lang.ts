@@ -17,1139 +17,8 @@ import * as Localization from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-// Exercise data
-import exercisesDeDe from '@/data/exercisesDeDe.json';
-import exercisesEnUs from '@/data/exercisesEnUS.json';
-import exercisesEsEs from '@/data/exercisesEsEs.json';
-import exercisesFrFr from '@/data/exercisesFrFr.json';
-import exercisesItIt from '@/data/exercisesItIt.json';
-import exercisesNlNl from '@/data/exercisesNlNl.json';
-import exercisesPlPl from '@/data/exercisesPlPl.json';
-import exercisesPtBr from '@/data/exercisesPtBr.json';
-import exercisesRuRu from '@/data/exercisesRuRu.json';
-import exercisesTrTr from '@/data/exercisesTrTr.json';
-// Foundation food copies
-import foundationFoodsDeDe from '@/data/foundationFoodsDeDe.json';
-import foundationFoodsEsEs from '@/data/foundationFoodsEsEs.json';
-import foundationFoodsFrFr from '@/data/foundationFoodsFrFr.json';
-import foundationFoodsItIt from '@/data/foundationFoodsItIt.json';
-import foundationFoodsNlNl from '@/data/foundationFoodsNlNl.json';
-import foundationFoodsPlPl from '@/data/foundationFoodsPlPl.json';
-import foundationFoodsPtBr from '@/data/foundationFoodsPtBr.json';
-import foundationFoodsRuRu from '@/data/foundationFoodsRuRu.json';
-import foundationFoodsTrTr from '@/data/foundationFoodsTrTr.json';
-// Workout template copies
-import workoutTemplatesDeDe from '@/data/workoutTemplatesDeDe.json';
-import workoutTemplatesEnUs from '@/data/workoutTemplatesEnUS.json';
-import workoutTemplatesEsEs from '@/data/workoutTemplatesEsEs.json';
-import workoutTemplatesFrFr from '@/data/workoutTemplatesFrFr.json';
-import workoutTemplatesItIt from '@/data/workoutTemplatesItIt.json';
-import workoutTemplatesNlNl from '@/data/workoutTemplatesNlNl.json';
-import workoutTemplatesPlPl from '@/data/workoutTemplatesPlPl.json';
-import workoutTemplatesPtBr from '@/data/workoutTemplatesPtBr.json';
-import workoutTemplatesRuRu from '@/data/workoutTemplatesRuRu.json';
-import workoutTemplatesTrTr from '@/data/workoutTemplatesTrTr.json';
+import { lazyRecord } from '@/utils/lazyRecord';
 
-// de-de
-import deDeAccessToken from './locales/de-de/access_token.json';
-import deDeAddMeal from './locales/de-de/addMeal.json';
-import deDeAi from './locales/de-de/ai.json';
-import deDeAiOnboarding from './locales/de-de/aiOnboarding.json';
-import deDeBleWorkoutData from './locales/de-de/bleWorkoutData.json';
-import deDeBodyFat from './locales/de-de/body_fat.json';
-import deDeBodyMetrics from './locales/de-de/bodyMetrics.json';
-import deDeCamera from './locales/de-de/camera.json';
-import deDeCardio from './locales/de-de/cardio.json';
-import deDeCoach from './locales/de-de/coach.json';
-import deDeComeback from './locales/de-de/comeback.json';
-import deDeCommon from './locales/de-de/common.json';
-import deDeCreateWorkout from './locales/de-de/createWorkout.json';
-import deDeCurrentGoalsCard from './locales/de-de/currentGoalsCard.json';
-import deDeCycle from './locales/de-de/cycle.json';
-import deDeDailySummaryCard from './locales/de-de/dailySummaryCard.json';
-import deDeDatePicker from './locales/de-de/datePicker.json';
-import deDeDevices from './locales/de-de/devices.json';
-import deDeEatingPhaseBadge from './locales/de-de/eatingPhaseBadge.json';
-import deDeEditFitnessDetails from './locales/de-de/editFitnessDetails.json';
-import deDeEditPersonalInfo from './locales/de-de/editPersonalInfo.json';
-import deDeEditScreenInfo from './locales/de-de/editScreenInfo.json';
-import deDeEditSetDetails from './locales/de-de/editSetDetails.json';
-import deDeEmptyStates from './locales/de-de/emptyStates.json';
-import deDeEndWorkout from './locales/de-de/endWorkout.json';
-import deDeErrors from './locales/de-de/errors.json';
-import deDeExerciseGoals from './locales/de-de/exerciseGoals.json';
-import deDeExercises from './locales/de-de/exercises.json';
-import deDeExpiresIn from './locales/de-de/expires_in.json';
-import deDeFocus from './locales/de-de/focus.json';
-import deDeFood from './locales/de-de/food.json';
-import deDeFoodFoodPortions from './locales/de-de/food_food_portions.json';
-import deDeFoodSearch from './locales/de-de/foodSearch.json';
-import deDeFreeTraining from './locales/de-de/freeTraining.json';
-import deDeGoalHistoryCard from './locales/de-de/goalHistoryCard.json';
-import deDeGoalsManagement from './locales/de-de/goalsManagement.json';
-import deDeHealthConnect from './locales/de-de/healthConnect.json';
-import deDeHeightPicker from './locales/de-de/heightPicker.json';
-import deDeHome from './locales/de-de/home.json';
-import deDeImageViewer from './locales/de-de/imageViewer.json';
-import deDeLock from './locales/de-de/lock.json';
-import deDeLogSetPerformance from './locales/de-de/logSetPerformance.json';
-import deDeMealFoods from './locales/de-de/meal_foods.json';
-import deDeMeals from './locales/de-de/meals.json';
-import deDeMuscleLoad from './locales/de-de/muscleLoad.json';
-import deDeNotes from './locales/de-de/notes.json';
-import deDeNotifications from './locales/de-de/notifications.json';
-import deDeNutrition from './locales/de-de/nutrition.json';
-import deDeNutritionLogs from './locales/de-de/nutrition_logs.json';
-import deDeNutritionGoals from './locales/de-de/nutritionGoals.json';
-import deDeOnboarding from './locales/de-de/onboarding.json';
-import deDeOnDeviceAi from './locales/de-de/onDeviceAi.json';
-import deDeOpticalTransfer from './locales/de-de/opticalTransfer.json';
-import deDeOptionsSelector from './locales/de-de/optionsSelector.json';
-import deDePastWorkoutHistory from './locales/de-de/pastWorkoutHistory.json';
-import deDePortionSizes from './locales/de-de/portionSizes.json';
-import deDePremium from './locales/de-de/premium.json';
-import deDeProfile from './locales/de-de/profile.json';
-import deDeProgress from './locales/de-de/progress.json';
-import deDeReplaceExercise from './locales/de-de/replaceExercise.json';
-import deDeSessionFeedback from './locales/de-de/sessionFeedback.json';
-import deDeSettings from './locales/de-de/settings.json';
-import deDeSnackbar from './locales/de-de/snackbar.json';
-import deDeSpeechRecognition from './locales/de-de/speechRecognition.json';
-import deDeSpiderChart from './locales/de-de/spiderChart.json';
-import deDeStartWorkout from './locales/de-de/startWorkout.json';
-import deDeStrengthLevels from './locales/de-de/strengthLevels.json';
-import deDeSupporter from './locales/de-de/supporter.json';
-import deDeTimePicker from './locales/de-de/timePicker.json';
-import deDeTokenType from './locales/de-de/token_type.json';
-import deDeUserMenu from './locales/de-de/userMenu.json';
-import deDeVoiceInput from './locales/de-de/voiceInput.json';
-import deDeWebsite from './locales/de-de/website.json';
-import deDeWebsiteAlternativesPages from './locales/de-de/websiteAlternativesPages.json';
-import deDeWebsitePremium from './locales/de-de/websitePremium.json';
-import deDeWebsitePrograms from './locales/de-de/websitePrograms.json';
-import deDeWebsiteToolCalorieDeficit from './locales/de-de/websiteToolCalorieDeficit.json';
-import deDeWebsiteToolDeloadCalculator from './locales/de-de/websiteToolDeloadCalculator.json';
-import deDeWebsiteToolNetCarbs from './locales/de-de/websiteToolNetCarbs.json';
-import deDeWebsiteToolNutritionLogTemplate from './locales/de-de/websiteToolNutritionLogTemplate.json';
-import deDeWebsiteToolOneRepMax from './locales/de-de/websiteToolOneRepMax.json';
-import deDeWebsiteToolPlateCalculator from './locales/de-de/websiteToolPlateCalculator.json';
-import deDeWebsiteToolProgressiveOverload from './locales/de-de/websiteToolProgressiveOverload.json';
-import deDeWebsiteToolProteinCalculator from './locales/de-de/websiteToolProteinCalculator.json';
-import deDeWebsiteToolRpeChart from './locales/de-de/websiteToolRpeChart.json';
-import deDeWebsiteTools from './locales/de-de/websiteTools.json';
-import deDeWebsiteToolStrengthLevel from './locales/de-de/websiteToolStrengthLevel.json';
-import deDeWebsiteToolWarmUpCalculator from './locales/de-de/websiteToolWarmUpCalculator.json';
-import deDeWebsiteToolWorkoutLogTemplate from './locales/de-de/websiteToolWorkoutLogTemplate.json';
-import deDeWeeklyStreakCard from './locales/de-de/weeklyStreakCard.json';
-import deDeWhatsNew from './locales/de-de/whatsNew.json';
-import deDeWidgets from './locales/de-de/widgets.json';
-import deDeWorkout from './locales/de-de/workout.json';
-import deDeWorkoutLogSets from './locales/de-de/workout_log_sets.json';
-import deDeWorkoutLogs from './locales/de-de/workout_logs.json';
-import deDeWorkoutTemplateSets from './locales/de-de/workout_template_sets.json';
-import deDeWorkoutDetail from './locales/de-de/workoutDetail.json';
-import deDeWorkoutDetails from './locales/de-de/workoutDetails.json';
-import deDeWorkoutHistory from './locales/de-de/workoutHistory.json';
-import deDeWorkoutImport from './locales/de-de/workoutImport.json';
-import deDeWorkoutLog from './locales/de-de/workoutLog.json';
-import deDeWorkoutOptions from './locales/de-de/workoutOptions.json';
-import deDeWorkoutReminder from './locales/de-de/workoutReminder.json';
-import deDeWorkouts from './locales/de-de/workouts.json';
-import deDeWorkoutSession from './locales/de-de/workoutSession.json';
-import deDeWorkoutSettings from './locales/de-de/workoutSettings.json';
-import deDeWorkoutSummary from './locales/de-de/workoutSummary.json';
-import deDeWorkTimer from './locales/de-de/workTimer.json';
-import deDeYearInReview from './locales/de-de/yearInReview.json';
-// en-us
-import enUsAccessToken from './locales/en-us/access_token.json';
-import enUsAddMeal from './locales/en-us/addMeal.json';
-import enUsAi from './locales/en-us/ai.json';
-import enUsAiOnboarding from './locales/en-us/aiOnboarding.json';
-import enUsBleWorkoutData from './locales/en-us/bleWorkoutData.json';
-import enUsBodyFat from './locales/en-us/body_fat.json';
-import enUsBodyMetrics from './locales/en-us/bodyMetrics.json';
-import enUsCamera from './locales/en-us/camera.json';
-import enUsCardio from './locales/en-us/cardio.json';
-import enUsCoach from './locales/en-us/coach.json';
-import enUsComeback from './locales/en-us/comeback.json';
-import enUsCommon from './locales/en-us/common.json';
-import enUsCreateWorkout from './locales/en-us/createWorkout.json';
-import enUsCurrentGoalsCard from './locales/en-us/currentGoalsCard.json';
-import enUsCycle from './locales/en-us/cycle.json';
-import enUsDailySummaryCard from './locales/en-us/dailySummaryCard.json';
-import enUsDatePicker from './locales/en-us/datePicker.json';
-import enUsDevices from './locales/en-us/devices.json';
-import enUsEatingPhaseBadge from './locales/en-us/eatingPhaseBadge.json';
-import enUsEditFitnessDetails from './locales/en-us/editFitnessDetails.json';
-import enUsEditPersonalInfo from './locales/en-us/editPersonalInfo.json';
-import enUsEditScreenInfo from './locales/en-us/editScreenInfo.json';
-import enUsEditSetDetails from './locales/en-us/editSetDetails.json';
-import enUsEmptyStates from './locales/en-us/emptyStates.json';
-import enUsEndWorkout from './locales/en-us/endWorkout.json';
-import enUsErrors from './locales/en-us/errors.json';
-import enUsExerciseGoals from './locales/en-us/exerciseGoals.json';
-import enUsExercises from './locales/en-us/exercises.json';
-import enUsExpiresIn from './locales/en-us/expires_in.json';
-import enUsFocus from './locales/en-us/focus.json';
-import enUsFood from './locales/en-us/food.json';
-import enUsFoodFoodPortions from './locales/en-us/food_food_portions.json';
-import enUsFoodSearch from './locales/en-us/foodSearch.json';
-import enUsFreeTraining from './locales/en-us/freeTraining.json';
-import enUsGoalHistoryCard from './locales/en-us/goalHistoryCard.json';
-import enUsGoalsManagement from './locales/en-us/goalsManagement.json';
-import enUsHealthConnect from './locales/en-us/healthConnect.json';
-import enUsHeightPicker from './locales/en-us/heightPicker.json';
-import enUsHome from './locales/en-us/home.json';
-import enUsImageViewer from './locales/en-us/imageViewer.json';
-import enUsLock from './locales/en-us/lock.json';
-import enUsLogSetPerformance from './locales/en-us/logSetPerformance.json';
-import enUsMealFoods from './locales/en-us/meal_foods.json';
-import enUsMeals from './locales/en-us/meals.json';
-import enUsMuscleLoad from './locales/en-us/muscleLoad.json';
-import enUsNotes from './locales/en-us/notes.json';
-import enUsNotifications from './locales/en-us/notifications.json';
-import enUsNutrition from './locales/en-us/nutrition.json';
-import enUsNutritionLogs from './locales/en-us/nutrition_logs.json';
-import enUsNutritionGoals from './locales/en-us/nutritionGoals.json';
-import enUsOnboarding from './locales/en-us/onboarding.json';
-import enUsOnDeviceAi from './locales/en-us/onDeviceAi.json';
-import enUsOpticalTransfer from './locales/en-us/opticalTransfer.json';
-import enUsOptionsSelector from './locales/en-us/optionsSelector.json';
-import enUsPastWorkoutHistory from './locales/en-us/pastWorkoutHistory.json';
-import enUsPortionSizes from './locales/en-us/portionSizes.json';
-import enUsPremium from './locales/en-us/premium.json';
-import enUsProfile from './locales/en-us/profile.json';
-import enUsProgress from './locales/en-us/progress.json';
-import enUsReplaceExercise from './locales/en-us/replaceExercise.json';
-import enUsSessionFeedback from './locales/en-us/sessionFeedback.json';
-import enUsSettings from './locales/en-us/settings.json';
-import enUsSnackbar from './locales/en-us/snackbar.json';
-import enUsSpeechRecognition from './locales/en-us/speechRecognition.json';
-import enUsSpiderChart from './locales/en-us/spiderChart.json';
-import enUsStartWorkout from './locales/en-us/startWorkout.json';
-import enUsStrengthLevels from './locales/en-us/strengthLevels.json';
-import enUsSupporter from './locales/en-us/supporter.json';
-import enUsTimePicker from './locales/en-us/timePicker.json';
-import enUsTokenType from './locales/en-us/token_type.json';
-import enUsUserMenu from './locales/en-us/userMenu.json';
-import enUsVoiceInput from './locales/en-us/voiceInput.json';
-import enUsWebsite from './locales/en-us/website.json';
-import enUsWebsiteAlternativesPages from './locales/en-us/websiteAlternativesPages.json';
-import enUsWebsitePremium from './locales/en-us/websitePremium.json';
-import enUsWebsitePrograms from './locales/en-us/websitePrograms.json';
-import enUsWebsiteToolCalorieDeficit from './locales/en-us/websiteToolCalorieDeficit.json';
-import enUsWebsiteToolDeloadCalculator from './locales/en-us/websiteToolDeloadCalculator.json';
-import enUsWebsiteToolNetCarbs from './locales/en-us/websiteToolNetCarbs.json';
-import enUsWebsiteToolNutritionLogTemplate from './locales/en-us/websiteToolNutritionLogTemplate.json';
-import enUsWebsiteToolOneRepMax from './locales/en-us/websiteToolOneRepMax.json';
-import enUsWebsiteToolPlateCalculator from './locales/en-us/websiteToolPlateCalculator.json';
-import enUsWebsiteToolProgressiveOverload from './locales/en-us/websiteToolProgressiveOverload.json';
-import enUsWebsiteToolProteinCalculator from './locales/en-us/websiteToolProteinCalculator.json';
-import enUsWebsiteToolRpeChart from './locales/en-us/websiteToolRpeChart.json';
-import enUsWebsiteTools from './locales/en-us/websiteTools.json';
-import enUsWebsiteToolStrengthLevel from './locales/en-us/websiteToolStrengthLevel.json';
-import enUsWebsiteToolWarmUpCalculator from './locales/en-us/websiteToolWarmUpCalculator.json';
-import enUsWebsiteToolWorkoutLogTemplate from './locales/en-us/websiteToolWorkoutLogTemplate.json';
-import enUsWeeklyStreakCard from './locales/en-us/weeklyStreakCard.json';
-import enUsWhatsNew from './locales/en-us/whatsNew.json';
-import enUsWidgets from './locales/en-us/widgets.json';
-import enUsWorkout from './locales/en-us/workout.json';
-import enUsWorkoutLogSets from './locales/en-us/workout_log_sets.json';
-import enUsWorkoutLogs from './locales/en-us/workout_logs.json';
-import enUsWorkoutTemplateSets from './locales/en-us/workout_template_sets.json';
-import enUsWorkoutDetail from './locales/en-us/workoutDetail.json';
-import enUsWorkoutDetails from './locales/en-us/workoutDetails.json';
-import enUsWorkoutHistory from './locales/en-us/workoutHistory.json';
-import enUsWorkoutImport from './locales/en-us/workoutImport.json';
-import enUsWorkoutLog from './locales/en-us/workoutLog.json';
-import enUsWorkoutOptions from './locales/en-us/workoutOptions.json';
-import enUsWorkoutReminder from './locales/en-us/workoutReminder.json';
-import enUsWorkouts from './locales/en-us/workouts.json';
-import enUsWorkoutSession from './locales/en-us/workoutSession.json';
-import enUsWorkoutSettings from './locales/en-us/workoutSettings.json';
-import enUsWorkoutSummary from './locales/en-us/workoutSummary.json';
-import enUsWorkTimer from './locales/en-us/workTimer.json';
-import enUsYearInReview from './locales/en-us/yearInReview.json';
-// es-es
-import esEsAccessToken from './locales/es-es/access_token.json';
-import esEsAddMeal from './locales/es-es/addMeal.json';
-import esEsAi from './locales/es-es/ai.json';
-import esEsAiOnboarding from './locales/es-es/aiOnboarding.json';
-import esEsBleWorkoutData from './locales/es-es/bleWorkoutData.json';
-import esEsBodyFat from './locales/es-es/body_fat.json';
-import esEsBodyMetrics from './locales/es-es/bodyMetrics.json';
-import esEsCamera from './locales/es-es/camera.json';
-import esEsCardio from './locales/es-es/cardio.json';
-import esEsCoach from './locales/es-es/coach.json';
-import esEsComeback from './locales/es-es/comeback.json';
-import esEsCommon from './locales/es-es/common.json';
-import esEsCreateWorkout from './locales/es-es/createWorkout.json';
-import esEsCurrentGoalsCard from './locales/es-es/currentGoalsCard.json';
-import esEsCycle from './locales/es-es/cycle.json';
-import esEsDailySummaryCard from './locales/es-es/dailySummaryCard.json';
-import esEsDatePicker from './locales/es-es/datePicker.json';
-import esEsDevices from './locales/es-es/devices.json';
-import esEsEatingPhaseBadge from './locales/es-es/eatingPhaseBadge.json';
-import esEsEditFitnessDetails from './locales/es-es/editFitnessDetails.json';
-import esEsEditPersonalInfo from './locales/es-es/editPersonalInfo.json';
-import esEsEditScreenInfo from './locales/es-es/editScreenInfo.json';
-import esEsEditSetDetails from './locales/es-es/editSetDetails.json';
-import esEsEmptyStates from './locales/es-es/emptyStates.json';
-import esEsEndWorkout from './locales/es-es/endWorkout.json';
-import esEsErrors from './locales/es-es/errors.json';
-import esEsExerciseGoals from './locales/es-es/exerciseGoals.json';
-import esEsExercises from './locales/es-es/exercises.json';
-import esEsExpiresIn from './locales/es-es/expires_in.json';
-import esEsFocus from './locales/es-es/focus.json';
-import esEsFood from './locales/es-es/food.json';
-import esEsFoodFoodPortions from './locales/es-es/food_food_portions.json';
-import esEsFoodSearch from './locales/es-es/foodSearch.json';
-import esEsFreeTraining from './locales/es-es/freeTraining.json';
-import esEsGoalHistoryCard from './locales/es-es/goalHistoryCard.json';
-import esEsGoalsManagement from './locales/es-es/goalsManagement.json';
-import esEsHealthConnect from './locales/es-es/healthConnect.json';
-import esEsHeightPicker from './locales/es-es/heightPicker.json';
-import esEsHome from './locales/es-es/home.json';
-import esEsImageViewer from './locales/es-es/imageViewer.json';
-import esEsLock from './locales/es-es/lock.json';
-import esEsLogSetPerformance from './locales/es-es/logSetPerformance.json';
-import esEsMealFoods from './locales/es-es/meal_foods.json';
-import esEsMeals from './locales/es-es/meals.json';
-import esEsMuscleLoad from './locales/es-es/muscleLoad.json';
-import esEsNotes from './locales/es-es/notes.json';
-import esEsNotifications from './locales/es-es/notifications.json';
-import esEsNutrition from './locales/es-es/nutrition.json';
-import esEsNutritionLogs from './locales/es-es/nutrition_logs.json';
-import esEsNutritionGoals from './locales/es-es/nutritionGoals.json';
-import esEsOnboarding from './locales/es-es/onboarding.json';
-import esEsOnDeviceAi from './locales/es-es/onDeviceAi.json';
-import esEsOpticalTransfer from './locales/es-es/opticalTransfer.json';
-import esEsOptionsSelector from './locales/es-es/optionsSelector.json';
-import esEsPastWorkoutHistory from './locales/es-es/pastWorkoutHistory.json';
-import esEsPortionSizes from './locales/es-es/portionSizes.json';
-import esEsPremium from './locales/es-es/premium.json';
-import esEsProfile from './locales/es-es/profile.json';
-import esEsProgress from './locales/es-es/progress.json';
-import esEsReplaceExercise from './locales/es-es/replaceExercise.json';
-import esEsSessionFeedback from './locales/es-es/sessionFeedback.json';
-import esEsSettings from './locales/es-es/settings.json';
-import esEsSnackbar from './locales/es-es/snackbar.json';
-import esEsSpeechRecognition from './locales/es-es/speechRecognition.json';
-import esEsSpiderChart from './locales/es-es/spiderChart.json';
-import esEsStartWorkout from './locales/es-es/startWorkout.json';
-import esEsStrengthLevels from './locales/es-es/strengthLevels.json';
-import esEsSupporter from './locales/es-es/supporter.json';
-import esEsTimePicker from './locales/es-es/timePicker.json';
-import esEsTokenType from './locales/es-es/token_type.json';
-import esEsUserMenu from './locales/es-es/userMenu.json';
-import esEsVoiceInput from './locales/es-es/voiceInput.json';
-import esEsWebsite from './locales/es-es/website.json';
-import esEsWebsiteAlternativesPages from './locales/es-es/websiteAlternativesPages.json';
-import esEsWebsitePremium from './locales/es-es/websitePremium.json';
-import esEsWebsitePrograms from './locales/es-es/websitePrograms.json';
-import esEsWebsiteToolCalorieDeficit from './locales/es-es/websiteToolCalorieDeficit.json';
-import esEsWebsiteToolDeloadCalculator from './locales/es-es/websiteToolDeloadCalculator.json';
-import esEsWebsiteToolNetCarbs from './locales/es-es/websiteToolNetCarbs.json';
-import esEsWebsiteToolNutritionLogTemplate from './locales/es-es/websiteToolNutritionLogTemplate.json';
-import esEsWebsiteToolOneRepMax from './locales/es-es/websiteToolOneRepMax.json';
-import esEsWebsiteToolPlateCalculator from './locales/es-es/websiteToolPlateCalculator.json';
-import esEsWebsiteToolProgressiveOverload from './locales/es-es/websiteToolProgressiveOverload.json';
-import esEsWebsiteToolProteinCalculator from './locales/es-es/websiteToolProteinCalculator.json';
-import esEsWebsiteToolRpeChart from './locales/es-es/websiteToolRpeChart.json';
-import esEsWebsiteTools from './locales/es-es/websiteTools.json';
-import esEsWebsiteToolStrengthLevel from './locales/es-es/websiteToolStrengthLevel.json';
-import esEsWebsiteToolWarmUpCalculator from './locales/es-es/websiteToolWarmUpCalculator.json';
-import esEsWebsiteToolWorkoutLogTemplate from './locales/es-es/websiteToolWorkoutLogTemplate.json';
-import esEsWeeklyStreakCard from './locales/es-es/weeklyStreakCard.json';
-import esEsWhatsNew from './locales/es-es/whatsNew.json';
-import esEsWidgets from './locales/es-es/widgets.json';
-import esEsWorkout from './locales/es-es/workout.json';
-import esEsWorkoutLogSets from './locales/es-es/workout_log_sets.json';
-import esEsWorkoutLogs from './locales/es-es/workout_logs.json';
-import esEsWorkoutTemplateSets from './locales/es-es/workout_template_sets.json';
-import esEsWorkoutDetail from './locales/es-es/workoutDetail.json';
-import esEsWorkoutDetails from './locales/es-es/workoutDetails.json';
-import esEsWorkoutHistory from './locales/es-es/workoutHistory.json';
-import esEsWorkoutImport from './locales/es-es/workoutImport.json';
-import esEsWorkoutLog from './locales/es-es/workoutLog.json';
-import esEsWorkoutOptions from './locales/es-es/workoutOptions.json';
-import esEsWorkoutReminder from './locales/es-es/workoutReminder.json';
-import esEsWorkouts from './locales/es-es/workouts.json';
-import esEsWorkoutSession from './locales/es-es/workoutSession.json';
-import esEsWorkoutSettings from './locales/es-es/workoutSettings.json';
-import esEsWorkoutSummary from './locales/es-es/workoutSummary.json';
-import esEsWorkTimer from './locales/es-es/workTimer.json';
-import esEsYearInReview from './locales/es-es/yearInReview.json';
-// fr-fr
-import frFrAccessToken from './locales/fr-fr/access_token.json';
-import frFrAddMeal from './locales/fr-fr/addMeal.json';
-import frFrAi from './locales/fr-fr/ai.json';
-import frFrAiOnboarding from './locales/fr-fr/aiOnboarding.json';
-import frFrBleWorkoutData from './locales/fr-fr/bleWorkoutData.json';
-import frFrBodyFat from './locales/fr-fr/body_fat.json';
-import frFrBodyMetrics from './locales/fr-fr/bodyMetrics.json';
-import frFrCamera from './locales/fr-fr/camera.json';
-import frFrCardio from './locales/fr-fr/cardio.json';
-import frFrCoach from './locales/fr-fr/coach.json';
-import frFrComeback from './locales/fr-fr/comeback.json';
-import frFrCommon from './locales/fr-fr/common.json';
-import frFrCreateWorkout from './locales/fr-fr/createWorkout.json';
-import frFrCurrentGoalsCard from './locales/fr-fr/currentGoalsCard.json';
-import frFrCycle from './locales/fr-fr/cycle.json';
-import frFrDailySummaryCard from './locales/fr-fr/dailySummaryCard.json';
-import frFrDatePicker from './locales/fr-fr/datePicker.json';
-import frFrDevices from './locales/fr-fr/devices.json';
-import frFrEatingPhaseBadge from './locales/fr-fr/eatingPhaseBadge.json';
-import frFrEditFitnessDetails from './locales/fr-fr/editFitnessDetails.json';
-import frFrEditPersonalInfo from './locales/fr-fr/editPersonalInfo.json';
-import frFrEditScreenInfo from './locales/fr-fr/editScreenInfo.json';
-import frFrEditSetDetails from './locales/fr-fr/editSetDetails.json';
-import frFrEmptyStates from './locales/fr-fr/emptyStates.json';
-import frFrEndWorkout from './locales/fr-fr/endWorkout.json';
-import frFrErrors from './locales/fr-fr/errors.json';
-import frFrExerciseGoals from './locales/fr-fr/exerciseGoals.json';
-import frFrExercises from './locales/fr-fr/exercises.json';
-import frFrExpiresIn from './locales/fr-fr/expires_in.json';
-import frFrFocus from './locales/fr-fr/focus.json';
-import frFrFood from './locales/fr-fr/food.json';
-import frFrFoodFoodPortions from './locales/fr-fr/food_food_portions.json';
-import frFrFoodSearch from './locales/fr-fr/foodSearch.json';
-import frFrFreeTraining from './locales/fr-fr/freeTraining.json';
-import frFrGoalHistoryCard from './locales/fr-fr/goalHistoryCard.json';
-import frFrGoalsManagement from './locales/fr-fr/goalsManagement.json';
-import frFrHealthConnect from './locales/fr-fr/healthConnect.json';
-import frFrHeightPicker from './locales/fr-fr/heightPicker.json';
-import frFrHome from './locales/fr-fr/home.json';
-import frFrImageViewer from './locales/fr-fr/imageViewer.json';
-import frFrLock from './locales/fr-fr/lock.json';
-import frFrLogSetPerformance from './locales/fr-fr/logSetPerformance.json';
-import frFrMealFoods from './locales/fr-fr/meal_foods.json';
-import frFrMeals from './locales/fr-fr/meals.json';
-import frFrMuscleLoad from './locales/fr-fr/muscleLoad.json';
-import frFrNotes from './locales/fr-fr/notes.json';
-import frFrNotifications from './locales/fr-fr/notifications.json';
-import frFrNutrition from './locales/fr-fr/nutrition.json';
-import frFrNutritionLogs from './locales/fr-fr/nutrition_logs.json';
-import frFrNutritionGoals from './locales/fr-fr/nutritionGoals.json';
-import frFrOnboarding from './locales/fr-fr/onboarding.json';
-import frFrOnDeviceAi from './locales/fr-fr/onDeviceAi.json';
-import frFrOpticalTransfer from './locales/fr-fr/opticalTransfer.json';
-import frFrOptionsSelector from './locales/fr-fr/optionsSelector.json';
-import frFrPastWorkoutHistory from './locales/fr-fr/pastWorkoutHistory.json';
-import frFrPortionSizes from './locales/fr-fr/portionSizes.json';
-import frFrPremium from './locales/fr-fr/premium.json';
-import frFrProfile from './locales/fr-fr/profile.json';
-import frFrProgress from './locales/fr-fr/progress.json';
-import frFrReplaceExercise from './locales/fr-fr/replaceExercise.json';
-import frFrSessionFeedback from './locales/fr-fr/sessionFeedback.json';
-import frFrSettings from './locales/fr-fr/settings.json';
-import frFrSnackbar from './locales/fr-fr/snackbar.json';
-import frFrSpeechRecognition from './locales/fr-fr/speechRecognition.json';
-import frFrSpiderChart from './locales/fr-fr/spiderChart.json';
-import frFrStartWorkout from './locales/fr-fr/startWorkout.json';
-import frFrStrengthLevels from './locales/fr-fr/strengthLevels.json';
-import frFrSupporter from './locales/fr-fr/supporter.json';
-import frFrTimePicker from './locales/fr-fr/timePicker.json';
-import frFrTokenType from './locales/fr-fr/token_type.json';
-import frFrUserMenu from './locales/fr-fr/userMenu.json';
-import frFrVoiceInput from './locales/fr-fr/voiceInput.json';
-import frFrWebsite from './locales/fr-fr/website.json';
-import frFrWebsiteAlternativesPages from './locales/fr-fr/websiteAlternativesPages.json';
-import frFrWebsitePremium from './locales/fr-fr/websitePremium.json';
-import frFrWebsitePrograms from './locales/fr-fr/websitePrograms.json';
-import frFrWebsiteToolCalorieDeficit from './locales/fr-fr/websiteToolCalorieDeficit.json';
-import frFrWebsiteToolDeloadCalculator from './locales/fr-fr/websiteToolDeloadCalculator.json';
-import frFrWebsiteToolNetCarbs from './locales/fr-fr/websiteToolNetCarbs.json';
-import frFrWebsiteToolNutritionLogTemplate from './locales/fr-fr/websiteToolNutritionLogTemplate.json';
-import frFrWebsiteToolOneRepMax from './locales/fr-fr/websiteToolOneRepMax.json';
-import frFrWebsiteToolPlateCalculator from './locales/fr-fr/websiteToolPlateCalculator.json';
-import frFrWebsiteToolProgressiveOverload from './locales/fr-fr/websiteToolProgressiveOverload.json';
-import frFrWebsiteToolProteinCalculator from './locales/fr-fr/websiteToolProteinCalculator.json';
-import frFrWebsiteToolRpeChart from './locales/fr-fr/websiteToolRpeChart.json';
-import frFrWebsiteTools from './locales/fr-fr/websiteTools.json';
-import frFrWebsiteToolStrengthLevel from './locales/fr-fr/websiteToolStrengthLevel.json';
-import frFrWebsiteToolWarmUpCalculator from './locales/fr-fr/websiteToolWarmUpCalculator.json';
-import frFrWebsiteToolWorkoutLogTemplate from './locales/fr-fr/websiteToolWorkoutLogTemplate.json';
-import frFrWeeklyStreakCard from './locales/fr-fr/weeklyStreakCard.json';
-import frFrWhatsNew from './locales/fr-fr/whatsNew.json';
-import frFrWidgets from './locales/fr-fr/widgets.json';
-import frFrWorkout from './locales/fr-fr/workout.json';
-import frFrWorkoutLogSets from './locales/fr-fr/workout_log_sets.json';
-import frFrWorkoutLogs from './locales/fr-fr/workout_logs.json';
-import frFrWorkoutTemplateSets from './locales/fr-fr/workout_template_sets.json';
-import frFrWorkoutDetail from './locales/fr-fr/workoutDetail.json';
-import frFrWorkoutDetails from './locales/fr-fr/workoutDetails.json';
-import frFrWorkoutHistory from './locales/fr-fr/workoutHistory.json';
-import frFrWorkoutImport from './locales/fr-fr/workoutImport.json';
-import frFrWorkoutLog from './locales/fr-fr/workoutLog.json';
-import frFrWorkoutOptions from './locales/fr-fr/workoutOptions.json';
-import frFrWorkoutReminder from './locales/fr-fr/workoutReminder.json';
-import frFrWorkouts from './locales/fr-fr/workouts.json';
-import frFrWorkoutSession from './locales/fr-fr/workoutSession.json';
-import frFrWorkoutSettings from './locales/fr-fr/workoutSettings.json';
-import frFrWorkoutSummary from './locales/fr-fr/workoutSummary.json';
-import frFrWorkTimer from './locales/fr-fr/workTimer.json';
-import frFrYearInReview from './locales/fr-fr/yearInReview.json';
-// it-it
-import itItAccessToken from './locales/it-it/access_token.json';
-import itItAddMeal from './locales/it-it/addMeal.json';
-import itItAi from './locales/it-it/ai.json';
-import itItAiOnboarding from './locales/it-it/aiOnboarding.json';
-import itItBleWorkoutData from './locales/it-it/bleWorkoutData.json';
-import itItBodyFat from './locales/it-it/body_fat.json';
-import itItBodyMetrics from './locales/it-it/bodyMetrics.json';
-import itItCamera from './locales/it-it/camera.json';
-import itItCardio from './locales/it-it/cardio.json';
-import itItCoach from './locales/it-it/coach.json';
-import itItComeback from './locales/it-it/comeback.json';
-import itItCommon from './locales/it-it/common.json';
-import itItCreateWorkout from './locales/it-it/createWorkout.json';
-import itItCurrentGoalsCard from './locales/it-it/currentGoalsCard.json';
-import itItCycle from './locales/it-it/cycle.json';
-import itItDailySummaryCard from './locales/it-it/dailySummaryCard.json';
-import itItDatePicker from './locales/it-it/datePicker.json';
-import itItDevices from './locales/it-it/devices.json';
-import itItEatingPhaseBadge from './locales/it-it/eatingPhaseBadge.json';
-import itItEditFitnessDetails from './locales/it-it/editFitnessDetails.json';
-import itItEditPersonalInfo from './locales/it-it/editPersonalInfo.json';
-import itItEditScreenInfo from './locales/it-it/editScreenInfo.json';
-import itItEditSetDetails from './locales/it-it/editSetDetails.json';
-import itItEmptyStates from './locales/it-it/emptyStates.json';
-import itItEndWorkout from './locales/it-it/endWorkout.json';
-import itItErrors from './locales/it-it/errors.json';
-import itItExerciseGoals from './locales/it-it/exerciseGoals.json';
-import itItExercises from './locales/it-it/exercises.json';
-import itItExpiresIn from './locales/it-it/expires_in.json';
-import itItFocus from './locales/it-it/focus.json';
-import itItFood from './locales/it-it/food.json';
-import itItFoodFoodPortions from './locales/it-it/food_food_portions.json';
-import itItFoodSearch from './locales/it-it/foodSearch.json';
-import itItFreeTraining from './locales/it-it/freeTraining.json';
-import itItGoalHistoryCard from './locales/it-it/goalHistoryCard.json';
-import itItGoalsManagement from './locales/it-it/goalsManagement.json';
-import itItHealthConnect from './locales/it-it/healthConnect.json';
-import itItHeightPicker from './locales/it-it/heightPicker.json';
-import itItHome from './locales/it-it/home.json';
-import itItImageViewer from './locales/it-it/imageViewer.json';
-import itItLock from './locales/it-it/lock.json';
-import itItLogSetPerformance from './locales/it-it/logSetPerformance.json';
-import itItMealFoods from './locales/it-it/meal_foods.json';
-import itItMeals from './locales/it-it/meals.json';
-import itItMuscleLoad from './locales/it-it/muscleLoad.json';
-import itItNotes from './locales/it-it/notes.json';
-import itItNotifications from './locales/it-it/notifications.json';
-import itItNutrition from './locales/it-it/nutrition.json';
-import itItNutritionLogs from './locales/it-it/nutrition_logs.json';
-import itItNutritionGoals from './locales/it-it/nutritionGoals.json';
-import itItOnboarding from './locales/it-it/onboarding.json';
-import itItOnDeviceAi from './locales/it-it/onDeviceAi.json';
-import itItOpticalTransfer from './locales/it-it/opticalTransfer.json';
-import itItOptionsSelector from './locales/it-it/optionsSelector.json';
-import itItPastWorkoutHistory from './locales/it-it/pastWorkoutHistory.json';
-import itItPortionSizes from './locales/it-it/portionSizes.json';
-import itItPremium from './locales/it-it/premium.json';
-import itItProfile from './locales/it-it/profile.json';
-import itItProgress from './locales/it-it/progress.json';
-import itItReplaceExercise from './locales/it-it/replaceExercise.json';
-import itItSessionFeedback from './locales/it-it/sessionFeedback.json';
-import itItSettings from './locales/it-it/settings.json';
-import itItSnackbar from './locales/it-it/snackbar.json';
-import itItSpeechRecognition from './locales/it-it/speechRecognition.json';
-import itItSpiderChart from './locales/it-it/spiderChart.json';
-import itItStartWorkout from './locales/it-it/startWorkout.json';
-import itItStrengthLevels from './locales/it-it/strengthLevels.json';
-import itItSupporter from './locales/it-it/supporter.json';
-import itItTimePicker from './locales/it-it/timePicker.json';
-import itItTokenType from './locales/it-it/token_type.json';
-import itItUserMenu from './locales/it-it/userMenu.json';
-import itItVoiceInput from './locales/it-it/voiceInput.json';
-import itItWebsite from './locales/it-it/website.json';
-import itItWebsiteAlternativesPages from './locales/it-it/websiteAlternativesPages.json';
-import itItWebsitePremium from './locales/it-it/websitePremium.json';
-import itItWebsitePrograms from './locales/it-it/websitePrograms.json';
-import itItWebsiteToolCalorieDeficit from './locales/it-it/websiteToolCalorieDeficit.json';
-import itItWebsiteToolDeloadCalculator from './locales/it-it/websiteToolDeloadCalculator.json';
-import itItWebsiteToolNetCarbs from './locales/it-it/websiteToolNetCarbs.json';
-import itItWebsiteToolNutritionLogTemplate from './locales/it-it/websiteToolNutritionLogTemplate.json';
-import itItWebsiteToolOneRepMax from './locales/it-it/websiteToolOneRepMax.json';
-import itItWebsiteToolPlateCalculator from './locales/it-it/websiteToolPlateCalculator.json';
-import itItWebsiteToolProgressiveOverload from './locales/it-it/websiteToolProgressiveOverload.json';
-import itItWebsiteToolProteinCalculator from './locales/it-it/websiteToolProteinCalculator.json';
-import itItWebsiteToolRpeChart from './locales/it-it/websiteToolRpeChart.json';
-import itItWebsiteTools from './locales/it-it/websiteTools.json';
-import itItWebsiteToolStrengthLevel from './locales/it-it/websiteToolStrengthLevel.json';
-import itItWebsiteToolWarmUpCalculator from './locales/it-it/websiteToolWarmUpCalculator.json';
-import itItWebsiteToolWorkoutLogTemplate from './locales/it-it/websiteToolWorkoutLogTemplate.json';
-import itItWeeklyStreakCard from './locales/it-it/weeklyStreakCard.json';
-import itItWhatsNew from './locales/it-it/whatsNew.json';
-import itItWidgets from './locales/it-it/widgets.json';
-import itItWorkout from './locales/it-it/workout.json';
-import itItWorkoutLogSets from './locales/it-it/workout_log_sets.json';
-import itItWorkoutLogs from './locales/it-it/workout_logs.json';
-import itItWorkoutTemplateSets from './locales/it-it/workout_template_sets.json';
-import itItWorkoutDetail from './locales/it-it/workoutDetail.json';
-import itItWorkoutDetails from './locales/it-it/workoutDetails.json';
-import itItWorkoutHistory from './locales/it-it/workoutHistory.json';
-import itItWorkoutImport from './locales/it-it/workoutImport.json';
-import itItWorkoutLog from './locales/it-it/workoutLog.json';
-import itItWorkoutOptions from './locales/it-it/workoutOptions.json';
-import itItWorkoutReminder from './locales/it-it/workoutReminder.json';
-import itItWorkouts from './locales/it-it/workouts.json';
-import itItWorkoutSession from './locales/it-it/workoutSession.json';
-import itItWorkoutSettings from './locales/it-it/workoutSettings.json';
-import itItWorkoutSummary from './locales/it-it/workoutSummary.json';
-import itItWorkTimer from './locales/it-it/workTimer.json';
-import itItYearInReview from './locales/it-it/yearInReview.json';
-// nl-nl
-import nlNlAccessToken from './locales/nl-nl/access_token.json';
-import nlNlAddMeal from './locales/nl-nl/addMeal.json';
-import nlNlAi from './locales/nl-nl/ai.json';
-import nlNlAiOnboarding from './locales/nl-nl/aiOnboarding.json';
-import nlNlBleWorkoutData from './locales/nl-nl/bleWorkoutData.json';
-import nlNlBodyFat from './locales/nl-nl/body_fat.json';
-import nlNlBodyMetrics from './locales/nl-nl/bodyMetrics.json';
-import nlNlCamera from './locales/nl-nl/camera.json';
-import nlNlCardio from './locales/nl-nl/cardio.json';
-import nlNlCoach from './locales/nl-nl/coach.json';
-import nlNlComeback from './locales/nl-nl/comeback.json';
-import nlNlCommon from './locales/nl-nl/common.json';
-import nlNlCreateWorkout from './locales/nl-nl/createWorkout.json';
-import nlNlCurrentGoalsCard from './locales/nl-nl/currentGoalsCard.json';
-import nlNlCycle from './locales/nl-nl/cycle.json';
-import nlNlDailySummaryCard from './locales/nl-nl/dailySummaryCard.json';
-import nlNlDatePicker from './locales/nl-nl/datePicker.json';
-import nlNlDevices from './locales/nl-nl/devices.json';
-import nlNlEatingPhaseBadge from './locales/nl-nl/eatingPhaseBadge.json';
-import nlNlEditFitnessDetails from './locales/nl-nl/editFitnessDetails.json';
-import nlNlEditPersonalInfo from './locales/nl-nl/editPersonalInfo.json';
-import nlNlEditScreenInfo from './locales/nl-nl/editScreenInfo.json';
-import nlNlEditSetDetails from './locales/nl-nl/editSetDetails.json';
-import nlNlEmptyStates from './locales/nl-nl/emptyStates.json';
-import nlNlEndWorkout from './locales/nl-nl/endWorkout.json';
-import nlNlErrors from './locales/nl-nl/errors.json';
-import nlNlExerciseGoals from './locales/nl-nl/exerciseGoals.json';
-import nlNlExercises from './locales/nl-nl/exercises.json';
-import nlNlExpiresIn from './locales/nl-nl/expires_in.json';
-import nlNlFocus from './locales/nl-nl/focus.json';
-import nlNlFood from './locales/nl-nl/food.json';
-import nlNlFoodFoodPortions from './locales/nl-nl/food_food_portions.json';
-import nlNlFoodSearch from './locales/nl-nl/foodSearch.json';
-import nlNlFreeTraining from './locales/nl-nl/freeTraining.json';
-import nlNlGoalHistoryCard from './locales/nl-nl/goalHistoryCard.json';
-import nlNlGoalsManagement from './locales/nl-nl/goalsManagement.json';
-import nlNlHealthConnect from './locales/nl-nl/healthConnect.json';
-import nlNlHeightPicker from './locales/nl-nl/heightPicker.json';
-import nlNlHome from './locales/nl-nl/home.json';
-import nlNlImageViewer from './locales/nl-nl/imageViewer.json';
-import nlNlLock from './locales/nl-nl/lock.json';
-import nlNlLogSetPerformance from './locales/nl-nl/logSetPerformance.json';
-import nlNlMealFoods from './locales/nl-nl/meal_foods.json';
-import nlNlMeals from './locales/nl-nl/meals.json';
-import nlNlMuscleLoad from './locales/nl-nl/muscleLoad.json';
-import nlNlNotes from './locales/nl-nl/notes.json';
-import nlNlNotifications from './locales/nl-nl/notifications.json';
-import nlNlNutrition from './locales/nl-nl/nutrition.json';
-import nlNlNutritionLogs from './locales/nl-nl/nutrition_logs.json';
-import nlNlNutritionGoals from './locales/nl-nl/nutritionGoals.json';
-import nlNlOnboarding from './locales/nl-nl/onboarding.json';
-import nlNlOnDeviceAi from './locales/nl-nl/onDeviceAi.json';
-import nlNlOpticalTransfer from './locales/nl-nl/opticalTransfer.json';
-import nlNlOptionsSelector from './locales/nl-nl/optionsSelector.json';
-import nlNlPastWorkoutHistory from './locales/nl-nl/pastWorkoutHistory.json';
-import nlNlPortionSizes from './locales/nl-nl/portionSizes.json';
-import nlNlPremium from './locales/nl-nl/premium.json';
-import nlNlProfile from './locales/nl-nl/profile.json';
-import nlNlProgress from './locales/nl-nl/progress.json';
-import nlNlReplaceExercise from './locales/nl-nl/replaceExercise.json';
-import nlNlSessionFeedback from './locales/nl-nl/sessionFeedback.json';
-import nlNlSettings from './locales/nl-nl/settings.json';
-import nlNlSnackbar from './locales/nl-nl/snackbar.json';
-import nlNlSpeechRecognition from './locales/nl-nl/speechRecognition.json';
-import nlNlSpiderChart from './locales/nl-nl/spiderChart.json';
-import nlNlStartWorkout from './locales/nl-nl/startWorkout.json';
-import nlNlStrengthLevels from './locales/nl-nl/strengthLevels.json';
-import nlNlSupporter from './locales/nl-nl/supporter.json';
-import nlNlTimePicker from './locales/nl-nl/timePicker.json';
-import nlNlTokenType from './locales/nl-nl/token_type.json';
-import nlNlUserMenu from './locales/nl-nl/userMenu.json';
-import nlNlVoiceInput from './locales/nl-nl/voiceInput.json';
-import nlNlWebsite from './locales/nl-nl/website.json';
-import nlNlWebsiteAlternativesPages from './locales/nl-nl/websiteAlternativesPages.json';
-import nlNlWebsitePremium from './locales/nl-nl/websitePremium.json';
-import nlNlWebsitePrograms from './locales/nl-nl/websitePrograms.json';
-import nlNlWebsiteToolCalorieDeficit from './locales/nl-nl/websiteToolCalorieDeficit.json';
-import nlNlWebsiteToolDeloadCalculator from './locales/nl-nl/websiteToolDeloadCalculator.json';
-import nlNlWebsiteToolNetCarbs from './locales/nl-nl/websiteToolNetCarbs.json';
-import nlNlWebsiteToolNutritionLogTemplate from './locales/nl-nl/websiteToolNutritionLogTemplate.json';
-import nlNlWebsiteToolOneRepMax from './locales/nl-nl/websiteToolOneRepMax.json';
-import nlNlWebsiteToolPlateCalculator from './locales/nl-nl/websiteToolPlateCalculator.json';
-import nlNlWebsiteToolProgressiveOverload from './locales/nl-nl/websiteToolProgressiveOverload.json';
-import nlNlWebsiteToolProteinCalculator from './locales/nl-nl/websiteToolProteinCalculator.json';
-import nlNlWebsiteToolRpeChart from './locales/nl-nl/websiteToolRpeChart.json';
-import nlNlWebsiteTools from './locales/nl-nl/websiteTools.json';
-import nlNlWebsiteToolStrengthLevel from './locales/nl-nl/websiteToolStrengthLevel.json';
-import nlNlWebsiteToolWarmUpCalculator from './locales/nl-nl/websiteToolWarmUpCalculator.json';
-import nlNlWebsiteToolWorkoutLogTemplate from './locales/nl-nl/websiteToolWorkoutLogTemplate.json';
-import nlNlWeeklyStreakCard from './locales/nl-nl/weeklyStreakCard.json';
-import nlNlWhatsNew from './locales/nl-nl/whatsNew.json';
-import nlNlWidgets from './locales/nl-nl/widgets.json';
-import nlNlWorkout from './locales/nl-nl/workout.json';
-import nlNlWorkoutLogSets from './locales/nl-nl/workout_log_sets.json';
-import nlNlWorkoutLogs from './locales/nl-nl/workout_logs.json';
-import nlNlWorkoutTemplateSets from './locales/nl-nl/workout_template_sets.json';
-import nlNlWorkoutDetail from './locales/nl-nl/workoutDetail.json';
-import nlNlWorkoutDetails from './locales/nl-nl/workoutDetails.json';
-import nlNlWorkoutHistory from './locales/nl-nl/workoutHistory.json';
-import nlNlWorkoutImport from './locales/nl-nl/workoutImport.json';
-import nlNlWorkoutLog from './locales/nl-nl/workoutLog.json';
-import nlNlWorkoutOptions from './locales/nl-nl/workoutOptions.json';
-import nlNlWorkoutReminder from './locales/nl-nl/workoutReminder.json';
-import nlNlWorkouts from './locales/nl-nl/workouts.json';
-import nlNlWorkoutSession from './locales/nl-nl/workoutSession.json';
-import nlNlWorkoutSettings from './locales/nl-nl/workoutSettings.json';
-import nlNlWorkoutSummary from './locales/nl-nl/workoutSummary.json';
-import nlNlWorkTimer from './locales/nl-nl/workTimer.json';
-import nlNlYearInReview from './locales/nl-nl/yearInReview.json';
-// pl-pl
-import plPlAccessToken from './locales/pl-pl/access_token.json';
-import plPlAddMeal from './locales/pl-pl/addMeal.json';
-import plPlAi from './locales/pl-pl/ai.json';
-import plPlAiOnboarding from './locales/pl-pl/aiOnboarding.json';
-import plPlBleWorkoutData from './locales/pl-pl/bleWorkoutData.json';
-import plPlBodyFat from './locales/pl-pl/body_fat.json';
-import plPlBodyMetrics from './locales/pl-pl/bodyMetrics.json';
-import plPlCamera from './locales/pl-pl/camera.json';
-import plPlCardio from './locales/pl-pl/cardio.json';
-import plPlCoach from './locales/pl-pl/coach.json';
-import plPlComeback from './locales/pl-pl/comeback.json';
-import plPlCommon from './locales/pl-pl/common.json';
-import plPlCreateWorkout from './locales/pl-pl/createWorkout.json';
-import plPlCurrentGoalsCard from './locales/pl-pl/currentGoalsCard.json';
-import plPlCycle from './locales/pl-pl/cycle.json';
-import plPlDailySummaryCard from './locales/pl-pl/dailySummaryCard.json';
-import plPlDatePicker from './locales/pl-pl/datePicker.json';
-import plPlDevices from './locales/pl-pl/devices.json';
-import plPlEatingPhaseBadge from './locales/pl-pl/eatingPhaseBadge.json';
-import plPlEditFitnessDetails from './locales/pl-pl/editFitnessDetails.json';
-import plPlEditPersonalInfo from './locales/pl-pl/editPersonalInfo.json';
-import plPlEditScreenInfo from './locales/pl-pl/editScreenInfo.json';
-import plPlEditSetDetails from './locales/pl-pl/editSetDetails.json';
-import plPlEmptyStates from './locales/pl-pl/emptyStates.json';
-import plPlEndWorkout from './locales/pl-pl/endWorkout.json';
-import plPlErrors from './locales/pl-pl/errors.json';
-import plPlExerciseGoals from './locales/pl-pl/exerciseGoals.json';
-import plPlExercises from './locales/pl-pl/exercises.json';
-import plPlExpiresIn from './locales/pl-pl/expires_in.json';
-import plPlFocus from './locales/pl-pl/focus.json';
-import plPlFood from './locales/pl-pl/food.json';
-import plPlFoodFoodPortions from './locales/pl-pl/food_food_portions.json';
-import plPlFoodSearch from './locales/pl-pl/foodSearch.json';
-import plPlFreeTraining from './locales/pl-pl/freeTraining.json';
-import plPlGoalHistoryCard from './locales/pl-pl/goalHistoryCard.json';
-import plPlGoalsManagement from './locales/pl-pl/goalsManagement.json';
-import plPlHealthConnect from './locales/pl-pl/healthConnect.json';
-import plPlHeightPicker from './locales/pl-pl/heightPicker.json';
-import plPlHome from './locales/pl-pl/home.json';
-import plPlImageViewer from './locales/pl-pl/imageViewer.json';
-import plPlLock from './locales/pl-pl/lock.json';
-import plPlLogSetPerformance from './locales/pl-pl/logSetPerformance.json';
-import plPlMealFoods from './locales/pl-pl/meal_foods.json';
-import plPlMeals from './locales/pl-pl/meals.json';
-import plPlMuscleLoad from './locales/pl-pl/muscleLoad.json';
-import plPlNotes from './locales/pl-pl/notes.json';
-import plPlNotifications from './locales/pl-pl/notifications.json';
-import plPlNutrition from './locales/pl-pl/nutrition.json';
-import plPlNutritionLogs from './locales/pl-pl/nutrition_logs.json';
-import plPlNutritionGoals from './locales/pl-pl/nutritionGoals.json';
-import plPlOnboarding from './locales/pl-pl/onboarding.json';
-import plPlOnDeviceAi from './locales/pl-pl/onDeviceAi.json';
-import plPlOpticalTransfer from './locales/pl-pl/opticalTransfer.json';
-import plPlOptionsSelector from './locales/pl-pl/optionsSelector.json';
-import plPlPastWorkoutHistory from './locales/pl-pl/pastWorkoutHistory.json';
-import plPlPortionSizes from './locales/pl-pl/portionSizes.json';
-import plPlPremium from './locales/pl-pl/premium.json';
-import plPlProfile from './locales/pl-pl/profile.json';
-import plPlProgress from './locales/pl-pl/progress.json';
-import plPlReplaceExercise from './locales/pl-pl/replaceExercise.json';
-import plPlSessionFeedback from './locales/pl-pl/sessionFeedback.json';
-import plPlSettings from './locales/pl-pl/settings.json';
-import plPlSnackbar from './locales/pl-pl/snackbar.json';
-import plPlSpeechRecognition from './locales/pl-pl/speechRecognition.json';
-import plPlSpiderChart from './locales/pl-pl/spiderChart.json';
-import plPlStartWorkout from './locales/pl-pl/startWorkout.json';
-import plPlStrengthLevels from './locales/pl-pl/strengthLevels.json';
-import plPlSupporter from './locales/pl-pl/supporter.json';
-import plPlTimePicker from './locales/pl-pl/timePicker.json';
-import plPlTokenType from './locales/pl-pl/token_type.json';
-import plPlUserMenu from './locales/pl-pl/userMenu.json';
-import plPlVoiceInput from './locales/pl-pl/voiceInput.json';
-import plPlWebsite from './locales/pl-pl/website.json';
-import plPlWebsiteAlternativesPages from './locales/pl-pl/websiteAlternativesPages.json';
-import plPlWebsitePremium from './locales/pl-pl/websitePremium.json';
-import plPlWebsitePrograms from './locales/pl-pl/websitePrograms.json';
-import plPlWebsiteToolCalorieDeficit from './locales/pl-pl/websiteToolCalorieDeficit.json';
-import plPlWebsiteToolDeloadCalculator from './locales/pl-pl/websiteToolDeloadCalculator.json';
-import plPlWebsiteToolNetCarbs from './locales/pl-pl/websiteToolNetCarbs.json';
-import plPlWebsiteToolNutritionLogTemplate from './locales/pl-pl/websiteToolNutritionLogTemplate.json';
-import plPlWebsiteToolOneRepMax from './locales/pl-pl/websiteToolOneRepMax.json';
-import plPlWebsiteToolPlateCalculator from './locales/pl-pl/websiteToolPlateCalculator.json';
-import plPlWebsiteToolProgressiveOverload from './locales/pl-pl/websiteToolProgressiveOverload.json';
-import plPlWebsiteToolProteinCalculator from './locales/pl-pl/websiteToolProteinCalculator.json';
-import plPlWebsiteToolRpeChart from './locales/pl-pl/websiteToolRpeChart.json';
-import plPlWebsiteTools from './locales/pl-pl/websiteTools.json';
-import plPlWebsiteToolStrengthLevel from './locales/pl-pl/websiteToolStrengthLevel.json';
-import plPlWebsiteToolWarmUpCalculator from './locales/pl-pl/websiteToolWarmUpCalculator.json';
-import plPlWebsiteToolWorkoutLogTemplate from './locales/pl-pl/websiteToolWorkoutLogTemplate.json';
-import plPlWeeklyStreakCard from './locales/pl-pl/weeklyStreakCard.json';
-import plPlWhatsNew from './locales/pl-pl/whatsNew.json';
-import plPlWidgets from './locales/pl-pl/widgets.json';
-import plPlWorkout from './locales/pl-pl/workout.json';
-import plPlWorkoutLogSets from './locales/pl-pl/workout_log_sets.json';
-import plPlWorkoutLogs from './locales/pl-pl/workout_logs.json';
-import plPlWorkoutTemplateSets from './locales/pl-pl/workout_template_sets.json';
-import plPlWorkoutDetail from './locales/pl-pl/workoutDetail.json';
-import plPlWorkoutDetails from './locales/pl-pl/workoutDetails.json';
-import plPlWorkoutHistory from './locales/pl-pl/workoutHistory.json';
-import plPlWorkoutImport from './locales/pl-pl/workoutImport.json';
-import plPlWorkoutLog from './locales/pl-pl/workoutLog.json';
-import plPlWorkoutOptions from './locales/pl-pl/workoutOptions.json';
-import plPlWorkoutReminder from './locales/pl-pl/workoutReminder.json';
-import plPlWorkouts from './locales/pl-pl/workouts.json';
-import plPlWorkoutSession from './locales/pl-pl/workoutSession.json';
-import plPlWorkoutSettings from './locales/pl-pl/workoutSettings.json';
-import plPlWorkoutSummary from './locales/pl-pl/workoutSummary.json';
-import plPlWorkTimer from './locales/pl-pl/workTimer.json';
-import plPlYearInReview from './locales/pl-pl/yearInReview.json';
-// pt-br
-import ptBrAccessToken from './locales/pt-br/access_token.json';
-import ptBrAddMeal from './locales/pt-br/addMeal.json';
-import ptBrAi from './locales/pt-br/ai.json';
-import ptBrAiOnboarding from './locales/pt-br/aiOnboarding.json';
-import ptBrBleWorkoutData from './locales/pt-br/bleWorkoutData.json';
-import ptBrBodyFat from './locales/pt-br/body_fat.json';
-import ptBrBodyMetrics from './locales/pt-br/bodyMetrics.json';
-import ptBrCamera from './locales/pt-br/camera.json';
-import ptBrCardio from './locales/pt-br/cardio.json';
-import ptBrCoach from './locales/pt-br/coach.json';
-import ptBrComeback from './locales/pt-br/comeback.json';
-import ptBrCommon from './locales/pt-br/common.json';
-import ptBrCreateWorkout from './locales/pt-br/createWorkout.json';
-import ptBrCurrentGoalsCard from './locales/pt-br/currentGoalsCard.json';
-import ptBrCycle from './locales/pt-br/cycle.json';
-import ptBrDailySummaryCard from './locales/pt-br/dailySummaryCard.json';
-import ptBrDatePicker from './locales/pt-br/datePicker.json';
-import ptBrDevices from './locales/pt-br/devices.json';
-import ptBrEatingPhaseBadge from './locales/pt-br/eatingPhaseBadge.json';
-import ptBrEditFitnessDetails from './locales/pt-br/editFitnessDetails.json';
-import ptBrEditPersonalInfo from './locales/pt-br/editPersonalInfo.json';
-import ptBrEditScreenInfo from './locales/pt-br/editScreenInfo.json';
-import ptBrEditSetDetails from './locales/pt-br/editSetDetails.json';
-import ptBrEmptyStates from './locales/pt-br/emptyStates.json';
-import ptBrEndWorkout from './locales/pt-br/endWorkout.json';
-import ptBrErrors from './locales/pt-br/errors.json';
-import ptBrExerciseGoals from './locales/pt-br/exerciseGoals.json';
-import ptBrExercises from './locales/pt-br/exercises.json';
-import ptBrExpiresIn from './locales/pt-br/expires_in.json';
-import ptBrFocus from './locales/pt-br/focus.json';
-import ptBrFood from './locales/pt-br/food.json';
-import ptBrFoodFoodPortions from './locales/pt-br/food_food_portions.json';
-import ptBrFoodSearch from './locales/pt-br/foodSearch.json';
-import ptBrFreeTraining from './locales/pt-br/freeTraining.json';
-import ptBrGoalHistoryCard from './locales/pt-br/goalHistoryCard.json';
-import ptBrGoalsManagement from './locales/pt-br/goalsManagement.json';
-import ptBrHealthConnect from './locales/pt-br/healthConnect.json';
-import ptBrHeightPicker from './locales/pt-br/heightPicker.json';
-import ptBrHome from './locales/pt-br/home.json';
-import ptBrImageViewer from './locales/pt-br/imageViewer.json';
-import ptBrLock from './locales/pt-br/lock.json';
-import ptBrLogSetPerformance from './locales/pt-br/logSetPerformance.json';
-import ptBrMealFoods from './locales/pt-br/meal_foods.json';
-import ptBrMeals from './locales/pt-br/meals.json';
-import ptBrMuscleLoad from './locales/pt-br/muscleLoad.json';
-import ptBrNotes from './locales/pt-br/notes.json';
-import ptBrNotifications from './locales/pt-br/notifications.json';
-import ptBrNutrition from './locales/pt-br/nutrition.json';
-import ptBrNutritionLogs from './locales/pt-br/nutrition_logs.json';
-import ptBrNutritionGoals from './locales/pt-br/nutritionGoals.json';
-import ptBrOnboarding from './locales/pt-br/onboarding.json';
-import ptBrOnDeviceAi from './locales/pt-br/onDeviceAi.json';
-import ptBrOpticalTransfer from './locales/pt-br/opticalTransfer.json';
-import ptBrOptionsSelector from './locales/pt-br/optionsSelector.json';
-import ptBrPastWorkoutHistory from './locales/pt-br/pastWorkoutHistory.json';
-import ptBrPortionSizes from './locales/pt-br/portionSizes.json';
-import ptBrPremium from './locales/pt-br/premium.json';
-import ptBrProfile from './locales/pt-br/profile.json';
-import ptBrProgress from './locales/pt-br/progress.json';
-import ptBrReplaceExercise from './locales/pt-br/replaceExercise.json';
-import ptBrSessionFeedback from './locales/pt-br/sessionFeedback.json';
-import ptBrSettings from './locales/pt-br/settings.json';
-import ptBrSnackbar from './locales/pt-br/snackbar.json';
-import ptBrSpeechRecognition from './locales/pt-br/speechRecognition.json';
-import ptBrSpiderChart from './locales/pt-br/spiderChart.json';
-import ptBrStartWorkout from './locales/pt-br/startWorkout.json';
-import ptBrStrengthLevels from './locales/pt-br/strengthLevels.json';
-import ptBrSupporter from './locales/pt-br/supporter.json';
-import ptBrTimePicker from './locales/pt-br/timePicker.json';
-import ptBrTokenType from './locales/pt-br/token_type.json';
-import ptBrUserMenu from './locales/pt-br/userMenu.json';
-import ptBrVoiceInput from './locales/pt-br/voiceInput.json';
-import ptBrWebsite from './locales/pt-br/website.json';
-import ptBrWebsiteAlternativesPages from './locales/pt-br/websiteAlternativesPages.json';
-import ptBrWebsitePremium from './locales/pt-br/websitePremium.json';
-import ptBrWebsitePrograms from './locales/pt-br/websitePrograms.json';
-import ptBrWebsiteToolCalorieDeficit from './locales/pt-br/websiteToolCalorieDeficit.json';
-import ptBrWebsiteToolDeloadCalculator from './locales/pt-br/websiteToolDeloadCalculator.json';
-import ptBrWebsiteToolNetCarbs from './locales/pt-br/websiteToolNetCarbs.json';
-import ptBrWebsiteToolNutritionLogTemplate from './locales/pt-br/websiteToolNutritionLogTemplate.json';
-import ptBrWebsiteToolOneRepMax from './locales/pt-br/websiteToolOneRepMax.json';
-import ptBrWebsiteToolPlateCalculator from './locales/pt-br/websiteToolPlateCalculator.json';
-import ptBrWebsiteToolProgressiveOverload from './locales/pt-br/websiteToolProgressiveOverload.json';
-import ptBrWebsiteToolProteinCalculator from './locales/pt-br/websiteToolProteinCalculator.json';
-import ptBrWebsiteToolRpeChart from './locales/pt-br/websiteToolRpeChart.json';
-import ptBrWebsiteTools from './locales/pt-br/websiteTools.json';
-import ptBrWebsiteToolStrengthLevel from './locales/pt-br/websiteToolStrengthLevel.json';
-import ptBrWebsiteToolWarmUpCalculator from './locales/pt-br/websiteToolWarmUpCalculator.json';
-import ptBrWebsiteToolWorkoutLogTemplate from './locales/pt-br/websiteToolWorkoutLogTemplate.json';
-import ptBrWeeklyStreakCard from './locales/pt-br/weeklyStreakCard.json';
-import ptBrWhatsNew from './locales/pt-br/whatsNew.json';
-import ptBrWidgets from './locales/pt-br/widgets.json';
-import ptBrWorkout from './locales/pt-br/workout.json';
-import ptBrWorkoutLogSets from './locales/pt-br/workout_log_sets.json';
-import ptBrWorkoutLogs from './locales/pt-br/workout_logs.json';
-import ptBrWorkoutTemplateSets from './locales/pt-br/workout_template_sets.json';
-import ptBrWorkoutDetail from './locales/pt-br/workoutDetail.json';
-import ptBrWorkoutDetails from './locales/pt-br/workoutDetails.json';
-import ptBrWorkoutHistory from './locales/pt-br/workoutHistory.json';
-import ptBrWorkoutImport from './locales/pt-br/workoutImport.json';
-import ptBrWorkoutLog from './locales/pt-br/workoutLog.json';
-import ptBrWorkoutOptions from './locales/pt-br/workoutOptions.json';
-import ptBrWorkoutReminder from './locales/pt-br/workoutReminder.json';
-import ptBrWorkouts from './locales/pt-br/workouts.json';
-import ptBrWorkoutSession from './locales/pt-br/workoutSession.json';
-import ptBrWorkoutSettings from './locales/pt-br/workoutSettings.json';
-import ptBrWorkoutSummary from './locales/pt-br/workoutSummary.json';
-import ptBrWorkTimer from './locales/pt-br/workTimer.json';
-import ptBrYearInReview from './locales/pt-br/yearInReview.json';
-// ru-ru
-import ruRuAccessToken from './locales/ru-ru/access_token.json';
-import ruRuAddMeal from './locales/ru-ru/addMeal.json';
-import ruRuAi from './locales/ru-ru/ai.json';
-import ruRuAiOnboarding from './locales/ru-ru/aiOnboarding.json';
-import ruRuBleWorkoutData from './locales/ru-ru/bleWorkoutData.json';
-import ruRuBodyFat from './locales/ru-ru/body_fat.json';
-import ruRuBodyMetrics from './locales/ru-ru/bodyMetrics.json';
-import ruRuCamera from './locales/ru-ru/camera.json';
-import ruRuCardio from './locales/ru-ru/cardio.json';
-import ruRuCoach from './locales/ru-ru/coach.json';
-import ruRuComeback from './locales/ru-ru/comeback.json';
-import ruRuCommon from './locales/ru-ru/common.json';
-import ruRuCreateWorkout from './locales/ru-ru/createWorkout.json';
-import ruRuCurrentGoalsCard from './locales/ru-ru/currentGoalsCard.json';
-import ruRuCycle from './locales/ru-ru/cycle.json';
-import ruRuDailySummaryCard from './locales/ru-ru/dailySummaryCard.json';
-import ruRuDatePicker from './locales/ru-ru/datePicker.json';
-import ruRuDevices from './locales/ru-ru/devices.json';
-import ruRuEatingPhaseBadge from './locales/ru-ru/eatingPhaseBadge.json';
-import ruRuEditFitnessDetails from './locales/ru-ru/editFitnessDetails.json';
-import ruRuEditPersonalInfo from './locales/ru-ru/editPersonalInfo.json';
-import ruRuEditScreenInfo from './locales/ru-ru/editScreenInfo.json';
-import ruRuEditSetDetails from './locales/ru-ru/editSetDetails.json';
-import ruRuEmptyStates from './locales/ru-ru/emptyStates.json';
-import ruRuEndWorkout from './locales/ru-ru/endWorkout.json';
-import ruRuErrors from './locales/ru-ru/errors.json';
-import ruRuExerciseGoals from './locales/ru-ru/exerciseGoals.json';
-import ruRuExercises from './locales/ru-ru/exercises.json';
-import ruRuExpiresIn from './locales/ru-ru/expires_in.json';
-import ruRuFocus from './locales/ru-ru/focus.json';
-import ruRuFood from './locales/ru-ru/food.json';
-import ruRuFoodFoodPortions from './locales/ru-ru/food_food_portions.json';
-import ruRuFoodSearch from './locales/ru-ru/foodSearch.json';
-import ruRuFreeTraining from './locales/ru-ru/freeTraining.json';
-import ruRuGoalHistoryCard from './locales/ru-ru/goalHistoryCard.json';
-import ruRuGoalsManagement from './locales/ru-ru/goalsManagement.json';
-import ruRuHealthConnect from './locales/ru-ru/healthConnect.json';
-import ruRuHeightPicker from './locales/ru-ru/heightPicker.json';
-import ruRuHome from './locales/ru-ru/home.json';
-import ruRuImageViewer from './locales/ru-ru/imageViewer.json';
-import ruRuLock from './locales/ru-ru/lock.json';
-import ruRuLogSetPerformance from './locales/ru-ru/logSetPerformance.json';
-import ruRuMealFoods from './locales/ru-ru/meal_foods.json';
-import ruRuMeals from './locales/ru-ru/meals.json';
-import ruRuMuscleLoad from './locales/ru-ru/muscleLoad.json';
-import ruRuNotes from './locales/ru-ru/notes.json';
-import ruRuNotifications from './locales/ru-ru/notifications.json';
-import ruRuNutrition from './locales/ru-ru/nutrition.json';
-import ruRuNutritionLogs from './locales/ru-ru/nutrition_logs.json';
-import ruRuNutritionGoals from './locales/ru-ru/nutritionGoals.json';
-import ruRuOnboarding from './locales/ru-ru/onboarding.json';
-import ruRuOnDeviceAi from './locales/ru-ru/onDeviceAi.json';
-import ruRuOpticalTransfer from './locales/ru-ru/opticalTransfer.json';
-import ruRuOptionsSelector from './locales/ru-ru/optionsSelector.json';
-import ruRuPastWorkoutHistory from './locales/ru-ru/pastWorkoutHistory.json';
-import ruRuPortionSizes from './locales/ru-ru/portionSizes.json';
-import ruRuPremium from './locales/ru-ru/premium.json';
-import ruRuProfile from './locales/ru-ru/profile.json';
-import ruRuProgress from './locales/ru-ru/progress.json';
-import ruRuReplaceExercise from './locales/ru-ru/replaceExercise.json';
-import ruRuSessionFeedback from './locales/ru-ru/sessionFeedback.json';
-import ruRuSettings from './locales/ru-ru/settings.json';
-import ruRuSnackbar from './locales/ru-ru/snackbar.json';
-import ruRuSpeechRecognition from './locales/ru-ru/speechRecognition.json';
-import ruRuSpiderChart from './locales/ru-ru/spiderChart.json';
-import ruRuStartWorkout from './locales/ru-ru/startWorkout.json';
-import ruRuStrengthLevels from './locales/ru-ru/strengthLevels.json';
-import ruRuSupporter from './locales/ru-ru/supporter.json';
-import ruRuTimePicker from './locales/ru-ru/timePicker.json';
-import ruRuTokenType from './locales/ru-ru/token_type.json';
-import ruRuUserMenu from './locales/ru-ru/userMenu.json';
-import ruRuVoiceInput from './locales/ru-ru/voiceInput.json';
-import ruRuWebsite from './locales/ru-ru/website.json';
-import ruRuWebsiteAlternativesPages from './locales/ru-ru/websiteAlternativesPages.json';
-import ruRuWebsitePremium from './locales/ru-ru/websitePremium.json';
-import ruRuWebsitePrograms from './locales/ru-ru/websitePrograms.json';
-import ruRuWebsiteToolCalorieDeficit from './locales/ru-ru/websiteToolCalorieDeficit.json';
-import ruRuWebsiteToolDeloadCalculator from './locales/ru-ru/websiteToolDeloadCalculator.json';
-import ruRuWebsiteToolNetCarbs from './locales/ru-ru/websiteToolNetCarbs.json';
-import ruRuWebsiteToolNutritionLogTemplate from './locales/ru-ru/websiteToolNutritionLogTemplate.json';
-import ruRuWebsiteToolOneRepMax from './locales/ru-ru/websiteToolOneRepMax.json';
-import ruRuWebsiteToolPlateCalculator from './locales/ru-ru/websiteToolPlateCalculator.json';
-import ruRuWebsiteToolProgressiveOverload from './locales/ru-ru/websiteToolProgressiveOverload.json';
-import ruRuWebsiteToolProteinCalculator from './locales/ru-ru/websiteToolProteinCalculator.json';
-import ruRuWebsiteToolRpeChart from './locales/ru-ru/websiteToolRpeChart.json';
-import ruRuWebsiteTools from './locales/ru-ru/websiteTools.json';
-import ruRuWebsiteToolStrengthLevel from './locales/ru-ru/websiteToolStrengthLevel.json';
-import ruRuWebsiteToolWarmUpCalculator from './locales/ru-ru/websiteToolWarmUpCalculator.json';
-import ruRuWebsiteToolWorkoutLogTemplate from './locales/ru-ru/websiteToolWorkoutLogTemplate.json';
-import ruRuWeeklyStreakCard from './locales/ru-ru/weeklyStreakCard.json';
-import ruRuWhatsNew from './locales/ru-ru/whatsNew.json';
-import ruRuWidgets from './locales/ru-ru/widgets.json';
-import ruRuWorkout from './locales/ru-ru/workout.json';
-import ruRuWorkoutLogSets from './locales/ru-ru/workout_log_sets.json';
-import ruRuWorkoutLogs from './locales/ru-ru/workout_logs.json';
-import ruRuWorkoutTemplateSets from './locales/ru-ru/workout_template_sets.json';
-import ruRuWorkoutDetail from './locales/ru-ru/workoutDetail.json';
-import ruRuWorkoutDetails from './locales/ru-ru/workoutDetails.json';
-import ruRuWorkoutHistory from './locales/ru-ru/workoutHistory.json';
-import ruRuWorkoutImport from './locales/ru-ru/workoutImport.json';
-import ruRuWorkoutLog from './locales/ru-ru/workoutLog.json';
-import ruRuWorkoutOptions from './locales/ru-ru/workoutOptions.json';
-import ruRuWorkoutReminder from './locales/ru-ru/workoutReminder.json';
-import ruRuWorkouts from './locales/ru-ru/workouts.json';
-import ruRuWorkoutSession from './locales/ru-ru/workoutSession.json';
-import ruRuWorkoutSettings from './locales/ru-ru/workoutSettings.json';
-import ruRuWorkoutSummary from './locales/ru-ru/workoutSummary.json';
-import ruRuWorkTimer from './locales/ru-ru/workTimer.json';
-import ruRuYearInReview from './locales/ru-ru/yearInReview.json';
-// tr-tr
-import trTrAccessToken from './locales/tr-tr/access_token.json';
-import trTrAddMeal from './locales/tr-tr/addMeal.json';
-import trTrAi from './locales/tr-tr/ai.json';
-import trTrAiOnboarding from './locales/tr-tr/aiOnboarding.json';
-import trTrBleWorkoutData from './locales/tr-tr/bleWorkoutData.json';
-import trTrBodyFat from './locales/tr-tr/body_fat.json';
-import trTrBodyMetrics from './locales/tr-tr/bodyMetrics.json';
-import trTrCamera from './locales/tr-tr/camera.json';
-import trTrCardio from './locales/tr-tr/cardio.json';
-import trTrCoach from './locales/tr-tr/coach.json';
-import trTrComeback from './locales/tr-tr/comeback.json';
-import trTrCommon from './locales/tr-tr/common.json';
-import trTrCreateWorkout from './locales/tr-tr/createWorkout.json';
-import trTrCurrentGoalsCard from './locales/tr-tr/currentGoalsCard.json';
-import trTrCycle from './locales/tr-tr/cycle.json';
-import trTrDailySummaryCard from './locales/tr-tr/dailySummaryCard.json';
-import trTrDatePicker from './locales/tr-tr/datePicker.json';
-import trTrDevices from './locales/tr-tr/devices.json';
-import trTrEatingPhaseBadge from './locales/tr-tr/eatingPhaseBadge.json';
-import trTrEditFitnessDetails from './locales/tr-tr/editFitnessDetails.json';
-import trTrEditPersonalInfo from './locales/tr-tr/editPersonalInfo.json';
-import trTrEditScreenInfo from './locales/tr-tr/editScreenInfo.json';
-import trTrEditSetDetails from './locales/tr-tr/editSetDetails.json';
-import trTrEmptyStates from './locales/tr-tr/emptyStates.json';
-import trTrEndWorkout from './locales/tr-tr/endWorkout.json';
-import trTrErrors from './locales/tr-tr/errors.json';
-import trTrExerciseGoals from './locales/tr-tr/exerciseGoals.json';
-import trTrExercises from './locales/tr-tr/exercises.json';
-import trTrExpiresIn from './locales/tr-tr/expires_in.json';
-import trTrFocus from './locales/tr-tr/focus.json';
-import trTrFood from './locales/tr-tr/food.json';
-import trTrFoodFoodPortions from './locales/tr-tr/food_food_portions.json';
-import trTrFoodSearch from './locales/tr-tr/foodSearch.json';
-import trTrFreeTraining from './locales/tr-tr/freeTraining.json';
-import trTrGoalHistoryCard from './locales/tr-tr/goalHistoryCard.json';
-import trTrGoalsManagement from './locales/tr-tr/goalsManagement.json';
-import trTrHealthConnect from './locales/tr-tr/healthConnect.json';
-import trTrHeightPicker from './locales/tr-tr/heightPicker.json';
-import trTrHome from './locales/tr-tr/home.json';
-import trTrImageViewer from './locales/tr-tr/imageViewer.json';
-import trTrLock from './locales/tr-tr/lock.json';
-import trTrLogSetPerformance from './locales/tr-tr/logSetPerformance.json';
-import trTrMealFoods from './locales/tr-tr/meal_foods.json';
-import trTrMeals from './locales/tr-tr/meals.json';
-import trTrMuscleLoad from './locales/tr-tr/muscleLoad.json';
-import trTrNotes from './locales/tr-tr/notes.json';
-import trTrNotifications from './locales/tr-tr/notifications.json';
-import trTrNutrition from './locales/tr-tr/nutrition.json';
-import trTrNutritionLogs from './locales/tr-tr/nutrition_logs.json';
-import trTrNutritionGoals from './locales/tr-tr/nutritionGoals.json';
-import trTrOnboarding from './locales/tr-tr/onboarding.json';
-import trTrOnDeviceAi from './locales/tr-tr/onDeviceAi.json';
-import trTrOpticalTransfer from './locales/tr-tr/opticalTransfer.json';
-import trTrOptionsSelector from './locales/tr-tr/optionsSelector.json';
-import trTrPastWorkoutHistory from './locales/tr-tr/pastWorkoutHistory.json';
-import trTrPortionSizes from './locales/tr-tr/portionSizes.json';
-import trTrPremium from './locales/tr-tr/premium.json';
-import trTrProfile from './locales/tr-tr/profile.json';
-import trTrProgress from './locales/tr-tr/progress.json';
-import trTrReplaceExercise from './locales/tr-tr/replaceExercise.json';
-import trTrSessionFeedback from './locales/tr-tr/sessionFeedback.json';
-import trTrSettings from './locales/tr-tr/settings.json';
-import trTrSnackbar from './locales/tr-tr/snackbar.json';
-import trTrSpeechRecognition from './locales/tr-tr/speechRecognition.json';
-import trTrSpiderChart from './locales/tr-tr/spiderChart.json';
-import trTrStartWorkout from './locales/tr-tr/startWorkout.json';
-import trTrStrengthLevels from './locales/tr-tr/strengthLevels.json';
-import trTrSupporter from './locales/tr-tr/supporter.json';
-import trTrTimePicker from './locales/tr-tr/timePicker.json';
-import trTrTokenType from './locales/tr-tr/token_type.json';
-import trTrUserMenu from './locales/tr-tr/userMenu.json';
-import trTrVoiceInput from './locales/tr-tr/voiceInput.json';
-import trTrWebsite from './locales/tr-tr/website.json';
-import trTrWebsiteAlternativesPages from './locales/tr-tr/websiteAlternativesPages.json';
-import trTrWebsitePremium from './locales/tr-tr/websitePremium.json';
-import trTrWebsitePrograms from './locales/tr-tr/websitePrograms.json';
-import trTrWebsiteToolCalorieDeficit from './locales/tr-tr/websiteToolCalorieDeficit.json';
-import trTrWebsiteToolDeloadCalculator from './locales/tr-tr/websiteToolDeloadCalculator.json';
-import trTrWebsiteToolNetCarbs from './locales/tr-tr/websiteToolNetCarbs.json';
-import trTrWebsiteToolNutritionLogTemplate from './locales/tr-tr/websiteToolNutritionLogTemplate.json';
-import trTrWebsiteToolOneRepMax from './locales/tr-tr/websiteToolOneRepMax.json';
-import trTrWebsiteToolPlateCalculator from './locales/tr-tr/websiteToolPlateCalculator.json';
-import trTrWebsiteToolProgressiveOverload from './locales/tr-tr/websiteToolProgressiveOverload.json';
-import trTrWebsiteToolProteinCalculator from './locales/tr-tr/websiteToolProteinCalculator.json';
-import trTrWebsiteToolRpeChart from './locales/tr-tr/websiteToolRpeChart.json';
-import trTrWebsiteTools from './locales/tr-tr/websiteTools.json';
-import trTrWebsiteToolStrengthLevel from './locales/tr-tr/websiteToolStrengthLevel.json';
-import trTrWebsiteToolWarmUpCalculator from './locales/tr-tr/websiteToolWarmUpCalculator.json';
-import trTrWebsiteToolWorkoutLogTemplate from './locales/tr-tr/websiteToolWorkoutLogTemplate.json';
-import trTrWeeklyStreakCard from './locales/tr-tr/weeklyStreakCard.json';
-import trTrWhatsNew from './locales/tr-tr/whatsNew.json';
-import trTrWidgets from './locales/tr-tr/widgets.json';
-import trTrWorkout from './locales/tr-tr/workout.json';
-import trTrWorkoutLogSets from './locales/tr-tr/workout_log_sets.json';
-import trTrWorkoutLogs from './locales/tr-tr/workout_logs.json';
-import trTrWorkoutTemplateSets from './locales/tr-tr/workout_template_sets.json';
-import trTrWorkoutDetail from './locales/tr-tr/workoutDetail.json';
-import trTrWorkoutDetails from './locales/tr-tr/workoutDetails.json';
-import trTrWorkoutHistory from './locales/tr-tr/workoutHistory.json';
-import trTrWorkoutImport from './locales/tr-tr/workoutImport.json';
-import trTrWorkoutLog from './locales/tr-tr/workoutLog.json';
-import trTrWorkoutOptions from './locales/tr-tr/workoutOptions.json';
-import trTrWorkoutReminder from './locales/tr-tr/workoutReminder.json';
-import trTrWorkouts from './locales/tr-tr/workouts.json';
-import trTrWorkoutSession from './locales/tr-tr/workoutSession.json';
-import trTrWorkoutSettings from './locales/tr-tr/workoutSettings.json';
-import trTrWorkoutSummary from './locales/tr-tr/workoutSummary.json';
-import trTrWorkTimer from './locales/tr-tr/workTimer.json';
-import trTrYearInReview from './locales/tr-tr/yearInReview.json';
 // untranslated
 import untranslated from './locales/untranslated.json';
 
@@ -1166,1188 +35,1217 @@ export const TR_TR = 'tr-TR';
 export const DEFAULT_LANG = EN_US;
 
 // Exercise exports
-export const EXERCISES_JSON = {
-  [DE_DE]: exercisesDeDe,
-  [EN_US]: exercisesEnUs,
-  [ES_ES]: exercisesEsEs,
-  [FR_FR]: exercisesFrFr,
-  [IT_IT]: exercisesItIt,
-  [NL_NL]: exercisesNlNl,
-  [PL_PL]: exercisesPlPl,
-  [PT_BR]: exercisesPtBr,
-  [RU_RU]: exercisesRuRu,
-  [TR_TR]: exercisesTrTr,
-};
+export const EXERCISES_JSON = lazyRecord({
+  [DE_DE]: () =>
+    require('../data/exercisesDeDe.json') as typeof import('../data/exercisesDeDe.json'),
+  [EN_US]: () =>
+    require('../data/exercisesEnUS.json') as typeof import('../data/exercisesEnUS.json'),
+  [ES_ES]: () =>
+    require('../data/exercisesEsEs.json') as typeof import('../data/exercisesEsEs.json'),
+  [FR_FR]: () =>
+    require('../data/exercisesFrFr.json') as typeof import('../data/exercisesFrFr.json'),
+  [IT_IT]: () =>
+    require('../data/exercisesItIt.json') as typeof import('../data/exercisesItIt.json'),
+  [NL_NL]: () =>
+    require('../data/exercisesNlNl.json') as typeof import('../data/exercisesNlNl.json'),
+  [PL_PL]: () =>
+    require('../data/exercisesPlPl.json') as typeof import('../data/exercisesPlPl.json'),
+  [PT_BR]: () =>
+    require('../data/exercisesPtBr.json') as typeof import('../data/exercisesPtBr.json'),
+  [RU_RU]: () =>
+    require('../data/exercisesRuRu.json') as typeof import('../data/exercisesRuRu.json'),
+  [TR_TR]: () =>
+    require('../data/exercisesTrTr.json') as typeof import('../data/exercisesTrTr.json'),
+});
 
 // Workout template copy exports
-export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = {
-  [DE_DE]: workoutTemplatesDeDe,
-  [EN_US]: workoutTemplatesEnUs,
-  [ES_ES]: workoutTemplatesEsEs,
-  [FR_FR]: workoutTemplatesFrFr,
-  [IT_IT]: workoutTemplatesItIt,
-  [NL_NL]: workoutTemplatesNlNl,
-  [PL_PL]: workoutTemplatesPlPl,
-  [PT_BR]: workoutTemplatesPtBr,
-  [RU_RU]: workoutTemplatesRuRu,
-  [TR_TR]: workoutTemplatesTrTr,
-};
+export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = lazyRecord({
+  [DE_DE]: () =>
+    require('../data/workoutTemplatesDeDe.json') as typeof import('../data/workoutTemplatesDeDe.json'),
+  [EN_US]: () =>
+    require('../data/workoutTemplatesEnUS.json') as typeof import('../data/workoutTemplatesEnUS.json'),
+  [ES_ES]: () =>
+    require('../data/workoutTemplatesEsEs.json') as typeof import('../data/workoutTemplatesEsEs.json'),
+  [FR_FR]: () =>
+    require('../data/workoutTemplatesFrFr.json') as typeof import('../data/workoutTemplatesFrFr.json'),
+  [IT_IT]: () =>
+    require('../data/workoutTemplatesItIt.json') as typeof import('../data/workoutTemplatesItIt.json'),
+  [NL_NL]: () =>
+    require('../data/workoutTemplatesNlNl.json') as typeof import('../data/workoutTemplatesNlNl.json'),
+  [PL_PL]: () =>
+    require('../data/workoutTemplatesPlPl.json') as typeof import('../data/workoutTemplatesPlPl.json'),
+  [PT_BR]: () =>
+    require('../data/workoutTemplatesPtBr.json') as typeof import('../data/workoutTemplatesPtBr.json'),
+  [RU_RU]: () =>
+    require('../data/workoutTemplatesRuRu.json') as typeof import('../data/workoutTemplatesRuRu.json'),
+  [TR_TR]: () =>
+    require('../data/workoutTemplatesTrTr.json') as typeof import('../data/workoutTemplatesTrTr.json'),
+});
 
 // Foundation food copy exports
-export const FOUNDATION_FOOD_COPIES_BY_LOCALE = {
-  [DE_DE]: foundationFoodsDeDe,
-  [ES_ES]: foundationFoodsEsEs,
-  [FR_FR]: foundationFoodsFrFr,
-  [IT_IT]: foundationFoodsItIt,
-  [NL_NL]: foundationFoodsNlNl,
-  [PL_PL]: foundationFoodsPlPl,
-  [PT_BR]: foundationFoodsPtBr,
-  [RU_RU]: foundationFoodsRuRu,
-  [TR_TR]: foundationFoodsTrTr,
-};
+export const FOUNDATION_FOOD_COPIES_BY_LOCALE = lazyRecord({
+  [DE_DE]: () =>
+    require('../data/foundationFoodsDeDe.json') as typeof import('../data/foundationFoodsDeDe.json'),
+  [ES_ES]: () =>
+    require('../data/foundationFoodsEsEs.json') as typeof import('../data/foundationFoodsEsEs.json'),
+  [FR_FR]: () =>
+    require('../data/foundationFoodsFrFr.json') as typeof import('../data/foundationFoodsFrFr.json'),
+  [IT_IT]: () =>
+    require('../data/foundationFoodsItIt.json') as typeof import('../data/foundationFoodsItIt.json'),
+  [NL_NL]: () =>
+    require('../data/foundationFoodsNlNl.json') as typeof import('../data/foundationFoodsNlNl.json'),
+  [PL_PL]: () =>
+    require('../data/foundationFoodsPlPl.json') as typeof import('../data/foundationFoodsPlPl.json'),
+  [PT_BR]: () =>
+    require('../data/foundationFoodsPtBr.json') as typeof import('../data/foundationFoodsPtBr.json'),
+  [RU_RU]: () =>
+    require('../data/foundationFoodsRuRu.json') as typeof import('../data/foundationFoodsRuRu.json'),
+  [TR_TR]: () =>
+    require('../data/foundationFoodsTrTr.json') as typeof import('../data/foundationFoodsTrTr.json'),
+});
 
-const resources = {
-  [DE_DE]: {
+const resources = lazyRecord({
+  [DE_DE]: () => ({
     translation: {
       ...untranslated,
-      ...deDeAccessToken,
-      ...deDeAddMeal,
-      ...deDeAi,
-      ...deDeAiOnboarding,
-      ...deDeBleWorkoutData,
-      ...deDeBodyMetrics,
-      ...deDeBodyFat,
-      ...deDeCamera,
-      ...deDeCardio,
-      ...deDeCoach,
-      ...deDeComeback,
-      ...deDeCommon,
-      ...deDeCreateWorkout,
-      ...deDeCurrentGoalsCard,
-      ...deDeCycle,
-      ...deDeDailySummaryCard,
-      ...deDeDatePicker,
-      ...deDeDevices,
-      ...deDeEatingPhaseBadge,
-      ...deDeEditFitnessDetails,
-      ...deDeEditPersonalInfo,
-      ...deDeEditScreenInfo,
-      ...deDeEditSetDetails,
-      ...deDeEmptyStates,
-      ...deDeEndWorkout,
-      ...deDeErrors,
-      ...deDeExerciseGoals,
-      ...deDeExercises,
-      ...deDeExpiresIn,
-      ...deDeFocus,
-      ...deDeFood,
-      ...deDeFoodSearch,
-      ...deDeFoodFoodPortions,
-      ...deDeFreeTraining,
-      ...deDeGoalHistoryCard,
-      ...deDeGoalsManagement,
-      ...deDeHealthConnect,
-      ...deDeHeightPicker,
-      ...deDeHome,
-      ...deDeImageViewer,
-      ...deDeLock,
-      ...deDeLogSetPerformance,
-      ...deDeMealFoods,
-      ...deDeMeals,
-      ...deDeMuscleLoad,
-      ...deDeNotes,
-      ...deDeNotifications,
-      ...deDeNutrition,
-      ...deDeNutritionGoals,
-      ...deDeNutritionLogs,
-      ...deDeOnDeviceAi,
-      ...deDeOnboarding,
-      ...deDeOpticalTransfer,
-      ...deDeOptionsSelector,
-      ...deDePastWorkoutHistory,
-      ...deDePortionSizes,
-      ...deDePremium,
-      ...deDeProfile,
-      ...deDeProgress,
-      ...deDeReplaceExercise,
-      ...deDeSessionFeedback,
-      ...deDeSettings,
-      ...deDeSnackbar,
-      ...deDeSpeechRecognition,
-      ...deDeSpiderChart,
-      ...deDeStartWorkout,
-      ...deDeStrengthLevels,
-      ...deDeSupporter,
-      ...deDeTimePicker,
-      ...deDeTokenType,
-      ...deDeUserMenu,
-      ...deDeVoiceInput,
-      ...deDeWebsite,
-      ...deDeWebsiteAlternativesPages,
-      ...deDeWebsitePremium,
-      ...deDeWebsitePrograms,
-      ...deDeWebsiteToolCalorieDeficit,
-      ...deDeWebsiteToolDeloadCalculator,
-      ...deDeWebsiteToolNetCarbs,
-      ...deDeWebsiteToolNutritionLogTemplate,
-      ...deDeWebsiteToolOneRepMax,
-      ...deDeWebsiteToolPlateCalculator,
-      ...deDeWebsiteToolProgressiveOverload,
-      ...deDeWebsiteToolProteinCalculator,
-      ...deDeWebsiteToolRpeChart,
-      ...deDeWebsiteToolStrengthLevel,
-      ...deDeWebsiteToolWarmUpCalculator,
-      ...deDeWebsiteToolWorkoutLogTemplate,
-      ...deDeWebsiteTools,
-      ...deDeWeeklyStreakCard,
-      ...deDeWhatsNew,
-      ...deDeWidgets,
-      ...deDeWorkTimer,
-      ...deDeWorkout,
-      ...deDeWorkoutDetail,
-      ...deDeWorkoutDetails,
-      ...deDeWorkoutHistory,
-      ...deDeWorkoutImport,
-      ...deDeWorkoutLog,
-      ...deDeWorkoutOptions,
-      ...deDeWorkoutReminder,
-      ...deDeWorkoutSession,
-      ...deDeWorkoutSettings,
-      ...deDeWorkoutSummary,
-      ...deDeWorkoutLogSets,
-      ...deDeWorkoutLogs,
-      ...deDeWorkoutTemplateSets,
-      ...deDeWorkouts,
-      ...deDeYearInReview,
+      ...require('./locales/de-de/access_token.json'),
+      ...require('./locales/de-de/addMeal.json'),
+      ...require('./locales/de-de/ai.json'),
+      ...require('./locales/de-de/aiOnboarding.json'),
+      ...require('./locales/de-de/bleWorkoutData.json'),
+      ...require('./locales/de-de/bodyMetrics.json'),
+      ...require('./locales/de-de/body_fat.json'),
+      ...require('./locales/de-de/camera.json'),
+      ...require('./locales/de-de/cardio.json'),
+      ...require('./locales/de-de/coach.json'),
+      ...require('./locales/de-de/comeback.json'),
+      ...require('./locales/de-de/common.json'),
+      ...require('./locales/de-de/createWorkout.json'),
+      ...require('./locales/de-de/currentGoalsCard.json'),
+      ...require('./locales/de-de/cycle.json'),
+      ...require('./locales/de-de/dailySummaryCard.json'),
+      ...require('./locales/de-de/datePicker.json'),
+      ...require('./locales/de-de/devices.json'),
+      ...require('./locales/de-de/eatingPhaseBadge.json'),
+      ...require('./locales/de-de/editFitnessDetails.json'),
+      ...require('./locales/de-de/editPersonalInfo.json'),
+      ...require('./locales/de-de/editScreenInfo.json'),
+      ...require('./locales/de-de/editSetDetails.json'),
+      ...require('./locales/de-de/emptyStates.json'),
+      ...require('./locales/de-de/endWorkout.json'),
+      ...require('./locales/de-de/errors.json'),
+      ...require('./locales/de-de/exerciseGoals.json'),
+      ...require('./locales/de-de/exercises.json'),
+      ...require('./locales/de-de/expires_in.json'),
+      ...require('./locales/de-de/focus.json'),
+      ...require('./locales/de-de/food.json'),
+      ...require('./locales/de-de/foodSearch.json'),
+      ...require('./locales/de-de/food_food_portions.json'),
+      ...require('./locales/de-de/freeTraining.json'),
+      ...require('./locales/de-de/goalHistoryCard.json'),
+      ...require('./locales/de-de/goalsManagement.json'),
+      ...require('./locales/de-de/healthConnect.json'),
+      ...require('./locales/de-de/heightPicker.json'),
+      ...require('./locales/de-de/home.json'),
+      ...require('./locales/de-de/imageViewer.json'),
+      ...require('./locales/de-de/lock.json'),
+      ...require('./locales/de-de/logSetPerformance.json'),
+      ...require('./locales/de-de/meal_foods.json'),
+      ...require('./locales/de-de/meals.json'),
+      ...require('./locales/de-de/muscleLoad.json'),
+      ...require('./locales/de-de/notes.json'),
+      ...require('./locales/de-de/notifications.json'),
+      ...require('./locales/de-de/nutrition.json'),
+      ...require('./locales/de-de/nutritionGoals.json'),
+      ...require('./locales/de-de/nutrition_logs.json'),
+      ...require('./locales/de-de/onDeviceAi.json'),
+      ...require('./locales/de-de/onboarding.json'),
+      ...require('./locales/de-de/opticalTransfer.json'),
+      ...require('./locales/de-de/optionsSelector.json'),
+      ...require('./locales/de-de/pastWorkoutHistory.json'),
+      ...require('./locales/de-de/portionSizes.json'),
+      ...require('./locales/de-de/premium.json'),
+      ...require('./locales/de-de/profile.json'),
+      ...require('./locales/de-de/progress.json'),
+      ...require('./locales/de-de/replaceExercise.json'),
+      ...require('./locales/de-de/sessionFeedback.json'),
+      ...require('./locales/de-de/settings.json'),
+      ...require('./locales/de-de/snackbar.json'),
+      ...require('./locales/de-de/speechRecognition.json'),
+      ...require('./locales/de-de/spiderChart.json'),
+      ...require('./locales/de-de/startWorkout.json'),
+      ...require('./locales/de-de/strengthLevels.json'),
+      ...require('./locales/de-de/supporter.json'),
+      ...require('./locales/de-de/timePicker.json'),
+      ...require('./locales/de-de/token_type.json'),
+      ...require('./locales/de-de/userMenu.json'),
+      ...require('./locales/de-de/voiceInput.json'),
+      ...require('./locales/de-de/website.json'),
+      ...require('./locales/de-de/websiteAlternativesPages.json'),
+      ...require('./locales/de-de/websitePremium.json'),
+      ...require('./locales/de-de/websitePrograms.json'),
+      ...require('./locales/de-de/websiteToolCalorieDeficit.json'),
+      ...require('./locales/de-de/websiteToolDeloadCalculator.json'),
+      ...require('./locales/de-de/websiteToolNetCarbs.json'),
+      ...require('./locales/de-de/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/de-de/websiteToolOneRepMax.json'),
+      ...require('./locales/de-de/websiteToolPlateCalculator.json'),
+      ...require('./locales/de-de/websiteToolProgressiveOverload.json'),
+      ...require('./locales/de-de/websiteToolProteinCalculator.json'),
+      ...require('./locales/de-de/websiteToolRpeChart.json'),
+      ...require('./locales/de-de/websiteToolStrengthLevel.json'),
+      ...require('./locales/de-de/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/de-de/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/de-de/websiteTools.json'),
+      ...require('./locales/de-de/weeklyStreakCard.json'),
+      ...require('./locales/de-de/whatsNew.json'),
+      ...require('./locales/de-de/widgets.json'),
+      ...require('./locales/de-de/workTimer.json'),
+      ...require('./locales/de-de/workout.json'),
+      ...require('./locales/de-de/workoutDetail.json'),
+      ...require('./locales/de-de/workoutDetails.json'),
+      ...require('./locales/de-de/workoutHistory.json'),
+      ...require('./locales/de-de/workoutImport.json'),
+      ...require('./locales/de-de/workoutLog.json'),
+      ...require('./locales/de-de/workoutOptions.json'),
+      ...require('./locales/de-de/workoutReminder.json'),
+      ...require('./locales/de-de/workoutSession.json'),
+      ...require('./locales/de-de/workoutSettings.json'),
+      ...require('./locales/de-de/workoutSummary.json'),
+      ...require('./locales/de-de/workout_log_sets.json'),
+      ...require('./locales/de-de/workout_logs.json'),
+      ...require('./locales/de-de/workout_template_sets.json'),
+      ...require('./locales/de-de/workouts.json'),
+      ...require('./locales/de-de/yearInReview.json'),
     },
-  },
-  [EN_US]: {
+  }),
+  [EN_US]: () => ({
     translation: {
       ...untranslated,
-      ...enUsAccessToken,
-      ...enUsAddMeal,
-      ...enUsAi,
-      ...enUsAiOnboarding,
-      ...enUsBleWorkoutData,
-      ...enUsBodyMetrics,
-      ...enUsBodyFat,
-      ...enUsCamera,
-      ...enUsCardio,
-      ...enUsCoach,
-      ...enUsComeback,
-      ...enUsCommon,
-      ...enUsCreateWorkout,
-      ...enUsCurrentGoalsCard,
-      ...enUsCycle,
-      ...enUsDailySummaryCard,
-      ...enUsDatePicker,
-      ...enUsDevices,
-      ...enUsEatingPhaseBadge,
-      ...enUsEditFitnessDetails,
-      ...enUsEditPersonalInfo,
-      ...enUsEditScreenInfo,
-      ...enUsEditSetDetails,
-      ...enUsEmptyStates,
-      ...enUsEndWorkout,
-      ...enUsErrors,
-      ...enUsExerciseGoals,
-      ...enUsExercises,
-      ...enUsExpiresIn,
-      ...enUsFocus,
-      ...enUsFood,
-      ...enUsFoodSearch,
-      ...enUsFoodFoodPortions,
-      ...enUsFreeTraining,
-      ...enUsGoalHistoryCard,
-      ...enUsGoalsManagement,
-      ...enUsHealthConnect,
-      ...enUsHeightPicker,
-      ...enUsHome,
-      ...enUsImageViewer,
-      ...enUsLock,
-      ...enUsLogSetPerformance,
-      ...enUsMealFoods,
-      ...enUsMeals,
-      ...enUsMuscleLoad,
-      ...enUsNotes,
-      ...enUsNotifications,
-      ...enUsNutrition,
-      ...enUsNutritionGoals,
-      ...enUsNutritionLogs,
-      ...enUsOnDeviceAi,
-      ...enUsOnboarding,
-      ...enUsOpticalTransfer,
-      ...enUsOptionsSelector,
-      ...enUsPastWorkoutHistory,
-      ...enUsPortionSizes,
-      ...enUsPremium,
-      ...enUsProfile,
-      ...enUsProgress,
-      ...enUsReplaceExercise,
-      ...enUsSessionFeedback,
-      ...enUsSettings,
-      ...enUsSnackbar,
-      ...enUsSpeechRecognition,
-      ...enUsSpiderChart,
-      ...enUsStartWorkout,
-      ...enUsStrengthLevels,
-      ...enUsSupporter,
-      ...enUsTimePicker,
-      ...enUsTokenType,
-      ...enUsUserMenu,
-      ...enUsVoiceInput,
-      ...enUsWebsite,
-      ...enUsWebsiteAlternativesPages,
-      ...enUsWebsitePremium,
-      ...enUsWebsitePrograms,
-      ...enUsWebsiteToolCalorieDeficit,
-      ...enUsWebsiteToolDeloadCalculator,
-      ...enUsWebsiteToolNetCarbs,
-      ...enUsWebsiteToolNutritionLogTemplate,
-      ...enUsWebsiteToolOneRepMax,
-      ...enUsWebsiteToolPlateCalculator,
-      ...enUsWebsiteToolProgressiveOverload,
-      ...enUsWebsiteToolProteinCalculator,
-      ...enUsWebsiteToolRpeChart,
-      ...enUsWebsiteToolStrengthLevel,
-      ...enUsWebsiteToolWarmUpCalculator,
-      ...enUsWebsiteToolWorkoutLogTemplate,
-      ...enUsWebsiteTools,
-      ...enUsWeeklyStreakCard,
-      ...enUsWhatsNew,
-      ...enUsWidgets,
-      ...enUsWorkTimer,
-      ...enUsWorkout,
-      ...enUsWorkoutDetail,
-      ...enUsWorkoutDetails,
-      ...enUsWorkoutHistory,
-      ...enUsWorkoutImport,
-      ...enUsWorkoutLog,
-      ...enUsWorkoutOptions,
-      ...enUsWorkoutReminder,
-      ...enUsWorkoutSession,
-      ...enUsWorkoutSettings,
-      ...enUsWorkoutSummary,
-      ...enUsWorkoutLogSets,
-      ...enUsWorkoutLogs,
-      ...enUsWorkoutTemplateSets,
-      ...enUsWorkouts,
-      ...enUsYearInReview,
+      ...require('./locales/en-us/access_token.json'),
+      ...require('./locales/en-us/addMeal.json'),
+      ...require('./locales/en-us/ai.json'),
+      ...require('./locales/en-us/aiOnboarding.json'),
+      ...require('./locales/en-us/bleWorkoutData.json'),
+      ...require('./locales/en-us/bodyMetrics.json'),
+      ...require('./locales/en-us/body_fat.json'),
+      ...require('./locales/en-us/camera.json'),
+      ...require('./locales/en-us/cardio.json'),
+      ...require('./locales/en-us/coach.json'),
+      ...require('./locales/en-us/comeback.json'),
+      ...require('./locales/en-us/common.json'),
+      ...require('./locales/en-us/createWorkout.json'),
+      ...require('./locales/en-us/currentGoalsCard.json'),
+      ...require('./locales/en-us/cycle.json'),
+      ...require('./locales/en-us/dailySummaryCard.json'),
+      ...require('./locales/en-us/datePicker.json'),
+      ...require('./locales/en-us/devices.json'),
+      ...require('./locales/en-us/eatingPhaseBadge.json'),
+      ...require('./locales/en-us/editFitnessDetails.json'),
+      ...require('./locales/en-us/editPersonalInfo.json'),
+      ...require('./locales/en-us/editScreenInfo.json'),
+      ...require('./locales/en-us/editSetDetails.json'),
+      ...require('./locales/en-us/emptyStates.json'),
+      ...require('./locales/en-us/endWorkout.json'),
+      ...require('./locales/en-us/errors.json'),
+      ...require('./locales/en-us/exerciseGoals.json'),
+      ...require('./locales/en-us/exercises.json'),
+      ...require('./locales/en-us/expires_in.json'),
+      ...require('./locales/en-us/focus.json'),
+      ...require('./locales/en-us/food.json'),
+      ...require('./locales/en-us/foodSearch.json'),
+      ...require('./locales/en-us/food_food_portions.json'),
+      ...require('./locales/en-us/freeTraining.json'),
+      ...require('./locales/en-us/goalHistoryCard.json'),
+      ...require('./locales/en-us/goalsManagement.json'),
+      ...require('./locales/en-us/healthConnect.json'),
+      ...require('./locales/en-us/heightPicker.json'),
+      ...require('./locales/en-us/home.json'),
+      ...require('./locales/en-us/imageViewer.json'),
+      ...require('./locales/en-us/lock.json'),
+      ...require('./locales/en-us/logSetPerformance.json'),
+      ...require('./locales/en-us/meal_foods.json'),
+      ...require('./locales/en-us/meals.json'),
+      ...require('./locales/en-us/muscleLoad.json'),
+      ...require('./locales/en-us/notes.json'),
+      ...require('./locales/en-us/notifications.json'),
+      ...require('./locales/en-us/nutrition.json'),
+      ...require('./locales/en-us/nutritionGoals.json'),
+      ...require('./locales/en-us/nutrition_logs.json'),
+      ...require('./locales/en-us/onDeviceAi.json'),
+      ...require('./locales/en-us/onboarding.json'),
+      ...require('./locales/en-us/opticalTransfer.json'),
+      ...require('./locales/en-us/optionsSelector.json'),
+      ...require('./locales/en-us/pastWorkoutHistory.json'),
+      ...require('./locales/en-us/portionSizes.json'),
+      ...require('./locales/en-us/premium.json'),
+      ...require('./locales/en-us/profile.json'),
+      ...require('./locales/en-us/progress.json'),
+      ...require('./locales/en-us/replaceExercise.json'),
+      ...require('./locales/en-us/sessionFeedback.json'),
+      ...require('./locales/en-us/settings.json'),
+      ...require('./locales/en-us/snackbar.json'),
+      ...require('./locales/en-us/speechRecognition.json'),
+      ...require('./locales/en-us/spiderChart.json'),
+      ...require('./locales/en-us/startWorkout.json'),
+      ...require('./locales/en-us/strengthLevels.json'),
+      ...require('./locales/en-us/supporter.json'),
+      ...require('./locales/en-us/timePicker.json'),
+      ...require('./locales/en-us/token_type.json'),
+      ...require('./locales/en-us/userMenu.json'),
+      ...require('./locales/en-us/voiceInput.json'),
+      ...require('./locales/en-us/website.json'),
+      ...require('./locales/en-us/websiteAlternativesPages.json'),
+      ...require('./locales/en-us/websitePremium.json'),
+      ...require('./locales/en-us/websitePrograms.json'),
+      ...require('./locales/en-us/websiteToolCalorieDeficit.json'),
+      ...require('./locales/en-us/websiteToolDeloadCalculator.json'),
+      ...require('./locales/en-us/websiteToolNetCarbs.json'),
+      ...require('./locales/en-us/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/en-us/websiteToolOneRepMax.json'),
+      ...require('./locales/en-us/websiteToolPlateCalculator.json'),
+      ...require('./locales/en-us/websiteToolProgressiveOverload.json'),
+      ...require('./locales/en-us/websiteToolProteinCalculator.json'),
+      ...require('./locales/en-us/websiteToolRpeChart.json'),
+      ...require('./locales/en-us/websiteToolStrengthLevel.json'),
+      ...require('./locales/en-us/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/en-us/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/en-us/websiteTools.json'),
+      ...require('./locales/en-us/weeklyStreakCard.json'),
+      ...require('./locales/en-us/whatsNew.json'),
+      ...require('./locales/en-us/widgets.json'),
+      ...require('./locales/en-us/workTimer.json'),
+      ...require('./locales/en-us/workout.json'),
+      ...require('./locales/en-us/workoutDetail.json'),
+      ...require('./locales/en-us/workoutDetails.json'),
+      ...require('./locales/en-us/workoutHistory.json'),
+      ...require('./locales/en-us/workoutImport.json'),
+      ...require('./locales/en-us/workoutLog.json'),
+      ...require('./locales/en-us/workoutOptions.json'),
+      ...require('./locales/en-us/workoutReminder.json'),
+      ...require('./locales/en-us/workoutSession.json'),
+      ...require('./locales/en-us/workoutSettings.json'),
+      ...require('./locales/en-us/workoutSummary.json'),
+      ...require('./locales/en-us/workout_log_sets.json'),
+      ...require('./locales/en-us/workout_logs.json'),
+      ...require('./locales/en-us/workout_template_sets.json'),
+      ...require('./locales/en-us/workouts.json'),
+      ...require('./locales/en-us/yearInReview.json'),
     },
-  },
-  [ES_ES]: {
+  }),
+  [ES_ES]: () => ({
     translation: {
       ...untranslated,
-      ...esEsAccessToken,
-      ...esEsAddMeal,
-      ...esEsAi,
-      ...esEsAiOnboarding,
-      ...esEsBleWorkoutData,
-      ...esEsBodyMetrics,
-      ...esEsBodyFat,
-      ...esEsCamera,
-      ...esEsCardio,
-      ...esEsCoach,
-      ...esEsComeback,
-      ...esEsCommon,
-      ...esEsCreateWorkout,
-      ...esEsCurrentGoalsCard,
-      ...esEsCycle,
-      ...esEsDailySummaryCard,
-      ...esEsDatePicker,
-      ...esEsDevices,
-      ...esEsEatingPhaseBadge,
-      ...esEsEditFitnessDetails,
-      ...esEsEditPersonalInfo,
-      ...esEsEditScreenInfo,
-      ...esEsEditSetDetails,
-      ...esEsEmptyStates,
-      ...esEsEndWorkout,
-      ...esEsErrors,
-      ...esEsExerciseGoals,
-      ...esEsExercises,
-      ...esEsExpiresIn,
-      ...esEsFocus,
-      ...esEsFood,
-      ...esEsFoodSearch,
-      ...esEsFoodFoodPortions,
-      ...esEsFreeTraining,
-      ...esEsGoalHistoryCard,
-      ...esEsGoalsManagement,
-      ...esEsHealthConnect,
-      ...esEsHeightPicker,
-      ...esEsHome,
-      ...esEsImageViewer,
-      ...esEsLock,
-      ...esEsLogSetPerformance,
-      ...esEsMealFoods,
-      ...esEsMeals,
-      ...esEsMuscleLoad,
-      ...esEsNotes,
-      ...esEsNotifications,
-      ...esEsNutrition,
-      ...esEsNutritionGoals,
-      ...esEsNutritionLogs,
-      ...esEsOnDeviceAi,
-      ...esEsOnboarding,
-      ...esEsOpticalTransfer,
-      ...esEsOptionsSelector,
-      ...esEsPastWorkoutHistory,
-      ...esEsPortionSizes,
-      ...esEsPremium,
-      ...esEsProfile,
-      ...esEsProgress,
-      ...esEsReplaceExercise,
-      ...esEsSessionFeedback,
-      ...esEsSettings,
-      ...esEsSnackbar,
-      ...esEsSpeechRecognition,
-      ...esEsSpiderChart,
-      ...esEsStartWorkout,
-      ...esEsStrengthLevels,
-      ...esEsSupporter,
-      ...esEsTimePicker,
-      ...esEsTokenType,
-      ...esEsUserMenu,
-      ...esEsVoiceInput,
-      ...esEsWebsite,
-      ...esEsWebsiteAlternativesPages,
-      ...esEsWebsitePremium,
-      ...esEsWebsitePrograms,
-      ...esEsWebsiteToolCalorieDeficit,
-      ...esEsWebsiteToolDeloadCalculator,
-      ...esEsWebsiteToolNetCarbs,
-      ...esEsWebsiteToolNutritionLogTemplate,
-      ...esEsWebsiteToolOneRepMax,
-      ...esEsWebsiteToolPlateCalculator,
-      ...esEsWebsiteToolProgressiveOverload,
-      ...esEsWebsiteToolProteinCalculator,
-      ...esEsWebsiteToolRpeChart,
-      ...esEsWebsiteToolStrengthLevel,
-      ...esEsWebsiteToolWarmUpCalculator,
-      ...esEsWebsiteToolWorkoutLogTemplate,
-      ...esEsWebsiteTools,
-      ...esEsWeeklyStreakCard,
-      ...esEsWhatsNew,
-      ...esEsWidgets,
-      ...esEsWorkTimer,
-      ...esEsWorkout,
-      ...esEsWorkoutDetail,
-      ...esEsWorkoutDetails,
-      ...esEsWorkoutHistory,
-      ...esEsWorkoutImport,
-      ...esEsWorkoutLog,
-      ...esEsWorkoutOptions,
-      ...esEsWorkoutReminder,
-      ...esEsWorkoutSession,
-      ...esEsWorkoutSettings,
-      ...esEsWorkoutSummary,
-      ...esEsWorkoutLogSets,
-      ...esEsWorkoutLogs,
-      ...esEsWorkoutTemplateSets,
-      ...esEsWorkouts,
-      ...esEsYearInReview,
+      ...require('./locales/es-es/access_token.json'),
+      ...require('./locales/es-es/addMeal.json'),
+      ...require('./locales/es-es/ai.json'),
+      ...require('./locales/es-es/aiOnboarding.json'),
+      ...require('./locales/es-es/bleWorkoutData.json'),
+      ...require('./locales/es-es/bodyMetrics.json'),
+      ...require('./locales/es-es/body_fat.json'),
+      ...require('./locales/es-es/camera.json'),
+      ...require('./locales/es-es/cardio.json'),
+      ...require('./locales/es-es/coach.json'),
+      ...require('./locales/es-es/comeback.json'),
+      ...require('./locales/es-es/common.json'),
+      ...require('./locales/es-es/createWorkout.json'),
+      ...require('./locales/es-es/currentGoalsCard.json'),
+      ...require('./locales/es-es/cycle.json'),
+      ...require('./locales/es-es/dailySummaryCard.json'),
+      ...require('./locales/es-es/datePicker.json'),
+      ...require('./locales/es-es/devices.json'),
+      ...require('./locales/es-es/eatingPhaseBadge.json'),
+      ...require('./locales/es-es/editFitnessDetails.json'),
+      ...require('./locales/es-es/editPersonalInfo.json'),
+      ...require('./locales/es-es/editScreenInfo.json'),
+      ...require('./locales/es-es/editSetDetails.json'),
+      ...require('./locales/es-es/emptyStates.json'),
+      ...require('./locales/es-es/endWorkout.json'),
+      ...require('./locales/es-es/errors.json'),
+      ...require('./locales/es-es/exerciseGoals.json'),
+      ...require('./locales/es-es/exercises.json'),
+      ...require('./locales/es-es/expires_in.json'),
+      ...require('./locales/es-es/focus.json'),
+      ...require('./locales/es-es/food.json'),
+      ...require('./locales/es-es/foodSearch.json'),
+      ...require('./locales/es-es/food_food_portions.json'),
+      ...require('./locales/es-es/freeTraining.json'),
+      ...require('./locales/es-es/goalHistoryCard.json'),
+      ...require('./locales/es-es/goalsManagement.json'),
+      ...require('./locales/es-es/healthConnect.json'),
+      ...require('./locales/es-es/heightPicker.json'),
+      ...require('./locales/es-es/home.json'),
+      ...require('./locales/es-es/imageViewer.json'),
+      ...require('./locales/es-es/lock.json'),
+      ...require('./locales/es-es/logSetPerformance.json'),
+      ...require('./locales/es-es/meal_foods.json'),
+      ...require('./locales/es-es/meals.json'),
+      ...require('./locales/es-es/muscleLoad.json'),
+      ...require('./locales/es-es/notes.json'),
+      ...require('./locales/es-es/notifications.json'),
+      ...require('./locales/es-es/nutrition.json'),
+      ...require('./locales/es-es/nutritionGoals.json'),
+      ...require('./locales/es-es/nutrition_logs.json'),
+      ...require('./locales/es-es/onDeviceAi.json'),
+      ...require('./locales/es-es/onboarding.json'),
+      ...require('./locales/es-es/opticalTransfer.json'),
+      ...require('./locales/es-es/optionsSelector.json'),
+      ...require('./locales/es-es/pastWorkoutHistory.json'),
+      ...require('./locales/es-es/portionSizes.json'),
+      ...require('./locales/es-es/premium.json'),
+      ...require('./locales/es-es/profile.json'),
+      ...require('./locales/es-es/progress.json'),
+      ...require('./locales/es-es/replaceExercise.json'),
+      ...require('./locales/es-es/sessionFeedback.json'),
+      ...require('./locales/es-es/settings.json'),
+      ...require('./locales/es-es/snackbar.json'),
+      ...require('./locales/es-es/speechRecognition.json'),
+      ...require('./locales/es-es/spiderChart.json'),
+      ...require('./locales/es-es/startWorkout.json'),
+      ...require('./locales/es-es/strengthLevels.json'),
+      ...require('./locales/es-es/supporter.json'),
+      ...require('./locales/es-es/timePicker.json'),
+      ...require('./locales/es-es/token_type.json'),
+      ...require('./locales/es-es/userMenu.json'),
+      ...require('./locales/es-es/voiceInput.json'),
+      ...require('./locales/es-es/website.json'),
+      ...require('./locales/es-es/websiteAlternativesPages.json'),
+      ...require('./locales/es-es/websitePremium.json'),
+      ...require('./locales/es-es/websitePrograms.json'),
+      ...require('./locales/es-es/websiteToolCalorieDeficit.json'),
+      ...require('./locales/es-es/websiteToolDeloadCalculator.json'),
+      ...require('./locales/es-es/websiteToolNetCarbs.json'),
+      ...require('./locales/es-es/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/es-es/websiteToolOneRepMax.json'),
+      ...require('./locales/es-es/websiteToolPlateCalculator.json'),
+      ...require('./locales/es-es/websiteToolProgressiveOverload.json'),
+      ...require('./locales/es-es/websiteToolProteinCalculator.json'),
+      ...require('./locales/es-es/websiteToolRpeChart.json'),
+      ...require('./locales/es-es/websiteToolStrengthLevel.json'),
+      ...require('./locales/es-es/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/es-es/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/es-es/websiteTools.json'),
+      ...require('./locales/es-es/weeklyStreakCard.json'),
+      ...require('./locales/es-es/whatsNew.json'),
+      ...require('./locales/es-es/widgets.json'),
+      ...require('./locales/es-es/workTimer.json'),
+      ...require('./locales/es-es/workout.json'),
+      ...require('./locales/es-es/workoutDetail.json'),
+      ...require('./locales/es-es/workoutDetails.json'),
+      ...require('./locales/es-es/workoutHistory.json'),
+      ...require('./locales/es-es/workoutImport.json'),
+      ...require('./locales/es-es/workoutLog.json'),
+      ...require('./locales/es-es/workoutOptions.json'),
+      ...require('./locales/es-es/workoutReminder.json'),
+      ...require('./locales/es-es/workoutSession.json'),
+      ...require('./locales/es-es/workoutSettings.json'),
+      ...require('./locales/es-es/workoutSummary.json'),
+      ...require('./locales/es-es/workout_log_sets.json'),
+      ...require('./locales/es-es/workout_logs.json'),
+      ...require('./locales/es-es/workout_template_sets.json'),
+      ...require('./locales/es-es/workouts.json'),
+      ...require('./locales/es-es/yearInReview.json'),
     },
-  },
-  [FR_FR]: {
+  }),
+  [FR_FR]: () => ({
     translation: {
       ...untranslated,
-      ...frFrAccessToken,
-      ...frFrAddMeal,
-      ...frFrAi,
-      ...frFrAiOnboarding,
-      ...frFrBleWorkoutData,
-      ...frFrBodyMetrics,
-      ...frFrBodyFat,
-      ...frFrCamera,
-      ...frFrCardio,
-      ...frFrCoach,
-      ...frFrComeback,
-      ...frFrCommon,
-      ...frFrCreateWorkout,
-      ...frFrCurrentGoalsCard,
-      ...frFrCycle,
-      ...frFrDailySummaryCard,
-      ...frFrDatePicker,
-      ...frFrDevices,
-      ...frFrEatingPhaseBadge,
-      ...frFrEditFitnessDetails,
-      ...frFrEditPersonalInfo,
-      ...frFrEditScreenInfo,
-      ...frFrEditSetDetails,
-      ...frFrEmptyStates,
-      ...frFrEndWorkout,
-      ...frFrErrors,
-      ...frFrExerciseGoals,
-      ...frFrExercises,
-      ...frFrExpiresIn,
-      ...frFrFocus,
-      ...frFrFood,
-      ...frFrFoodSearch,
-      ...frFrFoodFoodPortions,
-      ...frFrFreeTraining,
-      ...frFrGoalHistoryCard,
-      ...frFrGoalsManagement,
-      ...frFrHealthConnect,
-      ...frFrHeightPicker,
-      ...frFrHome,
-      ...frFrImageViewer,
-      ...frFrLock,
-      ...frFrLogSetPerformance,
-      ...frFrMealFoods,
-      ...frFrMeals,
-      ...frFrMuscleLoad,
-      ...frFrNotes,
-      ...frFrNotifications,
-      ...frFrNutrition,
-      ...frFrNutritionGoals,
-      ...frFrNutritionLogs,
-      ...frFrOnDeviceAi,
-      ...frFrOnboarding,
-      ...frFrOpticalTransfer,
-      ...frFrOptionsSelector,
-      ...frFrPastWorkoutHistory,
-      ...frFrPortionSizes,
-      ...frFrPremium,
-      ...frFrProfile,
-      ...frFrProgress,
-      ...frFrReplaceExercise,
-      ...frFrSessionFeedback,
-      ...frFrSettings,
-      ...frFrSnackbar,
-      ...frFrSpeechRecognition,
-      ...frFrSpiderChart,
-      ...frFrStartWorkout,
-      ...frFrStrengthLevels,
-      ...frFrSupporter,
-      ...frFrTimePicker,
-      ...frFrTokenType,
-      ...frFrUserMenu,
-      ...frFrVoiceInput,
-      ...frFrWebsite,
-      ...frFrWebsiteAlternativesPages,
-      ...frFrWebsitePremium,
-      ...frFrWebsitePrograms,
-      ...frFrWebsiteToolCalorieDeficit,
-      ...frFrWebsiteToolDeloadCalculator,
-      ...frFrWebsiteToolNetCarbs,
-      ...frFrWebsiteToolNutritionLogTemplate,
-      ...frFrWebsiteToolOneRepMax,
-      ...frFrWebsiteToolPlateCalculator,
-      ...frFrWebsiteToolProgressiveOverload,
-      ...frFrWebsiteToolProteinCalculator,
-      ...frFrWebsiteToolRpeChart,
-      ...frFrWebsiteToolStrengthLevel,
-      ...frFrWebsiteToolWarmUpCalculator,
-      ...frFrWebsiteToolWorkoutLogTemplate,
-      ...frFrWebsiteTools,
-      ...frFrWeeklyStreakCard,
-      ...frFrWhatsNew,
-      ...frFrWidgets,
-      ...frFrWorkTimer,
-      ...frFrWorkout,
-      ...frFrWorkoutDetail,
-      ...frFrWorkoutDetails,
-      ...frFrWorkoutHistory,
-      ...frFrWorkoutImport,
-      ...frFrWorkoutLog,
-      ...frFrWorkoutOptions,
-      ...frFrWorkoutReminder,
-      ...frFrWorkoutSession,
-      ...frFrWorkoutSettings,
-      ...frFrWorkoutSummary,
-      ...frFrWorkoutLogSets,
-      ...frFrWorkoutLogs,
-      ...frFrWorkoutTemplateSets,
-      ...frFrWorkouts,
-      ...frFrYearInReview,
+      ...require('./locales/fr-fr/access_token.json'),
+      ...require('./locales/fr-fr/addMeal.json'),
+      ...require('./locales/fr-fr/ai.json'),
+      ...require('./locales/fr-fr/aiOnboarding.json'),
+      ...require('./locales/fr-fr/bleWorkoutData.json'),
+      ...require('./locales/fr-fr/bodyMetrics.json'),
+      ...require('./locales/fr-fr/body_fat.json'),
+      ...require('./locales/fr-fr/camera.json'),
+      ...require('./locales/fr-fr/cardio.json'),
+      ...require('./locales/fr-fr/coach.json'),
+      ...require('./locales/fr-fr/comeback.json'),
+      ...require('./locales/fr-fr/common.json'),
+      ...require('./locales/fr-fr/createWorkout.json'),
+      ...require('./locales/fr-fr/currentGoalsCard.json'),
+      ...require('./locales/fr-fr/cycle.json'),
+      ...require('./locales/fr-fr/dailySummaryCard.json'),
+      ...require('./locales/fr-fr/datePicker.json'),
+      ...require('./locales/fr-fr/devices.json'),
+      ...require('./locales/fr-fr/eatingPhaseBadge.json'),
+      ...require('./locales/fr-fr/editFitnessDetails.json'),
+      ...require('./locales/fr-fr/editPersonalInfo.json'),
+      ...require('./locales/fr-fr/editScreenInfo.json'),
+      ...require('./locales/fr-fr/editSetDetails.json'),
+      ...require('./locales/fr-fr/emptyStates.json'),
+      ...require('./locales/fr-fr/endWorkout.json'),
+      ...require('./locales/fr-fr/errors.json'),
+      ...require('./locales/fr-fr/exerciseGoals.json'),
+      ...require('./locales/fr-fr/exercises.json'),
+      ...require('./locales/fr-fr/expires_in.json'),
+      ...require('./locales/fr-fr/focus.json'),
+      ...require('./locales/fr-fr/food.json'),
+      ...require('./locales/fr-fr/foodSearch.json'),
+      ...require('./locales/fr-fr/food_food_portions.json'),
+      ...require('./locales/fr-fr/freeTraining.json'),
+      ...require('./locales/fr-fr/goalHistoryCard.json'),
+      ...require('./locales/fr-fr/goalsManagement.json'),
+      ...require('./locales/fr-fr/healthConnect.json'),
+      ...require('./locales/fr-fr/heightPicker.json'),
+      ...require('./locales/fr-fr/home.json'),
+      ...require('./locales/fr-fr/imageViewer.json'),
+      ...require('./locales/fr-fr/lock.json'),
+      ...require('./locales/fr-fr/logSetPerformance.json'),
+      ...require('./locales/fr-fr/meal_foods.json'),
+      ...require('./locales/fr-fr/meals.json'),
+      ...require('./locales/fr-fr/muscleLoad.json'),
+      ...require('./locales/fr-fr/notes.json'),
+      ...require('./locales/fr-fr/notifications.json'),
+      ...require('./locales/fr-fr/nutrition.json'),
+      ...require('./locales/fr-fr/nutritionGoals.json'),
+      ...require('./locales/fr-fr/nutrition_logs.json'),
+      ...require('./locales/fr-fr/onDeviceAi.json'),
+      ...require('./locales/fr-fr/onboarding.json'),
+      ...require('./locales/fr-fr/opticalTransfer.json'),
+      ...require('./locales/fr-fr/optionsSelector.json'),
+      ...require('./locales/fr-fr/pastWorkoutHistory.json'),
+      ...require('./locales/fr-fr/portionSizes.json'),
+      ...require('./locales/fr-fr/premium.json'),
+      ...require('./locales/fr-fr/profile.json'),
+      ...require('./locales/fr-fr/progress.json'),
+      ...require('./locales/fr-fr/replaceExercise.json'),
+      ...require('./locales/fr-fr/sessionFeedback.json'),
+      ...require('./locales/fr-fr/settings.json'),
+      ...require('./locales/fr-fr/snackbar.json'),
+      ...require('./locales/fr-fr/speechRecognition.json'),
+      ...require('./locales/fr-fr/spiderChart.json'),
+      ...require('./locales/fr-fr/startWorkout.json'),
+      ...require('./locales/fr-fr/strengthLevels.json'),
+      ...require('./locales/fr-fr/supporter.json'),
+      ...require('./locales/fr-fr/timePicker.json'),
+      ...require('./locales/fr-fr/token_type.json'),
+      ...require('./locales/fr-fr/userMenu.json'),
+      ...require('./locales/fr-fr/voiceInput.json'),
+      ...require('./locales/fr-fr/website.json'),
+      ...require('./locales/fr-fr/websiteAlternativesPages.json'),
+      ...require('./locales/fr-fr/websitePremium.json'),
+      ...require('./locales/fr-fr/websitePrograms.json'),
+      ...require('./locales/fr-fr/websiteToolCalorieDeficit.json'),
+      ...require('./locales/fr-fr/websiteToolDeloadCalculator.json'),
+      ...require('./locales/fr-fr/websiteToolNetCarbs.json'),
+      ...require('./locales/fr-fr/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/fr-fr/websiteToolOneRepMax.json'),
+      ...require('./locales/fr-fr/websiteToolPlateCalculator.json'),
+      ...require('./locales/fr-fr/websiteToolProgressiveOverload.json'),
+      ...require('./locales/fr-fr/websiteToolProteinCalculator.json'),
+      ...require('./locales/fr-fr/websiteToolRpeChart.json'),
+      ...require('./locales/fr-fr/websiteToolStrengthLevel.json'),
+      ...require('./locales/fr-fr/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/fr-fr/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/fr-fr/websiteTools.json'),
+      ...require('./locales/fr-fr/weeklyStreakCard.json'),
+      ...require('./locales/fr-fr/whatsNew.json'),
+      ...require('./locales/fr-fr/widgets.json'),
+      ...require('./locales/fr-fr/workTimer.json'),
+      ...require('./locales/fr-fr/workout.json'),
+      ...require('./locales/fr-fr/workoutDetail.json'),
+      ...require('./locales/fr-fr/workoutDetails.json'),
+      ...require('./locales/fr-fr/workoutHistory.json'),
+      ...require('./locales/fr-fr/workoutImport.json'),
+      ...require('./locales/fr-fr/workoutLog.json'),
+      ...require('./locales/fr-fr/workoutOptions.json'),
+      ...require('./locales/fr-fr/workoutReminder.json'),
+      ...require('./locales/fr-fr/workoutSession.json'),
+      ...require('./locales/fr-fr/workoutSettings.json'),
+      ...require('./locales/fr-fr/workoutSummary.json'),
+      ...require('./locales/fr-fr/workout_log_sets.json'),
+      ...require('./locales/fr-fr/workout_logs.json'),
+      ...require('./locales/fr-fr/workout_template_sets.json'),
+      ...require('./locales/fr-fr/workouts.json'),
+      ...require('./locales/fr-fr/yearInReview.json'),
     },
-  },
-  [IT_IT]: {
+  }),
+  [IT_IT]: () => ({
     translation: {
       ...untranslated,
-      ...itItAccessToken,
-      ...itItAddMeal,
-      ...itItAi,
-      ...itItAiOnboarding,
-      ...itItBleWorkoutData,
-      ...itItBodyMetrics,
-      ...itItBodyFat,
-      ...itItCamera,
-      ...itItCardio,
-      ...itItCoach,
-      ...itItComeback,
-      ...itItCommon,
-      ...itItCreateWorkout,
-      ...itItCurrentGoalsCard,
-      ...itItCycle,
-      ...itItDailySummaryCard,
-      ...itItDatePicker,
-      ...itItDevices,
-      ...itItEatingPhaseBadge,
-      ...itItEditFitnessDetails,
-      ...itItEditPersonalInfo,
-      ...itItEditScreenInfo,
-      ...itItEditSetDetails,
-      ...itItEmptyStates,
-      ...itItEndWorkout,
-      ...itItErrors,
-      ...itItExerciseGoals,
-      ...itItExercises,
-      ...itItExpiresIn,
-      ...itItFocus,
-      ...itItFood,
-      ...itItFoodSearch,
-      ...itItFoodFoodPortions,
-      ...itItFreeTraining,
-      ...itItGoalHistoryCard,
-      ...itItGoalsManagement,
-      ...itItHealthConnect,
-      ...itItHeightPicker,
-      ...itItHome,
-      ...itItImageViewer,
-      ...itItLock,
-      ...itItLogSetPerformance,
-      ...itItMealFoods,
-      ...itItMeals,
-      ...itItMuscleLoad,
-      ...itItNotes,
-      ...itItNotifications,
-      ...itItNutrition,
-      ...itItNutritionGoals,
-      ...itItNutritionLogs,
-      ...itItOnDeviceAi,
-      ...itItOnboarding,
-      ...itItOpticalTransfer,
-      ...itItOptionsSelector,
-      ...itItPastWorkoutHistory,
-      ...itItPortionSizes,
-      ...itItPremium,
-      ...itItProfile,
-      ...itItProgress,
-      ...itItReplaceExercise,
-      ...itItSessionFeedback,
-      ...itItSettings,
-      ...itItSnackbar,
-      ...itItSpeechRecognition,
-      ...itItSpiderChart,
-      ...itItStartWorkout,
-      ...itItStrengthLevels,
-      ...itItSupporter,
-      ...itItTimePicker,
-      ...itItTokenType,
-      ...itItUserMenu,
-      ...itItVoiceInput,
-      ...itItWebsite,
-      ...itItWebsiteAlternativesPages,
-      ...itItWebsitePremium,
-      ...itItWebsitePrograms,
-      ...itItWebsiteToolCalorieDeficit,
-      ...itItWebsiteToolDeloadCalculator,
-      ...itItWebsiteToolNetCarbs,
-      ...itItWebsiteToolNutritionLogTemplate,
-      ...itItWebsiteToolOneRepMax,
-      ...itItWebsiteToolPlateCalculator,
-      ...itItWebsiteToolProgressiveOverload,
-      ...itItWebsiteToolProteinCalculator,
-      ...itItWebsiteToolRpeChart,
-      ...itItWebsiteToolStrengthLevel,
-      ...itItWebsiteToolWarmUpCalculator,
-      ...itItWebsiteToolWorkoutLogTemplate,
-      ...itItWebsiteTools,
-      ...itItWeeklyStreakCard,
-      ...itItWhatsNew,
-      ...itItWidgets,
-      ...itItWorkTimer,
-      ...itItWorkout,
-      ...itItWorkoutDetail,
-      ...itItWorkoutDetails,
-      ...itItWorkoutHistory,
-      ...itItWorkoutImport,
-      ...itItWorkoutLog,
-      ...itItWorkoutOptions,
-      ...itItWorkoutReminder,
-      ...itItWorkoutSession,
-      ...itItWorkoutSettings,
-      ...itItWorkoutSummary,
-      ...itItWorkoutLogSets,
-      ...itItWorkoutLogs,
-      ...itItWorkoutTemplateSets,
-      ...itItWorkouts,
-      ...itItYearInReview,
+      ...require('./locales/it-it/access_token.json'),
+      ...require('./locales/it-it/addMeal.json'),
+      ...require('./locales/it-it/ai.json'),
+      ...require('./locales/it-it/aiOnboarding.json'),
+      ...require('./locales/it-it/bleWorkoutData.json'),
+      ...require('./locales/it-it/bodyMetrics.json'),
+      ...require('./locales/it-it/body_fat.json'),
+      ...require('./locales/it-it/camera.json'),
+      ...require('./locales/it-it/cardio.json'),
+      ...require('./locales/it-it/coach.json'),
+      ...require('./locales/it-it/comeback.json'),
+      ...require('./locales/it-it/common.json'),
+      ...require('./locales/it-it/createWorkout.json'),
+      ...require('./locales/it-it/currentGoalsCard.json'),
+      ...require('./locales/it-it/cycle.json'),
+      ...require('./locales/it-it/dailySummaryCard.json'),
+      ...require('./locales/it-it/datePicker.json'),
+      ...require('./locales/it-it/devices.json'),
+      ...require('./locales/it-it/eatingPhaseBadge.json'),
+      ...require('./locales/it-it/editFitnessDetails.json'),
+      ...require('./locales/it-it/editPersonalInfo.json'),
+      ...require('./locales/it-it/editScreenInfo.json'),
+      ...require('./locales/it-it/editSetDetails.json'),
+      ...require('./locales/it-it/emptyStates.json'),
+      ...require('./locales/it-it/endWorkout.json'),
+      ...require('./locales/it-it/errors.json'),
+      ...require('./locales/it-it/exerciseGoals.json'),
+      ...require('./locales/it-it/exercises.json'),
+      ...require('./locales/it-it/expires_in.json'),
+      ...require('./locales/it-it/focus.json'),
+      ...require('./locales/it-it/food.json'),
+      ...require('./locales/it-it/foodSearch.json'),
+      ...require('./locales/it-it/food_food_portions.json'),
+      ...require('./locales/it-it/freeTraining.json'),
+      ...require('./locales/it-it/goalHistoryCard.json'),
+      ...require('./locales/it-it/goalsManagement.json'),
+      ...require('./locales/it-it/healthConnect.json'),
+      ...require('./locales/it-it/heightPicker.json'),
+      ...require('./locales/it-it/home.json'),
+      ...require('./locales/it-it/imageViewer.json'),
+      ...require('./locales/it-it/lock.json'),
+      ...require('./locales/it-it/logSetPerformance.json'),
+      ...require('./locales/it-it/meal_foods.json'),
+      ...require('./locales/it-it/meals.json'),
+      ...require('./locales/it-it/muscleLoad.json'),
+      ...require('./locales/it-it/notes.json'),
+      ...require('./locales/it-it/notifications.json'),
+      ...require('./locales/it-it/nutrition.json'),
+      ...require('./locales/it-it/nutritionGoals.json'),
+      ...require('./locales/it-it/nutrition_logs.json'),
+      ...require('./locales/it-it/onDeviceAi.json'),
+      ...require('./locales/it-it/onboarding.json'),
+      ...require('./locales/it-it/opticalTransfer.json'),
+      ...require('./locales/it-it/optionsSelector.json'),
+      ...require('./locales/it-it/pastWorkoutHistory.json'),
+      ...require('./locales/it-it/portionSizes.json'),
+      ...require('./locales/it-it/premium.json'),
+      ...require('./locales/it-it/profile.json'),
+      ...require('./locales/it-it/progress.json'),
+      ...require('./locales/it-it/replaceExercise.json'),
+      ...require('./locales/it-it/sessionFeedback.json'),
+      ...require('./locales/it-it/settings.json'),
+      ...require('./locales/it-it/snackbar.json'),
+      ...require('./locales/it-it/speechRecognition.json'),
+      ...require('./locales/it-it/spiderChart.json'),
+      ...require('./locales/it-it/startWorkout.json'),
+      ...require('./locales/it-it/strengthLevels.json'),
+      ...require('./locales/it-it/supporter.json'),
+      ...require('./locales/it-it/timePicker.json'),
+      ...require('./locales/it-it/token_type.json'),
+      ...require('./locales/it-it/userMenu.json'),
+      ...require('./locales/it-it/voiceInput.json'),
+      ...require('./locales/it-it/website.json'),
+      ...require('./locales/it-it/websiteAlternativesPages.json'),
+      ...require('./locales/it-it/websitePremium.json'),
+      ...require('./locales/it-it/websitePrograms.json'),
+      ...require('./locales/it-it/websiteToolCalorieDeficit.json'),
+      ...require('./locales/it-it/websiteToolDeloadCalculator.json'),
+      ...require('./locales/it-it/websiteToolNetCarbs.json'),
+      ...require('./locales/it-it/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/it-it/websiteToolOneRepMax.json'),
+      ...require('./locales/it-it/websiteToolPlateCalculator.json'),
+      ...require('./locales/it-it/websiteToolProgressiveOverload.json'),
+      ...require('./locales/it-it/websiteToolProteinCalculator.json'),
+      ...require('./locales/it-it/websiteToolRpeChart.json'),
+      ...require('./locales/it-it/websiteToolStrengthLevel.json'),
+      ...require('./locales/it-it/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/it-it/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/it-it/websiteTools.json'),
+      ...require('./locales/it-it/weeklyStreakCard.json'),
+      ...require('./locales/it-it/whatsNew.json'),
+      ...require('./locales/it-it/widgets.json'),
+      ...require('./locales/it-it/workTimer.json'),
+      ...require('./locales/it-it/workout.json'),
+      ...require('./locales/it-it/workoutDetail.json'),
+      ...require('./locales/it-it/workoutDetails.json'),
+      ...require('./locales/it-it/workoutHistory.json'),
+      ...require('./locales/it-it/workoutImport.json'),
+      ...require('./locales/it-it/workoutLog.json'),
+      ...require('./locales/it-it/workoutOptions.json'),
+      ...require('./locales/it-it/workoutReminder.json'),
+      ...require('./locales/it-it/workoutSession.json'),
+      ...require('./locales/it-it/workoutSettings.json'),
+      ...require('./locales/it-it/workoutSummary.json'),
+      ...require('./locales/it-it/workout_log_sets.json'),
+      ...require('./locales/it-it/workout_logs.json'),
+      ...require('./locales/it-it/workout_template_sets.json'),
+      ...require('./locales/it-it/workouts.json'),
+      ...require('./locales/it-it/yearInReview.json'),
     },
-  },
-  [NL_NL]: {
+  }),
+  [NL_NL]: () => ({
     translation: {
       ...untranslated,
-      ...nlNlAccessToken,
-      ...nlNlAddMeal,
-      ...nlNlAi,
-      ...nlNlAiOnboarding,
-      ...nlNlBleWorkoutData,
-      ...nlNlBodyMetrics,
-      ...nlNlBodyFat,
-      ...nlNlCamera,
-      ...nlNlCardio,
-      ...nlNlCoach,
-      ...nlNlComeback,
-      ...nlNlCommon,
-      ...nlNlCreateWorkout,
-      ...nlNlCurrentGoalsCard,
-      ...nlNlCycle,
-      ...nlNlDailySummaryCard,
-      ...nlNlDatePicker,
-      ...nlNlDevices,
-      ...nlNlEatingPhaseBadge,
-      ...nlNlEditFitnessDetails,
-      ...nlNlEditPersonalInfo,
-      ...nlNlEditScreenInfo,
-      ...nlNlEditSetDetails,
-      ...nlNlEmptyStates,
-      ...nlNlEndWorkout,
-      ...nlNlErrors,
-      ...nlNlExerciseGoals,
-      ...nlNlExercises,
-      ...nlNlExpiresIn,
-      ...nlNlFocus,
-      ...nlNlFood,
-      ...nlNlFoodSearch,
-      ...nlNlFoodFoodPortions,
-      ...nlNlFreeTraining,
-      ...nlNlGoalHistoryCard,
-      ...nlNlGoalsManagement,
-      ...nlNlHealthConnect,
-      ...nlNlHeightPicker,
-      ...nlNlHome,
-      ...nlNlImageViewer,
-      ...nlNlLock,
-      ...nlNlLogSetPerformance,
-      ...nlNlMealFoods,
-      ...nlNlMeals,
-      ...nlNlMuscleLoad,
-      ...nlNlNotes,
-      ...nlNlNotifications,
-      ...nlNlNutrition,
-      ...nlNlNutritionGoals,
-      ...nlNlNutritionLogs,
-      ...nlNlOnDeviceAi,
-      ...nlNlOnboarding,
-      ...nlNlOpticalTransfer,
-      ...nlNlOptionsSelector,
-      ...nlNlPastWorkoutHistory,
-      ...nlNlPortionSizes,
-      ...nlNlPremium,
-      ...nlNlProfile,
-      ...nlNlProgress,
-      ...nlNlReplaceExercise,
-      ...nlNlSessionFeedback,
-      ...nlNlSettings,
-      ...nlNlSnackbar,
-      ...nlNlSpeechRecognition,
-      ...nlNlSpiderChart,
-      ...nlNlStartWorkout,
-      ...nlNlStrengthLevels,
-      ...nlNlSupporter,
-      ...nlNlTimePicker,
-      ...nlNlTokenType,
-      ...nlNlUserMenu,
-      ...nlNlVoiceInput,
-      ...nlNlWebsite,
-      ...nlNlWebsiteAlternativesPages,
-      ...nlNlWebsitePremium,
-      ...nlNlWebsitePrograms,
-      ...nlNlWebsiteToolCalorieDeficit,
-      ...nlNlWebsiteToolDeloadCalculator,
-      ...nlNlWebsiteToolNetCarbs,
-      ...nlNlWebsiteToolNutritionLogTemplate,
-      ...nlNlWebsiteToolOneRepMax,
-      ...nlNlWebsiteToolPlateCalculator,
-      ...nlNlWebsiteToolProgressiveOverload,
-      ...nlNlWebsiteToolProteinCalculator,
-      ...nlNlWebsiteToolRpeChart,
-      ...nlNlWebsiteToolStrengthLevel,
-      ...nlNlWebsiteToolWarmUpCalculator,
-      ...nlNlWebsiteToolWorkoutLogTemplate,
-      ...nlNlWebsiteTools,
-      ...nlNlWeeklyStreakCard,
-      ...nlNlWhatsNew,
-      ...nlNlWidgets,
-      ...nlNlWorkTimer,
-      ...nlNlWorkout,
-      ...nlNlWorkoutDetail,
-      ...nlNlWorkoutDetails,
-      ...nlNlWorkoutHistory,
-      ...nlNlWorkoutImport,
-      ...nlNlWorkoutLog,
-      ...nlNlWorkoutOptions,
-      ...nlNlWorkoutReminder,
-      ...nlNlWorkoutSession,
-      ...nlNlWorkoutSettings,
-      ...nlNlWorkoutSummary,
-      ...nlNlWorkoutLogSets,
-      ...nlNlWorkoutLogs,
-      ...nlNlWorkoutTemplateSets,
-      ...nlNlWorkouts,
-      ...nlNlYearInReview,
+      ...require('./locales/nl-nl/access_token.json'),
+      ...require('./locales/nl-nl/addMeal.json'),
+      ...require('./locales/nl-nl/ai.json'),
+      ...require('./locales/nl-nl/aiOnboarding.json'),
+      ...require('./locales/nl-nl/bleWorkoutData.json'),
+      ...require('./locales/nl-nl/bodyMetrics.json'),
+      ...require('./locales/nl-nl/body_fat.json'),
+      ...require('./locales/nl-nl/camera.json'),
+      ...require('./locales/nl-nl/cardio.json'),
+      ...require('./locales/nl-nl/coach.json'),
+      ...require('./locales/nl-nl/comeback.json'),
+      ...require('./locales/nl-nl/common.json'),
+      ...require('./locales/nl-nl/createWorkout.json'),
+      ...require('./locales/nl-nl/currentGoalsCard.json'),
+      ...require('./locales/nl-nl/cycle.json'),
+      ...require('./locales/nl-nl/dailySummaryCard.json'),
+      ...require('./locales/nl-nl/datePicker.json'),
+      ...require('./locales/nl-nl/devices.json'),
+      ...require('./locales/nl-nl/eatingPhaseBadge.json'),
+      ...require('./locales/nl-nl/editFitnessDetails.json'),
+      ...require('./locales/nl-nl/editPersonalInfo.json'),
+      ...require('./locales/nl-nl/editScreenInfo.json'),
+      ...require('./locales/nl-nl/editSetDetails.json'),
+      ...require('./locales/nl-nl/emptyStates.json'),
+      ...require('./locales/nl-nl/endWorkout.json'),
+      ...require('./locales/nl-nl/errors.json'),
+      ...require('./locales/nl-nl/exerciseGoals.json'),
+      ...require('./locales/nl-nl/exercises.json'),
+      ...require('./locales/nl-nl/expires_in.json'),
+      ...require('./locales/nl-nl/focus.json'),
+      ...require('./locales/nl-nl/food.json'),
+      ...require('./locales/nl-nl/foodSearch.json'),
+      ...require('./locales/nl-nl/food_food_portions.json'),
+      ...require('./locales/nl-nl/freeTraining.json'),
+      ...require('./locales/nl-nl/goalHistoryCard.json'),
+      ...require('./locales/nl-nl/goalsManagement.json'),
+      ...require('./locales/nl-nl/healthConnect.json'),
+      ...require('./locales/nl-nl/heightPicker.json'),
+      ...require('./locales/nl-nl/home.json'),
+      ...require('./locales/nl-nl/imageViewer.json'),
+      ...require('./locales/nl-nl/lock.json'),
+      ...require('./locales/nl-nl/logSetPerformance.json'),
+      ...require('./locales/nl-nl/meal_foods.json'),
+      ...require('./locales/nl-nl/meals.json'),
+      ...require('./locales/nl-nl/muscleLoad.json'),
+      ...require('./locales/nl-nl/notes.json'),
+      ...require('./locales/nl-nl/notifications.json'),
+      ...require('./locales/nl-nl/nutrition.json'),
+      ...require('./locales/nl-nl/nutritionGoals.json'),
+      ...require('./locales/nl-nl/nutrition_logs.json'),
+      ...require('./locales/nl-nl/onDeviceAi.json'),
+      ...require('./locales/nl-nl/onboarding.json'),
+      ...require('./locales/nl-nl/opticalTransfer.json'),
+      ...require('./locales/nl-nl/optionsSelector.json'),
+      ...require('./locales/nl-nl/pastWorkoutHistory.json'),
+      ...require('./locales/nl-nl/portionSizes.json'),
+      ...require('./locales/nl-nl/premium.json'),
+      ...require('./locales/nl-nl/profile.json'),
+      ...require('./locales/nl-nl/progress.json'),
+      ...require('./locales/nl-nl/replaceExercise.json'),
+      ...require('./locales/nl-nl/sessionFeedback.json'),
+      ...require('./locales/nl-nl/settings.json'),
+      ...require('./locales/nl-nl/snackbar.json'),
+      ...require('./locales/nl-nl/speechRecognition.json'),
+      ...require('./locales/nl-nl/spiderChart.json'),
+      ...require('./locales/nl-nl/startWorkout.json'),
+      ...require('./locales/nl-nl/strengthLevels.json'),
+      ...require('./locales/nl-nl/supporter.json'),
+      ...require('./locales/nl-nl/timePicker.json'),
+      ...require('./locales/nl-nl/token_type.json'),
+      ...require('./locales/nl-nl/userMenu.json'),
+      ...require('./locales/nl-nl/voiceInput.json'),
+      ...require('./locales/nl-nl/website.json'),
+      ...require('./locales/nl-nl/websiteAlternativesPages.json'),
+      ...require('./locales/nl-nl/websitePremium.json'),
+      ...require('./locales/nl-nl/websitePrograms.json'),
+      ...require('./locales/nl-nl/websiteToolCalorieDeficit.json'),
+      ...require('./locales/nl-nl/websiteToolDeloadCalculator.json'),
+      ...require('./locales/nl-nl/websiteToolNetCarbs.json'),
+      ...require('./locales/nl-nl/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/nl-nl/websiteToolOneRepMax.json'),
+      ...require('./locales/nl-nl/websiteToolPlateCalculator.json'),
+      ...require('./locales/nl-nl/websiteToolProgressiveOverload.json'),
+      ...require('./locales/nl-nl/websiteToolProteinCalculator.json'),
+      ...require('./locales/nl-nl/websiteToolRpeChart.json'),
+      ...require('./locales/nl-nl/websiteToolStrengthLevel.json'),
+      ...require('./locales/nl-nl/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/nl-nl/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/nl-nl/websiteTools.json'),
+      ...require('./locales/nl-nl/weeklyStreakCard.json'),
+      ...require('./locales/nl-nl/whatsNew.json'),
+      ...require('./locales/nl-nl/widgets.json'),
+      ...require('./locales/nl-nl/workTimer.json'),
+      ...require('./locales/nl-nl/workout.json'),
+      ...require('./locales/nl-nl/workoutDetail.json'),
+      ...require('./locales/nl-nl/workoutDetails.json'),
+      ...require('./locales/nl-nl/workoutHistory.json'),
+      ...require('./locales/nl-nl/workoutImport.json'),
+      ...require('./locales/nl-nl/workoutLog.json'),
+      ...require('./locales/nl-nl/workoutOptions.json'),
+      ...require('./locales/nl-nl/workoutReminder.json'),
+      ...require('./locales/nl-nl/workoutSession.json'),
+      ...require('./locales/nl-nl/workoutSettings.json'),
+      ...require('./locales/nl-nl/workoutSummary.json'),
+      ...require('./locales/nl-nl/workout_log_sets.json'),
+      ...require('./locales/nl-nl/workout_logs.json'),
+      ...require('./locales/nl-nl/workout_template_sets.json'),
+      ...require('./locales/nl-nl/workouts.json'),
+      ...require('./locales/nl-nl/yearInReview.json'),
     },
-  },
-  [PL_PL]: {
+  }),
+  [PL_PL]: () => ({
     translation: {
       ...untranslated,
-      ...plPlAccessToken,
-      ...plPlAddMeal,
-      ...plPlAi,
-      ...plPlAiOnboarding,
-      ...plPlBleWorkoutData,
-      ...plPlBodyMetrics,
-      ...plPlBodyFat,
-      ...plPlCamera,
-      ...plPlCardio,
-      ...plPlCoach,
-      ...plPlComeback,
-      ...plPlCommon,
-      ...plPlCreateWorkout,
-      ...plPlCurrentGoalsCard,
-      ...plPlCycle,
-      ...plPlDailySummaryCard,
-      ...plPlDatePicker,
-      ...plPlDevices,
-      ...plPlEatingPhaseBadge,
-      ...plPlEditFitnessDetails,
-      ...plPlEditPersonalInfo,
-      ...plPlEditScreenInfo,
-      ...plPlEditSetDetails,
-      ...plPlEmptyStates,
-      ...plPlEndWorkout,
-      ...plPlErrors,
-      ...plPlExerciseGoals,
-      ...plPlExercises,
-      ...plPlExpiresIn,
-      ...plPlFocus,
-      ...plPlFood,
-      ...plPlFoodSearch,
-      ...plPlFoodFoodPortions,
-      ...plPlFreeTraining,
-      ...plPlGoalHistoryCard,
-      ...plPlGoalsManagement,
-      ...plPlHealthConnect,
-      ...plPlHeightPicker,
-      ...plPlHome,
-      ...plPlImageViewer,
-      ...plPlLock,
-      ...plPlLogSetPerformance,
-      ...plPlMealFoods,
-      ...plPlMeals,
-      ...plPlMuscleLoad,
-      ...plPlNotes,
-      ...plPlNotifications,
-      ...plPlNutrition,
-      ...plPlNutritionGoals,
-      ...plPlNutritionLogs,
-      ...plPlOnDeviceAi,
-      ...plPlOnboarding,
-      ...plPlOpticalTransfer,
-      ...plPlOptionsSelector,
-      ...plPlPastWorkoutHistory,
-      ...plPlPortionSizes,
-      ...plPlPremium,
-      ...plPlProfile,
-      ...plPlProgress,
-      ...plPlReplaceExercise,
-      ...plPlSessionFeedback,
-      ...plPlSettings,
-      ...plPlSnackbar,
-      ...plPlSpeechRecognition,
-      ...plPlSpiderChart,
-      ...plPlStartWorkout,
-      ...plPlStrengthLevels,
-      ...plPlSupporter,
-      ...plPlTimePicker,
-      ...plPlTokenType,
-      ...plPlUserMenu,
-      ...plPlVoiceInput,
-      ...plPlWebsite,
-      ...plPlWebsiteAlternativesPages,
-      ...plPlWebsitePremium,
-      ...plPlWebsitePrograms,
-      ...plPlWebsiteToolCalorieDeficit,
-      ...plPlWebsiteToolDeloadCalculator,
-      ...plPlWebsiteToolNetCarbs,
-      ...plPlWebsiteToolNutritionLogTemplate,
-      ...plPlWebsiteToolOneRepMax,
-      ...plPlWebsiteToolPlateCalculator,
-      ...plPlWebsiteToolProgressiveOverload,
-      ...plPlWebsiteToolProteinCalculator,
-      ...plPlWebsiteToolRpeChart,
-      ...plPlWebsiteToolStrengthLevel,
-      ...plPlWebsiteToolWarmUpCalculator,
-      ...plPlWebsiteToolWorkoutLogTemplate,
-      ...plPlWebsiteTools,
-      ...plPlWeeklyStreakCard,
-      ...plPlWhatsNew,
-      ...plPlWidgets,
-      ...plPlWorkTimer,
-      ...plPlWorkout,
-      ...plPlWorkoutDetail,
-      ...plPlWorkoutDetails,
-      ...plPlWorkoutHistory,
-      ...plPlWorkoutImport,
-      ...plPlWorkoutLog,
-      ...plPlWorkoutOptions,
-      ...plPlWorkoutReminder,
-      ...plPlWorkoutSession,
-      ...plPlWorkoutSettings,
-      ...plPlWorkoutSummary,
-      ...plPlWorkoutLogSets,
-      ...plPlWorkoutLogs,
-      ...plPlWorkoutTemplateSets,
-      ...plPlWorkouts,
-      ...plPlYearInReview,
+      ...require('./locales/pl-pl/access_token.json'),
+      ...require('./locales/pl-pl/addMeal.json'),
+      ...require('./locales/pl-pl/ai.json'),
+      ...require('./locales/pl-pl/aiOnboarding.json'),
+      ...require('./locales/pl-pl/bleWorkoutData.json'),
+      ...require('./locales/pl-pl/bodyMetrics.json'),
+      ...require('./locales/pl-pl/body_fat.json'),
+      ...require('./locales/pl-pl/camera.json'),
+      ...require('./locales/pl-pl/cardio.json'),
+      ...require('./locales/pl-pl/coach.json'),
+      ...require('./locales/pl-pl/comeback.json'),
+      ...require('./locales/pl-pl/common.json'),
+      ...require('./locales/pl-pl/createWorkout.json'),
+      ...require('./locales/pl-pl/currentGoalsCard.json'),
+      ...require('./locales/pl-pl/cycle.json'),
+      ...require('./locales/pl-pl/dailySummaryCard.json'),
+      ...require('./locales/pl-pl/datePicker.json'),
+      ...require('./locales/pl-pl/devices.json'),
+      ...require('./locales/pl-pl/eatingPhaseBadge.json'),
+      ...require('./locales/pl-pl/editFitnessDetails.json'),
+      ...require('./locales/pl-pl/editPersonalInfo.json'),
+      ...require('./locales/pl-pl/editScreenInfo.json'),
+      ...require('./locales/pl-pl/editSetDetails.json'),
+      ...require('./locales/pl-pl/emptyStates.json'),
+      ...require('./locales/pl-pl/endWorkout.json'),
+      ...require('./locales/pl-pl/errors.json'),
+      ...require('./locales/pl-pl/exerciseGoals.json'),
+      ...require('./locales/pl-pl/exercises.json'),
+      ...require('./locales/pl-pl/expires_in.json'),
+      ...require('./locales/pl-pl/focus.json'),
+      ...require('./locales/pl-pl/food.json'),
+      ...require('./locales/pl-pl/foodSearch.json'),
+      ...require('./locales/pl-pl/food_food_portions.json'),
+      ...require('./locales/pl-pl/freeTraining.json'),
+      ...require('./locales/pl-pl/goalHistoryCard.json'),
+      ...require('./locales/pl-pl/goalsManagement.json'),
+      ...require('./locales/pl-pl/healthConnect.json'),
+      ...require('./locales/pl-pl/heightPicker.json'),
+      ...require('./locales/pl-pl/home.json'),
+      ...require('./locales/pl-pl/imageViewer.json'),
+      ...require('./locales/pl-pl/lock.json'),
+      ...require('./locales/pl-pl/logSetPerformance.json'),
+      ...require('./locales/pl-pl/meal_foods.json'),
+      ...require('./locales/pl-pl/meals.json'),
+      ...require('./locales/pl-pl/muscleLoad.json'),
+      ...require('./locales/pl-pl/notes.json'),
+      ...require('./locales/pl-pl/notifications.json'),
+      ...require('./locales/pl-pl/nutrition.json'),
+      ...require('./locales/pl-pl/nutritionGoals.json'),
+      ...require('./locales/pl-pl/nutrition_logs.json'),
+      ...require('./locales/pl-pl/onDeviceAi.json'),
+      ...require('./locales/pl-pl/onboarding.json'),
+      ...require('./locales/pl-pl/opticalTransfer.json'),
+      ...require('./locales/pl-pl/optionsSelector.json'),
+      ...require('./locales/pl-pl/pastWorkoutHistory.json'),
+      ...require('./locales/pl-pl/portionSizes.json'),
+      ...require('./locales/pl-pl/premium.json'),
+      ...require('./locales/pl-pl/profile.json'),
+      ...require('./locales/pl-pl/progress.json'),
+      ...require('./locales/pl-pl/replaceExercise.json'),
+      ...require('./locales/pl-pl/sessionFeedback.json'),
+      ...require('./locales/pl-pl/settings.json'),
+      ...require('./locales/pl-pl/snackbar.json'),
+      ...require('./locales/pl-pl/speechRecognition.json'),
+      ...require('./locales/pl-pl/spiderChart.json'),
+      ...require('./locales/pl-pl/startWorkout.json'),
+      ...require('./locales/pl-pl/strengthLevels.json'),
+      ...require('./locales/pl-pl/supporter.json'),
+      ...require('./locales/pl-pl/timePicker.json'),
+      ...require('./locales/pl-pl/token_type.json'),
+      ...require('./locales/pl-pl/userMenu.json'),
+      ...require('./locales/pl-pl/voiceInput.json'),
+      ...require('./locales/pl-pl/website.json'),
+      ...require('./locales/pl-pl/websiteAlternativesPages.json'),
+      ...require('./locales/pl-pl/websitePremium.json'),
+      ...require('./locales/pl-pl/websitePrograms.json'),
+      ...require('./locales/pl-pl/websiteToolCalorieDeficit.json'),
+      ...require('./locales/pl-pl/websiteToolDeloadCalculator.json'),
+      ...require('./locales/pl-pl/websiteToolNetCarbs.json'),
+      ...require('./locales/pl-pl/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/pl-pl/websiteToolOneRepMax.json'),
+      ...require('./locales/pl-pl/websiteToolPlateCalculator.json'),
+      ...require('./locales/pl-pl/websiteToolProgressiveOverload.json'),
+      ...require('./locales/pl-pl/websiteToolProteinCalculator.json'),
+      ...require('./locales/pl-pl/websiteToolRpeChart.json'),
+      ...require('./locales/pl-pl/websiteToolStrengthLevel.json'),
+      ...require('./locales/pl-pl/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/pl-pl/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/pl-pl/websiteTools.json'),
+      ...require('./locales/pl-pl/weeklyStreakCard.json'),
+      ...require('./locales/pl-pl/whatsNew.json'),
+      ...require('./locales/pl-pl/widgets.json'),
+      ...require('./locales/pl-pl/workTimer.json'),
+      ...require('./locales/pl-pl/workout.json'),
+      ...require('./locales/pl-pl/workoutDetail.json'),
+      ...require('./locales/pl-pl/workoutDetails.json'),
+      ...require('./locales/pl-pl/workoutHistory.json'),
+      ...require('./locales/pl-pl/workoutImport.json'),
+      ...require('./locales/pl-pl/workoutLog.json'),
+      ...require('./locales/pl-pl/workoutOptions.json'),
+      ...require('./locales/pl-pl/workoutReminder.json'),
+      ...require('./locales/pl-pl/workoutSession.json'),
+      ...require('./locales/pl-pl/workoutSettings.json'),
+      ...require('./locales/pl-pl/workoutSummary.json'),
+      ...require('./locales/pl-pl/workout_log_sets.json'),
+      ...require('./locales/pl-pl/workout_logs.json'),
+      ...require('./locales/pl-pl/workout_template_sets.json'),
+      ...require('./locales/pl-pl/workouts.json'),
+      ...require('./locales/pl-pl/yearInReview.json'),
     },
-  },
-  [PT_BR]: {
+  }),
+  [PT_BR]: () => ({
     translation: {
       ...untranslated,
-      ...ptBrAccessToken,
-      ...ptBrAddMeal,
-      ...ptBrAi,
-      ...ptBrAiOnboarding,
-      ...ptBrBleWorkoutData,
-      ...ptBrBodyMetrics,
-      ...ptBrBodyFat,
-      ...ptBrCamera,
-      ...ptBrCardio,
-      ...ptBrCoach,
-      ...ptBrComeback,
-      ...ptBrCommon,
-      ...ptBrCreateWorkout,
-      ...ptBrCurrentGoalsCard,
-      ...ptBrCycle,
-      ...ptBrDailySummaryCard,
-      ...ptBrDatePicker,
-      ...ptBrDevices,
-      ...ptBrEatingPhaseBadge,
-      ...ptBrEditFitnessDetails,
-      ...ptBrEditPersonalInfo,
-      ...ptBrEditScreenInfo,
-      ...ptBrEditSetDetails,
-      ...ptBrEmptyStates,
-      ...ptBrEndWorkout,
-      ...ptBrErrors,
-      ...ptBrExerciseGoals,
-      ...ptBrExercises,
-      ...ptBrExpiresIn,
-      ...ptBrFocus,
-      ...ptBrFood,
-      ...ptBrFoodSearch,
-      ...ptBrFoodFoodPortions,
-      ...ptBrFreeTraining,
-      ...ptBrGoalHistoryCard,
-      ...ptBrGoalsManagement,
-      ...ptBrHealthConnect,
-      ...ptBrHeightPicker,
-      ...ptBrHome,
-      ...ptBrImageViewer,
-      ...ptBrLock,
-      ...ptBrLogSetPerformance,
-      ...ptBrMealFoods,
-      ...ptBrMeals,
-      ...ptBrMuscleLoad,
-      ...ptBrNotes,
-      ...ptBrNotifications,
-      ...ptBrNutrition,
-      ...ptBrNutritionGoals,
-      ...ptBrNutritionLogs,
-      ...ptBrOnDeviceAi,
-      ...ptBrOnboarding,
-      ...ptBrOpticalTransfer,
-      ...ptBrOptionsSelector,
-      ...ptBrPastWorkoutHistory,
-      ...ptBrPortionSizes,
-      ...ptBrPremium,
-      ...ptBrProfile,
-      ...ptBrProgress,
-      ...ptBrReplaceExercise,
-      ...ptBrSessionFeedback,
-      ...ptBrSettings,
-      ...ptBrSnackbar,
-      ...ptBrSpeechRecognition,
-      ...ptBrSpiderChart,
-      ...ptBrStartWorkout,
-      ...ptBrStrengthLevels,
-      ...ptBrSupporter,
-      ...ptBrTimePicker,
-      ...ptBrTokenType,
-      ...ptBrUserMenu,
-      ...ptBrVoiceInput,
-      ...ptBrWebsite,
-      ...ptBrWebsiteAlternativesPages,
-      ...ptBrWebsitePremium,
-      ...ptBrWebsitePrograms,
-      ...ptBrWebsiteToolCalorieDeficit,
-      ...ptBrWebsiteToolDeloadCalculator,
-      ...ptBrWebsiteToolNetCarbs,
-      ...ptBrWebsiteToolNutritionLogTemplate,
-      ...ptBrWebsiteToolOneRepMax,
-      ...ptBrWebsiteToolPlateCalculator,
-      ...ptBrWebsiteToolProgressiveOverload,
-      ...ptBrWebsiteToolProteinCalculator,
-      ...ptBrWebsiteToolRpeChart,
-      ...ptBrWebsiteToolStrengthLevel,
-      ...ptBrWebsiteToolWarmUpCalculator,
-      ...ptBrWebsiteToolWorkoutLogTemplate,
-      ...ptBrWebsiteTools,
-      ...ptBrWeeklyStreakCard,
-      ...ptBrWhatsNew,
-      ...ptBrWidgets,
-      ...ptBrWorkTimer,
-      ...ptBrWorkout,
-      ...ptBrWorkoutDetail,
-      ...ptBrWorkoutDetails,
-      ...ptBrWorkoutHistory,
-      ...ptBrWorkoutImport,
-      ...ptBrWorkoutLog,
-      ...ptBrWorkoutOptions,
-      ...ptBrWorkoutReminder,
-      ...ptBrWorkoutSession,
-      ...ptBrWorkoutSettings,
-      ...ptBrWorkoutSummary,
-      ...ptBrWorkoutLogSets,
-      ...ptBrWorkoutLogs,
-      ...ptBrWorkoutTemplateSets,
-      ...ptBrWorkouts,
-      ...ptBrYearInReview,
+      ...require('./locales/pt-br/access_token.json'),
+      ...require('./locales/pt-br/addMeal.json'),
+      ...require('./locales/pt-br/ai.json'),
+      ...require('./locales/pt-br/aiOnboarding.json'),
+      ...require('./locales/pt-br/bleWorkoutData.json'),
+      ...require('./locales/pt-br/bodyMetrics.json'),
+      ...require('./locales/pt-br/body_fat.json'),
+      ...require('./locales/pt-br/camera.json'),
+      ...require('./locales/pt-br/cardio.json'),
+      ...require('./locales/pt-br/coach.json'),
+      ...require('./locales/pt-br/comeback.json'),
+      ...require('./locales/pt-br/common.json'),
+      ...require('./locales/pt-br/createWorkout.json'),
+      ...require('./locales/pt-br/currentGoalsCard.json'),
+      ...require('./locales/pt-br/cycle.json'),
+      ...require('./locales/pt-br/dailySummaryCard.json'),
+      ...require('./locales/pt-br/datePicker.json'),
+      ...require('./locales/pt-br/devices.json'),
+      ...require('./locales/pt-br/eatingPhaseBadge.json'),
+      ...require('./locales/pt-br/editFitnessDetails.json'),
+      ...require('./locales/pt-br/editPersonalInfo.json'),
+      ...require('./locales/pt-br/editScreenInfo.json'),
+      ...require('./locales/pt-br/editSetDetails.json'),
+      ...require('./locales/pt-br/emptyStates.json'),
+      ...require('./locales/pt-br/endWorkout.json'),
+      ...require('./locales/pt-br/errors.json'),
+      ...require('./locales/pt-br/exerciseGoals.json'),
+      ...require('./locales/pt-br/exercises.json'),
+      ...require('./locales/pt-br/expires_in.json'),
+      ...require('./locales/pt-br/focus.json'),
+      ...require('./locales/pt-br/food.json'),
+      ...require('./locales/pt-br/foodSearch.json'),
+      ...require('./locales/pt-br/food_food_portions.json'),
+      ...require('./locales/pt-br/freeTraining.json'),
+      ...require('./locales/pt-br/goalHistoryCard.json'),
+      ...require('./locales/pt-br/goalsManagement.json'),
+      ...require('./locales/pt-br/healthConnect.json'),
+      ...require('./locales/pt-br/heightPicker.json'),
+      ...require('./locales/pt-br/home.json'),
+      ...require('./locales/pt-br/imageViewer.json'),
+      ...require('./locales/pt-br/lock.json'),
+      ...require('./locales/pt-br/logSetPerformance.json'),
+      ...require('./locales/pt-br/meal_foods.json'),
+      ...require('./locales/pt-br/meals.json'),
+      ...require('./locales/pt-br/muscleLoad.json'),
+      ...require('./locales/pt-br/notes.json'),
+      ...require('./locales/pt-br/notifications.json'),
+      ...require('./locales/pt-br/nutrition.json'),
+      ...require('./locales/pt-br/nutritionGoals.json'),
+      ...require('./locales/pt-br/nutrition_logs.json'),
+      ...require('./locales/pt-br/onDeviceAi.json'),
+      ...require('./locales/pt-br/onboarding.json'),
+      ...require('./locales/pt-br/opticalTransfer.json'),
+      ...require('./locales/pt-br/optionsSelector.json'),
+      ...require('./locales/pt-br/pastWorkoutHistory.json'),
+      ...require('./locales/pt-br/portionSizes.json'),
+      ...require('./locales/pt-br/premium.json'),
+      ...require('./locales/pt-br/profile.json'),
+      ...require('./locales/pt-br/progress.json'),
+      ...require('./locales/pt-br/replaceExercise.json'),
+      ...require('./locales/pt-br/sessionFeedback.json'),
+      ...require('./locales/pt-br/settings.json'),
+      ...require('./locales/pt-br/snackbar.json'),
+      ...require('./locales/pt-br/speechRecognition.json'),
+      ...require('./locales/pt-br/spiderChart.json'),
+      ...require('./locales/pt-br/startWorkout.json'),
+      ...require('./locales/pt-br/strengthLevels.json'),
+      ...require('./locales/pt-br/supporter.json'),
+      ...require('./locales/pt-br/timePicker.json'),
+      ...require('./locales/pt-br/token_type.json'),
+      ...require('./locales/pt-br/userMenu.json'),
+      ...require('./locales/pt-br/voiceInput.json'),
+      ...require('./locales/pt-br/website.json'),
+      ...require('./locales/pt-br/websiteAlternativesPages.json'),
+      ...require('./locales/pt-br/websitePremium.json'),
+      ...require('./locales/pt-br/websitePrograms.json'),
+      ...require('./locales/pt-br/websiteToolCalorieDeficit.json'),
+      ...require('./locales/pt-br/websiteToolDeloadCalculator.json'),
+      ...require('./locales/pt-br/websiteToolNetCarbs.json'),
+      ...require('./locales/pt-br/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/pt-br/websiteToolOneRepMax.json'),
+      ...require('./locales/pt-br/websiteToolPlateCalculator.json'),
+      ...require('./locales/pt-br/websiteToolProgressiveOverload.json'),
+      ...require('./locales/pt-br/websiteToolProteinCalculator.json'),
+      ...require('./locales/pt-br/websiteToolRpeChart.json'),
+      ...require('./locales/pt-br/websiteToolStrengthLevel.json'),
+      ...require('./locales/pt-br/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/pt-br/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/pt-br/websiteTools.json'),
+      ...require('./locales/pt-br/weeklyStreakCard.json'),
+      ...require('./locales/pt-br/whatsNew.json'),
+      ...require('./locales/pt-br/widgets.json'),
+      ...require('./locales/pt-br/workTimer.json'),
+      ...require('./locales/pt-br/workout.json'),
+      ...require('./locales/pt-br/workoutDetail.json'),
+      ...require('./locales/pt-br/workoutDetails.json'),
+      ...require('./locales/pt-br/workoutHistory.json'),
+      ...require('./locales/pt-br/workoutImport.json'),
+      ...require('./locales/pt-br/workoutLog.json'),
+      ...require('./locales/pt-br/workoutOptions.json'),
+      ...require('./locales/pt-br/workoutReminder.json'),
+      ...require('./locales/pt-br/workoutSession.json'),
+      ...require('./locales/pt-br/workoutSettings.json'),
+      ...require('./locales/pt-br/workoutSummary.json'),
+      ...require('./locales/pt-br/workout_log_sets.json'),
+      ...require('./locales/pt-br/workout_logs.json'),
+      ...require('./locales/pt-br/workout_template_sets.json'),
+      ...require('./locales/pt-br/workouts.json'),
+      ...require('./locales/pt-br/yearInReview.json'),
     },
-  },
-  [RU_RU]: {
+  }),
+  [RU_RU]: () => ({
     translation: {
       ...untranslated,
-      ...ruRuAccessToken,
-      ...ruRuAddMeal,
-      ...ruRuAi,
-      ...ruRuAiOnboarding,
-      ...ruRuBleWorkoutData,
-      ...ruRuBodyMetrics,
-      ...ruRuBodyFat,
-      ...ruRuCamera,
-      ...ruRuCardio,
-      ...ruRuCoach,
-      ...ruRuComeback,
-      ...ruRuCommon,
-      ...ruRuCreateWorkout,
-      ...ruRuCurrentGoalsCard,
-      ...ruRuCycle,
-      ...ruRuDailySummaryCard,
-      ...ruRuDatePicker,
-      ...ruRuDevices,
-      ...ruRuEatingPhaseBadge,
-      ...ruRuEditFitnessDetails,
-      ...ruRuEditPersonalInfo,
-      ...ruRuEditScreenInfo,
-      ...ruRuEditSetDetails,
-      ...ruRuEmptyStates,
-      ...ruRuEndWorkout,
-      ...ruRuErrors,
-      ...ruRuExerciseGoals,
-      ...ruRuExercises,
-      ...ruRuExpiresIn,
-      ...ruRuFocus,
-      ...ruRuFood,
-      ...ruRuFoodSearch,
-      ...ruRuFoodFoodPortions,
-      ...ruRuFreeTraining,
-      ...ruRuGoalHistoryCard,
-      ...ruRuGoalsManagement,
-      ...ruRuHealthConnect,
-      ...ruRuHeightPicker,
-      ...ruRuHome,
-      ...ruRuImageViewer,
-      ...ruRuLock,
-      ...ruRuLogSetPerformance,
-      ...ruRuMealFoods,
-      ...ruRuMeals,
-      ...ruRuMuscleLoad,
-      ...ruRuNotes,
-      ...ruRuNotifications,
-      ...ruRuNutrition,
-      ...ruRuNutritionGoals,
-      ...ruRuNutritionLogs,
-      ...ruRuOnDeviceAi,
-      ...ruRuOnboarding,
-      ...ruRuOpticalTransfer,
-      ...ruRuOptionsSelector,
-      ...ruRuPastWorkoutHistory,
-      ...ruRuPortionSizes,
-      ...ruRuPremium,
-      ...ruRuProfile,
-      ...ruRuProgress,
-      ...ruRuReplaceExercise,
-      ...ruRuSessionFeedback,
-      ...ruRuSettings,
-      ...ruRuSnackbar,
-      ...ruRuSpeechRecognition,
-      ...ruRuSpiderChart,
-      ...ruRuStartWorkout,
-      ...ruRuStrengthLevels,
-      ...ruRuSupporter,
-      ...ruRuTimePicker,
-      ...ruRuTokenType,
-      ...ruRuUserMenu,
-      ...ruRuVoiceInput,
-      ...ruRuWebsite,
-      ...ruRuWebsiteAlternativesPages,
-      ...ruRuWebsitePremium,
-      ...ruRuWebsitePrograms,
-      ...ruRuWebsiteToolCalorieDeficit,
-      ...ruRuWebsiteToolDeloadCalculator,
-      ...ruRuWebsiteToolNetCarbs,
-      ...ruRuWebsiteToolNutritionLogTemplate,
-      ...ruRuWebsiteToolOneRepMax,
-      ...ruRuWebsiteToolPlateCalculator,
-      ...ruRuWebsiteToolProgressiveOverload,
-      ...ruRuWebsiteToolProteinCalculator,
-      ...ruRuWebsiteToolRpeChart,
-      ...ruRuWebsiteToolStrengthLevel,
-      ...ruRuWebsiteToolWarmUpCalculator,
-      ...ruRuWebsiteToolWorkoutLogTemplate,
-      ...ruRuWebsiteTools,
-      ...ruRuWeeklyStreakCard,
-      ...ruRuWhatsNew,
-      ...ruRuWidgets,
-      ...ruRuWorkTimer,
-      ...ruRuWorkout,
-      ...ruRuWorkoutDetail,
-      ...ruRuWorkoutDetails,
-      ...ruRuWorkoutHistory,
-      ...ruRuWorkoutImport,
-      ...ruRuWorkoutLog,
-      ...ruRuWorkoutOptions,
-      ...ruRuWorkoutReminder,
-      ...ruRuWorkoutSession,
-      ...ruRuWorkoutSettings,
-      ...ruRuWorkoutSummary,
-      ...ruRuWorkoutLogSets,
-      ...ruRuWorkoutLogs,
-      ...ruRuWorkoutTemplateSets,
-      ...ruRuWorkouts,
-      ...ruRuYearInReview,
+      ...require('./locales/ru-ru/access_token.json'),
+      ...require('./locales/ru-ru/addMeal.json'),
+      ...require('./locales/ru-ru/ai.json'),
+      ...require('./locales/ru-ru/aiOnboarding.json'),
+      ...require('./locales/ru-ru/bleWorkoutData.json'),
+      ...require('./locales/ru-ru/bodyMetrics.json'),
+      ...require('./locales/ru-ru/body_fat.json'),
+      ...require('./locales/ru-ru/camera.json'),
+      ...require('./locales/ru-ru/cardio.json'),
+      ...require('./locales/ru-ru/coach.json'),
+      ...require('./locales/ru-ru/comeback.json'),
+      ...require('./locales/ru-ru/common.json'),
+      ...require('./locales/ru-ru/createWorkout.json'),
+      ...require('./locales/ru-ru/currentGoalsCard.json'),
+      ...require('./locales/ru-ru/cycle.json'),
+      ...require('./locales/ru-ru/dailySummaryCard.json'),
+      ...require('./locales/ru-ru/datePicker.json'),
+      ...require('./locales/ru-ru/devices.json'),
+      ...require('./locales/ru-ru/eatingPhaseBadge.json'),
+      ...require('./locales/ru-ru/editFitnessDetails.json'),
+      ...require('./locales/ru-ru/editPersonalInfo.json'),
+      ...require('./locales/ru-ru/editScreenInfo.json'),
+      ...require('./locales/ru-ru/editSetDetails.json'),
+      ...require('./locales/ru-ru/emptyStates.json'),
+      ...require('./locales/ru-ru/endWorkout.json'),
+      ...require('./locales/ru-ru/errors.json'),
+      ...require('./locales/ru-ru/exerciseGoals.json'),
+      ...require('./locales/ru-ru/exercises.json'),
+      ...require('./locales/ru-ru/expires_in.json'),
+      ...require('./locales/ru-ru/focus.json'),
+      ...require('./locales/ru-ru/food.json'),
+      ...require('./locales/ru-ru/foodSearch.json'),
+      ...require('./locales/ru-ru/food_food_portions.json'),
+      ...require('./locales/ru-ru/freeTraining.json'),
+      ...require('./locales/ru-ru/goalHistoryCard.json'),
+      ...require('./locales/ru-ru/goalsManagement.json'),
+      ...require('./locales/ru-ru/healthConnect.json'),
+      ...require('./locales/ru-ru/heightPicker.json'),
+      ...require('./locales/ru-ru/home.json'),
+      ...require('./locales/ru-ru/imageViewer.json'),
+      ...require('./locales/ru-ru/lock.json'),
+      ...require('./locales/ru-ru/logSetPerformance.json'),
+      ...require('./locales/ru-ru/meal_foods.json'),
+      ...require('./locales/ru-ru/meals.json'),
+      ...require('./locales/ru-ru/muscleLoad.json'),
+      ...require('./locales/ru-ru/notes.json'),
+      ...require('./locales/ru-ru/notifications.json'),
+      ...require('./locales/ru-ru/nutrition.json'),
+      ...require('./locales/ru-ru/nutritionGoals.json'),
+      ...require('./locales/ru-ru/nutrition_logs.json'),
+      ...require('./locales/ru-ru/onDeviceAi.json'),
+      ...require('./locales/ru-ru/onboarding.json'),
+      ...require('./locales/ru-ru/opticalTransfer.json'),
+      ...require('./locales/ru-ru/optionsSelector.json'),
+      ...require('./locales/ru-ru/pastWorkoutHistory.json'),
+      ...require('./locales/ru-ru/portionSizes.json'),
+      ...require('./locales/ru-ru/premium.json'),
+      ...require('./locales/ru-ru/profile.json'),
+      ...require('./locales/ru-ru/progress.json'),
+      ...require('./locales/ru-ru/replaceExercise.json'),
+      ...require('./locales/ru-ru/sessionFeedback.json'),
+      ...require('./locales/ru-ru/settings.json'),
+      ...require('./locales/ru-ru/snackbar.json'),
+      ...require('./locales/ru-ru/speechRecognition.json'),
+      ...require('./locales/ru-ru/spiderChart.json'),
+      ...require('./locales/ru-ru/startWorkout.json'),
+      ...require('./locales/ru-ru/strengthLevels.json'),
+      ...require('./locales/ru-ru/supporter.json'),
+      ...require('./locales/ru-ru/timePicker.json'),
+      ...require('./locales/ru-ru/token_type.json'),
+      ...require('./locales/ru-ru/userMenu.json'),
+      ...require('./locales/ru-ru/voiceInput.json'),
+      ...require('./locales/ru-ru/website.json'),
+      ...require('./locales/ru-ru/websiteAlternativesPages.json'),
+      ...require('./locales/ru-ru/websitePremium.json'),
+      ...require('./locales/ru-ru/websitePrograms.json'),
+      ...require('./locales/ru-ru/websiteToolCalorieDeficit.json'),
+      ...require('./locales/ru-ru/websiteToolDeloadCalculator.json'),
+      ...require('./locales/ru-ru/websiteToolNetCarbs.json'),
+      ...require('./locales/ru-ru/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/ru-ru/websiteToolOneRepMax.json'),
+      ...require('./locales/ru-ru/websiteToolPlateCalculator.json'),
+      ...require('./locales/ru-ru/websiteToolProgressiveOverload.json'),
+      ...require('./locales/ru-ru/websiteToolProteinCalculator.json'),
+      ...require('./locales/ru-ru/websiteToolRpeChart.json'),
+      ...require('./locales/ru-ru/websiteToolStrengthLevel.json'),
+      ...require('./locales/ru-ru/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/ru-ru/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/ru-ru/websiteTools.json'),
+      ...require('./locales/ru-ru/weeklyStreakCard.json'),
+      ...require('./locales/ru-ru/whatsNew.json'),
+      ...require('./locales/ru-ru/widgets.json'),
+      ...require('./locales/ru-ru/workTimer.json'),
+      ...require('./locales/ru-ru/workout.json'),
+      ...require('./locales/ru-ru/workoutDetail.json'),
+      ...require('./locales/ru-ru/workoutDetails.json'),
+      ...require('./locales/ru-ru/workoutHistory.json'),
+      ...require('./locales/ru-ru/workoutImport.json'),
+      ...require('./locales/ru-ru/workoutLog.json'),
+      ...require('./locales/ru-ru/workoutOptions.json'),
+      ...require('./locales/ru-ru/workoutReminder.json'),
+      ...require('./locales/ru-ru/workoutSession.json'),
+      ...require('./locales/ru-ru/workoutSettings.json'),
+      ...require('./locales/ru-ru/workoutSummary.json'),
+      ...require('./locales/ru-ru/workout_log_sets.json'),
+      ...require('./locales/ru-ru/workout_logs.json'),
+      ...require('./locales/ru-ru/workout_template_sets.json'),
+      ...require('./locales/ru-ru/workouts.json'),
+      ...require('./locales/ru-ru/yearInReview.json'),
     },
-  },
-  [TR_TR]: {
+  }),
+  [TR_TR]: () => ({
     translation: {
       ...untranslated,
-      ...trTrAccessToken,
-      ...trTrAddMeal,
-      ...trTrAi,
-      ...trTrAiOnboarding,
-      ...trTrBleWorkoutData,
-      ...trTrBodyMetrics,
-      ...trTrBodyFat,
-      ...trTrCamera,
-      ...trTrCardio,
-      ...trTrCoach,
-      ...trTrComeback,
-      ...trTrCommon,
-      ...trTrCreateWorkout,
-      ...trTrCurrentGoalsCard,
-      ...trTrCycle,
-      ...trTrDailySummaryCard,
-      ...trTrDatePicker,
-      ...trTrDevices,
-      ...trTrEatingPhaseBadge,
-      ...trTrEditFitnessDetails,
-      ...trTrEditPersonalInfo,
-      ...trTrEditScreenInfo,
-      ...trTrEditSetDetails,
-      ...trTrEmptyStates,
-      ...trTrEndWorkout,
-      ...trTrErrors,
-      ...trTrExerciseGoals,
-      ...trTrExercises,
-      ...trTrExpiresIn,
-      ...trTrFocus,
-      ...trTrFood,
-      ...trTrFoodSearch,
-      ...trTrFoodFoodPortions,
-      ...trTrFreeTraining,
-      ...trTrGoalHistoryCard,
-      ...trTrGoalsManagement,
-      ...trTrHealthConnect,
-      ...trTrHeightPicker,
-      ...trTrHome,
-      ...trTrImageViewer,
-      ...trTrLock,
-      ...trTrLogSetPerformance,
-      ...trTrMealFoods,
-      ...trTrMeals,
-      ...trTrMuscleLoad,
-      ...trTrNotes,
-      ...trTrNotifications,
-      ...trTrNutrition,
-      ...trTrNutritionGoals,
-      ...trTrNutritionLogs,
-      ...trTrOnDeviceAi,
-      ...trTrOnboarding,
-      ...trTrOpticalTransfer,
-      ...trTrOptionsSelector,
-      ...trTrPastWorkoutHistory,
-      ...trTrPortionSizes,
-      ...trTrPremium,
-      ...trTrProfile,
-      ...trTrProgress,
-      ...trTrReplaceExercise,
-      ...trTrSessionFeedback,
-      ...trTrSettings,
-      ...trTrSnackbar,
-      ...trTrSpeechRecognition,
-      ...trTrSpiderChart,
-      ...trTrStartWorkout,
-      ...trTrStrengthLevels,
-      ...trTrSupporter,
-      ...trTrTimePicker,
-      ...trTrTokenType,
-      ...trTrUserMenu,
-      ...trTrVoiceInput,
-      ...trTrWebsite,
-      ...trTrWebsiteAlternativesPages,
-      ...trTrWebsitePremium,
-      ...trTrWebsitePrograms,
-      ...trTrWebsiteToolCalorieDeficit,
-      ...trTrWebsiteToolDeloadCalculator,
-      ...trTrWebsiteToolNetCarbs,
-      ...trTrWebsiteToolNutritionLogTemplate,
-      ...trTrWebsiteToolOneRepMax,
-      ...trTrWebsiteToolPlateCalculator,
-      ...trTrWebsiteToolProgressiveOverload,
-      ...trTrWebsiteToolProteinCalculator,
-      ...trTrWebsiteToolRpeChart,
-      ...trTrWebsiteToolStrengthLevel,
-      ...trTrWebsiteToolWarmUpCalculator,
-      ...trTrWebsiteToolWorkoutLogTemplate,
-      ...trTrWebsiteTools,
-      ...trTrWeeklyStreakCard,
-      ...trTrWhatsNew,
-      ...trTrWidgets,
-      ...trTrWorkTimer,
-      ...trTrWorkout,
-      ...trTrWorkoutDetail,
-      ...trTrWorkoutDetails,
-      ...trTrWorkoutHistory,
-      ...trTrWorkoutImport,
-      ...trTrWorkoutLog,
-      ...trTrWorkoutOptions,
-      ...trTrWorkoutReminder,
-      ...trTrWorkoutSession,
-      ...trTrWorkoutSettings,
-      ...trTrWorkoutSummary,
-      ...trTrWorkoutLogSets,
-      ...trTrWorkoutLogs,
-      ...trTrWorkoutTemplateSets,
-      ...trTrWorkouts,
-      ...trTrYearInReview,
+      ...require('./locales/tr-tr/access_token.json'),
+      ...require('./locales/tr-tr/addMeal.json'),
+      ...require('./locales/tr-tr/ai.json'),
+      ...require('./locales/tr-tr/aiOnboarding.json'),
+      ...require('./locales/tr-tr/bleWorkoutData.json'),
+      ...require('./locales/tr-tr/bodyMetrics.json'),
+      ...require('./locales/tr-tr/body_fat.json'),
+      ...require('./locales/tr-tr/camera.json'),
+      ...require('./locales/tr-tr/cardio.json'),
+      ...require('./locales/tr-tr/coach.json'),
+      ...require('./locales/tr-tr/comeback.json'),
+      ...require('./locales/tr-tr/common.json'),
+      ...require('./locales/tr-tr/createWorkout.json'),
+      ...require('./locales/tr-tr/currentGoalsCard.json'),
+      ...require('./locales/tr-tr/cycle.json'),
+      ...require('./locales/tr-tr/dailySummaryCard.json'),
+      ...require('./locales/tr-tr/datePicker.json'),
+      ...require('./locales/tr-tr/devices.json'),
+      ...require('./locales/tr-tr/eatingPhaseBadge.json'),
+      ...require('./locales/tr-tr/editFitnessDetails.json'),
+      ...require('./locales/tr-tr/editPersonalInfo.json'),
+      ...require('./locales/tr-tr/editScreenInfo.json'),
+      ...require('./locales/tr-tr/editSetDetails.json'),
+      ...require('./locales/tr-tr/emptyStates.json'),
+      ...require('./locales/tr-tr/endWorkout.json'),
+      ...require('./locales/tr-tr/errors.json'),
+      ...require('./locales/tr-tr/exerciseGoals.json'),
+      ...require('./locales/tr-tr/exercises.json'),
+      ...require('./locales/tr-tr/expires_in.json'),
+      ...require('./locales/tr-tr/focus.json'),
+      ...require('./locales/tr-tr/food.json'),
+      ...require('./locales/tr-tr/foodSearch.json'),
+      ...require('./locales/tr-tr/food_food_portions.json'),
+      ...require('./locales/tr-tr/freeTraining.json'),
+      ...require('./locales/tr-tr/goalHistoryCard.json'),
+      ...require('./locales/tr-tr/goalsManagement.json'),
+      ...require('./locales/tr-tr/healthConnect.json'),
+      ...require('./locales/tr-tr/heightPicker.json'),
+      ...require('./locales/tr-tr/home.json'),
+      ...require('./locales/tr-tr/imageViewer.json'),
+      ...require('./locales/tr-tr/lock.json'),
+      ...require('./locales/tr-tr/logSetPerformance.json'),
+      ...require('./locales/tr-tr/meal_foods.json'),
+      ...require('./locales/tr-tr/meals.json'),
+      ...require('./locales/tr-tr/muscleLoad.json'),
+      ...require('./locales/tr-tr/notes.json'),
+      ...require('./locales/tr-tr/notifications.json'),
+      ...require('./locales/tr-tr/nutrition.json'),
+      ...require('./locales/tr-tr/nutritionGoals.json'),
+      ...require('./locales/tr-tr/nutrition_logs.json'),
+      ...require('./locales/tr-tr/onDeviceAi.json'),
+      ...require('./locales/tr-tr/onboarding.json'),
+      ...require('./locales/tr-tr/opticalTransfer.json'),
+      ...require('./locales/tr-tr/optionsSelector.json'),
+      ...require('./locales/tr-tr/pastWorkoutHistory.json'),
+      ...require('./locales/tr-tr/portionSizes.json'),
+      ...require('./locales/tr-tr/premium.json'),
+      ...require('./locales/tr-tr/profile.json'),
+      ...require('./locales/tr-tr/progress.json'),
+      ...require('./locales/tr-tr/replaceExercise.json'),
+      ...require('./locales/tr-tr/sessionFeedback.json'),
+      ...require('./locales/tr-tr/settings.json'),
+      ...require('./locales/tr-tr/snackbar.json'),
+      ...require('./locales/tr-tr/speechRecognition.json'),
+      ...require('./locales/tr-tr/spiderChart.json'),
+      ...require('./locales/tr-tr/startWorkout.json'),
+      ...require('./locales/tr-tr/strengthLevels.json'),
+      ...require('./locales/tr-tr/supporter.json'),
+      ...require('./locales/tr-tr/timePicker.json'),
+      ...require('./locales/tr-tr/token_type.json'),
+      ...require('./locales/tr-tr/userMenu.json'),
+      ...require('./locales/tr-tr/voiceInput.json'),
+      ...require('./locales/tr-tr/website.json'),
+      ...require('./locales/tr-tr/websiteAlternativesPages.json'),
+      ...require('./locales/tr-tr/websitePremium.json'),
+      ...require('./locales/tr-tr/websitePrograms.json'),
+      ...require('./locales/tr-tr/websiteToolCalorieDeficit.json'),
+      ...require('./locales/tr-tr/websiteToolDeloadCalculator.json'),
+      ...require('./locales/tr-tr/websiteToolNetCarbs.json'),
+      ...require('./locales/tr-tr/websiteToolNutritionLogTemplate.json'),
+      ...require('./locales/tr-tr/websiteToolOneRepMax.json'),
+      ...require('./locales/tr-tr/websiteToolPlateCalculator.json'),
+      ...require('./locales/tr-tr/websiteToolProgressiveOverload.json'),
+      ...require('./locales/tr-tr/websiteToolProteinCalculator.json'),
+      ...require('./locales/tr-tr/websiteToolRpeChart.json'),
+      ...require('./locales/tr-tr/websiteToolStrengthLevel.json'),
+      ...require('./locales/tr-tr/websiteToolWarmUpCalculator.json'),
+      ...require('./locales/tr-tr/websiteToolWorkoutLogTemplate.json'),
+      ...require('./locales/tr-tr/websiteTools.json'),
+      ...require('./locales/tr-tr/weeklyStreakCard.json'),
+      ...require('./locales/tr-tr/whatsNew.json'),
+      ...require('./locales/tr-tr/widgets.json'),
+      ...require('./locales/tr-tr/workTimer.json'),
+      ...require('./locales/tr-tr/workout.json'),
+      ...require('./locales/tr-tr/workoutDetail.json'),
+      ...require('./locales/tr-tr/workoutDetails.json'),
+      ...require('./locales/tr-tr/workoutHistory.json'),
+      ...require('./locales/tr-tr/workoutImport.json'),
+      ...require('./locales/tr-tr/workoutLog.json'),
+      ...require('./locales/tr-tr/workoutOptions.json'),
+      ...require('./locales/tr-tr/workoutReminder.json'),
+      ...require('./locales/tr-tr/workoutSession.json'),
+      ...require('./locales/tr-tr/workoutSettings.json'),
+      ...require('./locales/tr-tr/workoutSummary.json'),
+      ...require('./locales/tr-tr/workout_log_sets.json'),
+      ...require('./locales/tr-tr/workout_logs.json'),
+      ...require('./locales/tr-tr/workout_template_sets.json'),
+      ...require('./locales/tr-tr/workouts.json'),
+      ...require('./locales/tr-tr/yearInReview.json'),
     },
-  },
-};
+  }),
+});
 
 export type LanguageKeys = keyof typeof resources;
 

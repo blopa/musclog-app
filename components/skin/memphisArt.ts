@@ -35,6 +35,27 @@ export const MEMPHIS_ART: readonly MemphisArt[] = [
   },
 ];
 
+export const MEMPHIS_TILE_SIZE = 96;
+export const MEMPHIS_ART_WIDTH = 360;
+export const MEMPHIS_ART_HEIGHT = 760;
+export const MEMPHIS_WRAPPED_COLUMNS = [-MEMPHIS_ART_WIDTH, 0, MEMPHIS_ART_WIDTH];
+
+function grainPath(seed: number, count: number): string {
+  let state = seed;
+  const next = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+
+  return Array.from({ length: count }, () => {
+    const x = (next() * (MEMPHIS_TILE_SIZE - 1)).toFixed(1);
+    const y = (next() * (MEMPHIS_TILE_SIZE - 1)).toFixed(1);
+    return `M${x} ${y}h0.5`;
+  }).join(' ');
+}
+
+export const MEMPHIS_GRAIN = { ink: grainPath(19, 650), tint: grainPath(73, 450) };
+
 export type MemphisSurface = 'screen' | 'modal' | 'sheet';
 
 function drawLaunchArt(): Record<MemphisSurface, MemphisArt> {

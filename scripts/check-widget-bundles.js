@@ -33,11 +33,12 @@ try {
     vm.runInContext(fs.readFileSync(runtimePath, 'utf8'), context);
     for (const [name, widget] of Object.entries(registry)) {
       context.__expoWidgetLayout = vm.runInContext(`(${widget.layout})`, context);
-      const render = (props, widgetFamily = 'systemSmall') => {
+      const render = (props, widgetFamily = 'systemSmall', widgetWidthDp) => {
         context.props = props;
         context.widgetFamily = widgetFamily;
+        context.widgetWidthDp = widgetWidthDp;
         return vm.runInContext(
-          '__expoWidgetRender(props, {widgetFamily, colorScheme: "dark"})',
+          '__expoWidgetRender(props, {widgetFamily, colorScheme: "dark", widgetWidthDp})',
           context
         );
       };
@@ -163,6 +164,17 @@ try {
       }
 
       if (name === 'ActivityHeatmap') {
+        if (platform === 'android') {
+          const wide = render(
+            { ...populated, palette: { ...populated.palette, retro } },
+            'systemSmall',
+            212
+          );
+          assert.equal(wide.props.colors.containerColor, '#00000000');
+          assert.equal(render(populated).props.colors.containerColor, populated.palette.background);
+          assert.ok(JSON.stringify(wide).includes('"width":11,"height":8'));
+        }
+
         const { activeFill, emptyFill, cellEdge } = retro.activity;
         const earlierPalette = {
           ...populated.palette,

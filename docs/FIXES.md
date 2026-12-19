@@ -3,6 +3,28 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The website's Retro font and patterned background appeared seconds after every page (2026-12-18)
+
+**Symptom:** on musclog.app with a Retro theme (or the background switched on), every page painted with
+the system font and a plain background, then a few seconds later the headings switched to Rubik and the
+pattern appeared. Every navigation is a full page load, so it happened on every page.
+
+**Cause:** neither existed in the static HTML. The Rubik face was injected by expo-font's `loadAsync`
+from `useDisplayFont`, which runs only after the bundle downloads and hydrates; the pattern was
+`MemphisBackground`, which reads `useTheme()`, and the static export can only render the default theme
+(flat, no background), so it appeared only after hydration resolved the visitor's theme. HTTP caching
+could not help: the file was discovered late, not slow.
+
+**Fix:** `+html.tsx` declares the display font with a static `@font-face` (`utils/webDisplayFont.ts`,
+file in `public/fonts/`, byte-identical to the native copy in `assets/fonts/`), and the pre-paint script
+preloads it for skins that have a display font. `useDisplayFont` waits for a face the page already
+declares (`utils/declaredFontFace.web.ts`) instead of injecting a second one, since expo-font only
+recognises faces it injected itself. The website draws `SiteBackground`, plain SVG coloured by per-theme
+CSS variables (`siteBackgroundCss`), shown by the `data-background` attribute the pre-paint script sets
+from the mirror (and `ThemeProvider` keeps in step), so both are on the first paint with JavaScript
+blocked. Pinned by `components/website/__tests__/siteBackground.test.ts`, `utils/__tests__/themePrepaint.test.ts`,
+`hooks/__tests__/useDisplayFont.test.ts`, `utils/__tests__/declaredFontFace.web.test.ts`.
+
 ## The full Jest run took 10 minutes on CI and swapped a 16 GB Mac (2026-12-18)
 
 **Cause:** `test:ci` ran `--runInBand`, so the PR check ran all 1,500 test files one after another on one core (614 s of a 15-minute job, measured on run 50174210902), next to lint and typecheck in the same job. Locally, `npm test` was `jest --watchAll`, which starts by running every file, with Jest's default of one worker per core minus one: on 8 cores that is 7 workers, and each grew to about 3 GB over a full run. 7 × 3 GB does not fit in 16 GB, so macOS filled its 17 GB of swap and the workers sat waiting on it (about 5 CPU-minutes used in 22 minutes of wall time, and tests such as `EditPastWorkoutDataModal` hit their 5 s timeout). The slowdown was memory, not compute.
@@ -201,6 +223,19 @@ capture. React does not patch a mismatched attribute, and later renders computed
 `src` stayed light until the theme changed. `ThemeProvider` now resolves the hydration render with
 the server's scheme and switches to the system's right after, which React patches. It also leaves
 NativeWind alone until then. Pinned by `hooks/__tests__/useTheme.test.ts`.
+
+## A percentage height made the empty day summary fill the screen (2026-12-19)
+
+After "Skip setup", Home's empty Day summary card was taller than the screen and pushed everything
+else away. A view inside it had `h-full` while the card had no set height. A browser reads that as
+"auto"; React Native's default Yoga rules do not. Measured on a Pixel 6 with four variants on one
+screen: with `h-full` the card came out 22,191pt, with neither class 151pt, and with only the
+`flex-1` it also had, 69pt with its content clipped.
+
+The classes dated from January, but the card was hard to reach until "Skip setup" (2026-12-16). No
+web screenshot, jsdom test or web layout audit can see it. It is the same engine difference as the
+Retro plates below with another trigger, which `grownPlatesGuard.test.ts` (plates only) could not
+catch. `nativeLayoutGuard.test.ts` now scans every native screen for both shapes.
 
 ## Retro stretched plates over the whole screen on Android (2026-12-12)
 
