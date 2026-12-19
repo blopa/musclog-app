@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -8,27 +9,34 @@ import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
+import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { localCalendarDayDate } from '@/utils/calendarDate';
+import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { TimePickerInput } from './TimePickerInput';
+import { TimePickerModal } from './TimePickerModal';
+
+type TransferDraft = {
+  targetDate: Date;
+  targetMealType: MealTypeTarget;
+  splitPercentage?: number;
+  targetTime?: Date;
+};
 
 type MoveCopyMealModalProps = {
   visible: boolean;
   onClose: () => void;
-  onConfirm: (
-    targetDate: Date,
-    targetMealType: MealTypeTarget,
-    splitPercentage?: number
-  ) => Promise<void>;
+  onConfirm: (draft: TransferDraft) => Promise<void>;
   mode: 'move' | 'copy' | 'split';
   title?: string;
   sourceMealType: MealType;
   sourceDate: Date;
+  sourceTime?: Date;
   isLoading?: boolean;
   allowKeepMealTypes?: boolean;
 };
@@ -43,12 +51,14 @@ export function MoveCopyMealModal({
   title: customTitle,
   sourceMealType,
   sourceDate,
+  sourceTime,
   isLoading = false,
   allowKeepMealTypes = false,
 }: MoveCopyMealModalProps) {
   const theme = useTheme();
   const primaryInk = useSkinInk('primary');
   const { t } = useTranslation();
+  const dateFnsLocale = useDateFnsLocale();
   const offersKeep = allowKeepMealTypes && mode !== 'split';
   const initialMealType: MealTypeTarget = offersKeep ? KEEP_MEAL_TYPES : sourceMealType;
   const draftKeyDeps = [visible ? sourceDate : null, visible ? initialMealType : null];
@@ -62,6 +72,12 @@ export function MoveCopyMealModal({
     draftKeyDeps
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
+  const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
+  const [editedTime, setEditedTime] = useKeyedState<Date | undefined>(
+    () => undefined,
+    [...draftKeyDeps, mode, sourceTime?.getTime()]
+  );
+  const displayTime = mode === 'split' ? undefined : (editedTime ?? sourceTime);
   const [splitPercentage, setSplitPercentage] = useKeyedState<number>(
     (previous) => (previous === undefined || visible ? 50 : previous.value),
     draftKeyDeps
@@ -100,7 +116,11 @@ export function MoveCopyMealModal({
     setIsSubmitting(true);
     await flushLoadingPaint();
     try {
-      await onConfirm(targetDate, targetMealType, mode === 'split' ? splitPercentage : undefined);
+      await onConfirm({
+        targetDate,
+        targetMealType,
+        ...(mode === 'split' ? { splitPercentage } : { targetTime: editedTime }),
+      });
       onClose();
     } catch {
     } finally {
@@ -154,6 +174,18 @@ export function MoveCopyMealModal({
           disabled={isBusy}
           variant="compact"
         />
+
+        {displayTime ? (
+          <TimePickerInput
+            selectedTime={displayTime}
+            onPress={() => setIsTimePickerVisible(true)}
+            disabled={isBusy}
+            variant="compact"
+            timezoneLabel={format(combineLocalDateAndTime(targetDate, displayTime), 'zzzz', {
+              locale: dateFnsLocale,
+            })}
+          />
+        ) : null}
 
         {mode === 'split' ? (
           <View className="gap-2">
@@ -241,6 +273,15 @@ export function MoveCopyMealModal({
             setTargetDate(localCalendarDayDate(date));
             setIsDatePickerVisible(false);
           }}
+        />
+      ) : null}
+      {displayTime && isTimePickerVisible ? (
+        <TimePickerModal
+          visible
+          title={t('timePicker.selectTime')}
+          selectedTime={displayTime}
+          onClose={() => setIsTimePickerVisible(false)}
+          onTimeSelect={setEditedTime}
         />
       ) : null}
     </BottomPopUp>

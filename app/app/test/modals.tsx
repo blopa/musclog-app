@@ -2695,12 +2695,13 @@ export default function ModalsTestScreen() {
       <MoveCopyMealModal
         visible={isMoveCopyMealVisible}
         onClose={() => setIsMoveCopyMealVisible(false)}
-        onConfirm={async (targetDate, targetMealType, splitPercentage) => {
-          console.log('Move/Copy confirmed:', { targetDate, targetMealType, splitPercentage });
+        onConfirm={async (draft) => {
+          console.log('Move/Copy confirmed:', draft);
         }}
         mode={moveCopyMode}
         sourceMealType="lunch"
         sourceDate={new Date()}
+        sourceTime={new Date(2000, 0, 15, 12, 30)}
       />
 
       <NotificationsSettingsModal

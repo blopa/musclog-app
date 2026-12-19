@@ -19,6 +19,7 @@ let mockSheet: SheetProps = {};
 const mockShowSnackbar = jest.fn();
 
 jest.mock('react-i18next', () => ({
+  ...jest.requireActual('react-i18next'),
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) =>
       params ? `${key}|${JSON.stringify(params)}` : key,
@@ -106,13 +107,17 @@ describe('DiaryActionPanels', () => {
     const { onDone, refresh } = mount('copy');
 
     expect(mockSheet.allowKeepMealTypes).toBe(true);
-    await act(() => mockSheet.onConfirm(selectedDate, KEEP_MEAL_TYPES));
+    expect(mockSheet.sourceTime).toBeUndefined();
+    await act(() =>
+      mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: KEEP_MEAL_TYPES })
+    );
 
     expect(service.transferNutritionLogs).toHaveBeenCalledWith(
       logs,
       'copy',
       selectedDate,
-      KEEP_MEAL_TYPES
+      KEEP_MEAL_TYPES,
+      undefined
     );
     expect(mockShowSnackbar).toHaveBeenCalledWith(
       'success',
@@ -122,15 +127,54 @@ describe('DiaryActionPanels', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['copy', 'move'] as const)(
+    'passes the chosen time for a single-entry %s',
+    async (mode) => {
+      const log = { id: 'one', date: Date.UTC(2026, 6, 14, 8, 30), timezone: '+05:30' };
+      const single = {
+        ...selection,
+        entries: [{ log, gramWeight: 100 }],
+        itemCount: 1,
+        mealTypes: ['breakfast'],
+        commonMealType: 'breakfast',
+      } as unknown as DiarySelection;
+      mount(mode, { scope: 'food', selection: single });
+
+      expect(mockSheet.sourceTime.getHours()).toBe(14);
+      expect(mockSheet.sourceTime.getMinutes()).toBe(0);
+      const targetTime = new Date(2000, 0, 15, 17, 45);
+      await act(() =>
+        mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: 'snack', targetTime })
+      );
+      expect(service.transferNutritionLogs).toHaveBeenCalledWith(
+        [log],
+        mode,
+        selectedDate,
+        'snack',
+        targetTime
+      );
+    }
+  );
+
   it('splits a concrete meal, and refuses to split into "keep"', async () => {
     mount('split', { scope: 'meal' });
 
-    await act(() => mockSheet.onConfirm(selectedDate, 'lunch', 25));
+    await act(() =>
+      mockSheet.onConfirm({
+        targetDate: selectedDate,
+        targetMealType: 'lunch',
+        splitPercentage: 25,
+      })
+    );
     expect(service.splitNutritionLogsToDate).toHaveBeenCalledWith(logs, selectedDate, 'lunch', 25);
 
-    await expect(mockSheet.onConfirm(selectedDate, KEEP_MEAL_TYPES, 25)).rejects.toThrow(
-      'concrete meal'
-    );
+    await expect(
+      mockSheet.onConfirm({
+        targetDate: selectedDate,
+        targetMealType: KEEP_MEAL_TYPES,
+        splitPercentage: 25,
+      })
+    ).rejects.toThrow('concrete meal');
     expect(service.splitNutritionLogsToDate).toHaveBeenCalledTimes(1);
   });
 
@@ -138,7 +182,9 @@ describe('DiaryActionPanels', () => {
     const { onDone } = mount('move');
     service.transferNutritionLogs.mockRejectedValue(new Error('disk full'));
 
-    await expect(mockSheet.onConfirm(selectedDate, 'lunch')).rejects.toThrow('disk full');
+    await expect(
+      mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: 'lunch' })
+    ).rejects.toThrow('disk full');
 
     expect(handleError).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'food.diary.move', {
@@ -152,7 +198,7 @@ describe('DiaryActionPanels', () => {
     const { onDone, refresh } = mount('copy');
     refresh.mockRejectedValue(new Error('reload'));
 
-    await act(() => mockSheet.onConfirm(selectedDate, 'lunch'));
+    await act(() => mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: 'lunch' }));
 
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(handleError).toHaveBeenCalledTimes(1);

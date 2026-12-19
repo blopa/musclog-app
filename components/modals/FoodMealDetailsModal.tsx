@@ -1,11 +1,12 @@
 import { TFunction } from 'i18next';
-import { Clock, LucideScale, Pencil, Utensils } from 'lucide-react-native';
+import { LucideScale, Pencil, Utensils } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
 import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
@@ -201,9 +202,11 @@ export function FoodMealDetailsModal({
         ) : (
           <GenericCard variant="raised">
             <View className="p-5">
-              <Text className="mb-5 text-xl font-semibold text-text-primary">{displayName}</Text>
+              <Text className="mb-2 text-xl font-semibold text-text-primary">{displayName}</Text>
 
-              <View className="mb-4 flex-row gap-4">
+              <FoodLogDateTime dateTime={dateTimeLabel} />
+
+              <View className="mt-4 flex-row gap-4">
                 <View className="flex-1">
                   <Text className="mb-1 text-xs font-medium text-text-secondary">
                     {t('food.logDetails.mealType')}
@@ -230,16 +233,6 @@ export function FoodMealDetailsModal({
                     <Text className="text-xl font-bold text-text-primary">{formattedGrams}</Text>
                     <Text className="text-sm text-text-secondary">{massUnit}</Text>
                   </View>
-                </View>
-              </View>
-
-              <View>
-                <Text className="mb-1 text-xs font-medium text-text-secondary">
-                  {t('food.logDetails.dateAndTime')}
-                </Text>
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-lg font-semibold text-text-primary">{dateTimeLabel}</Text>
-                  <Clock size={theme.iconSize.sm} color={theme.colors.text.secondary} />
                 </View>
               </View>
             </View>
