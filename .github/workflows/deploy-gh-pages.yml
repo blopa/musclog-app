@@ -48,6 +48,9 @@ jobs:
           npm run build-android-web
           touch dist/.nojekyll
 
+      - name: Date the changed pages in the sitemap
+        run: node scripts/stamp-sitemap-lastmod.js
+
       - name: Copy static images to dist
         run: |
           rm -rf dist/images dist/musclog-app/images

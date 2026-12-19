@@ -274,11 +274,6 @@ function generateRobotsTxt() {
   );
 }
 
-/**
- * No <lastmod>: it is optional, search engines largely discount self-reported
- * values, and stamping today's date into a tracked file made every `npm run
- * web` dirty the working tree with a meaningless diff.
- */
 function generateSitemapXml() {
   const urls = sitemapLogicalPaths()
     .flatMap((logicalPath) => {
