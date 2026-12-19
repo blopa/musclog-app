@@ -1,10 +1,11 @@
 // Jest runs with `__DEV__` on, so this is the development build.
 const mockPlatform: { OS: string } = { OS: 'ios' };
+const mockDevice = { modelName: 'Test phone', isDevice: true };
 
 jest.mock('react-native', () => ({ Platform: mockPlatform }));
 jest.mock('@sentry/react-native', () => ({ init: jest.fn(), close: jest.fn() }));
 jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0' }));
-jest.mock('expo-device', () => ({ modelName: 'Test phone' }));
+jest.mock('expo-device', () => mockDevice);
 jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
 
 type InitOptions = { enabled?: boolean; enableNative?: boolean; environment?: string };
@@ -76,6 +77,7 @@ describe('Sentry in a production build', () => {
 
   beforeEach(() => {
     mockPlatform.OS = 'ios';
+    mockDevice.isDevice = true;
     delete process.env.EXPO_PUBLIC_SENTRY_IN_DEV;
     delete process.env.EXPO_PUBLIC_SCREENSHOT_MODE;
     globals.__DEV__ = false;
@@ -99,6 +101,23 @@ describe('Sentry in a production build', () => {
     expect(options.enabled).toBe(true);
     expect(options.enableNative).toBe(true);
     expect(options.environment).toBe('production');
+  });
+
+  it('sends nothing from an iOS simulator, which no store build can run on', () => {
+    mockDevice.isDevice = false;
+
+    const options = initOptions();
+
+    expect(options.enabled).toBe(false);
+    expect(options.enableNative).toBe(false);
+    expect(options.environment).toBe('development');
+  });
+
+  it('stays on for an Android emulator, where people do run released builds', () => {
+    mockPlatform.OS = 'android';
+    mockDevice.isDevice = false;
+
+    expect(initOptions().enabled).toBe(true);
   });
 
   it.each(['android', 'ios'])(

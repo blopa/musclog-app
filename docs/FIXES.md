@@ -78,6 +78,18 @@ Five bugs surfaced while making quick onboarding health-first:
 
 **Fix**: `sentry-init.ts` now gates live production reporting (`isLiveProduction`) on `!isLocalWebHost()` (web loopback hosts `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`, `[::1]`, `0.0.0.0`, and `file:` origins) and `EXPO_PUBLIC_SCREENSHOT_MODE !== '1'`. Locally served exports and screenshot builds stay off unless `EXPO_PUBLIC_SENTRY_IN_DEV=1` is set, in which case they report under `environment: 'development'`. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
 
+## A release build on an iOS simulator reported an app hang (2026-12-19)
+
+**Symptom** (Sentry WORKOUT-NN): a 2 to 2.8 second app hang six seconds after launch,
+`environment: production`, on a simulator, with the main thread waiting in its run loop.
+
+**Cause**: a release build compiles with `__DEV__` off, so on a simulator it passed for live
+production. A simulator's timing says nothing about a phone, and no App Store build runs on one.
+
+**Fix**: `sentry-init.ts` leaves an iOS simulator out of `isLiveProduction`, which keeps both SDKs
+from starting unless `EXPO_PUBLIC_SENTRY_IN_DEV=1`. Android emulators still report, since people do
+run released builds on them. Pinned by `utils/__tests__/sentryDevBuild.test.ts`.
+
 ## Creating a custom food flooded the console with "Maximum update depth exceeded" (2026-12-15)
 
 Opening Create custom food mounted `PortionSizesPickerModal`, which logged the error over and over

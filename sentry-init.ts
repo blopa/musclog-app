@@ -37,8 +37,12 @@ export function initializeSentry() {
 
   const appVersion = Application.nativeApplicationVersion ?? 'unknown';
   const phoneModel = Device.modelName ?? 'unknown';
+  const isIosSimulator = Platform.OS === 'ios' && !Device.isDevice;
   const isLiveProduction =
-    isProduction() && !isLocalWebHost() && process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1';
+    isProduction() &&
+    !isLocalWebHost() &&
+    !isIosSimulator &&
+    process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1';
   const enabled = isLiveProduction || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1';
 
   Sentry.init({
