@@ -63,7 +63,7 @@ return cancellation or operational failures as successful data; genuine missing 
 - `npm run check-locale-consistency`: Validate translation-key parity across locales
 - `npm run compress-blog-images`: Convert worthwhile blog PNG/JPEG assets to resized WebP files and update their Markdown references
 - `npm run generate-open-source-notices`: Rebuild `data/openSourceNotices.json` (every production dependency's licence and copyright, shown in Settings → Third-party notices). Run it after adding a dependency; the test fails when one is missing
-- `npm run generate-theme-icon-backgrounds`: Generate theme-colored app icon PNGs (transparent, plus opaque copies for iOS) from the palette registry
+- `npm run generate-theme-icon-backgrounds`: Generate theme app icons (transparent, opaque for iOS) and web favicons from the palette registry
 - `npm run generate-exercises-data`: Regenerate structural and English exercise data from free-exercise-db
 - `npm run generate-exercise-locales`: Regenerate localized exercise names and descriptions from the English catalogue
 - `npm run generate-workout-log`: Rebuild the free printable workout log in `public/downloads/` (A4 and Letter PDFs through `pdfkit`, an XLSX and a CSV template) that `/tools/workout-log-template` links. Never hand-edit them: output is deterministic, and `scripts/__tests__/generateWorkoutLog.test.ts` fails when the committed files differ from a fresh run. The spreadsheet uses the column layout the app's workout importer reads (`LOG_COLUMNS`), and the page's "check your CSV" runs that same parser (`parseWorkoutImport`) in the browser

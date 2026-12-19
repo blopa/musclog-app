@@ -7,7 +7,8 @@ export function themePrepainter(
   skins: Record<string, string>,
   backgrounds: Record<string, boolean>,
   fontPreloads: Record<string, string[]>,
-  firstVisit: ThemeMirror
+  firstVisit: ThemeMirror,
+  favicons: Record<string, { flat: string; plated: string }>
 ) {
   let mirrored: ThemeMirror | null = firstVisit;
   try {
@@ -41,6 +42,14 @@ export function themePrepainter(
         ? mirrored.background
         : Boolean(backgrounds[themeId]);
     document.documentElement.setAttribute('data-background', background ? 'on' : 'off');
+
+    const favicon = favicons[themeId];
+    if (favicon) {
+      for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')) {
+        link.type = 'image/png';
+        link.setAttribute('href', skin === 'flat' ? favicon.flat : favicon.plated);
+      }
+    }
 
     for (const href of fontPreloads[skin] || []) {
       const link = document.createElement('link');

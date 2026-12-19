@@ -19,6 +19,7 @@ import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
 import { DEFAULT_THEME_BY_MODE, skinIdOf, THEME_IDS } from '@/theme.registry';
 import { darkColors, themeCssVariables } from '@/theme.tokens';
+import { faviconHrefsByTheme } from '@/utils/favicon';
 import { NEW_VISITOR_MIRROR, THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
 import { webDisplayFontCss, webDisplayFontPreloads } from '@/utils/webDisplayFont';
@@ -90,7 +91,7 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
   siteBackgroundDefaults()
 )}, ${JSON.stringify(webDisplayFontPreloads(process.env.EXPO_BASE_URL))}, ${JSON.stringify(
   NEW_VISITOR_MIRROR
-)});`;
+)}, ${JSON.stringify(faviconHrefsByTheme())});`;
 
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 const RETRO_SKIN_CSS = retroSkinCss();

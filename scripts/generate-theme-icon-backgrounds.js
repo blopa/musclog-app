@@ -17,6 +17,7 @@ const { renderPlatedIcon } = require('./theme-icon-plated');
 const SPLASH_LOADING_FILE_NAME = 'splash-loading.webp';
 const SPLASH_LOADING_SIZE = 512;
 const SPLASH_LOADING_QUALITY = 90;
+const FAVICON_SIZE = 96;
 
 const RECOLOR_STOPS = [
   { at: 0, token: 'brandBright' },
@@ -58,6 +59,34 @@ async function renderGooglePlayIcon() {
     height: 512,
     badge: null,
   });
+}
+
+/** A browser tab is tiny, so the launcher margin around the art is cut off. */
+function renderFavicon(sourcePath) {
+  return sharp(sourcePath)
+    .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 40 })
+    .resize(FAVICON_SIZE, FAVICON_SIZE, {
+      fit: 'contain',
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png()
+    .toBuffer();
+}
+
+async function generateFavicons({ themeIconDirectory, faviconDirectory, defaultFaviconPath }) {
+  await mkdir(faviconDirectory, { recursive: true });
+
+  for (const themeId of THEME_IDS) {
+    for (const plated of [false, true]) {
+      const fileName = themeIconFileName(themeId, { plated });
+      const favicon = await renderFavicon(path.join(themeIconDirectory, fileName));
+      await writeFile(path.join(faviconDirectory, fileName), favicon);
+
+      if (themeId === NEW_INSTALL_LOOK.themeId && plated === NEW_INSTALL_LOOK.isPlated) {
+        await writeFile(defaultFaviconPath, favicon);
+      }
+    }
+  }
 }
 
 function parseHexColor(hex) {
@@ -316,11 +345,17 @@ async function generateThemeIconBackgrounds(options = {}) {
 }
 
 if (require.main === module) {
+  const repositoryRoot = path.dirname(require.resolve('../theme.registry'));
   generateThemeIconBackgrounds()
     .then(async () => {
+      await generateFavicons({
+        themeIconDirectory: path.join(repositoryRoot, 'assets', 'theme-icons'),
+        faviconDirectory: path.join(repositoryRoot, 'public', 'images', 'favicons'),
+        defaultFaviconPath: path.join(repositoryRoot, 'assets', 'favicon.png'),
+      });
       const iconBuffer = await renderGooglePlayIcon();
       const iconPath = path.join(
-        path.dirname(require.resolve('../theme.registry')),
+        repositoryRoot,
         'android',
         'play',
         'metadata',
@@ -339,6 +374,7 @@ if (require.main === module) {
 
 module.exports = {
   BADGE_PLACEMENT,
+  generateFavicons,
   generateThemeIconBackgrounds,
   renderGooglePlayIcon,
   interpolateColor,

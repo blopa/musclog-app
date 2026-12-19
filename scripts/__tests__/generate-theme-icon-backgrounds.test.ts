@@ -17,12 +17,18 @@ const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) 
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const {
   BADGE_PLACEMENT,
+  generateFavicons,
   generateThemeIconBackgrounds,
   iosBackdropColors,
   recolorPixels,
   renderGooglePlayIcon,
 } = require('../generate-theme-icon-backgrounds') as {
   BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
+  generateFavicons: (options: {
+    defaultFaviconPath: string;
+    faviconDirectory: string;
+    themeIconDirectory: string;
+  }) => Promise<void>;
   generateThemeIconBackgrounds: (options: {
     badgePath?: string;
     glassEffectPath: string;
@@ -679,4 +685,44 @@ describe('generate-theme-icon-backgrounds', () => {
       expect(cy - radius).toBeGreaterThan(platedLetteringBottom(surface, textLift));
     }
   });
+
+  it('regenerates the favicons from the committed theme icons pixel for pixel', async () => {
+    const repositoryRoot = path.join(__dirname, '..', '..');
+    const committedDirectory = path.join(repositoryRoot, 'public', 'images', 'favicons');
+    const directory = await mkdtemp(path.join(tmpdir(), 'musclog-favicons-'));
+    const faviconDirectory = path.join(directory, 'favicons');
+    const defaultFaviconPath = path.join(directory, 'favicon.png');
+    const pixels = (file: string) => sharp(file).raw().toBuffer();
+
+    try {
+      await generateFavicons({
+        themeIconDirectory: path.join(repositoryRoot, 'assets', 'theme-icons'),
+        faviconDirectory,
+        defaultFaviconPath,
+      });
+
+      for (const themeId of THEME_IDS) {
+        for (const plated of [false, true]) {
+          const fileName = themeIconFileName(themeId, { plated });
+          expect(
+            (await pixels(path.join(faviconDirectory, fileName))).equals(
+              await pixels(path.join(committedDirectory, fileName))
+            )
+          ).toBe(true);
+        }
+      }
+
+      const generatedDefault = await pixels(defaultFaviconPath);
+      expect(
+        generatedDefault.equals(await pixels(path.join(repositoryRoot, 'assets', 'favicon.png')))
+      ).toBe(true);
+      expect(
+        generatedDefault.equals(
+          await pixels(path.join(committedDirectory, 'icon-bg-kinetic-scope-plated.png'))
+        )
+      ).toBe(true);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  }, 120_000);
 });
