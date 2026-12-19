@@ -114,7 +114,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
-- `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest. A hidden kept tab is wrapped in `ThemeFreeze` (`context/ThemeContext.tsx`), so a theme change does not re-render it; it takes the current theme in the render that focuses it. Shortly after Home mounts, `usePreloadTabs` mounts the bar's Food and Workouts tabs behind it, so the first tap on them is quick; a tab whose area has an app lock is left alone.
+- `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest. A hidden kept tab is wrapped in `ThemeFreeze` (`context/ThemeContext.tsx`), so a theme change does not re-render it; it takes the current theme in the render that focuses it. Shortly after Home mounts, `usePreloadTabs` mounts the tabs of the destinations in the bottom bar behind it (Coach is a modal, not a tab), so the first tap on them is quick; a tab whose area has an app lock is left alone, and a tab screen holds back anything that opens or syncs until it is focused.
 - `hooks/useNavigationItems.ts`: `isNavItemAvailable`.
 - `app/app/(tabs)/_layout.tsx`: the tab navigator (no native tab bar).
 

@@ -38,9 +38,17 @@ export function addPreloadedTab(
   return order.includes(name) || order.length >= max ? order : [...order, name];
 }
 
-const PRELOADABLE_TABS: Partial<Record<NavItemKey, { name: string; area: AppLockArea }>> = {
-  workouts: { name: 'workout/workouts', area: 'workout' },
-  food: { name: 'nutrition/food', area: 'nutrition' },
+const PRELOADABLE_TABS: Partial<
+  Record<NavItemKey, { name: string; areas: readonly AppLockArea[] }>
+> = {
+  workouts: { name: 'workout/workouts', areas: ['workout'] },
+  food: { name: 'nutrition/food', areas: ['nutrition'] },
+  profile: { name: 'profile', areas: [] },
+  progress: { name: 'progress', areas: ['progress'] },
+  cycle: { name: 'cycle', areas: ['cycle'] },
+  checkin: { name: 'weekly-review', areas: ['workout', 'nutrition'] },
+  notes: { name: 'notes', areas: [] },
+  settings: { name: 'settings', areas: [] },
 };
 
 export function tabsToPreload(
@@ -53,7 +61,7 @@ export function tabsToPreload(
 
   return slots.flatMap((slot) => {
     const tab = PRELOADABLE_TABS[slot];
-    return tab && !lockScopes.includes(tab.area) ? [tab.name] : [];
+    return tab && !tab.areas.some((area) => lockScopes.includes(area)) ? [tab.name] : [];
   });
 }
 

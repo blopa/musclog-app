@@ -1,3 +1,5 @@
+import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { NAV_ITEM_KEYS } from '@/constants/settings';
 import {
   addPreloadedTab,
   evictHiddenTabs,
@@ -85,17 +87,36 @@ describe('addPreloadedTab', () => {
 });
 
 describe('tabsToPreload', () => {
-  it('preloads Food and Workouts when they are in the bar, in bar order', () => {
+  it('preloads whatever tabs are in the bar, in bar order', () => {
     expect(tabsToPreload(['food', 'coach', 'workouts'], [])).toEqual([
       'nutrition/food',
       'workout/workouts',
     ]);
-    expect(tabsToPreload(['profile', 'coach', 'progress'], [])).toEqual([]);
+    expect(tabsToPreload(['profile', 'checkin', 'notes'], [])).toEqual([
+      'profile',
+      'weekly-review',
+      'notes',
+    ]);
+  });
+
+  it('knows the tab of every destination that has a route', () => {
+    for (const key of NAV_ITEM_KEYS) {
+      const { route } = NAV_DESTINATIONS[key];
+      const expected = route ? [String(route).replace('/app/', '')] : [];
+
+      expect(tabsToPreload([key], [])).toEqual(expected);
+    }
   });
 
   it('never preloads a locked area, whose lock screen would prompt while hidden', () => {
     expect(tabsToPreload(['food', 'workouts'], ['nutrition'])).toEqual(['workout/workouts']);
-    expect(tabsToPreload(['food', 'workouts'], ['app'])).toEqual([]);
-    expect(tabsToPreload(['food', 'workouts'], ['cycle', 'progress'])).toHaveLength(2);
+    expect(tabsToPreload(['checkin', 'cycle', 'progress'], ['nutrition'])).toEqual([
+      'cycle',
+      'progress',
+    ]);
+    expect(tabsToPreload(['checkin', 'cycle', 'progress'], ['workout', 'progress'])).toEqual([
+      'cycle',
+    ]);
+    expect(tabsToPreload(['food', 'profile', 'notes'], ['app'])).toEqual([]);
   });
 });

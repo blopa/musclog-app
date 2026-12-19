@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import {
   Activity,
   Bot,
@@ -46,6 +46,7 @@ import { UserService } from '@/database/services/UserService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useSettings } from '@/hooks/useSettings';
@@ -184,9 +185,17 @@ export default function ProfileScreen() {
     return items.filter((item) => !needsSetup || !item.needsProfile);
   }, [needsSetup]);
 
+  const isFocused = useIsFocused();
+  const [hasBeenFocused] = useKeyedState<boolean>(
+    (previous) => isFocused || (previous?.value ?? false),
+    [isFocused]
+  );
+
   useEffect(() => {
-    void syncInBackground();
-  }, [syncInBackground]);
+    if (hasBeenFocused) {
+      void syncInBackground();
+    }
+  }, [hasBeenFocused, syncInBackground]);
 
   const stats: {
     id: string;

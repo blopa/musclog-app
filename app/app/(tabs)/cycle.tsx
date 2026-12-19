@@ -42,7 +42,11 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
+import {
+  followTodayAfterRollover,
+  localCalendarDayDate,
+  localDayStartMs,
+} from '@/utils/calendarDate';
 import { type CycleReminderKind, isCycleReminderKind } from '@/utils/cycle/cycleReminders';
 import type { CycleContextDto, CyclePeriodDto } from '@/utils/cycle/types';
 
@@ -84,7 +88,20 @@ export default function CycleScreen() {
   } = useMenstrualCycle();
 
   const [tab, setTab] = useState<HistoryTab>('calendar');
-  const [selectedDate, setSelectedDate] = useState(() => localCalendarDayDate(new Date()));
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) => {
+      if (previous === undefined) {
+        return localCalendarDayDate(new Date());
+      }
+
+      const previousToday = previous.deps[0] as number;
+      return (
+        followTodayAfterRollover(localDayStartMs(previous.value), previousToday, today) ??
+        previous.value
+      );
+    },
+    [today]
+  );
   const reminderPanel: Panel | null =
     reminder && isCycleReminderKind(reminder) ? { kind: 'why', reminder } : null;
   const [panel, setPanelState] = useKeyedState<Panel | null>(
