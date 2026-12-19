@@ -6,6 +6,8 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { fitLineFontSize } from '@/utils/fitText';
 import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
 
 export type StatStripItem = {
@@ -38,36 +40,80 @@ type StatStripProps = {
 };
 
 const SIZE = {
-  md: { value: 'text-base', unit: 'text-[10px]', label: 'text-xs', cell: 'py-2.5' },
-  lg: { value: 'text-2xl', unit: 'text-sm', label: 'text-sm', cell: 'py-3' },
+  md: {
+    value: 'text-base',
+    valueSize: 16,
+    lineHeight: 24,
+    unitSize: 10,
+    unit: 'text-[10px]',
+    label: 'text-xs',
+    cell: 'py-2.5',
+  },
+  lg: {
+    value: 'text-2xl',
+    valueSize: 24,
+    lineHeight: 32,
+    unitSize: 14,
+    unit: 'text-sm',
+    label: 'text-sm',
+    cell: 'py-3',
+  },
 } as const;
 
-export function StatStrip({
-  boxed = false,
-  className,
-  items,
+function StatStripBody({
+  item,
   palette,
-  platedSkin,
-  size = 'md',
-}: StatStripProps) {
-  if (items.length === 0) {
-    return null;
-  }
-
+  plated = false,
+  size,
+  tone,
+}: {
+  item: StatStripItem;
+  palette: StatStripPalette;
+  plated?: boolean;
+  size: NonNullable<StatStripProps['size']>;
+  tone?: SkinTone;
+}) {
   const type = SIZE[size];
   const platedValueWeight = size === 'lg' ? 'font-bold' : 'font-semibold';
 
-  const renderBody = (item: StatStripItem, tone?: SkinTone) => (
-    <View className={`flex-1 items-center justify-center px-1 ${type.cell}`}>
-      <View className={platedSkin ? 'max-w-full flex-row items-baseline' : 'flex-row items-center'}>
+  const { width, fontScale, onLayout } = useMeasuredWidth();
+  const effectiveScale = Math.min(MAX_CHROME_FONT_SCALE, Math.max(1, fontScale));
+  const unitRoom = item.unit ? item.unit.length * type.unitSize * 0.65 * effectiveScale + 4 : 0;
+  const iconRoom = item.icon ? 20 : 0;
+  const valueSize = fitLineFontSize(
+    item.value,
+    width === null ? null : Math.max(1, width - unitRoom - iconRoom),
+    {
+      maxSize: type.valueSize,
+      minSize: type.valueSize * 0.75,
+      fontScale: effectiveScale,
+      glyphWidthRatio: 0.66,
+    }
+  );
+
+  // In a plated column this must contribute its intrinsic height, not a zero flex basis.
+  // The text may fit to the assigned width; it must never negotiate the row's height.
+  return (
+    <View
+      className={`${plated ? '' : 'flex-1'} items-center justify-center px-1 ${type.cell}`}
+      style={plated ? { flexBasis: 'auto', flexGrow: 1, flexShrink: 0 } : undefined}
+    >
+      <View
+        className={
+          plated ? 'flex-row items-baseline justify-center self-stretch' : 'flex-row items-center'
+        }
+        onLayout={plated ? onLayout : undefined}
+      >
         {item.icon ?? null}
         <Text
-          className={`tabular-nums ${type.value} ${platedSkin ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
+          className={`tabular-nums ${type.value} ${plated ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
-          adjustsFontSizeToFit={platedSkin ? true : undefined}
-          minimumFontScale={platedSkin ? 0.75 : undefined}
-          style={[{ color: tone?.ink ?? item.valueColor }, item.valueStyle]}
+          style={[
+            { color: tone?.ink ?? item.valueColor },
+            plated ? { fontSize: valueSize, lineHeight: type.lineHeight } : undefined,
+            item.valueStyle,
+          ]}
         >
           {item.value}
         </Text>
@@ -91,6 +137,19 @@ export function StatStrip({
       </Text>
     </View>
   );
+}
+
+export function StatStrip({
+  boxed = false,
+  className,
+  items,
+  palette,
+  platedSkin,
+  size = 'md',
+}: StatStripProps) {
+  if (items.length === 0) {
+    return null;
+  }
 
   const renderCell = (item: StatStripItem) => {
     const toneName = item.plateTone ?? 'dark';
@@ -104,7 +163,7 @@ export function StatStrip({
           className="min-w-0 flex-1"
           testID={`stat-readout-${item.key}`}
         >
-          {renderBody(item)}
+          <StatStripBody item={item} palette={palette} plated size={size} />
         </SkinReadout>
       );
     }
@@ -118,10 +177,16 @@ export function StatStrip({
         radius={4}
         testID={`stat-plate-${item.key}`}
       >
-        {renderBody(item, platedSkin.tones[toneName])}
+        <StatStripBody
+          item={item}
+          palette={palette}
+          plated
+          size={size}
+          tone={platedSkin.tones[toneName]}
+        />
       </SkinSurface>
     ) : (
-      renderBody(item)
+      <StatStripBody item={item} palette={palette} size={size} />
     );
 
     if (!item.onPress) {

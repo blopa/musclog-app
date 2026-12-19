@@ -279,6 +279,21 @@ web screenshot, jsdom test or web layout audit can see it. It is the same engine
 Retro plates below with another trigger, which `grownPlatesGuard.test.ts` (plates only) could not
 catch. `nativeLayoutGuard.test.ts` now scans every native screen for both shapes.
 
+## Plated energy tiles collapsed on Android startup (2026-12-19)
+
+The screenshots showed the two tiles below the calorie hero, not the hero itself. The Home footer
+is a sibling of the skeleton/fade and uses the same `StatStrip` as the hero's weekly macro page.
+When passive stats became inset readouts, their column kept a zero-basis `flex-1` body, and native
+`adjustsFontSizeToFit` was enabled for every Plated number. React Native's Android text measurer
+can use the temporary available **height** to shrink text, down to 4 dp. That text was also telling
+the row how tall it needed to be.
+
+The plated stat body keeps its intrinsic height; it sizes the value against an independently
+allocated width, with a readable floor and a constant line height. Mood captions use their row's
+width instead of native auto-fit, and shared stat tiles cannot drive their font size down to zero.
+`nativeLayoutGuard.test.ts` tracks native text fitting and inset cards; the component tests pin the
+stat line height through narrow and normal allocations.
+
 ## Retro stretched plates over the whole screen on Android (2026-12-12)
 
 The bottom bar's selected item, the camera's gallery and search buttons and chat bubbles each filled
