@@ -514,6 +514,11 @@ export function createRecognitionController() {
   };
 }
 
+// expo-speech-recognition rejects with `error_<SpeechRecognizer code>` when Android's recognizer refuses.
+function isRecognizerRefusal(error: unknown): boolean {
+  return /^error_\d+$/.test((error as { code?: string } | null)?.code ?? '');
+}
+
 export async function triggerLanguageDownload(
   locale: string,
   errorMessage: string
@@ -524,6 +529,7 @@ export async function triggerLanguageDownload(
   } catch (error) {
     handleError(error, 'voiceInput.downloadLanguage', {
       snackbarMessage: errorMessage,
+      sendToSentry: !isRecognizerRefusal(error),
     });
     return null;
   }

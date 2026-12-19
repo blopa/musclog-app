@@ -2836,3 +2836,7 @@ vision-camera 4.7.3 resolves the camera's native view by tag in `CameraViewModul
 **Fix:** only the deepest host is snapshotted (`hostOnScreen`, `utils/themeTransition.ts`): each host reads its depth from a context (`ThemeTransitionHost.tsx`), so the open modal wins over the root whatever order their effects ran in, and the newest wins a tie. Revealing still goes to every host. A new surface that paints its own window still mounts a `ThemeTransitionHost`; it must not be snapshotted while something presented covers it.
 
 **Guard:** `utils/__tests__/themeTransition.test.ts` (deepest host only, newest on a tie) and `components/theme/__tests__/ThemeTransitionHost.dom.test.tsx` (the real host: a modal mounted together with, or after, the screen is the only thing screenshotted, and the screen again once it closes).
+
+## A refused speech language download was reported as a crash-level error (2.21.6)
+
+**Symptom:** Sentry WORKOUT-MM, `Failed to download offline model download with error: 5`, 42 events. **Cause:** Android's on-device recognizer refused `triggerModelDownload` (5 is `SpeechRecognizer.ERROR_CLIENT`; why that phone's recognizer refused is not known). The person already sees "could not be downloaded", and the app cannot change the answer. **Fix:** `triggerLanguageDownload` (`services/voiceRecognition.ts`) keeps the snackbar and does not send `error_<code>` rejections to Sentry; any other failure is still reported. Pinned by `hooks/__tests__/useHoldToTranscribe.test.ts`.

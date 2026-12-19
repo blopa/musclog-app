@@ -863,6 +863,19 @@ describe('useHoldToTranscribe', () => {
       expect(result.current.outcome).toBeNull();
       expect(handleErrorMock).toHaveBeenCalledWith(failure, 'voiceInput.downloadLanguage', {
         snackbarMessage: 'voiceInput.downloadFailed',
+        sendToSentry: true,
+      });
+    });
+
+    it('tells the person about a recognizer refusal without reporting it', async () => {
+      const { result } = renderHook(() => useHoldToTranscribe());
+      const refusal = Object.assign(new Error('refused'), { code: 'error_5' });
+      speech.androidTriggerOfflineModelDownload.mockRejectedValueOnce(refusal);
+      await act(async () => result.current.downloadLanguage());
+
+      expect(handleErrorMock).toHaveBeenCalledWith(refusal, 'voiceInput.downloadLanguage', {
+        snackbarMessage: 'voiceInput.downloadFailed',
+        sendToSentry: false,
       });
     });
   });
