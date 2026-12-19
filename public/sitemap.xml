@@ -6192,6 +6192,9 @@
     <loc>https://musclog.app/en/blog/page/8</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/page/9</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/engineering</loc>
   </url>
   <url>
@@ -6409,6 +6412,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/habits</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/haptics</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/heatmap</loc>
@@ -6966,6 +6972,9 @@
     <loc>https://musclog.app/en/blog/2026/12/musclog-now-asks-what-you-want-to-track</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/musclog-now-buzzes-when-you-log-a-set-and-ripples-when-you-tap-on-android</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/my-app-said-saved-successfully-after-every-tap-so-i-took-the-snackbars-out</loc>
   </url>
   <url>
@@ -6979,6 +6988,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/why-i-made-scope-the-default-and-gave-musclog-a-new-theme-picker</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/write-a-note-on-a-single-set-in-the-middle-of-your-workout</loc>
