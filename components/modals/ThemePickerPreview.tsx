@@ -31,7 +31,7 @@ function SampleHome() {
       <GenericCard variant="raised">
         <View className="gap-2 p-3">
           <View className="flex-row flex-wrap items-baseline justify-between gap-x-3">
-            <Text className="text-sm font-bold text-text-primary">
+            <Text className="text-sm font-semibold text-text-primary">
               {t('settings.theme.picker.sampleNutrition')}
             </Text>
             <Text className="text-xs text-text-secondary">

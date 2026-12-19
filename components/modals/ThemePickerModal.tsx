@@ -5,6 +5,7 @@ import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -141,7 +142,7 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
     >
       <View className="w-full gap-3 self-center px-4 pt-4" style={{ maxWidth: 520 }}>
         <View className="flex-row flex-wrap items-center justify-between gap-2">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <Text className="text-xs font-semibold text-text-secondary">
             {t('settings.theme.picker.demoLabel')}
           </Text>
           <Text className="text-xs text-text-secondary">{page}</Text>
@@ -226,7 +227,7 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
               const { palette } = THEME_DEFINITIONS[resolveThemeId(option, systemScheme)];
               const selected = draft.preference === option;
               return (
-                <Pressable
+                <SkinPressable
                   key={option}
                   accessibilityRole="button"
                   accessibilityState={{ selected, disabled: applying }}
@@ -253,7 +254,7 @@ export function ThemePickerModal({ initial, onApply, onClose }: ThemePickerModal
                   <Text className="min-w-0 flex-1 text-sm text-text-primary">
                     {t(`settings.theme.options.${option}.label`)}
                   </Text>
-                </Pressable>
+                </SkinPressable>
               );
             })}
           </View>
