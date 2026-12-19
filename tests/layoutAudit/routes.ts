@@ -239,6 +239,7 @@ export const UNAUDITED_ROUTES: UnauditedRoute[] = [
 export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open AI Behavior Modal',
   'Open Cycle Settings Modal',
+  'Open Theme Picker',
   'Date (default)',
   'Time (default)',
   'Date (compact)',
@@ -326,6 +327,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/AiContextSheet.tsx': { fixture: 'Open AI Label Context Modal' },
   'components/modals/AISettingsModal.tsx': { fixture: 'Open AI Settings Modal' },
   'components/modals/AIBehaviorSettingsModal.tsx': { fixture: 'Open AI Behavior Modal' },
+  'components/modals/ThemePickerModal.tsx': { fixture: 'Open Theme Picker' },
   'components/modals/ThirdPartyNoticesModal.tsx': { fixture: 'Open Third Party Notices Modal' },
   'components/modals/AiProviderConsentModal.tsx': {
     unaudited:
