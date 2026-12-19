@@ -16,6 +16,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { resolveTheme, type Theme } from '@/theme';
 import { defaultBackgroundFor, defaultPlatedFor, skinIdOf } from '@/theme.registry';
 import { themeCssVariables, themeNativeCssVariables } from '@/theme.tokens';
+import { faviconHref, showFavicon } from '@/utils/favicon';
 import type { SkinId } from '@/utils/skin';
 import {
   getServerThemeMirror,
@@ -169,6 +170,14 @@ export function ThemeProvider({
     document.documentElement.setAttribute('data-skin', skinId);
     document.documentElement.setAttribute('data-background', hasBackground ? 'on' : 'off');
   }, [hasBackground, hydrated, skinId, themeId]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !hydrated || (isLoading && !storedMirror)) {
+      return;
+    }
+
+    showFavicon(faviconHref(themeId, isPlated));
+  }, [hydrated, isLoading, isPlated, storedMirror, themeId]);
 
   return (
     <ThemeContext.Provider value={value}>

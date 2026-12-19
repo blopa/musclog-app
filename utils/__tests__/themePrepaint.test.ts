@@ -10,6 +10,7 @@ import {
   type ThemeMirror,
 } from '@/utils/themeMirror';
 import { siteBackgroundDefaults } from '@/components/website/siteBackground';
+import { faviconHrefsByTheme } from '@/utils/favicon';
 import { themePrepainter } from '@/utils/themePrepaint';
 
 const fallbacks = {
@@ -32,7 +33,8 @@ function prepaint() {
     skins,
     backgrounds,
     fontPreloads,
-    NEW_VISITOR_MIRROR
+    NEW_VISITOR_MIRROR,
+    faviconHrefsByTheme('')
   );
 }
 
@@ -59,6 +61,7 @@ describe('themePrepainter', () => {
     document.documentElement.removeAttribute('data-skin');
     document.documentElement.removeAttribute('data-background');
     document.head.querySelectorAll('link[rel="preload"]').forEach((link) => link.remove());
+    document.head.querySelectorAll('link[rel="icon"]').forEach((link) => link.remove());
     prefersLight = false;
     window.matchMedia = ((query: string) => ({
       matches: query === '(prefers-color-scheme: light)' && prefersLight,
@@ -165,6 +168,35 @@ describe('themePrepainter', () => {
     expect(painted().themeId).toBe('kinetic-scope');
   });
 
+  it('points the icon link at the plated scope icon on a first visit', () => {
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.setAttribute('href', '/favicon.ico');
+    document.head.appendChild(icon);
+
+    prepaint();
+
+    expect(icon.getAttribute('href')).toBe('/images/favicons/icon-bg-kinetic-scope-plated.png');
+    expect(icon.type).toBe('image/png');
+  });
+
+  it('points the icon link at the flat icon for a stored flat theme', () => {
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.setAttribute('href', '/favicon.ico');
+    document.head.appendChild(icon);
+    storeMirror({
+      preference: 'kinetic-depth',
+      themeId: 'kinetic-depth',
+      variables: themeCssVariables['kinetic-depth'] as Record<string, string>,
+    });
+
+    prepaint();
+
+    expect(paintedSkin()).toBe('flat');
+    expect(icon.getAttribute('href')).toBe(faviconHrefsByTheme('')['kinetic-depth'].flat);
+  });
+
   it('survives being serialized into a script, as app/+html.tsx inlines it', () => {
     storeMirror({
       preference: 'kinetic-shock',
@@ -175,7 +207,7 @@ describe('themePrepainter', () => {
     new Function(
       `(${themePrepainter.toString()})(${JSON.stringify(THEME_MIRROR_STORAGE_KEY)}, ${JSON.stringify(
         fallbacks
-      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)}, ${JSON.stringify(backgrounds)}, ${JSON.stringify(fontPreloads)}, ${JSON.stringify(NEW_VISITOR_MIRROR)});`
+      )}, ${JSON.stringify(fallbackIds)}, ${JSON.stringify(skins)}, ${JSON.stringify(backgrounds)}, ${JSON.stringify(fontPreloads)}, ${JSON.stringify(NEW_VISITOR_MIRROR)}, ${JSON.stringify(faviconHrefsByTheme(''))});`
     )();
 
     expect(painted().themeId).toBe('kinetic-shock');

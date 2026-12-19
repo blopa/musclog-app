@@ -46,6 +46,8 @@ sources:
   - components/theme/ThemeTransitionHost.web.tsx
   - utils/installReferrerTheme.ts
   - public/get.html
+  - utils/favicon.ts
+  - public/images/favicons/*.png
 tests:
   - components/modals/__tests__/ThemePickerModal.dom.test.tsx
   - database/services/__tests__/SettingsService.test.ts
@@ -68,6 +70,7 @@ tests:
   - utils/__tests__/installReferrerTheme.test.ts
   - database/seeders/__tests__/prodInstallTheme.test.ts
   - components/website/__tests__/playSplitPage.test.ts
+  - utils/__tests__/favicon.test.ts
 settings: [theme, theme_plated, theme_background, show_loggy, animated_loggy, haptic_feedback, language, unit_system]
 related: [settings, navigation, onboarding, website, whats-new]
 runtime: [android, web]
@@ -100,6 +103,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Haptic feedback (`haptic_feedback`, on by default): one switch in the "Haptics" section under the Loggy section. It silences the app's touch haptics: a set logged, re-opened or skipped, saves and copies, a value stepped or a choice picked (stepper, segmented control, selection chip, tick box), the plated switch, long presses, a destructive confirmation or an undoable delete, an error snackbar, finishing a workout (a stronger pattern for a personal record), a scanned barcode and the voice hold. It does not silence the rest timer, which keeps its own "Haptic countdown" and firmness in Workout settings. Web never vibrates. On Android the cues use the platform's haptic constants, so the phone's touch-feedback setting applies too.
 - Press ripple (Android only, no setting): a pressed icon button, chip, list row, note card, date selector, settings row or button shows the system touch ripple on top of its usual pressed fade; iOS and web are unchanged. Plated themes (Retro) draw their own press travel instead, except that the settings row keeps the ripple it already had. `SkinPressable` cards that do not clip their corners get none.
 - Launcher icon: follows both the chosen theme and the Plated style toggle when changed (native only) — glossy when flat (including Retro Dark/Light with Plated style off), a clean theme-palette plated slab without Memphis doodles when plated on the other seven themes, and the Memphis retro icon when plated on Retro Dark/Light. On Android, the Plated icon uses a transparent background layer; the launcher decides how transparent areas appear. iOS icons retain an opaque background.
+- Browser tab icon (web only, website and web app): follows the theme shown, and the Plated style toggle, as soon as either changes; a reload draws the right one before the page paints. It starts as Scope with Plated style, the new-install look. System shows the icon of the theme it resolves to.
 - Install theme (Android): a first install through the Play listing experiment's Retro link opens in Retro Light or Retro Dark to match the device's light or dark setting (defaulting to Retro Dark if unknown), from the first screen of onboarding. The experiment is off until launched (`docs/GOOGLE_PLAY.md`).
 - Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
 - Units: Imperial or Metric, under "Profile and units". The stored data stays metric.
@@ -150,6 +154,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`, `defaultPlatedFor`, `defaultBackgroundFor`, `skinIdOf`).
 - Theme resolution and provider: `theme.ts` (`resolveTheme`), `context/ThemeContext.tsx`.
 - Skin (shape, outlines, plates, decoration): `theme.skin.js`, `utils/skin.ts`, `components/skin/`; `useTheme().skin` resolves to `memphis` (`skinPalette: "memphis"`) or `plated` (`skinPalette: "theme"`) when plated is active, and `flat` when off, and the website draws its own version of it from a stylesheet (see [website](website.md)).
+- Browser tab icon: `utils/favicon.ts`, set before paint by `utils/themePrepaint.ts` and on change by `context/ThemeContext.tsx`; the images come from `npm run generate-theme-icon-backgrounds`.
 - Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
 - First paint on web and native mirror: `utils/themeMirror.ts`, `utils/themePrepaint.ts`, `utils/settingsMirror.ts`.
 
@@ -162,7 +167,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 - Intended: on Android the icon switch waits until the app is backgrounded, because launchers close the task otherwise (`services/themeAppIcon.ts`).
 - Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
 - Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
-- Observed: web has no launcher icon, so a theme change there only recolours the page.
+- Observed: web has no launcher icon, so a theme change there recolours the page and swaps the tab icon.
 - Observed: the crossfade needs a device run to see. Natively it takes a Skia snapshot (`makeImageFromView`) of the deepest `ThemeTransitionHost` only, the open full-screen modal or else the root screen (a screen under a full-screen modal is out of the window, and snapshotting it crashed iOS); a transparent modal is not wrapped, so nothing is drawn over it. Web uses a CSS class on `<html>` instead (`utils/themeTransition.web.ts`).
 - Intended: the Android ripple comes only from `usePressRipple` (`docs/DESIGN.md` → Press feedback on Android); its 130 ms press delay holds back the pressed fade too, and a rounded control must carry `overflow-hidden` or the ripple is square (`components/__tests__/pressRippleCoverage.test.ts` pins both lists).
 
