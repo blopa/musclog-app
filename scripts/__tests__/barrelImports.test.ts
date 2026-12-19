@@ -1,12 +1,13 @@
 import { transformSync } from '@babel/core';
 import type { ImportDeclaration } from '@babel/types';
+import { isBarrelRewriteCaller } from '../../babel.config';
 
 function importsFor(source: string) {
   const result = transformSync(source, {
     configFile: false,
     babelrc: false,
     parserOpts: { plugins: ['typescript'] },
-    plugins: [require.resolve('../webDevImports')],
+    plugins: [require.resolve('../barrelImports')],
     ast: true,
   });
 
@@ -21,7 +22,7 @@ function importsFor(source: string) {
     }));
 }
 
-describe('web development import rewrites', () => {
+describe('barrel import rewrites', () => {
   it('resolves Lucide aliases to default exports and keeps local names', () => {
     const imports = importsFor(
       "import { LucideScale as ScaleIcon, ArrowDownToLine as Download } from 'lucide-react-native';"
@@ -68,5 +69,33 @@ describe('web development import rewrites', () => {
       },
       { source: 'date-fns/addDays', specifiers: [{ imported: { name: 'addDays' } }] },
     ]);
+  });
+});
+
+describe('barrel rewrite caller rule', () => {
+  it.each([
+    ['metro android dev', { name: 'metro', platform: 'android', isDev: true }, true],
+    ['metro android release', { name: 'metro', platform: 'android', isDev: false }, true],
+    ['metro ios release', { name: 'metro', platform: 'ios', isDev: false }, true],
+    [
+      'metro ios node_modules',
+      { name: 'metro', platform: 'ios', isDev: false, isNodeModule: true },
+      true,
+    ],
+    ['metro web dev', { name: 'metro', platform: 'web', isDev: true, isNodeModule: false }, true],
+    [
+      'metro web release',
+      { name: 'metro', platform: 'web', isDev: false, isNodeModule: false },
+      false,
+    ],
+    [
+      'metro web dev node_modules',
+      { name: 'metro', platform: 'web', isDev: true, isNodeModule: true },
+      false,
+    ],
+    ['babel-jest', { name: 'babel-jest' }, false],
+    ['no caller', undefined, false],
+  ])('%s', (_label, caller, expected) => {
+    expect(isBarrelRewriteCaller(caller)).toBe(expected);
   });
 });

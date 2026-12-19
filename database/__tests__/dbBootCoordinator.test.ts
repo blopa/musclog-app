@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { runDatabaseBootSequence } from '@/database/dbBootCoordinator';
+import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
 import { DuplicateFoodMerge } from '@/database/services/DuplicateFoodMerge';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
@@ -58,7 +59,7 @@ jest.mock('@/database/services/SettingsService', () => ({
   },
 }));
 jest.mock('@/database/services/AppExerciseCatalogueService', () => ({
-  AppExerciseCatalogueService: { sync: noop() },
+  AppExerciseCatalogueService: { sync: noop(), syncIfStale: noop() },
 }));
 jest.mock('@/database/services/LegacyExerciseCatalogueMigration', () => ({
   LegacyExerciseCatalogueMigration: { run: noop() },
@@ -114,6 +115,20 @@ const bootTwice = async () => {
   await runDatabaseBootSequence(() => false);
   await runDatabaseBootSequence(() => false);
 };
+
+describe('exercise catalogue boot sync', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('checks the catalogue through syncIfStale on boot and never calls the unconditional sync', async () => {
+    await runDatabaseBootSequence(() => false);
+
+    expect(AppExerciseCatalogueService.syncIfStale).toHaveBeenCalledTimes(1);
+    expect(AppExerciseCatalogueService.sync).not.toHaveBeenCalled();
+  });
+});
 
 describe('negative-fiber boot repairs', () => {
   beforeEach(async () => {

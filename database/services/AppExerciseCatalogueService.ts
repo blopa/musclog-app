@@ -2,6 +2,10 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { type ExerciseCatalogueEntry, getExerciseCatalogue } from '@/data/exerciseCatalogue';
 import { database } from '@/database/database-instance';
+import {
+  isExerciseCatalogueSynced,
+  recordExerciseCatalogueSync,
+} from '@/database/exerciseCatalogueSyncState';
 import { computeExerciseSearchText } from '@/database/exerciseSearchText';
 import Exercise, {
   type EquipmentType,
@@ -180,6 +184,12 @@ async function activeMuscleIdsByName(): Promise<Map<string, string>> {
 }
 
 export class AppExerciseCatalogueService {
+  static async syncIfStale(): Promise<void> {
+    if (__DEV__ || !(await isExerciseCatalogueSynced())) {
+      await this.sync();
+    }
+  }
+
   static async sync(
     seededMuscleNameToId?: Map<string, string>
   ): Promise<AppExerciseCatalogueSyncReport> {
@@ -306,6 +316,8 @@ export class AppExerciseCatalogueService {
         await database.batch(...batch);
       }
     });
+
+    await recordExerciseCatalogueSync();
 
     if (report.conflicts.length > 0) {
       throw new Error(`Exercise catalogue conflicts: ${report.conflicts.join('; ')}`);

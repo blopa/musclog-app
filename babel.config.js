@@ -1,19 +1,20 @@
+function isBarrelRewriteCaller(caller) {
+  return (
+    caller?.name === 'metro' &&
+    (caller.platform !== 'web' || (caller.isDev === true && !caller.isNodeModule))
+  );
+}
+
 module.exports = function (api) {
   const jest = api.caller((caller) => caller?.name === 'babel-jest');
-  const webDev = api.caller(
-    (caller) =>
-      caller?.name === 'metro' &&
-      caller.platform === 'web' &&
-      caller.isDev === true &&
-      !caller.isNodeModule
-  );
+  const rewriteBarrelImports = api.caller(isBarrelRewriteCaller);
 
   return {
     presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
     plugins: [
       // Keep import() inside Jest's CommonJS module registry so provider mocks still work.
       ...(jest ? ['@babel/plugin-transform-dynamic-import'] : []),
-      ...(webDev ? [require.resolve('./scripts/webDevImports')] : []),
+      ...(rewriteBarrelImports ? [require.resolve('./scripts/barrelImports')] : []),
       ['@babel/plugin-transform-runtime', { helpers: false }],
       'react-native-reanimated/plugin',
     ],
@@ -40,3 +41,5 @@ module.exports = function (api) {
     ],
   };
 };
+
+module.exports.isBarrelRewriteCaller = isBarrelRewriteCaller;

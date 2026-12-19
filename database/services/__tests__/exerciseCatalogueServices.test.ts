@@ -2,6 +2,26 @@ import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCata
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
 import { createPreExerciseCatalogueBackup } from '@/database/preMigrationBackup';
 import { purgeRetiredExerciseImageCache } from '@/utils/exerciseImageCache';
+import { isExerciseCatalogueSynced } from '@/database/exerciseCatalogueSyncState';
+
+const mockBuild = { appVersion: '2.0.0', versionCode: 10 };
+
+jest.mock('@/utils/appVersion', () => ({
+  getAppVersion: () => mockBuild.appVersion,
+}));
+
+jest.mock('@/app.json', () => ({
+  __esModule: true,
+  default: {
+    expo: {
+      android: {
+        get versionCode() {
+          return mockBuild.versionCode;
+        },
+      },
+    },
+  },
+}));
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -90,6 +110,7 @@ jest.mock('@nozbe/watermelondb', () => ({
     where: jest.fn((field: string, condition: unknown) => ({ condition, field })),
     eq: jest.fn((value: unknown) => value),
     oneOf: jest.fn((values: unknown[]) => ({ oneOf: values })),
+    notLike: jest.fn((pattern: string) => ({ notLike: pattern })),
   },
 }));
 
@@ -130,6 +151,7 @@ jest.mock('../../database-instance', () => {
   const preparedExercises: any[] = [];
   const batched: any[][] = [];
   let writeChain: Promise<unknown> = Promise.resolve();
+  const storage = new Map<string, unknown>();
 
   const decorate = (row: any, table?: string) => {
     if (table) row.__table = table;
@@ -146,20 +168,29 @@ jest.mock('../../database-instance', () => {
   };
 
   const collection = (table: string) => ({
-    query: jest.fn((...clauses: { condition: any; field: string }[]) => ({
-      fetch: jest.fn(async () => {
+    query: jest.fn((...clauses: { condition: any; field: string }[]) => {
+      const fetch = async () => {
         let rows = [...(tables[table] ?? [])];
         for (const clause of clauses.filter(Boolean)) {
           const property = clause.field.replace(/_([a-z])/g, (_match, letter) =>
             letter.toUpperCase()
           );
-          rows = clause.condition?.oneOf
-            ? rows.filter((row) => clause.condition.oneOf.includes(row[property]))
-            : rows.filter((row) => row[property] === clause.condition);
+          if (clause.condition?.oneOf) {
+            rows = rows.filter((row) => clause.condition.oneOf.includes(row[property]));
+          } else if (typeof clause.condition?.notLike === 'string') {
+            const prefix = clause.condition.notLike.replace(/%$/, '');
+            rows = rows.filter((row) => !String(row[property] ?? '').startsWith(prefix));
+          } else {
+            rows = rows.filter((row) => row[property] === clause.condition);
+          }
         }
         return rows;
-      }),
-    })),
+      };
+      return {
+        fetch: jest.fn(fetch),
+        fetchCount: jest.fn(async () => (await fetch()).length),
+      };
+    }),
     prepareCreate: jest.fn((callback: (record: any) => void) => {
       const record = decorate({ _raw: {}, __operation: 'create' }, table);
       callback(record);
@@ -170,6 +201,15 @@ jest.mock('../../database-instance', () => {
   });
 
   const database = {
+    localStorage: {
+      get: jest.fn(async (key: string) => storage.get(key)),
+      remove: jest.fn(async (key: string) => {
+        storage.delete(key);
+      }),
+      set: jest.fn(async (key: string, value: unknown) => {
+        storage.set(key, value);
+      }),
+    },
     get: jest.fn((table: string) => collection(table)),
     write: jest.fn((callback: () => Promise<unknown>) => {
       const run = writeChain.then(callback);
@@ -201,6 +241,7 @@ jest.mock('../../database-instance', () => {
       preparedExercises.length = 0;
       batched.length = 0;
       writeChain = Promise.resolve();
+      storage.clear();
       jest.clearAllMocks();
     },
     setTables: (next: Record<string, any[]>) => {
@@ -560,5 +601,108 @@ describe('LegacyExerciseCatalogueMigration', () => {
     expect(mockDb.getTable('workout_template_exercises')[0].exerciseId).toBe('1');
     expect(database.write).not.toHaveBeenCalled();
     expect(purgeRetiredExerciseImageCache).not.toHaveBeenCalled();
+  });
+});
+
+describe('AppExerciseCatalogueService build sync', () => {
+  const globalScope = globalThis as unknown as { __DEV__?: boolean };
+  const originalDev = globalScope.__DEV__;
+  const writes = () => database.write.mock.calls.length;
+
+  beforeEach(() => {
+    mockDb.reset();
+    Object.assign(mockBuild, { appVersion: '2.0.0', versionCode: 10 });
+    globalScope.__DEV__ = false;
+  });
+
+  afterEach(() => {
+    globalScope.__DEV__ = originalDev;
+  });
+
+  it('syncs when no build is recorded yet', async () => {
+    await AppExerciseCatalogueService.syncIfStale();
+
+    expect(writes()).toBe(1);
+    expect(await isExerciseCatalogueSynced()).toBe(true);
+  });
+
+  it('skips the sync on later launches of the same build', async () => {
+    await AppExerciseCatalogueService.syncIfStale();
+    await AppExerciseCatalogueService.syncIfStale();
+
+    expect(writes()).toBe(1);
+  });
+
+  it.each([
+    ['app version', { appVersion: '2.0.1' }],
+    ['build number', { versionCode: 11 }],
+  ])('syncs again when the %s changes', async (_label, change) => {
+    await AppExerciseCatalogueService.syncIfStale();
+    Object.assign(mockBuild, change);
+    await AppExerciseCatalogueService.syncIfStale();
+
+    expect(writes()).toBe(2);
+  });
+
+  it('always syncs in development builds', async () => {
+    globalScope.__DEV__ = true;
+    await AppExerciseCatalogueService.syncIfStale();
+    await AppExerciseCatalogueService.syncIfStale();
+
+    expect(writes()).toBe(2);
+  });
+
+  it('records the build after a conflicting sync, so the next launch does not retry it', async () => {
+    const occupied: any = catalogueExercise('Squat', 'Squat', 2, {
+      loadMultiplier: 1.4,
+      muscleGroup: 'legs',
+    });
+    occupied.deletedAt = 123;
+    mockDb.setTables({ exercises: [occupied] });
+
+    await expect(AppExerciseCatalogueService.sync()).rejects.toThrow('occupied');
+    expect(await isExerciseCatalogueSynced()).toBe(true);
+
+    const before = writes();
+    await expect(AppExerciseCatalogueService.syncIfStale()).resolves.toBeUndefined();
+    expect(writes()).toBe(before);
+  });
+
+  it('records nothing when the write is rejected', async () => {
+    database.write.mockImplementationOnce(async () => {
+      throw new Error('write failed');
+    });
+
+    await expect(AppExerciseCatalogueService.sync()).rejects.toThrow('write failed');
+    expect(await isExerciseCatalogueSynced()).toBe(false);
+  });
+});
+
+describe('LegacyExerciseCatalogueMigration preflight', () => {
+  beforeEach(() => mockDb.reset());
+
+  it('returns null without a backup when only app rows and user rows exist', async () => {
+    mockDb.setTables({
+      exercise_muscles: currentCatalogueLinks(),
+      exercises: [
+        ...currentCatalogue(),
+        { ...catalogueExercise('Custom', 'My Lift', 9), id: 'user-1', source: 'user' },
+      ],
+    });
+
+    await expect(LegacyExerciseCatalogueMigration.run()).resolves.toBeNull();
+    expect(createPreExerciseCatalogueBackup).not.toHaveBeenCalled();
+    expect(database.write).not.toHaveBeenCalled();
+  });
+
+  it('returns null without a backup when the catalogue holds only current app rows', async () => {
+    mockDb.setTables({
+      exercise_muscles: currentCatalogueLinks(),
+      exercises: currentCatalogue(),
+    });
+
+    await expect(LegacyExerciseCatalogueMigration.run()).resolves.toBeNull();
+    expect(createPreExerciseCatalogueBackup).not.toHaveBeenCalled();
+    expect(database.write).not.toHaveBeenCalled();
   });
 });

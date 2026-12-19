@@ -25,12 +25,6 @@ function dirToLanguageTag(dir) {
   return `${lang}-${region.toUpperCase()}`;
 }
 
-// en-us → enUs (JS variable prefix for JSON imports)
-function dirToVarPrefix(dir) {
-  const [lang, region] = dir.split('-');
-  return lang + region.charAt(0).toUpperCase() + region.slice(1);
-}
-
 // date-fns locale key (e.g. "ru", "en-US", "pt-BR") → JS export name (ru, enUS, ptBR)
 function dateFnsLocaleKeyToVarName(localeKey) {
   const parts = localeKey.split('-');
@@ -45,14 +39,6 @@ function dateFnsLocaleKeyToVarName(localeKey) {
       .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
       .join('')
   );
-}
-
-// access_token → AccessToken, addMeal → AddMeal, food_food_portions → FoodFoodPortions
-function fileNameToSuffix(baseName) {
-  return baseName
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
 }
 
 function defaultUntranslatedLabel(dir) {
@@ -170,6 +156,10 @@ function getDateFnsLocales(callback) {
   });
 }
 
+function lazyJson(specifier) {
+  return `() => require('${specifier}') as typeof import('${specifier}')`;
+}
+
 // Expansion factors relative to English, sourced from IBM Globalization Design Guide.
 // Keys are BCP 47 base language codes. English (en) is the baseline at 1.0.
 const IBM_EXPANSION_TABLE = {
@@ -256,7 +246,6 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
 
     // Build the output sections
     const constantName = (lang) => dirToConstantName(lang.dir);
-    const varPrefix = (lang) => dirToVarPrefix(lang.dir);
 
     // date-fns imports (one per language that has a matching locale)
     const dateFnsImports = languages
@@ -266,85 +255,29 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
         return `import { ${dfVar} as locale${dfVar.charAt(0).toUpperCase() + dfVar.slice(1)} } from 'date-fns/locale/${l.dateFnsLocaleName}';`;
       });
 
-    // JSON import blocks per language
-    const jsonImportBlocks = languages.map((lang) => {
-      const prefix = varPrefix(lang);
-      const lines = lang.files.map((file) => {
-        const baseName = path.basename(file, '.json');
-        const suffix = fileNameToSuffix(baseName);
-        return `import ${prefix}${suffix} from './locales/${lang.dir}/${file}';`;
-      });
-
-      const prefix_blank = languages.indexOf(lang) > 0 ? '\n' : '';
-      return `${prefix_blank}// ${lang.dir}\n${lines.join('\n')}`;
-    });
-
-    // Exercise imports
-    const exerciseImports = exerciseFiles.map((file) => {
-      const baseName = path.basename(file, '.json');
-      // Convert exercisesEnUS -> exercisesEnUs (matching the pattern from dirToVarPrefix)
-      const varName = baseName.replace(
-        /exercises([A-Z][a-z]+)([A-Z][A-Za-z]*)/,
-        (match, lang, region) => {
-          return `exercises${lang}${region.charAt(0).toUpperCase() + region.slice(1).toLowerCase()}`;
-        }
-      );
-      return `import ${varName} from '../data/${file}';`;
-    });
-
-    // Exercise exports - create a single object with language keys
-    const exerciseExports = [`export const EXERCISES_JSON = {`];
-
+    const exerciseExports = ['export const EXERCISES_JSON = lazyRecord({'];
     exerciseFiles.forEach((file) => {
-      const baseName = path.basename(file, '.json');
-      // Convert exercisesEnUS -> EN_US to match language constants
-      const langKey = baseName
-        .replace('exercises', '')
-        .replace(/([A-Z][a-z]+)([A-Z][A-Za-z]*)/, (match, lang, region) => {
-          return `${lang.toUpperCase()}_${region.toUpperCase()}`;
-        });
-      // Convert exercisesEnUS -> exercisesEnUs for the variable name
-      const varName = baseName.replace(
-        /exercises([A-Z][a-z]+)([A-Z][A-Za-z]*)/,
-        (match, lang, region) => {
-          return `exercises${lang}${region.charAt(0).toUpperCase() + region.slice(1).toLowerCase()}`;
-        }
-      );
-      exerciseExports.push(`  [${langKey}]: ${varName},`);
+      const { constantName: languageConstant } = localizedDataFileNames(file, 'exercises');
+      exerciseExports.push(`  [${languageConstant}]: ${lazyJson(`../data/${file}`)},`);
     });
+    exerciseExports.push('});');
 
-    exerciseExports.push('};');
-
-    const workoutTemplateImports = workoutTemplateFiles.map((file) => {
-      const { variableName } = localizedDataFileNames(file, 'workoutTemplates');
-      return `import ${variableName} from '../data/${file}';`;
-    });
-
-    const workoutTemplateExports = ['export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = {'];
+    const workoutTemplateExports = [
+      'export const WORKOUT_TEMPLATE_COPIES_BY_LOCALE = lazyRecord({',
+    ];
     workoutTemplateFiles.forEach((file) => {
-      const { constantName: languageConstant, variableName } = localizedDataFileNames(
-        file,
-        'workoutTemplates'
-      );
-      workoutTemplateExports.push(`  [${languageConstant}]: ${variableName},`);
+      const { constantName: languageConstant } = localizedDataFileNames(file, 'workoutTemplates');
+      workoutTemplateExports.push(`  [${languageConstant}]: ${lazyJson(`../data/${file}`)},`);
     });
-    workoutTemplateExports.push('};');
-
-    const foundationFoodImports = foundationFoodFiles.map((file) => {
-      const { variableName } = localizedDataFileNames(file, 'foundationFoods');
-      return `import ${variableName} from '../data/${file}';`;
-    });
+    workoutTemplateExports.push('});');
 
     // English is not among them: it is the text of the two seed files.
-    const foundationFoodExports = ['export const FOUNDATION_FOOD_COPIES_BY_LOCALE = {'];
+    const foundationFoodExports = ['export const FOUNDATION_FOOD_COPIES_BY_LOCALE = lazyRecord({'];
     foundationFoodFiles.forEach((file) => {
-      const { constantName: languageConstant, variableName } = localizedDataFileNames(
-        file,
-        'foundationFoods'
-      );
-      foundationFoodExports.push(`  [${languageConstant}]: ${variableName},`);
+      const { constantName: languageConstant } = localizedDataFileNames(file, 'foundationFoods');
+      foundationFoodExports.push(`  [${languageConstant}]: ${lazyJson(`../data/${file}`)},`);
     });
-    foundationFoodExports.push('};');
+    foundationFoodExports.push('});');
 
     // Language constants
     const constantLines = languages.map(
@@ -353,14 +286,11 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
 
     // Resources object entries per language
     const resourceEntries = languages.map((lang) => {
-      const prefix = varPrefix(lang);
-      const spreads = lang.files.map((file) => {
-        const baseName = path.basename(file, '.json');
-        const suffix = fileNameToSuffix(baseName);
-        return `      ...${prefix}${suffix},`;
-      });
+      const spreads = lang.files.map(
+        (file) => `      ...require('./locales/${lang.dir}/${file}'),`
+      );
       const allSpreads = [`      ...untranslated,`, ...spreads];
-      return `  [${constantName(lang)}]: {\n    translation: {\n${allSpreads.join('\n')}\n    },\n  },`;
+      return `  [${constantName(lang)}]: () => ({\n    translation: {\n${allSpreads.join('\n')}\n    },\n  }),`;
     });
 
     // LOCALE_MAP entries
@@ -383,19 +313,10 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       "import i18n from 'i18next';",
       "import { initReactI18next } from 'react-i18next';",
       '',
+      "import { lazyRecord } from '@/utils/lazyRecord';",
+      '',
       '// untranslated',
       "import untranslated from './locales/untranslated.json';",
-      '',
-      jsonImportBlocks.join('\n\n'),
-      '',
-      '// Exercise data',
-      ...exerciseImports,
-      '',
-      '// Foundation food copies',
-      ...foundationFoodImports,
-      '',
-      '// Workout template copies',
-      ...workoutTemplateImports,
       '',
       constantLines.join('\n'),
       'export const DEFAULT_LANG = EN_US;',
@@ -409,9 +330,9 @@ fs.readdir(localesDir, { withFileTypes: true }, (err, entries) => {
       '// Foundation food copy exports',
       ...foundationFoodExports,
       '',
-      'const resources = {',
+      'const resources = lazyRecord({',
       resourceEntries.join('\n'),
-      '};',
+      '});',
       '',
       'export type LanguageKeys = keyof typeof resources;',
       '',
