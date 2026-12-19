@@ -204,8 +204,14 @@ describe('withThemeAppIcons', () => {
     expect(adaptiveIconXml('kinetic-depth', { plated: true })).toContain(
       '@mipmap/ic_launcher_kinetic_depth_plated_foreground'
     );
+    expect(adaptiveIconXml('kinetic-depth', { plated: true })).toContain(
+      '@android:color/transparent'
+    );
     expect(adaptiveIconXml('kinetic-retro', { plated: false })).toContain(
       '@mipmap/ic_launcher_kinetic_retro_flat_foreground'
+    );
+    expect(adaptiveIconXml('kinetic-retro', { plated: true })).toContain(
+      '@android:color/transparent'
     );
 
     const aliases = applyLauncherAliases(manifestApplication())['activity-alias']!;
@@ -230,12 +236,16 @@ describe('withThemeAppIcons', () => {
     expect(flatRetro?.$['android:roundIcon']).toBe('@mipmap/ic_launcher_kinetic_retro_flat_round');
   });
 
-  it('gives all themes, the default included, a background colour that plated, flat, and badged icons share', () => {
+  it('uses transparent backgrounds for plated icons and theme colors for flat icons', () => {
     for (const themeId of THEME_IDS) {
       const expectedBackground = `@color/iconBackground${appIconName(themeId)}`;
-      expect(adaptiveIconXml(themeId)).toContain(expectedBackground);
+      if (require('../../theme.registry').defaultPlatedFor(themeId)) {
+        expect(adaptiveIconXml(themeId)).toContain('@android:color/transparent');
+      } else {
+        expect(adaptiveIconXml(themeId)).toContain(expectedBackground);
+      }
       expect(adaptiveIconXml(themeId, { plated: true, badged: true })).toContain(
-        expectedBackground
+        '@android:color/transparent'
       );
       expect(adaptiveIconXml(themeId, { plated: false, badged: true })).toContain(
         expectedBackground
