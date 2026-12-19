@@ -39,6 +39,8 @@ The nutrition card always says **1,640 / 2,650 kcal**. I made up the numbers and
 
 Look at the two green buttons in the last screenshot. **Start workout** has gone flat. **Use Retro Dark** at the bottom still has its plate. Only the sample changes while you play around. Tap **Use Retro Dark** to save all three choices together, or go back to leave everything as it was.
 
+**System** works a little differently. On your phone, the picker shows both light and dark previews, so there’s no need to wait until the evening to see the other one. Try the plates and pattern on both before you save. If the previews don’t all fit on your screen, you can scroll through them without losing the save button.
+
 ## “I liked the first screenshot better”
 
 Fair enough. Pick **Kinetic Depth**, turn off **Plated style** and **Background pattern**, then tap **Use Kinetic Depth**. That is the original look. You can also keep Scope and turn off just the plates, or choose **System** to follow your phone's light and dark modes.

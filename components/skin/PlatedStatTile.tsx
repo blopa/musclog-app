@@ -7,7 +7,7 @@ import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
-import { fitFontSize, longestWord, WORD_GLYPH_RATIO } from '@/utils/fitText';
+import { fitLabelFontSize, fitLineFontSize, lineHeightFor } from '@/utils/fitText';
 import type { ToneName } from '@/utils/skin';
 
 const DISPLAY_GLYPH_RATIO = 0.66;
@@ -36,14 +36,19 @@ export function PlatedStatTile({
   const displayFont = useDisplayFont();
   const { width, fontScale, onLayout } = useMeasuredWidth();
   const { primary: ink, secondary: mutedInk } = theme.colors.text;
-  const room = width === null ? null : width / fontScale;
-  const maxSize = theme.typography.fontSize.xl;
-  const fontSize = room === null ? maxSize : fitFontSize(value, room, maxSize, DISPLAY_GLYPH_RATIO);
-  const maxLabelSize = theme.typography.fontSize.xs;
-  const labelSize =
-    room === null
-      ? maxLabelSize
-      : fitFontSize(longestWord(label), room, maxLabelSize, WORD_GLYPH_RATIO);
+  const valueMax = theme.typography.fontSize.xl;
+  const labelMax = theme.typography.fontSize.xs;
+  const fontSize = fitLineFontSize(value, width, {
+    maxSize: valueMax,
+    minSize: theme.typography.fontSize.sm,
+    fontScale,
+    glyphWidthRatio: DISPLAY_GLYPH_RATIO,
+  });
+  const labelSize = fitLabelFontSize(label, width, {
+    maxSize: labelMax,
+    minSize: labelMax - 2,
+    fontScale,
+  });
   const align = centered ? 'text-center' : '';
 
   return (
@@ -61,13 +66,20 @@ export function PlatedStatTile({
             <Icon size={theme.iconSize.md} color={mutedInk} strokeWidth={2.5} />
           </View>
         ) : null}
-        <Text className={`mb-1 font-semibold ${align}`} style={{ color: ink, fontSize: labelSize }}>
+        <Text
+          className={`mb-1 font-semibold ${align}`}
+          style={{ color: ink, fontSize: labelSize, lineHeight: lineHeightFor(labelMax, 4 / 3) }}
+        >
           {label}
         </Text>
         <Text
           className={`tabular-nums ${align}`}
           numberOfLines={1}
-          style={[{ color: ink, fontSize }, displayFont, blurred ? blurFilter(4) : undefined]}
+          style={[
+            { color: ink, fontSize, lineHeight: lineHeightFor(valueMax, 1.2) },
+            displayFont,
+            blurred ? blurFilter(4) : undefined,
+          ]}
         >
           {value}
         </Text>

@@ -2,20 +2,70 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Text } from 'react-native';
 
 import { StatStrip } from '@/components/StatStrip';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { Sticker } from '@/components/skin/Sticker';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { resolveTheme, THEMES } from '@/theme';
 import { isPlated } from '@/utils/skin';
 
+jest.mock('@/hooks/useMeasuredWidth', () => ({ useMeasuredWidth: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
 const mockedTheme = jest.mocked(useTheme);
+const mockedWidth = jest.mocked(useMeasuredWidth);
 const depth = THEMES['kinetic-depth'];
 const retro = THEMES['kinetic-retro'];
 const palette = { background: '#112233', border: '#334455', label: '#ffffff', unit: '#ffffff' };
 const items = [{ key: 'one', value: '1', label: 'One', valueColor: '#ffffff' }];
 
 describe('Retro boxes', () => {
+  beforeEach(() => {
+    mockedWidth.mockReturnValue({ width: null, fontScale: 1, onLayout: jest.fn() });
+  });
+
+  it('keeps the plated energy line height stable across startup and a tightly allocated column', () => {
+    mockedTheme.mockReturnValue(retro);
+    if (!isPlated(retro.skin)) throw new Error('Expected plated skin');
+    const strip = () => (
+      <StatStrip
+        items={[
+          {
+            key: 'burned',
+            value: '2,659',
+            unit: 'kcal',
+            label: 'Burned so far',
+            valueColor: '#fff',
+          },
+        ]}
+        palette={palette}
+        platedSkin={retro.skin}
+      />
+    );
+    const { rerender } = render(strip());
+    expect(screen.getByText('2,659').style.fontSize).toBe('16px');
+    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+
+    mockedWidth.mockReturnValue({ width: 31, fontScale: 1.3, onLayout: jest.fn() });
+    rerender(strip());
+    expect(screen.getByText('2,659').style.fontSize).toBe('12px');
+    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+    expect(screen.getByText('Burned so far')).toBeTruthy();
+
+    mockedWidth.mockReturnValue({ width: 160, fontScale: 1, onLayout: jest.fn() });
+    rerender(strip());
+    expect(screen.getByText('2,659').style.fontSize).toBe('16px');
+    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+  });
+
+  it('keeps a readable number and label when a shared stat tile measures very narrow', () => {
+    mockedTheme.mockReturnValue(retro);
+    mockedWidth.mockReturnValue({ width: 4, fontScale: 1.3, onLayout: jest.fn() });
+    render(<PlatedStatTile tone="cyan" label="Portion size" value="1,234 g" />);
+    expect(screen.getByText('1,234 g').style.fontSize).toBe('14px');
+    expect(screen.getByText('Portion size').style.fontSize).toBe('10px');
+  });
+
   it('uses the flat Sticker style and ink on a flat theme', () => {
     mockedTheme.mockReturnValue(depth);
     const { container } = render(

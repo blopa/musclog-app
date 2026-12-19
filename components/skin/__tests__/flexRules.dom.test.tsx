@@ -137,7 +137,12 @@ describe('plated layout rules', () => {
     ]) {
       const plate = screen.getByTestId(key);
       expect(rulesOf(holderOf(plate)!)).toBe('strict');
-      expect(rulesOf(screen.getByText(value))).toBe('strict');
+      const valueText = screen.getByText(value);
+      expect(rulesOf(valueText)).toBe('strict');
+      expect(valueText.style.lineHeight).toBe('24px');
+      const body = valueText.parentElement?.parentElement;
+      expect(body?.style.flexBasis).toBe('auto');
+      expect(body?.style.flexShrink).toBe('0');
     }
 
     fireEvent.click(screen.getByRole('button', { name: 'Carbs details' }));

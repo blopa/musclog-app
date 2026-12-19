@@ -4,8 +4,10 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { Slider } from '@/components/theme/Slider';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { isCrampedLayout } from '@/utils/crampedLayout';
+import { fitLineFontSize, lineHeightFor } from '@/utils/fitText';
 import { isPlated } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -37,6 +39,25 @@ export function MoodSelectorCard({
   const showCaptions = showMoodCaptions(width, fontScale);
   // Only the compact Home prompt opts in; keep the larger form and Cycle sheet as they were.
   const platedSkin = compact && isPlated(theme.skin) ? theme.skin : undefined;
+  const { width: optionsWidth, onLayout: onOptionsLayout } = useMeasuredWidth();
+  const captionRoom =
+    optionsWidth === null
+      ? null
+      : Math.max(
+          1,
+          platedSkin
+            ? (optionsWidth - 6 * 4) / 5 - 4 - platedSkin.plateOffset.sm
+            : (optionsWidth - 8) / 5
+        );
+  const captionSize = theme.typography.fontSize.xs;
+  const captionStyle = (label: string) => ({
+    fontSize: fitLineFontSize(label, captionRoom, {
+      maxSize: captionSize,
+      minSize: Math.ceil(captionSize * 0.7),
+      fontScale,
+    }),
+    lineHeight: lineHeightFor(captionSize, 4 / 3),
+  });
   const selectionLabel =
     value < 0 ? t('cycle.personalize.moodUnlogged') : t(`bodyMetrics.addEntry.moods.${value}`);
 
@@ -85,6 +106,7 @@ export function MoodSelectorCard({
 
           <View
             className={`flex-row ${platedSkin ? 'items-stretch gap-1.5' : 'justify-between px-1'} ${variant === 'enhanced' ? 'mt-4' : ''}`}
+            onLayout={showCaptions ? onOptionsLayout : undefined}
             accessibilityRole={platedSkin ? 'radiogroup' : undefined}
             accessibilityLabel={platedSkin ? t('bodyMetrics.addEntry.moodQuestion') : undefined}
           >
@@ -114,10 +136,8 @@ export function MoodSelectorCard({
                     {showCaptions ? (
                       <Text
                         className="w-full text-center text-xs font-semibold"
-                        style={{ color: tone.ink }}
+                        style={[captionStyle(label), { color: tone.ink }]}
                         numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.7}
                       >
                         {label}
                       </Text>
@@ -134,7 +154,7 @@ export function MoodSelectorCard({
                   accessibilityRole="button"
                   accessibilityLabel={label}
                   accessibilityState={{ selected: isSelected, disabled }}
-                  className={`flex-col items-center ${compact ? 'gap-0.5' : 'gap-1'}`}
+                  className={`min-w-0 flex-1 flex-col items-center ${compact ? 'gap-0.5' : 'gap-1'}`}
                 >
                   <MoodIcon
                     size={compact ? theme.iconSize.lg : theme.iconSize.xl}
@@ -143,13 +163,11 @@ export function MoodSelectorCard({
                   />
                   {showCaptions ? (
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`w-full text-center text-xs font-semibold ${
                         isSelected ? 'text-accent-primary' : 'text-text-tertiary'
                       }`}
-                      style={{ opacity: isSelected ? 1 : 0.4 }}
+                      style={[captionStyle(label), { opacity: isSelected ? 1 : 0.4 }]}
                       numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.7}
                     >
                       {label}
                     </Text>

@@ -13,7 +13,14 @@ const SET_HEIGHT =
   /(^|[\s"'`{:])(h-(\d+(\.5)?|px|\[\d+(px)?\]|screen)|size-\d+|aspect-[\w[]|inset-0|inset-y-0)(?![\w/-])|\bheight:\s*(?![\s'"`])|[{,]\s*height\s*[,}]|absoluteFill/;
 const GROWER = /(^|[\s"'`{])flex-1(?![\w-])|\bflex:\s*[1-9]/;
 const ROW = /(^|[\s"'`{])flex-row(?![\w-])|flexDirection:\s*['"]row/;
-const CARDS = new Set(['GenericCard', 'SkinBox', 'SkinPressable', 'SkinSurface', 'SkinCard']);
+const CARDS = new Set([
+  'GenericCard',
+  'SkinBox',
+  'SkinPressable',
+  'SkinSurface',
+  'SkinCard',
+  'SkinReadout',
+]);
 
 type Known = Record<string, [number, string]>;
 
@@ -29,6 +36,15 @@ const PERCENT_HEIGHTS_SIZED_ELSEWHERE: Known = {
 
 const GROWERS_IN_HUGGING_CARDS: Known = {
   'components/NutritionGoalsBody.tsx': [2, 'date pickers, not yet checked on a phone'],
+};
+
+// Android's native fitter changes glyph size based on the measured height. Don't use it in
+// content-sized rows; measuring that same text to find the height can feed back into the fitter.
+const NATIVE_FITS_IN_BOUNDED_HEROES: Known = {
+  'components/workout/session/GuidedExerciseView.tsx': [
+    1,
+    'the two-line title sits in an image hero with a fixed outer height and explicit line height',
+  ],
 };
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -52,7 +68,7 @@ type Parent = { sized: boolean; row: boolean; inHuggingCard: boolean };
 
 function scan(file: string, source: string) {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const found = { percentHeights: 0, growers: 0 };
+  const found = { percentHeights: 0, growers: 0, nativeTextFits: 0 };
 
   const visit = (node: ts.Node, parent: Parent) => {
     let next = parent;
@@ -63,6 +79,9 @@ function scan(file: string, source: string) {
         : null;
 
     if (opening) {
+      found.nativeTextFits += opening.attributes.properties.filter(
+        (attr) => ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'adjustsFontSizeToFit'
+      ).length;
       const text = opening.attributes.properties
         .filter(
           (attr) =>
@@ -105,7 +124,7 @@ describe('layouts that only break on a phone', () => {
       ...scan(file, readFileSync(file, 'utf8')),
     }));
 
-  const counts = (key: 'percentHeights' | 'growers') =>
+  const counts = (key: keyof ReturnType<typeof scan>) =>
     Object.fromEntries(
       scans.filter((result) => result[key]).map((result) => [result.file, result[key]])
     );
@@ -120,6 +139,21 @@ describe('layouts that only break on a phone', () => {
     expect(counts('growers')).toEqual(expected(GROWERS_IN_HUGGING_CARDS));
   });
 
+  it('never introduces Android height-driven text auto-fit into content-sized boxes', () => {
+    expect(counts('nativeTextFits')).toEqual(expected(NATIVE_FITS_IN_BOUNDED_HEROES));
+  });
+
+  it('catches both triggers in an inset readout whose own height comes from its content', () => {
+    expect(
+      scan(
+        'a.tsx',
+        `<SkinReadout><View className="flex-1">
+          <Text adjustsFontSizeToFit numberOfLines={1}>2,659</Text>
+        </View></SkinReadout>`
+      )
+    ).toEqual({ percentHeights: 0, growers: 1, nativeTextFits: 1 });
+  });
+
   it('catches the empty day summary card as it shipped', () => {
     expect(
       scan(
@@ -130,6 +164,6 @@ describe('layouts that only break on a phone', () => {
           </View>
         </GenericCard>`
       )
-    ).toEqual({ percentHeights: 1, growers: 1 });
+    ).toEqual({ percentHeights: 1, growers: 1, nativeTextFits: 0 });
   });
 });

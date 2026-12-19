@@ -1,0 +1,118 @@
+name: Bump app version
+
+run-name: Bump app version on ${{ inputs.target_branch }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: 'Existing branch to bump (for example: dev2 or fix/my-pr)'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: app-version-bump-${{ inputs.target_branch }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Generate the version bump
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.commit }}
+    steps:
+      - name: Validate the target branch
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Select main in Run workflow, then enter the branch to bump in Target branch."
+            exit 1
+          fi
+          git check-ref-format "refs/heads/$TARGET_BRANCH"
+
+      - name: Check out the target branch
+        id: source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/${{ inputs.target_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      # The selected branch's scripts run only in this read-only job.
+      - name: Run the app version bump
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run bump-app-version
+          npm run check-version-sync
+          git add --all
+          git diff --cached --check
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/version-bump.patch"
+          test -s "$RUNNER_TEMP/version-bump.patch"
+
+      - name: Pass the verified changes to the push job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: version-bump
+          path: ${{ runner.temp }}/version-bump.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  push:
+    name: Commit and push the bump
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact base commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+
+      - name: Download the version patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: version-bump
+          path: ${{ runner.temp }}/version-bump
+
+      # Don't execute target-branch scripts with the write token available.
+      - name: Commit only version changes and push
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          target_ref="refs/heads/$TARGET_BRANCH"
+          git check-ref-format "$target_ref"
+          remote_sha="$(git ls-remote --exit-code origin "$target_ref" | cut -f 1)"
+          if [[ "$remote_sha" != "$(git rev-parse HEAD)" ]]; then
+            echo "::error::The target branch moved during the bump. Run the workflow again."
+            exit 1
+          fi
+
+          git apply --index "$RUNNER_TEMP/version-bump/version-bump.patch"
+          git diff --cached --check
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              app.json|package.json|package-lock.json|android/app/build.gradle|ios/MusclogLiftLogRepeat/Info.plist|ios/ExpoWidgetsTarget/Info.plist|ios/appstore/metadata/version/*/*.json) ;;
+              *) printf 'Unexpected file in version bump: %q\n' "$path"; exit 1 ;;
+            esac
+          done < <(git diff --cached --name-only --no-renames -z)
+
+          version="$(jq -er '.expo.version' app.json)"
+          build="$(jq -er '.expo.android.versionCode' app.json)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[0-9]+$ ]]
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Bump app version to $version ($build)"
+          git push origin "HEAD:$target_ref"
+          printf 'Bumped Musclog to **%s (%s)** on the selected branch.\n' "$version" "$build" >> "$GITHUB_STEP_SUMMARY"
