@@ -15,31 +15,37 @@ const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry
 const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'plated');
 const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'memphis');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
-const { BADGE_PLACEMENT, generateThemeIconBackgrounds, iosBackdropColors, recolorPixels } =
-  require('../generate-theme-icon-backgrounds') as {
-    BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
-    generateThemeIconBackgrounds: (options: {
-      badgePath?: string;
-      glassEffectPath: string;
-      logger: { log: (message: string) => void };
-      outputDirectory: string;
-      sourcePath: string;
-      textPath: string;
-    }) => Promise<string[]>;
-    iosBackdropColors: (
-      themeId: string,
-      options?: { plated?: boolean }
-    ) => {
-      top: string;
-      bottom: string;
-    };
-    recolorPixels: (
-      data: Buffer,
-      width: number,
-      height: number,
-      palette: Record<string, string>
-    ) => Buffer;
+const {
+  BADGE_PLACEMENT,
+  generateThemeIconBackgrounds,
+  iosBackdropColors,
+  recolorPixels,
+  renderGooglePlayIcon,
+} = require('../generate-theme-icon-backgrounds') as {
+  BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
+  generateThemeIconBackgrounds: (options: {
+    badgePath?: string;
+    glassEffectPath: string;
+    logger: { log: (message: string) => void };
+    outputDirectory: string;
+    sourcePath: string;
+    textPath: string;
+  }) => Promise<string[]>;
+  iosBackdropColors: (
+    themeId: string,
+    options?: { plated?: boolean }
+  ) => {
+    top: string;
+    bottom: string;
   };
+  recolorPixels: (
+    data: Buffer,
+    width: number,
+    height: number,
+    palette: Record<string, string>
+  ) => Buffer;
+  renderGooglePlayIcon: () => Promise<Buffer>;
+};
 const { memphisLetteringBottom, renderMemphisIcon } = require('../theme-icon-memphis') as {
   memphisLetteringBottom: (surface: 'adaptive' | 'opaque', lift?: number) => number;
   renderMemphisIcon: (options: {
@@ -65,6 +71,62 @@ const { platedLetteringBottom, renderPlatedIcon } = require('../theme-icon-plate
 };
 
 describe('generate-theme-icon-backgrounds', () => {
+  it('renders the Google Play icon as a large, centered, transparent and crop-safe image matching the checked-in icon', async () => {
+    const png = await renderGooglePlayIcon();
+    const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+    const size = 512;
+    const radius = size * 0.3;
+    let minX = size;
+    let minY = size;
+    let maxX = -1;
+    let maxY = -1;
+    let outsideCrop = 0;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        if (data[(y * size + x) * 4 + 3] <= 16) {
+          continue;
+        }
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+        const px = x + 0.5;
+        const py = y + 0.5;
+        const dx = Math.max(radius - px, 0, px - (size - radius));
+        const dy = Math.max(radius - py, 0, py - (size - radius));
+        if (Math.hypot(dx, dy) > radius) outsideCrop += 1;
+      }
+    }
+    expect(await sharp(png).metadata()).toMatchObject({
+      format: 'png',
+      width: size,
+      height: size,
+      channels: 4,
+      depth: 'uchar',
+      space: 'srgb',
+    });
+    expect(png.byteLength).toBeLessThanOrEqual(1024 * 1024);
+    for (const [x, y] of [
+      [0, 0],
+      [size - 1, 0],
+      [0, size - 1],
+      [size - 1, size - 1],
+    ]) {
+      expect(data[(y * size + x) * 4 + 3]).toBe(0);
+    }
+    expect(data[(256 * size + 256) * 4 + 3]).toBe(255);
+    expect(maxX - minX + 1).toBeGreaterThanOrEqual(size * 0.9);
+    expect(Math.abs((minX + maxX + 1) / 2 - size / 2)).toBeLessThanOrEqual(2);
+    expect(Math.abs((minY + maxY + 1) / 2 - size / 2)).toBeLessThanOrEqual(2);
+    expect(outsideCrop).toBe(0);
+    const checkedIn = await sharp(
+      path.join(__dirname, '../../android/play/metadata/en-US/images/icon.png')
+    )
+      .raw()
+      .toBuffer();
+    expect(data.equals(checkedIn)).toBe(true);
+  });
+
   it('recolors the base silhouette without using its grayscale values', () => {
     const width = 64;
     const height = 64;
