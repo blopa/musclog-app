@@ -108,6 +108,8 @@ jobs:
     if: needs.version.outputs.release_exists != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      built_sha: ${{ steps.checkout.outputs.commit }}
     env:
       APK: musclog-${{ needs.version.outputs.version }}-${{ needs.version.outputs.code }}.apk
     steps:
@@ -123,6 +125,7 @@ jobs:
       # An existing tag without a release is built as tagged, so the APK matches what the tag says;
       # otherwise the commit this run started on.
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.version.outputs.tag_exists == 'true' && format('refs/tags/{0}', needs.version.outputs.version) || github.sha }}
@@ -199,7 +202,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       VERSION_CODE: ${{ needs.version.outputs.code }}
       BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
-      TAG_EXISTS: ${{ needs.version.outputs.tag_exists }}
+      TAG_EXISTED_AT_START: ${{ needs.version.outputs.tag_exists }}
+      BUILT_SHA: ${{ needs.build.outputs.built_sha }}
       APK: musclog-${{ needs.version.outputs.version }}-${{ needs.version.outputs.code }}.apk
     steps:
       - name: Download the APK
@@ -207,8 +211,7 @@ jobs:
         with:
           name: ${{ env.APK }}
 
-      # `gh release create` uploads the file to a draft and publishes it after, which is what creates
-      # the tag, on the commit that was built. A failed upload leaves neither behind.
+      # Attach the APK to the tag that was built, or create a missing tag at the exact built SHA.
       #
       # The footer is the one append-build-version.yml writes (same marker): a release published with
       # the workflow token does not start other workflows, so it is added here.
@@ -217,17 +220,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [ "$TAG_EXISTS" != "true" ]; then
-            # A tag may have been created while the APK was building ("Build Android AAB" tags too).
-            # On the commit that was built it is the same release; anywhere else it is not.
-            tagged="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" \
-              --jq "map(select(.ref == \"refs/tags/$VERSION\")) | .[].object.sha")"
-            if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
-              echo "::error::Tag $VERSION was created on another commit while this run was building; not publishing over it."
-              exit 1
-            fi
-          fi
-
           api_status=0
           response="$(gh api --include "repos/$GH_REPO/releases/tags/$VERSION" 2>&1)" || api_status=$?
           if grep -Eq '^HTTP/[0-9.]+ 200([[:space:]]|$)' <<<"$response"; then
@@ -239,8 +231,13 @@ jobs:
             exit 1
           fi
 
+          if ! [[ "$BUILT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The APK build did not report a valid checkout commit."
+            exit 1
+          fi
+
           notes="$(gh api "repos/$GH_REPO/releases/generate-notes" \
-            -f tag_name="$VERSION" -f target_commitish="$GITHUB_SHA" --jq .body)"
+            -f tag_name="$VERSION" -f target_commitish="$BUILT_SHA" --jq .body)"
           {
             printf '%s\n' "$notes"
             printf '\n<!-- musclog-build-version -->\n---\n'
@@ -249,7 +246,39 @@ jobs:
             printf -- '- iOS `buildNumber`: %s\n' "$BUILD_NUMBER"
           } > release-notes.md
 
+          # Re-read the tag after the build, including the peeled commit for annotated tags.
+          tag_ref="refs/tags/$VERSION"
+          status=0
+          refs="$(git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GH_REPO.git" \
+            "$tag_ref" "$tag_ref^{}")" || status=$?
+          case "$status" in
+            0)
+              tagged="$(awk -v ref="$tag_ref" '
+                $2 == ref { direct = $1 }
+                $2 == ref "^{}" { peeled = $1 }
+                END { print (peeled != "" ? peeled : direct) }
+              ' <<<"$refs")"
+              if [ "$tagged" != "$BUILT_SHA" ]; then
+                echo "::error::Tag $VERSION points to $tagged, but the APK was built from $BUILT_SHA. Refusing to publish."
+                exit 1
+              fi
+              # For an existing tag, don't request a target commit in the release POST.
+              release_target=(--verify-tag)
+              ;;
+            2)
+              if [ "$TAG_EXISTED_AT_START" = "true" ]; then
+                echo "::error::Tag $VERSION disappeared during this run. Refusing to recreate it."
+                exit 1
+              fi
+              release_target=(--target "$BUILT_SHA")
+              ;;
+            *)
+              echo "::error::Could not verify tag $VERSION (git exit $status)."
+              exit 1
+              ;;
+          esac
+
           gh release create "$VERSION" "$APK" \
-            --target "$GITHUB_SHA" \
+            "${release_target[@]}" \
             --title "$VERSION" \
             --notes-file release-notes.md
