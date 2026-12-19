@@ -294,13 +294,14 @@ export class WorkoutTemplateService {
         ? existing.prepareUpdate(updateExercise)
         : exerciseCollection.prepareCreate(updateExercise);
       records.push(templateExercise);
+      const oldSets = existingSets
+        .filter((s) => s.templateExerciseId === templateExercise.id)
+        .sort((a, b) => a.setOrder - b.setOrder);
 
       for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
         setOrder++;
         const currentSetOrder = setOrder;
-        const oldSet = existingSets
-          .filter((s) => s.templateExerciseId === templateExercise.id)
-          .sort((a, b) => a.setOrder - b.setOrder)[setNumber - 1];
+        const oldSet = oldSets[setNumber - 1];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
           ts.targetReps = exercise.reps;

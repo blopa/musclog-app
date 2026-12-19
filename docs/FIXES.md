@@ -1266,6 +1266,16 @@ records pending, so the save goes through. It reports each time it clears someth
 shows up, its `lastCommitFailure` is the lead to the real cause; remove the cleanup only once that is fixed.
 Pinned by `database/services/__tests__/WorkoutTemplateService.test.ts`.
 
+### The cause for template sets (December 2026)
+
+`prepareTemplateExerciseGraph` picked each old set by filtering and sorting the exercise's sets by
+`setOrder` again for every new set, while `prepareUpdate` had already written the new `setOrder` on the
+sets taken so far. Saving after an exercise moved later (reordered, or one added above it) sorted a
+rewritten set behind the others and prepared it a second time, so the save failed on every retry
+(`commitPrepared` restored the records, and the same edit hit the same path). The old sets are now sorted
+once per exercise, before any of them is prepared. `clearStalePending` could not help, since the set went
+pending inside the same pass.
+
 ## Nutrition kept disagreeing with Health Connect / Apple Health (November 2026)
 
 Four sync defects, found while adding the time-grouped food diary (which relies on a log's
