@@ -220,7 +220,7 @@ export function FullScreenModal({
                 onHeightChange={setFooterHeight}
                 topAccessory={showsScrollCue ? FadeIndicator : null}
                 topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}
-                topAccessoryHeight={SCROLL_CUE_MAX_HEIGHT}
+                topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}
               >
                 {rule ? (
                   <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>

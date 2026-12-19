@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The scroll cue overlapped the food update button (2026-12-19)
+
+**Symptom:** after opening a logged food and tapping Edit, the scroll-down cue appeared over
+“Update food” on Android. A previous fix moved the cue into the footer, but positioned it outside
+the footer's bounds; Android can fail to deliver touches to children outside their parent.
+
+**Fix:** `BottomButtonWrapper` reserves space inside its bounds for the cue while measuring only
+the footer body in `onLayout` so scroll-view `paddingBottom` is not inflated by the cue spacer,
+and `useScrollFade` keeps its positioning container stationary while the cue fades. `FullScreenModal`
+reserves no cue space when the cue is disabled. `components/__tests__/scrollCue.test.ts` guards the
+footer bounds and height measurement; the food edit flow was also checked in a fresh web export,
+where the cue sat above the button and the update completed.
+
+**Not proven:** the precise cause of the reported Android overlap, or whether the change fixes it
+on the affected device. No Android device was available for that verification.
+
 ## Steps were added up from raw health records (2026-12-19)
 
 **Symptom**: Sentry `Failed to read Steps from Health Connect (ARGUMENT_VALIDATION_ERROR)`, build

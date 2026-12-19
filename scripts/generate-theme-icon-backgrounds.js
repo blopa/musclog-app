@@ -10,7 +10,7 @@ const {
   themeIconBackgroundColor,
   themeIconFileName,
 } = require('../constants/themeAppIcons');
-const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
+const { NEW_INSTALL_LOOK, skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 const { renderMemphisIcon } = require('./theme-icon-memphis');
 const { renderPlatedIcon } = require('./theme-icon-plated');
 
@@ -43,6 +43,22 @@ const PALETTE_THEME_ID_OVERRIDES = {
   'kinetic-depth': 'kinetic-light',
   'kinetic-light': 'kinetic-depth',
 };
+
+async function renderGooglePlayIcon() {
+  if (skinIdOf(NEW_INSTALL_LOOK.themeId, NEW_INSTALL_LOOK.isPlated) !== 'plated') {
+    throw new Error(
+      'Google Play icon export requires the new install look to use the plated skin.'
+    );
+  }
+
+  return renderPlatedIcon({
+    themeId: NEW_INSTALL_LOOK.themeId,
+    surface: 'play',
+    width: 512,
+    height: 512,
+    badge: null,
+  });
+}
 
 function parseHexColor(hex) {
   const value = hex.replace('#', '');
@@ -300,15 +316,31 @@ async function generateThemeIconBackgrounds(options = {}) {
 }
 
 if (require.main === module) {
-  generateThemeIconBackgrounds().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
+  generateThemeIconBackgrounds()
+    .then(async () => {
+      const iconBuffer = await renderGooglePlayIcon();
+      const iconPath = path.join(
+        path.dirname(require.resolve('../theme.registry')),
+        'android',
+        'play',
+        'metadata',
+        'en-US',
+        'images',
+        'icon.png'
+      );
+      await writeFile(iconPath, iconBuffer);
+      console.log(`Wrote transparent Google Play icon to ${iconPath}.`);
+    })
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
 }
 
 module.exports = {
   BADGE_PLACEMENT,
   generateThemeIconBackgrounds,
+  renderGooglePlayIcon,
   interpolateColor,
   iosBackdropColors,
   recolorPixels,

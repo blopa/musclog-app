@@ -45,29 +45,37 @@ export function BottomButtonWrapper({
   return (
     <View
       className="absolute bottom-0 left-0 right-0"
+      pointerEvents="box-none"
       style={wrapperStyle}
-      onLayout={
-        onHeightChange ? (event) => onHeightChange(event.nativeEvent.layout.height) : undefined
-      }
     >
-      {effect === 'blur' ? (
-        <BlurView intensity={60} tint="dark" className="w-full">
-          {renderContent()}
-        </BlurView>
-      ) : (
-        <LinearGradient
-          colors={[
-            theme.colors.background.primary,
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.subtle),
-          ]}
-          start={{ x: 0.5, y: 1 }}
-          end={{ x: 0.5, y: 0 }}
-        >
-          {renderContent()}
-        </LinearGradient>
-      )}
+      <View
+        pointerEvents="none"
+        style={{ height: Math.max(0, topAccessoryHeight - topAccessoryOverlap) }}
+      />
+      <View
+        onLayout={
+          onHeightChange ? (event) => onHeightChange(event.nativeEvent.layout.height) : undefined
+        }
+      >
+        {effect === 'blur' ? (
+          <BlurView intensity={60} tint="dark" className="w-full">
+            {renderContent()}
+          </BlurView>
+        ) : (
+          <LinearGradient
+            colors={[
+              theme.colors.background.primary,
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.subtle),
+            ]}
+            start={{ x: 0.5, y: 1 }}
+            end={{ x: 0.5, y: 0 }}
+          >
+            {renderContent()}
+          </LinearGradient>
+        )}
+      </View>
       {topAccessory ? (
         <View
           pointerEvents="box-none"
@@ -75,7 +83,7 @@ export function BottomButtonWrapper({
             position: 'absolute',
             left: 0,
             right: 0,
-            top: topAccessoryOverlap - topAccessoryHeight,
+            top: 0,
             height: topAccessoryHeight,
           }}
         >

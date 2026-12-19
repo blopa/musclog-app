@@ -11,11 +11,13 @@ const CANVAS = 1024;
 const CENTRE = CANVAS / 2;
 const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
-// Sized so the upright chamfered slab + offset plate + supporter badge stay inside
-// Android's round adaptive-icon mask (radius 341.33 on a 1024 canvas).
+// Android's mask crops adaptive icons, so keep its art within the round mask.
+// Opaque layouts are larger for badge clearance; Play applies its own corner mask,
+// with transparent margin around the art.
 const SURFACE_LAYOUT = Object.freeze({
-  adaptive: Object.freeze({ scale: 0.94, drop: 0 }),
-  opaque: Object.freeze({ scale: 1.24, drop: 0 }),
+  adaptive: 1.0,
+  opaque: 1.66,
+  play: 1.7,
 });
 
 const OUTLINE_COLOR = '#0a0a0a';
@@ -27,6 +29,8 @@ const BADGE_PLATE_OFFSET = 14;
 const BADGE_RING = 4;
 
 const SLAB_BOUNDS = Object.freeze({ x: 244, y: 274, width: 516, height: 456, chamfer: 54 });
+const ART_CENTRE_X = (SLAB_BOUNDS.x * 2 + SLAB_BOUNDS.width + PLATE_OFFSET) / 2;
+const ART_CENTRE_Y = (SLAB_BOUNDS.y * 2 + SLAB_BOUNDS.height + PLATE_OFFSET) / 2;
 const WORDMARK = Object.freeze({ text: 'Musclog', width: 446, baseline: 502, centre: 502 });
 const TAGLINE = Object.freeze({
   text: 'LIFT, LOG, REPEAT',
@@ -166,10 +170,11 @@ async function renderPlatedIcon({
   badgePath,
   badgeArtRadius,
 }) {
-  const { scale, drop } = SURFACE_LAYOUT[surface];
+  const scale = SURFACE_LAYOUT[surface];
   const lift = badge?.textLift ?? 0;
-  const offset = CENTRE * (1 - scale);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${CANVAS} ${CANVAS}"><g transform="translate(${offset} ${offset + drop}) scale(${scale})">${drawing(themeId, lift)}</g>${badge ? badgeBase(themeId, badge) : ''}</svg>`;
+  const offsetX = CENTRE - ART_CENTRE_X * scale;
+  const offsetY = CENTRE - ART_CENTRE_Y * scale;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${CANVAS} ${CANVAS}"><g transform="translate(${offsetX} ${offsetY}) scale(${scale})">${drawing(themeId, lift)}</g>${badge ? badgeBase(themeId, badge) : ''}</svg>`;
   const art = sharp(Buffer.from(svg));
 
   if (!badge) {
@@ -193,10 +198,10 @@ async function renderPlatedIcon({
 }
 
 function platedLetteringBottom(surface, lift = 0) {
-  const { scale, drop } = SURFACE_LAYOUT[surface];
+  const scale = SURFACE_LAYOUT[surface];
   const bottom = TAGLINE.baseline - lift + TAGLINE.padding.y + CHIP_PLATE_OFFSET;
 
-  return CENTRE + (bottom - CENTRE) * scale + drop;
+  return CENTRE + (bottom - ART_CENTRE_Y) * scale;
 }
 
 module.exports = {

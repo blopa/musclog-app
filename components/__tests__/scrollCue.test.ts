@@ -41,6 +41,7 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toContain('{...(showsScrollCue ? scrollHandlers : {})}');
     expect(modal).toContain('topAccessory={showsScrollCue ? FadeIndicator : null}');
     expect(modal).toContain('topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}');
+    expect(modal).toContain('topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}');
     expect(modal).toContain('const bodyRef = scrollViewRef ?? ownScrollRef');
     expect(read('components/modals/PremiumModal.tsx')).toContain(
       "scrollCue={isPaywall ? 'full' : 'subtle'}"
@@ -97,5 +98,23 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toMatch(
       /FadeIndicator && footer \? \([^<]*<Animated\.View[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
     );
+  });
+
+  it('keeps the footer accessory inside its parent bounds on Android', () => {
+    const wrapper = read('components/BottomButtonWrapper.tsx');
+    expect(wrapper).toContain('height: Math.max(0, topAccessoryHeight - topAccessoryOverlap)');
+    expect(wrapper).toContain('top: 0');
+    expect(wrapper).not.toContain('top: topAccessoryOverlap - topAccessoryHeight');
+  });
+
+  it('measures only the footer body in onLayout, excluding the top accessory spacer', () => {
+    const wrapper = read('components/BottomButtonWrapper.tsx');
+    const spacerIndex = wrapper.indexOf(
+      'height: Math.max(0, topAccessoryHeight - topAccessoryOverlap)'
+    );
+    const onLayoutIndex = wrapper.indexOf('onLayout=');
+
+    expect(spacerIndex).toBeGreaterThan(-1);
+    expect(onLayoutIndex).toBeGreaterThan(spacerIndex);
   });
 });

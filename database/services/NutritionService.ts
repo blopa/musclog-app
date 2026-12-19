@@ -999,14 +999,21 @@ export class NutritionService {
     logs: NutritionLog[],
     mode: 'copy' | 'move',
     targetDate: Date,
-    target: MealTypeTarget
+    target: MealTypeTarget,
+    targetTime?: Date
   ): Promise<number> {
     if (logs.length === 0) {
       return 0;
     }
 
+    if (targetTime !== undefined && logs.length !== 1) {
+      throw new Error('An edited time needs exactly one food entry');
+    }
+
     const placementOf = (log: NutritionLog) => ({
-      consumed: reanchoredOnDay(log, targetDate),
+      consumed: targetTime
+        ? consumedDateTimeOnDay(targetDate, targetTime)
+        : reanchoredOnDay(log, targetDate),
       type: target === KEEP_MEAL_TYPES ? log.type : target,
     });
 

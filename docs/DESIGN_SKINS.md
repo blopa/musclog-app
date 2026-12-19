@@ -107,9 +107,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **One display face, for headings and hero numerals.** Rubik ExtraBold Italic, loaded only while a plated skin
   (`plated` or `memphis`) is active, with the system bold italic until it arrives; body text, inputs and tabular numbers
   keep the system font.
-- **The launcher icon follows the skin.** A `flat` or `plated` theme recolours the glossy tile from its palette; the
-  `memphis` icon is drawn from its own tones (`scripts/theme-icon-memphis.js`): the cut slab on its plate, sticker
-  lettering and a little decoration.
+- **The launcher icon follows the skin.** The `flat` skin recolours the glossy tile. `scripts/theme-icon-plated.js` draws the `plated` slab in the theme colours and `scripts/theme-icon-memphis.js` draws the decorated `memphis` version. Plated artwork has separate layouts for the round Android launcher mask, the opaque iOS square and the transparent Google Play listing icon.
 - Radii and border widths stay the global ones. The public website draws the same plated look from one stylesheet
   (`components/website/retroSkinCss.ts`): `memphis` styles `<html data-skin="memphis">` with `MEMPHIS_SWATCHES` and
   `MEMPHIS_TONES`, and `plated` uses CSS variables derived from the theme under `html[data-skin="plated"]`. Pages name

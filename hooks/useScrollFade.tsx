@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react-native';
 import { type RefObject, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollViewInstance } from 'react-native';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -75,70 +75,75 @@ export function useScrollFade(
 
   const FadeIndicator =
     isScrollable && !isAtBottom ? (
-      <Animated.View
-        entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
-        exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
+      <View
         pointerEvents="box-none"
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: look.fade }}
       >
-        <LinearGradient
-          colors={[addOpacityToHex(surface, 0), surface]}
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: look.fade,
-            pointerEvents: 'none',
-          }}
-        />
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.scrollDown')}
-          onPress={() => scrollRef.current?.scrollToEnd({ animated: true })}
-          onPressIn={retroTone ? press.onPressIn : undefined}
-          onPressOut={retroTone ? press.onPressOut : undefined}
-          activeOpacity={retroTone ? 1 : undefined}
-          hitSlop={{ top: slop, left: slop, right: slop, bottom: Math.min(slop, look.bottom) }}
-          style={[
-            {
-              position: 'absolute',
-              bottom: look.bottom,
-              alignSelf: 'center',
-              width: look.disc,
-              height: look.disc,
-            },
-            !retroTone && {
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: look.disc / 2,
-              backgroundColor: theme.colors.background.ink10,
-              borderWidth: 1,
-              borderColor: theme.colors.background.ink10,
-              opacity: look.opacity,
-            },
-          ]}
+        <Animated.View
+          entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
+          exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
+          pointerEvents="box-none"
+          style={{ flex: 1 }}
         >
-          {retroTone ? (
-            <SkinSurface
-              tone="yellow"
-              plate="sm"
-              radius={theme.borderRadius.tag}
-              press={press.progress}
-              faceStyle={{
-                width: faceSize,
-                height: faceSize,
+          <LinearGradient
+            colors={[addOpacityToHex(surface, 0), surface]}
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: look.fade,
+              pointerEvents: 'none',
+            }}
+          />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t('common.a11y.scrollDown')}
+            onPress={() => scrollRef.current?.scrollToEnd({ animated: true })}
+            onPressIn={retroTone ? press.onPressIn : undefined}
+            onPressOut={retroTone ? press.onPressOut : undefined}
+            activeOpacity={retroTone ? 1 : undefined}
+            hitSlop={{ top: slop, left: slop, right: slop, bottom: Math.min(slop, look.bottom) }}
+            style={[
+              {
+                position: 'absolute',
+                bottom: look.bottom,
+                alignSelf: 'center',
+                width: look.disc,
+                height: look.disc,
+              },
+              !retroTone && {
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}
-            >
-              <ChevronDown size={look.icon} color={retroTone.ink} strokeWidth={2} />
-            </SkinSurface>
-          ) : (
-            <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
-          )}
-        </TouchableOpacity>
-      </Animated.View>
+                borderRadius: look.disc / 2,
+                backgroundColor: theme.colors.background.ink10,
+                borderWidth: 1,
+                borderColor: theme.colors.background.ink10,
+                opacity: look.opacity,
+              },
+            ]}
+          >
+            {retroTone ? (
+              <SkinSurface
+                tone="yellow"
+                plate="sm"
+                radius={theme.borderRadius.tag}
+                press={press.progress}
+                faceStyle={{
+                  width: faceSize,
+                  height: faceSize,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ChevronDown size={look.icon} color={retroTone.ink} strokeWidth={2} />
+              </SkinSurface>
+            ) : (
+              <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
+            )}
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
     ) : null;
 
   return { scrollProps, FadeIndicator, scrollRef };

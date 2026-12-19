@@ -163,7 +163,7 @@ function adaptiveIconXml(themeId, { badged = false, plated = defaultPlatedFor(th
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
-    `    <background android:drawable="@color/${androidIconBackgroundColorName(themeId)}"/>`,
+    `    <background android:drawable="${plated ? '@android:color/transparent' : `@color/${androidIconBackgroundColorName(themeId)}`}"/>`,
     `    <foreground android:drawable="@mipmap/${androidIconResourceName(themeId, { badged, plated })}_foreground"/>`,
     '</adaptive-icon>',
     '',

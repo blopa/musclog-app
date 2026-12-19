@@ -704,6 +704,55 @@ describe('NutritionService.transferNutritionLogs (into one meal)', () => {
   });
 });
 
+describe('NutritionService.transferNutritionLogs (edited time)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it.each(['copy', 'move'] as const)(
+    'stores the chosen time on the target day for %s',
+    async (mode) => {
+      const log = mockLog({ id: 'a', date: Date.UTC(2026, 6, 14, 15, 30), timezone: '+02:00' });
+      const targetDate = new Date(2026, 7, 1);
+      const original = log.date;
+      const { created, prepareCreate } = captureCreatedRecords();
+      const updated = capturePreparedUpdate(log);
+
+      await NutritionService.transferNutritionLogs(
+        [log],
+        mode,
+        targetDate,
+        'snack',
+        new Date(2000, 0, 15, 0, 5)
+      );
+
+      const written = mode === 'copy' ? created[0] : updated;
+      const expected = new Date(2026, 7, 1, 0, 5);
+      expect(written.date).toBe(expected.getTime());
+      expect(utcNormalizedDayKey(written.date as number, written.timezone as string)).toBe(
+        utcDayKeyFromLocalDate(targetDate)
+      );
+      expect(written.type).toBe('snack');
+      expect(log.date).toBe(original);
+      expect(prepareCreate).toHaveBeenCalledTimes(mode === 'copy' ? 1 : 0);
+      expect(log.prepareUpdate).toHaveBeenCalledTimes(mode === 'move' ? 1 : 0);
+    }
+  );
+
+  it('does not replace individual times in a bulk transfer', async () => {
+    await expect(
+      NutritionService.transferNutritionLogs(
+        [mockLog({ id: 'a' }), mockLog({ id: 'b' })],
+        'move',
+        new Date(2026, 7, 1),
+        'lunch',
+        new Date(2000, 0, 15, 13, 30)
+      )
+    ).rejects.toThrow('exactly one food entry');
+    expect(mockDatabase.batch).not.toHaveBeenCalled();
+  });
+});
+
 describe('NutritionService.transferNutritionLogs (move, keeping meals)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
