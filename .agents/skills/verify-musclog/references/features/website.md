@@ -43,6 +43,7 @@ sources:
   - components/website/websiteMetadata.ts
   - components/website/exerciseSearchParam.ts
   - scripts/generate-web-seo-files.js
+  - scripts/stamp-sitemap-lastmod.js
   - app/(website)/_layout.web.tsx
   - app/(website)/[locale]/index.web.tsx
   - app/(website)/[locale]/tools/index.web.tsx
@@ -60,6 +61,7 @@ tests:
   - components/website/programs/__tests__/
   - components/website/alternatives/__tests__/
   - components/__tests__/deslopGuards.test.ts
+  - scripts/__tests__/stampSitemapLastmod.test.ts
   - utils/__tests__/websiteAnalyticsGtag.test.ts
 related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
 runtime: [web]
@@ -115,7 +117,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
-11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, with the app's faint background pattern (grain, zigzags, triangles, arcs and dots, repeating across wide windows) behind the page, and `<html>` carries `data-skin="memphis"`; both themes share that skin, and the browser tab icon changes to the chosen theme's (see [appearance](appearance.md)). A first visit with no stored theme shows Scope with Plated style and the background pattern on (`data-skin="plated"`); any other theme draws `plated` with Plated style on and `flat`, the plain site, with it off. The home hero screenshot follows the selected theme, including Retro Light.
+11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, with the app's faint background pattern (grain, zigzags, triangles, arcs and dots, repeating across wide windows) behind the page, and `<html>` carries `data-skin="memphis"`; both themes share that skin, and the browser tab icon changes to the chosen theme's (see [appearance](appearance.md)). A first visit with no stored theme shows Scope with Plated style and the background pattern on (`data-skin="plated"`); any other theme draws `plated` with Plated style on and `flat`, the plain site, with it off. The home hero screenshot and the themes section's preview follow the current theme, including Retro Light; a theme picked in the preview stays until the site theme changes. Scope with Plated style shows the plated Home capture from the phone slides; every other combination shows the theme's capture in its own default style. The two side phones of the hero are grayscale under any theme but Scope.
 
 ## Programmatic interaction
 
@@ -127,6 +129,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 - Structure: `npm run build-android-web` must finish. It runs the export, then `localize-web-exports` (which fails when a language home page is missing), then `write-unprefixed-pages` and `flatten-web-indexes`.
 - SEO files: `public/robots.txt`, `public/sitemap.xml` and `public/llms.txt` are generated on every `npm run web` and `npm run build-android-web`. Never edit them. The sitemap lists only prefixed URLs, one `<url>` per language with `xhtml:link` alternates.
+- `<lastmod>` exists only on the deployed sitemap, never in `public/sitemap.xml`. After the export, `deploy-gh-pages.yml` runs `scripts/stamp-sitemap-lastmod.js`, which fingerprints each built page (title, meta description and `<main>` text; header, footer, markup, scripts and asset names do not count) and compares it with `https://musclog.app/sitemap-lastmod.json`, the manifest of the published build. A changed or new page gets the deploy date, an unchanged one keeps its date, and a page whose change date is unknown gets none, so the first deploy dates nothing. If the manifest cannot be read the deploy goes on without dates and starts over next time. Changing what is fingerprinted needs a new `FINGERPRINT_VERSION`, or every page would be dated at once.
 - Locale copy: `npm run check-translations` lists missing or unused keys. Website `*Key` strings in JSON are read by the scanner.
 - Guards: `components/website/__tests__/` (for example `websiteHrefs.test.ts` fails on a hard-coded internal link, `localeRoutes.test.ts` fails when a `[locale]` page lacks `generateStaticParams`, `WebsitePreferences.test.ts` pins the language picker), `components/website/tools/__tests__/toolPages.test.ts` (every tool has a route, SEO strings and copy in all ten locales) and `components/__tests__/deslopGuards.test.ts` ("Website: no decorative layers").
 - Visible result: a page loads with its own language's text; the `<html lang>` matches the prefix after the export.
