@@ -47,32 +47,35 @@ export function BottomButtonWrapper({
       className="absolute bottom-0 left-0 right-0"
       pointerEvents="box-none"
       style={wrapperStyle}
-      onLayout={
-        onHeightChange ? (event) => onHeightChange(event.nativeEvent.layout.height) : undefined
-      }
     >
       <View
         pointerEvents="none"
         style={{ height: Math.max(0, topAccessoryHeight - topAccessoryOverlap) }}
       />
-      {effect === 'blur' ? (
-        <BlurView intensity={60} tint="dark" className="w-full">
-          {renderContent()}
-        </BlurView>
-      ) : (
-        <LinearGradient
-          colors={[
-            theme.colors.background.primary,
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
-            addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.subtle),
-          ]}
-          start={{ x: 0.5, y: 1 }}
-          end={{ x: 0.5, y: 0 }}
-        >
-          {renderContent()}
-        </LinearGradient>
-      )}
+      <View
+        onLayout={
+          onHeightChange ? (event) => onHeightChange(event.nativeEvent.layout.height) : undefined
+        }
+      >
+        {effect === 'blur' ? (
+          <BlurView intensity={60} tint="dark" className="w-full">
+            {renderContent()}
+          </BlurView>
+        ) : (
+          <LinearGradient
+            colors={[
+              theme.colors.background.primary,
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.full),
+              addOpacityToHex(theme.colors.background.primary, theme.colors.opacity.subtle),
+            ]}
+            start={{ x: 0.5, y: 1 }}
+            end={{ x: 0.5, y: 0 }}
+          >
+            {renderContent()}
+          </LinearGradient>
+        )}
+      </View>
       {topAccessory ? (
         <View
           pointerEvents="box-none"

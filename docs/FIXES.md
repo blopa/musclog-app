@@ -9,11 +9,12 @@ workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the in
 “Update food” on Android. A previous fix moved the cue into the footer, but positioned it outside
 the footer's bounds; Android can fail to deliver touches to children outside their parent.
 
-**Fix:** `BottomButtonWrapper` reserves space inside its bounds for the cue, and `useScrollFade`
-keeps its positioning container stationary while the cue fades. `FullScreenModal` reserves no cue
-space when the cue is disabled. `components/__tests__/scrollCue.test.ts` guards the footer bounds;
-the food edit flow was also checked in a fresh web export, where the cue sat above the button and
-the update completed.
+**Fix:** `BottomButtonWrapper` reserves space inside its bounds for the cue while measuring only
+the footer body in `onLayout` so scroll-view `paddingBottom` is not inflated by the cue spacer,
+and `useScrollFade` keeps its positioning container stationary while the cue fades. `FullScreenModal`
+reserves no cue space when the cue is disabled. `components/__tests__/scrollCue.test.ts` guards the
+footer bounds and height measurement; the food edit flow was also checked in a fresh web export,
+where the cue sat above the button and the update completed.
 
 **Not proven:** the precise cause of the reported Android overlap, or whether the change fixes it
 on the affected device. No Android device was available for that verification.

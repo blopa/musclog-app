@@ -15,5 +15,5 @@ export function scrollCueBottom(footerHeight: number): number {
     return 0;
   }
 
-  return Math.max(0, footerHeight - SCROLL_CUE_MAX_HEIGHT);
+  return Math.max(0, footerHeight - BOTTOM_BUTTON_TOP_FADE);
 }
