@@ -84,6 +84,16 @@ describe('healthConnect.ios', () => {
     expect(result.denied).toEqual([]);
   });
 
+  it('wraps a failed HealthKit authorization request', async () => {
+    const { healthConnectService } = loadBridge();
+    mockRequestAuthorization.mockRejectedValue(new Error('Authorization request failed'));
+
+    await expect(healthConnectService.requestPermissions()).rejects.toMatchObject({
+      name: 'HealthConnectError',
+      code: 'PERMISSION_REQUEST_FAILED',
+    });
+  });
+
   it('requests toShare and classifies write permissions in granted/denied', async () => {
     mockAuthorizationStatusFor.mockImplementation((id: string) =>
       id === 'HKWorkoutTypeIdentifier' ? 1 : 2

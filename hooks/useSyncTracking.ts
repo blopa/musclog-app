@@ -6,8 +6,8 @@ import { isStaticExport } from '@/constants/platform';
 import { useSnackbar } from '@/context/SnackbarContext';
 import {
   HealthConnectError,
-  HealthConnectErrorFactory,
   isHealthPermissionError,
+  toHealthConnectError,
 } from '@/services/healthConnectErrors';
 import {
   healthDataSyncService,
@@ -94,10 +94,7 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
 
         return result;
       } catch (err) {
-        const hcError =
-          err instanceof HealthConnectError
-            ? err
-            : HealthConnectErrorFactory.unknownError(err as Error);
+        const hcError = toHealthConnectError(err);
 
         if (shouldShowFeedback) {
           showSnackbar('error', hcError.getUserMessage());
@@ -145,7 +142,7 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
 
       await syncNow({ lookbackDays: 30 });
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error enabling sync:', hcError);
       setError(hcError);
       if (Platform.OS !== 'web') {
@@ -163,7 +160,7 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
         showSnackbar('success', t('snackbar.syncDisabledMessage'));
       }
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error disabling sync:', hcError);
       setError(hcError);
       if (Platform.OS !== 'web') {

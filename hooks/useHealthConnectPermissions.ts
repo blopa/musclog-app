@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { useSnackbar } from '@/context/SnackbarContext';
 import { healthConnectService, HealthConnectStatus } from '@/services/healthConnect';
-import { HealthConnectError } from '@/services/healthConnectErrors';
+import { HealthConnectError, toHealthConnectError } from '@/services/healthConnectErrors';
 import {
   getPermissionDismissals,
   isPermissionPromptLocked,
@@ -73,7 +73,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       setStatus(healthConnectService.getStatus());
       return true;
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Health Connect initialization failed:', hcError);
       setError(hcError);
 
@@ -117,7 +117,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
         setPermissionPromptLocked(false);
       }
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error checking permissions:', hcError);
       setError(hcError);
       setHasAllPermissions(false);
@@ -136,7 +136,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     try {
       await healthConnectService.openSettings();
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error opening settings:', hcError);
       setError(hcError);
     }
@@ -188,7 +188,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
 
       return hasRequiredPermissions;
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error requesting permissions:', hcError);
       setError(hcError);
       showSnackbar('error', hcError.getUserMessage());
@@ -204,7 +204,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     try {
       await healthConnectService.openDataManagement();
     } catch (err) {
-      const hcError = err as HealthConnectError;
+      const hcError = toHealthConnectError(err);
       console.error('Error opening data management:', hcError);
       setError(hcError);
     }

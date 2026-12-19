@@ -257,6 +257,12 @@ export class HealthConnectErrorFactory {
   }
 }
 
+export function toHealthConnectError(error: unknown): HealthConnectError {
+  return error instanceof HealthConnectError
+    ? error
+    : HealthConnectErrorFactory.unknownError(error as Error);
+}
+
 export const RETRY_CONFIG = {
   maxAttempts: 3,
   retryableErrors: [
