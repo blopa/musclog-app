@@ -224,6 +224,19 @@ capture. React does not patch a mismatched attribute, and later renders computed
 the server's scheme and switches to the system's right after, which React patches. It also leaves
 NativeWind alone until then. Pinned by `hooks/__tests__/useTheme.test.ts`.
 
+## A percentage height made the empty day summary fill the screen (2026-12-19)
+
+After "Skip setup", Home's empty Day summary card was taller than the screen and pushed everything
+else away. A view inside it had `h-full` while the card had no set height. A browser reads that as
+"auto"; React Native's default Yoga rules do not. Measured on a Pixel 6 with four variants on one
+screen: with `h-full` the card came out 22,191pt, with neither class 151pt, and with only the
+`flex-1` it also had, 69pt with its content clipped.
+
+The classes dated from January, but the card was hard to reach until "Skip setup" (2026-12-16). No
+web screenshot, jsdom test or web layout audit can see it. It is the same engine difference as the
+Retro plates below with another trigger, which `grownPlatesGuard.test.ts` (plates only) could not
+catch. `nativeLayoutGuard.test.ts` now scans every native screen for both shapes.
+
 ## Retro stretched plates over the whole screen on Android (2026-12-12)
 
 The bottom bar's selected item, the camera's gallery and search buttons and chat bubbles each filled
