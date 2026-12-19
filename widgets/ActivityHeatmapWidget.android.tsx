@@ -9,14 +9,17 @@ import {
   size,
   width,
 } from '@expo/ui/jetpack-compose/modifiers';
-import { createWidget } from 'expo-widgets';
+import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activityWidgetSnapshot';
 
 // The 2×1 launcher slot wraps each source into two lines of 15. Glance allows at most
 // 10 children per container and no weights for shrinking, so a line has three groups
 // of five fixed cells. The root Button remains the whole-widget deep-link target.
-function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
+function ActivityHeatmapWidget(
+  props: ActivityWidgetSnapshot,
+  environment?: WidgetEnvironment & { widgetWidthDp?: number }
+) {
   'widget';
   const { palette } = props;
   const { retro } = palette;
@@ -35,6 +38,24 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
   const groupSize = 5;
   const squaresPerRow = 15;
 
+  // Glance already knows the exact launcher slot. Round widths down in dp and
+  // reserve four extra dp for native pixel rounding across the individual cells.
+  const availableWidth = environment?.widgetWidthDp;
+  const hasWidth =
+    typeof availableWidth === 'number' && Number.isFinite(availableWidth) && availableWidth > 0;
+  const gutter = hasWidth && availableWidth >= 176 ? 8 : 4;
+  const gap = hasWidth && availableWidth < 176 ? 1 : 2;
+  const frameWidth = plated ? 7 : 0; // 2dp inset and 1dp stroke per side, plus 1dp offset.
+  const cellBudget = hasWidth
+    ? Math.max(
+        squaresPerRow * 3,
+        Math.floor(availableWidth) - 2 * gutter - frameWidth - 4 - (squaresPerRow - 1) * gap
+      )
+    : squaresPerRow * 8;
+  const cellWidth = Math.floor(cellBudget / squaresPerRow);
+  const extraCells = cellBudget % squaresPerRow;
+  const showWallpaper = !!plated && props.state === 'ready';
+
   const squareRow = (levels: number[], rowKey: string) => {
     const groups: number[][] = [];
     for (let start = 0; start < levels.length; start += groupSize) {
@@ -46,11 +67,13 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
         {groups.map((group, groupIndex) => (
           <Row key={`${rowKey}-${groupIndex}`} verticalAlignment="center">
             {group.flatMap((level, index) => {
+              const column = groupIndex * groupSize + index;
+              const cell = cellWidth + (column < extraCells ? 1 : 0);
               const square = (
                 <Box
                   key={`${rowKey}-${groupIndex}-${index}`}
                   modifiers={[
-                    size(8, plated ? 8 : 9),
+                    size(cell, plated ? 8 : 9),
                     background(plated?.cellEdge ?? props.levelColors[level]),
                     cornerRadius(plated ? 1 : 2),
                   ]}
@@ -58,7 +81,7 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
                   {plated ? (
                     <Box
                       modifiers={[
-                        size(7, 6),
+                        size(cell - 1, 6),
                         background(props.levelColors[level]),
                         cornerRadius(1),
                       ]}
@@ -71,7 +94,7 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
                 : [
                     <Spacer
                       key={`${rowKey}-${groupIndex}-${index}-gap`}
-                      modifiers={[width(plated && index % 2 === 0 ? 1 : 2)]}
+                      modifiers={[width(!hasWidth && plated && index % 2 === 0 ? 1 : gap)]}
                     />,
                     square,
                   ];
@@ -105,7 +128,7 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
     <Column
       verticalArrangement="center"
       horizontalAlignment="center"
-      modifiers={[fillMaxSize(), padding(4, plated ? 3 : 6, 4, plated ? 3 : 6)]}
+      modifiers={[fillMaxSize(), padding(gutter, plated ? 3 : 6, gutter, plated ? 3 : 6)]}
     >
       <Column horizontalAlignment="start">
         {plated ? badge(props.title, chrome.labelFill, chrome.labelInk, 11) : null}
@@ -169,7 +192,10 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
 
   return (
     <Button
-      colors={{ containerColor: palette.background, contentColor: palette.text }}
+      colors={{
+        containerColor: showWallpaper ? '#00000000' : palette.background,
+        contentColor: palette.text,
+      }}
       modifiers={[fillMaxSize()]}
     >
       {body}
