@@ -58,7 +58,12 @@ describe('PlatedFoodLogSummary', () => {
     const tones = theme.skin.tones!;
 
     expect(screen.getByText('Penne Gorgonzola').style.color).toBe(cssColor(tones.primary.ink));
-    expect(screen.getByText('Today, 4:34 PM')).toBeTruthy();
+    const timestamp = screen.getByTestId('food-log-date-time');
+    expect(timestamp.textContent).toBe('food.logDetails.dateAndTimeToday, 4:34 PM');
+    expect(timestamp.closest('[role="button"]')).toBeNull();
+    expect(timestamp.compareDocumentPosition(screen.getByText('Lunch'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
     expect(screen.getByText('food.logDetails.mealType')).toBeTruthy();
     for (const [text, tone] of [
       ['Lunch', 'orange'],

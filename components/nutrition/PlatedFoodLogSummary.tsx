@@ -1,18 +1,13 @@
-import { Clock, LucideScale, Utensils } from 'lucide-react-native';
+import { LucideScale, Utensils } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-
-const DECOR: DecorPlacement[] = [
-  { shape: 'squiggle', tone: 'cyan', anchor: 'bottomRight', x: 18, y: 12, size: 44 },
-  { shape: 'sparks', tone: 'pink', anchor: 'bottomRight', x: 78, y: 10, size: 22 },
-];
 
 type PlatedFoodLogSummaryProps = {
   name: string;
@@ -44,19 +39,13 @@ export function PlatedFoodLogSummary({
         tier="slab"
         seed="food-log-summary"
         radius={theme.borderRadius.card}
-        faceClassName="gap-2 px-5 py-5"
-        decor={DECOR}
+        faceClassName="px-5 py-5"
       >
         <Text className="pr-2 text-3xl font-bold" style={[{ color: ink }, displayFont]}>
           {name}
         </Text>
-        <View className="flex-row items-center gap-2">
-          <Clock size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />
-          <Text className="min-w-0 flex-1 text-sm font-semibold" style={{ color: ink }}>
-            {dateTime}
-          </Text>
-        </View>
       </SkinSurface>
+      <FoodLogDateTime dateTime={dateTime} />
       <View className="flex-row gap-3">
         <PlatedStatTile
           tone="orange"

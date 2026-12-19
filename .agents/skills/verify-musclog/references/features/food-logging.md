@@ -34,6 +34,8 @@ sources:
   - components/modals/FoodMealTrackingDetailsModal.tsx
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
+  - components/nutrition/FoodLogDateTime.tsx
+  - components/nutrition/PlatedFoodLogSummary.tsx
   - components/modals/LogMealModal.tsx
   - components/modals/ExternalFoodLogModal.tsx
   - components/modals/RetrospectiveNutritionModal.tsx
@@ -114,7 +116,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved.
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
 - `quick-actions`: the one-tap shortcuts on a meal (scan, search) in `FoodQuickActions`.
-- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`.
+- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time in a read-only panel directly under the name in both Plated and unplated mode. The Edit button opens the editor.
 
 ## User navigation
 
