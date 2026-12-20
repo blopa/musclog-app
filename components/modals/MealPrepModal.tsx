@@ -15,11 +15,10 @@ import { ActivityIndicator, View } from 'react-native';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { FilterTabs } from '@/components/FilterTabs';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { BatchesTab, type BatchFilter } from '@/components/nutrition/mealPrep/BatchesTab';
+import { BatchesTab } from '@/components/nutrition/mealPrep/BatchesTab';
 import { CooksTab } from '@/components/nutrition/mealPrep/CooksTab';
 import {
   BatchForm,
@@ -42,6 +41,7 @@ import {
   usePrepFormat,
 } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { PlanTab } from '@/components/nutrition/mealPrep/PlanTab';
+import { PrepNavigation } from '@/components/nutrition/mealPrep/PrepNavigation';
 import { ShoppingTab } from '@/components/nutrition/mealPrep/ShoppingTab';
 import { Button } from '@/components/theme/Button';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
@@ -103,7 +103,6 @@ export function MealPrepModal({
     mode: 'list',
   }) as UseMealsResultBasic;
   const [tab, setTab] = useState<PrepTab>(initialTab);
-  const [batchFilter, setBatchFilter] = useState<BatchFilter>('active');
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
   const [entry, setEntry] = useState<PrepEntry | undefined>(initialEntry);
   const [panel, setPanel] = useState<Panel>();
@@ -353,13 +352,6 @@ export function MealPrepModal({
   const footer = footers[tab];
   const disabledFooter = tab === 'plan' && !planningEnabled;
 
-  const tabs: { id: PrepTab; label: string }[] = [
-    { id: 'plan', label: t('meals.prep.tabPlan') },
-    { id: 'batches', label: t('meals.prep.tabBatches') },
-    { id: 'cooks', label: t('meals.prep.tabCooks') },
-    { id: 'shopping', label: t('meals.prep.tabShopping') },
-  ];
-
   return (
     <FullScreenModal
       visible
@@ -387,7 +379,7 @@ export function MealPrepModal({
       }
     >
       <View className="gap-5 px-4 pb-8 pt-5">
-        <FilterTabs tabs={tabs} activeTab={tab} onTabChange={changeTab} showContainer={false} />
+        <PrepNavigation value={tab} onChange={changeTab} />
         {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
         {failed ? (
           <View className="gap-2">
@@ -408,8 +400,6 @@ export function MealPrepModal({
         {tab === 'batches' ? (
           <BatchesTab
             batches={state.batches}
-            filter={batchFilter}
-            onFilterChange={setBatchFilter}
             onLog={(batch) => setEntry({ kind: 'portion', batchId: batch.id, mode: 'log' })}
             onMenu={(batch) => setPanel({ kind: 'batch', batch })}
           />

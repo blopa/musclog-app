@@ -192,11 +192,25 @@ export function PrepEmpty({
   description?: string;
 }) {
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin);
   return (
     <GenericCard variant="flat">
-      <View className="items-center gap-2 px-6 py-8">
-        <Icon size={theme.iconSize['3xl']} color={theme.colors.text.tertiary} />
-        <Text className="text-center text-base font-semibold text-text-primary">{title}</Text>
+      <View className="items-center gap-3 px-6 py-8">
+        <IconBadge
+          icon={Icon}
+          tone="primary"
+          color={theme.colors.accent.primary}
+          backgroundColor={theme.colors.accent.primary10}
+          size={theme.size['12']}
+          radius={theme.borderRadius.control}
+        />
+        <Text
+          className="text-center text-base font-semibold text-text-primary"
+          style={plated ? displayFont : undefined}
+        >
+          {title}
+        </Text>
         {description ? (
           <Text className="text-center text-sm text-text-secondary">{description}</Text>
         ) : null}

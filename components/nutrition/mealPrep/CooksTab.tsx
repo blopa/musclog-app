@@ -51,9 +51,6 @@ export function CooksTab({ cooks, onCooked, onMenu, onShopping }: CooksTabProps)
           </PrepItemCard>
         ))
       )}
-      {cooks.length > 0 ? (
-        <TextButton label={t('meals.prep.shoppingList')} icon={ShoppingCart} onPress={onShopping} />
-      ) : null}
     </View>
   );
 }

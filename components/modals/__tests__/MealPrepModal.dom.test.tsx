@@ -185,26 +185,18 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
-    tabs,
-    activeTab,
-    onTabChange,
-  }: {
-    tabs: { id: string; label: string }[];
-    activeTab: string;
-    onTabChange: (id: string) => void;
-  }) => (
+jest.mock('@/components/nutrition/mealPrep/PrepNavigation', () => ({
+  PrepNavigation: ({ value, onChange }: { value: string; onChange: (id: string) => void }) => (
     <div role="tablist">
-      {tabs.map((tab) => (
+      {(['plan', 'batches', 'cooks', 'shopping'] as const).map((id) => (
         <button
-          key={tab.id}
+          key={id}
           type="button"
           role="tab"
-          aria-selected={activeTab === tab.id}
-          onClick={() => onTabChange(tab.id)}
+          aria-selected={value === id}
+          onClick={() => onChange(id)}
         >
-          {tab.label}
+          {`meals.prep.tab${id[0].toUpperCase()}${id.slice(1)}`}
         </button>
       ))}
     </div>
@@ -543,7 +535,7 @@ it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm
   expect(screen.getByText('meals.prep.recipeMultiplierHelp')).not.toBeNull();
 });
 
-it('switches across the four tabs with scoped filters and per-tab footer CTAs', async () => {
+it('switches across the four tabs with batch sections and per-tab footer CTAs', async () => {
   const close = jest.fn();
   await act(async () => render(<MealPrepModal onClose={close} />));
 
@@ -554,10 +546,9 @@ it('switches across the four tabs with scoped filters and per-tab footer CTAs', 
   expect(screen.queryAllByRole('radio')).toHaveLength(0);
 
   fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabBatches' }));
-  expect(screen.getAllByRole('radio').map((chip) => chip.textContent)).toEqual([
-    'meals.prep.batches',
-    'meals.prep.history',
-  ]);
+  expect(screen.getByText('meals.prep.batches')).not.toBeNull();
+  expect(screen.queryByText('meals.prep.history')).toBeNull();
+  expect(screen.getByTestId('batch-batch-1')).not.toBeNull();
   expect(screen.getByRole('button', { name: 'meals.prep.trackBatch' })).not.toBeNull();
 
   fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabCooks' }));
@@ -573,6 +564,25 @@ it('switches across the four tabs with scoped filters and per-tab footer CTAs', 
   expect(close).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.planningTitle' }));
   expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('shows active and finished batches together and actions only on active batches', async () => {
+  mockList.mockResolvedValue({
+    batches: [batch, { ...batch, id: 'batch-finished', name: 'Finished rice bowl', closed: true }],
+    cookPlans: [],
+    reservations: [reservation],
+    budgets: [],
+  });
+
+  await act(async () => render(<MealPrepModal initialTab="batches" onClose={jest.fn()} />));
+
+  expect(screen.getByText('meals.prep.batches')).not.toBeNull();
+  expect(screen.getByText('meals.prep.history')).not.toBeNull();
+  expect(screen.getByTestId('batch-batch-1')).not.toBeNull();
+  expect(screen.getByTestId('batch-batch-finished')).not.toBeNull();
+  expect(screen.getByTestId('batch-batch-1-menu')).not.toBeNull();
+  expect(screen.queryByTestId('batch-batch-finished-menu')).toBeNull();
+  expect(screen.getAllByRole('button', { name: 'meals.prep.logPortion' })).toHaveLength(1);
 });
 
 it('opens edit and skip options from a planned meal card menu', async () => {
