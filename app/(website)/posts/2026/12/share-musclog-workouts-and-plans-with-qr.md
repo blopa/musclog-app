@@ -10,6 +10,8 @@ Say a friend asks for your three-day routine. You could send a screenshot of eac
 
 I wanted that exchange to end with the routine already in their workout library. So Musclog can now send a saved workout or a whole plan from one device to another using a stream of QR codes. One screen shows the codes; the other camera reads them. Neither device needs an internet connection or a Musclog account.
 
+![Musclog Share menu for the Strength and Conditioning demo plan, with Share via QR at the top](/images/blog/2026/12/workout-plan-share-menu.webp 'Open a plan’s Share menu and choose Share via QR. Captured in the web app with a demo plan.')
+
 ## What comes with the plan
 
 The plan keeps its workout order and schedule. The workouts keep their exercises, sets, reps, target weights, rest times, supersets, and progression rules. The share carries the exercise definitions too, so it can include a lift you made up a name for and the other phone has never seen. It does not send your completed sessions or replace the receiver's library.
@@ -21,5 +23,7 @@ If both phones have the same built-in exercise, Musclog uses the one that's alre
 1. On the sending phone, open **Workouts**. Choose **Share** from a workout's menu, or **Share plan** from a plan's menu. Tap **Share via QR**, then **Start streaming**.
 2. On the receiving phone, point Musclog's regular barcode camera at the moving codes. Tap **Open optical reader** when it appears. You can also go straight to **Settings → Backups and data → Optical Transfer → Receive from another phone**.
 3. Check the preview and tap **Save workout** or **Save workout plan**. Nothing is added until you choose to save it.
+
+![Musclog displaying one frame of the animated workout QR code, with instructions for the other phone](/images/blog/2026/12/workout-plan-qr-stream.webp 'The sending screen streams QR frames. The receiving phone shows its own progress as it reads them.')
 
 If you're sending a routine to someone who isn't standing next to you, the message and JSON options are still in the share menu. QR is for when both screens are right there, even if the gym Wi-Fi isn't.
