@@ -10,7 +10,7 @@ export const MUSCLOG_SHARE_ENVELOPE_VERSION = 1;
 export const SHARE_ASSET_REF_PREFIX = 'share-asset:';
 
 const MAX_SHARE_ROWS = 2_000;
-const MAX_SHARE_ASSET_BYTES = 4 * 1024 * 1024;
+export const MAX_SHARE_ASSET_BYTES = 4 * 1024 * 1024;
 
 export type ShareRow = Record<string, unknown>;
 
@@ -371,7 +371,7 @@ const KIND_VALIDATORS: Record<MusclogShareKind, (parsed: Record<string, unknown>
   workoutPlan: (parsed) => validateWorkoutShare(parsed, WORKOUT_PLAN_SHARE_SPEC),
 };
 
-function decodedBase64Bytes(base64: string): number {
+export function decodedBase64Bytes(base64: string): number {
   const compact = base64.replace(/\s/g, '');
   if (!compact || compact.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) {
     malformed('Share asset contains invalid base64');

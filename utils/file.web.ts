@@ -127,7 +127,11 @@ export async function importDatabase(decryptionPhrase?: string): Promise<boolean
   });
 }
 
-export async function resizeImage(photoUri: string, width: number = 256): Promise<string> {
+export async function resizeImage(
+  photoUri: string,
+  width: number = 256,
+  mimeType?: 'image/jpeg'
+): Promise<string> {
   try {
     const image = new Image();
     image.src = photoUri;
@@ -151,7 +155,7 @@ export async function resizeImage(photoUri: string, width: number = 256): Promis
 
     ctx.drawImage(image, 0, 0, width, newHeight);
 
-    return canvas.toDataURL();
+    return mimeType ? canvas.toDataURL(mimeType, 0.8) : canvas.toDataURL();
   } catch (error) {
     console.error('Failed to resize image:', error);
     throw new Error('Failed to resize image');
@@ -162,7 +166,11 @@ export async function createThumbnail(
   uri: string,
   width: number = 300
 ): Promise<{ uri: string; base64?: string; width: number; height: number }> {
-  const dataUrl = await resizeImage(uri, width);
+  const dataUrl = await resizeImage(uri, width, 'image/jpeg');
+  if (!dataUrl.startsWith('data:image/jpeg;base64,')) {
+    throw new Error('Unable to encode thumbnail as JPEG');
+  }
+
   const base64 = dataUrl.split(',')[1];
   const image = new Image();
   image.src = dataUrl;

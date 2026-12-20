@@ -118,6 +118,7 @@ describe('migrations ↔ schema parity', () => {
   it('migrates every column added to an existing table since v27', () => {
     const recent = [
       'exercises.search_text',
+      'exercises.catalogue_origin_id',
       'workout_logs.notes',
       'workout_logs.distance_m',
       'workout_logs.activity',

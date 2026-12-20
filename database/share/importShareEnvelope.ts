@@ -293,18 +293,85 @@ async function resolvePortions(
   return resolutions;
 }
 
+function workoutCatalogueOrigin(row: ShareRow): string | undefined {
+  if (row.source !== 'app' && row.source !== 'user') {
+    return undefined;
+  }
+
+  const id = row.source === 'app' ? row.id : row.catalogue_origin_id;
+  return typeof id === 'string' && exerciseSlugFromId(id) ? id : undefined;
+}
+
+// A forwarded plan may contain both the original and a previously imported copy.
+function collapseSharedCatalogueCopies(records: Record<string, ShareRow[]>) {
+  const preferred = new Map<string, ShareRow>();
+  const exercises = records.exercises ?? [];
+  for (const row of exercises) {
+    const origin = workoutCatalogueOrigin(row);
+    if (origin && (!preferred.has(origin) || row.source === 'app')) {
+      preferred.set(origin, row);
+    }
+  }
+
+  const redundant = new Map<unknown, unknown>(
+    exercises.flatMap((row) => {
+      const match = preferred.get(workoutCatalogueOrigin(row) ?? '');
+      return match && match !== row ? [[row.id, match.id] as const] : [];
+    })
+  );
+  if (redundant.size === 0) {
+    return records;
+  }
+
+  return {
+    ...records,
+    exercises: exercises.filter((row) => !redundant.has(row.id)),
+    workout_template_exercises: (records.workout_template_exercises ?? []).map((row) => ({
+      ...row,
+      exercise_id: redundant.get(row.exercise_id) ?? row.exercise_id,
+    })),
+    exercise_aliases: (records.exercise_aliases ?? []).filter(
+      (row) => !redundant.has(row.exercise_id)
+    ),
+    exercise_muscles: (records.exercise_muscles ?? []).filter(
+      (row) => !redundant.has(row.exercise_id)
+    ),
+  };
+}
+
 async function resolveExercises(rows: ShareRow[]): Promise<Record<string, string>> {
-  const catalogueIds = rows.flatMap((row) =>
-    row.source === 'app' && typeof row.id === 'string' && exerciseSlugFromId(row.id) ? [row.id] : []
+  const catalogueIds = uniqueStrings(rows.map(workoutCatalogueOrigin));
+  const [installed, fallbacks] = await Promise.all([
+    fetchByIds<Exercise>(
+      'exercises',
+      'id',
+      catalogueIds,
+      Q.where('source', 'app'),
+      Q.where('deleted_at', Q.eq(null))
+    ),
+    fetchByIds<Exercise>(
+      'exercises',
+      'catalogue_origin_id',
+      catalogueIds,
+      Q.where('source', 'user'),
+      Q.where('deleted_at', Q.eq(null))
+    ),
+  ]);
+  const installedIds = new Set(installed.map((exercise) => exercise.id));
+  const fallbackByOrigin = new Map(
+    fallbacks.map((exercise) => [exercise.catalogueOriginId, exercise.id])
   );
-  const matches = await fetchByIds<Exercise>(
-    'exercises',
-    'id',
-    catalogueIds,
-    Q.where('source', 'app'),
-    Q.where('deleted_at', Q.eq(null))
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const originId = workoutCatalogueOrigin(row);
+      if (!originId || typeof row.id !== 'string') {
+        return [];
+      }
+
+      const localId = installedIds.has(originId) ? originId : fallbackByOrigin.get(originId);
+      return localId ? [[row.id, localId]] : [];
+    })
   );
-  return Object.fromEntries(matches.map((exercise) => [exercise.id, exercise.id]));
 }
 
 async function resolveMuscles(rows: ShareRow[]): Promise<Record<string, string>> {
@@ -459,7 +526,14 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
   }
 
   const writtenAssetUriSet = new Set(writtenAssetUris);
-  const records = await encryptShareRecords(spec, envelope.records);
+  const isWorkout = envelope.kind === 'workout' || envelope.kind === 'workoutPlan';
+  const records = await encryptShareRecords(
+    spec,
+    isWorkout ? collapseSharedCatalogueCopies(envelope.records) : envelope.records
+  );
+  const exerciseOrigins = new Map(
+    (records.exercises ?? []).map((row) => [row.id, workoutCatalogueOrigin(row)])
+  );
 
   let committed: { result: ShareImportResult; usedAssetUris: Set<string> };
   try {
@@ -479,8 +553,13 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
 
       await commitPrepared(database, replacing, () => [
         ...replacing.map((log) => prepareSoftDelete(log, now)),
-        ...plan.creates.map(({ row, table }) =>
-          prepareLocalCreateFromRaw(database.get(table), row)
+        ...plan.creates.map(({ row, sourceId, table }) =>
+          prepareLocalCreateFromRaw(
+            database.get(table),
+            table === 'exercises'
+              ? { ...row, catalogue_origin_id: exerciseOrigins.get(sourceId) ?? null }
+              : row
+          )
         ),
       ]);
       const usedAssetUris = new Set<string>();

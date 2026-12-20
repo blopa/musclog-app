@@ -45,6 +45,7 @@ sources:
 tests:
   - database/share/__tests__/importShareEnvelope.test.ts
   - database/share/__tests__/buildWorkoutShare.test.ts
+  - utils/__tests__/fileWebThumbnail.test.ts
   - utils/__tests__/shareKindColumns.test.ts
   - components/modals/__tests__/shareOpticalSendModal.test.ts
   - components/modals/__tests__/opticalReceiveScreen.test.ts
@@ -86,7 +87,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 ## Sub-features
 
 - `send-workout-link`: a saved workout or plan shared as text plus an `https://musclog.app/open#workout=…` link (`utils/aiWorkoutPlan/templateShare.ts`). The link is only added when it fits, and leaves out exercises the person created.
-- `send-workout-qr` lets the receiver preview and save a workout or plan, including planned sets, schedules, and the exercise definitions needed on either device.
+- `send-workout-qr` lets the receiver preview and save a workout or plan, including planned sets, schedules, and the exercise definitions needed on either device. Exercise photos are optional and embedded only while they fit the share limit. A missing built-in exercise is saved as a local copy with its catalogue identity so future shares reuse it.
 - `export-workout-json`: the same sheet's "Copy as JSON" and "Share JSON file" (see [workout-library](workout-library.md)).
 - `send-meal`: "Send to another phone" on a meal (My Meals, copy `addMeal.importFromPhone` on the receiving side).
 - `send-food`: "Send to another phone" on a food (`food.json`).
@@ -120,7 +121,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 9. Open a link. Tap a `https://musclog.app/open#workout=…` link on a phone with the app: the app opens on the workout review. Without the app the bridge page counts down and then offers "Open in Musclog".
 10. Share a workout or plan. Choose "Share via QR" from its share sheet, then open Optical Transfer → "Receive from another phone" on the other device. Preview the workouts and tap "Save workout" or "Save workout plan". The imported item appears in Workouts.
 11. Cancel. Close the send screen with Stop; close the receive screen with its close control. Nothing is written unless the person confirms.
-11. Error. An unreadable stream or a newer app version shows a message ("Try again") and writes nothing.
+12. Error. An unreadable stream or a newer app version shows a message ("Try again") and writes nothing.
 
 ## Programmatic interaction
 
@@ -140,7 +141,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - Needs a device: the camera reading a screen, the system share sheet, the app-link claim, the Game Boy cartridge. The web build and Jest can show the send screens, the parsers and the link decoder.
 - Tests: `database/share/__tests__/importShareEnvelope.test.ts` (merge, dedupe and replace), `utils/__tests__/shareKindColumns.test.ts` (column allowlist), `utils/__tests__/openLink.test.ts`, `openDeepLink.test.ts` and `openLinkWiring.test.ts` (link parse, routing and wiring), `utils/__tests__/shareLink.test.ts` (share-link codec: damaged, newer and oversized payloads, size budget), `components/modals/__tests__/shareLinkImportState.test.ts` (refusals), `utils/__tests__/gameBoyExport.test.ts` and `gameBoyDayShare.test.ts`.
 
-- For a workout or plan QR share, check that weekday or rotation order, set targets, supersets, and progression rules match after saving. Check that an installed built-in exercise keeps its local ID and a missing exercise appears in the exercise library.
+- For a workout or plan QR share, check that weekday or rotation order, set targets, supersets, and progression rules match after saving. Check that an installed built-in exercise keeps its local ID and a missing exercise appears in the exercise library. Receive a second plan containing the same missing built-in and verify both use the same local exercise. Try a share without photos and another that exceeds the photo budget; the routines should still arrive.
 
 ## Implementation references
 

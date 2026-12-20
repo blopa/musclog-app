@@ -1,4 +1,5 @@
 import { fetchByIds } from '@/database/queryByIds';
+import { createThumbnail } from '@/utils/file';
 import {
   buildWorkoutShareEnvelope,
   buildWorkoutSharePayload,
@@ -61,6 +62,8 @@ beforeEach(() => {
         mechanic_type: 'compound',
         image_url: 'file:///image.jpg',
         load_multiplier: 1,
+        source: 'user',
+        catalogue_origin_id: 'fx-Exercise',
       }),
     ],
     exercise_muscles: [
@@ -83,7 +86,10 @@ test('exports the plan, ordered dependencies and portable image without unrelate
     progression_json: '{}',
   });
   expect(envelope.records.schedules).toHaveLength(1);
-  expect(envelope.records.exercises[0].image_url).toBe('share-asset:exerciseImage0');
+  expect(envelope.records.exercises[0]).toMatchObject({
+    image_url: 'share-asset:exerciseImage0',
+    catalogue_origin_id: 'fx-Exercise',
+  });
   expect(envelope.assets?.exerciseImage0).toBeDefined();
   expect(envelope.records.workout_logs).toBeUndefined();
   const payload = await buildWorkoutSharePayload({ kind: 'workout', id: 'w' });
@@ -100,4 +106,62 @@ test('rejects a missing required exercise', async () => {
   await expect(buildWorkoutShareEnvelope({ kind: 'workout', id: 'w' })).rejects.toThrow(
     'Exercise not found: e'
   );
+});
+
+test('keeps the complete routine without decoding thumbnails when photos are off', async () => {
+  jest.mocked(createThumbnail).mockClear();
+  const { envelope } = await buildWorkoutShareEnvelope(
+    { kind: 'plan', id: 'p' },
+    { includeImage: false }
+  );
+  expect(createThumbnail).not.toHaveBeenCalled();
+  expect(envelope.assets).toBeUndefined();
+  expect(envelope.records.exercises[0].image_url).toBeUndefined();
+  expect(envelope.records.workout_template_sets).toHaveLength(1);
+});
+
+test('drops oversized photos rather than failing to send the routine', async () => {
+  jest.mocked(createThumbnail).mockResolvedValueOnce({
+    base64: 'AAAA'.repeat(1_400_000),
+    uri: 'file:///image.jpg',
+    width: 10,
+    height: 10,
+  });
+  const { envelope, photo } = await buildWorkoutShareEnvelope({ kind: 'plan', id: 'p' });
+  expect(envelope.assets).toBeUndefined();
+  expect(envelope.records.exercises[0].image_url).toBeUndefined();
+  expect(envelope.records.workout_template_sets).toHaveLength(1);
+  expect(photo).toBe('unavailable');
+});
+
+test('keeps earlier photos when two individually valid images exceed the total budget', async () => {
+  const original = jest.mocked(fetchByIds).getMockImplementation()!;
+  jest.mocked(fetchByIds).mockImplementation(async (table, ...args) => {
+    const rows = await original(table, ...args);
+    if (table === 'exercises') {
+      return [
+        ...rows,
+        model('second', { name: 'Second exercise', image_url: 'file:///second.jpg' }),
+      ] as never;
+    }
+    if (table === 'workout_template_exercises') {
+      return [
+        ...rows,
+        model(
+          'second-block',
+          { template_id: 'w', exercise_id: 'second', exercise_order: 1 },
+          { templateId: 'w', exerciseId: 'second', exerciseOrder: 1 }
+        ),
+      ] as never;
+    }
+    return rows;
+  });
+  const image = { base64: 'AAAA'.repeat(800_000), uri: 'file:///image.jpg', width: 10, height: 10 };
+  jest.mocked(createThumbnail).mockResolvedValueOnce(image).mockResolvedValueOnce(image);
+
+  const { envelope } = await buildWorkoutShareEnvelope({ kind: 'plan', id: 'p' });
+  expect(Object.keys(envelope.assets ?? {})).toEqual(['exerciseImage0']);
+  expect(envelope.records.exercises[0].image_url).toBe('share-asset:exerciseImage0');
+  expect(envelope.records.exercises[1].image_url).toBeUndefined();
+  expect(envelope.records.workout_template_exercises).toHaveLength(2);
 });

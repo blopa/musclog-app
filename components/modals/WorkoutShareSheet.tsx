@@ -49,7 +49,8 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   const built = exportResult?.target === target ? exportResult.value : null;
   const [sendVisible, setSendVisible] = useState(false);
   const buildQrPayload = useCallback(
-    () => buildWorkoutSharePayload({ kind: target.kind, id: target.id }),
+    (options: { includeImage: boolean }) =>
+      buildWorkoutSharePayload({ kind: target.kind, id: target.id }, options),
     [target.kind, target.id]
   );
 
@@ -175,6 +176,7 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
             {sendVisible ? (
               <OpticalSendModal
                 visible
+                hasPhoto
                 onClose={() => setSendVisible(false)}
                 buildPayload={buildQrPayload}
                 copy={{

@@ -294,6 +294,7 @@ export const WORKOUT_SHARE_SPEC: RootedShareKindSpec = {
       'equipment_type',
       'mechanic_type',
       'source',
+      'catalogue_origin_id',
       'load_multiplier',
       'order_index',
       'search_text',

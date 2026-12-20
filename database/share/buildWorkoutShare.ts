@@ -14,6 +14,8 @@ import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { fetchByIds } from '@/database/queryByIds';
 import type { WorkoutExportTarget } from '@/database/services/WorkoutExportService';
 import {
+  decodedBase64Bytes,
+  MAX_SHARE_ASSET_BYTES,
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   type ShareAsset,
   validateShareEnvelope,
@@ -21,7 +23,13 @@ import {
 } from '@/utils/share/shareEnvelope';
 import { WORKOUT_PLAN_SHARE_SPEC, WORKOUT_SHARE_SPEC } from '@/utils/share/shareKinds';
 
-import { applyShareImage, prepareShareImage, shareRow, shareSenderPayload } from './shareRecords';
+import {
+  applyShareImage,
+  isRemoteImageUrl,
+  prepareShareImage,
+  shareRow,
+  shareSenderPayload,
+} from './shareRecords';
 
 const active = () => Q.where('deleted_at', Q.eq(null));
 
@@ -37,7 +45,10 @@ function requireAll<T extends { id: string }>(ids: string[], rows: T[], label: s
   });
 }
 
-export async function buildWorkoutShareEnvelope(target: WorkoutExportTarget) {
+export async function buildWorkoutShareEnvelope(
+  target: WorkoutExportTarget,
+  { includeImage = true }: { includeImage?: boolean } = {}
+) {
   const spec = target.kind === 'plan' ? WORKOUT_PLAN_SHARE_SPEC : WORKOUT_SHARE_SPEC;
   // Fetch and copy every row inside one reader. Service detail loaders can repair data via
   // writers, so calling them here would deadlock and could silently discard broken links.
@@ -139,18 +150,32 @@ export async function buildWorkoutShareEnvelope(target: WorkoutExportTarget) {
   });
 
   const assets: Record<string, ShareAsset> = {};
+  let embeddedBytes = 0;
   let photo: 'embedded' | 'linked' | 'none' | 'unavailable' = 'none';
   for (const [index, row] of snapshot.records.exercises.entries()) {
     const assetId = `exerciseImage${index}`;
+    const imageUrl = typeof row.image_url === 'string' ? row.image_url : undefined;
     const image = await prepareShareImage(
-      typeof row.image_url === 'string' ? row.image_url : undefined,
+      imageUrl,
       assetId,
-      true
+      includeImage || Boolean(imageUrl && isRemoteImageUrl(imageUrl))
     );
-    applyShareImage(row, 'image_url', image);
     if (image.asset) {
+      const assetBytes = decodedBase64Bytes(image.asset.base64);
+      if (embeddedBytes + assetBytes > MAX_SHARE_ASSET_BYTES) {
+        applyShareImage(row, 'image_url', { outcome: 'unavailable' });
+        if (photo === 'none') {
+          photo = 'unavailable';
+        }
+
+        continue;
+      }
+
+      embeddedBytes += assetBytes;
       assets[assetId] = image.asset;
     }
+
+    applyShareImage(row, 'image_url', image);
 
     if (
       image.outcome === 'embedded' ||
@@ -187,6 +212,9 @@ export async function buildWorkoutShareEnvelope(target: WorkoutExportTarget) {
   return { envelope, photo };
 }
 
-export async function buildWorkoutSharePayload(target: WorkoutExportTarget) {
-  return shareSenderPayload(await buildWorkoutShareEnvelope(target));
+export async function buildWorkoutSharePayload(
+  target: WorkoutExportTarget,
+  options?: { includeImage?: boolean }
+) {
+  return shareSenderPayload(await buildWorkoutShareEnvelope(target, options));
 }

@@ -1058,6 +1058,83 @@ describe('importShareEnvelope — workout plan', () => {
     });
   });
 
+  it('remembers a missing catalogue exercise and reuses it on a later receipt', async () => {
+    const first = wire();
+    await importShareEnvelope({ envelope: validateShareEnvelope(workoutPlanEnvelope()) });
+    const copy = first.created.exercises.find((record) => record._raw.name === 'Missing')._raw;
+    expect(copy.catalogue_origin_id).toBe('fx-Missing');
+
+    const next = wire({
+      exercises: [{ ...copy, catalogueOriginId: copy.catalogue_origin_id }],
+    });
+    const incoming = workoutPlanEnvelope();
+    const result = await importShareEnvelope({ envelope: validateShareEnvelope(incoming) });
+    expect(result.reused).toContainEqual({
+      table: 'exercises',
+      sourceId: 'fx-Missing',
+      localId: copy.id,
+    });
+    expect(next.created.exercises.some((record) => record._raw.name === 'Missing')).toBe(false);
+    expect(next.created.workout_template_exercises[1]._raw.exercise_id).toBe(copy.id);
+  });
+
+  it('matches a forwarded fallback to the installed catalogue entry and ignores deleted copies', async () => {
+    const { created } = wire({
+      exercises: [
+        { id: 'fx-Bench', source: 'app', deleted_at: null },
+        {
+          id: 'copy',
+          source: 'user',
+          catalogue_origin_id: 'fx-Bench',
+          catalogueOriginId: 'fx-Bench',
+        },
+        {
+          id: 'deleted-copy',
+          source: 'user',
+          catalogue_origin_id: 'fx-Missing',
+          catalogueOriginId: 'fx-Missing',
+          deleted_at: 1,
+        },
+      ],
+    });
+    const incoming = workoutPlanEnvelope();
+    incoming.records.exercises[0] = {
+      ...incoming.records.exercises[0],
+      id: 'forwarded',
+      source: 'user',
+      catalogue_origin_id: 'fx-Bench',
+    };
+    for (const row of incoming.records.workout_template_exercises) {
+      if (row.exercise_id === 'fx-Bench') {
+        row.exercise_id = 'forwarded';
+      }
+    }
+
+    await importShareEnvelope({ envelope: validateShareEnvelope(incoming) });
+    expect(created.workout_template_exercises[0]._raw.exercise_id).toBe('fx-Bench');
+    expect(created.exercises.find((row) => row._raw.name === 'Missing')?._raw.id).not.toBe(
+      'deleted-copy'
+    );
+    expect(created.exercises).toHaveLength(2);
+  });
+
+  it('creates one fallback when a plan contains both a shipped exercise and a forwarded copy', async () => {
+    const { created } = wire();
+    const incoming = workoutPlanEnvelope();
+    incoming.records.exercises.push({
+      ...incoming.records.exercises[0],
+      id: 'forwarded',
+      source: 'user',
+      catalogue_origin_id: 'fx-Bench',
+    });
+    incoming.records.workout_template_exercises[3].exercise_id = 'forwarded';
+
+    await importShareEnvelope({ envelope: validateShareEnvelope(incoming) });
+    expect(created.exercises).toHaveLength(3);
+    const blocks = created.workout_template_exercises;
+    expect(blocks[0]._raw.exercise_id).toBe(blocks[3]._raw.exercise_id);
+  });
+
   it('rejects a missing exercise dependency before writing', async () => {
     wire();
     const incoming = workoutPlanEnvelope();

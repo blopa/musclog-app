@@ -20,6 +20,7 @@ export const schema = appSchema({
         { name: 'equipment_type', type: 'string', isIndexed: true },
         { name: 'mechanic_type', type: 'string' },
         { name: 'source', type: 'string', isOptional: true },
+        { name: 'catalogue_origin_id', type: 'string', isOptional: true, isIndexed: true },
         { name: 'load_multiplier', type: 'number' },
         { name: 'order_index', type: 'number', isOptional: true },
         { name: 'search_text', type: 'string', isOptional: true },
