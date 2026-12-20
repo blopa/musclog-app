@@ -61,6 +61,7 @@ export type WorkoutHistoryModalProps = {
   isPreview?: boolean;
   shouldShowTimer?: boolean;
   onStartWorkout?: () => void;
+  onStartQuickComeback?: () => void;
 };
 
 export function WorkoutSessionHistoryModal({
@@ -77,6 +78,7 @@ export function WorkoutSessionHistoryModal({
   isPreview = false,
   shouldShowTimer = true,
   onStartWorkout,
+  onStartQuickComeback,
 }: WorkoutHistoryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -422,18 +424,35 @@ export function WorkoutSessionHistoryModal({
   const footerContent = useMemo(() => {
     if (isPreview && onStartWorkout) {
       return (
-        <Button
-          label={t('workoutHistory.startThisWorkout')}
-          variant="accent"
-          size="md"
-          width="full"
-          onPress={onStartWorkout}
-        />
+        <View className="gap-2">
+          <Button
+            label={t('workoutHistory.startThisWorkout')}
+            variant="accent"
+            size="md"
+            width="full"
+            onPress={onStartWorkout}
+          />
+          {onStartQuickComeback ? (
+            <>
+              <Button
+                label={t('comeback.quick.start')}
+                variant="outline"
+                size="md"
+                width="full"
+                onPress={onStartQuickComeback}
+                testID="start-quick-comeback"
+              />
+              <Text className="text-center text-xs text-text-secondary">
+                {t('comeback.quick.hint')}
+              </Text>
+            </>
+          ) : null}
+        </View>
       );
     }
 
     return null;
-  }, [isPreview, onStartWorkout, t]);
+  }, [isPreview, onStartQuickComeback, onStartWorkout, t]);
 
   let exercisesList: ReactNode;
   if (isPreview && recommendations === null) {

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import type { WorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
+import { tracksWorkouts } from '@/constants/trackingFocus';
+import { useComebackState } from '@/hooks/useComebackState';
 
 type WorkoutTodayModalsProps = {
   actions: WorkoutTodayActions;
@@ -10,6 +12,9 @@ type WorkoutTodayModalsProps = {
 
 export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
   const { t } = useTranslation();
+  const { phase, state, isLoading } = useComebackState();
+  const canStartQuick = !isLoading && phase === 'ramp' && tracksWorkouts(state.track) &&
+    actions.previewTemplate?.type !== 'cardio' && actions.previewTemplate?.type !== 'flexibility';
 
   if (actions.isDiscardInterruptedConfirmVisible) {
     return (
@@ -41,6 +46,7 @@ export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
       templateExercises={actions.previewTemplateExercises}
       exercises={actions.previewExercises}
       onStartWorkout={() => void actions.handleStartWorkoutFromPreview()}
+      onStartQuickComeback={canStartQuick ? () => void actions.handleStartQuickComebackFromPreview() : undefined}
     />
   );
 }
