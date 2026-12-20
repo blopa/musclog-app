@@ -20,6 +20,7 @@ sources:
   - components/workout/WorkoutTodayModals.tsx
   - components/workout/usePlanAssignment.tsx
   - components/workout/WorkoutPlanSection.tsx
+  - utils/workoutPlanGrouping.ts
   - components/modals/CreateWorkoutModal.tsx
   - hooks/useWorkoutForm.ts
   - components/modals/CreateWorkoutOptionsModal.tsx
@@ -47,6 +48,8 @@ sources:
   - utils/workoutAI.ts
 tests:
   - database/services/__tests__/WorkoutPlanService.test.ts
+  - utils/__tests__/workoutPlanGrouping.test.ts
+  - components/workout/__tests__/WorkoutLibraryContent.archive.dom.test.tsx
   - database/services/__tests__/WorkoutTemplateService.test.ts
   - hooks/__tests__/useWorkoutPlans.test.ts
   - hooks/__tests__/useWorkoutTemplates.test.ts
@@ -111,7 +114,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Back leaves to Home (tab behavior). The screen header menu holds "Create workout" (opens `CreateWorkoutOptionsModal`), "Workout plans" items (create and edit or delete a plan), "Cardio", "Workout history" and goals.
 - `CreateWorkoutOptionsModal` offers "Start free training", "Generate with AI" (cloud AI only), "Create from empty template", "Browse templates" and "Build with ChatGPT or Claude".
 - Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share (opens `WorkoutShareSheet`), Archive (on active workouts) / Unarchive (on archived workouts), and Delete. Archive and Unarchive are also card actions (`onArchive` / `onUnarchive`).
-- Plan menu (the menu button on a plan section): "Edit workout plan", "Share plan" and "Delete plan".
+- Plan menu (the menu button on a plan section): "Edit workout plan", "Share plan", "Archive plan", and "Delete plan". Archived plans appear in the Archived filter; their menu offers "Restore plan" instead of Edit or Archive.
 - Visible names: "My workouts", "Workout plans", "Create workout", "Browse templates", "Generate with AI", "Create from empty template", "Build with ChatGPT or Claude", "Filter workouts", "Add to plan", "Archive", "Unarchive".
 
 - `WorkoutOptionsModal` is the options sheet for a saved workout on the Workouts tab, and `WorkoutDetailsMenu` is the workout's details menu. The insights choice in Create workout is stored as `workout_insights`.
@@ -126,7 +129,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 6. Switch a plan to rotating. Edit the plan → Schedule type "Rotating". Confirm "Switch and clear days" in the dialog. Weekday assignments are cleared.
 7. Add a workout to a plan. On a card, "Add to plan" → tick the plans in the picker → confirm. Unticking removes it.
 8. Archive and unarchive. On an active workout, tap "Archive" (card or `WorkoutDetailsMenu`) → "Workout archived" snackbar with Undo; it moves to the "Archived" filter. In "Archived", tap "Unarchive" (card or menu) → "Workout unarchived" snackbar with Undo; it returns to active.
-9. Delete a plan. Plan menu → Delete → confirm "Delete workout plan?". The plan goes; its workouts stay.
+9. Archive a plan. Plan menu → "Archive plan". The plan moves to Archived and stops contributing to Today and reminders. Member workouts remain active on their own or in other active plans, and past logs stay intact. In Archived, open the plan menu and choose "Restore plan" to bring back its saved schedule. Both actions offer Undo. Plan menu → Delete is still a separate action and keeps the plan’s workouts.
 10. Cancel and error paths. Closing a sheet without saving changes nothing. A failed save shows "Failed to save workout plan"; a failed archive shows "Failed to archive workout" and a failed unarchive shows "Failed to unarchive workout".
 11. Empty library. With no workouts the list shows the empty state; "Clear search" clears a search that matched nothing.
 12. Generate with AI (AI configured with a cloud provider). "Generate with AI" → describe preferences → "Generate plan" → review → "Save plan". Nothing is saved before "Save plan". The AI button is absent when no cloud provider is set up.
@@ -146,7 +149,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.
 - Rotating plan: `cycle_type` rotating, and the plan's weekdays are empty.
-- Archive sets `is_archived` (hiding the workout from active lists until unarchived), whereas delete is a soft delete (`deleted_at` set) and hides the row after reload.
+- Template archive sets `is_archived`; plan archive sets `workout_plans.is_archived` and leaves `workout_plan_templates` untouched. Restore clears the flag. Delete is a separate soft-delete action.
 - After reload the library and plans are unchanged.
 - Units: loads on the cards follow the account's weight unit (`useSettings().units`); the stored value is kilograms.
 - Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, and the weekdays when the file could express them.
@@ -157,7 +160,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Screen: `app/app/(tabs)/workout/workouts.tsx` (orchestrator only).
 - Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`, `components/workout/useWorkoutTodayActions.ts`, `components/workout/WorkoutTodayModals.tsx` (shared with the full Today card on Home under `workout` focus).
 - Plan assignment (shared with `CreateWorkoutModal`): `components/workout/usePlanAssignment.tsx`.
-- Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`), `database/services/WorkoutPlanService.ts` (`savePlan` is the only way to change an existing plan).
+- Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`), `database/services/WorkoutPlanService.ts` (`savePlan` changes the plan and memberships; `setArchived` toggles archive state).
 - External plan: `utils/aiWorkoutPlan/` (contract, parser, instructions, `toTemplate.ts`), `components/modals/ExternalWorkoutPlanModal.tsx`, `components/modals/AssistantFilesSheet.tsx`.
 - Share and export: `components/modals/WorkoutShareSheet.tsx`, `database/services/WorkoutExportService.ts`, `utils/aiWorkoutPlan/templateShare.ts`.
 - Public files for assistants: `utils/aiWorkoutPlan/publicResources.ts`, `scripts/generate-ai-resources.js`, `public/data/exercises/v1.json`, `public/schemas/workout-plan/v1.json`.
@@ -170,7 +173,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
 - Intended: accepting "Delete workout plan?" gives one warning haptic, from the dialog itself; deleting a workout from its card menu has no dialog, offers Undo and gives the same warning haptic once the delete went through.
-- Intended: a workout in a weekly plan takes its weekdays from the plan. A standalone schedule is ignored for a workout that belongs to any plan.
+- Intended: a workout in an active weekly plan takes its weekdays from the plan. Archived plan memberships do not own scheduling or hide the workout from the standalone library.
 - Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft instead ("Draft restored · Start over"), deleted on save; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).

@@ -3,15 +3,19 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { GenericCard } from '@/components/cards/GenericCard';
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
 import { Accordion } from '@/components/theme/Accordion';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { MenuButton } from '@/components/theme/MenuButton';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkoutTemplateWithMetadata } from '@/hooks/useWorkoutTemplates';
 import {
+  filterWorkoutPlans,
   groupTemplatesByPlan,
   type PlanMembershipSummary,
   type WorkoutPlanSummary,
@@ -19,8 +23,6 @@ import {
 
 import { WorkoutLibrarySkeleton } from './WorkoutLibrarySkeleton';
 import { WorkoutPlanSection } from './WorkoutPlanSection';
-
-const FLAT_FILTERS = new Set(['archived']);
 
 interface WorkoutLibraryContentProps {
   activeFilter: string;
@@ -63,23 +65,27 @@ export function WorkoutLibraryContent({
 }: WorkoutLibraryContentProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const hasSearchQuery = Boolean(searchQuery);
-  const showPlanSections = !FLAT_FILTERS.has(activeFilter) && plans.length > 0;
+  const displayFont = useDisplayFont();
+  const hasSearchQuery = Boolean(searchQuery.trim());
+  const isArchived = activeFilter === 'archived';
+  const visiblePlans = useMemo(
+    () =>
+      filterWorkoutPlans(plans, isArchived ? 'archived' : 'active', isArchived ? searchQuery : ''),
+    [isArchived, plans, searchQuery]
+  );
+  const showPlanSections = !isArchived && visiblePlans.length > 0;
 
   const { sections, unplanned } = useMemo(
     () =>
       groupTemplatesByPlan(
-        showPlanSections ? plans : [],
+        showPlanSections ? visiblePlans : [],
         memberships,
         templates.filter(
-          (template) =>
-            activeFilter === 'all' ||
-            FLAT_FILTERS.has(activeFilter) ||
-            template.type === activeFilter
+          (template) => activeFilter === 'all' || isArchived || template.type === activeFilter
         ),
         searchQuery
       ),
-    [activeFilter, memberships, plans, searchQuery, showPlanSections, templates]
+    [activeFilter, isArchived, memberships, searchQuery, showPlanSections, templates, visiblePlans]
   );
 
   const searchResults = useMemo(
@@ -91,7 +97,8 @@ export function WorkoutLibraryContent({
     ],
     [sections, unplanned]
   );
-  const resultCount = searchResults.length;
+  const archivedPlans = isArchived ? visiblePlans : [];
+  const resultCount = searchResults.length + archivedPlans.length;
   const createWorkoutButton =
     templates.length > 0 ? (
       <ListAddButton label={t('workouts.createTemplate.title')} onPress={onCreateWorkout} />
@@ -145,6 +152,32 @@ export function WorkoutLibraryContent({
     return (
       <>
         <AnimatedContent style={{ gap: theme.spacing.gap.base }}>
+          {archivedPlans.map((plan) => (
+            <GenericCard key={plan.id} variant="flat">
+              <View className="flex-row items-center gap-3 p-4" testID={`archived-plan-${plan.id}`}>
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="text-base font-semibold text-text-primary"
+                    style={displayFont}
+                    numberOfLines={1}
+                  >
+                    {plan.name}
+                  </Text>
+                  <Text className="mt-1 text-xs text-text-secondary" numberOfLines={1}>
+                    {t('common.joinDot', {
+                      first: t('workouts.plans.title'),
+                      second: t(`workouts.plans.cycleType.${plan.cycleType}`),
+                    })}
+                  </Text>
+                </View>
+                <MenuButton
+                  accessibilityLabel={t('common.a11y.moreOptions')}
+                  onPress={() => onOpenPlanMenu(plan.id)}
+                  size="sm"
+                />
+              </View>
+            </GenericCard>
+          ))}
           {searchResults.map(({ template, plan }) => {
             return (
               <View key={`${plan?.id ?? 'unplanned'}:${template.id}`} className="gap-2">

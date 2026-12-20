@@ -6,6 +6,7 @@ import WorkoutPlan from '@/database/models/WorkoutPlan';
 import WorkoutPlanTemplate from '@/database/models/WorkoutPlanTemplate';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
+import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 
 const BASE_TIME = new Date(2026, 10, 10, 10, 0).getTime();
 
@@ -96,6 +97,32 @@ describe('WorkoutTodayRepository rotating plans', () => {
     await logCompletedWorkout(plan.id, b.id, BASE_TIME + 2000);
     upcoming = await WorkoutTodayRepository.upcoming(new Date(2026, 10, 11, 9, 0));
     expect(upcoming[0].template.id).toBe(d.id);
+  });
+
+  it('pauses rotation and new plan links while archived, then restores them without touching history', async () => {
+    const template = await createTemplate('Push');
+    const plan = await createRotatingPlan([template]);
+    const date = new Date(2026, 10, 11, 9, 0);
+    const oldLog = await template.startWorkout();
+    expect(oldLog.planId).toBe(plan.id);
+    expect(await WorkoutTodayRepository.upcoming(date)).toEqual([
+      expect.objectContaining({ planId: plan.id, template }),
+    ]);
+
+    await WorkoutPlanService.setArchived(plan.id, true);
+
+    expect(await WorkoutTodayRepository.upcoming(date)).toEqual([]);
+    expect((await template.startWorkout()).planId).toBeFalsy();
+    expect((await template.startWorkout(plan.id)).planId).toBeFalsy();
+    expect(oldLog.planId).toBe(plan.id);
+    expect((await WorkoutPlanService.getPlanSnapshot(plan.id))?.memberships).toHaveLength(1);
+
+    await WorkoutPlanService.setArchived(plan.id, false);
+
+    expect(await WorkoutTodayRepository.upcoming(date)).toEqual([
+      expect.objectContaining({ planId: plan.id, template }),
+    ]);
+    expect((await template.startWorkout()).planId).toBe(plan.id);
   });
 
   it('returns empty when every template in the rotating plan is archived or deleted', async () => {

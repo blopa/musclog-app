@@ -23,6 +23,9 @@ jest.mock('react-native-reanimated', () => {
     withTiming: (value: unknown) => value,
   };
 });
+jest.mock('@/components/cards/GenericCard', () => ({
+  GenericCard: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
 jest.mock('@/components/theme/AnimatedContent', () => ({
   AnimatedContent: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
@@ -153,5 +156,31 @@ describe('WorkoutLibraryContent archive / unarchive actions', () => {
     expect(onArchiveWorkout).toHaveBeenCalledTimes(1);
     expect(onArchiveWorkout).toHaveBeenCalledWith('tpl-1');
     expect(onUnarchiveWorkout).not.toHaveBeenCalled();
+  });
+  it('only shows an archived plan in Archived and opens its own menu', () => {
+    const plan = {
+      id: 'plan-archived',
+      name: 'Archived home plan',
+      cycleType: 'weekly' as const,
+      isArchived: true,
+    };
+    const props = {
+      ...baseProps,
+      plans: [plan],
+      memberships: [{ planId: plan.id, templateId: template.id, position: 0 }],
+      onArchiveWorkout: jest.fn().mockResolvedValue(undefined),
+      onUnarchiveWorkout: jest.fn().mockResolvedValue(undefined),
+    };
+    const { rerender } = render(<WorkoutLibraryContent {...props} activeFilter="all" />);
+
+    expect(screen.queryByText(plan.name)).toBeNull();
+    expect(screen.getByText(template.name)).toBeTruthy();
+
+    rerender(<WorkoutLibraryContent {...props} activeFilter="archived" templates={[]} />);
+    expect(screen.getByText(plan.name)).toBeTruthy();
+    expect(screen.queryByText(template.name)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'common.a11y.moreOptions' }));
+    expect(props.onOpenPlanMenu).toHaveBeenCalledWith(plan.id);
+    expect(props.onOpenWorkoutMenu).not.toHaveBeenCalled();
   });
 });

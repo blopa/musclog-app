@@ -1,4 +1,5 @@
 import {
+  filterWorkoutPlans,
   groupTemplatesByPlan,
   type PlanMembershipSummary,
   type WorkoutPlanSummary,
@@ -111,5 +112,32 @@ describe('groupTemplatesByPlan', () => {
     const result = groupTemplatesByPlan(plans, [], templates, 'easy');
     expect(result.sections).toEqual([]);
     expect(result.unplanned.map((template) => template.id)).toEqual(['cardio']);
+  });
+});
+
+describe('workout plan archive views', () => {
+  const archived = { ...plans[0], isArchived: true };
+  const membership = { planId: archived.id, templateId: 'push', weekDays: [0], position: 0 };
+
+  it('only shows archived plans in the Archived tab and searches their names and descriptions', () => {
+    const all = [{ ...archived, description: 'Home gym' }, plans[1]];
+
+    expect(filterWorkoutPlans(all, 'archived', ' home ').map((plan) => plan.id)).toEqual([
+      archived.id,
+    ]);
+    expect(filterWorkoutPlans(all, 'archived', 'rotation')).toEqual([]);
+    expect(filterWorkoutPlans(all, 'active')).toEqual([plans[1]]);
+  });
+
+  it('keeps an archived plan’s workout available and groups it again when the plan is restored', () => {
+    const activeWhileArchived = filterWorkoutPlans([archived], 'active');
+    expect(groupTemplatesByPlan(activeWhileArchived, [membership], templates).unplanned).toEqual(
+      templates
+    );
+
+    const activeAfterRestore = filterWorkoutPlans([plans[0]], 'active');
+    const restored = groupTemplatesByPlan(activeAfterRestore, [membership], templates);
+    expect(restored.sections[0].workouts[0].membership).toEqual(membership);
+    expect(restored.unplanned.map((template) => template.id)).not.toContain('push');
   });
 });

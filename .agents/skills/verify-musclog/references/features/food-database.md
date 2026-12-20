@@ -182,7 +182,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Intended: the 10-name limit applies to adding by hand only. A pick made in an estimate review always saves, so a food can hold more than 10 names; removing is always allowed. The original wording is kept in `display_name` (migration v46).
 - Intended: a name points to one thing. Replacing moves the same row to the new food or meal; there is no inline rename (remove, then add).
 - Observed: `DuplicateFoodMerge` repoints a merged copy's picks to the kept food without re-checking the 10-name limit.
-- Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only.
+- Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only. The matching score favors whole words over prefixes and allows a match inside a word only for search terms of at least three characters.
 - Intended: the dataset file is published on musclog.app (website deploy), so the download works only after that deploy.
 - Intended: a nutrient the Canadian Nutrient File does not publish is left blank, not 0.
 - Intended: a logged Canadian Nutrient File food is saved like any other food, so it keeps working offline and after the dataset is removed.

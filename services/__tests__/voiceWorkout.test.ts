@@ -46,6 +46,17 @@ it('finds a named workout and includes its plan', async () => {
   });
 });
 
+it('still finds child workouts without suggesting their archived plan', async () => {
+  mockPlans.mockResolvedValue([
+    { plan: { id: 'p', name: 'Strength', isArchived: true }, memberships: [{ templateId: 'a' }] },
+  ]);
+
+  await expect(findSpokenWorkout('start push')).resolves.toEqual({
+    kind: 'found',
+    workout: { templateId: 'a', name: 'Push' },
+  });
+});
+
 it('offers the first unfinished workout today for a generic request', async () => {
   mockUpcoming.mockResolvedValue([
     { completedToday: true },
