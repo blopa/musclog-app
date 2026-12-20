@@ -103,16 +103,19 @@ export function MealPrepModal({
   const screen = screens[screens.length - 1];
   const [batchFilter, setBatchFilter] = useState<'batches' | 'history'>('batches');
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-  const scrollToTop = () => scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+  useEffect(() => {
+    if (screen) {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [screen]);
+
   const navigate = (next: PrepScreen) => {
-    scrollToTop();
     setScreens((previous) => [...previous, next]);
   };
   const goBack = () => {
     if (screens.length === 1) {
       onClose();
     } else {
-      scrollToTop();
       setScreens((previous) => previous.slice(0, -1));
     }
   };
