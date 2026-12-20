@@ -115,9 +115,10 @@ export function workoutRamp(
   );
   const base = BASE_LOAD_FACTOR[answers.breakLength ?? DEFAULT_BREAK_LENGTH];
   const lowEnergy = answers.energy === 'low';
+  const longBreak = duration > COMEBACK_RAMP_WEEKS && (answers.breakLength === '3to6m' || answers.breakLength === 'over6m');
 
   const maxWorkingSets =
-    index === 0 && lowEnergy
+    index === 0 && (lowEnergy || longBreak)
       ? progressionRules.comeback.lowEnergyWeek1MaxWorkingSets
       : (progressionRules.comeback.maxWorkingSetsByWeek[index] ?? null);
 

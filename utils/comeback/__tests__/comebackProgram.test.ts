@@ -133,6 +133,7 @@ describe('personalized workout ramp', () => {
       workoutRamp({ breakLength: 'over6m' }, i + 1, 10)!
     );
     expect(weeks.map((week) => week.targetRir)).toEqual([4, 4, 4, 3, 3, 3, 3, 3, 2, 2]);
+    expect(weeks.slice(0, 3).map((week) => week.maxWorkingSets)).toEqual([1, 1, 1]);
     expect(weeks[9].maxWorkingSets).toBeNull();
     expect(workoutRamp({}, 11, 10)).toBeNull();
   });
