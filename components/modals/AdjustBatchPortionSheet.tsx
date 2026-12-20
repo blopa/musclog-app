@@ -26,7 +26,10 @@ export function AdjustBatchPortionSheet({
   const valid = Number.isFinite(servings) && servings > 0 && servings !== initialServings;
 
   const save = async () => {
-    if (!valid || submitLock.current) return;
+    if (!valid || submitLock.current) {
+      return;
+    }
+
     submitLock.current = true;
     setBusy(true);
     try {

@@ -1,55 +1,55 @@
 import { randomUUID } from 'expo-crypto';
 import { Box, CalendarDays, Check, CookingPot, Plus, Scale, Trash2 } from 'lucide-react-native';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { type ReactNode, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
+import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
+import { ProgressBar } from '@/components/theme/ProgressBar';
+import { SectionLabel } from '@/components/theme/SectionLabel';
+import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { ToggleInput } from '@/components/theme/ToggleInput';
 import type { MealType } from '@/database/models';
 import type Meal from '@/database/models/Meal';
+import { useFoodMass } from '@/hooks/useFoodMass';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
-import {
-  formatLocalCalendarDayIso,
-  localCalendarDayPlusDays,
-  parseLocalCalendarDate,
-} from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 
+import { IngredientsPreview, NoteField, QuantityStepper, RecipeField } from './MealPrepFields';
 import {
   MEALS,
-  OptionalNote,
-  positiveNumber,
-  PrepCaption,
-  PrepCard,
-  PrepDate,
-  PrepMealTypes,
-  PrepTitle,
-  TODAY,
   type PrepBatch,
   type PrepCook,
+  PrepDate,
+  PrepItemCard,
+  PrepMealTypes,
+  PrepNote,
   type PrepReservation,
   type PrepShoppingItem,
+  shiftDay,
+  TODAY,
   useIngredientsPreview,
-  usePrepText,
+  usePrepFormat,
 } from './mealPrepUi';
 
-export type PrepTab = 'batches' | 'history' | 'cooks' | 'shopping' | 'agenda';
+export type PrepTab = 'plan' | 'batches' | 'cooks' | 'shopping';
 
 type FormProps = {
   onClose: () => void;
 };
 
-type Commit = {
-  action?: () => Promise<unknown>;
-  after?: () => void;
-};
+const EPSILON = 0.000001;
+const round2 = (value: number) => Math.round(value * 100) / 100;
 
 function Form({
   title,
@@ -61,31 +61,34 @@ function Form({
   icon = Check,
   destructive = false,
   sheet = false,
-}: FormProps &
-  Commit & {
-    title: string;
-    label: string;
-    children: ReactNode;
-    icon?: typeof Check;
-    destructive?: boolean;
-    sheet?: boolean;
-  }) {
-  const { tr } = usePrepText();
-  const theme = useTheme();
+}: FormProps & {
+  action?: () => Promise<unknown>;
+  after?: () => void;
+  title: string;
+  label: string;
+  children: ReactNode;
+  icon?: typeof Check;
+  destructive?: boolean;
+  sheet?: boolean;
+}) {
+  const { t } = usePrepFormat();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const writing = useRef(false);
 
   const submit = async () => {
-    if (!action || writing.current) return;
+    if (!action || writing.current) {
+      return;
+    }
+
     writing.current = true;
     setBusy(true);
     setError(false);
     try {
       await action();
       (after ?? onClose)();
-    } catch (error) {
-      console.warn('Meal Prep action failed', error);
+    } catch (failure) {
+      console.warn('Meal Prep action failed', failure);
       setError(true);
     } finally {
       writing.current = false;
@@ -95,14 +98,7 @@ function Form({
 
   const footer = (
     <View className="gap-2">
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.colors.status.error }}>
-          {tr(
-            'saveError',
-            'Could not save this change. Check the date and available portions, then try again.'
-          )}
-        </Text>
-      ) : null}
+      {error ? <PrepNote tone="error">{t('meals.prep.saveError')}</PrepNote> : null}
       <Button
         label={label}
         icon={icon}
@@ -123,116 +119,15 @@ function Form({
         maxHeight="92%"
         footer={footer}
       >
-        <View className="gap-4">{children}</View>
+        <View className="gap-5">{children}</View>
       </BottomPopUp>
     );
   }
+
   return (
     <FullScreenModal visible title={title} onClose={onClose} closable={!busy} footer={footer}>
-      <View className="gap-4 px-4 pb-8 pt-5">{children}</View>
+      <View className="gap-5 px-4 pb-8 pt-5">{children}</View>
     </FullScreenModal>
-  );
-}
-
-function QuantityField({
-  label,
-  value,
-  onChange,
-  editable = true,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  editable?: boolean;
-}) {
-  return (
-    <TextInput
-      label={label}
-      value={value}
-      onChangeText={onChange}
-      inputMode="decimal"
-      editable={editable}
-      maxLength={14}
-    />
-  );
-}
-
-function RecipeMultiplierField({
-  value,
-  onChange,
-  editable,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  editable?: boolean;
-}) {
-  const { tr } = usePrepText();
-
-  return (
-    <View className="gap-1">
-      <QuantityField
-        label={tr('recipeMultiplier', 'Recipe multiplier')}
-        value={value}
-        onChange={onChange}
-        editable={editable}
-      />
-      <PrepCaption>
-        {tr(
-          'recipeMultiplierHelp',
-          '1× uses the recipe as written. Enter 2 to double it or 0.5 to halve it.'
-        )}
-      </PrepCaption>
-    </View>
-  );
-}
-
-function RecipePicker({
-  meals,
-  chosen,
-  onChange,
-}: {
-  meals: Meal[];
-  chosen?: string;
-  onChange: (id: string) => void;
-}) {
-  const { tr } = usePrepText();
-  const [query, setQuery] = useState('');
-  const selected = meals.find((meal) => meal.id === chosen);
-  const candidates = meals.filter((meal) =>
-    meal.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
-  );
-  return (
-    <View className="gap-2">
-      {selected ? (
-        <PrepCaption>
-          {tr('selectedRecipe', 'Selected: {{name}}', { name: selected.name })}
-        </PrepCaption>
-      ) : null}
-      <TextInput
-        label={tr('selectRecipe', 'Choose a saved recipe')}
-        placeholder={tr('searchRecipes', 'Search your recipes')}
-        value={query}
-        onChangeText={setQuery}
-        maxLength={200}
-      />
-      <View className="flex-row flex-wrap gap-2">
-        {candidates.slice(0, 12).map((meal) => (
-          <Chip
-            key={meal.id}
-            label={meal.name}
-            selected={meal.id === chosen}
-            role="radio"
-            onPress={() => onChange(meal.id)}
-          />
-        ))}
-      </View>
-      {candidates.length > 12 ? (
-        <PrepCaption>{tr('moreRecipes', 'Search to see more recipes.')}</PrepCaption>
-      ) : null}
-      {candidates.length === 0 ? (
-        <PrepCaption>{tr('noRecipeMatch', 'No saved recipes match.')}</PrepCaption>
-      ) : null}
-    </View>
   );
 }
 
@@ -250,60 +145,79 @@ export function BatchForm({
   cook?: PrepCook;
   onSaved: () => void;
 }) {
-  const { tr, num } = usePrepText();
-  const [recipeId, setRecipeId] = useState(recipe?.id ?? cook?.recipeId ?? '');
+  const { t, servings: servingsText } = usePrepFormat();
+  const mass = useFoodMass();
+  const { units } = useSettings();
+  const [recipeId, setRecipeId] = useState(recipe?.id ?? cook?.recipeId ?? batch?.recipeId ?? '');
   const picked = meals.find((meal) => meal.id === recipeId) ?? recipe;
   const [name, setName] = useState(batch?.name ?? '');
-  const [multiplier, setMultiplier] = useState(String(batch?.multiplier ?? cook?.multiplier ?? 1));
-  const [servings, setServings] = useState(
-    String(batch?.servings ?? cook?.expectedServings ?? recipe?.recipeServingsCount ?? 1)
+  const [multiplier, setMultiplier] = useState(batch?.multiplier ?? cook?.multiplier ?? 1);
+  const [servingsOverride, setServingsOverride] = useState<number | undefined>(
+    batch?.servings ?? cook?.expectedServings
   );
-  const [cookedGrams, setCookedGrams] = useState(String(batch?.cookedGrams ?? ''));
+  const [weighed, setWeighed] = useState(Boolean(batch?.cookedGrams));
+  const [gramsOverride, setGramsOverride] = useState<number | undefined>(batch?.cookedGrams);
   const [date, setDate] = useState(batch?.cookedOn ?? TODAY());
   const [note, setNote] = useState(batch?.note ?? cook?.note ?? '');
   const fixed = Boolean(batch?.yieldLocked || batch?.portions.length);
-  const ratio = positiveNumber(multiplier);
-  const count = positiveNumber(servings);
-  const grams = positiveNumber(cookedGrams);
-  const action =
-    count && ratio && (!cookedGrams.trim() || grams) && (batch ? name.trim() : recipeId)
-      ? () => {
-          if (batch)
-            return mealPrep.updateBatch(batch.id, {
-              name: name.trim(),
-              cookedOn: date,
-              note: note.trim(),
-              ...(fixed ? {} : { multiplier: ratio, servings: count, cookedGrams: grams }),
-            });
-          if (cook)
-            return mealPrep.cookPlan(cook.id, {
-              multiplier: ratio,
-              servings: count,
-              cookedGrams: grams,
-              cookedOn: date,
-              note: note.trim(),
-            });
-          return mealPrep.createBatch({
-            recipeId,
-            multiplier: ratio,
-            servings: count,
-            cookedGrams: grams,
+  const lines = useIngredientsPreview(batch || cook ? undefined : recipeId);
+  const fixedLines = batch?.ingredients ?? cook?.ingredients ?? [];
+  const baseMultiplier = batch?.multiplier ?? cook?.multiplier ?? 1;
+  const ingredientLines = batch || cook ? fixedLines : lines;
+  const rawGrams = ingredientLines.reduce((sum, line) => sum + line.grams, 0) / baseMultiplier;
+  const perRecipe = batch
+    ? batch.servings / batch.multiplier
+    : cook
+      ? cook.expectedServings / cook.multiplier
+      : (picked?.recipeServingsCount ?? 1);
+  const servings = servingsOverride ?? round2(perRecipe * multiplier);
+  const estimatedGrams = Math.round(rawGrams * multiplier);
+  const grams = gramsOverride ?? estimatedGrams;
+  const canWeigh = estimatedGrams > 0 || Boolean(batch?.cookedGrams);
+  const cookedGrams = weighed && canWeigh && grams > 0 ? grams : undefined;
+  const ready = Boolean(batch ? name.trim() : recipeId);
+  const action = ready
+    ? () => {
+        if (batch) {
+          return mealPrep.updateBatch(batch.id, {
+            name: name.trim(),
+            cookedOn: date,
+            note: note.trim(),
+            ...(fixed ? {} : { multiplier, servings, cookedGrams }),
+          });
+        }
+
+        if (cook) {
+          return mealPrep.cookPlan(cook.id, {
+            multiplier,
+            servings,
+            cookedGrams,
             cookedOn: date,
             note: note.trim(),
           });
         }
-      : undefined;
+
+        return mealPrep.createBatch({
+          recipeId,
+          multiplier,
+          servings,
+          cookedGrams,
+          cookedOn: date,
+          note: note.trim(),
+        });
+      }
+    : undefined;
 
   return (
     <Form
       title={
         batch
-          ? tr('editBatch', 'Edit batch')
+          ? t('meals.prep.editBatch')
           : cook
-            ? tr('markCooked', 'Mark as cooked')
-            : tr('trackBatch', 'Track a batch')
+            ? t('meals.prep.markCooked')
+            : t('meals.prep.trackBatch')
       }
-      label={cook ? tr('createCookedBatch', 'Create cooked batch') : tr('saveBatch', 'Save batch')}
+      label={cook ? t('meals.prep.createCookedBatch') : t('meals.prep.saveBatch')}
       sheet={!!batch || !!cook}
       action={action}
       after={onSaved}
@@ -312,82 +226,97 @@ export function BatchForm({
     >
       {batch ? (
         <TextInput
-          label={tr('batchName', 'Batch name')}
+          label={t('meals.prep.batchName')}
           value={name}
           onChangeText={setName}
           maxLength={160}
         />
-      ) : picked || cook ? (
-        <PrepCard
-          title={picked?.name ?? cook?.name ?? ''}
-          detail={
-            picked?.recipeServingsCount
-              ? tr('recipeMakes', 'One recipe makes {{amount}} servings.', {
-                  amount: num(picked.recipeServingsCount),
-                })
-              : undefined
-          }
-          icon={CookingPot}
-        />
-      ) : null}
-      {!batch && !cook && !recipe ? (
-        <RecipePicker
+      ) : (
+        <RecipeField
           meals={meals}
-          chosen={recipeId}
+          recipeId={recipeId}
+          locked={Boolean(recipe || cook)}
           onChange={(id) => {
             setRecipeId(id);
-            const next = meals.find((meal) => meal.id === id);
-            setServings(String(next?.recipeServingsCount ?? 1));
+            setServingsOverride(undefined);
           }}
         />
-      ) : null}
-      <RecipeMultiplierField
-        value={multiplier}
-        onChange={setMultiplier}
-        editable={!fixed}
-      />
-      {cook && ratio ? (
-        <PrepCard title={tr('ingredientsPreview', 'Ingredients preview')} icon={Scale}>
-          {cook.ingredients.map(({ name: ingredientName, grams: originalGrams }, index) => (
-            <PrepCaption key={String(index)}>
-              {num((originalGrams * ratio) / cook.multiplier)} g · {ingredientName}
-            </PrepCaption>
-          ))}
-        </PrepCard>
-      ) : null}
-      <QuantityField
-        label={tr('servingsMade', 'Servings it made')}
-        value={servings}
-        onChange={setServings}
-        editable={!fixed}
-      />
-      <QuantityField
-        label={tr('cookedGrams', 'Total cooked weight in grams (optional)')}
-        value={cookedGrams}
-        onChange={setCookedGrams}
-        editable={!fixed}
-      />
+      )}
+      {fixed ? (
+        <PrepNote>
+          {t('meals.prep.yieldFixedSummary', {
+            servings: servingsText(batch?.servings ?? servings),
+          })}
+        </PrepNote>
+      ) : (
+        <>
+          <View className="gap-1">
+            <QuantityStepper
+              label={t('meals.prep.recipeMultiplier')}
+              value={multiplier}
+              step={0.5}
+              min={0.25}
+              unit="×"
+              onChange={(next) => {
+                setMultiplier(next);
+                setServingsOverride(undefined);
+              }}
+            />
+            <PrepNote>{t('meals.prep.recipeMultiplierHelp')}</PrepNote>
+          </View>
+          <QuantityStepper
+            label={t('meals.prep.servingsMade')}
+            value={servings}
+            step={1}
+            min={0.5}
+            onChange={setServingsOverride}
+          />
+          {canWeigh ? (
+            <View className="gap-3">
+              <ToggleInput
+                items={[
+                  {
+                    key: 'weighed',
+                    label: t('meals.prep.weighedToggle'),
+                    subtitle: t('meals.prep.weighedToggleHelp'),
+                    value: weighed,
+                    onValueChange: setWeighed,
+                  },
+                ]}
+              />
+              {weighed ? (
+                <>
+                  <QuantityStepper
+                    label={t('meals.prep.cookedGrams', { unit: mass.unitLabel })}
+                    value={Math.round(mass.toDisplay(grams) * 10) / 10}
+                    step={units === 'imperial' ? 0.5 : 50}
+                    min={1}
+                    maxFractionDigits={mass.fractionDigits}
+                    unit={mass.unitLabel}
+                    onChange={(entered) => setGramsOverride(mass.gramsAfterEdit(grams, entered))}
+                  />
+                  <PrepNote>
+                    {t('meals.prep.gramsPerServing', {
+                      amount: mass.formatMass(grams / servings),
+                    })}
+                  </PrepNote>
+                </>
+              ) : null}
+            </View>
+          ) : null}
+        </>
+      )}
       <PrepDate
-        label={tr('cookedOn', 'Cooked on')}
+        label={t('meals.prep.cookedOn')}
         date={date}
         onChange={setDate}
         maxDate={new Date()}
       />
-      <OptionalNote value={note} onChange={setNote} />
-      <PrepCaption>
-        {fixed
-          ? tr('yieldFixed', 'Yield stays fixed once a portion has been logged or discarded.')
-          : grams && count
-            ? tr(
-                'gramsPerServing',
-                '{{grams}} g per serving. Use grams only for an evenly mixed batch.',
-                { grams: num(grams / count) }
-              )
-            : tr(
-                'noBatchLog',
-                'Creates prepared portions, not food diary entries. With no measured weight, you can log by serving.'
-              )}
-      </PrepCaption>
+      <NoteField value={note} onChange={setNote} />
+      {cook ? (
+        <IngredientsPreview lines={ingredientLines} factor={multiplier / baseMultiplier} />
+      ) : null}
+      {!batch ? <PrepNote>{t('meals.prep.noBatchLog')}</PrepNote> : null}
     </Form>
   );
 }
@@ -408,8 +337,10 @@ export function PortionForm({
   initialMealType?: MealType;
   onSaved: (operation: string) => void;
 }) {
-  const { tr, num } = usePrepText();
-  const [unit, setUnit] = useState<'grams' | 'servings'>('servings');
+  const { t, servings: servingsText } = usePrepFormat();
+  const mass = useFoodMass();
+  const { units } = useSettings();
+  const [unit, setUnit] = useState<'servings' | 'grams'>('servings');
   const possible = batch?.remaining ?? reservation?.servings ?? 1;
   const unassigned = batch?.unassigned ?? possible;
   const available =
@@ -418,8 +349,8 @@ export function PortionForm({
       : batch
         ? Math.min(possible, unassigned + (reservation?.servings ?? 0))
         : undefined;
-  const [quantity, setQuantity] = useState(
-    String(Math.min(reservation?.servings ?? 1, available ?? 1))
+  const [servings, setServings] = useState(
+    Math.min(reservation?.servings ?? 1, available ?? reservation?.servings ?? 1)
   );
   const [date, setDate] = useState(
     reservation?.date ?? (initialDate ? formatLocalCalendarDayIso(initialDate) : TODAY())
@@ -431,26 +362,23 @@ export function PortionForm({
   const [timeOpen, setTimeOpen] = useState(false);
   const [operationId] = useState(randomUUID);
 
-  const gramsPerServing = batch?.cookedGrams && batch.cookedGrams / batch.servings;
-  const amount = positiveNumber(quantity);
-  const servings =
-    amount &&
-    (unit === 'grams' ? (gramsPerServing ? amount / gramsPerServing : undefined) : amount);
-  const fits =
-    servings !== undefined && (available === undefined || servings <= available + 0.000001);
+  const gramsPerServing = batch?.cookedGrams ? batch.cookedGrams / batch.servings : undefined;
+  const fits = available === undefined || servings <= available + EPSILON;
   const action =
     mode === 'close' && batch
       ? () => mealPrep.closeBatch(batch.id, operationId)
-      : amount && fits && (mode !== 'log' || date <= TODAY())
+      : servings > 0 && fits && (mode !== 'log' || date <= TODAY())
         ? () => {
-            if (mode === 'discard' && batch)
+            if (mode === 'discard' && batch) {
               return mealPrep.discardPortion({
                 batchId: batch.id,
-                quantity: amount,
-                unit,
+                quantity: servings,
+                unit: 'servings',
                 operationId,
               });
-            if (mode === 'log' && reservation)
+            }
+
+            if (mode === 'log' && reservation) {
               return mealPrep.logReservation({
                 reservationId: reservation.id,
                 servings,
@@ -459,25 +387,30 @@ export function PortionForm({
                 consumedTime: time,
                 operationId,
               });
-            if (mode === 'log' && batch)
+            }
+
+            if (mode === 'log' && batch) {
               return mealPrep.logPortion({
                 batchId: batch.id,
-                quantity: amount,
-                unit,
+                quantity: servings,
+                unit: 'servings',
                 date: parseLocalCalendarDate(date),
                 mealType,
                 consumedTime: time,
                 operationId,
               });
+            }
+
             return Promise.reject(new Error('Invalid portion action'));
           }
         : undefined;
   const title =
     mode === 'close'
-      ? tr('closeBatch', 'Close batch')
+      ? t('meals.prep.closeBatch')
       : mode === 'discard'
-        ? tr('discardPortion', 'Discard portion')
-        : tr('logPortion', 'Log portion');
+        ? t('meals.prep.discardPortion')
+        : t('meals.prep.logPortion');
+  const max = available ?? 100;
 
   return (
     <Form
@@ -490,91 +423,75 @@ export function PortionForm({
       destructive={mode !== 'log'}
       sheet
     >
-      <PrepCard
-        title={batch?.name ?? reservation?.name ?? ''}
-        detail={
-          batch
-            ? tr('servingsLeft', '{{amount}} servings left', { amount: num(batch.remaining) })
-            : tr('notLogged', 'Not logged')
-        }
+      <PrepItemCard
         icon={Box}
+        title={batch?.name ?? reservation?.name ?? ''}
+        subtitle={
+          batch
+            ? t('meals.prep.servingsLeft', { servings: servingsText(batch.remaining) })
+            : t('meals.prep.notLogged')
+        }
       />
       {mode === 'close' ? (
-        <PrepCaption>
-          {tr(
-            'closeNotice',
-            'This marks the rest of the batch as discarded. Previously logged food stays in your diary.'
-          )}
-        </PrepCaption>
+        <>
+          <PrepNote>{t('meals.prep.closeNotice')}</PrepNote>
+          {batch && batch.unassigned < batch.remaining ? (
+            <PrepNote>{t('meals.prep.closeReservations')}</PrepNote>
+          ) : null}
+        </>
       ) : (
         <>
           {gramsPerServing ? (
-            <View className="flex-row flex-wrap gap-2">
-              <Chip
-                role="radio"
-                label={tr('servings', 'Servings')}
-                selected={unit === 'servings'}
-                onPress={() => {
-                  if (unit === 'grams') {
-                    setQuantity(servings ? String(Number(servings.toFixed(5))) : '');
-                    setUnit('servings');
-                  }
-                }}
-              />
-              <Chip
-                role="radio"
-                label={tr('grams', 'Grams')}
-                selected={unit === 'grams'}
-                onPress={() => {
-                  if (unit === 'servings') {
-                    setQuantity(
-                      servings ? String(Number((servings * gramsPerServing).toFixed(5))) : ''
-                    );
-                    setUnit('grams');
-                  }
-                }}
-              />
-            </View>
+            <SegmentedControl
+              variant="pill"
+              value={unit}
+              onValueChange={(value) => setUnit(value as 'servings' | 'grams')}
+              options={[
+                { value: 'servings', label: t('meals.prep.servings') },
+                { value: 'grams', label: t('meals.prep.grams') },
+              ]}
+            />
           ) : null}
-          <QuantityField
-            label={
-              unit === 'grams'
-                ? tr('amountGrams', 'Portion (g)')
-                : tr('amountServings', 'Portion (servings)')
-            }
-            value={quantity}
-            onChange={setQuantity}
-          />
+          {unit === 'grams' && gramsPerServing ? (
+            <QuantityStepper
+              label={t('meals.prep.amountGrams', { unit: mass.unitLabel })}
+              value={Math.round(mass.toDisplay(servings * gramsPerServing) * 10) / 10}
+              step={units === 'imperial' ? 0.5 : 10}
+              min={0.1}
+              max={Math.round(mass.toDisplay(max * gramsPerServing) * 10) / 10}
+              unit={mass.unitLabel}
+              maxFractionDigits={mass.fractionDigits}
+              onChange={(entered) => setServings(mass.fromDisplay(entered) / gramsPerServing)}
+            />
+          ) : (
+            <QuantityStepper
+              label={t('meals.prep.amountServings')}
+              value={round2(servings)}
+              step={0.25}
+              min={0.25}
+              max={max}
+              onChange={setServings}
+            />
+          )}
           {batch && available !== undefined && available < possible ? (
-            <PrepCaption>
-              {tr(
-                'availableServings',
-                '{{amount}} servings available here. The rest are reserved.',
-                { amount: num(available) }
-              )}
-            </PrepCaption>
+            <PrepNote>
+              {t('meals.prep.availableServings', { servings: servingsText(available) })}
+            </PrepNote>
           ) : null}
-          {batch && servings !== undefined && fits ? (
-            <PrepCaption>
-              {tr('portionReturns', '{{amount}} servings will remain in the batch.', {
-                amount: num(Math.max(0, possible - servings)),
+          {batch && fits ? (
+            <PrepNote>
+              {t('meals.prep.portionReturns', {
+                servings: servingsText(Math.max(0, round2(possible - servings))),
               })}
-            </PrepCaption>
+            </PrepNote>
           ) : null}
-          {servings !== undefined && !fits ? (
-            <PrepCaption>{tr('tooLarge', 'This is more than the available amount.')}</PrepCaption>
-          ) : null}
+          {!fits ? <PrepNote tone="error">{t('meals.prep.tooLarge')}</PrepNote> : null}
         </>
       )}
-      {mode === 'close' && batch && batch.unassigned < batch.remaining ? (
-        <PrepCaption>
-          {tr('closeReservations', 'This also releases scheduled portions from this batch.')}
-        </PrepCaption>
-      ) : null}
       {mode === 'log' ? (
         <>
           <PrepDate
-            label={tr('eatenOn', 'Eaten on')}
+            label={t('meals.prep.eatenOn')}
             date={date}
             onChange={setDate}
             maxDate={new Date()}
@@ -584,7 +501,7 @@ export function PortionForm({
             <TimePickerModal
               visible
               selectedTime={time}
-              title={tr('consumedTime', 'Time eaten')}
+              title={t('meals.prep.consumedTime')}
               onClose={() => setTimeOpen(false)}
               onTimeSelect={(value) => {
                 setTime(value);
@@ -592,16 +509,11 @@ export function PortionForm({
               }}
             />
           ) : null}
-          <PrepTitle>{tr('mealSlot', 'Meal')}</PrepTitle>
           <PrepMealTypes value={mealType} onChange={setMealType} />
-          <PrepCaption>
-            {tr('onlyLoggedIntake', 'Only this portion counts toward your intake.')}
-          </PrepCaption>
+          <PrepNote>{t('meals.prep.onlyLoggedIntake')}</PrepNote>
         </>
       ) : mode === 'discard' ? (
-        <PrepCaption>
-          {tr('noDiaryChange', 'Discarding food does not change anything you logged.')}
-        </PrepCaption>
+        <PrepNote>{t('meals.prep.noDiaryChange')}</PrepNote>
       ) : null}
     </Form>
   );
@@ -619,71 +531,74 @@ export function CookForm({
   cook?: PrepCook;
   onSaved: () => void;
 }) {
-  const { tr, num } = usePrepText();
+  const { t } = usePrepFormat();
   const [recipeId, setRecipeId] = useState(recipe?.id ?? cook?.recipeId ?? '');
+  const picked = meals.find((meal) => meal.id === recipeId) ?? recipe;
   const [date, setDate] = useState(cook?.date ?? TODAY());
-  const [multiplier, setMultiplier] = useState(String(cook?.multiplier ?? 1));
-  const [servings, setServings] = useState(
-    String(cook?.expectedServings ?? recipe?.recipeServingsCount ?? 1)
+  const [multiplier, setMultiplier] = useState(cook?.multiplier ?? 1);
+  const [servingsOverride, setServingsOverride] = useState<number | undefined>(
+    cook?.expectedServings
   );
   const [note, setNote] = useState(cook?.note ?? '');
   const lines = useIngredientsPreview(recipeId);
-  const multiplierValue = positiveNumber(multiplier);
-  const expectedServings = positiveNumber(servings);
-  const action =
-    recipeId && multiplierValue && expectedServings
-      ? () =>
-          mealPrep.saveCookPlan({
-            id: cook?.id,
-            recipeId,
-            multiplier: multiplierValue,
-            expectedServings,
-            date,
-            note: note.trim(),
-          })
-      : undefined;
+  const perRecipe = cook
+    ? cook.expectedServings / cook.multiplier
+    : (picked?.recipeServingsCount ?? 1);
+  const servings = servingsOverride ?? round2(perRecipe * multiplier);
+  const action = recipeId
+    ? () =>
+        mealPrep.saveCookPlan({
+          id: cook?.id,
+          recipeId,
+          multiplier,
+          expectedServings: servings,
+          date,
+          note: note.trim(),
+        })
+    : undefined;
   return (
     <Form
-      title={cook ? tr('editCook', 'Edit cook plan') : tr('planCook', 'Plan to cook')}
-      label={tr('saveCook', 'Save cook plan')}
+      title={cook ? t('meals.prep.editCook') : t('meals.prep.planCook')}
+      label={t('meals.prep.saveCook')}
       action={action}
       after={onSaved}
       onClose={onClose}
       icon={CookingPot}
     >
-      {recipe ? (
-        <PrepCard title={recipe.name} icon={CookingPot} />
-      ) : (
-        <RecipePicker
-          meals={meals}
-          chosen={recipeId}
-          onChange={(id) => {
-            setRecipeId(id);
-            const next = meals.find((meal) => meal.id === id);
-            setServings(String(next?.recipeServingsCount ?? 1));
+      <RecipeField
+        meals={meals}
+        recipeId={recipeId}
+        locked={Boolean(recipe)}
+        onChange={(id) => {
+          setRecipeId(id);
+          setServingsOverride(undefined);
+        }}
+      />
+      <PrepDate label={t('meals.prep.cookOn')} date={date} onChange={setDate} />
+      <View className="gap-1">
+        <QuantityStepper
+          label={t('meals.prep.recipeMultiplier')}
+          value={multiplier}
+          step={0.5}
+          min={0.25}
+          unit="×"
+          onChange={(next) => {
+            setMultiplier(next);
+            setServingsOverride(undefined);
           }}
         />
-      )}
-      <PrepDate label={tr('cookOn', 'Cook on')} date={date} onChange={setDate} />
-      <RecipeMultiplierField value={multiplier} onChange={setMultiplier} />
-      <QuantityField
-        label={tr('expectedYield', 'Expected servings')}
+        <PrepNote>{t('meals.prep.recipeMultiplierHelp')}</PrepNote>
+      </View>
+      <QuantityStepper
+        label={t('meals.prep.expectedYield')}
         value={servings}
-        onChange={setServings}
+        step={1}
+        min={0.5}
+        onChange={setServingsOverride}
       />
-      <OptionalNote value={note} onChange={setNote} />
-      {lines.length && multiplierValue ? (
-        <PrepCard title={tr('ingredientsPreview', 'Ingredients preview')} icon={Scale}>
-          {lines.map(({ name, grams }, i) => (
-            <PrepCaption key={String(i)}>
-              {num(grams * multiplierValue)} g · {name}
-            </PrepCaption>
-          ))}
-        </PrepCard>
-      ) : null}
-      <PrepCaption>
-        {tr('cookNotBatch', 'This is a plan, not a cooked batch. Nothing is added to your diary.')}
-      </PrepCaption>
+      <NoteField value={note} onChange={setNote} />
+      <IngredientsPreview lines={lines} factor={multiplier} />
+      <PrepNote>{t('meals.prep.cookNotBatch')}</PrepNote>
     </Form>
   );
 }
@@ -702,7 +617,8 @@ export function ReservationForm({
   reservation?: PrepReservation;
   onSaved: () => void;
 }) {
-  const { tr, dateLabel, num } = usePrepText();
+  const { t, dateLabel, dayLabel, servings: servingsText } = usePrepFormat();
+  const theme = useTheme();
   const [source, setSource] = useState<'batch' | 'recipe'>(
     reservation?.recipeId && !reservation.batchId ? 'recipe' : batches.length ? 'batch' : 'recipe'
   );
@@ -711,89 +627,54 @@ export function ReservationForm({
   );
   const [recipeId, setRecipeId] = useState(reservation?.recipeId ?? '');
   const [mealType, setMealType] = useState<MealType>(reservation?.mealType ?? 'lunch');
-  const [amount, setAmount] = useState(String(reservation?.servings ?? 1));
+  const [servings, setServings] = useState(reservation?.servings ?? 1);
   const [note, setNote] = useState(reservation?.note ?? '');
   const [baseDate, setBaseDate] = useState(reservation?.date ?? selectedDate);
   const [additional, setAdditional] = useState<string[]>([]);
   const dates = [baseDate, ...additional.filter((date) => date !== baseDate)].sort();
   const batch = batches.find((item) => item.id === batchId);
-  const servings = positiveNumber(amount);
   const oldAllocation = reservation?.batchId === batchId ? (reservation?.servings ?? 0) : 0;
   const available = (batch?.unassigned ?? 0) + oldAllocation;
-  const canSave =
-    servings &&
-    (source === 'batch' ? batch && servings * dates.length <= available + 0.000001 : recipeId);
-  const action =
-    canSave && servings
-      ? () => {
-          const params = {
-            batchId: source === 'batch' ? batchId : undefined,
-            recipeId: source === 'recipe' ? recipeId : undefined,
-            mealType,
-            servings,
-            note: note.trim(),
-          };
-          return reservation
-            ? mealPrep.saveReservation({ ...params, id: reservation.id, date: baseDate })
-            : mealPrep.saveReservations(dates.map((date) => ({ ...params, date })));
-        }
-      : undefined;
+  const needed = servings * dates.length;
+  const overBooked = source === 'batch' && Boolean(batch) && needed > available + EPSILON;
+  const canSave = source === 'batch' ? Boolean(batch) && !overBooked : Boolean(recipeId);
+  const action = canSave
+    ? () => {
+        const params = {
+          batchId: source === 'batch' ? batchId : undefined,
+          recipeId: source === 'recipe' ? recipeId : undefined,
+          mealType,
+          servings,
+          note: note.trim(),
+        };
+        return reservation
+          ? mealPrep.saveReservation({ ...params, id: reservation.id, date: baseDate })
+          : mealPrep.saveReservations(dates.map((date) => ({ ...params, date })));
+      }
+    : undefined;
+  const batchOptions: SelectorOption<string>[] = batches.map((item) => ({
+    id: item.id,
+    label: item.name,
+    description: t('meals.prep.batchOption', {
+      date: dateLabel(item.cookedOn),
+      servings: servingsText(item.unassigned),
+    }),
+    icon: Box,
+    iconBgColor: theme.colors.accent.primary10,
+    iconColor: theme.colors.accent.primary,
+  }));
+
   return (
     <Form
-      title={
-        reservation ? tr('editReservation', 'Move or replace meal') : tr('planMeal', 'Plan a meal')
-      }
-      label={reservation ? tr('savePlanChange', 'Save change') : tr('reserveMeals', 'Save to plan')}
-      sheet
+      title={reservation ? t('meals.prep.editReservation') : t('meals.prep.planMeal')}
+      label={reservation ? t('meals.prep.savePlanChange') : t('meals.prep.reserveMeals')}
       action={action}
       after={onSaved}
       onClose={onClose}
       icon={CalendarDays}
     >
-      <View className="flex-row flex-wrap gap-2">
-        <Chip
-          role="radio"
-          label={tr('preparedBatch', 'Prepared batch')}
-          selected={source === 'batch'}
-          onPress={() => setSource('batch')}
-        />
-        <Chip
-          role="radio"
-          label={tr('savedRecipe', 'Saved recipe')}
-          selected={source === 'recipe'}
-          onPress={() => setSource('recipe')}
-        />
-      </View>
-      {source === 'batch' ? (
-        <View className="gap-2">
-          <PrepTitle>{tr('chooseBatch', 'Choose a batch')}</PrepTitle>
-          {batches.map((item) => (
-            <Chip
-              role="radio"
-              key={item.id}
-              label={`${item.name} · ${dateLabel(item.cookedOn)}`}
-              selected={batchId === item.id}
-              onPress={() => setBatchId(item.id)}
-            />
-          ))}
-          {batches.length === 0 ? (
-            <PrepCaption>
-              {tr('nothingCooked', 'No available batches. Choose a saved recipe instead.')}
-            </PrepCaption>
-          ) : null}
-          {batch ? (
-            <PrepCaption>
-              {tr('unassigned', '{{amount}} servings available to reserve.', {
-                amount: num(available),
-              })}
-            </PrepCaption>
-          ) : null}
-        </View>
-      ) : (
-        <RecipePicker meals={meals} chosen={recipeId} onChange={setRecipeId} />
-      )}
       <PrepDate
-        label={tr('eatOn', 'Planned for')}
+        label={t('meals.prep.eatOn')}
         date={baseDate}
         onChange={(value) => {
           setBaseDate(value);
@@ -801,17 +682,13 @@ export function ReservationForm({
         }}
       />
       {!reservation ? (
-        <>
-          <PrepTitle>{tr('repeatOptional', 'Repeat on other days (optional)')}</PrepTitle>
+        <View className="gap-2">
+          <SectionLabel>{t('meals.prep.repeatOptional')}</SectionLabel>
           <View className="flex-row flex-wrap gap-2">
-            {Array.from({ length: 6 }, (_, index) =>
-              formatLocalCalendarDayIso(
-                localCalendarDayPlusDays(parseLocalCalendarDate(baseDate), index + 1)
-              )
-            ).map((date) => (
+            {Array.from({ length: 6 }, (_, index) => shiftDay(baseDate, index + 1)).map((date) => (
               <Chip
                 key={date}
-                label={dateLabel(date)}
+                label={dayLabel(date)}
                 role="checkbox"
                 selected={additional.includes(date)}
                 onPress={() =>
@@ -822,19 +699,54 @@ export function ReservationForm({
               />
             ))}
           </View>
-        </>
+        </View>
       ) : null}
-      <PrepTitle>{tr('mealSlot', 'Meal')}</PrepTitle>
       <PrepMealTypes value={mealType} onChange={setMealType} />
-      <QuantityField
-        label={tr('servingsPerDay', 'Servings per day')}
-        value={amount}
-        onChange={setAmount}
+      <View className="gap-3">
+        <SectionLabel>{t('meals.prep.mealSource')}</SectionLabel>
+        <SegmentedControl
+          variant="pill"
+          value={source}
+          onValueChange={(value) => setSource(value as 'batch' | 'recipe')}
+          options={[
+            { value: 'batch', label: t('meals.prep.preparedBatch') },
+            { value: 'recipe', label: t('meals.prep.savedRecipe') },
+          ]}
+        />
+        {source === 'batch' ? (
+          batches.length > 0 ? (
+            <OptionsSelector
+              title=""
+              options={batchOptions}
+              selectedId={batchId || undefined}
+              onSelect={setBatchId}
+            />
+          ) : (
+            <PrepNote>{t('meals.prep.nothingCooked')}</PrepNote>
+          )
+        ) : (
+          <RecipeField meals={meals} recipeId={recipeId} onChange={setRecipeId} />
+        )}
+      </View>
+      <QuantityStepper
+        label={t('meals.prep.servingsPerDay')}
+        value={servings}
+        step={0.5}
+        min={0.25}
+        onChange={setServings}
       />
-      <OptionalNote value={note} onChange={setNote} />
-      <PrepCaption>
-        {tr('plannedNotLogged', 'Planned food does not count toward your intake until you log it.')}
-      </PrepCaption>
+      {source === 'batch' && batch ? (
+        <PrepNote tone={overBooked ? 'error' : 'muted'}>
+          {overBooked
+            ? t('meals.prep.overBooked', {
+                needed: servingsText(needed),
+                available: servingsText(available),
+              })
+            : t('meals.prep.unassigned', { servings: servingsText(available) })}
+        </PrepNote>
+      ) : null}
+      <NoteField value={note} onChange={setNote} />
+      <PrepNote>{t('meals.prep.plannedNotLogged')}</PrepNote>
     </Form>
   );
 }
@@ -844,46 +756,52 @@ export function ShoppingItemForm({
   onSaved,
   onClose,
 }: FormProps & { item?: PrepShoppingItem; onSaved: () => void }) {
-  const { tr } = usePrepText();
+  const { t } = usePrepFormat();
   const [name, setName] = useState(item?.name ?? '');
-  const [amount, setAmount] = useState(String(item?.quantity ?? 1));
+  const [quantity, setQuantity] = useState(item?.quantity ?? 1);
   const [unit, setUnit] = useState(item?.unit ?? 'g');
-  const qty = positiveNumber(amount);
+  const bulky = ['g', 'ml'].includes(unit.trim().toLowerCase());
   const action =
-    name.trim() && unit.trim() && qty
+    name.trim() && unit.trim() && quantity > 0
       ? () =>
           mealPrep.saveShoppingItem({
             ...item,
             name: name.trim(),
             unit: unit.trim(),
-            quantity: qty,
+            quantity,
           })
       : undefined;
   return (
     <Form
-      title={item ? tr('editItem', 'Edit shopping item') : tr('addItem', 'Add shopping item')}
-      label={tr('saveItem', 'Save item')}
+      title={item ? t('meals.prep.editItem') : t('meals.prep.addItem')}
+      label={t('meals.prep.saveItem')}
       action={action}
       after={onSaved}
       onClose={onClose}
       icon={Plus}
     >
       <TextInput
-        label={tr('itemName', 'Ingredient or item')}
+        label={t('meals.prep.itemName')}
         value={name}
         onChangeText={setName}
         maxLength={160}
       />
-      <QuantityField label={tr('itemQuantity', 'Quantity')} value={amount} onChange={setAmount} />
+      <QuantityStepper
+        label={t('meals.prep.itemQuantity')}
+        value={quantity}
+        step={bulky ? 50 : 1}
+        min={bulky ? 1 : 0.25}
+        onChange={setQuantity}
+      />
       <TextInput
-        label={tr('itemUnit', 'Unit')}
+        label={t('meals.prep.itemUnit')}
         value={unit}
         onChangeText={setUnit}
         maxLength={30}
       />
       {item?.manual ? (
         <TextButton
-          label={tr('removeItem', 'Remove from list')}
+          label={t('meals.prep.removeItem')}
           tone="danger"
           icon={Trash2}
           onPress={() => {
@@ -899,6 +817,13 @@ export function ShoppingItemForm({
 }
 
 type MacroPreview = Awaited<ReturnType<typeof mealPrep.previewBudgets>>;
+type Shares = Record<MealType, number>;
+
+const EVEN_SPLIT: Shares = { breakfast: 30, lunch: 35, dinner: 35, snack: 0, other: 0 };
+
+function sharesFrom(shares?: Partial<Record<MealType, number>>): Shares {
+  return Object.fromEntries(MEALS.map((meal) => [meal, shares?.[meal] ?? 0])) as Shares;
+}
 
 export function BudgetForm({
   selectedDate,
@@ -910,152 +835,80 @@ export function BudgetForm({
   sharesByDate: Record<string, Partial<Record<MealType, number>>>;
   onSaved: () => void;
 }) {
-  const { tr, t, num } = usePrepText();
-  const theme = useTheme();
+  const { t, num, mealOption } = usePrepFormat();
   const { intuitiveEatingMode } = useSettings();
   const [date, setDate] = useState(selectedDate);
-  const [fields, setFields] = useState<Record<string, string>>(() =>
-    budgetFields(sharesByDate[selectedDate])
+  const [shares, setShares] = useState<Shares>(() => sharesFrom(sharesByDate[selectedDate]));
+  const sum = MEALS.reduce((total, meal) => total + shares[meal], 0);
+  const valid = sum <= 100;
+  const { value: current } = useKeyedAsync(
+    valid ? { date, shares } : null,
+    (input) => mealPrep.previewBudgets(input),
+    undefined as MacroPreview | undefined,
+    { scope: 'MealPrep.previewBudgets' }
   );
-  const [preview, setPreview] = useState<{ key: string; result: MacroPreview } | null>(null);
-  const parsed = MEALS.map(
-    (meal) =>
-      [
-        meal,
-        fields[meal]?.trim()
-          ? (positiveNumber(fields[meal]) ?? (fields[meal].trim() === '0' ? 0 : NaN))
-          : 0,
-      ] as const
-  );
-  const sum = parsed.reduce((total, [, value]) => total + value, 0);
-  const valid = Number.isFinite(sum) && sum <= 100;
-  const key = valid ? JSON.stringify({ date, shares: Object.fromEntries(parsed) }) : '';
-  useEffect(() => {
-    if (!key) return;
-    let active = true;
-    const timer = setTimeout(() => {
-      void mealPrep
-        .previewBudgets(JSON.parse(key))
-        .then((result) => {
-          if (active) setPreview({ key, result });
-        })
-        .catch(() => {
-          if (active) setPreview(null);
-        });
-    }, 140);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [key]);
-  const current = preview?.key === key ? preview.result : undefined;
-  const labels = getBudgetLabels(t);
-  const action = valid
-    ? () => mealPrep.saveBudgets({ date, shares: Object.fromEntries(parsed) })
-    : undefined;
+  const action = valid ? () => mealPrep.saveBudgets({ date, shares }) : undefined;
+  const macros = (values: NonNullable<MacroPreview['unallocated']>) =>
+    t('meals.prep.macroEstimate', {
+      calories: num(values.calories),
+      p: num(values.protein),
+      c: num(values.carbs),
+      f: num(values.fat),
+      fiber: num(values.fiber),
+    });
 
   return (
     <Form
-      title={tr('mealBudgets', 'Meal budgets')}
-      label={tr('saveBudgets', 'Save meal budgets')}
+      title={t('meals.prep.mealBudgets')}
+      label={t('meals.prep.saveBudgets')}
       action={action}
       after={onSaved}
       onClose={onClose}
       icon={Scale}
     >
-      <PrepCaption>
-        {tr(
-          'budgetNotice',
-          'Optional shares of your existing daily targets. This does not change your goals or food logs.'
-        )}
-      </PrepCaption>
+      <PrepNote>{t('meals.prep.budgetNotice')}</PrepNote>
       <PrepDate
-        label={tr('budgetDate', 'Budget for')}
+        label={t('meals.prep.budgetDate')}
         date={date}
         onChange={(day) => {
           setDate(day);
-          setFields(budgetFields(sharesByDate[day]));
+          setShares(sharesFrom(sharesByDate[day]));
         }}
       />
-      <TextButton
-        label={tr('splitEvenly', 'Split evenly across main meals')}
-        onPress={() =>
-          setFields({ breakfast: '33', lunch: '33', dinner: '34', snack: '', other: '' })
-        }
-      />
+      <View className="gap-2">
+        <ProgressBar percent={Math.min(100, sum)} />
+        {valid ? (
+          <PrepNote>{t('meals.prep.unallocated', { percent: num(100 - sum) })}</PrepNote>
+        ) : (
+          <PrepNote tone="error">{t('meals.prep.budgetOver')}</PrepNote>
+        )}
+        {valid && current?.unallocated && !intuitiveEatingMode ? (
+          <PrepNote>{macros(current.unallocated)}</PrepNote>
+        ) : valid && current && !current.targets ? (
+          <PrepNote>{t('meals.prep.noTargets')}</PrepNote>
+        ) : null}
+      </View>
+      <TextButton label={t('meals.prep.splitEvenly')} onPress={() => setShares(EVEN_SPLIT)} />
       {MEALS.map((meal) => {
         const allocation = current?.allocations[meal];
         return (
           <View key={meal} className="gap-1">
-            <QuantityField
-              label={`${labels[meal]} (%)`}
-              value={fields[meal] ?? ''}
-              onChange={(value) => setFields((prev) => ({ ...prev, [meal]: value }))}
+            <QuantityStepper
+              label={mealOption(meal).label}
+              value={shares[meal]}
+              step={5}
+              min={0}
+              max={100}
+              unit="%"
+              maxFractionDigits={0}
+              onChange={(value) => setShares((prev) => ({ ...prev, [meal]: value }))}
             />
-            {allocation && !intuitiveEatingMode ? (
-              <PrepCaption>
-                {tr(
-                  'macroEstimate',
-                  '{{calories}} kcal · {{p}} g protein · {{c}} g carbs · {{f}} g fat · {{fiber}} g fiber',
-                  {
-                    calories: num(allocation.calories),
-                    p: num(allocation.protein),
-                    c: num(allocation.carbs),
-                    f: num(allocation.fat),
-                    fiber: num(allocation.fiber),
-                  }
-                )}
-              </PrepCaption>
+            {allocation && shares[meal] > 0 && !intuitiveEatingMode ? (
+              <PrepNote>{macros(allocation)}</PrepNote>
             ) : null}
           </View>
         );
       })}
-      {valid ? (
-        <PrepCard
-          title={tr('unallocated', '{{percent}}% unallocated', { percent: num(100 - sum) })}
-          icon={Scale}
-        >
-          {current?.unallocated && !intuitiveEatingMode ? (
-            <PrepCaption>
-              {tr(
-                'macroEstimate',
-                '{{calories}} kcal · {{p}} g protein · {{c}} g carbs · {{f}} g fat · {{fiber}} g fiber',
-                {
-                  calories: num(current.unallocated.calories),
-                  p: num(current.unallocated.protein),
-                  c: num(current.unallocated.carbs),
-                  f: num(current.unallocated.fat),
-                  fiber: num(current.unallocated.fiber),
-                }
-              )}
-            </PrepCaption>
-          ) : current && !current.targets ? (
-            <PrepCaption>
-              {tr('noTargets', 'Set daily nutrition targets to see amounts.')}
-            </PrepCaption>
-          ) : null}
-        </PrepCard>
-      ) : (
-        <Text accessibilityRole="alert" style={{ color: theme.colors.status.error }}>
-          {tr('budgetOver', 'Enter valid shares that add up to 100% or less.')}
-        </Text>
-      )}
     </Form>
   );
-}
-
-function budgetFields(shares?: Partial<Record<MealType, number>>) {
-  return Object.fromEntries(
-    MEALS.map((meal) => [meal, shares?.[meal] === undefined ? '' : String(shares[meal])])
-  );
-}
-
-function getBudgetLabels(t: ReturnType<typeof usePrepText>['t']): Record<MealType, string> {
-  return {
-    breakfast: t('food.meals.breakfast'),
-    lunch: t('food.meals.lunch'),
-    dinner: t('food.meals.dinner'),
-    snack: t('food.meals.snacks'),
-    other: t('food.meals.other'),
-  };
 }

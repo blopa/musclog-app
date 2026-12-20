@@ -6,8 +6,8 @@ import {
   isPlausibleMealPlanNutrition,
   MEAL_PLAN_MAX_INGREDIENTS,
   type MealPlanIngredient,
-  mealPlanNutritionSchema,
   type MealPlanNutritionPer100g,
+  mealPlanNutritionSchema,
   type MealPlanV1,
 } from '@/utils/mealPlanContract';
 import {
@@ -48,6 +48,7 @@ function finiteNumber(value: unknown): number | undefined {
   ) {
     return undefined;
   }
+
   const number = typeof value === 'string' ? Number(value.replace(',', '.')) : value;
   return Number.isFinite(number) && number >= 0 ? number : undefined;
 }
@@ -61,10 +62,12 @@ function readUSDAFood(food: Awaited<ReturnType<typeof fetchUSDAProductById>>, id
   if (!food || String(food.fdcId) !== id) {
     return null;
   }
+
   // Branded FDC liquid labels can be per 100 mL. Do not silently use them as per 100 g.
   if ('servingSizeUnit' in food && /^(ml|l|fl\s?oz)$/i.test(String(food.servingSizeUnit))) {
     return null;
   }
+
   const pick = (...codes: string[]) => {
     for (const code of codes) {
       const value = finiteNumber(mapUSDANutritient(food.foodNutrients, code));
@@ -72,8 +75,10 @@ function readUSDAFood(food: Awaited<ReturnType<typeof fetchUSDAProductById>>, id
         return value;
       }
     }
+
     return undefined;
   };
+
   return readProviderNutrition({
     calories: pick('1008', '208', '2048', '2047'),
     protein: pick('1003', '203'),
@@ -91,6 +96,7 @@ function offPer100g(state: Awaited<ReturnType<typeof fetchOFFProductByBarcode>>,
   if (!isSuccessFoodDetailProductState(state)) {
     return null;
   }
+
   const product = state.product;
   const raw = product as unknown as Record<string, unknown>;
   const envelope = state as unknown as Record<string, unknown>;
@@ -167,6 +173,7 @@ const lookupProvider: ProviderLookup = async (source, id, signal) => {
     if (!process.env.EXPO_PUBLIC_USDA_API_KEY) {
       return null;
     }
+
     const product = await fetchUSDAProductById(id, signal);
     const nutritionPer100g = readUSDAFood(product, id);
     const result = getProductName(product);
@@ -174,6 +181,7 @@ const lookupProvider: ProviderLookup = async (source, id, signal) => {
       ? { nutritionPer100g, name: result.found ? result.name : undefined }
       : null;
   }
+
   const state = await fetchOFFProductByBarcode(id, signal);
   const nutritionPer100g = offPer100g(state, id);
   const result = getProductName(state);
@@ -201,6 +209,7 @@ function getWithAbort(
   if (signal.aborted) {
     return Promise.resolve(null);
   }
+
   return new Promise((resolve) => {
     const onAbort = () => resolve(null);
     signal.addEventListener('abort', onAbort, { once: true });
@@ -271,6 +280,7 @@ export async function resolveMealPlanIngredients(
     clearTimeout(timer);
     options.signal?.removeEventListener('abort', cancel);
   }
+
   if (options.signal?.aborted) {
     throw abortError();
   }
@@ -283,6 +293,7 @@ export async function resolveMealPlanIngredients(
         if (food.source === 'ai') {
           return { ...food, nutritionStatus: 'ai-estimate' };
         }
+
         const match = verified.get(keyFor(food.source, food.externalId));
         return match
           ? {

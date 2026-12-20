@@ -22,10 +22,16 @@ const payloads = new WeakMap<MealPrepRecord, { cipher: string; value: object }>(
 
 async function cachePayload(row: MealPrepRecord): Promise<void> {
   const cipher = row.payload;
-  if (payloads.get(row)?.cipher === cipher && cipher) return;
+  if (payloads.get(row)?.cipher === cipher && cipher) {
+    return;
+  }
+
   try {
     const value: unknown = JSON.parse(await decryptDatabaseValue(cipher));
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Bad payload');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('Bad payload');
+    }
+
     payloads.set(row, { cipher, value });
   } catch {
     // Never undercount used or reserved stock because an inventory record is unreadable.
@@ -52,7 +58,10 @@ export async function prepareRecord<K extends MealPrepRecordKind>(
 ): Promise<MealPrepRecord> {
   const cipher = await encryptDatabaseValue(JSON.stringify(payload));
   const result = records().prepareCreate((row) => {
-    if (id) row._raw.id = id;
+    if (id) {
+      row._raw.id = id;
+    }
+
     row.kind = kind;
     row.payload = cipher;
   });
@@ -65,7 +74,10 @@ export async function prepareUpdate<K extends MealPrepRecordKind>(
   kind: K,
   payload: MealPrepRecords[K]
 ): Promise<MealPrepRecord> {
-  if (row.kind !== kind) throw new Error('Meal Prep record type mismatch');
+  if (row.kind !== kind) {
+    throw new Error('Meal Prep record type mismatch');
+  }
+
   const cipher = await encryptDatabaseValue(JSON.stringify(payload));
   const result = row.prepareUpdate((target) => {
     target.payload = cipher;
@@ -148,23 +160,34 @@ export async function validateMealPrepDiaryRestore(logs: readonly NutritionLog[]
   const groupIds = new Set(
     logs.flatMap((log) => (log.groupId && isMealPrepGroupId(log.groupId) ? [log.groupId] : []))
   );
-  if (!groupIds.size) return;
+  if (!groupIds.size) {
+    return;
+  }
+
   const { portions, batches, groups } = await loadLedger();
   const restoreIds = new Set(logs.map((log) => log.id));
   const history = await fetchByIds<NutritionLog>('nutrition_logs', 'group_id', [...groupIds]);
   const stockNeeded = new Map<string, number>();
   for (const id of groupIds) {
     const event = portions.find((portion) => portion.groupId === id);
-    if (!event || event.undone) throw new Error('This Meal Prep portion cannot be restored');
+    if (!event || event.undone) {
+      throw new Error('This Meal Prep portion cannot be restored');
+    }
+
     if (history.some((log) => log.groupId === id && log.deletedAt && !restoreIds.has(log.id))) {
       throw new Error('Restore the whole Meal Prep portion, not one ingredient');
     }
-    if (!event.batchId || groups.has(id)) continue;
+
+    if (!event.batchId || groups.has(id)) {
+      continue;
+    }
+
     stockNeeded.set(
       event.batchId,
       precision((stockNeeded.get(event.batchId) ?? 0) + event.servings)
     );
   }
+
   for (const [id, quantity] of stockNeeded) {
     const batch = batches.find((item) => item.id === id);
     if (!batch || batch.closed || batch.unassigned < quantity) {

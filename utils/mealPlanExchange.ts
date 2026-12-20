@@ -1,5 +1,17 @@
-import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
 import { extractJsonCandidate } from '@/utils/aiOnboarding/contractParse';
+import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
+import {
+  MEAL_PLAN_EXAMPLE_URL,
+  MEAL_PLAN_FILE_NAME,
+  MEAL_PLAN_MAX_BYTES,
+  MEAL_PLAN_OPEN_KIND,
+  MEAL_PLAN_SCHEMA_ID,
+  MEAL_PLAN_SCHEMA_URL,
+  MEAL_PLAN_VERSION,
+  MealPlanParseError,
+  type MealPlanV1,
+  normalizeMealPlan,
+} from '@/utils/mealPlanContract';
 import {
   buildOpenHttpsUrl,
   findOpenLinkInText,
@@ -7,19 +19,6 @@ import {
   OPEN_LINK_SUGGESTED_MAX_CHARS,
 } from '@/utils/openLink';
 import { utf8ByteLength } from '@/utils/textBytes';
-
-import {
-  MEAL_PLAN_FILE_NAME,
-  MEAL_PLAN_MAX_BYTES,
-  MEAL_PLAN_OPEN_KIND,
-  MEAL_PLAN_SCHEMA_URL,
-  MEAL_PLAN_EXAMPLE_URL,
-  MEAL_PLAN_SCHEMA_ID,
-  MEAL_PLAN_VERSION,
-  type MealPlanV1,
-  MealPlanParseError,
-  normalizeMealPlan,
-} from '@/utils/mealPlanContract';
 
 export * from '@/utils/mealPlanContract';
 
@@ -34,6 +33,7 @@ function readRawJson(text: string): MealPlanV1 {
   } catch {
     throw new MealPlanParseError('invalid-json');
   }
+
   return normalizeMealPlan(raw);
 }
 
@@ -72,6 +72,7 @@ export function parseMealPlanJson(text: string): MealPlanV1 {
   if (candidate) {
     return readRawJson(candidate);
   }
+
   throw new MealPlanParseError(link ? 'invalid-link' : 'invalid-json');
 }
 

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
-import { SectionLabel } from '@/components/theme/SectionLabel';
+import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { PickerButton } from '@/components/theme/PickerButton';
+import { SectionLabel } from '@/components/theme/SectionLabel';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import type Meal from '@/database/models/Meal';
@@ -39,6 +39,7 @@ export function QuantityStepper({
     const rounded = roundToDecimalPlaces(next, maxFractionDigits);
     return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min, rounded));
   };
+
   return (
     <StepperInput
       label={label}
@@ -62,12 +63,7 @@ export function NoteField({
 }) {
   const { t } = usePrepFormat();
   return (
-    <TextInput
-      label={t('meals.prep.note')}
-      value={value}
-      onChangeText={onChange}
-      maxLength={500}
-    />
+    <TextInput label={t('meals.prep.note')} value={value} onChangeText={onChange} maxLength={500} />
   );
 }
 
@@ -80,7 +76,10 @@ export function IngredientsPreview({
 }) {
   const { t, num } = usePrepFormat();
   const theme = useTheme();
-  if (lines.length === 0) return null;
+  if (lines.length === 0) {
+    return null;
+  }
+
   return (
     <View className="gap-2">
       <SectionLabel>{t('meals.prep.ingredientsPreview')}</SectionLabel>
@@ -96,7 +95,7 @@ export function IngredientsPreview({
             <Text className="min-w-0 flex-1 text-sm text-text-primary" numberOfLines={2}>
               {name}
             </Text>
-            <Text className="shrink-0 text-sm text-text-secondary tabular-nums">
+            <Text className="shrink-0 text-sm tabular-nums text-text-secondary">
               {t('meals.prep.gramsValue', { amount: num(grams * factor) })}
             </Text>
           </View>

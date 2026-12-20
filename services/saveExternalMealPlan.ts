@@ -6,8 +6,8 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type Meal from '@/database/models/Meal';
 import type MealFood from '@/database/models/MealFood';
-import { prepareMealPrepImport } from '@/services/mealPrep';
 import type { ResolvedMealPlan } from '@/services/mealPlanIngredientResolution';
+import { prepareMealPrepImport } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, localCalendarDayPlusDays } from '@/utils/calendarDate';
 
 type Ingredient = ResolvedMealPlan['recipes'][number]['ingredients'][number];
@@ -28,6 +28,7 @@ export function externalMealServingNutrition(recipe: ResolvedMealPlan['recipes']
         (ingredient.nutritionPer100g[nutrient] * ingredient.grams) / (100 * recipe.servings);
     }
   }
+
   return total;
 }
 
@@ -98,6 +99,7 @@ export async function saveExternalMealPlan(
       ) {
         throw new Error('A reviewed ingredient has changed');
       }
+
       reviewedLocalFoods.set(ingredient, current);
     }
 
@@ -120,6 +122,7 @@ export async function saveExternalMealPlan(
           .fetch())
       );
     }
+
     const [existingPortion] = await foodPortions
       .query(
         Q.where('name', '100g'),
@@ -145,12 +148,16 @@ export async function saveExternalMealPlan(
         });
         operations.push(defaultPortion);
       }
+
       return defaultPortion;
     };
+
     const seenFoods = new Map<string, Food>();
     const getFood = (ingredient: Ingredient) => {
       const reviewed = reviewedLocalFoods.get(ingredient);
-      if (reviewed) return reviewed;
+      if (reviewed) {
+        return reviewed;
+      }
 
       const key = foodKey(ingredient);
       const known =
@@ -231,6 +238,7 @@ export async function saveExternalMealPlan(
       if (!recipe) {
         throw new Error('Missing reviewed meal recipe');
       }
+
       return {
         recipeId: recipe.id,
         name: recipe.name,

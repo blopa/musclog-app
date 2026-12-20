@@ -153,6 +153,7 @@ export function normalizeMealPlan(raw: unknown): MealPlanV1 {
     if (!recipeIds.has(meal.recipeId) || slots.has(key)) {
       throw new MealPlanParseError('invalid-plan');
     }
+
     slots.add(key);
   }
 

@@ -1,28 +1,26 @@
 import {
   Box,
   CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   CookingPot,
   Lightbulb,
-  ListChecks,
   MessageSquareText,
   Pencil,
   Plus,
   Scale,
-  ShoppingCart,
   Trash2,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
+import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { FilterTabs } from '@/components/FilterTabs';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
+import { BatchesTab, type BatchFilter } from '@/components/nutrition/mealPrep/BatchesTab';
+import { CooksTab } from '@/components/nutrition/mealPrep/CooksTab';
 import {
   BatchForm,
   BudgetForm,
@@ -32,32 +30,30 @@ import {
   ReservationForm,
   ShoppingItemForm,
 } from '@/components/nutrition/mealPrep/MealPrepForms';
-import { MealPrepNavigationRow } from '@/components/nutrition/mealPrep/MealPrepNavigation';
 import { MealPrepSuggestions } from '@/components/nutrition/mealPrep/MealPrepSuggestions';
 import {
-  PrepCaption,
-  PrepCard,
-  PrepDate,
+  type PrepBatch,
+  type PrepCook,
+  PrepNote,
+  type PrepReservation,
   type PrepShoppingItem,
-  PrepTitle,
   TODAY,
   useMealPrepState,
-  usePrepText,
+  usePrepFormat,
 } from '@/components/nutrition/mealPrep/mealPrepUi';
+import { PlanTab } from '@/components/nutrition/mealPrep/PlanTab';
+import { ShoppingTab } from '@/components/nutrition/mealPrep/ShoppingTab';
 import { Button } from '@/components/theme/Button';
-import { Chip } from '@/components/theme/Chip';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
 import type Meal from '@/database/models/Meal';
-import { type UseMealsResultBasic, useMeals } from '@/hooks/useMeals';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
-import {
-  formatLocalCalendarDayIso,
-  localCalendarDayPlusDays,
-  parseLocalCalendarDate,
-} from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { showUndoSnackbar } from '@/utils/undoSnackbar';
 
 export type PrepEntry =
@@ -70,28 +66,35 @@ export type PrepEntry =
   | { kind: 'budget' }
   | { kind: 'import' };
 
-type PrepScreen = 'hub' | Exclude<PrepTab, 'history'>;
-
 type Confirm = { type: 'cancelCook' | 'skip'; id: string };
+
+type Panel =
+  | { kind: 'add' }
+  | { kind: 'options' }
+  | { kind: 'plan'; plan: PrepReservation }
+  | { kind: 'batch'; batch: PrepBatch }
+  | { kind: 'cook'; cook: PrepCook };
 
 type Props = {
   onClose: () => void;
   initialEntry?: PrepEntry;
-  initialTab?: PrepScreen;
+  initialTab?: PrepTab;
   initialDate?: Date;
   initialMealType?: MealType;
   onDiaryChanged?: () => void;
 };
 
+const NO_ITEMS: PrepShoppingItem[] = [];
+
 export function MealPrepModal({
   onClose,
   initialEntry,
-  initialTab = initialEntry?.kind === 'cook' ? 'cooks' : 'batches',
+  initialTab = initialEntry?.kind === 'cook' ? 'cooks' : 'plan',
   initialDate,
   initialMealType,
   onDiaryChanged,
 }: Props) {
-  const { tr, t, dateLabel, num } = usePrepText();
+  const { t } = usePrepFormat();
   const theme = useTheme();
   const { showSnackbar } = useSnackbar();
   const { state, loading, failed, reload } = useMealPrepState();
@@ -99,111 +102,72 @@ export function MealPrepModal({
     getAll: true,
     mode: 'list',
   }) as UseMealsResultBasic;
-  const [screens, setScreens] = useState<PrepScreen[]>([initialTab]);
-  const screen = screens[screens.length - 1];
-  const [batchFilter, setBatchFilter] = useState<'batches' | 'history'>('batches');
+  const [tab, setTab] = useState<PrepTab>(initialTab);
+  const [batchFilter, setBatchFilter] = useState<BatchFilter>('active');
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-  useEffect(() => {
-    if (screen) {
-      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
-    }
-  }, [screen]);
-
-  const navigate = (next: PrepScreen) => {
-    setScreens((previous) => [...previous, next]);
-  };
-  const goBack = () => {
-    if (screens.length === 1) {
-      onClose();
-    } else {
-      setScreens((previous) => previous.slice(0, -1));
-    }
-  };
   const [entry, setEntry] = useState<PrepEntry | undefined>(initialEntry);
+  const [panel, setPanel] = useState<Panel>();
   const [selectedDate, setSelectedDate] = useState(() =>
     initialDate ? formatLocalCalendarDayIso(initialDate) : TODAY()
   );
   const [confirm, setConfirm] = useState<Confirm>();
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [planningBusy, setPlanningBusy] = useState(false);
-  const planningEnabled = state.planningEnabled !== false;
-  const [loadedShopping, setLoadedShopping] = useState<{
-    key: string;
-    items: PrepShoppingItem[];
-    failed: boolean;
-  }>();
   const [selectedCooks, setSelectedCooks] = useState<string[] | null>(null);
-  const [shoppingCycle, setShoppingCycle] = useState(0);
   const shoppingBusy = useRef(new Set<string>());
+  const planningEnabled = state.planningEnabled !== false;
 
-  const activeCooks = state.cookPlans
-    .filter((cook) => cook.status === 'planned')
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const activeCooks = useMemo(
+    () =>
+      state.cookPlans
+        .filter((cook) => cook.status === 'planned')
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [state.cookPlans]
+  );
   const activeBatches = state.batches.filter((batch) => !batch.closed && batch.remaining > 0);
-  const finishedBatches = state.batches.filter((batch) => batch.closed || batch.remaining <= 0);
   const activePlans = state.reservations.filter((item) => item.status === 'planned');
-  const endDate = formatLocalCalendarDayIso(
-    localCalendarDayPlusDays(parseLocalCalendarDate(selectedDate), 6)
-  );
-  const weekPlans = activePlans
-    .filter((item) => item.date >= selectedDate && item.date <= endDate)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const selectedIds = JSON.stringify(selectedCooks);
-  const cookListChanges = JSON.stringify(
-    activeCooks.map(({ id, date, multiplier, recipeId }) => [id, date, multiplier, recipeId])
-  );
 
-  const shoppingKey = JSON.stringify([selectedIds, cookListChanges, shoppingCycle]);
-  const shoppingCurrent = loadedShopping?.key === shoppingKey ? loadedShopping : undefined;
-  const shoppingItems = shoppingCurrent?.items ?? [];
-  const shoppingLoading = shoppingCurrent === undefined;
-  const shoppingFailed = shoppingCurrent?.failed === true;
-  const refreshShopping = useCallback(() => setShoppingCycle((prev) => prev + 1), []);
-
-  useEffect(() => {
-    if (screen !== 'shopping') return;
-    let active = true;
-    const ids = JSON.parse(selectedIds) as string[] | null;
-    void mealPrep.shoppingList(ids ?? undefined).then(
-      (items) => {
-        if (active) setLoadedShopping({ key: shoppingKey, items, failed: false });
-      },
-      () => {
-        if (active) setLoadedShopping({ key: shoppingKey, items: [], failed: true });
-      }
-    );
-    return () => {
-      active = false;
-    };
-  }, [screen, selectedIds, shoppingKey]);
-
-  const labels = Object.fromEntries(
-    getMealTypeOptions(theme, t).map(({ id, label }) => [id, label])
+  const shoppingKey = JSON.stringify([
+    selectedCooks,
+    activeCooks.map(({ id, date, multiplier, recipeId }) => [id, date, multiplier, recipeId]),
+  ]);
+  const shopping = useKeyedAsync(
+    tab === 'shopping' ? shoppingKey : null,
+    (key) => {
+      const [ids] = JSON.parse(key) as [string[] | null];
+      return mealPrep.shoppingList(ids ?? undefined);
+    },
+    NO_ITEMS,
+    { scope: 'MealPrep.shoppingList' }
   );
+  const refreshShopping = shopping.reload;
+
+  const changeTab = (next: PrepTab) => {
+    setTab(next);
+    scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+  };
+
   const closeForm = () => setEntry(undefined);
   const saved = () => {
     closeForm();
     void reload();
-    refreshShopping();
+    void refreshShopping();
   };
-  const errorToast = () =>
-    showSnackbar(
-      'error',
-      tr(
-        'saveError',
-        'Could not save this change. Check the date and available portions, then try again.'
-      )
-    );
+
+  const errorToast = () => showSnackbar('error', t('meals.prep.saveError'));
   const savedPortion = (operation: string, mode: 'log' | 'discard' | 'close') => {
     saved();
-    if (mode === 'log') onDiaryChanged?.();
+    if (mode === 'log') {
+      onDiaryChanged?.();
+    }
+
     showUndoSnackbar({
       message:
         mode === 'log'
-          ? tr('logged', 'Portion added to your diary.')
+          ? t('meals.prep.logged')
           : mode === 'discard'
-            ? tr('discarded', 'Portion discarded.')
-            : tr('batchClosed', 'Batch closed.'),
+            ? t('meals.prep.discarded')
+            : t('meals.prep.batchClosed'),
       context: 'mealPrep.undoPortion',
       undo: async () => {
         await mealPrep.undoPortion(operation);
@@ -213,34 +177,18 @@ export function MealPrepModal({
     });
   };
 
-  const screenTitles = {
-    hub: tr('planningTitle', 'Meal planning'),
-    batches: tr('cookedBatches', 'Cooked batches'),
-    cooks: tr('cookPlans', 'Cook plans'),
-    shopping: tr('shoppingList', 'Shopping list'),
-    agenda: tr('plannedMeals', 'Planned meals'),
-  };
-  const destinations = [
-    { target: 'batches', icon: Box },
-    { target: 'cooks', icon: CookingPot },
-    { target: 'shopping', icon: ShoppingCart },
-    { target: 'agenda', icon: CalendarDays },
-  ] as const;
-  const batchFilters = [
-    { value: 'batches', label: tr('batches', 'Active batches') },
-    { value: 'history', label: tr('history', 'History') },
-  ] as const;
-
-  const selectOrDeselectCook = (id: string) => {
+  const toggleCook = (id: string) =>
     setSelectedCooks((prev) => {
       const current = prev ?? activeCooks.map((cook) => cook.id);
-      if (current.includes(id)) return current.filter((value) => value !== id);
-      return [...current, id];
+
+      return current.includes(id) ? current.filter((value) => value !== id) : [...current, id];
     });
-  };
 
   const toggleItem = (item: PrepShoppingItem) => {
-    if (shoppingBusy.current.has(item.id)) return;
+    if (shoppingBusy.current.has(item.id)) {
+      return;
+    }
+
     shoppingBusy.current.add(item.id);
     void mealPrep
       .saveShoppingItem({ ...item, checked: !item.checked })
@@ -248,463 +196,265 @@ export function MealPrepModal({
       .finally(() => shoppingBusy.current.delete(item.id));
   };
 
-  const batchCards = (batchFilter === 'history' ? finishedBatches : activeBatches).map((batch) => (
-    <PrepCard
-      key={batch.id}
-      title={batch.name}
-      icon={Box}
-      detail={tr('batchDescription', 'Cooked {{date}} · {{servings}} servings', {
-        date: dateLabel(batch.cookedOn),
-        servings: num(batch.servings),
-      })}
-    >
-      <PrepTitle>
-        {tr('servingsLeft', '{{amount}} servings left', { amount: num(batch.remaining) })}
-      </PrepTitle>
-      <View
-        importantForAccessibility="no"
-        className="h-1.5 overflow-hidden rounded-full"
-        style={{ backgroundColor: theme.colors.border.light }}
-      >
-        <View
-          className="h-full rounded-full"
-          style={{
-            width: `${Math.min(100, Math.max(0, (100 * batch.remaining) / batch.servings))}%`,
-            backgroundColor: theme.colors.accent.primary,
-          }}
-        />
-      </View>
-      {batch.note ? <PrepCaption>{batch.note}</PrepCaption> : null}
-      {batch.unassigned < batch.remaining ? (
-        <PrepCaption>
-          {tr('unassigned', '{{amount}} servings available to reserve.', {
-            amount: num(batch.unassigned),
-          })}
-        </PrepCaption>
-      ) : null}
-      {batchFilter !== 'history' ? (
-        <>
-          <Button
-            label={tr('logPortion', 'Log portion')}
-            icon={Check}
-            variant="gradientCta"
-            width="full"
-            disabled={batch.unassigned <= 0}
-            onPress={() => setEntry({ kind: 'portion', batchId: batch.id, mode: 'log' })}
-          />
-          <View className="flex-row flex-wrap gap-3">
-            <TextButton
-              label={tr('editBatch', 'Edit batch')}
-              icon={Pencil}
-              onPress={() => setEntry({ kind: 'batch', batchId: batch.id })}
-            />
-            <TextButton
-              label={tr('discardPortion', 'Discard portion')}
-              icon={Trash2}
-              disabled={batch.unassigned <= 0}
-              onPress={() => setEntry({ kind: 'portion', batchId: batch.id, mode: 'discard' })}
-            />
-            <TextButton
-              label={tr('closeBatch', 'Close batch')}
-              icon={Box}
-              tone="muted"
-              onPress={() => setEntry({ kind: 'portion', batchId: batch.id, mode: 'close' })}
-            />
-          </View>
-        </>
-      ) : null}
-      {batch.portions.filter((part) => !part.undone).length > 0 ? (
-        <View className="gap-1">
-          <PrepTitle>{tr('batchHistory', 'Batch history')}</PrepTitle>
-          {batch.portions
-            .filter((part) => !part.undone)
-            .slice(0, 12)
-            .map((part) => (
-              <PrepCaption key={part.id}>
-                {part.date ? dateLabel(part.date) + ' · ' : ''}
-                {tr('servingCount', '{{amount}} servings', { amount: num(part.servings) })} ·{' '}
-                {part.kind === 'logged'
-                  ? tr('portionLogged', 'Logged')
-                  : tr('portionDiscarded', 'Discarded')}
-              </PrepCaption>
-            ))}
-        </View>
-      ) : null}
-    </PrepCard>
-  ));
+  const togglePlanning = () => {
+    setPlanningBusy(true);
+    void mealPrep
+      .setPlanningEnabled(!planningEnabled)
+      .then(reload, errorToast)
+      .finally(() => setPlanningBusy(false));
+  };
+
+  const act = (run: () => void) => () => {
+    setPanel(undefined);
+    run();
+  };
+
+  const menuItems = (): BottomPopUpMenuItem[] => {
+    const ink = theme.colors.text.primary;
+    if (panel?.kind === 'add') {
+      return [
+        {
+          icon: Plus,
+          iconColor: ink,
+          title: t('meals.prep.planMeal'),
+          onPress: act(() => setEntry({ kind: 'reservation' })),
+        },
+        ...(loading || failed
+          ? []
+          : [
+              {
+                icon: Lightbulb,
+                iconColor: ink,
+                title: t('meals.prep.suggestMeal'),
+                onPress: act(() => setEntry({ kind: 'suggest' })),
+              },
+            ]),
+        {
+          icon: MessageSquareText,
+          iconColor: ink,
+          title: t('meals.prep.buildWithAi'),
+          onPress: act(() => setEntry({ kind: 'import' })),
+        },
+      ];
+    }
+
+    if (panel?.kind === 'options') {
+      return [
+        {
+          icon: Scale,
+          iconColor: ink,
+          title: t('meals.prep.mealBudgets'),
+          onPress: act(() => setEntry({ kind: 'budget' })),
+        },
+        {
+          icon: CalendarDays,
+          iconColor: ink,
+          title: planningEnabled ? t('meals.prep.pausePlanning') : t('meals.prep.resumePlanning'),
+          onPress: act(togglePlanning),
+        },
+      ];
+    }
+
+    if (panel?.kind === 'plan') {
+      const { plan } = panel;
+
+      return [
+        {
+          icon: Pencil,
+          iconColor: ink,
+          title: t('meals.prep.editReservation'),
+          onPress: act(() => setEntry({ kind: 'reservation', reservationId: plan.id })),
+        },
+        {
+          icon: Clock3,
+          iconColor: ink,
+          title: t('meals.prep.skipMeal'),
+          onPress: act(() => setConfirm({ type: 'skip', id: plan.id })),
+        },
+      ];
+    }
+
+    if (panel?.kind === 'batch') {
+      const { batch } = panel;
+
+      return [
+        {
+          icon: Pencil,
+          iconColor: ink,
+          title: t('meals.prep.editBatch'),
+          onPress: act(() => setEntry({ kind: 'batch', batchId: batch.id })),
+        },
+        ...(batch.unassigned > 0
+          ? [
+              {
+                icon: Trash2,
+                iconColor: ink,
+                title: t('meals.prep.discardPortion'),
+                onPress: act(() =>
+                  setEntry({ kind: 'portion', batchId: batch.id, mode: 'discard' })
+                ),
+              },
+            ]
+          : []),
+        {
+          icon: Box,
+          iconColor: ink,
+          title: t('meals.prep.closeBatch'),
+          onPress: act(() => setEntry({ kind: 'portion', batchId: batch.id, mode: 'close' })),
+        },
+      ];
+    }
+
+    if (panel?.kind === 'cook') {
+      const { cook } = panel;
+
+      return [
+        {
+          icon: Pencil,
+          iconColor: ink,
+          title: t('meals.prep.editCook'),
+          onPress: act(() => setEntry({ kind: 'cook', cookId: cook.id })),
+        },
+        {
+          icon: Trash2,
+          iconColor: theme.colors.status.error,
+          titleColor: theme.colors.status.error,
+          title: t('meals.prep.cancelCook'),
+          onPress: act(() => setConfirm({ type: 'cancelCook', id: cook.id })),
+        },
+      ];
+    }
+
+    return [];
+  };
+
+  const footers: Record<PrepTab, { label: string; icon: typeof Plus; onPress: () => void }> = {
+    plan: {
+      label: t('meals.prep.addToPlan'),
+      icon: Plus,
+      onPress: () => setPanel({ kind: 'add' }),
+    },
+    batches: {
+      label: t('meals.prep.trackBatch'),
+      icon: Box,
+      onPress: () => setEntry({ kind: 'batch' }),
+    },
+    cooks: {
+      label: t('meals.prep.planCook'),
+      icon: CookingPot,
+      onPress: () => setEntry({ kind: 'cook' }),
+    },
+    shopping: {
+      label: t('meals.prep.addItem'),
+      icon: Plus,
+      onPress: () => setEntry({ kind: 'shopping' }),
+    },
+  };
+  const footer = footers[tab];
+  const disabledFooter = tab === 'plan' && !planningEnabled;
+
+  const tabs: { id: PrepTab; label: string }[] = [
+    { id: 'plan', label: t('meals.prep.tabPlan') },
+    { id: 'batches', label: t('meals.prep.tabBatches') },
+    { id: 'cooks', label: t('meals.prep.tabCooks') },
+    { id: 'shopping', label: t('meals.prep.tabShopping') },
+  ];
 
   return (
     <FullScreenModal
       visible
-      title={screenTitles[screen]}
-      onClose={goBack}
+      title={t('meals.prep.planningTitle')}
+      onClose={onClose}
       scrollViewRef={scrollViewRef}
+      headerRight={
+        <HeaderMenuButton
+          accessibilityLabel={t('meals.prep.planningOptions')}
+          onPress={() => setPanel({ kind: 'options' })}
+          testID="meal-prep-options"
+        />
+      }
+      footer={
+        <View className="px-4 pb-5">
+          <Button
+            label={footer.label}
+            icon={footer.icon}
+            variant="gradientCta"
+            width="full"
+            disabled={disabledFooter || planningBusy}
+            onPress={footer.onPress}
+          />
+        </View>
+      }
     >
-      <View className="gap-4 px-4 pb-8 pt-5">
-        {screen === 'hub'
-          ? destinations.map(({ target, icon }) => (
-              <MealPrepNavigationRow
-                key={target}
-                title={screenTitles[target]}
-                icon={icon}
-                onPress={() => navigate(target)}
-              />
-            ))
-          : null}
-        {screen === 'batches' ? (
-          <View className="flex-row flex-wrap gap-2" accessibilityLabel={screenTitles.batches}>
-            {batchFilters.map(({ value, label }) => (
-              <Chip
-                role="radio"
-                key={value}
-                label={label}
-                selected={value === batchFilter}
-                onPress={() => setBatchFilter(value)}
-              />
-            ))}
+      <View className="gap-5 px-4 pb-8 pt-5">
+        <FilterTabs tabs={tabs} activeTab={tab} onTabChange={changeTab} showContainer={false} />
+        {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
+        {failed ? (
+          <View className="gap-2">
+            <PrepNote tone="error">{t('meals.prep.loadFailed')}</PrepNote>
+            <TextButton label={t('meals.prep.retry')} onPress={() => void reload()} />
           </View>
         ) : null}
-        {screen !== 'hub' && loading ? (
-          <ActivityIndicator color={theme.colors.accent.primary} />
+        {tab === 'plan' ? (
+          <PlanTab
+            start={selectedDate}
+            onStartChange={setSelectedDate}
+            plans={activePlans}
+            enabled={planningEnabled}
+            onLog={(plan) => setEntry({ kind: 'portion', reservationId: plan.id, mode: 'log' })}
+            onMenu={(plan) => setPanel({ kind: 'plan', plan })}
+          />
         ) : null}
-        {screen !== 'hub' && failed ? (
-          <PrepCard title={tr('loadFailed', 'Could not load Meal prep')}>
-            <TextButton label={tr('retry', 'Try again')} onPress={() => void reload()} />
-          </PrepCard>
+        {tab === 'batches' ? (
+          <BatchesTab
+            batches={state.batches}
+            filter={batchFilter}
+            onFilterChange={setBatchFilter}
+            onLog={(batch) => setEntry({ kind: 'portion', batchId: batch.id, mode: 'log' })}
+            onMenu={(batch) => setPanel({ kind: 'batch', batch })}
+          />
         ) : null}
-        {screen === 'batches' ? (
-          <>
-            {batchFilter === 'batches' ? (
-              <Button
-                label={tr('trackBatch', 'Track a batch')}
-                icon={Plus}
-                width="full"
-                onPress={() => setEntry({ kind: 'batch' })}
-              />
-            ) : null}
-            {batchCards}
-            {!loading && !failed && batchCards.length === 0 ? (
-              <PrepCard
-                title={
-                  batchFilter === 'history'
-                    ? tr('noBatchHistory', 'No finished batches yet')
-                    : tr('noBatches', 'No active batches')
-                }
-                detail={
-                  batchFilter === 'history'
-                    ? tr(
-                        'historyHelp',
-                        'Finished batches stay here. Food you already logged stays in the diary.'
-                      )
-                    : tr(
-                        'noBatchHelp',
-                        'Use a saved recipe to track what you cooked and see what is still available.'
-                      )
-                }
-                icon={Box}
-              />
-            ) : null}
-          </>
+        {tab === 'cooks' ? (
+          <CooksTab
+            cooks={activeCooks}
+            onCooked={(cook) => setEntry({ kind: 'batch', cookId: cook.id })}
+            onMenu={(cook) => setPanel({ kind: 'cook', cook })}
+            onShopping={() => changeTab('shopping')}
+          />
         ) : null}
-        {screen === 'cooks' ? (
-          <>
-            <Button
-              label={tr('planCook', 'Plan to cook')}
-              width="full"
-              icon={Plus}
-              onPress={() => setEntry({ kind: 'cook' })}
-            />
-            <PrepCaption>
-              {tr(
-                'cookNotBatch',
-                'This is a plan, not a cooked batch. Nothing is added to your diary.'
-              )}
-            </PrepCaption>
-            {!loading && !activeCooks.length ? (
-              <PrepCard title={tr('noCooks', 'No upcoming cook plans')} icon={CookingPot} />
-            ) : null}
-            {activeCooks.map((cook) => (
-              <PrepCard
-                key={cook.id}
-                title={cook.name}
-                icon={CookingPot}
-                detail={tr(
-                  'cookDescription',
-                  '{{date}} · {{multiplier}}× recipe · {{servings}} servings',
-                  {
-                    date: dateLabel(cook.date),
-                    multiplier: num(cook.multiplier),
-                    servings: num(cook.expectedServings),
-                  }
-                )}
-              >
-                {cook.note ? <PrepCaption>{cook.note}</PrepCaption> : null}
-                <Button
-                  label={tr('markCooked', 'Mark as cooked')}
-                  icon={Check}
-                  width="full"
-                  onPress={() => setEntry({ kind: 'batch', cookId: cook.id })}
-                />
-                <View className="flex-row flex-wrap gap-3">
-                  <TextButton
-                    label={tr('editCook', 'Edit cook plan')}
-                    icon={Pencil}
-                    onPress={() => setEntry({ kind: 'cook', cookId: cook.id })}
-                  />
-                  <TextButton
-                    label={tr('cancelCook', 'Cancel this cook')}
-                    icon={Trash2}
-                    tone="muted"
-                    onPress={() => setConfirm({ type: 'cancelCook', id: cook.id })}
-                  />
-                </View>
-              </PrepCard>
-            ))}
-            <TextButton
-              label={tr('shoppingList', 'Shopping list')}
-              icon={ShoppingCart}
-              onPress={() => navigate('shopping')}
-            />
-          </>
-        ) : null}
-        {screen === 'shopping' ? (
-          <>
-            <PrepCard
-              title={tr('shoppingList', 'Shopping list')}
-              detail={tr(
-                'shoppingHelp',
-                'Ingredients are counted once per cook and combined only when they use compatible units.'
-              )}
-              icon={ShoppingCart}
-            >
-              {activeCooks.length ? (
-                <View className="flex-row flex-wrap gap-2">
-                  {activeCooks.map((cook) => (
-                    <Chip
-                      key={cook.id}
-                      role="checkbox"
-                      label={`${cook.name} · ${dateLabel(cook.date)}`}
-                      selected={selectedCooks === null || selectedCooks.includes(cook.id)}
-                      onPress={() => selectOrDeselectCook(cook.id)}
-                    />
-                  ))}
-                </View>
-              ) : null}
-              {selectedCooks !== null ? (
-                <TextButton
-                  label={tr('allCooks', 'Use all cook plans')}
-                  onPress={() => setSelectedCooks(null)}
-                />
-              ) : null}
-            </PrepCard>
-            <Button
-              label={tr('addItem', 'Add shopping item')}
-              icon={Plus}
-              width="full"
-              onPress={() => setEntry({ kind: 'shopping' })}
-            />
-            {shoppingLoading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
-            {shoppingFailed ? (
-              <PrepCard title={tr('loadShoppingFailed', 'Could not load the shopping list')}>
-                <TextButton label={tr('retry', 'Try again')} onPress={refreshShopping} />
-              </PrepCard>
-            ) : null}
-            {([false, true] as const).map((checked) => {
-              const items = shoppingItems.filter((item) => item.checked === checked);
-              if (!items.length) return null;
-              return (
-                <View key={String(checked)} className="gap-2">
-                  <PrepTitle>
-                    {checked ? tr('alreadyHave', 'Already have') : tr('toGet', 'To get')}
-                  </PrepTitle>
-                  {items.map((item) => (
-                    <PrepCard
-                      key={item.id}
-                      title={`${item.name} · ${num(item.quantity)} ${item.unit}`}
-                      detail={
-                        item.sources
-                          .map(
-                            (source) =>
-                              activeCooks.find((cook) => cook.id === source)?.name ?? source
-                          )
-                          .join(' · ') || undefined
-                      }
-                      icon={ListChecks}
-                    >
-                      {item.changed ? (
-                        <PrepCaption>
-                          {tr('shoppingChanged', 'A cook changed. Check this quantity again.')}
-                        </PrepCaption>
-                      ) : null}
-                      <View className="flex-row flex-wrap items-center gap-3">
-                        <Chip
-                          role="checkbox"
-                          selected={item.checked}
-                          label={tr('alreadyHaveIt', 'Already have it')}
-                          onPress={() => toggleItem(item)}
-                        />
-                        <TextButton
-                          icon={Pencil}
-                          label={tr('editItem', 'Edit shopping item')}
-                          onPress={() => setEntry({ kind: 'shopping', item })}
-                        />
-                      </View>
-                    </PrepCard>
-                  ))}
-                </View>
-              );
-            })}
-            {!shoppingLoading && !shoppingFailed && shoppingItems.length === 0 ? (
-              <PrepCaption>
-                {tr('emptyList', 'Plan a cook or add an ingredient to start your list.')}
-              </PrepCaption>
-            ) : null}
-          </>
-        ) : null}
-        {screen === 'agenda' ? (
-          <>
-            <TextButton
-              label={
-                planningEnabled
-                  ? tr('pausePlanning', 'Pause meal planning')
-                  : tr('resumePlanning', 'Resume meal planning')
-              }
-              icon={CalendarDays}
-              disabled={planningBusy || loading}
-              onPress={() => {
-                setPlanningBusy(true);
-                void mealPrep
-                  .setPlanningEnabled(!planningEnabled)
-                  .then(reload, errorToast)
-                  .finally(() => setPlanningBusy(false));
-              }}
-            />
-            {!planningEnabled ? (
-              <PrepCard
-                title={tr(
-                  'pausedPlanning',
-                  'Planning is paused. Your meals are saved and nothing in the diary has changed.'
-                )}
-                icon={CalendarDays}
-              />
-            ) : null}
-            <PrepDate
-              label={tr('startOfAgenda', 'Show plans starting on')}
-              date={selectedDate}
-              onChange={setSelectedDate}
-            />
-            <View className="flex-row flex-wrap gap-3">
-              <TextButton
-                label={tr('previousWeek', 'Previous 7 days')}
-                icon={ChevronLeft}
-                onPress={() =>
-                  setSelectedDate(
-                    formatLocalCalendarDayIso(
-                      localCalendarDayPlusDays(parseLocalCalendarDate(selectedDate), -7)
-                    )
-                  )
-                }
-              />
-              <TextButton
-                label={tr('nextWeek', 'Next 7 days')}
-                icon={ChevronRight}
-                iconPosition="right"
-                onPress={() =>
-                  setSelectedDate(
-                    formatLocalCalendarDayIso(
-                      localCalendarDayPlusDays(parseLocalCalendarDate(selectedDate), 7)
-                    )
-                  )
-                }
-              />
-            </View>
-            <Button
-              label={tr('planMeal', 'Plan a meal')}
-              icon={Plus}
-              width="full"
-              disabled={!planningEnabled}
-              onPress={() => setEntry({ kind: 'reservation' })}
-            />
-            <Button
-              label={tr('suggestMeal', 'Suggest a meal')}
-              icon={Lightbulb}
-              variant="outline"
-              width="full"
-              disabled={loading || failed || !planningEnabled}
-              onPress={() => setEntry({ kind: 'suggest' })}
-            />
-            <Button
-              label={tr('buildWithAi', 'Build with ChatGPT or Claude')}
-              icon={MessageSquareText}
-              variant="outline"
-              width="full"
-              disabled={!planningEnabled}
-              onPress={() => setEntry({ kind: 'import' })}
-            />
-            <PrepCaption>
-              {tr(
-                'plannedNotLogged',
-                'Planned food does not count toward your intake until you log it.'
-              )}
-            </PrepCaption>
-            {!loading && !weekPlans.length ? (
-              <PrepCard
-                title={tr('noPlans', 'Nothing planned for these days')}
-                icon={CalendarDays}
-              />
-            ) : null}
-            {weekPlans.map((plan) => (
-              <PrepCard
-                key={plan.id}
-                plated
-                title={plan.name}
-                icon={CalendarDays}
-                detail={tr('plannedDescription', '{{date}} · {{meal}} · {{count}} servings', {
-                  date: dateLabel(plan.date),
-                  meal: labels[plan.mealType],
-                  count: num(plan.servings),
-                })}
-              >
-                <PrepCaption>
-                  {plan.batchId
-                    ? tr('reservedBatch', 'Reserved from a cooked batch')
-                    : tr('plannedRecipe', 'Saved recipe · not logged')}
-                </PrepCaption>
-                {plan.note ? <PrepCaption>{plan.note}</PrepCaption> : null}
-                <View className="flex-row flex-wrap gap-3">
-                  <TextButton
-                    label={tr('logPortion', 'Log portion')}
-                    icon={Check}
-                    disabled={!planningEnabled || plan.date > TODAY()}
-                    onPress={() =>
-                      setEntry({ kind: 'portion', reservationId: plan.id, mode: 'log' })
-                    }
-                  />
-                  <TextButton
-                    label={tr('editReservation', 'Move or replace meal')}
-                    icon={Pencil}
-                    disabled={!planningEnabled}
-                    onPress={() => setEntry({ kind: 'reservation', reservationId: plan.id })}
-                  />
-                  <TextButton
-                    label={tr('skipMeal', 'Skip meal')}
-                    icon={Clock3}
-                    disabled={!planningEnabled}
-                    tone="muted"
-                    onPress={() => setConfirm({ type: 'skip', id: plan.id })}
-                  />
-                </View>
-              </PrepCard>
-            ))}
-            <TextButton
-              label={tr('mealBudgets', 'Meal budgets')}
-              icon={Scale}
-              disabled={!planningEnabled}
-              onPress={() => setEntry({ kind: 'budget' })}
-            />
-          </>
+        {tab === 'shopping' ? (
+          <ShoppingTab
+            cooks={activeCooks}
+            selectedCooks={selectedCooks}
+            onToggleCook={toggleCook}
+            onAllCooks={() => setSelectedCooks(null)}
+            items={shopping.value}
+            loading={shopping.isLoading}
+            failed={shopping.failed}
+            onRetry={() => void refreshShopping()}
+            onToggleItem={toggleItem}
+            onEditItem={(item) => setEntry({ kind: 'shopping', item })}
+          />
         ) : null}
       </View>
+      {panel ? (
+        <BottomPopUpMenu
+          visible
+          onClose={() => setPanel(undefined)}
+          title={
+            panel.kind === 'add'
+              ? t('meals.prep.addToPlan')
+              : panel.kind === 'options'
+                ? t('meals.prep.planningOptions')
+                : panel.kind === 'plan'
+                  ? panel.plan.name
+                  : panel.kind === 'batch'
+                    ? panel.batch.name
+                    : panel.cook.name
+          }
+          items={menuItems()}
+        />
+      ) : null}
       {entry?.kind === 'batch' ? (
         <BatchForm
           key={entry.batchId ?? entry.cookId ?? entry.recipe?.id ?? 'new'}
@@ -732,8 +482,12 @@ export function MealPrepModal({
             const batch = state.batches.find(
               (item) => item.id === (entry.batchId ?? reservation?.batchId)
             );
-            if (!batch && !reservation) return null;
+            if (!batch && !reservation) {
+              return null;
+            }
+
             const mode = entry.mode;
+
             return (
               <PortionForm
                 key={entry.batchId ?? entry.reservationId}
@@ -802,31 +556,24 @@ export function MealPrepModal({
       {confirm ? (
         <ConfirmationModal
           visible
-          title={
-            confirm.type === 'skip'
-              ? tr('skipMeal', 'Skip meal')
-              : tr('cancelCook', 'Cancel this cook')
-          }
+          title={confirm.type === 'skip' ? t('meals.prep.skipMeal') : t('meals.prep.cancelCook')}
           message={
-            confirm.type === 'skip'
-              ? tr('skipNotice', 'This releases any reserved portion without changing your diary.')
-              : tr(
-                  'cancelCookNotice',
-                  'This removes the planned cook from the shopping list. It does not change completed batches.'
-                )
+            confirm.type === 'skip' ? t('meals.prep.skipNotice') : t('meals.prep.cancelCookNotice')
           }
           confirmLabel={
-            confirm.type === 'skip'
-              ? tr('skipMeal', 'Skip meal')
-              : tr('cancelCook', 'Cancel this cook')
+            confirm.type === 'skip' ? t('meals.prep.skipMeal') : t('meals.prep.cancelCook')
           }
           onClose={() => setConfirm(undefined)}
           isLoading={confirmBusy}
           onConfirm={async () => {
             setConfirmBusy(true);
             try {
-              if (confirm.type === 'skip') await mealPrep.skipReservation(confirm.id);
-              else await mealPrep.cancelCookPlan(confirm.id);
+              if (confirm.type === 'skip') {
+                await mealPrep.skipReservation(confirm.id);
+              } else {
+                await mealPrep.cancelCookPlan(confirm.id);
+              }
+
               void reload();
             } catch {
               errorToast();

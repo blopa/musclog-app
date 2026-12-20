@@ -34,6 +34,7 @@ import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { CopyDayFromHistoryModal } from '@/components/modals/CopyDayFromHistoryModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
+import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
@@ -44,15 +45,12 @@ import { MealPrepModal, type PrepEntry } from '@/components/modals/MealPrepModal
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
-import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import {
   ShareOpticalSendModal,
   type ShareSendTarget,
 } from '@/components/modals/ShareOpticalSendModal';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
-import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
-import { useMealPrepState } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
 import { DiaryActionPanels } from '@/components/nutrition/DiaryActionPanels';
@@ -77,6 +75,9 @@ import {
   mealGroupShareTarget,
   sumMacros,
 } from '@/components/nutrition/foodTypes';
+import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
+import { useMealPrepState } from '@/components/nutrition/mealPrep/mealPrepUi';
+import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
@@ -138,8 +139,8 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
-import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { inBackground } from '@/utils/inBackground';
+import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import { portionIncreaseSubject } from '@/utils/portionIncrease';
 
@@ -248,7 +249,7 @@ export default function FoodScreen() {
   const screenModals = useFoodScreenModals();
   const mealPrepState = useMealPrepState();
   const [prepDialog, setPrepDialog] = useState<{
-    tab: 'batches' | 'agenda';
+    tab: 'plan' | 'batches';
     entry?: PrepEntry;
     mealType?: MealType;
   }>();
@@ -1236,6 +1237,7 @@ export default function FoodScreen() {
           handleMealGroupCardPress(selectedMealGroup);
           return;
         }
+
         requestGroupAction('scale');
       },
     },
@@ -1414,13 +1416,13 @@ export default function FoodScreen() {
                     <PlannedFoodSection
                       date={formatLocalCalendarDayIso(selectedDate)}
                       reservations={mealPrepState.state.reservations}
-                      onOpen={() => setPrepDialog({ tab: 'agenda' })}
+                      onOpen={() => setPrepDialog({ tab: 'plan' })}
                       onLog={
                         isFastedDayView
                           ? undefined
                           : (reservationId) =>
                               setPrepDialog({
-                                tab: 'agenda',
+                                tab: 'plan',
                                 entry: { kind: 'portion', reservationId, mode: 'log' },
                               })
                       }
@@ -1494,6 +1496,13 @@ export default function FoodScreen() {
                           openAddFoodModal();
                         }}
                       />
+
+                      {mealPrepState.state.planningEnabled !== false ? (
+                        <MealPlanningEntry
+                          state={mealPrepState.state}
+                          onPress={() => setPrepDialog({ tab: 'plan' })}
+                        />
+                      ) : null}
 
                       <MealSectionsList
                         byMealType={dailyNutrients?.byMealType}

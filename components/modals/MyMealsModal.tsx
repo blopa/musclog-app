@@ -22,7 +22,7 @@ import { MealItemCard } from '@/components/cards/MealItemCard';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
-import { MealPrepNavigationRow } from '@/components/nutrition/mealPrep/MealPrepNavigation';
+import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -497,14 +497,7 @@ export default function MyMealsModal({
     >
       <View className="flex-1">
         <View className="gap-4 px-4 pb-4 pt-6">
-          <MealPrepNavigationRow
-            icon={CookingPot}
-            title={t('meals.prep.planningTitle', { defaultValue: 'Meal planning' })}
-            description={t('meals.prep.planningDescription', {
-              defaultValue: 'Plan meals, shop, and track cooked portions.',
-            })}
-            onPress={() => setPrepEntry({})}
-          />
+          <MealPlanningEntry onPress={() => setPrepEntry({})} />
           <TextInput
             label=""
             value={searchQuery}
@@ -714,13 +707,14 @@ export default function MyMealsModal({
                       {
                         icon: Box,
                         iconColor: theme.colors.text.primary,
-                        title: t('meals.prep.trackBatch', { defaultValue: 'Track a batch' }),
-                        description: t('meals.prep.trackBatchDesc', {
-                          defaultValue: 'Record several portions you already cooked.',
-                        }),
+                        title: t('meals.prep.trackBatch'),
+                        description: t('meals.prep.trackBatchDesc'),
                         onPress: () => {
                           const recipe = mealsMap.get(menuMealId);
-                          if (!recipe) return;
+                          if (!recipe) {
+                            return;
+                          }
+
                           setMenuMealId(null);
                           setPrepEntry({ entry: { kind: 'batch', recipe } });
                         },
@@ -728,14 +722,17 @@ export default function MyMealsModal({
                       {
                         icon: CookingPot,
                         iconColor: theme.colors.text.primary,
-                        title: t('meals.prep.planCook', { defaultValue: 'Plan to cook' }),
+                        title: t('meals.prep.planCook'),
                         description: t('meals.prep.planCookDesc', {
                           defaultValue:
                             'Schedule a cook and add its ingredients to your shopping list.',
                         }),
                         onPress: () => {
                           const recipe = mealsMap.get(menuMealId);
-                          if (!recipe) return;
+                          if (!recipe) {
+                            return;
+                          }
+
                           setMenuMealId(null);
                           setPrepEntry({ entry: { kind: 'cook', recipe } });
                         },
@@ -812,7 +809,7 @@ export default function MyMealsModal({
                 void refresh();
               }}
               initialEntry={prepEntry.entry}
-              initialTab={prepEntry.entry ? undefined : 'hub'}
+              initialTab={prepEntry.entry ? undefined : 'plan'}
               initialMealType={initialMealType}
               onDiaryChanged={onPrepDiaryChanged}
             />

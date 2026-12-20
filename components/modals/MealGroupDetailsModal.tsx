@@ -126,10 +126,16 @@ export function MealGroupDetailsModal({
   };
 
   const openBatchAdjustment = async () => {
-    if (!batchOperationId) return;
+    if (!batchOperationId) {
+      return;
+    }
+
     try {
       const portion = await mealPrep.getLoggedPortion(batchOperationId);
-      if (!portion) throw new Error('Batch portion is no longer linked');
+      if (!portion) {
+        throw new Error('Batch portion is no longer linked');
+      }
+
       setServingsToEdit(portion.servings);
     } catch (error) {
       handleError(error, 'MealPrep.loadDiaryPortion', {
@@ -139,7 +145,10 @@ export function MealGroupDetailsModal({
   };
 
   const detachBatchPortion = async () => {
-    if (!batchOperationId) return;
+    if (!batchOperationId) {
+      return;
+    }
+
     try {
       await mealPrep.detachLoggedPortion(batchOperationId);
       handleSaved();

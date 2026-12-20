@@ -95,20 +95,30 @@ function budgetDistance(actual: MealNutrients, budget: MealNutrients): number {
   let activeWeight = 0;
   for (const key of Object.keys(BUDGET_WEIGHTS) as (keyof MealNutrients)[]) {
     const target = budget[key];
-    if (!Number.isFinite(target) || target <= 0) continue;
+    if (!Number.isFinite(target) || target <= 0) {
+      continue;
+    }
+
     const weight = BUDGET_WEIGHTS[key];
     weightedDistance +=
       weight * Math.min(3, Math.abs(actual[key] - target) / Math.max(target, BUDGET_FLOOR[key]));
     activeWeight += weight;
   }
+
   return activeWeight > 0 ? weightedDistance / activeWeight : 0;
 }
 
 function bestPortion(candidate: Candidate, budget: MealNutrients | undefined) {
   const max = candidate.kind === 'batch' ? Math.min(candidate.available, 2) : 2;
-  if (!Number.isFinite(max) || max < 0.25) return undefined;
+  if (!Number.isFinite(max) || max < 0.25) {
+    return undefined;
+  }
+
   const portions: number[] = PRACTICAL_PORTIONS.filter((servings) => servings <= max);
-  if (!portions.length) portions.push(0.25);
+  if (!portions.length) {
+    portions.push(0.25);
+  }
+
   // A fractional leftover is useful, but avoid inventing arbitrary precision.
   const baseline = portions.reduce((best, value) =>
     Math.abs(value - 1) < Math.abs(best - 1) ? value : best
@@ -156,17 +166,39 @@ export function rankMealPrepSuggestions(
     ) {
       return [];
     }
+
     const portion = bestPortion(candidate, budget);
-    if (!portion) return [];
+    if (!portion) {
+      return [];
+    }
+
     const { servings, nutrients, distance } = portion;
     const preferenceMatch = preferred.filter((term) => hasIngredient(ingredients, term)).length;
     const reasons: MealPrepSuggestionReason[] = [];
-    if (candidate.kind === 'batch') reasons.push('prepared');
-    if (budget && distance <= 0.2) reasons.push('budget-fit');
-    if (preferenceMatch) reasons.push('preferred-ingredient');
-    if (candidate.favorite) reasons.push('favorite');
-    if (candidate.recentAt) reasons.push('recent');
-    if (!reasons.length) reasons.push('saved');
+    if (candidate.kind === 'batch') {
+      reasons.push('prepared');
+    }
+
+    if (budget && distance <= 0.2) {
+      reasons.push('budget-fit');
+    }
+
+    if (preferenceMatch) {
+      reasons.push('preferred-ingredient');
+    }
+
+    if (candidate.favorite) {
+      reasons.push('favorite');
+    }
+
+    if (candidate.recentAt) {
+      reasons.push('recent');
+    }
+
+    if (!reasons.length) {
+      reasons.push('saved');
+    }
+
     const score =
       (candidate.kind === 'batch' ? 0.35 : 0) +
       (preferred.length ? (0.32 * preferenceMatch) / preferred.length : 0) +
@@ -212,6 +244,7 @@ async function recentMeals(
   for (const meal of meals) {
     counts.set(meal.name, (counts.get(meal.name) ?? 0) + 1);
   }
+
   // Old diary groups usually retain the meal name, not a recipe ID. Do not
   // attribute a log to either recipe when the name is shared.
   const uniqueNames = [...counts].flatMap(([name, count]) => (count === 1 ? [name] : []));
@@ -230,6 +263,7 @@ async function recentMeals(
       latest.set(log.loggedMealName, Math.max(log.date, latest.get(log.loggedMealName) ?? 0));
     }
   }
+
   return latest;
 }
 
@@ -246,6 +280,7 @@ export async function getMealPrepSuggestions(
   ) {
     throw new Error('Choose a valid meal slot');
   }
+
   const [state, meals] = await Promise.all([
     mealPrep.list(),
     database
@@ -256,7 +291,9 @@ export async function getMealPrepSuggestions(
       )
       .fetch(),
   ]);
-  if (state.planningEnabled === false) return [];
+  if (state.planningEnabled === false) {
+    return [];
+  }
 
   const savedBudget = state.budgets.find(
     (entry) => entry.date === request.date && (entry.shares[request.mealType] ?? 0) > 0
@@ -284,8 +321,12 @@ export async function getMealPrepSuggestions(
     ) {
       return [];
     }
+
     const ingredients = lines.map((line) => foods.get(line.foodId));
-    if (ingredients.some((food) => !food || food.deletedAt || !food.name.trim())) return [];
+    if (ingredients.some((food) => !food || food.deletedAt || !food.name.trim())) {
+      return [];
+    }
+
     if (
       lines.some(
         (line) =>
@@ -297,6 +338,7 @@ export async function getMealPrepSuggestions(
     ) {
       return [];
     }
+
     const servings =
       meal.recipeServingsCount && meal.recipeServingsCount > 0 ? meal.recipeServingsCount : 1;
     return [
@@ -320,10 +362,16 @@ export async function getMealPrepSuggestions(
   );
   const recipeCandidates = new Map(recipes.map((recipe) => [recipe.recipeId, recipe]));
   const batches: Candidate[] = state.batches.flatMap((batch) => {
-    if (batch.closed || !Number.isFinite(batch.servings) || batch.servings <= 0) return [];
+    if (batch.closed || !Number.isFinite(batch.servings) || batch.servings <= 0) {
+      return [];
+    }
+
     const released = existing?.batchId === batch.id ? existing.servings : 0;
     const available = Math.min(batch.remaining, batch.unassigned + released);
-    if (available < 0.25 || !batch.ingredients.length) return [];
+    if (available < 0.25 || !batch.ingredients.length) {
+      return [];
+    }
+
     const total = batch.ingredients.reduce(
       (acc, ingredient) => ({
         calories: acc.calories + ingredient.nutrients.calories,

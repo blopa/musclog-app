@@ -5,6 +5,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
+import { ListRow } from '@/components/theme/ListRow';
+import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models';
@@ -22,15 +24,14 @@ import {
 } from '@/services/mealPrepDraft';
 import { getMealPrepSuggestions, type MealPrepSuggestion } from '@/services/mealPrepSuggestions';
 
+import { QuantityStepper } from './MealPrepFields';
 import {
-  positiveNumber,
-  PrepCaption,
-  PrepCard,
   PrepDate,
+  PrepItemCard,
   PrepMealTypes,
+  PrepNote,
   type PrepReservation,
-  PrepTitle,
-  usePrepText,
+  usePrepFormat,
 } from './mealPrepUi';
 
 type Props = {
@@ -61,46 +62,44 @@ function Summary({
   nutrients: MealPrepSuggestion['nutrients'];
   servings: number;
 }) {
-  const { tr, num } = usePrepText();
+  const { t, num } = usePrepFormat();
   const { intuitiveEatingMode } = useSettings();
   const { formatEnergyWithUnit } = useEnergyUnit();
 
-  if (intuitiveEatingMode) return null;
+  if (intuitiveEatingMode) {
+    return null;
+  }
 
   return (
-    <PrepCaption>
-      {tr(
-        'suggestionNutrition',
-        '{{energy}} · {{p}} g protein · {{c}} g carbs · {{f}} g fat · {{fiber}} g fiber',
-        {
-          energy: formatEnergyWithUnit(nutrients.calories * servings),
-          p: num(nutrients.protein * servings),
-          c: num(nutrients.carbs * servings),
-          f: num(nutrients.fat * servings),
-          fiber: num(nutrients.fiber * servings),
-        }
-      )}
-    </PrepCaption>
+    <PrepNote>
+      {t('meals.prep.suggestionNutrition', {
+        energy: formatEnergyWithUnit(nutrients.calories * servings),
+        p: num(nutrients.protein * servings),
+        c: num(nutrients.carbs * servings),
+        f: num(nutrients.fat * servings),
+        fiber: num(nutrients.fiber * servings),
+      })}
+    </PrepNote>
   );
 }
 
 function Why({ reasons }: { reasons: MealPrepSuggestion['reasons'] }) {
-  const { tr } = usePrepText();
+  const { t } = usePrepFormat();
   const { intuitiveEatingMode } = useSettings();
   const labels = {
-    prepared: tr('suggestionReasonPrepared', 'A cooked portion is available'),
-    'budget-fit': tr('suggestionReasonBudget', 'Fits your current meal budget'),
-    'preferred-ingredient': tr('suggestionReasonPreferred', 'Uses an ingredient you prefer'),
-    favorite: tr('suggestionReasonFavorite', 'One of your favorites'),
-    recent: tr('suggestionReasonRecent', 'You used this recently'),
-    saved: tr('suggestionReasonSaved', 'From your saved recipes'),
+    prepared: t('meals.prep.suggestionReasonPrepared'),
+    'budget-fit': t('meals.prep.suggestionReasonBudget'),
+    'preferred-ingredient': t('meals.prep.suggestionReasonPreferred'),
+    favorite: t('meals.prep.suggestionReasonFavorite'),
+    recent: t('meals.prep.suggestionReasonRecent'),
+    saved: t('meals.prep.suggestionReasonSaved'),
   };
   return (
     <>
       {reasons
         .filter((reason) => !intuitiveEatingMode || reason !== 'budget-fit')
         .map((reason) => (
-          <PrepCaption key={reason}>{labels[reason]}</PrepCaption>
+          <PrepNote key={reason}>{labels[reason]}</PrepNote>
         ))}
     </>
   );
@@ -115,7 +114,7 @@ function MatchDraftIngredient({
   onMatch: (foodId: string) => Promise<void>;
   onClose: () => void;
 }) {
-  const { tr } = usePrepText();
+  const { t } = usePrepFormat();
   const theme = useTheme();
   const [query, setQuery] = useState(name);
   const [found, setFound] = useState<Food[]>();
@@ -124,7 +123,10 @@ function MatchDraftIngredient({
   const [failed, setFailed] = useState(false);
 
   const run = async (work: () => Promise<void>) => {
-    if (lock.current) return;
+    if (lock.current) {
+      return;
+    }
+
     lock.current = true;
     setBusy(true);
     setFailed(false);
@@ -141,40 +143,36 @@ function MatchDraftIngredient({
   return (
     <View className="gap-2">
       <TextInput
-        label={tr('suggestionMatchSearch', 'Search local foods')}
+        label={t('meals.prep.suggestionMatchSearch')}
         value={query}
         onChangeText={setQuery}
         editable={!busy}
         maxLength={120}
       />
       <TextButton
-        label={tr('suggestionMatchFind', 'Find foods')}
+        label={t('meals.prep.suggestionMatchFind')}
         disabled={busy || query.trim().length < 2}
         onPress={() =>
           void run(async () => setFound(await FoodService.searchFoods(query.trim(), { limit: 6 })))
         }
       />
-      {found?.length === 0 ? (
-        <PrepCaption>{tr('suggestionMatchEmpty', 'No matching local foods')}</PrepCaption>
-      ) : null}
+      {found?.length === 0 ? <PrepNote>{t('meals.prep.suggestionMatchEmpty')}</PrepNote> : null}
       {found?.map((food) => (
-        <TextButton
+        <ListRow
           key={food.id}
-          label={food.name}
+          variant="card"
+          title={food.name}
+          icon={Utensils}
           disabled={busy}
           onPress={() => void run(() => onMatch(food.id))}
         />
       ))}
       {failed ? (
         <Text accessibilityRole="alert" style={{ color: theme.colors.status.error }}>
-          {tr('suggestionMatchError', 'Could not use that food. Try a different record.')}
+          {t('meals.prep.suggestionMatchError')}
         </Text>
       ) : null}
-      <TextButton
-        label={tr('suggestionMatchClose', 'Done matching')}
-        onPress={onClose}
-        disabled={busy}
-      />
+      <TextButton label={t('meals.prep.suggestionMatchClose')} onPress={onClose} disabled={busy} />
     </View>
   );
 }
@@ -194,25 +192,26 @@ function DraftIngredients({
   onMatch: (index: number | undefined) => void;
   onChange: (draft: MealPrepDraft) => void;
 }) {
-  const { tr, num } = usePrepText();
+  const { t, num } = usePrepFormat();
   const labels = {
-    matched: tr('suggestionIngredientMatched', 'Matched to a food record'),
-    estimated: tr('suggestionIngredientEstimated', 'Estimated values. Review before saving.'),
-    unresolved: tr('suggestionIngredientUnresolved', 'No food record or usable nutrition values'),
+    matched: t('meals.prep.suggestionIngredientMatched'),
+    estimated: t('meals.prep.suggestionIngredientEstimated'),
+    unresolved: t('meals.prep.suggestionIngredientUnresolved'),
   };
   return (
     <View className="gap-2">
-      <PrepTitle>{tr('suggestionIngredients', 'Ingredients')}</PrepTitle>
+      <SectionLabel>{t('meals.prep.suggestionIngredients')}</SectionLabel>
       {draft.ingredients.map((ingredient, index) => (
-        <PrepCard
+        <PrepItemCard
           key={String(index)}
-          title={tr('suggestionIngredientAmount', '{{name}} · {{grams}} g', {
+          icon={Utensils}
+          title={t('meals.prep.suggestionIngredientAmount', {
             name: ingredient.name,
             grams: num((ingredient.grams * servings) / draft.servings),
           })}
-          detail={labels[ingredient.status]}
+          subtitle={labels[ingredient.status]}
         >
-          {ingredient.providerName ? <PrepCaption>{ingredient.providerName}</PrepCaption> : null}
+          {ingredient.providerName ? <PrepNote>{ingredient.providerName}</PrepNote> : null}
           {matching === index ? (
             <MatchDraftIngredient
               name={ingredient.name}
@@ -225,12 +224,12 @@ function DraftIngredients({
             />
           ) : ingredient.status !== 'matched' ? (
             <TextButton
-              label={tr('suggestionMatchIngredient', 'Choose a saved food')}
+              label={t('meals.prep.suggestionMatchIngredient')}
               disabled={disabled || matching !== undefined}
               onPress={() => onMatch(index)}
             />
           ) : null}
-        </PrepCard>
+        </PrepItemCard>
       ))}
     </View>
   );
@@ -253,7 +252,7 @@ function SlotSuggestions({
   onClose: Props['onClose'];
   selection: ReactNode;
 }) {
-  const { tr, t, dateLabel, num } = usePrepText();
+  const { t, dateLabel, num } = usePrepFormat();
   const theme = useTheme();
   const { isAiConfigured } = useSettings();
   const [results, setResults] = useState<Status>();
@@ -262,7 +261,7 @@ function SlotSuggestions({
   const [pinned, setPinned] = useState(false);
   const [review, setReview] = useState<Review>();
   const [matching, setMatching] = useState<number>();
-  const [portion, setPortion] = useState('1');
+  const [portion, setPortion] = useState(1);
   const [writing, setWriting] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<'draft' | 'save' | 'occupied'>();
@@ -272,14 +271,21 @@ function SlotSuggestions({
   const unavailable = occupied || noLongerOpen;
 
   useEffect(() => {
-    if (unavailable) return;
+    if (unavailable) {
+      return;
+    }
+
     let current = true;
     void getMealPrepSuggestions({ date, mealType, ...filters }).then(
       (matches) => {
-        if (current) setResults({ matches });
+        if (current) {
+          setResults({ matches });
+        }
       },
       () => {
-        if (current) setResults({ error: true });
+        if (current) {
+          setResults({ error: true });
+        }
       }
     );
     return () => {
@@ -291,21 +297,24 @@ function SlotSuggestions({
 
   const matches = results && 'matches' in results ? results.matches : [];
   const candidate = matches[cursor];
-  const size = positiveNumber(portion);
+  const size = portion;
   const max = review?.kind === 'local' ? (review.candidate.availableServings ?? 100) : 20;
   const min = review?.kind === 'draft' ? 0.05 : 0.01;
   const canSave =
     !unavailable &&
     !writing &&
     matching === undefined &&
-    !!size &&
+    size > 0 &&
     size >= min &&
     size <= max &&
     (review?.kind !== 'draft' ||
       review.draft.ingredients.every((item) => item.status !== 'unresolved'));
 
   const generate = async () => {
-    if (unavailable || request.current || !isAiConfigured) return;
+    if (unavailable || request.current || !isAiConfigured) {
+      return;
+    }
+
     const controller = new AbortController();
     request.current = controller;
     setGenerating(true);
@@ -317,15 +326,22 @@ function SlotSuggestions({
         ...filters,
         signal: controller.signal,
       });
-      if (controller.signal.aborted) return;
-      setPortion('1');
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setPortion(1);
       setReview({ kind: 'draft', draft });
     } catch {
-      if (!controller.signal.aborted) setError('draft');
+      if (!controller.signal.aborted) {
+        setError('draft');
+      }
     } finally {
       if (request.current === controller) {
         request.current = null;
-        if (!controller.signal.aborted) setGenerating(false);
+        if (!controller.signal.aborted) {
+          setGenerating(false);
+        }
       }
     }
   };
@@ -337,7 +353,10 @@ function SlotSuggestions({
   };
 
   const save = async () => {
-    if (!review || !size || !canSave || saveLock.current) return;
+    if (!review || size <= 0 || !canSave || saveLock.current) {
+      return;
+    }
+
     saveLock.current = true;
     setWriting(true);
     setError(undefined);
@@ -360,11 +379,13 @@ function SlotSuggestions({
       } else {
         setError('save');
       }
+
       return;
     } finally {
       saveLock.current = false;
       setWriting(false);
     }
+
     onSaved(date);
   };
 
@@ -379,14 +400,14 @@ function SlotSuggestions({
   return (
     <FullScreenModal
       visible
-      title={review ? tr('suggestionReview', 'Review meal') : tr('suggestMeal', 'Suggest a meal')}
+      title={review ? t('meals.prep.suggestionReview') : t('meals.prep.suggestMeal')}
       onClose={review ? resetReview : onClose}
       closable={!writing}
       footer={
         review ? (
           <View className="px-4 pb-5">
             <Button
-              label={tr('suggestionSave', 'Add to plan')}
+              label={t('meals.prep.suggestionSave')}
               width="full"
               variant="gradientCta"
               loading={writing}
@@ -401,39 +422,33 @@ function SlotSuggestions({
         {review ? (
           <>
             <TextButton
-              label={tr('suggestionBack', 'Back to suggestions')}
+              label={t('meals.prep.suggestionBack')}
               disabled={writing}
               onPress={resetReview}
             />
-            <PrepCard
+            <PrepItemCard
               title={review.kind === 'draft' ? review.draft.name : review.candidate.name}
-              detail={mealLabel ? `${dateLabel(date)} · ${mealLabel}` : dateLabel(date)}
+              subtitle={mealLabel ? `${dateLabel(date)} · ${mealLabel}` : dateLabel(date)}
               icon={review.kind === 'draft' ? WandSparkles : Utensils}
             >
               {review.kind === 'local' ? <Why reasons={review.candidate.reasons} /> : null}
               {review.kind === 'draft' && review.draft.instructions ? (
-                <PrepCaption>{review.draft.instructions}</PrepCaption>
+                <PrepNote>{review.draft.instructions}</PrepNote>
               ) : null}
-              <PrepCaption>
-                {tr('suggestionSaveNotice', 'Adds one planned meal. Nothing is logged as eaten.')}
-              </PrepCaption>
-            </PrepCard>
-            <TextInput
-              label={tr('suggestionServings', 'How many servings?')}
-              value={portion}
-              editable={!writing}
-              inputMode="decimal"
-              onChangeText={setPortion}
-              maxLength={14}
+              <PrepNote>{t('meals.prep.suggestionSaveNotice')}</PrepNote>
+            </PrepItemCard>
+            <QuantityStepper
+              label={t('meals.prep.suggestionServings')}
+              value={size}
+              onChange={setPortion}
+              step={0.5}
+              min={min}
+              max={max}
             />
-            {size !== undefined && size > max ? (
-              <PrepCaption>
-                {tr('suggestionPortionLimit', 'Available servings: {{amount}}', {
-                  amount: num(max),
-                })}
-              </PrepCaption>
+            {size > max ? (
+              <PrepNote>{t('meals.prep.suggestionPortionLimit', { amount: num(max) })}</PrepNote>
             ) : null}
-            {review.kind === 'local' && size ? (
+            {review.kind === 'local' && size > 0 ? (
               <Summary
                 nutrients={review.candidate.nutrients}
                 servings={size / review.candidate.servings}
@@ -441,12 +456,12 @@ function SlotSuggestions({
             ) : null}
             {review.kind === 'draft' ? (
               <>
-                {review.draft.nutrients && size ? (
+                {review.draft.nutrients && size > 0 ? (
                   <Summary nutrients={review.draft.nutrients} servings={size} />
                 ) : null}
                 <DraftIngredients
                   draft={review.draft}
-                  servings={size ?? 1}
+                  servings={size}
                   disabled={writing}
                   matching={matching}
                   onMatch={setMatching}
@@ -459,12 +474,7 @@ function SlotSuggestions({
                   }
                 />
                 {review.draft.ingredients.some((item) => item.status === 'unresolved') ? (
-                  <PrepCaption>
-                    {tr(
-                      'suggestionUnresolvedHelp',
-                      'Match each unresolved ingredient to a saved food before adding this draft to the plan.'
-                    )}
-                  </PrepCaption>
+                  <PrepNote>{t('meals.prep.suggestionUnresolvedHelp')}</PrepNote>
                 ) : null}
               </>
             ) : null}
@@ -473,129 +483,100 @@ function SlotSuggestions({
           <>
             {selection}
             {unavailable ? (
-              <PrepCard
-                title={tr(
-                  'suggestionOccupied',
-                  'That slot already has a meal. Choose an open slot.'
-                )}
-              />
+              <PrepItemCard icon={Utensils} title={t('meals.prep.suggestionOccupied')} />
             ) : (
               <>
                 {results === undefined ? (
                   <ActivityIndicator color={theme.colors.accent.primary} />
                 ) : null}
                 {results && 'error' in results ? (
-                  <PrepCard title={tr('suggestionLoadError', 'Could not load suggestions')}>
+                  <PrepItemCard icon={Utensils} title={t('meals.prep.suggestionLoadError')}>
                     <TextButton
-                      label={tr('retry', 'Try again')}
+                      label={t('meals.prep.retry')}
                       onPress={() => {
                         setResults(undefined);
                         setRetry((value) => value + 1);
                       }}
                     />
-                  </PrepCard>
+                  </PrepItemCard>
                 ) : null}
                 {results && 'matches' in results && matches.length === 0 ? (
-                  <PrepCard title={tr('suggestionEmpty', 'No saved meals match this slot')}>
-                    <PrepCaption>
-                      {tr(
-                        'suggestionEmptyHelp',
-                        'Try different preferences, choose another slot, or leave this meal unplanned.'
-                      )}
-                    </PrepCaption>
-                  </PrepCard>
+                  <PrepItemCard icon={Utensils} title={t('meals.prep.suggestionEmpty')}>
+                    <PrepNote>{t('meals.prep.suggestionEmptyHelp')}</PrepNote>
+                  </PrepItemCard>
                 ) : null}
                 {candidate ? (
-                  <PrepCard
+                  <PrepItemCard
                     title={candidate.name}
                     icon={candidate.kind === 'batch' ? Box : Utensils}
                   >
                     <Why reasons={candidate.reasons} />
                     <Summary nutrients={candidate.nutrients} servings={1} />
                     <View className="flex-row flex-wrap gap-3">
-                      <TextButton
-                        label={tr('suggestionSwap', 'Swap')}
+                      <Button
+                        label={t('meals.prep.suggestionSwap')}
                         icon={ArrowRightLeft}
+                        variant="outline"
+                        size="sm"
                         disabled={pinned || matches.length < 2}
                         onPress={() => setCursor((index) => (index + 1) % matches.length)}
                       />
-                      <TextButton
-                        label={pinned ? tr('suggestionUnpin', 'Unpin') : tr('suggestionPin', 'Pin')}
+                      <Button
+                        label={
+                          pinned ? t('meals.prep.suggestionUnpin') : t('meals.prep.suggestionPin')
+                        }
                         icon={pinned ? LockOpen : Lock}
-                        accessibilityState={{ selected: pinned }}
+                        variant="outline"
+                        size="sm"
                         onPress={() => setPinned((value) => !value)}
                       />
                     </View>
-                    {pinned ? (
-                      <PrepCaption>
-                        {tr('suggestionPinned', 'Pinned while viewing these results.')}
-                      </PrepCaption>
-                    ) : null}
+                    {pinned ? <PrepNote>{t('meals.prep.suggestionPinned')}</PrepNote> : null}
                     <Button
-                      label={tr('suggestionReview', 'Review meal')}
+                      label={t('meals.prep.suggestionReview')}
                       width="full"
                       disabled={generating}
                       onPress={() => {
                         setError(undefined);
-                        setPortion(String(candidate.servings));
+                        setPortion(candidate.servings);
                         setReview({ kind: 'local', candidate });
                       }}
                     />
-                  </PrepCard>
+                  </PrepItemCard>
                 ) : null}
                 {isAiConfigured ? (
-                  <PrepCard title={tr('suggestionAi', 'Draft a new idea')} icon={WandSparkles}>
-                    <PrepCaption>
-                      {tr(
-                        'suggestionAiNotice',
-                        'Sends this slot and your preferences to your AI provider. Review ingredients and any estimates before saving.'
-                      )}
-                    </PrepCaption>
+                  <PrepItemCard icon={WandSparkles} title={t('meals.prep.suggestionAi')}>
+                    <PrepNote>{t('meals.prep.suggestionAiNotice')}</PrepNote>
                     {generating ? (
                       <View className="flex-row flex-wrap items-center gap-2">
                         <ActivityIndicator color={theme.colors.accent.primary} />
                         <TextButton
-                          label={tr('suggestionCancelDraft', 'Cancel draft request')}
+                          label={t('meals.prep.suggestionCancelDraft')}
                           onPress={discardGeneration}
                         />
                       </View>
                     ) : (
                       <TextButton
-                        label={tr('suggestionAi', 'Draft a new idea')}
+                        label={t('meals.prep.suggestionAi')}
                         onPress={() => void generate()}
                       />
                     )}
-                  </PrepCard>
+                  </PrepItemCard>
                 ) : (
-                  <PrepCaption>
-                    {tr(
-                      'suggestionAiUnavailable',
-                      'Saved suggestions work offline. AI drafts need a configured provider.'
-                    )}
-                  </PrepCaption>
+                  <PrepNote>{t('meals.prep.suggestionAiUnavailable')}</PrepNote>
                 )}
               </>
             )}
           </>
         )}
-        {review && occupied ? (
-          <PrepCaption>
-            {tr('suggestionOccupied', 'That slot already has a meal. Choose an open slot.')}
-          </PrepCaption>
-        ) : null}
+        {review && occupied ? <PrepNote>{t('meals.prep.suggestionOccupied')}</PrepNote> : null}
         {error ? (
           <Text accessibilityRole="alert" style={{ color: theme.colors.status.error }}>
             {error === 'draft'
-              ? tr(
-                  'suggestionDraftError',
-                  'Could not draft a meal. Check your AI connection or choose a saved meal.'
-                )
+              ? t('meals.prep.suggestionDraftError')
               : error === 'occupied'
-                ? tr('suggestionOccupied', 'That slot already has a meal. Choose an open slot.')
-                : tr(
-                    'suggestionSaveError',
-                    'Could not save this meal. Check the available portion and try again.'
-                  )}
+                ? t('meals.prep.suggestionOccupied')
+                : t('meals.prep.suggestionSaveError')}
           </Text>
         ) : null}
       </View>
@@ -610,7 +591,7 @@ export function MealPrepSuggestions({
   initialMealType,
   reservations,
 }: Props) {
-  const { tr } = usePrepText();
+  const { t } = usePrepFormat();
   const [date, setDate] = useState(initialDate);
   const [mealType, setMealType] = useState<MealType>(initialMealType ?? 'lunch');
   const [showFilters, setShowFilters] = useState(false);
@@ -638,35 +619,30 @@ export function MealPrepSuggestions({
       onSaved={onSaved}
       selection={
         <View className="gap-3">
-          <PrepDate label={tr('suggestionDate', 'Meal date')} date={date} onChange={setDate} />
+          <PrepDate label={t('meals.prep.suggestionDate')} date={date} onChange={setDate} />
           <PrepMealTypes value={mealType} onChange={setMealType} />
           <TextButton
-            label={tr('suggestionFilters', 'Food preferences')}
+            label={t('meals.prep.suggestionFilters')}
             accessibilityState={{ expanded: showFilters }}
             onPress={() => setShowFilters((value) => !value)}
           />
           {showFilters ? (
             <View className="gap-3">
               <TextInput
-                label={tr('suggestionLikes', 'Ingredients you like')}
+                label={t('meals.prep.suggestionLikes')}
                 value={likes}
                 maxLength={240}
                 onChangeText={setLikes}
               />
               <TextInput
-                label={tr('suggestionAvoids', 'Ingredients to leave out')}
+                label={t('meals.prep.suggestionAvoids')}
                 value={avoids}
                 maxLength={240}
                 onChangeText={setAvoids}
               />
-              <PrepCaption>
-                {tr(
-                  'suggestionFiltersHelp',
-                  'Separate ingredients with commas. Always check ingredients yourself for allergies.'
-                )}
-              </PrepCaption>
+              <PrepNote>{t('meals.prep.suggestionFiltersHelp')}</PrepNote>
               <TextButton
-                label={tr('suggestionApplyFilters', 'Apply preferences')}
+                label={t('meals.prep.suggestionApplyFilters')}
                 onPress={() => {
                   setFilters({
                     preferredIngredients: words(likes),

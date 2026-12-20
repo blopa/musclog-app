@@ -66,7 +66,10 @@ const MAX_PORTION_ROWS = 220;
 async function settled<T>(operations: readonly (T | Promise<T>)[]): Promise<T[]> {
   const values = await Promise.allSettled(operations);
   return values.map((value) => {
-    if (value.status === 'rejected') throw value.reason;
+    if (value.status === 'rejected') {
+      throw value.reason;
+    }
+
     return value.value;
   });
 }
@@ -81,11 +84,15 @@ async function commitMealPrep(
 }
 
 function day(value: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Choose a valid date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error('Choose a valid date');
+  }
+
   const parsed = parseLocalCalendarDate(value);
   if (!Number.isFinite(parsed.getTime()) || formatLocalCalendarDayIso(parsed) !== value) {
     throw new Error('Choose a valid date');
   }
+
   return parsed;
 }
 
@@ -94,12 +101,16 @@ function positive(value: number, max: number, label: string): number {
   if (!Number.isFinite(result) || result <= 0 || result > max) {
     throw new Error('Enter a valid ' + label);
   }
+
   return result;
 }
 
 function optionalText(value?: string, max = 500): string | undefined {
   const result = value?.trim();
-  if (result && result.length > max) throw new Error('Text is too long');
+  if (result && result.length > max) {
+    throw new Error('Text is too long');
+  }
+
   return result || undefined;
 }
 
@@ -110,11 +121,14 @@ function timestamp(date: Date, consumedTime?: Date) {
   ) {
     throw new Error('Choose a valid logging date and time');
   }
+
   return consumedDateTimeOnDay(date, consumedTime);
 }
 
 function validateMealType(value: MealType): void {
-  if (!mealTypes.includes(value)) throw new Error('Choose a valid meal type');
+  if (!mealTypes.includes(value)) {
+    throw new Error('Choose a valid meal type');
+  }
 }
 
 function batchInput(input: MealPrepBatchInput): MealPrepBatchInput {
@@ -133,19 +147,28 @@ function batchInput(input: MealPrepBatchInput): MealPrepBatchInput {
 
 function getBatch(batches: readonly MealPrepBatch[], id: string): MealPrepBatch {
   const batch = batches.find((item) => item.id === id);
-  if (!batch) throw new Error('This cooked batch no longer exists');
+  if (!batch) {
+    throw new Error('This cooked batch no longer exists');
+  }
+
   return batch;
 }
 
 function getRow(rows: readonly MealPrepRecord[], id: string): MealPrepRecord {
   const row = rows.find((item) => item.id === id);
-  if (!row) throw new Error('This Meal Prep item no longer exists');
+  if (!row) {
+    throw new Error('This Meal Prep item no longer exists');
+  }
+
   return row;
 }
 
 function operationKey(input?: string): string {
   const value = input ?? randomUUID();
-  if (!/^[\w-]{4,80}$/.test(value)) throw new Error('Invalid Meal Prep operation ID');
+  if (!/^[\w-]{4,80}$/.test(value)) {
+    throw new Error('Invalid Meal Prep operation ID');
+  }
+
   return value;
 }
 
@@ -163,6 +186,7 @@ function existingPortion(
   ) {
     throw new Error('This Meal Prep operation ID is already in use');
   }
+
   return item;
 }
 
@@ -174,6 +198,7 @@ async function resolveRecipeSnapshot(
   if (!resolved || resolved.meal.deletedAt || resolved.meal.isArchived) {
     throw new Error('Choose an active saved recipe');
   }
+
   if (
     resolved.issues.length ||
     !resolved.lines.length ||
@@ -181,6 +206,7 @@ async function resolveRecipeSnapshot(
   ) {
     throw new Error('This recipe has missing or unsupported ingredients');
   }
+
   const foods = await fetchMapByIds<Food>(
     'foods',
     'id',
@@ -191,11 +217,13 @@ async function resolveRecipeSnapshot(
     if (!food || food.deletedAt || !line.nutrients) {
       throw new Error('This recipe contains a missing or deleted ingredient');
     }
+
     const grams = positive(line.referenceGrams * multiplier, MAX_BATCH_GRAMS, 'ingredient amount');
     const nutrients = scaleMealNutrients(line.nutrients, multiplier);
     if (Object.values(nutrients).some((value) => !Number.isFinite(value) || value < 0)) {
       throw new Error('This recipe contains invalid nutrient data');
     }
+
     const microScale =
       multiplier *
       (food.resolvedNutritionBasis === 'per_serving' ? line.amount : line.referenceGrams / 100);
@@ -223,9 +251,14 @@ function toServings(batch: MealPrepBatchData, quantity: number, unit: MealPrepUn
     unit === 'grams' ? MAX_BATCH_GRAMS : MAX_SERVINGS,
     'portion amount'
   );
-  if (unit === 'servings') return clean;
-  if (unit !== 'grams' || !batch.cookedGrams)
+  if (unit === 'servings') {
+    return clean;
+  }
+
+  if (unit !== 'grams' || !batch.cookedGrams) {
     throw new Error('Enter the measured cooked weight first');
+  }
+
   return positive((clean * batch.servings) / batch.cookedGrams, MAX_SERVINGS, 'portion amount');
 }
 
@@ -290,7 +323,9 @@ async function writeLog(input: MealPrepLogInput): Promise<LogWrite> {
   validateMealType(input.mealType);
   const { rows, portions, batches } = await loadLedger();
   const prior = existingPortion(portions, id, input.batchId, 'logged', input.reservationId);
-  if (prior) return { portion: prior };
+  if (prior) {
+    return { portion: prior };
+  }
 
   const batch = getBatch(batches, input.batchId);
   const servings = toServings(batch, input.quantity, input.unit);
@@ -302,6 +337,7 @@ async function writeLog(input: MealPrepLogInput): Promise<LogWrite> {
   ) {
     throw new Error('This meal is no longer reserved from this batch');
   }
+
   if (batch.closed || servings > precision(batch.unassigned + (reserved?.servings ?? 0))) {
     throw new Error('Not enough unassigned stock for this portion');
   }
@@ -336,15 +372,21 @@ async function writeDiscard(
   const id = operationKey(input.operationId);
   const { rows, portions, batches } = await loadLedger();
   const prior = existingPortion(portions, id, input.batchId, kind);
-  if (prior) return prior;
+  if (prior) {
+    return prior;
+  }
 
   const batch = getBatch(batches, input.batchId);
-  if (batch.closed) throw new Error('This batch is already closed');
+  if (batch.closed) {
+    throw new Error('This batch is already closed');
+  }
+
   const quantity =
     kind === 'closed' ? batch.remaining : toServings(batch, input.quantity, input.unit);
   if (kind === 'discarded' && quantity > batch.unassigned) {
     throw new Error('Not enough unassigned stock; release reservations first');
   }
+
   const stale =
     kind === 'closed'
       ? recordsOf(rows, 'reservation').filter(
@@ -373,12 +415,17 @@ function budgetInput(input: MealPrepBudgetInput): MealPrepBudgetInput {
   const shares: MealPrepBudgetInput['shares'] = {};
   for (const [type, raw] of Object.entries(input.shares)) {
     validateMealType(type as MealType);
-    if (!Number.isFinite(raw) || raw < 0 || raw > 100) throw new Error('Invalid meal budget share');
+    if (!Number.isFinite(raw) || raw < 0 || raw > 100) {
+      throw new Error('Invalid meal budget share');
+    }
+
     shares[type as MealType] = precision(raw);
   }
+
   if (precision(Object.values(shares).reduce((sum, share) => sum + share, 0)) > 100) {
     throw new Error('Meal budget shares must total at most 100%');
   }
+
   return { date: input.date, shares };
 }
 
@@ -388,7 +435,10 @@ export function allocateMealPrepBudgets(
 ): MealPrepBudget {
   const clean = budgetInput(input);
   const allocations: MealPrepBudget['allocations'] = {};
-  if (!targets) return { ...clean, targets, allocations, unallocated: null };
+  if (!targets) {
+    return { ...clean, targets, allocations, unallocated: null };
+  }
+
   const types = mealTypes.filter((type) => clean.shares[type] !== undefined);
   const remainder = Math.max(
     0,
@@ -397,7 +447,10 @@ export function allocateMealPrepBudgets(
   const split = [...types.map((type) => clean.shares[type] ?? 0), remainder];
   const unallocated = { ...ZERO_MEAL_NUTRIENTS };
   const normalized = { ...ZERO_MEAL_NUTRIENTS };
-  for (const type of types) allocations[type] = { ...ZERO_MEAL_NUTRIENTS };
+  for (const type of types) {
+    allocations[type] = { ...ZERO_MEAL_NUTRIENTS };
+  }
+
   for (const key of Object.keys(ZERO_MEAL_NUTRIENTS) as (keyof MealNutrients)[]) {
     const unit = key === 'calories' ? 1 : 10;
     const target = Math.round(Math.max(0, targets[key]) * unit);
@@ -408,20 +461,29 @@ export function allocateMealPrepBudgets(
       .map((value, i) => ({ index: i, fraction: value - quantized[i] }))
       .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
     const extra = target - quantized.reduce((sum, value) => sum + value, 0);
-    for (const { index } of ranked.slice(0, extra)) quantized[index] += 1;
+    for (const { index } of ranked.slice(0, extra)) {
+      quantized[index] += 1;
+    }
+
     types.forEach((type, i) => {
       const row = allocations[type];
-      if (row) row[key] = quantized[i] / unit;
+      if (row) {
+        row[key] = quantized[i] / unit;
+      }
     });
     unallocated[key] = quantized[types.length] / unit;
   }
+
   return { ...clean, targets: normalized, allocations, unallocated };
 }
 
 async function previewBudgets(input: MealPrepBudgetInput): Promise<MealPrepBudget> {
   const clean = budgetInput(input);
   const current = await NutritionGoalService.getCurrent();
-  if (!current) return allocateMealPrepBudgets(clean, null);
+  if (!current) {
+    return allocateMealPrepBudgets(clean, null);
+  }
+
   const target = await NutritionTargetService.resolve(current, day(clean.date));
   return allocateMealPrepBudgets(clean, {
     calories: target.totalCalories,
@@ -435,7 +497,10 @@ async function previewBudgets(input: MealPrepBudgetInput): Promise<MealPrepBudge
 function reservationInput(input: MealPrepReservationInput) {
   day(input.date);
   validateMealType(input.mealType);
-  if (!input.recipeId && !input.batchId) throw new Error('Choose a recipe or cooked batch');
+  if (!input.recipeId && !input.batchId) {
+    throw new Error('Choose a recipe or cooked batch');
+  }
+
   return {
     ...input,
     servings: positive(input.servings, MAX_SERVINGS, 'serving count'),
@@ -461,14 +526,22 @@ function groceryRows(
   const selectedIds = selected ? new Set(selected) : undefined;
   const derived = new Map<string, MealPrepShoppingItem & { sourceIds: string[] }>();
   for (const cook of cookPlans) {
-    if (cook.status !== 'planned' || (selectedIds && !selectedIds.has(cook.id))) continue;
+    if (cook.status !== 'planned' || (selectedIds && !selectedIds.has(cook.id))) {
+      continue;
+    }
+
     for (const ingredient of cook.ingredients) {
       const id = 'food-' + ingredient.foodId;
       const item = derived.get(id);
       if (item) {
         item.quantity = precision(item.quantity + ingredient.grams);
-        if (!item.sourceIds.includes(cook.id)) item.sourceIds.push(cook.id);
-        if (!item.sources.includes(cook.name)) item.sources.push(cook.name);
+        if (!item.sourceIds.includes(cook.id)) {
+          item.sourceIds.push(cook.id);
+        }
+
+        if (!item.sources.includes(cook.name)) {
+          item.sources.push(cook.name);
+        }
       } else {
         derived.set(id, {
           id,
@@ -483,14 +556,21 @@ function groceryRows(
       }
     }
   }
+
   const overrideById = new Map(overrides.map((override) => [override.id, override]));
   const items = [...derived.values()].flatMap(({ sourceIds, ...item }) => {
     const override = overrideById.get(item.id);
-    if (!override) return [item];
+    if (!override) {
+      return [item];
+    }
+
     const changed =
       override.baseQuantity !== item.quantity ||
       String([...(override.baseSourceIds ?? [])].sort()) !== String([...sourceIds].sort());
-    if (override.hidden && !changed) return [];
+    if (override.hidden && !changed) {
+      return [];
+    }
+
     return [
       {
         ...item,
@@ -509,12 +589,18 @@ function groceryRows(
 }
 
 async function prepareImport(items: readonly MealPrepImportItem[]): Promise<MealPrepRecord[]> {
-  if (!items.length || items.length > 200) throw new Error('Invalid meal plan length');
+  if (!items.length || items.length > 200) {
+    throw new Error('Invalid meal plan length');
+  }
+
   return Promise.all(
     items.map((item) => {
       const input = reservationInput(item);
       const name = optionalText(item.name, 150);
-      if (!name || !item.recipeId) throw new Error('Each planned meal needs a saved recipe');
+      if (!name || !item.recipeId) {
+        throw new Error('Each planned meal needs a saved recipe');
+      }
+
       return prepareRecord('reservation', { ...input, name, status: 'planned' });
     })
   );
@@ -525,7 +611,9 @@ function planningEnabled(rows: readonly MealPrepRecord[]): boolean {
 }
 
 function requirePlanning(rows: readonly MealPrepRecord[]): void {
-  if (!planningEnabled(rows)) throw new Error('Resume meal planning before changing your plan');
+  if (!planningEnabled(rows)) {
+    throw new Error('Resume meal planning before changing your plan');
+  }
 }
 
 export class MealPrepSlotOccupiedError extends Error {
@@ -544,7 +632,10 @@ function requireOpenSlots(
   const occupied = new Set(previous.filter(({ status }) => status !== 'skipped').map(key));
   for (const input of inputs) {
     const slot = key(input);
-    if (input.id || occupied.has(slot)) throw new MealPrepSlotOccupiedError();
+    if (input.id || occupied.has(slot)) {
+      throw new MealPrepSlotOccupiedError();
+    }
+
     occupied.add(slot);
   }
 }
@@ -559,6 +650,7 @@ export async function prepareMealPrepImport(
   if (options?.requireOpenSlot) {
     requireOpenSlots(recordsOf(rows, 'reservation'), items);
   }
+
   return prepareImport(items);
 }
 
@@ -566,7 +658,10 @@ async function saveReservations(
   inputs: readonly MealPrepReservationInput[],
   options?: { requireOpenSlot?: boolean }
 ): Promise<MealPrepReservation[]> {
-  if (!inputs.length || inputs.length > 200) throw new Error('Invalid meal plan length');
+  if (!inputs.length || inputs.length > 200) {
+    throw new Error('Invalid meal plan length');
+  }
+
   return database.write(async () => {
     const { rows, batches } = await loadLedger();
     requirePlanning(rows);
@@ -575,10 +670,12 @@ async function saveReservations(
     if (updates.size !== inputs.filter((entry) => !!entry.id).length) {
       throw new Error('A planned meal can be edited only once per action');
     }
+
     const clean = inputs.map(reservationInput);
     if (options?.requireOpenSlot) {
       requireOpenSlots(previous, clean);
     }
+
     const names = await fetchMapByIds<Meal>(
       'meals',
       'id',
@@ -586,15 +683,23 @@ async function saveReservations(
     );
     const used = new Map<string, number>();
     for (const entry of previous) {
-      if (entry.status !== 'planned' || !entry.batchId || updates.has(entry.id)) continue;
+      if (entry.status !== 'planned' || !entry.batchId || updates.has(entry.id)) {
+        continue;
+      }
+
       used.set(entry.batchId, precision((used.get(entry.batchId) ?? 0) + entry.servings));
     }
+
     const existing = clean.flatMap((input) => {
-      if (!input.id) return [];
+      if (!input.id) {
+        return [];
+      }
+
       const record = getRow(rows, input.id);
       if (decode(record, 'reservation')?.status !== 'planned') {
         throw new Error('Only planned meals can be changed');
       }
+
       return [record];
     });
     const data = clean.map((input) => {
@@ -604,17 +709,22 @@ async function saveReservations(
       if (input.batchId) {
         const batch = getBatch(batches, input.batchId);
         const total = precision((used.get(batch.id) ?? 0) + input.servings);
-        if (batch.closed || total > batch.remaining)
+        if (batch.closed || total > batch.remaining) {
           throw new Error('Not enough stock to reserve these meals');
+        }
+
         used.set(batch.id, total);
         name = batch.name;
         recipeId = batch.recipeId;
       } else {
         const meal = recipeId ? names.get(recipeId) : undefined;
-        if (!meal || meal.deletedAt || meal.isArchived)
+        if (!meal || meal.deletedAt || meal.isArchived) {
           throw new Error('Choose an active saved recipe');
+        }
+
         name = meal.name;
       }
+
       return {
         id,
         value: { ...fields, recipeId, name, status: 'planned' as const },
@@ -657,15 +767,22 @@ async function adjustLoggedPortion(
     if (!event?.groupId || event.undone || event.kind !== 'logged') {
       throw new Error('This Meal Prep portion no longer exists');
     }
+
     const logs = diary.filter((row) => row.groupId === event.groupId);
-    if (!logs.length) throw new Error('This diary portion no longer exists');
+    if (!logs.length) {
+      throw new Error('This diary portion no longer exists');
+    }
+
     if (expectedServings !== undefined && precision(expectedServings) !== event.servings) {
       throw new Error('This portion changed; reopen it and try again');
     }
 
     const servings = positive(event.servings * ratio, MAX_SERVINGS, 'portion amount');
     const scale = servings / event.servings;
-    if (scale === 1) return { event, logs: [] };
+    if (scale === 1) {
+      return { event, logs: [] };
+    }
+
     const batch = event.batchId ? getBatch(batches, event.batchId) : undefined;
     if (
       batch &&
@@ -673,6 +790,7 @@ async function adjustLoggedPortion(
     ) {
       throw new Error('Not enough unassigned stock for this portion');
     }
+
     const next = {
       ...event,
       servings,
@@ -689,7 +807,10 @@ async function adjustLoggedPortion(
     ]);
     return { event: next, logs };
   });
-  if (logs.length) publishNutritionChanges('MealPrep.scaleLoggedPortion', { updated: logs });
+  if (logs.length) {
+    publishNutritionChanges('MealPrep.scaleLoggedPortion', { updated: logs });
+  }
+
   return event;
 }
 
@@ -697,9 +818,18 @@ async function releasePortion(operationId: string, detach = false): Promise<void
   const { logs, kept } = await database.write(async () => {
     const { rows, portions, diary } = await loadLedger();
     const event = portions.find((item) => item.id === operationId);
-    if (event?.undone) return { logs: [], kept: [] };
-    if (!event) throw new Error('This Meal Prep portion no longer exists');
-    if (detach && !event.groupId) throw new Error('This portion is not in the food diary');
+    if (event?.undone) {
+      return { logs: [], kept: [] };
+    }
+
+    if (!event) {
+      throw new Error('This Meal Prep portion no longer exists');
+    }
+
+    if (detach && !event.groupId) {
+      throw new Error('This portion is not in the food diary');
+    }
+
     const row = getRow(rows, operationId);
     const logs = event.groupId ? diary.filter((log) => log.groupId === event.groupId) : [];
     const ordinaryGroup = detach ? randomUUID() : undefined;
@@ -745,7 +875,10 @@ export const mealPrep = {
     return database.write(async () => {
       const { rows } = await loadLedger();
       const existing = rows.find((row) => row.kind === 'preference');
-      if (enabled === planningEnabled(rows)) return;
+      if (enabled === planningEnabled(rows)) {
+        return;
+      }
+
       const data = { planningEnabled: enabled };
       await commitMealPrep(existing ? [existing] : [], () => [
         existing ? prepareUpdate(existing, 'preference', data) : prepareRecord('preference', data),
@@ -771,7 +904,10 @@ export const mealPrep = {
       const batch = getBatch(batches, id);
       const proposed = batchInput({ ...batch, ...patch });
       const name = optionalText(patch.name ?? batch.name, 150);
-      if (!name) throw new Error('Enter a batch name');
+      if (!name) {
+        throw new Error('Enter a batch name');
+      }
+
       const changed =
         proposed.multiplier !== batch.multiplier ||
         proposed.servings !== batch.servings ||
@@ -779,10 +915,12 @@ export const mealPrep = {
       if (changed && portions.some((event) => event.batchId === id)) {
         throw new Error('Batch size and yield are fixed after recording a portion');
       }
+
       const reserved = precision(batch.remaining - batch.unassigned);
       if (changed && proposed.servings < reserved) {
         throw new Error('Release reserved servings before reducing the batch size');
       }
+
       const data = {
         recipeId: batch.recipeId,
         name,
@@ -797,6 +935,7 @@ export const mealPrep = {
         const ratio = data.multiplier / batch.multiplier;
         data.ingredients = rescaleIngredients(batch.ingredients, ratio);
       }
+
       const record = getRow(rows, id);
       await commitMealPrep([record], () => [prepareUpdate(record, 'batch', data)]);
       return {
@@ -811,7 +950,10 @@ export const mealPrep = {
 
   async logPortion(input: MealPrepLogInput): Promise<MealPrepPortion> {
     const { portion, logs } = await database.write(() => writeLog(input));
-    if (logs?.length) publishNutritionChanges('MealPrep.logPortion', { updated: logs });
+    if (logs?.length) {
+      publishNutritionChanges('MealPrep.logPortion', { updated: logs });
+    }
+
     return portion;
   },
 
@@ -822,10 +964,19 @@ export const mealPrep = {
       requirePlanning(rows);
       const record = getRow(rows, input.reservationId);
       const entry = decode(record, 'reservation');
-      if (!entry) throw new Error('This meal is no longer planned');
+      if (!entry) {
+        throw new Error('This meal is no longer planned');
+      }
+
       const existing = existingPortion(portions, id, entry.batchId, 'logged', input.reservationId);
-      if (existing) return { portion: existing };
-      if (entry.status !== 'planned') throw new Error('This planned meal is no longer available');
+      if (existing) {
+        return { portion: existing };
+      }
+
+      if (entry.status !== 'planned') {
+        throw new Error('This planned meal is no longer available');
+      }
+
       const mealType = input.mealType ?? entry.mealType;
       validateMealType(mealType);
       const quantity = input.servings ?? entry.servings;
@@ -841,7 +992,11 @@ export const mealPrep = {
           mealType,
         });
       }
-      if (!entry.recipeId) throw new Error('This planned meal has no recipe');
+
+      if (!entry.recipeId) {
+        throw new Error('This planned meal has no recipe');
+      }
+
       const { recipe, ingredients } = await resolveRecipeSnapshot(entry.recipeId, 1);
       const snapshot: MealPrepBatchData = {
         recipeId: recipe.id,
@@ -875,7 +1030,10 @@ export const mealPrep = {
       ]);
       return { portion: { ...linkedData, id }, logs };
     });
-    if (logs?.length) publishNutritionChanges('MealPrep.logReservation', { updated: logs });
+    if (logs?.length) {
+      publishNutritionChanges('MealPrep.logReservation', { updated: logs });
+    }
+
     return portion;
   },
 
@@ -907,6 +1065,7 @@ export const mealPrep = {
       if (existing && decode(existing, 'cook')?.status !== 'planned') {
         throw new Error('This cook plan cannot be changed');
       }
+
       const { recipe, ingredients } = await resolveRecipeSnapshot(clean.recipeId, clean.multiplier);
       const { id: _id, ...fields } = clean;
       const data = { ...fields, name: recipe.name, status: 'planned' as const, ingredients };
@@ -917,7 +1076,10 @@ export const mealPrep = {
           : prepareRecord('cook', data));
         return [result];
       });
-      if (!result) throw new Error('Could not save this cook plan');
+      if (!result) {
+        throw new Error('Could not save this cook plan');
+      }
+
       return { ...data, id: result.id };
     });
   },
@@ -927,7 +1089,10 @@ export const mealPrep = {
       const { rows } = await loadLedger();
       const record = getRow(rows, id);
       const data = decode(record, 'cook');
-      if (data?.status !== 'planned') throw new Error('This cook plan is no longer scheduled');
+      if (data?.status !== 'planned') {
+        throw new Error('This cook plan is no longer scheduled');
+      }
+
       await commitMealPrep([record], () => [
         prepareUpdate(record, 'cook', { ...data, status: 'cancelled' }),
       ]);
@@ -944,8 +1109,14 @@ export const mealPrep = {
       const { rows, batches } = await loadLedger();
       const record = getRow(rows, id);
       const plan = decode(record, 'cook');
-      if (plan?.status === 'cooked' && plan.batchId) return getBatch(batches, plan.batchId);
-      if (plan?.status !== 'planned') throw new Error('This cook plan is no longer scheduled');
+      if (plan?.status === 'cooked' && plan.batchId) {
+        return getBatch(batches, plan.batchId);
+      }
+
+      if (plan?.status !== 'planned') {
+        throw new Error('This cook plan is no longer scheduled');
+      }
+
       const clean = batchInput({
         ...input,
         note: input.note ?? plan.note,
@@ -980,7 +1151,10 @@ export const mealPrep = {
       const id = input.id ?? randomUUID();
       const name = optionalText(input.name, 150);
       const unit = optionalText(input.unit, 30);
-      if (!name || !unit) throw new Error('Enter the ingredient and its unit');
+      if (!name || !unit) {
+        throw new Error('Enter the ingredient and its unit');
+      }
+
       const plans = recordsOf(rows, 'cook');
       const baseline = groceryRows(plans, []).find((item) => item.id === id);
       const stored = rows.find((row) => decode(row, 'shopping')?.id === id);
@@ -1011,9 +1185,15 @@ export const mealPrep = {
     return database.write(async () => {
       const { rows } = await loadLedger();
       const stored = rows.find((row) => decode(row, 'shopping')?.id === id);
-      if (!stored) throw new Error('Only items you added can be removed');
+      if (!stored) {
+        throw new Error('Only items you added can be removed');
+      }
+
       const data = decode(stored, 'shopping');
-      if (!data?.manual) throw new Error('Edit the cook plan to remove this ingredient');
+      if (!data?.manual) {
+        throw new Error('Edit the cook plan to remove this ingredient');
+      }
+
       await database.batch(stored.prepareDestroyPermanently());
     });
   },
@@ -1036,7 +1216,10 @@ export const mealPrep = {
       const { rows } = await loadLedger();
       const record = getRow(rows, id);
       const data = decode(record, 'reservation');
-      if (data?.status !== 'planned') throw new Error('This meal is no longer planned');
+      if (data?.status !== 'planned') {
+        throw new Error('This meal is no longer planned');
+      }
+
       await commitMealPrep([record], () => [
         prepareUpdate(record, 'reservation', { ...data, status: 'skipped' }),
       ]);
@@ -1066,6 +1249,7 @@ export const mealPrep = {
       if (items.some((item) => !foods.has(item.recipeId) || foods.get(item.recipeId)?.deletedAt)) {
         throw new Error('The saved meal recipe no longer exists');
       }
+
       const prepared = await prepareMealPrepImport(items);
       await database.batch(...prepared);
       return recordsOf(prepared, 'reservation');

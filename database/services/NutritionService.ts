@@ -22,12 +22,12 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
-import { resolveMeals } from '@/database/services/mealResolution';
-import { MealService } from '@/database/services/MealService';
 import {
   assertOrdinaryDiaryRows,
   assertWholeMealPrepDiaryGroups,
 } from '@/database/services/mealPrepDiaryGroups';
+import { resolveMeals } from '@/database/services/mealResolution';
+import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
 import { validateMealPrepDiaryRestore } from '@/services/mealPrepLedger';
 import {
@@ -815,6 +815,7 @@ export class NutritionService {
         ) {
           assertOrdinaryDiaryRows([log]);
         }
+
         if (
           updates.date !== undefined ||
           updates.timezone !== undefined ||
@@ -956,6 +957,7 @@ export class NutritionService {
         await this.deleteNutritionLogsBatch([log]);
         return;
       }
+
       // markAsDeleted is a @writer method, so it already manages its own write transaction
       await log.markAsDeleted();
       publishNutritionChanges('NutritionService.deleteNutritionLog', { deleted: [log] });
@@ -1025,6 +1027,7 @@ export class NutritionService {
       if (logs.some((log) => isMealPrepGroupId(log.groupId))) {
         await validateMealPrepDiaryRestore(logs);
       }
+
       await database.batch(...logs.map((log) => prepareRestoreFromSoftDelete(log, now)));
     });
 
@@ -1059,6 +1062,7 @@ export class NutritionService {
       if (mode === 'move') {
         await assertWholeMealPrepDiaryGroups(logs);
       }
+
       const now = Date.now();
       await database.batch(
         ...logs.map((log) => {
@@ -1079,6 +1083,7 @@ export class NutritionService {
             copiedMealPrepGroups.set(copyGroup, ordinaryGroup);
             copyGroup = ordinaryGroup;
           }
+
           const copy = database.get<NutritionLog>('nutrition_logs').prepareCreate((record) => {
             record.foodId = log.foodId;
             record.date = consumed.timestamp;

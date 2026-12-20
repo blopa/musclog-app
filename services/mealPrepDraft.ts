@@ -7,8 +7,8 @@ import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import AiService from '@/services/AiService';
 import {
-  resolveMealPlanIngredients,
   type ResolvedMealPlanIngredient,
+  resolveMealPlanIngredients,
 } from '@/services/mealPlanIngredientResolution';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { withFailover } from '@/utils/aiFailover';
@@ -21,8 +21,8 @@ import {
   MEAL_PLAN_SCHEMA_ID,
   MEAL_PLAN_VERSION,
   type MealPlanIngredient,
-  mealPlanNutritionSchema,
   type MealPlanNutritionPer100g,
+  mealPlanNutritionSchema,
   type MealPlanV1,
 } from '@/utils/mealPlanContract';
 
@@ -98,7 +98,9 @@ function nutrition(input: unknown): Nutrition | undefined {
 }
 
 function localNutrition(food: Food): Nutrition | undefined {
-  if (food.deletedAt || food.resolvedNutritionBasis !== 'per_100g') return undefined;
+  if (food.deletedAt || food.resolvedNutritionBasis !== 'per_100g') {
+    return undefined;
+  }
 
   return nutrition({
     calories: food.calories,
@@ -125,11 +127,13 @@ function slotDate({ date, mealType }: Slot): Date {
 }
 
 function abort(signal?: AbortSignal): void {
-  if (signal?.aborted) {
-    const error = new Error('Meal draft cancelled');
-    error.name = 'AbortError';
-    throw error;
+  if (!signal?.aborted) {
+    return;
   }
+
+  const error = new Error('Meal draft cancelled');
+  error.name = 'AbortError';
+  throw error;
 }
 
 const cleanTerms = (input?: readonly string[]): string[] => [
@@ -167,6 +171,7 @@ function providerCandidate(row: RawIngredient): MealPlanIngredient {
   if (row.source === 'off' && row.externalId && /^\d{4,24}$/.test(row.externalId)) {
     return { ...base, source: 'off', externalId: row.externalId };
   }
+
   if (row.source === 'usda' && row.externalId && /^[1-9]\d{0,9}$/.test(row.externalId)) {
     return { ...base, source: 'usda', externalId: row.externalId };
   }
@@ -180,6 +185,7 @@ function draftTotals(draft: MealPrepDraft): MealPrepDraft {
     if (!ingredient.nutritionPer100g || ingredient.status === 'unresolved') {
       return { ...draft, nutrients: undefined };
     }
+
     const macros = ingredient.nutritionPer100g;
     const factor = ingredient.grams / (100 * draft.servings);
     total = {
@@ -196,7 +202,9 @@ function draftTotals(draft: MealPrepDraft): MealPrepDraft {
 
 function matchedLocal(food: Food, grams: number): MealPrepDraftIngredient | undefined {
   const macros = localNutrition(food);
-  if (!macros) return undefined;
+  if (!macros) {
+    return undefined;
+  }
 
   return {
     name: food.name,
@@ -220,7 +228,9 @@ function localMatch(
         return match ? [match] : [];
       });
     const first = matches[0];
-    if (!first) continue;
+    if (!first) {
+      continue;
+    }
 
     // An ambiguous food name must be selected by the user rather than guessed.
     if (
@@ -256,10 +266,14 @@ const requestDraft = withFailover(
       userMessage: JSON.stringify({ mealType, preferred, excluded }),
       buildSchema: () => wireSchema,
     });
-    if (reply.kind !== 'ok') throw new MealPrepDraftError('invalid-draft');
+    if (reply.kind !== 'ok') {
+      throw new MealPrepDraftError('invalid-draft');
+    }
 
     const parsed = replySchema.safeParse(reply.value);
-    if (!parsed.success) throw new MealPrepDraftError('invalid-draft');
+    if (!parsed.success) {
+      throw new MealPrepDraftError('invalid-draft');
+    }
 
     return parsed.data;
   }
@@ -274,7 +288,9 @@ export async function generateMealPrepDraft(input: DraftInput): Promise<MealPrep
   const excluded = cleanTerms(input.excludedIngredients);
   const config = await AiService.getAiConfig();
   abort(signal);
-  if (!config) throw new MealPrepDraftError('not-configured');
+  if (!config) {
+    throw new MealPrepDraftError('not-configured');
+  }
 
   const result = await requestDraft(
     { ...config, signal, redactDump: true },
@@ -381,11 +397,15 @@ export async function resolveMealPrepDraftIngredient(
   foodId: string
 ): Promise<MealPrepDraft> {
   const row = draft.ingredients[index];
-  if (!row) throw new MealPrepDraftError('invalid-draft');
+  if (!row) {
+    throw new MealPrepDraftError('invalid-draft');
+  }
 
   const food = await FoodService.getFoodById(foodId);
   const match = food && matchedLocal(food, row.grams);
-  if (!match) throw new MealPrepDraftError('unresolved-ingredient');
+  if (!match) {
+    throw new MealPrepDraftError('unresolved-ingredient');
+  }
 
   assertNotExcluded([match.name], draft.excludedIngredients ?? []);
   return draftTotals({
@@ -412,6 +432,7 @@ export async function saveMealPrepDraft(draft: MealPrepDraft, servings = 1): Pro
   ) {
     throw new MealPrepDraftError('invalid-draft');
   }
+
   assertNotExcluded(
     [
       draft.name,
@@ -423,8 +444,10 @@ export async function saveMealPrepDraft(draft: MealPrepDraft, servings = 1): Pro
   const reviewedLocalFoods = new Map<ResolvedMealPlanIngredient, string>();
   const ingredients = draft.ingredients.map((row): ResolvedMealPlanIngredient => {
     const macros = nutrition(row.nutritionPer100g);
-    if (!macros || row.status === 'unresolved')
+    if (!macros || row.status === 'unresolved') {
       throw new MealPrepDraftError('unresolved-ingredient');
+    }
+
     if (!nameField.safeParse(row.name).success || !gramsField.safeParse(row.grams).success) {
       throw new MealPrepDraftError('invalid-draft');
     }
@@ -444,12 +467,15 @@ export async function saveMealPrepDraft(draft: MealPrepDraft, servings = 1): Pro
     if (row.status === 'estimated') {
       return { ...base, source: 'ai', externalId: null, nutritionStatus: 'ai-estimate' };
     }
+
     if (row.source === 'off' && /^\d{4,24}$/.test(row.externalId ?? '') && row.externalId) {
       return { ...base, source: 'off', externalId: row.externalId, nutritionStatus: 'provider' };
     }
+
     if (row.source === 'usda' && /^[1-9]\d{0,9}$/.test(row.externalId ?? '') && row.externalId) {
       return { ...base, source: 'usda', externalId: row.externalId, nutritionStatus: 'provider' };
     }
+
     throw new MealPrepDraftError('unresolved-ingredient');
   });
 

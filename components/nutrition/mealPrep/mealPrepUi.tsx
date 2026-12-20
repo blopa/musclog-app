@@ -58,9 +58,18 @@ export function usePrepFormat() {
   const dayLabel = useCallback(
     (iso: string) => {
       const today = TODAY();
-      if (iso === today) return t('meals.prep.today');
-      if (iso === shiftDay(today, 1)) return t('meals.prep.tomorrow');
-      if (iso === shiftDay(today, -1)) return t('meals.prep.yesterday');
+      if (iso === today) {
+        return t('meals.prep.today');
+      }
+
+      if (iso === shiftDay(today, 1)) {
+        return t('meals.prep.tomorrow');
+      }
+
+      if (iso === shiftDay(today, -1)) {
+        return t('meals.prep.yesterday');
+      }
+
       return dateLabel(iso);
     },
     [t, dateLabel]
@@ -81,7 +90,10 @@ export function useMealPrepState(enabled = true) {
   const [loading, setLoading] = useState(enabled);
   const request = useRef(0);
   const reload = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
+
     const seq = ++request.current;
     try {
       const current = await mealPrep.list();
@@ -90,17 +102,27 @@ export function useMealPrepState(enabled = true) {
         setFailed(false);
       }
     } catch {
-      if (request.current === seq) setFailed(true);
+      if (request.current === seq) {
+        setFailed(true);
+      }
     } finally {
-      if (request.current === seq) setLoading(false);
+      if (request.current === seq) {
+        setLoading(false);
+      }
     }
   }, [enabled]);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
+
     let disposed = false;
     const loadFromLedger = () => {
-      if (!disposed) void reload();
+      if (!disposed) {
+        void reload();
+      }
     };
+
     void Promise.resolve().then(loadFromLedger);
     const unsub = mealPrep.subscribe(loadFromLedger);
     return () => {
@@ -157,6 +179,29 @@ export function PrepSection({
       </View>
       {children}
     </View>
+  );
+}
+
+export function PrepEmpty({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+}) {
+  const theme = useTheme();
+  return (
+    <GenericCard variant="flat">
+      <View className="items-center gap-2 px-6 py-8">
+        <Icon size={theme.iconSize['3xl']} color={theme.colors.text.tertiary} />
+        <Text className="text-center text-base font-semibold text-text-primary">{title}</Text>
+        {description ? (
+          <Text className="text-center text-sm text-text-secondary">{description}</Text>
+        ) : null}
+      </View>
+    </GenericCard>
   );
 }
 
@@ -255,7 +300,7 @@ export function WeekNavigator({
           className="min-w-0 flex-1 flex-row items-center justify-center gap-2 py-2"
         >
           <CalendarDays size={theme.iconSize.sm} color={theme.colors.text.secondary} />
-          <Text className="text-center text-base font-semibold text-text-primary tabular-nums">
+          <Text className="text-center text-base font-semibold tabular-nums text-text-primary">
             {range}
           </Text>
         </Pressable>

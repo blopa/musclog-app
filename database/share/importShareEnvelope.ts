@@ -13,8 +13,8 @@ import FoodPortion from '@/database/models/FoodPortion';
 import type Muscle from '@/database/models/Muscle';
 import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
 import { fetchByIds } from '@/database/queryByIds';
+import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
 import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
 import {
   deleteExerciseImage,

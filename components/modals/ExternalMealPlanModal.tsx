@@ -100,6 +100,7 @@ export function ExternalMealPlanModal({
     if (saveRef.current) {
       return t('food.externalMealPlan.couldNotCheck');
     }
+
     checkRef.current?.abort();
     checkRef.current = null;
     setReview(null);
@@ -107,6 +108,7 @@ export function ExternalMealPlanModal({
     if (!text.trim()) {
       return t(EMPTY_IMPORT_ERROR_KEY);
     }
+
     let parsed;
     try {
       parsed = parseMealPlanJson(text);
@@ -114,9 +116,11 @@ export function ExternalMealPlanModal({
       if (error instanceof MealPlanParseError && error.code === 'too-large') {
         return t('food.externalMealPlan.tooLarge');
       }
+
       if (error instanceof MealPlanParseError && error.code === 'newer-version') {
         return t('food.externalLog.errors.newerVersion');
       }
+
       return t('food.externalMealPlan.invalid');
     }
 
@@ -128,6 +132,7 @@ export function ExternalMealPlanModal({
       if (!request.signal.aborted) {
         setReview({ plan, startDate: localCalendarDayDate(new Date()) });
       }
+
       return null;
     } catch {
       return request.signal.aborted ? null : t('food.externalMealPlan.couldNotCheck');
@@ -156,6 +161,7 @@ export function ExternalMealPlanModal({
     if (saveRef.current) {
       return;
     }
+
     checkRef.current?.abort();
     handoff.reset();
     setIsChecking(false);
@@ -167,6 +173,7 @@ export function ExternalMealPlanModal({
     if (!review || isChecking || saveRef.current) {
       return;
     }
+
     saveRef.current = true;
     setIsSaving(true);
     try {
