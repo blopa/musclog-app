@@ -35,6 +35,50 @@ function showScrollCue(theme: (typeof THEMES)[keyof typeof THEMES]) {
 }
 
 describe('the Retro scroll cue', () => {
+  it('resets the saved offset when the scroller is replaced, and shows again when content grows', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const hook = renderHook(() => useScrollFade(undefined, 'subtle'));
+    const layout = (target: number, height = 100) =>
+      hook.result.current.scrollProps.onLayout({ nativeEvent: { target, layout: { height } } });
+    const scroll = (y: number, contentHeight = 300) =>
+      hook.result.current.scrollProps.onScroll({
+        nativeEvent: {
+          layoutMeasurement: { height: 100 },
+          contentOffset: { y },
+          contentSize: { height: contentHeight },
+        },
+      });
+
+    act(() => {
+      layout(1);
+      hook.result.current.scrollProps.onContentSizeChange(200, 300);
+      scroll(200);
+    });
+    const view = render(hook.result.current.FadeIndicator);
+    expect(screen.queryByRole('button', { name: 'common.a11y.scrollDown' })).toBeNull();
+
+    act(() => layout(1));
+    view.rerender(hook.result.current.FadeIndicator);
+    expect(screen.queryByRole('button', { name: 'common.a11y.scrollDown' })).toBeNull();
+
+    act(() => layout(2));
+    view.rerender(hook.result.current.FadeIndicator);
+    expect(screen.getByRole('button', { name: 'common.a11y.scrollDown' })).toBeTruthy();
+
+    act(() => {
+      hook.result.current.scrollProps.onContentSizeChange(200, 100);
+    });
+    view.rerender(hook.result.current.FadeIndicator);
+    expect(screen.queryByRole('button', { name: 'common.a11y.scrollDown' })).toBeNull();
+
+    act(() => {
+      hook.result.current.scrollProps.onContentSizeChange(200, 300);
+    });
+    view.rerender(hook.result.current.FadeIndicator);
+    expect(screen.getByRole('button', { name: 'common.a11y.scrollDown' })).toBeTruthy();
+    view.unmount();
+  });
+
   it.each(['kinetic-retro', 'kinetic-retro-light'] as const)(
     'uses the yellow plated button in %s',
     (themeId) => {

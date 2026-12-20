@@ -24,6 +24,16 @@ describe('the "more below" scroll cue', () => {
     expect(form).not.toContain('<KeyboardAwareScrollView');
   });
 
+  it('shows a subtle scroll cue on both ReplaceExerciseModal steps', () => {
+    const modal = read('components/modals/ReplaceExerciseModal.tsx');
+
+    expect(modal).toContain("useScrollFade(undefined, 'subtle')");
+    expect(modal.match(/<ScrollableStep/g)).toHaveLength(2);
+    expect(modal).toMatch(
+      /<KeyboardAwareScrollView[\s\S]*\{\.\.\.scrollHandlers\}[\s\S]*<\/KeyboardAwareScrollView>\s*\{FadeIndicator\}/
+    );
+  });
+
   it('fades into the surface it sits on, never a fixed dark scrim', () => {
     const hook = read('hooks/useScrollFade.tsx');
 

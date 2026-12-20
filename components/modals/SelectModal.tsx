@@ -1,9 +1,11 @@
 import { Check } from 'lucide-react-native';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
+import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Modal } from '@/components/theme/Modal';
+import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
@@ -45,7 +47,7 @@ export function SelectModal({
         <Text className="text-xl font-bold text-text-primary">{title}</Text>
       </View>
 
-      <ScrollView style={{ maxHeight: 320 }}>
+      <ModalScrollBody style={{ maxHeight: 320 }}>
         {options.map((option) => {
           const isSelected = option.value === selectedValue;
           return (
@@ -89,7 +91,7 @@ export function SelectModal({
             </Pressable>
           );
         })}
-      </ScrollView>
+      </ModalScrollBody>
     </>
   );
 
@@ -113,7 +115,9 @@ export function SelectModal({
           swallowsPress
           testID="select-skin-surface"
         >
-          {dialogContent}
+          <SurfaceColorProvider color={theme.colors.background.cardElevated}>
+            {dialogContent}
+          </SurfaceColorProvider>
         </DialogSurface>
       </Pressable>
     </Modal>
