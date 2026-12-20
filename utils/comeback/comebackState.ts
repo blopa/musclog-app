@@ -1,5 +1,6 @@
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
+import { parseComebackSupport, type ComebackSupport } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
@@ -74,6 +75,7 @@ export type AdaptiveComeback = {
 
 export type ComebackState = {
   adaptive?: AdaptiveComeback;
+  support?: ComebackSupport;
   status: ComebackStatus;
   track: ComebackTrack;
   startedAt: number | null;
@@ -328,9 +330,11 @@ export function parseComebackState(raw: string | null | undefined): ComebackStat
   const status = pick(COMEBACK_STATUSES, parsed['status']) ?? 'none';
   const shift = finiteOrNull(parsed['weekShift']);
   const adaptive = parseAdaptive(parsed['adaptive']);
+  const support = parseComebackSupport(parsed['support']);
 
   return {
     ...(adaptive ? { adaptive } : {}),
+    ...(support ? { support } : {}),
     status,
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),

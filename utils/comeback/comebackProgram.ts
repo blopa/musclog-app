@@ -9,6 +9,7 @@ import {
   type ComebackWeekOutcome,
   MAX_WEEK_SHIFT,
 } from '@/utils/comeback/comebackState';
+import { isComebackPaused, pausedDaysAt } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_RAMP_WEEKS = progressionRules.comeback.rampWeeks;
@@ -37,7 +38,7 @@ export function completedComebackWeeks(state: ComebackState): number {
 }
 
 export function latestComebackReview(state: ComebackState): ComebackWeekOutcome | null {
-  if (state.status !== 'active' || state.endedAt !== null || !state.adaptive) {
+  if (state.status !== 'active' || state.endedAt !== null || isComebackPaused(state) || !state.adaptive) {
     return null;
   }
 
@@ -47,7 +48,7 @@ export function latestComebackReview(state: ComebackState): ComebackWeekOutcome 
 
 export const COMEBACK_MAX_LOAD_FACTOR = progressionRules.comeback.maxLoadFactor;
 
-export type ComebackPhase = 'none' | 'ramp' | 'graduated' | 'ended';
+export type ComebackPhase = 'none' | 'ramp' | 'paused' | 'graduated' | 'ended';
 
 export type WorkoutRamp = {
   loadFactor: number;
@@ -75,7 +76,7 @@ export function comebackWeek(state: ComebackState, today: number): number | null
     return Math.min(comebackDuration(state) + 1, completedComebackWeeks(state) + 1);
   }
 
-  return Math.max(1, calendarComebackWeek(state.startedAt, today) - state.weekShift);
+  return Math.max(1, Math.floor(Math.max(0, differenceInCalendarDays(today, state.startedAt) - pausedDaysAt(state, today)) / 7) + 1 - state.weekShift);
 }
 
 export function comebackPhase(state: ComebackState, today: number): ComebackPhase {
@@ -87,6 +88,7 @@ export function comebackPhase(state: ComebackState, today: number): ComebackPhas
     return 'ended';
   }
 
+  if (isComebackPaused(state)) return 'paused';
   const week = comebackWeek(state, today);
 
   return week !== null && week > comebackDuration(state) ? 'graduated' : 'ramp';

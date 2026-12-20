@@ -34,6 +34,7 @@ import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepo
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
 import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
@@ -97,7 +98,9 @@ export default function ComebackScreen() {
     }
   };
 
-  const running = phase === 'ramp' || phase === 'graduated';
+  const maintenance = maintenanceWeek(state, today);
+  const paused = phase === 'paused';
+  const running = phase === 'ramp' || phase === 'graduated' || paused;
   const due = checkpointsDue(state, today);
   const reviewCheckpoints = due.filter((entry) => entry <= 4);
   const reflections = due.filter((entry) => entry > 4);
@@ -112,7 +115,9 @@ export default function ComebackScreen() {
     }).format(value);
 
   let subline: string | null = null;
-  if (phase === 'graduated') {
+  if (paused) {
+    subline = t('comeback.support.pausedBody');
+  } else if (phase === 'graduated') {
     subline = t('comeback.screen.graduatedBody');
   } else if (endsAt !== null) {
     subline = t('comeback.screen.endsOn', { date: dateLabel(endsAt) });
@@ -156,7 +161,7 @@ export default function ComebackScreen() {
         size="md"
         width="full"
         loading={busy}
-        onPress={() => void run(() => ComebackService.end())}
+        onPress={() => void run(() => ComebackService.finish())}
       />
     );
   } else if (confirmEnd) {
@@ -208,7 +213,17 @@ export default function ComebackScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="gap-6 px-4 pt-4">
-            {!isLoading && !running ? (
+            {!isLoading && maintenance !== null ? (
+              <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
+                <Text className="text-lg font-semibold text-text-primary">{t('comeback.support.maintenanceTitle', { week: maintenance })}</Text>
+                <Text className="text-sm text-text-secondary">{t('comeback.support.maintenanceBody')}</Text>
+                {(maintenance <= 2 || maintenance === 4) ? (
+                  <Button label={t('comeback.support.review')} variant="outline" size="md" width="full" onPress={() => router.push(WEEKLY_REVIEW_ROUTE)} />
+                ) : null}
+                <TextButton label={t('comeback.support.dismiss')} onPress={() => void run(() => ComebackService.dismissMaintenance())} />
+              </SkinBox>
+            ) : null}
+            {!isLoading && !running && maintenance === null ? (
               <View className="gap-4">
                 <Text className="text-base text-text-primary">
                   {t(
@@ -232,11 +247,19 @@ export default function ComebackScreen() {
                 <View className="gap-3">
                   <SectionLabel tone="accent">{t('comeback.screen.thisWeek')}</SectionLabel>
                   <Text className="text-2xl font-bold text-text-primary">
-                    {phase === 'graduated'
+                    {paused ? t('comeback.support.paused') : phase === 'graduated'
                       ? t('comeback.screen.graduatedTitle')
                       : t('comeback.card.week', { week, total: rampWeeks })}
                   </Text>
                   {subline ? <Text className="text-sm text-text-secondary">{subline}</Text> : null}
+                  {paused ? (
+                    <View className="gap-2">
+                      <Text className="text-sm text-text-secondary">{t('comeback.support.resumeSafety')}</Text>
+                      <Button label={t('comeback.support.resume')} variant="accent" size="md" width="full" loading={busy} onPress={() => void run(() => ComebackService.resume())} />
+                    </View>
+                  ) : phase === 'ramp' ? (
+                    <Button label={t('comeback.support.pause')} variant="outline" size="md" width="full" loading={busy} onPress={() => void run(() => ComebackService.pause())} />
+                  ) : null}
                   {phase === 'ramp' && tracksWorkouts(state.track) ? (
                     <>
                       <Button
@@ -290,7 +313,7 @@ export default function ComebackScreen() {
                   />
                 ))}
 
-                {isDeficitOfferDue(state, week) ? <ComebackDeficitOffer state={state} /> : null}
+                {!paused && isDeficitOfferDue(state, week) ? <ComebackDeficitOffer state={state} /> : null}
 
                 {progress ? (
                   <ComebackConsistencyMilestones

@@ -1,5 +1,6 @@
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 
+import { comebackBoundary } from '@/utils/comeback/comebackSupport';
 import { completedComebackWeeks, recommendedComebackWeeks, weekShiftAfterCheckpoint } from '@/utils/comeback/comebackProgram';
 import {
   type ComebackAnswers,
@@ -25,6 +26,7 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 
   return {
     ...current,
+    support: undefined,
     status: 'active',
     track: input.track,
     startedAt: input.today,
@@ -42,6 +44,7 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 export function restartedState(current: ComebackState, today: number): ComebackState {
   return {
     ...current,
+    support: undefined,
     status: 'active',
     startedAt: today,
     endedAt: null,
@@ -137,5 +140,5 @@ export function rampEndsAt(state: ComebackState, rampWeeks: number): number | nu
   const repeats = state.adaptive
     ? state.adaptive.outcomes.length - completedComebackWeeks(state)
     : state.weekShift;
-  return addDays(new Date(state.startedAt), (rampWeeks + repeats) * 7).getTime();
+  return comebackBoundary(state, (rampWeeks + repeats) * 7, Date.now());
 }

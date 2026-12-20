@@ -9,6 +9,7 @@ import {
   outcomeAdvances,
 } from '@/utils/comeback/comebackProgram';
 import type { ComebackFeel, ComebackState, ComebackWeekOutcome } from '@/utils/comeback/comebackState';
+import { activeComebackDay, isComebackPaused, pausedDaysAt } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export function comebackWorkoutTarget(state: ComebackState): number {
@@ -32,7 +33,7 @@ export function comebackWeekBounds(startedAt: number, calendarWeek: number) {
 export function closedComebackWeeks(state: ComebackState, now: number): number {
   return state.startedAt === null
     ? 0
-    : Math.max(0, Math.floor(differenceInCalendarDays(now, state.startedAt) / 7));
+    : Math.max(0, Math.floor((differenceInCalendarDays(now, state.startedAt) - pausedDaysAt(state, now)) / 7));
 }
 
 export function needsComebackReconciliation(state: ComebackState, now: number): boolean {
@@ -42,7 +43,7 @@ export function needsComebackReconciliation(state: ComebackState, now: number): 
 
   // Keep already-graduated legacy plans graduated; migrate unfinished ones.
   if (!state.adaptive) {
-    return comebackPhase(state, now) === 'ramp';
+    return comebackPhase(state, now) === 'ramp' || isComebackPaused(state);
   }
 
   return completedComebackWeeks(state) < state.adaptive.durationWeeks &&
@@ -76,15 +77,18 @@ export function reconcileComebackWeeks(
     calendarWeek <= closed && completed < adaptive.durationWeeks;
     calendarWeek++
   ) {
-    const { start, end } = comebackWeekBounds(state.startedAt, calendarWeek);
+    const inWeek = (at: number) => {
+      const day = activeComebackDay(state, at);
+      return day !== null && day >= (calendarWeek - 1) * 7 && day < calendarWeek * 7;
+    };
     const previousFeel = !state.adaptive
       ? state.checkpoints.find((checkpoint) => checkpoint.week === calendarWeek)?.feel
       : undefined;
     const outcome: ComebackWeekOutcome = {
       calendarWeek,
-      workoutCount: workoutAt.filter((at) => at >= start && at < end).length,
+      workoutCount: workoutAt.filter(inWeek).length,
       workoutTarget,
-      foodDays: foodDays.filter((at) => at >= start && at < end).length,
+      foodDays: foodDays.filter(inWeek).length,
       foodTarget,
       ...(previousFeel ? { feel: previousFeel } : {}),
     };

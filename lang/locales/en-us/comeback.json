@@ -336,6 +336,43 @@
       "programProgress": "{{done}} of {{total}} program weeks completed",
       "earned": "Achieved: {{label}}",
       "upcoming": "Upcoming: {{label}}"
+    },
+    "support": {
+      "pause": "Pause comeback",
+      "paused": "Comeback paused",
+      "pausedBody": "Your progress is preserved. Paused days do not count as missed training days.",
+      "resume": "I'm ready to resume",
+      "resumeSafety": "Return when you feel ready. If you have chest pain, fainting, unusual breathlessness, palpitations or unresolved illness, seek medical advice before training. Start easier if needed.",
+      "maintenanceTitle": "Maintenance · week {{week}} of 4",
+      "maintenanceBody": "Keep the routine that works for you. You can still use shorter workouts and adjust your plan; the extra support will taper.",
+      "review": "Open weekly review",
+      "dismiss": "Finish maintenance support",
+      "open": "Open comeback",
+      "barrierTitle": "What got in the way? (optional)",
+      "skip": "Skip",
+      "change": "Choose another reason",
+      "barriers": {
+        "time": "Not enough time",
+        "motivation": "Low motivation",
+        "soreness": "Too much soreness",
+        "energy": "Low energy",
+        "schedule": "Schedule conflict",
+        "boredom": "Boredom",
+        "illness": "Illness or injury",
+        "travel": "Travel",
+        "elsewhere": "Trained elsewhere"
+      },
+      "coping": {
+        "time": "Try a shorter session from your workout plan.",
+        "motivation": "A quick workout or rescheduling is fine. You do not need to compensate.",
+        "soreness": "Consider fewer sets and more recovery. Do not push through pain.",
+        "energy": "Choose an easier session or postpone if you need rest.",
+        "schedule": "Move your training days to fit your week.",
+        "boredom": "Choose an exercise variation you enjoy.",
+        "illness": "Consider pausing. Seek medical guidance for serious or unresolved symptoms.",
+        "travel": "Pause or choose a workout with the equipment available.",
+        "elsewhere": "Your app logs may not reflect all your training. You can add the workout to your history."
+      }
     }
   }
 }
