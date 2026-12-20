@@ -39,8 +39,8 @@ export function QuantityStepper({
   maxFractionDigits?: number;
 }) {
   const clamp = (next: number) => {
-    const rounded = roundToDecimalPlaces(next, maxFractionDigits);
-    return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min, rounded));
+    const roundedValue = roundToDecimalPlaces(next, maxFractionDigits);
+    return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min, roundedValue));
   };
 
   return (
@@ -128,15 +128,9 @@ export function IngredientsPreview({
   return (
     <View className="gap-2">
       <SectionLabel>{t('meals.prep.ingredientsPreview')}</SectionLabel>
-      <View
-        className="gap-1 rounded-card border p-3"
-        style={{
-          borderColor: theme.colors.border.light,
-          backgroundColor: theme.colors.background.card,
-        }}
-      >
-        {rows}
-      </View>
+      <GenericCard containerStyle={{ borderColor: theme.colors.border.light }}>
+        <View className="gap-1 p-3">{rows}</View>
+      </GenericCard>
     </View>
   );
 }
