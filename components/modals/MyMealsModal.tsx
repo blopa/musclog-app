@@ -499,7 +499,7 @@ export default function MyMealsModal({
         <View className="px-4 pb-4 pt-6">
           <TextButton
             icon={Box}
-            label={t('meals.prep.title', { defaultValue: 'Meal Prep' })}
+            label={t('meals.prep.title', { defaultValue: 'Meal prep' })}
             onPress={() => setPrepEntry({})}
           />
           <TextInput

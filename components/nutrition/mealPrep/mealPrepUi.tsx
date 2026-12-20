@@ -66,9 +66,14 @@ export function useMealPrepState(enabled = true) {
   }, [enabled]);
   useEffect(() => {
     if (!enabled) return;
-    void reload();
-    const unsub = mealPrep.subscribe(() => void reload());
+    let disposed = false;
+    const loadFromLedger = () => {
+      if (!disposed) void reload();
+    };
+    void Promise.resolve().then(loadFromLedger);
+    const unsub = mealPrep.subscribe(loadFromLedger);
     return () => {
+      disposed = true;
       request.current++;
       unsub();
     };
@@ -94,7 +99,7 @@ export function PrepCaption({ children }: { children: ReactNode }) {
 export function PrepTitle({ children }: { children: ReactNode }) {
   const theme = useTheme();
   return (
-    <Text className="text-base font-bold" style={{ color: theme.colors.text.primary }}>
+    <Text className="text-base font-semibold" style={{ color: theme.colors.text.primary }}>
       {children}
     </Text>
   );

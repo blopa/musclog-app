@@ -141,6 +141,12 @@ function mockIncreaseStub({
   );
 }
 
+jest.mock('@/components/modals/AdjustBatchPortionSheet', () => ({
+  AdjustBatchPortionSheet: mockNull,
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: mockNull }));
+jest.mock('@/services/mealPrep', () => ({ mealPrep: {} }));
+
 jest.mock('@/components/modals/IncreasePortionSheet', () => ({
   IncreasePortionSheet: mockIncreaseStub,
 }));

@@ -13,6 +13,13 @@ const mockSaveShoppingItem = jest.fn(async (_params: unknown) => {});
 const mockShoppingList = jest.fn<Promise<unknown[]>, [unknown?]>(async () => []);
 const mockUndo = jest.fn();
 const mockObserver = jest.fn(() => () => {});
+const mockSuggest = jest.fn();
+const mockSaveSuggested = jest.fn();
+const mockGenerateDraft = jest.fn();
+const mockSaveDraft = jest.fn();
+const mockResolveDraft = jest.fn();
+const mockLocalFoods = jest.fn();
+let mockAiEnabled = false;
 
 jest.mock('lucide-react-native', () => {
   const icon = () => null;
@@ -23,6 +30,21 @@ jest.mock('lucide-react-native', () => {
     }
   );
 });
+jest.mock('@/services/mealPrepSuggestions', () => ({
+  getMealPrepSuggestions: (input: unknown) => mockSuggest(input),
+}));
+jest.mock('@/services/mealPrepDraft', () => ({
+  generateMealPrepDraft: (input: unknown) => mockGenerateDraft(input),
+  saveMealPrepDraft: (draft: unknown, servings: number) => mockSaveDraft(draft, servings),
+  resolveMealPrepDraftIngredient: (draft: unknown, index: number, foodId: string) =>
+    mockResolveDraft(draft, index, foodId),
+}));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: { searchFoods: (term: string, options: unknown) => mockLocalFoods(term, options) },
+}));
+jest.mock('@/hooks/useEnergyUnit', () => ({
+  useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => kcal + ' kcal' }),
+}));
 jest.mock('@/services/mealPrep', () => ({
   mealPrep: {
     list: () => mockList(),
@@ -31,6 +53,7 @@ jest.mock('@/services/mealPrep', () => ({
     logPortion: (params: unknown) => mockLogPortion(params),
     logReservation: (params: unknown) => mockLogReservation(params),
     saveReservations: (params: unknown) => mockSaveReservations(params),
+    saveSuggestedReservation: (params: unknown) => mockSaveSuggested(params),
     saveShoppingItem: (params: unknown) => mockSaveShoppingItem(params),
     shoppingList: (params: unknown) => mockShoppingList(params),
   },
@@ -46,7 +69,9 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: false, isAiConfigured: mockAiEnabled }),
+}));
 jest.mock('@/hooks/useMeals', () => ({ useMeals: () => ({ meals: [], refresh: jest.fn() }) }));
 jest.mock('@/database/services/mealResolution', () => ({
   resolveMeals: jest.fn(async () => new Map()),
@@ -181,6 +206,10 @@ const reservation = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAiEnabled = false;
+  mockSuggest.mockResolvedValue([]);
+  mockSaveSuggested.mockResolvedValue(undefined);
+  mockSaveDraft.mockResolvedValue(undefined);
   mockList.mockResolvedValue({
     batches: [batch],
     cookPlans: [],
@@ -315,3 +344,112 @@ it('keeps shopping changes separate from the food diary', async () => {
   expect(mockLogPortion).not.toHaveBeenCalled();
   expect(mockLogReservation).not.toHaveBeenCalled();
 }, 15000);
+
+const nutrients = { calories: 500, protein: 30, carbs: 50, fat: 12, fiber: 5 };
+const candidate = {
+  key: 'batch:batch-1',
+  kind: 'batch',
+  batchId: 'batch-1',
+  name: 'Prepared rice',
+  servings: 1,
+  availableServings: 1.5,
+  nutrients,
+  reasons: ['prepared', 'budget-fit'],
+};
+async function openSuggestions() {
+  await act(async () => {
+    render(
+      <MealPrepModal onClose={jest.fn()} initialTab="agenda" initialDate={new Date(2026, 11, 20)} />
+    );
+  });
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Suggest a meal' })));
+}
+
+it('swaps and pins suggestions, then explicitly saves a single open slot without logging', async () => {
+  mockSuggest.mockResolvedValue([
+    candidate,
+    {
+      key: 'recipe:bowl',
+      kind: 'recipe',
+      recipeId: 'bowl',
+      name: 'Favorite bowl',
+      servings: 1,
+      nutrients,
+      reasons: ['favorite'],
+    },
+  ]);
+  await openSuggestions();
+  expect(screen.getByText('Prepared rice')).not.toBeNull();
+  expect(mockSaveSuggested).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Swap' }));
+  expect(screen.getByText('Favorite bowl')).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Pin' }));
+  expect((screen.getByRole('button', { name: 'Swap' }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Review meal' }));
+  expect(mockSaveSuggested).not.toHaveBeenCalled();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
+  expect(mockSaveSuggested).toHaveBeenCalledWith({
+    date: '2026-12-20',
+    mealType: 'lunch',
+    recipeId: 'bowl',
+    servings: 1,
+  });
+  expect(mockLogPortion).not.toHaveBeenCalled();
+  expect(mockLogReservation).not.toHaveBeenCalled();
+}, 20000);
+
+it('leaves occupied slots alone and handles a stale slot at confirmation', async () => {
+  mockList.mockResolvedValue({
+    batches: [batch],
+    cookPlans: [],
+    reservations: [{ ...reservation, date: '2026-12-20' }],
+    budgets: [],
+  });
+  await openSuggestions();
+  expect(screen.getByText('That slot already has a meal. Choose an open slot.')).not.toBeNull();
+  expect(mockSuggest).not.toHaveBeenCalled();
+  expect(mockSaveSuggested).not.toHaveBeenCalled();
+  mockSuggest.mockResolvedValue([candidate]);
+  mockSaveSuggested.mockRejectedValueOnce(
+    Object.assign(new Error('occupied'), { name: 'MealPrepSlotOccupiedError' })
+  );
+  await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'food.meals.dinner' })));
+  fireEvent.click(screen.getByRole('button', { name: 'Review meal' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
+  expect(screen.getByRole('alert').textContent).toContain('That slot already has a meal');
+  expect(mockLogReservation).not.toHaveBeenCalled();
+}, 20000);
+
+it('requires a draft review and lets unresolved ingredients be matched before saving', async () => {
+  mockAiEnabled = true;
+  const draft = {
+    date: '2026-12-20',
+    mealType: 'lunch',
+    name: 'Draft bowl',
+    servings: 1,
+    ingredients: [{ name: 'Chickpeas', grams: 100, status: 'unresolved' }],
+  };
+  const reviewed = {
+    ...draft,
+    nutrients,
+    ingredients: [{ ...draft.ingredients[0], status: 'matched', foodId: 'chickpeas' }],
+  };
+  mockGenerateDraft.mockResolvedValue(draft);
+  mockLocalFoods.mockResolvedValue([{ id: 'chickpeas', name: 'Cooked chickpeas' }]);
+  mockResolveDraft.mockResolvedValue(reviewed);
+  await openSuggestions();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Draft a new idea' })));
+  expect(screen.getByText('Draft bowl')).not.toBeNull();
+  expect((screen.getByRole('button', { name: 'Add to plan' }) as HTMLButtonElement).disabled).toBe(
+    true
+  );
+  expect(mockSaveDraft).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Choose a saved food' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Find foods' })));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Cooked chickpeas' })));
+  expect(mockResolveDraft).toHaveBeenCalledWith(draft, 0, 'chickpeas');
+  expect(mockSaveDraft).not.toHaveBeenCalled();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
+  expect(mockSaveDraft).toHaveBeenCalledWith(reviewed, 1);
+  expect(mockLogPortion).not.toHaveBeenCalled();
+}, 20000);

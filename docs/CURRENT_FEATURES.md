@@ -81,6 +81,8 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 ## Nutrition & Food Logging
 
+- **Meal prep:** Track servings from cooked batches, plan cooks and shopping, reserve meals, and review external ChatGPT or Claude meal plans before saving. Planned and prepared food never count as intake. Suggestions rank saved meals and prepared portions locally; an optional AI draft can fill one open slot after review. A recipe defines ingredients, a batch keeps a snapshot of what was actually cooked, and a reservation holds a portion without subtracting it from physical stock. Copying a logged batch meal does not consume stock; detaching keeps its diary entry and returns the portion to the batch. The [Meal Prep feature map](../.agents/skills/verify-musclog/references/features/meal-prep.md) covers verification and [the v1 JSON Schema](../public/schemas/meal-plan/v1.json) describes the external file format.
+
 - Log meals by type: breakfast, lunch, dinner, snack
 - Track calories, protein, carbs, fiber, fat, and 40+ vitamins/minerals
 - Search food databases: Open Food Facts, USDA, the Canadian Nutrient File (Health Canada, English and French, downloaded once and searched offline), Musclog barcode DB, local-only

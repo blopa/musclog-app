@@ -18,7 +18,12 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { MealService } from '@/database/services/MealService';
 
-import { allocateMealPrepBudgets, mealPrep, prepareMealPrepImport } from '../mealPrep';
+import {
+  allocateMealPrepBudgets,
+  MealPrepSlotOccupiedError,
+  mealPrep,
+  prepareMealPrepImport,
+} from '../mealPrep';
 import { validateMealPrepDiaryRestore } from '../mealPrepLedger';
 
 const cookDate = '2026-12-20';
@@ -294,6 +299,51 @@ describe('meal prep cook plans, grocery lists and optional scheduling', () => {
     expect((await mealPrep.list()).batches).toHaveLength(0);
     const [log] = await liveLogs();
     expect(log.amount).toBeCloseTo(400);
+  });
+
+  it('saves only one suggestion when an open slot is filled concurrently', async () => {
+    const { batch } = await makeBatch();
+    const input = {
+      batchId: batch.id,
+      date: cookDate,
+      mealType: 'lunch' as const,
+      servings: 1,
+    };
+    const [first, second] = await Promise.allSettled([
+      mealPrep.saveSuggestedReservation(input),
+      mealPrep.saveSuggestedReservation(input),
+    ]);
+    if (first.status !== 'fulfilled' || second.status !== 'rejected') {
+      throw new Error('Exactly one suggestion should fill the open slot');
+    }
+    expect(second.reason).toBeInstanceOf(MealPrepSlotOccupiedError);
+    const initial = await mealPrep.list();
+    expect(initial.batches[0]).toMatchObject({ remaining: 4, unassigned: 3 });
+    expect(initial.reservations.map(({ id }) => id)).toEqual([first.value.id]);
+    expect(await liveLogs()).toHaveLength(0);
+
+    await mealPrep.skipReservation(first.value.id);
+    const next = await mealPrep.saveSuggestedReservation(input);
+    expect(next.id).not.toBe(first.value.id);
+    expect(
+      (await mealPrep.list()).reservations.filter(({ status }) => status === 'planned')
+    ).toHaveLength(1);
+  });
+
+  it('rejects reviewed draft preparation when the selected slot is no longer open', async () => {
+    const { meal } = await recipe();
+    const input = { recipeId: meal.id, date: cookDate, mealType: 'lunch' as const, servings: 1 };
+    const existing = await mealPrep.saveReservation(input);
+    await expect(
+      database.write(async () => {
+        const prepared = await prepareMealPrepImport([{ ...input, name: meal.name }], {
+          requireOpenSlot: true,
+        });
+        await database.batch(...prepared);
+      })
+    ).rejects.toBeInstanceOf(MealPrepSlotOccupiedError);
+    expect((await mealPrep.list()).reservations.map(({ id }) => id)).toEqual([existing.id]);
+    expect(await liveLogs()).toHaveLength(0);
   });
 
   it('pauses and resumes planning without losing existing meals or diary entries', async () => {

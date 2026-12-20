@@ -84,6 +84,9 @@ export const MODAL_BUTTON_TEXTS = [
   'Open Saved For Later Modal',
   'Open External Workout Plan Modal',
   'Open External Food Log Modal',
+  'Open Meal Prep Modal',
+  'Open Adjust Batch Portion Sheet',
+  'Open External Meal Plan Modal',
   'Open Third Party Notices Modal',
   'Open Share Link Import Modal',
 ];

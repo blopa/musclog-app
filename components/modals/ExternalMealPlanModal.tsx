@@ -6,6 +6,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
@@ -234,9 +235,11 @@ export function ExternalMealPlanModal({
             ) : null}
           </View>
           {needsReview ? (
-            <Text className="bg-bg-secondary rounded-control border border-border-light p-3 text-sm text-text-primary">
-              {t('food.externalMealPlan.fallbackWarning')}
-            </Text>
+            <SkinBox tone="warning" nested className="p-3">
+              <Text className="text-sm text-text-primary">
+                {t('food.externalMealPlan.fallbackWarning')}
+              </Text>
+            </SkinBox>
           ) : null}
           <AiOutputNotice kind="plan" />
           <DatePickerInput
@@ -248,9 +251,10 @@ export function ExternalMealPlanModal({
           <View className="gap-2">
             <SectionLabel>{t('food.externalMealPlan.plannedMeals')}</SectionLabel>
             {review.plan.meals.map((entry, index) => (
-              <View
+              <SkinBox
                 key={`${entry.day}-${entry.mealType}-${entry.recipeId}-${index}`}
-                className="bg-bg-secondary rounded-control border border-border-light p-3"
+                nested
+                className="p-3"
               >
                 <Text className="font-semibold text-text-primary">
                   {recipes.get(entry.recipeId)?.name}
@@ -265,7 +269,7 @@ export function ExternalMealPlanModal({
                     amount: formatDecimal(entry.servings, 2),
                   })}
                 </Text>
-              </View>
+              </SkinBox>
             ))}
           </View>
           <View className="gap-3">
@@ -273,10 +277,7 @@ export function ExternalMealPlanModal({
             {review.plan.recipes.map((recipe) => {
               const nutrients = externalMealServingNutrition(recipe);
               return (
-                <View
-                  key={recipe.id}
-                  className="bg-bg-secondary gap-2 rounded-control border border-border-light p-3"
-                >
+                <SkinBox key={recipe.id} nested className="gap-2 p-3">
                   <Text className="font-semibold text-text-primary">{recipe.name}</Text>
                   {recipe.instructions ? (
                     <Text className="text-sm text-text-secondary">{recipe.instructions}</Text>
@@ -314,7 +315,7 @@ export function ExternalMealPlanModal({
                       ) : null}
                     </View>
                   ))}
-                </View>
+                </SkinBox>
               );
             })}
           </View>
@@ -337,7 +338,7 @@ export function ExternalMealPlanModal({
         placeholder={t('food.externalLog.paste.placeholder')}
       />
       <DatePickerModal
-        visible={datePickerOpen && !!review}
+        visible={review ? datePickerOpen : false}
         onClose={() => setDatePickerOpen(false)}
         selectedDate={review?.startDate ?? new Date()}
         onDateSelect={(date) => {

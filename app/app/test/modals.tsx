@@ -6,6 +6,7 @@ import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal
 import { useHasCamera } from '@/components/CameraView';
 import { CycleDaySheet } from '@/components/cycle/CycleDaySheet';
 import { AddExerciseModal } from '@/components/modals/AddExerciseModal';
+import { AdjustBatchPortionSheet } from '@/components/modals/AdjustBatchPortionSheet';
 import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
 import { AddFoodItemToMealModal } from '@/components/modals/AddFoodItemToMealModal';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
@@ -58,10 +59,12 @@ import EditWorkoutMetadataModal from '@/components/modals/EditWorkoutMetadataMod
 import { EndWorkoutModal } from '@/components/modals/EndWorkoutModal';
 import ExercisesModal from '@/components/modals/ExercisesModal';
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
+import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
 import { FilterWorkoutsModal } from '@/components/modals/FilterWorkoutsModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodNotFoundModal } from '@/components/modals/FoodNotFoundModal';
+import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import { FreeSessionExerciseCompleteModal } from '@/components/modals/FreeSessionExerciseCompleteModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
@@ -271,6 +274,10 @@ export default function ModalsTestScreen() {
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
+  const [mealPrepFixture, setMealPrepFixture] = useState<'planner' | 'adjust' | 'import' | null>(
+    null
+  );
+
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
   const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
   const [isMealPhotoDetailsVisible, setIsMealPhotoDetailsVisible] = useState(false);
@@ -718,6 +725,27 @@ export default function ModalsTestScreen() {
               variant="accent"
               width="full"
               onPress={() => setIsAddFoodVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Meal Prep Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setMealPrepFixture('planner')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Adjust Batch Portion Sheet"
+              variant="outline"
+              width="full"
+              onPress={() => setMealPrepFixture('adjust')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open External Meal Plan Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setMealPrepFixture('import')}
             />
             <View className="h-3" />
             <Button
@@ -2064,6 +2092,20 @@ export default function ModalsTestScreen() {
       />
 
       <FoodDataModal visible={isFoodDataVisible} onClose={() => setIsFoodDataVisible(false)} />
+
+      {mealPrepFixture === 'planner' ? (
+        <MealPrepModal onClose={() => setMealPrepFixture(null)} />
+      ) : null}
+      {mealPrepFixture === 'adjust' ? (
+        <AdjustBatchPortionSheet
+          initialServings={0.75}
+          onClose={() => setMealPrepFixture(null)}
+          onSave={async () => setMealPrepFixture(null)}
+        />
+      ) : null}
+      {mealPrepFixture === 'import' ? (
+        <ExternalMealPlanModal visible onClose={() => setMealPrepFixture(null)} />
+      ) : null}
 
       <ExternalFoodLogModal
         visible={isExternalFoodLogVisible}

@@ -15,6 +15,11 @@ type Macros = Ingredient['nutritionPer100g'];
 type SourceNote = Record<'provided-fallback' | 'ai-estimate', string>;
 const NUTRIENTS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 
+type SaveMealPlanOptions = {
+  requireOpenSlot?: boolean;
+  reviewedLocalFoods?: ReadonlyMap<Ingredient, string>;
+};
+
 export function externalMealServingNutrition(recipe: ResolvedMealPlan['recipes'][number]): Macros {
   const total: Macros = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
   for (const ingredient of recipe.ingredients) {
@@ -60,7 +65,8 @@ export function externalMealPlanDate(startDate: Date, day: number): Date {
 export async function saveExternalMealPlan(
   plan: ResolvedMealPlan,
   startDate: Date,
-  sourceNotes: SourceNote
+  sourceNotes: SourceNote,
+  options?: SaveMealPlanOptions
 ): Promise<void> {
   const planRecipeIds = new Set(plan.recipes.map(({ id }) => id));
   if (
@@ -79,6 +85,21 @@ export async function saveExternalMealPlan(
     const mealFoods = database.get<MealFood>('meal_foods');
     const foodPortions = database.get<FoodPortion>('food_portions');
     const foodPortionLinks = database.get<FoodFoodPortion>('food_food_portions');
+
+    const reviewedLocalFoods = new Map<Ingredient, Food>();
+    for (const [ingredient, id] of options?.reviewedLocalFoods ?? []) {
+      const current = await foods.find(id).catch(() => null);
+      if (
+        !current ||
+        current.deletedAt ||
+        current.name !== ingredient.name ||
+        current.resolvedNutritionBasis !== 'per_100g' ||
+        NUTRIENTS.some((key) => current[key] !== ingredient.nutritionPer100g[key])
+      ) {
+        throw new Error('A reviewed ingredient has changed');
+      }
+      reviewedLocalFoods.set(ingredient, current);
+    }
 
     const externalIds = [
       ...new Set(
@@ -128,6 +149,9 @@ export async function saveExternalMealPlan(
     };
     const seenFoods = new Map<string, Food>();
     const getFood = (ingredient: Ingredient) => {
+      const reviewed = reviewedLocalFoods.get(ingredient);
+      if (reviewed) return reviewed;
+
       const key = foodKey(ingredient);
       const known =
         seenFoods.get(key) ??
@@ -215,7 +239,10 @@ export async function saveExternalMealPlan(
         servings,
       };
     });
-    operations.push(...(await prepareMealPrepImport(slots)));
+    const preparedSlots = options?.requireOpenSlot
+      ? await prepareMealPrepImport(slots, { requireOpenSlot: true })
+      : await prepareMealPrepImport(slots);
+    operations.push(...preparedSlots);
     await database.batch(...operations);
   });
 }

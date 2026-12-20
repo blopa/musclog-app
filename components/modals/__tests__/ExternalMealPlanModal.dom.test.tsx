@@ -50,6 +50,9 @@ jest.mock('@/services/saveExternalMealPlan', () => ({
 }));
 jest.mock('@/services/mealPrep', () => ({ prepareMealPrepImport: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
+jest.mock('@/components/skin/SkinBox', () => ({
+  SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
 jest.mock('@/components/theme/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: string }) => <h2>{children}</h2>,
 }));

@@ -528,17 +528,43 @@ function requirePlanning(rows: readonly MealPrepRecord[]): void {
   if (!planningEnabled(rows)) throw new Error('Resume meal planning before changing your plan');
 }
 
-/** Build only prepared reservation rows; caller commits them together with recipe/food rows. */
+export class MealPrepSlotOccupiedError extends Error {
+  constructor() {
+    super('This meal slot is no longer open');
+    this.name = 'MealPrepSlotOccupiedError';
+  }
+}
+
+function requireOpenSlots(
+  previous: readonly Pick<MealPrepReservation, 'date' | 'mealType' | 'status'>[],
+  inputs: readonly Pick<MealPrepReservationInput, 'date' | 'mealType' | 'id'>[]
+): void {
+  const key = ({ date, mealType }: Pick<MealPrepReservationInput, 'date' | 'mealType'>) =>
+    `${date}:${mealType}`;
+  const occupied = new Set(previous.filter(({ status }) => status !== 'skipped').map(key));
+  for (const input of inputs) {
+    const slot = key(input);
+    if (input.id || occupied.has(slot)) throw new MealPrepSlotOccupiedError();
+    occupied.add(slot);
+  }
+}
+
+/** Build only prepared reservation rows; call inside the writer that commits recipe/food rows. */
 export async function prepareMealPrepImport(
-  items: readonly MealPrepImportItem[]
+  items: readonly MealPrepImportItem[],
+  options?: { requireOpenSlot?: boolean }
 ): Promise<MealPrepRecord[]> {
   const { rows } = await loadLedger();
   requirePlanning(rows);
+  if (options?.requireOpenSlot) {
+    requireOpenSlots(recordsOf(rows, 'reservation'), items);
+  }
   return prepareImport(items);
 }
 
 async function saveReservations(
-  inputs: readonly MealPrepReservationInput[]
+  inputs: readonly MealPrepReservationInput[],
+  options?: { requireOpenSlot?: boolean }
 ): Promise<MealPrepReservation[]> {
   if (!inputs.length || inputs.length > 200) throw new Error('Invalid meal plan length');
   return database.write(async () => {
@@ -550,6 +576,9 @@ async function saveReservations(
       throw new Error('A planned meal can be edited only once per action');
     }
     const clean = inputs.map(reservationInput);
+    if (options?.requireOpenSlot) {
+      requireOpenSlots(previous, clean);
+    }
     const names = await fetchMapByIds<Meal>(
       'meals',
       'id',
@@ -994,6 +1023,13 @@ export const mealPrep = {
     return result;
   },
   saveReservations,
+
+  async saveSuggestedReservation(
+    input: Omit<MealPrepReservationInput, 'id'>
+  ): Promise<MealPrepReservation> {
+    const [result] = await saveReservations([input], { requireOpenSlot: true });
+    return result;
+  },
 
   async skipReservation(id: string): Promise<void> {
     return database.write(async () => {

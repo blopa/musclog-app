@@ -6,12 +6,13 @@ import {
   ChevronRight,
   Clock3,
   CookingPot,
+  Lightbulb,
   ListChecks,
+  MessageSquareText,
   Pencil,
   Plus,
   Scale,
   ShoppingCart,
-  Sparkles,
   Trash2,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -30,6 +31,7 @@ import {
   ReservationForm,
   ShoppingItemForm,
 } from '@/components/nutrition/mealPrep/MealPrepForms';
+import { MealPrepSuggestions } from '@/components/nutrition/mealPrep/MealPrepSuggestions';
 import {
   PrepCaption,
   PrepCard,
@@ -62,6 +64,7 @@ export type PrepEntry =
   | { kind: 'portion'; batchId?: string; reservationId?: string; mode: 'log' | 'discard' | 'close' }
   | { kind: 'reservation'; reservationId?: string }
   | { kind: 'shopping'; item?: PrepShoppingItem }
+  | { kind: 'suggest' }
   | { kind: 'budget' }
   | { kind: 'import' };
 
@@ -299,11 +302,11 @@ export function MealPrepModal({
   ));
 
   return (
-    <FullScreenModal visible title={tr('title', 'Meal Prep')} onClose={onClose}>
+    <FullScreenModal visible title={tr('title', 'Meal prep')} onClose={onClose}>
       <View className="gap-4 px-4 pb-8 pt-5">
         <View
           className="flex-row flex-wrap gap-2"
-          accessibilityLabel={tr('sections', 'Meal Prep sections')}
+          accessibilityLabel={tr('sections', 'Meal prep sections')}
         >
           {tabs.map(({ value, label }) => (
             <Chip
@@ -317,7 +320,7 @@ export function MealPrepModal({
         </View>
         {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
         {failed ? (
-          <PrepCard title={tr('loadFailed', 'Could not load Meal Prep')}>
+          <PrepCard title={tr('loadFailed', 'Could not load Meal prep')}>
             <TextButton label={tr('retry', 'Try again')} onPress={() => void reload()} />
           </PrepCard>
         ) : null}
@@ -574,9 +577,17 @@ export function MealPrepModal({
               disabled={!planningEnabled}
               onPress={() => setEntry({ kind: 'reservation' })}
             />
+            <Button
+              label={tr('suggestMeal', 'Suggest a meal')}
+              icon={Lightbulb}
+              variant="outline"
+              width="full"
+              disabled={loading || failed || !planningEnabled}
+              onPress={() => setEntry({ kind: 'suggest' })}
+            />
             <TextButton
               label={tr('buildWithAi', 'Build with ChatGPT or Claude')}
-              icon={Sparkles}
+              icon={MessageSquareText}
               disabled={!planningEnabled}
               onPress={() => setEntry({ kind: 'import' })}
             />
@@ -711,6 +722,19 @@ export function MealPrepModal({
           item={entry.item}
           onClose={closeForm}
           onSaved={() => saved('shopping')}
+        />
+      ) : null}
+      {entry?.kind === 'suggest' ? (
+        <MealPrepSuggestions
+          initialDate={selectedDate}
+          initialMealType={initialMealType}
+          reservations={state.reservations}
+          onClose={closeForm}
+          onSaved={(date) => {
+            setSelectedDate(date);
+            void reloadMeals();
+            saved('agenda');
+          }}
         />
       ) : null}
       {entry?.kind === 'import' ? (
