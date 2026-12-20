@@ -12,6 +12,7 @@ const mockLogPortion = jest.fn(async (_params: unknown) => {});
 const mockLogReservation = jest.fn(async (_params: unknown) => {});
 const mockSaveReservations = jest.fn(async (_params: unknown) => {});
 const mockSaveShoppingItem = jest.fn(async (_params: unknown) => {});
+const mockSkipReservation = jest.fn(async (_id: string) => {});
 const mockShoppingList = jest.fn<Promise<unknown[]>, [unknown?]>(async () => []);
 const mockUndo = jest.fn();
 const mockObserver = jest.fn(() => () => {});
@@ -22,7 +23,6 @@ const mockSaveDraft = jest.fn();
 const mockResolveDraft = jest.fn();
 const mockLocalFoods = jest.fn();
 let mockAiEnabled = false;
-let mockPlated = false;
 
 jest.mock('lucide-react-native', () => {
   const icon = () => null;
@@ -46,7 +46,7 @@ jest.mock('@/database/services/FoodService', () => ({
   FoodService: { searchFoods: (term: string, options: unknown) => mockLocalFoods(term, options) },
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
-  useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => kcal + ' kcal' }),
+  useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
 jest.mock('@/services/mealPrep', () => ({
   mealPrep: {
@@ -59,6 +59,7 @@ jest.mock('@/services/mealPrep', () => ({
     saveSuggestedReservation: (params: unknown) => mockSaveSuggested(params),
     saveShoppingItem: (params: unknown) => mockSaveShoppingItem(params),
     shoppingList: (params: unknown) => mockShoppingList(params),
+    skipReservation: (id: string) => mockSkipReservation(id),
   },
 }));
 jest.mock('@/utils/undoSnackbar', () => ({
@@ -67,21 +68,59 @@ jest.mock('@/utils/undoSnackbar', () => ({
 jest.mock('@/components/modals/ExternalMealPlanModal', () => ({
   ExternalMealPlanModal: () => <div data-testid="meal-plan-import">External import</div>,
 }));
-jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({
+    visible,
+    title,
+    message,
+    confirmLabel,
+    onConfirm,
+    onClose,
+  }: {
+    visible: boolean;
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void> | void;
+    onClose: () => void;
+  }) =>
+    visible ? (
+      <div role="dialog" aria-label={title}>
+        <span>{message}</span>
+        <button type="button" onClick={onConfirm}>
+          {confirmLabel}
+        </button>
+        <button type="button" onClick={onClose}>
+          cancel
+        </button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
+  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: false }),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ intuitiveEatingMode: false, isAiConfigured: mockAiEnabled }),
+  useSettings: () => ({
+    intuitiveEatingMode: false,
+    isAiConfigured: mockAiEnabled,
+    units: 'metric',
+  }),
 }));
-jest.mock('@/hooks/useMeals', () => ({ useMeals: () => ({ meals: [], refresh: jest.fn() }) }));
+jest.mock('@/hooks/useMeals', () => ({
+  useMeals: () => ({
+    meals: [{ id: 'recipe-bowl', name: 'Rice bowl', description: '', recipeServingsCount: 4 }],
+    refresh: jest.fn(),
+  }),
+}));
 jest.mock('@/database/services/mealResolution', () => ({
-  resolveMeals: jest.fn(async () => new Map()),
+  resolveMeals: jest.fn(
+    async () => new Map([['recipe-bowl', { textLines: [{ name: 'Rice', grams: 400 }] }]])
+  ),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -100,17 +139,20 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     title,
     onClose,
+    headerRight,
     footer,
     children,
   }: {
     title: string;
     onClose?: () => void;
+    headerRight?: ReactNode;
     footer?: ReactNode;
     children: ReactNode;
   }) => (
     <section aria-label={title}>
       <h2>{title}</h2>
       <button type="button" onClick={onClose} aria-label={`Back from ${title}`} />
+      {headerRight}
       {children}
       {footer}
     </section>
@@ -118,6 +160,257 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: jest.requireMock('@/components/modals/FullScreenModal').FullScreenModal,
+}));
+jest.mock('@/components/BottomPopUpMenu', () => ({
+  BottomPopUpMenu: ({
+    visible,
+    title,
+    items,
+    onClose,
+  }: {
+    visible: boolean;
+    title: string;
+    items?: { title: string; description?: string; testID?: string; onPress: () => void }[];
+    onClose?: () => void;
+  }) =>
+    visible ? (
+      <div role="dialog" aria-label={title}>
+        <button type="button" aria-label={`Close ${title}`} onClick={onClose} />
+        {items?.map((item) => (
+          <button key={item.title} type="button" data-testid={item.testID} onClick={item.onPress}>
+            <span>{item.title}</span>
+            {item.description ? <span>{item.description}</span> : null}
+          </button>
+        ))}
+      </div>
+    ) : null,
+}));
+jest.mock('@/components/FilterTabs', () => ({
+  FilterTabs: ({
+    tabs,
+    activeTab,
+    onTabChange,
+  }: {
+    tabs: { id: string; label: string }[];
+    activeTab: string;
+    onTabChange: (id: string) => void;
+  }) => (
+    <div role="tablist">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/OptionsSelector', () => ({
+  OptionsSelector: ({
+    options,
+    selectedId,
+    onSelect,
+  }: {
+    options: { id: string; label: string; description?: string }[];
+    selectedId?: string;
+    onSelect: (id: string) => void;
+  }) => (
+    <div>
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={selectedId === option.id}
+          onClick={() => onSelect(option.id)}
+        >
+          <span>{option.label}</span>
+          {option.description ? <span>{option.description}</span> : null}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/cards/GenericCard', () => ({
+  GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/modals/PickerFieldSurface', () => ({
+  PickerFieldSurface: ({
+    onPress,
+    disabled,
+    children,
+  }: {
+    onPress: () => void;
+    disabled?: boolean;
+    children: ReactNode;
+  }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {children}
+    </button>
+  ),
+}));
+jest.mock('@/components/theme/PickerButton', () => ({
+  PickerButton: ({
+    label,
+    onPress,
+    testID,
+  }: {
+    label: string;
+    onPress: () => void;
+    testID?: string;
+  }) => (
+    <button type="button" data-testid={testID} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}));
+jest.mock('@/components/theme/HeaderMenuButton', () => ({
+  HeaderMenuButton: ({
+    accessibilityLabel,
+    onPress,
+    testID,
+  }: {
+    accessibilityLabel?: string;
+    onPress: () => void;
+    testID?: string;
+  }) => (
+    <button type="button" aria-label={accessibilityLabel} data-testid={testID} onClick={onPress} />
+  ),
+}));
+jest.mock('@/components/theme/IconBadge', () => ({
+  IconBadge: () => null,
+}));
+jest.mock('@/components/theme/IconButton', () => ({
+  IconButton: ({
+    accessibilityLabel,
+    onPress,
+    disabled,
+    testID,
+  }: {
+    accessibilityLabel: string;
+    onPress?: () => void;
+    disabled?: boolean;
+    testID?: string;
+  }) => (
+    <button
+      type="button"
+      aria-label={accessibilityLabel}
+      disabled={disabled}
+      data-testid={testID}
+      onClick={onPress}
+    />
+  ),
+}));
+jest.mock('@/components/theme/ListRow', () => ({
+  ListRow: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress?: () => void;
+    disabled?: boolean;
+  }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {title}
+    </button>
+  ),
+}));
+jest.mock('@/components/theme/ProgressBar', () => ({
+  ProgressBar: ({ percent }: { percent: number }) => (
+    <div role="progressbar" aria-valuenow={percent} />
+  ),
+}));
+jest.mock('@/components/theme/SegmentedControl', () => ({
+  SegmentedControl: ({
+    options,
+    value,
+    onValueChange,
+  }: {
+    options: { value: string; label: string }[];
+    value: string;
+    onValueChange: (value: string) => void;
+  }) => (
+    <div role="radiogroup">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={value === option.value}
+          onClick={() => onValueChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/StepperInput', () => ({
+  StepperInput: ({
+    label,
+    value,
+    onChangeValue,
+    onIncrement,
+    onDecrement,
+  }: {
+    label: string;
+    value: number;
+    onChangeValue?: (newValue: number) => void;
+    onIncrement: () => void;
+    onDecrement: () => void;
+  }) => (
+    <div>
+      <label>
+        {label}
+        <input
+          value={String(value)}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            if (Number.isFinite(next)) {
+              onChangeValue?.(next);
+            }
+          }}
+        />
+      </label>
+      <button type="button" aria-label={`decrease ${label}`} onClick={onDecrement} />
+      <button type="button" aria-label={`increase ${label}`} onClick={onIncrement} />
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/ToggleInput', () => ({
+  ToggleInput: ({
+    items,
+  }: {
+    items: {
+      key: string;
+      label: string;
+      subtitle?: string;
+      value: boolean;
+      onValueChange: (value: boolean) => void;
+      disabled?: boolean;
+    }[];
+  }) => (
+    <div>
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          role="switch"
+          aria-checked={item.value}
+          disabled={item.disabled}
+          onClick={() => item.onValueChange(!item.value)}
+        >
+          <span>{item.label}</span>
+          {item.subtitle ? <span>{item.subtitle}</span> : null}
+        </button>
+      ))}
+    </div>
+  ),
 }));
 jest.mock('@/components/theme/Chip', () => ({
   Chip: ({
@@ -182,32 +475,6 @@ jest.mock('@/components/theme/TextInput', () => ({
     </label>
   ),
 }));
-jest.mock('@/components/skin/SkinBox', () => ({
-  SkinPressable: ({
-    accessibilityLabel,
-    children,
-    onPress,
-  }: {
-    accessibilityLabel: string;
-    children: ReactNode;
-    onPress: () => void;
-  }) => (
-    <button aria-label={accessibilityLabel} type="button" onClick={onPress}>
-      {children}
-    </button>
-  ),
-}));
-jest.mock('@/components/skin/SkinSurface', () => ({
-  SkinSurface: ({ children }: { children: ReactNode }) => (
-    <div data-testid="plated-card">{children}</div>
-  ),
-}));
-jest.mock('@/components/skin/Sticker', () => ({
-  Sticker: ({ children }: { children: (ink: string) => ReactNode }) => children('#000'),
-}));
-jest.mock('@/components/skin/SkinReadout', () => ({
-  SkinReadout: ({ children }: { children: ReactNode }) => <article>{children}</article>,
-}));
 jest.mock('@/components/theme/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: ReactNode }) => <h3>{children}</h3>,
 }));
@@ -240,7 +507,6 @@ const reservation = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAiEnabled = false;
-  mockPlated = false;
   mockSuggest.mockResolvedValue([]);
   mockSaveSuggested.mockResolvedValue(undefined);
   mockSaveDraft.mockResolvedValue(undefined);
@@ -252,90 +518,107 @@ beforeEach(() => {
   });
 });
 
-it.each([
-  ['batches', 'Track a batch', 'Servings it made'],
-  ['cooks', 'Plan to cook', 'Expected servings'],
-] as const)('explains the recipe multiplier in %s', async (tab, action, servingsLabel) => {
+it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm', async () => {
   await act(async () => {
-    render(<MealPrepModal initialTab={tab} onClose={jest.fn()} />);
+    render(<MealPrepModal initialTab="batches" onClose={jest.fn()} />);
   });
 
-  fireEvent.click(screen.getByRole('button', { name: action }));
-  expect(screen.getByRole('textbox', { name: 'Recipe multiplier' })).not.toBeNull();
-  expect(screen.getByRole('textbox', { name: servingsLabel })).not.toBeNull();
-  expect(
-    screen.getByText('1× uses the recipe as written. Enter 2 to double it or 0.5 to halve it.')
-  ).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.trackBatch' }));
+  expect(screen.getByRole('textbox', { name: 'meals.prep.recipeMultiplier' })).not.toBeNull();
+  expect(screen.getByRole('textbox', { name: 'meals.prep.servingsMade' })).not.toBeNull();
+  expect(screen.getByText('meals.prep.recipeMultiplierHelp')).not.toBeNull();
+
+  fireEvent.click(screen.getByTestId('meal-prep-choose-recipe'));
+  fireEvent.click(screen.getByRole('button', { name: /Rice bowl/ }));
+  const weighedSwitch = await screen.findByRole('switch', { name: /meals\.prep\.weighedToggle/ });
+  expect(screen.queryByRole('textbox', { name: 'meals.prep.cookedGrams' })).toBeNull();
+  fireEvent.click(weighedSwitch);
+  expect(screen.getByRole('textbox', { name: 'meals.prep.cookedGrams' })).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.trackBatch' }));
+
+  fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabCooks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.planCook' }));
+  expect(screen.getByRole('textbox', { name: 'meals.prep.recipeMultiplier' })).not.toBeNull();
+  expect(screen.getByRole('textbox', { name: 'meals.prep.expectedYield' })).not.toBeNull();
+  expect(screen.getByText('meals.prep.recipeMultiplierHelp')).not.toBeNull();
 });
 
-it('opens separate tools from the hub and keeps filters scoped to cooked batches', async () => {
+it('switches across the four tabs with scoped filters and per-tab footer CTAs', async () => {
   const close = jest.fn();
-  await act(async () => render(<MealPrepModal initialTab="hub" onClose={close} />));
+  await act(async () => render(<MealPrepModal onClose={close} />));
 
+  expect(
+    screen.getByRole('tab', { name: 'meals.prep.tabPlan' }).getAttribute('aria-selected')
+  ).toBe('true');
+  expect(screen.getByRole('button', { name: 'meals.prep.addToPlan' })).not.toBeNull();
   expect(screen.queryAllByRole('radio')).toHaveLength(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Cooked batches' }));
+
+  fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabBatches' }));
   expect(screen.getAllByRole('radio').map((chip) => chip.textContent)).toEqual([
-    'Active batches',
-    'History',
+    'meals.prep.batches',
+    'meals.prep.history',
   ]);
-  fireEvent.click(screen.getByRole('button', { name: 'Back from Cooked batches' }));
+  expect(screen.getByRole('button', { name: 'meals.prep.trackBatch' })).not.toBeNull();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Cook plans' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabCooks' }));
   expect(screen.queryAllByRole('radio')).toHaveLength(0);
-  expect(screen.getByRole('button', { name: 'Plan to cook' })).not.toBeNull();
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Shopping list' })));
-  expect(screen.getByRole('heading', { name: 'Shopping list' })).not.toBeNull();
-  expect(screen.queryByRole('button', { name: 'Plan to cook' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Back from Shopping list' }));
-  expect(screen.getByRole('heading', { name: 'Cook plans' })).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'meals.prep.planCook' })).not.toBeNull();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Back from Cook plans' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Planned meals' }));
-  expect(screen.getByRole('button', { name: 'Build with ChatGPT or Claude' })).not.toBeNull();
+  await act(async () =>
+    fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabShopping' }))
+  );
   expect(screen.queryAllByRole('radio')).toHaveLength(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Back from Planned meals' }));
+  expect(screen.getByRole('button', { name: 'meals.prep.addItem' })).not.toBeNull();
+
   expect(close).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Back from Meal planning' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.planningTitle' }));
   expect(close).toHaveBeenCalledTimes(1);
 });
 
-it.each([false, true])('styles the passive meal summary only with Plated=%s', async (plated) => {
-  mockPlated = plated;
+it('opens edit and skip options from a planned meal card menu', async () => {
   await act(async () =>
     render(
-      <MealPrepModal initialTab="agenda" initialDate={new Date(2026, 11, 19)} onClose={jest.fn()} />
+      <MealPrepModal initialTab="plan" initialDate={new Date(2026, 11, 19)} onClose={jest.fn()} />
     )
   );
-  expect(screen.queryAllByTestId('plated-card')).toHaveLength(plated ? 1 : 0);
-  expect(screen.getByRole('button', { name: 'Move or replace meal' })).not.toBeNull();
+
+  expect(screen.getByTestId('plan-plan-1')).not.toBeNull();
+  fireEvent.click(screen.getByTestId('plan-plan-1-menu'));
+  expect(screen.getByRole('button', { name: 'meals.prep.editReservation' })).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'meals.prep.skipMeal' })).not.toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.editReservation' }));
+  expect(screen.getByRole('heading', { name: 'meals.prep.editReservation' })).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.editReservation' }));
+
+  fireEvent.click(screen.getByTestId('plan-plan-1-menu'));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.skipMeal' }));
+  expect(screen.getByRole('dialog', { name: 'meals.prep.skipMeal' })).not.toBeNull();
+  expect(mockSkipReservation).not.toHaveBeenCalled();
 });
 
-it('logs a measured portion only after confirming and offers undo', async () => {
+it('logs a measured portion in grams, clamps max weight, notifies diary, and offers undo', async () => {
   const logged = jest.fn();
   await act(async () => {
-    render(<MealPrepModal onClose={jest.fn()} onDiaryChanged={logged} />);
+    render(<MealPrepModal initialTab="batches" onClose={jest.fn()} onDiaryChanged={logged} />);
   });
-  const button = screen.getByRole('button', { name: 'Log portion' });
-  fireEvent.click(button);
-  fireEvent.click(screen.getByRole('radio', { name: 'Grams' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Portion (g)' }), {
-    target: { value: '1700' },
-  });
-  expect(
-    (screen.getAllByRole('button', { name: 'Log portion' }).at(-1) as HTMLButtonElement).disabled
-  ).toBe(true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.logPortion' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'meals.prep.grams' }));
+  const gramsInput = screen.getByRole('textbox', { name: 'meals.prep.amountGrams' });
+  fireEvent.change(gramsInput, { target: { value: '1700' } });
+  expect((gramsInput as HTMLInputElement).value).toBe('1600');
   expect(mockLogPortion).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Portion (g)' }), {
-    target: { value: '300' },
-  });
-  fireEvent.click(screen.getAllByRole('button', { name: 'Log portion' }).at(-1)!);
+
+  fireEvent.change(gramsInput, { target: { value: '300' } });
+  fireEvent.click(screen.getAllByRole('button', { name: 'meals.prep.logPortion' }).at(-1)!);
   await waitFor(() => {
     expect(mockLogPortion).toHaveBeenCalledTimes(1);
     expect(mockLogPortion).toHaveBeenLastCalledWith(
       expect.objectContaining({
         batchId: 'batch-1',
-        quantity: 300,
-        unit: 'grams',
+        quantity: 0.75,
+        unit: 'servings',
       })
     );
     expect(logged).toHaveBeenCalledTimes(1);
@@ -343,14 +626,16 @@ it('logs a measured portion only after confirming and offers undo', async () => 
   });
 }, 20000);
 
-it('reserves multiple dates together before logging anything', async () => {
+it('reserves multiple dates via addToPlan and opens ExternalMealPlanModal for buildWithAi', async () => {
   render(
-    <MealPrepModal onClose={jest.fn()} initialTab="agenda" initialDate={new Date(2026, 11, 19)} />
+    <MealPrepModal onClose={jest.fn()} initialTab="plan" initialDate={new Date(2026, 11, 19)} />
   );
   await screen.findByText('Planned rice bowl');
-  fireEvent.click(screen.getByRole('button', { name: 'Plan a meal' }));
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Sun, Dec 20' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Save to plan' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addToPlan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.planMeal' }));
+  fireEvent.click(screen.getAllByRole('checkbox')[0]);
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.reserveMeals' }));
   await waitFor(() =>
     expect(mockSaveReservations).toHaveBeenCalledWith([
       expect.objectContaining({ batchId: 'batch-1', date: '2026-12-19', servings: 1 }),
@@ -359,7 +644,9 @@ it('reserves multiple dates together before logging anything', async () => {
   );
   expect(mockLogReservation).not.toHaveBeenCalled();
   expect(mockLogPortion).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Build with ChatGPT or Claude' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addToPlan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.buildWithAi' }));
   expect(screen.getByTestId('meal-plan-import')).not.toBeNull();
 });
 
@@ -379,14 +666,14 @@ it('shows only still-planned meals for the selected diary day', async () => {
       />
     )
   );
-  expect(screen.getByText('Not logged')).not.toBeNull();
+  expect(screen.getByText('meals.prep.notLogged')).not.toBeNull();
   expect(screen.queryByText('Already eaten')).toBeNull();
   expect(screen.queryByText('Not this day')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Log portion' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.logPortion' }));
   expect(onLog).toHaveBeenCalledWith('plan-1');
 });
 
-it('pauses planning without modifying the saved meals or diary', async () => {
+it('pauses planning without modifying saved meals and resumes from header options', async () => {
   mockList.mockResolvedValue({
     batches: [batch],
     cookPlans: [],
@@ -395,16 +682,17 @@ it('pauses planning without modifying the saved meals or diary', async () => {
     planningEnabled: false,
   });
   render(
-    <MealPrepModal onClose={jest.fn()} initialTab="agenda" initialDate={new Date(2026, 11, 19)} />
+    <MealPrepModal onClose={jest.fn()} initialTab="plan" initialDate={new Date(2026, 11, 19)} />
   );
-  await screen.findByText(
-    'Planning is paused. Your meals are saved and nothing in the diary has changed.'
-  );
-  expect((screen.getByRole('button', { name: 'Plan a meal' }) as HTMLButtonElement).disabled).toBe(
-    true
-  );
+  await screen.findByText('meals.prep.pausedPlanning');
+  expect(
+    (screen.getByRole('button', { name: 'meals.prep.addToPlan' }) as HTMLButtonElement).disabled
+  ).toBe(true);
   expect(screen.getByText('Planned rice bowl')).not.toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Resume meal planning' }));
+
+  fireEvent.click(screen.getByTestId('meal-prep-options'));
+  expect(screen.getByRole('button', { name: 'meals.prep.mealBudgets' })).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.resumePlanning' }));
   await waitFor(() => expect(mockSetPlanningEnabled).toHaveBeenCalledWith(true));
   expect(mockLogPortion).not.toHaveBeenCalled();
   expect(mockLogReservation).not.toHaveBeenCalled();
@@ -426,8 +714,8 @@ it('keeps shopping changes separate from the food diary', async () => {
   await act(async () => {
     render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
   });
-  expect(screen.getByText('A cook changed. Check this quantity again.')).not.toBeNull();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Already have it' }));
+  await screen.findByText('meals.prep.shoppingChanged');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Rice · 600 g' }));
   await waitFor(() =>
     expect(mockSaveShoppingItem).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'food-1', quantity: 600, checked: true })
@@ -451,10 +739,13 @@ const candidate = {
 async function openSuggestions() {
   await act(async () => {
     render(
-      <MealPrepModal onClose={jest.fn()} initialTab="agenda" initialDate={new Date(2026, 11, 20)} />
+      <MealPrepModal onClose={jest.fn()} initialTab="plan" initialDate={new Date(2026, 11, 20)} />
     );
   });
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Suggest a meal' })));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addToPlan' }));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestMeal' }))
+  );
 }
 
 it('swaps and pins suggestions, then explicitly saves a single open slot without logging', async () => {
@@ -473,13 +764,18 @@ it('swaps and pins suggestions, then explicitly saves a single open slot without
   await openSuggestions();
   expect(screen.getByText('Prepared rice')).not.toBeNull();
   expect(mockSaveSuggested).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Swap' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionSwap' }));
   expect(screen.getByText('Favorite bowl')).not.toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Pin' }));
-  expect((screen.getByRole('button', { name: 'Swap' }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Review meal' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionPin' }));
+  expect(
+    (screen.getByRole('button', { name: 'meals.prep.suggestionSwap' }) as HTMLButtonElement)
+      .disabled
+  ).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionReview' }));
   expect(mockSaveSuggested).not.toHaveBeenCalled();
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionSave' }))
+  );
   expect(mockSaveSuggested).toHaveBeenCalledWith({
     date: '2026-12-20',
     mealType: 'lunch',
@@ -498,7 +794,7 @@ it('leaves occupied slots alone and handles a stale slot at confirmation', async
     budgets: [],
   });
   await openSuggestions();
-  expect(screen.getByText('That slot already has a meal. Choose an open slot.')).not.toBeNull();
+  expect(screen.getByText('meals.prep.suggestionOccupied')).not.toBeNull();
   expect(mockSuggest).not.toHaveBeenCalled();
   expect(mockSaveSuggested).not.toHaveBeenCalled();
   mockSuggest.mockResolvedValue([candidate]);
@@ -506,9 +802,11 @@ it('leaves occupied slots alone and handles a stale slot at confirmation', async
     Object.assign(new Error('occupied'), { name: 'MealPrepSlotOccupiedError' })
   );
   await act(async () => fireEvent.click(screen.getByRole('radio', { name: 'food.meals.dinner' })));
-  fireEvent.click(screen.getByRole('button', { name: 'Review meal' }));
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
-  expect(screen.getByRole('alert').textContent).toContain('That slot already has a meal');
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionReview' }));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionSave' }))
+  );
+  expect(screen.getByRole('alert').textContent).toContain('meals.prep.suggestionOccupied');
   expect(mockLogReservation).not.toHaveBeenCalled();
 }, 20000);
 
@@ -530,18 +828,25 @@ it('requires a draft review and lets unresolved ingredients be matched before sa
   mockLocalFoods.mockResolvedValue([{ id: 'chickpeas', name: 'Cooked chickpeas' }]);
   mockResolveDraft.mockResolvedValue(reviewed);
   await openSuggestions();
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Draft a new idea' })));
-  expect(screen.getByText('Draft bowl')).not.toBeNull();
-  expect((screen.getByRole('button', { name: 'Add to plan' }) as HTMLButtonElement).disabled).toBe(
-    true
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionAi' }))
   );
+  expect(screen.getByText('Draft bowl')).not.toBeNull();
+  expect(
+    (screen.getByRole('button', { name: 'meals.prep.suggestionSave' }) as HTMLButtonElement)
+      .disabled
+  ).toBe(true);
   expect(mockSaveDraft).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Choose a saved food' }));
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Find foods' })));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionMatchIngredient' }));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionMatchFind' }))
+  );
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Cooked chickpeas' })));
   expect(mockResolveDraft).toHaveBeenCalledWith(draft, 0, 'chickpeas');
   expect(mockSaveDraft).not.toHaveBeenCalled();
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add to plan' })));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.suggestionSave' }))
+  );
   expect(mockSaveDraft).toHaveBeenCalledWith(reviewed, 1);
   expect(mockLogPortion).not.toHaveBeenCalled();
 }, 20000);

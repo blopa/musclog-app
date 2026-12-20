@@ -38,6 +38,7 @@ tests:
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/MealPrepModal.dom.test.tsx
   - components/modals/__tests__/ExternalMealPlanModal.dom.test.tsx
+testIds: [meal-planning-entry, meal-prep-options, meal-prep-choose-recipe]
 tables: [meal_prep_records, foods, meals, meal_foods, nutrition_logs]
 related: [meals, food-diary, food-logging, food-database, nutrition-goals, sharing-and-transfer]
 runtime: []
@@ -57,7 +58,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 
 ## Sub-features
 
-- `cooked-batch`: record a scaled saved recipe, number of servings and optional measured cooked weight, then track or discard a partial portion.
+- `cooked-batch`: record a scaled saved recipe, number of servings, and optional measured cooked weight (**I weighed the cooked food** toggle, prefilled from ingredient weight × multiplier), then track or discard a partial portion.
 - `cook-plan`: schedule a cook and generate a checklist across selected upcoming cook plans; confirm actual yield when the cook becomes a batch.
 - `planned-meal`: reserve batch servings or place a recipe on selected dates; move, replace, skip, or explicitly log from the plan.
 - `meal-budgets`: allocate optional shares of date-specific daily nutrition goals without updating the goals or diary itself.
@@ -67,19 +68,28 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 
 ## User navigation
 
-Open **Food → My meals → Meal planning**. Choose **Cooked batches**, **Cook plans**, **Shopping list**, or **Planned meals**. Each opens a separate screen; only Cooked batches has Active batches and History filters. Cook plans also links directly to the shopping list; Back returns to Cook plans and each screen starts at the top. **Log from a batch** in the Food add menu is for active prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog link carrying a meal plan opens the Food import review.
+- **Entry points**: On **Food** (`/app/nutrition/food`), when planning is not paused, a **Meal planning** card (`testID="meal-planning-entry"`) sits directly under the quick actions, and planned meals for the selected day appear in `PlannedFoodSection` with a **Log portion** button (for today or past non-fasted days) and a **See plan** link. **Food → My meals** always shows the **Meal planning** row (`testID="meal-planning-entry"`), and each active recipe's overflow menu also offers **Track a batch** and **Plan to cook**.
+- **Planner modal (`MealPrepModal`)**: Opens as a single full-screen modal titled **Meal planning** with four tabs—**Plan**, **Batches**, **Cooks**, and **Shopping**. Switching tabs resets scroll to the top. The header overflow menu (`testID="meal-prep-options"`) holds **Meal budgets** and **Pause meal planning** / **Resume meal planning**.
+- **Tab footer CTAs & controls**:
+  - **Plan**: **Add to plan** opens a menu with **Plan a meal**, **Suggest a meal**, and **Build with ChatGPT or Claude** (disabled while planning is paused).
+  - **Batches**: **Track a batch**; an **Active batches** / **History** segmented filter switches between active stock and finished batches.
+  - **Cooks**: **Plan to cook**; a **Shopping list** link below upcoming cooks switches to the **Shopping** tab.
+  - **Shopping**: **Add shopping item**.
+- **Cards & forms**: Card actions (**Move or replace meal**, **Skip meal**, **Edit batch**, **Discard portion**, **Close batch**, **Edit cook plan**, **Cancel this cook**) live in each card's overflow menu; the primary action (**Log portion** or **Mark as cooked**) is a button on the card. Forms use a searchable recipe picker modal (`testID="meal-prep-choose-recipe"`), steppers for recipe multiplier, servings, portions, and budgets, and an optional **I weighed the cooked food** toggle (prefilled from ingredient weight × multiplier, unit-aware).
+- **Diary & deep links**: **Log from a batch** in the Food add menu opens **Batches** for available unassigned prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog `/open` link carrying a `meal-plan` fragment opens the Food import review.
 
 ## User journeys
 
-1. **Track a batch** from a saved recipe; enter servings and optional cooked grams. The batch is visible immediately without adding calories. Log a portion, then undo to restore it.
-2. **Plan to cook**, select a saved recipe and date, and open **Shopping list**. Select the relevant cooks and check or edit items. Confirm **Mark as cooked** only after preparing the food.
-3. **Plan a meal**, choose a recipe or a batch, and pick a date and meal slot. Reserved stock is still physically present. Skip the meal to release its reservation, or log an actual quantity.
-4. **Build with ChatGPT or Claude**, bring back the plan, review ingredient sources and the starting date, then save. Cancel leaves recipes and diary unchanged.
-5. From planned meals, choose **Suggest a meal**, pick an open date and meal slot, then swap or review a recommendation. Saving adds just that planned slot; if someone filled it while you were reviewing, the save leaves it alone. Drafting a new idea and closing the review adds nothing.
+1. **Track a batch**: On **Batches**, tap **Track a batch** (or **Track a batch** from a recipe's menu in **My meals**), pick a recipe via the searchable recipe picker, adjust multiplier and servings with steppers, and optionally enable **I weighed the cooked food**. The batch appears immediately without adding calories. Tap **Log portion** on the card (or **Log from a batch** from Food), log a portion, then undo from the snackbar to restore it; use the card overflow menu to edit, discard a portion, or close the batch.
+2. **Plan to cook & shop**: On **Cooks**, tap **Plan to cook**, select a saved recipe and date, and save. Open **Shopping** (directly or via the **Shopping list** link on **Cooks**), filter cooks if multiple exist, check off items, or tap **Add shopping item** / edit an item. Tap **Mark as cooked** on the cook card only after preparing the food to create a batch.
+3. **Plan a meal & log**: On **Plan**, tap **Add to plan → Plan a meal**, choose a prepared batch or saved recipe, date(s), meal slot, and servings, then save. Reserved stock remains physically present. On **Food** or **Plan**, tap **Log portion** on a day up to today to log an actual quantity, or use the card menu to **Move or replace meal** or **Skip meal** (releasing its reservation without editing the diary).
+4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Meal budgets** (date-specific percentage steppers) or **Pause meal planning**, which hides the **Meal planning** entry and `PlannedFoodSection` on **Food** without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
+5. **Build with ChatGPT or Claude**: On **Plan**, tap **Add to plan → Build with ChatGPT or Claude** (or open an `/open` `meal-plan` link), bring back the plan, review ingredient sources and the starting date, then save. Cancel leaves recipes and diary unchanged.
+6. **Suggest a meal**: On **Plan**, tap **Add to plan → Suggest a meal**, pick an open date and meal slot, then swap or pin recommendations and review. Saving adds just that planned slot; if someone filled it while you were reviewing, the save leaves it alone. Drafting a new idea and closing the review adds nothing.
 
 ## Programmatic interaction
 
-The app entry point is the standard Food route. External payloads use the trusted `/open` bridge with a `meal-plan` fragment. The published v1 JSON Schema defines recipe ingredients, their source and exact provider ID, and nonnegative per-100-g nutrition and positive scheduled serving amounts.
+The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable test IDs in the planner and entry points include `meal-planning-entry`, `meal-prep-options`, `meal-prep-choose-recipe`, and per-card `plan-<id>`, `batch-<id>`, and `cook-<id>` (with `-menu` suffixes). External payloads use the trusted `/open` bridge with a `meal-plan` fragment; the published v1 JSON Schema defines recipe ingredients, their source and exact provider ID, and nonnegative per-100-g nutrition and positive scheduled serving amounts.
 
 ## Verification
 
@@ -87,15 +97,15 @@ Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 s
 
 ## Implementation references
 
-- Planner: `components/modals/MealPrepModal.tsx` and `services/mealPrep.ts`.
-- Diary link: `database/services/mealPrepDiaryGroups.ts` and `components/modals/MealGroupDetailsModal.tsx`.
+- Planner & UI: `components/modals/MealPrepModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedFoodSection.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`.
+- Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
 - Provider lookup: `services/mealPlanIngredientResolution.ts`.
 - Offline ranking and draft: `services/mealPrepSuggestions.ts` and `services/mealPrepDraft.ts`.
 
 ## Gotchas
 
-- Intended: cooking and reserving are not logging, and clearing a plan doesn't remove previous nutrition logs.
+- Intended: cooking and reserving are not logging, and clearing or pausing a plan doesn't remove previous nutrition logs.
 - Intended: a linked copy is ordinary food: it does not reserve or consume another serving of the batch.
 - Intended: a nutrition provider ID does not guarantee a current match. A failed lookup never makes the supplied values verified.
 - Intended: changing or pinning a suggestion during preview does not edit an existing plan. Nothing is saved until confirmation.
@@ -103,6 +113,6 @@ Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 s
 
 ## Verification status
 
-- Source: Shared planner, diary-group guards, ledger, schema and external import paths traced.
+- Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedFoodSection`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
 - Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, and planner and importer UI. Physical-device links are not covered by automated tests.
 - Runtime: not exercised.

@@ -521,3 +521,6 @@ describe('MyMealsModal AI meal generation with photos', () => {
 });
 
 jest.mock('@/components/modals/MealPrepModal', () => ({ MealPrepModal: () => null }));
+jest.mock('@/components/nutrition/mealPrep/MealPlanningEntry', () => ({
+  MealPlanningEntry: () => null,
+}));
