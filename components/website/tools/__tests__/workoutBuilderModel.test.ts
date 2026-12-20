@@ -39,6 +39,7 @@ describe('workout builder model', () => {
   it('names the file after the workout', () => {
     expect(downloadName('  Push / Pull ')).toBe('push-pull.musclog.json');
     expect(downloadName('  ')).toBe('workout.musclog.json');
+    expect(downloadName('Push / Pull', 'gif')).toBe('push-pull.musclog.gif');
   });
 
   it('turns a single workout into a plan the contract accepts', () => {

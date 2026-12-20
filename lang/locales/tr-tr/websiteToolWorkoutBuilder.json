@@ -116,6 +116,8 @@
       "resume": "QR’a devam et",
       "hide": "QR’ı gizle",
       "download": "Antrenman dosyasını indir",
+      "downloadGif": "QR GIF’ini indir",
+      "gifHint": "GIF aynı hareketli kodu oynatır, bu yüzden birine gönderebilirsin. Bir ekranda aç ve Musclog ile tara.",
       "oneDevice": "Tek cihazın mı var? Dosyayı indir. Musclog’da <strong>Antrenmanlar → Antrenman oluştur → ChatGPT ya da Claude ile oluştur</strong> yolunu izle ve <strong>Plan dosyası içe aktar</strong> seçeneğini seç. İçe aktarmak için bir yapay zekâ hesabına ihtiyacın yok.",
       "preparing": "Antrenmanın hazırlanıyor…",
       "showing": "QR gösteriliyor. Önizleme görününceye kadar iki ekranı da açık tut.",

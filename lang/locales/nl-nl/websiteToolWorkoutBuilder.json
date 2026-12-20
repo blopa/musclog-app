@@ -116,6 +116,8 @@
       "resume": "QR hervatten",
       "hide": "QR verbergen",
       "download": "Workoutbestand downloaden",
+      "downloadGif": "QR-GIF downloaden",
+      "gifHint": "De GIF speelt dezelfde bewegende code af, dus je kunt hem naar iemand sturen. Open hem op een scherm en scan hem met Musclog.",
       "oneDevice": "Op één apparaat? Download het bestand. Ga in Musclog naar <strong>Workouts → Workout maken → Maken met ChatGPT of Claude</strong> en kies <strong>Een planbestand importeren</strong>. Je hebt geen AI-account nodig om te importeren.",
       "preparing": "Je workout wordt voorbereid…",
       "showing": "QR wordt getoond. Houd beide schermen open tot de voorvertoning verschijnt.",

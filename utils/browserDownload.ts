@@ -9,7 +9,10 @@ export function downloadUrl(url: string, fileName?: string): void {
 }
 
 export function downloadTextFile(fileName: string, content: string, mimeType: string): void {
-  const blob = new Blob([content], { type: mimeType });
+  downloadBlob(fileName, new Blob([content], { type: mimeType }));
+}
+
+export function downloadBlob(fileName: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   downloadUrl(url, fileName);
   URL.revokeObjectURL(url);

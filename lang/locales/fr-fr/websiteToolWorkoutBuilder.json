@@ -116,6 +116,8 @@
       "resume": "Reprendre le QR",
       "hide": "Masquer le QR",
       "download": "Télécharger le fichier de séance",
+      "downloadGif": "Télécharger le GIF du QR",
+      "gifHint": "Le GIF diffuse le même code animé, vous pouvez donc l’envoyer à quelqu’un. Ouvrez-le sur un écran et scannez-le avec Musclog.",
       "oneDevice": "Sur un seul appareil ? Télécharge le fichier. Dans Musclog, va dans <strong>Séances → Créer une séance → Créer avec ChatGPT ou Claude</strong>, puis choisis <strong>Importer un fichier de plan</strong>. Tu n’as pas besoin de compte IA pour importer.",
       "preparing": "Préparation de ta séance…",
       "showing": "QR affiché. Garde les deux écrans ouverts jusqu’à l’apparition de l’aperçu.",

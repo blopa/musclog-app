@@ -99,7 +99,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`).
 - `tools`: calculators and printable logs under `/tools/<slug>`.
-- `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR or compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
+- `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
 - `blog`: English-only articles, with category, tag and pagination listings.
 - `open`: the bridge page that forwards an `open#…` link to the app.

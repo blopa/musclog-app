@@ -116,6 +116,8 @@
       "resume": "Resume QR",
       "hide": "Hide QR",
       "download": "Download workout file",
+      "downloadGif": "Download QR GIF",
+      "gifHint": "The GIF plays the same moving code, so you can send it to someone. Open it on a screen and scan it with Musclog.",
       "oneDevice": "On one device? Download the file. In Musclog, go to <strong>Workouts → Create workout → Build with ChatGPT or Claude</strong>, then choose <strong>Import a plan file</strong>. You don’t need an AI account to import.",
       "preparing": "Preparing your workout…",
       "showing": "Showing QR. Keep both screens open until the preview appears.",

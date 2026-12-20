@@ -149,14 +149,14 @@ export function filterExercises(
 export const countExercises = (draft: WorkoutBuilderDraft) =>
   draft.workouts.reduce((sum, workout) => sum + workout.exercises.length, 0);
 
-export const downloadName = (draftName: string) =>
+export const downloadName = (draftName: string, extension: 'gif' | 'json' = 'json') =>
   `${
     draftName
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'workout'
-  }.musclog.json`;
+  }.musclog.${extension}`;
 
 export const STARTERS = [
   {

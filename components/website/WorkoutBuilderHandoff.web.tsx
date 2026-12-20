@@ -5,9 +5,10 @@ import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas.web';
 import { countExercises, downloadName } from '@/components/website/tools/workoutBuilderModel';
 import { INPUT_BORDER } from '@/components/website/websiteColors';
 import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';
-import { downloadTextFile } from '@/utils/browserDownload';
+import { downloadBlob, downloadTextFile } from '@/utils/browserDownload';
 import { packOpticalContainer } from '@/utils/optical/container';
 import { openOpticalStream } from '@/utils/optical/openStream';
+import { buildOpticalGif } from '@/utils/optical/qrGif';
 import type { QrRaster } from '@/utils/optical/qrRaster';
 import { shareSenderPayload } from '@/utils/share/shareSenderPayload';
 import {
@@ -42,8 +43,20 @@ const buttonBase =
 const buttonClass = `${buttonBase} site-solid border border-border-light bg-bg-card text-text-primary`;
 const primaryClass = `${buttonBase} site-tone-primary bg-accent-bright text-text-on-accent`;
 
+const QR_PRESET = 'tiny';
+
 function sharePayload(draft: WorkoutBuilderDraft) {
   return shareSenderPayload({ envelope: buildWorkoutBuilderEnvelope(draft), photo: 'none' });
+}
+
+async function packDraft(draft: WorkoutBuilderDraft) {
+  const payload = sharePayload(draft);
+  const { container } = await packOpticalContainer(payload.json, {
+    exportVersion: payload.exportVersion,
+    payloadKind: payload.payloadKind,
+  });
+
+  return container;
 }
 
 export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilderDraft }) {
@@ -103,12 +116,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
 
   const start = () =>
     run(async () => {
-      const payload = sharePayload(draft);
-      const { container } = await packOpticalContainer(payload.json, {
-        exportVersion: payload.exportVersion,
-        payloadKind: payload.payloadKind,
-      });
-      const { plan, preset, stream } = openOpticalStream(container, 'tiny');
+      const { plan, preset, stream } = openOpticalStream(await packDraft(draft), QR_PRESET);
       loop.clear();
       loop.setFps(preset.defaultFps);
       loop.install(stream, plan.frames);
@@ -119,6 +127,12 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
     run(() =>
       downloadTextFile(downloadName(draft.name), sharePayload(draft).json, 'application/json')
     );
+
+  const downloadGif = () =>
+    run(async () => {
+      const gif = await buildOpticalGif(await packDraft(draft), QR_PRESET);
+      downloadBlob(downloadName(draft.name, 'gif'), new Blob([gif], { type: 'image/gif' }));
+    });
 
   const exerciseCount = countExercises(draft);
   let failureText: string | null = null;
@@ -202,6 +216,14 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
         >
           {t('websiteToolWorkoutBuilder.handoff.download')}
         </button>
+        <button
+          className={buttonClass}
+          disabled={pending || exerciseCount === 0}
+          onClick={() => void downloadGif()}
+          type="button"
+        >
+          {t('websiteToolWorkoutBuilder.handoff.downloadGif')}
+        </button>
         {liveTransfer ? (
           <button
             className={buttonClass}
@@ -220,6 +242,9 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
           i18nKey="websiteToolWorkoutBuilder.handoff.oneDevice"
           components={{ strong: <strong /> }}
         />
+      </p>
+      <p className="text-sm text-text-secondary">
+        {t('websiteToolWorkoutBuilder.handoff.gifHint')}
       </p>
       <div aria-live="polite" className="text-sm text-text-secondary" role="status">
         {status}

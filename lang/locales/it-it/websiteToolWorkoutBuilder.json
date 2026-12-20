@@ -116,6 +116,8 @@
       "resume": "Riprendi QR",
       "hide": "Nascondi QR",
       "download": "Scarica il file dell’allenamento",
+      "downloadGif": "Scarica GIF del QR",
+      "gifHint": "La GIF riproduce lo stesso codice in movimento, quindi puoi inviarla a qualcuno. Aprila su uno schermo e scansionala con Musclog.",
       "oneDevice": "Hai un solo dispositivo? Scarica il file. In Musclog vai in <strong>Allenamenti → Crea allenamento → Crea con ChatGPT o Claude</strong> e scegli <strong>Importa un file di piano</strong>. Per importare non serve un account IA.",
       "preparing": "Preparazione dell’allenamento…",
       "showing": "Codice QR in mostra. Tieni aperti entrambi gli schermi finché non compare l’anteprima.",
