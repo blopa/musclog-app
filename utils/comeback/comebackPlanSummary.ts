@@ -1,5 +1,5 @@
 import {
-  COMEBACK_RAMP_WEEKS,
+  recommendedComebackWeeks,
   type WorkoutRamp,
   workoutRamp,
 } from '@/utils/comeback/comebackProgram';
@@ -13,10 +13,10 @@ export type PlanWeekRow = {
   percent: number;
 };
 
-export function planWeeks(answers: ComebackAnswers): PlanWeekRow[] {
+export function planWeeks(answers: ComebackAnswers, duration = recommendedComebackWeeks(answers)): PlanWeekRow[] {
   const rows: PlanWeekRow[] = [];
-  for (let week = 1; week <= COMEBACK_RAMP_WEEKS; week++) {
-    const ramp = workoutRamp(answers, week) as WorkoutRamp;
+  for (let week = 1; week <= duration; week++) {
+    const ramp = workoutRamp(answers, week, duration) as WorkoutRamp;
     rows.push({
       week,
       sessions: answers.daysPerWeek ?? null,

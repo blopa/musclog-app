@@ -23,6 +23,9 @@
   },
   "comeback": {
     "rampWeeks": 4,
+    "rampWeeksByBreakLength": { "under1m": 4, "1to3m": 6, "3to6m": 8, "over6m": 10 },
+    "defaultWorkoutDays": 2,
+    "nutritionLoggingDays": 3,
     "maxLoadFactor": 0.95,
     "baseLoadFactor": { "under1m": 0.9, "1to3m": 0.8, "3to6m": 0.7, "over6m": 0.6 },
     "defaultBreakLength": "1to3m",

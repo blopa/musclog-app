@@ -7,6 +7,14 @@ const loadFactor = z.number().min(0.3).max(1);
 const comebackSchema = z
   .strictObject({
     rampWeeks: z.number().int().min(1).max(12),
+    rampWeeksByBreakLength: z.strictObject({
+      under1m: z.number().int().min(4).max(12),
+      '1to3m': z.number().int().min(4).max(12),
+      '3to6m': z.number().int().min(4).max(12),
+      over6m: z.number().int().min(4).max(12),
+    }),
+    defaultWorkoutDays: z.number().int().min(1).max(4),
+    nutritionLoggingDays: z.number().int().min(1).max(7),
     maxLoadFactor: z.number().min(0.5).max(1),
     baseLoadFactor: z.strictObject({
       under1m: loadFactor,

@@ -58,7 +58,22 @@ export type ComebackCheckpoint = {
   feel?: ComebackFeel;
 };
 
+export type ComebackWeekOutcome = {
+  calendarWeek: number;
+  workoutCount: number;
+  workoutTarget: number;
+  foodDays: number;
+  foodTarget: number;
+  feel?: ComebackFeel;
+};
+
+export type AdaptiveComeback = {
+  durationWeeks: number;
+  outcomes: ComebackWeekOutcome[];
+};
+
 export type ComebackState = {
+  adaptive?: AdaptiveComeback;
   status: ComebackStatus;
   track: ComebackTrack;
   startedAt: number | null;
@@ -236,6 +251,63 @@ function parseDismissal(value: unknown): ComebackState['offerDismissal'] {
   return at !== null && lastActivityAt !== null ? { at, lastActivityAt } : null;
 }
 
+function parseAdaptive(value: unknown): AdaptiveComeback | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const raw = value as Record<string, unknown>;
+  const durationWeeks = raw['durationWeeks'];
+  if (
+    typeof durationWeeks !== 'number' ||
+    !Number.isInteger(durationWeeks) ||
+    durationWeeks < 4 ||
+    durationWeeks > 12 ||
+    !Array.isArray(raw['outcomes'])
+  ) {
+    return undefined;
+  }
+
+  const outcomes: ComebackWeekOutcome[] = [];
+  for (const entry of raw['outcomes']) {
+    if (typeof entry !== 'object' || entry === null) {
+      break;
+    }
+
+    const week = entry as Record<string, unknown>;
+    const { calendarWeek, workoutCount, workoutTarget, foodDays, foodTarget } = week;
+    if (
+      calendarWeek !== outcomes.length + 1 ||
+      typeof workoutCount !== 'number' ||
+      !Number.isInteger(workoutCount) ||
+      workoutCount < 0 ||
+      typeof workoutTarget !== 'number' ||
+      !Number.isInteger(workoutTarget) ||
+      workoutTarget < 0 ||
+      workoutTarget > 4 ||
+      typeof foodDays !== 'number' ||
+      !Number.isInteger(foodDays) ||
+      foodDays < 0 ||
+      foodDays > 7 ||
+      typeof foodTarget !== 'number' ||
+      !Number.isInteger(foodTarget) ||
+      foodTarget < 0 ||
+      foodTarget > 7 ||
+      (workoutTarget === 0 && foodTarget === 0)
+    ) {
+      break;
+    }
+
+    const feel = pick(COMEBACK_FEELS, week['feel']);
+    outcomes.push({
+      calendarWeek, workoutCount, workoutTarget, foodDays, foodTarget,
+      ...(feel ? { feel } : {}),
+    });
+  }
+
+  return { durationWeeks, outcomes };
+}
+
 export function parseComebackState(raw: string | null | undefined): ComebackState {
   if (!raw) {
     return { ...DEFAULT_COMEBACK_STATE, answers: {}, checkpoints: [], minimumDays: [] };
@@ -255,8 +327,10 @@ export function parseComebackState(raw: string | null | undefined): ComebackStat
 
   const status = pick(COMEBACK_STATUSES, parsed['status']) ?? 'none';
   const shift = finiteOrNull(parsed['weekShift']);
+  const adaptive = parseAdaptive(parsed['adaptive']);
 
   return {
+    ...(adaptive ? { adaptive } : {}),
     status,
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),
