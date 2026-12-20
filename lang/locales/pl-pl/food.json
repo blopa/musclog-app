@@ -649,6 +649,13 @@
       "refreshFailed": "Odświeżenie nie powiodło się"
     },
     "mealGroup": {
+      "batchAdjust": "Zmień zapisaną porcję",
+      "batchAdjustHelp": "Zmiana liczby porcji aktualizuje również ilość pozostałą z przygotowanej partii.",
+      "batchAdjustError": "Nie udało się zmienić porcji. Sprawdź, ile zostało w partii.",
+      "batchDetach": "Odłącz od przygotowanej partii",
+      "batchDetachHelp": "Posiłek zostanie w dzienniku. Jeśli porcja pochodziła z partii, wróci do niej. Potem można edytować poszczególne produkty.",
+      "batchDetachError": "Nie udało się odłączyć porcji.",
+      "batchServings": "Zjedzone porcje",
       "badge": "Posiłek",
       "mealOptions": "Opcje posiłku",
       "deleteGroupDesc": "Usuń wszystkie pozycje z tego posiłku",
@@ -802,6 +809,41 @@
         "logError": "Nie udało się zapisać produktu. Spróbuj ponownie."
       },
       "linkError": "Nie udało się odczytać linku od asystenta. {{reason}} Zamiast tego wklej blok JSON z czatu."
+    },
+    "externalMealPlan": {
+      "title": "Ułóż plan posiłków z ChatGPT lub Claude",
+      "intro": "Poproś zewnętrznego asystenta o przepisy i plan. Musclog sprawdzi dostępne dane i nic nie zapisze bez potwierdzenia.",
+      "steps": {
+        "one": "Otwórz ChatGPT lub Claude i wklej skopiowane instrukcje.",
+        "two": "Odpowiedz na pytania o cele, ulubione potrawy, gotowanie i harmonogram. Poproś o eksport dla Musclog, gdy szkic będzie gotowy.",
+        "three": "Naciśnij Otwórz w Musclog, zaimportuj plik JSON lub wklej jego treść tutaj."
+      },
+      "backSection": "Krok 2: przenieś plan posiłków do aplikacji",
+      "importFile": "Importuj plik planu posiłków",
+      "noFile": "Nie ma linku? Wybierz plik JSON lub wklej tutaj plan.",
+      "tooLarge": "Plik planu posiłków jest za duży.",
+      "linkError": "Nie można odczytać linku do planu. {{reason}} Wklej zamiast tego JSON z rozmowy.",
+      "invalid": "To nie jest prawidłowy plan posiłków Musclog. Poproś asystenta o ponowny eksport.",
+      "couldNotCheck": "Nie udało się przygotować planu do sprawdzenia. Spróbuj ponownie.",
+      "checking": "Sprawdzanie składników w bazach żywności…",
+      "review": "Sprawdź składniki i wybierz pierwszy dzień. Zapis doda przepisy i zaplanowane posiłki, nie wpisy w dzienniku.",
+      "startDate": "Data rozpoczęcia",
+      "plannedMeals": "Zaplanowane posiłki",
+      "slot": "{{date}} · {{meal}} · Porcje: {{amount}}",
+      "ingredients": "Przepisy i źródła danych o składnikach",
+      "ingredientQuantity": "{{name}} · {{grams}} g",
+      "perServing": "Na porcję: {{energy}} · Białko {{protein}} g · Węglowodany {{carbs}} g · Tłuszcz {{fat}} g · Błonnik {{fiber}} g",
+      "verified": "Dane żywieniowe z {{source}}",
+      "providedFallback": "Niezweryfikowane dane z importowanego planu",
+      "aiEstimate": "Szacunkowe wartości od AI",
+      "catalogueName": "Dopasowanie w katalogu: {{name}}",
+      "fallbackWarning": "Niektóre wartości są szacunkowe lub niezweryfikowane. Sprawdź składniki przed zapisaniem.",
+      "pasteTitle": "Wklej plan posiłków",
+      "pasteHint": "Wklej JSON lub link Otwórz w Musclog podany przez asystenta.",
+      "tryAnother": "Użyj innego planu",
+      "save": "Zapisz plan posiłków",
+      "saveError": "Nie udało się zapisać planu. Niczego nie dodano. Spróbuj ponownie.",
+      "saved": "Zapisano plan posiłków. Niczego nie oznaczono jako zjedzone."
     },
     "mealPhotos": {
       "title": "Twój posiłek",

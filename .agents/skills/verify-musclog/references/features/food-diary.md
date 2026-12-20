@@ -73,7 +73,7 @@ tests:
 testIds: [food-selection-bar, food-selection-actions, diary-set-goals, diary-finish-setup]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
-related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera]
+related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera, meal-prep]
 runtime: [web]
 ---
 
@@ -93,6 +93,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## Sub-features
 
+- `planned-food`: planned meals are separate from consumed totals. [Meal Prep](meal-prep.md) explains the planner, stock and linked diary entries.
 - `no-goal`: with no calculable target and no saved goal, the summary card (`DailyIntakeCard`) shows only what was eaten, with "Set goals" (`diary-set-goals`), or "Finish setup" (`diary-finish-setup`) for someone who skipped onboarding. No target or progress bar is invented. Once that person has logged a food, a setup card takes the place of the button (see [onboarding](onboarding.md)).
 - `by-meal`: the default grouping. Cards sit under each meal type; a meal logged as one group shows as one card.
 - `by-time`: `food_diary_grouping = time`. Hourly sections from each entry's own time; entries with no usable time go to a trailing "No time" section. Adding from this view pre-fills the category from the hour.

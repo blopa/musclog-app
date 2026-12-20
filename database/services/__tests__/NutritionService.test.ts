@@ -16,6 +16,8 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import { widgetEvents } from '@/utils/widgetEvents';
+import { validateMealPrepDiaryRestore } from '@/services/mealPrepLedger';
+import { isMealPrepGroupId, mealPrepGroupId } from '@/utils/mealPrepGroupId';
 
 const mockExportLog = jest.fn();
 const mockExportLogs = jest.fn();
@@ -43,6 +45,12 @@ jest.mock('@/database/database-instance', () => ({
     batch: jest.fn(async () => undefined),
   },
 }));
+
+jest.mock(
+  '@/services/mealPrepLedger',
+  () => ({ validateMealPrepDiaryRestore: jest.fn().mockResolvedValue(undefined) }),
+  { virtual: true }
+);
 
 jest.mock('@/utils/widgetEvents', () => ({
   widgetEvents: { emitNutritionWidgetUpdate: jest.fn() },
@@ -1213,5 +1221,72 @@ describe('NutritionService enteredUnit/enteredAmount sync and streak cache inval
     capturePreparedUpdate(batchLog);
     await NutritionService.deleteNutritionLogsBatch([batchLog]);
     expect(AsyncStorage.removeItem).toHaveBeenCalledWith(MACRO_STREAK_STATE);
+  });
+});
+
+describe('Meal Prep diary linkage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(validateMealPrepDiaryRestore).mockResolvedValue(undefined);
+  });
+
+  function linkedLogs() {
+    const groupId = mealPrepGroupId('portion-test');
+    return [mockLog({ id: 'prep-a', groupId }), mockLog({ id: 'prep-b', groupId })];
+  }
+
+  it('creates a new ordinary group for a copy without changing the source batch link', async () => {
+    const logs = linkedLogs();
+    const { created } = captureCreatedRecords();
+    await NutritionService.transferNutritionLogs(logs, 'copy', new Date(2026, 11, 25), 'lunch');
+    expect(created).toHaveLength(2);
+    expect(created[0].groupId).toBe(created[1].groupId);
+    expect(typeof created[0].groupId).toBe('string');
+    expect(isMealPrepGroupId(created[0].groupId as string)).toBe(false);
+    expect(logs.every((log) => isMealPrepGroupId(log.groupId))).toBe(true);
+  });
+
+  it('rejects a partial delete or move but permits deleting the whole group', async () => {
+    const logs = linkedLogs();
+    logs.forEach(capturePreparedUpdate);
+    const query = jest.fn(() => ({ fetch: jest.fn().mockResolvedValue(logs) }));
+    mockDatabase.get.mockReturnValue({ query } as any);
+    await expect(NutritionService.deleteNutritionLogsBatch([logs[0]])).rejects.toThrow(
+      'whole batch-linked'
+    );
+    await expect(
+      NutritionService.transferNutritionLogs([logs[0]], 'move', new Date(2026, 11, 25), 'lunch')
+    ).rejects.toThrow('whole batch-linked');
+    expect(mockDatabase.batch).not.toHaveBeenCalled();
+    await NutritionService.deleteNutritionLogsBatch(logs);
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect(mockRemoveLogs).toHaveBeenCalledWith(logs, expect.any(String));
+  });
+
+  it('rejects linked restore when the ledger would overdraw the batch', async () => {
+    const logs = linkedLogs();
+    jest
+      .mocked(validateMealPrepDiaryRestore)
+      .mockRejectedValueOnce(new Error('Batch stock already used'));
+    await expect(NutritionService.restoreNutritionLogsBatch(logs)).rejects.toThrow(
+      'Batch stock already used'
+    );
+    expect(validateMealPrepDiaryRestore).toHaveBeenCalledWith(logs);
+    expect(mockDatabase.batch).not.toHaveBeenCalled();
+  });
+
+  it('rejects generic split, scaling and ungrouping without touching inventory-linked rows', async () => {
+    const logs = linkedLogs();
+    await expect(
+      NutritionService.splitNutritionLogsToDate(logs, new Date(2026, 11, 25), 'lunch', 50)
+    ).rejects.toThrow('Meal Prep');
+    await expect(
+      scaleMealNutritionLogsToTotalGrams(
+        logs.map((log) => ({ log, gramWeight: 100 })),
+        300
+      )
+    ).rejects.toThrow('Meal Prep');
+    await expect(NutritionService.ungroupNutritionLogs(logs)).rejects.toThrow('Meal Prep');
+    expect(mockDatabase.batch).not.toHaveBeenCalled();
   });
 });

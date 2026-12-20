@@ -13,6 +13,7 @@ type PasteJsonSheetProps = {
   onClose: () => void;
   onSubmit: (text: string) => void;
   error?: string | null;
+  busy?: boolean;
   title?: string;
   subtitle?: string;
   placeholder?: string;
@@ -23,6 +24,7 @@ export function PasteJsonSheet({
   onClose,
   onSubmit,
   error,
+  busy = false,
   title,
   subtitle,
   placeholder,
@@ -43,13 +45,15 @@ export function PasteJsonSheet({
             label={t('aiOnboarding.external.paste.import')}
             variant="accent"
             width="full"
-            disabled={!text.trim()}
+            disabled={!text.trim() || busy}
+            loading={busy}
             onPress={() => onSubmit(text)}
           />
           <Button
             label={t('aiOnboarding.external.paste.fromClipboard')}
             variant="outline"
             width="full"
+            disabled={busy}
             onPress={async () => setText(await Clipboard.getStringAsync())}
           />
         </View>
@@ -60,6 +64,7 @@ export function PasteJsonSheet({
           label=""
           value={text}
           onChangeText={setText}
+          editable={!busy}
           placeholder={placeholder ?? t('aiOnboarding.external.paste.placeholder')}
           multiline
           numberOfLines={8}

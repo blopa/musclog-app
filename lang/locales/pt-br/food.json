@@ -649,6 +649,13 @@
       "refreshFailed": "Falha ao Atualizar"
     },
     "mealGroup": {
+      "batchAdjust": "Ajustar porção registrada",
+      "batchAdjustHelp": "Alterar o número de porções também atualiza o que sobrou do preparo.",
+      "batchAdjustError": "Não foi possível ajustar a porção. Confira quanto ainda resta no preparo.",
+      "batchDetach": "Desvincular do preparo",
+      "batchDetachHelp": "Mantenha esta refeição no diário. Se ela veio de um preparo, a porção volta para ele. Depois, você pode editar cada alimento.",
+      "batchDetachError": "Não foi possível desvincular esta porção.",
+      "batchServings": "Porções consumidas",
       "badge": "Refeição",
       "mealOptions": "Opções da Refeição",
       "deleteGroupDesc": "Remover todos os itens desta refeição",
@@ -802,6 +809,41 @@
         "logError": "Não foi possível registrar o alimento. Tente de novo."
       },
       "linkError": "Não foi possível ler o link do seu assistente. {{reason}} Cole o bloco JSON do chat no lugar."
+    },
+    "externalMealPlan": {
+      "title": "Crie um plano de refeições com o ChatGPT ou Claude",
+      "intro": "Use um assistente externo para criar receitas e um plano. O Musclog confere os dados disponíveis e não salva nada até você confirmar.",
+      "steps": {
+        "one": "Abra o ChatGPT ou Claude e cole as instruções copiadas.",
+        "two": "Responda às perguntas sobre objetivos, alimentos favoritos, preparo e rotina. Peça o plano no formato do Musclog quando o rascunho estiver pronto.",
+        "three": "Toque no link Abrir no Musclog, importe o arquivo JSON ou cole o conteúdo aqui."
+      },
+      "backSection": "Etapa 2: traga seu plano de refeições de volta",
+      "importFile": "Importar arquivo de plano de refeições",
+      "noFile": "Sem link? Selecione o arquivo JSON ou cole o plano aqui.",
+      "tooLarge": "O arquivo do plano é grande demais.",
+      "linkError": "Não foi possível ler o link do plano. {{reason}} Cole o JSON que veio do chat.",
+      "invalid": "Esse não é um plano de refeições válido do Musclog. Peça ao assistente para exportá-lo novamente.",
+      "couldNotCheck": "Não foi possível preparar o plano para revisão. Tente novamente.",
+      "checking": "Conferindo ingredientes nas bases de alimentos…",
+      "review": "Confira os ingredientes e escolha o primeiro dia. Serão salvas receitas e refeições planejadas, não registros no diário.",
+      "startDate": "Data de início",
+      "plannedMeals": "Refeições planejadas",
+      "slot": "{{date}} · {{meal}} · Porções: {{amount}}",
+      "ingredients": "Receitas e fontes dos ingredientes",
+      "ingredientQuantity": "{{name}} · {{grams}} g",
+      "perServing": "Por porção: {{energy}} · Proteína {{protein}} g · Carboidratos {{carbs}} g · Gordura {{fat}} g · Fibra {{fiber}} g",
+      "verified": "Dados nutricionais de {{source}}",
+      "providedFallback": "Dados não verificados do plano importado",
+      "aiEstimate": "Estimativa nutricional de IA",
+      "catalogueName": "Correspondência no catálogo: {{name}}",
+      "fallbackWarning": "Alguns valores nutricionais foram estimados ou não puderam ser verificados. Confira esses ingredientes antes de salvar.",
+      "pasteTitle": "Colar um plano de refeições",
+      "pasteHint": "Cole o JSON ou o link Abrir no Musclog enviado pelo assistente.",
+      "tryAnother": "Usar outro plano",
+      "save": "Salvar plano de refeições",
+      "saveError": "Não foi possível salvar o plano. Nada foi adicionado. Tente novamente.",
+      "saved": "Plano de refeições salvo. Nada foi registrado como consumido."
     },
     "mealPhotos": {
       "title": "Sua refeição",

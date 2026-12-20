@@ -215,3 +215,16 @@ describe('AddFoodModal meal destination', () => {
     }
   });
 });
+
+it('only offers batches when the Food screen supplies an active batch handler', () => {
+  const close = jest.fn();
+  const open = jest.fn();
+  const { rerender } = render(<AddFoodModal visible onClose={close} preselectedMealType="lunch" />);
+  expect(screen.queryByText('meals.prep.logFromBatch')).toBeNull();
+  rerender(
+    <AddFoodModal visible onClose={close} preselectedMealType="lunch" onTrackFromPrepPress={open} />
+  );
+  fireEvent.click(screen.getByText('meals.prep.logFromBatch'));
+  expect(open).toHaveBeenCalledWith('lunch');
+  expect(close).toHaveBeenCalledTimes(1);
+});

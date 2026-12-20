@@ -1,0 +1,56 @@
+{
+  "schema": "musclog-meal-plan",
+  "version": 1,
+  "name": "Two banana and hazelnut snacks",
+  "notes": "A small snack plan; leave other meals flexible. Banana nutrition is an estimate.",
+  "recipes": [
+    {
+      "id": "banana-hazelnut",
+      "name": "Banana with hazelnut spread",
+      "servings": 2,
+      "instructions": "Slice the bananas and divide the spread across two portions.",
+      "ingredients": [
+        {
+          "name": "Bananas, raw",
+          "grams": 240,
+          "source": "ai",
+          "externalId": null,
+          "nutritionPer100g": {
+            "calories": 89,
+            "protein": 1.1,
+            "carbs": 22.8,
+            "fat": 0.3,
+            "fiber": 2.6
+          }
+        },
+        {
+          "name": "Nutella hazelnut spread",
+          "grams": 20,
+          "source": "off",
+          "externalId": "3017620422003",
+          "nutritionPer100g": {
+            "calories": 539,
+            "protein": 6.3,
+            "carbs": 57.5,
+            "fat": 30.9,
+            "fiber": 0
+          }
+        }
+      ]
+    }
+  ],
+  "meals": [
+    {
+      "day": 1,
+      "mealType": "snack",
+      "recipeId": "banana-hazelnut",
+      "servings": 1
+    },
+    {
+      "day": 3,
+      "mealType": "snack",
+      "recipeId": "banana-hazelnut",
+      "servings": 1
+    }
+  ]
+}

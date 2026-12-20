@@ -575,6 +575,7 @@
     "open": {
       "title": "Otwórz w Musclog",
       "descriptionWorkout": "Twój plan treningowy jest gotowy. Otwórz go w Musclog, aby go przejrzeć, zanim cokolwiek zostanie zapisane.",
+      "descriptionMealPlan": "Twój plan posiłków jest gotowy. Otwórz go w Musclog, aby sprawdzić przed zapisaniem.",
       "descriptionFood": "Twój dziennik posiłków jest gotowy. Otwórz go w Musclog, aby go przejrzeć, zanim cokolwiek zostanie zapisane.",
       "descriptionShare": "Ktoś udostępnił ci posiłek lub produkt. Otwórz go w Musclog, aby zobaczyć, zanim cokolwiek zostanie zapisane.",
       "descriptionEmpty": "Ten link nie zawiera danych do importu. Wróć do czatu i kliknij link ponownie.",

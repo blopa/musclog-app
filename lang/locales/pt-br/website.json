@@ -575,6 +575,7 @@
     "open": {
       "title": "Abrir no Musclog",
       "descriptionWorkout": "Seu plano de treino está pronto. Abra no Musclog para revisar antes de salvar qualquer coisa.",
+      "descriptionMealPlan": "Seu plano de refeições está pronto. Abra-o no Musclog para revisar antes de salvar.",
       "descriptionFood": "Seu registro de alimentação está pronto. Abra no Musclog para revisar antes de salvar qualquer coisa.",
       "descriptionShare": "Uma refeição ou um alimento foi compartilhado com você. Abra no Musclog para ver antes que qualquer coisa seja salva.",
       "descriptionEmpty": "Este link não tem dados para importar. Volte ao chat e toque no link novamente.",

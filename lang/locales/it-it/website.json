@@ -575,6 +575,7 @@
     "open": {
       "title": "Apri in Musclog",
       "descriptionWorkout": "Il tuo piano di allenamento è pronto. Aprilo in Musclog per controllarlo prima che venga salvato qualcosa.",
+      "descriptionMealPlan": "Il piano pasti è pronto. Aprilo in Musclog per rivederlo prima di salvare.",
       "descriptionFood": "Il tuo registro alimentare è pronto. Aprilo in Musclog per controllarlo prima che venga salvato qualcosa.",
       "descriptionShare": "Ti è stato condiviso un pasto o un alimento. Aprilo in Musclog per vederlo prima che venga salvato qualcosa.",
       "descriptionEmpty": "Questo link non contiene dati da importare. Torna alla chat e tocca di nuovo il link.",

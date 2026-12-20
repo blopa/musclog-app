@@ -1,4 +1,5 @@
 import {
+  Box,
   Clock,
   Edit,
   type LucideIcon,
@@ -50,6 +51,7 @@ type AddFoodModalProps = {
   lockMealType?: boolean;
   hasSavedMeals?: boolean;
   onTrackFromSavedPress?: (mealType: MealType) => void;
+  onTrackFromPrepPress?: (mealType: MealType) => void;
 };
 
 export function AddFoodModal({
@@ -67,6 +69,7 @@ export function AddFoodModal({
   lockMealType = false,
   hasSavedMeals = false,
   onTrackFromSavedPress,
+  onTrackFromPrepPress,
   favorites,
 }: AddFoodModalProps) {
   const theme = useTheme();
@@ -137,6 +140,13 @@ export function AddFoodModal({
       titleKey: 'food.addFoodModal.quickTrackMeal',
       descriptionKey: 'food.addFoodModal.quickTrackMealDescription',
       onPress: onQuickTrackMealPress,
+    },
+    {
+      key: 'batch',
+      icon: Box,
+      titleKey: 'meals.prep.logFromBatch',
+      descriptionKey: 'meals.prep.logFromBatchDesc',
+      onPress: onTrackFromPrepPress,
     },
     {
       key: 'saved',

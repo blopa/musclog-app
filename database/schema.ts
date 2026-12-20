@@ -2,6 +2,7 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 
+import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
 import { weeklyReviewSchemaTables } from './weeklyReviewSchema';
 
@@ -9,6 +10,7 @@ export const schema = appSchema({
   version: CURRENT_DATABASE_VERSION,
   tables: [
     tableSchema(nutritionHealthOwnershipTable),
+    tableSchema(mealPrepTable),
     ...weeklyReviewSchemaTables.map(tableSchema),
     tableSchema({
       name: 'exercises',

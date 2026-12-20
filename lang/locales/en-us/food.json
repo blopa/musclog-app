@@ -649,6 +649,13 @@
       "refreshFailed": "Refresh failed"
     },
     "mealGroup": {
+      "batchAdjust": "Adjust logged portion",
+      "batchAdjustHelp": "Changing the serving amount also updates what is left in the batch.",
+      "batchAdjustError": "Could not adjust the portion. Check how much is left in Meal Prep.",
+      "batchDetach": "Unlink from Meal Prep",
+      "batchDetachHelp": "Keep this meal in the diary. If it came from a batch, return this portion to the batch. You can then edit the individual foods.",
+      "batchDetachError": "Could not unlink this portion.",
+      "batchServings": "Servings eaten",
       "badge": "Meal",
       "mealOptions": "Meal options",
       "deleteGroupDesc": "Remove all items in this meal",
@@ -802,6 +809,41 @@
         "logError": "Couldn't log the food. Try again."
       },
       "linkError": "The link from your assistant couldn't be read. {{reason}} Paste the JSON block from the chat instead."
+    },
+    "externalMealPlan": {
+      "title": "Build a meal plan with ChatGPT or Claude",
+      "intro": "Use an external assistant to draft recipes and a plan. Musclog checks food data where available and saves nothing until you confirm.",
+      "steps": {
+        "one": "Open ChatGPT or Claude and paste the copied instructions.",
+        "two": "Answer its questions about your goals, favorite foods, cooking and schedule. Ask for the Musclog meal plan when the draft looks right.",
+        "three": "Tap the Open in Musclog link, or import the JSON file or paste its contents here."
+      },
+      "backSection": "Step 2: bring your meal plan back",
+      "importFile": "Import a meal plan file",
+      "noFile": "No link? Pick the JSON file or paste the plan here.",
+      "tooLarge": "This meal plan file is too large.",
+      "linkError": "The meal plan link could not be read. {{reason}} Paste the JSON from the chat instead.",
+      "invalid": "That is not a valid Musclog meal plan. Ask the assistant to export it again.",
+      "couldNotCheck": "Couldn't prepare the meal plan for review. Try again.",
+      "checking": "Checking ingredients against their food databases…",
+      "review": "Review the ingredients and choose the first day. Saving adds recipes and planned meals, not food diary entries.",
+      "startDate": "Start date",
+      "plannedMeals": "Planned meals",
+      "slot": "{{date}} · {{meal}} · Servings: {{amount}}",
+      "ingredients": "Recipes and ingredient sources",
+      "ingredientQuantity": "{{name}} · {{grams}} g",
+      "perServing": "Per serving: {{energy}} · Protein {{protein}} g · Carbs {{carbs}} g · Fat {{fat}} g · Fiber {{fiber}} g",
+      "verified": "Nutrition from {{source}}",
+      "providedFallback": "Unverified nutrition from the imported plan",
+      "aiEstimate": "AI nutrition estimate",
+      "catalogueName": "Catalogue match: {{name}}",
+      "fallbackWarning": "Some ingredient nutrition could not be verified or was estimated. Check those ingredients before saving.",
+      "pasteTitle": "Paste a meal plan",
+      "pasteHint": "Paste the JSON or the Open in Musclog link the assistant gave you.",
+      "tryAnother": "Use a different plan",
+      "save": "Save meal plan",
+      "saveError": "Couldn't save the meal plan. Nothing was added. Try again.",
+      "saved": "Meal plan saved. Nothing was logged as eaten."
     },
     "mealPhotos": {
       "title": "Your meal",

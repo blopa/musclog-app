@@ -3,6 +3,8 @@ import {
   ArchiveRestore,
   Bookmark,
   BookmarkMinus,
+  Box,
+  CookingPot,
   Pencil,
   QrCode,
   Search,
@@ -23,6 +25,7 @@ import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachment
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -63,6 +66,7 @@ import DynamicMealCreatorModal from './DynamicMealCreatorModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { GeneratedMealModal } from './GeneratedMealModal';
+import { MealPrepModal, type PrepEntry } from './MealPrepModal';
 import { OpticalReceiveModal } from './OpticalReceiveModal';
 import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
@@ -70,6 +74,7 @@ type MyMealsModalProps = {
   visible: boolean;
   onClose: () => void;
   initialMealType?: MealType;
+  onPrepDiaryChanged?: () => void;
 };
 
 const EMPTY_MEALS: never[] = [];
@@ -77,7 +82,12 @@ function MealSeparator() {
   return <View className="h-3" />;
 }
 
-export default function MyMealsModal({ visible, onClose, initialMealType }: MyMealsModalProps) {
+export default function MyMealsModal({
+  visible,
+  onClose,
+  initialMealType,
+  onPrepDiaryChanged,
+}: MyMealsModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const { closeAfterNested } = nested;
   const { t } = useTranslation();
@@ -114,6 +124,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const [isDeleting, setIsDeleting] = useState(false);
   const [sendMealId, setSendMealId] = useSubModalState<string | null>(visible, null);
   const [importVisible, setImportVisible] = useSubModalVisibility(visible);
+  const [prepEntry, setPrepEntry] = useSubModalState<{ entry?: PrepEntry } | null>(visible, null);
   const hasCamera = useHasCamera();
 
   const { meals, isLoading, hasMore, loadMore, refresh } = useMeals({
@@ -486,6 +497,11 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     >
       <View className="flex-1">
         <View className="px-4 pb-4 pt-6">
+          <TextButton
+            icon={Box}
+            label={t('meals.prep.title', { defaultValue: 'Meal Prep' })}
+            onPress={() => setPrepEntry({})}
+          />
           <TextInput
             label=""
             value={searchQuery}
@@ -693,6 +709,35 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   ? []
                   : [
                       {
+                        icon: Box,
+                        iconColor: theme.colors.text.primary,
+                        title: t('meals.prep.trackBatch', { defaultValue: 'Track a batch' }),
+                        description: t('meals.prep.trackBatchDesc', {
+                          defaultValue: 'Record several portions you already cooked.',
+                        }),
+                        onPress: () => {
+                          const recipe = mealsMap.get(menuMealId);
+                          if (!recipe) return;
+                          setMenuMealId(null);
+                          setPrepEntry({ entry: { kind: 'batch', recipe } });
+                        },
+                      },
+                      {
+                        icon: CookingPot,
+                        iconColor: theme.colors.text.primary,
+                        title: t('meals.prep.planCook', { defaultValue: 'Plan to cook' }),
+                        description: t('meals.prep.planCookDesc', {
+                          defaultValue:
+                            'Schedule a cook and add its ingredients to your shopping list.',
+                        }),
+                        onPress: () => {
+                          const recipe = mealsMap.get(menuMealId);
+                          if (!recipe) return;
+                          setMenuMealId(null);
+                          setPrepEntry({ entry: { kind: 'cook', recipe } });
+                        },
+                      },
+                      {
                         icon: isMenuMealFavorite ? BookmarkMinus : Bookmark,
                         iconColor: theme.colors.text.primary,
                         title: t(
@@ -755,6 +800,18 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setImportVisible(false)}
               onShareImported={() => void refresh()}
               visible={importVisible}
+            />
+          ) : null}
+          {prepEntry ? (
+            <MealPrepModal
+              onClose={() => {
+                setPrepEntry(null);
+                void refresh();
+              }}
+              initialEntry={prepEntry.entry}
+              initialTab={prepEntry.entry?.kind === 'cook' ? 'cooks' : undefined}
+              initialMealType={initialMealType}
+              onDiaryChanged={onPrepDiaryChanged}
             />
           ) : null}
           {logMealModalVisible && selectedMealForLogging ? (

@@ -85,7 +85,7 @@ tests:
   - utils/__tests__/mealReviewDishes.test.ts
 settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
 tables: [nutrition_logs, foods, food_aliases, meals]
-related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]
+related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer, meal-prep]
 runtime: [web]
 ---
 
@@ -106,6 +106,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## Sub-features
 
+- `batch-portion`: log what you ate from a prepared batch; the grouped entry tracks stock through [Meal Prep](meal-prep.md).
 - `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty. The common foods are the five most logged for the chosen meal type (all meals when that type has none), counted over the 90 days ending at the newest matching log (`frequentFoods.lookbackDays` in `data/rules/nutrition.json`), so a long break does not empty the list.
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).

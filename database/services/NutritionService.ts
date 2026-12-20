@@ -1,5 +1,6 @@
 import { Q, type Query } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
+import { randomUUID } from 'expo-crypto';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { commitPrepared } from '@/database/commitPrepared';
@@ -23,7 +24,12 @@ import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
+import {
+  assertOrdinaryDiaryRows,
+  assertWholeMealPrepDiaryGroups,
+} from '@/database/services/mealPrepDiaryGroups';
 import i18n from '@/lang/lang';
+import { validateMealPrepDiaryRestore } from '@/services/mealPrepLedger';
 import {
   exportLogsToHealthPlatform,
   removeLogsFromHealthPlatform,
@@ -48,6 +54,7 @@ import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
+import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { planPortionIncrease } from '@/utils/portionIncrease';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -113,7 +120,7 @@ function hasScalableEnteredVolume(log: NutritionLog): log is NutritionLog & {
   );
 }
 
-function publishNutritionChanges(
+export function publishNutritionChanges(
   label: string,
   {
     updated = [],
@@ -141,6 +148,7 @@ export async function scaleMealNutritionLogsToTotalGrams(
   entries: { log: NutritionLog; gramWeight: number }[],
   newTotalGrams: number
 ): Promise<void> {
+  assertOrdinaryDiaryRows(entries.map(({ log }) => log));
   const totalGrams = entries.reduce((sum, e) => sum + e.gramWeight, 0);
   if (totalGrams <= 0) {
     throw new Error('Meal has no weight');
@@ -798,6 +806,24 @@ export class NutritionService {
         throw new Error('Cannot update deleted nutrition log');
       }
 
+      if (isMealPrepGroupId(log.groupId)) {
+        if (
+          updates.amount !== undefined ||
+          updates.portionId !== undefined ||
+          updates.volume !== undefined ||
+          foodEdits
+        ) {
+          assertOrdinaryDiaryRows([log]);
+        }
+        if (
+          updates.date !== undefined ||
+          updates.timezone !== undefined ||
+          updates.mealType !== undefined
+        ) {
+          await assertWholeMealPrepDiaryGroups([log]);
+        }
+      }
+
       const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
       const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
       const volume = updates.volume ? sanitizeVolumeEntry(updates.volume) : null;
@@ -877,6 +903,7 @@ export class NutritionService {
         throw new Error('Cannot update deleted nutrition log');
       }
 
+      assertOrdinaryDiaryRows([log]);
       const columns = planPortionIncrease(log, await log.getGramWeight(), added);
       const now = Date.now();
 
@@ -925,6 +952,10 @@ export class NutritionService {
   static async deleteNutritionLog(id: string): Promise<void> {
     return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
+      if (isMealPrepGroupId(log.groupId)) {
+        await this.deleteNutritionLogsBatch([log]);
+        return;
+      }
       // markAsDeleted is a @writer method, so it already manages its own write transaction
       await log.markAsDeleted();
       publishNutritionChanges('NutritionService.deleteNutritionLog', { deleted: [log] });
@@ -947,6 +978,7 @@ export class NutritionService {
     }[],
     toDelete: NutritionLog[]
   ): Promise<void> {
+    assertOrdinaryDiaryRows([...toUpdate.map(({ log }) => log), ...toDelete]);
     const now = Date.now();
     await database.write(async () => {
       await database.batch(
@@ -980,6 +1012,7 @@ export class NutritionService {
   static async deleteNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
+      await assertWholeMealPrepDiaryGroups(logs);
       await database.batch(...logs.map((log) => prepareSoftDelete(log, now)));
     });
 
@@ -989,6 +1022,9 @@ export class NutritionService {
   static async restoreNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
+      if (logs.some((log) => isMealPrepGroupId(log.groupId))) {
+        await validateMealPrepDiaryRestore(logs);
+      }
       await database.batch(...logs.map((log) => prepareRestoreFromSoftDelete(log, now)));
     });
 
@@ -1018,7 +1054,11 @@ export class NutritionService {
     });
 
     const copies: NutritionLog[] = [];
+    const copiedMealPrepGroups = new Map<string, string>();
     await database.write(async () => {
+      if (mode === 'move') {
+        await assertWholeMealPrepDiaryGroups(logs);
+      }
       const now = Date.now();
       await database.batch(
         ...logs.map((log) => {
@@ -1033,6 +1073,12 @@ export class NutritionService {
             });
           }
 
+          let copyGroup = log.groupId;
+          if (copyGroup && isMealPrepGroupId(copyGroup)) {
+            const ordinaryGroup = copiedMealPrepGroups.get(copyGroup) ?? randomUUID();
+            copiedMealPrepGroups.set(copyGroup, ordinaryGroup);
+            copyGroup = ordinaryGroup;
+          }
           const copy = database.get<NutritionLog>('nutrition_logs').prepareCreate((record) => {
             record.foodId = log.foodId;
             record.date = consumed.timestamp;
@@ -1053,7 +1099,7 @@ export class NutritionService {
             record.loggedEcoscore = log.loggedEcoscore;
             record.loggedNovaGroup = log.loggedNovaGroup;
             record.snapshotBasis = log.snapshotBasis;
-            record.groupId = log.groupId;
+            record.groupId = copyGroup;
             record.loggedMealName = log.loggedMealName;
             record.createdAt = now;
             record.updatedAt = now;
@@ -1124,6 +1170,7 @@ export class NutritionService {
       return;
     }
 
+    assertOrdinaryDiaryRows([...logs, { id: '', groupId: group.groupId }]);
     await database.write(async () => {
       const now = Date.now();
       await database.batch(
@@ -1154,6 +1201,7 @@ export class NutritionService {
       return;
     }
 
+    assertOrdinaryDiaryRows(logs);
     await database.write(async () => {
       const now = Date.now();
       await database.batch(
@@ -1175,6 +1223,7 @@ export class NutritionService {
     targetMealType: MealType,
     splitPercentage: number
   ): Promise<void> {
+    assertOrdinaryDiaryRows(logs);
     const splitRatio = splitPercentage / 100;
     const remainRatio = 1 - splitRatio;
 

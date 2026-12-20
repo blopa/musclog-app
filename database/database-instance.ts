@@ -23,6 +23,7 @@ import Gym from './models/Gym';
 import Meal from './models/Meal';
 import MealFood from './models/MealFood';
 import MealFoodPortion from './models/MealFoodPortion';
+import MealPrepRecord from './models/MealPrepRecord';
 import MealSubrecipe from './models/MealSubrecipe';
 import MenstrualCycle from './models/MenstrualCycle';
 import Muscle from './models/Muscle';
@@ -97,6 +98,7 @@ export const database = new Database({
     Meal,
     MealFood,
     MealFoodPortion,
+    MealPrepRecord,
     Muscle,
     NutritionLog,
     SavedForLaterGroup,

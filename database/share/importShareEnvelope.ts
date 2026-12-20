@@ -13,6 +13,7 @@ import FoodPortion from '@/database/models/FoodPortion';
 import type Muscle from '@/database/models/Muscle';
 import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
+import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
 import { fetchByIds } from '@/database/queryByIds';
 import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
 import {
@@ -373,6 +374,7 @@ async function encryptShareRecords(
 interface ReplaceableRecord extends Model {
   date: number;
   deletedAt?: number;
+  groupId?: string;
   timezone?: string;
   updatedAt: number;
 }
@@ -471,6 +473,10 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
       const replacing = replaceTable
         ? await existingRowsOnSharedDays(replaceTable, records[replaceTable] ?? [])
         : [];
+
+      if (replaceTable === 'nutrition_logs') {
+        await assertWholeMealPrepDiaryGroups(replacing);
+      }
 
       await commitPrepared(database, replacing, () => [
         ...replacing.map((log) => prepareSoftDelete(log, now)),

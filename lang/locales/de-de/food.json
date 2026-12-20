@@ -649,6 +649,13 @@
       "refreshFailed": "Aktualisierung fehlgeschlagen"
     },
     "mealGroup": {
+      "batchAdjust": "Erfasste Portion anpassen",
+      "batchAdjustHelp": "Wenn du die Portionen änderst, wird auch die Restmenge aktualisiert.",
+      "batchAdjustError": "Die Portion konnte nicht angepasst werden. Prüfe, wie viel noch übrig ist.",
+      "batchDetach": "Von der Mahlzeitenvorbereitung trennen",
+      "batchDetachHelp": "Die Mahlzeit bleibt im Tagebuch. Stammt sie von einer vorbereiteten Menge, wird die Portion zurückgebucht. Danach kannst du die Lebensmittel einzeln bearbeiten.",
+      "batchDetachError": "Die Portion konnte nicht getrennt werden.",
+      "batchServings": "Verzehrte Portionen",
       "badge": "Mahlzeit",
       "mealOptions": "Optionen für Mahlzeiten",
       "deleteGroupDesc": "Alle Einträge in dieser Mahlzeit entfernen",
@@ -802,6 +809,41 @@
         "logError": "Das Lebensmittel konnte nicht erfasst werden. Versuche es noch einmal."
       },
       "linkError": "Der Link von deinem Assistenten konnte nicht gelesen werden. {{reason}} Füge stattdessen den JSON-Block aus dem Chat ein."
+    },
+    "externalMealPlan": {
+      "title": "Erstelle einen Essensplan mit ChatGPT oder Claude",
+      "intro": "Lass einen externen Assistenten Rezepte und einen Plan entwerfen. Musclog prüft verfügbare Nährwertdaten und speichert erst nach deiner Bestätigung.",
+      "steps": {
+        "one": "Öffne ChatGPT oder Claude und füge die kopierten Anweisungen ein.",
+        "two": "Beantworte Fragen zu Zielen, Lieblingsgerichten, Kochen und Alltag. Bitte um den Musclog-Essensplan, wenn der Entwurf passt.",
+        "three": "Tippe auf In Musclog öffnen, importiere die JSON-Datei oder füge ihren Inhalt hier ein."
+      },
+      "backSection": "Schritt 2: Hol deinen Essensplan zurück",
+      "importFile": "Essensplandatei importieren",
+      "noFile": "Kein Link? Wähle die JSON-Datei oder füge den Plan hier ein.",
+      "tooLarge": "Die Essensplandatei ist zu groß.",
+      "linkError": "Der Link zum Essensplan konnte nicht gelesen werden. {{reason}} Füge stattdessen den JSON-Text aus dem Chat ein.",
+      "invalid": "Das ist kein gültiger Musclog-Essensplan. Bitte den Assistenten, ihn erneut zu exportieren.",
+      "couldNotCheck": "Der Essensplan konnte nicht zur Prüfung vorbereitet werden. Versuche es erneut.",
+      "checking": "Die Zutaten werden in den Lebensmitteldatenbanken geprüft…",
+      "review": "Prüfe die Zutaten und wähle den ersten Tag. Es werden Rezepte und geplante Mahlzeiten gespeichert, keine Tagebucheinträge.",
+      "startDate": "Startdatum",
+      "plannedMeals": "Geplante Mahlzeiten",
+      "slot": "{{date}} · {{meal}} · Portionen: {{amount}}",
+      "ingredients": "Rezepte und Quellen der Zutaten",
+      "ingredientQuantity": "{{name}} · {{grams}} g",
+      "perServing": "Pro Portion: {{energy}} · Eiweiß {{protein}} g · Kohlenhydrate {{carbs}} g · Fett {{fat}} g · Ballaststoffe {{fiber}} g",
+      "verified": "Nährwerte von {{source}}",
+      "providedFallback": "Ungeprüfte Nährwerte aus dem importierten Plan",
+      "aiEstimate": "KI-Schätzung der Nährwerte",
+      "catalogueName": "Katalogtreffer: {{name}}",
+      "fallbackWarning": "Einige Nährwerte wurden geschätzt oder konnten nicht geprüft werden. Prüfe diese Zutaten vor dem Speichern.",
+      "pasteTitle": "Essensplan einfügen",
+      "pasteHint": "Füge den JSON-Text oder den Link In Musclog öffnen des Assistenten ein.",
+      "tryAnother": "Anderen Plan verwenden",
+      "save": "Essensplan speichern",
+      "saveError": "Der Essensplan konnte nicht gespeichert werden. Es wurde nichts hinzugefügt. Versuche es erneut.",
+      "saved": "Essensplan gespeichert. Es wurde nichts als gegessen erfasst."
     },
     "mealPhotos": {
       "title": "Deine Mahlzeit",
