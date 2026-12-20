@@ -1,4 +1,5 @@
-import { maintenanceWeek } from '@/utils/comeback/comebackMaintenance';
+import { differenceInCalendarDays } from 'date-fns';
+
 import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import {
   type BreakLength,
@@ -144,4 +145,36 @@ export function currentWorkoutRamp(state: ComebackState, today: number): Workout
   const week = comebackWeek(state);
 
   return week === null ? null : workoutRamp(state.answers, week, state.adaptive.durationWeeks);
+}
+
+export function beginMaintenance(state: ComebackState, now: number): ComebackState {
+  return {
+    ...state,
+    status: 'ended',
+    endedAt: now,
+    support: { ...state.support, maintenanceAt: now },
+  };
+}
+
+export function dismissMaintenance(state: ComebackState): ComebackState {
+  return state.support
+    ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
+    : state;
+}
+
+export const maintenanceWeeks = Math.ceil(progressionRules.comeback.maintenanceDays / 7);
+
+export const offersMaintenanceReview = (week: number) =>
+  week <= progressionRules.comeback.maintenanceEarlyReviewWeeks || week === maintenanceWeeks;
+
+export function maintenanceWeek(state: ComebackState, now: number): number | null {
+  const started = state.support.maintenanceAt;
+  if (state.status !== 'ended' || started === undefined || state.support.maintenanceDismissed) {
+    return null;
+  }
+
+  const days = differenceInCalendarDays(now, started);
+  return days >= 0 && days < progressionRules.comeback.maintenanceDays
+    ? Math.floor(days / 7) + 1
+    : null;
 }

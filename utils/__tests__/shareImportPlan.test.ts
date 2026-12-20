@@ -1,5 +1,9 @@
 import { planShareImport } from '@/utils/share/shareImportPlan';
-import { MEAL_SHARE_SPEC, NUTRITION_DAY_SHARE_SPEC } from '@/utils/share/shareKinds';
+import {
+  MEAL_SHARE_SPEC,
+  NUTRITION_DAY_SHARE_SPEC,
+  WORKOUT_SHARE_SPEC,
+} from '@/utils/share/shareKinds';
 
 const records = () => ({
   food_food_portions: [
@@ -220,5 +224,41 @@ describe('planShareImport', () => {
         expect(rowIds).not.toContain(group);
       }
     });
+  });
+
+  it('runs spec.prepareRecords when planning directly and skips it when already prepared', () => {
+    const workoutRecords = () => ({
+      exercise_aliases: [],
+      exercise_muscles: [],
+      exercises: [
+        { id: 'fx-Bench', name: 'Bench', source: 'app' },
+        { catalogue_origin_id: 'fx-Bench', id: 'copy', name: 'Bench copy', source: 'user' },
+      ],
+      muscles: [],
+      schedules: [],
+      workout_template_exercises: [
+        { exercise_id: 'copy', exercise_order: 0, id: 'te-1', template_id: 'w-1' },
+      ],
+      workout_template_sets: [],
+      workout_templates: [{ id: 'w-1', name: 'Push' }],
+    });
+
+    const direct = planShareImport(WORKOUT_SHARE_SPEC, workoutRecords(), {
+      generateId: ids(),
+      nowMs: 1,
+    });
+    expect(direct.creates.filter((item) => item.table === 'exercises')).toHaveLength(1);
+    expect(direct.creates.find((item) => item.table === 'exercises')?.row.catalogue_origin_id).toBe(
+      'fx-Bench'
+    );
+
+    const spy = jest.spyOn(WORKOUT_SHARE_SPEC, 'prepareRecords' as never);
+    planShareImport(WORKOUT_SHARE_SPEC, workoutRecords(), {
+      generateId: ids(),
+      nowMs: 1,
+      prepared: true,
+    });
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

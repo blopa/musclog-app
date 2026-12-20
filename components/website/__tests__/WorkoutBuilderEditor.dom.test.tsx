@@ -1,7 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 
+import { useWorkoutBuilderDraft } from '@/components/website/workoutBuilder/useWorkoutBuilderDraft';
 import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor.web';
+import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff.web';
+import * as browserDownload from '@/utils/browserDownload';
+import * as opticalContainer from '@/utils/optical/container';
+import * as opticalGif from '@/utils/optical/qrGif';
 import type { WorkoutBuilderCatalogueItem } from '@/utils/workoutBuilder/catalogue';
 import {
   createWorkoutBuilderDraft,
@@ -23,6 +28,7 @@ jest.mock('react-i18next', () => {
   };
 
   return {
+    Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
     useTranslation: (_namespace?: string, options?: { keyPrefix?: string }) => ({
       t: (key: string, values?: Record<string, unknown>) =>
         translate(options?.keyPrefix ? `${options.keyPrefix}.${key}` : key, values),
@@ -38,11 +44,24 @@ jest.mock('expo-crypto', () => {
 });
 
 const CATALOGUE: WorkoutBuilderCatalogueItem[] = [
-  { slug: 'Bench_Press', name: 'Bench press', equipment: 'barbell', muscleGroup: 'chest' },
-  { slug: 'Goblet_Squat', name: 'Goblet squat', equipment: 'dumbbell', muscleGroup: 'legs' },
+  {
+    slug: 'Bench_Press',
+    name: 'Bench press',
+    equipment: 'barbell',
+    muscleGroup: 'chest',
+    searchText: 'bench press barbell chest',
+  },
+  {
+    slug: 'Goblet_Squat',
+    name: 'Goblet squat',
+    equipment: 'dumbbell',
+    muscleGroup: 'legs',
+    searchText: 'goblet squat dumbbell legs',
+  },
 ];
 
 beforeEach(() => window.localStorage.clear());
+afterEach(() => jest.restoreAllMocks());
 
 function renderEditor(start = createWorkoutBuilderDraft()) {
   let latest = start;
@@ -126,4 +145,92 @@ it('keeps loads in kilograms while showing them in the shared tools unit', () =>
 
   fireEvent.click(screen.getByRole('button', { name: 'Add set to Bench press' }));
   expect(draft().workouts[0].exercises[0].sets).toHaveLength(4);
+});
+
+it('deep-copies sets when duplicating an exercise in the editor', () => {
+  const draft = renderEditor();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Bench press' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Duplicate Bench press' }));
+
+  const repsInputs = screen.getAllByLabelText('Bench press, set 1: reps');
+  expect(repsInputs).toHaveLength(2);
+  fireEvent.change(repsInputs[1], { target: { value: '15' } });
+
+  expect(draft().workouts[0].exercises[0].sets[0].reps).toBe(10);
+  expect(draft().workouts[0].exercises[1].sets[0].reps).toBe(15);
+});
+
+it('uses effectiveDraftName for downloads and aborts stale GIF work when the draft changes', async () => {
+  const draftA: WorkoutBuilderDraft = {
+    name: '',
+    mode: 'workout',
+    workouts: [
+      {
+        id: 'w-1',
+        name: 'Upper Body A',
+        days: [],
+        exercises: [
+          {
+            id: 'ex-1',
+            name: 'Custom Lift',
+            notes: '',
+            sets: [{ reps: 8 }],
+          },
+        ],
+      },
+    ],
+  };
+  const draftB: WorkoutBuilderDraft = {
+    ...draftA,
+    workouts: [{ ...draftA.workouts[0], name: 'Upper Body B' }],
+  };
+
+  const downloadTextSpy = jest.spyOn(browserDownload, 'downloadTextFile').mockImplementation();
+  const downloadBlobSpy = jest.spyOn(browserDownload, 'downloadBlob').mockImplementation();
+  jest
+    .spyOn(opticalContainer, 'packOpticalContainer')
+    .mockResolvedValue({ container: new Uint8Array([1, 2, 3]) } as never);
+
+  let resolveGif!: (gif: Uint8Array<ArrayBuffer>) => void;
+  let capturedSignal: AbortSignal | undefined;
+  jest.spyOn(opticalGif, 'buildOpticalGif').mockImplementation(
+    (_container, _preset, options) =>
+      new Promise((resolve) => {
+        capturedSignal = options?.signal;
+        resolveGif = resolve;
+      })
+  );
+
+  const { rerender, unmount } = render(<WorkoutBuilderHandoff draft={draftA} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Download workout file' }));
+  await waitFor(() => expect(downloadTextSpy).toHaveBeenCalledTimes(1));
+  expect(downloadTextSpy.mock.calls[0][0]).toBe('upper-body-a.musclog.json');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Download QR GIF' }));
+  await waitFor(() => expect(capturedSignal).toBeDefined());
+  expect(capturedSignal?.aborted).toBe(false);
+
+  rerender(<WorkoutBuilderHandoff draft={draftB} />);
+  expect(capturedSignal?.aborted).toBe(true);
+
+  await act(async () => {
+    resolveGif(new Uint8Array([71, 73, 70]));
+  });
+  expect(downloadBlobSpy).not.toHaveBeenCalled();
+
+  unmount();
+});
+
+it('probes localStorage availability on hydration', () => {
+  jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('QuotaExceededError');
+  });
+
+  function ProbeHarness() {
+    const { ready, storageAvailable } = useWorkoutBuilderDraft();
+    return <span data-testid="probe">{`${String(ready)}:${String(storageAvailable)}`}</span>;
+  }
+
+  render(<ProbeHarness />);
+  expect(screen.getByTestId('probe').textContent).toBe('true:false');
 });

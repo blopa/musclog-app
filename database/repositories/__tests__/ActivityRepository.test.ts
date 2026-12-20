@@ -21,12 +21,15 @@ jest.mock('@/database/repositories/FastedDayRepository', () => ({
   FastedDayRepository: { getAllFastedDayKeys: jest.fn() },
 }));
 
-function mockTables(rows: Record<string, unknown[]>) {
+function mockTables(rows: Record<string, unknown[]>, workoutCount?: number) {
   const queries: Record<string, unknown[]> = {};
   (database.get as jest.Mock).mockImplementation((table: string) => ({
     query: (...clauses: unknown[]) => {
       queries[table] = clauses;
-      return { fetch: async () => rows[table] ?? [] };
+      return {
+        fetch: async () => rows[table] ?? [],
+        fetchCount: async () => workoutCount ?? (rows[table] ?? []).length,
+      };
     },
   }));
 
@@ -97,7 +100,7 @@ describe('ActivityRepository.between', () => {
   const from = new Date(2026, 8, 1).getTime();
   const to = new Date(2026, 8, 10, 9).getTime();
 
-  it('returns the completed workouts of the range', async () => {
+  it('returns the completed workouts of the half-open [from, to) range', async () => {
     const queries = mockTables({ workout_logs: [{ completedAt: from + 1_000 }] });
 
     const { workouts } = await ActivityRepository.between(from, to);
@@ -105,7 +108,11 @@ describe('ActivityRepository.between', () => {
     expect(workouts).toEqual([{ completedAt: from + 1_000 }]);
     expect(queries.workout_logs).toContainEqual({
       field: 'completed_at',
-      condition: { from, to },
+      condition: { gte: from },
+    });
+    expect(queries.workout_logs).toContainEqual({
+      field: 'completed_at',
+      condition: { lt: to },
     });
   });
 
@@ -122,6 +129,22 @@ describe('ActivityRepository.between', () => {
     expect((await ActivityRepository.between(from, to)).foodAt).toEqual([dinner]);
   });
 
+  it('excludes the end day when to is an exact local midnight boundary', async () => {
+    const midnightEnd = new Date(2026, 8, 11).getTime();
+    const inside = new Date(2026, 8, 10, 12).getTime();
+    mockTables({
+      nutrition_logs: [{ date: inside }, { date: new Date(2026, 8, 11, 8).getTime() }],
+    });
+
+    expect((await ActivityRepository.between(from, midnightEnd)).foodAt).toEqual([inside]);
+  });
+
+  it('returns empty activity when to <= from', async () => {
+    mockTables({ workout_logs: [{ completedAt: from }], nutrition_logs: [{ date: from }] });
+
+    expect(await ActivityRepository.between(from, from)).toEqual({ workouts: [], foodAt: [] });
+  });
+
   it('puts food on the day it was recorded, in the timezone it was recorded in', async () => {
     mockTables({
       nutrition_logs: [{ date: Date.UTC(2026, 8, 4, 23, 30), timezone: '+05:00' }],
@@ -131,5 +154,31 @@ describe('ActivityRepository.between', () => {
 
     expect(new Date(at).getDate()).toBe(5);
     expect(new Date(at).getHours()).toBe(4);
+  });
+});
+
+describe('ActivityRepository.countWorkoutsBetween', () => {
+  const from = new Date(2026, 8, 1).getTime();
+  const to = new Date(2026, 8, 10).getTime();
+
+  it('counts completed workouts in [from, to) via fetchCount without hydrating rows', async () => {
+    const queries = mockTables({}, 4);
+
+    expect(await ActivityRepository.countWorkoutsBetween(from, to)).toBe(4);
+    expect(queries.workout_logs).toContainEqual({
+      field: 'completed_at',
+      condition: { gte: from },
+    });
+    expect(queries.workout_logs).toContainEqual({
+      field: 'completed_at',
+      condition: { lt: to },
+    });
+  });
+
+  it('returns 0 without querying when to <= from', async () => {
+    (database.get as jest.Mock).mockClear();
+
+    expect(await ActivityRepository.countWorkoutsBetween(from, from)).toBe(0);
+    expect(database.get).not.toHaveBeenCalled();
   });
 });

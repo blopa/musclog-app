@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ToolPanel } from '@/components/website/tools/ToolFields';
 import {
   addWorkout,
+  cloneExercise,
   duplicateItem,
   moveItem,
   toggleDay,
@@ -68,7 +69,9 @@ export function WorkoutPanel({
           }).slice(0, LIMITS.nameLength)
         : workoutName(draft.workouts.length + 1),
       days: [],
-      exercises: copy ? copy.exercises.map((exercise) => ({ ...exercise, id: randomUUID() })) : [],
+      exercises: copy
+        ? copy.exercises.map((exercise) => cloneExercise(exercise, randomUUID()))
+        : [],
     };
     onSelect(workout.id);
     onDraftChange(addWorkout(draft, workout, workoutName));

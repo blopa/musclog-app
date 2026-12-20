@@ -7,9 +7,11 @@ import {
 
 import {
   addWorkout,
+  cloneExercise,
   displayWeight,
   downloadName,
   duplicateItem,
+  filterExercises,
   moveItem,
   setMode,
   starterDraft,
@@ -27,6 +29,35 @@ describe('workout builder model', () => {
     expect(moveItem(items, 'a', -1).map((item) => item.id)).toEqual(['a', 'b', 'c']);
     expect(duplicateItem(items, 'a', 'd').map((item) => item.id)).toEqual(['a', 'd', 'b', 'c']);
     expect(toggleDay(toggleDay([4], 0), 4)).toEqual([0]);
+  });
+
+  it('deep-copies sets when duplicating or cloning an exercise', () => {
+    const original = {
+      id: 'ex-1',
+      name: 'Bench Press',
+      notes: '',
+      sets: [{ reps: 8, weightKg: 60 }],
+    };
+    const duplicated = duplicateItem([original], 'ex-1', 'ex-2');
+    duplicated[1].sets[0].reps = 12;
+    expect(original.sets[0].reps).toBe(8);
+
+    const cloned = cloneExercise(original, 'ex-3');
+    cloned.sets[0].weightKg = 80;
+    expect(original.sets[0].weightKg).toBe(60);
+  });
+
+  it('filters catalogue exercises using precomputed searchText', () => {
+    const catalogue = getWorkoutBuilderCatalogue();
+    const results = filterExercises(catalogue, {
+      query: 'goblet kettlebell',
+      muscle: 'legs',
+      equipment: 'kettlebell',
+    });
+    expect(results.some((item) => item.slug === 'Goblet_Squat')).toBe(true);
+    expect(filterExercises(catalogue, { query: 'goblet', muscle: 'chest', equipment: '' })).toEqual(
+      []
+    );
   });
 
   it('converts typed loads at the display edge only', () => {

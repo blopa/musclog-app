@@ -139,6 +139,8 @@ describe('sharing recipes with nested recipes and volume amounts', () => {
       code = (error as MusclogShareError).code;
     }
 
-    expect(['unsupported-envelope', 'unsupported-kind']).toContain(code);
+    expect(['unsupported-envelope', 'unsupported-kind', 'unsupported-kind-version']).toContain(
+      code
+    );
   });
 });

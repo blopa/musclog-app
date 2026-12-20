@@ -22,8 +22,12 @@ import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
 import { comebackWeekGoal } from '@/utils/comeback/adaptiveComeback';
 import { COMEBACK_STAGE_NOTICES } from '@/utils/comeback/comebackCopy';
-import { maintenanceWeek, maintenanceWeeks } from '@/utils/comeback/comebackMaintenance';
-import { completedComebackWeeks, latestComebackReview } from '@/utils/comeback/comebackProgram';
+import {
+  completedComebackWeeks,
+  latestComebackReview,
+  maintenanceWeek,
+  maintenanceWeeks,
+} from '@/utils/comeback/comebackProgram';
 import type { ComebackTrack } from '@/utils/comeback/comebackState';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';

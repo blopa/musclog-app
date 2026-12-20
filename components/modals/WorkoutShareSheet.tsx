@@ -1,5 +1,5 @@
 import { Copy, FileJson, QrCode, Send } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import {
   WorkoutExportService,
   type WorkoutExportTarget,
 } from '@/database/services/WorkoutExportService';
-import { buildWorkoutSharePayload } from '@/database/share/buildWorkoutShare';
+import { workoutTargetHasImage } from '@/database/share/buildWorkoutShare';
 import { useCopyText } from '@/hooks/useCopyText';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
@@ -20,7 +20,7 @@ import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 
-import { OpticalSendModal } from './OpticalSendModal';
+import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
 const LOSS_KEYS: Record<ExportLoss, string> = {
   weights: 'workouts.shareSheet.losses.weights',
@@ -57,12 +57,17 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
       },
     }
   );
-  const [sendVisible, setSendVisible] = useState(false);
-  const buildQrPayload = useCallback(
-    (options: { includeImage: boolean }) =>
-      buildWorkoutSharePayload({ kind: target.kind, id: target.id }, options),
-    [target.kind, target.id]
+  const exportTarget = useMemo<WorkoutExportTarget>(
+    () => ({ id: target.id, kind: target.kind }),
+    [target.id, target.kind]
   );
+  const { value: hasImage } = useKeyedAsync<WorkoutExportTarget, boolean>(
+    exportTarget,
+    workoutTargetHasImage,
+    false,
+    { scope: 'WorkoutShareSheet.hasImage' }
+  );
+  const [sendVisible, setSendVisible] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -160,17 +165,10 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
       }
       nestedModals={
         sendVisible ? (
-          <OpticalSendModal
+          <ShareOpticalSendModal
             visible
-            hasPhoto
             onClose={() => setSendVisible(false)}
-            buildPayload={buildQrPayload}
-            copy={{
-              title: t('opticalTransfer.workoutShare.sendTitle'),
-              instructions: t('opticalTransfer.workoutShare.sendInstructions'),
-              readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
-              buildingStep: t('opticalTransfer.share.buildingStep'),
-            }}
+            target={{ hasImage, kind: 'workout', target: exportTarget }}
           />
         ) : undefined
       }

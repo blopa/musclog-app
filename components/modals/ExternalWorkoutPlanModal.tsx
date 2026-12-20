@@ -40,7 +40,8 @@ import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shar
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
 import { FullScreenModal } from './FullScreenModal';
-import { resolveWorkoutSharePanel } from './shareImportPanels';
+import { resolveShareImportPanel } from './shareImportPanels';
+import { shareSavedSentence } from './shareSavedSentence';
 
 const IMPORT_ERROR_KEYS: Record<PlanParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
@@ -128,7 +129,7 @@ export function ExternalWorkoutPlanModal({
           return t(IMPORT_ERROR_KEYS.tooLarge);
         }
 
-        if (error.code === 'unsupported-envelope') {
+        if (error.code === 'unsupported-envelope' || error.code === 'unsupported-kind-version') {
           return t(IMPORT_ERROR_KEYS.newerVersion);
         }
       }
@@ -218,13 +219,14 @@ export function ExternalWorkoutPlanModal({
 
     setIsCreating(true);
     try {
-      await importShareEnvelope({ envelope: sharedEnvelope });
-      showSnackbar(
-        'success',
-        sharedEnvelope.kind === 'workout'
-          ? t('opticalTransfer.workoutShare.savedWorkout')
-          : t('opticalTransfer.workoutShare.savedPlan')
-      );
+      const result = await importShareEnvelope({ envelope: sharedEnvelope });
+      const { title } = shareSavedSentence({
+        envelope: sharedEnvelope,
+        formatInteger,
+        result,
+        t,
+      });
+      showSnackbar('success', title);
       setPreview(null);
       onCreated?.();
       onClose();
@@ -355,7 +357,7 @@ export function ExternalWorkoutPlanModal({
   };
 
   const sharedPanel = sharedEnvelope
-    ? resolveWorkoutSharePanel({
+    ? resolveShareImportPanel({
         envelope: sharedEnvelope,
         formatInteger,
         onSave: () => void saveSharedWorkout(),

@@ -136,7 +136,7 @@ export function ExerciseCard({
             <input
               className={FIELD}
               style={FIELD_STYLE}
-              maxLength={20}
+              maxLength={LIMITS.groupLength}
               placeholder={t('supersetPlaceholder')}
               value={exercise.group ?? ''}
               onChange={(event) =>

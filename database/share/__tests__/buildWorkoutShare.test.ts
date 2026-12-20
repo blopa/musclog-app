@@ -3,6 +3,7 @@ import { createThumbnail } from '@/utils/file';
 import {
   buildWorkoutShareEnvelope,
   buildWorkoutSharePayload,
+  workoutTargetHasImage,
 } from '@/database/share/buildWorkoutShare';
 
 jest.mock('@/database/database-instance', () => ({
@@ -54,17 +55,21 @@ beforeEach(() => {
     ],
     schedules: [model('sc', { template_id: 'w', day_of_week: 'Monday' })],
     exercises: [
-      model('e', {
-        name: 'Exercise',
-        description: '',
-        muscle_group: 'chest',
-        equipment_type: 'barbell',
-        mechanic_type: 'compound',
-        image_url: 'file:///image.jpg',
-        load_multiplier: 1,
-        source: 'user',
-        catalogue_origin_id: 'fx-Exercise',
-      }),
+      model(
+        'e',
+        {
+          name: 'Exercise',
+          description: '',
+          muscle_group: 'chest',
+          equipment_type: 'barbell',
+          mechanic_type: 'compound',
+          image_url: 'file:///image.jpg',
+          load_multiplier: 1,
+          source: 'user',
+          catalogue_origin_id: 'fx-Exercise',
+        },
+        { imageUrl: 'file:///image.jpg' }
+      ),
     ],
     exercise_muscles: [
       model('em', { exercise_id: 'e', muscle_id: 'mu', role: 'primary' }, { muscleId: 'mu' }),
@@ -110,7 +115,7 @@ test('rejects a missing required exercise', async () => {
 
 test('keeps the complete routine without decoding thumbnails when photos are off', async () => {
   jest.mocked(createThumbnail).mockClear();
-  const { envelope } = await buildWorkoutShareEnvelope(
+  const { envelope, photo } = await buildWorkoutShareEnvelope(
     { kind: 'plan', id: 'p' },
     { includeImage: false }
   );
@@ -118,6 +123,47 @@ test('keeps the complete routine without decoding thumbnails when photos are off
   expect(envelope.assets).toBeUndefined();
   expect(envelope.records.exercises[0].image_url).toBeUndefined();
   expect(envelope.records.workout_template_sets).toHaveLength(1);
+  expect(photo).toBe('none');
+});
+
+test('does not include remote image URLs when includeImage is false', async () => {
+  const original = jest.mocked(fetchByIds).getMockImplementation()!;
+  jest.mocked(fetchByIds).mockImplementation(async (table, ...args) => {
+    const rows = await original(table, ...args);
+    if (table === 'exercises') {
+      return [
+        model(
+          'e',
+          { name: 'Exercise', image_url: 'https://cdn.example.com/bench.jpg' },
+          { imageUrl: 'https://cdn.example.com/bench.jpg' }
+        ),
+      ] as never;
+    }
+    return rows;
+  });
+
+  const { envelope, photo } = await buildWorkoutShareEnvelope(
+    { kind: 'plan', id: 'p' },
+    { includeImage: false }
+  );
+
+  expect(envelope.records.exercises[0].image_url).toBeUndefined();
+  expect(photo).toBe('none');
+});
+
+test('workoutTargetHasImage reflects whether any exercise in the target has an image', async () => {
+  expect(await workoutTargetHasImage({ kind: 'plan', id: 'p' })).toBe(true);
+
+  const original = jest.mocked(fetchByIds).getMockImplementation()!;
+  jest.mocked(fetchByIds).mockImplementation(async (table, ...args) => {
+    const rows = await original(table, ...args);
+    if (table === 'exercises') {
+      return [model('e', { name: 'Exercise' })] as never;
+    }
+    return rows;
+  });
+
+  expect(await workoutTargetHasImage({ kind: 'workout', id: 'w' })).toBe(false);
 });
 
 test('drops oversized photos rather than failing to send the routine', async () => {

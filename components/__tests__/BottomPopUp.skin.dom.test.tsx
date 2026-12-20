@@ -143,4 +143,19 @@ describe('BottomPopUp skin', () => {
 
     expect(screen.getByTestId('sheet-surface').style.flexGrow).toBe(flexGrow);
   });
+
+  it('renders nestedModals inside the modal outside the scrollable sheet body', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <BottomPopUp visible title="Title" nestedModals={<Text>Nested</Text>}>
+        <Text>Body</Text>
+      </BottomPopUp>
+    );
+
+    const body = screen.getByText('Body');
+    const nested = screen.getByText('Nested');
+    expect(body).toBeTruthy();
+    expect(nested).toBeTruthy();
+    expect(body.parentElement?.contains(nested)).toBe(false);
+  });
 });

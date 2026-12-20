@@ -9,9 +9,9 @@ import { WORKOUT_PLAN_SHARE_SPEC, WORKOUT_SHARE_SPEC } from '@/utils/share/share
 
 import { getWorkoutBuilderExercise, getWorkoutBuilderMuscle } from './catalogue';
 import {
-  validateWorkoutBuilderDraft,
+  effectiveDraftName,
+  parseDraftForExport,
   type WorkoutBuilderDraft,
-  workoutBuilderDraftSchema,
   WorkoutBuilderError,
   type WorkoutBuilderExercise,
 } from './contract';
@@ -33,16 +33,16 @@ export function buildWorkoutBuilderEnvelope(
   draft: WorkoutBuilderDraft,
   now = Date.now()
 ): WorkoutShareEnvelope {
-  const issue = validateWorkoutBuilderDraft(draft);
-  if (issue) {
-    throw new WorkoutBuilderError(issue);
+  const parsed = parseDraftForExport(draft);
+  if ('issue' in parsed) {
+    throw new WorkoutBuilderError(parsed.issue);
   }
 
-  const clean = workoutBuilderDraftSchema.parse(draft);
+  const clean = parsed.draft;
   const isPlan = clean.mode !== 'workout';
   const spec = isPlan ? WORKOUT_PLAN_SHARE_SPEC : WORKOUT_SHARE_SPEC;
   const rootId = isPlan ? 'browser-plan' : 'browser-workout-0';
-  const name = clean.name.trim() || clean.workouts[0].name.trim();
+  const name = effectiveDraftName(clean);
   const records = Object.fromEntries(spec.tables.map((table): [string, ShareRow[]] => [table, []]));
   const muscleIds = new Map<string, string>();
   const customIds = new Map<string, string>();

@@ -11,6 +11,7 @@ export const WORKOUT_BUILDER_LIMITS = {
   setsPerExercise: 10,
   nameLength: 100,
   notesLength: 1000,
+  groupLength: 20,
   maxReps: MAX_IMPORT_REPS,
   maxWeightKg: MAX_IMPORT_WEIGHT_KG,
   maxRestSeconds: 3600,
@@ -42,7 +43,7 @@ const exerciseSchema = z.object({
   muscle: z.enum(Object.keys(MUSCLE_GROUP_FAMILY) as MuscleGroup[]).optional(),
   sets: z.array(setSchema).max(LIMITS.setsPerExercise),
   notes: z.string().max(LIMITS.notesLength),
-  group: z.string().max(160).optional(),
+  group: z.string().max(LIMITS.groupLength).optional(),
 });
 
 const workoutSchema = z.object({
@@ -100,31 +101,37 @@ export function readWorkoutBuilderDraft(value: unknown): WorkoutBuilderDraft | n
   return workoutBuilderDraftSchema.safeParse(value).data ?? null;
 }
 
+export function effectiveDraftName(draft: WorkoutBuilderDraft): string {
+  return draft.name.trim() || draft.workouts[0]?.name.trim() || '';
+}
+
 /** Unfinished drafts may be saved locally, but are never sent as partial workouts. */
-export function validateWorkoutBuilderDraft(
+export function parseDraftForExport(
   draft: WorkoutBuilderDraft
-): WorkoutBuilderIssue | null {
+): { draft: WorkoutBuilderDraft } | { issue: WorkoutBuilderIssue } {
   const clean = readWorkoutBuilderDraft(draft);
   if (!clean) {
-    return { code: 'outOfRange' };
+    return { issue: { code: 'outOfRange' } };
   }
 
   if (!clean.name.trim() && (clean.mode !== 'workout' || !clean.workouts[0].name.trim())) {
-    return { code: clean.mode === 'workout' ? 'workoutName' : 'planName' };
+    return { issue: { code: clean.mode === 'workout' ? 'workoutName' : 'planName' } };
   }
 
   for (const workout of clean.workouts) {
     const workoutName = workout.name.trim();
     if (clean.mode !== 'workout' && !workoutName) {
-      return { code: 'eachWorkoutName' };
+      return { issue: { code: 'eachWorkoutName' } };
     }
 
     if (workout.exercises.length === 0) {
-      return workoutName ? { code: 'addExerciseTo', name: workoutName } : { code: 'addExercise' };
+      return {
+        issue: workoutName ? { code: 'addExerciseTo', name: workoutName } : { code: 'addExercise' },
+      };
     }
 
     if (clean.mode === 'weekly' && workout.days.length === 0) {
-      return { code: 'chooseDay', name: workoutName };
+      return { issue: { code: 'chooseDay', name: workoutName } };
     }
 
     const incomplete = workout.exercises.some(
@@ -134,9 +141,16 @@ export function validateWorkoutBuilderDraft(
         exercise.sets.some((set) => set.reps === 0)
     );
     if (incomplete) {
-      return { code: 'incompleteExercise' };
+      return { issue: { code: 'incompleteExercise' } };
     }
   }
 
-  return null;
+  return { draft: clean };
+}
+
+export function validateWorkoutBuilderDraft(
+  draft: WorkoutBuilderDraft
+): WorkoutBuilderIssue | null {
+  const parsed = parseDraftForExport(draft);
+  return 'issue' in parsed ? parsed.issue : null;
 }

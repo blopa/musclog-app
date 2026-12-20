@@ -2,10 +2,12 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type NutritionLog from '@/database/models/NutritionLog';
+import type { WorkoutExportTarget } from '@/database/services/WorkoutExportService';
 import { buildFoodSharePayload } from '@/database/share/buildFoodShare';
 import { buildLoggedMealSharePayload } from '@/database/share/buildLoggedMealShare';
 import { buildMealSharePayload } from '@/database/share/buildMealShare';
 import { buildNutritionDaySharePayload } from '@/database/share/buildNutritionDayShare';
+import { buildWorkoutSharePayload } from '@/database/share/buildWorkoutShare';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
 import type { SharePhotoOutcome } from '@/utils/share/shareSenderPayload';
 
@@ -15,7 +17,8 @@ export type ShareSendTarget =
   | { kind: 'food'; foodId: string; hasImage: boolean }
   | { kind: 'meal'; mealId: string; hasImage: boolean }
   | { kind: 'loggedMeal'; logs: NutritionLog[]; name: string }
-  | { kind: 'nutritionDay'; logs: NutritionLog[]; dayKey: string };
+  | { kind: 'nutritionDay'; logs: NutritionLog[]; dayKey: string }
+  | { kind: 'workout'; target: WorkoutExportTarget; hasImage: boolean };
 
 const SHARE_COPY_KEYS = {
   food: {
@@ -38,6 +41,11 @@ const SHARE_COPY_KEYS = {
     readyTitle: 'opticalTransfer.share.sendDayReadyTitle',
     title: 'opticalTransfer.share.sendDayTitle',
   },
+  workout: {
+    instructions: 'opticalTransfer.workoutShare.sendInstructions',
+    readyTitle: 'opticalTransfer.workoutShare.readyTitle',
+    title: 'opticalTransfer.workoutShare.sendTitle',
+  },
 } as const satisfies Record<
   ShareSendTarget['kind'],
   { title: string; readyTitle: string; instructions: string }
@@ -51,7 +59,9 @@ const SHARE_PHOTO_NOTICE = {
 } as const satisfies Record<SharePhotoOutcome, undefined | { labelKey: string }>;
 
 function targetHasImage(target: ShareSendTarget): boolean {
-  return target.kind === 'food' || target.kind === 'meal' ? target.hasImage : false;
+  return target.kind === 'food' || target.kind === 'meal' || target.kind === 'workout'
+    ? target.hasImage
+    : false;
 }
 
 function buildTargetPayload(target: ShareSendTarget, includeImage: boolean) {
@@ -64,6 +74,8 @@ function buildTargetPayload(target: ShareSendTarget, includeImage: boolean) {
       return buildLoggedMealSharePayload(target.logs, { name: target.name });
     case 'nutritionDay':
       return buildNutritionDaySharePayload(target.logs, { dayKey: target.dayKey });
+    case 'workout':
+      return buildWorkoutSharePayload(target.target, { includeImage });
   }
 }
 

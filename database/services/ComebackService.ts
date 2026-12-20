@@ -4,9 +4,12 @@ import { ComebackNutritionService } from '@/database/services/ComebackNutritionS
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs } from '@/utils/calendarDate';
-import { beginMaintenance } from '@/utils/comeback/comebackMaintenance';
 import { pauseComeback, resumeComeback } from '@/utils/comeback/comebackPause';
-import { comebackPhase } from '@/utils/comeback/comebackProgram';
+import {
+  beginMaintenance,
+  comebackPhase,
+  dismissMaintenance,
+} from '@/utils/comeback/comebackProgram';
 import type { ComebackAnswers, ComebackState, ComebackTrack } from '@/utils/comeback/comebackState';
 import {
   answersUpdatedState,
@@ -61,11 +64,7 @@ export class ComebackService {
   }
 
   static dismissMaintenance(): Promise<ComebackState> {
-    return SettingsService.updateComebackState((state) =>
-      state.support
-        ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
-        : state
-    );
+    return SettingsService.updateComebackState(dismissMaintenance);
   }
 
   static end(): Promise<ComebackState> {

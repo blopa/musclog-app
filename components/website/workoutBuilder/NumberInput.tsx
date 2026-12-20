@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FIELD, FIELD_STYLE } from './styles';
+import { isInRange, isWholeInRange, parseToolNumber } from '@/components/website/tools/toolNumbers';
 
-const NUMBER_PATTERN = /^(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)$/;
+import { FIELD, FIELD_STYLE } from './styles';
 
 type NumberInputProps = {
   label: string;
@@ -28,17 +28,17 @@ export function NumberInput({
   const [editing, setEditing] = useState<string | null>(null);
 
   const parse = (input: string) => {
-    const parsed = Number(input.replace(',', '.'));
-
-    return NUMBER_PATTERN.test(input) &&
-      parsed >= minimum &&
-      parsed <= maximum &&
-      (decimal || Number.isInteger(parsed))
-      ? parsed
-      : null;
+    const parsed = parseToolNumber(input);
+    const inRange = decimal ? isInRange : isWholeInRange;
+    return inRange(parsed, minimum, maximum) ? parsed : null;
   };
 
-  const invalid = editing !== null && (editing.trim() === '' ? !optional : parse(editing) === null);
+  const trimmed = editing?.trim() ?? '';
+  const typingTrailingSeparator =
+    decimal && /^\d+[.,]$/.test(trimmed) && parse(trimmed.slice(0, -1)) !== null;
+  const invalid =
+    editing !== null &&
+    (trimmed === '' ? !optional : !typingTrailingSeparator && parse(trimmed) === null);
   const shown = value === undefined ? '' : String(value);
 
   return (
@@ -57,7 +57,8 @@ export function NumberInput({
       onChange={(event) => {
         const input = event.currentTarget.value;
         setEditing(input);
-        if (!input.trim()) {
+        const nextTrimmed = input.trim();
+        if (!nextTrimmed) {
           if (optional) {
             onChange(undefined);
           }
@@ -65,7 +66,7 @@ export function NumberInput({
           return;
         }
 
-        const parsed = parse(input);
+        const parsed = parse(nextTrimmed);
         if (parsed !== null) {
           onChange(parsed);
         }

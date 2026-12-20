@@ -107,6 +107,22 @@ describe('encodeQrGif', () => {
       expect(Buffer.compare(decoded.frames[index], expected) === 0).toBe(true);
     });
   });
+
+  it('rejects empty rasters, invalid moduleScale, and mismatched raster sizes', () => {
+    expect(() => encodeQrGif([], { delayCentiseconds: 5, moduleScale: 1 })).toThrow();
+    expect(() =>
+      encodeQrGif([randomRaster(7, 1)], { delayCentiseconds: 5, moduleScale: 0 })
+    ).toThrow();
+    expect(() =>
+      encodeQrGif([randomRaster(7, 1)], { delayCentiseconds: 5, moduleScale: 1.5 })
+    ).toThrow();
+    expect(() =>
+      encodeQrGif([randomRaster(7, 1), randomRaster(9, 2)], {
+        delayCentiseconds: 5,
+        moduleScale: 1,
+      })
+    ).toThrow();
+  });
 });
 
 describe('buildOpticalGif', () => {
@@ -159,4 +175,24 @@ describe('buildOpticalGif', () => {
     expect(receiver.isComplete).toBe(true);
     expect(Buffer.compare(Buffer.from(receiver.takeContainer()!), Buffer.from(container))).toBe(0);
   }, 120000);
+
+  it('aborts when AbortSignal is triggered', async () => {
+    const container = Uint8Array.from({ length: 50 }, () => 1);
+    const preAborted = new AbortController();
+    preAborted.abort();
+
+    await expect(
+      buildOpticalGif(container, 'tiny', { signal: preAborted.signal })
+    ).rejects.toMatchObject({ name: 'AbortError' });
+
+    const midFlight = new AbortController();
+    const promise = buildOpticalGif(container, 'tiny', { signal: midFlight.signal });
+    midFlight.abort();
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('throws when frame generation exceeds maxFrames', async () => {
+    const container = Uint8Array.from({ length: 50 }, () => 2);
+    await expect(buildOpticalGif(container, 'tiny', { maxFrames: 2 })).rejects.toThrow(/maxFrames/);
+  });
 });

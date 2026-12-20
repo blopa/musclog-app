@@ -9,7 +9,10 @@ export interface WorkoutBuilderCatalogueItem {
   name: string;
   muscleGroup: MuscleGroup;
   equipment: EquipmentType;
+  searchText: string;
 }
+
+const normalizeSearchText = (value: string) => value.replace(/[_-]+/g, ' ').toLowerCase();
 
 // Import only the shipping structural data and the English copy. The marketing route must not
 // initialize the app's database (or the full app translation loader) to search the catalogue.
@@ -29,6 +32,9 @@ const entries = structuralExercises.flatMap((entry) => {
       description: copy.description,
       muscleGroup: entry.muscleGroup as MuscleGroup,
       equipment: entry.equipmentType as EquipmentType,
+      searchText: normalizeSearchText(
+        [copy.name, entry.equipmentType, entry.muscleGroup].join(' ')
+      ),
       mechanic: entry.mechanicType,
       loadMultiplier: entry.loadMultiplier,
       index: entry.exerciseIndex,

@@ -3,10 +3,11 @@ import { counterpartAt, type HistorySet, type RuleLoadStep } from '@/utils/progr
 import { progressionRules } from '@/utils/rules/progression';
 import { sameLoad } from '@/utils/sameLoad';
 import { deloadedLoad, loadBelow, loadStepIsUsable, repsFirstRange } from '@/utils/setProgression';
-import type {
-  WeekOverridePlan,
-  WeekOverrideSet,
-  WeekOverrideSetChange,
+import {
+  buildOverrideSetChange,
+  type WeekOverridePlan,
+  type WeekOverrideSet,
+  type WeekOverrideSetChange,
 } from '@/utils/trainingWeekOverride';
 import { lighterSetCount } from '@/utils/weeklyTrainingRecommendation';
 
@@ -15,7 +16,7 @@ export type ComebackPerformance = {
   hold: boolean;
   recoverySince: number | null;
   lastCompletedAt: number;
-  bodyweightRepCeiling?: number;
+  bodyweightRepCeiling: number | null;
   toleratedSets: number | null;
 };
 
@@ -174,40 +175,23 @@ export function planComebackOverride({
     const { weightKg } = load;
     const reps = Math.min(load.reps, performance.bodyweightRepCeiling ?? load.reps);
 
-    const field = sameLoad(weightKg, set.weight) ? 'reps' : 'weight';
-    const moved = field === 'weight' || reps !== set.reps;
     const reference = previous ?? before;
-    return {
-      setId: set.id,
+    return buildOverrideSetChange({
+      set,
       weightKg,
       reps,
       repsInReserve: targetRir,
-      adjustment: moved
-        ? {
-            cause: causeAgainst(reference, weightKg, reps),
-            field,
-            from: field === 'weight' ? set.weight : set.reps,
-            to: field === 'weight' ? weightKg : reps,
-            plan: { weightKg: set.weight, reps: set.reps },
-            last: {
-              weightKg: reference?.weightKg ?? set.weight,
-              reps: reference?.reps ?? set.reps,
-              averageRepsInReserve: reference?.repsInReserve ?? 0,
-            },
-            now: { weightKg, reps },
-            source: 'comeback',
-            comeback: {
-              week: ramp.week,
-              percent: Math.round(
-                before && before.weightKg > 0
-                  ? (weightKg / before.weightKg) * 100
-                  : ramp.loadFactor * 100
-              ),
-              targetRir,
-            },
-          }
-        : null,
-    };
+      cause: causeAgainst(reference, weightKg, reps),
+      reference,
+      source: 'comeback',
+      comeback: {
+        week: ramp.week,
+        percent: Math.round(
+          before && before.weightKg > 0 ? (weightKg / before.weightKg) * 100 : ramp.loadFactor * 100
+        ),
+        targetRir,
+      },
+    });
   });
 
   return {

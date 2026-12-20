@@ -375,12 +375,30 @@ class TranslationScanner {
 
     // Index matching prefixes once, preserving existing key order for each prefix.
     const keysByPrefix = new Map();
+    const addPrefix = (prefix, existingKey) => {
+      let list = keysByPrefix.get(prefix);
+      if (!list) {
+        list = [];
+        keysByPrefix.set(prefix, list);
+      }
+
+      list.push(existingKey);
+    };
+
     for (const existingKey of this.existingKeys) {
-      for (let i = 0; i <= existingKey.length; i++) {
-        const prefix = existingKey.slice(0, i);
-        if (existingKey[i] === '.' || existingKey[i] === '_' || this.dynamicPrefixes.has(prefix)) {
-          if (!keysByPrefix.has(prefix)) keysByPrefix.set(prefix, []);
-          keysByPrefix.get(prefix).push(existingKey);
+      for (let i = 0; i < existingKey.length; i++) {
+        if (existingKey[i] === '.' || existingKey[i] === '_') {
+          addPrefix(existingKey.slice(0, i), existingKey);
+        }
+      }
+
+      for (const prefix of this.dynamicPrefixes) {
+        if (
+          existingKey.startsWith(prefix) &&
+          existingKey[prefix.length] !== '.' &&
+          existingKey[prefix.length] !== '_'
+        ) {
+          addPrefix(prefix, existingKey);
         }
       }
     }

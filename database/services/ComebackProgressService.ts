@@ -88,8 +88,9 @@ export class ComebackProgressService {
       return { workouts: 0, foodDays: 0, minimumDays: 0, weight: null };
     }
 
-    const [{ workouts, foodAt }, weight] = await Promise.all([
-      ActivityRepository.between(startedAt, now),
+    const [workouts, foodAt, weight] = await Promise.all([
+      ActivityRepository.countWorkoutsBetween(startedAt, now),
+      ActivityRepository.foodAtBetween(startedAt, now),
       this.weightChange(startedAt, now),
     ]);
     const foodDays = new Set(foodAt.map(localDayStartFromUtcMs)).size;
@@ -97,7 +98,7 @@ export class ComebackProgressService {
       (day) => new Date(`${day}T00:00:00`).getTime() >= startedAt
     ).length;
 
-    return { workouts: workouts.length, foodDays, minimumDays, weight };
+    return { workouts, foodDays, minimumDays, weight };
   }
 
   static async graduationReport(state: ComebackState, now = Date.now()): Promise<GraduationReport> {
@@ -117,7 +118,7 @@ export class ComebackProgressService {
     const week = calendarWeekBounds(new Date(now));
     const weekStart = week.start.getTime();
     const weekEnd = week.end.getTime();
-    const { workouts, foodAt } = await ActivityRepository.between(weekStart, weekEnd - 1);
+    const { workouts, foodAt } = await ActivityRepository.between(weekStart, weekEnd);
 
     return countActiveDays({
       workoutAt: workouts.map((log) => log.completedAt ?? 0),

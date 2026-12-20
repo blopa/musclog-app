@@ -39,13 +39,13 @@ import {
   resumeComebackAndReschedule,
 } from '@/services/comebackPausing';
 import { COMEBACK_STAGE_NOTICES } from '@/utils/comeback/comebackCopy';
+import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
 import {
+  latestComebackReview,
   maintenanceWeek,
   maintenanceWeeks,
   offersMaintenanceReview,
-} from '@/utils/comeback/comebackMaintenance';
-import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
-import { latestComebackReview } from '@/utils/comeback/comebackProgram';
+} from '@/utils/comeback/comebackProgram';
 import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import { minimumDayKey, rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import type { GraduationReport } from '@/utils/comeback/graduationReport';

@@ -1,9 +1,9 @@
 import { addDays, differenceInCalendarDays } from 'date-fns';
 
 import { tracksWorkouts } from '@/constants/trackingFocus';
-import { beginMaintenance } from '@/utils/comeback/comebackMaintenance';
 import { activeComebackDay, pausedDaysAt } from '@/utils/comeback/comebackPause';
 import {
+  beginMaintenance,
   comebackPhase,
   completedComebackWeeks,
   latestComebackReview,

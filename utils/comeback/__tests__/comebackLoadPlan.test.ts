@@ -21,6 +21,7 @@ describe('planComebackOverride', () => {
     hold: false,
     recoverySince: null,
     lastCompletedAt: 0,
+    bodyweightRepCeiling: null,
     toleratedSets: null,
   };
 
@@ -177,6 +178,7 @@ describe('performance-aware comeback progression', () => {
     hold: false,
     recoverySince: null,
     lastCompletedAt: 0,
+    bodyweightRepCeiling: null,
     toleratedSets: null,
   };
   const makePlan = (earlier: ReturnType<typeof effort>, patch = {}, count = 2) =>

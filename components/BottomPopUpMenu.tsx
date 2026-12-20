@@ -90,55 +90,53 @@ export function BottomPopUpMenu({
       maxHeight={maxHeight}
       headerIcon={headerIcon}
       footer={footer}
+      nestedModals={nestedModals}
       scrollable={scrollable}
     >
-      <>
-        {isLoading ? (
-          <View className="items-center justify-center p-12">
-            <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-            {loadingTitle ? (
-              <Text className="mt-4 text-center text-lg font-semibold text-text-primary">
-                {loadingTitle}
-              </Text>
-            ) : null}
-          </View>
-        ) : (
-          children ||
-          (items && (
-            <View
-              style={{
-                marginHorizontal: -theme.spacing.padding.xl,
-                marginTop: -theme.spacing.padding.md,
-              }}
-            >
-              <ListGroup flush>
-                {orderMenuItems(items, isDestructive).map((item, index) => (
-                  <ListRow
-                    key={`${item.title}-${index}`}
-                    variant="grouped"
-                    icon={item.icon}
-                    iconColor={isDestructive(item) ? theme.colors.status.error : undefined}
-                    title={item.title}
-                    titleColor={item.titleColor}
-                    subtitle={item.description}
-                    selected={item.selected}
-                    testID={item.testID}
-                    trailing={trailingFor(item)}
-                    onPress={() => {
-                      if (!item.keepOpenOnPress) {
-                        onClose?.();
-                      }
+      {isLoading ? (
+        <View className="items-center justify-center p-12">
+          <ActivityIndicator size="large" color={theme.colors.accent.primary} />
+          {loadingTitle ? (
+            <Text className="mt-4 text-center text-lg font-semibold text-text-primary">
+              {loadingTitle}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        children ||
+        (items && (
+          <View
+            style={{
+              marginHorizontal: -theme.spacing.padding.xl,
+              marginTop: -theme.spacing.padding.md,
+            }}
+          >
+            <ListGroup flush>
+              {orderMenuItems(items, isDestructive).map((item, index) => (
+                <ListRow
+                  key={`${item.title}-${index}`}
+                  variant="grouped"
+                  icon={item.icon}
+                  iconColor={isDestructive(item) ? theme.colors.status.error : undefined}
+                  title={item.title}
+                  titleColor={item.titleColor}
+                  subtitle={item.description}
+                  selected={item.selected}
+                  testID={item.testID}
+                  trailing={trailingFor(item)}
+                  onPress={() => {
+                    if (!item.keepOpenOnPress) {
+                      onClose?.();
+                    }
 
-                      item.onPress();
-                    }}
-                  />
-                ))}
-              </ListGroup>
-            </View>
-          ))
-        )}
-        {nestedModals}
-      </>
+                    item.onPress();
+                  }}
+                />
+              ))}
+            </ListGroup>
+          </View>
+        ))
+      )}
     </BottomPopUp>
   );
 }

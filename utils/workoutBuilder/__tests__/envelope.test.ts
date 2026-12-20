@@ -9,8 +9,11 @@ import {
 } from '../catalogue';
 import {
   createWorkoutBuilderDraft,
+  effectiveDraftName,
+  parseDraftForExport,
   readWorkoutBuilderDraft,
   validateWorkoutBuilderDraft,
+  WORKOUT_BUILDER_LIMITS,
   type WorkoutBuilderDraft,
   type WorkoutBuilderExercise,
 } from '../contract';
@@ -181,5 +184,36 @@ describe('browser workout builder transfer', () => {
         expect(getWorkoutBuilderMuscle(muscle).group).not.toBe('');
       }
     }
+  });
+
+  it('derives effectiveDraftName, enforces groupLength, and parses once for export', () => {
+    const standaloneNamedInWorkout: WorkoutBuilderDraft = {
+      name: '  ',
+      mode: 'workout',
+      workouts: [{ ...week.workouts[0], name: '  Upper A  ' }],
+    };
+    expect(effectiveDraftName(standaloneNamedInWorkout)).toBe('Upper A');
+    expect(effectiveDraftName(week)).toBe('My week');
+    expect(effectiveDraftName(createWorkoutBuilderDraft())).toBe('');
+
+    const longGroupDraft = {
+      ...week,
+      workouts: [
+        {
+          ...week.workouts[0],
+          exercises: [{ ...builtin, group: 'x'.repeat(WORKOUT_BUILDER_LIMITS.groupLength + 1) }],
+        },
+      ],
+    };
+    expect(readWorkoutBuilderDraft(longGroupDraft)).toBeNull();
+    expect(parseDraftForExport(week)).toEqual({
+      draft: expect.objectContaining({
+        name: 'My week',
+        workouts: expect.arrayContaining([expect.objectContaining({ id: 'w1', days: [5, 1] })]),
+      }),
+    });
+    expect(parseDraftForExport(createWorkoutBuilderDraft())).toEqual({
+      issue: { code: 'workoutName' },
+    });
   });
 });

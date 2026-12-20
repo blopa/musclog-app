@@ -79,23 +79,18 @@ export type ComebackSupport = {
   maintenanceDismissed?: boolean;
 };
 
-export function parseComebackSupport(value: unknown): ComebackSupport | undefined {
-  if (!value || typeof value !== 'object') {
-    return undefined;
-  }
-
-  const raw = value as Record<string, unknown>;
-  if (!Array.isArray(raw.pauses)) {
-    return undefined;
+function parseComebackSupport(value: unknown): ComebackSupport {
+  if (!isRecord(value) || !Array.isArray(value['pauses'])) {
+    return { pauses: [] };
   }
 
   const pauses: ComebackPause[] = [];
-  for (const entry of raw.pauses) {
-    if (!entry || typeof entry !== 'object') {
+  for (const entry of value['pauses']) {
+    if (!isRecord(entry)) {
       break;
     }
 
-    const { from, until } = entry as Record<string, unknown>;
+    const { from, until } = entry;
     if (
       typeof from !== 'number' ||
       !Number.isFinite(from) ||
@@ -114,10 +109,10 @@ export function parseComebackSupport(value: unknown): ComebackSupport | undefine
 
   return {
     pauses,
-    ...(typeof raw.maintenanceAt === 'number' && Number.isFinite(raw.maintenanceAt)
-      ? { maintenanceAt: raw.maintenanceAt }
+    ...(typeof value['maintenanceAt'] === 'number' && Number.isFinite(value['maintenanceAt'])
+      ? { maintenanceAt: value['maintenanceAt'] }
       : {}),
-    ...(raw.maintenanceDismissed === true ? { maintenanceDismissed: true } : {}),
+    ...(value['maintenanceDismissed'] === true ? { maintenanceDismissed: true } : {}),
   };
 }
 
@@ -137,21 +132,25 @@ export type ComebackState = {
   shortPlanId: string | null;
 };
 
-export const DEFAULT_COMEBACK_STATE: ComebackState = {
-  adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
-  support: { pauses: [] },
-  status: 'none',
-  track: 'both',
-  startedAt: null,
-  baseBefore: null,
-  endedAt: null,
-  answers: {},
-  minimumDays: [],
-  offerDismissal: null,
-  appliedTargets: null,
-  shortPlanId: null,
-  deficitDecision: null,
-};
+export function defaultComebackState(): ComebackState {
+  return {
+    adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
+    support: { pauses: [] },
+    status: 'none',
+    track: 'both',
+    startedAt: null,
+    baseBefore: null,
+    endedAt: null,
+    answers: {},
+    minimumDays: [],
+    offerDismissal: null,
+    appliedTargets: null,
+    shortPlanId: null,
+    deficitDecision: null,
+  };
+}
+
+export const DEFAULT_COMEBACK_STATE: ComebackState = defaultComebackState();
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -300,28 +299,23 @@ function parseAdaptive(value: unknown): AdaptiveComeback {
 
 export function parseComebackState(raw: string | null | undefined): ComebackState {
   if (!raw) {
-    return {
-      ...DEFAULT_COMEBACK_STATE,
-      adaptive: { ...DEFAULT_COMEBACK_STATE.adaptive, outcomes: [] },
-      answers: {},
-      minimumDays: [],
-    };
+    return defaultComebackState();
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return parseComebackState(null);
+    return defaultComebackState();
   }
 
   if (!isRecord(parsed)) {
-    return parseComebackState(null);
+    return defaultComebackState();
   }
 
   return {
     adaptive: parseAdaptive(parsed['adaptive']),
-    support: parseComebackSupport(parsed['support']) ?? { pauses: [] },
+    support: parseComebackSupport(parsed['support']),
     status: pick(COMEBACK_STATUSES, parsed['status']) ?? 'none',
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),

@@ -7,10 +7,19 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/components/BottomPopUp', () => ({
-  BottomPopUp: ({ children, footer }: { children?: ReactNode; footer?: ReactNode }) => (
+  BottomPopUp: ({
+    children,
+    footer,
+    nestedModals,
+  }: {
+    children?: ReactNode;
+    footer?: ReactNode;
+    nestedModals?: ReactNode;
+  }) => (
     <div>
-      {children}
+      <div data-testid="popup-children">{children}</div>
       {footer}
+      <div data-testid="popup-nested-modals">{nestedModals}</div>
     </div>
   ),
 }));
@@ -23,7 +32,7 @@ describe('BottomPopUpMenu', () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
   });
 
-  it('renders its items and the nested modals together', () => {
+  it('renders its items and passes nestedModals outside children', () => {
     const Icon = () => null;
 
     render(
@@ -35,7 +44,10 @@ describe('BottomPopUpMenu', () => {
       />
     );
 
-    expect(screen.getByText('First item')).toBeTruthy();
-    expect(screen.getByText('Nested modal')).toBeTruthy();
+    const childrenContainer = screen.getByTestId('popup-children');
+    const nestedContainer = screen.getByTestId('popup-nested-modals');
+    expect(childrenContainer.contains(screen.getByText('First item'))).toBe(true);
+    expect(childrenContainer.contains(screen.getByText('Nested modal'))).toBe(false);
+    expect(nestedContainer.contains(screen.getByText('Nested modal'))).toBe(true);
   });
 });

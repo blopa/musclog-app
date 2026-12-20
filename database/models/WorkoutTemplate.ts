@@ -2,6 +2,7 @@ import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { planSession, type ShortSession } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
@@ -52,34 +53,23 @@ export default class WorkoutTemplate extends Model {
     const exerciseIds = [...new Set(activeTemplateExercises.map((te) => te.exerciseId))].filter(
       Boolean
     );
-    const liveExercisesById = new Map<string, Exercise>();
-    if (exerciseIds.length > 0) {
-      const CHUNK_SIZE = 300;
-      const exercisesCollection = this.collections.get<Exercise>('exercises');
-      for (let index = 0; index < exerciseIds.length; index += CHUNK_SIZE) {
-        const chunk = exerciseIds.slice(index, index + CHUNK_SIZE);
-        const liveExercises = await exercisesCollection
-          .query(Q.where('id', Q.oneOf(chunk)), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-        for (const exercise of liveExercises) {
-          liveExercisesById.set(exercise.id, exercise);
-        }
-      }
-    }
+    const liveExercisesById = await fetchMapByIds<Exercise>(
+      'exercises',
+      'id',
+      exerciseIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
 
     const validTemplateExercises = activeTemplateExercises.filter((te) =>
       liveExercisesById.has(te.exerciseId)
     );
     const templateExerciseIds = validTemplateExercises.map((te) => te.id);
-    const templateSets = templateExerciseIds.length
-      ? await this.collections
-          .get<WorkoutTemplateSet>('workout_template_sets')
-          .query(
-            Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
-            Q.where('deleted_at', Q.eq(null))
-          )
-          .fetch()
-      : [];
+    const templateSets = await fetchByIds<WorkoutTemplateSet>(
+      'workout_template_sets',
+      'template_exercise_id',
+      templateExerciseIds,
+      Q.where('deleted_at', Q.eq(null))
+    );
     const session = planSession({
       templateName: this.name,
       rows: validTemplateExercises,
@@ -99,16 +89,13 @@ export default class WorkoutTemplate extends Model {
               .map((membership) => membership.planId)
           ),
         ];
-    const activePlans = candidatePlanIds.length
-      ? await this.collections
-          .get<WorkoutPlan>('workout_plans')
-          .query(
-            Q.where('id', Q.oneOf(candidatePlanIds)),
-            Q.or(Q.where('is_archived', Q.eq(false)), Q.where('is_archived', Q.eq(null))),
-            Q.where('deleted_at', Q.eq(null))
-          )
-          .fetch()
-      : [];
+    const activePlans = await fetchByIds<WorkoutPlan>(
+      'workout_plans',
+      'id',
+      candidatePlanIds,
+      Q.or(Q.where('is_archived', Q.eq(false)), Q.where('is_archived', Q.eq(null))),
+      Q.where('deleted_at', Q.eq(null))
+    );
     const activePlanIds = new Set(activePlans.map((plan) => plan.id));
     const resolvedPlanId = resolveWorkoutLogPlanId(
       planId && activePlanIds.has(planId) ? planId : undefined,

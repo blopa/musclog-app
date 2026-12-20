@@ -11,7 +11,7 @@ import {
   type WorkoutRamp,
   workoutRamp,
 } from '@/utils/comeback/comebackProgram';
-import type { ComebackState } from '@/utils/comeback/comebackState';
+import type { ComebackState, ComebackWeekOutcome } from '@/utils/comeback/comebackState';
 import { progressionRules } from '@/utils/rules/progression';
 
 export type ComebackTraining = {
@@ -76,10 +76,15 @@ export function comebackTraining(
 }
 
 export function recentHardComebackReview(state: ComebackState, now: number): number | null {
-  const review = state.adaptive.outcomes
-    .slice()
-    .reverse()
-    .find((week) => week.feel === 'hard');
+  const { outcomes } = state.adaptive;
+  let review: ComebackWeekOutcome | undefined;
+  for (let index = outcomes.length - 1; index >= 0; index -= 1) {
+    if (outcomes[index].feel === 'hard') {
+      review = outcomes[index];
+      break;
+    }
+  }
+
   if (!review) {
     return null;
   }

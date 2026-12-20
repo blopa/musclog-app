@@ -29,6 +29,8 @@ export function screenForEnvelope(envelope: MusclogShareEnvelope): ShareLinkScre
 export function screenForError(error: unknown): ShareLinkScreen {
   const tooNew =
     error instanceof MusclogShareError &&
-    (error.code === 'unsupported-envelope' || error.code === 'unsupported-kind');
+    (error.code === 'unsupported-envelope' ||
+      error.code === 'unsupported-kind' ||
+      error.code === 'unsupported-kind-version');
   return { kind: 'failed', failure: tooNew ? 'tooNew' : 'damaged' };
 }

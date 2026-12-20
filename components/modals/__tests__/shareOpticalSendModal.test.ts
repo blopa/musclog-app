@@ -10,6 +10,7 @@ import { buildFoodSharePayload } from '@/database/share/buildFoodShare';
 import { buildLoggedMealSharePayload } from '@/database/share/buildLoggedMealShare';
 import { buildMealSharePayload } from '@/database/share/buildMealShare';
 import { buildNutritionDaySharePayload } from '@/database/share/buildNutritionDayShare';
+import { buildWorkoutSharePayload } from '@/database/share/buildWorkoutShare';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
 
 const sendProps: any[] = [];
@@ -29,6 +30,9 @@ jest.mock('@/database/share/buildLoggedMealShare', () => ({
 jest.mock('@/database/share/buildNutritionDayShare', () => ({
   buildNutritionDaySharePayload: jest.fn(),
 }));
+jest.mock('@/database/share/buildWorkoutShare', () => ({
+  buildWorkoutSharePayload: jest.fn(),
+}));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -38,6 +42,7 @@ const mockFood = buildFoodSharePayload as jest.Mock;
 const mockMeal = buildMealSharePayload as jest.Mock;
 const mockLoggedMeal = buildLoggedMealSharePayload as jest.Mock;
 const mockNutritionDay = buildNutritionDaySharePayload as jest.Mock;
+const mockWorkout = buildWorkoutSharePayload as jest.Mock;
 
 function renderSender(target: any) {
   render(
@@ -58,6 +63,7 @@ describe('ShareOpticalSendModal', () => {
     mockMeal.mockResolvedValue({ json: '{}', photo: 'none' });
     mockLoggedMeal.mockResolvedValue({ json: '{}', photo: 'none' });
     mockNutritionDay.mockResolvedValue({ json: '{}', photo: 'none' });
+    mockWorkout.mockResolvedValue({ json: '{}', photo: 'none' });
   });
 
   it('sends a food through the food builder and offers its photo', async () => {
@@ -100,6 +106,19 @@ describe('ShareOpticalSendModal', () => {
 
     await props.buildPayload({ includeImage: true });
     expect(mockNutritionDay).toHaveBeenCalledWith(logs, { dayKey: '2026-08-14' });
+  });
+
+  it('sends a workout through the workout builder with its photo flag', async () => {
+    const target = { id: 'workout-1', kind: 'workout' as const };
+    const props = renderSender({ hasImage: true, kind: 'workout', target });
+
+    expect(props.hasPhoto).toBe(true);
+    expect(props.copy.title).toBe('opticalTransfer.workoutShare.sendTitle');
+    expect(props.copy.readyTitle).toBe('opticalTransfer.workoutShare.readyTitle');
+    expect(props.copy.instructions).toBe('opticalTransfer.workoutShare.sendInstructions');
+
+    await props.buildPayload({ includeImage: true });
+    expect(mockWorkout).toHaveBeenCalledWith(target, { includeImage: true });
   });
 
   it('translates the builder’s typed empty-share failure', async () => {

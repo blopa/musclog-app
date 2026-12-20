@@ -1,6 +1,7 @@
 import { addDays } from 'date-fns';
 
 import { database } from '@/database/database-instance';
+import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
@@ -42,17 +43,21 @@ function mockTables(tables: {
   food?: { date: number }[];
   weights?: ReturnType<typeof weigh>[];
 }) {
+  const workoutFetch = jest.fn(async () => tables.workouts ?? []);
+  const workoutFetchCount = jest.fn(async () => (tables.workouts ?? []).length);
   (database.get as jest.Mock).mockImplementation((table: string) => ({
-    query: () => ({
-      fetch: async () => {
-        if (table === 'workout_logs') {
-          return tables.workouts ?? [];
-        }
+    query: () => {
+      if (table === 'workout_logs') {
+        return { fetch: workoutFetch, fetchCount: workoutFetchCount };
+      }
 
-        return table === 'nutrition_logs' ? (tables.food ?? []) : (tables.weights ?? []);
-      },
-    }),
+      return {
+        fetch: async () =>
+          table === 'nutrition_logs' ? (tables.food ?? []) : (tables.weights ?? []),
+      };
+    },
   }));
+  return { workoutFetch, workoutFetchCount };
 }
 
 describe('ComebackProgressService.summarize', () => {
@@ -68,7 +73,7 @@ describe('ComebackProgressService.summarize', () => {
   });
 
   it('counts workouts, distinct food days and minimum days since day 1', async () => {
-    mockTables({
+    const { workoutFetch, workoutFetchCount } = mockTables({
       workouts: Array.from({ length: 5 }, (_, day) => ({ completedAt: startedAt + day * DAY })),
       food: [
         { date: startedAt + 3 * DAY },
@@ -85,6 +90,8 @@ describe('ComebackProgressService.summarize', () => {
     expect(progress.workouts).toBe(5);
     expect(progress.foodDays).toBe(2);
     expect(progress.minimumDays).toBe(2);
+    expect(workoutFetchCount).toHaveBeenCalledTimes(1);
+    expect(workoutFetch).not.toHaveBeenCalled();
   });
 
   it('does not count food planned for a day that has not come', async () => {
@@ -146,6 +153,21 @@ describe('ComebackProgressService.activeDaysThisWeek', () => {
     mockTables({});
 
     expect(await ComebackProgressService.activeDaysThisWeek(state(), wednesday)).toBe(0);
+  });
+
+  it('queries ActivityRepository.between with the half-open [weekStart, weekEnd) bounds', async () => {
+    const spy = jest.spyOn(ActivityRepository, 'between').mockResolvedValue({
+      workouts: [],
+      foodAt: [],
+    });
+
+    await ComebackProgressService.activeDaysThisWeek(state(), wednesday);
+
+    expect(spy).toHaveBeenCalledWith(
+      new Date(2026, 9, 12).getTime(),
+      new Date(2026, 9, 19).getTime()
+    );
+    spy.mockRestore();
   });
 });
 

@@ -1,4 +1,5 @@
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
+import { MusclogShareError } from '@/utils/share/shareEnvelope';
 
 const workout = {
   _musclogShare: 1,
@@ -34,9 +35,39 @@ describe('parseWorkoutShareFile', () => {
   });
 
   it('does not fall back to legacy parsing for a newer share version', () => {
-    expect(() => parseWorkoutShareFile(JSON.stringify({ ...workout, kindVersion: 999 }))).toThrow(
-      'newer app'
-    );
+    try {
+      parseWorkoutShareFile(JSON.stringify({ ...workout, kindVersion: 999 }));
+      throw new Error('Expected parseWorkoutShareFile to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(MusclogShareError);
+      expect((error as MusclogShareError).code).toBe('unsupported-kind-version');
+    }
+  });
+
+  it('rejects non-workout share envelopes with unsupported-kind', () => {
+    const food = {
+      _musclogShare: 1,
+      createdAtMs: 1,
+      kind: 'food',
+      kindVersion: 1,
+      records: { foods: [{ id: 'f', name: 'Rice' }] },
+      rootId: 'f',
+      rootTable: 'foods',
+      summary: {
+        hasImage: false,
+        name: 'Rice',
+        nutrients: { calories: 130, carbs: 28, fat: 0.3, fiber: 0.4, protein: 2.7 },
+        nutritionBasis: 'per_100g',
+        portions: [],
+      },
+    };
+    try {
+      parseWorkoutShareFile(JSON.stringify(food));
+      throw new Error('Expected parseWorkoutShareFile to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(MusclogShareError);
+      expect((error as MusclogShareError).code).toBe('unsupported-kind');
+    }
   });
 });
 

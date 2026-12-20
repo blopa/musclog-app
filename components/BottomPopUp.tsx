@@ -55,6 +55,7 @@ type BottomPopUpProps = {
   title: string;
   subtitle?: string;
   children?: ReactNode;
+  nestedModals?: ReactNode;
   footer?: ReactNode;
   maxHeight?: number | 'auto' | `${number}%`;
   headerIcon?: ReactNode;
@@ -67,6 +68,7 @@ export function BottomPopUp({
   title,
   subtitle,
   children,
+  nestedModals,
   footer,
   maxHeight,
   headerIcon,
@@ -407,6 +409,7 @@ export function BottomPopUp({
             </View>
           </View>
         </SheetGestureRoot>
+        {nestedModals}
       </Modal>
     </SurfaceColorProvider>
   );

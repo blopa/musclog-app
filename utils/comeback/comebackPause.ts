@@ -1,8 +1,7 @@
-import { addDays, differenceInCalendarDays, startOfDay } from 'date-fns';
+import { addDays, differenceInCalendarDays } from 'date-fns';
 
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import type { ComebackState } from '@/utils/comeback/comebackState';
-
-const localDay = (at: number) => startOfDay(new Date(at)).getTime();
 
 export function isComebackPaused(state: ComebackState): boolean {
   return state.status === 'active' && state.support.pauses.at(-1)?.until === null;
@@ -20,7 +19,7 @@ export function activeComebackDay(state: ComebackState, at: number): number | nu
     return null;
   }
 
-  const day = localDay(at);
+  const day = localDayStartFromUtcMs(at);
   if (state.support.pauses.some((p) => at >= p.from && (p.until === null || at < p.until))) {
     return null;
   }

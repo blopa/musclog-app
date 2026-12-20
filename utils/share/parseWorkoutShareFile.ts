@@ -1,4 +1,4 @@
-import { utf8ByteLength } from '@/utils/aiOnboarding/contractParse';
+import { utf8ByteLength } from '@/utils/textBytes';
 
 import {
   MusclogShareError,

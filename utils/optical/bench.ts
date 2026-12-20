@@ -15,7 +15,7 @@ const now = (): number =>
     ? performance.now()
     : Date.now();
 
-const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+export const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
  * The digest decimen's golden vectors record for the exhaustive dlog sweep, and which

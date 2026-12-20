@@ -3,13 +3,17 @@ import {
   reconcileComebackWeeks,
   settleGraduatedComeback,
 } from '@/utils/comeback/adaptiveComeback';
-import { comebackPhase, comebackWeek, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
+import {
+  comebackPhase,
+  comebackWeek,
+  currentWorkoutRamp,
+  maintenanceWeek,
+} from '@/utils/comeback/comebackProgram';
 import {
   DEFAULT_COMEBACK_STATE,
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
-import { maintenanceWeek } from '@/utils/comeback/comebackMaintenance';
 import { rampEndsAt, startedState } from '@/utils/comeback/comebackTransitions';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();

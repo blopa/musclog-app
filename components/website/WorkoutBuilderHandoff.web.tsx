@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas.web';
 import { countExercises, downloadName } from '@/components/website/tools/workoutBuilderModel';
 import { INPUT_BORDER } from '@/components/website/websiteColors';
+import { BUTTON, PRIMARY_BUTTON } from '@/components/website/workoutBuilder/styles';
 import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';
 import { downloadBlob, downloadTextFile } from '@/utils/browserDownload';
 import { packOpticalContainer } from '@/utils/optical/container';
@@ -12,6 +13,7 @@ import { buildOpticalGif } from '@/utils/optical/qrGif';
 import type { QrRaster } from '@/utils/optical/qrRaster';
 import { shareSenderPayload } from '@/utils/share/shareSenderPayload';
 import {
+  effectiveDraftName,
   type WorkoutBuilderDraft,
   WorkoutBuilderError,
   type WorkoutBuilderIssue,
@@ -38,11 +40,6 @@ const ISSUE_KEYS: Record<WorkoutBuilderIssue['code'], string> = {
   unknownExercise: 'websiteToolWorkoutBuilder.issues.unknownExercise',
 };
 
-const buttonBase =
-  'site-key min-h-11 rounded-control px-4 py-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright disabled:opacity-50';
-const buttonClass = `${buttonBase} site-solid border border-border-light bg-bg-card text-text-primary`;
-const primaryClass = `${buttonBase} site-tone-primary bg-accent-bright text-text-on-accent`;
-
 const QR_PRESET = 'tiny';
 
 function sharePayload(draft: WorkoutBuilderDraft) {
@@ -66,12 +63,34 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
   const [failure, setFailure] = useState<Failure | null>(null);
   const [canvasBudget, setCanvasBudget] = useState(280);
   const containerRef = useRef<HTMLDivElement>(null);
+  const generationRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
   const liveTransfer = transfer?.draft === draft ? transfer : null;
   const running = Boolean(liveTransfer?.playing);
   const onFrame = useCallback((raster: QrRaster) => {
     setTransfer((current) => (current ? { ...current, raster } : current));
   }, []);
   const loop = useQrFrameLoop({ onFrame, running });
+
+  const cancelInFlight = useCallback(() => {
+    generationRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cancelInFlight();
+      loop.clear();
+    };
+  }, [cancelInFlight, draft, loop]);
+
+  const hasLiveTransfer = liveTransfer !== null;
+  useEffect(() => {
+    if (!hasLiveTransfer) {
+      loop.clear();
+    }
+  }, [hasLiveTransfer, loop]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -102,21 +121,40 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
     return () => document.removeEventListener('visibilitychange', pauseOnHide);
   }, []);
 
-  const run = async (action: () => void | Promise<void>) => {
+  const run = async (action: (signal: AbortSignal, generation: number) => void | Promise<void>) => {
+    cancelInFlight();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const generation = generationRef.current;
     setPending(true);
     setFailure(null);
     try {
-      await action();
+      await action(controller.signal, generation);
     } catch (reason) {
+      if (generation !== generationRef.current || controller.signal.aborted) {
+        return;
+      }
+
       setFailure(reason instanceof WorkoutBuilderError ? reason.issue : 'failed');
     } finally {
-      setPending(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+
+      if (abortRef.current === null || generation === generationRef.current) {
+        setPending(false);
+      }
     }
   };
 
   const start = () =>
-    run(async () => {
-      const { plan, preset, stream } = openOpticalStream(await packDraft(draft), QR_PRESET);
+    run(async (signal, generation) => {
+      const container = await packDraft(draft);
+      if (signal.aborted || generation !== generationRef.current) {
+        return;
+      }
+
+      const { plan, preset, stream } = openOpticalStream(container, QR_PRESET);
       loop.clear();
       loop.setFps(preset.defaultFps);
       loop.install(stream, plan.frames);
@@ -125,13 +163,29 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
 
   const download = () =>
     run(() =>
-      downloadTextFile(downloadName(draft.name), sharePayload(draft).json, 'application/json')
+      downloadTextFile(
+        downloadName(effectiveDraftName(draft)),
+        sharePayload(draft).json,
+        'application/json'
+      )
     );
 
   const downloadGif = () =>
-    run(async () => {
-      const gif = await buildOpticalGif(await packDraft(draft), QR_PRESET);
-      downloadBlob(downloadName(draft.name, 'gif'), new Blob([gif], { type: 'image/gif' }));
+    run(async (signal, generation) => {
+      const container = await packDraft(draft);
+      if (signal.aborted || generation !== generationRef.current) {
+        return;
+      }
+
+      const gif = await buildOpticalGif(container, QR_PRESET, { signal });
+      if (signal.aborted || generation !== generationRef.current) {
+        return;
+      }
+
+      downloadBlob(
+        downloadName(effectiveDraftName(draft), 'gif'),
+        new Blob([gif], { type: 'image/gif' })
+      );
     });
 
   const exerciseCount = countExercises(draft);
@@ -186,7 +240,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
       <div className="flex flex-wrap gap-2">
         {liveTransfer ? (
           <button
-            className={primaryClass}
+            className={PRIMARY_BUTTON}
             onClick={() =>
               setTransfer((current) =>
                 current ? { ...current, playing: !current.playing } : current
@@ -200,7 +254,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
           </button>
         ) : (
           <button
-            className={primaryClass}
+            className={PRIMARY_BUTTON}
             disabled={pending || exerciseCount === 0}
             onClick={() => void start()}
             type="button"
@@ -209,7 +263,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
           </button>
         )}
         <button
-          className={buttonClass}
+          className={BUTTON}
           disabled={pending || exerciseCount === 0}
           onClick={() => void download()}
           type="button"
@@ -217,7 +271,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
           {t('websiteToolWorkoutBuilder.handoff.download')}
         </button>
         <button
-          className={buttonClass}
+          className={BUTTON}
           disabled={pending || exerciseCount === 0}
           onClick={() => void downloadGif()}
           type="button"
@@ -226,7 +280,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
         </button>
         {liveTransfer ? (
           <button
-            className={buttonClass}
+            className={BUTTON}
             onClick={() => {
               loop.clear();
               setTransfer(null);

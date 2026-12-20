@@ -9,6 +9,7 @@ import {
 } from '@/components/website/tools/workoutBuilderModel';
 import { INPUT_BORDER } from '@/components/website/websiteColors';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
+import { PRIMARY_BUTTON } from '@/components/website/workoutBuilder/styles';
 import { useWorkoutBuilderDraft } from '@/components/website/workoutBuilder/useWorkoutBuilderDraft';
 import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor.web';
 import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff.web';
@@ -46,10 +47,7 @@ export default function WorkoutBuilderPage() {
       intro={t('websiteToolWorkoutBuilder.intro')}
       wide
       action={
-        <a
-          href={`#${HANDOFF_ID}`}
-          className="site-key site-tone-primary rounded-control bg-accent-bright px-4 py-3 text-sm font-bold text-text-on-accent"
-        >
+        <a href={`#${HANDOFF_ID}`} className={PRIMARY_BUTTON}>
           {t('websiteToolWorkoutBuilder.sendToPhone')}
         </a>
       }

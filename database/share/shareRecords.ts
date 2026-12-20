@@ -3,6 +3,7 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { createThumbnail } from '@/utils/file';
 import {
+  isFiniteNumber,
   type MealShareIngredient,
   SHARE_ASSET_REF_PREFIX,
   type ShareAsset,
@@ -38,10 +39,6 @@ export function ingredientUnit(
 
 export function isActive(model: { deletedAt?: number } | null | undefined): boolean {
   return Boolean(model && model.deletedAt == null);
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
 }
 
 export async function defaultPortionLink(

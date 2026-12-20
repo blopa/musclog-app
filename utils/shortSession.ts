@@ -239,8 +239,10 @@ export function planSession<TRow extends SessionRow, TSet extends ShortSessionSe
       : [];
   });
   const { exerciseIds, setIds } = short.select(candidates, sets);
-  const chosenRows = rows.filter((row) => exerciseIds.includes(row.id));
-  const chosenSets = sets.filter((set) => setIds.includes(set.id));
+  const exerciseIdSet = new Set(exerciseIds);
+  const setIdSet = new Set(setIds);
+  const chosenRows = rows.filter((row) => exerciseIdSet.has(row.id));
+  const chosenSets = sets.filter((set) => setIdSet.has(set.id));
   if (!chosenRows.length || !chosenSets.length) {
     throw new ShortSessionUnavailableError();
   }

@@ -20,28 +20,58 @@ export type LastActivity = {
 };
 
 export class ActivityRepository {
-  static async between(from: number, to: number) {
+  private static workoutRangeClauses(from: number, to: number): Q.Clause[] {
+    return [
+      Q.where('completed_at', Q.gte(from)),
+      Q.where('completed_at', Q.lt(to)),
+      Q.where('deleted_at', Q.eq(null)),
+    ];
+  }
+
+  static async countWorkoutsBetween(from: number, to: number): Promise<number> {
+    if (to <= from) {
+      return 0;
+    }
+
+    return database
+      .get<WorkoutLog>('workout_logs')
+      .query(...this.workoutRangeClauses(from, to))
+      .fetchCount();
+  }
+
+  static async foodAtBetween(from: number, to: number): Promise<number[]> {
+    if (to <= from) {
+      return [];
+    }
+
     const days = dayKeyRange(
       utcDayKeyFromLocalDate(new Date(from)),
-      utcDayKeyFromLocalDate(new Date(to))
+      utcDayKeyFromLocalDate(new Date(to - 1))
     );
-    const [workouts, food] = await Promise.all([
+    const food = await database
+      .get<NutritionLog>('nutrition_logs')
+      .query(...dayRangeClauses(days), Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+
+    return days
+      .filterRecords(food)
+      .map((log) => wallClockDateInTimezone(log.date, log.timezone).getTime());
+  }
+
+  static async between(from: number, to: number) {
+    if (to <= from) {
+      return { workouts: [], foodAt: [] };
+    }
+
+    const [workouts, foodAt] = await Promise.all([
       database
         .get<WorkoutLog>('workout_logs')
-        .query(Q.where('completed_at', Q.between(from, to)), Q.where('deleted_at', Q.eq(null)))
+        .query(...this.workoutRangeClauses(from, to))
         .fetch(),
-      database
-        .get<NutritionLog>('nutrition_logs')
-        .query(...dayRangeClauses(days), Q.where('deleted_at', Q.eq(null)))
-        .fetch(),
+      this.foodAtBetween(from, to),
     ]);
 
-    return {
-      workouts,
-      foodAt: days
-        .filterRecords(food)
-        .map((log) => wallClockDateInTimezone(log.date, log.timezone).getTime()),
-    };
+    return { workouts, foodAt };
   }
 
   static async lastActivity(): Promise<LastActivity> {

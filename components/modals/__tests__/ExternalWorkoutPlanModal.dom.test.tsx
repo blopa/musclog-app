@@ -5,7 +5,7 @@ import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPla
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
 import { useExternalAssistantImport } from '@/hooks/useExternalAssistantImport';
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
-import type { WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
+import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
@@ -15,8 +15,9 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
+const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
-  useSnackbar: () => ({ showSnackbar: jest.fn() }),
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 jest.mock('@/hooks/useSubModalVisibility', () => ({
   useSubModalVisibility: () => [false, jest.fn()],
@@ -85,6 +86,10 @@ const envelope = {
 } as unknown as WorkoutShareEnvelope;
 
 describe('ExternalWorkoutPlanModal shared workout', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('saves a shared workout from the envelope it already parsed', async () => {
     let accept: ((text: string) => Promise<string | null>) | undefined;
     mockedUseImport.mockImplementation((options) => {
@@ -94,7 +99,11 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
       >;
     });
     mockedParse.mockReturnValue(envelope);
-    mockedImport.mockResolvedValue({} as Awaited<ReturnType<typeof importShareEnvelope>>);
+    mockedImport.mockResolvedValue({
+      kind: 'workout',
+      replaced: 0,
+      reused: [],
+    } as Awaited<ReturnType<typeof importShareEnvelope>>);
 
     render(<ExternalWorkoutPlanModal visible onClose={jest.fn()} />);
     await act(async () => {
@@ -106,5 +115,31 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
 
     expect(mockedParse).toHaveBeenCalledTimes(1);
     expect(mockedImport).toHaveBeenCalledWith({ envelope });
+    expect(mockShowSnackbar).toHaveBeenCalledWith(
+      'success',
+      'opticalTransfer.workoutShare.savedWorkout'
+    );
+  });
+
+  it('maps unsupported-kind-version to newerVersion and unsupported-kind to invalidPlan', async () => {
+    let accept: ((text: string) => Promise<string | null>) | undefined;
+    mockedUseImport.mockImplementation((options) => {
+      accept = options.accept;
+      return { reset: jest.fn(), pasteSheetProps: {} } as unknown as ReturnType<
+        typeof useExternalAssistantImport
+      >;
+    });
+
+    render(<ExternalWorkoutPlanModal visible onClose={jest.fn()} />);
+
+    mockedParse.mockImplementationOnce(() => {
+      throw new MusclogShareError('unsupported-kind-version', 'newer');
+    });
+    await expect(accept?.('{}')).resolves.toBe('workouts.externalPlan.errors.newerVersion');
+
+    mockedParse.mockImplementationOnce(() => {
+      throw new MusclogShareError('unsupported-kind', 'not a workout');
+    });
+    await expect(accept?.('{}')).resolves.toBe('workouts.externalPlan.errors.invalidPlan');
   });
 });

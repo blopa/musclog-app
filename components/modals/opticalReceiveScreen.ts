@@ -30,7 +30,11 @@ export type OpticalReceiveScreen =
   | { kind: 'error'; checksumFailed: boolean };
 
 function shareErrorMeansTooNew(code?: MusclogShareErrorCode): boolean {
-  return code === 'unsupported-envelope' || code === 'unsupported-kind';
+  return (
+    code === 'unsupported-envelope' ||
+    code === 'unsupported-kind' ||
+    code === 'unsupported-kind-version'
+  );
 }
 
 export function resolveOpticalReceiveScreen(

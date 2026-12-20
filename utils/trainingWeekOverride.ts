@@ -1,6 +1,6 @@
 import { counterpartAt, type HistorySet, type RuleLoadStep } from '@/utils/progressionRules';
 import { sameLoad } from '@/utils/sameLoad';
-import type { StartSetAdjustment } from '@/utils/setAdjustment';
+import type { StartAdjustmentCause, StartSetAdjustment } from '@/utils/setAdjustment';
 import { deloadedLoad } from '@/utils/setProgression';
 import { LIGHTER_WEEK_TARGET_RIR, lighterSetCount } from '@/utils/weeklyTrainingRecommendation';
 
@@ -36,6 +36,52 @@ export function applyWeekOverride(
     });
 }
 
+export function buildOverrideSetChange({
+  set,
+  weightKg,
+  reps,
+  repsInReserve,
+  cause,
+  reference,
+  source,
+  comeback,
+}: {
+  set: WeekOverrideSet;
+  weightKg: number;
+  reps: number;
+  repsInReserve?: number;
+  cause: StartAdjustmentCause;
+  reference: HistorySet | undefined;
+  source: StartSetAdjustment['source'];
+  comeback?: StartSetAdjustment['comeback'];
+}): WeekOverrideSetChange {
+  const field = sameLoad(weightKg, set.weight) ? 'reps' : 'weight';
+  const moved = field === 'weight' || reps !== set.reps;
+  return {
+    setId: set.id,
+    weightKg,
+    reps,
+    repsInReserve,
+    adjustment: moved
+      ? {
+          cause,
+          field,
+          from: field === 'weight' ? set.weight : set.reps,
+          to: field === 'weight' ? weightKg : reps,
+          plan: { weightKg: set.weight, reps: set.reps },
+          last: {
+            weightKg: reference?.weightKg ?? set.weight,
+            reps: reference?.reps ?? set.reps,
+            averageRepsInReserve: reference?.repsInReserve ?? 0,
+          },
+          now: { weightKg, reps },
+          source,
+          ...(comeback ? { comeback } : {}),
+        }
+      : null,
+  };
+}
+
 export function planWeekOverride(input: {
   kind: WeekOverrideKind;
   planned: readonly WeekOverrideSet[];
@@ -58,29 +104,17 @@ export function planWeekOverride(input: {
     }
 
     const reps = kind === 'lighter' ? set.reps : (before?.reps ?? set.reps);
-    const moved = !sameLoad(weightKg, set.weight) || reps !== set.reps;
-    changes.push({
-      setId: set.id,
-      weightKg,
-      reps,
-      repsInReserve: kind === 'lighter' ? LIGHTER_WEEK_TARGET_RIR : undefined,
-      adjustment: moved
-        ? {
-            cause: kind === 'lighter' ? 'deload' : 'repeat',
-            field: sameLoad(weightKg, set.weight) ? 'reps' : 'weight',
-            from: sameLoad(weightKg, set.weight) ? set.reps : set.weight,
-            to: sameLoad(weightKg, set.weight) ? reps : weightKg,
-            plan: { weightKg: set.weight, reps: set.reps },
-            last: {
-              weightKg: before?.weightKg ?? set.weight,
-              reps: before?.reps ?? set.reps,
-              averageRepsInReserve: before?.repsInReserve ?? 0,
-            },
-            now: { weightKg, reps },
-            source: 'weekly_review',
-          }
-        : null,
-    });
+    changes.push(
+      buildOverrideSetChange({
+        set,
+        weightKg,
+        reps,
+        repsInReserve: kind === 'lighter' ? LIGHTER_WEEK_TARGET_RIR : undefined,
+        cause: kind === 'lighter' ? 'deload' : 'repeat',
+        reference: before,
+        source: 'weekly_review',
+      })
+    );
   }
 
   return {

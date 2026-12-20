@@ -512,9 +512,8 @@ export class WorkoutProgressionService {
         recoverySince,
         lastCompletedAt: comeback.previous?.completedAt ?? 0,
         toleratedSets: comeback.toleratedSets,
-        ...(exercise.equipmentType === 'bodyweight'
-          ? { bodyweightRepCeiling: context.repCeilingFor(exercise) }
-          : {}),
+        bodyweightRepCeiling:
+          exercise.equipmentType === 'bodyweight' ? context.repCeilingFor(exercise) : null,
       },
     });
   }

@@ -70,6 +70,19 @@ describe('ComebackService', () => {
     expect(stored.minimumDays).toHaveLength(1);
   });
 
+  it('dismisses maintenance via the pure helper', async () => {
+    stored = {
+      ...stored,
+      status: 'ended',
+      endedAt: day(28),
+      support: { pauses: [], maintenanceAt: day(28) },
+    };
+
+    await ComebackService.dismissMaintenance();
+
+    expect(stored.support.maintenanceDismissed).toBe(true);
+  });
+
   it('merges edited answers', async () => {
     stored = { ...stored, answers: { energy: 'low' } };
 

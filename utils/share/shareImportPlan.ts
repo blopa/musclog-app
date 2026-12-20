@@ -31,6 +31,7 @@ export interface PlanShareImportOptions {
   nowMs: number;
   generateId?: () => string;
   rootId?: string;
+  prepared?: boolean;
 }
 
 interface WorkingRow {
@@ -54,13 +55,19 @@ function resolveTargetTable(target: ShareForeignKeyTarget, row: ShareRow): strin
   return typeof type === 'string' ? target.polymorphic.typeToTable[type] : undefined;
 }
 
-function sanitizeRow(row: ShareRow, allowedColumns: readonly string[]): ShareRow | undefined {
+/** Drops deleted rows and keeps only `id` plus declared columns. */
+export function sanitizeRow(
+  row: ShareRow,
+  allowedColumns: readonly string[] | ReadonlySet<string>
+): ShareRow | undefined {
   if (row.deleted_at != null || row._status === 'deleted') {
     return undefined;
   }
 
-  const allowed = new Set<string>([...allowedColumns, 'id']);
-  return Object.fromEntries(Object.entries(row).filter(([key]) => allowed.has(key)));
+  const allowed = allowedColumns instanceof Set ? allowedColumns : new Set<string>(allowedColumns);
+  return Object.fromEntries(
+    Object.entries(row).filter(([key]) => key === 'id' || allowed.has(key))
+  );
 }
 
 function referenceKey(table: string, sourceId: string): string {
@@ -91,7 +98,8 @@ export function planShareImport(
   records: Record<string, ShareRow[]>,
   options: PlanShareImportOptions
 ): ShareImportPlan {
-  const { assets = {}, generateId = randomId, nowMs, resolutions = {} } = options;
+  const { assets = {}, generateId = randomId, nowMs, prepared = false, resolutions = {} } = options;
+  const preparedRecords = prepared ? records : (spec.prepareRecords?.(records) ?? records);
   const idMap: Record<string, Record<string, string>> = {};
   const usedLocalIds = new Set<string>();
   for (const tableResolutions of Object.values(resolutions)) {
@@ -127,8 +135,9 @@ export function planShareImport(
 
   for (const table of spec.tables) {
     idMap[table] = Object.create(null) as Record<string, string>;
-    for (const input of records[table] ?? []) {
-      const sanitized = sanitizeRow(input, spec.columns[table] ?? []);
+    const allowedColumns = new Set(spec.columns[table] ?? []);
+    for (const input of preparedRecords[table] ?? []) {
+      const sanitized = sanitizeRow(input, allowedColumns);
       if (!sanitized) {
         continue;
       }
@@ -260,7 +269,7 @@ export function planShareImport(
     return { creates, idMap, reused };
   }
 
-  const rootSourceId = options.rootId ?? records[spec.rootTable]?.[0]?.id;
+  const rootSourceId = options.rootId ?? preparedRecords[spec.rootTable]?.[0]?.id;
   const rootId =
     typeof rootSourceId === 'string' ? idMap[spec.rootTable]?.[rootSourceId] : undefined;
   if (!rootId) {

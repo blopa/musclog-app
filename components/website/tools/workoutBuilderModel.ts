@@ -54,12 +54,36 @@ export function moveItem<T extends { id: string }>(
   return reordered;
 }
 
+export function cloneExercise(
+  exercise: WorkoutBuilderExercise,
+  id: string
+): WorkoutBuilderExercise {
+  return {
+    ...exercise,
+    id,
+    sets: exercise.sets.map((set) => ({ ...set })),
+  };
+}
+
 export function duplicateItem<T extends { id: string }>(
   items: readonly T[],
   id: string,
   newId: string
 ): T[] {
-  return items.flatMap((item) => (item.id === id ? [item, { ...item, id: newId }] : [item]));
+  return items.flatMap((item) => {
+    if (item.id !== id) {
+      return [item];
+    }
+
+    const copy: T = { ...item, id: newId };
+    if ('sets' in item && Array.isArray(item.sets)) {
+      (copy as T & { sets: unknown[] }).sets = item.sets.map((set) =>
+        set && typeof set === 'object' ? { ...set } : set
+      );
+    }
+
+    return [item, copy];
+  });
 }
 
 export const withoutItem = <T extends { id: string }>(items: readonly T[], id: string): T[] =>
@@ -138,11 +162,7 @@ export function filterExercises(
       return false;
     }
 
-    const searchable = humanize(
-      [item.name, item.equipment, item.muscleGroup].join(' ')
-    ).toLowerCase();
-
-    return words.every((word) => searchable.includes(word));
+    return words.every((word) => item.searchText.includes(word));
   });
 }
 
