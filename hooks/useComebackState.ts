@@ -6,7 +6,7 @@ import { database } from '@/database/database-instance';
 import type Setting from '@/database/models/Setting';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import {
-  COMEBACK_RAMP_WEEKS,
+  comebackDuration,
   type ComebackPhase,
   comebackPhase,
   comebackWeek,
@@ -60,8 +60,8 @@ export function useComebackState(): UseComebackStateResult {
     () => ({
       state,
       phase: comebackPhase(state, today),
-      week: comebackWeek(state, today),
-      rampWeeks: COMEBACK_RAMP_WEEKS,
+      week: comebackWeek(state),
+      rampWeeks: comebackDuration(state),
       ramp: currentWorkoutRamp(state, today),
       today,
       isLoading,

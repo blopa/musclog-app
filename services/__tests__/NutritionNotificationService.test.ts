@@ -5,6 +5,7 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { parseComebackState } from '@/utils/comeback/comebackState';
 import { DEFAULT_NOTIFICATION_PREFERENCES } from '@/utils/notificationPolicy';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
@@ -120,6 +121,26 @@ describe('NutritionNotificationService', () => {
   };
 
   describe('scheduleWeeklyReviewNotification', () => {
+    it('schedules nothing while the comeback is paused', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          comebackState: {
+            ...parseComebackState(null),
+            status: 'active',
+            startedAt: period.start,
+            support: { pauses: [{ from: period.start, until: null }] },
+          },
+        })
+      );
+      installTables({ workout_logs: [], weekly_reviews: [] });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
     it('moves the reminder to period.next when a user who has never trained finishes their nutrition review', async () => {
       installTables({
         workout_logs: [],

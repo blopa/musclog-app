@@ -1,5 +1,8 @@
+import { addDays } from 'date-fns';
+
 import { database } from '@/database/database-instance';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { SettingsService } from '@/database/services/SettingsService';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 
 jest.mock('@nozbe/watermelondb', () => ({
@@ -8,11 +11,15 @@ jest.mock('@nozbe/watermelondb', () => ({
     eq: jest.fn((value: unknown) => value),
     gte: jest.fn((value: unknown) => ({ gte: value })),
     between: jest.fn((from: number, to: number) => ({ from, to })),
+    lt: jest.fn((value: unknown) => ({ lt: value })),
     sortBy: jest.fn((field: string, direction: string) => ({ field, direction })),
     asc: 'asc',
   },
 }));
 jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { get: jest.fn(), updateComebackState: jest.fn() },
+}));
 
 const DAY = 86_400_000;
 const startedAt = new Date(2026, 8, 1).getTime();
@@ -135,5 +142,37 @@ describe('ComebackProgressService.activeDaysThisWeek', () => {
     mockTables({});
 
     expect(await ComebackProgressService.activeDaysThisWeek(state(), wednesday)).toBe(0);
+  });
+});
+
+describe('ComebackProgressService.reconcile', () => {
+  it('moves a comeback that graduated over a week ago into maintenance', async () => {
+    let stored = state({
+      adaptive: {
+        durationWeeks: 4,
+        outcomes: [1, 2, 3, 4].map((calendarWeek) => ({
+          calendarWeek,
+          goal: 'workouts' as const,
+          done: 2,
+          target: 2,
+        })),
+      },
+    });
+    jest.mocked(SettingsService.get).mockImplementation(async () => stored as never);
+    jest.mocked(SettingsService.updateComebackState).mockImplementation(async (update) => {
+      stored = update(stored);
+      return stored;
+    });
+
+    const graduatedAt = addDays(new Date(startedAt), 28).getTime();
+    const settled = await ComebackProgressService.reconcile(
+      addDays(new Date(graduatedAt), 12).getTime()
+    );
+
+    expect(settled).toMatchObject({
+      status: 'ended',
+      endedAt: graduatedAt,
+      support: { maintenanceAt: graduatedAt },
+    });
   });
 });

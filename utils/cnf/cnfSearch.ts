@@ -33,16 +33,27 @@ function wordScore(haystack: string, token: string): number {
     return 0;
   }
 
-  const padded = ` ${haystack} `;
-  if (padded.includes(` ${token} `)) {
-    return WHOLE_WORD_SCORE;
+  let start = haystack.indexOf(token);
+  if (start === -1) {
+    return 0;
   }
 
-  if (padded.includes(` ${token}`)) {
-    return WORD_PREFIX_SCORE;
+  let best = token.length >= MIN_INSIDE_WORD_LENGTH ? INSIDE_WORD_SCORE : 0;
+
+  while (start !== -1) {
+    if (start === 0 || haystack.charCodeAt(start - 1) === 32) {
+      const end = start + token.length;
+      if (end === haystack.length || haystack.charCodeAt(end) === 32) {
+        return WHOLE_WORD_SCORE;
+      }
+
+      best = WORD_PREFIX_SCORE;
+    }
+
+    start = start < haystack.length ? haystack.indexOf(token, start + 1) : -1;
   }
 
-  return token.length >= MIN_INSIDE_WORD_LENGTH && haystack.includes(token) ? INSIDE_WORD_SCORE : 0;
+  return best;
 }
 
 function scoreRow(row: CnfSearchRow, tokens: readonly string[], language: CnfLanguage): number {

@@ -1,13 +1,23 @@
 import { Q } from '@nozbe/watermelondb';
 import { addDays } from 'date-fns';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
+import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { countActiveDays } from '@/utils/comeback/activeDays';
-import type { ComebackState } from '@/utils/comeback/comebackState';
+import {
+  answerAdaptiveComebackReview,
+  confirmExternalAttendance,
+  needsComebackReconciliation,
+  reconcileComebackWeeks,
+  settleGraduatedComeback,
+} from '@/utils/comeback/adaptiveComeback';
+import type { ComebackFeel, ComebackState } from '@/utils/comeback/comebackState';
+import { buildGraduationReport, type GraduationReport } from '@/utils/comeback/graduationReport';
 import { calendarWeekBounds } from '@/utils/notificationPolicy';
 import { storedWeightToKg } from '@/utils/unitConversion';
 
@@ -23,6 +33,70 @@ const RECENT_WEIGHT_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ComebackProgressService {
+  static async reconcile(
+    now: number = Date.now(),
+    refreshAttendance = false
+  ): Promise<ComebackState> {
+    const state = await SettingsService.get(SETTINGS.comebackState);
+    const startedAt = state.startedAt;
+    const attendance =
+      needsComebackReconciliation(state, now, refreshAttendance) && startedAt !== null
+        ? await this.attendance(startedAt, now)
+        : null;
+    const advance = (current: ComebackState) => {
+      const reconciled =
+        attendance && current.startedAt === startedAt
+          ? reconcileComebackWeeks(current, now, attendance.workoutAt, attendance.foodAt)
+          : current;
+      return settleGraduatedComeback(reconciled, now);
+    };
+
+    return advance(state) === state ? state : SettingsService.updateComebackState(advance);
+  }
+
+  static async attendance(startedAt: number, now: number) {
+    const [workouts, food] = await Promise.all([
+      database
+        .get<WorkoutLog>('workout_logs')
+        .query(
+          Q.where('completed_at', Q.gte(startedAt)),
+          Q.where('completed_at', Q.lt(now)),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
+      database
+        .get<NutritionLog>('nutrition_logs')
+        .query(
+          Q.where('date', Q.gte(addDays(new Date(startedAt), -1).getTime())),
+          Q.where('date', Q.lt(addDays(new Date(now), 1).getTime())),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
+    ]);
+    return {
+      workoutAt: workouts.flatMap((log) => (log.completedAt == null ? [] : [log.completedAt])),
+      foodAt: food.map((log) => log.date),
+    };
+  }
+
+  static async answerReview(startedAt: number, calendarWeek: number, feel?: ComebackFeel) {
+    const now = Date.now();
+    await this.reconcile(now, true);
+    return SettingsService.updateComebackState((current) =>
+      answerAdaptiveComebackReview(current, startedAt, calendarWeek, feel, now)
+    );
+  }
+
+  static async confirmExternalAttendance(
+    startedAt: number,
+    calendarWeek: number
+  ): Promise<ComebackState> {
+    await this.reconcile(Date.now(), true);
+    return SettingsService.updateComebackState((state) =>
+      confirmExternalAttendance(state, startedAt, calendarWeek)
+    );
+  }
+
   static async summarize(
     state: ComebackState,
     now: number = Date.now()
@@ -49,6 +123,35 @@ export class ComebackProgressService {
     ).length;
 
     return { workouts, foodDays, minimumDays, weight };
+  }
+
+  static async graduationReport(state: ComebackState, now = Date.now()): Promise<GraduationReport> {
+    if (state.startedAt === null) {
+      return buildGraduationReport(state, [], 0, now);
+    }
+
+    const start = state.startedAt;
+    const end = state.endedAt ?? now;
+    const [workouts, food] = await Promise.all([
+      database
+        .get<WorkoutLog>('workout_logs')
+        .query(Q.where('completed_at', Q.between(start, end)), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
+      database
+        .get<NutritionLog>('nutrition_logs')
+        .query(
+          Q.where(
+            'date',
+            Q.between(addDays(new Date(start), -1).getTime(), addDays(new Date(end), 1).getTime())
+          ),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
+    ]);
+    const foodDays = new Set(
+      food.map((log) => localDayStartFromUtcMs(log.date)).filter((at) => at >= start && at <= end)
+    ).size;
+    return buildGraduationReport(state, workouts, foodDays, now);
   }
 
   static async activeDaysThisWeek(state: ComebackState, now: number = Date.now()): Promise<number> {

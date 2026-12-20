@@ -146,7 +146,8 @@ export function isComebackStalled(
     tracksNutrition(state.track) ? (lapse.lastFoodAt ?? 0) : 0,
     lapse.lastWeighInAt ?? 0
   );
-  const lastShownUp = Math.max(state.startedAt, ownTrackActivityAt, lastMinimumAt);
+  const lastResumedAt = state.support?.pauses.at(-1)?.until ?? 0;
+  const lastShownUp = Math.max(state.startedAt, ownTrackActivityAt, lastMinimumAt, lastResumedAt);
 
   return differenceInCalendarDays(today, lastShownUp) >= COMEBACK_STALL_DAYS;
 }

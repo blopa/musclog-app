@@ -1,18 +1,15 @@
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { localDayStartMs } from '@/utils/calendarDate';
-import type {
-  ComebackAnswers,
-  ComebackCheckpointWeek,
-  ComebackFeel,
-  ComebackState,
-  ComebackTrack,
-} from '@/utils/comeback/comebackState';
+import { comebackPhase } from '@/utils/comeback/comebackProgram';
+import type { ComebackAnswers, ComebackState, ComebackTrack } from '@/utils/comeback/comebackState';
+import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
 import {
   answersUpdatedState,
-  checkpointAnsweredState,
   deficitDecidedState,
   dismissedState,
   endedState,
@@ -20,6 +17,7 @@ import {
   minimumDayUndoneState,
   restartedState,
 } from '@/utils/comeback/comebackTransitions';
+import { inBackground } from '@/utils/inBackground';
 
 export class ComebackService {
   static async hasWorkouts(): Promise<boolean> {
@@ -46,17 +44,39 @@ export class ComebackService {
     );
   }
 
-  static end(): Promise<ComebackState> {
-    return SettingsService.updateComebackState((current) => endedState(current, Date.now()));
+  static async pause(): Promise<ComebackState> {
+    await ComebackProgressService.reconcile();
+    const result = await SettingsService.updateComebackState((state) =>
+      comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
+    );
+    inBackground(refreshAllNotifications(), 'ComebackService.pause');
+    return result;
   }
 
-  static answerCheckpoint(
-    week: ComebackCheckpointWeek,
-    feel: ComebackFeel
-  ): Promise<ComebackState> {
-    return SettingsService.updateComebackState((current) =>
-      checkpointAnsweredState(current, week, feel, Date.now())
+  static async resume(): Promise<ComebackState> {
+    const result = await SettingsService.updateComebackState((state) =>
+      resumeComeback(state, Date.now())
     );
+    inBackground(refreshAllNotifications(), 'ComebackService.resume');
+    return result;
+  }
+
+  static finish(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) =>
+      comebackPhase(state, Date.now()) === 'graduated' ? beginMaintenance(state, Date.now()) : state
+    );
+  }
+
+  static dismissMaintenance(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) =>
+      state.support
+        ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
+        : state
+    );
+  }
+
+  static end(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((current) => endedState(current, Date.now()));
   }
 
   static updateAnswers(patch: {

@@ -4,9 +4,21 @@ import rawProgressionRules from '@/data/rules/progression.json';
 
 const loadFactor = z.number().min(0.3).max(1);
 
+export const COMEBACK_WEEK_BOUNDS = { min: 4, max: 12 };
+const comebackWeeks = z.number().int().min(COMEBACK_WEEK_BOUNDS.min).max(COMEBACK_WEEK_BOUNDS.max);
+const breakLength = z.enum(['under1m', '1to3m', '3to6m', 'over6m']);
+
 const comebackSchema = z
   .strictObject({
-    rampWeeks: z.number().int().min(1).max(12),
+    rampWeeks: comebackWeeks,
+    rampWeeksByBreakLength: z.strictObject({
+      under1m: comebackWeeks,
+      '1to3m': comebackWeeks,
+      '3to6m': comebackWeeks,
+      over6m: comebackWeeks,
+    }),
+    defaultWorkoutDays: z.number().int().min(1).max(4),
+    nutritionLoggingDays: z.number().int().min(1).max(7),
     maxLoadFactor: z.number().min(0.5).max(1),
     baseLoadFactor: z.strictObject({
       under1m: loadFactor,
@@ -14,12 +26,17 @@ const comebackSchema = z
       '3to6m': loadFactor,
       over6m: loadFactor,
     }),
-    defaultBreakLength: z.enum(['under1m', '1to3m', '3to6m', 'over6m']),
+    defaultBreakLength: breakLength,
+    longBreakLengths: z.array(breakLength),
     rampTargetRir: z.array(z.number().int().min(0).max(9)),
+    recoveryTargetRir: z.number().int().min(0).max(9),
+    recoveryDays: z.number().int().min(1).max(28),
+    maintenanceDays: z.number().int().min(7).max(84),
+    maintenanceEarlyReviewWeeks: z.number().int().min(0).max(12),
+    graduationGraceDays: z.number().int().min(0).max(28),
     rampLoadStep: z.array(z.number().min(0).max(1)),
     maxWorkingSetsByWeek: z.array(z.number().int().min(1).nullable()),
     lowEnergyWeek1MaxWorkingSets: z.number().int().min(1),
-    maxWeekShift: z.number().int().min(1).max(26),
     offerMinGapDays: z.number().int().min(7).max(90),
   })
   .refine(

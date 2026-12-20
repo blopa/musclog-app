@@ -7,7 +7,7 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
-import WorkoutTemplate from '@/database/models/WorkoutTemplate';
+import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
@@ -28,6 +28,7 @@ import { handleError } from '@/utils/handleError';
 import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
 import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
+import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
@@ -145,7 +146,11 @@ function withWorkoutRepair<T>(run: () => Promise<T>): Promise<T> {
 }
 
 export class WorkoutService {
-  static async startWorkoutFromTemplate(templateId: string, planId?: string): Promise<WorkoutLog> {
+  static async startWorkoutFromTemplate(
+    templateId: string,
+    planId?: string,
+    short?: ShortSession
+  ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
         const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
@@ -156,7 +161,7 @@ export class WorkoutService {
 
         await assertNoActiveWorkout();
 
-        const workoutLog = await template.startWorkout(planId);
+        const workoutLog = await template.startWorkout(planId, short);
 
         try {
           await WorkoutProgressionService.applyStartProgression(workoutLog.id);
@@ -169,7 +174,10 @@ export class WorkoutService {
         return workoutLog;
       });
     } catch (error) {
-      if (error instanceof ActiveWorkoutExistsError) {
+      if (
+        error instanceof ActiveWorkoutExistsError ||
+        error instanceof ShortSessionUnavailableError
+      ) {
         throw error;
       }
 

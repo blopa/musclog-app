@@ -64,6 +64,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions. Set comments stay on the original sets rather than being merged into exercise notes.
 - `import-undo`: "Undo import" on an earlier import removes its sessions. Custom exercises created during the import stay.
 
+- `short-session-history`: a workout started from the preview with a quick or time-budget option is logged with its own session name and the sets actually performed, not the full template prescription.
+
 ## User navigation
 
 - Workouts tab → header menu → "Workout history" (`workouts.history.title`). The modal opens over the Workouts screen.

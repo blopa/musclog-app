@@ -258,6 +258,22 @@ describe('WorkoutPlanService', () => {
       expect(mockDatabase.batch).toHaveBeenCalledWith(plan, membership);
     });
 
+    it('does not retire standalone schedules when saving an archived plan', async () => {
+      const schedule = createMockSchedule({ templateId: 'push' });
+      mockRepository.getMembershipsForPlan.mockReturnValue({
+        fetch: jest.fn().mockResolvedValue([]),
+      } as any);
+      mockCollections({
+        findPlan: createMockWorkoutPlan({ isArchived: true }),
+        schedules: [schedule],
+      });
+
+      await WorkoutPlanService.savePlan('plan-1', {}, [{ templateId: 'push' }]);
+
+      expect(schedule.prepareUpdate).not.toHaveBeenCalled();
+      expect(mockDatabase.get).not.toHaveBeenCalledWith('schedules');
+    });
+
     it('retires standalone schedules for the workouts it keeps filed', async () => {
       const schedule = createMockSchedule({ templateId: 'push' });
       mockRepository.getMembershipsForPlan.mockReturnValue({
@@ -274,6 +290,32 @@ describe('WorkoutPlanService', () => {
   it('exposes no way to change plan fields and membership separately', () => {
     expect(WorkoutPlanService).not.toHaveProperty('updatePlan');
     expect(WorkoutPlanService).not.toHaveProperty('setPlanMemberships');
+  });
+
+  describe('setArchived', () => {
+    it('updates only the plan, without touching its workouts, schedule, or history', async () => {
+      const plan = createMockWorkoutPlan();
+      mockCollections({ findPlan: plan });
+
+      await WorkoutPlanService.setArchived('plan-1', true);
+      expect(plan).toMatchObject({ isArchived: true, deletedAt: null });
+      expect(plan.updatedAt).toEqual(expect.any(Number));
+
+      await WorkoutPlanService.setArchived('plan-1', false);
+      expect(plan).toMatchObject({ isArchived: false });
+      expect(mockDatabase.batch.mock.calls).toEqual([[plan], [plan]]);
+      expect(mockDatabase.get.mock.calls).toEqual([['workout_plans'], ['workout_plans']]);
+      expect(plan.memberships.fetch).not.toHaveBeenCalled();
+      expect(plan.markAsDeleted).not.toHaveBeenCalled();
+    });
+
+    it('does not rewrite an already archived or deleted plan', async () => {
+      mockCollections({ findPlan: createMockWorkoutPlan({ isArchived: true }) });
+      await WorkoutPlanService.setArchived('plan-1', true);
+      mockCollections({ findPlan: createMockWorkoutPlan({ deletedAt: 123 }) });
+      await WorkoutPlanService.setArchived('plan-1', true);
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
   });
 
   it('deletes only the plan, whose model writer cascades to its memberships', async () => {
@@ -317,6 +359,23 @@ describe('WorkoutPlanService', () => {
       expect(records).toEqual([removed, preparedMemberships[0]]);
       expect(activePlanIds).toEqual(['new-plan']);
       expect(mockDatabase.write).not.toHaveBeenCalled();
+    });
+
+    it('preserves archived memberships even when no active plan is selected', async () => {
+      const archived = createMockWorkoutPlanTemplate({ planId: 'archived-plan', weekDays: [1] });
+      mockRepository.getMembershipsForTemplate.mockReturnValue({
+        fetch: jest.fn().mockResolvedValue([archived]),
+      } as any);
+      mockCollections({
+        livePlans: [createMockWorkoutPlan({ id: 'archived-plan', isArchived: true })],
+      });
+
+      await expect(
+        WorkoutPlanService.prepareSyncTemplateMemberships('template-1', [], 456)
+      ).resolves.toEqual({ activePlanIds: [], records: [] });
+      expect(archived.prepareUpdate).not.toHaveBeenCalled();
+      expect(archived).toMatchObject({ planId: 'archived-plan', weekDays: [1], deletedAt: null });
+      expect(mockDatabase.get).not.toHaveBeenCalledWith('schedules');
     });
 
     it('opens no writer and touches no schedules when the template stays unplanned', async () => {
@@ -393,6 +452,27 @@ describe('WorkoutPlanService', () => {
   });
 
   describe('getActivePlanIdsForTemplate', () => {
+    it('excludes archived plans from automatic workout ownership', async () => {
+      mockRepository.getMembershipsForTemplate.mockReturnValue({
+        fetch: jest
+          .fn()
+          .mockResolvedValue([
+            createMockWorkoutPlanTemplate({ planId: 'active-plan' }),
+            createMockWorkoutPlanTemplate({ planId: 'archived-plan' }),
+          ]),
+      } as any);
+      mockCollections({
+        livePlans: [
+          createMockWorkoutPlan({ id: 'active-plan' }),
+          createMockWorkoutPlan({ id: 'archived-plan', isArchived: true }),
+        ],
+      });
+
+      await expect(WorkoutPlanService.getActivePlanIdsForTemplate('template-1')).resolves.toEqual([
+        'active-plan',
+      ]);
+    });
+
     it('ignores memberships pointing at a plan that no longer exists', async () => {
       mockRepository.getMembershipsForTemplate.mockReturnValue({
         fetch: jest

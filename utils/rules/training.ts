@@ -119,6 +119,30 @@ const trainingRulesSchema = z.strictObject({
   workoutVoice: z.strictObject({
     confidenceThreshold: z.number().gt(0).lt(1),
   }),
+  shortSession: z.strictObject({
+    quickMaxExercises: z.number().int().min(1).max(20),
+    preparationSeconds: z.number().int().min(0).max(3600),
+    setupSeconds: z.number().int().min(0).max(3600),
+    setExecutionSeconds: z.number().int().min(0).max(3600),
+    compoundRestSeconds: z.number().int().min(0).max(3600),
+    isolationRestSeconds: z.number().int().min(0).max(3600),
+    timeBudgetMinutes: z
+      .array(z.number().int().positive().max(180))
+      .min(1)
+      .refine((budgets) => ascending(budgets), { message: 'time budgets must increase' }),
+  }),
+  comebackMilestones: z.strictObject({
+    weekShares: z
+      .array(z.number().min(0).max(1))
+      .min(1)
+      .refine((shares) => ascending(shares), { message: 'week shares must increase' }),
+    activityTargets: z
+      .array(z.number().int().positive().max(1000))
+      .min(1)
+      .refine((targets) => ascending(targets), {
+        message: 'comeback activity targets must increase',
+      }),
+  }),
   assumedProfile: z.strictObject({
     bodyWeightKg: z.number().min(30).max(150),
     heightCm: z.number().min(100).max(250),

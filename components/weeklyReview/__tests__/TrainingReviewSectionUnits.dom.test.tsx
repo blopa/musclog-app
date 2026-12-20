@@ -51,9 +51,6 @@ jest.mock('@/components/StatStrip', () => ({ StatStrip: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
 jest.mock('@/components/theme/ListRow', () => ({ ListRow: () => null }));
-jest.mock('@/components/weeklyReview/ComebackCheckinPrompt', () => ({
-  ComebackCheckinPrompt: () => null,
-}));
 jest.mock('@/components/workout/WorkoutRecommendationList', () => ({
   WorkoutRecommendationList: () => null,
 }));
@@ -87,7 +84,6 @@ function overviewWith(records: ReturnType<typeof recordRow>[]) {
       reviewedAt: null,
       decision: null,
       canDecide: false,
-      comebackCheckin: null,
       targets: [],
       proposal: { recommended: 'progress', goals: [], reasons: [] },
     },
@@ -101,7 +97,6 @@ function renderSection(records: ReturnType<typeof recordRow>[]) {
       data={overviewWith(records)}
       busy={false}
       onDecide={noop}
-      onComebackCheckin={noop}
       onChangeConsistencyGoal={noop}
       onOpenGoals={noop}
       onPreviewNext={noop}

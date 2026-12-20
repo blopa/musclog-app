@@ -248,13 +248,6 @@
       "applied": "Tus objetivos se han actualizado",
       "changedSince": "Tus objetivos cambiaron desde la configuración, así que no se sobrescribió nada"
     },
-    "reflection": {
-      "title": "¿Cómo se sintió la semana {{week}}?",
-      "nextPhase": "¿Qué sigue para tu alimentación?",
-      "keepLosing": "Seguir perdiendo grasa despacio",
-      "maintain": "Mantener",
-      "performance": "Centrarme en el rendimiento"
-    },
     "tips": {
       "snapMeal": {
         "title": "Haz una foto a tu comida",
@@ -305,6 +298,122 @@
         "body": "Los días varían, pero muchos se repiten. Parte de uno parecido al de hoy.",
         "action": "Copiar un día"
       }
+    },
+    "adaptive": {
+      "workouts": "{{done}} de {{target}} entrenamientos",
+      "foodDays": "{{done}} de {{target}} días registrando comida",
+      "advance": "Alcanzaste tu meta y avanzaste. Si se sintió demasiado difícil, tus próximos entrenamientos pueden ser más fáciles.",
+      "creditKept": "Se mantiene el progreso que ya habías logrado.",
+      "repeat": "Cada esfuerzo cuenta. Tu retorno repetirá esta semana y tu fecha de fin estimada se retrasa 7 días.",
+      "feel": "¿Cómo se sintió esta semana?",
+      "acknowledge": "Seguir adelante"
+    },
+    "quick": {
+      "start": "Empezar retorno rápido",
+      "choose": "Elige un entrenamiento rápido",
+      "hint": "En un día ocupado o con poca energía, haz hasta cuatro ejercicios con una serie de trabajo cada uno. Sigue contando como entrenamiento.",
+      "sessionName": "Rápido: {{name}}",
+      "unavailable": "Este entrenamiento no tiene series de trabajo adecuadas. Elige otro entrenamiento."
+    },
+    "milestones": {
+      "title": "Hitos de constancia",
+      "body": "Cada sesión cuenta. Las semanas que faltaron no borran lo que ya lograste.",
+      "workoutTotal": "{{total}} entrenamientos desde que volviste",
+      "foodTotal": "{{total}} días registrando comida desde que volviste",
+      "attendanceTotal": "{{total}} semanas con tu meta de asistencia cumplida",
+      "workoutGoal_one": "{{count}} entrenamiento",
+      "workoutGoal_other": "{{count}} entrenamientos",
+      "workoutGoal_few": "{{count}} entrenamientos",
+      "workoutGoal_many": "{{count}} entrenamientos",
+      "foodGoal_one": "{{count}} día registrando comida",
+      "foodGoal_other": "{{count}} días registrando comida",
+      "foodGoal_few": "{{count}} días registrando comida",
+      "foodGoal_many": "{{count}} días registrando comida",
+      "weekGoal_one": "{{count}} semana con meta cumplida",
+      "weekGoal_other": "{{count}} semanas con meta cumplida",
+      "weekGoal_few": "{{count}} semanas con meta cumplida",
+      "weekGoal_many": "{{count}} semanas con meta cumplida",
+      "programProgress": "{{done}} de {{total}} semanas del programa completadas",
+      "earned": "Conseguido: {{label}}",
+      "upcoming": "Próximo: {{label}}"
+    },
+    "support": {
+      "pause": "Pausar el retorno",
+      "paused": "Retorno en pausa",
+      "pausedBody": "Tu progreso se conserva. Los días en pausa no cuentan como días de entrenamiento perdidos.",
+      "resume": "Estoy listo para retomar",
+      "resumeSafety": "Vuelve cuando te sientas preparado. Si tienes dolor en el pecho, desmayos, falta de aire inusual, palpitaciones o una enfermedad sin resolver, consulta a un médico antes de entrenar. Empieza más suave si lo necesitas.",
+      "maintenanceTitle": "Mantenimiento · semana {{week}} de {{total}}",
+      "maintenanceBody": "Mantén la rutina que te funciona. Puedes seguir con entrenamientos más cortos y ajustar tu plan; el apoyo extra irá disminuyendo.",
+      "review": "Abrir revisión semanal",
+      "dismiss": "Terminar el apoyo de mantenimiento",
+      "open": "Abrir retorno",
+      "barrierTitle": "¿Qué lo dificultó? (opcional)",
+      "skip": "Omitir",
+      "change": "Elegir otro motivo",
+      "barriers": {
+        "time": "No hay suficiente tiempo",
+        "motivation": "Poca motivación",
+        "soreness": "Demasiadas agujetas",
+        "energy": "Poca energía",
+        "schedule": "Conflicto de horario",
+        "boredom": "Aburrimiento",
+        "illness": "Enfermedad o lesión",
+        "travel": "Viaje",
+        "elsewhere": "Entrenaste en otro lugar"
+      },
+      "coping": {
+        "time": "Prueba una sesión más corta de tu plan de entrenamiento.",
+        "motivation": "Un entrenamiento rápido o reprogramarlo está bien. No necesitas compensarlo.",
+        "soreness": "Considera menos series y más recuperación. No sigas si hay dolor.",
+        "energy": "Elige una sesión más fácil o posponerla si necesitas descansar.",
+        "schedule": "Mueve tus días de entrenamiento para que encajen en tu semana.",
+        "boredom": "Elige una variante del ejercicio que disfrutes.",
+        "illness": "Considera pausar. Busca orientación médica si hay síntomas graves o que no se resuelven.",
+        "travel": "Pausa o elige un entrenamiento con el equipo disponible.",
+        "elsewhere": "Tus registros de la app pueden no reflejar todo tu entrenamiento. Puedes añadir el entrenamiento a tu historial."
+      },
+      "loggedWorkouts": "{{done}} de {{target}} entrenamientos registrados",
+      "loggedShortfall": "Se registraron menos actividades de las previstas. Si eso refleja tu semana, la etapa actual se repite. No hace falta recuperar las sesiones perdidas.",
+      "externalMet": "Cumplí mi meta de entrenamiento fuera de Musclog",
+      "externalConfirmed": "Meta de asistencia confirmada ({{done}} entrenamientos registrados)",
+      "lighter": "Haz los próximos entrenamientos más fáciles",
+      "reduceGoal_one": "Cambiar la meta de retorno a {{count}} entrenamiento por semana",
+      "reduceGoal_other": "Cambiar la meta de retorno a {{count}} entrenamientos por semana",
+      "reduceGoal_few": "Cambiar la meta de retorno a {{count}} entrenamientos por semana",
+      "reduceGoal_many": "Cambiar la meta de retorno a {{count}} entrenamientos por semana"
+    },
+    "budget": {
+      "title": "¿Poco tiempo?",
+      "minutes": "{{minutes}} min",
+      "hint": "Presupuesto de tiempo aproximado. Mantenemos los ejercicios importantes y los calentamientos indicados, recortamos series y dejamos tu plantilla sin cambios. Calienta antes de levantar cargas exigentes y descansa lo necesario; la sesión nunca termina sola.",
+      "sessionName": "{{name}} · {{minutes}} min"
+    },
+    "graduation": {
+      "title": "Tu retorno",
+      "body": "Mira hasta dónde has llegado. Cada sesión fue una inversión en tu rutina.",
+      "workouts_one": "{{count}} entrenamiento completado",
+      "workouts_other": "{{count}} entrenamientos completados",
+      "workouts_few": "{{count}} entrenamientos completados",
+      "workouts_many": "{{count}} entrenamientos completados",
+      "short_one": "{{count}} entrenamiento más corto",
+      "short_other": "{{count}} entrenamientos más cortos",
+      "short_few": "{{count}} entrenamientos más cortos",
+      "short_many": "{{count}} entrenamientos más cortos",
+      "minutes_one": "{{count}} minuto invertido en entrenar",
+      "minutes_other": "{{count}} minutos invertidos en entrenar",
+      "minutes_few": "{{count}} minutos invertidos en entrenar",
+      "minutes_many": "{{count}} minutos invertidos en entrenar",
+      "food_one": "{{count}} día registrando comida",
+      "food_other": "{{count}} días registrando comida",
+      "food_few": "{{count}} días registrando comida",
+      "food_many": "{{count}} días registrando comida",
+      "weeks_one": "{{count}} semana con tu meta elegida cumplida",
+      "weeks_other": "{{count}} semanas con tu meta elegida cumplida",
+      "weeks_few": "{{count}} semanas con tu meta elegida cumplida",
+      "weeks_many": "{{count}} semanas con tu meta elegida cumplida",
+      "preview": "Vista previa del resumen para compartir",
+      "share": "Compartir resumen"
     }
   }
 }

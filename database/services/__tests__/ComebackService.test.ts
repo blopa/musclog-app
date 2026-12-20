@@ -46,11 +46,10 @@ describe('ComebackService', () => {
   });
 
   it('restarts week one without moving the baseline cutoff', async () => {
-    stored = { ...stored, startedAt: day(-20), weekShift: 2 };
+    stored = { ...stored, startedAt: day(-20) };
 
     await ComebackService.restartWeekOne();
 
-    expect(stored.weekShift).toBe(0);
     expect(stored.baseBefore).toBe(day(0));
     expect(stored.startedAt).toBeGreaterThan(day(-20));
   });
@@ -62,12 +61,6 @@ describe('ComebackService', () => {
     expect(stored.status).toBe('ended');
     expect(stored.endedAt).not.toBeNull();
     expect(stored.minimumDays).toHaveLength(1);
-  });
-
-  it('holds the ramp back when a check-in felt too hard', async () => {
-    await ComebackService.answerCheckpoint(2, 'hard');
-
-    expect(stored.weekShift).toBe(1);
   });
 
   it('merges edited answers', async () => {

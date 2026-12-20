@@ -1,9 +1,10 @@
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import { CreateEditPlanModal } from '@/components/modals/CreateEditPlanModal';
 import { WorkoutPlanPickerModal } from '@/components/modals/WorkoutPlanPickerModal';
 import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
+import { filterWorkoutPlans } from '@/utils/workoutPlanGrouping';
 
 interface PlanAssignmentOptions {
   onConfirm: (planIds: string[]) => boolean | Promise<boolean | void> | void;
@@ -24,7 +25,8 @@ export function usePlanAssignment({
   onChange,
   templateId,
 }: PlanAssignmentOptions): PlanAssignment {
-  const { plans } = useWorkoutPlans();
+  const { plans: allPlans } = useWorkoutPlans();
+  const plans = useMemo(() => filterWorkoutPlans(allPlans, 'active'), [allPlans]);
   const [isPickerVisible, setIsPickerVisible] = useState(false);
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [draftPlanIds, setDraftPlanIds] = useState<string[]>(selectedPlanIds ?? []);

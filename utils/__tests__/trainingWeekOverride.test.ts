@@ -3,7 +3,6 @@ import {
   applyWeekOverride,
   planComebackOverride,
   planWeekOverride,
-  resolveStartOverride,
 } from '@/utils/trainingWeekOverride';
 
 const step = { incrementKg: 2.5, roundLoad: (kg: number) => Math.round(kg / 2.5) * 2.5 };
@@ -122,6 +121,13 @@ describe('applyWeekOverride', () => {
 describe('planComebackOverride', () => {
   const ramp = (week: number, breakLength: '1to3m' | 'over6m' = '1to3m') =>
     workoutRamp({ breakLength }, week)!;
+  const performance = {
+    allPrescribedSetsPerformed: true,
+    hold: false,
+    recovery: false,
+    deloadForRecovery: false,
+    toleratedSets: null,
+  };
 
   it('week 1: scales the pre-break load, keeps the plan’s reps, caps the sets and aims for 4 RIR', () => {
     const plan = planComebackOverride({
@@ -130,6 +136,7 @@ describe('planComebackOverride', () => {
       base: last(100),
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.workingSetCount).toBe(2);
@@ -154,6 +161,7 @@ describe('planComebackOverride', () => {
       base: last(100),
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.workingSetCount).toBe(1);
@@ -166,6 +174,7 @@ describe('planComebackOverride', () => {
       base: last(100, 8, 4),
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.dropSetIds).toEqual([]);
@@ -180,6 +189,7 @@ describe('planComebackOverride', () => {
       base: last(10),
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.changes[0].weightKg).toBeLessThan(10);
@@ -192,6 +202,7 @@ describe('planComebackOverride', () => {
       base: [],
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.changes.map((c) => c.weightKg)).toEqual([40, 40]);
@@ -199,28 +210,30 @@ describe('planComebackOverride', () => {
     expect(plan.dropSetIds).toEqual(['s3']);
   });
 
-  it('never goes below what was already lifted in an earlier session of this comeback', () => {
+  it('keeps a load already lifted in this comeback while it is under the cap', () => {
     const plan = planComebackOverride({
       ramp: ramp(1),
       planned: planned(2, 100),
       base: last(100),
-      earlier: last(90),
+      earlier: last(75),
       step,
+      performance,
     });
 
-    expect(plan.changes.map((c) => c.weightKg)).toEqual([90, 90]);
+    expect(plan.changes.map((c) => c.weightKg)).toEqual([75, 75]);
   });
 
-  it('lets the floor win when the person got stronger than the pre-break load', () => {
+  it('caps a heavier earlier session at the week’s share of the pre-break load', () => {
     const plan = planComebackOverride({
       ramp: ramp(2),
       planned: planned(2, 100),
       base: last(100),
       earlier: last(105),
       step,
+      performance,
     });
 
-    expect(plan.changes.map((c) => c.weightKg)).toEqual([105, 105]);
+    expect(plan.changes.map((c) => c.weightKg)).toEqual([90, 90]);
   });
 
   it('a bodyweight exercise only loses sets: load and reps stay, no explanation is written', () => {
@@ -230,6 +243,7 @@ describe('planComebackOverride', () => {
       base: last(0, 10),
       earlier: [],
       step,
+      performance,
     });
 
     expect(plan.dropSetIds).toEqual(['s3']);
@@ -245,6 +259,7 @@ describe('planComebackOverride', () => {
       base: last(100),
       earlier: [],
       step,
+      performance,
     });
 
     expect(applyWeekOverride(sets, plan)).toEqual([
@@ -254,19 +269,156 @@ describe('planComebackOverride', () => {
   });
 });
 
-describe('resolveStartOverride', () => {
-  const comeback = workoutRamp({}, 1);
-
-  it('lets an active comeback beat a Weekly Review decision', () => {
-    expect(resolveStartOverride({ comeback, week: 'lighter' })).toEqual({
-      kind: 'comeback',
-      ramp: comeback,
+describe('performance-aware comeback progression', () => {
+  const ramp = workoutRamp({ breakLength: '1to3m' }, 4, 6)!;
+  const effort = (weight: number, reps: number, rir: number, recorded = true, count = 2) =>
+    last(weight, reps, count).map((set) => ({
+      ...set,
+      repsInReserve: rir,
+      rirRecorded: recorded,
+    }));
+  const performance = {
+    allPrescribedSetsPerformed: true,
+    hold: false,
+    recovery: false,
+    deloadForRecovery: false,
+    toleratedSets: null,
+  };
+  const makePlan = (earlier: ReturnType<typeof effort>, patch = {}, count = 2) =>
+    planComebackOverride({
+      ramp,
+      planned: planned(count, 100),
+      base: last(100, 8, count),
+      earlier,
+      step,
+      performance: { ...performance, toleratedSets: earlier.length, ...patch },
     });
-    expect(resolveStartOverride({ comeback, week: 'repeat' })?.kind).toBe('comeback');
+
+  it('starts from the eased pre-break load, not the template weight', () => {
+    const plan = planComebackOverride({
+      ramp,
+      planned: planned(2, 40),
+      base: last(100, 8, 2),
+      earlier: [],
+      step,
+      performance,
+    });
+    expect(plan.changes.map((set) => set.weightKg)).toEqual([95, 95]);
   });
 
-  it('falls back to the review’s week, or to nothing', () => {
-    expect(resolveStartOverride({ comeback: null, week: 'lighter' })).toEqual({ kind: 'lighter' });
-    expect(resolveStartOverride({ comeback: null, week: null })).toBeNull();
+  it('reports the share of the old load it actually asks for', () => {
+    expect(makePlan(effort(80, 8, 4)).changes[0].adjustment?.comeback?.percent).toBe(80);
+  });
+
+  it('builds reps, not load, after an unrated session that met its targets', () => {
+    const plan = makePlan(effort(80, 8, 0, false));
+    expect(plan.changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [80, 9],
+      [80, 9],
+    ]);
+  });
+
+  it('adds load once unrated sets reach the top of the rep range', () => {
+    expect(
+      makePlan(effort(80, 10, 0, false)).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [82.5, 8],
+      [82.5, 8],
+    ]);
+  });
+
+  it('holds an unrated session that missed reps', () => {
+    expect(
+      makePlan(effort(80, 6, 0, false)).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [80, 6],
+      [80, 6],
+    ]);
+  });
+
+  it('builds repetitions before load when every set is comfortably completed', () => {
+    expect(makePlan(effort(80, 8, 4)).changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [80, 9],
+      [80, 9],
+    ]);
+    expect(makePlan(effort(80, 10, 4)).changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [82.5, 8],
+      [82.5, 8],
+    ]);
+  });
+
+  it('rebuilds reps gradually after a reduced bodyweight prescription', () => {
+    const earlier = effort(0, 5, 6).map((set) => ({ ...set, prescribedReps: 5 }));
+    const first = planComebackOverride({
+      ramp,
+      planned: planned(2, 0),
+      base: [],
+      earlier,
+      step,
+      performance,
+    });
+    expect(first.changes.map((set) => set.reps)).toEqual([6, 6]);
+    const second = planComebackOverride({
+      ramp,
+      planned: planned(2, 0),
+      base: [],
+      earlier: first.changes.map((set) => ({
+        weightKg: 0,
+        reps: set.reps,
+        repsInReserve: 6,
+        rirRecorded: true,
+        prescribedReps: set.reps,
+      })),
+      step,
+      performance,
+    });
+    expect(second.changes.map((set) => set.reps)).toEqual([7, 7]);
+  });
+
+  it('holds load and reps after a missed week', () => {
+    expect(
+      makePlan(effort(80, 10, 4), { hold: true }).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [80, 10],
+      [80, 10],
+    ]);
+  });
+
+  it('reduces actual load and volume after hard effort', () => {
+    const plan = makePlan(effort(80, 8, 0));
+    expect(plan.workingSetCount).toBe(1);
+    expect(plan.changes[0].weightKg).toBeLessThan(80);
+  });
+
+  it('does not add volume and load in the same session', () => {
+    const plan = makePlan(effort(80, 10, 4), {}, 3);
+    expect(plan.workingSetCount).toBe(3);
+    expect(plan.changes.every((set) => set.weightKg === 80)).toBe(true);
+  });
+
+  it('keeps recovery sessions easy without compounding a forced weekly deload', () => {
+    const first = makePlan(effort(80, 8, 4), { recovery: true, deloadForRecovery: true });
+    const load = first.changes[0].weightKg;
+    const next = makePlan(effort(load, 8, 4), { recovery: true, deloadForRecovery: false });
+    expect(load).toBeLessThan(80);
+    expect(next.changes[0].weightKg).toBe(load);
+    expect(next.changes[0].repsInReserve).toBe(4);
+  });
+
+  it('does not add sets following an incomplete session', () => {
+    expect(
+      makePlan(effort(80, 8, 4, true, 1), { allPrescribedSetsPerformed: false }, 3).workingSetCount
+    ).toBe(1);
+  });
+
+  it('adds a set after an unrated session that met its targets', () => {
+    expect(makePlan(effort(80, 8, 0, false, 1), {}, 3).workingSetCount).toBe(2);
+  });
+
+  it('takes the set count from the last full session, not from a shorter one', () => {
+    const shorter = effort(80, 8, 4, true, 1);
+    expect(makePlan(shorter, { toleratedSets: 3 }, 3).workingSetCount).toBe(3);
+    expect(makePlan(shorter, { toleratedSets: null }, 3).workingSetCount).toBe(3);
+    expect(makePlan(effort(80, 8, 0, true, 1), { toleratedSets: null }, 3).workingSetCount).toBe(2);
   });
 });

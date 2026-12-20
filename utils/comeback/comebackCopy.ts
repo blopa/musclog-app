@@ -1,3 +1,4 @@
+import type { ComebackPhase } from '@/utils/comeback/comebackProgram';
 import type { SetupStepKey } from '@/utils/comeback/comebackSetupSteps';
 import type {
   BreakLength,
@@ -9,9 +10,24 @@ import type {
   ComebackTrack,
   ComebackTrackingDepth,
 } from '@/utils/comeback/comebackState';
+import type { CopingBarrier } from '@/utils/comeback/comebackSupport';
 import type { TrainingLocation } from '@/utils/onboardingTraining';
 
 export type ComebackKey = `comeback.${string}`;
+
+export const COMEBACK_STAGE_NOTICES: Partial<
+  Record<ComebackPhase, { titleKey: ComebackKey; bodyKey: ComebackKey }>
+> = {
+  paused: { titleKey: 'comeback.support.paused', bodyKey: 'comeback.support.pausedBody' },
+  graduated: {
+    titleKey: 'comeback.screen.graduatedTitle',
+    bodyKey: 'comeback.screen.graduatedBody',
+  },
+  maintenance: {
+    titleKey: 'comeback.support.maintenanceTitle',
+    bodyKey: 'comeback.support.maintenanceBody',
+  },
+};
 
 export const TRACK_LABEL_KEYS: Record<ComebackTrack, ComebackKey> = {
   workout: 'comeback.setup.track.workout',
@@ -58,6 +74,30 @@ export const ENERGY_LABEL_KEYS: Record<ComebackEnergy, ComebackKey> = {
   low: 'comeback.setup.energy.low',
 };
 
+export const BARRIER_LABEL_KEYS: Record<CopingBarrier, string> = {
+  time: 'comeback.support.barriers.time',
+  motivation: 'comeback.support.barriers.motivation',
+  soreness: 'comeback.support.barriers.soreness',
+  energy: 'comeback.support.barriers.energy',
+  schedule: 'comeback.support.barriers.schedule',
+  boredom: 'comeback.support.barriers.boredom',
+  illness: 'comeback.support.barriers.illness',
+  travel: 'comeback.support.barriers.travel',
+  elsewhere: 'comeback.support.barriers.elsewhere',
+};
+
+export const BARRIER_COPING_KEYS: Record<CopingBarrier, string> = {
+  time: 'comeback.support.coping.time',
+  motivation: 'comeback.support.coping.motivation',
+  soreness: 'comeback.support.coping.soreness',
+  energy: 'comeback.support.coping.energy',
+  schedule: 'comeback.support.coping.schedule',
+  boredom: 'comeback.support.coping.boredom',
+  illness: 'comeback.support.coping.illness',
+  travel: 'comeback.support.coping.travel',
+  elsewhere: 'comeback.support.coping.elsewhere',
+};
+
 export const FEEL_LABEL_KEYS: Record<ComebackFeel, ComebackKey> = {
   easy: 'comeback.checkpoint.feel.easy',
   right: 'comeback.checkpoint.feel.right',
@@ -84,7 +124,7 @@ export const STEP_COPY: Record<SetupStepKey, { titleKey: ComebackKey; subtitleKe
       titleKey: 'comeback.setup.energy.title',
       subtitleKey: 'comeback.setup.energy.subtitle',
     },
-    plan: { titleKey: 'comeback.setup.plan.title', subtitleKey: 'comeback.setup.plan.subtitle' },
+    plan: { titleKey: 'comeback.setup.plan.title', subtitleKey: 'comeback.setup.intro.body' },
   };
 
 export const WHERE_LABEL_KEYS: Record<TrainingLocation, ComebackKey> = {

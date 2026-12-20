@@ -6,9 +6,8 @@ import { useMacroStreak } from '@/hooks/useMacroStreak';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/database/services/ComebackProgressService', () => ({ ComebackProgressService: {} }));
-jest.mock('@/hooks/useComebackState', () => ({
-  useComebackState: () => ({ state: { status: 'idle' }, phase: null, today: 0 }),
-}));
+const mockComeback = { state: { status: 'idle' }, phase: null as string | null, today: 0 };
+jest.mock('@/hooks/useComebackState', () => ({ useComebackState: () => mockComeback }));
 jest.mock('@/hooks/useMacroStreak', () => ({
   useMacroStreak: jest.fn(() => ({ isLoading: true })),
 }));
@@ -29,6 +28,16 @@ jest.mock('@/components/cards/WeeklyStreakCard', () => ({
 describe('WeeklyHomeSummary loading', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockComeback.phase = null;
+  });
+
+  it('shows no streak while the comeback is paused', () => {
+    mockComeback.phase = 'paused';
+    const { getByTestId } = render(
+      <WeeklyHomeSummary date={new Date()} onCreateWorkoutGoalPress={jest.fn()} />
+    );
+
+    expect(getByTestId('card').getAttribute('data-hide-streak')).toBe('true');
   });
 
   it('shows the loading state of the card it is waiting for', () => {

@@ -21,6 +21,7 @@ jest.mock('@/database/services/SettingsService', () => ({
       workoutAutonomy: 'manual',
       reviewWeekday: 1,
     }),
+    updateComebackState: jest.fn(),
     getProgressionMode: async () => 'weight_first',
     getThemePreference: async () => 'kinetic-depth',
     getIntuitiveEatingMode: async () => false,

@@ -14,10 +14,12 @@ import { CycleNotificationService } from '@/services/CycleNotificationService';
 import { NotificationService } from '@/services/NotificationService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { YearReviewNotificationService } from '@/services/YearReviewNotificationService';
+import { settleGraduatedComeback } from '@/utils/comeback/adaptiveComeback';
 import {
   type ComebackReminderContext,
   shouldBackOffReminders,
 } from '@/utils/comeback/comebackNotifications';
+import { isComebackPaused } from '@/utils/comeback/comebackSupport';
 
 async function loadComebackContext(focus: TrackingFocus): Promise<ComebackReminderContext> {
   const now = Date.now();
@@ -34,7 +36,8 @@ async function loadComebackContext(focus: TrackingFocus): Promise<ComebackRemind
 
     return {
       lastActivityAt: stamps.length > 0 ? Math.max(...stamps) : null,
-      comebackActive: state.status === 'active',
+      comebackActive: settleGraduatedComeback(state, now).status === 'active',
+      ...(isComebackPaused(state) ? { comebackPaused: true } : {}),
       now,
     };
   } catch {

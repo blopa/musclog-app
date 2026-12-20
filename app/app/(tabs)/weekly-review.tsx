@@ -1,6 +1,6 @@
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { CheckCircle2, ChevronLeft, Circle } from 'lucide-react-native';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -24,7 +24,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
-import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
+import { AdaptiveComebackReview } from '@/components/weeklyReview/AdaptiveComebackReview';
 import { NutritionReviewSection } from '@/components/weeklyReview/NutritionReviewSection';
 import { TargetsEditorSheet } from '@/components/weeklyReview/TargetsEditorSheet';
 import { historyLabelKeys } from '@/components/weeklyReview/trainingDecisionCopy';
@@ -32,6 +32,7 @@ import { TrainingReviewSection } from '@/components/weeklyReview/TrainingReviewS
 import { WeeklyReviewWelcome } from '@/components/weeklyReview/WeeklyReviewWelcome';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { ComebackService } from '@/database/services/ComebackService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
@@ -44,10 +45,11 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewOverview } from '@/hooks/useWeeklyReviewOverview';
+import { refreshComebackProgress } from '@/services/comebackRefresh';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import type { ComebackFeel } from '@/utils/comeback/comebackState';
+import { latestComebackReview } from '@/utils/comeback/comebackProgram';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
@@ -98,6 +100,11 @@ export default function WeeklyReviewScreen() {
   const [busy, setBusy] = useState(false);
   const reviewMomentCountedRef = useRef(false);
   const comeback = useComebackState();
+  useFocusEffect(
+    useCallback(() => {
+      refreshComebackProgress('weeklyReview.comebackRefresh');
+    }, [])
+  );
   const [panel, setPanel] = useKeyedState<ReviewPanel | null>(
     (previous) => linkedPanel(params.checkinId) ?? previous?.value ?? null,
     paramsDeps
@@ -198,23 +205,6 @@ export default function WeeklyReviewScreen() {
       })
     );
 
-  const answerComebackCheckin = (week: 2 | 4, feel: ComebackFeel) =>
-    data &&
-    run(async () => {
-      await decide({
-        period: data.period,
-        goalId: data.goal?.id,
-        section: 'training',
-        training: {
-          decision: 'progress',
-          recommended: 'progress',
-          reasons: [{ code: 'comeback' }],
-          goals: [],
-        },
-      });
-      await ComebackService.answerCheckpoint(week, feel);
-    });
-
   const changeConsistencyGoal = (sessionsPerWeek: number) =>
     run(() =>
       ExerciseGoalService.saveGoal({
@@ -283,6 +273,7 @@ export default function WeeklyReviewScreen() {
 
   const viewingLatest = !selectedReview && !requestedDay;
   const reviewable = !!data && hasWeeklyActivity(data.activity, trackingFocus);
+  const comebackReview = data?.isLatestPeriod ? latestComebackReview(comeback.state) : null;
   const dismissWelcome = () => {
     setWelcomeSeen(true);
     SettingsService.set(SETTINGS.weeklyReviewWelcomeSeen, true).catch(() => {});
@@ -481,14 +472,35 @@ export default function WeeklyReviewScreen() {
                   </Text>
                 ) : null}
 
-                {!showTraining && !data.training.decision && data.training.comebackCheckin ? (
-                  <SkinBox className="rounded-card border border-border-light bg-bg-card p-4">
-                    <ComebackCheckinPrompt
-                      week={data.training.comebackCheckin.week}
-                      busy={busy}
-                      onAnswer={answerComebackCheckin}
-                    />
-                  </SkinBox>
+                {comebackReview ? (
+                  <AdaptiveComebackReview
+                    key={`${comebackReview.startedAt}-${comebackReview.week.calendarWeek}`}
+                    state={comeback.state}
+                    today={comeback.today}
+                    review={comebackReview}
+                    busy={busy}
+                    onPause={() => void run(() => ComebackService.pause())}
+                    onReduceGoal={(daysPerWeek) =>
+                      void run(() => ComebackService.updateAnswers({ answers: { daysPerWeek } }))
+                    }
+                    onExternalAttendance={() =>
+                      void run(() =>
+                        ComebackProgressService.confirmExternalAttendance(
+                          comebackReview.startedAt,
+                          comebackReview.week.calendarWeek
+                        )
+                      )
+                    }
+                    onAnswer={(feel) =>
+                      void run(() =>
+                        ComebackProgressService.answerReview(
+                          comebackReview.startedAt,
+                          comebackReview.week.calendarWeek,
+                          feel
+                        )
+                      )
+                    }
+                  />
                 ) : null}
 
                 {showTraining ? (
@@ -496,7 +508,6 @@ export default function WeeklyReviewScreen() {
                     data={data}
                     busy={busy}
                     onDecide={reviewTraining}
-                    onComebackCheckin={answerComebackCheckin}
                     onChangeConsistencyGoal={changeConsistencyGoal}
                     onOpenGoals={() => setPanel({ kind: 'fitnessGoals' })}
                     onPreviewNext={() =>

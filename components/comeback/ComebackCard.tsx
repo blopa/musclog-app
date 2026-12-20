@@ -20,8 +20,11 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
-import { checkpointsDue } from '@/utils/comeback/comebackProgram';
+import { comebackWeekGoal } from '@/utils/comeback/adaptiveComeback';
+import { COMEBACK_STAGE_NOTICES } from '@/utils/comeback/comebackCopy';
+import { completedComebackWeeks, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrack } from '@/utils/comeback/comebackState';
+import { maintenanceWeek, maintenanceWeeks } from '@/utils/comeback/comebackSupport';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';
@@ -80,6 +83,7 @@ export function ComebackCard() {
       visible={setupOpen}
       onClose={() => setSetupOpen(false)}
       mode={state.status === 'active' ? 'tailor' : 'start'}
+      planDuration={state.status === 'active' ? state.adaptive.durationWeeks : undefined}
       initialAnswers={state.status === 'active' ? state.answers : undefined}
       initialTrack={state.status === 'active' ? state.track : undefined}
       workoutGapDays={lapse?.workoutGapDays ?? null}
@@ -91,9 +95,31 @@ export function ComebackCard() {
   );
 
   const renderBody = () => {
+    const notice = COMEBACK_STAGE_NOTICES[phase];
+    if (notice) {
+      return (
+        <SkinBox className="gap-2 rounded-card border border-border-light bg-bg-card p-4">
+          <Text className="text-base font-semibold text-text-primary">
+            {t(notice.titleKey, {
+              week: maintenanceWeek(state, today),
+              total: maintenanceWeeks,
+            })}
+          </Text>
+          <Text className="text-sm text-text-secondary">{t(notice.bodyKey)}</Text>
+          <Button
+            label={t('comeback.support.open')}
+            variant="outline"
+            size="md"
+            width="full"
+            onPress={() => router.push(COMEBACK_ROUTE)}
+          />
+        </SkinBox>
+      );
+    }
+
     if (phase === 'ramp' && week !== null) {
       const stalled = lapse !== null && isComebackStalled(state, lapse, today);
-      const target = state.answers.daysPerWeek ?? null;
+      const { target } = comebackWeekGoal(state);
 
       if (stalled) {
         return (
@@ -133,7 +159,7 @@ export function ComebackCard() {
         tracksNutrition(state.track) &&
         state.answers.eating === undefined &&
         state.answers.nutritionGoal === undefined;
-      const checkpointWaiting = checkpointsDue(state, today).some((due) => due <= 4);
+      const checkpointWaiting = latestComebackReview(state) !== null;
 
       return (
         <SkinBox
@@ -156,9 +182,15 @@ export function ComebackCard() {
                 {t('comeback.card.week', { week, total: rampWeeks })}
               </Text>
               <Text className="text-sm tabular-nums text-text-secondary">
-                {target !== null && tracksWorkouts(state.track)
+                {tracksWorkouts(state.track)
                   ? t('comeback.card.sessions', { done: workoutsThisWeek, target })
                   : t('comeback.card.minimumHint')}
+              </Text>
+              <Text className="text-xs text-text-secondary">
+                {t('comeback.milestones.programProgress', {
+                  done: completedComebackWeeks(state),
+                  total: rampWeeks,
+                })}
               </Text>
               {checkpointWaiting ? (
                 <Text className="text-xs font-semibold text-accent-primary">

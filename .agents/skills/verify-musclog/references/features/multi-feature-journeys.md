@@ -62,8 +62,8 @@ Proof: `weekly_reviews` row with the decision, then the next log's set targets. 
 ## 6. Coming back after a break
 
 1. After a gap in training or food logging, Home offers a restart ([home](home.md), [comeback-mode](comeback-mode.md)); nothing changes until it is accepted.
-2. Accepting starts a four-week ramp that eases starting loads in workouts ([workout-session](workout-session.md)).
-3. The week 2 and 4 check-ins arrive through the weekly review ([weekly-review](weekly-review.md)).
+2. Accepting starts a ramp of 4 to 10 weeks, by break length, that eases starting loads in workouts ([workout-session](workout-session.md)).
+3. Each closed comeback week gets a check-in in the weekly review ([weekly-review](weekly-review.md)).
 
 Proof: the `comeback_state` setting and a session's adjusted sets. Needs a fixed clock to cross the gap.
 

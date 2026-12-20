@@ -248,13 +248,6 @@
       "applied": "I tuoi obiettivi sono aggiornati",
       "changedSince": "I tuoi obiettivi sono cambiati dopo la configurazione, quindi nulla è stato sovrascritto"
     },
-    "reflection": {
-      "title": "Come è andata la settimana {{week}}?",
-      "nextPhase": "Cosa viene dopo per la tua alimentazione?",
-      "keepLosing": "Continua a perdere grasso lentamente",
-      "maintain": "Mantieni",
-      "performance": "Concentrati sulla prestazione"
-    },
     "tips": {
       "snapMeal": {
         "title": "Fotografa il tuo pasto",
@@ -305,6 +298,122 @@
         "body": "I giorni variano, ma molti si ripetono. Parti da uno che assomiglia a oggi.",
         "action": "Copia un giorno"
       }
+    },
+    "adaptive": {
+      "workouts": "{{done}} allenamenti su {{target}}",
+      "foodDays": "{{done}} giorni su {{target}} con cibo registrato",
+      "advance": "Hai raggiunto il tuo obiettivo e sei andato avanti. Se è stato troppo difficile, i prossimi allenamenti possono essere più leggeri.",
+      "creditKept": "I progressi già ottenuti restano.",
+      "repeat": "Ogni sforzo conta. La tua ripresa ripete questa settimana e la fine stimata slitta di 7 giorni.",
+      "feel": "Com'è andata questa settimana?",
+      "acknowledge": "Continua"
+    },
+    "quick": {
+      "start": "Avvia una ripresa rapida",
+      "choose": "Scegli un allenamento rapido",
+      "hint": "In un giorno pieno o con poca energia, fai fino a quattro esercizi con una serie di lavoro ciascuno. Conta comunque come allenamento.",
+      "sessionName": "Rapido: {{name}}",
+      "unavailable": "Questo allenamento non ha serie di lavoro adatte. Sceglierne un altro."
+    },
+    "milestones": {
+      "title": "Traguardi di costanza",
+      "body": "Ogni sessione conta. Le settimane saltate non cancellano ciò che hai già ottenuto.",
+      "workoutTotal": "{{total}} allenamenti da quando sei tornato",
+      "foodTotal": "{{total}} giorni con cibo registrato da quando sei tornato",
+      "attendanceTotal": "{{total}} settimane con l'obiettivo di presenza raggiunto",
+      "workoutGoal_one": "{{count}} allenamento",
+      "workoutGoal_other": "{{count}} allenamenti",
+      "workoutGoal_few": "{{count}} allenamenti",
+      "workoutGoal_many": "{{count}} allenamenti",
+      "foodGoal_one": "{{count}} giorno con cibo registrato",
+      "foodGoal_other": "{{count}} giorni con cibo registrato",
+      "foodGoal_few": "{{count}} giorni con cibo registrato",
+      "foodGoal_many": "{{count}} giorni con cibo registrato",
+      "weekGoal_one": "{{count}} settimana con obiettivo raggiunto",
+      "weekGoal_other": "{{count}} settimane con obiettivo raggiunto",
+      "weekGoal_few": "{{count}} settimane con obiettivo raggiunto",
+      "weekGoal_many": "{{count}} settimane con obiettivo raggiunto",
+      "programProgress": "{{done}} settimane su {{total}} del programma completate",
+      "earned": "Ottenuto: {{label}}",
+      "upcoming": "In arrivo: {{label}}"
+    },
+    "support": {
+      "pause": "Metti in pausa la ripresa",
+      "paused": "Ripresa in pausa",
+      "pausedBody": "I tuoi progressi sono conservati. I giorni di pausa non contano come allenamenti saltati.",
+      "resume": "Sono pronto a riprendere",
+      "resumeSafety": "Torna quando ti senti pronto. Se hai dolore al petto, svenimenti, insolita mancanza di fiato, palpitazioni o una malattia non risolta, chiedi un parere medico prima di allenarti. Se serve, inizia più piano.",
+      "maintenanceTitle": "Mantenimento · settimana {{week}} di {{total}}",
+      "maintenanceBody": "Mantieni la routine che funziona per te. Puoi continuare con allenamenti più brevi e adattare il piano; il supporto extra si ridurrà gradualmente.",
+      "review": "Apri la revisione settimanale",
+      "dismiss": "Termina il supporto di mantenimento",
+      "open": "Apri la ripresa",
+      "barrierTitle": "Cosa ti ha ostacolato? (facoltativo)",
+      "skip": "Salta",
+      "change": "Scegli un altro motivo",
+      "barriers": {
+        "time": "Tempo insufficiente",
+        "motivation": "Poca motivazione",
+        "soreness": "Troppi dolori muscolari",
+        "energy": "Poca energia",
+        "schedule": "Conflitto di orari",
+        "boredom": "Noia",
+        "illness": "Malattia o infortunio",
+        "travel": "Viaggio",
+        "elsewhere": "Allenato altrove"
+      },
+      "coping": {
+        "time": "Prova una sessione più breve dal tuo piano di allenamento.",
+        "motivation": "Un allenamento breve o uno spostamento va bene. Non devi compensare.",
+        "soreness": "Valuta meno serie e più recupero. Non spingere attraverso il dolore.",
+        "energy": "Scegli una sessione più leggera o rinvia se hai bisogno di riposo.",
+        "schedule": "Sposta i giorni di allenamento per adattarli alla tua settimana.",
+        "boredom": "Scegli una variante di esercizio che ti piace.",
+        "illness": "Valuta una pausa. Per sintomi gravi o persistenti chiedi un consiglio medico.",
+        "travel": "Fai una pausa o scegli un allenamento con l'attrezzatura disponibile.",
+        "elsewhere": "I registri dell'app potrebbero non mostrare tutto il tuo allenamento. Puoi aggiungere l'allenamento alla cronologia."
+      },
+      "loggedWorkouts": "{{done}} allenamenti su {{target}} registrati",
+      "loggedShortfall": "Sono state registrate meno attività del previsto. Se riflette la tua settimana, la fase attuale si ripete. Non serve recuperare le sessioni saltate.",
+      "externalMet": "Ho raggiunto il mio obiettivo di allenamento fuori da Musclog",
+      "externalConfirmed": "Obiettivo di presenza confermato ({{done}} allenamenti registrati)",
+      "lighter": "Rendi più facili i prossimi allenamenti",
+      "reduceGoal_one": "Porta l'obiettivo della ripresa a {{count}} allenamento a settimana",
+      "reduceGoal_other": "Porta l'obiettivo della ripresa a {{count}} allenamenti a settimana",
+      "reduceGoal_few": "Porta l'obiettivo della ripresa a {{count}} allenamenti a settimana",
+      "reduceGoal_many": "Porta l'obiettivo della ripresa a {{count}} allenamenti a settimana"
+    },
+    "budget": {
+      "title": "Poco tempo?",
+      "minutes": "{{minutes}} min",
+      "hint": "Budget di tempo approssimativo. Manteniamo gli esercizi importanti e i riscaldamenti previsti, riduciamo le serie e lasciamo invariato il tuo modello. Riscaldati prima dei carichi impegnativi e riposa quando serve; la sessione non finisce mai automaticamente.",
+      "sessionName": "{{name}} · {{minutes}} min"
+    },
+    "graduation": {
+      "title": "La tua ripresa",
+      "body": "Guarda quanta strada hai fatto. Ogni sessione è stata un investimento nella tua routine.",
+      "workouts_one": "{{count}} allenamento completato",
+      "workouts_other": "{{count}} allenamenti completati",
+      "workouts_few": "{{count}} allenamenti completati",
+      "workouts_many": "{{count}} allenamenti completati",
+      "short_one": "{{count}} allenamento più breve",
+      "short_other": "{{count}} allenamenti più brevi",
+      "short_few": "{{count}} allenamenti più brevi",
+      "short_many": "{{count}} allenamenti più brevi",
+      "minutes_one": "{{count}} minuto investito nell'allenamento",
+      "minutes_other": "{{count}} minuti investiti nell'allenamento",
+      "minutes_few": "{{count}} minuti investiti nell'allenamento",
+      "minutes_many": "{{count}} minuti investiti nell'allenamento",
+      "food_one": "{{count}} giorno con cibo registrato",
+      "food_other": "{{count}} giorni con cibo registrato",
+      "food_few": "{{count}} giorni con cibo registrato",
+      "food_many": "{{count}} giorni con cibo registrato",
+      "weeks_one": "{{count}} settimana con l'obiettivo scelto raggiunto",
+      "weeks_other": "{{count}} settimane con l'obiettivo scelto raggiunto",
+      "weeks_few": "{{count}} settimane con l'obiettivo scelto raggiunto",
+      "weeks_many": "{{count}} settimane con l'obiettivo scelto raggiunto",
+      "preview": "Anteprima del riepilogo da condividere",
+      "share": "Condividi il riepilogo"
     }
   }
 }

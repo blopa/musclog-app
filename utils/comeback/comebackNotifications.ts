@@ -9,10 +9,15 @@ export const COMEBACK_WELCOME_HOUR = 18;
 export type ComebackReminderContext = {
   lastActivityAt: number | null;
   comebackActive: boolean;
+  comebackPaused?: boolean;
   now: number;
 };
 
 export function shouldBackOffReminders(context: ComebackReminderContext): boolean {
+  if (context.comebackPaused) {
+    return true;
+  }
+
   if (context.comebackActive || context.lastActivityAt === null) {
     return false;
   }

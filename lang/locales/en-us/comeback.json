@@ -96,7 +96,7 @@
       "sinceMinimum_many": "{{count}} minimum days"
     },
     "plan": {
-      "programTitle": "Your first four weeks",
+      "programTitle": "Your comeback weeks",
       "weekLabel": "Week {{week}}",
       "weekRow": "{{count}} working sets, about {{rir}} reps in reserve, {{percent}}% of your old loads",
       "weekRow_one": "{{count}} working set, about {{rir}} reps in reserve, {{percent}}% of your old loads",
@@ -236,7 +236,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "subtitle": "Four easy weeks, then you carry on."
+        "subtitle": "Go at your own pace. Missed weeks are repeated, not lost."
       }
     },
     "deficit": {
@@ -247,13 +247,6 @@
       "decline": "Stay at maintenance",
       "applied": "Your targets are updated",
       "changedSince": "Your targets changed since setup, so nothing was overwritten"
-    },
-    "reflection": {
-      "title": "How did week {{week}} feel?",
-      "nextPhase": "What comes next for your food?",
-      "keepLosing": "Keep losing fat slowly",
-      "maintain": "Maintain",
-      "performance": "Focus on performance"
     },
     "tips": {
       "snapMeal": {
@@ -305,6 +298,122 @@
         "body": "Days vary, but many repeat. Start from one that looks like today.",
         "action": "Copy a day"
       }
+    },
+    "adaptive": {
+      "workouts": "{{done}} of {{target}} workouts",
+      "foodDays": "{{done}} of {{target}} days logging food",
+      "advance": "You reached your goal and moved forward. If it felt too hard, your next workouts can be easier.",
+      "creditKept": "The progress you already earned is kept.",
+      "repeat": "Every effort counts. Your comeback will repeat this week and your estimated finish moves by 7 days.",
+      "feel": "How did this week feel?",
+      "acknowledge": "Keep going"
+    },
+    "quick": {
+      "start": "Start quick comeback",
+      "choose": "Choose a quick workout",
+      "hint": "On a busy or low-energy day, do up to four exercises with one working set each. It still counts as a workout.",
+      "sessionName": "Quick: {{name}}",
+      "unavailable": "This workout has no suitable working sets. Choose another workout."
+    },
+    "milestones": {
+      "title": "Consistency milestones",
+      "body": "Every session counts. Missed weeks do not erase what you have already achieved.",
+      "workoutTotal": "{{total}} workouts since you came back",
+      "foodTotal": "{{total}} days logging food since you came back",
+      "attendanceTotal": "{{total}} weeks with your attendance goal met",
+      "workoutGoal_one": "{{count}} workout",
+      "workoutGoal_other": "{{count}} workouts",
+      "workoutGoal_few": "{{count}} workouts",
+      "workoutGoal_many": "{{count}} workouts",
+      "foodGoal_one": "{{count}} day logging food",
+      "foodGoal_other": "{{count}} days logging food",
+      "foodGoal_few": "{{count}} days logging food",
+      "foodGoal_many": "{{count}} days logging food",
+      "weekGoal_one": "{{count}} week with goal met",
+      "weekGoal_other": "{{count}} weeks with goal met",
+      "weekGoal_few": "{{count}} weeks with goal met",
+      "weekGoal_many": "{{count}} weeks with goal met",
+      "programProgress": "{{done}} of {{total}} program weeks completed",
+      "earned": "Achieved: {{label}}",
+      "upcoming": "Upcoming: {{label}}"
+    },
+    "support": {
+      "pause": "Pause comeback",
+      "paused": "Comeback paused",
+      "pausedBody": "Your progress is preserved. Paused days do not count as missed training days.",
+      "resume": "I'm ready to resume",
+      "resumeSafety": "Return when you feel ready. If you have chest pain, fainting, unusual breathlessness, palpitations or unresolved illness, seek medical advice before training. Start easier if needed.",
+      "maintenanceTitle": "Maintenance · week {{week}} of {{total}}",
+      "maintenanceBody": "Keep the routine that works for you. You can still use shorter workouts and adjust your plan; the extra support will taper.",
+      "review": "Open weekly review",
+      "dismiss": "Finish maintenance support",
+      "open": "Open comeback",
+      "barrierTitle": "What got in the way? (optional)",
+      "skip": "Skip",
+      "change": "Choose another reason",
+      "barriers": {
+        "time": "Not enough time",
+        "motivation": "Low motivation",
+        "soreness": "Too much soreness",
+        "energy": "Low energy",
+        "schedule": "Schedule conflict",
+        "boredom": "Boredom",
+        "illness": "Illness or injury",
+        "travel": "Travel",
+        "elsewhere": "Trained elsewhere"
+      },
+      "coping": {
+        "time": "Try a shorter session from your workout plan.",
+        "motivation": "A quick workout or rescheduling is fine. You do not need to compensate.",
+        "soreness": "Consider fewer sets and more recovery. Do not push through pain.",
+        "energy": "Choose an easier session or postpone if you need rest.",
+        "schedule": "Move your training days to fit your week.",
+        "boredom": "Choose an exercise variation you enjoy.",
+        "illness": "Consider pausing. Seek medical guidance for serious or unresolved symptoms.",
+        "travel": "Pause or choose a workout with the equipment available.",
+        "elsewhere": "Your app logs may not reflect all your training. You can add the workout to your history."
+      },
+      "loggedWorkouts": "{{done}} of {{target}} workouts logged",
+      "loggedShortfall": "Fewer activities were logged than planned. If that reflects your week, the current stage repeats. There is no need to make up missed sessions.",
+      "externalMet": "I met my training goal outside Musclog",
+      "externalConfirmed": "Attendance goal confirmed ({{done}} workouts logged)",
+      "lighter": "Make the next workouts easier",
+      "reduceGoal_one": "Change comeback goal to {{count}} workout per week",
+      "reduceGoal_other": "Change comeback goal to {{count}} workouts per week",
+      "reduceGoal_few": "Change comeback goal to {{count}} workouts per week",
+      "reduceGoal_many": "Change comeback goal to {{count}} workouts per week"
+    },
+    "budget": {
+      "title": "Short on time?",
+      "minutes": "{{minutes}} min",
+      "hint": "Approximate time budget. We keep important exercises and prescribed warm-ups, trim sets and leave your template unchanged. Warm up before demanding lifts and rest as needed; the session never ends automatically.",
+      "sessionName": "{{name}} · {{minutes}} min"
+    },
+    "graduation": {
+      "title": "Your comeback",
+      "body": "Look how far you have come. Every session was an investment in your routine.",
+      "workouts_one": "{{count}} workout completed",
+      "workouts_other": "{{count}} workouts completed",
+      "workouts_few": "{{count}} workouts completed",
+      "workouts_many": "{{count}} workouts completed",
+      "short_one": "{{count}} shorter workout",
+      "short_other": "{{count}} shorter workouts",
+      "short_few": "{{count}} shorter workouts",
+      "short_many": "{{count}} shorter workouts",
+      "minutes_one": "{{count}} minute invested in training",
+      "minutes_other": "{{count}} minutes invested in training",
+      "minutes_few": "{{count}} minutes invested in training",
+      "minutes_many": "{{count}} minutes invested in training",
+      "food_one": "{{count}} day logging food",
+      "food_other": "{{count}} days logging food",
+      "food_few": "{{count}} days logging food",
+      "food_many": "{{count}} days logging food",
+      "weeks_one": "{{count}} week with your chosen goal met",
+      "weeks_other": "{{count}} weeks with your chosen goal met",
+      "weeks_few": "{{count}} weeks with your chosen goal met",
+      "weeks_many": "{{count}} weeks with your chosen goal met",
+      "preview": "Preview share summary",
+      "share": "Share summary"
     }
   }
 }

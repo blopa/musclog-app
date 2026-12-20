@@ -68,6 +68,17 @@ describe('migrations ↔ schema parity', () => {
     });
   });
 
+  it('keeps archive and session variant columns on their own upgrade steps', () => {
+    expect(
+      migratedColumns
+        .filter(({ toVersion }) => toVersion === 47 || toVersion === 48)
+        .map(({ toVersion, table, column }) => [toVersion, table, column.name])
+    ).toEqual([
+      [47, 'workout_plans', 'is_archived'],
+      [48, 'workout_logs', 'session_variant'],
+    ]);
+  });
+
   it('declares every migrated column in the schema, with the same definition', () => {
     const mismatches = migratedColumns
       .filter(({ table, column }) => !KNOWN_SHIPPED_DRIFT.has(`${table}.${column.name}`))

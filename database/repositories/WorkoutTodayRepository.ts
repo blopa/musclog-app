@@ -21,7 +21,7 @@ export type TodayWorkout = {
 
 export class WorkoutTodayRepository {
   static async upcoming(date: Date = new Date()): Promise<TodayWorkout[]> {
-    const [plans, templates, schedules, completedToday] = await Promise.all([
+    const [allPlans, templates, schedules, completedToday] = await Promise.all([
       WorkoutPlanService.getPlansWithMemberships(),
       database
         .get<WorkoutTemplate>('workout_templates')
@@ -39,6 +39,7 @@ export class WorkoutTodayRepository {
         )
         .fetch(),
     ]);
+    const plans = allPlans.filter(({ plan }) => !plan.isArchived);
     const doneToday = new Set(completedToday.map((log) => log.templateId));
     const planName = new Map(plans.map((item) => [item.plan.id, item.plan.name]));
     const planModels = plans.map((item) => item.plan);

@@ -2,7 +2,6 @@ import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import {
   type ComebackState,
   DEFAULT_COMEBACK_STATE,
-  MAX_WEEK_SHIFT,
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
@@ -40,7 +39,20 @@ describe('parseComebackState', () => {
       startedAt: 1_700_000_000_000,
       baseBefore: 1_690_000_000_000,
       endedAt: null,
-      weekShift: 1,
+      adaptive: {
+        durationWeeks: 6,
+        outcomes: [
+          { calendarWeek: 1, goal: 'workouts', done: 2, target: 2, attendanceCredited: true },
+          {
+            calendarWeek: 2,
+            goal: 'workouts',
+            done: 1,
+            target: 2,
+            reviewedAt: 1_700_400_000_000,
+            feel: 'right',
+          },
+        ],
+      },
       answers: {
         breakLength: '3to6m',
         location: 'home',
@@ -53,7 +65,6 @@ describe('parseComebackState', () => {
         nutritionGoal: 'loseSlowly',
         energy: 'some',
       },
-      checkpoints: [{ week: 2, at: 1_700_500_000_000, feel: 'right' }],
       minimumDays: ['2026-10-01', '2026-10-03'],
       offerDismissal: { at: 1_690_000_000_000, lastActivityAt: 1_680_000_000_000 },
       appliedTargets: { totalCalories: 2400, at: 1_700_000_000_000 },
@@ -69,7 +80,6 @@ describe('parseComebackState', () => {
       JSON.stringify({
         status: 'weird',
         track: 'nope',
-        weekShift: 99,
         answers: {
           breakLength: 'forever',
           location: 'moon',
@@ -83,28 +93,38 @@ describe('parseComebackState', () => {
 
     expect(parsed.status).toBe('none');
     expect(parsed.track).toBe('both');
-    expect(parsed.weekShift).toBe(MAX_WEEK_SHIFT);
     expect(parsed.answers).toEqual({ daysPerWeek: 4, weekDays: [1, 4], energy: 'low' });
   });
 
-  it('keeps one check-in per week, sorted, and ignores invalid entries', () => {
+  it('keeps the longest sequential prefix of valid week outcomes', () => {
     const parsed = parseComebackState(
       JSON.stringify({
-        checkpoints: [
-          { week: 4, at: 2, feel: 'hard' },
-          { week: 2, at: 1 },
-          { week: 2, at: 3, feel: 'easy' },
-          { week: 5, at: 1 },
-          { week: 8 },
-          'junk',
-        ],
+        adaptive: {
+          durationWeeks: 6,
+          outcomes: [
+            { calendarWeek: 1, goal: 'workouts', done: 1, target: 2 },
+            { calendarWeek: 2, goal: 'foodDays', done: 3, target: 3, feel: 'easy' },
+            { calendarWeek: 4, goal: 'workouts', done: 0, target: 2 },
+            { calendarWeek: 3, goal: 'workouts', done: 0, target: 2 },
+          ],
+        },
       })
     );
 
-    expect(parsed.checkpoints).toEqual([
-      { week: 2, at: 3, feel: 'easy' },
-      { week: 4, at: 2, feel: 'hard' },
-    ]);
+    expect(parsed.adaptive).toEqual({
+      durationWeeks: 6,
+      outcomes: [
+        { calendarWeek: 1, goal: 'workouts', done: 1, target: 2 },
+        { calendarWeek: 2, goal: 'foodDays', done: 3, target: 3, feel: 'easy' },
+      ],
+    });
+  });
+
+  it('falls back to the default duration when the stored one is out of range', () => {
+    expect(
+      parseComebackState(JSON.stringify({ adaptive: { durationWeeks: 99, outcomes: [] } })).adaptive
+        .durationWeeks
+    ).toBe(DEFAULT_COMEBACK_STATE.adaptive.durationWeeks);
   });
 
   it('dedupes, sorts and caps minimum days and ignores malformed ones', () => {

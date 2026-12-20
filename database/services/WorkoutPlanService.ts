@@ -143,10 +143,12 @@ export class WorkoutPlanService {
       await database.batch(
         this.preparePlanUpdate(plan, patch, now),
         ...this.prepareMembershipChanges(planId, nextCycleType, existing, normalizedInputs, now),
-        ...(await this.prepareStandaloneScheduleCleanup(
-          normalizedInputs.map((membership) => membership.templateId),
-          now
-        ))
+        ...(!plan.isArchived
+          ? await this.prepareStandaloneScheduleCleanup(
+              normalizedInputs.map((membership) => membership.templateId),
+              now
+            )
+          : [])
       );
     });
   }
@@ -178,6 +180,23 @@ export class WorkoutPlanService {
       }
 
       record.updatedAt = now;
+    });
+  }
+
+  static async setArchived(planId: string, archived: boolean): Promise<void> {
+    await database.write(async () => {
+      const plan = await database.get<WorkoutPlan>('workout_plans').find(planId);
+      if (plan.deletedAt != null || !!plan.isArchived === archived) {
+        return;
+      }
+
+      const now = Date.now();
+      await database.batch(
+        plan.prepareUpdate((record) => {
+          record.isArchived = archived;
+          record.updatedAt = now;
+        })
+      );
     });
   }
 
@@ -258,21 +277,23 @@ export class WorkoutPlanService {
 
   static async getActivePlanIdsForTemplate(templateId: string): Promise<string[]> {
     const memberships = await WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch();
-    return this.filterLivePlanIds(memberships.map((membership) => membership.planId));
+    const plans = await this.findLivePlans(memberships.map((membership) => membership.planId));
+    const activeIds = new Set(plans.filter((plan) => !plan.isArchived).map((plan) => plan.id));
+    return [...new Set(memberships.map((membership) => membership.planId))].filter((id) =>
+      activeIds.has(id)
+    );
   }
 
-  private static async filterLivePlanIds(planIds: string[]): Promise<string[]> {
+  private static async findLivePlans(planIds: string[]): Promise<WorkoutPlan[]> {
     const unique = [...new Set(planIds.filter(Boolean))];
     if (unique.length === 0) {
       return [];
     }
 
-    const plans = await database
+    return database
       .get<WorkoutPlan>('workout_plans')
       .query(Q.where('id', Q.oneOf(unique)), Q.where('deleted_at', Q.eq(null)))
       .fetch();
-    const live = new Set(plans.map((plan) => plan.id));
-    return unique.filter((planId) => live.has(planId));
   }
 
   static async prepareSyncTemplateMemberships(
@@ -282,16 +303,18 @@ export class WorkoutPlanService {
   ): Promise<{ activePlanIds: string[]; records: Model[] }> {
     const existing = await WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch();
     const desiredPlanIds = [...new Set(planIds.filter(Boolean))];
-    const livePlanIds = new Set(
-      await this.filterLivePlanIds([
-        ...desiredPlanIds,
-        ...existing.map((membership) => membership.planId),
-      ])
-    );
-    const activePlanIds = desiredPlanIds.filter((planId) => livePlanIds.has(planId));
+    const livePlans = await this.findLivePlans([
+      ...desiredPlanIds,
+      ...existing.map((membership) => membership.planId),
+    ]);
+    const activeIds = new Set(livePlans.filter((plan) => !plan.isArchived).map((plan) => plan.id));
+    const archivedIds = new Set(livePlans.filter((plan) => plan.isArchived).map((plan) => plan.id));
+    const activePlanIds = desiredPlanIds.filter((planId) => activeIds.has(planId));
     const keep = new Set(activePlanIds);
     const records: Model[] = existing
-      .filter((membership) => !keep.has(membership.planId))
+      // The assignment picker only shows active plans. An edit there must not
+      // quietly erase membership in an archived plan.
+      .filter((membership) => !keep.has(membership.planId) && !archivedIds.has(membership.planId))
       .map((membership) =>
         membership.prepareUpdate((record) => {
           record.deletedAt = now;

@@ -24,6 +24,16 @@ jest.mock('@/database/database-instance', () => ({
 const mockToday = new Date(2026, 8, 20).getTime();
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockToday }));
 
+const metWeeks = (count: number) => ({
+  durationWeeks: 4,
+  outcomes: Array.from({ length: count }, (_, index) => ({
+    calendarWeek: index + 1,
+    goal: 'workouts' as const,
+    done: 2,
+    target: 2,
+  })),
+});
+
 function mockSettingsTable() {
   const subject = new Subject<unknown[]>();
   const observeWithColumns = jest.fn().mockReturnValue({
@@ -72,6 +82,7 @@ describe('useComebackState', () => {
             status: 'active',
             startedAt: new Date(2026, 8, 8).getTime(),
             answers: { breakLength: '1to3m' },
+            adaptive: metWeeks(1),
           })
         ),
       ])
@@ -82,7 +93,7 @@ describe('useComebackState', () => {
     expect(result.current.ramp?.targetRir).toBe(3);
   });
 
-  it('reads a restored old active state as graduated, never as week 14 of 4', () => {
+  it('reads a comeback whose ramp weeks are all met as graduated', () => {
     const { subject } = mockSettingsTable();
     const { result } = renderHook(() => useComebackState());
 
@@ -93,6 +104,7 @@ describe('useComebackState', () => {
             ...DEFAULT_COMEBACK_STATE,
             status: 'active',
             startedAt: new Date(2026, 5, 1).getTime(),
+            adaptive: metWeeks(4),
           })
         ),
       ])

@@ -205,7 +205,7 @@ and the existing 1RM/consistency behavior intact.
   "programme" layer is not worth building: plans, progression rules and Weekly Review already cover
   most of it, and a block would add pause, missed-week and schedule hand-back rules of its own. If
   a programme week ever overrides a start, it ranks below a comeback ramp and a chosen Weekly
-  Review week in `resolveStartOverride`, and its deload weeks must be excluded from history the way
+  Review week, and its deload weeks must be excluded from history the way
   a lighter week is.
 - **Training load.** A per-muscle half-life table and weighting by recorded effort stay out until
   Musclog's own data can support them.

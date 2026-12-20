@@ -248,13 +248,6 @@
       "applied": "Twoje cele są zaktualizowane",
       "changedSince": "Cele zmieniły się od konfiguracji, więc nic nie zostało nadpisane"
     },
-    "reflection": {
-      "title": "Jak minął tydzień {{week}}?",
-      "nextPhase": "Co dalej z jedzeniem?",
-      "keepLosing": "Dalej powoli zrzucaj tkankę tłuszczową",
-      "maintain": "Utrzymaj",
-      "performance": "Skup się na wynikach"
-    },
     "tips": {
       "snapMeal": {
         "title": "Sfotografuj posiłek",
@@ -305,6 +298,122 @@
         "body": "Dni bywają różne, ale wiele się powtarza. Zacznij od takiego, który wygląda jak dzisiaj.",
         "action": "Skopiuj dzień"
       }
+    },
+    "adaptive": {
+      "workouts": "{{done}} z {{target}} treningów",
+      "foodDays": "{{done}} z {{target}} dni z zapisanym jedzeniem",
+      "advance": "Osiągnąłeś cel i ruszyłeś dalej. Jeśli było zbyt ciężko, kolejne treningi mogą być łatwiejsze.",
+      "creditKept": "Zdobyte postępy zostają zachowane.",
+      "repeat": "Każdy wysiłek się liczy. Twój powrót powtórzy ten tydzień, a szacowany koniec przesunie się o 7 dni.",
+      "feel": "Jak minął ten tydzień?",
+      "acknowledge": "Idź dalej"
+    },
+    "quick": {
+      "start": "Zacznij szybki powrót",
+      "choose": "Wybierz szybki trening",
+      "hint": "W napięty dzień lub przy niskiej energii wykonaj do czterech ćwiczeń, po jednej serii roboczej każde. Nadal liczy się jako trening.",
+      "sessionName": "Szybki: {{name}}",
+      "unavailable": "Ten trening nie ma odpowiednich serii roboczych. Wybierz inny trening."
+    },
+    "milestones": {
+      "title": "Kamienie milowe regularności",
+      "body": "Każda sesja się liczy. Opuszczone tygodnie nie kasują tego, co już osiągnąłeś.",
+      "workoutTotal": "Treningi od powrotu: {{total}}",
+      "foodTotal": "Dni z zapisanym jedzeniem od powrotu: {{total}}",
+      "attendanceTotal": "Tygodnie z osiągniętym celem obecności: {{total}}",
+      "workoutGoal_one": "{{count}} trening",
+      "workoutGoal_other": "{{count}} treningu",
+      "workoutGoal_few": "{{count}} treningi",
+      "workoutGoal_many": "{{count}} treningów",
+      "foodGoal_one": "{{count}} dzień z zapisanym jedzeniem",
+      "foodGoal_other": "{{count}} dnia z zapisanym jedzeniem",
+      "foodGoal_few": "{{count}} dni z zapisanym jedzeniem",
+      "foodGoal_many": "{{count}} dni z zapisanym jedzeniem",
+      "weekGoal_one": "{{count}} tydzień z osiągniętym celem",
+      "weekGoal_other": "{{count}} tygodnia z osiągniętym celem",
+      "weekGoal_few": "{{count}} tygodnie z osiągniętym celem",
+      "weekGoal_many": "{{count}} tygodni z osiągniętym celem",
+      "programProgress": "Ukończone tygodnie programu: {{done}} z {{total}}",
+      "earned": "Osiągnięte: {{label}}",
+      "upcoming": "Przed tobą: {{label}}"
+    },
+    "support": {
+      "pause": "Wstrzymaj powrót",
+      "paused": "Powrót wstrzymany",
+      "pausedBody": "Twoje postępy są zachowane. Dni przerwy nie liczą się jako opuszczone dni treningowe.",
+      "resume": "Jestem gotowy, wracam",
+      "resumeSafety": "Wróć, gdy poczujesz się gotowy. Jeśli masz ból w klatce piersiowej, omdlenia, niezwykłą duszność, kołatanie serca lub nieleczoną chorobę, zanim zaczniesz trenować, skonsultuj się z lekarzem. W razie potrzeby zacznij łagodniej.",
+      "maintenanceTitle": "Utrzymanie · tydzień {{week}} z {{total}}",
+      "maintenanceBody": "Trzymaj się rutyny, która ci służy. Nadal możesz korzystać z krótszych treningów i zmieniać plan; dodatkowe wsparcie będzie stopniowo malało.",
+      "review": "Otwórz przegląd tygodnia",
+      "dismiss": "Zakończ wsparcie w fazie utrzymania",
+      "open": "Otwórz powrót",
+      "barrierTitle": "Co przeszkodziło? (opcjonalnie)",
+      "skip": "Pomiń",
+      "change": "Wybierz inny powód",
+      "barriers": {
+        "time": "Brak czasu",
+        "motivation": "Mała motywacja",
+        "soreness": "Zbyt duże zakwasy",
+        "energy": "Niska energia",
+        "schedule": "Konflikt w harmonogramie",
+        "boredom": "Nuda",
+        "illness": "Choroba lub kontuzja",
+        "travel": "Podróż",
+        "elsewhere": "Trening w innym miejscu"
+      },
+      "coping": {
+        "time": "Spróbuj krótszej sesji z planu treningowego.",
+        "motivation": "Szybki trening albo przesunięcie są w porządku. Nie musisz nadrabiać.",
+        "soreness": "Rozważ mniej serii i więcej regeneracji. Nie forsuj treningu przy bólu.",
+        "energy": "Wybierz łatwiejszą sesję albo ją przełóż, jeśli potrzebujesz odpoczynku.",
+        "schedule": "Przenieś dni treningowe tak, by pasowały do twojego tygodnia.",
+        "boredom": "Wybierz wariant ćwiczenia, który lubisz.",
+        "illness": "Rozważ przerwę. W przypadku poważnych lub utrzymujących się objawów skonsultuj się z lekarzem.",
+        "travel": "Zrób przerwę albo wybierz trening z dostępnym sprzętem.",
+        "elsewhere": "Zapisy w aplikacji mogą nie pokazywać całego twojego treningu. Możesz dodać ten trening do historii."
+      },
+      "loggedWorkouts": "Zapisane treningi: {{done}} z {{target}}",
+      "loggedShortfall": "Zapisano mniej aktywności, niż planowano. Jeśli tak wyglądał twój tydzień, obecny etap się powtórzy. Nie ma potrzeby nadrabiania opuszczonych sesji.",
+      "externalMet": "Osiągnąłem cel treningowy poza Musclog",
+      "externalConfirmed": "Potwierdzono cel obecności (zapisane treningi: {{done}})",
+      "lighter": "Ułatw kolejne treningi",
+      "reduceGoal_one": "Zmień cel powrotu na {{count}} trening tygodniowo",
+      "reduceGoal_other": "Zmień cel powrotu na {{count}} treningu tygodniowo",
+      "reduceGoal_few": "Zmień cel powrotu na {{count}} treningi tygodniowo",
+      "reduceGoal_many": "Zmień cel powrotu na {{count}} treningów tygodniowo"
+    },
+    "budget": {
+      "title": "Mało czasu?",
+      "minutes": "{{minutes}} min",
+      "hint": "Przybliżony budżet czasu. Zachowujemy ważne ćwiczenia i zalecane rozgrzewki, skracamy serie, a twój szablon pozostaje bez zmian. Rozgrzej się przed ciężkimi ćwiczeniami i odpoczywaj w razie potrzeby; sesja nigdy nie kończy się automatycznie.",
+      "sessionName": "{{name}} · {{minutes}} min"
+    },
+    "graduation": {
+      "title": "Twój powrót",
+      "body": "Zobacz, jak daleko zaszedłeś. Każda sesja była inwestycją w twoją rutynę.",
+      "workouts_one": "{{count}} ukończony trening",
+      "workouts_other": "{{count}} ukończonego treningu",
+      "workouts_few": "{{count}} ukończone treningi",
+      "workouts_many": "{{count}} ukończonych treningów",
+      "short_one": "{{count}} krótszy trening",
+      "short_other": "{{count}} krótszego treningu",
+      "short_few": "{{count}} krótsze treningi",
+      "short_many": "{{count}} krótszych treningów",
+      "minutes_one": "{{count}} minuta zainwestowana w trening",
+      "minutes_other": "{{count}} minuty zainwestowanej w trening",
+      "minutes_few": "{{count}} minuty zainwestowane w trening",
+      "minutes_many": "{{count}} minut zainwestowanych w trening",
+      "food_one": "{{count}} dzień z zapisywaniem jedzenia",
+      "food_other": "{{count}} dnia z zapisywaniem jedzenia",
+      "food_few": "{{count}} dni z zapisywaniem jedzenia",
+      "food_many": "{{count}} dni z zapisywaniem jedzenia",
+      "weeks_one": "{{count}} tydzień z osiągniętym wybranym celem",
+      "weeks_other": "{{count}} tygodnia z osiągniętym wybranym celem",
+      "weeks_few": "{{count}} tygodnie z osiągniętym wybranym celem",
+      "weeks_many": "{{count}} tygodni z osiągniętym wybranym celem",
+      "preview": "Podgląd podsumowania do udostępnienia",
+      "share": "Udostępnij podsumowanie"
     }
   }
 }

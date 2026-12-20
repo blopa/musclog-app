@@ -64,6 +64,29 @@ describe('resolveWorkoutSchedules', () => {
     expect(result).toEqual([{ templateId: 'push', dayIndex: 4, reminderTime: '10:30' }]);
   });
 
+  it('suppresses archived planned days while preserving standalone scheduling and active memberships', () => {
+    const memberships = [
+      { planId: 'paused', templateId: 'push', weekDays: [0] },
+      { planId: 'paused', templateId: 'shared', weekDays: [0] },
+      { planId: 'current', templateId: 'shared', weekDays: [1] },
+    ];
+    const standalone = [{ templateId: 'push', dayOfWeek: 'Friday', reminderTime: '10:30' }];
+    const paused = { id: 'paused', cycleType: 'weekly' as const, isArchived: true };
+    const current = { id: 'current', cycleType: 'weekly' as const };
+
+    expect(resolveWorkoutSchedules([paused, current], memberships, standalone)).toEqual([
+      { templateId: 'shared', planId: 'current', dayIndex: 1, reminderTime: '08:00' },
+      { templateId: 'push', dayIndex: 4, reminderTime: '10:30' },
+    ]);
+    expect(
+      resolveWorkoutSchedules([{ ...paused, isArchived: false }, current], memberships, standalone)
+    ).toEqual([
+      { templateId: 'push', planId: 'paused', dayIndex: 0, reminderTime: '08:00' },
+      { templateId: 'shared', planId: 'paused', dayIndex: 0, reminderTime: '08:00' },
+      { templateId: 'shared', planId: 'current', dayIndex: 1, reminderTime: '08:00' },
+    ]);
+  });
+
   it('deduplicates identical plan-derived reminders while retaining a plan id', () => {
     const result = resolveWorkoutSchedules(
       [

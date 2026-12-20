@@ -432,8 +432,7 @@
       "useMacroTotal": "{{kcal}} verwenden"
     },
     "comebackCheckin": {
-      "title": "Wiedereinstiegs-Check-in",
-      "question": "Wie hat sich Woche {{week}} deines Wiedereinstiegs angefühlt?"
+      "title": "Wiedereinstiegs-Check-in"
     }
   }
 }

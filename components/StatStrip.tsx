@@ -7,6 +7,7 @@ import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { contrastLineOn } from '@/theme.color';
 import { fitLineFontSize } from '@/utils/fitText';
 import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
 
@@ -25,6 +26,7 @@ export type StatStripItem = {
 
 export type StatStripPalette = {
   background: string;
+  accentGround?: string;
   border: string;
   label: string;
   unit: string;
@@ -157,7 +159,15 @@ export function StatStrip({
     if (platedSkin && !item.onPress) {
       return (
         <SkinReadout
-          accent={item.plateTone ? platedSkin.tones[toneName].fill : undefined}
+          accent={
+            item.plateTone
+              ? contrastLineOn(
+                  platedSkin.tones[toneName].fill,
+                  palette.background,
+                  palette.accentGround
+                )
+              : undefined
+          }
           background={palette.background}
           border={palette.border}
           className="min-w-0 flex-1"

@@ -658,10 +658,13 @@ describe('SettingsService', () => {
     it('merges a plain patch and normalizes out-of-range values', async () => {
       installSettingsTable();
 
-      const next = await SettingsService.updateComebackState({ status: 'active', weekShift: 99 });
+      const next = await SettingsService.updateComebackState({
+        status: 'active',
+        adaptive: { durationWeeks: 99, outcomes: [] },
+      });
 
       expect(next.status).toBe('active');
-      expect(next.weekShift).toBeLessThan(99);
+      expect(next.adaptive.durationWeeks).toBeLessThanOrEqual(12);
     });
 
     it('keeps accepting updates after one of them throws', async () => {
