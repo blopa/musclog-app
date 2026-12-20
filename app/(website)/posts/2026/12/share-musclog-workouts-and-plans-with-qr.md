@@ -27,3 +27,7 @@ If both phones have the same built-in exercise, Musclog uses the one that's alre
 ![Musclog displaying one frame of the animated workout QR code, with instructions for the other phone](/images/blog/2026/12/workout-plan-qr-stream.webp 'The sending screen streams QR frames. The receiving phone shows its own progress as it reads them.')
 
 If you're sending a routine to someone who isn't standing next to you, the message and JSON options are still in the share menu. QR is for when both screens are right there, even if the gym Wi-Fi isn't.
+
+## Build it on a bigger screen
+
+You can also start in the [Musclog Workout Builder](/tools/workout-builder). Build one workout, or set up a weekly or rotating plan in the browser. The draft stays there until you choose to send it. On a computer, tap **Send to phone** and scan the animated code in Musclog. If you’re building on the same phone, download the workout file and import it from **Workouts → Create workout → Build with ChatGPT or Claude → Import a plan file**. You don’t need an AI account to import it.

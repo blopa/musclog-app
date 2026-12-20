@@ -29,6 +29,9 @@ sources:
   - utils/share/shareLink.ts
   - database/share/buildShareLink.ts
   - database/share/buildWorkoutShare.ts
+  - components/website/WorkoutBuilderHandoff.web.tsx
+  - utils/workoutBuilder/optical.ts
+  - utils/share/parseWorkoutShareFile.ts
   - utils/share/shareKinds.ts
   - utils/share/shareEnvelope.ts
   - utils/share/shareImportPlan.ts
@@ -46,6 +49,8 @@ tests:
   - database/share/__tests__/importShareEnvelope.test.ts
   - database/share/__tests__/buildWorkoutShare.test.ts
   - utils/__tests__/fileWebThumbnail.test.ts
+  - utils/__tests__/parseWorkoutShareFile.test.ts
+  - utils/workoutBuilder/__tests__/optical.test.ts
   - utils/__tests__/shareKindColumns.test.ts
   - components/modals/__tests__/shareOpticalSendModal.test.ts
   - components/modals/__tests__/opticalReceiveScreen.test.ts
@@ -87,6 +92,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 ## Sub-features
 
 - `send-workout-link`: a saved workout or plan shared as text plus an `https://musclog.app/open#workout=…` link (`utils/aiWorkoutPlan/templateShare.ts`). The link is only added when it fits, and leaves out exercises the person created.
+- `send-web-workout` at `/en/tools/workout-builder` prepares the same workout or plan without a browser account. On a second screen use the animated QR; on the same device download the workout file and import it from Workouts → Create workout → Build with ChatGPT or Claude → Import a plan file. Both paths preview before writing.
 - `send-workout-qr` lets the receiver preview and save a workout or plan, including planned sets, schedules, and the exercise definitions needed on either device. Exercise photos are optional and embedded only while they fit the share limit. A missing built-in exercise is saved as a local copy with its catalogue identity so future shares reuse it.
 - `export-workout-json`: the same sheet's "Copy as JSON" and "Share JSON file" (see [workout-library](workout-library.md)).
 - `send-meal`: "Send to another phone" on a meal (My Meals, copy `addMeal.importFromPhone` on the receiving side).

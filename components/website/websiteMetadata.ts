@@ -131,7 +131,14 @@ export function fixedPageSeo(
   canonicalPath?: string
 ): PageSeo {
   const route = websiteRoutes[routeKey] as { path: string; robots?: string };
-  const copy = websiteCopy(language).seo.routes[routeKey];
+  const copy =
+    routeKey === 'toolWorkoutBuilder'
+      ? {
+          title: 'Free Workout Builder and Plan Creator | Musclog',
+          description:
+            'Build a workout or training plan in your browser and send it to the Musclog app by QR. No account needed.',
+        }
+      : websiteCopy(language).seo.routes[routeKey];
   return { ...copy, canonicalPath: canonicalPath ?? route.path, robots: route.robots };
 }
 

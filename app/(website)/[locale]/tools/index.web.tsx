@@ -97,6 +97,13 @@ export default function ToolsIndexPage() {
                   />
                 );
               })}
+              {group === 'training' && language.toLowerCase() === 'en-us' ? (
+                <ToolRow
+                  href={websiteRoutes.toolWorkoutBuilder.path}
+                  title="Workout Builder"
+                  description={fixedPageSeo('toolWorkoutBuilder', language).description}
+                />
+              ) : null}
               {group === 'training' ? (
                 <ToolRow
                   href={websiteRoutes.programs.path}
