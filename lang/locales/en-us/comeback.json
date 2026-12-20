@@ -313,6 +313,29 @@
       "repeat": "Every effort counts. Your comeback will repeat this week and your estimated finish moves by 7 days.",
       "feel": "How did this week feel?",
       "acknowledge": "Keep going"
+    },
+    "quick": {
+      "start": "Start quick comeback",
+      "choose": "Choose a quick workout",
+      "hint": "On a busy or low-energy day, do up to four exercises with one working set each. It still counts as a workout.",
+      "sessionName": "Quick: {{name}}",
+      "unavailable": "This workout has no suitable working sets. Choose another workout."
+    },
+    "milestones": {
+      "title": "Consistency milestones",
+      "body": "Every session counts. Missed weeks do not erase what you have already achieved.",
+      "workoutTotal": "{{total}} workouts since you came back",
+      "foodTotal": "{{total}} days logging food since you came back",
+      "attendanceTotal": "{{total}} weeks with your attendance goal met",
+      "workoutGoal_one": "{{count}} workout",
+      "workoutGoal_other": "{{count}} workouts",
+      "foodGoal_one": "{{count}} day logging food",
+      "foodGoal_other": "{{count}} days logging food",
+      "weekGoal_one": "{{count}} week with goal met",
+      "weekGoal_other": "{{count}} weeks with goal met",
+      "programProgress": "{{done}} of {{total}} program weeks completed",
+      "earned": "Achieved: {{label}}",
+      "upcoming": "Upcoming: {{label}}"
     }
   }
 }

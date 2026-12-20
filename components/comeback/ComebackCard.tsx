@@ -20,7 +20,7 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
-import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
+import { checkpointsDue, completedComebackWeeks, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrack } from '@/utils/comeback/comebackState';
 import { comebackWorkoutTarget } from '@/utils/comeback/adaptiveComeback';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
@@ -161,6 +161,14 @@ export function ComebackCard() {
                   ? t('comeback.card.sessions', { done: workoutsThisWeek, target })
                   : t('comeback.card.minimumHint')}
               </Text>
+              {state.adaptive ? (
+                <Text className="text-xs text-text-secondary">
+                  {t('comeback.milestones.programProgress', {
+                    done: completedComebackWeeks(state),
+                    total: rampWeeks,
+                  })}
+                </Text>
+              ) : null}
               {checkpointWaiting ? (
                 <Text className="text-xs font-semibold text-accent-primary">
                   {t('comeback.card.checkpointWaiting')}

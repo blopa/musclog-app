@@ -8,6 +8,7 @@ import {
   ComebackDeficitOffer,
   isDeficitOfferDue,
 } from '@/components/comeback/ComebackDeficitOffer';
+import { ComebackConsistencyMilestones } from '@/components/comeback/ComebackConsistencyMilestones';
 import { ComebackReflection } from '@/components/comeback/ComebackReflection';
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { ComebackTips } from '@/components/comeback/ComebackTips';
@@ -29,6 +30,7 @@ import {
   ComebackProgressService,
 } from '@/database/services/ComebackProgressService';
 import { ComebackService } from '@/database/services/ComebackService';
+import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -127,6 +129,18 @@ export default function ComebackScreen() {
     });
   }
 
+  const openQuickWorkout = () =>
+    run(async () => {
+      const upcoming = await WorkoutTodayRepository.upcoming();
+      const next = upcoming.find((row) => !row.completedToday &&
+        row.template.type !== 'cardio' && row.template.type !== 'flexibility');
+      if (next) {
+        router.push({ pathname: '/app/workout/workouts', params: { previewTemplateId: next.template.id } });
+      } else {
+        router.push('/app/workout/workouts');
+      }
+    });
+
   const toggleDepth = (target: ComebackTrackingDepth, on: boolean) =>
     run(async () => {
       await ComebackNutritionService.setTrackingDepth(on ? target : 'full');
@@ -223,6 +237,20 @@ export default function ComebackScreen() {
                       : t('comeback.card.week', { week, total: rampWeeks })}
                   </Text>
                   {subline ? <Text className="text-sm text-text-secondary">{subline}</Text> : null}
+                  {phase === 'ramp' && tracksWorkouts(state.track) ? (
+                    <>
+                      <Button
+                        label={t('comeback.quick.choose')}
+                        variant="outline"
+                        size="md"
+                        width="full"
+                        loading={busy}
+                        onPress={() => void openQuickWorkout()}
+                        testID="comeback-quick-shortcut"
+                      />
+                      <Text className="text-xs text-text-secondary">{t('comeback.quick.hint')}</Text>
+                    </>
+                  ) : null}
                   <Button
                     label={doneToday ? t('comeback.card.minimumDone') : t('comeback.card.minimum')}
                     variant={doneToday ? 'outline' : 'accent'}
@@ -263,6 +291,14 @@ export default function ComebackScreen() {
                 ))}
 
                 {isDeficitOfferDue(state, week) ? <ComebackDeficitOffer state={state} /> : null}
+
+                {progress ? (
+                  <ComebackConsistencyMilestones
+                    state={state}
+                    workouts={progress.workouts}
+                    foodDays={progress.foodDays}
+                  />
+                ) : null}
 
                 {tracksWorkouts(state.track) ? (
                   <View className="gap-2">
