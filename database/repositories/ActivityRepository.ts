@@ -1,11 +1,17 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
+import { dayRangeClauses } from '@/database/dayKeyQuery';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
-import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import {
+  dayKeyRange,
+  localDayStartFromUtcMs,
+  utcDayKeyFromLocalDate,
+  wallClockDateInTimezone,
+} from '@/utils/calendarDate';
 
 export type LastActivity = {
   lastWorkoutAt: number | null;
@@ -14,6 +20,30 @@ export type LastActivity = {
 };
 
 export class ActivityRepository {
+  static async between(from: number, to: number) {
+    const days = dayKeyRange(
+      utcDayKeyFromLocalDate(new Date(from)),
+      utcDayKeyFromLocalDate(new Date(to))
+    );
+    const [workouts, food] = await Promise.all([
+      database
+        .get<WorkoutLog>('workout_logs')
+        .query(Q.where('completed_at', Q.between(from, to)), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
+      database
+        .get<NutritionLog>('nutrition_logs')
+        .query(...dayRangeClauses(days), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
+    ]);
+
+    return {
+      workouts,
+      foodAt: days
+        .filterRecords(food)
+        .map((log) => wallClockDateInTimezone(log.date, log.timezone).getTime()),
+    };
+  }
+
   static async lastActivity(): Promise<LastActivity> {
     const [workout, food, weighIn, fastedKeys] = await Promise.all([
       database

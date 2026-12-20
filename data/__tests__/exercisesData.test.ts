@@ -6,7 +6,7 @@ import exercisesPtBr from '@/data/exercisesPtBr.json';
 import exercisesRuRu from '@/data/exercisesRuRu.json';
 import { getExerciseCatalogue } from '@/data/exerciseCatalogue';
 import legacyExercisesData from '@/data/legacyExercisesData.json';
-import { MUSCLE_SEED_DATA } from '@/database/services/MuscleService';
+import { MUSCLE_SEED_DATA } from '@/data/muscleSeed';
 
 const { POPULAR_EXERCISE_SLUGS } = require('../../scripts/exercise-popularity-policy') as {
   POPULAR_EXERCISE_SLUGS: Set<string>;

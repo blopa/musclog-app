@@ -45,6 +45,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewOverview } from '@/hooks/useWeeklyReviewOverview';
+import { pauseComebackAndReschedule } from '@/services/comebackPausing';
 import { refreshComebackProgress } from '@/services/comebackRefresh';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
@@ -479,7 +480,7 @@ export default function WeeklyReviewScreen() {
                     today={comeback.today}
                     review={comebackReview}
                     busy={busy}
-                    onPause={() => void run(() => ComebackService.pause())}
+                    onPause={() => void run(() => pauseComebackAndReschedule())}
                     onReduceGoal={(daysPerWeek) =>
                       void run(() => ComebackService.updateAnswers({ answers: { daysPerWeek } }))
                     }

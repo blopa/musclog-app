@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas.web';
+import { countExercises, downloadName } from '@/components/website/tools/workoutBuilderModel';
 import { INPUT_BORDER } from '@/components/website/websiteColors';
 import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';
-import { planFrameCache } from '@/utils/optical/bench';
+import { downloadTextFile } from '@/utils/browserDownload';
 import { packOpticalContainer } from '@/utils/optical/container';
-import { getOpticalPreset } from '@/utils/optical/presets';
+import { openOpticalStream } from '@/utils/optical/openStream';
 import type { QrRaster } from '@/utils/optical/qrRaster';
-import { newOpticalSessionId, OpticalStream } from '@/utils/optical/senderSession';
-import type { WorkoutBuilderDraft } from '@/utils/workoutBuilder/contract';
-import { buildWorkoutBuilderOpticalPayload } from '@/utils/workoutBuilder/optical';
+import { shareSenderPayload } from '@/utils/share/shareSenderPayload';
+import {
+  type WorkoutBuilderDraft,
+  WorkoutBuilderError,
+  type WorkoutBuilderIssue,
+} from '@/utils/workoutBuilder/contract';
+import { buildWorkoutBuilderEnvelope } from '@/utils/workoutBuilder/envelope';
 
 type Transfer = {
   draft: WorkoutBuilderDraft;
@@ -17,15 +23,34 @@ type Transfer = {
   playing: boolean;
 };
 
+type Failure = WorkoutBuilderIssue | 'failed';
+
+const ISSUE_KEYS: Record<WorkoutBuilderIssue['code'], string> = {
+  outOfRange: 'websiteToolWorkoutBuilder.issues.outOfRange',
+  workoutName: 'websiteToolWorkoutBuilder.issues.workoutName',
+  planName: 'websiteToolWorkoutBuilder.issues.planName',
+  eachWorkoutName: 'websiteToolWorkoutBuilder.issues.eachWorkoutName',
+  addExercise: 'websiteToolWorkoutBuilder.issues.addExercise',
+  addExerciseTo: 'websiteToolWorkoutBuilder.issues.addExerciseTo',
+  chooseDay: 'websiteToolWorkoutBuilder.issues.chooseDay',
+  incompleteExercise: 'websiteToolWorkoutBuilder.issues.incompleteExercise',
+  unknownExercise: 'websiteToolWorkoutBuilder.issues.unknownExercise',
+};
+
 const buttonBase =
   'site-key min-h-11 rounded-control px-4 py-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright disabled:opacity-50';
 const buttonClass = `${buttonBase} site-solid border border-border-light bg-bg-card text-text-primary`;
 const primaryClass = `${buttonBase} site-tone-primary bg-accent-bright text-text-on-accent`;
 
+function sharePayload(draft: WorkoutBuilderDraft) {
+  return shareSenderPayload({ envelope: buildWorkoutBuilderEnvelope(draft), photo: 'none' });
+}
+
 export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilderDraft }) {
+  const { t } = useTranslation();
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const [canvasBudget, setCanvasBudget] = useState(280);
   const containerRef = useRef<HTMLDivElement>(null);
   const liveTransfer = transfer?.draft === draft ? transfer : null;
@@ -48,6 +73,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
       }
     });
     observer.observe(element);
+
     return () => observer.disconnect();
   }, []);
 
@@ -65,11 +91,11 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
 
   const run = async (action: () => void | Promise<void>) => {
     setPending(true);
-    setError(null);
+    setFailure(null);
     try {
       await action();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not prepare this workout.');
+      setFailure(reason instanceof WorkoutBuilderError ? reason.issue : 'failed');
     } finally {
       setPending(false);
     }
@@ -77,52 +103,42 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
 
   const start = () =>
     run(async () => {
-      const payload = buildWorkoutBuilderOpticalPayload(draft);
+      const payload = sharePayload(draft);
       const { container } = await packOpticalContainer(payload.json, {
         exportVersion: payload.exportVersion,
         payloadKind: payload.payloadKind,
       });
-      const preset = getOpticalPreset('tiny');
-      const stream = new OpticalStream(container, preset, newOpticalSessionId());
+      const { plan, preset, stream } = openOpticalStream(container, 'tiny');
       loop.clear();
       loop.setFps(preset.defaultFps);
-      loop.install(stream, planFrameCache(stream.k, preset.moduleCount).frames);
+      loop.install(stream, plan.frames);
       setTransfer({ draft, playing: true, raster: null });
     });
 
   const download = () =>
-    run(() => {
-      const payload = buildWorkoutBuilderOpticalPayload(draft);
-      const slug =
-        draft.name
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') || 'workout';
-      const url = URL.createObjectURL(new Blob([payload.json], { type: 'application/json' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${slug}.musclog.json`;
-      document.body.append(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+    run(() =>
+      downloadTextFile(downloadName(draft.name), sharePayload(draft).json, 'application/json')
+    );
 
-  const workoutCount = draft.workouts.length;
-  const exerciseCount = draft.workouts.reduce((sum, workout) => sum + workout.exercises.length, 0);
+  const exerciseCount = countExercises(draft);
+  let failureText: string | null = null;
+  if (failure === 'failed') {
+    failureText = t('websiteToolWorkoutBuilder.handoff.failed');
+  } else if (failure) {
+    failureText = t(ISSUE_KEYS[failure.code], { ...failure });
+  }
 
   let status: string | null = null;
   if (pending) {
-    status = 'Preparing your workout…';
+    status = t('websiteToolWorkoutBuilder.handoff.preparing');
   } else if (liveTransfer) {
     status = running
-      ? 'Showing QR. Keep both screens open until the preview appears.'
-      : 'QR paused.';
+      ? t('websiteToolWorkoutBuilder.handoff.showing')
+      : t('websiteToolWorkoutBuilder.handoff.paused');
   } else if (transfer) {
-    status = 'Your draft changed. Show a new QR to send the latest version.';
+    status = t('websiteToolWorkoutBuilder.handoff.changed');
   } else if (exerciseCount === 0) {
-    status = 'Add an exercise before sharing.';
+    status = t('websiteToolWorkoutBuilder.handoff.addExercise');
   }
 
   return (
@@ -133,22 +149,25 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
     >
       <div>
         <h2 className="text-xl font-bold text-text-primary" id="workout-builder-handoff">
-          Send to phone
+          {t('websiteToolWorkoutBuilder.sendToPhone')}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          {workoutCount} {workoutCount === 1 ? 'workout' : 'workouts'} · {exerciseCount}{' '}
-          {exerciseCount === 1 ? 'exercise' : 'exercises'}
+          {t('websiteToolWorkoutBuilder.handoff.workouts', { count: draft.workouts.length })} ·{' '}
+          {t('websiteToolWorkoutBuilder.handoff.exercises', { count: exerciseCount })}
         </p>
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-text-secondary">
-        <li>On your phone, open Musclog’s barcode camera.</li>
+        <li>{t('websiteToolWorkoutBuilder.handoff.stepOpen')}</li>
         <li>
-          Point it at the moving code and tap <strong>Open optical reader</strong> when prompted.
+          <Trans
+            i18nKey="websiteToolWorkoutBuilder.handoff.stepPoint"
+            components={{ strong: <strong /> }}
+          />
         </li>
-        <li>Review the workout or plan, then save it.</li>
+        <li>{t('websiteToolWorkoutBuilder.handoff.stepReview')}</li>
       </ol>
       <p className="text-sm text-text-secondary">
-        Use two screens for QR transfer. Your plan isn’t uploaded.
+        {t('websiteToolWorkoutBuilder.handoff.private')}
       </p>
       <div className="flex flex-wrap gap-2">
         {liveTransfer ? (
@@ -161,7 +180,9 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
             }
             type="button"
           >
-            {running ? 'Pause QR' : 'Resume QR'}
+            {running
+              ? t('websiteToolWorkoutBuilder.handoff.pause')
+              : t('websiteToolWorkoutBuilder.handoff.resume')}
           </button>
         ) : (
           <button
@@ -170,7 +191,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
             onClick={() => void start()}
             type="button"
           >
-            Show QR code
+            {t('websiteToolWorkoutBuilder.handoff.show')}
           </button>
         )}
         <button
@@ -179,7 +200,7 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
           onClick={() => void download()}
           type="button"
         >
-          Download workout file
+          {t('websiteToolWorkoutBuilder.handoff.download')}
         </button>
         {liveTransfer ? (
           <button
@@ -190,27 +211,28 @@ export default function WorkoutBuilderHandoff({ draft }: { draft: WorkoutBuilder
             }}
             type="button"
           >
-            Hide QR
+            {t('websiteToolWorkoutBuilder.handoff.hide')}
           </button>
         ) : null}
       </div>
       <p className="text-sm text-text-secondary">
-        On one device? Download the file. In Musclog, go to{' '}
-        <strong>Workouts → Create workout → Build with ChatGPT or Claude</strong>, then choose{' '}
-        <strong>Import a plan file</strong>. You don’t need an AI account to import.
+        <Trans
+          i18nKey="websiteToolWorkoutBuilder.handoff.oneDevice"
+          components={{ strong: <strong /> }}
+        />
       </p>
       <div aria-live="polite" className="text-sm text-text-secondary" role="status">
         {status}
       </div>
-      {error ? (
+      {failureText ? (
         <p className="text-sm text-status-error" role="alert">
-          {error}
+          {failureText}
         </p>
       ) : null}
       <div ref={containerRef}>
         {liveTransfer ? (
           <div
-            aria-label="Animated Musclog workout transfer code"
+            aria-label={t('websiteToolWorkoutBuilder.handoff.codeLabel')}
             className="flex justify-center"
             role="img"
           >

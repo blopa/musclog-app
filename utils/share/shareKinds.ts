@@ -1,3 +1,6 @@
+import type { ShareRow } from '@/utils/share/shareEnvelope';
+import { prepareWorkoutShareRecords } from '@/utils/share/workoutCatalogueCopies';
+
 export type MusclogShareKind = 'food' | 'meal' | 'nutritionDay' | 'workout' | 'workoutPlan';
 
 export type ShareForeignKeyTarget =
@@ -31,6 +34,7 @@ export interface ShareKindSpec {
   dropWhenParentReused: Record<string, string>;
   pruneUnreferenced: readonly string[];
   forcedColumns: Record<string, Record<string, unknown>>;
+  prepareRecords?: (records: Record<string, ShareRow[]>) => Record<string, ShareRow[]>;
   replaceable?: string;
 }
 
@@ -345,6 +349,7 @@ export const WORKOUT_SHARE_SPEC: RootedShareKindSpec = {
   },
   kind: 'workout',
   kindVersion: 1,
+  prepareRecords: prepareWorkoutShareRecords,
   pruneUnreferenced: ['muscles'],
   regeneratedColumns: { workout_template_exercises: ['group_id'] },
   rootTable: 'workout_templates',

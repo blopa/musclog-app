@@ -1,78 +1,28 @@
 import { appExerciseId } from '@/utils/exerciseImage';
 import {
-  OPTICAL_EXPORT_VERSION_SHARE,
-  OPTICAL_PAYLOAD_KIND_SHARE,
-} from '@/utils/optical/container';
-import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   type ShareRow,
-  type WorkoutShareEnvelope,
   validateShareEnvelope,
+  type WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 import { WORKOUT_PLAN_SHARE_SPEC, WORKOUT_SHARE_SPEC } from '@/utils/share/shareKinds';
-import { LB_TO_KG } from '@/utils/workoutImport/parseNumber';
 
 import { getWorkoutBuilderExercise, getWorkoutBuilderMuscle } from './catalogue';
 import {
-  readWorkoutBuilderDraft,
   validateWorkoutBuilderDraft,
   type WorkoutBuilderDraft,
+  workoutBuilderDraftSchema,
+  WorkoutBuilderError,
   type WorkoutBuilderExercise,
 } from './contract';
 
-const CUSTOM_EQUIPMENT = new Set([
-  'dumbbell',
-  'barbell',
-  'bodyweight',
-  'plate_machine',
-  'cable',
-  'kettlebell',
-  'smith_machine',
-  'medicine_ball',
-  'pneumatic_machine',
-  'cardio',
-  'resistance_band',
-  'other',
-]);
-
-const CUSTOM_MUSCLE_GROUPS = new Set([
-  'abdomen',
-  'arms',
-  'back',
-  'chest',
-  'core',
-  'full_body',
-  'glutes',
-  'legs',
-  'shoulders',
-  'abs',
-  'biceps',
-  'calves',
-  'cardio',
-  'forearms',
-  'hamstrings',
-  'other',
-  'quads',
-  'triceps',
-]);
-
 function customExerciseFields(exercise: WorkoutBuilderExercise) {
-  const name = exercise.name.trim();
-  const equipment = exercise.equipment?.trim() ?? '';
-  const muscle = exercise.muscle?.trim() ?? '';
-  if (
-    (equipment && !CUSTOM_EQUIPMENT.has(equipment)) ||
-    (muscle && !CUSTOM_MUSCLE_GROUPS.has(muscle))
-  ) {
-    throw new Error('Choose a supported muscle group and equipment type for the custom exercise.');
-  }
-
   return {
-    name,
+    name: exercise.name.trim(),
     description: '',
     source: 'user',
-    muscle_group: muscle || 'other',
-    equipment_type: equipment || 'other',
+    muscle_group: exercise.muscle ?? 'other',
+    equipment_type: exercise.equipment ?? 'other',
     mechanic_type: 'other',
     load_multiplier: 1,
   };
@@ -83,16 +33,12 @@ export function buildWorkoutBuilderEnvelope(
   draft: WorkoutBuilderDraft,
   now = Date.now()
 ): WorkoutShareEnvelope {
-  const clean = readWorkoutBuilderDraft(draft);
-  if (!clean) {
-    throw new Error('This workout draft has unsupported or out-of-range values.');
+  const issue = validateWorkoutBuilderDraft(draft);
+  if (issue) {
+    throw new WorkoutBuilderError(issue);
   }
 
-  const invalid = validateWorkoutBuilderDraft(clean);
-  if (invalid) {
-    throw new Error(invalid);
-  }
-
+  const clean = workoutBuilderDraftSchema.parse(draft);
   const isPlan = clean.mode !== 'workout';
   const spec = isPlan ? WORKOUT_PLAN_SHARE_SPEC : WORKOUT_SHARE_SPEC;
   const rootId = isPlan ? 'browser-plan' : 'browser-workout-0';
@@ -115,9 +61,7 @@ export function buildWorkoutBuilderEnvelope(
     if (exercise.slug) {
       const match = getWorkoutBuilderExercise(exercise.slug);
       if (!match) {
-        throw new Error(
-          `The exercise “${exercise.name}” is no longer in the catalogue. Choose it again or add a custom exercise.`
-        );
+        throw new WorkoutBuilderError({ code: 'unknownExercise', name: exercise.name });
       }
 
       const id = appExerciseId(match.slug);
@@ -211,7 +155,7 @@ export function buildWorkoutBuilderEnvelope(
           id: `browser-set-${position}-${order}-${setOrder}`,
           template_exercise_id: blockId,
           target_reps: set.reps,
-          target_weight: (set.weight ?? 0) * (clean.units === 'lb' ? LB_TO_KG : 1),
+          target_weight: set.weightKg ?? 0,
           ...(set.restSeconds === undefined ? {} : { rest_time_after: set.restSeconds }),
           set_order: setOrder,
           set_type: 'normal',
@@ -234,13 +178,4 @@ export function buildWorkoutBuilderEnvelope(
   };
   validateShareEnvelope(envelope);
   return envelope;
-}
-
-export function buildWorkoutBuilderOpticalPayload(draft: WorkoutBuilderDraft) {
-  return {
-    exportVersion: OPTICAL_EXPORT_VERSION_SHARE,
-    json: JSON.stringify(buildWorkoutBuilderEnvelope(draft)),
-    payloadKind: OPTICAL_PAYLOAD_KIND_SHARE,
-    photo: 'none' as const,
-  };
 }

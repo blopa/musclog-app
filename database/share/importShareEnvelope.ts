@@ -15,7 +15,6 @@ import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw'
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
-import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import {
   deleteExerciseImage,
   deleteFoodImage,
@@ -293,54 +292,8 @@ async function resolvePortions(
   return resolutions;
 }
 
-function workoutCatalogueOrigin(row: ShareRow): string | undefined {
-  if (row.source !== 'app' && row.source !== 'user') {
-    return undefined;
-  }
-
-  const id = row.source === 'app' ? row.id : row.catalogue_origin_id;
-  return typeof id === 'string' && exerciseSlugFromId(id) ? id : undefined;
-}
-
-// A forwarded plan may contain both the original and a previously imported copy.
-function collapseSharedCatalogueCopies(records: Record<string, ShareRow[]>) {
-  const preferred = new Map<string, ShareRow>();
-  const exercises = records.exercises ?? [];
-  for (const row of exercises) {
-    const origin = workoutCatalogueOrigin(row);
-    if (origin && (!preferred.has(origin) || row.source === 'app')) {
-      preferred.set(origin, row);
-    }
-  }
-
-  const redundant = new Map<unknown, unknown>(
-    exercises.flatMap((row) => {
-      const match = preferred.get(workoutCatalogueOrigin(row) ?? '');
-      return match && match !== row ? [[row.id, match.id] as const] : [];
-    })
-  );
-  if (redundant.size === 0) {
-    return records;
-  }
-
-  return {
-    ...records,
-    exercises: exercises.filter((row) => !redundant.has(row.id)),
-    workout_template_exercises: (records.workout_template_exercises ?? []).map((row) => ({
-      ...row,
-      exercise_id: redundant.get(row.exercise_id) ?? row.exercise_id,
-    })),
-    exercise_aliases: (records.exercise_aliases ?? []).filter(
-      (row) => !redundant.has(row.exercise_id)
-    ),
-    exercise_muscles: (records.exercise_muscles ?? []).filter(
-      (row) => !redundant.has(row.exercise_id)
-    ),
-  };
-}
-
 async function resolveExercises(rows: ShareRow[]): Promise<Record<string, string>> {
-  const catalogueIds = uniqueStrings(rows.map(workoutCatalogueOrigin));
+  const catalogueIds = uniqueStrings(rows.map((row) => stringValue(row.catalogue_origin_id)));
   const [installed, fallbacks] = await Promise.all([
     fetchByIds<Exercise>(
       'exercises',
@@ -363,7 +316,7 @@ async function resolveExercises(rows: ShareRow[]): Promise<Record<string, string
   );
   return Object.fromEntries(
     rows.flatMap((row) => {
-      const originId = workoutCatalogueOrigin(row);
+      const originId = stringValue(row.catalogue_origin_id);
       if (!originId || typeof row.id !== 'string') {
         return [];
       }
@@ -526,13 +479,9 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
   }
 
   const writtenAssetUriSet = new Set(writtenAssetUris);
-  const isWorkout = envelope.kind === 'workout' || envelope.kind === 'workoutPlan';
   const records = await encryptShareRecords(
     spec,
-    isWorkout ? collapseSharedCatalogueCopies(envelope.records) : envelope.records
-  );
-  const exerciseOrigins = new Map(
-    (records.exercises ?? []).map((row) => [row.id, workoutCatalogueOrigin(row)])
+    spec.prepareRecords?.(envelope.records) ?? envelope.records
   );
 
   let committed: { result: ShareImportResult; usedAssetUris: Set<string> };
@@ -553,13 +502,8 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
 
       await commitPrepared(database, replacing, () => [
         ...replacing.map((log) => prepareSoftDelete(log, now)),
-        ...plan.creates.map(({ row, sourceId, table }) =>
-          prepareLocalCreateFromRaw(
-            database.get(table),
-            table === 'exercises'
-              ? { ...row, catalogue_origin_id: exerciseOrigins.get(sourceId) ?? null }
-              : row
-          )
+        ...plan.creates.map(({ row, table }) =>
+          prepareLocalCreateFromRaw(database.get(table), row)
         ),
       ]);
       const usedAssetUris = new Set<string>();

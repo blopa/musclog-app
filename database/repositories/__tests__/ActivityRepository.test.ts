@@ -7,6 +7,9 @@ jest.mock('@nozbe/watermelondb', () => ({
     where: jest.fn((field: string, condition: unknown) => ({ field, condition })),
     eq: jest.fn((value: unknown) => value),
     notEq: jest.fn((value: unknown) => ({ notEq: value })),
+    gte: jest.fn((value: unknown) => ({ gte: value })),
+    lt: jest.fn((value: unknown) => ({ lt: value })),
+    between: jest.fn((from: number, to: number) => ({ from, to })),
     sortBy: jest.fn((field: string, direction: string) => ({ kind: 'sortBy', field, direction })),
     take: jest.fn((count: number) => ({ kind: 'take', count })),
     desc: 'desc',
@@ -87,5 +90,46 @@ describe('ActivityRepository.lastActivity', () => {
     mockTables({ nutrition_logs: [{ date: logAt }] });
 
     expect((await ActivityRepository.lastActivity()).lastFoodAt).toBe(logAt);
+  });
+});
+
+describe('ActivityRepository.between', () => {
+  const from = new Date(2026, 8, 1).getTime();
+  const to = new Date(2026, 8, 10, 9).getTime();
+
+  it('returns the completed workouts of the range', async () => {
+    const queries = mockTables({ workout_logs: [{ completedAt: from + 1_000 }] });
+
+    const { workouts } = await ActivityRepository.between(from, to);
+
+    expect(workouts).toEqual([{ completedAt: from + 1_000 }]);
+    expect(queries.workout_logs).toContainEqual({
+      field: 'completed_at',
+      condition: { from, to },
+    });
+  });
+
+  it('keeps food of the last day logged for later than now, and drops the days outside', async () => {
+    const dinner = new Date(2026, 8, 10, 20).getTime();
+    mockTables({
+      nutrition_logs: [
+        { date: new Date(2026, 7, 31, 12).getTime() },
+        { date: dinner },
+        { date: new Date(2026, 8, 11, 12).getTime() },
+      ],
+    });
+
+    expect((await ActivityRepository.between(from, to)).foodAt).toEqual([dinner]);
+  });
+
+  it('puts food on the day it was recorded, in the timezone it was recorded in', async () => {
+    mockTables({
+      nutrition_logs: [{ date: Date.UTC(2026, 8, 4, 23, 30), timezone: '+05:00' }],
+    });
+
+    const [at] = (await ActivityRepository.between(from, to)).foodAt;
+
+    expect(new Date(at).getDate()).toBe(5);
+    expect(new Date(at).getHours()).toBe(4);
   });
 });

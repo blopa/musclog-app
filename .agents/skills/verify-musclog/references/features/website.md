@@ -51,6 +51,8 @@ sources:
   - app/(website)/en/tools/workout-builder.web.tsx
   - components/website/WorkoutBuilderEditor.web.tsx
   - components/website/WorkoutBuilderHandoff.web.tsx
+  - components/website/workoutBuilder/
+  - components/website/tools/workoutBuilderModel.ts
   - utils/workoutBuilder/
   - app/(website)/[locale]/programs/index.web.tsx
   - app/(website)/[locale]/programs/[slug].web.tsx
@@ -97,7 +99,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`).
 - `tools`: calculators and printable logs under `/tools/<slug>`.
-- `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. Drafts auto-save to the current browser and transfer by QR or compatible workout file without a Musclog account.
+- `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR or compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
 - `blog`: English-only articles, with category, tag and pagination listings.
 - `open`: the bridge page that forwards an `open#…` link to the app.
@@ -110,7 +112,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
 - Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
 - Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.
-- Tools index: `/tools` lists the calculators grouped as strength, training and nutrition. The English training list also links to the Workout Builder.
+- Tools index: `/tools` lists the tools that exist in the page's language, grouped as strength, training and nutrition. Only the English training list includes the Workout Builder.
 
 ## User journeys
 

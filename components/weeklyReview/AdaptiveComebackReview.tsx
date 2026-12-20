@@ -12,6 +12,8 @@ import {
   BARRIER_LABEL_KEYS,
   FEEL_LABEL_KEYS,
 } from '@/utils/comeback/comebackCopy';
+import { COPING_BARRIERS, type CopingBarrier } from '@/utils/comeback/comebackCopy';
+import { comebackBoundary } from '@/utils/comeback/comebackPause';
 import { outcomeAdvances, outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
 import {
   COMEBACK_FEELS,
@@ -19,11 +21,6 @@ import {
   type ComebackState,
   type ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
-import {
-  comebackBoundary,
-  COPING_BARRIERS,
-  type CopingBarrier,
-} from '@/utils/comeback/comebackSupport';
 
 type BarrierRemedy = 'external' | 'pause' | 'lighter' | 'reduceGoal';
 

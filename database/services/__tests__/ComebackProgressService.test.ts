@@ -38,14 +38,12 @@ const weigh = (kg: number, date: number, unit = 'kg') => ({
 });
 
 function mockTables(tables: {
-  workoutCount?: number;
   workouts?: { completedAt: number }[];
   food?: { date: number }[];
   weights?: ReturnType<typeof weigh>[];
 }) {
   (database.get as jest.Mock).mockImplementation((table: string) => ({
     query: () => ({
-      fetchCount: async () => tables.workoutCount ?? 0,
       fetch: async () => {
         if (table === 'workout_logs') {
           return tables.workouts ?? [];
@@ -71,7 +69,7 @@ describe('ComebackProgressService.summarize', () => {
 
   it('counts workouts, distinct food days and minimum days since day 1', async () => {
     mockTables({
-      workoutCount: 5,
+      workouts: Array.from({ length: 5 }, (_, day) => ({ completedAt: startedAt + day * DAY })),
       food: [
         { date: startedAt + 3 * DAY },
         { date: startedAt + 3 * DAY + 3_600_000 },
@@ -87,6 +85,12 @@ describe('ComebackProgressService.summarize', () => {
     expect(progress.workouts).toBe(5);
     expect(progress.foodDays).toBe(2);
     expect(progress.minimumDays).toBe(2);
+  });
+
+  it('does not count food planned for a day that has not come', async () => {
+    mockTables({ food: [{ date: startedAt + DAY }, { date: now + 2 * DAY }] });
+
+    expect((await ComebackProgressService.summarize(state(), now)).foodDays).toBe(1);
   });
 
   it('compares the recent average with the weight at day 1', async () => {

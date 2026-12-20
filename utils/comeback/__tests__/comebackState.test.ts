@@ -69,6 +69,7 @@ describe('parseComebackState', () => {
       offerDismissal: { at: 1_690_000_000_000, lastActivityAt: 1_680_000_000_000 },
       appliedTargets: { totalCalories: 2400, at: 1_700_000_000_000 },
       shortPlanId: 'plan-1',
+      support: { pauses: [] },
       deficitDecision: 'accepted',
     };
 

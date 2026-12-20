@@ -40,7 +40,7 @@ import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shar
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
 import { FullScreenModal } from './FullScreenModal';
-import { resolveShareImportPanel } from './shareImportPanels';
+import { resolveWorkoutSharePanel } from './shareImportPanels';
 
 const IMPORT_ERROR_KEYS: Record<PlanParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
@@ -76,6 +76,8 @@ type ExternalWorkoutPlanModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
+type Preview = { kind: 'plan'; review: Review } | { kind: 'share'; envelope: WorkoutShareEnvelope };
+
 type Review = {
   resolved: ResolvedPlan;
   skippedExercises: number;
@@ -107,20 +109,17 @@ export function ExternalWorkoutPlanModal({
   const { formatInteger } = useFormatAppNumber();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
-  const [review, setReview] = useState<Review | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const [sharedWorkout, setSharedWorkout] = useState<{
-    envelope: WorkoutShareEnvelope;
-    text: string;
-  } | null>(null);
+  const review = preview?.kind === 'plan' ? preview.review : null;
+  const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
   const accept = async (text: string): Promise<string | null> => {
     try {
       const envelope = parseWorkoutShareFile(text);
       if (envelope) {
-        setReview(null);
-        setSharedWorkout({ envelope, text });
+        setPreview({ kind: 'share', envelope });
         return null;
       }
     } catch (error) {
@@ -155,16 +154,18 @@ export function ExternalWorkoutPlanModal({
       return t(IMPORT_ERROR_KEYS.noExercises);
     }
 
-    setSharedWorkout(null);
-    setReview({
-      resolved,
-      skippedExercises: result.skippedExercises,
-      exerciseNames: new Map([
-        ...getExerciseCatalogue(locale).map(
-          (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
-        ),
-        ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
-      ]),
+    setPreview({
+      kind: 'plan',
+      review: {
+        resolved,
+        skippedExercises: result.skippedExercises,
+        exerciseNames: new Map([
+          ...getExerciseCatalogue(locale).map(
+            (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
+          ),
+          ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
+        ]),
+      },
     });
     return null;
   };
@@ -199,7 +200,7 @@ export function ExternalWorkoutPlanModal({
         return;
       }
 
-      setReview(null);
+      setPreview(null);
       onCreated?.();
       onClose();
     } catch (error) {
@@ -211,25 +212,20 @@ export function ExternalWorkoutPlanModal({
   };
 
   const saveSharedWorkout = async () => {
-    if (!sharedWorkout || isCreating) {
+    if (!sharedEnvelope || isCreating) {
       return;
     }
 
     setIsCreating(true);
     try {
-      const envelope = parseWorkoutShareFile(sharedWorkout.text);
-      if (!envelope) {
-        throw new Error('Missing workout share');
-      }
-
-      await importShareEnvelope({ envelope });
+      await importShareEnvelope({ envelope: sharedEnvelope });
       showSnackbar(
         'success',
-        envelope.kind === 'workout'
+        sharedEnvelope.kind === 'workout'
           ? t('opticalTransfer.workoutShare.savedWorkout')
           : t('opticalTransfer.workoutShare.savedPlan')
       );
-      setSharedWorkout(null);
+      setPreview(null);
       onCreated?.();
       onClose();
     } catch (error) {
@@ -249,8 +245,7 @@ export function ExternalWorkoutPlanModal({
   const textStyle = (color: string, size: number) => ({ color, fontSize: size });
 
   const close = () => {
-    setReview(null);
-    setSharedWorkout(null);
+    setPreview(null);
     handoff.reset();
     onClose();
   };
@@ -352,18 +347,17 @@ export function ExternalWorkoutPlanModal({
             variant="outline"
             width="full"
             disabled={isCreating}
-            onPress={() => setReview(null)}
+            onPress={() => setPreview(null)}
           />
         </View>
       </View>
     );
   };
 
-  const sharedPanel = sharedWorkout
-    ? resolveShareImportPanel({
-        envelope: sharedWorkout.envelope,
+  const sharedPanel = sharedEnvelope
+    ? resolveWorkoutSharePanel({
+        envelope: sharedEnvelope,
         formatInteger,
-        onRequestReplaceDay: () => undefined,
         onSave: () => void saveSharedWorkout(),
         t,
       })
@@ -384,7 +378,7 @@ export function ExternalWorkoutPlanModal({
           <Button
             disabled={isCreating}
             label={t('workouts.externalPlan.review.differentFile')}
-            onPress={() => setSharedWorkout(null)}
+            onPress={() => setPreview(null)}
             variant="outline"
             width="full"
           />

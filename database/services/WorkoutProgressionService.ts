@@ -13,6 +13,7 @@ import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
+import { planComebackOverride } from '@/utils/comeback/comebackLoadPlan';
 import type { WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { type ComebackTraining, comebackTraining } from '@/utils/comeback/comebackTraining';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
@@ -45,7 +46,6 @@ import {
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
 import {
   applyWeekOverride,
-  planComebackOverride,
   planWeekOverride,
   type WeekOverrideKind,
   type WeekOverridePlan,
@@ -509,9 +509,8 @@ export class WorkoutProgressionService {
       performance: {
         allPrescribedSetsPerformed: comeback.previous?.allPrescribedSetsPerformed ?? false,
         hold: hold || week === 'repeat',
-        recovery: recoverySince !== null,
-        deloadForRecovery:
-          recoverySince !== null && (comeback.previous?.completedAt ?? 0) < recoverySince,
+        recoverySince,
+        lastCompletedAt: comeback.previous?.completedAt ?? 0,
         toleratedSets: comeback.toleratedSets,
         ...(exercise.equipmentType === 'bodyweight'
           ? { bodyweightRepCeiling: context.repCeilingFor(exercise) }

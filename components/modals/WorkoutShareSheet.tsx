@@ -1,5 +1,5 @@
 import { Copy, FileJson, QrCode, Send } from 'lucide-react-native';
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -11,12 +11,14 @@ import {
 } from '@/database/services/WorkoutExportService';
 import { buildWorkoutSharePayload } from '@/database/share/buildWorkoutShare';
 import { useCopyText } from '@/hooks/useCopyText';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_PLAN_FILE_NAME } from '@/utils/aiWorkoutPlan/instructions';
 import type { ExportLoss } from '@/utils/aiWorkoutPlan/templateShare';
 import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+import { showSnackbar } from '@/utils/snackbarService';
 
 import { OpticalSendModal } from './OpticalSendModal';
 
@@ -42,41 +44,25 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   const { t } = useTranslation();
   const copyText = useCopyText();
   const { shareText } = useNativeShareText();
-  const [exportResult, setExportResult] = useState<{
-    target: WorkoutShareTarget;
-    value: WorkoutExport;
-  }>();
-  const built = exportResult?.target === target ? exportResult.value : null;
+  const { value: built } = useKeyedAsync<WorkoutShareTarget, WorkoutExport | null>(
+    target,
+    (forTarget) => WorkoutExportService.build(forTarget),
+    null,
+    {
+      scope: 'WorkoutShareSheet.build',
+      onError: () => {
+        showSnackbar('error', t('common.error'));
+
+        return null;
+      },
+    }
+  );
   const [sendVisible, setSendVisible] = useState(false);
   const buildQrPayload = useCallback(
     (options: { includeImage: boolean }) =>
       buildWorkoutSharePayload({ kind: target.kind, id: target.id }, options),
     [target.kind, target.id]
   );
-
-  const reportExportError = useEffectEvent((error: unknown) => {
-    handleError(error, 'WorkoutShareSheet.build', { snackbarMessage: t('common.error') });
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    WorkoutExportService.build(target).then(
-      (result) => {
-        if (!cancelled) {
-          setExportResult({ target, value: result });
-        }
-      },
-      (error) => {
-        if (!cancelled) {
-          reportExportError(error);
-        }
-      }
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [target]);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -162,32 +148,30 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
       subtitle={target.name}
       items={items}
       footer={
-        notes.length > 0 || sendVisible ? (
-          <>
-            {notes.length > 0 ? (
-              <View className="gap-1">
-                {notes.map((note) => (
-                  <Text key={note} className="text-sm text-text-tertiary">
-                    {note}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
-            {sendVisible ? (
-              <OpticalSendModal
-                visible
-                hasPhoto
-                onClose={() => setSendVisible(false)}
-                buildPayload={buildQrPayload}
-                copy={{
-                  title: t('opticalTransfer.workoutShare.sendTitle'),
-                  instructions: t('opticalTransfer.workoutShare.sendInstructions'),
-                  readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
-                  buildingStep: t('opticalTransfer.share.buildingStep'),
-                }}
-              />
-            ) : null}
-          </>
+        notes.length > 0 ? (
+          <View className="gap-1">
+            {notes.map((note) => (
+              <Text key={note} className="text-sm text-text-tertiary">
+                {note}
+              </Text>
+            ))}
+          </View>
+        ) : undefined
+      }
+      nestedModals={
+        sendVisible ? (
+          <OpticalSendModal
+            visible
+            hasPhoto
+            onClose={() => setSendVisible(false)}
+            buildPayload={buildQrPayload}
+            copy={{
+              title: t('opticalTransfer.workoutShare.sendTitle'),
+              instructions: t('opticalTransfer.workoutShare.sendInstructions'),
+              readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
+              buildingStep: t('opticalTransfer.share.buildingStep'),
+            }}
+          />
         ) : undefined
       }
     />

@@ -22,14 +22,9 @@ import {
   type WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 import { WORKOUT_PLAN_SHARE_SPEC, WORKOUT_SHARE_SPEC } from '@/utils/share/shareKinds';
+import { shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
-import {
-  applyShareImage,
-  isRemoteImageUrl,
-  prepareShareImage,
-  shareRow,
-  shareSenderPayload,
-} from './shareRecords';
+import { applyShareImage, isRemoteImageUrl, prepareShareImage, shareRow } from './shareRecords';
 
 const active = () => Q.where('deleted_at', Q.eq(null));
 

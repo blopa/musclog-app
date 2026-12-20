@@ -1,6 +1,8 @@
 import { addDays, differenceInCalendarDays } from 'date-fns';
 
 import { tracksWorkouts } from '@/constants/trackingFocus';
+import { beginMaintenance } from '@/utils/comeback/comebackMaintenance';
+import { activeComebackDay, pausedDaysAt } from '@/utils/comeback/comebackPause';
 import {
   comebackPhase,
   completedComebackWeeks,
@@ -13,11 +15,6 @@ import type {
   ComebackState,
   ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
-import {
-  activeComebackDay,
-  beginMaintenance,
-  pausedDaysAt,
-} from '@/utils/comeback/comebackSupport';
 import { rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import { progressionRules } from '@/utils/rules/progression';
 

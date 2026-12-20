@@ -31,13 +31,19 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string): void {
-  memory.set(key, value);
+export function writeStorage(key: string, value: string): boolean {
+  let persisted = true;
   try {
     window.localStorage.setItem(key, value);
-  } catch {}
+    memory.delete(key);
+  } catch {
+    persisted = false;
+    memory.set(key, value);
+  }
 
   listeners.forEach((listener) => listener());
+
+  return persisted;
 }
 
 function subscribe(listener: () => void): () => void {
@@ -49,7 +55,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-function useStoredString(key: string): string | null {
+export function useStoredString(key: string): string | null {
   return useSyncExternalStore(
     subscribe,
     () => readStorage(key),

@@ -2,8 +2,8 @@ import { addDays } from 'date-fns';
 
 import { tracksWorkouts } from '@/constants/trackingFocus';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { comebackBoundary, isComebackPaused } from '@/utils/comeback/comebackPause';
 import {
-  comebackDuration,
   comebackPhase,
   comebackWeek,
   currentWorkoutRamp,
@@ -12,7 +12,6 @@ import {
   workoutRamp,
 } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
-import { isComebackPaused, recentHardComebackReview } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export type ComebackTraining = {
@@ -32,7 +31,7 @@ export function comebackTraining(
   const hardWeekStart = recentHardComebackReview(state, now);
   const today = localDayStartMs(new Date(now));
   const phase = comebackPhase(state, today);
-  const duration = comebackDuration(state);
+  const duration = state.adaptive.durationWeeks;
   const activeRamp = () => {
     const programWeek = comebackWeek(state);
     if (paused && programWeek !== null) {
@@ -41,14 +40,14 @@ export function comebackTraining(
 
     const finishingRecovery =
       hardWeekStart !== null &&
-      (phase === 'graduated' || state.support?.maintenanceAt !== undefined);
+      (phase === 'graduated' || state.support.maintenanceAt !== undefined);
 
     return finishingRecovery
       ? workoutRamp(state.answers, duration, duration)
       : currentWorkoutRamp(state, today);
   };
 
-  const lastPause = state.support?.pauses.at(-1);
+  const lastPause = state.support.pauses.at(-1);
   const resumedAt =
     lastPause?.until != null &&
     now < addDays(new Date(lastPause.until), progressionRules.comeback.recoveryDays).getTime()
@@ -74,4 +73,20 @@ export function comebackTraining(
       (!!latest && !outcomeAdvances(latest)),
     recoverySince: recoveryDates.length ? Math.max(...recoveryDates) : null,
   };
+}
+
+export function recentHardComebackReview(state: ComebackState, now: number): number | null {
+  const review = state.adaptive.outcomes
+    .slice()
+    .reverse()
+    .find((week) => week.feel === 'hard');
+  if (!review) {
+    return null;
+  }
+
+  const since = review.reviewedAt ?? comebackBoundary(state, review.calendarWeek * 7, now);
+  const { recoveryDays } = progressionRules.comeback;
+  return since !== null && since <= now && now < addDays(new Date(since), recoveryDays).getTime()
+    ? since
+    : null;
 }

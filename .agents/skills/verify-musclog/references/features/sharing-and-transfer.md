@@ -30,7 +30,10 @@ sources:
   - database/share/buildShareLink.ts
   - database/share/buildWorkoutShare.ts
   - components/website/WorkoutBuilderHandoff.web.tsx
-  - utils/workoutBuilder/optical.ts
+  - utils/workoutBuilder/envelope.ts
+  - utils/share/shareSenderPayload.ts
+  - utils/share/workoutCatalogueCopies.ts
+  - utils/optical/openStream.ts
   - utils/share/parseWorkoutShareFile.ts
   - utils/share/shareKinds.ts
   - utils/share/shareEnvelope.ts
@@ -47,10 +50,12 @@ sources:
   - app/(website)/open.web.tsx
 tests:
   - database/share/__tests__/importShareEnvelope.test.ts
+  - database/share/__tests__/importShareEnvelope.workout.test.ts
   - database/share/__tests__/buildWorkoutShare.test.ts
   - utils/__tests__/fileWebThumbnail.test.ts
   - utils/__tests__/parseWorkoutShareFile.test.ts
-  - utils/workoutBuilder/__tests__/optical.test.ts
+  - utils/workoutBuilder/__tests__/envelope.test.ts
+  - utils/__tests__/openOpticalStream.test.ts
   - utils/__tests__/shareKindColumns.test.ts
   - components/modals/__tests__/shareOpticalSendModal.test.ts
   - components/modals/__tests__/opticalReceiveScreen.test.ts

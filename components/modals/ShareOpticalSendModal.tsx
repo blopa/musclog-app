@@ -6,8 +6,8 @@ import { buildFoodSharePayload } from '@/database/share/buildFoodShare';
 import { buildLoggedMealSharePayload } from '@/database/share/buildLoggedMealShare';
 import { buildMealSharePayload } from '@/database/share/buildMealShare';
 import { buildNutritionDaySharePayload } from '@/database/share/buildNutritionDayShare';
-import type { SharePhotoOutcome } from '@/database/share/shareRecords';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
+import type { SharePhotoOutcome } from '@/utils/share/shareSenderPayload';
 
 import { OpticalSendModal } from './OpticalSendModal';
 

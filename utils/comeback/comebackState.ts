@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
-import { type ComebackSupport, parseComebackSupport } from '@/utils/comeback/comebackSupport';
 import { isRecord } from '@/utils/isRecord';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
 import { COMEBACK_WEEK_BOUNDS, progressionRules } from '@/utils/rules/progression';
@@ -73,9 +72,58 @@ export type AdaptiveComeback = {
   outcomes: ComebackWeekOutcome[];
 };
 
+export type ComebackPause = { from: number; until: number | null };
+export type ComebackSupport = {
+  pauses: ComebackPause[];
+  maintenanceAt?: number;
+  maintenanceDismissed?: boolean;
+};
+
+export function parseComebackSupport(value: unknown): ComebackSupport | undefined {
+  if (!value || typeof value !== 'object') {
+    return undefined;
+  }
+
+  const raw = value as Record<string, unknown>;
+  if (!Array.isArray(raw.pauses)) {
+    return undefined;
+  }
+
+  const pauses: ComebackPause[] = [];
+  for (const entry of raw.pauses) {
+    if (!entry || typeof entry !== 'object') {
+      break;
+    }
+
+    const { from, until } = entry as Record<string, unknown>;
+    if (
+      typeof from !== 'number' ||
+      !Number.isFinite(from) ||
+      (until !== null && (typeof until !== 'number' || !Number.isFinite(until) || until < from))
+    ) {
+      break;
+    }
+
+    const previous = pauses.at(-1);
+    if (previous && (previous.until === null || previous.until > from)) {
+      break;
+    }
+
+    pauses.push({ from, until });
+  }
+
+  return {
+    pauses,
+    ...(typeof raw.maintenanceAt === 'number' && Number.isFinite(raw.maintenanceAt)
+      ? { maintenanceAt: raw.maintenanceAt }
+      : {}),
+    ...(raw.maintenanceDismissed === true ? { maintenanceDismissed: true } : {}),
+  };
+}
+
 export type ComebackState = {
   adaptive: AdaptiveComeback;
-  support?: ComebackSupport;
+  support: ComebackSupport;
   status: ComebackStatus;
   track: ComebackTrack;
   startedAt: number | null;
@@ -91,6 +139,7 @@ export type ComebackState = {
 
 export const DEFAULT_COMEBACK_STATE: ComebackState = {
   adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
+  support: { pauses: [] },
   status: 'none',
   track: 'both',
   startedAt: null,
@@ -270,11 +319,9 @@ export function parseComebackState(raw: string | null | undefined): ComebackStat
     return parseComebackState(null);
   }
 
-  const support = parseComebackSupport(parsed['support']);
-
   return {
     adaptive: parseAdaptive(parsed['adaptive']),
-    ...(support ? { support } : {}),
+    support: parseComebackSupport(parsed['support']) ?? { pauses: [] },
     status: pick(COMEBACK_STATUSES, parsed['status']) ?? 'none',
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),

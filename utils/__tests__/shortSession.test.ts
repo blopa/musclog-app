@@ -1,11 +1,13 @@
 import type { MechanicType, MuscleGroup } from '@/database/models/Exercise';
 import {
   canShortenWorkout,
+  planSession,
   selectQuickSession,
   selectTimedSession,
   shortSession,
   type ShortSessionExercise,
   type ShortSessionSet,
+  ShortSessionUnavailableError,
 } from '@/utils/shortSession';
 
 const exercise = (
@@ -126,6 +128,57 @@ describe('shortSession', () => {
       selectTimedSession(rows, sets, 10)
     );
     expect(shortSession('Upper').select(rows, sets)).toEqual(selectQuickSession(rows, sets));
+  });
+});
+
+describe('planSession', () => {
+  const planRows = rows.map((row) => ({ ...row, groupId: 'superset' }));
+  const movements = new Map(rows.map((row) => [row.exerciseId, row]));
+  const dropSets = sets.map((item) =>
+    item.setType === 'warmup' ? item : { ...item, setType: 'drop' }
+  );
+  const plan = (short?: ReturnType<typeof shortSession>, from = dropSets) =>
+    planSession({
+      templateName: 'Full body',
+      rows: planRows,
+      exercisesById: movements,
+      sets: from,
+      short,
+    });
+
+  it('writes a full session as the template has it', () => {
+    const session = plan();
+
+    expect(session.name).toBe('Full body');
+    expect(session.variant).toBeUndefined();
+    expect(session.exercises.map((entry) => entry.groupId)).toEqual([
+      'superset',
+      'superset',
+      'superset',
+    ]);
+    expect(session.sets.map((entry) => entry.setType)).toEqual(
+      dropSets.map((item) => item.setType)
+    );
+  });
+
+  it('writes a short session without supersets, keeping warm-ups and flattening the rest', () => {
+    const session = plan(shortSession('Quick'));
+
+    expect(session.name).toBe('Quick');
+    expect(session.variant).toBe('quick_comeback');
+    expect(session.exercises.every((entry) => entry.groupId === undefined)).toBe(true);
+    expect(session.sets.map((entry) => [entry.source.id, entry.setType])).toEqual([
+      ['aw', 'warmup'],
+      ['a1', 'normal'],
+      ['bw', 'warmup'],
+      ['b1', 'normal'],
+      ['cw', 'warmup'],
+      ['c1', 'normal'],
+    ]);
+  });
+
+  it('refuses a short session with no working sets', () => {
+    expect(() => plan(shortSession('Quick'), [])).toThrow(ShortSessionUnavailableError);
   });
 });
 

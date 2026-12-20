@@ -7,7 +7,7 @@ import { OpticalMealSharePreview } from '@/components/optical/OpticalMealSharePr
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
-import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
+import type { MusclogShareEnvelope, WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentence';
 
@@ -25,6 +25,65 @@ export interface ShareImportPanelContent {
   preview: ReactNode;
   saved?: ShareSavedSentence;
   savingMessage: string;
+}
+
+export interface WorkoutSharePanelContext {
+  envelope: WorkoutShareEnvelope;
+  formatInteger: (value: number) => string;
+  onSave: (request: ShareImportRequest) => void;
+  result?: ShareImportResult;
+  t: TFunction;
+}
+
+export function resolveWorkoutSharePanel({
+  envelope,
+  formatInteger,
+  onSave,
+  result,
+  t,
+}: WorkoutSharePanelContext): ShareImportPanelContent {
+  const saved = result ? shareSavedSentence({ envelope, formatInteger, result, t }) : undefined;
+
+  return {
+    actions: (
+      <Button
+        label={t(
+          envelope.kind === 'workout'
+            ? 'opticalTransfer.workoutShare.saveWorkout'
+            : 'opticalTransfer.workoutShare.savePlan'
+        )}
+        onPress={() => onSave({ envelope })}
+        size="sm"
+        variant="accent"
+        width="full"
+      />
+    ),
+    preview: (
+      <View className="gap-4">
+        <View className="gap-1">
+          <Text className="text-xl font-bold text-text-primary">{envelope.summary.name}</Text>
+          {envelope.summary.description ? (
+            <Text className="text-sm text-text-secondary">{envelope.summary.description}</Text>
+          ) : null}
+        </View>
+        <Text className="text-sm text-text-secondary">
+          {t('opticalTransfer.workoutShare.workouts', {
+            count: envelope.summary.workouts.length,
+          })}
+        </Text>
+        {envelope.summary.workouts.map((workout, index) => (
+          <View className="gap-1" key={`${workout.name}-${index}`}>
+            <Text className="text-sm font-semibold text-text-primary">{workout.name}</Text>
+            <Text className="text-sm text-text-secondary">
+              {t('opticalTransfer.workoutShare.exercises', { count: workout.exerciseCount })}
+            </Text>
+          </View>
+        ))}
+      </View>
+    ),
+    saved,
+    savingMessage: t('opticalTransfer.workoutShare.saving'),
+  };
 }
 
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
@@ -66,46 +125,7 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
 
     case 'workout':
     case 'workoutPlan':
-      return {
-        actions: (
-          <Button
-            label={t(
-              envelope.kind === 'workout'
-                ? 'opticalTransfer.workoutShare.saveWorkout'
-                : 'opticalTransfer.workoutShare.savePlan'
-            )}
-            onPress={() => onSave({ envelope })}
-            size="sm"
-            variant="accent"
-            width="full"
-          />
-        ),
-        preview: (
-          <View className="gap-4">
-            <View className="gap-1">
-              <Text className="text-xl font-bold text-text-primary">{envelope.summary.name}</Text>
-              {envelope.summary.description ? (
-                <Text className="text-sm text-text-secondary">{envelope.summary.description}</Text>
-              ) : null}
-            </View>
-            <Text className="text-sm text-text-secondary">
-              {t('opticalTransfer.workoutShare.workouts', {
-                count: envelope.summary.workouts.length,
-              })}
-            </Text>
-            {envelope.summary.workouts.map((workout, index) => (
-              <View className="gap-1" key={`${workout.name}-${index}`}>
-                <Text className="text-sm font-semibold text-text-primary">{workout.name}</Text>
-                <Text className="text-sm text-text-secondary">
-                  {t('opticalTransfer.workoutShare.exercises', { count: workout.exerciseCount })}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ),
-        saved,
-        savingMessage: t('opticalTransfer.workoutShare.saving'),
-      };
+      return resolveWorkoutSharePanel({ envelope, formatInteger, onSave, result, t });
 
     case 'nutritionDay':
       return {

@@ -30,6 +30,8 @@ interface ToolLayoutProps {
   title: string;
   intro: string;
   children: ReactNode;
+  wide?: boolean;
+  action?: ReactNode;
   sections?: ToolSection[];
   sources?: ToolSource[];
   related?: ToolKey[];
@@ -41,6 +43,8 @@ export function ToolLayout({
   title,
   intro,
   children,
+  wide = false,
+  action,
   sections = [],
   sources = [],
   related = [],
@@ -58,7 +62,7 @@ export function ToolLayout({
         description={seo.description}
         path={websiteRoutes[routeKey].path}
       />
-      <div className="container mx-auto max-w-5xl px-4">
+      <div className={`container mx-auto px-4 ${wide ? 'max-w-7xl' : 'max-w-5xl'}`}>
         <a
           href={href('/tools')}
           className="text-sm font-semibold transition-colors hover:text-accent-primary"
@@ -66,12 +70,17 @@ export function ToolLayout({
         >
           {t('allTools')}
         </a>
-        <h1 className="mb-3 mt-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
-          {title}
-        </h1>
-        <p className="mb-8 max-w-2xl text-base leading-relaxed" style={{ color: BODY_TEXT }}>
-          {intro}
-        </p>
+        <div className="mb-8 mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1 className="mb-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
+              {title}
+            </h1>
+            <p className="text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+              {intro}
+            </p>
+          </div>
+          {action}
+        </div>
 
         {children}
 

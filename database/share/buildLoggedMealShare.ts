@@ -11,15 +11,14 @@ import {
   type ShareRow,
 } from '@/utils/share/shareEnvelope';
 import { MEAL_SHARE_BASE_VERSION, MEAL_SHARE_SPEC } from '@/utils/share/shareKinds';
+import { type ShareBuild, shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
 import {
   applyCarriedFoodImage,
   defaultPortionLink,
   ingredientUnit,
   isActive,
-  type ShareBuild,
   shareRow,
-  shareSenderPayload,
 } from './shareRecords';
 
 const SYNTHETIC_MEAL_ID = 'logged-meal';

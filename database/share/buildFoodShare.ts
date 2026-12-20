@@ -8,15 +8,14 @@ import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
 } from '@/utils/share/shareEnvelope';
 import { FOOD_SHARE_SPEC } from '@/utils/share/shareKinds';
+import { type ShareBuild, shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
 import {
   applyShareImage,
   isActive,
   optionalNumber,
   prepareShareImage,
-  type ShareBuild,
   shareRow,
-  shareSenderPayload,
 } from './shareRecords';
 
 export interface BuildFoodShareOptions {

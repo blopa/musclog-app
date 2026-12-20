@@ -4,25 +4,21 @@ import { AppState } from 'react-native';
 import { dumpDatabase } from '@/database/exportDb';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';
-import { calibrateDevice, planFrameCache } from '@/utils/optical/bench';
+import { calibrateDevice } from '@/utils/optical/bench';
 import {
   OPTICAL_PAYLOAD_KIND_DATABASE,
   type OpticalContainerMeta,
   type OpticalPackStep,
   packOpticalContainer,
 } from '@/utils/optical/container';
+import { openOpticalStream } from '@/utils/optical/openStream';
 import {
   DEFAULT_OPTICAL_PRESET_ID,
-  getOpticalPreset,
   type OpticalPreset,
   type OpticalPresetId,
 } from '@/utils/optical/presets';
 import { type QrRaster } from '@/utils/optical/qrRaster';
-import {
-  estimateStreamSeconds,
-  newOpticalSessionId,
-  OpticalStream,
-} from '@/utils/optical/senderSession';
+import { estimateStreamSeconds } from '@/utils/optical/senderSession';
 
 export type OpticalSenderPhase =
   'idle' | 'calibrating' | 'dumping' | 'packing' | 'ready' | 'streaming' | 'error';
@@ -122,9 +118,7 @@ export function useOpticalSender(options: {
         return;
       }
 
-      const preset = getOpticalPreset(presetId);
-      const stream = new OpticalStream(container, preset, newOpticalSessionId());
-      const plan = planFrameCache(stream.k, preset.moduleCount);
+      const { plan, preset, stream } = openOpticalStream(container, presetId);
 
       loop.install(stream, plan.frames);
       loop.setFps(fps);

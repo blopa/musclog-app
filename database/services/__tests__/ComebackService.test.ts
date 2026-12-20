@@ -1,13 +1,20 @@
 import { ComebackService } from '@/database/services/ComebackService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { updateComebackState: jest.fn(), getComebackState: jest.fn() },
 }));
+jest.mock('@/database/services/ComebackProgressService', () => ({
+  ComebackProgressService: { reconcile: jest.fn(async () => undefined) },
+}));
 jest.mock('@/database/services/ComebackNutritionService', () => ({
   ComebackNutritionService: { apply: jest.fn() },
+}));
+jest.mock('@/services/notificationRefresh', () => ({
+  refreshAllNotifications: jest.fn(async () => undefined),
 }));
 jest.mock('@/database/repositories/WorkoutTemplateRepository', () => ({
   WorkoutTemplateRepository: { getActive: jest.fn() },
@@ -107,6 +114,13 @@ describe('ComebackService', () => {
 
       expect(stored.deficitDecision).toBe('declined');
     });
+  });
+
+  it('pauses and resumes without refreshing notifications itself', async () => {
+    await ComebackService.pause();
+    await ComebackService.resume();
+
+    expect(refreshAllNotifications).not.toHaveBeenCalled();
   });
 
   it('knows whether the person has workouts of their own', async () => {

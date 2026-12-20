@@ -1,6 +1,6 @@
 import { isDeficitOfferDue } from '@/components/comeback/ComebackDeficitOffer';
 import { type ComebackState, DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
-import { pauseComeback } from '@/utils/comeback/comebackSupport';
+import { pauseComeback } from '@/utils/comeback/comebackPause';
 
 jest.mock('@/context/SnackbarContext', () => ({ useSnackbar: () => ({}) }));
 jest.mock('@/database/services/ComebackService', () => ({ ComebackService: {} }));

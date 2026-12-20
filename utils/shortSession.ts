@@ -198,6 +198,64 @@ export function selectTimedSession(
   return selection(exercises, chosen);
 }
 
+type SessionRow = Pick<ShortSessionExercise, 'id' | 'exerciseId' | 'exerciseOrder'> & {
+  groupId?: string;
+};
+
+export function planSession<TRow extends SessionRow, TSet extends ShortSessionSet>({
+  templateName,
+  rows,
+  exercisesById,
+  sets,
+  short,
+}: {
+  templateName: string;
+  rows: readonly TRow[];
+  exercisesById: ReadonlyMap<string, Pick<ShortSessionExercise, 'mechanicType' | 'muscleGroup'>>;
+  sets: readonly TSet[];
+  short?: ShortSession;
+}) {
+  if (!short) {
+    return {
+      name: templateName,
+      variant: undefined,
+      exercises: rows.map((row) => ({ row, groupId: row.groupId })),
+      sets: sets.map((source) => ({ source, setType: source.setType ?? 'normal' })),
+    };
+  }
+
+  const candidates = rows.flatMap((row) => {
+    const exercise = exercisesById.get(row.exerciseId);
+    return exercise
+      ? [
+          {
+            id: row.id,
+            exerciseId: row.exerciseId,
+            exerciseOrder: row.exerciseOrder,
+            mechanicType: exercise.mechanicType,
+            muscleGroup: exercise.muscleGroup,
+          },
+        ]
+      : [];
+  });
+  const { exerciseIds, setIds } = short.select(candidates, sets);
+  const chosenRows = rows.filter((row) => exerciseIds.includes(row.id));
+  const chosenSets = sets.filter((set) => setIds.includes(set.id));
+  if (!chosenRows.length || !chosenSets.length) {
+    throw new ShortSessionUnavailableError();
+  }
+
+  return {
+    name: short.name,
+    variant: short.variant,
+    exercises: chosenRows.map((row) => ({ row, groupId: undefined })),
+    sets: chosenSets.map((source) => ({
+      source,
+      setType: isWarmupSet(source) ? 'warmup' : 'normal',
+    })),
+  };
+}
+
 export function shortSession(name: string, minutes?: number): ShortSession {
   return minutes === undefined
     ? { name, variant: 'quick_comeback', select: selectQuickSession }

@@ -130,7 +130,12 @@ describe('locale scope', () => {
     const unprefixed = Object.entries(routes)
       .filter(([, route]) => 'locales' in route && route.locales === 'none')
       .map(([key]) => key);
-    expect(englishOnly.sort()).toEqual(['blog', 'blogCategories', 'blogTags', 'toolWorkoutBuilder']);
+    expect(englishOnly.sort()).toEqual([
+      'blog',
+      'blogCategories',
+      'blogTags',
+      'toolWorkoutBuilder',
+    ]);
     expect(unprefixed.sort()).toEqual(['open', 'test']);
   });
 

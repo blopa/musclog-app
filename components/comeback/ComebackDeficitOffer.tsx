@@ -15,8 +15,8 @@ import {
   type ComebackNutritionTargets,
   wantsComebackDeficit,
 } from '@/utils/comeback/comebackNutrition';
+import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import type { ComebackState } from '@/utils/comeback/comebackState';
-import { isComebackPaused } from '@/utils/comeback/comebackSupport';
 import { handleError } from '@/utils/handleError';
 
 export function isDeficitOfferDue(state: ComebackState, week: number | null): boolean {

@@ -5,6 +5,7 @@ import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
 import { getWebBackupContent } from '@/database/preMigrationBackup';
 
+import { downloadTextFile, downloadUrl } from './browserDownload';
 import { timestampSlug } from './timestampSlug';
 
 export { toFileUri } from './fileUri';
@@ -50,22 +51,13 @@ export async function downloadFile(uri: string, fileName?: string): Promise<void
 
     const blob = new Blob([content], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = resolvedFileName;
-    a.click();
+    downloadUrl(url, resolvedFileName);
     URL.revokeObjectURL(url);
 
     return;
   }
 
-  const a = document.createElement('a');
-  a.href = uri;
-  if (fileName) {
-    a.download = fileName;
-  }
-
-  a.click();
+  downloadUrl(uri, fileName);
 }
 
 export async function shareTextFile(
@@ -73,10 +65,7 @@ export async function shareTextFile(
   content: string,
   mimeType: string
 ): Promise<void> {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  await downloadFile(url, fileName);
-  URL.revokeObjectURL(url);
+  downloadTextFile(fileName, content, mimeType);
 }
 
 export async function exportDatabase(

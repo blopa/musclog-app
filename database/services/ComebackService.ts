@@ -3,11 +3,11 @@ import type { ComebackNutritionResult } from '@/database/services/ComebackNutrit
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
-import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { beginMaintenance } from '@/utils/comeback/comebackMaintenance';
+import { pauseComeback, resumeComeback } from '@/utils/comeback/comebackPause';
 import { comebackPhase } from '@/utils/comeback/comebackProgram';
 import type { ComebackAnswers, ComebackState, ComebackTrack } from '@/utils/comeback/comebackState';
-import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
 import {
   answersUpdatedState,
   deficitDecidedState,
@@ -17,7 +17,6 @@ import {
   minimumDayUndoneState,
   restartedState,
 } from '@/utils/comeback/comebackTransitions';
-import { inBackground } from '@/utils/inBackground';
 
 export class ComebackService {
   static async hasWorkouts(): Promise<boolean> {
@@ -46,19 +45,13 @@ export class ComebackService {
 
   static async pause(): Promise<ComebackState> {
     await ComebackProgressService.reconcile();
-    const result = await SettingsService.updateComebackState((state) =>
+    return SettingsService.updateComebackState((state) =>
       comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
     );
-    inBackground(refreshAllNotifications(), 'ComebackService.pause');
-    return result;
   }
 
-  static async resume(): Promise<ComebackState> {
-    const result = await SettingsService.updateComebackState((state) =>
-      resumeComeback(state, Date.now())
-    );
-    inBackground(refreshAllNotifications(), 'ComebackService.resume');
-    return result;
+  static resume(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) => resumeComeback(state, Date.now()));
   }
 
   static finish(): Promise<ComebackState> {

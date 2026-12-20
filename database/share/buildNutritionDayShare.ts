@@ -16,15 +16,14 @@ import {
   type ShareRow,
 } from '@/utils/share/shareEnvelope';
 import { NUTRITION_DAY_SHARE_SPEC } from '@/utils/share/shareKinds';
+import { type ShareBuild, shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
 import {
   applyCarriedFoodImage,
   defaultPortionLink,
   ingredientUnit,
   isActive,
-  type ShareBuild,
   shareRow,
-  shareSenderPayload,
 } from './shareRecords';
 
 export interface BuildNutritionDayShareOptions {

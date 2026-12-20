@@ -1,5 +1,6 @@
 import { packOpticalContainer, unpackOpticalContainer } from '@/utils/optical/container';
 import { parseShareEnvelope } from '@/utils/share/shareEnvelope';
+import { shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
 import {
   getWorkoutBuilderCatalogue,
@@ -13,7 +14,7 @@ import {
   type WorkoutBuilderDraft,
   type WorkoutBuilderExercise,
 } from '../contract';
-import { buildWorkoutBuilderEnvelope, buildWorkoutBuilderOpticalPayload } from '../optical';
+import { buildWorkoutBuilderEnvelope } from '../envelope';
 
 const builtin: WorkoutBuilderExercise = {
   id: '00',
@@ -22,8 +23,8 @@ const builtin: WorkoutBuilderExercise = {
   notes: 'Slow eccentric',
   group: 'A',
   sets: [
-    { reps: 6, weight: 100, restSeconds: 90 },
-    { reps: 4, weight: 125 },
+    { reps: 6, weightKg: 45.359237, restSeconds: 90 },
+    { reps: 4, weightKg: 56.69904625 },
   ],
 };
 
@@ -40,7 +41,6 @@ const custom: WorkoutBuilderExercise = {
 const week: WorkoutBuilderDraft = {
   name: 'My week',
   mode: 'weekly',
-  units: 'lb',
   workouts: [
     { id: 'w1', name: 'Upper', days: [5, 1, 1], exercises: [builtin, custom] },
     { id: 'w2', name: 'Push', days: [3], exercises: [builtin] },
@@ -124,7 +124,10 @@ describe('browser workout builder transfer', () => {
   });
 
   it('round-trips through the existing optical container and envelope reader', async () => {
-    const payload = buildWorkoutBuilderOpticalPayload(week);
+    const payload = shareSenderPayload({
+      envelope: buildWorkoutBuilderEnvelope(week),
+      photo: 'none',
+    });
     const { container } = await packOpticalContainer(payload.json, payload);
     const received = await unpackOpticalContainer(container);
     expect(received.meta.payloadKind).toBe(payload.payloadKind);
@@ -140,14 +143,14 @@ describe('browser workout builder transfer', () => {
     expect(
       readWorkoutBuilderDraft({ ...blank, workouts: [{ ...blank.workouts[0], days: [99] }] })
     ).toBeNull();
-    expect(validateWorkoutBuilderDraft(blank)).not.toBeNull();
-    expect(() => buildWorkoutBuilderEnvelope(blank)).toThrow('Give your workout a name');
-    expect(() =>
-      buildWorkoutBuilderEnvelope({
+    expect(validateWorkoutBuilderDraft(blank)).toEqual({ code: 'workoutName' });
+    expect(() => buildWorkoutBuilderEnvelope(blank)).toThrow('workoutName');
+    expect(
+      validateWorkoutBuilderDraft({
         ...week,
         workouts: [{ ...week.workouts[0], days: [] }],
       })
-    ).toThrow('Choose at least one day');
+    ).toEqual({ code: 'chooseDay', name: 'Upper' });
     expect(() =>
       buildWorkoutBuilderEnvelope({
         ...week,
@@ -155,7 +158,17 @@ describe('browser workout builder transfer', () => {
           { ...week.workouts[0], exercises: [{ ...builtin, slug: 'not-a-real-exercise' }] },
         ],
       })
-    ).toThrow('no longer in the catalogue');
+    ).toThrow('unknownExercise');
+  });
+
+  it('refuses a custom exercise outside the app’s equipment and muscle groups', () => {
+    const withCustom = (patch: Record<string, unknown>) => ({
+      ...week,
+      workouts: [{ ...week.workouts[0], exercises: [{ ...custom, ...patch }] }],
+    });
+
+    expect(readWorkoutBuilderDraft(withCustom({ equipment: 'sandbag' }))).toBeNull();
+    expect(readWorkoutBuilderDraft(withCustom({ muscle: 'quadriceps' }))).toBeNull();
   });
 
   it('has matching muscle definitions for the shipping picker catalogue', () => {

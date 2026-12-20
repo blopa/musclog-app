@@ -10,8 +10,20 @@ import type {
   ComebackTrack,
   ComebackTrackingDepth,
 } from '@/utils/comeback/comebackState';
-import type { CopingBarrier } from '@/utils/comeback/comebackSupport';
 import type { TrainingLocation } from '@/utils/onboardingTraining';
+
+export const COPING_BARRIERS = [
+  'time',
+  'motivation',
+  'soreness',
+  'energy',
+  'schedule',
+  'boredom',
+  'illness',
+  'travel',
+  'elsewhere',
+] as const;
+export type CopingBarrier = (typeof COPING_BARRIERS)[number];
 
 export type ComebackKey = `comeback.${string}`;
 

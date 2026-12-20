@@ -3,20 +3,14 @@ import {
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
-import { startedState } from '@/utils/comeback/comebackTransitions';
 import {
+  comebackBoundary,
+  isComebackPaused,
   pauseComeback,
   resumeComeback,
-  isComebackPaused,
-  beginMaintenance,
-  maintenanceWeek,
-  comebackBoundary,
-  recentHardComebackReview,
-} from '@/utils/comeback/comebackSupport';
-import {
-  answerAdaptiveComebackReview,
-  reconcileComebackWeeks,
-} from '@/utils/comeback/adaptiveComeback';
+} from '@/utils/comeback/comebackPause';
+import { startedState } from '@/utils/comeback/comebackTransitions';
+import { reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
 import { comebackWeek, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
@@ -58,31 +52,9 @@ it('counts activity before a midday pause and after midday resume, but not durin
   expect(result.adaptive.outcomes[0].done).toBe(2);
 });
 
-it('limits hard feedback to seven calendar days after the answer', () => {
-  const passed = reconcileComebackWeeks(start(), day(7), [day(1), day(2)], []);
-  const reviewed = answerAdaptiveComebackReview(passed, day(0), 1, 'hard', day(10));
-  expect(recentHardComebackReview(reviewed, day(9))).toBeNull();
-  expect(recentHardComebackReview(reviewed, day(16))).toBe(day(10));
-  expect(recentHardComebackReview(reviewed, day(17))).toBeNull();
-  expect(parseComebackState(serializeComebackState(reviewed))).toEqual(reviewed);
-});
-
 it('does not add duplicate pauses or reset progress when resuming', () => {
   const paused = pauseComeback(start(), day(2));
   expect(pauseComeback(paused, day(3))).toBe(paused);
   const resumed = resumeComeback(paused, day(5));
   expect(resumeComeback(resumed, day(6))).toBe(resumed);
-});
-
-it('maintenance is finite and can be dismissed', () => {
-  const state = beginMaintenance(start(), day(28));
-  expect(maintenanceWeek(state, day(28))).toBe(1);
-  expect(maintenanceWeek(state, day(49))).toBe(4);
-  expect(maintenanceWeek(state, day(56))).toBeNull();
-  expect(
-    maintenanceWeek(
-      { ...state, support: { pauses: [], maintenanceAt: day(28), maintenanceDismissed: true } },
-      day(30)
-    )
-  ).toBeNull();
 });

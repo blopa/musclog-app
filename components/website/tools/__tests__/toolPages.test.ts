@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
+import { localeScopeOf } from '@/components/website/localeRoutes';
+
 import { TOOLS, toolPath } from '../toolsRegistry';
 
 const root = join(__dirname, '..', '..', '..', '..');
@@ -24,11 +26,13 @@ const SHARED_FUNCTIONS: Record<(typeof TOOLS)[number]['key'], string[]> = {
   deloadCalculator: ['deloadedLoad', 'loadBelow', 'lighterSetCount'],
   workoutLogTemplate: ['parseWorkoutImport'],
   nutritionLogTemplate: ['inferCaloriesFromMacrosPer100g'],
+  workoutBuilder: ['displayToKg', 'kgToDisplay'],
 };
 
 describe.each(TOOLS)('tool $key', ({ key, routeKey }) => {
   const slug = toolPath(key).split('/').pop()!;
-  const pagePath = `app/(website)/[locale]/tools/${slug}`;
+  const folder = localeScopeOf(toolPath(key)) === 'en' ? 'en' : '[locale]';
+  const pagePath = `app/(website)/${folder}/tools/${slug}`;
   const modelName = `${key}Model`;
 
   it('is a /tools route with a web page and a native redirect', () => {

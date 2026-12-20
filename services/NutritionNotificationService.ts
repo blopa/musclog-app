@@ -16,7 +16,7 @@ import {
   loadNotificationPreferences,
 } from '@/services/notificationScheduling';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
-import { isComebackPaused } from '@/utils/comeback/comebackSupport';
+import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
