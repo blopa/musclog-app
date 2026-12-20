@@ -485,9 +485,14 @@ export default function WeeklyReviewScreen() {
 
                 {viewingLatest && data.comebackReview && data.comebackStartedAt !== null ? (
                   <AdaptiveComebackReview
+                    key={`${data.comebackStartedAt}-${data.comebackReview.calendarWeek}`}
+                    state={comeback.state}
                     outcome={data.comebackReview}
                     startedAt={data.comebackStartedAt}
                     busy={busy}
+                    onPause={() => void run(() => ComebackService.pause())}
+                    onReduceGoal={(daysPerWeek) => void run(() => ComebackService.updateAnswers({ answers: { daysPerWeek } }))}
+                    onExternalAttendance={() => void run(() => ComebackProgressService.confirmExternalAttendance(data.comebackStartedAt!, data.comebackReview!.calendarWeek))}
                     onAnswer={(startedAt, calendarWeek, feel) =>
                       void run(() => ComebackProgressService.answerReview(startedAt, calendarWeek, feel))
                     }

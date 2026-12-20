@@ -26,7 +26,7 @@ export function comebackDuration(state: ComebackState): number {
 }
 
 export function outcomeMeetsTarget(outcome: ComebackWeekOutcome): boolean {
-  return outcome.workoutCount >= outcome.workoutTarget && outcome.foodDays >= outcome.foodTarget;
+  return (outcome.workoutCount >= outcome.workoutTarget || (outcome.workoutTarget > 0 && outcome.reportedGoalMet === true)) && outcome.foodDays >= outcome.foodTarget;
 }
 
 export function outcomeAdvances(outcome: ComebackWeekOutcome): boolean {

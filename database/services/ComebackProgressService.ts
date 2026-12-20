@@ -7,7 +7,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { SettingsService } from '@/database/services/SettingsService';
-import { answerAdaptiveComebackReview, needsComebackReconciliation, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
+import { answerAdaptiveComebackReview, confirmExternalAttendance, needsComebackReconciliation, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { buildGraduationReport, type GraduationReport } from '@/utils/comeback/graduationReport';
@@ -61,6 +61,10 @@ export class ComebackProgressService {
     return SettingsService.updateComebackState((current) =>
       answerAdaptiveComebackReview(current, startedAt, calendarWeek, feel)
     );
+  }
+
+  static confirmExternalAttendance(startedAt: number, calendarWeek: number): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) => confirmExternalAttendance(state, startedAt, calendarWeek));
   }
 
   static async summarize(

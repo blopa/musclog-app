@@ -63,6 +63,7 @@ export type ComebackWeekOutcome = {
   calendarWeek: number;
   workoutCount: number;
   workoutTarget: number;
+  reportedGoalMet?: boolean;
   foodDays: number;
   foodTarget: number;
   feel?: ComebackFeel;
@@ -303,6 +304,7 @@ function parseAdaptive(value: unknown): AdaptiveComeback | undefined {
     const feel = pick(COMEBACK_FEELS, week['feel']);
     outcomes.push({
       calendarWeek, workoutCount, workoutTarget, foodDays, foodTarget,
+      ...(week['reportedGoalMet'] === true && workoutTarget > 0 ? { reportedGoalMet: true } : {}),
       ...(feel ? { feel } : {}),
     });
   }

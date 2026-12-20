@@ -132,3 +132,36 @@ export function answerAdaptiveComebackReview(
     },
   };
 }
+
+/** A user may meet their chosen attendance goal outside Musclog. Keep this
+ * separate from measured workout counts, loads and training volume. */
+export function confirmExternalAttendance(
+  state: ComebackState,
+  startedAt: number,
+  calendarWeek: number
+): ComebackState {
+  if (
+    state.status !== 'active' ||
+    state.endedAt !== null ||
+    state.startedAt !== startedAt ||
+    isComebackPaused(state) ||
+    !state.adaptive
+  ) {
+    return state;
+  }
+
+  const latest = state.adaptive.outcomes.at(-1);
+  if (!latest || latest.calendarWeek !== calendarWeek || latest.workoutTarget <= 0 ||
+      latest.feel !== undefined || latest.reportedGoalMet ||
+      latest.workoutCount >= latest.workoutTarget) {
+    return state;
+  }
+
+  return {
+    ...state,
+    adaptive: {
+      ...state.adaptive,
+      outcomes: [...state.adaptive.outcomes.slice(0, -1), { ...latest, reportedGoalMet: true }],
+    },
+  };
+}

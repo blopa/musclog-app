@@ -372,7 +372,14 @@
         "illness": "Consider pausing. Seek medical guidance for serious or unresolved symptoms.",
         "travel": "Pause or choose a workout with the equipment available.",
         "elsewhere": "Your app logs may not reflect all your training. You can add the workout to your history."
-      }
+      },
+      "loggedWorkouts": "{{done}} of {{target}} workouts logged",
+      "loggedShortfall": "Fewer activities were logged than planned. If that reflects your week, the current stage repeats. There is no need to make up missed sessions.",
+      "externalMet": "I met my training goal outside Musclog",
+      "externalConfirmed": "Attendance goal confirmed ({{done}} workouts logged)",
+      "lighter": "Repeat with easier training",
+      "reduceGoal_one": "Change comeback goal to {{count}} workout per week",
+      "reduceGoal_other": "Change comeback goal to {{count}} workouts per week"
     },
     "budget": {
       "title": "Short on time?",
