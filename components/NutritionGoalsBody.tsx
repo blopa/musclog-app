@@ -15,7 +15,7 @@ import {
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
-import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 
 import { chartSkinStyle } from '@/components/charts/chartConstants';
 import { SkinBox } from '@/components/skin/SkinBox';

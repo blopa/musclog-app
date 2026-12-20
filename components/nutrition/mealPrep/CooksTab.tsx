@@ -1,8 +1,7 @@
-import { Check, CookingPot, ShoppingCart } from 'lucide-react-native';
+import { Check, CookingPot } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
-import { TextButton } from '@/components/theme/TextButton';
 
 import { type PrepCook, PrepEmpty, PrepItemCard, PrepNote, usePrepFormat } from './mealPrepUi';
 
