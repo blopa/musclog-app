@@ -16,8 +16,8 @@ import type { WorkoutExportTarget } from '@/database/services/WorkoutExportServi
 import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   type ShareAsset,
-  type WorkoutShareEnvelope,
   validateShareEnvelope,
+  type WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 import { WORKOUT_PLAN_SHARE_SPEC, WORKOUT_SHARE_SPEC } from '@/utils/share/shareKinds';
 
@@ -29,7 +29,10 @@ function requireAll<T extends { id: string }>(ids: string[], rows: T[], label: s
   const byId = new Map(rows.map((row) => [row.id, row]));
   return [...new Set(ids)].map((id) => {
     const row = byId.get(id);
-    if (!row) throw new Error(`${label} not found: ${id}`);
+    if (!row) {
+      throw new Error(`${label} not found: ${id}`);
+    }
+
     return row;
   });
 }
@@ -145,14 +148,19 @@ export async function buildWorkoutShareEnvelope(target: WorkoutExportTarget) {
       true
     );
     applyShareImage(row, 'image_url', image);
-    if (image.asset) assets[assetId] = image.asset;
+    if (image.asset) {
+      assets[assetId] = image.asset;
+    }
+
     if (
       image.outcome === 'embedded' ||
       (photo !== 'embedded' && image.outcome === 'linked') ||
       (photo === 'none' && image.outcome === 'unavailable')
-    )
+    ) {
       photo = image.outcome;
+    }
   }
+
   const records = Object.fromEntries(
     Object.entries(snapshot.records).map(([table, rows]) => {
       const columns = new Set(['id', ...spec.columns[table]]);

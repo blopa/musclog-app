@@ -154,38 +154,40 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   }
 
   return (
-    <>
-      <BottomPopUpMenu
-        visible
-        onClose={onClose}
-        title={t('workouts.shareSheet.title')}
-        subtitle={target.name}
-        items={items}
-        footer={
-          notes.length > 0 ? (
-            <View className="gap-1">
-              {notes.map((note) => (
-                <Text key={note} className="text-sm text-text-tertiary">
-                  {note}
-                </Text>
-              ))}
-            </View>
-          ) : undefined
-        }
-      />
-      {sendVisible ? (
-        <OpticalSendModal
-          visible
-          onClose={() => setSendVisible(false)}
-          buildPayload={buildQrPayload}
-          copy={{
-            title: t('opticalTransfer.workoutShare.sendTitle'),
-            instructions: t('opticalTransfer.workoutShare.sendInstructions'),
-            readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
-            buildingStep: t('opticalTransfer.share.buildingStep'),
-          }}
-        />
-      ) : null}
-    </>
+    <BottomPopUpMenu
+      visible
+      onClose={onClose}
+      title={t('workouts.shareSheet.title')}
+      subtitle={target.name}
+      items={items}
+      footer={
+        notes.length > 0 || sendVisible ? (
+          <>
+            {notes.length > 0 ? (
+              <View className="gap-1">
+                {notes.map((note) => (
+                  <Text key={note} className="text-sm text-text-tertiary">
+                    {note}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+            {sendVisible ? (
+              <OpticalSendModal
+                visible
+                onClose={() => setSendVisible(false)}
+                buildPayload={buildQrPayload}
+                copy={{
+                  title: t('opticalTransfer.workoutShare.sendTitle'),
+                  instructions: t('opticalTransfer.workoutShare.sendInstructions'),
+                  readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
+                  buildingStep: t('opticalTransfer.share.buildingStep'),
+                }}
+              />
+            ) : null}
+          </>
+        ) : undefined
+      }
+    />
   );
 }
