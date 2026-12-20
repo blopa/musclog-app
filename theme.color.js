@@ -73,6 +73,42 @@ function legibleOn(accentHex, groundHex, inkHex) {
   return inkHex;
 }
 
+/** Keep a thin decorative rule visible on both sides without changing the surface or adequate colors. */
+function contrastLineOn(accentHex, surface, surrounding = surface) {
+  const wash = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(surface);
+  const opaqueHex = /^#[\da-f]{6}$/i;
+  if (!opaqueHex.test(surrounding) || (!wash && !opaqueHex.test(surface))) {
+    return accentHex;
+  }
+
+  const paintedSurface = wash
+    ? mixHex(
+        surrounding,
+        `#${wash
+          .slice(1, 4)
+          .map((channel) => Number(channel).toString(16).padStart(2, '0'))
+          .join('')}`,
+        Number(wash[4])
+      )
+    : surface;
+  const contrast = (color) =>
+    Math.min(contrastRatio(color, paintedSurface), contrastRatio(color, surrounding));
+  const minimum = 3;
+  if (contrast(accentHex) >= minimum) {
+    return accentHex;
+  }
+
+  const tint = contrast('#ffffff') >= contrast('#000000') ? '#ffffff' : '#000000';
+  for (let step = 1; step <= 20; step += 1) {
+    const candidate = mixHex(accentHex, tint, step / 20);
+    if (contrast(candidate) >= minimum) {
+      return candidate;
+    }
+  }
+
+  return tint;
+}
+
 /**
  * The first of `inks` that reads on `fillHex` at AA, else whichever reads best.
  * Pass the preferred ink first: a solid fill takes black or white, whichever is legible.
@@ -101,6 +137,7 @@ function readableInk(fillHex, inks) {
 
 module.exports = {
   addOpacityToHex,
+  contrastLineOn,
   contrastRatio,
   legibleOn,
   mixHex,
