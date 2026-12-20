@@ -67,7 +67,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 
 ## User navigation
 
-Open Food and find **Meal prep** from **My meals**. **Log from a batch** in the Food add menu is for active prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog link carrying a meal plan opens the Food import review.
+Open **Food → My meals → Meal planning**. Choose **Cooked batches**, **Cook plans**, **Shopping list**, or **Planned meals**. Each opens a separate screen; only Cooked batches has Active batches and History filters. Cook plans also links directly to the shopping list. **Log from a batch** in the Food add menu is for active prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog link carrying a meal plan opens the Food import review.
 
 ## User journeys
 

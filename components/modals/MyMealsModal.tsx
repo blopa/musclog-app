@@ -22,10 +22,10 @@ import { MealItemCard } from '@/components/cards/MealItemCard';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
+import { MealPrepNavigationRow } from '@/components/nutrition/mealPrep/MealPrepNavigation';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -496,10 +496,13 @@ export default function MyMealsModal({
       }
     >
       <View className="flex-1">
-        <View className="px-4 pb-4 pt-6">
-          <TextButton
-            icon={Box}
-            label={t('meals.prep.title', { defaultValue: 'Meal prep' })}
+        <View className="gap-4 px-4 pb-4 pt-6">
+          <MealPrepNavigationRow
+            icon={CookingPot}
+            title={t('meals.prep.planningTitle', { defaultValue: 'Meal planning' })}
+            description={t('meals.prep.planningDescription', {
+              defaultValue: 'Plan meals, shop, and track cooked portions.',
+            })}
             onPress={() => setPrepEntry({})}
           />
           <TextInput
@@ -809,7 +812,7 @@ export default function MyMealsModal({
                 void refresh();
               }}
               initialEntry={prepEntry.entry}
-              initialTab={prepEntry.entry?.kind === 'cook' ? 'cooks' : undefined}
+              initialTab={prepEntry.entry ? undefined : 'hub'}
               initialMealType={initialMealType}
               onDiaryChanged={onPrepDiaryChanged}
             />

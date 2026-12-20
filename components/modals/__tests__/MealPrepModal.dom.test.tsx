@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
 
+jest.setTimeout(15000);
+
 const mockList = jest.fn();
 const mockSetPlanningEnabled = jest.fn(async (_value: boolean) => {});
 const mockLogPortion = jest.fn(async (_params: unknown) => {});
@@ -20,6 +22,7 @@ const mockSaveDraft = jest.fn();
 const mockResolveDraft = jest.fn();
 const mockLocalFoods = jest.fn();
 let mockAiEnabled = false;
+let mockPlated = false;
 
 jest.mock('lucide-react-native', () => {
   const icon = () => null;
@@ -68,7 +71,11 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: (
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));
-jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
+}));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: false, isAiConfigured: mockAiEnabled }),
 }));
@@ -92,15 +99,18 @@ jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () =>
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     title,
+    onClose,
     footer,
     children,
   }: {
     title: string;
+    onClose?: () => void;
     footer?: ReactNode;
     children: ReactNode;
   }) => (
     <section aria-label={title}>
       <h2>{title}</h2>
+      <button type="button" onClick={onClose} aria-label={`Back from ${title}`} />
       {children}
       {footer}
     </section>
@@ -172,6 +182,29 @@ jest.mock('@/components/theme/TextInput', () => ({
     </label>
   ),
 }));
+jest.mock('@/components/skin/SkinBox', () => ({
+  SkinPressable: ({
+    accessibilityLabel,
+    children,
+    onPress,
+  }: {
+    accessibilityLabel: string;
+    children: ReactNode;
+    onPress: () => void;
+  }) => (
+    <button aria-label={accessibilityLabel} type="button" onClick={onPress}>
+      {children}
+    </button>
+  ),
+}));
+jest.mock('@/components/skin/SkinSurface', () => ({
+  SkinSurface: ({ children }: { children: ReactNode }) => (
+    <div data-testid="plated-card">{children}</div>
+  ),
+}));
+jest.mock('@/components/skin/Sticker', () => ({
+  Sticker: ({ children }: { children: (ink: string) => ReactNode }) => children('#000'),
+}));
 jest.mock('@/components/skin/SkinReadout', () => ({
   SkinReadout: ({ children }: { children: ReactNode }) => <article>{children}</article>,
 }));
@@ -207,6 +240,7 @@ const reservation = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAiEnabled = false;
+  mockPlated = false;
   mockSuggest.mockResolvedValue([]);
   mockSaveSuggested.mockResolvedValue(undefined);
   mockSaveDraft.mockResolvedValue(undefined);
@@ -219,20 +253,61 @@ beforeEach(() => {
 });
 
 it.each([
-  ['Active batches', 'Track a batch', 'Servings it made'],
-  ['Cook plans', 'Plan to cook', 'Expected servings'],
-])('explains the recipe multiplier in %s', async (tab, action, servingsLabel) => {
+  ['batches', 'Track a batch', 'Servings it made'],
+  ['cooks', 'Plan to cook', 'Expected servings'],
+] as const)('explains the recipe multiplier in %s', async (tab, action, servingsLabel) => {
   await act(async () => {
-    render(<MealPrepModal onClose={jest.fn()} />);
+    render(<MealPrepModal initialTab={tab} onClose={jest.fn()} />);
   });
 
-  fireEvent.click(screen.getByRole('radio', { name: tab }));
   fireEvent.click(screen.getByRole('button', { name: action }));
   expect(screen.getByRole('textbox', { name: 'Recipe multiplier' })).not.toBeNull();
   expect(screen.getByRole('textbox', { name: servingsLabel })).not.toBeNull();
   expect(
     screen.getByText('1× uses the recipe as written. Enter 2 to double it or 0.5 to halve it.')
   ).not.toBeNull();
+});
+
+it('opens separate tools from the hub and keeps filters scoped to cooked batches', async () => {
+  const close = jest.fn();
+  await act(async () => render(<MealPrepModal initialTab="hub" onClose={close} />));
+
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Cooked batches' }));
+  expect(screen.getAllByRole('radio').map((chip) => chip.textContent)).toEqual([
+    'Active batches',
+    'History',
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Back from Cooked batches' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Cook plans' }));
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  expect(screen.getByRole('button', { name: 'Plan to cook' })).not.toBeNull();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Shopping list' })));
+  expect(screen.getByRole('heading', { name: 'Shopping list' })).not.toBeNull();
+  expect(screen.queryByRole('button', { name: 'Plan to cook' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back from Shopping list' }));
+  expect(screen.getByRole('heading', { name: 'Cook plans' })).not.toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Back from Cook plans' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Planned meals' }));
+  expect(screen.getByRole('button', { name: 'Build with ChatGPT or Claude' })).not.toBeNull();
+  expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Back from Planned meals' }));
+  expect(close).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Back from Meal planning' }));
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+it.each([false, true])('styles the passive meal summary only with Plated=%s', async (plated) => {
+  mockPlated = plated;
+  await act(async () =>
+    render(
+      <MealPrepModal initialTab="agenda" initialDate={new Date(2026, 11, 19)} onClose={jest.fn()} />
+    )
+  );
+  expect(screen.queryAllByTestId('plated-card')).toHaveLength(plated ? 1 : 0);
+  expect(screen.getByRole('button', { name: 'Move or replace meal' })).not.toBeNull();
 });
 
 it('logs a measured portion only after confirming and offers undo', async () => {

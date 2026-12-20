@@ -7,13 +7,17 @@ import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { SkinReadout } from '@/components/skin/SkinReadout';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Sticker } from '@/components/skin/Sticker';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models';
 import { resolveMeals } from '@/database/services/mealResolution';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import { isPlated } from '@/utils/skin';
 
 export type PrepState = Awaited<ReturnType<typeof mealPrep.list>>;
 export type PrepBatch = PrepState['batches'][number];
@@ -111,14 +115,24 @@ export function PrepCard({
   icon: Icon,
   children,
   testID,
+  plated = false,
 }: {
   title: string;
   detail?: string;
   icon?: LucideIcon;
   children?: ReactNode;
   testID?: string;
+  plated?: boolean;
 }) {
   const theme = useTheme();
+  if (plated && isPlated(theme.skin)) {
+    return (
+      <PlatedPrepCard title={title} detail={detail} icon={Icon} testID={testID}>
+        {children}
+      </PlatedPrepCard>
+    );
+  }
+
   return (
     <SkinReadout
       testID={testID}
@@ -136,6 +150,50 @@ export function PrepCard({
       </View>
       {children}
     </SkinReadout>
+  );
+}
+
+function PlatedPrepCard({
+  title,
+  detail,
+  icon: Icon,
+  children,
+  testID,
+}: {
+  title: string;
+  detail?: string;
+  icon?: LucideIcon;
+  children?: ReactNode;
+  testID?: string;
+}) {
+  const theme = useTheme();
+  const displayFont = useDisplayFont();
+
+  return (
+    <SkinSurface tone="dark" plate="none" radius={theme.borderRadius.card} testID={testID}>
+      <View className="gap-3 px-4 py-4">
+        <View className="flex-row items-center gap-3">
+          {Icon ? (
+            <Sticker size={32} tone="primary">
+              {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+            </Sticker>
+          ) : null}
+          <View className="min-w-0 flex-1 gap-1">
+            <Text
+              accessibilityRole="header"
+              className="text-base font-semibold"
+              style={[{ color: theme.colors.text.primary }, displayFont]}
+            >
+              {title}
+            </Text>
+            {detail ? <PrepCaption>{detail}</PrepCaption> : null}
+          </View>
+        </View>
+        <View className="gap-2 border-t pt-3" style={{ borderColor: theme.colors.border.light }}>
+          {children}
+        </View>
+      </View>
+    </SkinSurface>
   );
 }
 

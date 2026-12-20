@@ -17,6 +17,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
@@ -31,6 +32,7 @@ import {
   ReservationForm,
   ShoppingItemForm,
 } from '@/components/nutrition/mealPrep/MealPrepForms';
+import { MealPrepNavigationRow } from '@/components/nutrition/mealPrep/MealPrepNavigation';
 import { MealPrepSuggestions } from '@/components/nutrition/mealPrep/MealPrepSuggestions';
 import {
   PrepCaption,
@@ -68,12 +70,14 @@ export type PrepEntry =
   | { kind: 'budget' }
   | { kind: 'import' };
 
+type PrepScreen = 'hub' | Exclude<PrepTab, 'history'>;
+
 type Confirm = { type: 'cancelCook' | 'skip'; id: string };
 
 type Props = {
   onClose: () => void;
   initialEntry?: PrepEntry;
-  initialTab?: PrepTab;
+  initialTab?: PrepScreen;
   initialDate?: Date;
   initialMealType?: MealType;
   onDiaryChanged?: () => void;
@@ -82,7 +86,7 @@ type Props = {
 export function MealPrepModal({
   onClose,
   initialEntry,
-  initialTab = 'batches',
+  initialTab = initialEntry?.kind === 'cook' ? 'cooks' : 'batches',
   initialDate,
   initialMealType,
   onDiaryChanged,
@@ -95,7 +99,23 @@ export function MealPrepModal({
     getAll: true,
     mode: 'list',
   }) as UseMealsResultBasic;
-  const [tab, setTab] = useState<PrepTab>(initialTab);
+  const [screens, setScreens] = useState<PrepScreen[]>([initialTab]);
+  const screen = screens[screens.length - 1];
+  const [batchFilter, setBatchFilter] = useState<'batches' | 'history'>('batches');
+  const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const scrollToTop = () => scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+  const navigate = (next: PrepScreen) => {
+    scrollToTop();
+    setScreens((previous) => [...previous, next]);
+  };
+  const goBack = () => {
+    if (screens.length === 1) {
+      onClose();
+    } else {
+      scrollToTop();
+      setScreens((previous) => previous.slice(0, -1));
+    }
+  };
   const [entry, setEntry] = useState<PrepEntry | undefined>(initialEntry);
   const [selectedDate, setSelectedDate] = useState(() =>
     initialDate ? formatLocalCalendarDayIso(initialDate) : TODAY()
@@ -138,7 +158,7 @@ export function MealPrepModal({
   const refreshShopping = useCallback(() => setShoppingCycle((prev) => prev + 1), []);
 
   useEffect(() => {
-    if (tab !== 'shopping') return;
+    if (screen !== 'shopping') return;
     let active = true;
     const ids = JSON.parse(selectedIds) as string[] | null;
     void mealPrep.shoppingList(ids ?? undefined).then(
@@ -152,14 +172,13 @@ export function MealPrepModal({
     return () => {
       active = false;
     };
-  }, [tab, selectedIds, shoppingKey]);
+  }, [screen, selectedIds, shoppingKey]);
 
   const labels = Object.fromEntries(
     getMealTypeOptions(theme, t).map(({ id, label }) => [id, label])
   );
   const closeForm = () => setEntry(undefined);
-  const saved = (nextTab?: PrepTab) => {
-    if (nextTab) setTab(nextTab);
+  const saved = () => {
     closeForm();
     void reload();
     refreshShopping();
@@ -191,13 +210,23 @@ export function MealPrepModal({
     });
   };
 
-  const tabs: { value: PrepTab; label: string }[] = [
+  const screenTitles = {
+    hub: tr('planningTitle', 'Meal planning'),
+    batches: tr('cookedBatches', 'Cooked batches'),
+    cooks: tr('cookPlans', 'Cook plans'),
+    shopping: tr('shoppingList', 'Shopping list'),
+    agenda: tr('plannedMeals', 'Planned meals'),
+  };
+  const destinations = [
+    { target: 'batches', icon: Box },
+    { target: 'cooks', icon: CookingPot },
+    { target: 'shopping', icon: ShoppingCart },
+    { target: 'agenda', icon: CalendarDays },
+  ] as const;
+  const batchFilters = [
     { value: 'batches', label: tr('batches', 'Active batches') },
     { value: 'history', label: tr('history', 'History') },
-    { value: 'cooks', label: tr('cookPlans', 'Cook plans') },
-    { value: 'shopping', label: tr('shoppingList', 'Shopping list') },
-    { value: 'agenda', label: tr('plannedMeals', 'Planned meals') },
-  ];
+  ] as const;
 
   const selectOrDeselectCook = (id: string) => {
     setSelectedCooks((prev) => {
@@ -216,7 +245,7 @@ export function MealPrepModal({
       .finally(() => shoppingBusy.current.delete(item.id));
   };
 
-  const batchCards = (tab === 'history' ? finishedBatches : activeBatches).map((batch) => (
+  const batchCards = (batchFilter === 'history' ? finishedBatches : activeBatches).map((batch) => (
     <PrepCard
       key={batch.id}
       title={batch.name}
@@ -250,7 +279,7 @@ export function MealPrepModal({
           })}
         </PrepCaption>
       ) : null}
-      {tab !== 'history' ? (
+      {batchFilter !== 'history' ? (
         <>
           <Button
             label={tr('logPortion', 'Log portion')}
@@ -302,31 +331,47 @@ export function MealPrepModal({
   ));
 
   return (
-    <FullScreenModal visible title={tr('title', 'Meal prep')} onClose={onClose}>
+    <FullScreenModal
+      visible
+      title={screenTitles[screen]}
+      onClose={goBack}
+      scrollViewRef={scrollViewRef}
+    >
       <View className="gap-4 px-4 pb-8 pt-5">
-        <View
-          className="flex-row flex-wrap gap-2"
-          accessibilityLabel={tr('sections', 'Meal prep sections')}
-        >
-          {tabs.map(({ value, label }) => (
-            <Chip
-              role="radio"
-              key={value}
-              label={label}
-              selected={value === tab}
-              onPress={() => setTab(value)}
-            />
-          ))}
-        </View>
-        {loading ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
-        {failed ? (
+        {screen === 'hub'
+          ? destinations.map(({ target, icon }) => (
+              <MealPrepNavigationRow
+                key={target}
+                title={screenTitles[target]}
+                icon={icon}
+                onPress={() => navigate(target)}
+              />
+            ))
+          : null}
+        {screen === 'batches' ? (
+          <View className="flex-row flex-wrap gap-2" accessibilityLabel={screenTitles.batches}>
+            {batchFilters.map(({ value, label }) => (
+              <Chip
+                role="radio"
+                key={value}
+                label={label}
+                selected={value === batchFilter}
+                onPress={() => setBatchFilter(value)}
+              />
+            ))}
+          </View>
+        ) : null}
+        {screen !== 'hub' && loading ? (
+          <ActivityIndicator color={theme.colors.accent.primary} />
+        ) : null}
+        {screen !== 'hub' && failed ? (
           <PrepCard title={tr('loadFailed', 'Could not load Meal prep')}>
             <TextButton label={tr('retry', 'Try again')} onPress={() => void reload()} />
           </PrepCard>
         ) : null}
-        {tab === 'batches' || tab === 'history' ? (
+        {screen === 'batches' ? (
           <>
-            {tab === 'batches' ? (
+            {batchFilter === 'batches' ? (
               <Button
                 label={tr('trackBatch', 'Track a batch')}
                 icon={Plus}
@@ -338,12 +383,12 @@ export function MealPrepModal({
             {!loading && !failed && batchCards.length === 0 ? (
               <PrepCard
                 title={
-                  tab === 'history'
+                  batchFilter === 'history'
                     ? tr('noBatchHistory', 'No finished batches yet')
                     : tr('noBatches', 'No active batches')
                 }
                 detail={
-                  tab === 'history'
+                  batchFilter === 'history'
                     ? tr(
                         'historyHelp',
                         'Finished batches stay here. Food you already logged stays in the diary.'
@@ -358,7 +403,7 @@ export function MealPrepModal({
             ) : null}
           </>
         ) : null}
-        {tab === 'cooks' ? (
+        {screen === 'cooks' ? (
           <>
             <Button
               label={tr('planCook', 'Plan to cook')}
@@ -415,11 +460,11 @@ export function MealPrepModal({
             <TextButton
               label={tr('shoppingList', 'Shopping list')}
               icon={ShoppingCart}
-              onPress={() => setTab('shopping')}
+              onPress={() => navigate('shopping')}
             />
           </>
         ) : null}
-        {tab === 'shopping' ? (
+        {screen === 'shopping' ? (
           <>
             <PrepCard
               title={tr('shoppingList', 'Shopping list')}
@@ -513,7 +558,7 @@ export function MealPrepModal({
             ) : null}
           </>
         ) : null}
-        {tab === 'agenda' ? (
+        {screen === 'agenda' ? (
           <>
             <TextButton
               label={
@@ -585,9 +630,11 @@ export function MealPrepModal({
               disabled={loading || failed || !planningEnabled}
               onPress={() => setEntry({ kind: 'suggest' })}
             />
-            <TextButton
+            <Button
               label={tr('buildWithAi', 'Build with ChatGPT or Claude')}
               icon={MessageSquareText}
+              variant="outline"
+              width="full"
               disabled={!planningEnabled}
               onPress={() => setEntry({ kind: 'import' })}
             />
@@ -606,6 +653,7 @@ export function MealPrepModal({
             {weekPlans.map((plan) => (
               <PrepCard
                 key={plan.id}
+                plated
                 title={plan.name}
                 icon={CalendarDays}
                 detail={tr('plannedDescription', '{{date}} · {{meal}} · {{count}} servings', {
@@ -662,7 +710,7 @@ export function MealPrepModal({
           batch={state.batches.find((batch) => batch.id === entry.batchId)}
           cook={state.cookPlans.find((cook) => cook.id === entry.cookId)}
           onClose={closeForm}
-          onSaved={() => saved('batches')}
+          onSaved={saved}
         />
       ) : null}
       {entry?.kind === 'cook' ? (
@@ -672,7 +720,7 @@ export function MealPrepModal({
           recipe={entry.recipe}
           cook={state.cookPlans.find((cook) => cook.id === entry.cookId)}
           onClose={closeForm}
-          onSaved={() => saved('cooks')}
+          onSaved={saved}
         />
       ) : null}
       {entry?.kind === 'portion'
@@ -705,7 +753,7 @@ export function MealPrepModal({
           selectedDate={selectedDate}
           reservation={state.reservations.find((item) => item.id === entry.reservationId)}
           onClose={closeForm}
-          onSaved={() => saved('agenda')}
+          onSaved={saved}
         />
       ) : null}
       {entry?.kind === 'budget' ? (
@@ -713,7 +761,7 @@ export function MealPrepModal({
           selectedDate={selectedDate}
           sharesByDate={Object.fromEntries(state.budgets.map(({ date, shares }) => [date, shares]))}
           onClose={closeForm}
-          onSaved={() => saved('agenda')}
+          onSaved={saved}
         />
       ) : null}
       {entry?.kind === 'shopping' ? (
@@ -721,7 +769,7 @@ export function MealPrepModal({
           key={entry.item?.id ?? 'new'}
           item={entry.item}
           onClose={closeForm}
-          onSaved={() => saved('shopping')}
+          onSaved={saved}
         />
       ) : null}
       {entry?.kind === 'suggest' ? (
@@ -733,7 +781,7 @@ export function MealPrepModal({
           onSaved={(date) => {
             setSelectedDate(date);
             void reloadMeals();
-            saved('agenda');
+            saved();
           }}
         />
       ) : null}
@@ -744,7 +792,7 @@ export function MealPrepModal({
           onCreated={(startDate) => {
             setSelectedDate(formatLocalCalendarDayIso(startDate));
             void reloadMeals();
-            saved('agenda');
+            saved();
           }}
         />
       ) : null}
