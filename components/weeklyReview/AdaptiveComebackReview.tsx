@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -7,13 +7,12 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
-import {
-  comebackBoundary,
-  COPING_BARRIERS,
-  type CopingBarrier,
-} from '@/utils/comeback/comebackSupport';
 import { comebackWeekBounds } from '@/utils/comeback/adaptiveComeback';
-import { FEEL_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
+import {
+  BARRIER_COPING_KEYS,
+  BARRIER_LABEL_KEYS,
+  FEEL_LABEL_KEYS,
+} from '@/utils/comeback/comebackCopy';
 import { outcomeAdvances, outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
 import {
   COMEBACK_FEELS,
@@ -21,6 +20,11 @@ import {
   type ComebackState,
   type ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
+import {
+  comebackBoundary,
+  COPING_BARRIERS,
+  type CopingBarrier,
+} from '@/utils/comeback/comebackSupport';
 
 export function AdaptiveComebackReview({
   outcome,
@@ -58,6 +62,19 @@ export function AdaptiveComebackReview({
   const done = workout ? outcome.workoutCount : outcome.foodDays;
   const target = workout ? outcome.workoutTarget : outcome.foodTarget;
   const meets = outcomeMeetsTarget(outcome);
+  const loggedLine = outcome.reportedGoalMet
+    ? t('comeback.support.externalConfirmed', { done, target })
+    : t(workout ? 'comeback.support.loggedWorkouts' : 'comeback.adaptive.foodDays', {
+        done,
+        target,
+      });
+  const resultLine = meets
+    ? t('comeback.adaptive.advance')
+    : t(
+        outcomeAdvances(outcome)
+          ? 'comeback.adaptive.creditKept'
+          : 'comeback.support.loggedShortfall'
+      );
   const answer = (feel: ComebackFeel) => onAnswer(startedAt, outcome.calendarWeek, feel);
 
   return (
@@ -71,25 +88,8 @@ export function AdaptiveComebackReview({
       <Text className="text-xs text-text-secondary">
         {date.format(start)} – {date.format(end - 1)}
       </Text>
-      <Text className="text-lg font-semibold tabular-nums text-text-primary">
-        {t(
-          outcome.reportedGoalMet
-            ? 'comeback.support.externalConfirmed'
-            : workout
-              ? 'comeback.support.loggedWorkouts'
-              : 'comeback.adaptive.foodDays',
-          { done, target }
-        )}
-      </Text>
-      <Text className="text-sm text-text-secondary">
-        {t(
-          meets
-            ? 'comeback.adaptive.advance'
-            : outcomeAdvances(outcome)
-              ? 'comeback.adaptive.creditKept'
-              : 'comeback.support.loggedShortfall'
-        )}
-      </Text>
+      <Text className="text-lg font-semibold tabular-nums text-text-primary">{loggedLine}</Text>
+      <Text className="text-sm text-text-secondary">{resultLine}</Text>
       {!meets && workout ? (
         <View className="gap-2">
           <Text className="text-sm font-semibold text-text-primary">
@@ -100,17 +100,16 @@ export function AdaptiveComebackReview({
               {COPING_BARRIERS.map((reason) => (
                 <ListRow
                   key={reason}
-                  title={t('comeback.support.barriers.' + reason)}
+                  title={t(BARRIER_LABEL_KEYS[reason])}
                   onPress={() => setBarrier(reason)}
                 />
               ))}
               <ListRow title={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
             </>
-          ) : barrier !== 'skip' ? (
+          ) : null}
+          {barrier !== null && barrier !== 'skip' ? (
             <>
-              <Text className="text-sm text-text-secondary">
-                {t('comeback.support.coping.' + barrier)}
-              </Text>
+              <Text className="text-sm text-text-secondary">{t(BARRIER_COPING_KEYS[barrier])}</Text>
               {barrier === 'elsewhere' && onExternalAttendance ? (
                 <Button
                   label={t('comeback.support.externalMet')}

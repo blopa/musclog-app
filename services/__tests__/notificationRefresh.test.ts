@@ -1,5 +1,6 @@
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
+import { DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
 
 const mockRun = jest.fn(async (..._args: unknown[]) => undefined);
 const mockActivity = jest.fn();
@@ -106,6 +107,26 @@ describe('refreshAllNotifications', () => {
     mockState.mockResolvedValue({ status: 'active' });
     await refreshAllNotifications();
     expect(optionsFor('workout')).toEqual({ backOff: false });
+  });
+
+  it('treats a comeback that graduated a while ago as over', async () => {
+    mockState.mockResolvedValue({
+      ...DEFAULT_COMEBACK_STATE,
+      status: 'active',
+      startedAt: Date.now() - 100 * DAY,
+      adaptive: {
+        durationWeeks: 4,
+        outcomes: [1, 2, 3, 4].map((calendarWeek) => ({
+          calendarWeek,
+          workoutCount: 2,
+          workoutTarget: 2,
+          foodDays: 0,
+          foodTarget: 0,
+        })),
+      },
+    });
+    await refreshAllNotifications();
+    expect(optionsFor('welcome')).toMatchObject({ comebackActive: false });
   });
 
   it('still plans reminders when the activity read fails', async () => {

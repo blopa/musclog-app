@@ -3,6 +3,7 @@ import { addDays, differenceInCalendarDays } from 'date-fns';
 import { tracksWorkouts } from '@/constants/trackingFocus';
 import {
   COMEBACK_RAMP_WEEKS,
+  comebackDuration,
   comebackPhase,
   completedComebackWeeks,
   outcomeAdvances,
@@ -14,9 +15,11 @@ import type {
 } from '@/utils/comeback/comebackState';
 import {
   activeComebackDay,
+  beginMaintenance,
   isComebackPaused,
   pausedDaysAt,
 } from '@/utils/comeback/comebackSupport';
+import { rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import { progressionRules } from '@/utils/rules/progression';
 
 export function comebackWorkoutTarget(state: ComebackState): number {
@@ -89,24 +92,36 @@ export function reconcileComebackWeeks(
   const workouts = new Map<number, number>();
   const foodDays = new Map<number, Set<number>>();
   const dayFor = (at: number) => {
-    if (at >= now) return null;
+    if (at >= now) {
+      return null;
+    }
+
     const day = activeComebackDay(state, at);
     return day !== null && day >= 0 && day < closed * 7 ? day : null;
   };
+
   for (const at of workoutAt) {
     const day = dayFor(at);
-    if (day === null) continue;
+    if (day === null) {
+      continue;
+    }
+
     const week = Math.floor(day / 7) + 1;
     workouts.set(week, (workouts.get(week) ?? 0) + 1);
   }
+
   for (const at of foodAt) {
     const day = dayFor(at);
-    if (day === null) continue;
+    if (day === null) {
+      continue;
+    }
+
     const week = Math.floor(day / 7) + 1;
     const days = foodDays.get(week) ?? new Set<number>();
     days.add(day);
     foodDays.set(week, days);
   }
+
   const counts = (calendarWeek: number) => ({
     workoutCount: workouts.get(calendarWeek) ?? 0,
     foodDays: foodDays.get(calendarWeek)?.size ?? 0,
@@ -116,7 +131,10 @@ export function reconcileComebackWeeks(
   // Never take away an advancement the user has already seen.
   let changed = !state.adaptive;
   const outcomes = adaptive.outcomes.map((outcome) => {
-    if (outcome.calendarWeek > closed) return outcome;
+    if (outcome.calendarWeek > closed) {
+      return outcome;
+    }
+
     const attendance = counts(outcome.calendarWeek);
     if (
       attendance.workoutCount === outcome.workoutCount &&
@@ -124,6 +142,7 @@ export function reconcileComebackWeeks(
     ) {
       return outcome;
     }
+
     changed = true;
     const updated = { ...outcome, ...attendance };
     return outcomeAdvances(outcome) && !outcomeAdvances(updated)
@@ -145,13 +164,28 @@ export function reconcileComebackWeeks(
       workoutTarget,
       foodTarget,
       ...(previousFeel ? { feel: previousFeel } : {}),
+      ...(state.adaptive ? {} : { attendanceCredited: calendarWeek > state.weekShift }),
     };
     outcomes.push(outcome);
     changed = true;
-    if (outcomeAdvances(outcome)) completed++;
+    if (outcomeAdvances(outcome)) {
+      completed++;
+    }
   }
 
   return changed ? { ...state, adaptive: { ...adaptive, outcomes } } : state;
+}
+
+export function settleGraduatedComeback(state: ComebackState, now: number): ComebackState {
+  if (comebackPhase(state, now) !== 'graduated') {
+    return state;
+  }
+
+  const graduatedAt = rampEndsAt(state, comebackDuration(state));
+  const { graduationGraceDays } = progressionRules.comeback;
+  return graduatedAt === null || now < addDays(new Date(graduatedAt), graduationGraceDays).getTime()
+    ? state
+    : beginMaintenance(state, graduatedAt);
 }
 
 // Feedback belongs to an exact plan and calendar week. It guides future training without undoing attendance.

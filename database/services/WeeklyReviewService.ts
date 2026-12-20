@@ -11,6 +11,7 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import {
   dayKeyRange,
   localDayKeyPlusCalendarDays,
@@ -18,7 +19,6 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
-import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import {
   checkpointsDue,
   currentWorkoutRamp,
@@ -235,6 +235,7 @@ export class WeeklyReviewService {
           timezone: saved.timezone,
         }
       : weeklyReviewPeriod(reviewDay ?? new Date(), weekday);
+    const isLatestPeriod = !saved && period.end === weeklyReviewPeriod(new Date(), weekday).end;
     const savedGoal = saved?.nutritionGoalId
       ? await database
           .get<NutritionGoal>('nutrition_goals')
@@ -291,7 +292,7 @@ export class WeeklyReviewService {
       activity,
       reviews,
     });
-    const comebackState = await ComebackProgressService.reconcile(Date.now(), !saved && !reviewDay);
+    const comebackState = await ComebackProgressService.reconcile(Date.now(), isLatestPeriod);
     const comebackRamp = tracksWorkouts(comebackState.track)
       ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
       : null;
@@ -335,7 +336,7 @@ export class WeeklyReviewService {
       trendWeight,
       intuitive,
       activity,
-      comebackReview: !saved && !reviewDay ? latestComebackReview(comebackState) : null,
+      comebackReview: isLatestPeriod ? latestComebackReview(comebackState) : null,
       comebackStartedAt: comebackState.startedAt,
       training: {
         reviewedAt: trainingReviewedAtFor(reviews, period.end),

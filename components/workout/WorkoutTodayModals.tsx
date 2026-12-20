@@ -13,8 +13,12 @@ type WorkoutTodayModalsProps = {
 export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
   const { t } = useTranslation();
   const { phase, state, isLoading } = useComebackState();
-  const canStartQuick = !isLoading && phase === 'ramp' && tracksWorkouts(state.track) &&
-    actions.previewTemplate?.type !== 'cardio' && actions.previewTemplate?.type !== 'flexibility';
+  const canStartQuick =
+    !isLoading &&
+    phase === 'ramp' &&
+    tracksWorkouts(state.track) &&
+    actions.previewTemplate?.type !== 'cardio' &&
+    actions.previewTemplate?.type !== 'flexibility';
 
   if (actions.isDiscardInterruptedConfirmVisible) {
     return (
@@ -46,8 +50,17 @@ export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
       templateExercises={actions.previewTemplateExercises}
       exercises={actions.previewExercises}
       onStartWorkout={() => void actions.handleStartWorkoutFromPreview()}
-      onStartTimeBudget={actions.previewTemplate && ['strength', 'calisthenics', 'free', 'other'].includes(actions.previewTemplate.type ?? 'strength') ? actions.handleStartTimeBudgetFromPreview : undefined}
-      onStartQuickComeback={canStartQuick ? () => void actions.handleStartQuickComebackFromPreview() : undefined}
+      onStartTimeBudget={
+        actions.previewTemplate &&
+        ['strength', 'calisthenics', 'free', 'other'].includes(
+          actions.previewTemplate.type ?? 'strength'
+        )
+          ? actions.handleStartTimeBudgetFromPreview
+          : undefined
+      }
+      onStartQuickComeback={
+        canStartQuick ? () => void actions.handleStartQuickComebackFromPreview() : undefined
+      }
     />
   );
 }

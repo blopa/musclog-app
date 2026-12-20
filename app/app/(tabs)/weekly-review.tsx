@@ -24,6 +24,7 @@ import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
+import { AdaptiveComebackReview } from '@/components/weeklyReview/AdaptiveComebackReview';
 import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
 import { NutritionReviewSection } from '@/components/weeklyReview/NutritionReviewSection';
 import { TargetsEditorSheet } from '@/components/weeklyReview/TargetsEditorSheet';
@@ -32,9 +33,8 @@ import { TrainingReviewSection } from '@/components/weeklyReview/TrainingReviewS
 import { WeeklyReviewWelcome } from '@/components/weeklyReview/WeeklyReviewWelcome';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
-import { ComebackService } from '@/database/services/ComebackService';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
-import { AdaptiveComebackReview } from '@/components/weeklyReview/AdaptiveComebackReview';
+import { ComebackService } from '@/database/services/ComebackService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { type NutritionTargets } from '@/database/services/NutritionTargetService';
@@ -483,7 +483,7 @@ export default function WeeklyReviewScreen() {
                   </Text>
                 ) : null}
 
-                {viewingLatest && data.comebackReview && data.comebackStartedAt !== null ? (
+                {data.comebackReview && data.comebackStartedAt !== null ? (
                   <AdaptiveComebackReview
                     key={`${data.comebackStartedAt}-${data.comebackReview.calendarWeek}`}
                     state={comeback.state}
@@ -492,10 +492,21 @@ export default function WeeklyReviewScreen() {
                     startedAt={data.comebackStartedAt}
                     busy={busy}
                     onPause={() => void run(() => ComebackService.pause())}
-                    onReduceGoal={(daysPerWeek) => void run(() => ComebackService.updateAnswers({ answers: { daysPerWeek } }))}
-                    onExternalAttendance={() => void run(() => ComebackProgressService.confirmExternalAttendance(data.comebackStartedAt!, data.comebackReview!.calendarWeek))}
+                    onReduceGoal={(daysPerWeek) =>
+                      void run(() => ComebackService.updateAnswers({ answers: { daysPerWeek } }))
+                    }
+                    onExternalAttendance={() =>
+                      void run(() =>
+                        ComebackProgressService.confirmExternalAttendance(
+                          data.comebackStartedAt!,
+                          data.comebackReview!.calendarWeek
+                        )
+                      )
+                    }
                     onAnswer={(startedAt, calendarWeek, feel) =>
-                      void run(() => ComebackProgressService.answerReview(startedAt, calendarWeek, feel))
+                      void run(() =>
+                        ComebackProgressService.answerReview(startedAt, calendarWeek, feel)
+                      )
                     }
                   />
                 ) : null}

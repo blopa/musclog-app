@@ -34,7 +34,7 @@ export function outcomeMeetsTarget(outcome: ComebackWeekOutcome): boolean {
 }
 
 export function outcomeAdvances(outcome: ComebackWeekOutcome): boolean {
-  return outcome.attendanceCredited === true || outcomeMeetsTarget(outcome);
+  return outcome.attendanceCredited ?? outcomeMeetsTarget(outcome);
 }
 
 export function completedComebackWeeks(state: ComebackState): number {
@@ -106,7 +106,10 @@ export function comebackPhase(state: ComebackState, today: number): ComebackPhas
     return 'ended';
   }
 
-  if (isComebackPaused(state)) return 'paused';
+  if (isComebackPaused(state)) {
+    return 'paused';
+  }
+
   const week = comebackWeek(state, today);
 
   return week !== null && week > comebackDuration(state) ? 'graduated' : 'ramp';

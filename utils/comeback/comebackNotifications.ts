@@ -14,7 +14,10 @@ export type ComebackReminderContext = {
 };
 
 export function shouldBackOffReminders(context: ComebackReminderContext): boolean {
-  if (context.comebackPaused) return true;
+  if (context.comebackPaused) {
+    return true;
+  }
+
   if (context.comebackActive || context.lastActivityAt === null) {
     return false;
   }

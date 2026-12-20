@@ -9,6 +9,7 @@ import type {
   ComebackTrack,
   ComebackTrackingDepth,
 } from '@/utils/comeback/comebackState';
+import type { CopingBarrier } from '@/utils/comeback/comebackSupport';
 import type { TrainingLocation } from '@/utils/onboardingTraining';
 
 export type ComebackKey = `comeback.${string}`;
@@ -56,6 +57,30 @@ export const ENERGY_LABEL_KEYS: Record<ComebackEnergy, ComebackKey> = {
   plenty: 'comeback.setup.energy.plenty',
   some: 'comeback.setup.energy.some',
   low: 'comeback.setup.energy.low',
+};
+
+export const BARRIER_LABEL_KEYS: Record<CopingBarrier, string> = {
+  time: 'comeback.support.barriers.time',
+  motivation: 'comeback.support.barriers.motivation',
+  soreness: 'comeback.support.barriers.soreness',
+  energy: 'comeback.support.barriers.energy',
+  schedule: 'comeback.support.barriers.schedule',
+  boredom: 'comeback.support.barriers.boredom',
+  illness: 'comeback.support.barriers.illness',
+  travel: 'comeback.support.barriers.travel',
+  elsewhere: 'comeback.support.barriers.elsewhere',
+};
+
+export const BARRIER_COPING_KEYS: Record<CopingBarrier, string> = {
+  time: 'comeback.support.coping.time',
+  motivation: 'comeback.support.coping.motivation',
+  soreness: 'comeback.support.coping.soreness',
+  energy: 'comeback.support.coping.energy',
+  schedule: 'comeback.support.coping.schedule',
+  boredom: 'comeback.support.coping.boredom',
+  illness: 'comeback.support.coping.illness',
+  travel: 'comeback.support.coping.travel',
+  elsewhere: 'comeback.support.coping.elsewhere',
 };
 
 export const FEEL_LABEL_KEYS: Record<ComebackFeel, ComebackKey> = {

@@ -22,6 +22,7 @@ export type HistorySet = {
 };
 
 export type HistorySession = {
+  short?: boolean;
   completedAt?: number;
   allPrescribedSetsPerformed: boolean;
   sets: HistorySet[];

@@ -5,6 +5,7 @@ import {
   outcomeAdvances,
 } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
+import { trainingRules } from '@/utils/rules/training';
 
 export type ConsistencyMilestone = {
   target: number;
@@ -37,7 +38,7 @@ export function comebackConsistency(
     activityCount,
     attendanceWeeks,
     programWeeks,
-    activityMilestones: milestones(activityCount, [1, 5, 10, 20]),
+    activityMilestones: milestones(activityCount, trainingRules.comebackMilestones.activityTargets),
     weekMilestones: milestones(attendanceWeeks, [1, Math.ceil(duration / 2), duration]),
   };
 }

@@ -1,7 +1,10 @@
 import { format } from 'date-fns';
 
-import { comebackBoundary } from '@/utils/comeback/comebackSupport';
-import { completedComebackWeeks, recommendedComebackWeeks, weekShiftAfterCheckpoint } from '@/utils/comeback/comebackProgram';
+import {
+  completedComebackWeeks,
+  recommendedComebackWeeks,
+  weekShiftAfterCheckpoint,
+} from '@/utils/comeback/comebackProgram';
 import {
   type ComebackAnswers,
   type ComebackCheckpointWeek,
@@ -10,6 +13,7 @@ import {
   type ComebackTrack,
   DEFAULT_COMEBACK_STATE,
 } from '@/utils/comeback/comebackState';
+import { comebackBoundary } from '@/utils/comeback/comebackSupport';
 
 const MAX_MINIMUM_DAYS = 120;
 
@@ -49,7 +53,10 @@ export function restartedState(current: ComebackState, today: number): ComebackS
     startedAt: today,
     endedAt: null,
     weekShift: 0,
-    adaptive: { durationWeeks: current.adaptive?.durationWeeks ?? recommendedComebackWeeks(current.answers), outcomes: [] },
+    adaptive: {
+      durationWeeks: current.adaptive?.durationWeeks ?? recommendedComebackWeeks(current.answers),
+      outcomes: [],
+    },
     checkpoints: [],
   };
 }

@@ -63,7 +63,7 @@ export function WeeklyHomeSummary({
     visible: true,
   });
 
-  const hideStreak = !includeFoodStreak && !showActiveDays;
+  const hideStreak = comebackPhase === 'paused' || (!includeFoodStreak && !showActiveDays);
 
   if ((includeFoodStreak && isLoadingStreak) || isLoadingWeeklyWorkoutProgress) {
     return (

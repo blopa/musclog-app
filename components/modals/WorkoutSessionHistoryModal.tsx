@@ -21,7 +21,6 @@ import {
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { WORKOUT_TIME_BUDGETS, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
@@ -29,6 +28,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
+import { WORKOUT_TIME_BUDGETS, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -437,10 +437,20 @@ export function WorkoutSessionHistoryModal({
           />
           {onStartTimeBudget ? (
             <View className="gap-2">
-              <Text className="text-sm font-semibold text-text-primary">{t('comeback.budget.title')}</Text>
+              <Text className="text-sm font-semibold text-text-primary">
+                {t('comeback.budget.title')}
+              </Text>
               <View className="flex-row gap-2">
                 {WORKOUT_TIME_BUDGETS.map((minutes) => (
-                  <Button key={minutes} label={t('comeback.budget.minutes', { minutes })} variant="outline" size="md" width="flex-1" onPress={() => onStartTimeBudget(minutes)} testID={`workout-budget-${minutes}`} />
+                  <Button
+                    key={minutes}
+                    label={t('comeback.budget.minutes', { minutes })}
+                    variant="outline"
+                    size="md"
+                    width="flex-1"
+                    onPress={() => onStartTimeBudget(minutes)}
+                    testID={`workout-budget-${minutes}`}
+                  />
                 ))}
               </View>
               <Text className="text-xs text-text-secondary">{t('comeback.budget.hint')}</Text>

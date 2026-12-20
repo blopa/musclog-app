@@ -1,11 +1,10 @@
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
-import { SettingsService } from '@/database/services/SettingsService';
-import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
-import { comebackPhase } from '@/utils/comeback/comebackProgram';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { comebackPhase } from '@/utils/comeback/comebackProgram';
 import type {
   ComebackAnswers,
   ComebackCheckpointWeek,
@@ -13,6 +12,7 @@ import type {
   ComebackState,
   ComebackTrack,
 } from '@/utils/comeback/comebackState';
+import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
 import {
   answersUpdatedState,
   checkpointAnsweredState,
@@ -54,13 +54,19 @@ export class ComebackService {
     const result = await SettingsService.updateComebackState((state) =>
       comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
     );
-    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    await import('@/services/notificationRefresh')
+      .then(({ refreshAllNotifications }) => refreshAllNotifications())
+      .catch(() => undefined);
     return result;
   }
 
   static async resume(): Promise<ComebackState> {
-    const result = await SettingsService.updateComebackState((state) => resumeComeback(state, Date.now()));
-    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    const result = await SettingsService.updateComebackState((state) =>
+      resumeComeback(state, Date.now())
+    );
+    await import('@/services/notificationRefresh')
+      .then(({ refreshAllNotifications }) => refreshAllNotifications())
+      .catch(() => undefined);
     return result;
   }
 
@@ -71,9 +77,11 @@ export class ComebackService {
   }
 
   static dismissMaintenance(): Promise<ComebackState> {
-    return SettingsService.updateComebackState((state) => state.support
-      ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
-      : state);
+    return SettingsService.updateComebackState((state) =>
+      state.support
+        ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
+        : state
+    );
   }
 
   static end(): Promise<ComebackState> {

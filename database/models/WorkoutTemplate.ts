@@ -4,9 +4,9 @@ import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
 import { QuickComebackUnavailableError, selectQuickComeback } from '@/utils/comeback/quickComeback';
 import { selectTimeBudget, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
-import { isWarmupSet } from '@/utils/workoutSetCompletion';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
+import { isWarmupSet } from '@/utils/workoutSetCompletion';
 
 import Exercise from './Exercise';
 import Schedule from './Schedule';
@@ -81,10 +81,7 @@ export default class WorkoutTemplate extends Model {
       return ids.length > 0
         ? this.collections
             .get<WorkoutTemplateSet>('workout_template_sets')
-            .query(
-              Q.where('template_exercise_id', Q.oneOf(ids)),
-              Q.where('deleted_at', Q.eq(null))
-            )
+            .query(Q.where('template_exercise_id', Q.oneOf(ids)), Q.where('deleted_at', Q.eq(null)))
             .fetch()
         : [];
     };
@@ -93,28 +90,33 @@ export default class WorkoutTemplate extends Model {
     if (options) {
       const sets = await readTemplateSets();
       const candidates = validTemplateExercises.flatMap((row) => {
-          const exercise = liveExercisesById.get(row.exerciseId);
-          return exercise
-            ? [{
+        const exercise = liveExercisesById.get(row.exerciseId);
+        return exercise
+          ? [
+              {
                 id: row.id,
                 exerciseId: row.exerciseId,
                 exerciseOrder: row.exerciseOrder,
                 mechanicType: exercise.mechanicType,
                 muscleGroup: exercise.muscleGroup,
-              }]
-            : [];
-        });
+              },
+            ]
+          : [];
+      });
       const selection = options.timeBudget
         ? selectTimeBudget(candidates, sets, options.timeBudget)
         : selectQuickComeback(candidates, sets);
       const selectedExercises = new Set(selection.exerciseIds);
       const selectedSets = new Set(selection.setIds);
-      validTemplateExercises = validTemplateExercises.filter((row) => selectedExercises.has(row.id));
+      validTemplateExercises = validTemplateExercises.filter((row) =>
+        selectedExercises.has(row.id)
+      );
       quickSets = sets.filter((set) => selectedSets.has(set.id));
       if (!validTemplateExercises.length || !quickSets.length) {
         throw new QuickComebackUnavailableError();
       }
     }
+
     const now = Date.now();
     const memberships = planId ? [] : ((await this.planMemberships?.fetch()) ?? []);
     const resolvedPlanId = resolveWorkoutLogPlanId(planId, memberships);
@@ -122,7 +124,12 @@ export default class WorkoutTemplate extends Model {
     const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
     const workoutLog = await workoutLogsCollection.create((log) => {
       log.workoutName = options?.quickComebackName ?? this.name;
-      if (options) log.sessionVariant = options.timeBudget ? `adaptive_${options.timeBudget}` : 'quick_comeback';
+      if (options) {
+        log.sessionVariant = options.timeBudget
+          ? `adaptive_${options.timeBudget}`
+          : 'quick_comeback';
+      }
+
       log.templateId = this.id;
       log.planId = resolvedPlanId;
       log.type = this.type ?? DEFAULT_WORKOUT_TYPE;
@@ -178,7 +185,8 @@ export default class WorkoutTemplate extends Model {
         ls.rirRecorded = false;
         ls.difficultyLevel = undefined;
         ls.completionStatus = 'planned';
-        ls.setType = options && !isWarmupSet(templateSet) ? 'normal' : (templateSet.setType ?? 'normal');
+        ls.setType =
+          options && !isWarmupSet(templateSet) ? 'normal' : (templateSet.setType ?? 'normal');
         ls.setOrder = templateSet.setOrder;
         ls.createdAt = now;
         ls.updatedAt = now;

@@ -1,7 +1,8 @@
 import type { MechanicType, MuscleGroup } from '@/database/models/Exercise';
+import { trainingRules } from '@/utils/rules/training';
 import { isWarmupSet } from '@/utils/workoutSetCompletion';
 
-export const QUICK_COMEBACK_MAX_EXERCISES = 4;
+export const QUICK_COMEBACK_MAX_EXERCISES = trainingRules.shortSession.quickMaxExercises;
 
 export type Candidate = {
   id: string;
@@ -35,12 +36,15 @@ export function muscleBucket(group: MuscleGroup): string {
   if (['legs', 'quads', 'calves'].includes(group)) {
     return 'legs';
   }
+
   if (['hamstrings', 'glutes'].includes(group)) {
     return 'posterior';
   }
+
   if (['arms', 'biceps', 'triceps', 'forearms'].includes(group)) {
     return 'arms';
   }
+
   return group === 'abs' || group === 'abdomen' ? 'core' : group;
 }
 
@@ -60,6 +64,7 @@ export function selectQuickComeback(
     group.push(set);
     setsByExercise.set(set.templateExerciseId, group);
   }
+
   const eligible = ordered.filter(
     (row) =>
       ['compound', 'isolation', 'other'].includes(row.mechanicType) &&
@@ -80,6 +85,7 @@ export function selectQuickComeback(
       if (picked.length >= QUICK_COMEBACK_MAX_EXERCISES) {
         break;
       }
+
       const bucket = muscleBucket(row.muscleGroup);
       if (
         seenExercise.has(row.exerciseId) ||
@@ -88,6 +94,7 @@ export function selectQuickComeback(
       ) {
         continue;
       }
+
       picked.push(row);
       seenExercise.add(row.exerciseId);
       seenMuscle.add(bucket);
@@ -103,9 +110,8 @@ export function selectQuickComeback(
     if (!working) {
       return [];
     }
-    const warmup = orderedSets.find(
-      (set) => isWarmupSet(set) && set.setOrder < working.setOrder
-    );
+
+    const warmup = orderedSets.find((set) => isWarmupSet(set) && set.setOrder < working.setOrder);
     return warmup ? [warmup.id, working.id] : [working.id];
   });
 

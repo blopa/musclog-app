@@ -1,6 +1,7 @@
 import {
   answerAdaptiveComebackReview,
   reconcileComebackWeeks,
+  settleGraduatedComeback,
 } from '@/utils/comeback/adaptiveComeback';
 import {
   comebackDuration,
@@ -13,6 +14,7 @@ import {
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
+import { maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { rampEndsAt, startedState } from '@/utils/comeback/comebackTransitions';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
@@ -117,6 +119,27 @@ describe('adaptive comeback', () => {
     ).toBe(2);
   });
 
+  it.each([
+    [0, 4],
+    [1, 3],
+  ])('keeps a legacy comeback in the week it had reached (week shift %i)', (weekShift, reached) => {
+    const legacy = {
+      ...DEFAULT_COMEBACK_STATE,
+      status: 'active' as const,
+      startedAt: day(0),
+      track: 'workout' as const,
+      answers: { daysPerWeek: 3 },
+      weekShift,
+    };
+    const twiceAWeek = [day(1), day(3), day(8), day(10), day(15), day(17)];
+    const state = reconcileComebackWeeks(legacy, day(21), twiceAWeek, []);
+    expect(comebackWeek(state, day(21))).toBe(reached);
+    expect(parseComebackState(serializeComebackState(state))).toEqual(state);
+    expect(comebackWeek(reconcileComebackWeeks(state, day(28), twiceAWeek, []), day(28))).toBe(
+      reached
+    );
+  });
+
   it('migrates unfinished legacy plans at their original duration', () => {
     const legacy = {
       ...DEFAULT_COMEBACK_STATE,
@@ -126,7 +149,35 @@ describe('adaptive comeback', () => {
     };
     const state = reconcileComebackWeeks(legacy, day(14), [day(1), day(3)], []);
     expect(comebackDuration(state)).toBe(4);
-    expect(comebackWeek(state, day(14))).toBe(2);
+    expect(comebackWeek(state, day(14))).toBe(3);
     expect(reconcileComebackWeeks(legacy, day(28), [], [])).toBe(legacy);
+  });
+});
+
+describe('a graduated comeback', () => {
+  const graduated = () => {
+    const workouts = Array.from({ length: 10 }, (_, i) => [day(i * 7 + 1), day(i * 7 + 4)]).flat();
+    return reconcileComebackWeeks(start(), day(70), workouts, []);
+  };
+
+  it('stays open for a week so the last check-in can be answered', () => {
+    const state = graduated();
+    expect(settleGraduatedComeback(state, day(76))).toBe(state);
+  });
+
+  it('then moves to maintenance, dated from the day it graduated', () => {
+    const settled = settleGraduatedComeback(graduated(), day(77));
+    expect(settled).toMatchObject({
+      status: 'ended',
+      endedAt: day(70),
+      support: { maintenanceAt: day(70) },
+    });
+    expect(maintenanceWeek(settled, day(77))).toBe(2);
+    expect(maintenanceWeek(settleGraduatedComeback(graduated(), day(200)), day(200))).toBeNull();
+  });
+
+  it('leaves a running comeback alone', () => {
+    const state = reconcileComebackWeeks(start(), day(14), [], []);
+    expect(settleGraduatedComeback(state, day(400))).toBe(state);
   });
 });

@@ -6,8 +6,8 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { comebackConsistency } from '@/utils/comeback/consistencyMilestones';
 import type { ComebackState } from '@/utils/comeback/comebackState';
+import { comebackConsistency } from '@/utils/comeback/consistencyMilestones';
 
 export function ComebackConsistencyMilestones({
   state,
@@ -38,7 +38,11 @@ export function ComebackConsistencyMilestones({
           size={theme.iconSize.sm}
           color={earned ? theme.colors.accent.primary : theme.colors.text.tertiary}
         />
-        <Text className={earned ? 'text-sm font-semibold text-text-primary' : 'text-sm text-text-secondary'}>
+        <Text
+          className={
+            earned ? 'text-sm font-semibold text-text-primary' : 'text-sm text-text-secondary'
+          }
+        >
           {label}
         </Text>
       </View>
@@ -57,10 +61,13 @@ export function ComebackConsistencyMilestones({
           )}
         </Text>
         {progress.activityMilestones.map(({ target, earned }) =>
-          milestoneRow(target, earned, t(
-            progress.workout ? 'comeback.milestones.workoutGoal' : 'comeback.milestones.foodGoal',
-            { count: target }
-          ))
+          milestoneRow(
+            target,
+            earned,
+            progress.workout
+              ? t('comeback.milestones.workoutGoal', { count: target })
+              : t('comeback.milestones.foodGoal', { count: target })
+          )
         )}
         {state.adaptive ? (
           <View className="gap-2 border-t border-border-light pt-3">

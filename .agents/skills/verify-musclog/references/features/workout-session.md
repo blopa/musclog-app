@@ -77,7 +77,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - The rest game is opt-in (`rest_game`, default off) and appears only while resting.
 - Only one workout may be in progress; starting another while one is active is refused with "You already have a workout in progress. Resume or discard it first."
 
-- Full-workout progression does not use a previous time-budget or quick session to determine normal training dosage. The shorter session still contributes to attendance and remains in workout history.
+- A time-budget or quick session counts toward the next workout: its loads and reps carry forward, but its smaller set count does not reduce the sets the next full workout asks for.
 
 ## Sub-features
 

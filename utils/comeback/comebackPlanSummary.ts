@@ -13,7 +13,10 @@ export type PlanWeekRow = {
   percent: number;
 };
 
-export function planWeeks(answers: ComebackAnswers, duration = recommendedComebackWeeks(answers)): PlanWeekRow[] {
+export function planWeeks(
+  answers: ComebackAnswers,
+  duration = recommendedComebackWeeks(answers)
+): PlanWeekRow[] {
   const rows: PlanWeekRow[] = [];
   for (let week = 1; week <= duration; week++) {
     const ramp = workoutRamp(answers, week, duration) as WorkoutRamp;

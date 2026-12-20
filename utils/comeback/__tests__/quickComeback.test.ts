@@ -1,10 +1,19 @@
 import type { MechanicType, MuscleGroup } from '@/database/models/Exercise';
 import { selectQuickComeback } from '@/utils/comeback/quickComeback';
 
-const exercise = (id: string, exerciseOrder: number, muscleGroup: MuscleGroup, mechanicType: MechanicType = 'compound', exerciseId = id) =>
-  ({ id, exerciseId, exerciseOrder, muscleGroup, mechanicType });
-const set = (id: string, templateExerciseId: string, setOrder: number, setType = 'normal') =>
-  ({ id, templateExerciseId, setOrder, setType });
+const exercise = (
+  id: string,
+  exerciseOrder: number,
+  muscleGroup: MuscleGroup,
+  mechanicType: MechanicType = 'compound',
+  exerciseId = id
+) => ({ id, exerciseId, exerciseOrder, muscleGroup, mechanicType });
+const set = (id: string, templateExerciseId: string, setOrder: number, setType = 'normal') => ({
+  id,
+  templateExerciseId,
+  setOrder,
+  setType,
+});
 
 describe('selectQuickComeback', () => {
   it('prefers varied compounds, keeps original order and at most one working set each', () => {
@@ -24,8 +33,14 @@ describe('selectQuickComeback', () => {
     const result = selectQuickComeback(exercises, sets);
     expect(result.exerciseIds).toEqual(['squat', 'press', 'row', 'rdl']);
     expect(result.setIds).toEqual([
-      'squat-w', 'squat-1', 'press-w', 'press-1',
-      'row-w', 'row-1', 'rdl-w', 'rdl-1',
+      'squat-w',
+      'squat-1',
+      'press-w',
+      'press-1',
+      'row-w',
+      'row-1',
+      'rdl-w',
+      'rdl-1',
     ]);
     expect(sets).toHaveLength(18);
   });
@@ -49,7 +64,8 @@ describe('selectQuickComeback', () => {
 
   it('never creates exercises or sets when a template has no working sets', () => {
     expect(selectQuickComeback([exercise('row', 0, 'back')], [])).toEqual({
-      exerciseIds: [], setIds: [],
+      exerciseIds: [],
+      setIds: [],
     });
   });
 });

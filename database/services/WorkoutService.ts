@@ -176,7 +176,10 @@ export class WorkoutService {
         return workoutLog;
       });
     } catch (error) {
-      if (error instanceof ActiveWorkoutExistsError || error instanceof QuickComebackUnavailableError) {
+      if (
+        error instanceof ActiveWorkoutExistsError ||
+        error instanceof QuickComebackUnavailableError
+      ) {
         throw error;
       }
 

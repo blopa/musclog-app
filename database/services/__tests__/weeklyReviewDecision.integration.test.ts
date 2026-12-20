@@ -193,6 +193,18 @@ describe('the training half of a review is a decision', () => {
       expect(comebackReview).toMatchObject({ calendarWeek: 2, workoutCount: 0 });
     });
 
+    it('keeps the check-in when the reminder opens the latest week by its day', async () => {
+      startComebackWeeksAgo(2);
+      const { comebackReview } = await WeeklyReviewService.overview(undefined, new Date());
+      expect(comebackReview).toMatchObject({ calendarWeek: 2 });
+    });
+
+    it('hides the check-in for an earlier week', async () => {
+      startComebackWeeksAgo(2);
+      const earlier = new Date(localDayKeyPlusCalendarDays(Date.now(), -14));
+      expect((await WeeklyReviewService.overview(undefined, earlier)).comebackReview).toBeNull();
+    });
+
     it('offers nothing before the first week closes', async () => {
       startComebackWeeksAgo(0);
       expect((await WeeklyReviewService.overview()).comebackReview).toBeNull();

@@ -16,11 +16,13 @@ import {
   wantsComebackDeficit,
 } from '@/utils/comeback/comebackNutrition';
 import type { ComebackState } from '@/utils/comeback/comebackState';
+import { isComebackPaused } from '@/utils/comeback/comebackSupport';
 import { handleError } from '@/utils/handleError';
 
 export function isDeficitOfferDue(state: ComebackState, week: number | null): boolean {
   return (
     state.status === 'active' &&
+    !isComebackPaused(state) &&
     tracksNutrition(state.track) &&
     wantsComebackDeficit(state.answers) &&
     state.deficitDecision === null &&

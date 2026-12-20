@@ -1,4 +1,4 @@
-import { tracksWorkouts, tracksNutrition } from '@/constants/trackingFocus';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { completedComebackWeeks, outcomeAdvances } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
 import type { WorkoutSessionVariant } from '@/utils/comeback/timeBudget';
@@ -45,4 +45,5 @@ export function buildGraduationReport(
     programWeeks: completedComebackWeeks(state),
   };
 }
+
 export type GraduationReport = ReturnType<typeof buildGraduationReport>;

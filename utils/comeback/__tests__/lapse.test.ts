@@ -250,6 +250,15 @@ describe('isComebackStalled', () => {
     expect(isComebackStalled(running({ minimumDays: [key] }), lapse(daysAgo(30)), NOW)).toBe(false);
   });
 
+  it('counts resuming from a pause as showing up', () => {
+    const resumed = running({
+      startedAt: daysAgo(30),
+      support: { pauses: [{ from: daysAgo(22), until: daysAgo(2) }] },
+    });
+
+    expect(isComebackStalled(resumed, lapse(daysAgo(25)), NOW)).toBe(false);
+  });
+
   it('judges a stall from the comeback track, not the Home focus', () => {
     const nutritionFocus = detectLapse(
       input({ lastWorkoutAt: daysAgo(1), lastFoodAt: daysAgo(40) }),

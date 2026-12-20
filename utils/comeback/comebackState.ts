@@ -1,6 +1,6 @@
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
+import { type ComebackSupport, parseComebackSupport } from '@/utils/comeback/comebackSupport';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
-import { parseComebackSupport, type ComebackSupport } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
@@ -311,7 +311,9 @@ function parseAdaptive(value: unknown): AdaptiveComeback | undefined {
       foodDays,
       foodTarget,
       ...(week['reportedGoalMet'] === true && workoutTarget > 0 ? { reportedGoalMet: true } : {}),
-      ...(week['attendanceCredited'] === true ? { attendanceCredited: true } : {}),
+      ...(typeof week['attendanceCredited'] === 'boolean'
+        ? { attendanceCredited: week['attendanceCredited'] }
+        : {}),
       ...(feel && typeof week['reviewedAt'] === 'number' && Number.isFinite(week['reviewedAt'])
         ? { reviewedAt: week['reviewedAt'] }
         : {}),

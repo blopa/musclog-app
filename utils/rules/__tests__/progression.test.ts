@@ -69,6 +69,11 @@ describe('progression rules shipped values', () => {
     });
     expect(comeback.defaultBreakLength).toBe('1to3m');
     expect(comeback.rampTargetRir).toEqual([4, 3, 3, 2]);
+    expect(comeback.recoveryTargetRir).toBe(4);
+    expect(comeback.recoveryDays).toBe(7);
+    expect(comeback.maintenanceDays).toBe(28);
+    expect(comeback.maintenanceEarlyReviewWeeks).toBe(2);
+    expect(comeback.graduationGraceDays).toBe(7);
     expect(comeback.rampLoadStep).toEqual([0, 0.1, 0.2, 0.3]);
     expect(comeback.maxWorkingSetsByWeek).toEqual([2, 2, 3, null]);
     expect(comeback.lowEnergyWeek1MaxWorkingSets).toBe(1);

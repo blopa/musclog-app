@@ -302,3 +302,38 @@ describe('assumedProfile rules', () => {
     expect(() => parseTrainingRules(extra)).toThrow();
   });
 });
+
+describe('short session and comeback milestone rules', () => {
+  it('pins the short session timings and quick comeback size', () => {
+    expect(trainingRules.shortSession).toEqual({
+      quickMaxExercises: 4,
+      preparationSeconds: 120,
+      setupSeconds: 30,
+      setExecutionSeconds: 40,
+      compoundRestSeconds: 90,
+      isolationRestSeconds: 60,
+    });
+  });
+
+  it('pins the comeback activity milestones', () => {
+    expect(trainingRules.comebackMilestones).toEqual({ activityTargets: [1, 5, 10, 20] });
+  });
+
+  it('refuses a quick comeback size of zero', () => {
+    const raw = clone();
+    raw.shortSession.quickMaxExercises = 0;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('refuses activity targets that do not strictly increase', () => {
+    const raw = clone();
+    raw.comebackMilestones.activityTargets = [1, 5, 5];
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('refuses an empty activity target list', () => {
+    const raw = clone();
+    raw.comebackMilestones.activityTargets = [];
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+});

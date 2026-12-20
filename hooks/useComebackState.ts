@@ -5,8 +5,11 @@ import { COMEBACK_STATE_SETTING_TYPE } from '@/constants/settings';
 import { database } from '@/database/database-instance';
 import type Setting from '@/database/models/Setting';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
-import { needsComebackReconciliation } from '@/utils/comeback/adaptiveComeback';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import {
+  needsComebackReconciliation,
+  settleGraduatedComeback,
+} from '@/utils/comeback/adaptiveComeback';
 import {
   comebackDuration,
   type ComebackPhase,
@@ -59,7 +62,9 @@ export function useComebackState(): UseComebackStateResult {
   const state = useMemo(() => parseComebackState(raw), [raw]);
 
   useEffect(() => {
-    if (!isLoading && needsComebackReconciliation(state, today)) {
+    const due =
+      needsComebackReconciliation(state, today) || settleGraduatedComeback(state, today) !== state;
+    if (!isLoading && due) {
       void ComebackProgressService.reconcile(today).catch((error) =>
         console.error('Error reconciling comeback weeks:', error)
       );

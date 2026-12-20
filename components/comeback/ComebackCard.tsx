@@ -20,10 +20,14 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
-import { checkpointsDue, completedComebackWeeks, latestComebackReview } from '@/utils/comeback/comebackProgram';
-import type { ComebackTrack } from '@/utils/comeback/comebackState';
 import { comebackWorkoutTarget } from '@/utils/comeback/adaptiveComeback';
-import { maintenanceWeek } from '@/utils/comeback/comebackSupport';
+import {
+  checkpointsDue,
+  completedComebackWeeks,
+  latestComebackReview,
+} from '@/utils/comeback/comebackProgram';
+import type { ComebackTrack } from '@/utils/comeback/comebackState';
+import { maintenanceWeek, maintenanceWeeks } from '@/utils/comeback/comebackSupport';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';
@@ -94,18 +98,48 @@ export function ComebackCard() {
 
   const renderBody = () => {
     const maintenance = maintenanceWeek(state, today);
-    if (phase === 'paused' || maintenance !== null) {
+    let notice: { title: string; body: string } | null = null;
+    if (phase === 'paused') {
+      notice = {
+        title: t('comeback.support.paused'),
+        body: t('comeback.support.pausedBody'),
+      };
+    } else if (phase === 'graduated') {
+      notice = {
+        title: t('comeback.screen.graduatedTitle'),
+        body: t('comeback.screen.graduatedBody'),
+      };
+    } else if (maintenance !== null) {
+      notice = {
+        title: t('comeback.support.maintenanceTitle', {
+          week: maintenance,
+          total: maintenanceWeeks,
+        }),
+        body: t('comeback.support.maintenanceBody'),
+      };
+    }
+
+    if (notice) {
       return (
         <SkinBox className="gap-2 rounded-card border border-border-light bg-bg-card p-4">
-          <Text className="text-base font-semibold text-text-primary">{phase === 'paused' ? t('comeback.support.paused') : t('comeback.support.maintenanceTitle', { week: maintenance })}</Text>
-          <Text className="text-sm text-text-secondary">{t(phase === 'paused' ? 'comeback.support.pausedBody' : 'comeback.support.maintenanceBody')}</Text>
-          <Button label={t('comeback.support.open')} variant="outline" size="md" width="full" onPress={() => router.push(COMEBACK_ROUTE)} />
+          <Text className="text-base font-semibold text-text-primary">{notice.title}</Text>
+          <Text className="text-sm text-text-secondary">{notice.body}</Text>
+          <Button
+            label={t('comeback.support.open')}
+            variant="outline"
+            size="md"
+            width="full"
+            onPress={() => router.push(COMEBACK_ROUTE)}
+          />
         </SkinBox>
       );
     }
+
     if (phase === 'ramp' && week !== null) {
       const stalled = lapse !== null && isComebackStalled(state, lapse, today);
-      const target = state.adaptive ? comebackWorkoutTarget(state) : state.answers.daysPerWeek ?? null;
+      const target = state.adaptive
+        ? comebackWorkoutTarget(state)
+        : (state.answers.daysPerWeek ?? null);
 
       if (stalled) {
         return (
@@ -145,7 +179,9 @@ export function ComebackCard() {
         tracksNutrition(state.track) &&
         state.answers.eating === undefined &&
         state.answers.nutritionGoal === undefined;
-      const checkpointWaiting = latestComebackReview(state) !== null || checkpointsDue(state, today).some((due) => due <= 4);
+      const checkpointWaiting =
+        latestComebackReview(state) !== null ||
+        checkpointsDue(state, today).some((due) => due <= 4);
 
       return (
         <SkinBox

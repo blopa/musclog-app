@@ -7,17 +7,17 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { SettingsService } from '@/database/services/SettingsService';
+import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { countActiveDays } from '@/utils/comeback/activeDays';
 import {
   answerAdaptiveComebackReview,
   confirmExternalAttendance,
   needsComebackReconciliation,
   reconcileComebackWeeks,
+  settleGraduatedComeback,
 } from '@/utils/comeback/adaptiveComeback';
-import type { ComebackFeel } from '@/utils/comeback/comebackState';
-import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import type { ComebackFeel, ComebackState } from '@/utils/comeback/comebackState';
 import { buildGraduationReport, type GraduationReport } from '@/utils/comeback/graduationReport';
-import { countActiveDays } from '@/utils/comeback/activeDays';
-import type { ComebackState } from '@/utils/comeback/comebackState';
 import { calendarWeekBounds } from '@/utils/notificationPolicy';
 import { storedWeightToKg } from '@/utils/unitConversion';
 
@@ -38,11 +38,23 @@ export class ComebackProgressService {
     refreshAttendance = false
   ): Promise<ComebackState> {
     const state = await SettingsService.get(SETTINGS.comebackState);
-    if (!needsComebackReconciliation(state, now, refreshAttendance) || state.startedAt === null) {
-      return state;
-    }
-
     const startedAt = state.startedAt;
+    const attendance =
+      needsComebackReconciliation(state, now, refreshAttendance) && startedAt !== null
+        ? await this.attendance(startedAt, now)
+        : null;
+    const advance = (current: ComebackState) => {
+      const reconciled =
+        attendance && current.startedAt === startedAt
+          ? reconcileComebackWeeks(current, now, attendance.workoutAt, attendance.foodAt)
+          : current;
+      return settleGraduatedComeback(reconciled, now);
+    };
+
+    return advance(state) === state ? state : SettingsService.updateComebackState(advance);
+  }
+
+  private static async attendance(startedAt: number, now: number) {
     const [workouts, food] = await Promise.all([
       database
         .get<WorkoutLog>('workout_logs')
@@ -61,16 +73,10 @@ export class ComebackProgressService {
         )
         .fetch(),
     ]);
-    const workoutAt = workouts.flatMap((log) => (log.completedAt == null ? [] : [log.completedAt]));
-    const foodAt = food.map((log) => log.date);
-
-    if (reconcileComebackWeeks(state, now, workoutAt, foodAt) === state) return state;
-
-    return SettingsService.updateComebackState((current) =>
-      current.startedAt === startedAt
-        ? reconcileComebackWeeks(current, now, workoutAt, foodAt)
-        : current
-    );
+    return {
+      workoutAt: workouts.flatMap((log) => (log.completedAt == null ? [] : [log.completedAt])),
+      foodAt: food.map((log) => log.date),
+    };
   }
 
   static async answerReview(startedAt: number, calendarWeek: number, feel: ComebackFeel) {
@@ -120,7 +126,10 @@ export class ComebackProgressService {
   }
 
   static async graduationReport(state: ComebackState, now = Date.now()): Promise<GraduationReport> {
-    if (state.startedAt === null) return buildGraduationReport(state, [], 0, now);
+    if (state.startedAt === null) {
+      return buildGraduationReport(state, [], 0, now);
+    }
+
     const start = state.startedAt;
     const end = state.endedAt ?? now;
     const [workouts, food] = await Promise.all([

@@ -3,12 +3,29 @@ import type { Candidate, TemplateSet } from '@/utils/comeback/quickComeback';
 
 const rows: Candidate[] = [
   { id: 'a', exerciseId: 'squat', exerciseOrder: 0, mechanicType: 'compound', muscleGroup: 'legs' },
-  { id: 'b', exerciseId: 'press', exerciseOrder: 1, mechanicType: 'compound', muscleGroup: 'chest' },
-  { id: 'c', exerciseId: 'curl', exerciseOrder: 2, mechanicType: 'isolation', muscleGroup: 'biceps' },
+  {
+    id: 'b',
+    exerciseId: 'press',
+    exerciseOrder: 1,
+    mechanicType: 'compound',
+    muscleGroup: 'chest',
+  },
+  {
+    id: 'c',
+    exerciseId: 'curl',
+    exerciseOrder: 2,
+    mechanicType: 'isolation',
+    muscleGroup: 'biceps',
+  },
 ];
 const sets: TemplateSet[] = rows.flatMap(({ id }) => [
   { id: id + 'w', templateExerciseId: id, setOrder: 0, setType: 'warmup' },
-  ...[1, 2, 3].map((setOrder) => ({ id: id + setOrder, templateExerciseId: id, setOrder, restTimeAfter: 90 })),
+  ...[1, 2, 3].map((setOrder) => ({
+    id: id + setOrder,
+    templateExerciseId: id,
+    setOrder,
+    restTimeAfter: 90,
+  })),
 ]);
 
 it('keeps prescribed warmups and never modifies a template or invents exercises', () => {
@@ -21,7 +38,9 @@ it('keeps prescribed warmups and never modifies a template or invents exercises'
 });
 
 it('fits more actual working sets into longer budgets', () => {
-  expect(selectTimeBudget(rows, sets, 30).setIds.length).toBeGreaterThan(selectTimeBudget(rows, sets, 10).setIds.length);
+  expect(selectTimeBudget(rows, sets, 30).setIds.length).toBeGreaterThan(
+    selectTimeBudget(rows, sets, 10).setIds.length
+  );
 });
 
 it('preserves a viable warmup and first working set even if rest exceeds budget', () => {

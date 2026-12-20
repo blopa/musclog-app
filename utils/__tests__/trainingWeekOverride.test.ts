@@ -278,11 +278,45 @@ describe('performance-aware comeback progression', () => {
       performance: { ...performance, ...patch },
     });
 
-  it('does not increase load just because the next ramp stage permits it', () => {
+  it('starts from the eased pre-break load, not the template weight', () => {
+    const plan = planComebackOverride({
+      ramp,
+      planned: planned(2, 40),
+      base: last(100, 8, 2),
+      earlier: [],
+      step,
+      performance,
+    });
+    expect(plan.changes.map((set) => set.weightKg)).toEqual([95, 95]);
+  });
+
+  it('reports the share of the old load it actually asks for', () => {
+    expect(makePlan(effort(80, 8, 4)).changes[0].adjustment?.comeback?.percent).toBe(80);
+  });
+
+  it('builds reps, not load, after an unrated session that met its targets', () => {
     const plan = makePlan(effort(80, 8, 0, false));
     expect(plan.changes.map((set) => [set.weightKg, set.reps])).toEqual([
-      [80, 8],
-      [80, 8],
+      [80, 9],
+      [80, 9],
+    ]);
+  });
+
+  it('adds load once unrated sets reach the top of the rep range', () => {
+    expect(
+      makePlan(effort(80, 10, 0, false)).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [82.5, 8],
+      [82.5, 8],
+    ]);
+  });
+
+  it('holds an unrated session that missed reps', () => {
+    expect(
+      makePlan(effort(80, 6, 0, false)).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [80, 6],
+      [80, 6],
     ]);
   });
 
@@ -355,11 +389,21 @@ describe('performance-aware comeback progression', () => {
     expect(next.changes[0].repsInReserve).toBe(4);
   });
 
-  it('does not add sets following an incomplete or unrated session', () => {
+  it('does not add sets following an incomplete session', () => {
     expect(
       makePlan(effort(80, 8, 4, true, 1), { allPrescribedSetsPerformed: false }, 3).workingSetCount
     ).toBe(1);
-    expect(makePlan(effort(80, 8, 0, false, 1), {}, 3).workingSetCount).toBe(1);
+  });
+
+  it('adds a set after an unrated session that met its targets', () => {
+    expect(makePlan(effort(80, 8, 0, false, 1), {}, 3).workingSetCount).toBe(2);
+  });
+
+  it('takes the set count from the last full session, not from a shorter one', () => {
+    const shorter = effort(80, 8, 4, true, 1);
+    expect(makePlan(shorter, { toleratedSets: 3 }, 3).workingSetCount).toBe(3);
+    expect(makePlan(shorter, { toleratedSets: null }, 3).workingSetCount).toBe(3);
+    expect(makePlan(effort(80, 8, 0, true, 1), { toleratedSets: null }, 3).workingSetCount).toBe(2);
   });
 });
 

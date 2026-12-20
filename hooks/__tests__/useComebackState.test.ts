@@ -7,6 +7,7 @@ import { act } from 'react';
 import { Subject } from 'rxjs';
 
 import { database } from '@/database/database-instance';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { serializeComebackState, DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
 
@@ -19,6 +20,10 @@ jest.mock('@nozbe/watermelondb', () => ({
 
 jest.mock('@/database/database-instance', () => ({
   database: { get: jest.fn() },
+}));
+
+jest.mock('@/database/services/ComebackProgressService', () => ({
+  ComebackProgressService: { reconcile: jest.fn(async () => undefined) },
 }));
 
 const mockToday = new Date(2026, 8, 20).getTime();
@@ -100,6 +105,26 @@ describe('useComebackState', () => {
 
     expect(result.current.phase).toBe('graduated');
     expect(result.current.ramp).toBeNull();
+  });
+
+  it('asks for a long-graduated comeback to be settled', () => {
+    jest.mocked(ComebackProgressService.reconcile).mockClear();
+    const { subject } = mockSettingsTable();
+    renderHook(() => useComebackState());
+
+    act(() =>
+      subject.next([
+        row(
+          serializeComebackState({
+            ...DEFAULT_COMEBACK_STATE,
+            status: 'active',
+            startedAt: new Date(2026, 5, 1).getTime(),
+          })
+        ),
+      ])
+    );
+
+    expect(ComebackProgressService.reconcile).toHaveBeenCalledWith(mockToday);
   });
 
   it('uses the most recently updated row when duplicates exist', () => {
