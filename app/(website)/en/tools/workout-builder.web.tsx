@@ -273,8 +273,4 @@ export default function WorkoutBuilderPage() {
   );
 }
 
-export async function generateStaticParams() {
-  return [{ locale: 'en' }];
-}
-
 export const generateMetadata = fixedMetadataFor('toolWorkoutBuilder');

@@ -48,7 +48,7 @@ sources:
   - app/(website)/_layout.web.tsx
   - app/(website)/[locale]/index.web.tsx
   - app/(website)/[locale]/tools/index.web.tsx
-  - app/(website)/[locale]/tools/workout-builder.web.tsx
+  - app/(website)/en/tools/workout-builder.web.tsx
   - components/website/WorkoutBuilderEditor.web.tsx
   - components/website/WorkoutBuilderHandoff.web.tsx
   - utils/workoutBuilder/

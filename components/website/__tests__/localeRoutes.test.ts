@@ -117,6 +117,7 @@ describe('locale scope', () => {
     expect(localeScopeOf('/programs/phul')).toBe('all');
     expect(localeScopeOf('/')).toBe('all');
     expect(localeScopeOf('/blog')).toBe('en');
+    expect(localeScopeOf('/tools/workout-builder')).toBe('en');
     expect(localeScopeOf('/blog/category/retro/page/2')).toBe('en');
     expect(localeScopeOf('/open')).toBe('none');
     expect(localeScopeOf('/app')).toBeNull();
@@ -129,7 +130,7 @@ describe('locale scope', () => {
     const unprefixed = Object.entries(routes)
       .filter(([, route]) => 'locales' in route && route.locales === 'none')
       .map(([key]) => key);
-    expect(englishOnly.sort()).toEqual(['blog', 'blogCategories', 'blogTags']);
+    expect(englishOnly.sort()).toEqual(['blog', 'blogCategories', 'blogTags', 'toolWorkoutBuilder']);
     expect(unprefixed.sort()).toEqual(['open', 'test']);
   });
 

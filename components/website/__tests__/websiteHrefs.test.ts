@@ -19,6 +19,7 @@ function walk(directory: string, accept: (file: string) => boolean): string[] {
 const files = [
   ...walk(path.join(ROOT, 'components/website'), (file) => /\.tsx?$/.test(file)),
   ...walk(path.join(ROOT, 'app/(website)/[locale]'), (file) => file.endsWith('.web.tsx')),
+  ...walk(path.join(ROOT, 'app/(website)/en/tools'), (file) => file.endsWith('.web.tsx')),
 ];
 
 const LOGICAL_PATH_DATA: Record<string, string> = {
