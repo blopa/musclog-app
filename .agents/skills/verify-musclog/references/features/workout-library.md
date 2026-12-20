@@ -28,6 +28,7 @@ sources:
   - components/modals/BrowseTemplatesModal.tsx
   - components/modals/GenerateWorkoutWithAiModal.tsx
   - components/modals/ExternalWorkoutPlanModal.tsx
+  - utils/shortSession.ts
   - components/modals/AssistantFilesSheet.tsx
   - components/modals/WorkoutShareSheet.tsx
   - database/services/WorkoutExportService.ts

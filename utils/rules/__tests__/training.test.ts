@@ -304,7 +304,7 @@ describe('assumedProfile rules', () => {
 });
 
 describe('short session and comeback milestone rules', () => {
-  it('pins the short session timings and quick comeback size', () => {
+  it('pins the short session timings and quick session size', () => {
     expect(trainingRules.shortSession).toEqual({
       quickMaxExercises: 4,
       preparationSeconds: 120,
@@ -312,11 +312,15 @@ describe('short session and comeback milestone rules', () => {
       setExecutionSeconds: 40,
       compoundRestSeconds: 90,
       isolationRestSeconds: 60,
+      timeBudgetMinutes: [10, 20, 30],
     });
   });
 
   it('pins the comeback activity milestones', () => {
-    expect(trainingRules.comebackMilestones).toEqual({ activityTargets: [1, 5, 10, 20] });
+    expect(trainingRules.comebackMilestones).toEqual({
+      weekShares: [0, 0.5, 1],
+      activityTargets: [1, 5, 10, 20],
+    });
   });
 
   it('refuses a quick comeback size of zero', () => {

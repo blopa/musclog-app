@@ -2,9 +2,9 @@ import type { Relation } from '@nozbe/watermelondb';
 import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, relation, writer } from '@nozbe/watermelondb/decorators';
 
-import type { WorkoutSessionVariant } from '@/utils/comeback/timeBudget';
 import { normalizeNote } from '@/utils/noteText';
 import { writeSetEffort } from '@/utils/setEffort';
+import type { WorkoutSessionVariant } from '@/utils/shortSession';
 import { calculateWorkoutVolume, type ExerciseWithSets } from '@/utils/workoutCalculator';
 import {
   assertValidWorkoutSetDifficultyLevel,

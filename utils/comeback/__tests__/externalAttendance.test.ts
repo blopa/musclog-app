@@ -20,8 +20,8 @@ it('honors explicit external attendance without manufacturing workout logs or vo
   });
   const missed = reconcileComebackWeeks(started, day(7), [], []);
   const confirmed = confirmExternalAttendance(missed, day(0), 1);
-  expect(confirmed.adaptive?.outcomes[0]).toMatchObject({ workoutCount: 0, reportedGoalMet: true });
-  expect(comebackWeek(confirmed, day(7))).toBe(2);
+  expect(confirmed.adaptive.outcomes[0]).toMatchObject({ done: 0, reportedGoalMet: true });
+  expect(comebackWeek(confirmed)).toBe(2);
   expect(confirmExternalAttendance(confirmed, day(0), 1)).toBe(confirmed);
   expect(confirmExternalAttendance(missed, day(-1), 1)).toBe(missed);
   expect(parseComebackState(serializeComebackState(confirmed)).adaptive).toEqual(

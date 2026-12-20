@@ -248,13 +248,6 @@
       "applied": "Suas metas foram atualizadas",
       "changedSince": "Suas metas mudaram desde a configuração, então nada foi sobrescrito"
     },
-    "reflection": {
-      "title": "Como foi a semana {{week}}?",
-      "nextPhase": "O que vem agora para a sua alimentação?",
-      "keepLosing": "Continuar perdendo gordura devagar",
-      "maintain": "Manter",
-      "performance": "Focar no desempenho"
-    },
     "tips": {
       "snapMeal": {
         "title": "Fotografe sua refeição",

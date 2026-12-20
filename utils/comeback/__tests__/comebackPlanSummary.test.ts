@@ -3,8 +3,8 @@ import {
   DEFAULT_COMEBACK_TIME,
   hasIfThenCue,
   planWeeks,
-  showsLongBreakNote,
 } from '@/utils/comeback/comebackPlanSummary';
+import { isLongBreak } from '@/utils/comeback/comebackProgram';
 
 describe('planWeeks', () => {
   it('lays out the six weeks for a moderate break', () => {
@@ -32,13 +32,13 @@ describe('planWeeks', () => {
   });
 });
 
-describe('showsLongBreakNote', () => {
+describe('isLongBreak', () => {
   it('is for breaks of three months or more', () => {
-    expect(showsLongBreakNote({ breakLength: 'under1m' })).toBe(false);
-    expect(showsLongBreakNote({ breakLength: '1to3m' })).toBe(false);
-    expect(showsLongBreakNote({ breakLength: '3to6m' })).toBe(true);
-    expect(showsLongBreakNote({ breakLength: 'over6m' })).toBe(true);
-    expect(showsLongBreakNote({})).toBe(false);
+    expect(isLongBreak({ breakLength: 'under1m' })).toBe(false);
+    expect(isLongBreak({ breakLength: '1to3m' })).toBe(false);
+    expect(isLongBreak({ breakLength: '3to6m' })).toBe(true);
+    expect(isLongBreak({ breakLength: 'over6m' })).toBe(true);
+    expect(isLongBreak({})).toBe(false);
   });
 });
 

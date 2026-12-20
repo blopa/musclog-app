@@ -1,7 +1,10 @@
+import { z } from 'zod';
+
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
 import { type ComebackSupport, parseComebackSupport } from '@/utils/comeback/comebackSupport';
+import { isRecord } from '@/utils/isRecord';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
-import { progressionRules } from '@/utils/rules/progression';
+import { COMEBACK_WEEK_BOUNDS, progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
 export type ComebackStatus = (typeof COMEBACK_STATUSES)[number];
@@ -29,16 +32,15 @@ export type ComebackEnergy = (typeof COMEBACK_ENERGY)[number];
 export const COMEBACK_DEFICIT_DECISIONS = ['accepted', 'declined'] as const;
 export type ComebackDeficitDecision = (typeof COMEBACK_DEFICIT_DECISIONS)[number];
 
-export const COMEBACK_CHECKPOINT_WEEKS = [2, 4, 8, 12] as const;
-export type ComebackCheckpointWeek = (typeof COMEBACK_CHECKPOINT_WEEKS)[number];
-
 export const COMEBACK_FEELS = ['easy', 'right', 'hard'] as const;
 export type ComebackFeel = (typeof COMEBACK_FEELS)[number];
 
 export const MIN_COMEBACK_DAYS_PER_WEEK = 1;
 export const MAX_COMEBACK_DAYS_PER_WEEK = 4;
-export const MAX_WEEK_SHIFT = progressionRules.comeback.maxWeekShift;
-const MAX_MINIMUM_DAYS = 120;
+export const MAX_MINIMUM_DAYS = 120;
+
+export const COMEBACK_GOAL_KINDS = ['workouts', 'foodDays'] as const;
+export type ComebackGoalKind = (typeof COMEBACK_GOAL_KINDS)[number];
 
 export type ComebackAnswers = {
   breakLength?: BreakLength;
@@ -53,23 +55,18 @@ export type ComebackAnswers = {
   energy?: ComebackEnergy;
 };
 
-export type ComebackCheckpoint = {
-  week: ComebackCheckpointWeek;
-  at: number;
-  feel?: ComebackFeel;
-};
+const weekOutcomeSchema = z.object({
+  calendarWeek: z.number().int().positive(),
+  goal: z.enum(COMEBACK_GOAL_KINDS),
+  done: z.number().int().nonnegative(),
+  target: z.number().int().positive().max(7),
+  reportedGoalMet: z.literal(true).optional(),
+  attendanceCredited: z.boolean().optional(),
+  reviewedAt: z.number().optional(),
+  feel: z.enum(COMEBACK_FEELS).optional(),
+});
 
-export type ComebackWeekOutcome = {
-  calendarWeek: number;
-  workoutCount: number;
-  workoutTarget: number;
-  reportedGoalMet?: boolean;
-  attendanceCredited?: boolean;
-  reviewedAt?: number;
-  foodDays: number;
-  foodTarget: number;
-  feel?: ComebackFeel;
-};
+export type ComebackWeekOutcome = z.infer<typeof weekOutcomeSchema>;
 
 export type AdaptiveComeback = {
   durationWeeks: number;
@@ -77,16 +74,14 @@ export type AdaptiveComeback = {
 };
 
 export type ComebackState = {
-  adaptive?: AdaptiveComeback;
+  adaptive: AdaptiveComeback;
   support?: ComebackSupport;
   status: ComebackStatus;
   track: ComebackTrack;
   startedAt: number | null;
   baseBefore: number | null;
   endedAt: number | null;
-  weekShift: number;
   answers: ComebackAnswers;
-  checkpoints: ComebackCheckpoint[];
   minimumDays: string[];
   offerDismissal: { at: number; lastActivityAt: number } | null;
   appliedTargets: { totalCalories: number; at: number } | null;
@@ -95,14 +90,13 @@ export type ComebackState = {
 };
 
 export const DEFAULT_COMEBACK_STATE: ComebackState = {
+  adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
   status: 'none',
   track: 'both',
   startedAt: null,
   baseBefore: null,
   endedAt: null,
-  weekShift: 0,
   answers: {},
-  checkpoints: [],
   minimumDays: [],
   offerDismissal: null,
   appliedTargets: null,
@@ -195,31 +189,6 @@ function parseAnswers(value: unknown): ComebackAnswers {
   return answers;
 }
 
-function parseCheckpoints(value: unknown): ComebackCheckpoint[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  const byWeek = new Map<ComebackCheckpointWeek, ComebackCheckpoint>();
-  for (const entry of value) {
-    if (typeof entry !== 'object' || entry === null) {
-      continue;
-    }
-
-    const raw = entry as Record<string, unknown>;
-    const week = COMEBACK_CHECKPOINT_WEEKS.find((candidate) => candidate === raw['week']);
-    const at = finiteOrNull(raw['at']);
-    if (week === undefined || at === null) {
-      continue;
-    }
-
-    const feel = pick(COMEBACK_FEELS, raw['feel']);
-    byWeek.set(week, feel ? { week, at, feel } : { week, at });
-  }
-
-  return Array.from(byWeek.values()).sort((a, b) => a.week - b.week);
-}
-
 function parseMinimumDays(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
@@ -256,107 +225,62 @@ function parseDismissal(value: unknown): ComebackState['offerDismissal'] {
   return at !== null && lastActivityAt !== null ? { at, lastActivityAt } : null;
 }
 
-function parseAdaptive(value: unknown): AdaptiveComeback | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-
-  const raw = value as Record<string, unknown>;
-  const durationWeeks = raw['durationWeeks'];
-  if (
-    typeof durationWeeks !== 'number' ||
-    !Number.isInteger(durationWeeks) ||
-    durationWeeks < 4 ||
-    durationWeeks > 12 ||
-    !Array.isArray(raw['outcomes'])
-  ) {
-    return undefined;
-  }
-
+function parseAdaptive(value: unknown): AdaptiveComeback {
+  const raw = isRecord(value) ? value : {};
+  const duration = z
+    .number()
+    .int()
+    .min(COMEBACK_WEEK_BOUNDS.min)
+    .max(COMEBACK_WEEK_BOUNDS.max)
+    .safeParse(raw['durationWeeks']);
   const outcomes: ComebackWeekOutcome[] = [];
-  for (const entry of raw['outcomes']) {
-    if (typeof entry !== 'object' || entry === null) {
+  for (const entry of Array.isArray(raw['outcomes']) ? raw['outcomes'] : []) {
+    const week = weekOutcomeSchema.safeParse(entry);
+    if (!week.success || week.data.calendarWeek !== outcomes.length + 1) {
       break;
     }
 
-    const week = entry as Record<string, unknown>;
-    const { calendarWeek, workoutCount, workoutTarget, foodDays, foodTarget } = week;
-    if (
-      calendarWeek !== outcomes.length + 1 ||
-      typeof workoutCount !== 'number' ||
-      !Number.isInteger(workoutCount) ||
-      workoutCount < 0 ||
-      typeof workoutTarget !== 'number' ||
-      !Number.isInteger(workoutTarget) ||
-      workoutTarget < 0 ||
-      workoutTarget > 4 ||
-      typeof foodDays !== 'number' ||
-      !Number.isInteger(foodDays) ||
-      foodDays < 0 ||
-      foodDays > 7 ||
-      typeof foodTarget !== 'number' ||
-      !Number.isInteger(foodTarget) ||
-      foodTarget < 0 ||
-      foodTarget > 7 ||
-      (workoutTarget === 0 && foodTarget === 0)
-    ) {
-      break;
-    }
-
-    const feel = pick(COMEBACK_FEELS, week['feel']);
-    outcomes.push({
-      calendarWeek,
-      workoutCount,
-      workoutTarget,
-      foodDays,
-      foodTarget,
-      ...(week['reportedGoalMet'] === true && workoutTarget > 0 ? { reportedGoalMet: true } : {}),
-      ...(typeof week['attendanceCredited'] === 'boolean'
-        ? { attendanceCredited: week['attendanceCredited'] }
-        : {}),
-      ...(feel && typeof week['reviewedAt'] === 'number' && Number.isFinite(week['reviewedAt'])
-        ? { reviewedAt: week['reviewedAt'] }
-        : {}),
-      ...(feel ? { feel } : {}),
-    });
+    outcomes.push(week.data);
   }
 
-  return { durationWeeks, outcomes };
+  return {
+    durationWeeks: duration.success ? duration.data : progressionRules.comeback.rampWeeks,
+    outcomes,
+  };
 }
 
 export function parseComebackState(raw: string | null | undefined): ComebackState {
   if (!raw) {
-    return { ...DEFAULT_COMEBACK_STATE, answers: {}, checkpoints: [], minimumDays: [] };
+    return {
+      ...DEFAULT_COMEBACK_STATE,
+      adaptive: { ...DEFAULT_COMEBACK_STATE.adaptive, outcomes: [] },
+      answers: {},
+      minimumDays: [],
+    };
   }
 
-  let parsed: Record<string, unknown>;
+  let parsed: unknown;
   try {
-    const value: unknown = JSON.parse(raw);
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      return parseComebackState(null);
-    }
-
-    parsed = value as Record<string, unknown>;
+    parsed = JSON.parse(raw);
   } catch {
     return parseComebackState(null);
   }
 
-  const status = pick(COMEBACK_STATUSES, parsed['status']) ?? 'none';
-  const shift = finiteOrNull(parsed['weekShift']);
-  const adaptive = parseAdaptive(parsed['adaptive']);
+  if (!isRecord(parsed)) {
+    return parseComebackState(null);
+  }
+
   const support = parseComebackSupport(parsed['support']);
 
   return {
-    ...(adaptive ? { adaptive } : {}),
+    adaptive: parseAdaptive(parsed['adaptive']),
     ...(support ? { support } : {}),
-    status,
+    status: pick(COMEBACK_STATUSES, parsed['status']) ?? 'none',
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),
     baseBefore: finiteOrNull(parsed['baseBefore']),
     endedAt: finiteOrNull(parsed['endedAt']),
-    weekShift: shift === null ? 0 : Math.min(MAX_WEEK_SHIFT, Math.max(0, Math.round(shift))),
     answers: parseAnswers(parsed['answers']),
-    checkpoints: parseCheckpoints(parsed['checkpoints']),
     minimumDays: parseMinimumDays(parsed['minimumDays']),
     offerDismissal: parseDismissal(parsed['offerDismissal']),
     appliedTargets: parseAppliedTargets(parsed['appliedTargets']),

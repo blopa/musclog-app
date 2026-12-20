@@ -2,42 +2,32 @@ import { addDays, differenceInCalendarDays } from 'date-fns';
 
 import { tracksWorkouts } from '@/constants/trackingFocus';
 import {
-  COMEBACK_RAMP_WEEKS,
-  comebackDuration,
   comebackPhase,
   completedComebackWeeks,
+  latestComebackReview,
   outcomeAdvances,
 } from '@/utils/comeback/comebackProgram';
 import type {
   ComebackFeel,
+  ComebackGoalKind,
   ComebackState,
   ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
 import {
   activeComebackDay,
   beginMaintenance,
-  isComebackPaused,
   pausedDaysAt,
 } from '@/utils/comeback/comebackSupport';
 import { rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import { progressionRules } from '@/utils/rules/progression';
 
-export function comebackWorkoutTarget(state: ComebackState): number {
+export function comebackWeekGoal(state: ComebackState): { goal: ComebackGoalKind; target: number } {
   return tracksWorkouts(state.track)
-    ? (state.answers.daysPerWeek ?? progressionRules.comeback.defaultWorkoutDays)
-    : 0;
-}
-
-export function comebackFoodTarget(state: ComebackState): number {
-  // Combined plans advance by training attendance, not food logging.
-  return state.track === 'nutrition' ? progressionRules.comeback.nutritionLoggingDays : 0;
-}
-
-export function comebackWeekBounds(startedAt: number, calendarWeek: number) {
-  return {
-    start: addDays(new Date(startedAt), (calendarWeek - 1) * 7).getTime(),
-    end: addDays(new Date(startedAt), calendarWeek * 7).getTime(),
-  };
+    ? {
+        goal: 'workouts',
+        target: state.answers.daysPerWeek ?? progressionRules.comeback.defaultWorkoutDays,
+      }
+    : { goal: 'foodDays', target: progressionRules.comeback.nutritionLoggingDays };
 }
 
 export function closedComebackWeeks(state: ComebackState, now: number): number {
@@ -58,15 +48,10 @@ export function needsComebackReconciliation(
     return false;
   }
 
-  // Keep already-graduated legacy plans graduated; migrate unfinished ones.
-  if (!state.adaptive) {
-    return comebackPhase(state, now) === 'ramp' || isComebackPaused(state);
-  }
-
-  const outcomes = state.adaptive.outcomes;
+  const { outcomes, durationWeeks } = state.adaptive;
   return (
     (refreshAttendance && outcomes.length > 0) ||
-    (completedComebackWeeks(state) < state.adaptive.durationWeeks &&
+    (completedComebackWeeks(state) < durationWeeks &&
       closedComebackWeeks(state, now) > outcomes.length)
   );
 }
@@ -77,21 +62,12 @@ export function reconcileComebackWeeks(
   workoutAt: readonly number[],
   foodAt: readonly number[]
 ): ComebackState {
-  if (!needsComebackReconciliation(state, now, true) || state.startedAt === null) {
+  if (!needsComebackReconciliation(state, now, true)) {
     return state;
   }
 
-  const adaptive = state.adaptive ?? {
-    // Existing users keep the duration originally promised to them.
-    durationWeeks: COMEBACK_RAMP_WEEKS,
-    outcomes: [],
-  };
   const closed = closedComebackWeeks(state, now);
-  const workoutTarget = comebackWorkoutTarget(state);
-  const foodTarget = comebackFoodTarget(state);
-  const workouts = new Map<number, number>();
-  const foodDays = new Map<number, Set<number>>();
-  const dayFor = (at: number) => {
+  const activeDay = (at: number) => {
     if (at >= now) {
       return null;
     }
@@ -100,72 +76,49 @@ export function reconcileComebackWeeks(
     return day !== null && day >= 0 && day < closed * 7 ? day : null;
   };
 
+  const workouts = new Map<number, number>();
   for (const at of workoutAt) {
-    const day = dayFor(at);
-    if (day === null) {
-      continue;
+    const day = activeDay(at);
+    if (day !== null) {
+      const week = Math.floor(day / 7) + 1;
+      workouts.set(week, (workouts.get(week) ?? 0) + 1);
     }
-
-    const week = Math.floor(day / 7) + 1;
-    workouts.set(week, (workouts.get(week) ?? 0) + 1);
   }
 
+  const foodDays = new Map<number, Set<number>>();
   for (const at of foodAt) {
-    const day = dayFor(at);
-    if (day === null) {
-      continue;
+    const day = activeDay(at);
+    if (day !== null) {
+      const week = Math.floor(day / 7) + 1;
+      foodDays.set(week, (foodDays.get(week) ?? new Set<number>()).add(day));
     }
-
-    const week = Math.floor(day / 7) + 1;
-    const days = foodDays.get(week) ?? new Set<number>();
-    days.add(day);
-    foodDays.set(week, days);
   }
 
-  const counts = (calendarWeek: number) => ({
-    workoutCount: workouts.get(calendarWeek) ?? 0,
-    foodDays: foodDays.get(calendarWeek)?.size ?? 0,
-  });
+  const done = (goal: ComebackGoalKind, week: number) =>
+    goal === 'workouts' ? (workouts.get(week) ?? 0) : (foodDays.get(week)?.size ?? 0);
 
-  // Refresh edited or backfilled logs using each week's original targets.
-  // Never take away an advancement the user has already seen.
-  let changed = !state.adaptive;
-  const outcomes = adaptive.outcomes.map((outcome) => {
-    if (outcome.calendarWeek > closed) {
-      return outcome;
-    }
-
-    const attendance = counts(outcome.calendarWeek);
-    if (
-      attendance.workoutCount === outcome.workoutCount &&
-      attendance.foodDays === outcome.foodDays
-    ) {
+  let changed = false;
+  const outcomes: ComebackWeekOutcome[] = state.adaptive.outcomes.map((outcome) => {
+    const refreshed = done(outcome.goal, outcome.calendarWeek);
+    if (outcome.calendarWeek > closed || refreshed === outcome.done) {
       return outcome;
     }
 
     changed = true;
-    const updated = { ...outcome, ...attendance };
+    const updated = { ...outcome, done: refreshed };
     return outcomeAdvances(outcome) && !outcomeAdvances(updated)
       ? { ...updated, attendanceCredited: true }
       : updated;
   });
+
   let completed = outcomes.filter(outcomeAdvances).length;
   for (
     let calendarWeek = outcomes.length + 1;
-    calendarWeek <= closed && completed < adaptive.durationWeeks;
+    calendarWeek <= closed && completed < state.adaptive.durationWeeks;
     calendarWeek++
   ) {
-    const previousFeel = !state.adaptive
-      ? state.checkpoints.find((checkpoint) => checkpoint.week === calendarWeek)?.feel
-      : undefined;
-    const outcome: ComebackWeekOutcome = {
-      calendarWeek,
-      ...counts(calendarWeek),
-      workoutTarget,
-      foodTarget,
-      ...(previousFeel ? { feel: previousFeel } : {}),
-      ...(state.adaptive ? {} : { attendanceCredited: calendarWeek > state.weekShift }),
-    };
+    const { goal, target } = comebackWeekGoal(state);
+    const outcome = { calendarWeek, goal, target, done: done(goal, calendarWeek) };
     outcomes.push(outcome);
     changed = true;
     if (outcomeAdvances(outcome)) {
@@ -173,7 +126,7 @@ export function reconcileComebackWeeks(
     }
   }
 
-  return changed ? { ...state, adaptive: { ...adaptive, outcomes } } : state;
+  return changed ? { ...state, adaptive: { ...state.adaptive, outcomes } } : state;
 }
 
 export function settleGraduatedComeback(state: ComebackState, now: number): ComebackState {
@@ -181,82 +134,58 @@ export function settleGraduatedComeback(state: ComebackState, now: number): Come
     return state;
   }
 
-  const graduatedAt = rampEndsAt(state, comebackDuration(state));
+  const graduatedAt = rampEndsAt(state, now);
   const { graduationGraceDays } = progressionRules.comeback;
   return graduatedAt === null || now < addDays(new Date(graduatedAt), graduationGraceDays).getTime()
     ? state
     : beginMaintenance(state, graduatedAt);
 }
 
-// Feedback belongs to an exact plan and calendar week. It guides future training without undoing attendance.
+function changeReviewedWeek(
+  state: ComebackState,
+  startedAt: number,
+  calendarWeek: number,
+  change: (week: ComebackWeekOutcome) => ComebackWeekOutcome | null
+): ComebackState {
+  const review = latestComebackReview(state);
+  if (review?.startedAt !== startedAt || review.week.calendarWeek !== calendarWeek) {
+    return state;
+  }
+
+  const next = change(review.week);
+  return next
+    ? {
+        ...state,
+        adaptive: {
+          ...state.adaptive,
+          outcomes: [...state.adaptive.outcomes.slice(0, -1), next],
+        },
+      }
+    : state;
+}
+
 export function answerAdaptiveComebackReview(
   state: ComebackState,
   startedAt: number,
   calendarWeek: number,
-  feel: ComebackFeel,
-  reviewedAt?: number
+  feel: ComebackFeel | undefined,
+  reviewedAt: number
 ): ComebackState {
-  if (
-    state.status !== 'active' ||
-    state.endedAt !== null ||
-    state.startedAt !== startedAt ||
-    isComebackPaused(state) ||
-    !state.adaptive
-  ) {
-    return state;
-  }
-
-  const latest = state.adaptive.outcomes.at(-1);
-  if (!latest || latest.calendarWeek !== calendarWeek || latest.feel !== undefined) {
-    return state;
-  }
-
-  return {
-    ...state,
-    adaptive: {
-      ...state.adaptive,
-      outcomes: [
-        ...state.adaptive.outcomes.slice(0, -1),
-        { ...latest, feel, ...(reviewedAt !== undefined ? { reviewedAt } : {}) },
-      ],
-    },
-  };
+  return changeReviewedWeek(state, startedAt, calendarWeek, (week) => ({
+    ...week,
+    reviewedAt,
+    ...(feel ? { feel } : {}),
+  }));
 }
 
-/** A user may meet their chosen attendance goal outside Musclog. Keep this
- * separate from measured workout counts, loads and training volume. */
 export function confirmExternalAttendance(
   state: ComebackState,
   startedAt: number,
   calendarWeek: number
 ): ComebackState {
-  if (
-    state.status !== 'active' ||
-    state.endedAt !== null ||
-    state.startedAt !== startedAt ||
-    isComebackPaused(state) ||
-    !state.adaptive
-  ) {
-    return state;
-  }
-
-  const latest = state.adaptive.outcomes.at(-1);
-  if (
-    !latest ||
-    latest.calendarWeek !== calendarWeek ||
-    latest.workoutTarget <= 0 ||
-    latest.feel !== undefined ||
-    latest.reportedGoalMet ||
-    latest.workoutCount >= latest.workoutTarget
-  ) {
-    return state;
-  }
-
-  return {
-    ...state,
-    adaptive: {
-      ...state.adaptive,
-      outcomes: [...state.adaptive.outcomes.slice(0, -1), { ...latest, reportedGoalMet: true }],
-    },
-  };
+  return changeReviewedWeek(state, startedAt, calendarWeek, (week) =>
+    week.goal === 'workouts' && !week.reportedGoalMet && week.done < week.target
+      ? { ...week, reportedGoalMet: true }
+      : null
+  );
 }

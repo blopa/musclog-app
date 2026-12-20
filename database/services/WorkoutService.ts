@@ -7,7 +7,7 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
-import WorkoutTemplate, { type WorkoutStartOptions } from '@/database/models/WorkoutTemplate';
+import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
@@ -24,11 +24,11 @@ import {
   setActiveWorkoutLogId,
 } from '@/utils/activeWorkoutStorage';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
-import { QuickComebackUnavailableError } from '@/utils/comeback/quickComeback';
 import { handleError } from '@/utils/handleError';
 import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
 import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
+import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
@@ -149,7 +149,7 @@ export class WorkoutService {
   static async startWorkoutFromTemplate(
     templateId: string,
     planId?: string,
-    options?: WorkoutStartOptions
+    short?: ShortSession
   ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
@@ -161,9 +161,7 @@ export class WorkoutService {
 
         await assertNoActiveWorkout();
 
-        const workoutLog = options
-          ? await template.startWorkout(planId, options)
-          : await template.startWorkout(planId);
+        const workoutLog = await template.startWorkout(planId, short);
 
         try {
           await WorkoutProgressionService.applyStartProgression(workoutLog.id);
@@ -178,7 +176,7 @@ export class WorkoutService {
     } catch (error) {
       if (
         error instanceof ActiveWorkoutExistsError ||
-        error instanceof QuickComebackUnavailableError
+        error instanceof ShortSessionUnavailableError
       ) {
         throw error;
       }

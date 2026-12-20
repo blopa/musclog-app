@@ -6,6 +6,7 @@ import { ComebackProgressService } from '@/database/services/ComebackProgressSer
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayKeyPlusCalendarDays } from '@/utils/calendarDate';
 import { type ComebackState, parseComebackState } from '@/utils/comeback/comebackState';
+import { latestComebackReview } from '@/utils/comeback/comebackProgram';
 import { startedState } from '@/utils/comeback/comebackTransitions';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
@@ -177,51 +178,57 @@ describe('the training half of a review is a decision', () => {
       return () => state as ComebackState;
     }
 
-    it('offers the closed-week check-in instead of the legacy prompt', async () => {
+    async function reconciledWeeksAgo(weeks: number) {
+      const current = startComebackWeeksAgo(weeks);
+      await ComebackProgressService.reconcile(Date.now(), true);
+      return current;
+    }
+
+    it('asks for the closed week once its attendance is reconciled', async () => {
       await finishedWorkout(weeklyReviewPeriod().start + 60 * 60 * 1000);
-      startComebackWeeksAgo(2);
-      const { training, comebackReview } = await WeeklyReviewService.overview();
-      expect(comebackReview).toMatchObject({ calendarWeek: 2, workoutTarget: 2 });
-      expect(training.comebackCheckin).toBeNull();
+      const current = await reconciledWeeksAgo(2);
+      const { training, isLatestPeriod } = await WeeklyReviewService.overview();
+      expect(latestComebackReview(current())).toMatchObject({ week: { calendarWeek: 2 } });
+      expect(isLatestPeriod).toBe(true);
       expect(training.targets).toEqual([]);
     });
 
-    it('offers the check-in to someone who started a comeback and has never trained', async () => {
-      startComebackWeeksAgo(2);
-      const { training, comebackReview } = await WeeklyReviewService.overview();
+    it('asks a comeback that has no workouts in the closed week too', async () => {
+      const current = await reconciledWeeksAgo(2);
+      const { training } = await WeeklyReviewService.overview();
       expect(training.canDecide).toBe(false);
-      expect(comebackReview).toMatchObject({ calendarWeek: 2, workoutCount: 0 });
+      expect(latestComebackReview(current())).toMatchObject({ week: { done: 0 } });
     });
 
-    it('keeps the check-in when the reminder opens the latest week by its day', async () => {
-      startComebackWeeksAgo(2);
-      const { comebackReview } = await WeeklyReviewService.overview(undefined, new Date());
-      expect(comebackReview).toMatchObject({ calendarWeek: 2 });
+    it('is the latest period when the reminder opens the week by its day', async () => {
+      await reconciledWeeksAgo(2);
+      expect((await WeeklyReviewService.overview(undefined, new Date())).isLatestPeriod).toBe(true);
     });
 
-    it('hides the check-in for an earlier week', async () => {
-      startComebackWeeksAgo(2);
+    it('is not the latest period for an earlier week', async () => {
+      await reconciledWeeksAgo(2);
       const earlier = new Date(localDayKeyPlusCalendarDays(Date.now(), -14));
-      expect((await WeeklyReviewService.overview(undefined, earlier)).comebackReview).toBeNull();
+      expect((await WeeklyReviewService.overview(undefined, earlier)).isLatestPeriod).toBe(false);
     });
 
-    it('offers nothing before the first week closes', async () => {
-      startComebackWeeksAgo(0);
-      expect((await WeeklyReviewService.overview()).comebackReview).toBeNull();
+    it('asks nothing before the first week closes', async () => {
+      const current = await reconciledWeeksAgo(0);
+      expect(latestComebackReview(current())).toBeNull();
     });
 
     it('refreshes closed-week attendance from backfilled workouts and saves the effort rating', async () => {
-      const current = startComebackWeeksAgo(1);
-      const first = await WeeklyReviewService.overview();
-      expect(first.comebackReview?.workoutCount).toBe(0);
+      const current = await reconciledWeeksAgo(1);
+      expect(latestComebackReview(current())).toMatchObject({ week: { done: 0 } });
       const start = current().startedAt!;
       await finishedWorkout(localDayKeyPlusCalendarDays(start, 1));
       await finishedWorkout(localDayKeyPlusCalendarDays(start, 3));
-      const refreshed = await WeeklyReviewService.overview();
-      expect(refreshed.comebackReview).toMatchObject({ calendarWeek: 1, workoutCount: 2 });
+      await ComebackProgressService.reconcile(Date.now(), true);
+      expect(latestComebackReview(current())).toMatchObject({
+        week: { calendarWeek: 1, done: 2 },
+      });
       const answered = await ComebackProgressService.answerReview(start, 1, 'hard');
-      expect(answered.adaptive?.outcomes[0]).toMatchObject({ workoutCount: 2, feel: 'hard' });
-      expect((await WeeklyReviewService.overview()).comebackReview).toBeNull();
+      expect(answered.adaptive.outcomes[0]).toMatchObject({ done: 2, feel: 'hard' });
+      expect(latestComebackReview(current())).toBeNull();
     });
 
     it('closes the training half with a plain progress decision', async () => {

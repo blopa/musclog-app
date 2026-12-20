@@ -92,29 +92,13 @@ export function planWeekOverride(input: {
   };
 }
 
-export type StartOverride = { kind: WeekOverrideKind } | { kind: 'comeback'; ramp: WorkoutRamp };
-
-export function resolveStartOverride({
-  comeback,
-  week,
-}: {
-  comeback: WorkoutRamp | null;
-  week: WeekOverrideKind | null;
-}): StartOverride | null {
-  if (comeback) {
-    return { kind: 'comeback', ramp: comeback };
-  }
-
-  return week ? { kind: week } : null;
-}
-
 export type ComebackPerformance = {
   allPrescribedSetsPerformed: boolean;
   hold: boolean;
   recovery: boolean;
   deloadForRecovery: boolean;
   bodyweightRepCeiling?: number;
-  toleratedSets?: number | null;
+  toleratedSets: number | null;
 };
 
 function causeAgainst(reference: HistorySet | undefined, weightKg: number, reps: number) {
@@ -132,20 +116,21 @@ function causeAgainst(reference: HistorySet | undefined, weightKg: number, reps:
   return weightKg > reference.weightKg || reps > reference.reps ? 'progression' : 'repeat';
 }
 
-type ComebackOverrideInput = {
+export function planComebackOverride({
+  ramp,
+  planned,
+  base,
+  earlier,
+  step,
+  performance,
+}: {
   ramp: WorkoutRamp;
   planned: readonly WeekOverrideSet[];
   base: readonly HistorySet[];
   earlier: readonly HistorySet[];
   step: RuleLoadStep;
-  performance?: ComebackPerformance;
-};
-
-function planAdaptiveComebackOverride(
-  input: ComebackOverrideInput,
-  performance: ComebackPerformance
-): WeekOverridePlan {
-  const { ramp, planned, base, earlier, step } = input;
+  performance: ComebackPerformance;
+}): WeekOverridePlan {
   const targetRir = performance.recovery
     ? Math.max(progressionRules.comeback.recoveryTargetRir, ramp.targetRir)
     : ramp.targetRir;
@@ -167,8 +152,7 @@ function planAdaptiveComebackOverride(
     keep = Math.min(keep, lighterSetCount(keep));
   }
 
-  const tolerated =
-    performance.toleratedSets === undefined ? earlier.length : performance.toleratedSets;
+  const tolerated = performance.toleratedSets;
   if (earlier.length && hardEffort) {
     keep = Math.min(keep, Math.max(1, (tolerated ?? keep) - 1));
   } else if (earlier.length && tolerated !== null) {
@@ -267,68 +251,6 @@ function planAdaptiveComebackOverride(
         : null,
     };
   });
-
-  return {
-    changes,
-    dropSetIds: planned.slice(keep).map((set) => set.id),
-    workingSetCount: keep,
-  };
-}
-
-export function planComebackOverride(input: {
-  ramp: WorkoutRamp;
-  planned: readonly WeekOverrideSet[];
-  base: readonly HistorySet[];
-  earlier: readonly HistorySet[];
-  step: RuleLoadStep;
-  performance?: ComebackPerformance;
-}): WeekOverridePlan {
-  if (input.performance) {
-    return planAdaptiveComebackOverride(input, input.performance);
-  }
-
-  const { ramp, planned, base, earlier, step } = input;
-  const keep =
-    ramp.maxWorkingSets === null ? planned.length : Math.min(ramp.maxWorkingSets, planned.length);
-  const changes: WeekOverrideSetChange[] = [];
-  for (const [index, set] of planned.slice(0, keep).entries()) {
-    const before = counterpartAt(base, index);
-    let weightKg = set.weight;
-    if (before && before.weightKg > 0) {
-      const eased = loadBelow(before.weightKg, before.weightKg * ramp.loadFactor, step);
-      const floor = counterpartAt(earlier, index)?.weightKg ?? 0;
-      weightKg = Math.max(eased, floor);
-    }
-
-    const moved = !sameLoad(weightKg, set.weight);
-    changes.push({
-      setId: set.id,
-      weightKg,
-      reps: set.reps,
-      repsInReserve: ramp.targetRir,
-      adjustment: moved
-        ? {
-            cause: 'deload',
-            field: 'weight',
-            from: set.weight,
-            to: weightKg,
-            plan: { weightKg: set.weight, reps: set.reps },
-            last: {
-              weightKg: before?.weightKg ?? set.weight,
-              reps: before?.reps ?? set.reps,
-              averageRepsInReserve: before?.repsInReserve ?? 0,
-            },
-            now: { weightKg, reps: set.reps },
-            source: 'comeback',
-            comeback: {
-              week: ramp.week,
-              percent: Math.round(ramp.loadFactor * 100),
-              targetRir: ramp.targetRir,
-            },
-          }
-        : null,
-    });
-  }
 
   return {
     changes,

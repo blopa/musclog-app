@@ -111,9 +111,11 @@
     "setupSeconds": 30,
     "setExecutionSeconds": 40,
     "compoundRestSeconds": 90,
-    "isolationRestSeconds": 60
+    "isolationRestSeconds": 60,
+    "timeBudgetMinutes": [10, 20, 30]
   },
   "comebackMilestones": {
+    "weekShares": [0, 0.5, 1],
     "activityTargets": [1, 5, 10, 20]
   },
   "assumedProfile": {

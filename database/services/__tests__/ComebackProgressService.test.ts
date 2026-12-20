@@ -11,6 +11,7 @@ jest.mock('@nozbe/watermelondb', () => ({
     eq: jest.fn((value: unknown) => value),
     gte: jest.fn((value: unknown) => ({ gte: value })),
     between: jest.fn((from: number, to: number) => ({ from, to })),
+    lt: jest.fn((value: unknown) => ({ lt: value })),
     sortBy: jest.fn((field: string, direction: string) => ({ field, direction })),
     asc: 'asc',
   },
@@ -151,10 +152,9 @@ describe('ComebackProgressService.reconcile', () => {
         durationWeeks: 4,
         outcomes: [1, 2, 3, 4].map((calendarWeek) => ({
           calendarWeek,
-          workoutCount: 2,
-          workoutTarget: 2,
-          foodDays: 0,
-          foodTarget: 0,
+          goal: 'workouts' as const,
+          done: 2,
+          target: 2,
         })),
       },
     });

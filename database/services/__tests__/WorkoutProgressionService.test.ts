@@ -712,9 +712,8 @@ describe('WorkoutProgressionService', () => {
         startedAt,
         baseBefore: startedAt,
         endedAt: null,
-        weekShift: 0,
+        adaptive: { durationWeeks: 4, outcomes: [] },
         answers: { breakLength: '1to3m' as const },
-        checkpoints: [],
         minimumDays: [],
         offerDismissal: null,
         ...patch,
@@ -834,8 +833,7 @@ describe('WorkoutProgressionService', () => {
           });
           expect(JSON.parse(set.prescriptionJson)).toMatchObject({ workingSetCount: 2 });
         }
-        // Initialize legacy comeback state, then apply the workout prescription.
-        expect(mockDatabase.batch).toHaveBeenCalledTimes(2);
+        expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
       });
 
       it('reads the baseline strictly before baseBefore, in the query', async () => {
@@ -913,10 +911,9 @@ describe('WorkoutProgressionService', () => {
                 durationWeeks: 4,
                 outcomes: [1, 2].map((calendarWeek) => ({
                   calendarWeek,
-                  workoutCount: 2,
-                  workoutTarget: 2,
-                  foodDays: 0,
-                  foodTarget: 0,
+                  goal: 'workouts' as const,
+                  done: 2,
+                  target: 2,
                 })),
               },
             })
@@ -977,10 +974,9 @@ describe('WorkoutProgressionService', () => {
               outcomes: [
                 {
                   calendarWeek: 1,
-                  workoutCount: 0,
-                  workoutTarget: 2,
-                  foodDays: 0,
-                  foodTarget: 0,
+                  goal: 'workouts' as const,
+                  done: 0,
+                  target: 2,
                   attendanceCredited: true,
                 },
               ],
@@ -1036,7 +1032,20 @@ describe('WorkoutProgressionService', () => {
       });
 
       it('stops easing once the ramp is over, and carries on from the eased loads', async () => {
-        useComeback(comebackState({ startedAt: startedAt - 5 * 7 * DAY }));
+        useComeback(
+          comebackState({
+            startedAt: startedAt - 5 * 7 * DAY,
+            adaptive: {
+              durationWeeks: 4,
+              outcomes: [1, 2, 3, 4].map((calendarWeek) => ({
+                calendarWeek,
+                goal: 'workouts' as const,
+                done: 2,
+                target: 2,
+              })),
+            },
+          })
+        );
         const sets = four();
         installComebackHistory({
           sets,

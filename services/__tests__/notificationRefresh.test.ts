@@ -118,10 +118,9 @@ describe('refreshAllNotifications', () => {
         durationWeeks: 4,
         outcomes: [1, 2, 3, 4].map((calendarWeek) => ({
           calendarWeek,
-          workoutCount: 2,
-          workoutTarget: 2,
-          foodDays: 0,
-          foodTarget: 0,
+          goal: 'workouts',
+          done: 2,
+          target: 2,
         })),
       },
     });

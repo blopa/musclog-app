@@ -83,7 +83,7 @@ export const schema = appSchema({
         { name: 'cycle_type', type: 'string' },
         { name: 'icon', type: 'string', isOptional: true },
         { name: 'difficulty', type: 'string', isOptional: true },
-        { name: 'archived_at', type: 'number', isOptional: true, isIndexed: true },
+        { name: 'is_archived', type: 'boolean', isOptional: true },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },

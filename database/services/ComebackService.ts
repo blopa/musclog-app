@@ -3,19 +3,13 @@ import type { ComebackNutritionResult } from '@/database/services/ComebackNutrit
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { comebackPhase } from '@/utils/comeback/comebackProgram';
-import type {
-  ComebackAnswers,
-  ComebackCheckpointWeek,
-  ComebackFeel,
-  ComebackState,
-  ComebackTrack,
-} from '@/utils/comeback/comebackState';
+import type { ComebackAnswers, ComebackState, ComebackTrack } from '@/utils/comeback/comebackState';
 import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
 import {
   answersUpdatedState,
-  checkpointAnsweredState,
   deficitDecidedState,
   dismissedState,
   endedState,
@@ -23,6 +17,7 @@ import {
   minimumDayUndoneState,
   restartedState,
 } from '@/utils/comeback/comebackTransitions';
+import { inBackground } from '@/utils/inBackground';
 
 export class ComebackService {
   static async hasWorkouts(): Promise<boolean> {
@@ -54,9 +49,7 @@ export class ComebackService {
     const result = await SettingsService.updateComebackState((state) =>
       comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
     );
-    await import('@/services/notificationRefresh')
-      .then(({ refreshAllNotifications }) => refreshAllNotifications())
-      .catch(() => undefined);
+    inBackground(refreshAllNotifications(), 'ComebackService.pause');
     return result;
   }
 
@@ -64,9 +57,7 @@ export class ComebackService {
     const result = await SettingsService.updateComebackState((state) =>
       resumeComeback(state, Date.now())
     );
-    await import('@/services/notificationRefresh')
-      .then(({ refreshAllNotifications }) => refreshAllNotifications())
-      .catch(() => undefined);
+    inBackground(refreshAllNotifications(), 'ComebackService.resume');
     return result;
   }
 
@@ -86,15 +77,6 @@ export class ComebackService {
 
   static end(): Promise<ComebackState> {
     return SettingsService.updateComebackState((current) => endedState(current, Date.now()));
-  }
-
-  static answerCheckpoint(
-    week: ComebackCheckpointWeek,
-    feel: ComebackFeel
-  ): Promise<ComebackState> {
-    return SettingsService.updateComebackState((current) =>
-      checkpointAnsweredState(current, week, feel, Date.now())
-    );
   }
 
   static updateAnswers(patch: {

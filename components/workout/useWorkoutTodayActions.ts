@@ -9,10 +9,13 @@ import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/Wo
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
-import { QuickComebackUnavailableError } from '@/utils/comeback/quickComeback';
-import type { WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import {
+  type ShortSession,
+  shortSession,
+  ShortSessionUnavailableError,
+} from '@/utils/shortSession';
 
 export type WorkoutPreviewTarget = {
   templateId: string;
@@ -114,19 +117,9 @@ export function useWorkoutTodayActions({
   }, [showSnackbar, t]);
 
   const handleStartWorkout = useCallback(
-    async (
-      templateId: string,
-      planId?: string,
-      quickName?: string,
-      timeBudget?: WorkoutTimeBudget
-    ) => {
+    async (templateId: string, planId?: string, short?: ShortSession) => {
       try {
-        const workoutLog = quickName
-          ? await WorkoutService.startWorkoutFromTemplate(templateId, planId, {
-              quickComebackName: quickName,
-              ...(timeBudget ? { timeBudget } : {}),
-            })
-          : await WorkoutService.startWorkoutFromTemplate(templateId, planId);
+        const workoutLog = await WorkoutService.startWorkoutFromTemplate(templateId, planId, short);
         router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
         triggerConfetti(ConfettiActivity.FIRST_WORKOUT_CREATED);
       } catch (err) {
@@ -135,7 +128,7 @@ export function useWorkoutTodayActions({
           return;
         }
 
-        if (err instanceof QuickComebackUnavailableError) {
+        if (err instanceof ShortSessionUnavailableError) {
           showSnackbar('error', t('comeback.quick.unavailable'));
           return;
         }
@@ -185,27 +178,19 @@ export function useWorkoutTodayActions({
     await handleStartWorkout(templateId, planId);
   }, [handleStartWorkout, previewTarget, setPreviewTarget]);
 
-  const handleStartQuickComebackFromPreview = useCallback(async () => {
-    if (!previewTarget || !previewTemplate) {
-      return;
-    }
-
-    const { planId, templateId } = previewTarget;
-    const name = t('comeback.quick.sessionName', { name: previewTemplate.name });
-    setPreviewTarget(null);
-    await handleStartWorkout(templateId, planId, name);
-  }, [handleStartWorkout, previewTarget, previewTemplate, setPreviewTarget, t]);
-
-  const handleStartTimeBudgetFromPreview = useCallback(
-    async (minutes: WorkoutTimeBudget) => {
+  const handleStartShortSessionFromPreview = useCallback(
+    async (minutes?: number) => {
       if (!previewTarget || !previewTemplate) {
         return;
       }
 
       const { planId, templateId } = previewTarget;
-      const name = t('comeback.budget.sessionName', { name: previewTemplate.name, minutes });
+      const name =
+        minutes === undefined
+          ? t('comeback.quick.sessionName', { name: previewTemplate.name })
+          : t('comeback.budget.sessionName', { name: previewTemplate.name, minutes });
       setPreviewTarget(null);
-      await handleStartWorkout(templateId, planId, name, minutes);
+      await handleStartWorkout(templateId, planId, shortSession(name, minutes));
     },
     [handleStartWorkout, previewTarget, previewTemplate, setPreviewTarget, t]
   );
@@ -245,8 +230,7 @@ export function useWorkoutTodayActions({
     handleStartWorkout,
     handleStartFreeTraining,
     handleStartWorkoutFromPreview,
-    handleStartQuickComebackFromPreview,
-    handleStartTimeBudgetFromPreview,
+    handleStartShortSessionFromPreview,
     todayCardProps,
   };
 }

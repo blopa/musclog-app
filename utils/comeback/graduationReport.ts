@@ -1,7 +1,7 @@
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { completedComebackWeeks, outcomeAdvances } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
-import type { WorkoutSessionVariant } from '@/utils/comeback/timeBudget';
+import type { WorkoutSessionVariant } from '@/utils/shortSession';
 
 export type GraduationWorkout = {
   startedAt: number;
@@ -27,13 +27,7 @@ export function buildGraduationReport(
     includesWorkouts: tracksWorkouts(state.track),
     includesNutrition: tracksNutrition(state.track),
     workouts: completed.length,
-    shortWorkouts: completed.filter(
-      (log) =>
-        log.sessionVariant === 'quick_comeback' ||
-        log.sessionVariant === 'adaptive_10' ||
-        log.sessionVariant === 'adaptive_20' ||
-        log.sessionVariant === 'adaptive_30'
-    ).length,
+    shortWorkouts: completed.filter((log) => log.sessionVariant != null).length,
     trainingMinutes: Math.round(
       completed.reduce(
         (sum, log) => sum + Math.max(0, (log.completedAt ?? log.startedAt) - log.startedAt),
@@ -41,7 +35,7 @@ export function buildGraduationReport(
       ) / 60000
     ),
     foodDays,
-    attendanceWeeks: state.adaptive?.outcomes.filter(outcomeAdvances).length ?? 0,
+    attendanceWeeks: state.adaptive.outcomes.filter(outcomeAdvances).length,
     programWeeks: completedComebackWeeks(state),
   };
 }

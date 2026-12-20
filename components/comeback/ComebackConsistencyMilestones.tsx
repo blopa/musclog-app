@@ -69,39 +69,37 @@ export function ComebackConsistencyMilestones({
               : t('comeback.milestones.foodGoal', { count: target })
           )
         )}
-        {state.adaptive ? (
-          <View className="gap-2 border-t border-border-light pt-3">
-            <Text className="text-base font-semibold tabular-nums text-text-primary">
-              {t('comeback.milestones.attendanceTotal', {
-                total: formatInteger(progress.attendanceWeeks),
-              })}
-            </Text>
-            {progress.weekMilestones.map(({ target, earned }) =>
-              milestoneRow(target, earned, t('comeback.milestones.weekGoal', { count: target }))
-            )}
-            <Text className="text-xs text-text-secondary">
-              {t('comeback.milestones.programProgress', {
-                done: formatInteger(progress.programWeeks),
-                total: formatInteger(progress.duration),
-              })}
-            </Text>
+        <View className="gap-2 border-t border-border-light pt-3">
+          <Text className="text-base font-semibold tabular-nums text-text-primary">
+            {t('comeback.milestones.attendanceTotal', {
+              total: formatInteger(progress.attendanceWeeks),
+            })}
+          </Text>
+          {progress.weekMilestones.map(({ target, earned }) =>
+            milestoneRow(target, earned, t('comeback.milestones.weekGoal', { count: target }))
+          )}
+          <Text className="text-xs text-text-secondary">
+            {t('comeback.milestones.programProgress', {
+              done: formatInteger(progress.programWeeks),
+              total: formatInteger(progress.duration),
+            })}
+          </Text>
+          <View
+            className="h-2 flex-row overflow-hidden rounded-full bg-bg-tint"
+            accessibilityRole="progressbar"
+            accessibilityLabel={t('comeback.milestones.programProgress', {
+              done: formatInteger(progress.programWeeks),
+              total: formatInteger(progress.duration),
+            })}
+            accessibilityValue={{ min: 0, max: progress.duration, now: progress.programWeeks }}
+          >
             <View
-              className="h-2 flex-row overflow-hidden rounded-full bg-bg-tint"
-              accessibilityRole="progressbar"
-              accessibilityLabel={t('comeback.milestones.programProgress', {
-                done: formatInteger(progress.programWeeks),
-                total: formatInteger(progress.duration),
-              })}
-              accessibilityValue={{ min: 0, max: progress.duration, now: progress.programWeeks }}
-            >
-              <View
-                className="rounded-full bg-accent-primary"
-                style={{ flex: progress.programWeeks }}
-              />
-              <View style={{ flex: progress.duration - progress.programWeeks }} />
-            </View>
+              className="rounded-full bg-accent-primary"
+              style={{ flex: progress.programWeeks }}
+            />
+            <View style={{ flex: progress.duration - progress.programWeeks }} />
           </View>
-        ) : null}
+        </View>
       </SkinBox>
     </View>
   );

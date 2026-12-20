@@ -21,7 +21,6 @@ function milestones(total: number, targets: readonly number[]): ConsistencyMiles
     }));
 }
 
-/** Attendance already credited is cumulative, not a streak. */
 export function comebackConsistency(
   state: ComebackState,
   activity: { workouts: number; foodDays: number }
@@ -29,8 +28,7 @@ export function comebackConsistency(
   const workout = tracksWorkouts(state.track);
   const duration = comebackDuration(state);
   const activityCount = workout ? activity.workouts : activity.foodDays;
-  const outcomes = state.adaptive?.outcomes ?? [];
-  const attendanceWeeks = outcomes.filter(outcomeAdvances).length;
+  const attendanceWeeks = state.adaptive.outcomes.filter(outcomeAdvances).length;
   const programWeeks = Math.min(duration, completedComebackWeeks(state));
   return {
     workout,
@@ -39,6 +37,11 @@ export function comebackConsistency(
     attendanceWeeks,
     programWeeks,
     activityMilestones: milestones(activityCount, trainingRules.comebackMilestones.activityTargets),
-    weekMilestones: milestones(attendanceWeeks, [1, Math.ceil(duration / 2), duration]),
+    weekMilestones: milestones(
+      attendanceWeeks,
+      trainingRules.comebackMilestones.weekShares.map((share) =>
+        Math.max(1, Math.ceil(duration * share))
+      )
+    ),
   };
 }

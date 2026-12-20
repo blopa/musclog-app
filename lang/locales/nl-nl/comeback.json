@@ -248,13 +248,6 @@
       "applied": "Je doelen zijn bijgewerkt",
       "changedSince": "Je doelen zijn sinds de setup gewijzigd, dus er is niets overschreven"
     },
-    "reflection": {
-      "title": "Hoe voelde week {{week}}?",
-      "nextPhase": "Wat is de volgende stap voor je eten?",
-      "keepLosing": "Langzaam vet blijven verliezen",
-      "maintain": "Onderhouden",
-      "performance": "Focus op prestaties"
-    },
     "tips": {
       "snapMeal": {
         "title": "Maak een foto van je maaltijd",

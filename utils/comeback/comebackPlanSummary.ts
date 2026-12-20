@@ -32,10 +32,6 @@ export function planWeeks(
   return rows;
 }
 
-export function showsLongBreakNote(answers: ComebackAnswers): boolean {
-  return answers.breakLength === '3to6m' || answers.breakLength === 'over6m';
-}
-
 export function hasIfThenCue(answers: ComebackAnswers): boolean {
   return (answers.weekDays?.length ?? 0) > 0;
 }

@@ -40,8 +40,8 @@ it('preserves completed weeks and excludes paused calendar days from attendance'
     [day(1), day(4), day(8), day(11), day(17)],
     []
   );
-  expect(comebackWeek(result, day(21))).toBe(3);
-  expect(result.adaptive?.outcomes[1].workoutCount).toBe(2);
+  expect(comebackWeek(result)).toBe(3);
+  expect(result.adaptive.outcomes[1].done).toBe(2);
   expect(parseComebackState(serializeComebackState(result))).toEqual(result);
 });
 
@@ -55,7 +55,7 @@ it('counts activity before a midday pause and after midday resume, but not durin
     [morning, day(6) + 13 * 3600000, day(8) + 11 * 3600000, day(8) + 14 * 3600000],
     []
   );
-  expect(result.adaptive?.outcomes[0].workoutCount).toBe(2);
+  expect(result.adaptive.outcomes[0].done).toBe(2);
 });
 
 it('limits hard feedback to seven calendar days after the answer', () => {

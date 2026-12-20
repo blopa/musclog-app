@@ -248,13 +248,6 @@
       "applied": "Your targets are updated",
       "changedSince": "Your targets changed since setup, so nothing was overwritten"
     },
-    "reflection": {
-      "title": "How did week {{week}} feel?",
-      "nextPhase": "What comes next for your food?",
-      "keepLosing": "Keep losing fat slowly",
-      "maintain": "Maintain",
-      "performance": "Focus on performance"
-    },
     "tips": {
       "snapMeal": {
         "title": "Snap your meal",

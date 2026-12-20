@@ -28,8 +28,8 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
-import { WORKOUT_TIME_BUDGETS, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { WORKOUT_TIME_BUDGETS } from '@/utils/shortSession';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -63,7 +63,7 @@ export type WorkoutHistoryModalProps = {
   shouldShowTimer?: boolean;
   onStartWorkout?: () => void;
   onStartQuickComeback?: () => void;
-  onStartTimeBudget?: (minutes: WorkoutTimeBudget) => void;
+  onStartTimeBudget?: (minutes: number) => void;
 };
 
 export function WorkoutSessionHistoryModal({

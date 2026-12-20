@@ -74,7 +74,7 @@ describe('migrations ↔ schema parity', () => {
         .filter(({ toVersion }) => toVersion === 47 || toVersion === 48)
         .map(({ toVersion, table, column }) => [toVersion, table, column.name])
     ).toEqual([
-      [47, 'workout_plans', 'archived_at'],
+      [47, 'workout_plans', 'is_archived'],
       [48, 'workout_logs', 'session_variant'],
     ]);
   });

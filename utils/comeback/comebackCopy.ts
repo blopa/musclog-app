@@ -1,3 +1,4 @@
+import type { ComebackPhase } from '@/utils/comeback/comebackProgram';
 import type { SetupStepKey } from '@/utils/comeback/comebackSetupSteps';
 import type {
   BreakLength,
@@ -13,6 +14,20 @@ import type { CopingBarrier } from '@/utils/comeback/comebackSupport';
 import type { TrainingLocation } from '@/utils/onboardingTraining';
 
 export type ComebackKey = `comeback.${string}`;
+
+export const COMEBACK_STAGE_NOTICES: Partial<
+  Record<ComebackPhase, { titleKey: ComebackKey; bodyKey: ComebackKey }>
+> = {
+  paused: { titleKey: 'comeback.support.paused', bodyKey: 'comeback.support.pausedBody' },
+  graduated: {
+    titleKey: 'comeback.screen.graduatedTitle',
+    bodyKey: 'comeback.screen.graduatedBody',
+  },
+  maintenance: {
+    titleKey: 'comeback.support.maintenanceTitle',
+    bodyKey: 'comeback.support.maintenanceBody',
+  },
+};
 
 export const TRACK_LABEL_KEYS: Record<ComebackTrack, ComebackKey> = {
   workout: 'comeback.setup.track.workout',

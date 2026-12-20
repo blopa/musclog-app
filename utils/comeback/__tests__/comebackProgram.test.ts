@@ -1,17 +1,18 @@
+import { closedComebackWeeks } from '@/utils/comeback/adaptiveComeback';
 import {
-  calendarComebackWeek,
-  checkpointsDue,
   COMEBACK_MAX_LOAD_FACTOR,
   comebackPhase,
   comebackWeek,
   currentWorkoutRamp,
-  weekShiftAfterCheckpoint,
+  isLongBreak,
+  latestComebackReview,
+  outcomeMeetsTarget,
   workoutRamp,
 } from '@/utils/comeback/comebackProgram';
 import {
-  DEFAULT_COMEBACK_STATE,
-  MAX_WEEK_SHIFT,
   type ComebackState,
+  type ComebackWeekOutcome,
+  DEFAULT_COMEBACK_STATE,
 } from '@/utils/comeback/comebackState';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
@@ -23,29 +24,57 @@ const active = (patch: Partial<ComebackState> = {}): ComebackState => ({
   ...patch,
 });
 
-describe('comebackWeek', () => {
-  it('counts day 1 as week 1 and rolls over every seven calendar days', () => {
-    expect(calendarComebackWeek(day(0), day(0))).toBe(1);
-    expect(calendarComebackWeek(day(0), day(6))).toBe(1);
-    expect(calendarComebackWeek(day(0), day(7))).toBe(2);
-    expect(calendarComebackWeek(day(0), day(27))).toBe(4);
-    expect(calendarComebackWeek(day(0), day(28))).toBe(5);
-  });
+const week = (
+  calendarWeek: number,
+  patch: Partial<ComebackWeekOutcome> = {}
+): ComebackWeekOutcome => ({
+  calendarWeek,
+  goal: 'workouts',
+  done: 2,
+  target: 2,
+  attendanceCredited: true,
+  ...patch,
+});
 
-  it('is null before a comeback has started', () => {
-    expect(comebackWeek(DEFAULT_COMEBACK_STATE, day(3))).toBeNull();
-  });
+const advancing = (count: number) => Array.from({ length: count }, (_, index) => week(index + 1));
 
-  it('holds back by the weeks the person found too hard, never below week 1', () => {
-    expect(comebackWeek(active({ weekShift: 1 }), day(14))).toBe(2);
-    expect(comebackWeek(active({ weekShift: 3 }), day(7))).toBe(1);
+const withOutcomes = (outcomes: ComebackWeekOutcome[], durationWeeks = 4) =>
+  active({ adaptive: { durationWeeks, outcomes } });
+
+describe('closed weeks', () => {
+  it('counts a week closed every seven calendar days from day 1', () => {
+    const state = active();
+    expect(closedComebackWeeks(state, day(0))).toBe(0);
+    expect(closedComebackWeeks(state, day(6))).toBe(0);
+    expect(closedComebackWeeks(state, day(7))).toBe(1);
+    expect(closedComebackWeeks(state, day(27))).toBe(3);
+    expect(closedComebackWeeks(state, day(28))).toBe(4);
   });
 
   it('is not thrown off by a clock change inside the window', () => {
     const start = new Date(2026, 9, 20).getTime();
     const later = new Date(2026, 9, 27).getTime();
 
-    expect(calendarComebackWeek(start, later)).toBe(2);
+    expect(closedComebackWeeks(active({ startedAt: start }), later)).toBe(1);
+  });
+});
+
+describe('comebackWeek', () => {
+  it('is null before a comeback has started', () => {
+    expect(comebackWeek(DEFAULT_COMEBACK_STATE)).toBeNull();
+  });
+
+  it('is the week after the last one that advanced', () => {
+    expect(comebackWeek(withOutcomes([]))).toBe(1);
+    expect(comebackWeek(withOutcomes(advancing(2)))).toBe(3);
+  });
+
+  it('does not advance on a week that did not meet its goal', () => {
+    expect(comebackWeek(withOutcomes([week(1, { done: 0, attendanceCredited: false })]))).toBe(1);
+  });
+
+  it('never reports a week past the ramp', () => {
+    expect(comebackWeek(withOutcomes(advancing(9)))).toBe(5);
   });
 });
 
@@ -55,25 +84,59 @@ describe('comebackPhase', () => {
     expect(comebackPhase(active({ startedAt: null }), day(3))).toBe('none');
   });
 
-  it('is ramp through week 4 and graduated after', () => {
-    expect(comebackPhase(active(), day(0))).toBe('ramp');
-    expect(comebackPhase(active(), day(27))).toBe('ramp');
-    expect(comebackPhase(active(), day(28))).toBe('graduated');
+  it('is ramp until the weeks of the ramp have advanced, then graduated', () => {
+    expect(comebackPhase(withOutcomes(advancing(3)), day(21))).toBe('ramp');
+    expect(comebackPhase(withOutcomes(advancing(4)), day(28))).toBe('graduated');
   });
 
-  it('never reports "week 14 of 4" for a restored old active state', () => {
-    expect(comebackPhase(active({ startedAt: day(-90) }), day(0))).toBe('graduated');
-    expect(currentWorkoutRamp(active({ startedAt: day(-90) }), day(0))).toBeNull();
+  it('does not graduate just because time passed', () => {
+    expect(comebackPhase(active({ startedAt: day(-90) }), day(0))).toBe('ramp');
+    expect(currentWorkoutRamp(active({ startedAt: day(-90) }), day(0))?.week).toBe(1);
   });
 
-  it('extends the ramp by held weeks', () => {
-    expect(comebackPhase(active({ weekShift: 1 }), day(28))).toBe('ramp');
-    expect(comebackPhase(active({ weekShift: 1 }), day(35))).toBe('graduated');
+  it('does not graduate on a held week', () => {
+    const held = withOutcomes([...advancing(3), week(4, { done: 0, attendanceCredited: false })]);
+    expect(comebackPhase(held, day(28))).toBe('ramp');
   });
 
   it('is ended once the person ends it, whatever the date', () => {
     expect(comebackPhase(active({ status: 'ended' }), day(3))).toBe('ended');
     expect(comebackPhase(active({ endedAt: day(2) }), day(3))).toBe('ended');
+  });
+
+  it('is maintenance while the maintenance period runs after an ended comeback', () => {
+    const ended = active({
+      status: 'ended',
+      endedAt: day(2),
+      support: { pauses: [], maintenanceAt: day(2) },
+    });
+    expect(comebackPhase(ended, day(3))).toBe('maintenance');
+  });
+});
+
+describe('outcome helpers', () => {
+  it('meets a target by count or by the person reporting the goal met', () => {
+    expect(outcomeMeetsTarget(week(1, { done: 2, target: 2 }))).toBe(true);
+    expect(outcomeMeetsTarget(week(1, { done: 1, target: 2 }))).toBe(false);
+    expect(outcomeMeetsTarget(week(1, { done: 0, target: 2, reportedGoalMet: true }))).toBe(true);
+  });
+
+  it('finds the latest week still waiting for a review', () => {
+    expect(latestComebackReview(withOutcomes(advancing(1)))).toEqual({
+      startedAt: day(0),
+      week: week(1),
+    });
+    expect(
+      latestComebackReview(withOutcomes([week(1, { feel: 'right', reviewedAt: day(7) })]))
+    ).toBeNull();
+    expect(latestComebackReview(DEFAULT_COMEBACK_STATE)).toBeNull();
+  });
+
+  it('marks only the long breaks', () => {
+    expect(isLongBreak({ breakLength: '1to3m' })).toBe(false);
+    expect(isLongBreak({ breakLength: '3to6m' })).toBe(true);
+    expect(isLongBreak({ breakLength: 'over6m' })).toBe(true);
+    expect(isLongBreak({})).toBe(false);
   });
 });
 
@@ -140,58 +203,12 @@ describe('personalized workout ramp', () => {
 });
 
 describe('currentWorkoutRamp', () => {
-  it('uses the held-back week', () => {
-    expect(currentWorkoutRamp(active({ weekShift: 1 }), day(14))?.week).toBe(2);
+  it('uses the week after the advancing ones', () => {
+    expect(currentWorkoutRamp(withOutcomes(advancing(1)), day(14))?.week).toBe(2);
   });
 
   it('is null when no comeback is running', () => {
     expect(currentWorkoutRamp(DEFAULT_COMEBACK_STATE, day(3))).toBeNull();
     expect(currentWorkoutRamp(active({ status: 'ended' }), day(3))).toBeNull();
-  });
-});
-
-describe('checkpointsDue', () => {
-  it('is empty before the first checkpoint week has fully passed', () => {
-    expect(checkpointsDue(active(), day(13))).toEqual([]);
-  });
-
-  it('becomes due once two full weeks have passed, and stays until answered', () => {
-    expect(checkpointsDue(active(), day(14))).toEqual([2]);
-    expect(checkpointsDue(active(), day(30))).toEqual([2, 4]);
-  });
-
-  it('drops answered checkpoints', () => {
-    const answered = active({ checkpoints: [{ week: 2, at: day(14), feel: 'right' }] });
-
-    expect(checkpointsDue(answered, day(30))).toEqual([4]);
-  });
-
-  it('still asks if a checkpoint was opened but not answered', () => {
-    expect(checkpointsDue(active({ checkpoints: [{ week: 2, at: day(14) }] }), day(14))).toEqual([
-      2,
-    ]);
-  });
-
-  it('asks nothing when no comeback is active or it ended', () => {
-    expect(checkpointsDue(DEFAULT_COMEBACK_STATE, day(100))).toEqual([]);
-    expect(checkpointsDue(active({ status: 'ended' }), day(100))).toEqual([]);
-    expect(checkpointsDue(active({ endedAt: day(10) }), day(100))).toEqual([]);
-  });
-
-  it('keeps asking the later reflections after graduation', () => {
-    expect(checkpointsDue(active(), day(60))).toEqual([2, 4, 8]);
-  });
-});
-
-describe('weekShiftAfterCheckpoint', () => {
-  it('holds a week only for "too hard" in the ramp', () => {
-    expect(weekShiftAfterCheckpoint(0, 'hard', 2)).toBe(1);
-    expect(weekShiftAfterCheckpoint(0, 'right', 2)).toBe(0);
-    expect(weekShiftAfterCheckpoint(0, 'easy', 4)).toBe(0);
-  });
-
-  it('does not hold after graduation, and is capped', () => {
-    expect(weekShiftAfterCheckpoint(0, 'hard', 8)).toBe(0);
-    expect(weekShiftAfterCheckpoint(MAX_WEEK_SHIFT, 'hard', 2)).toBe(MAX_WEEK_SHIFT);
   });
 });

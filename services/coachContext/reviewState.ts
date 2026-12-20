@@ -1,4 +1,5 @@
-import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { SETTINGS } from '@/constants/settingDefinitions';
+import { SettingsService } from '@/database/services/SettingsService';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { readTrainingWeek } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
@@ -14,16 +15,16 @@ import {
 } from '@/utils/comeback/comebackProgram';
 
 async function readComeback(now: Date): Promise<ReviewComeback | null> {
-  const state = await ComebackProgressService.reconcile(now.getTime());
+  const state = await SettingsService.get(SETTINGS.comebackState);
   const today = localDayStartMs(now);
   const phase = comebackPhase(state, today);
-  if (phase === 'none' || phase === 'ended') {
+  if (phase === 'none' || phase === 'maintenance' || phase === 'ended') {
     return null;
   }
 
   return {
     phase,
-    week: comebackWeek(state, today),
+    week: comebackWeek(state),
     rampWeeks: comebackDuration(state),
     ramp: currentWorkoutRamp(state, today),
   };

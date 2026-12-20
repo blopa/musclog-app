@@ -21,6 +21,10 @@ sources:
   - hooks/useComebackOffer.ts
   - services/ComebackNotificationService.ts
   - services/comebackSetup.ts
+  - database/services/ComebackStateUpgrade.ts
+  - services/comebackRefresh.ts
+  - hooks/boot/useComebackReconciliation.ts
+  - utils/shortSession.ts
 tests:
   - utils/comeback/__tests__/adaptiveComeback.test.ts
   - utils/comeback/__tests__/comebackSupport.test.ts
@@ -28,6 +32,12 @@ tests:
   - utils/comeback/__tests__/graduationReport.test.ts
   - utils/comeback/__tests__/comebackProgram.test.ts
   - utils/comeback/__tests__/comebackState.test.ts
+  - utils/comeback/__tests__/comebackTraining.test.ts
+  - utils/__tests__/shortSession.test.ts
+  - utils/comeback/__tests__/legacyComebackUpgrade.test.ts
+  - database/services/__tests__/ComebackStateUpgrade.test.ts
+  - hooks/__tests__/useComebackReconciliation.test.ts
+  - database/services/__tests__/comebackBaseline.integration.test.ts
   - utils/comeback/__tests__/comebackTransitions.test.ts
   - utils/comeback/__tests__/comebackNotifications.test.ts
   - utils/comeback/__tests__/comebackNutrition.test.ts
@@ -66,13 +76,13 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## Sub-features
 
 - `offer`: Home card asking "Welcome back" with "Restart gently" and "Not now" (`ComebackCard`).
-- `setup`: "Start a comeback plan" sheet (`ComebackSetupModal`) in three modes: start, tailor (three quick questions, "Tailor it (3 quick questions)") and edit ("Edit my answers"). The last step's button is "Start my comeback". A typed weight outside 30–300 kg shows the range under the field and blocks "Next".
+- `setup`: "Start a comeback plan" sheet (`ComebackSetupModal`) in three modes: start, tailor (three quick questions, "Tailor it (3 quick questions)") and edit ("Edit my answers"). Edit mode shows the number of weeks of the running plan, not the recommendation for a new one. The last step's button is "Start my comeback". A typed weight outside 30–300 kg shows the range under the field and blocks "Next".
 - `tips`: a "comeback-tips" card on the comeback screen with suggestions that follow the setup answers (`ComebackTips`).
 - `limits`: the early ramp reduces working sets, including stricter caps for low energy or a long break. The first comeback session starts at the eased pre-break load; later ones build reps first, then load, never above the week's share of the pre-break load. Sets without rated effort are judged on reps.
 - `short-sessions`: a time-budget (10, 20 or 30 minutes) or quick session's loads and reps carry into the next prescription; its smaller set count does not.
 - `track`: both, workouts or nutrition (the tracking focus choices, in that order); tracking depth "Just log meals for now" or "Show protein only".
 - `active`: "Comeback, week {{week}} of {{total}}", "{{done}} of {{target}} workouts this week", and "I did my minimum today" (a 10-minute walk or one proper meal counts).
-- `checkin`: review the latest completed attendance window in Weekly Review. "Too hard" informs subsequent workout recovery without rolling back earned weeks or graduation. Outside workouts can be confirmed without creating workout logs.
+- `checkin`: the latest closed comeback week is reviewed in Weekly Review (`AdaptiveComebackReview`), on the current review period only, whatever the tracking focus. "Too hard" informs subsequent workout recovery without rolling back earned weeks or graduation. Outside workouts can be confirmed without creating workout logs. Acknowledging a week with nothing logged records no feeling.
 - `pause`: a pause preserves progress and excludes activity during the pause. A workout done earlier on the day the pause starts still counts. While paused, the weekly review reminder is not scheduled and the Home streak card shows no streak; resuming counts as showing up, so the card does not call the comeback stalled.
 - `quick`: "Choose a quick workout" opens the saved-workout preview; "Start quick comeback" starts a shorter session without modifying the saved workout.
 - `deficit-offer`: after week 2, a small calorie deficit is offered with accept and decline buttons; it is never applied without a tap, and it is not offered while the comeback is paused.
@@ -95,7 +105,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 2. Setup. The sheet asks how to start ("How do you want to start?" with "Ease into my own plan"), the break length ("Less than a month", "1 to 3 months", "3 to 6 months", "More than 6 months"), then the rest. Tap "Start my comeback". The plan is saved and the card shows week 1 of the recommended duration.
 3. Dismiss. Tap "Not now" on the offer. It stays away until you train or log food again, or for 30 days.
 4. Minimum day. On an active comeback, tap "I did my minimum today". The card reads "Minimum done today" for the rest of the day.
-5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Compare the logged activity with the target, and rate how it felt or acknowledge the week when no activity was logged.
+5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Compare the logged activity with the target, and rate how it felt, or acknowledge the week when nothing was logged (no feeling is recorded then).
 6. Deficit offer. After week 2, if offered, accept or decline the small deficit (`comeback-deficit-accept` / `comeback-deficit-decline`).
 7. Edit. On the comeback screen tap "Edit my answers" to reopen the setup in edit mode.
 8. End. On the comeback screen tap "End comeback", then confirm "End comeback" ("Keep going" cancels). The history stays and workouts return to normal progression.
@@ -106,7 +116,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## Programmatic interaction
 
 - Route: `/app/comeback`. On web the exported page is `dist/app/comeback.html`. Seed demo data first, then set the gap by data or use the fixed clock (`page.clock.setFixedTime`) before navigation.
-- Literal test ids in source: `comeback-card-offer`, `comeback-offer-start`, `comeback-offer-dismiss`, `comeback-card-active`, `comeback-minimum`, `comeback-tailor`, `comeback-card-stalled`, `comeback-summary-line`, `comeback-tips`, `comeback-screen-start`, `comeback-checkpoint-link`, `comeback-edit`, `comeback-deficit-offer`, `comeback-deficit-accept`, `comeback-deficit-decline`. Reflection and feel buttons use template ids (`comeback-reflection-<week>`, `comeback-feel-<week>-<feel>`); those are not literal values.
+- Literal test ids in source: `comeback-card-offer`, `comeback-offer-start`, `comeback-offer-dismiss`, `comeback-card-active`, `comeback-minimum`, `comeback-tailor`, `comeback-card-stalled`, `comeback-summary-line`, `comeback-tips`, `comeback-screen-start`, `comeback-checkpoint-link`, `comeback-edit`, `comeback-deficit-offer`, `comeback-deficit-accept`, `comeback-deficit-decline`. The week check-in card is `adaptive-comeback-review` in Weekly Review.
 - Visible names: "Restart gently", "Not now", "Start my comeback", "I did my minimum today", "Tailor it (3 quick questions)", "Finish comeback", "End comeback", "Keep going".
 - Existing automation: `tests/layoutAudit/flows/` has a comeback flow that drives the offer, stall and graduation under a fixed clock (the layout audit's `comeback-flow` step list, see `docs/DESIGN.md`). No other end-to-end test.
 
@@ -121,7 +131,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 ## Implementation references
 
-- Screen: `app/app/comeback.tsx`. Cards and sheets: `components/comeback/` (`ComebackCard.tsx`, `ComebackSetupModal.tsx`, `ComebackDeficitOffer.tsx`, `ComebackReflection.tsx`, `ComebackTips.tsx`, `ComebackSummaryLine.tsx`).
+- Screen: `app/app/comeback.tsx`. Cards and sheets: `components/comeback/` (`ComebackCard.tsx`, `ComebackSetupModal.tsx`, `ComebackDeficitOffer.tsx`, `ComebackTips.tsx`, `ComebackSummaryLine.tsx`). Week check-in: `components/weeklyReview/AdaptiveComebackReview.tsx`. Short sessions (10, 20 or 30 minutes, quick): `utils/shortSession.ts`.
 - Rules and pure logic: `utils/comeback/` (`comebackProgram.ts` for the ramp, `lapse.ts` for focus-aware lapse detection, `comebackState.ts` for the state shape, `comebackTransitions.ts`, `comebackNotifications.ts`); `tracksWorkouts` / `tracksNutrition` live in `constants/trackingFocus.ts`.
 - Ramp numbers: `data/rules/progression.json` under `comeback` (durations and activity targets, target RIR, load steps, working-set caps, base load factor by break length, recovery, maintenance and graduation days). Short-session timings and milestone targets: `data/rules/training.json` (`shortSession`, `comebackMilestones`).
 - Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; state and offer hooks `hooks/useComebackState.ts`, `hooks/useComebackOffer.ts`.
@@ -134,6 +144,9 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - Intended: the ramp is a product choice (the numbers in `data/rules/progression.json`), not a research result. The copy says loads are a starting point.
 - Intended: the comeback applies even under manual workout autonomy, because the person opted in. Its record shows "Use plan" to restore the plan.
 - Observed: the deficit is never applied on its own; the screen shows it only after week 2.
+- Intended: a comeback running on a released, time-based version is converted once on first launch after the update (`ComebackStateUpgrade.ts`, a boot migration) and keeps the week it had reached.
+- Intended: closed weeks are recorded on launch, on foreground, on a new day (`useComebackReconciliation` -> `services/comebackRefresh.ts`), on Weekly Review focus and on explicit actions. Opening other screens only reads them.
+- Intended: a lighter week just before a break is never taken as the pre-break load.
 - Observed: a long-break note asks the person to check with a doctor first if they have chest pain, fainting or a known heart condition. I did not check the trigger logic beyond the copy.
 - Intended: `useComebackOffer` refreshes its activity gap when the local day changes, so an open Home card does not keep yesterday's day count.
 - Bug: none confirmed.

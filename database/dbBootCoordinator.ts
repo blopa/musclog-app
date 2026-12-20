@@ -13,6 +13,7 @@ import {
 } from '@/database/dbReady';
 import { waitForPreMigrationBackup } from '@/database/preMigrationBackup';
 import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCatalogueService';
+import { ComebackStateUpgrade } from '@/database/services/ComebackStateUpgrade';
 import { ConfettiInteractionsBackfill } from '@/database/services/ConfettiInteractionsBackfill';
 import { CycleDataEncryptionMigration } from '@/database/services/CycleDataEncryptionMigration';
 import { CycleRecordPurge } from '@/database/services/CycleRecordPurge';
@@ -207,6 +208,10 @@ const BOOT_MIGRATIONS: BootMigration[] = [
 
       await FoodPortionService.fixPortionNamesStoredAsI18nKeys();
     },
+  },
+  {
+    tag: 'ComebackStateUpgrade.run',
+    run: () => ComebackStateUpgrade.run(),
   },
   {
     tag: 'ConfettiInteractionsBackfill.run',

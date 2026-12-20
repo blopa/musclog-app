@@ -7,7 +7,6 @@ import { act } from 'react';
 import { Subject } from 'rxjs';
 
 import { database } from '@/database/database-instance';
-import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { serializeComebackState, DEFAULT_COMEBACK_STATE } from '@/utils/comeback/comebackState';
 
@@ -22,12 +21,18 @@ jest.mock('@/database/database-instance', () => ({
   database: { get: jest.fn() },
 }));
 
-jest.mock('@/database/services/ComebackProgressService', () => ({
-  ComebackProgressService: { reconcile: jest.fn(async () => undefined) },
-}));
-
 const mockToday = new Date(2026, 8, 20).getTime();
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockToday }));
+
+const metWeeks = (count: number) => ({
+  durationWeeks: 4,
+  outcomes: Array.from({ length: count }, (_, index) => ({
+    calendarWeek: index + 1,
+    goal: 'workouts' as const,
+    done: 2,
+    target: 2,
+  })),
+});
 
 function mockSettingsTable() {
   const subject = new Subject<unknown[]>();
@@ -77,6 +82,7 @@ describe('useComebackState', () => {
             status: 'active',
             startedAt: new Date(2026, 8, 8).getTime(),
             answers: { breakLength: '1to3m' },
+            adaptive: metWeeks(1),
           })
         ),
       ])
@@ -87,7 +93,7 @@ describe('useComebackState', () => {
     expect(result.current.ramp?.targetRir).toBe(3);
   });
 
-  it('reads a restored old active state as graduated, never as week 14 of 4', () => {
+  it('reads a comeback whose ramp weeks are all met as graduated', () => {
     const { subject } = mockSettingsTable();
     const { result } = renderHook(() => useComebackState());
 
@@ -98,6 +104,7 @@ describe('useComebackState', () => {
             ...DEFAULT_COMEBACK_STATE,
             status: 'active',
             startedAt: new Date(2026, 5, 1).getTime(),
+            adaptive: metWeeks(4),
           })
         ),
       ])
@@ -105,26 +112,6 @@ describe('useComebackState', () => {
 
     expect(result.current.phase).toBe('graduated');
     expect(result.current.ramp).toBeNull();
-  });
-
-  it('asks for a long-graduated comeback to be settled', () => {
-    jest.mocked(ComebackProgressService.reconcile).mockClear();
-    const { subject } = mockSettingsTable();
-    renderHook(() => useComebackState());
-
-    act(() =>
-      subject.next([
-        row(
-          serializeComebackState({
-            ...DEFAULT_COMEBACK_STATE,
-            status: 'active',
-            startedAt: new Date(2026, 5, 1).getTime(),
-          })
-        ),
-      ])
-    );
-
-    expect(ComebackProgressService.reconcile).toHaveBeenCalledWith(mockToday);
   });
 
   it('uses the most recently updated row when duplicates exist', () => {

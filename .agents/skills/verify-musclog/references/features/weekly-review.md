@@ -13,7 +13,6 @@ routes:
 sources:
   - app/app/(tabs)/weekly-review.tsx
   - components/weeklyReview/
-  - components/weeklyReview/ComebackCheckinPrompt.tsx
   - components/weeklyReview/AdaptiveComebackReview.tsx
   - components/WeeklyReviewCard.tsx
   - components/nutrition/foodReviewCardSlot.ts
@@ -42,7 +41,7 @@ tests:
   - components/__tests__/WeeklyReviewCard.dom.test.tsx
   - components/nutrition/__tests__/foodReviewCardSlot.test.ts
   - hooks/__tests__/useWeeklyReviewOverview.test.ts
-testIds: [weekly-review, review-training, review-training-decision, review-training-comeback, review-nutrition, review-large-change, review-below-floor, weekly-review-welcome, weekly-review-entry]
+testIds: [weekly-review, review-training, review-training-decision, adaptive-comeback-review, review-nutrition, review-large-change, review-below-floor, weekly-review-welcome, weekly-review-entry]
 settings: [tracking_focus, notifications_weekly_review, weekly_review_welcome_seen, review_weekday]
 tables: [weekly_reviews]
 related: [tracking-focus, progress-analytics, comeback-mode, nutrition-goals, workout-session, workout-library, food-diary, home, notifications]
@@ -62,7 +61,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - Nutrition recommendations need enough evidence: food logged on at least `minFoodDays` (5) of the seven days and at least `minWeightEntries` (3) weigh-ins, from `data/rules/progression.json` (`weeklyReview`). Below that the targets are shown as "Estimate" and cannot be applied.
 - A training decision is not asked of a person who has never finished a workout; that half counts as done.
 - Tracking focus: `weeklyReviewHalves(focus, status)` in `utils/weeklyReviewEmptyState.ts` decides which halves count across `loadStatus`, `overview().ready`, and the reminder. The screen (`app/app/(tabs)/weekly-review.tsx`) hides the half outside the user's `tracking_focus` (`tracksWorkouts` / `tracksNutrition`). The weekly "had activity" check (`hasWeeklyActivity(activity, focus)`) follows the same focus: workouts count only when the focus tracks workouts, food only when it tracks nutrition, and weigh-ins always; the welcome uses that check too.
-- A due legacy comeback check-in (`ComebackCheckinPrompt`) is shown on its own when a Nutrition focus hides the training half, and to someone who started a comeback in onboarding before logging any workout: `overview().training.comebackCheckin` needs only that the training half is still open, not a finished workout (`canDecide` additionally needs one).
+- The comeback check-in (`AdaptiveComebackReview`, testID `adaptive-comeback-review`) is shown for the latest closed comeback week on the current review period only, whatever the tracking focus.
 - The screen sits behind the app lock for the `workout` and `nutrition` scopes (`WEEKLY_REVIEW_LOCK_AREAS` in the screen).
 - Reminder: optional, off by default (`notifications_weekly_review`). The welcome sheet appears once, controlled by `weekly_review_welcome_seen`.
 
@@ -70,7 +69,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 
 - `training-decision`: "Keep progressing", "Repeat last session" or "Lighter week" for the next training week. The lighter option's copy is "About 10% lighter loads and a third fewer sets, to recover." Each choice applies to workouts started until the date shown ("Applies to workouts started until {{date}}.").
 - `training-recap`: "Workouts", "Working sets", "Volume", and "Personal records" ("Heaviest weight", "Most reps", "Most volume").
-- `comeback-checkin`: the latest closed adaptive comeback week appears on the current review (including when a reminder opens it by day), not on saved or earlier reviews. It shows the attendance window and target, optional barrier and recovery actions, and a feeling rating or acknowledgement. Late ratings do not undo a week earned through attendance. Legacy check-ins use the existing training path (see [comeback-mode](comeback-mode.md)).
+- `comeback-checkin`: the latest closed adaptive comeback week appears on the current review (including when a reminder opens it by day), not on saved or earlier reviews. It shows the attendance window and target, optional barrier and recovery actions, and a feeling rating or acknowledgement; acknowledging a week with nothing logged records no feeling. Late ratings do not undo a week earned through attendance (see [comeback-mode](comeback-mode.md)).
 - `nutrition-recommendation`: "Recommended" targets for calories, protein, net carbs, fat and fiber, with "Apply targets starting tomorrow", "Keep current targets" and "Edit recommendation".
 - `targets-editor`: "Edit recommendation" sheet, with a warning when a change is large or below the calorie floor.
 - `weigh-in-and-food-gaps`: "Log food for {{date}}" and "Log weight for {{date}}" buttons when the reviewed week is missing data.
@@ -106,7 +105,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 ## Programmatic interaction
 
 - Route: `/app/weekly-review`. On web the exported page is `dist/app/weekly-review.html`. Seed demo data first; the review needs finished workouts and food logs to show anything.
-- Stable test ids (literal in source): `weekly-review` (screen root), `review-training`, `review-training-goals`, `review-training-decided`, `review-training-comeback`, `review-training-decision`, `review-nutrition`, `review-below-floor`, `review-large-change`, `review-first-date`, `weekly-review-welcome`, and `weekly-review-entry` on the Home, Workouts and Food entry points.
+- Stable test ids (literal in source): `weekly-review` (screen root), `review-training`, `review-training-goals`, `review-training-decided`, `adaptive-comeback-review`, `review-training-decision`, `review-nutrition`, `review-below-floor`, `review-large-change`, `review-first-date`, `weekly-review-welcome`, and `weekly-review-entry` on the Home, Workouts and Food entry points.
 - Visible names for buttons: "Keep progressing", "Repeat next week", "Start a lighter week", "Apply targets starting tomorrow", "Keep current targets", "Edit recommendation", "Got it".
 - Required state: a week with finished workouts or food logs. The review status depends on activity in the reviewed week, not on account age.
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `playwright.progression.config.ts` drives the development progression fixture, not this screen as a user path.

@@ -248,13 +248,6 @@
       "applied": "Tes objectifs sont mis à jour",
       "changedSince": "Tes objectifs ont changé depuis la configuration, donc rien n'a été écrasé"
     },
-    "reflection": {
-      "title": "Comment s'est passée la semaine {{week}} ?",
-      "nextPhase": "Quelle est la suite pour ton alimentation ?",
-      "keepLosing": "Continuer à perdre du gras doucement",
-      "maintain": "Maintenir",
-      "performance": "Me concentrer sur la performance"
-    },
     "tips": {
       "snapMeal": {
         "title": "Photographie ton repas",

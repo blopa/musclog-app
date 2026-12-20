@@ -199,7 +199,7 @@ describe('WorkoutService', () => {
 
       await WorkoutService.startWorkoutFromTemplate('template-1', 'plan-1');
 
-      expect(mockTemplate.startWorkout).toHaveBeenCalledWith('plan-1');
+      expect(mockTemplate.startWorkout).toHaveBeenCalledWith('plan-1', undefined);
     });
 
     it('passes quick-session options without changing the normal start path', async () => {

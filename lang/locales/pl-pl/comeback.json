@@ -248,13 +248,6 @@
       "applied": "Twoje cele są zaktualizowane",
       "changedSince": "Cele zmieniły się od konfiguracji, więc nic nie zostało nadpisane"
     },
-    "reflection": {
-      "title": "Jak minął tydzień {{week}}?",
-      "nextPhase": "Co dalej z jedzeniem?",
-      "keepLosing": "Dalej powoli zrzucaj tkankę tłuszczową",
-      "maintain": "Utrzymaj",
-      "performance": "Skup się na wynikach"
-    },
     "tips": {
       "snapMeal": {
         "title": "Sfotografuj posiłek",

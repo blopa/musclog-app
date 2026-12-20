@@ -54,7 +54,7 @@ export class ComebackProgressService {
     return advance(state) === state ? state : SettingsService.updateComebackState(advance);
   }
 
-  private static async attendance(startedAt: number, now: number) {
+  static async attendance(startedAt: number, now: number) {
     const [workouts, food] = await Promise.all([
       database
         .get<WorkoutLog>('workout_logs')
@@ -79,7 +79,7 @@ export class ComebackProgressService {
     };
   }
 
-  static async answerReview(startedAt: number, calendarWeek: number, feel: ComebackFeel) {
+  static async answerReview(startedAt: number, calendarWeek: number, feel?: ComebackFeel) {
     const now = Date.now();
     await this.reconcile(now, true);
     return SettingsService.updateComebackState((current) =>

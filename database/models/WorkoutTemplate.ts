@@ -2,8 +2,7 @@ import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
-import { QuickComebackUnavailableError, selectQuickComeback } from '@/utils/comeback/quickComeback';
-import { selectTimeBudget, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
+import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
 import { isWarmupSet } from '@/utils/workoutSetCompletion';
@@ -17,8 +16,6 @@ import WorkoutLogSet from './WorkoutLogSet';
 import WorkoutPlanTemplate from './WorkoutPlanTemplate';
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
 import WorkoutTemplateSet from './WorkoutTemplateSet';
-
-export type WorkoutStartOptions = { quickComebackName: string; timeBudget?: WorkoutTimeBudget };
 
 export default class WorkoutTemplate extends Model {
   static table = 'workout_templates';
@@ -47,7 +44,7 @@ export default class WorkoutTemplate extends Model {
   @children('workout_plan_templates') declare planMemberships: Query<WorkoutPlanTemplate>;
 
   @writer
-  async startWorkout(planId?: string, options?: WorkoutStartOptions): Promise<WorkoutLog> {
+  async startWorkout(planId?: string, short?: ShortSession): Promise<WorkoutLog> {
     const templateExercises = (await this.templateExercises?.fetch()) ?? [];
     const activeTemplateExercises = templateExercises.filter(
       (te: WorkoutTemplateExercise) => !te.deletedAt
@@ -86,8 +83,8 @@ export default class WorkoutTemplate extends Model {
         : [];
     };
 
-    let quickSets: WorkoutTemplateSet[] | undefined;
-    if (options) {
+    let shortSets: WorkoutTemplateSet[] | undefined;
+    if (short) {
       const sets = await readTemplateSets();
       const candidates = validTemplateExercises.flatMap((row) => {
         const exercise = liveExercisesById.get(row.exerciseId);
@@ -103,17 +100,15 @@ export default class WorkoutTemplate extends Model {
             ]
           : [];
       });
-      const selection = options.timeBudget
-        ? selectTimeBudget(candidates, sets, options.timeBudget)
-        : selectQuickComeback(candidates, sets);
+      const selection = short.select(candidates, sets);
       const selectedExercises = new Set(selection.exerciseIds);
       const selectedSets = new Set(selection.setIds);
       validTemplateExercises = validTemplateExercises.filter((row) =>
         selectedExercises.has(row.id)
       );
-      quickSets = sets.filter((set) => selectedSets.has(set.id));
-      if (!validTemplateExercises.length || !quickSets.length) {
-        throw new QuickComebackUnavailableError();
+      shortSets = sets.filter((set) => selectedSets.has(set.id));
+      if (!validTemplateExercises.length || !shortSets.length) {
+        throw new ShortSessionUnavailableError();
       }
     }
 
@@ -123,12 +118,8 @@ export default class WorkoutTemplate extends Model {
 
     const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
     const workoutLog = await workoutLogsCollection.create((log) => {
-      log.workoutName = options?.quickComebackName ?? this.name;
-      if (options) {
-        log.sessionVariant = options.timeBudget
-          ? `adaptive_${options.timeBudget}`
-          : 'quick_comeback';
-      }
+      log.workoutName = short?.name ?? this.name;
+      log.sessionVariant = short?.variant;
 
       log.templateId = this.id;
       log.planId = resolvedPlanId;
@@ -158,7 +149,7 @@ export default class WorkoutTemplate extends Model {
         le.templateExerciseId = templateExercise.id;
         le.notes = templateExercise.notes;
         le.exerciseOrder = templateExercise.exerciseOrder;
-        le.groupId = options ? undefined : templateExercise.groupId;
+        le.groupId = short ? undefined : templateExercise.groupId;
         le.progressionJson = templateExercise.progressionJson;
         le.createdAt = now;
         le.updatedAt = now;
@@ -167,7 +158,7 @@ export default class WorkoutTemplate extends Model {
       templateExerciseToLogExercise.set(templateExercise.id, logExercise);
     }
 
-    const templateSets = quickSets ?? (await readTemplateSets());
+    const templateSets = shortSets ?? (await readTemplateSets());
 
     for (const templateSet of templateSets) {
       const logExercise = templateExerciseToLogExercise.get(templateSet.templateExerciseId);
@@ -186,7 +177,7 @@ export default class WorkoutTemplate extends Model {
         ls.difficultyLevel = undefined;
         ls.completionStatus = 'planned';
         ls.setType =
-          options && !isWarmupSet(templateSet) ? 'normal' : (templateSet.setType ?? 'normal');
+          short && !isWarmupSet(templateSet) ? 'normal' : (templateSet.setType ?? 'normal');
         ls.setOrder = templateSet.setOrder;
         ls.createdAt = now;
         ls.updatedAt = now;

@@ -10,7 +10,6 @@ import {
   isDeficitOfferDue,
 } from '@/components/comeback/ComebackDeficitOffer';
 import { ComebackGraduationReport } from '@/components/comeback/ComebackGraduationReport';
-import { ComebackReflection } from '@/components/comeback/ComebackReflection';
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { ComebackTips } from '@/components/comeback/ComebackTips';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
@@ -35,8 +34,9 @@ import { ComebackService } from '@/database/services/ComebackService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { COMEBACK_STAGE_NOTICES } from '@/utils/comeback/comebackCopy';
 import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
-import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
+import { latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import {
   maintenanceWeek,
@@ -47,6 +47,7 @@ import { minimumDayKey, rampEndsAt } from '@/utils/comeback/comebackTransitions'
 import type { GraduationReport } from '@/utils/comeback/graduationReport';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { canShortenWorkout } from '@/utils/shortSession';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 const COMEBACK_LOCK_AREAS = ['workout', 'nutrition'] as const;
@@ -113,27 +114,24 @@ export default function ComebackScreen() {
   const maintenance = maintenanceWeek(state, today);
   const paused = phase === 'paused';
   const running = phase === 'ramp' || phase === 'graduated' || paused;
-  const due = checkpointsDue(state, today);
-  const reviewCheckpoints = due.filter((entry) => entry <= 4);
-  const reflections = due.filter((entry) => entry > 4);
   const doneToday = state.minimumDays.includes(minimumDayKey(today));
-  const adaptiveReview = latestComebackReview(state);
+  const review = latestComebackReview(state);
   const rows = planWeeks(state.answers, rampWeeks);
-  const endsAt = rampEndsAt(state, rampWeeks);
+  const endsAt = rampEndsAt(state, today);
   const dateLabel = (value: number) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
       month: 'short',
       day: 'numeric',
     }).format(value);
 
-  let heading = t('comeback.card.week', { week, total: rampWeeks });
+  const notice = COMEBACK_STAGE_NOTICES[phase];
+  const noticeValues = { week: maintenance, total: maintenanceWeeks };
+  const heading = notice
+    ? t(notice.titleKey, noticeValues)
+    : t('comeback.card.week', { week, total: rampWeeks });
   let subline: string | null = null;
-  if (paused) {
-    heading = t('comeback.support.paused');
-    subline = t('comeback.support.pausedBody');
-  } else if (phase === 'graduated') {
-    heading = t('comeback.screen.graduatedTitle');
-    subline = t('comeback.screen.graduatedBody');
+  if (notice) {
+    subline = t(notice.bodyKey);
   } else if (endsAt !== null) {
     subline = t('comeback.screen.endsOn', { date: dateLabel(endsAt) });
   }
@@ -153,10 +151,7 @@ export default function ComebackScreen() {
     run(async () => {
       const upcoming = await WorkoutTodayRepository.upcoming();
       const next = upcoming.find(
-        (row) =>
-          !row.completedToday &&
-          row.template.type !== 'cardio' &&
-          row.template.type !== 'flexibility'
+        (row) => !row.completedToday && canShortenWorkout(row.template.type)
       );
       if (next) {
         router.push({
@@ -242,15 +237,8 @@ export default function ComebackScreen() {
             ) : null}
             {!isLoading && maintenance !== null ? (
               <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
-                <Text className="text-lg font-semibold text-text-primary">
-                  {t('comeback.support.maintenanceTitle', {
-                    week: maintenance,
-                    total: maintenanceWeeks,
-                  })}
-                </Text>
-                <Text className="text-sm text-text-secondary">
-                  {t('comeback.support.maintenanceBody')}
-                </Text>
+                <Text className="text-lg font-semibold text-text-primary">{heading}</Text>
+                <Text className="text-sm text-text-secondary">{subline}</Text>
                 {offersMaintenanceReview(maintenance) ? (
                   <Button
                     label={t('comeback.support.review')}
@@ -352,26 +340,17 @@ export default function ComebackScreen() {
                   </Text>
                 </View>
 
-                {adaptiveReview || reviewCheckpoints.length > 0 ? (
+                {review ? (
                   <ListRow
                     variant="card"
                     title={t('comeback.screen.checkpointTitle', {
-                      week: adaptiveReview?.calendarWeek ?? reviewCheckpoints[0],
+                      week: review.week.calendarWeek,
                     })}
                     subtitle={t('comeback.screen.checkpointBody')}
                     onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
                     testID="comeback-checkpoint-link"
                   />
                 ) : null}
-
-                {reflections.map((entry) => (
-                  <ComebackReflection
-                    key={entry}
-                    week={entry}
-                    answers={state.answers}
-                    includesNutrition={tracksNutrition(state.track)}
-                  />
-                ))}
 
                 {isDeficitOfferDue(state, week) ? <ComebackDeficitOffer state={state} /> : null}
 
@@ -490,6 +469,7 @@ export default function ComebackScreen() {
             visible={setupOpen}
             onClose={() => setSetupOpen(false)}
             mode={running ? 'edit' : 'start'}
+            planDuration={running ? state.adaptive.durationWeeks : undefined}
             initialAnswers={running ? state.answers : undefined}
             initialTrack={running ? state.track : undefined}
             onDone={(result) => {

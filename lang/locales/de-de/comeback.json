@@ -248,13 +248,6 @@
       "applied": "Deine Ziele wurden aktualisiert",
       "changedSince": "Deine Ziele haben sich seit der Einrichtung geändert, deshalb wurde nichts überschrieben"
     },
-    "reflection": {
-      "title": "Wie hat sich Woche {{week}} angefühlt?",
-      "nextPhase": "Was kommt als Nächstes für dein Essen?",
-      "keepLosing": "Weiter langsam Fett verlieren",
-      "maintain": "Halten",
-      "performance": "Auf Leistung fokussieren"
-    },
     "tips": {
       "snapMeal": {
         "title": "Fotografiere deine Mahlzeit",

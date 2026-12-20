@@ -14,7 +14,6 @@ sources:
   - utils/trackingFocusPreset.ts
   - services/trackingFocus.ts
   - database/services/SettingsService.ts
-  - components/weeklyReview/ComebackCheckinPrompt.tsx
 tests:
   - utils/__tests__/trackingFocusPreset.test.ts
   - services/__tests__/trackingFocus.test.ts
@@ -22,7 +21,6 @@ tests:
   - components/home/__tests__/HomeBody.dom.test.tsx
   - components/home/__tests__/homeSections.test.ts
   - components/onboarding/__tests__/setupMethod.dom.test.tsx
-  - components/weeklyReview/__tests__/comebackCheckinStandalone.test.ts
 testIds:
   - onboarding-focus-workout
   - onboarding-focus-nutrition
@@ -95,7 +93,7 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 - Intended: customizations are detected by comparing against `FOCUS_PRESETS[currentFocus]` at switch time; once customized, a field is left alone on future focus switches until it matches the active preset again.
 - Intended: `focusSwitchPatch` never leaves the same destination in two bottom-bar slots; a preset tab already placed elsewhere in the result is skipped.
 - Intended: a running comeback is judged stalled from its own track's activity (`isComebackStalled`, `utils/comeback/lapse.ts`), not from the Home focus; the offer to start a comeback still follows the focus (`detectLapse`).
-- Intended: a due comeback check-in is shown on Weekly Review even under a Nutrition focus (`ComebackCheckinPrompt`, `components/weeklyReview/ComebackCheckinPrompt.tsx`), while the rest of the training half stays hidden.
+- Intended: the comeback check-in (`AdaptiveComebackReview`) is shown on the current Weekly Review whatever the tracking focus, while the rest of the training half stays hidden under a Nutrition focus.
 - Intended: switching to `workout` or `nutrition` never deletes logs, goals, or templates, and the hidden domain remains accessible via the account menu.
 - Bug: none confirmed from source.
 

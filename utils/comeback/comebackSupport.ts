@@ -107,7 +107,7 @@ export function comebackBoundary(
 }
 
 export function recentHardComebackReview(state: ComebackState, now: number): number | null {
-  const review = state.adaptive?.outcomes
+  const review = state.adaptive.outcomes
     .slice()
     .reverse()
     .find((week) => week.feel === 'hard');

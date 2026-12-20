@@ -43,8 +43,8 @@ import {
   DEFAULT_COMEBACK_TIME,
   hasIfThenCue,
   planWeeks,
-  showsLongBreakNote,
 } from '@/utils/comeback/comebackPlanSummary';
+import { isLongBreak } from '@/utils/comeback/comebackProgram';
 import { type SetupMode, type SetupStepKey, setupSteps } from '@/utils/comeback/comebackSetupSteps';
 import {
   BREAK_LENGTHS,
@@ -72,6 +72,7 @@ export type ComebackSetupModalProps = {
   detectedBreak?: ComebackAnswers['breakLength'];
   initialAnswers?: ComebackAnswers;
   initialTrack?: ComebackTrack;
+  planDuration?: number;
   onDone: (result: ComebackSetupResult | null) => void;
 };
 
@@ -122,6 +123,7 @@ function ComebackSetupBody({
   detectedBreak,
   initialAnswers = NO_ANSWERS,
   initialTrack,
+  planDuration,
   onDone,
 }: ComebackSetupModalProps) {
   const { t } = useTranslation();
@@ -488,7 +490,7 @@ function ComebackSetupBody({
   );
 
   const renderPlan = () => {
-    const rows = planWeeks(resolvedAnswers);
+    const rows = planWeeks(resolvedAnswers, planDuration);
     const days = resolvedAnswers.weekDays ?? [];
     const cueDays = days.map((day) => weekdayLong(day)).join(', ');
     const depth = resolvedAnswers.tracking;
@@ -567,7 +569,7 @@ function ComebackSetupBody({
             testID="comeback-switch-diary"
           />
         ) : null}
-        {showsLongBreakNote(resolvedAnswers) ? (
+        {isLongBreak(resolvedAnswers) ? (
           <Text className="text-sm text-text-secondary">{t('comeback.plan.longBreakNote')}</Text>
         ) : null}
         {failed.length > 0 ? (

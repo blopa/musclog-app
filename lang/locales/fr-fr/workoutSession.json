@@ -432,8 +432,7 @@
       "useMacroTotal": "Utiliser {{kcal}}"
     },
     "comebackCheckin": {
-      "title": "Bilan de reprise",
-      "question": "Comment s’est passée la semaine {{week}} de ta reprise ?"
+      "title": "Bilan de reprise"
     }
   }
 }

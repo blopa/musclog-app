@@ -29,6 +29,7 @@
     "maxLoadFactor": 0.95,
     "baseLoadFactor": { "under1m": 0.9, "1to3m": 0.8, "3to6m": 0.7, "over6m": 0.6 },
     "defaultBreakLength": "1to3m",
+    "longBreakLengths": ["3to6m", "over6m"],
     "rampTargetRir": [4, 3, 3, 2],
     "recoveryTargetRir": 4,
     "recoveryDays": 7,
@@ -38,7 +39,6 @@
     "rampLoadStep": [0, 0.1, 0.2, 0.3],
     "maxWorkingSetsByWeek": [2, 2, 3, null],
     "lowEnergyWeek1MaxWorkingSets": 1,
-    "maxWeekShift": 8,
     "offerMinGapDays": 14
   }
 }

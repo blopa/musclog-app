@@ -248,13 +248,6 @@
       "applied": "Hedeflerin güncellendi",
       "changedSince": "Hedeflerin kurulumdan bu yana değişti, bu yüzden hiçbir şeyin üzerine yazılmadı"
     },
-    "reflection": {
-      "title": "{{week}}. hafta nasıl geçti?",
-      "nextPhase": "Yiyeceklerin için sırada ne var?",
-      "keepLosing": "Yavaşça yağ vermeye devam et",
-      "maintain": "Koru",
-      "performance": "Performansa odaklan"
-    },
     "tips": {
       "snapMeal": {
         "title": "Öğününün fotoğrafını çek",
