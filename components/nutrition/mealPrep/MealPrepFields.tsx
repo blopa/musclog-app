@@ -6,13 +6,16 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
+import { PlatedList } from '@/components/skin/PlatedList';
 import { PickerButton } from '@/components/theme/PickerButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import type Meal from '@/database/models/Meal';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { isPlated } from '@/utils/skin';
 
 import { type IngredientLine, PrepNote, usePrepFormat } from './mealPrepUi';
 
@@ -76,8 +79,50 @@ export function IngredientsPreview({
 }) {
   const { t, num } = usePrepFormat();
   const theme = useTheme();
+  const displayFont = useDisplayFont();
+  const plated = isPlated(theme.skin) ? theme.skin : undefined;
   if (lines.length === 0) {
     return null;
+  }
+
+  const rows = lines.map(({ name, grams }, index) => (
+    <View
+      key={String(index)}
+      className={`flex-row justify-between gap-3 ${plated ? 'items-center px-4 py-2.5' : 'items-baseline'}`}
+    >
+      <Text
+        className="min-w-0 flex-1 text-sm text-text-primary"
+        numberOfLines={plated ? undefined : 2}
+      >
+        {name}
+      </Text>
+      <Text
+        className={`shrink-0 text-sm tabular-nums ${plated ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}
+      >
+        {t('meals.prep.gramsValue', { amount: num(grams * factor) })}
+      </Text>
+    </View>
+  ));
+
+  if (plated) {
+    const tone = plated.tones.primary;
+    return (
+      <PlatedList
+        header={
+          <View className="px-4 py-2.5" style={{ backgroundColor: tone.fill }}>
+            <Text
+              accessibilityRole="header"
+              className="text-base font-semibold"
+              style={[{ color: tone.ink }, displayFont]}
+            >
+              {t('meals.prep.ingredientsPreview')}
+            </Text>
+          </View>
+        }
+      >
+        {rows}
+      </PlatedList>
+    );
   }
 
   return (
@@ -90,16 +135,7 @@ export function IngredientsPreview({
           backgroundColor: theme.colors.background.card,
         }}
       >
-        {lines.map(({ name, grams }, index) => (
-          <View key={String(index)} className="flex-row items-baseline justify-between gap-3">
-            <Text className="min-w-0 flex-1 text-sm text-text-primary" numberOfLines={2}>
-              {name}
-            </Text>
-            <Text className="shrink-0 text-sm tabular-nums text-text-secondary">
-              {t('meals.prep.gramsValue', { amount: num(grams * factor) })}
-            </Text>
-          </View>
-        ))}
+        {rows}
       </View>
     </View>
   );

@@ -2,11 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react';
 
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
+import { IngredientsPreview } from '@/components/nutrition/mealPrep/MealPrepFields';
 import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
 
 jest.setTimeout(15000);
 
 const mockList = jest.fn();
+let mockPlated = false;
 const mockPreviewBudgets = jest.fn(async (_input: unknown) => ({
   targets: null,
   allocations: {},
@@ -107,7 +109,7 @@ jest.mock('@/context/SnackbarContext', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: false }),
+  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/hooks/useSettings', () => ({
@@ -131,9 +133,11 @@ jest.mock('@/database/services/mealResolution', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, string>) =>
-      (opts?.defaultValue ?? key).replace(/{{(.*?)}}/g, (_, field: string) =>
-        String(opts?.[field] ?? '')
-      ),
+      key === 'meals.prep.gramsValue'
+        ? `${opts?.amount ?? ''} g`
+        : (opts?.defaultValue ?? key).replace(/{{(.*?)}}/g, (_, field: string) =>
+            String(opts?.[field] ?? '')
+          ),
     i18n: { language: 'en-US' },
   }),
 }));
@@ -477,6 +481,23 @@ jest.mock('@/components/theme/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: ReactNode }) => <h3>{children}</h3>,
 }));
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US', default: { t: (key: string) => key } }));
+
+it('renders the ingredients preview in plated mode with scaled amounts', () => {
+  mockPlated = true;
+  try {
+    render(
+      <IngredientsPreview
+        lines={[{ name: 'A very long ingredient name that should remain visible', grams: 500 }]}
+        factor={3}
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'meals.prep.ingredientsPreview' })).toBeTruthy();
+    expect(screen.getByText('A very long ingredient name that should remain visible')).toBeTruthy();
+    expect(screen.getByText('1,500 g')).toBeTruthy();
+  } finally {
+    mockPlated = false;
+  }
+});
 
 const batch = {
   id: 'batch-1',
