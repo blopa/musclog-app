@@ -76,7 +76,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
   - **Cooks**: **Plan to cook**; a **Shopping list** link below upcoming cooks switches to the **Shopping** tab.
   - **Shopping**: **Add shopping item**.
 - **Cards & forms**: Card actions (**Move or replace meal**, **Skip meal**, **Edit batch**, **Discard portion**, **Close batch**, **Edit cook plan**, **Cancel this cook**) live in each card's overflow menu; the primary action (**Log portion** or **Mark as cooked**) is a button on the card. Forms use a searchable recipe picker modal (`testID="meal-prep-choose-recipe"`), steppers for recipe multiplier, servings, portions, and budgets, and an optional **I weighed the cooked food** toggle (prefilled from ingredient weight × multiplier, unit-aware).
-- **Ingredients preview** appears in **Plan to cook** and **Track a batch** after you choose a recipe. Changing **Recipe multiplier** updates the gram amounts. With **Plated style** on, long ingredient names wrap beside the right-aligned weights.
+- **Ingredients preview** appears after you choose a recipe in **Plan to cook** and when you select **Mark as cooked** on a cook plan. Changing **Recipe multiplier** updates the gram amounts. With **Plated style** on, long ingredient names wrap beside the right-aligned weights.
 - **Diary & deep links**: **Log from a batch** in the Food add menu opens **Batches** for available unassigned prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog `/open` link carrying a `meal-plan` fragment opens the Food import review.
 
 ## User journeys
