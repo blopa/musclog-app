@@ -10,7 +10,6 @@ import { TimePickerModal } from '@/components/modals/TimePickerModal';
 import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
-import { ProgressBar } from '@/components/theme/ProgressBar';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
@@ -25,6 +24,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 
+import { BudgetSummary } from './BudgetSummary';
 import { IngredientsPreview, NoteField, QuantityStepper, RecipeField } from './MealPrepFields';
 import {
   MEALS,
@@ -876,20 +876,18 @@ export function BudgetForm({
           setShares(sharesFrom(sharesByDate[day]));
         }}
       />
-      <View className="gap-2">
-        <ProgressBar percent={Math.min(100, sum)} />
-        {valid ? (
-          <PrepNote>{t('meals.prep.unallocated', { percent: num(100 - sum) })}</PrepNote>
-        ) : (
-          <PrepNote tone="error">{t('meals.prep.budgetOver')}</PrepNote>
-        )}
-        {valid && current?.unallocated && !intuitiveEatingMode ? (
-          <PrepNote>{macros(current.unallocated)}</PrepNote>
-        ) : valid && current && !current.targets ? (
-          <PrepNote>{t('meals.prep.noTargets')}</PrepNote>
-        ) : null}
-      </View>
-      <TextButton label={t('meals.prep.splitEvenly')} onPress={() => setShares(EVEN_SPLIT)} />
+      <BudgetSummary
+        sum={sum}
+        valid={valid}
+        current={current}
+        intuitiveEatingMode={intuitiveEatingMode}
+      />
+      <Button
+        label={t('meals.prep.splitEvenly')}
+        variant="secondary"
+        width="full"
+        onPress={() => setShares(EVEN_SPLIT)}
+      />
       {MEALS.map((meal) => {
         const allocation = current?.allocations[meal];
         return (
