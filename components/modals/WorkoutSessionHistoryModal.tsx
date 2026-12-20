@@ -21,6 +21,7 @@ import {
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { WORKOUT_TIME_BUDGETS, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
@@ -62,6 +63,7 @@ export type WorkoutHistoryModalProps = {
   shouldShowTimer?: boolean;
   onStartWorkout?: () => void;
   onStartQuickComeback?: () => void;
+  onStartTimeBudget?: (minutes: WorkoutTimeBudget) => void;
 };
 
 export function WorkoutSessionHistoryModal({
@@ -79,6 +81,7 @@ export function WorkoutSessionHistoryModal({
   shouldShowTimer = true,
   onStartWorkout,
   onStartQuickComeback,
+  onStartTimeBudget,
 }: WorkoutHistoryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -432,6 +435,17 @@ export function WorkoutSessionHistoryModal({
             width="full"
             onPress={onStartWorkout}
           />
+          {onStartTimeBudget ? (
+            <View className="gap-2">
+              <Text className="text-sm font-semibold text-text-primary">{t('comeback.budget.title')}</Text>
+              <View className="flex-row gap-2">
+                {WORKOUT_TIME_BUDGETS.map((minutes) => (
+                  <Button key={minutes} label={t('comeback.budget.minutes', { minutes })} variant="outline" size="md" width="flex-1" onPress={() => onStartTimeBudget(minutes)} testID={`workout-budget-${minutes}`} />
+                ))}
+              </View>
+              <Text className="text-xs text-text-secondary">{t('comeback.budget.hint')}</Text>
+            </View>
+          ) : null}
           {onStartQuickComeback ? (
             <>
               <Button
@@ -452,7 +466,7 @@ export function WorkoutSessionHistoryModal({
     }
 
     return null;
-  }, [isPreview, onStartQuickComeback, onStartWorkout, t]);
+  }, [isPreview, onStartQuickComeback, onStartTimeBudget, onStartWorkout, t]);
 
   let exercisesList: ReactNode;
   if (isPreview && recommendations === null) {

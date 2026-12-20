@@ -46,6 +46,7 @@ export function WorkoutTodayModals({ actions }: WorkoutTodayModalsProps) {
       templateExercises={actions.previewTemplateExercises}
       exercises={actions.previewExercises}
       onStartWorkout={() => void actions.handleStartWorkoutFromPreview()}
+      onStartTimeBudget={actions.previewTemplate && ['strength', 'calisthenics', 'free', 'other'].includes(actions.previewTemplate.type ?? 'strength') ? actions.handleStartTimeBudgetFromPreview : undefined}
       onStartQuickComeback={canStartQuick ? () => void actions.handleStartQuickComebackFromPreview() : undefined}
     />
   );

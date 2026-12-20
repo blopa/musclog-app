@@ -3,6 +3,7 @@ import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
 import { QuickComebackUnavailableError, selectQuickComeback } from '@/utils/comeback/quickComeback';
+import { selectTimeBudget, type WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { isWarmupSet } from '@/utils/workoutSetCompletion';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
@@ -17,7 +18,7 @@ import WorkoutPlanTemplate from './WorkoutPlanTemplate';
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
 import WorkoutTemplateSet from './WorkoutTemplateSet';
 
-export type WorkoutStartOptions = { quickComebackName: string };
+export type WorkoutStartOptions = { quickComebackName: string; timeBudget?: WorkoutTimeBudget };
 
 export default class WorkoutTemplate extends Model {
   static table = 'workout_templates';
@@ -91,8 +92,7 @@ export default class WorkoutTemplate extends Model {
     let quickSets: WorkoutTemplateSet[] | undefined;
     if (options) {
       const sets = await readTemplateSets();
-      const selection = selectQuickComeback(
-        validTemplateExercises.flatMap((row) => {
+      const candidates = validTemplateExercises.flatMap((row) => {
           const exercise = liveExercisesById.get(row.exerciseId);
           return exercise
             ? [{
@@ -103,9 +103,10 @@ export default class WorkoutTemplate extends Model {
                 muscleGroup: exercise.muscleGroup,
               }]
             : [];
-        }),
-        sets
-      );
+        });
+      const selection = options.timeBudget
+        ? selectTimeBudget(candidates, sets, options.timeBudget)
+        : selectQuickComeback(candidates, sets);
       const selectedExercises = new Set(selection.exerciseIds);
       const selectedSets = new Set(selection.setIds);
       validTemplateExercises = validTemplateExercises.filter((row) => selectedExercises.has(row.id));
@@ -121,6 +122,7 @@ export default class WorkoutTemplate extends Model {
     const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
     const workoutLog = await workoutLogsCollection.create((log) => {
       log.workoutName = options?.quickComebackName ?? this.name;
+      if (options) log.sessionVariant = options.timeBudget ? `adaptive_${options.timeBudget}` : 'quick_comeback';
       log.templateId = this.id;
       log.planId = resolvedPlanId;
       log.type = this.type ?? DEFAULT_WORKOUT_TYPE;

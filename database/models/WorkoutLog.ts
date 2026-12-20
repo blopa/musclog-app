@@ -2,6 +2,7 @@ import type { Relation } from '@nozbe/watermelondb';
 import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, relation, writer } from '@nozbe/watermelondb/decorators';
 
+import type { WorkoutSessionVariant } from '@/utils/comeback/timeBudget';
 import { normalizeNote } from '@/utils/noteText';
 import { writeSetEffort } from '@/utils/setEffort';
 import { calculateWorkoutVolume, type ExerciseWithSets } from '@/utils/workoutCalculator';
@@ -31,6 +32,7 @@ export default class WorkoutLog extends Model {
   @field('plan_id') planId?: string;
   @field('external_id') externalId?: string;
   @field('workout_name') declare workoutName: string;
+  @field('session_variant') sessionVariant?: WorkoutSessionVariant;
   @field('started_at') declare startedAt: number;
   @field('completed_at') completedAt?: number;
   @field('timezone') timezone?: string;

@@ -373,6 +373,12 @@
         "travel": "Pause or choose a workout with the equipment available.",
         "elsewhere": "Your app logs may not reflect all your training. You can add the workout to your history."
       }
+    },
+    "budget": {
+      "title": "Short on time?",
+      "minutes": "{{minutes}} min",
+      "hint": "Approximate time budget. We keep important exercises and prescribed warm-ups, trim sets and leave your template unchanged. Warm up before demanding lifts and rest as needed; the session never ends automatically.",
+      "sessionName": "{{name}} · {{minutes}} min"
     }
   }
 }
