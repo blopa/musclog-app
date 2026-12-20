@@ -419,14 +419,22 @@ jest.mock('@/components/theme/Chip', () => ({
     label,
     selected,
     onPress,
-    role,
+    role = 'radio',
+    testID,
   }: {
     label: string;
     selected?: boolean;
     onPress?: () => void;
-    role: string;
+    role?: string;
+    testID?: string;
   }) => (
-    <button role={role} type="button" aria-checked={selected} onClick={onPress}>
+    <button
+      role={role}
+      type="button"
+      aria-checked={selected}
+      data-testid={testID}
+      onClick={onPress}
+    >
       {label}
     </button>
   ),
@@ -770,7 +778,7 @@ it('keeps shopping changes separate from the food diary', async () => {
     render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
   });
   await screen.findByText('meals.prep.shoppingChanged');
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Rice · 600 g' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Rice · 600 meals.prep.shoppingUnits.g' }));
   await waitFor(() =>
     expect(mockSaveShoppingItem).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'food-1', quantity: 600, checked: true })
@@ -779,6 +787,30 @@ it('keeps shopping changes separate from the food diary', async () => {
   expect(mockLogPortion).not.toHaveBeenCalled();
   expect(mockLogReservation).not.toHaveBeenCalled();
 }, 15000);
+
+it('picks shopping item unit from chips without a free-text unit input', async () => {
+  await act(async () => {
+    render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addItem' }));
+  expect(screen.queryByRole('textbox', { name: 'meals.prep.itemUnit' })).toBeNull();
+  expect(screen.getByRole('radiogroup', { name: 'meals.prep.itemUnit' })).toBeTruthy();
+
+  fireEvent.change(screen.getByRole('textbox', { name: 'meals.prep.itemName' }), {
+    target: { value: 'Avocado' },
+  });
+  fireEvent.click(screen.getByTestId('shopping-unit-pcs'));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.saveItem' }));
+  });
+
+  expect(mockSaveShoppingItem).toHaveBeenCalledWith({
+    name: 'Avocado',
+    unit: 'pcs',
+    quantity: 1,
+  });
+});
 
 const nutrients = { calories: 500, protein: 30, carbs: 50, fat: 12, fiber: 5 };
 const candidate = {

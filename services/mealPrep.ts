@@ -22,6 +22,7 @@ import {
 } from '@/utils/calendarDate';
 import { mealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { type MealNutrients, scaleMealNutrients, ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
+import { normalizeShoppingUnit } from '@/utils/shoppingUnits';
 
 import {
   decode,
@@ -1150,14 +1151,18 @@ export const mealPrep = {
       const { rows } = await loadLedger();
       const id = input.id ?? randomUUID();
       const name = optionalText(input.name, 150);
-      const unit = optionalText(input.unit, 30);
+      const stored = rows.find((row) => decode(row, 'shopping')?.id === id);
+      const storedUnit = stored ? decode(stored, 'shopping')?.unit : undefined;
+      const rawUnit = optionalText(input.unit, 30);
+      const unit =
+        normalizeShoppingUnit(input.unit) ??
+        (storedUnit && rawUnit === storedUnit ? storedUnit : undefined);
       if (!name || !unit) {
         throw new Error('Enter the ingredient and its unit');
       }
 
       const plans = recordsOf(rows, 'cook');
       const baseline = groceryRows(plans, []).find((item) => item.id === id);
-      const stored = rows.find((row) => decode(row, 'shopping')?.id === id);
       const data: MealPrepShoppingOverride = {
         id,
         name,

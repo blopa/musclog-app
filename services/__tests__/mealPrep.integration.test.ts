@@ -24,7 +24,7 @@ import {
   mealPrep,
   prepareMealPrepImport,
 } from '../mealPrep';
-import { validateMealPrepDiaryRestore } from '../mealPrepLedger';
+import { prepareRecord, validateMealPrepDiaryRestore } from '../mealPrepLedger';
 
 const cookDate = '2026-12-20';
 const mealDate = new Date(2026, 11, 20, 12, 40);
@@ -251,6 +251,46 @@ describe('meal prep cook plans, grocery lists and optional scheduling', () => {
     expect(batch.ingredients[0].grams).toBe(800);
     expect(await mealPrep.shoppingList()).toEqual([]);
     expect(await liveLogs()).toHaveLength(0);
+  });
+
+  it('normalizes shopping unit aliases, rejects free-text units, and preserves legacy units on toggle', async () => {
+    await mealPrep.saveShoppingItem({
+      name: 'Chicken breast',
+      quantity: 2,
+      unit: 'lbs',
+    });
+    await expect(
+      mealPrep.saveShoppingItem({
+        name: 'Spinach',
+        quantity: 2,
+        unit: 'handfuls',
+      })
+    ).rejects.toThrow('Enter the ingredient and its unit');
+
+    const [saved] = await mealPrep.shoppingList();
+    expect(saved).toMatchObject({ name: 'Chicken breast', quantity: 2, unit: 'lb' });
+
+    await database.write(async () => {
+      const legacy = await prepareRecord('shopping', {
+        id: 'legacy-item',
+        name: 'Spinach',
+        quantity: 2,
+        unit: 'handfuls',
+        sources: [],
+        checked: false,
+        manual: true,
+      });
+      await database.batch(legacy);
+    });
+    const legacyItem = (await mealPrep.shoppingList()).find((entry) => entry.id === 'legacy-item');
+    expect(legacyItem).toBeDefined();
+    await mealPrep.saveShoppingItem({ ...legacyItem!, checked: true });
+    expect(
+      (await mealPrep.shoppingList()).find((entry) => entry.id === 'legacy-item')
+    ).toMatchObject({
+      checked: true,
+      unit: 'handfuls',
+    });
   });
 
   it('cannot overreserve a batch and frees unused reserved portions at log time', async () => {

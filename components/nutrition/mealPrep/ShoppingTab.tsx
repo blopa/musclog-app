@@ -7,6 +7,7 @@ import { IconButton } from '@/components/theme/IconButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
+import { formatShoppingUnit } from '@/utils/shoppingUnits';
 
 import {
   type PrepCook,
@@ -43,13 +44,14 @@ function ItemRow({
   const { t, num } = usePrepFormat();
   const theme = useTheme();
   const Mark = item.checked ? CheckCircle2 : Circle;
+  const unitLabel = formatShoppingUnit(item.unit, t);
   return (
     <GenericCard variant="flat">
       <View className="flex-row items-center gap-1 pr-2">
         <Pressable
           accessibilityRole="checkbox"
           accessibilityState={{ checked: item.checked }}
-          accessibilityLabel={`${item.name} · ${num(item.quantity)} ${item.unit}`}
+          accessibilityLabel={`${item.name} · ${num(item.quantity)} ${unitLabel}`}
           onPress={onToggle}
           className="min-h-14 min-w-0 flex-1 flex-row items-center gap-3 py-3 pl-4"
         >
@@ -67,7 +69,7 @@ function ItemRow({
               {item.name}
             </Text>
             <Text className="text-sm text-text-secondary">
-              {[`${num(item.quantity)} ${item.unit}`, sources].filter(Boolean).join(' · ')}
+              {[`${num(item.quantity)} ${unitLabel}`, sources].filter(Boolean).join(' · ')}
             </Text>
             {item.changed ? (
               <Text className="text-sm" style={{ color: theme.colors.status.warning }}>

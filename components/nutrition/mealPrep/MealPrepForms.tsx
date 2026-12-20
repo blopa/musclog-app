@@ -23,6 +23,14 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import {
+  defaultShoppingUnit,
+  isBulkyShoppingUnit,
+  normalizeShoppingUnit,
+  SHOPPING_UNIT_LABEL_KEYS,
+  type ShoppingUnit,
+  shoppingUnitsFor,
+} from '@/utils/shoppingUnits';
 
 import { BudgetSummary } from './BudgetSummary';
 import { IngredientsPreview, NoteField, QuantityStepper, RecipeField } from './MealPrepFields';
@@ -757,17 +765,21 @@ export function ShoppingItemForm({
   onClose,
 }: FormProps & { item?: PrepShoppingItem; onSaved: () => void }) {
   const { t } = usePrepFormat();
+  const { units } = useSettings();
   const [name, setName] = useState(item?.name ?? '');
   const [quantity, setQuantity] = useState(item?.quantity ?? 1);
-  const [unit, setUnit] = useState(item?.unit ?? 'g');
-  const bulky = ['g', 'ml'].includes(unit.trim().toLowerCase());
+  const [unit, setUnit] = useState<ShoppingUnit>(
+    () => normalizeShoppingUnit(item?.unit) ?? defaultShoppingUnit(units)
+  );
+  const bulky = isBulkyShoppingUnit(unit);
+  const unitChoices = shoppingUnitsFor(units, unit);
   const action =
-    name.trim() && unit.trim() && quantity > 0
+    name.trim() && quantity > 0
       ? () =>
           mealPrep.saveShoppingItem({
             ...item,
             name: name.trim(),
-            unit: unit.trim(),
+            unit,
             quantity,
           })
       : undefined;
@@ -793,12 +805,24 @@ export function ShoppingItemForm({
         min={bulky ? 1 : 0.25}
         onChange={setQuantity}
       />
-      <TextInput
-        label={t('meals.prep.itemUnit')}
-        value={unit}
-        onChangeText={setUnit}
-        maxLength={30}
-      />
+      <View className="gap-2">
+        <SectionLabel>{t('meals.prep.itemUnit')}</SectionLabel>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('meals.prep.itemUnit')}
+          className="flex-row flex-wrap gap-2"
+        >
+          {unitChoices.map((choice) => (
+            <Chip
+              key={choice}
+              label={t(SHOPPING_UNIT_LABEL_KEYS[choice])}
+              selected={choice === unit}
+              onPress={() => setUnit(choice)}
+              testID={`shopping-unit-${choice}`}
+            />
+          ))}
+        </View>
+      </View>
       {item?.manual ? (
         <TextButton
           label={t('meals.prep.removeItem')}
