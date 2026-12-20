@@ -71,7 +71,7 @@ describe('resolveWorkoutSchedules', () => {
       { planId: 'current', templateId: 'shared', weekDays: [1] },
     ];
     const standalone = [{ templateId: 'push', dayOfWeek: 'Friday', reminderTime: '10:30' }];
-    const paused = { id: 'paused', cycleType: 'weekly' as const, archivedAt: 123 };
+    const paused = { id: 'paused', cycleType: 'weekly' as const, isArchived: true };
     const current = { id: 'current', cycleType: 'weekly' as const };
 
     expect(resolveWorkoutSchedules([paused, current], memberships, standalone)).toEqual([
@@ -79,11 +79,7 @@ describe('resolveWorkoutSchedules', () => {
       { templateId: 'push', dayIndex: 4, reminderTime: '10:30' },
     ]);
     expect(
-      resolveWorkoutSchedules(
-        [{ ...paused, archivedAt: undefined }, current],
-        memberships,
-        standalone
-      )
+      resolveWorkoutSchedules([{ ...paused, isArchived: false }, current], memberships, standalone)
     ).toEqual([
       { templateId: 'push', planId: 'paused', dayIndex: 0, reminderTime: '08:00' },
       { templateId: 'shared', planId: 'paused', dayIndex: 0, reminderTime: '08:00' },

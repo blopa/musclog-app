@@ -16,6 +16,7 @@ import {
   loadNotificationPreferences,
 } from '@/services/notificationScheduling';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
+import { isComebackPaused } from '@/utils/comeback/comebackSupport';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
@@ -117,20 +118,30 @@ export class NutritionNotificationService {
       return;
     }
 
-    const [enabled, allowed, weekday, focus, scheduled, goal, intuitive, completedWorkouts] =
-      await Promise.all([
-        SettingsService.getNotifications(),
-        SettingsService.get(SETTINGS.notificationsWeeklyReview),
-        SettingsService.get(SETTINGS.reviewWeekday),
-        options.focus ?? SettingsService.get(SETTINGS.trackingFocus),
-        Notifications.getAllScheduledNotificationsAsync(),
-        NutritionGoalService.getCurrent(),
-        SettingsService.getIntuitiveEatingMode(),
-        database
-          .get('workout_logs')
-          .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
-          .fetchCount(),
-      ]);
+    const [
+      enabled,
+      allowed,
+      weekday,
+      focus,
+      scheduled,
+      goal,
+      intuitive,
+      completedWorkouts,
+      comeback,
+    ] = await Promise.all([
+      SettingsService.getNotifications(),
+      SettingsService.get(SETTINGS.notificationsWeeklyReview),
+      SettingsService.get(SETTINGS.reviewWeekday),
+      options.focus ?? SettingsService.get(SETTINGS.trackingFocus),
+      Notifications.getAllScheduledNotificationsAsync(),
+      NutritionGoalService.getCurrent(),
+      SettingsService.getIntuitiveEatingMode(),
+      database
+        .get('workout_logs')
+        .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
+        .fetchCount(),
+      SettingsService.get(SETTINGS.comebackState),
+    ]);
     const period = weeklyReviewPeriod(new Date(), weekday);
     const reviews = await database
       .get<WeeklyReview>('weekly_reviews')
@@ -156,7 +167,11 @@ export class NutritionNotificationService {
     }
 
     const identifier = `weekly-review-${localDayStartMs(date)}`;
-    const blocked = !enabled || !allowed || isSuppressed(date, await loadNotificationPreferences());
+    const blocked =
+      !enabled ||
+      !allowed ||
+      isComebackPaused(comeback) ||
+      isSuppressed(date, await loadNotificationPreferences());
     await cancelScheduledWhere(
       (notification) =>
         notification.content.data?.type === 'weekly-review' &&

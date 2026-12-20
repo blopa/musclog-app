@@ -18,9 +18,11 @@ export type HistorySet = {
   repsInReserve: number;
   rirRecorded?: boolean;
   prescribedIndex?: number;
+  prescribedReps?: number;
 };
 
 export type HistorySession = {
+  short?: boolean;
   completedAt?: number;
   allPrescribedSetsPerformed: boolean;
   sets: HistorySet[];

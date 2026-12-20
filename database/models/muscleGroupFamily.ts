@@ -23,6 +23,39 @@ export const MUSCLE_GROUP_FAMILY: Record<MuscleGroup, MuscleGroupFamily> = {
   triceps: 'arms',
 };
 
+export type MuscleGroupSplit =
+  | 'arms'
+  | 'back'
+  | 'cardio'
+  | 'chest'
+  | 'core'
+  | 'full_body'
+  | 'legs'
+  | 'other'
+  | 'posterior'
+  | 'shoulders';
+
+export const MUSCLE_GROUP_SPLIT: Record<MuscleGroup, MuscleGroupSplit> = {
+  abdomen: 'core',
+  abs: 'core',
+  arms: 'arms',
+  back: 'back',
+  biceps: 'arms',
+  calves: 'legs',
+  cardio: 'cardio',
+  chest: 'chest',
+  core: 'core',
+  forearms: 'arms',
+  full_body: 'full_body',
+  glutes: 'posterior',
+  hamstrings: 'posterior',
+  legs: 'legs',
+  other: 'other',
+  quads: 'legs',
+  shoulders: 'shoulders',
+  triceps: 'arms',
+};
+
 export function muscleGroupFamily(muscleGroup: MuscleGroup): MuscleGroupFamily {
   return MUSCLE_GROUP_FAMILY[muscleGroup] ?? 'other';
 }

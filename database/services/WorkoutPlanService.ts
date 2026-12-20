@@ -143,7 +143,7 @@ export class WorkoutPlanService {
       await database.batch(
         this.preparePlanUpdate(plan, patch, now),
         ...this.prepareMembershipChanges(planId, nextCycleType, existing, normalizedInputs, now),
-        ...(plan.archivedAt == null
+        ...(!plan.isArchived
           ? await this.prepareStandaloneScheduleCleanup(
               normalizedInputs.map((membership) => membership.templateId),
               now
@@ -186,14 +186,14 @@ export class WorkoutPlanService {
   static async setArchived(planId: string, archived: boolean): Promise<void> {
     await database.write(async () => {
       const plan = await database.get<WorkoutPlan>('workout_plans').find(planId);
-      if (plan.deletedAt != null || (plan.archivedAt != null) === archived) {
+      if (plan.deletedAt != null || !!plan.isArchived === archived) {
         return;
       }
 
       const now = Date.now();
       await database.batch(
         plan.prepareUpdate((record) => {
-          record.archivedAt = archived ? now : undefined;
+          record.isArchived = archived;
           record.updatedAt = now;
         })
       );
@@ -278,9 +278,7 @@ export class WorkoutPlanService {
   static async getActivePlanIdsForTemplate(templateId: string): Promise<string[]> {
     const memberships = await WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch();
     const plans = await this.findLivePlans(memberships.map((membership) => membership.planId));
-    const activeIds = new Set(
-      plans.filter((plan) => plan.archivedAt == null).map((plan) => plan.id)
-    );
+    const activeIds = new Set(plans.filter((plan) => !plan.isArchived).map((plan) => plan.id));
     return [...new Set(memberships.map((membership) => membership.planId))].filter((id) =>
       activeIds.has(id)
     );
@@ -309,12 +307,8 @@ export class WorkoutPlanService {
       ...desiredPlanIds,
       ...existing.map((membership) => membership.planId),
     ]);
-    const activeIds = new Set(
-      livePlans.filter((plan) => plan.archivedAt == null).map((plan) => plan.id)
-    );
-    const archivedIds = new Set(
-      livePlans.filter((plan) => plan.archivedAt != null).map((plan) => plan.id)
-    );
+    const activeIds = new Set(livePlans.filter((plan) => !plan.isArchived).map((plan) => plan.id));
+    const archivedIds = new Set(livePlans.filter((plan) => plan.isArchived).map((plan) => plan.id));
     const activePlanIds = desiredPlanIds.filter((planId) => activeIds.has(planId));
     const keep = new Set(activePlanIds);
     const records: Model[] = existing

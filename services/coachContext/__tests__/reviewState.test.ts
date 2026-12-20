@@ -63,6 +63,18 @@ function comeback(overrides: Partial<ComebackState>): ComebackState {
   return { ...DEFAULT_COMEBACK_STATE, ...overrides };
 }
 
+function metWeeks(count: number): ComebackState['adaptive'] {
+  return {
+    durationWeeks: 4,
+    outcomes: Array.from({ length: count }, (_, index) => ({
+      calendarWeek: index + 1,
+      goal: 'workouts' as const,
+      done: 2,
+      target: 2,
+    })),
+  };
+}
+
 function settingsFrom(comebackState: ComebackState, weekday = 1) {
   get.mockImplementation(async (definition: { type: string }) =>
     definition.type === 'review_weekday' ? weekday : comebackState
@@ -110,10 +122,18 @@ describe('retrieveReviewState', () => {
 
   it('reports the comeback week with ramp targets only in the long form', async () => {
     const startedAt = localDayStartMs(NOW) - 7 * 24 * 60 * 60 * 1000;
-    settingsFrom(comeback({ status: 'active', startedAt, answers: { breakLength: '1to3m' } }));
+    settingsFrom(
+      comeback({
+        status: 'active',
+        startedAt,
+        answers: { breakLength: '1to3m' },
+        adaptive: metWeeks(1),
+      })
+    );
 
     const result = await retrieveReviewState(request());
 
+    expect(get).toHaveBeenCalledWith({ type: 'comeback_state' });
     expect(result?.short).toContain('- Comeback: week 2 of 4 of their return-to-training ramp.');
     expect(result?.short).not.toContain('Comeback targets');
     expect(result?.long).toContain(
@@ -123,7 +143,7 @@ describe('retrieveReviewState', () => {
 
   it('reports a finished ramp', async () => {
     const startedAt = localDayStartMs(NOW) - 30 * 24 * 60 * 60 * 1000;
-    settingsFrom(comeback({ status: 'active', startedAt }));
+    settingsFrom(comeback({ status: 'active', startedAt, adaptive: metWeeks(4) }));
 
     const result = await retrieveReviewState(request());
 
@@ -141,7 +161,14 @@ describe('retrieveReviewState', () => {
     readTrainingWeekMock.mockRejectedValue(new Error('boom'));
     loadStatus.mockRejectedValue(new Error('boom'));
     const startedAt = localDayStartMs(NOW) - 7 * 24 * 60 * 60 * 1000;
-    settingsFrom(comeback({ status: 'active', startedAt, answers: { breakLength: '1to3m' } }));
+    settingsFrom(
+      comeback({
+        status: 'active',
+        startedAt,
+        answers: { breakLength: '1to3m' },
+        adaptive: metWeeks(1),
+      })
+    );
 
     const result = await retrieveReviewState(request());
 

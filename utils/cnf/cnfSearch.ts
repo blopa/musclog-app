@@ -37,6 +37,7 @@ function wordScore(haystack: string, token: string): number {
   if (start === -1) {
     return 0;
   }
+
   let best = token.length >= MIN_INSIDE_WORD_LENGTH ? INSIDE_WORD_SCORE : 0;
 
   while (start !== -1) {

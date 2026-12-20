@@ -78,6 +78,7 @@ import {
 } from '@/constants/settings';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
+import { waitForBootMigrations } from '@/database/dbReady';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
 import Setting, { type SettingType } from '@/database/models/Setting';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -481,9 +482,11 @@ export class SettingsService {
     return SettingsService.get(SETTINGS.comebackState);
   }
 
-  static updateComebackState(
+  static async updateComebackState(
     patchOrUpdater: Partial<ComebackState> | ((current: ComebackState) => ComebackState)
   ): Promise<ComebackState> {
+    await waitForBootMigrations();
+
     return comebackQueue.run(async () => {
       const current = await SettingsService.getComebackState();
       const candidate =
@@ -744,6 +747,10 @@ export class SettingsService {
   static async get<T>(setting: SettingDefinition<T>): Promise<T> {
     const raw = await SettingsService.getRawSetting(setting.type);
     return raw === undefined ? setting.defaultValue : setting.parse(raw);
+  }
+
+  static getRaw<T>(setting: SettingDefinition<T>): Promise<string | undefined> {
+    return SettingsService.getRawSetting(setting.type);
   }
 
   static observe<T>(setting: SettingDefinition<T>): Observable<T> {

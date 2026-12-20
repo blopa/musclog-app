@@ -39,7 +39,7 @@ export class WorkoutTodayRepository {
         )
         .fetch(),
     ]);
-    const plans = allPlans.filter(({ plan }) => plan.archivedAt == null);
+    const plans = allPlans.filter(({ plan }) => !plan.isArchived);
     const doneToday = new Set(completedToday.map((log) => log.templateId));
     const planName = new Map(plans.map((item) => [item.plan.id, item.plan.name]));
     const planModels = plans.map((item) => item.plan);

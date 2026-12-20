@@ -1,7 +1,5 @@
 import {
   answersUpdatedState,
-  checkpointAnsweredState,
-  clearedState,
   deficitDecidedState,
   dismissedState,
   endedState,
@@ -37,7 +35,7 @@ describe('startedState', () => {
       startedAt: day(10),
       baseBefore: day(10),
       endedAt: null,
-      weekShift: 0,
+      adaptive: { durationWeeks: 4, outcomes: [] },
       answers: { energy: 'low' },
     });
   });
@@ -61,18 +59,19 @@ describe('startedState', () => {
     expect(next.endedAt).toBeNull();
   });
 
-  it('clears the old check-ins, weeks held back and offer dismissal', () => {
+  it('clears the old week outcomes and offer dismissal, and sizes the ramp from the new answers', () => {
     const next = startedState(
       active({
-        weekShift: 2,
-        checkpoints: [{ week: 2, at: day(8), feel: 'hard' }],
+        adaptive: {
+          durationWeeks: 4,
+          outcomes: [{ calendarWeek: 1, goal: 'workouts', done: 0, target: 2 }],
+        },
         offerDismissal: { at: 1, lastActivityAt: 1 },
       }),
-      { track: 'both', answers: {}, today: day(20) }
+      { track: 'both', answers: { breakLength: 'over6m' }, today: day(20) }
     );
 
-    expect(next.weekShift).toBe(0);
-    expect(next.checkpoints).toEqual([]);
+    expect(next.adaptive).toEqual({ durationWeeks: 10, outcomes: [] });
     expect(next.offerDismissal).toBeNull();
   });
 });
@@ -83,8 +82,10 @@ describe('restartedState', () => {
       active({
         baseBefore: day(0),
         startedAt: day(14),
-        weekShift: 1,
-        checkpoints: [{ week: 2, at: 1 }],
+        adaptive: {
+          durationWeeks: 6,
+          outcomes: [{ calendarWeek: 1, goal: 'workouts', done: 0, target: 2 }],
+        },
       }),
       day(30)
     );
@@ -92,8 +93,7 @@ describe('restartedState', () => {
     expect(next).toMatchObject({
       startedAt: day(30),
       baseBefore: day(0),
-      weekShift: 0,
-      checkpoints: [],
+      adaptive: { durationWeeks: 6, outcomes: [] },
     });
   });
 
@@ -173,36 +173,23 @@ describe('minimum days', () => {
   });
 });
 
-describe('checkpointAnsweredState', () => {
-  it('holds the ramp back a week when week 2 or 4 felt too hard', () => {
-    const next = checkpointAnsweredState(active(), 2, 'hard', day(8));
-
-    expect(next.weekShift).toBe(1);
-    expect(next.checkpoints).toEqual([{ week: 2, at: day(8), feel: 'hard' }]);
+describe('rampEndsAt', () => {
+  it('ends the ramp after its weeks from day 1', () => {
+    expect(rampEndsAt(active({ adaptive: { durationWeeks: 4, outcomes: [] } }), 4)).toBe(day(28));
   });
 
-  it('only records how a week-8 or week-12 reflection felt', () => {
-    expect(checkpointAnsweredState(active(), 8, 'hard', day(60)).weekShift).toBe(0);
+  it('adds a week for each week that did not advance', () => {
+    const held = active({
+      adaptive: {
+        durationWeeks: 4,
+        outcomes: [{ calendarWeek: 1, goal: 'workouts', done: 0, target: 2 }],
+      },
+    });
+
+    expect(rampEndsAt(held, 4)).toBe(day(35));
   });
 
-  it('replaces an earlier answer for the same week instead of stacking it', () => {
-    let state = checkpointAnsweredState(active(), 2, 'easy', day(8));
-    state = checkpointAnsweredState(state, 2, 'right', day(9));
-
-    expect(state.checkpoints).toEqual([{ week: 2, at: day(9), feel: 'right' }]);
-  });
-});
-
-describe('clearedState / rampEndsAt', () => {
-  it('clears to an empty state that shares nothing', () => {
-    const cleared = clearedState();
-    cleared.minimumDays.push('x');
-
-    expect(clearedState().minimumDays).toEqual([]);
-  });
-
-  it('puts the end of the ramp four weeks plus the held weeks after day 1', () => {
-    expect(rampEndsAt(active({ weekShift: 1 }), 4)).toBe(new Date(2026, 8, 1 + 35).getTime());
+  it('is unknown before the comeback starts', () => {
     expect(rampEndsAt(DEFAULT_COMEBACK_STATE, 4)).toBeNull();
   });
 });

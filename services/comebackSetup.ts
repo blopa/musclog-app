@@ -74,7 +74,7 @@ export async function startComeback(input: ComebackSetupInput): Promise<Comeback
       const existing = previous.shortPlanId
         ? await WorkoutPlanService.getPlanSnapshot(previous.shortPlanId).catch(() => null)
         : null;
-      if (!existing || existing.plan.archivedAt != null) {
+      if (!existing || existing.plan.isArchived) {
         createdPlanId = await attempt('plan', failures, async () => {
           const index = shortPlanTemplateIndex(answers.location!);
           const template =

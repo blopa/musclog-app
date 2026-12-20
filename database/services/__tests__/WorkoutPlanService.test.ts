@@ -264,7 +264,7 @@ describe('WorkoutPlanService', () => {
         fetch: jest.fn().mockResolvedValue([]),
       } as any);
       mockCollections({
-        findPlan: createMockWorkoutPlan({ archivedAt: 123 }),
+        findPlan: createMockWorkoutPlan({ isArchived: true }),
         schedules: [schedule],
       });
 
@@ -298,11 +298,11 @@ describe('WorkoutPlanService', () => {
       mockCollections({ findPlan: plan });
 
       await WorkoutPlanService.setArchived('plan-1', true);
-      expect(plan).toMatchObject({ archivedAt: expect.any(Number), deletedAt: null });
-      expect(plan).toMatchObject({ archivedAt: plan.updatedAt });
+      expect(plan).toMatchObject({ isArchived: true, deletedAt: null });
+      expect(plan.updatedAt).toEqual(expect.any(Number));
 
       await WorkoutPlanService.setArchived('plan-1', false);
-      expect(plan).toMatchObject({ archivedAt: undefined });
+      expect(plan).toMatchObject({ isArchived: false });
       expect(mockDatabase.batch.mock.calls).toEqual([[plan], [plan]]);
       expect(mockDatabase.get.mock.calls).toEqual([['workout_plans'], ['workout_plans']]);
       expect(plan.memberships.fetch).not.toHaveBeenCalled();
@@ -310,7 +310,7 @@ describe('WorkoutPlanService', () => {
     });
 
     it('does not rewrite an already archived or deleted plan', async () => {
-      mockCollections({ findPlan: createMockWorkoutPlan({ archivedAt: 123 }) });
+      mockCollections({ findPlan: createMockWorkoutPlan({ isArchived: true }) });
       await WorkoutPlanService.setArchived('plan-1', true);
       mockCollections({ findPlan: createMockWorkoutPlan({ deletedAt: 123 }) });
       await WorkoutPlanService.setArchived('plan-1', true);
@@ -367,7 +367,7 @@ describe('WorkoutPlanService', () => {
         fetch: jest.fn().mockResolvedValue([archived]),
       } as any);
       mockCollections({
-        livePlans: [createMockWorkoutPlan({ id: 'archived-plan', archivedAt: 123 })],
+        livePlans: [createMockWorkoutPlan({ id: 'archived-plan', isArchived: true })],
       });
 
       await expect(
@@ -464,7 +464,7 @@ describe('WorkoutPlanService', () => {
       mockCollections({
         livePlans: [
           createMockWorkoutPlan({ id: 'active-plan' }),
-          createMockWorkoutPlan({ id: 'archived-plan', archivedAt: 123 }),
+          createMockWorkoutPlan({ id: 'archived-plan', isArchived: true }),
         ],
       });
 

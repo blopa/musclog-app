@@ -116,7 +116,7 @@ describe('groupTemplatesByPlan', () => {
 });
 
 describe('workout plan archive views', () => {
-  const archived = { ...plans[0], archivedAt: 123 };
+  const archived = { ...plans[0], isArchived: true };
   const membership = { planId: archived.id, templateId: 'push', weekDays: [0], position: 0 };
 
   it('only shows archived plans in the Archived tab and searches their names and descriptions', () => {

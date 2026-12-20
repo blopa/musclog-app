@@ -162,7 +162,7 @@ describe('WorkoutLibraryContent archive / unarchive actions', () => {
       id: 'plan-archived',
       name: 'Archived home plan',
       cycleType: 'weekly' as const,
-      archivedAt: 123,
+      isArchived: true,
     };
     const props = {
       ...baseProps,

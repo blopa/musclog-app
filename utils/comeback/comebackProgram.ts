@@ -1,20 +1,68 @@
-import { differenceInCalendarDays } from 'date-fns';
-
 import {
   type BreakLength,
-  COMEBACK_CHECKPOINT_WEEKS,
   type ComebackAnswers,
-  type ComebackCheckpointWeek,
   type ComebackState,
-  MAX_WEEK_SHIFT,
+  type ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
+import { isComebackPaused, maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_RAMP_WEEKS = progressionRules.comeback.rampWeeks;
 
+export function recommendedComebackWeeks(answers: ComebackAnswers): number {
+  return answers.breakLength
+    ? progressionRules.comeback.rampWeeksByBreakLength[answers.breakLength]
+    : COMEBACK_RAMP_WEEKS;
+}
+
+export function comebackDuration(state: ComebackState): number {
+  return state.adaptive.durationWeeks;
+}
+
+export function isLongBreak(answers: ComebackAnswers): boolean {
+  return (
+    answers.breakLength !== undefined &&
+    progressionRules.comeback.longBreakLengths.includes(answers.breakLength)
+  );
+}
+
+export function outcomeMeetsTarget(outcome: ComebackWeekOutcome): boolean {
+  return outcome.done >= outcome.target || outcome.reportedGoalMet === true;
+}
+
+export function outcomeAdvances(outcome: ComebackWeekOutcome): boolean {
+  return outcome.attendanceCredited ?? outcomeMeetsTarget(outcome);
+}
+
+export function completedComebackWeeks(state: ComebackState): number {
+  return Math.min(
+    state.adaptive.durationWeeks,
+    state.adaptive.outcomes.filter(outcomeAdvances).length
+  );
+}
+
+export function latestComebackReview(
+  state: ComebackState
+): { startedAt: number; week: ComebackWeekOutcome } | null {
+  const { startedAt } = state;
+  if (
+    state.status !== 'active' ||
+    startedAt === null ||
+    state.endedAt !== null ||
+    isComebackPaused(state)
+  ) {
+    return null;
+  }
+
+  const week = state.adaptive.outcomes.at(-1);
+  return week && week.feel === undefined && week.reviewedAt === undefined
+    ? { startedAt, week }
+    : null;
+}
+
 export const COMEBACK_MAX_LOAD_FACTOR = progressionRules.comeback.maxLoadFactor;
 
-export type ComebackPhase = 'none' | 'ramp' | 'graduated' | 'ended';
+export type ComebackPhase = 'none' | 'ramp' | 'paused' | 'graduated' | 'maintenance' | 'ended';
 
 export type WorkoutRamp = {
   loadFactor: number;
@@ -29,16 +77,12 @@ const DEFAULT_BREAK_LENGTH: BreakLength = progressionRules.comeback.defaultBreak
 const RAMP_TARGET_RIR: readonly number[] = progressionRules.comeback.rampTargetRir;
 const RAMP_LOAD_STEP: readonly number[] = progressionRules.comeback.rampLoadStep;
 
-export function calendarComebackWeek(startedAt: number, today: number): number {
-  return Math.floor(Math.max(0, differenceInCalendarDays(today, startedAt)) / 7) + 1;
-}
-
-export function comebackWeek(state: ComebackState, today: number): number | null {
+export function comebackWeek(state: ComebackState): number | null {
   if (state.startedAt === null) {
     return null;
   }
 
-  return Math.max(1, calendarComebackWeek(state.startedAt, today) - state.weekShift);
+  return Math.min(comebackDuration(state) + 1, completedComebackWeeks(state) + 1);
 }
 
 export function comebackPhase(state: ComebackState, today: number): ComebackPhase {
@@ -47,12 +91,14 @@ export function comebackPhase(state: ComebackState, today: number): ComebackPhas
   }
 
   if (state.status === 'ended' || state.endedAt !== null) {
-    return 'ended';
+    return maintenanceWeek(state, today) === null ? 'ended' : 'maintenance';
   }
 
-  const week = comebackWeek(state, today);
+  if (isComebackPaused(state)) {
+    return 'paused';
+  }
 
-  return week !== null && week > COMEBACK_RAMP_WEEKS ? 'graduated' : 'ramp';
+  return completedComebackWeeks(state) >= comebackDuration(state) ? 'graduated' : 'ramp';
 }
 
 export function isComebackRamp(state: ComebackState, today: number): boolean {
@@ -63,17 +109,25 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function workoutRamp(answers: ComebackAnswers, week: number): WorkoutRamp | null {
-  if (!Number.isInteger(week) || week < 1 || week > COMEBACK_RAMP_WEEKS) {
+export function workoutRamp(
+  answers: ComebackAnswers,
+  week: number,
+  duration = COMEBACK_RAMP_WEEKS
+): WorkoutRamp | null {
+  if (!Number.isInteger(week) || week < 1 || week > duration) {
     return null;
   }
 
-  const index = week - 1;
+  const index = Math.min(
+    COMEBACK_RAMP_WEEKS - 1,
+    Math.floor(((week - 1) * COMEBACK_RAMP_WEEKS) / duration)
+  );
   const base = BASE_LOAD_FACTOR[answers.breakLength ?? DEFAULT_BREAK_LENGTH];
-  const lowEnergy = answers.energy === 'low';
+  const capFirstStage =
+    answers.energy === 'low' || (duration > COMEBACK_RAMP_WEEKS && isLongBreak(answers));
 
   const maxWorkingSets =
-    week === 1 && lowEnergy
+    index === 0 && capFirstStage
       ? progressionRules.comeback.lowEnergyWeek1MaxWorkingSets
       : (progressionRules.comeback.maxWorkingSetsByWeek[index] ?? null);
 
@@ -90,32 +144,7 @@ export function currentWorkoutRamp(state: ComebackState, today: number): Workout
     return null;
   }
 
-  const week = comebackWeek(state, today);
+  const week = comebackWeek(state);
 
-  return week === null ? null : workoutRamp(state.answers, week);
-}
-
-export function checkpointsDue(state: ComebackState, today: number): ComebackCheckpointWeek[] {
-  if (state.status !== 'active' || state.startedAt === null || state.endedAt !== null) {
-    return [];
-  }
-
-  const fullWeeks = Math.floor(Math.max(0, differenceInCalendarDays(today, state.startedAt)) / 7);
-  const answered = new Set(
-    state.checkpoints.filter((checkpoint) => checkpoint.feel !== undefined).map((c) => c.week)
-  );
-
-  return COMEBACK_CHECKPOINT_WEEKS.filter((week) => fullWeeks >= week && !answered.has(week));
-}
-
-export function weekShiftAfterCheckpoint(
-  current: number,
-  feel: 'easy' | 'right' | 'hard',
-  week: ComebackCheckpointWeek
-): number {
-  if (feel !== 'hard' || week > COMEBACK_RAMP_WEEKS) {
-    return current;
-  }
-
-  return Math.min(MAX_WEEK_SHIFT, current + 1);
+  return week === null ? null : workoutRamp(state.answers, week, comebackDuration(state));
 }

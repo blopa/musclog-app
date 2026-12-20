@@ -29,6 +29,7 @@ sources:
   - components/modals/BrowseTemplatesModal.tsx
   - components/modals/GenerateWorkoutWithAiModal.tsx
   - components/modals/ExternalWorkoutPlanModal.tsx
+  - utils/shortSession.ts
   - components/modals/AssistantFilesSheet.tsx
   - components/modals/WorkoutShareSheet.tsx
   - database/services/WorkoutExportService.ts
@@ -101,6 +102,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.
 - `weekday-schedule`: a workout that belongs to no plan can carry its own weekdays and reminder time, stored in `schedules` (day of week, reminder time). A workout in a plan takes its days from the plan instead, so a standalone schedule is ignored while the workout is in one.
 - `preview`: tapping a workout's heading opens its preview; the Start button on the card starts the session directly.
+- `short-session`: supported workout previews offer estimated 10-, 20-, and 30-minute sessions. An active training comeback can also offer "Start quick comeback". These options create a separate session without editing the saved template.
 - `archive`: "Archive" hides a workout from the active list and "Unarchive" restores it from the Archived filter; both actions are available on the workout card and in the card menu (`WorkoutDetailsMenu`), with an Undo snackbar.
 
 ## User navigation
@@ -147,7 +149,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.
 - Rotating plan: `cycle_type` rotating, and the plan's weekdays are empty.
-- Template archive sets `is_archived`; plan archive sets `workout_plans.archived_at` and leaves `workout_plan_templates` untouched. Restore clears the plan timestamp. Delete is a separate soft-delete action.
+- Template archive sets `is_archived`; plan archive sets `workout_plans.is_archived` and leaves `workout_plan_templates` untouched. Restore clears the flag. Delete is a separate soft-delete action.
 - After reload the library and plans are unchanged.
 - Units: loads on the cards follow the account's weight unit (`useSettings().units`); the stored value is kilograms.
 - Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, and the weekdays when the file could express them.

@@ -204,7 +204,7 @@ export default function WorkoutsScreen() {
   const { plans, memberships, isLoading: isLoadingPlans } = useWorkoutPlans();
   const isLoadingScreen = isLoading || isLoadingPlans;
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId);
-  const isSelectedPlanArchived = selectedPlan?.archivedAt != null;
+  const isSelectedPlanArchived = !!selectedPlan?.isArchived;
 
   const changePlanArchive = (planId: string, archived: boolean) => {
     const setArchived = async (value: boolean) => {

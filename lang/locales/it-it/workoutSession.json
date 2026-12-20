@@ -432,8 +432,7 @@
       "useMacroTotal": "Usa {{kcal}}"
     },
     "comebackCheckin": {
-      "title": "Controllo della ripresa",
-      "question": "Com'è andata la settimana {{week}} della tua ripresa?"
+      "title": "Controllo della ripresa"
     }
   }
 }

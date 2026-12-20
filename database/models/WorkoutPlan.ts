@@ -19,7 +19,7 @@ export default class WorkoutPlan extends Model {
   @field('cycle_type') declare cycleType: WorkoutPlanCycleType;
   @field('icon') icon?: string;
   @field('difficulty') difficulty?: string;
-  @field('archived_at') archivedAt?: number;
+  @field('is_archived') isArchived?: boolean;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

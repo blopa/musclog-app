@@ -3,17 +3,17 @@ import {
   DEFAULT_COMEBACK_TIME,
   hasIfThenCue,
   planWeeks,
-  showsLongBreakNote,
 } from '@/utils/comeback/comebackPlanSummary';
+import { isLongBreak } from '@/utils/comeback/comebackProgram';
 
 describe('planWeeks', () => {
-  it('lays out the four weeks from the ramp', () => {
+  it('lays out the six weeks for a moderate break', () => {
     const rows = planWeeks({ breakLength: '1to3m', daysPerWeek: 2 });
 
-    expect(rows.map((row) => row.week)).toEqual([1, 2, 3, 4]);
-    expect(rows.map((row) => row.rir)).toEqual([4, 3, 3, 2]);
-    expect(rows.map((row) => row.sets)).toEqual([2, 2, 3, null]);
-    expect(rows.map((row) => row.percent)).toEqual([80, 90, 95, 95]);
+    expect(rows.map((row) => row.week)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rows.map((row) => row.rir)).toEqual([4, 4, 3, 3, 3, 2]);
+    expect(rows.map((row) => row.sets)).toEqual([2, 2, 2, 3, 3, null]);
+    expect(rows.map((row) => row.percent)).toEqual([80, 80, 90, 95, 95, 95]);
     expect(rows.every((row) => row.sessions === 2)).toBe(true);
   });
 
@@ -32,13 +32,13 @@ describe('planWeeks', () => {
   });
 });
 
-describe('showsLongBreakNote', () => {
+describe('isLongBreak', () => {
   it('is for breaks of three months or more', () => {
-    expect(showsLongBreakNote({ breakLength: 'under1m' })).toBe(false);
-    expect(showsLongBreakNote({ breakLength: '1to3m' })).toBe(false);
-    expect(showsLongBreakNote({ breakLength: '3to6m' })).toBe(true);
-    expect(showsLongBreakNote({ breakLength: 'over6m' })).toBe(true);
-    expect(showsLongBreakNote({})).toBe(false);
+    expect(isLongBreak({ breakLength: 'under1m' })).toBe(false);
+    expect(isLongBreak({ breakLength: '1to3m' })).toBe(false);
+    expect(isLongBreak({ breakLength: '3to6m' })).toBe(true);
+    expect(isLongBreak({ breakLength: 'over6m' })).toBe(true);
+    expect(isLongBreak({})).toBe(false);
   });
 });
 

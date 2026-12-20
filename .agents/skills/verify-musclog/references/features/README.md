@@ -41,7 +41,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Body, progress and cycle
 
 - [body-metrics](body-metrics.md): Logging and reviewing weight, body fat, height, circumferences and other body measurements, plus the daily mood entry. Also: weight, body fat, measurements, weigh-in, history, mood.
-- [comeback-mode](comeback-mode.md): A gentle four-week restart after a break from training or food logging, with eased loads, a short plan and check-ins, started only when the person accepts. Also: comeback, restart, break, back after a break, return to training, ease back in, lapse.
+- [comeback-mode](comeback-mode.md): An attendance-based restart after a break from training or food logging, with eased loads, optional short workouts, and weekly check-ins. Also: comeback, restart, break, back after a break, return to training, ease back in, lapse.
 - [cycle-tracking](cycle-tracking.md): Private, encrypted record of period dates, daily observations and life context, with optional predictions, reminders, a widget and exports. Also: period, menstrual, cycle, period tracker, ovulation, fertile window, pill reminder.
 - [goals](goals.md): Nutrition targets and exercise goals (a lift's 1RM target or weekly workout consistency), managed in one Goals management sheet. Also: goal, target, 1rm, one rep max, consistency, calories, macros, weight goal, goal wizard.
 - [notes](notes.md): Free-text scratchpad for jotting down meals or thoughts, with an optional hand-off to the coach to log the food. Also: scratchpad, jot, memo, track this.

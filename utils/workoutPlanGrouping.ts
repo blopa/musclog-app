@@ -7,7 +7,7 @@ export interface WorkoutPlanSummary {
   cycleType: WorkoutPlanCycleType;
   icon?: string;
   difficulty?: string;
-  archivedAt?: number;
+  isArchived?: boolean;
 }
 
 export function filterWorkoutPlans<T extends WorkoutPlanSummary>(
@@ -18,7 +18,7 @@ export function filterWorkoutPlans<T extends WorkoutPlanSummary>(
   const query = searchQuery.trim().toLowerCase();
   return plans.filter(
     (plan) =>
-      (plan.archivedAt != null) === (scope === 'archived') &&
+      !!plan.isArchived === (scope === 'archived') &&
       (!query ||
         plan.name.toLowerCase().includes(query) ||
         plan.description?.toLowerCase().includes(query))

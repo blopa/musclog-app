@@ -18,14 +18,12 @@ import { StatStrip } from '@/components/StatStrip';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
-import { ComebackCheckinPrompt } from '@/components/weeklyReview/ComebackCheckinPrompt';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import type { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import {
   type GoalVerdict,
@@ -92,7 +90,6 @@ export function TrainingReviewSection({
   data,
   busy,
   onDecide,
-  onComebackCheckin,
   onChangeConsistencyGoal,
   onOpenGoals,
   onPreviewNext,
@@ -102,7 +99,6 @@ export function TrainingReviewSection({
   data: Overview;
   busy: boolean;
   onDecide: (decision: TrainingDecision) => void;
-  onComebackCheckin: (week: 2 | 4, feel: ComebackFeel) => void;
   onChangeConsistencyGoal: (sessionsPerWeek: number) => void;
   onOpenGoals: () => void;
   onPreviewNext: () => void;
@@ -357,15 +353,7 @@ export function TrainingReviewSection({
         </SkinBox>
       ) : null}
 
-      {!decided && training.comebackCheckin ? (
-        <ComebackCheckinPrompt
-          week={training.comebackCheckin.week}
-          busy={busy}
-          onAnswer={onComebackCheckin}
-        />
-      ) : null}
-
-      {training.canDecide && !decided && !training.comebackCheckin ? (
+      {training.canDecide && !decided ? (
         <View className="gap-3" testID="review-training-decision">
           <Text className="text-xs font-semibold text-text-secondary">
             {t('weeklyReview.trainingDecision.title')}

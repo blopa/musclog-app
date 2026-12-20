@@ -1,6 +1,6 @@
 export const DEFAULT_BATCH_SIZE = 5;
 
-export const CURRENT_DATABASE_VERSION = 47;
+export const CURRENT_DATABASE_VERSION = 48;
 
 export const ENABLE_DB_LOSS_DETECTION = true;
 

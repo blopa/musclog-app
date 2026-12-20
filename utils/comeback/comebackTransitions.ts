@@ -1,16 +1,13 @@
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 
-import { weekShiftAfterCheckpoint } from '@/utils/comeback/comebackProgram';
+import { completedComebackWeeks, recommendedComebackWeeks } from '@/utils/comeback/comebackProgram';
 import {
   type ComebackAnswers,
-  type ComebackCheckpointWeek,
-  type ComebackFeel,
   type ComebackState,
   type ComebackTrack,
-  DEFAULT_COMEBACK_STATE,
+  MAX_MINIMUM_DAYS,
 } from '@/utils/comeback/comebackState';
-
-const MAX_MINIMUM_DAYS = 120;
+import { comebackBoundary } from '@/utils/comeback/comebackSupport';
 
 export const minimumDayKey = (day: number): string => format(new Date(day), 'yyyy-MM-dd');
 
@@ -25,14 +22,14 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 
   return {
     ...current,
+    support: undefined,
     status: 'active',
     track: input.track,
     startedAt: input.today,
     baseBefore: running ? current.baseBefore : input.today,
     endedAt: null,
-    weekShift: 0,
     answers: input.answers,
-    checkpoints: [],
+    adaptive: { durationWeeks: recommendedComebackWeeks(input.answers), outcomes: [] },
     offerDismissal: null,
     deficitDecision: null,
   };
@@ -41,11 +38,11 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 export function restartedState(current: ComebackState, today: number): ComebackState {
   return {
     ...current,
+    support: undefined,
     status: 'active',
     startedAt: today,
     endedAt: null,
-    weekShift: 0,
-    checkpoints: [],
+    adaptive: { durationWeeks: current.adaptive.durationWeeks, outcomes: [] },
   };
 }
 
@@ -92,21 +89,6 @@ export function minimumDayUndoneState(current: ComebackState, day: number): Come
     : current;
 }
 
-export function checkpointAnsweredState(
-  current: ComebackState,
-  week: ComebackCheckpointWeek,
-  feel: ComebackFeel,
-  now: number
-): ComebackState {
-  const others = current.checkpoints.filter((checkpoint) => checkpoint.week !== week);
-
-  return {
-    ...current,
-    weekShift: weekShiftAfterCheckpoint(current.weekShift, feel, week),
-    checkpoints: [...others, { week, at: now, feel }].sort((a, b) => a.week - b.week),
-  };
-}
-
 export function deficitDecidedState(
   current: ComebackState,
   decision: 'accepted' | 'declined'
@@ -114,21 +96,11 @@ export function deficitDecidedState(
   return { ...current, deficitDecision: decision };
 }
 
-export function clearedState(): ComebackState {
-  return parseDefault();
-}
+export function rampEndsAt(state: ComebackState, now: number): number | null {
+  if (state.startedAt === null) {
+    return null;
+  }
 
-function parseDefault(): ComebackState {
-  return {
-    ...DEFAULT_COMEBACK_STATE,
-    answers: {},
-    checkpoints: [],
-    minimumDays: [],
-  };
-}
-
-export function rampEndsAt(state: ComebackState, rampWeeks: number): number | null {
-  return state.startedAt === null
-    ? null
-    : addDays(new Date(state.startedAt), (rampWeeks + state.weekShift) * 7).getTime();
+  const repeats = state.adaptive.outcomes.length - completedComebackWeeks(state);
+  return comebackBoundary(state, (state.adaptive.durationWeeks + repeats) * 7, now);
 }

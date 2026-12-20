@@ -28,7 +28,7 @@ async function savedWorkouts(): Promise<MatchableWorkout[]> {
     plans: plans
       .filter(
         ({ plan, memberships }) =>
-          plan.archivedAt == null && memberships.some((row) => row.templateId === template.id)
+          !plan.isArchived && memberships.some((row) => row.templateId === template.id)
       )
       .map(({ plan }) => ({ planId: plan.id, planName: plan.name })),
   }));

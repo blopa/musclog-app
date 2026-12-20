@@ -8,7 +8,7 @@ import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatReviewState, type ReviewComeback } from '@/utils/coachContext/formatReviewState';
 import type { Retriever } from '@/utils/coachContext/types';
 import {
-  COMEBACK_RAMP_WEEKS,
+  comebackDuration,
   comebackPhase,
   comebackWeek,
   currentWorkoutRamp,
@@ -18,14 +18,14 @@ async function readComeback(now: Date): Promise<ReviewComeback | null> {
   const state = await SettingsService.get(SETTINGS.comebackState);
   const today = localDayStartMs(now);
   const phase = comebackPhase(state, today);
-  if (phase === 'none' || phase === 'ended') {
+  if (phase === 'none' || phase === 'maintenance' || phase === 'ended') {
     return null;
   }
 
   return {
     phase,
-    week: comebackWeek(state, today),
-    rampWeeks: COMEBACK_RAMP_WEEKS,
+    week: comebackWeek(state),
+    rampWeeks: comebackDuration(state),
     ramp: currentWorkoutRamp(state, today),
   };
 }

@@ -102,7 +102,7 @@ describe('startComeback', () => {
   it('creates a new requested short plan without restoring a previously archived one', async () => {
     stored = { ...DEFAULT_COMEBACK_STATE, shortPlanId: 'archived-plan' };
     (WorkoutPlanService.getPlanSnapshot as jest.Mock).mockResolvedValue({
-      plan: { id: 'archived-plan', archivedAt: 123 },
+      plan: { id: 'archived-plan', isArchived: true },
       memberships: [],
     });
 

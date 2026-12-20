@@ -11,9 +11,12 @@ import {
   COMEBACK_RAMP_WEEKS,
   workoutRamp,
 } from '@/utils/comeback/comebackProgram';
-import { MAX_WEEK_SHIFT } from '@/utils/comeback/comebackState';
 import { COMEBACK_OFFER_MIN_GAP_DAYS } from '@/utils/comeback/lapse';
-import { parseProgressionRules, progressionRules } from '@/utils/rules/progression';
+import {
+  COMEBACK_WEEK_BOUNDS,
+  parseProgressionRules,
+  progressionRules,
+} from '@/utils/rules/progression';
 import type { ComebackAnswers } from '@/utils/comeback/comebackState';
 
 const withEdit = (edit: (raw: any) => void) => {
@@ -69,14 +72,19 @@ describe('progression rules shipped values', () => {
     });
     expect(comeback.defaultBreakLength).toBe('1to3m');
     expect(comeback.rampTargetRir).toEqual([4, 3, 3, 2]);
+    expect(comeback.recoveryTargetRir).toBe(4);
+    expect(comeback.recoveryDays).toBe(7);
+    expect(comeback.maintenanceDays).toBe(28);
+    expect(comeback.maintenanceEarlyReviewWeeks).toBe(2);
+    expect(comeback.graduationGraceDays).toBe(7);
     expect(comeback.rampLoadStep).toEqual([0, 0.1, 0.2, 0.3]);
     expect(comeback.maxWorkingSetsByWeek).toEqual([2, 2, 3, null]);
     expect(comeback.lowEnergyWeek1MaxWorkingSets).toBe(1);
-    expect(comeback.maxWeekShift).toBe(8);
+    expect(comeback.longBreakLengths).toEqual(['3to6m', 'over6m']);
     expect(comeback.offerMinGapDays).toBe(14);
     expect(COMEBACK_RAMP_WEEKS).toBe(4);
     expect(COMEBACK_MAX_LOAD_FACTOR).toBe(0.95);
-    expect(MAX_WEEK_SHIFT).toBe(8);
+    expect(COMEBACK_WEEK_BOUNDS).toEqual({ min: 4, max: 12 });
     expect(COMEBACK_OFFER_MIN_GAP_DAYS).toBe(14);
   });
 

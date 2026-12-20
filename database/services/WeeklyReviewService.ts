@@ -18,7 +18,7 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
-import { checkpointsDue, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
+import { currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
@@ -230,6 +230,7 @@ export class WeeklyReviewService {
           timezone: saved.timezone,
         }
       : weeklyReviewPeriod(reviewDay ?? new Date(), weekday);
+    const isLatestPeriod = !saved && period.end === weeklyReviewPeriod(new Date(), weekday).end;
     const savedGoal = saved?.nutritionGoalId
       ? await database
           .get<NutritionGoal>('nutrition_goals')
@@ -278,6 +279,7 @@ export class WeeklyReviewService {
     const trainingDecision = trainingRow
       ? parseTrainingDecisionSnapshot(trainingRow.trainingJson)
       : null;
+    const comebackState = await SettingsService.get(SETTINGS.comebackState);
     const trainingEvidence = await this.trainingEvidence({
       period,
       workouts,
@@ -285,14 +287,10 @@ export class WeeklyReviewService {
       workingSets,
       activity,
       reviews,
+      comebackStartedAt: comebackState.startedAt,
     });
-    const comebackState = await SettingsService.get(SETTINGS.comebackState);
     const comebackRamp = tracksWorkouts(comebackState.track)
       ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
-      : null;
-    const comebackWeek = comebackRamp
-      ? (checkpointsDue(comebackState, localDayStartMs(new Date())).find((week) => week <= 4) ??
-        null)
       : null;
     const trainingOpen =
       !saved && trainingReviewedAtFor(reviews, period.end) == null && Date.now() < period.next;
@@ -330,6 +328,7 @@ export class WeeklyReviewService {
       trendWeight,
       intuitive,
       activity,
+      isLatestPeriod,
       training: {
         reviewedAt: trainingReviewedAtFor(reviews, period.end),
         workouts,
@@ -339,10 +338,6 @@ export class WeeklyReviewService {
         targets,
         next,
         decision: trainingDecision,
-        comebackCheckin:
-          trainingOpen && (comebackWeek === 2 || comebackWeek === 4)
-            ? { week: comebackWeek }
-            : null,
         proposal: trainingEvidence.proposal,
         consistencySuggestion: trainingEvidence.suggestion,
         canDecide: trainingOpen && hasTrainedBefore,
@@ -360,18 +355,17 @@ export class WeeklyReviewService {
     workingSets: { repsInReserve: number; rirRecorded?: boolean }[];
     activity: WeeklyActivity;
     reviews: readonly WeeklyReview[];
+    comebackStartedAt: number | null;
   }): Promise<{
     proposal: Pick<TrainingDecisionSnapshot, 'recommended' | 'reasons' | 'goals'>;
     suggestion: ReturnType<typeof consistencySuggestion>;
   }> {
-    const { period, workouts, details, workingSets, activity, reviews } = input;
-    const [goals, windows, previousWeek, comeback] = await Promise.all([
+    const { period, workouts, details, workingSets, activity, reviews, comebackStartedAt } = input;
+    const [goals, windows, previousWeek] = await Promise.all([
       ExerciseGoalService.getActiveGoals(),
       TrainingWeekRepository.lighterWeekWindows(),
       this.weekActivity(localDayKeyPlusCalendarDays(period.start, -7), period.start),
-      SettingsService.get(SETTINGS.comebackState),
     ]);
-    const comebackStartedAt = comeback.startedAt;
     const consistencyGoal = goals.find(
       (goal) => goal.goalType === 'consistency' && goal.targetSessionsPerWeek != null
     );

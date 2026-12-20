@@ -432,8 +432,7 @@
       "useMacroTotal": "Use {{kcal}}"
     },
     "comebackCheckin": {
-      "title": "Comeback check-in",
-      "question": "How did week {{week}} of your comeback feel?"
+      "title": "Comeback check-in"
     }
   }
 }

@@ -4,7 +4,7 @@ import { dayNameToIndex } from '@/utils/weekdays';
 export interface SchedulePlanSummary {
   id: string;
   cycleType: WorkoutPlanCycleType;
-  archivedAt?: number | null;
+  isArchived?: boolean;
 }
 
 export interface ScheduleMembershipSummary {
@@ -45,9 +45,7 @@ export function resolveWorkoutSchedules(
   memberships: ScheduleMembershipSummary[],
   standaloneSchedules: StandaloneScheduleSummary[]
 ): ResolvedWorkoutSchedule[] {
-  const planById = new Map(
-    plans.filter((plan) => plan.archivedAt == null).map((plan) => [plan.id, plan])
-  );
+  const planById = new Map(plans.filter((plan) => !plan.isArchived).map((plan) => [plan.id, plan]));
   const validMemberships = memberships.filter((membership) => planById.has(membership.planId));
   const plannedTemplateIds = new Set(validMemberships.map((membership) => membership.templateId));
   const resolved: ResolvedWorkoutSchedule[] = [];

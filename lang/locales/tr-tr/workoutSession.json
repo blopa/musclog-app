@@ -432,8 +432,7 @@
       "useMacroTotal": "{{kcal}} kullan"
     },
     "comebackCheckin": {
-      "title": "Dönüş kontrolü",
-      "question": "Dönüşünün {{week}} numaralı haftası nasıldı?"
+      "title": "Dönüş kontrolü"
     }
   }
 }

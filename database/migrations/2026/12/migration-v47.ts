@@ -5,7 +5,7 @@ const migrationV47 = {
   steps: [
     addColumns({
       table: 'workout_plans',
-      columns: [{ name: 'archived_at', type: 'number', isOptional: true, isIndexed: true }],
+      columns: [{ name: 'is_archived', type: 'boolean', isOptional: true }],
     }),
   ],
 };

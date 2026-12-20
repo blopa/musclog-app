@@ -1,3 +1,4 @@
+import { useComebackReconciliation } from '@/hooks/boot/useComebackReconciliation';
 import { useCurrentRouteTracking } from '@/hooks/boot/useCurrentRouteTracking';
 import { useDatabaseBoot } from '@/hooks/boot/useDatabaseBoot';
 import { useForegroundTasks } from '@/hooks/boot/useForegroundTasks';
@@ -14,6 +15,7 @@ export function AppBoot() {
   useForegroundTasks();
   useNotificationResponses();
   useRecentMealTypeWatch();
+  useComebackReconciliation();
 
   return null;
 }

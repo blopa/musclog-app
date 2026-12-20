@@ -48,7 +48,7 @@ it('finds a named workout and includes its plan', async () => {
 
 it('still finds child workouts without suggesting their archived plan', async () => {
   mockPlans.mockResolvedValue([
-    { plan: { id: 'p', name: 'Strength', archivedAt: 123 }, memberships: [{ templateId: 'a' }] },
+    { plan: { id: 'p', name: 'Strength', isArchived: true }, memberships: [{ templateId: 'a' }] },
   ]);
 
   await expect(findSpokenWorkout('start push')).resolves.toEqual({
