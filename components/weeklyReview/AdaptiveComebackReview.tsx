@@ -1,9 +1,13 @@
+import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
+import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
+import { COPING_BARRIERS, type CopingBarrier } from '@/utils/comeback/comebackSupport';
 import { comebackWeekBounds } from '@/utils/comeback/adaptiveComeback';
 import { FEEL_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
@@ -25,6 +29,8 @@ export function AdaptiveComebackReview({
   onAnswer: (startedAt: number, calendarWeek: number, feel: ComebackFeel) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const [barrier, setBarrier] = useState<CopingBarrier | 'skip' | null>(null);
   const { start, end } = comebackWeekBounds(startedAt, outcome.calendarWeek);
   const date = new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' });
   const workout = outcome.workoutTarget > 0;
@@ -50,6 +56,25 @@ export function AdaptiveComebackReview({
       <Text className="text-sm text-text-secondary">
         {t(meets ? 'comeback.adaptive.advance' : 'comeback.adaptive.repeat')}
       </Text>
+      {!meets && workout ? (
+        <View className="gap-2">
+          <Text className="text-sm font-semibold text-text-primary">{t('comeback.support.barrierTitle')}</Text>
+          {barrier === null ? (
+            <>
+              {COPING_BARRIERS.map((reason) => (
+                <ListRow key={reason} title={t('comeback.support.barriers.' + reason)} onPress={() => setBarrier(reason)} />
+              ))}
+              <ListRow title={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
+            </>
+          ) : barrier !== 'skip' ? (
+            <>
+              <Text className="text-sm text-text-secondary">{t('comeback.support.coping.' + barrier)}</Text>
+              <Button label={t('comeback.support.open')} variant="outline" size="md" width="full" onPress={() => router.push(COMEBACK_ROUTE)} />
+              <ListRow title={t('comeback.support.change')} onPress={() => setBarrier(null)} />
+            </>
+          ) : null}
+        </View>
+      ) : null}
       {done > 0 ? (
         <View className="gap-2">
           <Text className="text-sm text-text-secondary">{t('comeback.adaptive.feel')}</Text>

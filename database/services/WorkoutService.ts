@@ -7,7 +7,7 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
-import WorkoutTemplate from '@/database/models/WorkoutTemplate';
+import WorkoutTemplate, { type WorkoutStartOptions } from '@/database/models/WorkoutTemplate';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
@@ -24,6 +24,7 @@ import {
   setActiveWorkoutLogId,
 } from '@/utils/activeWorkoutStorage';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
+import { QuickComebackUnavailableError } from '@/utils/comeback/quickComeback';
 import { handleError } from '@/utils/handleError';
 import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
 import { writeSetEffort } from '@/utils/setEffort';
@@ -145,7 +146,11 @@ function withWorkoutRepair<T>(run: () => Promise<T>): Promise<T> {
 }
 
 export class WorkoutService {
-  static async startWorkoutFromTemplate(templateId: string, planId?: string): Promise<WorkoutLog> {
+  static async startWorkoutFromTemplate(
+    templateId: string,
+    planId?: string,
+    options?: WorkoutStartOptions
+  ): Promise<WorkoutLog> {
     try {
       return await withWorkoutRepair(async () => {
         const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
@@ -156,7 +161,9 @@ export class WorkoutService {
 
         await assertNoActiveWorkout();
 
-        const workoutLog = await template.startWorkout(planId);
+        const workoutLog = options
+          ? await template.startWorkout(planId, options)
+          : await template.startWorkout(planId);
 
         try {
           await WorkoutProgressionService.applyStartProgression(workoutLog.id);
@@ -169,7 +176,7 @@ export class WorkoutService {
         return workoutLog;
       });
     } catch (error) {
-      if (error instanceof ActiveWorkoutExistsError) {
+      if (error instanceof ActiveWorkoutExistsError || error instanceof QuickComebackUnavailableError) {
         throw error;
       }
 

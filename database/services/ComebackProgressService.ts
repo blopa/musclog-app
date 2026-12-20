@@ -10,6 +10,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { answerAdaptiveComebackReview, needsComebackReconciliation, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { buildGraduationReport, type GraduationReport } from '@/utils/comeback/graduationReport';
 import { countActiveDays } from '@/utils/comeback/activeDays';
 import type { ComebackState } from '@/utils/comeback/comebackState';
 import { calendarWeekBounds } from '@/utils/notificationPolicy';
@@ -88,6 +89,25 @@ export class ComebackProgressService {
     ).length;
 
     return { workouts, foodDays, minimumDays, weight };
+  }
+
+  static async graduationReport(state: ComebackState, now = Date.now()): Promise<GraduationReport> {
+    if (state.startedAt === null) return buildGraduationReport(state, [], 0, now);
+    const start = state.startedAt;
+    const end = state.endedAt ?? now;
+    const [workouts, food] = await Promise.all([
+      database.get<WorkoutLog>('workout_logs').query(
+        Q.where('completed_at', Q.between(start, end)),
+        Q.where('deleted_at', Q.eq(null))
+      ).fetch(),
+      database.get<NutritionLog>('nutrition_logs').query(
+        Q.where('date', Q.between(addDays(new Date(start), -1).getTime(), addDays(new Date(end), 1).getTime())),
+        Q.where('deleted_at', Q.eq(null))
+      ).fetch(),
+    ]);
+    const foodDays = new Set(food.map((log) => localDayStartFromUtcMs(log.date))
+      .filter((at) => at >= start && at <= end)).size;
+    return buildGraduationReport(state, workouts, foodDays, now);
   }
 
   static async activeDaysThisWeek(state: ComebackState, now: number = Date.now()): Promise<number> {

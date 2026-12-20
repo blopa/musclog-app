@@ -254,6 +254,68 @@ describe('planComebackOverride', () => {
   });
 });
 
+describe('performance-aware comeback progression', () => {
+  const ramp = workoutRamp({ breakLength: '1to3m' }, 4, 6)!;
+  const effort = (weight: number, reps: number, rir: number, recorded = true, count = 2) =>
+    last(weight, reps, count).map((set) => ({
+      ...set, repsInReserve: rir, rirRecorded: recorded,
+    }));
+  const performance = {
+    allPrescribedSetsPerformed: true,
+    hold: false,
+    recovery: false,
+    deloadForRecovery: false,
+  };
+  const makePlan = (earlier: ReturnType<typeof effort>, patch = {}, count = 2) =>
+    planComebackOverride({
+      ramp, planned: planned(count, 100), base: last(100, 8, count), earlier, step,
+      performance: { ...performance, ...patch },
+    });
+
+  it('does not increase load just because the next ramp stage permits it', () => {
+    const plan = makePlan(effort(80, 8, 0, false));
+    expect(plan.changes.map((set) => [set.weightKg, set.reps])).toEqual([[80, 8], [80, 8]]);
+  });
+
+  it('builds repetitions before load when every set is comfortably completed', () => {
+    expect(makePlan(effort(80, 8, 4)).changes.map((set) => [set.weightKg, set.reps]))
+      .toEqual([[80, 9], [80, 9]]);
+    expect(makePlan(effort(80, 10, 4)).changes.map((set) => [set.weightKg, set.reps]))
+      .toEqual([[82.5, 8], [82.5, 8]]);
+  });
+
+  it('holds load and reps after a missed week', () => {
+    expect(makePlan(effort(80, 10, 4), { hold: true }).changes.map((set) => [set.weightKg, set.reps]))
+      .toEqual([[80, 10], [80, 10]]);
+  });
+
+  it('reduces actual load and volume after hard effort', () => {
+    const plan = makePlan(effort(80, 8, 0));
+    expect(plan.workingSetCount).toBe(1);
+    expect(plan.changes[0].weightKg).toBeLessThan(80);
+  });
+
+  it('does not add volume and load in the same session', () => {
+    const plan = makePlan(effort(80, 10, 4), {}, 3);
+    expect(plan.workingSetCount).toBe(3);
+    expect(plan.changes.every((set) => set.weightKg === 80)).toBe(true);
+  });
+
+  it('keeps recovery sessions easy without compounding a forced weekly deload', () => {
+    const first = makePlan(effort(80, 8, 4), { recovery: true, deloadForRecovery: true });
+    const load = first.changes[0].weightKg;
+    const next = makePlan(effort(load, 8, 4), { recovery: true, deloadForRecovery: false });
+    expect(load).toBeLessThan(80);
+    expect(next.changes[0].weightKg).toBe(load);
+    expect(next.changes[0].repsInReserve).toBe(4);
+  });
+
+  it('does not add sets following an incomplete or unrated session', () => {
+    expect(makePlan(effort(80, 8, 4, true, 1), { allPrescribedSetsPerformed: false }, 3).workingSetCount).toBe(1);
+    expect(makePlan(effort(80, 8, 0, false, 1), {}, 3).workingSetCount).toBe(1);
+  });
+});
+
 describe('resolveStartOverride', () => {
   const comeback = workoutRamp({}, 1);
 

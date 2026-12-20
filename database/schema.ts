@@ -151,6 +151,7 @@ export const schema = appSchema({
         { name: 'plan_id', type: 'string', isOptional: true, isIndexed: true },
         { name: 'external_id', type: 'string', isOptional: true, isIndexed: true },
         { name: 'workout_name', type: 'string' },
+        { name: 'session_variant', type: 'string', isOptional: true },
         { name: 'started_at', type: 'number', isIndexed: true },
         { name: 'completed_at', type: 'number', isOptional: true },
         { name: 'timezone', type: 'string', isOptional: true },

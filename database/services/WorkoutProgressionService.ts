@@ -16,7 +16,9 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
-import { currentWorkoutRamp, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
+import { comebackBoundary, isComebackPaused } from '@/utils/comeback/comebackSupport';
+import { addDays } from 'date-fns';
+import { comebackDuration, comebackWeek, currentWorkoutRamp, outcomeMeetsTarget, workoutRamp, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { loadStepFor } from '@/utils/loadIncrement';
 import { platesPerSide } from '@/utils/plateCalculator';
@@ -50,6 +52,7 @@ import {
   planComebackOverride,
   planWeekOverride,
   resolveStartOverride,
+  type ComebackPerformance,
   type WeekOverrideKind,
   type WeekOverridePlan,
   type WeekOverrideSet,
@@ -82,10 +85,17 @@ type ProgressionContext = {
     ramp: WorkoutRamp | null;
     baseBefore: number | null;
     startedAt: number | null;
+    adaptive: boolean;
+    hold: boolean;
+    recoverySince: number | null;
   };
 };
 
-type ComebackSets = { base: readonly HistorySet[]; earlier: readonly HistorySet[] };
+type ComebackSets = {
+  base: readonly HistorySet[];
+  earlier: readonly HistorySet[];
+  previous: HistorySession | undefined;
+};
 
 type ExerciseStartPlan = WeekOverridePlan & {
   state: ProgressionSessionState | null;
@@ -204,19 +214,41 @@ export class WorkoutProgressionService {
       ComebackProgressService.reconcile(),
     ]);
     const { unitsFor, repCeilingFor } = await ExerciseUserSettingsService.getResolvers(gym);
+    const now = Date.now();
+    const paused = isComebackPaused(comebackState);
+    const programWeek = comebackWeek(comebackState, now);
+    const ramp = tracksWorkouts(comebackState.track)
+      ? (paused && programWeek !== null
+        ? workoutRamp(comebackState.answers, programWeek, comebackDuration(comebackState))
+        : currentWorkoutRamp(comebackState, localDayStartMs(new Date(now))))
+      : null;
+    const latest = comebackState.adaptive?.outcomes.at(-1);
+    const hardWeekStart = latest?.feel === 'hard' && comebackState.startedAt !== null
+      ? comebackBoundary(comebackState, latest.calendarWeek * 7, now)
+      : null;
+    const lighterWeekStart = lighterWindows
+      .filter((window) => window.from <= now && now < window.until)
+      .reduce<number | null>((latestStart, window) =>
+        latestStart === null ? window.from : Math.max(latestStart, window.from), null);
+    const lastPause = comebackState.support?.pauses.at(-1);
+    const resumedRecently = lastPause?.until != null && now < addDays(new Date(lastPause.until), 7).getTime();
+    const recoveryDates = [hardWeekStart, lighterWeekStart, paused ? lastPause?.from : resumedRecently ? lastPause?.until : null]
+      .filter((at): at is number => at != null);
+    const recoverySince = recoveryDates.length ? Math.max(...recoveryDates) : null;
     return {
       automatic: autonomy === 'suggest',
       mode,
       gym,
-      lighterWindows,
+      lighterWindows: ramp && comebackState.adaptive ? [] : lighterWindows,
       unitsFor,
       repCeilingFor,
       comeback: {
-        ramp: tracksWorkouts(comebackState.track)
-          ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
-          : null,
+        ramp,
         baseBefore: comebackState.baseBefore,
         startedAt: comebackState.startedAt,
+        adaptive: !!comebackState.adaptive,
+        hold: paused || resumedRecently || (!!latest && (!outcomeMeetsTarget(latest) || latest.feel === 'hard')),
+        recoverySince,
       },
     };
   }
@@ -233,10 +265,10 @@ export class WorkoutProgressionService {
 
     const base = baseBefore === null ? [] : ((await read(baseBefore))[0]?.sets ?? []);
     const latest = history[0];
-    const earlier =
-      latest && startedAt !== null && (latest.completedAt ?? 0) >= startedAt ? latest.sets : [];
+    const previous =
+      latest && startedAt !== null && (latest.completedAt ?? 0) >= startedAt ? latest : undefined;
 
-    return { base, earlier };
+    return { base, earlier: previous?.sets ?? [], previous };
   }
 
   static async applyStartProgression(workoutLogId: string): Promise<number> {
@@ -429,6 +461,19 @@ export class WorkoutProgressionService {
       };
     }
 
+    const recoverySince = context.comeback.recoverySince;
+    const performance: ComebackPerformance | undefined = context.comeback.adaptive && comeback
+      ? {
+          allPrescribedSetsPerformed: comeback.previous?.allPrescribedSetsPerformed ?? false,
+          hold: context.comeback.hold || week === 'repeat',
+          recovery: recoverySince !== null,
+          deloadForRecovery: recoverySince !== null &&
+            (comeback.previous?.completedAt ?? 0) < recoverySince,
+          ...(exercise.equipmentType === 'bodyweight'
+            ? { bodyweightRepCeiling: context.repCeilingFor(exercise) }
+            : {}),
+        }
+      : undefined;
     const overridePlan =
       override.kind === 'comeback' && comeback
         ? planComebackOverride({
@@ -437,6 +482,7 @@ export class WorkoutProgressionService {
             base: comeback.base,
             earlier: comeback.earlier,
             step,
+            performance,
           })
         : planWeekOverride({
             kind: override.kind === 'comeback' ? 'lighter' : override.kind,

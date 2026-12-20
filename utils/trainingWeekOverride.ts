@@ -2,7 +2,7 @@ import type { WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { counterpartAt, type HistorySet, type RuleLoadStep } from '@/utils/progressionRules';
 import { sameLoad } from '@/utils/sameLoad';
 import type { StartSetAdjustment } from '@/utils/setAdjustment';
-import { deloadedLoad, loadBelow } from '@/utils/setProgression';
+import { deloadedLoad, loadBelow, loadStepIsUsable, repsFirstRange } from '@/utils/setProgression';
 import { LIGHTER_WEEK_TARGET_RIR, lighterSetCount } from '@/utils/weeklyTrainingRecommendation';
 
 export type WeekOverrideKind = 'repeat' | 'lighter';
@@ -107,13 +107,156 @@ export function resolveStartOverride({
   return week ? { kind: week } : null;
 }
 
+export type ComebackPerformance = {
+  allPrescribedSetsPerformed: boolean;
+  hold: boolean;
+  recovery: boolean;
+  deloadForRecovery: boolean;
+  bodyweightRepCeiling?: number;
+};
+
+type ComebackOverrideInput = {
+  ramp: WorkoutRamp;
+  planned: readonly WeekOverrideSet[];
+  base: readonly HistorySet[];
+  earlier: readonly HistorySet[];
+  step: RuleLoadStep;
+  performance?: ComebackPerformance;
+};
+
+function planAdaptiveComebackOverride(
+  input: ComebackOverrideInput,
+  performance: ComebackPerformance
+): WeekOverridePlan {
+  const { ramp, planned, base, earlier, step } = input;
+  const targetRir = performance.recovery ? Math.max(4, ramp.targetRir) : ramp.targetRir;
+  const rated = earlier.filter((set) => set.rirRecorded === true);
+  const hardEffort = rated.some((set) => set.repsInReserve < ramp.targetRir - 1);
+  const ready =
+    earlier.length > 0 &&
+    performance.allPrescribedSetsPerformed &&
+    rated.length === earlier.length &&
+    earlier.every((set, index) =>
+      set.repsInReserve >= targetRir &&
+      set.reps >= (planned[set.prescribedIndex ?? index]?.reps ?? set.reps)
+    );
+  const canProgress = ready && !performance.hold && !performance.recovery && !hardEffort;
+  const rampCap =
+    ramp.maxWorkingSets === null ? planned.length : Math.min(ramp.maxWorkingSets, planned.length);
+  let keep = rampCap;
+  if (performance.recovery) {
+    keep = Math.min(keep, lighterSetCount(keep));
+  }
+  if (earlier.length) {
+    const tolerated = hardEffort
+      ? Math.max(1, earlier.length - 1)
+      : earlier.length + (canProgress ? 1 : 0);
+    keep = Math.min(keep, tolerated);
+  }
+  const addingSet = keep > earlier.length && earlier.length > 0;
+  const atTop = ready && earlier.every((set, index) => {
+    const original = planned[set.prescribedIndex ?? index];
+    return !!original && set.reps >= repsFirstRange(true, original.reps).maxReps;
+  });
+  const fallback = earlier.reduce<HistorySet | undefined>(
+    (lowest, set) => !lowest || set.weightKg < lowest.weightKg ? set : lowest,
+    undefined
+  );
+
+  const changes = planned.slice(0, keep).map((set, index): WeekOverrideSetChange => {
+    const before = counterpartAt(base, index) ?? base[base.length - 1];
+    const previous = counterpartAt(earlier, index) ?? fallback;
+    const ceiling = before && before.weightKg > 0
+      ? loadBelow(before.weightKg, before.weightKg * ramp.loadFactor, step)
+      : Infinity;
+    let weightKg = Math.min(previous?.weightKg ?? set.weight, ceiling);
+    let reps = set.reps;
+    const mustEase = hardEffort || performance.deloadForRecovery;
+    if (previous) {
+      // Do not assume that a missing RIR rating means the session was easy.
+      // Keep the user's last tolerated prescription until there is evidence.
+      const range = repsFirstRange(true, set.reps);
+      reps = Math.min(previous.reps, range.maxReps);
+      if (mustEase) {
+        if (weightKg > 0) {
+          weightKg = deloadedLoad(weightKg, step);
+        } else {
+          reps = Math.max(1, reps - 1);
+        }
+        reps = Math.min(reps, set.reps);
+      } else if (canProgress && !addingSet) {
+        const next = step.roundLoad(weightKg + step.incrementKg);
+        const addWeight =
+          atTop && weightKg > 0 && loadStepIsUsable(weightKg, step.incrementKg) &&
+          next > weightKg && next <= ceiling && loadStepIsUsable(weightKg, next - weightKg);
+        if (addWeight) {
+          weightKg = next;
+          reps = range.minReps;
+        } else {
+          reps = Math.min(range.maxReps, Math.max(range.minReps, previous.reps + 1));
+        }
+      }
+    }
+    if (performance.bodyweightRepCeiling !== undefined) {
+      reps = Math.min(reps, performance.bodyweightRepCeiling);
+    }
+    const field = sameLoad(weightKg, set.weight) ? 'reps' : 'weight';
+    const moved = field === 'weight' || reps !== set.reps;
+    const reference = previous ?? before;
+    const cause = reference
+      ? weightKg < reference.weightKg || (sameLoad(weightKg, reference.weightKg) && reps < reference.reps)
+        ? 'deload'
+        : weightKg > reference.weightKg || reps > reference.reps
+          ? 'progression'
+          : 'repeat'
+      : 'repeat';
+    return {
+      setId: set.id,
+      weightKg,
+      reps,
+      repsInReserve: targetRir,
+      adjustment: moved
+        ? {
+            cause,
+            field,
+            from: field === 'weight' ? set.weight : set.reps,
+            to: field === 'weight' ? weightKg : reps,
+            plan: { weightKg: set.weight, reps: set.reps },
+            last: {
+              weightKg: reference?.weightKg ?? set.weight,
+              reps: reference?.reps ?? set.reps,
+              averageRepsInReserve: reference?.repsInReserve ?? 0,
+            },
+            now: { weightKg, reps },
+            source: 'comeback',
+            comeback: {
+              week: ramp.week,
+              percent: Math.round(ramp.loadFactor * 100),
+              targetRir,
+            },
+          }
+        : null,
+    };
+  });
+
+  return {
+    changes,
+    dropSetIds: planned.slice(keep).map((set) => set.id),
+    workingSetCount: keep,
+  };
+}
+
 export function planComebackOverride(input: {
   ramp: WorkoutRamp;
   planned: readonly WeekOverrideSet[];
   base: readonly HistorySet[];
   earlier: readonly HistorySet[];
   step: RuleLoadStep;
+  performance?: ComebackPerformance;
 }): WeekOverridePlan {
+  if (input.performance) {
+    return planAdaptiveComebackOverride(input, input.performance);
+  }
   const { ramp, planned, base, earlier, step } = input;
   const keep =
     ramp.maxWorkingSets === null ? planned.length : Math.min(ramp.maxWorkingSets, planned.length);

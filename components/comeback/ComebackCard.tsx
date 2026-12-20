@@ -20,9 +20,10 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
-import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
+import { checkpointsDue, completedComebackWeeks, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrack } from '@/utils/comeback/comebackState';
 import { comebackWorkoutTarget } from '@/utils/comeback/adaptiveComeback';
+import { maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';
@@ -92,6 +93,16 @@ export function ComebackCard() {
   );
 
   const renderBody = () => {
+    const maintenance = maintenanceWeek(state, today);
+    if (phase === 'paused' || maintenance !== null) {
+      return (
+        <SkinBox className="gap-2 rounded-card border border-border-light bg-bg-card p-4">
+          <Text className="text-base font-semibold text-text-primary">{phase === 'paused' ? t('comeback.support.paused') : t('comeback.support.maintenanceTitle', { week: maintenance })}</Text>
+          <Text className="text-sm text-text-secondary">{t(phase === 'paused' ? 'comeback.support.pausedBody' : 'comeback.support.maintenanceBody')}</Text>
+          <Button label={t('comeback.support.open')} variant="outline" size="md" width="full" onPress={() => router.push(COMEBACK_ROUTE)} />
+        </SkinBox>
+      );
+    }
     if (phase === 'ramp' && week !== null) {
       const stalled = lapse !== null && isComebackStalled(state, lapse, today);
       const target = state.adaptive ? comebackWorkoutTarget(state) : state.answers.daysPerWeek ?? null;
@@ -161,6 +172,14 @@ export function ComebackCard() {
                   ? t('comeback.card.sessions', { done: workoutsThisWeek, target })
                   : t('comeback.card.minimumHint')}
               </Text>
+              {state.adaptive ? (
+                <Text className="text-xs text-text-secondary">
+                  {t('comeback.milestones.programProgress', {
+                    done: completedComebackWeeks(state),
+                    total: rampWeeks,
+                  })}
+                </Text>
+              ) : null}
               {checkpointWaiting ? (
                 <Text className="text-xs font-semibold text-accent-primary">
                   {t('comeback.card.checkpointWaiting')}

@@ -1,26 +1,12 @@
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
-import { ComebackService } from '@/database/services/ComebackService';
 import { useComebackState } from '@/hooks/useComebackState';
-import { handleError } from '@/utils/handleError';
 
 export function ComebackSummaryLine() {
   const { t } = useTranslation();
-  const { state, phase, week, rampWeeks, isLoading } = useComebackState();
-  const closedRef = useRef(false);
-
-  useEffect(() => {
-    if (isLoading || phase !== 'graduated' || closedRef.current || (state.adaptive && state.adaptive.outcomes.at(-1)?.feel === undefined)) {
-      return;
-    }
-
-    closedRef.current = true;
-    void ComebackService.end().catch((error) => handleError(error, 'comebackSummaryLine.end'));
-  }, [isLoading, phase, state.adaptive]);
-
+  const { phase, week, rampWeeks, isLoading } = useComebackState();
   if (isLoading || (phase !== 'ramp' && phase !== 'graduated')) {
     return null;
   }

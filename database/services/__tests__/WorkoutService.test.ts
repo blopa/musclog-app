@@ -202,6 +202,22 @@ describe('WorkoutService', () => {
       expect(mockTemplate.startWorkout).toHaveBeenCalledWith('plan-1');
     });
 
+    it('passes quick-session options without changing the normal start path', async () => {
+      const mockTemplate = createMockWorkoutTemplate({
+        id: 'template-1',
+        deletedAt: null,
+        startWorkout: jest.fn().mockResolvedValue(createMockWorkoutLog()),
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({ find: jest.fn().mockResolvedValue(mockTemplate) }) as any
+      );
+      const options = { quickComebackName: 'Quick: Full body' };
+
+      await WorkoutService.startWorkoutFromTemplate('template-1', 'plan-1', options);
+
+      expect(mockTemplate.startWorkout).toHaveBeenCalledWith('plan-1', options);
+    });
+
     it('should throw error when template is deleted', async () => {
       const mockTemplate = createMockWorkoutTemplate({
         id: 'template-1',

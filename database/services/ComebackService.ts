@@ -2,6 +2,9 @@ import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTempla
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { beginMaintenance, pauseComeback, resumeComeback } from '@/utils/comeback/comebackSupport';
+import { comebackPhase } from '@/utils/comeback/comebackProgram';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { localDayStartMs } from '@/utils/calendarDate';
 import type {
   ComebackAnswers,
@@ -44,6 +47,33 @@ export class ComebackService {
     return SettingsService.updateComebackState((current) =>
       restartedState(current, localDayStartMs(new Date()))
     );
+  }
+
+  static async pause(): Promise<ComebackState> {
+    await ComebackProgressService.reconcile();
+    const result = await SettingsService.updateComebackState((state) =>
+      comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
+    );
+    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    return result;
+  }
+
+  static async resume(): Promise<ComebackState> {
+    const result = await SettingsService.updateComebackState((state) => resumeComeback(state, Date.now()));
+    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    return result;
+  }
+
+  static finish(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) =>
+      comebackPhase(state, Date.now()) === 'graduated' ? beginMaintenance(state, Date.now()) : state
+    );
+  }
+
+  static dismissMaintenance(): Promise<ComebackState> {
+    return SettingsService.updateComebackState((state) => state.support
+      ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
+      : state);
   }
 
   static end(): Promise<ComebackState> {
