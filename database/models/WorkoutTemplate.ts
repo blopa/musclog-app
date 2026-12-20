@@ -11,6 +11,7 @@ import { sanitizeWeekDaysJson } from './weekDaysJson';
 import WorkoutLog from './WorkoutLog';
 import WorkoutLogExercise from './WorkoutLogExercise';
 import WorkoutLogSet from './WorkoutLogSet';
+import type WorkoutPlan from './WorkoutPlan';
 import WorkoutPlanTemplate from './WorkoutPlanTemplate';
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
 import WorkoutTemplateSet from './WorkoutTemplateSet';
@@ -70,7 +71,30 @@ export default class WorkoutTemplate extends Model {
     );
     const now = Date.now();
     const memberships = planId ? [] : ((await this.planMemberships?.fetch()) ?? []);
-    const resolvedPlanId = resolveWorkoutLogPlanId(planId, memberships);
+    const candidatePlanIds = planId
+      ? [planId]
+      : [
+          ...new Set(
+            memberships
+              .filter((membership) => !membership.deletedAt)
+              .map((membership) => membership.planId)
+          ),
+        ];
+    const activePlans = candidatePlanIds.length
+      ? await this.collections
+          .get<WorkoutPlan>('workout_plans')
+          .query(
+            Q.where('id', Q.oneOf(candidatePlanIds)),
+            Q.where('archived_at', Q.eq(null)),
+            Q.where('deleted_at', Q.eq(null))
+          )
+          .fetch()
+      : [];
+    const activePlanIds = new Set(activePlans.map((plan) => plan.id));
+    const resolvedPlanId = resolveWorkoutLogPlanId(
+      planId && activePlanIds.has(planId) ? planId : undefined,
+      memberships.filter((membership) => activePlanIds.has(membership.planId))
+    );
 
     const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
     const workoutLog = await workoutLogsCollection.create((log) => {

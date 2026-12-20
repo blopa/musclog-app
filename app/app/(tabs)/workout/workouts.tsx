@@ -1,5 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  Archive,
+  ArchiveRestore,
   Footprints,
   History,
   Layers3,
@@ -55,6 +57,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
 import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { confirmHaptic, warningHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
@@ -200,6 +203,27 @@ export default function WorkoutsScreen() {
   });
   const { plans, memberships, isLoading: isLoadingPlans } = useWorkoutPlans();
   const isLoadingScreen = isLoading || isLoadingPlans;
+  const selectedPlan = plans.find((plan) => plan.id === selectedPlanId);
+  const isSelectedPlanArchived = selectedPlan?.archivedAt != null;
+
+  const changePlanArchive = (planId: string, archived: boolean) => {
+    const setArchived = async (value: boolean) => {
+      await WorkoutPlanService.setArchived(planId, value);
+      todayActions.refreshTodayCard();
+      await refreshAllNotifications().catch((error: unknown) =>
+        handleError(error, 'workouts.refreshPlanReminders', { showSnackbar: false })
+      );
+    };
+
+    return runWithUndo({
+      run: () => setArchived(archived),
+      errorMessage: t(archived ? 'workouts.plans.archiveError' : 'workouts.plans.restoreError'),
+      errorContext: 'workouts.setPlanArchived',
+      message: t(archived ? 'workouts.plans.archiveSuccess' : 'workouts.plans.restoreSuccess'),
+      undo: () => setArchived(!archived),
+      undoContext: 'workouts.undoPlanArchive',
+    });
+  };
 
   const [menuPlanId, setMenuPlanId] = useState<string | undefined>();
   const openWorkoutMenu = useCallback(
@@ -509,21 +533,23 @@ export default function WorkoutsScreen() {
         <BottomPopUpMenu
           visible={isPlanMenuVisible}
           onClose={() => setIsPlanMenuVisible(false)}
-          title={
-            plans.find((plan) => plan.id === selectedPlanId)?.name ?? t('workouts.plans.title')
-          }
+          title={selectedPlan?.name ?? t('workouts.plans.title')}
           items={[
-            {
-              icon: Pencil,
-              iconColor: theme.colors.text.primary,
-              title: t('workouts.plans.editTitle'),
-              description: t('workouts.plans.editDescription'),
-              onPress: () => {
-                setEditingPlanId(selectedPlanId);
-                setIsPlanMenuVisible(false);
-                setIsPlanEditorVisible(true);
-              },
-            },
+            ...(!isSelectedPlanArchived
+              ? [
+                  {
+                    icon: Pencil,
+                    iconColor: theme.colors.text.primary,
+                    title: t('workouts.plans.editTitle'),
+                    description: t('workouts.plans.editDescription'),
+                    onPress: () => {
+                      setEditingPlanId(selectedPlanId);
+                      setIsPlanMenuVisible(false);
+                      setIsPlanEditorVisible(true);
+                    },
+                  },
+                ]
+              : []),
             {
               icon: Share2,
               iconColor: theme.colors.text.primary,
@@ -533,8 +559,30 @@ export default function WorkoutsScreen() {
                 setShareTarget({
                   kind: 'plan',
                   id: selectedPlanId,
-                  name: plans.find((plan) => plan.id === selectedPlanId)?.name ?? '',
+                  name: selectedPlan?.name ?? '',
                 });
+              },
+            },
+            {
+              icon: isSelectedPlanArchived ? ArchiveRestore : Archive,
+              iconColor: theme.colors.text.primary,
+              title: t(
+                isSelectedPlanArchived
+                  ? 'workouts.plans.restoreTitle'
+                  : 'workouts.plans.archiveTitle'
+              ),
+              description: t(
+                isSelectedPlanArchived
+                  ? 'workouts.plans.restoreDescription'
+                  : 'workouts.plans.archiveDescription'
+              ),
+              onPress: () => {
+                if (!selectedPlan) {
+                  return;
+                }
+
+                setIsPlanMenuVisible(false);
+                void changePlanArchive(selectedPlan.id, !isSelectedPlanArchived);
               },
             },
             {

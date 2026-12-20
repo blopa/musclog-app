@@ -53,6 +53,7 @@ export function useWorkoutTodayActions({
     useState(false);
   const [isDiscardingInterrupted, setIsDiscardingInterrupted] = useState(false);
   const [todayCardRefreshKey, setTodayCardRefreshKey] = useState(0);
+  const refreshTodayCard = useCallback(() => setTodayCardRefreshKey((key) => key + 1), []);
 
   useFocusEffect(
     useCallback(() => {
@@ -199,6 +200,7 @@ export function useWorkoutTodayActions({
     closeDiscardConfirm,
     confirmDiscardInterrupted,
     todayCardRefreshKey,
+    refreshTodayCard,
     handleActiveWorkoutExists,
     handleStartWorkout,
     handleStartFreeTraining,

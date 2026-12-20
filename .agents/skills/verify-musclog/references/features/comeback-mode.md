@@ -109,7 +109,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - Week 1 workouts start with fewer working sets (at most 2) and loads at a base factor of the pre-break load that depends on break length (90% under a month, 80% for 1 to 3 months, 70% for 3 to 6 months, 60% over 6 months, never above 95%); reps in reserve around 4.
 - "I did my minimum today" stores a minimum day; the card changes to "Minimum done today".
 - "End comeback" sets the status to `ended`; the next started workout uses normal progression.
-- The Home card and the Settings row both lead to the same plan; no duplicate state is written.
+- The Home card and the Settings row both lead to the same plan; no duplicate state is written. Asking for a short plan again does not restore an archived plan; it creates a fresh one.
 - Covered by tests: program ramp and loads (`comebackProgram.test.ts`), state parsing (`comebackState.test.ts`), transitions (`comebackTransitions.test.ts`), notification rules (`comebackNotifications.test.ts`), the nutrition track (`ComebackNutritionService.test.ts`), progress counts (`ComebackProgressService.test.ts`), the service (`ComebackService.test.ts`), setup steps (`comebackSetupSteps.test.ts`), the offer hook (`useComebackOffer.test.ts`). Not covered: rendered copy and the setup sheet's interactions.
 
 ## Implementation references
