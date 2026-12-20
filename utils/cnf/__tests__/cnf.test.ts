@@ -9,7 +9,7 @@ import { CnfDatasetError, parseCnfDataset } from '../cnfDataset';
 import { cnfLanguageFor, cnfMeasureOptions, cnfProductFor, isCnfProduct } from '../cnfProduct';
 import { cnfNutritionFromValues, cnfMicrosFromNutrition } from '../cnfNutrients';
 import { mapCnfProductToUnified } from '../cnfMapper';
-import { searchCnf } from '../cnfSearch';
+import { buildCnfSearchRows, searchCnf } from '../cnfSearch';
 import { cnfSourceStatus } from '../cnfStatus';
 import { isCnfUpdateAvailable, parseCnfInstallRecord } from '../cnfInstall';
 import { prefersCnfFirst } from '../cnfRegion';
@@ -157,6 +157,24 @@ describe('carbohydrates', () => {
 });
 
 describe('search', () => {
+  it('ranks a later whole word above leading prefixes and internal matches', () => {
+    const source = catalogue();
+    const foods = ['Chickpea flour', 'Peanut oil', 'Peanut pea', 'Beam', 'Earl grey'].map(
+      (nameEn, index) => ({
+        ...source.foods[0],
+        code: index + 1,
+        nameEn,
+        nameFr: '',
+        altEn: '',
+        altFr: '',
+      })
+    );
+    const searchable = { ...source, foods, search: buildCnfSearchRows(foods) };
+
+    expect(codes(searchCnf(searchable, 'pea', 'en'))).toEqual([3, 2, 1]);
+    expect(codes(searchCnf(searchable, 'ea', 'en'))).toEqual([5]);
+  });
+
   it('finds a food regardless of letter case', () => {
     expect(codes(searchCnf(catalogue(), 'CHEESE', 'en'))).toContain(2);
   });
