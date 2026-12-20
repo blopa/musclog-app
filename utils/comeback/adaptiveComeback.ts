@@ -113,6 +113,7 @@ export function answerAdaptiveComebackReview(
     state.status !== 'active' ||
     state.endedAt !== null ||
     state.startedAt !== startedAt ||
+    isComebackPaused(state) ||
     !state.adaptive
   ) {
     return state;

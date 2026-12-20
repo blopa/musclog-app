@@ -8,6 +8,8 @@ import {
   ComebackDeficitOffer,
   isDeficitOfferDue,
 } from '@/components/comeback/ComebackDeficitOffer';
+import { ComebackGraduationReport } from '@/components/comeback/ComebackGraduationReport';
+import type { GraduationReport } from '@/utils/comeback/graduationReport';
 import { ComebackConsistencyMilestones } from '@/components/comeback/ComebackConsistencyMilestones';
 import { ComebackReflection } from '@/components/comeback/ComebackReflection';
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
@@ -61,6 +63,7 @@ export default function ComebackScreen() {
   const { locale } = useFormatAppNumber();
   const { state, phase, week, rampWeeks, today, isLoading } = useComebackState();
   const [progress, setProgress] = useState<ComebackProgress | null>(null);
+  const [graduation, setGraduation] = useState<GraduationReport | null>(null);
   const [depth, setDepth] = useState<ComebackTrackingDepth>('full');
   const [setupOpen, setSetupOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -74,10 +77,15 @@ export default function ComebackScreen() {
       ]);
       setProgress(summary);
       setDepth(currentDepth);
+      if (phase === 'graduated' || state.support?.maintenanceAt !== undefined) {
+        setGraduation(await ComebackProgressService.graduationReport(state));
+      } else {
+        setGraduation(null);
+      }
     } catch (error) {
       handleError(error, 'comebackScreen.load');
     }
-  }, [state]);
+  }, [state, phase]);
 
   useFocusEffect(
     useCallback(() => {
@@ -213,6 +221,7 @@ export default function ComebackScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="gap-6 px-4 pt-4">
+            {!isLoading && graduation && (phase === 'graduated' || state.support?.maintenanceAt !== undefined) ? <ComebackGraduationReport report={graduation} /> : null}
             {!isLoading && maintenance !== null ? (
               <SkinBox className="gap-3 rounded-card border border-border-light bg-bg-card p-4">
                 <Text className="text-lg font-semibold text-text-primary">{t('comeback.support.maintenanceTitle', { week: maintenance })}</Text>

@@ -379,6 +379,22 @@
       "minutes": "{{minutes}} min",
       "hint": "Approximate time budget. We keep important exercises and prescribed warm-ups, trim sets and leave your template unchanged. Warm up before demanding lifts and rest as needed; the session never ends automatically.",
       "sessionName": "{{name}} · {{minutes}} min"
+    },
+    "graduation": {
+      "title": "Your comeback",
+      "body": "Look how far you have come. Every session was an investment in your routine.",
+      "workouts_one": "{{count}} workout completed",
+      "workouts_other": "{{count}} workouts completed",
+      "short_one": "{{count}} shorter workout",
+      "short_other": "{{count}} shorter workouts",
+      "minutes_one": "{{count}} minute invested in training",
+      "minutes_other": "{{count}} minutes invested in training",
+      "food_one": "{{count}} day logging food",
+      "food_other": "{{count}} days logging food",
+      "weeks_one": "{{count}} week with your chosen goal met",
+      "weeks_other": "{{count}} weeks with your chosen goal met",
+      "preview": "Preview share summary",
+      "share": "Share summary"
     }
   }
 }

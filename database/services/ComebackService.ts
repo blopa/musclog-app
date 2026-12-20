@@ -51,13 +51,17 @@ export class ComebackService {
 
   static async pause(): Promise<ComebackState> {
     await ComebackProgressService.reconcile();
-    return SettingsService.updateComebackState((state) =>
+    const result = await SettingsService.updateComebackState((state) =>
       comebackPhase(state, Date.now()) === 'ramp' ? pauseComeback(state, Date.now()) : state
     );
+    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    return result;
   }
 
-  static resume(): Promise<ComebackState> {
-    return SettingsService.updateComebackState((state) => resumeComeback(state, Date.now()));
+  static async resume(): Promise<ComebackState> {
+    const result = await SettingsService.updateComebackState((state) => resumeComeback(state, Date.now()));
+    await import('@/services/notificationRefresh').then(({ refreshAllNotifications }) => refreshAllNotifications()).catch(() => undefined);
+    return result;
   }
 
   static finish(): Promise<ComebackState> {

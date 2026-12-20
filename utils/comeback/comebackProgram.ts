@@ -143,7 +143,7 @@ export function currentWorkoutRamp(state: ComebackState, today: number): Workout
 }
 
 export function checkpointsDue(state: ComebackState, today: number): ComebackCheckpointWeek[] {
-  if (state.adaptive || state.status !== 'active' || state.startedAt === null || state.endedAt !== null) {
+  if (state.adaptive || isComebackPaused(state) || state.status !== 'active' || state.startedAt === null || state.endedAt !== null) {
     return [];
   }
 

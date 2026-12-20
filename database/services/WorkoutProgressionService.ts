@@ -16,8 +16,9 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';
-import { comebackWeekBounds } from '@/utils/comeback/adaptiveComeback';
-import { currentWorkoutRamp, outcomeMeetsTarget, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
+import { comebackBoundary, isComebackPaused } from '@/utils/comeback/comebackSupport';
+import { addDays } from 'date-fns';
+import { comebackDuration, comebackWeek, currentWorkoutRamp, outcomeMeetsTarget, workoutRamp, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { loadStepFor } from '@/utils/loadIncrement';
 import { platesPerSide } from '@/utils/plateCalculator';
@@ -214,19 +215,26 @@ export class WorkoutProgressionService {
     ]);
     const { unitsFor, repCeilingFor } = await ExerciseUserSettingsService.getResolvers(gym);
     const now = Date.now();
+    const paused = isComebackPaused(comebackState);
+    const programWeek = comebackWeek(comebackState, now);
     const ramp = tracksWorkouts(comebackState.track)
-      ? currentWorkoutRamp(comebackState, localDayStartMs(new Date(now)))
+      ? (paused && programWeek !== null
+        ? workoutRamp(comebackState.answers, programWeek, comebackDuration(comebackState))
+        : currentWorkoutRamp(comebackState, localDayStartMs(new Date(now))))
       : null;
     const latest = comebackState.adaptive?.outcomes.at(-1);
     const hardWeekStart = latest?.feel === 'hard' && comebackState.startedAt !== null
-      ? comebackWeekBounds(comebackState.startedAt, latest.calendarWeek).end
+      ? comebackBoundary(comebackState, latest.calendarWeek * 7, now)
       : null;
     const lighterWeekStart = lighterWindows
       .filter((window) => window.from <= now && now < window.until)
       .reduce<number | null>((latestStart, window) =>
         latestStart === null ? window.from : Math.max(latestStart, window.from), null);
-    const recoverySince = hardWeekStart === null ? lighterWeekStart :
-      lighterWeekStart === null ? hardWeekStart : Math.max(hardWeekStart, lighterWeekStart);
+    const lastPause = comebackState.support?.pauses.at(-1);
+    const resumedRecently = lastPause?.until != null && now < addDays(new Date(lastPause.until), 7).getTime();
+    const recoveryDates = [hardWeekStart, lighterWeekStart, paused ? lastPause?.from : resumedRecently ? lastPause?.until : null]
+      .filter((at): at is number => at != null);
+    const recoverySince = recoveryDates.length ? Math.max(...recoveryDates) : null;
     return {
       automatic: autonomy === 'suggest',
       mode,
@@ -239,7 +247,7 @@ export class WorkoutProgressionService {
         baseBefore: comebackState.baseBefore,
         startedAt: comebackState.startedAt,
         adaptive: !!comebackState.adaptive,
-        hold: !!latest && (!outcomeMeetsTarget(latest) || latest.feel === 'hard'),
+        hold: paused || resumedRecently || (!!latest && (!outcomeMeetsTarget(latest) || latest.feel === 'hard')),
         recoverySince,
       },
     };
