@@ -7,6 +7,11 @@ import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodS
 jest.setTimeout(15000);
 
 const mockList = jest.fn();
+const mockPreviewBudgets = jest.fn(async (_input: unknown) => ({
+  targets: null,
+  allocations: {},
+  unallocated: null,
+}));
 const mockSetPlanningEnabled = jest.fn(async (_value: boolean) => {});
 const mockLogPortion = jest.fn(async (_params: unknown) => {});
 const mockLogReservation = jest.fn(async (_params: unknown) => {});
@@ -51,6 +56,7 @@ jest.mock('@/hooks/useEnergyUnit', () => ({
 jest.mock('@/services/mealPrep', () => ({
   mealPrep: {
     list: () => mockList(),
+    previewBudgets: (input: unknown) => mockPreviewBudgets(input),
     setPlanningEnabled: (value: boolean) => mockSetPlanningEnabled(value),
     subscribe: (...args: []) => mockObserver(...args),
     logPortion: (params: unknown) => mockLogPortion(params),
@@ -499,6 +505,7 @@ const reservation = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAiEnabled = false;
+  mockPreviewBudgets.mockResolvedValue({ targets: null, allocations: {}, unallocated: null });
   mockSuggest.mockResolvedValue([]);
   mockSaveSuggested.mockResolvedValue(undefined);
   mockSaveDraft.mockResolvedValue(undefined);
@@ -508,6 +515,23 @@ beforeEach(() => {
     reservations: [reservation],
     budgets: [],
   });
+});
+
+it('keeps the meal budget preview stable after opening and refreshes it when shares change', async () => {
+  render(<MealPrepModal onClose={jest.fn()} />);
+  fireEvent.click(screen.getByTestId('meal-prep-options'));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.mealBudgets' }));
+  await waitFor(() => expect(mockPreviewBudgets).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(mockPreviewBudgets).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.splitEvenly' }));
+  await waitFor(() => expect(mockPreviewBudgets).toHaveBeenCalledTimes(2));
+  expect(mockPreviewBudgets.mock.calls[1][0]).toEqual({
+    date: expect.any(String),
+    shares: { breakfast: 30, lunch: 35, dinner: 35, snack: 0, other: 0 },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(mockPreviewBudgets).toHaveBeenCalledTimes(2);
 });
 
 it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm', async () => {

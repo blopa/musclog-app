@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import { Box, CalendarDays, Check, CookingPot, Plus, Scale, Trash2 } from 'lucide-react-native';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
@@ -841,8 +841,9 @@ export function BudgetForm({
   const [shares, setShares] = useState<Shares>(() => sharesFrom(sharesByDate[selectedDate]));
   const sum = MEALS.reduce((total, meal) => total + shares[meal], 0);
   const valid = sum <= 100;
+  const previewInput = useMemo(() => (valid ? { date, shares } : null), [date, shares, valid]);
   const { value: current } = useKeyedAsync(
-    valid ? { date, shares } : null,
+    previewInput,
     (input) => mealPrep.previewBudgets(input),
     undefined as MacroPreview | undefined,
     { scope: 'MealPrep.previewBudgets' }

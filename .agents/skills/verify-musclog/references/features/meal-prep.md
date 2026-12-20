@@ -114,5 +114,5 @@ Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 s
 ## Verification status
 
 - Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedFoodSection`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
-- Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, and planner and importer UI. Physical-device links are not covered by automated tests.
+- Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, planner and importer UI, and budget preview updates. Physical-device links are not covered by automated tests.
 - Runtime: not exercised.
