@@ -1,4 +1,5 @@
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
 import {
   WeeklyReviewService,
@@ -20,6 +21,10 @@ jest.mock('@/constants/settingDefinitions', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
+}));
+
+jest.mock('@/database/services/ComebackProgressService', () => ({
+  ComebackProgressService: { reconcile: jest.fn() },
 }));
 
 jest.mock('@/database/services/WeeklyReviewService', () => ({
@@ -64,6 +69,7 @@ function comeback(overrides: Partial<ComebackState>): ComebackState {
 }
 
 function settingsFrom(comebackState: ComebackState, weekday = 1) {
+  jest.mocked(ComebackProgressService.reconcile).mockResolvedValue(comebackState);
   get.mockImplementation(async (definition: { type: string }) =>
     definition.type === 'review_weekday' ? weekday : comebackState
   );
@@ -114,6 +120,7 @@ describe('retrieveReviewState', () => {
 
     const result = await retrieveReviewState(request());
 
+    expect(ComebackProgressService.reconcile).toHaveBeenCalledWith(NOW.getTime());
     expect(result?.short).toContain('- Comeback: week 2 of 4 of their return-to-training ramp.');
     expect(result?.short).not.toContain('Comeback targets');
     expect(result?.long).toContain(

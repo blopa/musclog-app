@@ -7,10 +7,14 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
-import { comebackBoundary, COPING_BARRIERS, type CopingBarrier } from '@/utils/comeback/comebackSupport';
+import {
+  comebackBoundary,
+  COPING_BARRIERS,
+  type CopingBarrier,
+} from '@/utils/comeback/comebackSupport';
 import { comebackWeekBounds } from '@/utils/comeback/adaptiveComeback';
 import { FEEL_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
-import { outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
+import { outcomeAdvances, outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
 import {
   COMEBACK_FEELS,
   type ComebackFeel,
@@ -21,6 +25,7 @@ import {
 export function AdaptiveComebackReview({
   outcome,
   startedAt,
+  today,
   busy,
   onAnswer,
   state,
@@ -30,6 +35,7 @@ export function AdaptiveComebackReview({
 }: {
   outcome: ComebackWeekOutcome;
   startedAt: number;
+  today: number;
   busy: boolean;
   state?: ComebackState;
   onPause?: () => void;
@@ -41,8 +47,12 @@ export function AdaptiveComebackReview({
   const router = useRouter();
   const [barrier, setBarrier] = useState<CopingBarrier | 'skip' | null>(null);
   const fallback = comebackWeekBounds(startedAt, outcome.calendarWeek);
-  const start = state ? comebackBoundary(state, (outcome.calendarWeek - 1) * 7, Date.now()) ?? fallback.start : fallback.start;
-  const end = state ? comebackBoundary(state, outcome.calendarWeek * 7, Date.now()) ?? fallback.end : fallback.end;
+  const start = state
+    ? (comebackBoundary(state, (outcome.calendarWeek - 1) * 7, today) ?? fallback.start)
+    : fallback.start;
+  const end = state
+    ? (comebackBoundary(state, outcome.calendarWeek * 7, today) ?? fallback.end)
+    : fallback.end;
   const date = new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' });
   const workout = outcome.workoutTarget > 0;
   const done = workout ? outcome.workoutCount : outcome.foodDays;
@@ -62,37 +72,95 @@ export function AdaptiveComebackReview({
         {date.format(start)} – {date.format(end - 1)}
       </Text>
       <Text className="text-lg font-semibold tabular-nums text-text-primary">
-        {t(outcome.reportedGoalMet ? 'comeback.support.externalConfirmed' : workout ? 'comeback.support.loggedWorkouts' : 'comeback.adaptive.foodDays', { done, target })}
+        {t(
+          outcome.reportedGoalMet
+            ? 'comeback.support.externalConfirmed'
+            : workout
+              ? 'comeback.support.loggedWorkouts'
+              : 'comeback.adaptive.foodDays',
+          { done, target }
+        )}
       </Text>
       <Text className="text-sm text-text-secondary">
-        {t(meets ? 'comeback.adaptive.advance' : 'comeback.support.loggedShortfall')}
+        {t(
+          meets
+            ? 'comeback.adaptive.advance'
+            : outcomeAdvances(outcome)
+              ? 'comeback.adaptive.creditKept'
+              : 'comeback.support.loggedShortfall'
+        )}
       </Text>
       {!meets && workout ? (
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-text-primary">{t('comeback.support.barrierTitle')}</Text>
+          <Text className="text-sm font-semibold text-text-primary">
+            {t('comeback.support.barrierTitle')}
+          </Text>
           {barrier === null ? (
             <>
               {COPING_BARRIERS.map((reason) => (
-                <ListRow key={reason} title={t('comeback.support.barriers.' + reason)} onPress={() => setBarrier(reason)} />
+                <ListRow
+                  key={reason}
+                  title={t('comeback.support.barriers.' + reason)}
+                  onPress={() => setBarrier(reason)}
+                />
               ))}
               <ListRow title={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
             </>
           ) : barrier !== 'skip' ? (
             <>
-              <Text className="text-sm text-text-secondary">{t('comeback.support.coping.' + barrier)}</Text>
+              <Text className="text-sm text-text-secondary">
+                {t('comeback.support.coping.' + barrier)}
+              </Text>
               {barrier === 'elsewhere' && onExternalAttendance ? (
-                <Button label={t('comeback.support.externalMet')} variant="outline" size="md" width="full" disabled={busy} onPress={onExternalAttendance} />
+                <Button
+                  label={t('comeback.support.externalMet')}
+                  variant="outline"
+                  size="md"
+                  width="full"
+                  disabled={busy}
+                  onPress={onExternalAttendance}
+                />
               ) : null}
               {(barrier === 'illness' || barrier === 'travel') && onPause ? (
-                <Button label={t('comeback.support.pause')} variant="outline" size="md" width="full" disabled={busy} onPress={onPause} />
+                <Button
+                  label={t('comeback.support.pause')}
+                  variant="outline"
+                  size="md"
+                  width="full"
+                  disabled={busy}
+                  onPress={onPause}
+                />
               ) : null}
-              {(barrier === 'soreness' || barrier === 'energy') ? (
-                <Button label={t('comeback.support.lighter')} variant="outline" size="md" width="full" disabled={busy} onPress={() => answer('hard')} />
+              {barrier === 'soreness' || barrier === 'energy' ? (
+                <Button
+                  label={t('comeback.support.lighter')}
+                  variant="outline"
+                  size="md"
+                  width="full"
+                  disabled={busy}
+                  onPress={() => answer('hard')}
+                />
               ) : null}
-              {(barrier === 'time' || barrier === 'schedule' || barrier === 'motivation') && target > 1 && onReduceGoal && (state?.answers.daysPerWeek ?? target) >= target ? (
-                <Button label={t('comeback.support.reduceGoal', { count: target - 1 })} variant="outline" size="md" width="full" disabled={busy} onPress={() => onReduceGoal(target - 1)} />
+              {(barrier === 'time' || barrier === 'schedule' || barrier === 'motivation') &&
+              target > 1 &&
+              onReduceGoal &&
+              (state?.answers.daysPerWeek ?? target) >= target ? (
+                <Button
+                  label={t('comeback.support.reduceGoal', { count: target - 1 })}
+                  variant="outline"
+                  size="md"
+                  width="full"
+                  disabled={busy}
+                  onPress={() => onReduceGoal(target - 1)}
+                />
               ) : null}
-              <Button label={t('comeback.support.open')} variant="outline" size="md" width="full" onPress={() => router.push(COMEBACK_ROUTE)} />
+              <Button
+                label={t('comeback.support.open')}
+                variant="outline"
+                size="md"
+                width="full"
+                onPress={() => router.push(COMEBACK_ROUTE)}
+              />
               <ListRow title={t('comeback.support.change')} onPress={() => setBarrier(null)} />
             </>
           ) : null}
@@ -102,7 +170,12 @@ export function AdaptiveComebackReview({
         <View className="gap-2">
           <Text className="text-sm text-text-secondary">{t('comeback.adaptive.feel')}</Text>
           {COMEBACK_FEELS.map((feel) => (
-            <ListRow key={feel} title={t(FEEL_LABEL_KEYS[feel])} disabled={busy} onPress={() => answer(feel)} />
+            <ListRow
+              key={feel}
+              title={t(FEEL_LABEL_KEYS[feel])}
+              disabled={busy}
+              onPress={() => answer(feel)}
+            />
           ))}
         </View>
       ) : (

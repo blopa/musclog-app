@@ -7,7 +7,12 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { SettingsService } from '@/database/services/SettingsService';
-import { answerAdaptiveComebackReview, confirmExternalAttendance, needsComebackReconciliation, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
+import {
+  answerAdaptiveComebackReview,
+  confirmExternalAttendance,
+  needsComebackReconciliation,
+  reconcileComebackWeeks,
+} from '@/utils/comeback/adaptiveComeback';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { buildGraduationReport, type GraduationReport } from '@/utils/comeback/graduationReport';
@@ -28,27 +33,38 @@ const RECENT_WEIGHT_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ComebackProgressService {
-  static async reconcile(now: number = Date.now()): Promise<ComebackState> {
+  static async reconcile(
+    now: number = Date.now(),
+    refreshAttendance = false
+  ): Promise<ComebackState> {
     const state = await SettingsService.get(SETTINGS.comebackState);
-    if (!needsComebackReconciliation(state, now) || state.startedAt === null) {
+    if (!needsComebackReconciliation(state, now, refreshAttendance) || state.startedAt === null) {
       return state;
     }
 
     const startedAt = state.startedAt;
     const [workouts, food] = await Promise.all([
-      database.get<WorkoutLog>('workout_logs').query(
-        Q.where('completed_at', Q.gte(startedAt)),
-        Q.where('completed_at', Q.lt(now)),
-        Q.where('deleted_at', Q.eq(null))
-      ).fetch(),
-      database.get<NutritionLog>('nutrition_logs').query(
-        Q.where('date', Q.gte(addDays(new Date(startedAt), -1).getTime())),
-        Q.where('date', Q.lt(addDays(new Date(now), 1).getTime())),
-        Q.where('deleted_at', Q.eq(null))
-      ).fetch(),
+      database
+        .get<WorkoutLog>('workout_logs')
+        .query(
+          Q.where('completed_at', Q.gte(startedAt)),
+          Q.where('completed_at', Q.lt(now)),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
+      database
+        .get<NutritionLog>('nutrition_logs')
+        .query(
+          Q.where('date', Q.gte(addDays(new Date(startedAt), -1).getTime())),
+          Q.where('date', Q.lt(addDays(new Date(now), 1).getTime())),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
     ]);
-    const workoutAt = workouts.flatMap((log) => log.completedAt == null ? [] : [log.completedAt]);
+    const workoutAt = workouts.flatMap((log) => (log.completedAt == null ? [] : [log.completedAt]));
     const foodAt = food.map((log) => log.date);
+
+    if (reconcileComebackWeeks(state, now, workoutAt, foodAt) === state) return state;
 
     return SettingsService.updateComebackState((current) =>
       current.startedAt === startedAt
@@ -58,13 +74,21 @@ export class ComebackProgressService {
   }
 
   static async answerReview(startedAt: number, calendarWeek: number, feel: ComebackFeel) {
+    const now = Date.now();
+    await this.reconcile(now, true);
     return SettingsService.updateComebackState((current) =>
-      answerAdaptiveComebackReview(current, startedAt, calendarWeek, feel)
+      answerAdaptiveComebackReview(current, startedAt, calendarWeek, feel, now)
     );
   }
 
-  static confirmExternalAttendance(startedAt: number, calendarWeek: number): Promise<ComebackState> {
-    return SettingsService.updateComebackState((state) => confirmExternalAttendance(state, startedAt, calendarWeek));
+  static async confirmExternalAttendance(
+    startedAt: number,
+    calendarWeek: number
+  ): Promise<ComebackState> {
+    await this.reconcile(Date.now(), true);
+    return SettingsService.updateComebackState((state) =>
+      confirmExternalAttendance(state, startedAt, calendarWeek)
+    );
   }
 
   static async summarize(
@@ -100,17 +124,24 @@ export class ComebackProgressService {
     const start = state.startedAt;
     const end = state.endedAt ?? now;
     const [workouts, food] = await Promise.all([
-      database.get<WorkoutLog>('workout_logs').query(
-        Q.where('completed_at', Q.between(start, end)),
-        Q.where('deleted_at', Q.eq(null))
-      ).fetch(),
-      database.get<NutritionLog>('nutrition_logs').query(
-        Q.where('date', Q.between(addDays(new Date(start), -1).getTime(), addDays(new Date(end), 1).getTime())),
-        Q.where('deleted_at', Q.eq(null))
-      ).fetch(),
+      database
+        .get<WorkoutLog>('workout_logs')
+        .query(Q.where('completed_at', Q.between(start, end)), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
+      database
+        .get<NutritionLog>('nutrition_logs')
+        .query(
+          Q.where(
+            'date',
+            Q.between(addDays(new Date(start), -1).getTime(), addDays(new Date(end), 1).getTime())
+          ),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
     ]);
-    const foodDays = new Set(food.map((log) => localDayStartFromUtcMs(log.date))
-      .filter((at) => at >= start && at <= end)).size;
+    const foodDays = new Set(
+      food.map((log) => localDayStartFromUtcMs(log.date)).filter((at) => at >= start && at <= end)
+    ).size;
     return buildGraduationReport(state, workouts, foodDays, now);
   }
 

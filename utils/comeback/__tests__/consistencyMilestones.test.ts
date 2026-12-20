@@ -9,11 +9,12 @@ import { comebackConsistency } from '@/utils/comeback/consistencyMilestones';
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
 
 describe('comeback consistency milestones', () => {
-  const start = () => startedState(DEFAULT_COMEBACK_STATE, {
-    track: 'workout',
-    today: day(0),
-    answers: { breakLength: 'over6m', daysPerWeek: 2 },
-  });
+  const start = () =>
+    startedState(DEFAULT_COMEBACK_STATE, {
+      track: 'workout',
+      today: day(0),
+      answers: { breakLength: 'over6m', daysPerWeek: 2 },
+    });
 
   it('starts with no earned milestones', () => {
     const result = comebackConsistency(start(), { workouts: 0, foodDays: 0 });
@@ -27,23 +28,23 @@ describe('comeback consistency milestones', () => {
     const workoutAt = [day(1), day(4), day(8), day(11), day(12)];
     const first = reconcileComebackWeeks(start(), day(14), workoutAt, []);
     const later = reconcileComebackWeeks(first, day(21), workoutAt, []);
-    expect(comebackConsistency(first, { workouts: 5, foodDays: 0 }))
-      .toEqual(comebackConsistency(later, { workouts: 5, foodDays: 0 }));
-    expect(comebackConsistency(later, { workouts: 5, foodDays: 0 }).activityMilestones)
-      .toEqual([
-        { target: 1, earned: true },
-        { target: 5, earned: true },
-        { target: 10, earned: false },
-        { target: 20, earned: false },
-      ]);
+    expect(comebackConsistency(first, { workouts: 5, foodDays: 0 })).toEqual(
+      comebackConsistency(later, { workouts: 5, foodDays: 0 })
+    );
+    expect(comebackConsistency(later, { workouts: 5, foodDays: 0 }).activityMilestones).toEqual([
+      { target: 1, earned: true },
+      { target: 5, earned: true },
+      { target: 10, earned: false },
+      { target: 20, earned: false },
+    ]);
   });
 
-  it('credits attendance even when a hard week must be repeated', () => {
+  it('keeps earned attendance and advancement after hard feedback', () => {
     const first = reconcileComebackWeeks(start(), day(7), [day(1), day(4)], []);
     const hard = answerAdaptiveComebackReview(first, day(0), 1, 'hard');
     const result = comebackConsistency(hard, { workouts: 2, foodDays: 0 });
     expect(result.attendanceWeeks).toBe(1);
-    expect(result.programWeeks).toBe(0);
+    expect(result.programWeeks).toBe(1);
     expect(result.weekMilestones[0].earned).toBe(true);
   });
 
@@ -61,7 +62,12 @@ describe('comeback consistency milestones', () => {
   });
 
   it('includes additional workouts in cumulative attendance without speeding up the program', () => {
-    const state = reconcileComebackWeeks(start(), day(7), [day(1), day(2), day(3), day(4), day(5)], []);
+    const state = reconcileComebackWeeks(
+      start(),
+      day(7),
+      [day(1), day(2), day(3), day(4), day(5)],
+      []
+    );
     const result = comebackConsistency(state, { workouts: 5, foodDays: 0 });
     expect(result.activityCount).toBe(5);
     expect(result.programWeeks).toBe(1);

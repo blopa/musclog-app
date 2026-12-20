@@ -487,6 +487,7 @@ export default function WeeklyReviewScreen() {
                   <AdaptiveComebackReview
                     key={`${data.comebackStartedAt}-${data.comebackReview.calendarWeek}`}
                     state={comeback.state}
+                    today={comeback.today}
                     outcome={data.comebackReview}
                     startedAt={data.comebackStartedAt}
                     busy={busy}

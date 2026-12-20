@@ -136,9 +136,10 @@ function planAdaptiveComebackOverride(
     earlier.length > 0 &&
     performance.allPrescribedSetsPerformed &&
     rated.length === earlier.length &&
-    earlier.every((set, index) =>
-      set.repsInReserve >= targetRir &&
-      set.reps >= (planned[set.prescribedIndex ?? index]?.reps ?? set.reps)
+    earlier.every(
+      (set, index) =>
+        set.repsInReserve >= targetRir &&
+        set.reps >= (set.prescribedReps ?? planned[set.prescribedIndex ?? index]?.reps ?? set.reps)
     );
   const canProgress = ready && !performance.hold && !performance.recovery && !hardEffort;
   const rampCap =
@@ -154,21 +155,24 @@ function planAdaptiveComebackOverride(
     keep = Math.min(keep, tolerated);
   }
   const addingSet = keep > earlier.length && earlier.length > 0;
-  const atTop = ready && earlier.every((set, index) => {
-    const original = planned[set.prescribedIndex ?? index];
-    return !!original && set.reps >= repsFirstRange(true, original.reps).maxReps;
-  });
+  const atTop =
+    ready &&
+    earlier.every((set, index) => {
+      const original = planned[set.prescribedIndex ?? index];
+      return !!original && set.reps >= repsFirstRange(true, original.reps).maxReps;
+    });
   const fallback = earlier.reduce<HistorySet | undefined>(
-    (lowest, set) => !lowest || set.weightKg < lowest.weightKg ? set : lowest,
+    (lowest, set) => (!lowest || set.weightKg < lowest.weightKg ? set : lowest),
     undefined
   );
 
   const changes = planned.slice(0, keep).map((set, index): WeekOverrideSetChange => {
     const before = counterpartAt(base, index) ?? base[base.length - 1];
     const previous = counterpartAt(earlier, index) ?? fallback;
-    const ceiling = before && before.weightKg > 0
-      ? loadBelow(before.weightKg, before.weightKg * ramp.loadFactor, step)
-      : Infinity;
+    const ceiling =
+      before && before.weightKg > 0
+        ? loadBelow(before.weightKg, before.weightKg * ramp.loadFactor, step)
+        : Infinity;
     let weightKg = Math.min(previous?.weightKg ?? set.weight, ceiling);
     let reps = set.reps;
     const mustEase = hardEffort || performance.deloadForRecovery;
@@ -187,13 +191,17 @@ function planAdaptiveComebackOverride(
       } else if (canProgress && !addingSet) {
         const next = step.roundLoad(weightKg + step.incrementKg);
         const addWeight =
-          atTop && weightKg > 0 && loadStepIsUsable(weightKg, step.incrementKg) &&
-          next > weightKg && next <= ceiling && loadStepIsUsable(weightKg, next - weightKg);
+          atTop &&
+          weightKg > 0 &&
+          loadStepIsUsable(weightKg, step.incrementKg) &&
+          next > weightKg &&
+          next <= ceiling &&
+          loadStepIsUsable(weightKg, next - weightKg);
         if (addWeight) {
           weightKg = next;
           reps = range.minReps;
         } else {
-          reps = Math.min(range.maxReps, Math.max(range.minReps, previous.reps + 1));
+          reps = Math.min(range.maxReps, previous.reps + 1);
         }
       }
     }
@@ -204,7 +212,8 @@ function planAdaptiveComebackOverride(
     const moved = field === 'weight' || reps !== set.reps;
     const reference = previous ?? before;
     const cause = reference
-      ? weightKg < reference.weightKg || (sameLoad(weightKg, reference.weightKg) && reps < reference.reps)
+      ? weightKg < reference.weightKg ||
+        (sameLoad(weightKg, reference.weightKg) && reps < reference.reps)
         ? 'deload'
         : weightKg > reference.weightKg || reps > reference.reps
           ? 'progression'

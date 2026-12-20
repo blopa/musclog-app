@@ -739,6 +739,7 @@ describe('WorkoutProgressionService', () => {
         sets: any[];
         preBreakSets?: any[];
         comebackSets?: any[];
+        comebackVariant?: string;
       }) {
         const pre = { id: 'pre-le', workoutLogId: 'wl-pre', createdAt: 1 };
         const cb = { id: 'cb-le', workoutLogId: 'wl-cb', createdAt: 2 };
@@ -747,7 +748,11 @@ describe('WorkoutProgressionService', () => {
             return collection({
               fetch: jest.fn().mockResolvedValue([
                 { id: 'wl-pre', completedAt: startedAt - 30 * DAY },
-                { id: 'wl-cb', completedAt: startedAt + 3_600_000 },
+                {
+                  id: 'wl-cb',
+                  completedAt: startedAt + 3_600_000,
+                  sessionVariant: options.comebackVariant,
+                },
               ]),
             }) as any;
           }
@@ -766,8 +771,18 @@ describe('WorkoutProgressionService', () => {
                           inner.field === 'completed_at' && typeof inner.condition === 'number'
                       )
                   );
+                  const excludesVariants =
+                    options.comebackVariant &&
+                    clauses.some(
+                      (c) =>
+                        c?.table === 'workout_logs' &&
+                        c.clauses.some(
+                          (inner: any) =>
+                            inner.field === 'session_variant' && inner.condition === null
+                        )
+                    );
                   const rows = [
-                    ...(options.comebackSets && !filtered ? [cb] : []),
+                    ...(options.comebackSets && !filtered && !excludesVariants ? [cb] : []),
                     ...(options.preBreakSets ? [pre] : []),
                   ];
                   return rows;
@@ -812,6 +827,9 @@ describe('WorkoutProgressionService', () => {
       it('eases the pre-break load, caps the sets and aims for plenty in reserve', async () => {
         useComeback(comebackState());
         const sets = four();
+        sets.forEach((set) => {
+          set.weight = 100;
+        });
         installComebackHistory({ sets, preBreakSets: preBreak(100) });
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
@@ -824,12 +842,13 @@ describe('WorkoutProgressionService', () => {
             cause: 'deload',
             source: 'comeback',
             comeback: { week: 1, percent: 80, targetRir: 4 },
-            plan: { weightKg: 60, reps: 8 },
+            plan: { weightKg: 100, reps: 8 },
             now: { weightKg: 80, reps: 8 },
           });
           expect(JSON.parse(set.prescriptionJson)).toMatchObject({ workingSetCount: 2 });
         }
-        expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+        // Initialize legacy comeback state, then apply the workout prescription.
+        expect(mockDatabase.batch).toHaveBeenCalledTimes(2);
       });
 
       it('reads the baseline strictly before baseBefore, in the query', async () => {
@@ -846,6 +865,9 @@ describe('WorkoutProgressionService', () => {
       it('applies in manual mode, because the user opted in', async () => {
         useComeback(comebackState(), 'manual');
         const sets = four();
+        sets.forEach((set) => {
+          set.weight = 100;
+        });
         installComebackHistory({ sets, preBreakSets: preBreak(100) });
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
@@ -856,6 +878,9 @@ describe('WorkoutProgressionService', () => {
       it('beats a lighter week chosen in the Weekly Review', async () => {
         useComeback(comebackState());
         const sets = four();
+        sets.forEach((set) => {
+          set.weight = 100;
+        });
         installComebackHistory({ sets, preBreakSets: preBreak(100) });
         const base = mockDatabase.get.getMockImplementation()!;
         mockDatabase.get.mockImplementation((table: string) =>
@@ -884,7 +909,7 @@ describe('WorkoutProgressionService', () => {
         expect(sets[0].weight).toBe(80);
       });
 
-      it('never goes below what was already lifted earlier in this comeback', async () => {
+      it('keeps the prescribed load within the comeback cap even after a heavier set', async () => {
         useComeback(comebackState());
         const sets = four();
         installComebackHistory({
@@ -895,8 +920,38 @@ describe('WorkoutProgressionService', () => {
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
 
-        expect(sets[0].weight).toBe(90);
+        expect(sets[0].weight).toBe(80);
       });
+
+      it.each(['quick_comeback', 'adaptive_10'])(
+        'does not cap the next full workout from a %s session',
+        async (comebackVariant) => {
+          useComeback(
+            comebackState({
+              adaptive: {
+                durationWeeks: 4,
+                outcomes: [1, 2].map((calendarWeek) => ({
+                  calendarWeek,
+                  workoutCount: 2,
+                  workoutTarget: 2,
+                  foodDays: 0,
+                  foodTarget: 0,
+                })),
+              },
+            })
+          );
+          const sets = four();
+          installComebackHistory({
+            sets,
+            preBreakSets: preBreak(100),
+            comebackSets: preBreak(90).slice(0, 1),
+            comebackVariant,
+          });
+          await WorkoutProgressionService.applyStartProgression('wl-1');
+          expect(sets.filter((set) => !set.deletedAt)).toHaveLength(3);
+          expect(JSON.parse(sets[0].prescriptionJson)).toMatchObject({ workingSetCount: 3 });
+        }
+      );
 
       it('does not ease an exercise with no pre-break history, only its sets and effort', async () => {
         useComeback(comebackState());

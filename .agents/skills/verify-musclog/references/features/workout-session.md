@@ -77,6 +77,8 @@ The live screen where a person does a workout: for each exercise they see the pl
 - The rest game is opt-in (`rest_game`, default off) and appears only while resting.
 - Only one workout may be in progress; starting another while one is active is refused with "You already have a workout in progress. Resume or discard it first."
 
+- Full-workout progression does not use a previous time-budget or quick session to determine normal training dosage. The shorter session still contributes to attendance and remains in workout history.
+
 ## Sub-features
 
 - Retro styling: In both Retro themes the session header has an outlined pink progress meter, exercise headings use the display face, set progress is plated and the current set is outlined in yellow; completion buttons are tactile plated keys and guided set badges are yellow slabs. Work-timer numerals also use the display face. The guidance panel uses a colored slab and the exercise actions use plated keys. Secondary session buttons ("Finish workout" mid-session and "Reopen set for correction") render as plated colored slabs with tilted icon stickers and the display face.

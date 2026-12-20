@@ -26,19 +26,30 @@ export function comebackDuration(state: ComebackState): number {
 }
 
 export function outcomeMeetsTarget(outcome: ComebackWeekOutcome): boolean {
-  return (outcome.workoutCount >= outcome.workoutTarget || (outcome.workoutTarget > 0 && outcome.reportedGoalMet === true)) && outcome.foodDays >= outcome.foodTarget;
+  return (
+    (outcome.workoutCount >= outcome.workoutTarget ||
+      (outcome.workoutTarget > 0 && outcome.reportedGoalMet === true)) &&
+    outcome.foodDays >= outcome.foodTarget
+  );
 }
 
 export function outcomeAdvances(outcome: ComebackWeekOutcome): boolean {
-  return outcomeMeetsTarget(outcome) && outcome.feel !== 'hard';
+  return outcome.attendanceCredited === true || outcomeMeetsTarget(outcome);
 }
 
 export function completedComebackWeeks(state: ComebackState): number {
-  return state.adaptive?.outcomes.filter(outcomeAdvances).length ?? 0;
+  return state.adaptive
+    ? Math.min(state.adaptive.durationWeeks, state.adaptive.outcomes.filter(outcomeAdvances).length)
+    : 0;
 }
 
 export function latestComebackReview(state: ComebackState): ComebackWeekOutcome | null {
-  if (state.status !== 'active' || state.endedAt !== null || isComebackPaused(state) || !state.adaptive) {
+  if (
+    state.status !== 'active' ||
+    state.endedAt !== null ||
+    isComebackPaused(state) ||
+    !state.adaptive
+  ) {
     return null;
   }
 
@@ -76,7 +87,14 @@ export function comebackWeek(state: ComebackState, today: number): number | null
     return Math.min(comebackDuration(state) + 1, completedComebackWeeks(state) + 1);
   }
 
-  return Math.max(1, Math.floor(Math.max(0, differenceInCalendarDays(today, state.startedAt) - pausedDaysAt(state, today)) / 7) + 1 - state.weekShift);
+  return Math.max(
+    1,
+    Math.floor(
+      Math.max(0, differenceInCalendarDays(today, state.startedAt) - pausedDaysAt(state, today)) / 7
+    ) +
+      1 -
+      state.weekShift
+  );
 }
 
 export function comebackPhase(state: ComebackState, today: number): ComebackPhase {
@@ -117,7 +135,9 @@ export function workoutRamp(
   );
   const base = BASE_LOAD_FACTOR[answers.breakLength ?? DEFAULT_BREAK_LENGTH];
   const lowEnergy = answers.energy === 'low';
-  const longBreak = duration > COMEBACK_RAMP_WEEKS && (answers.breakLength === '3to6m' || answers.breakLength === 'over6m');
+  const longBreak =
+    duration > COMEBACK_RAMP_WEEKS &&
+    (answers.breakLength === '3to6m' || answers.breakLength === 'over6m');
 
   const maxWorkingSets =
     index === 0 && (lowEnergy || longBreak)
@@ -143,7 +163,13 @@ export function currentWorkoutRamp(state: ComebackState, today: number): Workout
 }
 
 export function checkpointsDue(state: ComebackState, today: number): ComebackCheckpointWeek[] {
-  if (state.adaptive || isComebackPaused(state) || state.status !== 'active' || state.startedAt === null || state.endedAt !== null) {
+  if (
+    state.adaptive ||
+    isComebackPaused(state) ||
+    state.status !== 'active' ||
+    state.startedAt === null ||
+    state.endedAt !== null
+  ) {
     return [];
   }
 

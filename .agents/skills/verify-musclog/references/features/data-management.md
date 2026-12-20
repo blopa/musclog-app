@@ -162,6 +162,8 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Gotchas
 
+- Workout logs can store their quick or time-budget variant in the optional `session_variant` column. Existing sessions are not reclassified.
+
 - Intended: form drafts (`formDraft.*`) are never part of a backup and a restore removes them; draft photos under `drafts/` count as your photos in Storage.
 - Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`, except the food library, whose Edit opens the Edit food form (`CreateCustomFoodModal` with a stored food, see [food-database](food-database.md)); closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).

@@ -258,7 +258,9 @@ describe('performance-aware comeback progression', () => {
   const ramp = workoutRamp({ breakLength: '1to3m' }, 4, 6)!;
   const effort = (weight: number, reps: number, rir: number, recorded = true, count = 2) =>
     last(weight, reps, count).map((set) => ({
-      ...set, repsInReserve: rir, rirRecorded: recorded,
+      ...set,
+      repsInReserve: rir,
+      rirRecorded: recorded,
     }));
   const performance = {
     allPrescribedSetsPerformed: true,
@@ -268,25 +270,68 @@ describe('performance-aware comeback progression', () => {
   };
   const makePlan = (earlier: ReturnType<typeof effort>, patch = {}, count = 2) =>
     planComebackOverride({
-      ramp, planned: planned(count, 100), base: last(100, 8, count), earlier, step,
+      ramp,
+      planned: planned(count, 100),
+      base: last(100, 8, count),
+      earlier,
+      step,
       performance: { ...performance, ...patch },
     });
 
   it('does not increase load just because the next ramp stage permits it', () => {
     const plan = makePlan(effort(80, 8, 0, false));
-    expect(plan.changes.map((set) => [set.weightKg, set.reps])).toEqual([[80, 8], [80, 8]]);
+    expect(plan.changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [80, 8],
+      [80, 8],
+    ]);
   });
 
   it('builds repetitions before load when every set is comfortably completed', () => {
-    expect(makePlan(effort(80, 8, 4)).changes.map((set) => [set.weightKg, set.reps]))
-      .toEqual([[80, 9], [80, 9]]);
-    expect(makePlan(effort(80, 10, 4)).changes.map((set) => [set.weightKg, set.reps]))
-      .toEqual([[82.5, 8], [82.5, 8]]);
+    expect(makePlan(effort(80, 8, 4)).changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [80, 9],
+      [80, 9],
+    ]);
+    expect(makePlan(effort(80, 10, 4)).changes.map((set) => [set.weightKg, set.reps])).toEqual([
+      [82.5, 8],
+      [82.5, 8],
+    ]);
+  });
+
+  it('rebuilds reps gradually after a reduced bodyweight prescription', () => {
+    const earlier = effort(0, 5, 6).map((set) => ({ ...set, prescribedReps: 5 }));
+    const first = planComebackOverride({
+      ramp,
+      planned: planned(2, 0),
+      base: [],
+      earlier,
+      step,
+      performance,
+    });
+    expect(first.changes.map((set) => set.reps)).toEqual([6, 6]);
+    const second = planComebackOverride({
+      ramp,
+      planned: planned(2, 0),
+      base: [],
+      earlier: first.changes.map((set) => ({
+        weightKg: 0,
+        reps: set.reps,
+        repsInReserve: 6,
+        rirRecorded: true,
+        prescribedReps: set.reps,
+      })),
+      step,
+      performance,
+    });
+    expect(second.changes.map((set) => set.reps)).toEqual([7, 7]);
   });
 
   it('holds load and reps after a missed week', () => {
-    expect(makePlan(effort(80, 10, 4), { hold: true }).changes.map((set) => [set.weightKg, set.reps]))
-      .toEqual([[80, 10], [80, 10]]);
+    expect(
+      makePlan(effort(80, 10, 4), { hold: true }).changes.map((set) => [set.weightKg, set.reps])
+    ).toEqual([
+      [80, 10],
+      [80, 10],
+    ]);
   });
 
   it('reduces actual load and volume after hard effort', () => {
@@ -311,7 +356,9 @@ describe('performance-aware comeback progression', () => {
   });
 
   it('does not add sets following an incomplete or unrated session', () => {
-    expect(makePlan(effort(80, 8, 4, true, 1), { allPrescribedSetsPerformed: false }, 3).workingSetCount).toBe(1);
+    expect(
+      makePlan(effort(80, 8, 4, true, 1), { allPrescribedSetsPerformed: false }, 3).workingSetCount
+    ).toBe(1);
     expect(makePlan(effort(80, 8, 0, false, 1), {}, 3).workingSetCount).toBe(1);
   });
 });

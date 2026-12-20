@@ -89,20 +89,31 @@ test.describe('SDK 58 compatibility', () => {
   test('the landing page hydrates and its mobile menu and preferences work', async ({ page }) => {
     await page.goto(`${base}/en`);
     await expect(page.locator('main h1')).toBeVisible();
-    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-    await page.getByRole('button', { name: /^Preferences\b/ }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('tab', { name: 'Theme', exact: true }).click();
-    await expect(page.getByRole('radiogroup')).toBeVisible();
+    const consent = page.getByRole('dialog', { name: 'Cookie consent', exact: true });
+    await consent.getByRole('button', { name: 'Reject', exact: true }).click();
+    await expect(consent).toBeHidden();
+
+    const menuButton = page.getByRole('button', { name: 'Open menu', exact: true });
+    const menu = page.getByRole('navigation', { name: 'Menu', exact: true });
+    const openPreferences = page.getByRole('button', { name: /^Preferences\b/ });
+    const preferences = page.getByRole('dialog', { name: 'Preferences', exact: true });
+    await menuButton.click();
+    await expect(menu).toBeVisible();
+    await openPreferences.click();
+    await expect(preferences).toBeVisible();
+    await preferences.getByRole('tab', { name: 'Theme', exact: true }).click();
+    await expect(preferences.getByRole('radiogroup')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(preferences).toBeHidden();
+    await menuButton.click();
+    await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
-    await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-    await page.getByRole('button', { name: /^Preferences\b/ }).click();
-    await page.getByRole('tab', { name: 'Language', exact: true }).click();
-    await page.getByText('Español', { exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(menuButton).toBeFocused();
+    await menuButton.click();
+    await openPreferences.click();
+    await preferences.getByRole('tab', { name: 'Language', exact: true }).click();
+    await preferences.getByText('Español', { exact: true }).click();
     await expect(page).toHaveTitle(fixedPageSeo('home', 'es-es').title);
     // Static export metadata stays in the DOM; the client-side Head adds an updated twin after it.
     await expect(page.locator('meta[name="description"]').last()).toHaveAttribute(

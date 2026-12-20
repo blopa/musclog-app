@@ -14,6 +14,7 @@ sources:
   - app/app/(tabs)/weekly-review.tsx
   - components/weeklyReview/
   - components/weeklyReview/ComebackCheckinPrompt.tsx
+  - components/weeklyReview/AdaptiveComebackReview.tsx
   - components/WeeklyReviewCard.tsx
   - components/nutrition/foodReviewCardSlot.ts
   - constants/weeklyReviewRoute.ts
@@ -61,7 +62,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - Nutrition recommendations need enough evidence: food logged on at least `minFoodDays` (5) of the seven days and at least `minWeightEntries` (3) weigh-ins, from `data/rules/progression.json` (`weeklyReview`). Below that the targets are shown as "Estimate" and cannot be applied.
 - A training decision is not asked of a person who has never finished a workout; that half counts as done.
 - Tracking focus: `weeklyReviewHalves(focus, status)` in `utils/weeklyReviewEmptyState.ts` decides which halves count across `loadStatus`, `overview().ready`, and the reminder. The screen (`app/app/(tabs)/weekly-review.tsx`) hides the half outside the user's `tracking_focus` (`tracksWorkouts` / `tracksNutrition`). The weekly "had activity" check (`hasWeeklyActivity(activity, focus)`) follows the same focus: workouts count only when the focus tracks workouts, food only when it tracks nutrition, and weigh-ins always; the welcome uses that check too.
-- A due comeback check-in (`ComebackCheckinPrompt`) is shown on its own when a Nutrition focus hides the training half, and to someone who started a comeback in onboarding before logging any workout: `overview().training.comebackCheckin` needs only that the training half is still open, not a finished workout (`canDecide` additionally needs one).
+- A due legacy comeback check-in (`ComebackCheckinPrompt`) is shown on its own when a Nutrition focus hides the training half, and to someone who started a comeback in onboarding before logging any workout: `overview().training.comebackCheckin` needs only that the training half is still open, not a finished workout (`canDecide` additionally needs one).
 - The screen sits behind the app lock for the `workout` and `nutrition` scopes (`WEEKLY_REVIEW_LOCK_AREAS` in the screen).
 - Reminder: optional, off by default (`notifications_weekly_review`). The welcome sheet appears once, controlled by `weekly_review_welcome_seen`.
 
@@ -69,7 +70,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 
 - `training-decision`: "Keep progressing", "Repeat last session" or "Lighter week" for the next training week. The lighter option's copy is "About 10% lighter loads and a third fewer sets, to recover." Each choice applies to workouts started until the date shown ("Applies to workouts started until {{date}}.").
 - `training-recap`: "Workouts", "Working sets", "Volume", and "Personal records" ("Heaviest weight", "Most reps", "Most volume").
-- `comeback-checkin`: a comeback week 2 or 4 check-in appears in the training half while a comeback runs (see [comeback-mode](comeback-mode.md)).
+- `comeback-checkin`: the latest closed adaptive comeback week appears on the current review, not on saved historical reviews. It shows the attendance window and target, optional barrier and recovery actions, and a feeling rating or acknowledgement. Late ratings do not undo a week earned through attendance. Legacy check-ins use the existing training path (see [comeback-mode](comeback-mode.md)).
 - `nutrition-recommendation`: "Recommended" targets for calories, protein, net carbs, fat and fiber, with "Apply targets starting tomorrow", "Keep current targets" and "Edit recommendation".
 - `targets-editor`: "Edit recommendation" sheet, with a warning when a change is large or below the calorie floor.
 - `weigh-in-and-food-gaps`: "Log food for {{date}}" and "Log weight for {{date}}" buttons when the reviewed week is missing data.

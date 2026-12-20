@@ -1,4 +1,7 @@
-import { answerAdaptiveComebackReview, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
+import {
+  answerAdaptiveComebackReview,
+  reconcileComebackWeeks,
+} from '@/utils/comeback/adaptiveComeback';
 import {
   comebackDuration,
   comebackPhase,
@@ -21,18 +24,20 @@ const start = (track: 'workout' | 'nutrition' | 'both' = 'workout') =>
   });
 
 describe('adaptive comeback', () => {
-  it.each([['under1m', 4], ['1to3m', 6], ['3to6m', 8], ['over6m', 10]] as const)(
-    'recommends %s -> %i weeks',
-    (breakLength, weeks) => {
-      const state = startedState(DEFAULT_COMEBACK_STATE, {
-        today: day(0),
-        track: 'workout',
-        answers: { breakLength },
-      });
-      expect(comebackDuration(state)).toBe(weeks);
-      expect(currentWorkoutRamp(state, day(0))?.week).toBe(1);
-    }
-  );
+  it.each([
+    ['under1m', 4],
+    ['1to3m', 6],
+    ['3to6m', 8],
+    ['over6m', 10],
+  ] as const)('recommends %s -> %i weeks', (breakLength, weeks) => {
+    const state = startedState(DEFAULT_COMEBACK_STATE, {
+      today: day(0),
+      track: 'workout',
+      answers: { breakLength },
+    });
+    expect(comebackDuration(state)).toBe(weeks);
+    expect(currentWorkoutRamp(state, day(0))?.week).toBe(1);
+  });
 
   it('does not progress or graduate simply because time passed', () => {
     const state = reconcileComebackWeeks(start(), day(140), [], []);
@@ -44,7 +49,10 @@ describe('adaptive comeback', () => {
 
   it('holds a partial week, then advances from actual attendance', () => {
     const state = reconcileComebackWeeks(
-      start(), day(21), [day(2), day(8), day(11), day(16), day(20)], []
+      start(),
+      day(21),
+      [day(2), day(8), day(11), day(16), day(20)],
+      []
     );
     expect(comebackWeek(state, day(21))).toBe(3);
     expect(state.adaptive?.outcomes.map((week) => week.workoutCount)).toEqual([1, 2, 2]);
@@ -58,11 +66,11 @@ describe('adaptive comeback', () => {
     expect(comebackWeek(state, day(7))).toBe(1);
   });
 
-  it('holds a hard week exactly once, and ignores stale answers', () => {
+  it('keeps already earned advancement after hard feedback and ignores stale answers', () => {
     const state = reconcileComebackWeeks(start(), day(7), [day(1), day(3)], []);
     const held = answerAdaptiveComebackReview(state, day(0), 1, 'hard');
-    expect(comebackWeek(held, day(7))).toBe(1);
-    expect(rampEndsAt(held, 10)).toBe(day(77));
+    expect(comebackWeek(held, day(7))).toBe(2);
+    expect(rampEndsAt(held, 10)).toBe(day(70));
     expect(answerAdaptiveComebackReview(held, day(0), 1, 'hard')).toBe(held);
     expect(answerAdaptiveComebackReview(state, day(-1), 1, 'hard')).toBe(state);
   });
@@ -74,14 +82,39 @@ describe('adaptive comeback', () => {
     const after = reconcileComebackWeeks(before, day(70), workouts, []);
     expect(comebackPhase(after, day(70))).toBe('graduated');
     expect(currentWorkoutRamp(after, day(70))).toBeNull();
-    expect(comebackPhase(answerAdaptiveComebackReview(after, day(0), 10, 'hard'), day(70))).toBe('ramp');
+    expect(comebackPhase(answerAdaptiveComebackReview(after, day(0), 10, 'hard'), day(70))).toBe(
+      'graduated'
+    );
+  });
+
+  it('credits a backfilled workout against the saved target, without undoing earned advancement', () => {
+    const initial = reconcileComebackWeeks(start(), day(7), [day(2)], []);
+    const newTarget = { ...initial, answers: { ...initial.answers, daysPerWeek: 3 } };
+    const backfilled = reconcileComebackWeeks(newTarget, day(8), [day(2), day(4)], []);
+    expect(backfilled.adaptive?.outcomes[0]).toMatchObject({ workoutTarget: 2, workoutCount: 2 });
+    expect(comebackWeek(backfilled, day(8))).toBe(2);
+
+    const edited = reconcileComebackWeeks(backfilled, day(9), [day(2)], []);
+    expect(edited.adaptive?.outcomes[0]).toMatchObject({
+      workoutCount: 1,
+      attendanceCredited: true,
+    });
+    expect(comebackWeek(edited, day(9))).toBe(2);
+    expect(parseComebackState(serializeComebackState(edited))).toEqual(edited);
+    expect(reconcileComebackWeeks(edited, day(9), [day(2)], [])).toBe(edited);
   });
 
   it('uses distinct food logging days for nutrition-only and training for combined plans', () => {
     const food = [day(1), day(1), day(2), day(3)];
-    expect(comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [], food), day(7))).toBe(2);
-    expect(comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [day(1), day(3)], []), day(7))).toBe(1);
-    expect(comebackWeek(reconcileComebackWeeks(start('both'), day(7), [day(1), day(3)], []), day(7))).toBe(2);
+    expect(comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [], food), day(7))).toBe(
+      2
+    );
+    expect(
+      comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [day(1), day(3)], []), day(7))
+    ).toBe(1);
+    expect(
+      comebackWeek(reconcileComebackWeeks(start('both'), day(7), [day(1), day(3)], []), day(7))
+    ).toBe(2);
   });
 
   it('migrates unfinished legacy plans at their original duration', () => {

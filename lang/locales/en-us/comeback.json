@@ -309,7 +309,8 @@
     "adaptive": {
       "workouts": "{{done}} of {{target}} workouts",
       "foodDays": "{{done}} of {{target}} days logging food",
-      "advance": "You reached your goal. You can move on, or repeat the week if it felt too hard.",
+      "advance": "You reached your goal and moved forward. If it felt too hard, your next workouts can be easier.",
+      "creditKept": "Your logs changed, but the progress you already earned is kept.",
       "repeat": "Every effort counts. Your comeback will repeat this week and your estimated finish moves by 7 days.",
       "feel": "How did this week feel?",
       "acknowledge": "Keep going"
@@ -377,7 +378,7 @@
       "loggedShortfall": "Fewer activities were logged than planned. If that reflects your week, the current stage repeats. There is no need to make up missed sessions.",
       "externalMet": "I met my training goal outside Musclog",
       "externalConfirmed": "Attendance goal confirmed ({{done}} workouts logged)",
-      "lighter": "Repeat with easier training",
+      "lighter": "Make the next workouts easier",
       "reduceGoal_one": "Change comeback goal to {{count}} workout per week",
       "reduceGoal_other": "Change comeback goal to {{count}} workouts per week"
     },

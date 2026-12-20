@@ -1,11 +1,13 @@
 import { addColumns } from '@nozbe/watermelondb/Schema/migrations';
 
-export default {
+const migrationV47 = {
   toVersion: 47,
   steps: [
     addColumns({
-      table: 'workout_logs',
-      columns: [{ name: 'session_variant', type: 'string', isOptional: true }],
+      table: 'workout_plans',
+      columns: [{ name: 'archived_at', type: 'number', isOptional: true, isIndexed: true }],
     }),
   ],
 };
+
+export default migrationV47;

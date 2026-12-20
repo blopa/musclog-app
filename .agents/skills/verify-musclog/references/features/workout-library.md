@@ -98,6 +98,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.
 - `weekday-schedule`: a workout that belongs to no plan can carry its own weekdays and reminder time, stored in `schedules` (day of week, reminder time). A workout in a plan takes its days from the plan instead, so a standalone schedule is ignored while the workout is in one.
 - `preview`: tapping a workout's heading opens its preview; the Start button on the card starts the session directly.
+- `short-session`: supported workout previews offer estimated 10-, 20-, and 30-minute sessions. An active training comeback can also offer "Start quick comeback". These options create a separate session without editing the saved template.
 - `archive`: "Archive" hides a workout from the active list and "Unarchive" restores it from the Archived filter; both actions are available on the workout card and in the card menu (`WorkoutDetailsMenu`), with an Undo snackbar.
 
 ## User navigation

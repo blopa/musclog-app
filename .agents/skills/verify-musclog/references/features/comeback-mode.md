@@ -1,7 +1,7 @@
 ---
 id: comeback-mode
 title: Comeback mode
-summary: A gentle four-week restart after a break from training or food logging, with eased loads, a short plan and check-ins, started only when the person accepts.
+summary: An attendance-based restart after a break from training or food logging, with eased loads, optional short workouts, and weekly check-ins.
 area: body
 platforms: [android, ios, web]
 status: shipped
@@ -22,6 +22,10 @@ sources:
   - services/ComebackNotificationService.ts
   - services/comebackSetup.ts
 tests:
+  - utils/comeback/__tests__/adaptiveComeback.test.ts
+  - utils/comeback/__tests__/comebackSupport.test.ts
+  - utils/comeback/__tests__/externalAttendance.test.ts
+  - utils/comeback/__tests__/graduationReport.test.ts
   - utils/comeback/__tests__/comebackProgram.test.ts
   - utils/comeback/__tests__/comebackState.test.ts
   - utils/comeback/__tests__/comebackTransitions.test.ts
@@ -45,7 +49,7 @@ runtime: []
 
 ## Overview
 
-Someone who has stopped training or logging food for a while is offered a gentle restart. A comeback is a four-week ramp: lighter loads than before the break, fewer working sets and more reps in reserve in week one, and then progression that continues from the eased loads. It also covers food: maintenance calories for the first two weeks, with a smaller deficit offered (never applied on its own) after that. Nothing changes until the person accepts.
+Someone who has stopped training or logging food for a while is offered a gentle restart. New plans aim for 4, 6, 8, or 10 completed weeks based on break length. Training starts with lighter loads and fewer sets, then builds gradually from actual attendance and rated effort. Workout and combined plans use workout attendance; nutrition-only plans use distinct food-logging days. Meeting the attendance target advances the plan when a week closes; time elapsed alone does not. While the comeback is active, late or edited logs refresh closed-week counts against the original targets without revoking an earned week. It also covers food: maintenance calories for the first two weeks, with a smaller deficit offered (never applied on its own) after that. Nothing changes until the person accepts.
 
 ## Availability
 
@@ -63,21 +67,22 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - `offer`: Home card asking "Welcome back" with "Restart gently" and "Not now" (`ComebackCard`).
 - `setup`: "Start a comeback plan" sheet (`ComebackSetupModal`) in three modes: start, tailor (three quick questions, "Tailor it (3 quick questions)") and edit ("Edit my answers"). The last step's button is "Start my comeback". A typed weight outside 30–300 kg shows the range under the field and blocks "Next".
 - `tips`: a "comeback-tips" card on the comeback screen with suggestions that follow the setup answers (`ComebackTips`).
-- `reflections`: at weeks 8 and 12 a reflection is shown on the comeback screen only, separate from the Weekly Review check-ins.
-- `limits`: low energy caps week 1 at one working set; a "Too hard" hold shifts the ramp by at most 8 weeks.
+- `limits`: the early ramp reduces working sets, including stricter caps for low energy or a long break. Later prescriptions adapt to rated effort.
 - `track`: both, workouts or nutrition (the tracking focus choices, in that order); tracking depth "Just log meals for now" or "Show protein only".
 - `active`: "Comeback, week {{week}} of {{total}}", "{{done}} of {{target}} workouts this week", and "I did my minimum today" (a 10-minute walk or one proper meal counts).
-- `checkin`: a check-in at weeks 2 and 4, answered in the Weekly Review with "Too easy", "About right" or "Too hard". Week 2 and 4 check-ins are the only ones surfaced to the person.
+- `checkin`: review the latest completed attendance window in Weekly Review. "Too hard" informs subsequent workout recovery without rolling back earned weeks or graduation. Outside workouts can be confirmed without creating workout logs.
+- `pause`: a pause preserves progress and excludes activity during the pause. A workout done earlier on the day the pause starts still counts.
+- `quick`: "Choose a quick workout" opens the saved-workout preview; "Start quick comeback" starts a shorter session without modifying the saved workout.
 - `deficit-offer`: after week 2, a small calorie deficit is offered with accept and decline buttons; it is never applied without a tap.
 - `stalled`: "Pick up where you left off" with "Pick up where I left off" or "Restart week 1" when no activity has happened for a while.
-- `graduated`: "Comeback complete". "Progression now continues from the loads you have been using."
+- `graduated`: "Comeback complete" includes a graduation report and offers four weeks of optional maintenance support.
 - `summary-line`: one line on the workout summary screen while a comeback runs.
 
 ## User navigation
 
-- Home: `ComebackCard` shows the offer, the active state or the stalled state. It renders nothing otherwise.
+- Home: `ComebackCard` shows the offer, the active or stalled state, or paused and maintenance support when applicable.
 - Settings → "Start a comeback plan" (row subtitle "Ease back into training and eating, one step at a time") opens `/app/comeback`.
-- Weekly Review: week 2 and 4 check-ins appear in the training half, or on their own when a Nutrition focus hides that half or the person has not finished a workout yet (see [weekly-review](weekly-review.md)).
+- Weekly Review: the current view shows the adaptive attendance check-in when available, independently of the training or nutrition decisions (see [weekly-review](weekly-review.md)).
 - Workout summary: `ComebackSummaryLine` after a finished workout during a ramp.
 - Route constant: `COMEBACK_ROUTE` = `/app/comeback`. Screen title "Comeback".
 - Back leaves to the previous screen; on web use the browser back button.
@@ -85,14 +90,14 @@ Someone who has stopped training or logging food for a while is offered a gentle
 ## User journeys
 
 1. Offer. Leave the app for two weeks without training. Open Home: the card reads "Welcome back" with "It has been N days since your last workout. Want to ease back in?". Tap "Restart gently".
-2. Setup. The sheet asks how to start ("How do you want to start?" with "Ease into my own plan"), the break length ("Less than a month", "1 to 3 months", "3 to 6 months", "More than 6 months"), then the rest. Tap "Start my comeback". The plan is saved and the card switches to "Comeback, week 1 of 4".
+2. Setup. The sheet asks how to start ("How do you want to start?" with "Ease into my own plan"), the break length ("Less than a month", "1 to 3 months", "3 to 6 months", "More than 6 months"), then the rest. Tap "Start my comeback". The plan is saved and the card shows week 1 of the recommended duration.
 3. Dismiss. Tap "Not now" on the offer. It stays away until you train or log food again, or for 30 days.
 4. Minimum day. On an active comeback, tap "I did my minimum today". The card reads "Minimum done today" for the rest of the day.
-5. Check-in. At week 2 a row "Week 2 check-in" appears on the comeback screen (`comeback-checkpoint-link`) ("Answer it in your Weekly Review"). In the Weekly Review pick "Too easy", "About right" or "Too hard". "Too hard" holds the ramp back by a week.
+5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Compare the logged activity with the target, and rate how it felt or acknowledge the week when no activity was logged.
 6. Deficit offer. After week 2, if offered, accept or decline the small deficit (`comeback-deficit-accept` / `comeback-deficit-decline`).
 7. Edit. On the comeback screen tap "Edit my answers" to reopen the setup in edit mode.
 8. End. On the comeback screen tap "End comeback", then confirm "End comeback" ("Keep going" cancels). The history stays and workouts return to normal progression.
-9. Graduation. After week 4 the screen shows "Comeback complete".
+9. Graduation. After meeting the attendance target for the required number of weeks, review the summary and choose "Finish comeback" to enter maintenance support.
 10. Stalled. After a long gap with a comeback already started, the card offers "Pick up where I left off" (continue) or "Restart week 1".
 11. Welcome-back nudge. One local reminder can arrive 14 days after the last activity, at 18:00, which opens Home where the card makes the offer. It is skipped for flexible accountability, while paused, and in quiet hours.
 
@@ -105,7 +110,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 ## Verification
 
-- With a 14-day gap on a used track, Home shows `comeback-card-offer`. After "Restart gently", the `comeback_state` setting holds status `active` and the card reads "Comeback, week 1 of 4".
+- With a 14-day gap on a used track, Home shows `comeback-card-offer`. After "Restart gently", the `comeback_state` setting holds status `active` and the card reads "Comeback, week 1" of the selected duration.
 - Week 1 workouts start with fewer working sets (at most 2) and loads at a base factor of the pre-break load that depends on break length (90% under a month, 80% for 1 to 3 months, 70% for 3 to 6 months, 60% over 6 months, never above 95%); reps in reserve around 4.
 - "I did my minimum today" stores a minimum day; the card changes to "Minimum done today".
 - "End comeback" sets the status to `ended`; the next started workout uses normal progression.
@@ -116,13 +121,13 @@ Someone who has stopped training or logging food for a while is offered a gentle
 
 - Screen: `app/app/comeback.tsx`. Cards and sheets: `components/comeback/` (`ComebackCard.tsx`, `ComebackSetupModal.tsx`, `ComebackDeficitOffer.tsx`, `ComebackReflection.tsx`, `ComebackTips.tsx`, `ComebackSummaryLine.tsx`).
 - Rules and pure logic: `utils/comeback/` (`comebackProgram.ts` for the ramp, `lapse.ts` for focus-aware lapse detection, `comebackState.ts` for the state shape, `comebackTransitions.ts`, `comebackNotifications.ts`); `tracksWorkouts` / `tracksNutrition` live in `constants/trackingFocus.ts`.
-- Ramp numbers: `data/rules/progression.json` under `comeback` (four weeks, target RIR per week, load step, maximum working sets per week, base load factor per break length).
+- Ramp numbers: `data/rules/progression.json` under `comeback` (durations and activity targets, target RIR, load steps, working-set caps, and base load factor by break length).
 - Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; state and offer hooks `hooks/useComebackState.ts`, `hooks/useComebackOffer.ts`.
-- Precedence with the weekly review: `utils/trainingWeekOverride.ts`, where an active ramp beats a repeat or lighter decision.
+- Precedence with the weekly review: `utils/trainingWeekOverride.ts`, where the active ramp owns the prescription and incorporates hold or recovery signals.
 
 ## Gotchas
 
-- Intended: an active ramp beats a Weekly Review repeat or lighter week. The review cannot override the comeback during its four weeks.
+- Intended: repeat or lighter-week decisions influence the comeback recovery prescription without replacing the active ramp.
 - Intended: the pre-break baseline is fixed when the comeback first starts (`baseBefore`), so a restart does not compound the easing.
 - Intended: the ramp is a product choice (the numbers in `data/rules/progression.json`), not a research result. The copy says loads are a starting point.
 - Intended: the comeback applies even under manual workout autonomy, because the person opted in. Its record shows "Use plan" to restore the plan.

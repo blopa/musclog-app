@@ -2,8 +2,10 @@ import './weeklyProgressionMocks';
 
 import { database } from '@/database/database-instance';
 import WeeklyReview from '@/database/models/WeeklyReview';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
-import { parseComebackState } from '@/utils/comeback/comebackState';
+import { localDayKeyPlusCalendarDays } from '@/utils/calendarDate';
+import { type ComebackState, parseComebackState } from '@/utils/comeback/comebackState';
 import { startedState } from '@/utils/comeback/comebackTransitions';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
@@ -152,50 +154,62 @@ describe('the training half of a review is a decision', () => {
   });
 
   describe('during a comeback ramp', () => {
-    const DAY = 24 * 60 * 60 * 1000;
-    const midnight = () => {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      return d.getTime();
-    };
-
     const realGet = SettingsService.get;
     afterEach(() => {
       SettingsService.get = realGet;
+      jest.mocked(SettingsService.updateComebackState).mockReset();
     });
 
     function startComebackWeeksAgo(weeks: number) {
-      const state = startedState(parseComebackState(null), {
+      let state = startedState(parseComebackState(null), {
         track: 'workout',
-        answers: {},
-        today: midnight() - weeks * 7 * DAY,
+        answers: { daysPerWeek: 2 },
+        today: localDayKeyPlusCalendarDays(Date.now(), -weeks * 7),
       });
-      SettingsService.get = settingsGetMock({
-        workoutAutonomy: 'manual',
-        reviewWeekday: 1,
-        comebackState: state,
+      SettingsService.get = (...args) =>
+        settingsGetMock({ workoutAutonomy: 'manual', reviewWeekday: 1, comebackState: state })(
+          ...args
+        );
+      jest.mocked(SettingsService.updateComebackState).mockImplementation(async (updater) => {
+        state = typeof updater === 'function' ? updater(state) : { ...state, ...updater };
+        return state;
       });
+      return () => state as ComebackState;
     }
 
-    it('offers the week-2 check-in instead of the three-way decision', async () => {
+    it('offers the closed-week check-in instead of the legacy prompt', async () => {
       await finishedWorkout(weeklyReviewPeriod().start + 60 * 60 * 1000);
       startComebackWeeksAgo(2);
-      const { training } = await WeeklyReviewService.overview();
-      expect(training.comebackCheckin).toEqual({ week: 2 });
+      const { training, comebackReview } = await WeeklyReviewService.overview();
+      expect(comebackReview).toMatchObject({ calendarWeek: 2, workoutTarget: 2 });
+      expect(training.comebackCheckin).toBeNull();
       expect(training.targets).toEqual([]);
     });
 
     it('offers the check-in to someone who started a comeback and has never trained', async () => {
       startComebackWeeksAgo(2);
-      const { training } = await WeeklyReviewService.overview();
+      const { training, comebackReview } = await WeeklyReviewService.overview();
       expect(training.canDecide).toBe(false);
-      expect(training.comebackCheckin).toEqual({ week: 2 });
+      expect(comebackReview).toMatchObject({ calendarWeek: 2, workoutCount: 0 });
     });
 
-    it('offers nothing before the first checkpoint week', async () => {
-      await finishedWorkout(weeklyReviewPeriod().start + 60 * 60 * 1000);
-      startComebackWeeksAgo(1);
-      expect((await WeeklyReviewService.overview()).training.comebackCheckin).toBeNull();
+    it('offers nothing before the first week closes', async () => {
+      startComebackWeeksAgo(0);
+      expect((await WeeklyReviewService.overview()).comebackReview).toBeNull();
+    });
+
+    it('refreshes closed-week attendance from backfilled workouts and saves the effort rating', async () => {
+      const current = startComebackWeeksAgo(1);
+      const first = await WeeklyReviewService.overview();
+      expect(first.comebackReview?.workoutCount).toBe(0);
+      const start = current().startedAt!;
+      await finishedWorkout(localDayKeyPlusCalendarDays(start, 1));
+      await finishedWorkout(localDayKeyPlusCalendarDays(start, 3));
+      const refreshed = await WeeklyReviewService.overview();
+      expect(refreshed.comebackReview).toMatchObject({ calendarWeek: 1, workoutCount: 2 });
+      const answered = await ComebackProgressService.answerReview(start, 1, 'hard');
+      expect(answered.adaptive?.outcomes[0]).toMatchObject({ workoutCount: 2, feel: 'hard' });
+      expect((await WeeklyReviewService.overview()).comebackReview).toBeNull();
     });
 
     it('closes the training half with a plain progress decision', async () => {
