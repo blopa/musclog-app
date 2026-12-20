@@ -127,6 +127,17 @@ describe('workoutRamp', () => {
   });
 });
 
+describe('personalized workout ramp', () => {
+  it('spreads the same stages across a longer ramp', () => {
+    const weeks = Array.from({ length: 10 }, (_, i) =>
+      workoutRamp({ breakLength: 'over6m' }, i + 1, 10)!
+    );
+    expect(weeks.map((week) => week.targetRir)).toEqual([4, 4, 4, 3, 3, 3, 3, 3, 2, 2]);
+    expect(weeks[9].maxWorkingSets).toBeNull();
+    expect(workoutRamp({}, 11, 10)).toBeNull();
+  });
+});
+
 describe('currentWorkoutRamp', () => {
   it('uses the held-back week', () => {
     expect(currentWorkoutRamp(active({ weekShift: 1 }), day(14))?.week).toBe(2);

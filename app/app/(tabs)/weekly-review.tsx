@@ -33,6 +33,8 @@ import { WeeklyReviewWelcome } from '@/components/weeklyReview/WeeklyReviewWelco
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { ComebackService } from '@/database/services/ComebackService';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { AdaptiveComebackReview } from '@/components/weeklyReview/AdaptiveComebackReview';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { type NutritionTargets } from '@/database/services/NutritionTargetService';
@@ -479,6 +481,17 @@ export default function WeeklyReviewScreen() {
                       }).format(data.period.next),
                     })}
                   </Text>
+                ) : null}
+
+                {viewingLatest && data.comebackReview && data.comebackStartedAt !== null ? (
+                  <AdaptiveComebackReview
+                    outcome={data.comebackReview}
+                    startedAt={data.comebackStartedAt}
+                    busy={busy}
+                    onAnswer={(startedAt, calendarWeek, feel) =>
+                      void run(() => ComebackProgressService.answerReview(startedAt, calendarWeek, feel))
+                    }
+                  />
                 ) : null}
 
                 {!showTraining && !data.training.decision && data.training.comebackCheckin ? (

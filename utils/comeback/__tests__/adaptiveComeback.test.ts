@@ -1,0 +1,99 @@
+import { answerAdaptiveComebackReview, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
+import {
+  comebackDuration,
+  comebackPhase,
+  comebackWeek,
+  currentWorkoutRamp,
+} from '@/utils/comeback/comebackProgram';
+import {
+  DEFAULT_COMEBACK_STATE,
+  parseComebackState,
+  serializeComebackState,
+} from '@/utils/comeback/comebackState';
+import { rampEndsAt, startedState } from '@/utils/comeback/comebackTransitions';
+
+const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
+const start = (track: 'workout' | 'nutrition' | 'both' = 'workout') =>
+  startedState(DEFAULT_COMEBACK_STATE, {
+    today: day(0),
+    track,
+    answers: { breakLength: 'over6m', daysPerWeek: 2 },
+  });
+
+describe('adaptive comeback', () => {
+  it.each([['under1m', 4], ['1to3m', 6], ['3to6m', 8], ['over6m', 10]] as const)(
+    'recommends %s -> %i weeks',
+    (breakLength, weeks) => {
+      const state = startedState(DEFAULT_COMEBACK_STATE, {
+        today: day(0),
+        track: 'workout',
+        answers: { breakLength },
+      });
+      expect(comebackDuration(state)).toBe(weeks);
+      expect(currentWorkoutRamp(state, day(0))?.week).toBe(1);
+    }
+  );
+
+  it('does not progress or graduate simply because time passed', () => {
+    const state = reconcileComebackWeeks(start(), day(140), [], []);
+    expect(comebackWeek(state, day(140))).toBe(1);
+    expect(comebackPhase(state, day(140))).toBe('ramp');
+    expect(rampEndsAt(state, 10)).toBe(day(210));
+    expect(reconcileComebackWeeks(state, day(140), [], [])).toBe(state);
+  });
+
+  it('holds a partial week, then advances from actual attendance', () => {
+    const state = reconcileComebackWeeks(
+      start(), day(21), [day(2), day(8), day(11), day(16), day(20)], []
+    );
+    expect(comebackWeek(state, day(21))).toBe(3);
+    expect(state.adaptive?.outcomes.map((week) => week.workoutCount)).toEqual([1, 2, 2]);
+    expect(rampEndsAt(state, 10)).toBe(day(77));
+    expect(parseComebackState(serializeComebackState(state))).toEqual(state);
+  });
+
+  it('counts exact week boundaries once and never counts a partial week', () => {
+    const state = reconcileComebackWeeks(start(), day(7), [day(0), day(7)], []);
+    expect(state.adaptive?.outcomes.map((week) => week.workoutCount)).toEqual([1]);
+    expect(comebackWeek(state, day(7))).toBe(1);
+  });
+
+  it('holds a hard week exactly once, and ignores stale answers', () => {
+    const state = reconcileComebackWeeks(start(), day(7), [day(1), day(3)], []);
+    const held = answerAdaptiveComebackReview(state, day(0), 1, 'hard');
+    expect(comebackWeek(held, day(7))).toBe(1);
+    expect(rampEndsAt(held, 10)).toBe(day(77));
+    expect(answerAdaptiveComebackReview(held, day(0), 1, 'hard')).toBe(held);
+    expect(answerAdaptiveComebackReview(state, day(-1), 1, 'hard')).toBe(state);
+  });
+
+  it('graduates after ten successful weeks, not before', () => {
+    const workouts = Array.from({ length: 10 }, (_, i) => [day(i * 7 + 1), day(i * 7 + 4)]).flat();
+    const before = reconcileComebackWeeks(start(), day(69), workouts, []);
+    expect(comebackPhase(before, day(69))).toBe('ramp');
+    const after = reconcileComebackWeeks(before, day(70), workouts, []);
+    expect(comebackPhase(after, day(70))).toBe('graduated');
+    expect(currentWorkoutRamp(after, day(70))).toBeNull();
+    expect(comebackPhase(answerAdaptiveComebackReview(after, day(0), 10, 'hard'), day(70))).toBe('ramp');
+  });
+
+  it('uses distinct food logging days for nutrition-only and training for combined plans', () => {
+    const food = [day(1), day(1), day(2), day(3)];
+    expect(comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [], food), day(7))).toBe(2);
+    expect(comebackWeek(reconcileComebackWeeks(start('nutrition'), day(7), [day(1), day(3)], []), day(7))).toBe(1);
+    expect(comebackWeek(reconcileComebackWeeks(start('both'), day(7), [day(1), day(3)], []), day(7))).toBe(2);
+  });
+
+  it('migrates unfinished legacy plans at their original duration', () => {
+    const legacy = {
+      ...DEFAULT_COMEBACK_STATE,
+      status: 'active' as const,
+      startedAt: day(0),
+      track: 'workout' as const,
+    };
+    const state = reconcileComebackWeeks(legacy, day(14), [day(1), day(3)], []);
+    expect(comebackDuration(state)).toBe(4);
+    expect(comebackWeek(state, day(14))).toBe(2);
+    expect(reconcileComebackWeeks(legacy, day(28), [], [])).toBe(legacy);
+  });
+});

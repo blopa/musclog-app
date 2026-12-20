@@ -96,7 +96,7 @@
       "sinceMinimum_many": "{{count}} minimum days"
     },
     "plan": {
-      "programTitle": "Your first four weeks",
+      "programTitle": "Your comeback weeks",
       "weekLabel": "Week {{week}}",
       "weekRow": "{{count}} working sets, about {{rir}} reps in reserve, {{percent}}% of your old loads",
       "weekRow_one": "{{count}} working set, about {{rir}} reps in reserve, {{percent}}% of your old loads",
@@ -236,7 +236,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "subtitle": "Four easy weeks, then you carry on."
+        "subtitle": "Go at your own pace. Missed weeks are repeated, not lost."
       }
     },
     "deficit": {
@@ -305,6 +305,14 @@
         "body": "Days vary, but many repeat. Start from one that looks like today.",
         "action": "Copy a day"
       }
+    },
+    "adaptive": {
+      "workouts": "{{done}} of {{target}} workouts",
+      "foodDays": "{{done}} of {{target}} days logging food",
+      "advance": "You reached your goal. You can move on, or repeat the week if it felt too hard.",
+      "repeat": "Every effort counts. Your comeback will repeat this week and your estimated finish moves by 7 days.",
+      "feel": "How did this week feel?",
+      "acknowledge": "Keep going"
     }
   }
 }

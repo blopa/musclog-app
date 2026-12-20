@@ -7,13 +7,13 @@ import {
 } from '@/utils/comeback/comebackPlanSummary';
 
 describe('planWeeks', () => {
-  it('lays out the four weeks from the ramp', () => {
+  it('lays out the six weeks for a moderate break', () => {
     const rows = planWeeks({ breakLength: '1to3m', daysPerWeek: 2 });
 
-    expect(rows.map((row) => row.week)).toEqual([1, 2, 3, 4]);
-    expect(rows.map((row) => row.rir)).toEqual([4, 3, 3, 2]);
-    expect(rows.map((row) => row.sets)).toEqual([2, 2, 3, null]);
-    expect(rows.map((row) => row.percent)).toEqual([80, 90, 95, 95]);
+    expect(rows.map((row) => row.week)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rows.map((row) => row.rir)).toEqual([4, 4, 3, 3, 3, 2]);
+    expect(rows.map((row) => row.sets)).toEqual([2, 2, 2, 3, 3, null]);
+    expect(rows.map((row) => row.percent)).toEqual([80, 80, 90, 95, 95, 95]);
     expect(rows.every((row) => row.sessions === 2)).toBe(true);
   });
 

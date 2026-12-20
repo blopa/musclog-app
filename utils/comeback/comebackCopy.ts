@@ -84,7 +84,7 @@ export const STEP_COPY: Record<SetupStepKey, { titleKey: ComebackKey; subtitleKe
       titleKey: 'comeback.setup.energy.title',
       subtitleKey: 'comeback.setup.energy.subtitle',
     },
-    plan: { titleKey: 'comeback.setup.plan.title', subtitleKey: 'comeback.setup.plan.subtitle' },
+    plan: { titleKey: 'comeback.setup.plan.title', subtitleKey: 'comeback.setup.intro.body' },
   };
 
 export const WHERE_LABEL_KEYS: Record<TrainingLocation, ComebackKey> = {
