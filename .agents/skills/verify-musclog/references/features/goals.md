@@ -80,6 +80,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - Automation: no end-to-end flow drives goals. `hooks/__tests__/useExerciseGoals.test.ts` and `database/services/__tests__/ExerciseGoalService.test.ts` exercise the data layer.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the goal wizard to reach the end. Check that the arrow disappears there.
 
 - After "Set goal" on a lift, `exercise_goals` has one new live row with `goal_type` = `1rm`, `exercise_id` set, `target_weight` set and `baseline_1rm` filled when history existed.
 - Creating a consistency goal writes `goal_type` = `consistency` and `target_sessions_per_week`; a second consistency goal sets `effective_until` on the earlier active row instead of deleting it.

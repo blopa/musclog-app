@@ -779,13 +779,6 @@ export function NutritionGoalsBody({
     units,
   ]);
 
-  const webScrollViewStyle =
-    Platform.OS === 'web'
-      ? ({
-          touchAction: 'pan-y',
-        } as any)
-      : {};
-
   const setTargetWeightAction = {
     label: t('editFitnessDetails.fatPercentageNotSet'),
     onPress: () => {
@@ -878,456 +871,453 @@ export function NutritionGoalsBody({
   };
 
   return (
-    <ScrollView className="flex-1" showsVerticalScrollIndicator={false} style={webScrollViewStyle}>
-      <View className="gap-4 px-6 pb-6 pt-2">
-        {showSubtitle ? (
-          <Text className="mb-2 text-sm text-text-secondary">{t('nutritionGoals.subtitle')}</Text>
-        ) : null}
+    <View className="gap-4 px-6 pb-6 pt-2">
+      {showSubtitle ? (
+        <Text className="mb-2 text-sm text-text-secondary">{t('nutritionGoals.subtitle')}</Text>
+      ) : null}
 
+      <View className="gap-2">
+        <Text className="ml-1 text-sm font-medium text-text-secondary">
+          {t('nutritionGoals.goalMode')}
+        </Text>
+        <SegmentedControl
+          options={[
+            { label: t('nutritionGoals.modeOptions.manual'), value: 'manual' },
+            { label: t('nutritionGoals.modeOptions.daily'), value: 'daily' },
+            { label: t('nutritionGoals.modeOptions.weekly'), value: 'weekly' },
+          ]}
+          value={targetMode}
+          onValueChange={(val) => setTargetMode(targetModeFromValue(val))}
+        />
+        <Text className="px-1 text-sm text-text-secondary">
+          {t(`nutritionGoals.modeHints.${targetMode}`)}
+        </Text>
+      </View>
+
+      {isDynamic ? (
+        <SkinBox
+          className="rounded-card border p-4"
+          style={{
+            borderColor: theme.colors.border.brand,
+            backgroundColor: theme.colors.accent.primary10,
+          }}
+        >
+          {renderDynamicPreview()}
+        </SkinBox>
+      ) : null}
+
+      {!isDynamic ? (
+        <CalorieTargetCard
+          value={formatEnergy(totalCalories)}
+          unit={unitLabel}
+          onDecrease={() => handleCaloriesChange(totalCalories - CALORIES_STEP)}
+          onIncrease={() => handleCaloriesChange(totalCalories + CALORIES_STEP)}
+          isEditing={isCalorieEditing}
+          inputRef={calorieInputRef}
+          inputValue={calorieInputValue}
+          onChangeText={setCalorieInputValue}
+          onBlur={handleCalorieBlur}
+          onSubmitEditing={handleCalorieSubmit}
+          onPressValue={handleCaloriePress}
+          estimate={buildCalorieEstimate()}
+        />
+      ) : null}
+
+      {!hideEatingPhase ? (
         <View className="gap-2">
           <Text className="ml-1 text-sm font-medium text-text-secondary">
-            {t('nutritionGoals.goalMode')}
+            {t('editFitnessDetails.eatingPhase')}
           </Text>
           <SegmentedControl
             options={[
-              { label: t('nutritionGoals.modeOptions.manual'), value: 'manual' },
-              { label: t('nutritionGoals.modeOptions.daily'), value: 'daily' },
-              { label: t('nutritionGoals.modeOptions.weekly'), value: 'weekly' },
+              { label: t('editFitnessDetails.cut'), value: 'cut' },
+              { label: t('editFitnessDetails.maintain'), value: 'maintain' },
+              { label: t('editFitnessDetails.bulk'), value: 'bulk' },
             ]}
-            value={targetMode}
-            onValueChange={(val) => setTargetMode(targetModeFromValue(val))}
+            value={eatingPhase}
+            onValueChange={(val) => handleEatingPhaseChange(val as EatingPhase)}
           />
-          <Text className="px-1 text-sm text-text-secondary">
-            {t(`nutritionGoals.modeHints.${targetMode}`)}
+        </View>
+      ) : null}
+
+      {showGoalStartDate ? (
+        <SkinBox className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
+          <View className="min-w-0 shrink grow basis-[150px] flex-row items-center gap-3 pr-2">
+            {showIcons ? (
+              <View
+                className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
+                style={{ backgroundColor: theme.colors.accent.primary20 }}
+              >
+                <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
+              </View>
+            ) : null}
+            <View className="min-w-0 flex-1">
+              <Text className="font-semibold text-text-primary">
+                {t('nutritionGoals.goalStartDate')}
+              </Text>
+              <Text className="text-xs text-text-tertiary" numberOfLines={1}>
+                {t('nutritionGoals.goalStartDateSublabel')}
+              </Text>
+            </View>
+          </View>
+          <View className="min-w-0 shrink grow basis-[170px] flex-row items-center justify-end gap-2">
+            <View className="min-w-0 flex-1 overflow-hidden">
+              <DatePickerInput
+                className="min-w-0 flex-1"
+                embedded
+                hideLabel
+                variant="compact"
+                dateDisplay="single-line"
+                alignDateContentEnd
+                showLeadingIcon={!showIcons}
+                selectedDate={goalStartDate != null ? new Date(goalStartDate) : new Date()}
+                unset={goalStartDate == null}
+                unsetPlaceholder={t('nutritionGoals.goalStartDateToday')}
+                onPress={() => setIsGoalStartDatePickerVisible(true)}
+                onClear={() => setGoalStartDate(null)}
+                clearLabel={t('nutritionGoals.targetDateClear')}
+                showClearButton
+              />
+            </View>
+          </View>
+        </SkinBox>
+      ) : null}
+
+      {isGoalStartDatePickerVisible ? (
+        <DatePickerModal
+          visible={isGoalStartDatePickerVisible}
+          onClose={() => setIsGoalStartDatePickerVisible(false)}
+          selectedDate={goalStartDate != null ? new Date(goalStartDate) : new Date()}
+          onDateSelect={(date) => {
+            setGoalStartDate(localDayStartMs(date));
+            setIsGoalStartDatePickerVisible(false);
+          }}
+        />
+      ) : null}
+
+      {!isDynamic ? (
+        <>
+          <Text
+            className="mb-2 mt-8 font-bold text-text-secondary"
+            style={{ fontSize: theme.typography.fontSize.xs }}
+          >
+            {t('nutritionGoals.dailyMacroTargets')}
+          </Text>
+          <View className="gap-4">
+            <StepperInlineInput
+              label={t('nutritionGoals.protein')}
+              subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(4) })}
+              value={protein}
+              unit="g"
+              maxFractionDigits={0}
+              icon={showIcons ? Beef : undefined}
+              iconSize="sm"
+              onIncrement={() => setMacro('protein', Math.min(macroMax.protein, protein + 1))}
+              onDecrement={() => setMacro('protein', Math.max(0, protein - 1))}
+              onChangeValue={(val) => setMacro('protein', val)}
+            />
+            <StepperInlineInput
+              label={t('nutritionGoals.carbohydrates')}
+              subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(4) })}
+              value={carbs}
+              unit="g"
+              maxFractionDigits={0}
+              icon={showIcons ? Wheat : undefined}
+              iconSize="sm"
+              onIncrement={() => setMacro('carbs', Math.min(macroMax.carbs, carbs + 1))}
+              onDecrement={() => setMacro('carbs', Math.max(0, carbs - 1))}
+              onChangeValue={(val) => setMacro('carbs', val)}
+            />
+            <StepperInlineInput
+              label={t('nutritionGoals.fats')}
+              subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(9) })}
+              value={fats}
+              unit="g"
+              maxFractionDigits={0}
+              icon={showIcons ? Droplet : undefined}
+              iconSize="sm"
+              onIncrement={() => setMacro('fats', Math.min(macroMax.fats, fats + 1))}
+              onDecrement={() => setMacro('fats', Math.max(0, fats - 1))}
+              onChangeValue={(val) => setMacro('fats', val)}
+            />
+            <StepperInlineInput
+              label={t('food.macros.fiber')}
+              subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(2) })}
+              value={fiber}
+              unit="g"
+              maxFractionDigits={0}
+              icon={showIcons ? Leaf : undefined}
+              iconSize="sm"
+              onIncrement={() => setMacro('fiber', Math.min(macroMax.fiber, fiber + 1))}
+              onDecrement={() => setMacro('fiber', Math.max(0, fiber - 1))}
+              onChangeValue={(val) => setMacro('fiber', val)}
+            />
+          </View>
+
+          <MacrosDistributionChart protein={protein} carbs={carbs} fats={fats} fiber={fiber} />
+        </>
+      ) : null}
+
+      <Text
+        className="mb-2 mt-8 font-bold text-text-secondary"
+        style={{ fontSize: theme.typography.fontSize.xs }}
+      >
+        {t('nutritionGoals.targetBodyMetrics')}
+      </Text>
+      <View className="gap-4">
+        <View className="gap-3">
+          <TargetFieldHeader
+            label={t('nutritionGoals.targetWeight')}
+            required={isDynamic}
+            action={targetWeight === null ? setTargetWeightAction : clearTargetWeightAction}
+          />
+          {targetWeight !== null ? (
+            <StepperInlineInput
+              label={t('nutritionGoals.targetWeight')}
+              subtitle={t('nutritionGoals.sublabels.targetWeight', {
+                unit: units === 'metric' ? 'kg' : 'lbs',
+              })}
+              value={targetWeight}
+              unit={units === 'metric' ? 'kg' : 'lbs'}
+              maxFractionDigits={1}
+              icon={showIcons ? Scale : undefined}
+              iconSize="sm"
+              onIncrement={() => {
+                setTargetWeight(
+                  Math.min(kgToDisplay(200, units), Math.round((targetWeight + 1) * 10) / 10)
+                );
+              }}
+              onDecrement={() => {
+                setTargetWeight(
+                  Math.max(kgToDisplay(30, units), Math.round((targetWeight - 1) * 10) / 10)
+                );
+              }}
+              onChangeValue={(value) => {
+                setTargetWeight(value);
+              }}
+            />
+          ) : null}
+        </View>
+
+        <View className="gap-3">
+          <TargetFieldHeader
+            label={t('nutritionGoals.targetBodyFat')}
+            action={
+              targetBodyFat === null
+                ? {
+                    label: t('editFitnessDetails.fatPercentageNotSet'),
+                    onPress: () => setTargetBodyFat(15),
+                  }
+                : { label: t('common.clear'), onPress: () => setTargetBodyFat(null) }
+            }
+          />
+          {targetBodyFat !== null ? (
+            <StepperInlineInput
+              label={t('nutritionGoals.targetBodyFat')}
+              subtitle={t('nutritionGoals.sublabels.targetBodyFat')}
+              value={targetBodyFat}
+              unit="%"
+              maxFractionDigits={0}
+              icon={showIcons ? Percent : undefined}
+              iconSize="sm"
+              onIncrement={() => setTargetBodyFat(Math.min(50, targetBodyFat + 1))}
+              onDecrement={() => setTargetBodyFat(Math.max(5, targetBodyFat - 1))}
+              onChangeValue={setTargetBodyFat}
+            />
+          ) : null}
+        </View>
+
+        <View className="gap-3">
+          <TargetFieldHeader
+            label={t('nutritionGoals.targetBMI')}
+            action={
+              targetBMI === null
+                ? {
+                    label: t('editFitnessDetails.fatPercentageNotSet'),
+                    onPress: () => {
+                      if (userHeightM !== null && targetWeight !== null) {
+                        const weightKg = displayToKg(targetWeight, units);
+                        setTargetBMI(bmiFromWeightAndHeightM(weightKg, userHeightM));
+                      } else {
+                        setTargetBMI(23.5);
+                      }
+                    },
+                  }
+                : { label: t('common.clear'), onPress: () => setTargetBMI(null) }
+            }
+          />
+          {targetBMI !== null ? (
+            <StepperInlineInput
+              label={t('nutritionGoals.targetBMI')}
+              subtitle={t('nutritionGoals.sublabels.targetBMI')}
+              value={targetBMI}
+              unit="index"
+              maxFractionDigits={1}
+              icon={showIcons ? TrendingUp : undefined}
+              iconSize="sm"
+              onIncrement={() => setTargetBMI(Math.min(40, targetBMI + 0.1))}
+              onDecrement={() => setTargetBMI(Math.max(15, targetBMI - 0.1))}
+              onChangeValue={setTargetBMI}
+            />
+          ) : null}
+        </View>
+
+        <View className="gap-3">
+          <TargetFieldHeader
+            label={t('nutritionGoals.targetFFMI')}
+            action={
+              targetFFMI === null
+                ? {
+                    label: t('editFitnessDetails.fatPercentageNotSet'),
+                    onPress: () => {
+                      if (userHeightM !== null && targetWeight !== null && targetBodyFat) {
+                        const weightKg = displayToKg(targetWeight, units);
+                        setTargetFFMI(
+                          ffmiFromWeightHeightAndBodyFat(weightKg, userHeightM, targetBodyFat)
+                        );
+                      } else {
+                        setTargetFFMI(21.0);
+                      }
+                    },
+                  }
+                : { label: t('common.clear'), onPress: () => setTargetFFMI(null) }
+            }
+          />
+          {targetFFMI !== null ? (
+            <StepperInlineInput
+              label={t('nutritionGoals.targetFFMI')}
+              subtitle={t('nutritionGoals.sublabels.targetFFMI')}
+              value={targetFFMI}
+              unit="index"
+              maxFractionDigits={1}
+              icon={showIcons ? Activity : undefined}
+              iconSize="sm"
+              onIncrement={() => setTargetFFMI(Math.min(30, targetFFMI + 0.1))}
+              onDecrement={() => setTargetFFMI(Math.max(15, targetFFMI - 0.1))}
+              onChangeValue={setTargetFFMI}
+            />
+          ) : null}
+        </View>
+
+        <SkinBox
+          className="flex-row flex-wrap items-center justify-between gap-3 overflow-hidden rounded-card border bg-bg-card p-4"
+          style={{
+            borderColor:
+              isDynamic && targetDate === null
+                ? theme.colors.status.error
+                : theme.colors.border.brand,
+          }}
+        >
+          <View className="min-w-0 shrink grow basis-[120px] flex-row items-center gap-3 pr-2">
+            {showIcons ? (
+              <View
+                className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
+                style={{ backgroundColor: theme.colors.accent.primary20 }}
+              >
+                <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
+              </View>
+            ) : null}
+            <View className="min-w-0 flex-1">
+              <Text className="font-semibold text-text-primary">
+                {t('nutritionGoals.targetDate')}
+                {isDynamic ? <Text style={{ color: theme.colors.status.error }}> *</Text> : null}
+              </Text>
+              <Text className="text-xs text-text-tertiary" numberOfLines={1}>
+                {t('nutritionGoals.targetDateSublabel')}
+              </Text>
+            </View>
+          </View>
+          <View className="min-w-0 shrink grow basis-[96px] flex-row items-center justify-end gap-2">
+            <View className="min-w-0 flex-1 overflow-hidden">
+              <DatePickerInput
+                className="min-w-0 flex-1"
+                embedded
+                hideLabel
+                variant="compact"
+                dateDisplay="single-line"
+                alignDateContentEnd
+                showLeadingIcon={!showIcons}
+                selectedDate={targetDate != null ? new Date(targetDate) : new Date()}
+                unset={targetDate == null}
+                unsetPlaceholder={t('nutritionGoals.targetDateNotSet')}
+                onPress={() => setIsTargetDatePickerVisible(true)}
+                onClear={() => setTargetDate(null)}
+                clearLabel={t('nutritionGoals.targetDateClear')}
+                showClearButton={!isDynamic}
+              />
+            </View>
+          </View>
+        </SkinBox>
+      </View>
+
+      {isTargetDatePickerVisible ? (
+        <DatePickerModal
+          visible={isTargetDatePickerVisible}
+          onClose={() => setIsTargetDatePickerVisible(false)}
+          selectedDate={targetDate != null ? new Date(targetDate) : new Date()}
+          onDateSelect={(date) => {
+            setTargetDate(localDayStartMs(date));
+            setIsTargetDatePickerVisible(false);
+          }}
+        />
+      ) : null}
+
+      <View className="mt-6 gap-2">
+        {!isIncomplete
+          ? goalSafetyWarnings({
+              calories: effectiveCalories,
+              gender: profile.gender,
+              isCut: eatingPhase === 'cut',
+              weightKg: latestWeightKg,
+              heightM: userHeightM,
+              targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
+            }).map((warning) => (
+              <Text
+                key={warning}
+                accessibilityRole="alert"
+                style={{
+                  color: theme.colors.status.error,
+                  fontSize: theme.typography.fontSize.sm,
+                }}
+              >
+                {t(GOAL_SAFETY_WARNING_KEYS[warning])}
+              </Text>
+            ))
+          : null}
+        <HealthDisclaimer />
+      </View>
+
+      {showSaveButton ? (
+        <View
+          className="mt-8 border-t pt-6"
+          style={{ borderTopColor: theme.colors.background.ink5 }}
+        >
+          {isDynamic && !isDynamicValid ? (
+            <Text
+              className="mb-4 text-center"
+              style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
+            >
+              {t('nutritionGoals.dynamicRequiredFields')}
+            </Text>
+          ) : null}
+          <Button
+            label={t('nutritionGoals.saveGoals')}
+            icon={ChevronRight}
+            iconPosition="right"
+            variant="gradientCta"
+            size="md"
+            width="full"
+            onPress={handleSave}
+            disabled={!isDynamicValid || isIncomplete}
+          />
+          <Text
+            className="mt-4 text-center text-text-secondary"
+            style={{ fontSize: theme.typography.fontSize.xs }}
+          >
+            {t('nutritionGoals.settingsNote')}
           </Text>
         </View>
-
-        {isDynamic ? (
-          <SkinBox
-            className="rounded-card border p-4"
-            style={{
-              borderColor: theme.colors.border.brand,
-              backgroundColor: theme.colors.accent.primary10,
-            }}
-          >
-            {renderDynamicPreview()}
-          </SkinBox>
-        ) : null}
-
-        {!isDynamic ? (
-          <CalorieTargetCard
-            value={formatEnergy(totalCalories)}
-            unit={unitLabel}
-            onDecrease={() => handleCaloriesChange(totalCalories - CALORIES_STEP)}
-            onIncrease={() => handleCaloriesChange(totalCalories + CALORIES_STEP)}
-            isEditing={isCalorieEditing}
-            inputRef={calorieInputRef}
-            inputValue={calorieInputValue}
-            onChangeText={setCalorieInputValue}
-            onBlur={handleCalorieBlur}
-            onSubmitEditing={handleCalorieSubmit}
-            onPressValue={handleCaloriePress}
-            estimate={buildCalorieEstimate()}
-          />
-        ) : null}
-
-        {!hideEatingPhase ? (
-          <View className="gap-2">
-            <Text className="ml-1 text-sm font-medium text-text-secondary">
-              {t('editFitnessDetails.eatingPhase')}
-            </Text>
-            <SegmentedControl
-              options={[
-                { label: t('editFitnessDetails.cut'), value: 'cut' },
-                { label: t('editFitnessDetails.maintain'), value: 'maintain' },
-                { label: t('editFitnessDetails.bulk'), value: 'bulk' },
-              ]}
-              value={eatingPhase}
-              onValueChange={(val) => handleEatingPhaseChange(val as EatingPhase)}
-            />
-          </View>
-        ) : null}
-
-        {showGoalStartDate ? (
-          <SkinBox className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
-            <View className="min-w-0 shrink grow basis-[150px] flex-row items-center gap-3 pr-2">
-              {showIcons ? (
-                <View
-                  className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
-                  style={{ backgroundColor: theme.colors.accent.primary20 }}
-                >
-                  <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
-                </View>
-              ) : null}
-              <View className="min-w-0 flex-1">
-                <Text className="font-semibold text-text-primary">
-                  {t('nutritionGoals.goalStartDate')}
-                </Text>
-                <Text className="text-xs text-text-tertiary" numberOfLines={1}>
-                  {t('nutritionGoals.goalStartDateSublabel')}
-                </Text>
-              </View>
-            </View>
-            <View className="min-w-0 shrink grow basis-[170px] flex-row items-center justify-end gap-2">
-              <View className="min-w-0 flex-1 overflow-hidden">
-                <DatePickerInput
-                  className="min-w-0 flex-1"
-                  embedded
-                  hideLabel
-                  variant="compact"
-                  dateDisplay="single-line"
-                  alignDateContentEnd
-                  showLeadingIcon={!showIcons}
-                  selectedDate={goalStartDate != null ? new Date(goalStartDate) : new Date()}
-                  unset={goalStartDate == null}
-                  unsetPlaceholder={t('nutritionGoals.goalStartDateToday')}
-                  onPress={() => setIsGoalStartDatePickerVisible(true)}
-                  onClear={() => setGoalStartDate(null)}
-                  clearLabel={t('nutritionGoals.targetDateClear')}
-                  showClearButton
-                />
-              </View>
-            </View>
-          </SkinBox>
-        ) : null}
-
-        {isGoalStartDatePickerVisible ? (
-          <DatePickerModal
-            visible={isGoalStartDatePickerVisible}
-            onClose={() => setIsGoalStartDatePickerVisible(false)}
-            selectedDate={goalStartDate != null ? new Date(goalStartDate) : new Date()}
-            onDateSelect={(date) => {
-              setGoalStartDate(localDayStartMs(date));
-              setIsGoalStartDatePickerVisible(false);
-            }}
-          />
-        ) : null}
-
-        {!isDynamic ? (
-          <>
-            <Text
-              className="mb-2 mt-8 font-bold text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xs }}
-            >
-              {t('nutritionGoals.dailyMacroTargets')}
-            </Text>
-            <View className="gap-4">
-              <StepperInlineInput
-                label={t('nutritionGoals.protein')}
-                subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(4) })}
-                value={protein}
-                unit="g"
-                maxFractionDigits={0}
-                icon={showIcons ? Beef : undefined}
-                iconSize="sm"
-                onIncrement={() => setMacro('protein', Math.min(macroMax.protein, protein + 1))}
-                onDecrement={() => setMacro('protein', Math.max(0, protein - 1))}
-                onChangeValue={(val) => setMacro('protein', val)}
-              />
-              <StepperInlineInput
-                label={t('nutritionGoals.carbohydrates')}
-                subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(4) })}
-                value={carbs}
-                unit="g"
-                maxFractionDigits={0}
-                icon={showIcons ? Wheat : undefined}
-                iconSize="sm"
-                onIncrement={() => setMacro('carbs', Math.min(macroMax.carbs, carbs + 1))}
-                onDecrement={() => setMacro('carbs', Math.max(0, carbs - 1))}
-                onChangeValue={(val) => setMacro('carbs', val)}
-              />
-              <StepperInlineInput
-                label={t('nutritionGoals.fats')}
-                subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(9) })}
-                value={fats}
-                unit="g"
-                maxFractionDigits={0}
-                icon={showIcons ? Droplet : undefined}
-                iconSize="sm"
-                onIncrement={() => setMacro('fats', Math.min(macroMax.fats, fats + 1))}
-                onDecrement={() => setMacro('fats', Math.max(0, fats - 1))}
-                onChangeValue={(val) => setMacro('fats', val)}
-              />
-              <StepperInlineInput
-                label={t('food.macros.fiber')}
-                subtitle={t('nutritionGoals.perGram', { energy: formatEnergyWithUnit(2) })}
-                value={fiber}
-                unit="g"
-                maxFractionDigits={0}
-                icon={showIcons ? Leaf : undefined}
-                iconSize="sm"
-                onIncrement={() => setMacro('fiber', Math.min(macroMax.fiber, fiber + 1))}
-                onDecrement={() => setMacro('fiber', Math.max(0, fiber - 1))}
-                onChangeValue={(val) => setMacro('fiber', val)}
-              />
-            </View>
-
-            <MacrosDistributionChart protein={protein} carbs={carbs} fats={fats} fiber={fiber} />
-          </>
-        ) : null}
-
-        <Text
-          className="mb-2 mt-8 font-bold text-text-secondary"
-          style={{ fontSize: theme.typography.fontSize.xs }}
-        >
-          {t('nutritionGoals.targetBodyMetrics')}
-        </Text>
-        <View className="gap-4">
-          <View className="gap-3">
-            <TargetFieldHeader
-              label={t('nutritionGoals.targetWeight')}
-              required={isDynamic}
-              action={targetWeight === null ? setTargetWeightAction : clearTargetWeightAction}
-            />
-            {targetWeight !== null ? (
-              <StepperInlineInput
-                label={t('nutritionGoals.targetWeight')}
-                subtitle={t('nutritionGoals.sublabels.targetWeight', {
-                  unit: units === 'metric' ? 'kg' : 'lbs',
-                })}
-                value={targetWeight}
-                unit={units === 'metric' ? 'kg' : 'lbs'}
-                maxFractionDigits={1}
-                icon={showIcons ? Scale : undefined}
-                iconSize="sm"
-                onIncrement={() => {
-                  setTargetWeight(
-                    Math.min(kgToDisplay(200, units), Math.round((targetWeight + 1) * 10) / 10)
-                  );
-                }}
-                onDecrement={() => {
-                  setTargetWeight(
-                    Math.max(kgToDisplay(30, units), Math.round((targetWeight - 1) * 10) / 10)
-                  );
-                }}
-                onChangeValue={(value) => {
-                  setTargetWeight(value);
-                }}
-              />
-            ) : null}
-          </View>
-
-          <View className="gap-3">
-            <TargetFieldHeader
-              label={t('nutritionGoals.targetBodyFat')}
-              action={
-                targetBodyFat === null
-                  ? {
-                      label: t('editFitnessDetails.fatPercentageNotSet'),
-                      onPress: () => setTargetBodyFat(15),
-                    }
-                  : { label: t('common.clear'), onPress: () => setTargetBodyFat(null) }
-              }
-            />
-            {targetBodyFat !== null ? (
-              <StepperInlineInput
-                label={t('nutritionGoals.targetBodyFat')}
-                subtitle={t('nutritionGoals.sublabels.targetBodyFat')}
-                value={targetBodyFat}
-                unit="%"
-                maxFractionDigits={0}
-                icon={showIcons ? Percent : undefined}
-                iconSize="sm"
-                onIncrement={() => setTargetBodyFat(Math.min(50, targetBodyFat + 1))}
-                onDecrement={() => setTargetBodyFat(Math.max(5, targetBodyFat - 1))}
-                onChangeValue={setTargetBodyFat}
-              />
-            ) : null}
-          </View>
-
-          <View className="gap-3">
-            <TargetFieldHeader
-              label={t('nutritionGoals.targetBMI')}
-              action={
-                targetBMI === null
-                  ? {
-                      label: t('editFitnessDetails.fatPercentageNotSet'),
-                      onPress: () => {
-                        if (userHeightM !== null && targetWeight !== null) {
-                          const weightKg = displayToKg(targetWeight, units);
-                          setTargetBMI(bmiFromWeightAndHeightM(weightKg, userHeightM));
-                        } else {
-                          setTargetBMI(23.5);
-                        }
-                      },
-                    }
-                  : { label: t('common.clear'), onPress: () => setTargetBMI(null) }
-              }
-            />
-            {targetBMI !== null ? (
-              <StepperInlineInput
-                label={t('nutritionGoals.targetBMI')}
-                subtitle={t('nutritionGoals.sublabels.targetBMI')}
-                value={targetBMI}
-                unit="index"
-                maxFractionDigits={1}
-                icon={showIcons ? TrendingUp : undefined}
-                iconSize="sm"
-                onIncrement={() => setTargetBMI(Math.min(40, targetBMI + 0.1))}
-                onDecrement={() => setTargetBMI(Math.max(15, targetBMI - 0.1))}
-                onChangeValue={setTargetBMI}
-              />
-            ) : null}
-          </View>
-
-          <View className="gap-3">
-            <TargetFieldHeader
-              label={t('nutritionGoals.targetFFMI')}
-              action={
-                targetFFMI === null
-                  ? {
-                      label: t('editFitnessDetails.fatPercentageNotSet'),
-                      onPress: () => {
-                        if (userHeightM !== null && targetWeight !== null && targetBodyFat) {
-                          const weightKg = displayToKg(targetWeight, units);
-                          setTargetFFMI(
-                            ffmiFromWeightHeightAndBodyFat(weightKg, userHeightM, targetBodyFat)
-                          );
-                        } else {
-                          setTargetFFMI(21.0);
-                        }
-                      },
-                    }
-                  : { label: t('common.clear'), onPress: () => setTargetFFMI(null) }
-              }
-            />
-            {targetFFMI !== null ? (
-              <StepperInlineInput
-                label={t('nutritionGoals.targetFFMI')}
-                subtitle={t('nutritionGoals.sublabels.targetFFMI')}
-                value={targetFFMI}
-                unit="index"
-                maxFractionDigits={1}
-                icon={showIcons ? Activity : undefined}
-                iconSize="sm"
-                onIncrement={() => setTargetFFMI(Math.min(30, targetFFMI + 0.1))}
-                onDecrement={() => setTargetFFMI(Math.max(15, targetFFMI - 0.1))}
-                onChangeValue={setTargetFFMI}
-              />
-            ) : null}
-          </View>
-
-          <SkinBox
-            className="flex-row flex-wrap items-center justify-between gap-3 overflow-hidden rounded-card border bg-bg-card p-4"
-            style={{
-              borderColor:
-                isDynamic && targetDate === null
-                  ? theme.colors.status.error
-                  : theme.colors.border.brand,
-            }}
-          >
-            <View className="min-w-0 shrink grow basis-[120px] flex-row items-center gap-3 pr-2">
-              {showIcons ? (
-                <View
-                  className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
-                  style={{ backgroundColor: theme.colors.accent.primary20 }}
-                >
-                  <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
-                </View>
-              ) : null}
-              <View className="min-w-0 flex-1">
-                <Text className="font-semibold text-text-primary">
-                  {t('nutritionGoals.targetDate')}
-                  {isDynamic ? <Text style={{ color: theme.colors.status.error }}> *</Text> : null}
-                </Text>
-                <Text className="text-xs text-text-tertiary" numberOfLines={1}>
-                  {t('nutritionGoals.targetDateSublabel')}
-                </Text>
-              </View>
-            </View>
-            <View className="min-w-0 shrink grow basis-[96px] flex-row items-center justify-end gap-2">
-              <View className="min-w-0 flex-1 overflow-hidden">
-                <DatePickerInput
-                  className="min-w-0 flex-1"
-                  embedded
-                  hideLabel
-                  variant="compact"
-                  dateDisplay="single-line"
-                  alignDateContentEnd
-                  showLeadingIcon={!showIcons}
-                  selectedDate={targetDate != null ? new Date(targetDate) : new Date()}
-                  unset={targetDate == null}
-                  unsetPlaceholder={t('nutritionGoals.targetDateNotSet')}
-                  onPress={() => setIsTargetDatePickerVisible(true)}
-                  onClear={() => setTargetDate(null)}
-                  clearLabel={t('nutritionGoals.targetDateClear')}
-                  showClearButton={!isDynamic}
-                />
-              </View>
-            </View>
-          </SkinBox>
-        </View>
-
-        {isTargetDatePickerVisible ? (
-          <DatePickerModal
-            visible={isTargetDatePickerVisible}
-            onClose={() => setIsTargetDatePickerVisible(false)}
-            selectedDate={targetDate != null ? new Date(targetDate) : new Date()}
-            onDateSelect={(date) => {
-              setTargetDate(localDayStartMs(date));
-              setIsTargetDatePickerVisible(false);
-            }}
-          />
-        ) : null}
-
-        <View className="mt-6 gap-2">
-          {!isIncomplete
-            ? goalSafetyWarnings({
-                calories: effectiveCalories,
-                gender: profile.gender,
-                isCut: eatingPhase === 'cut',
-                weightKg: latestWeightKg,
-                heightM: userHeightM,
-                targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
-              }).map((warning) => (
-                <Text
-                  key={warning}
-                  accessibilityRole="alert"
-                  style={{
-                    color: theme.colors.status.error,
-                    fontSize: theme.typography.fontSize.sm,
-                  }}
-                >
-                  {t(GOAL_SAFETY_WARNING_KEYS[warning])}
-                </Text>
-              ))
-            : null}
-          <HealthDisclaimer />
-        </View>
-
-        {showSaveButton ? (
-          <View
-            className="mt-8 border-t pt-6"
-            style={{ borderTopColor: theme.colors.background.ink5 }}
-          >
-            {isDynamic && !isDynamicValid ? (
-              <Text
-                className="mb-4 text-center"
-                style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
-              >
-                {t('nutritionGoals.dynamicRequiredFields')}
-              </Text>
-            ) : null}
-            <Button
-              label={t('nutritionGoals.saveGoals')}
-              icon={ChevronRight}
-              iconPosition="right"
-              variant="gradientCta"
-              size="md"
-              width="full"
-              onPress={handleSave}
-              disabled={!isDynamicValid || isIncomplete}
-            />
-            <Text
-              className="mt-4 text-center text-text-secondary"
-              style={{ fontSize: theme.typography.fontSize.xs }}
-            >
-              {t('nutritionGoals.settingsNote')}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      <View pointerEvents="none" style={{ height: theme.spacing.padding['4xl'] }} />
-    </ScrollView>
+      ) : null}
+    </View>
   );
 }

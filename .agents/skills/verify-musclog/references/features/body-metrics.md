@@ -97,6 +97,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 - Existing automation: `components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx` renders the add sheet in jsdom; no end-to-end flow drives it.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the body measurement entry form to reach the end. Check that the arrow disappears there.
 
 - After saving a weight, the history has one more live row whose `type` is `weight` and whose `deleted_at` is empty; the stored `value` is encrypted (not the typed number).
 - Deleting an entry sets `deleted_at` on its row (soft delete); the entry leaves the list.

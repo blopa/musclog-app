@@ -55,8 +55,38 @@ jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('@/hooks/useScrollFade', () => ({
+  useScrollFade: () => ({
+    scrollProps: { testID: 'modal-scroll' },
+    FadeIndicator: <div data-testid="scroll-cue" />,
+  }),
+}));
 
 describe('BottomPopUp skin', () => {
+  it('shows a scroll cue beside its owned scroller and above its fixed footer', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <BottomPopUp visible title="Title" footer={<Text>Save</Text>}>
+        <Text>Body</Text>
+      </BottomPopUp>
+    );
+    const scroller = screen.getByTestId('modal-scroll');
+    const cue = screen.getByTestId('scroll-cue');
+    expect(cue.parentElement).toBe(scroller.parentElement);
+    expect(cue.parentElement?.contains(screen.getByText('Save'))).toBe(false);
+  });
+
+  it('does not show a cue when the sheet does not own a scroller', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <BottomPopUp visible title="Title" scrollable={false}>
+        <Text>Body</Text>
+      </BottomPopUp>
+    );
+    expect(screen.queryByTestId('scroll-cue')).toBeNull();
+    expect(screen.queryByTestId('modal-scroll')).toBeNull();
+  });
+
   it.each([depth, retro])('keeps content and close action with $name', (theme) => {
     mockedTheme.mockReturnValue(theme);
     const onClose = jest.fn();

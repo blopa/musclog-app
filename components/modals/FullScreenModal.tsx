@@ -35,6 +35,8 @@ type FullScreenModalProps = {
   title: string;
   subtitle?: string;
   headerRight?: ReactNode;
+  fixedContent?: ReactNode;
+  scrollViewKey?: string;
   footer?: ReactNode;
   children: ReactNode;
   scrollable?: boolean;
@@ -55,6 +57,8 @@ export function FullScreenModal({
   title,
   subtitle,
   headerRight,
+  fixedContent,
+  scrollViewKey,
   children,
   scrollable = true,
   footer,
@@ -173,8 +177,10 @@ export function FullScreenModal({
 
           <View className="flex-1" pointerEvents="box-none">
             {showBackgroundPattern ? <MemphisBackground surface="modal" /> : null}
+            {fixedContent}
             {scrollable ? (
               <KeyboardAwareScrollView
+                key={scrollViewKey}
                 ref={bodyRef}
                 {...(showsScrollCue ? scrollHandlers : {})}
                 className="flex-1"

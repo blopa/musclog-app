@@ -145,6 +145,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Existing automation: the layout audit reaches the modals through the modals fixture (`/app/test/modals`); no end-to-end test drives meal creation.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the meal builder and its food picker to reach the end. Check that the arrow disappears there.
 
 - After saving a meal, `meals` has one new live row (`deleted_at` empty) and `meal_foods` has one row per food with its `amount`.
 - Logging a meal adds `nutrition_logs` rows that share one `group_id`; the diary shows one card for them.

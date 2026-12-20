@@ -118,6 +118,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Existing automation: none drives these modals end to end. Layout audit covers only the modal fixture at `app/app/test/modals.tsx`.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the custom exercise form to reach the end. Check that the arrow disappears there.
 
 - Search: typing a word of a built-in name in any bundled language finds it (`exerciseSearch` tests).
 - A restriction saved as "Never suggest" is stored in `exercise_restrictions` (one live row per exercise) and the exercise disappears from swap lists.

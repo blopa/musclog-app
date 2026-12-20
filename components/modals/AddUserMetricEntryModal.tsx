@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
@@ -316,7 +315,6 @@ export default function AddUserMetricEntryModal({
       visible={visible}
       onClose={onClose}
       title={t('bodyMetrics.addEntry.title')}
-      scrollable={false}
       footer={
         <FormFooter
           label={t('bodyMetrics.addEntry.saveEntry')}
@@ -326,67 +324,58 @@ export default function AddUserMetricEntryModal({
         />
       }
     >
-      <View className="flex-1">
-        <KeyboardAwareScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          bottomOffset={16}
-        >
-          <View
-            className="px-4 pt-4"
-            style={{
-              gap: theme.spacing.gap['2xl'],
-              paddingBottom: theme.spacing.padding['3xl'] * 2,
-            }}
-          >
-            <SegmentedControl
-              options={metricOptions}
-              value={selectedMetric}
-              onValueChange={handleMetricChange}
-              variant="gradient"
-            />
+      <View
+        className="px-4 pt-4"
+        style={{
+          gap: theme.spacing.gap['2xl'],
+        }}
+      >
+        <SegmentedControl
+          options={metricOptions}
+          value={selectedMetric}
+          onValueChange={handleMetricChange}
+          variant="gradient"
+        />
 
-            <GenericCard variant="flat">
-              <View style={{ overflow: 'hidden' }}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    right: 0,
-                    opacity: 0,
-                    pointerEvents: 'none',
-                  }}
-                  onLayout={(e) => setPagerHeight(e.nativeEvent.layout.height)}
-                >
-                  {renderMetricEntry(selectedMetric)}
-                </View>
-                <PagerView
-                  ref={pagerRef}
-                  style={{ height: pagerHeight || theme.size['480'] }}
-                  initialPage={metricToPageIndex[selectedMetric]}
-                  onPageSelected={(e) => {
-                    const pageIndex = e.nativeEvent.position;
-                    handlePageChange(pageIndex);
-                  }}
-                  scrollEnabled={true}
-                  overdrag={false}
-                >
-                  <View key="weight">{renderMetricEntry('weight')}</View>
-                  <View key="body_fat">{renderMetricEntry('body_fat')}</View>
-                  <View key="height">{renderMetricEntry('height')}</View>
-                </PagerView>
-              </View>
-            </GenericCard>
-
-            <MoodSelectorCard
-              value={mood}
-              onChange={(next) => {
-                setMood(next);
-                setTouched((previous) => markTouched(previous, 'mood'));
+        <GenericCard variant="flat">
+          <View style={{ overflow: 'hidden' }}>
+            <View
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                opacity: 0,
+                pointerEvents: 'none',
               }}
-            />
+              onLayout={(e) => setPagerHeight(e.nativeEvent.layout.height)}
+            >
+              {renderMetricEntry(selectedMetric)}
+            </View>
+            <PagerView
+              ref={pagerRef}
+              style={{ height: pagerHeight || theme.size['480'] }}
+              initialPage={metricToPageIndex[selectedMetric]}
+              onPageSelected={(e) => {
+                const pageIndex = e.nativeEvent.position;
+                handlePageChange(pageIndex);
+              }}
+              scrollEnabled={true}
+              overdrag={false}
+            >
+              <View key="weight">{renderMetricEntry('weight')}</View>
+              <View key="body_fat">{renderMetricEntry('body_fat')}</View>
+              <View key="height">{renderMetricEntry('height')}</View>
+            </PagerView>
           </View>
-        </KeyboardAwareScrollView>
+        </GenericCard>
+
+        <MoodSelectorCard
+          value={mood}
+          onChange={(next) => {
+            setMood(next);
+            setTouched((previous) => markTouched(previous, 'mood'));
+          }}
+        />
       </View>
 
       <DatePickerModal

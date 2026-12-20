@@ -148,6 +148,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - Existing automation: `playwright.progression.config.ts` (see above); `hooks/__tests__/useWorkoutSessionController.test.ts`.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the workout overview to reach the end. Check that the arrow disappears there.
 
 - A logged set: `workout_log_sets` row gains `completion_status` = `performed` with the typed weight and reps; `workout_logs` is unchanged until finish.
 - An added set: one more `workout_log_sets` row with `completion_status` = `planned` and `extra` in its prescription; the sets after it move down one `set_order`. "Remove set" soft-deletes it.

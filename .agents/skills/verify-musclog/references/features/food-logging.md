@@ -158,6 +158,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Web: wait about 500 ms after a save before reading the LokiJS store.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the custom food form to reach the end. Check that the arrow disappears there.
 
 - After "Add to <meal> · <day>", the diary shows the entry under the chosen meal and the day total moves by its calories.
 - `nutrition_logs` gets a row with the chosen `date`, `consumedTime` and `meal_type`; the `food_id` points at the food used.

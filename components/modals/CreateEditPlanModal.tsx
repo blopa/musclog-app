@@ -2,7 +2,6 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
@@ -247,7 +246,7 @@ export function CreateEditPlanModal({
       visible={visible}
       onClose={guard.requestClose}
       title={planId ? t('workouts.plans.editTitle') : t('workouts.plans.createTitle')}
-      scrollable={false}
+      scrollable={!isLoading}
       footer={
         <FormFooter
           label={t('workouts.plans.savePlan')}
@@ -262,164 +261,160 @@ export function CreateEditPlanModal({
           <ActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       ) : (
-        <KeyboardAwareScrollView className="flex-1" bottomOffset={16}>
-          <View className="gap-5 px-4 pb-32 pt-6">
-            <TextInput
-              label={t('workouts.plans.nameLabel')}
-              value={name}
-              onChangeText={(value) => {
-                setName(value);
-                setNameError(null);
-              }}
-              error={nameError}
-              placeholder={t('workouts.plans.namePlaceholder')}
+        <View className="gap-5 px-4 pt-6">
+          <TextInput
+            label={t('workouts.plans.nameLabel')}
+            value={name}
+            onChangeText={(value) => {
+              setName(value);
+              setNameError(null);
+            }}
+            error={nameError}
+            placeholder={t('workouts.plans.namePlaceholder')}
+          />
+          <TextInput
+            label={t('workouts.plans.descriptionLabel')}
+            value={description}
+            onChangeText={setDescription}
+            placeholder={t('workouts.plans.descriptionPlaceholder')}
+            multiline
+            numberOfLines={3}
+          />
+          <View className="gap-2">
+            <Text className="ml-1 text-sm font-medium text-text-secondary">
+              {t('workouts.plans.cycleType.label')}
+            </Text>
+            <SegmentedControl
+              options={[
+                { label: t('workouts.plans.cycleType.weekly'), value: 'weekly' },
+                { label: t('workouts.plans.cycleType.rotating'), value: 'rotating' },
+              ]}
+              value={cycleType}
+              onValueChange={(value) => setCycleType(value as WorkoutPlanCycleType)}
             />
-            <TextInput
-              label={t('workouts.plans.descriptionLabel')}
-              value={description}
-              onChangeText={setDescription}
-              placeholder={t('workouts.plans.descriptionPlaceholder')}
-              multiline
-              numberOfLines={3}
-            />
-            <View className="gap-2">
-              <Text className="ml-1 text-sm font-medium text-text-secondary">
-                {t('workouts.plans.cycleType.label')}
-              </Text>
-              <SegmentedControl
-                options={[
-                  { label: t('workouts.plans.cycleType.weekly'), value: 'weekly' },
-                  { label: t('workouts.plans.cycleType.rotating'), value: 'rotating' },
-                ]}
-                value={cycleType}
-                onValueChange={(value) => setCycleType(value as WorkoutPlanCycleType)}
-              />
-            </View>
-            <View className="gap-2">
-              <Text className="ml-1 text-sm font-medium text-text-secondary">
-                {t('workouts.plans.iconLabel')}
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View className="flex-row gap-2">
-                  {WORKOUT_ICON_OPTIONS.map((option) => {
-                    const Icon = getWorkoutIcon(option.value);
-                    const selected = icon === option.value;
-                    return (
-                      <SkinPressable
-                        tone={selected ? 'primary' : 'neutral'}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('common.a11y.chooseIcon')}
-                        key={option.value}
-                        onPress={() => setIcon(option.value)}
-                        className={`h-12 w-12 items-center justify-center rounded-control ${selected ? 'bg-accent-primary' : 'bg-bg-primary'}`}
-                      >
-                        <Icon
-                          size={theme.iconSize.md}
-                          color={
-                            selected
-                              ? (primaryInk ?? theme.colors.text.onAccent)
-                              : theme.colors.text.secondary
-                          }
-                        />
-                      </SkinPressable>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            </View>
-            <OptionsMultiSelector
-              title={t('workouts.plans.selectorLabel')}
-              options={visibleTemplateOptions}
-              selectedIds={selectedTemplateIds}
-              onChange={handleSelectionChange}
-              hasGroups={false}
-            />
-            {templateOptions.length > visibleWorkoutCount ? (
-              <View className="items-center">
-                <Button
-                  label={t('common.loadMore')}
-                  variant="outline"
-                  size="sm"
-                  width="auto"
-                  onPress={() =>
-                    setVisibleWorkoutCount((current) => current + WORKOUT_PICKER_PAGE_SIZE)
-                  }
-                />
-              </View>
-            ) : null}
-            <View className="gap-3">
-              <Text className="ml-1 text-sm font-medium text-text-secondary">
-                {t('workouts.plans.membersLabel')}
-              </Text>
-              {visibleMembers.length === 0 ? (
-                <Text className="ml-1 text-xs text-text-tertiary">
-                  {t('workouts.plans.membersEmpty')}
-                </Text>
-              ) : null}
-              {visibleMembers.map((member, index) => (
-                <SkinBox key={member.templateId} className="gap-3 rounded-card bg-bg-card p-4">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="min-w-0 flex-1 font-semibold text-text-primary">
-                      {member.template.name}
-                    </Text>
-                    <Pressable
+          </View>
+          <View className="gap-2">
+            <Text className="ml-1 text-sm font-medium text-text-secondary">
+              {t('workouts.plans.iconLabel')}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row gap-2">
+                {WORKOUT_ICON_OPTIONS.map((option) => {
+                  const Icon = getWorkoutIcon(option.value);
+                  const selected = icon === option.value;
+                  return (
+                    <SkinPressable
+                      tone={selected ? 'primary' : 'neutral'}
                       accessibilityRole="button"
-                      accessibilityLabel={t('common.a11y.moveUp')}
-                      onPress={() => moveMember(member.templateId, -1)}
-                      disabled={index === 0}
-                      className="p-2"
+                      accessibilityLabel={t('common.a11y.chooseIcon')}
+                      key={option.value}
+                      onPress={() => setIcon(option.value)}
+                      className={`h-12 w-12 items-center justify-center rounded-control ${selected ? 'bg-accent-primary' : 'bg-bg-primary'}`}
                     >
-                      <ArrowUp
-                        size={theme.iconSize.sm}
+                      <Icon
+                        size={theme.iconSize.md}
                         color={
-                          index === 0 ? theme.colors.text.tertiary : theme.colors.text.secondary
-                        }
-                      />
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('common.a11y.moveDown')}
-                      onPress={() => moveMember(member.templateId, 1)}
-                      disabled={index === visibleMembers.length - 1}
-                      className="p-2"
-                    >
-                      <ArrowDown
-                        size={theme.iconSize.sm}
-                        color={
-                          index === visibleMembers.length - 1
-                            ? theme.colors.text.tertiary
+                          selected
+                            ? (primaryInk ?? theme.colors.text.onAccent)
                             : theme.colors.text.secondary
                         }
                       />
-                    </Pressable>
-                    <Pressable
-                      onPress={() => removeMember(member.templateId)}
-                      className="p-2"
-                      accessibilityRole="button"
-                      accessibilityLabel={t('workouts.plans.removeMember')}
-                    >
-                      <X size={theme.iconSize.sm} color={theme.colors.status.error} />
-                    </Pressable>
-                  </View>
-                  {cycleType === 'weekly' ? (
-                    <>
-                      <WeekdayPicker
-                        days={getWeekdayLabels()}
-                        selectedDays={member.weekDays}
-                        onToggleDay={(day) => toggleMemberDay(member.templateId, day)}
-                      />
-                      {member.weekDays.length === 0 ? (
-                        <Text className="text-xs text-status-warning">
-                          {t('workouts.plans.unscheduled')}
-                        </Text>
-                      ) : null}
-                    </>
-                  ) : null}
-                </SkinBox>
-              ))}
-            </View>
+                    </SkinPressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
           </View>
-        </KeyboardAwareScrollView>
+          <OptionsMultiSelector
+            title={t('workouts.plans.selectorLabel')}
+            options={visibleTemplateOptions}
+            selectedIds={selectedTemplateIds}
+            onChange={handleSelectionChange}
+            hasGroups={false}
+          />
+          {templateOptions.length > visibleWorkoutCount ? (
+            <View className="items-center">
+              <Button
+                label={t('common.loadMore')}
+                variant="outline"
+                size="sm"
+                width="auto"
+                onPress={() =>
+                  setVisibleWorkoutCount((current) => current + WORKOUT_PICKER_PAGE_SIZE)
+                }
+              />
+            </View>
+          ) : null}
+          <View className="gap-3">
+            <Text className="ml-1 text-sm font-medium text-text-secondary">
+              {t('workouts.plans.membersLabel')}
+            </Text>
+            {visibleMembers.length === 0 ? (
+              <Text className="ml-1 text-xs text-text-tertiary">
+                {t('workouts.plans.membersEmpty')}
+              </Text>
+            ) : null}
+            {visibleMembers.map((member, index) => (
+              <SkinBox key={member.templateId} className="gap-3 rounded-card bg-bg-card p-4">
+                <View className="flex-row items-center gap-2">
+                  <Text className="min-w-0 flex-1 font-semibold text-text-primary">
+                    {member.template.name}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.a11y.moveUp')}
+                    onPress={() => moveMember(member.templateId, -1)}
+                    disabled={index === 0}
+                    className="p-2"
+                  >
+                    <ArrowUp
+                      size={theme.iconSize.sm}
+                      color={index === 0 ? theme.colors.text.tertiary : theme.colors.text.secondary}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.a11y.moveDown')}
+                    onPress={() => moveMember(member.templateId, 1)}
+                    disabled={index === visibleMembers.length - 1}
+                    className="p-2"
+                  >
+                    <ArrowDown
+                      size={theme.iconSize.sm}
+                      color={
+                        index === visibleMembers.length - 1
+                          ? theme.colors.text.tertiary
+                          : theme.colors.text.secondary
+                      }
+                    />
+                  </Pressable>
+                  <Pressable
+                    onPress={() => removeMember(member.templateId)}
+                    className="p-2"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('workouts.plans.removeMember')}
+                  >
+                    <X size={theme.iconSize.sm} color={theme.colors.status.error} />
+                  </Pressable>
+                </View>
+                {cycleType === 'weekly' ? (
+                  <>
+                    <WeekdayPicker
+                      days={getWeekdayLabels()}
+                      selectedDays={member.weekDays}
+                      onToggleDay={(day) => toggleMemberDay(member.templateId, day)}
+                    />
+                    {member.weekDays.length === 0 ? (
+                      <Text className="text-xs text-status-warning">
+                        {t('workouts.plans.unscheduled')}
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </SkinBox>
+            ))}
+          </View>
+        </View>
       )}
       <NestedModalScope closer={nested}>
         <DiscardChangesModal {...guard.confirmationProps} />

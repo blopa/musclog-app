@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FoodIdentityFields } from '@/components/nutrition/FoodIdentityFields';
 import { FoodNutritionFields } from '@/components/nutrition/FoodNutritionFields';
@@ -104,7 +103,6 @@ function EditFoodForm({ visible, food, onClose, onSave }: EditFoodModalProps) {
     <FullScreenModal
       visible={visible}
       onClose={discardGuard.requestClose}
-      scrollable={false}
       title={t('food.editFood.title')}
       footer={
         <FormFooter
@@ -115,36 +113,30 @@ function EditFoodForm({ visible, food, onClose, onSave }: EditFoodModalProps) {
         />
       }
     >
-      <KeyboardAwareScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        bottomOffset={16}
-      >
-        <View className="gap-6 px-4 pb-40 pt-6">
-          <FoodIdentityFields
-            form={form}
-            setField={setField}
-            onScanPress={openScanner}
-            onPickImage={image.pick}
-            onRemoveImage={image.remove}
-          />
-          <NamesYouUse target={{ foodId: food.id }} visible={visible} />
-          <View>
-            <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
-              {t('food.foodDetails.serving')}
-            </Text>
-            <Text className="ml-1 text-base text-text-primary">
-              {food.resolvedNutritionBasis === 'per_serving'
-                ? t('food.editFood.servingPerServing')
-                : t('food.editFood.servingPer100g')}
-            </Text>
-            <Text className="ml-1 mt-1 text-sm text-text-tertiary">
-              {t('food.editFood.servingLocked')}
-            </Text>
-          </View>
-          <FoodNutritionFields form={form} setField={setField} />
+      <View className="gap-6 px-4 pt-6">
+        <FoodIdentityFields
+          form={form}
+          setField={setField}
+          onScanPress={openScanner}
+          onPickImage={image.pick}
+          onRemoveImage={image.remove}
+        />
+        <NamesYouUse target={{ foodId: food.id }} visible={visible} />
+        <View>
+          <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
+            {t('food.foodDetails.serving')}
+          </Text>
+          <Text className="ml-1 text-base text-text-primary">
+            {food.resolvedNutritionBasis === 'per_serving'
+              ? t('food.editFood.servingPerServing')
+              : t('food.editFood.servingPer100g')}
+          </Text>
+          <Text className="ml-1 mt-1 text-sm text-text-tertiary">
+            {t('food.editFood.servingLocked')}
+          </Text>
         </View>
-      </KeyboardAwareScrollView>
+        <FoodNutritionFields form={form} setField={setField} />
+      </View>
       <NestedModalScope closer={nested}>
         <DiscardChangesModal {...discardGuard.confirmationProps} />
       </NestedModalScope>

@@ -1,7 +1,6 @@
 import { Camera, Check, ChevronDown, Dumbbell, Link } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
@@ -220,7 +219,6 @@ function CreateExerciseForm({
       visible={visible}
       onClose={discardGuard.requestClose}
       title={t('exercises.createExercise.title')}
-      scrollable={false}
       footer={
         <FormFooter
           label={t('exercises.createExercise.createButton')}
@@ -230,204 +228,184 @@ function CreateExerciseForm({
         />
       }
     >
-      <KeyboardAwareScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        bottomOffset={16}
-      >
-        <View
-          className="px-4 pt-2"
-          style={{ gap: theme.spacing.gap.xl, paddingBottom: theme.spacing.padding['4xl'] }}
-        >
-          {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
-          <View>
-            <TextInput
-              label={t('exercises.createExercise.exerciseName')}
-              value={exerciseName}
-              onChangeText={(value) => {
-                setField('name', value);
-                clearError('name');
-              }}
-              error={errors.name}
-              placeholder={t('exercises.createExercise.exerciseNamePlaceholder')}
-            />
+      <View className="px-4 pt-2" style={{ gap: theme.spacing.gap.xl }}>
+        {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
+        <View>
+          <TextInput
+            label={t('exercises.createExercise.exerciseName')}
+            value={exerciseName}
+            onChangeText={(value) => {
+              setField('name', value);
+              clearError('name');
+            }}
+            error={errors.name}
+            placeholder={t('exercises.createExercise.exerciseNamePlaceholder')}
+          />
+        </View>
+
+        <View style={{ gap: theme.spacing.gap.base }}>
+          <Text className="text-lg font-semibold text-text-primary">
+            {t('exercises.createExercise.muscleTarget')}
+          </Text>
+
+          <View className="gap-1.5">
+            <Pressable onPress={() => setIsPickerVisible(true)}>
+              <View className="flex-col gap-2">
+                <Text className="ml-1 text-sm font-medium text-text-secondary">
+                  {t('exercises.createExercise.primaryMuscleGroup')}
+                </Text>
+                <SkinBox
+                  className="h-14 w-full flex-row items-center justify-between rounded-control border bg-bg-card px-4"
+                  style={{ borderColor: theme.colors.background.ink10 }}
+                >
+                  <Text
+                    className="font-medium"
+                    style={{
+                      color: primaryMuscle ? theme.colors.text.primary : theme.colors.text.tertiary,
+                    }}
+                  >
+                    {primaryMuscleLabel}
+                  </Text>
+                  <ChevronIndicator
+                    icon={ChevronDown}
+                    size={theme.iconSize.lg}
+                    color={theme.colors.text.tertiary}
+                  />
+                </SkinBox>
+              </View>
+            </Pressable>
+            <FieldError message={errors.primaryMuscle} />
           </View>
 
-          <View style={{ gap: theme.spacing.gap.base }}>
-            <Text className="text-lg font-semibold text-text-primary">
-              {t('exercises.createExercise.muscleTarget')}
+          <View style={{ gap: theme.spacing.gap.sm }}>
+            <Text className="ml-1 text-sm font-medium text-text-secondary">
+              {t('exercises.createExercise.secondaryMuscles')}
             </Text>
-
-            <View className="gap-1.5">
-              <Pressable onPress={() => setIsPickerVisible(true)}>
-                <View className="flex-col gap-2">
-                  <Text className="ml-1 text-sm font-medium text-text-secondary">
-                    {t('exercises.createExercise.primaryMuscleGroup')}
-                  </Text>
-                  <SkinBox
-                    className="h-14 w-full flex-row items-center justify-between rounded-control border bg-bg-card px-4"
-                    style={{ borderColor: theme.colors.background.ink10 }}
+            <View className="flex-row flex-wrap gap-2">
+              {SECONDARY_MUSCLES.map((muscle) => {
+                const isSelected = secondaryMuscles.includes(muscle.value);
+                return (
+                  <SkinPressable
+                    tone={isSelected ? 'primary' : 'neutral'}
+                    key={muscle.value}
+                    onPress={() => toggleSecondaryMuscle(muscle.value)}
+                    className="rounded-full border px-4 py-2"
+                    style={{
+                      backgroundColor: isSelected
+                        ? theme.colors.accent.primary20
+                        : theme.colors.background.tint,
+                      borderColor: isSelected ? theme.colors.accent.primary + '80' : 'transparent',
+                    }}
                   >
                     <Text
-                      className="font-medium"
+                      className="text-sm font-medium"
                       style={{
-                        color: primaryMuscle
-                          ? theme.colors.text.primary
-                          : theme.colors.text.tertiary,
+                        color: isSelected
+                          ? (primaryInk ?? theme.colors.accent.primary)
+                          : theme.colors.text.primary,
+                        fontWeight: isSelected ? '600' : '500',
                       }}
                     >
-                      {primaryMuscleLabel}
+                      {muscle.label}
                     </Text>
-                    <ChevronIndicator
-                      icon={ChevronDown}
-                      size={theme.iconSize.lg}
-                      color={theme.colors.text.tertiary}
-                    />
-                  </SkinBox>
-                </View>
-              </Pressable>
-              <FieldError message={errors.primaryMuscle} />
+                  </SkinPressable>
+                );
+              })}
             </View>
-
-            <View style={{ gap: theme.spacing.gap.sm }}>
-              <Text className="ml-1 text-sm font-medium text-text-secondary">
-                {t('exercises.createExercise.secondaryMuscles')}
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {SECONDARY_MUSCLES.map((muscle) => {
-                  const isSelected = secondaryMuscles.includes(muscle.value);
-                  return (
-                    <SkinPressable
-                      tone={isSelected ? 'primary' : 'neutral'}
-                      key={muscle.value}
-                      onPress={() => toggleSecondaryMuscle(muscle.value)}
-                      className="rounded-full border px-4 py-2"
-                      style={{
-                        backgroundColor: isSelected
-                          ? theme.colors.accent.primary20
-                          : theme.colors.background.tint,
-                        borderColor: isSelected
-                          ? theme.colors.accent.primary + '80'
-                          : 'transparent',
-                      }}
-                    >
-                      <Text
-                        className="text-sm font-medium"
-                        style={{
-                          color: isSelected
-                            ? (primaryInk ?? theme.colors.accent.primary)
-                            : theme.colors.text.primary,
-                          fontWeight: isSelected ? '600' : '500',
-                        }}
-                      >
-                        {muscle.label}
-                      </Text>
-                    </SkinPressable>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-
-          <ToggleInput
-            items={[
-              {
-                key: 'bodyweight',
-                label: t('exercises.createExercise.bodyweightOnly'),
-                subtitle: t('exercises.createExercise.bodyweightOnlySubtitle'),
-                value: isBodyweightOnly,
-                onValueChange: (value) => setField('isBodyweightOnly', value),
-              },
-            ]}
-          />
-
-          <View style={{ gap: theme.spacing.gap.md }}>
-            <Text className="text-lg font-semibold text-text-primary">
-              {t('exercises.createExercise.addVisuals')}
-            </Text>
-            <View className="flex-row gap-4">
-              <SkinPressable
-                tone={imageUri ? 'primary' : 'neutral'}
-                onPress={handleUploadImage}
-                className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
-                style={{
-                  borderColor: imageUri
-                    ? theme.colors.accent.primary
-                    : theme.colors.background.ink10,
-                  backgroundColor: imageUri
-                    ? theme.colors.accent.primary10
-                    : theme.colors.background.cardElevated,
-                  overflow: 'hidden',
-                }}
-              >
-                {imageUri ? (
-                  <Image
-                    source={{ uri: imageUri }}
-                    style={{ width: 48, height: 48, borderRadius: theme.borderRadius.sm }}
-                  />
-                ) : (
-                  <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
-                )}
-                <Text
-                  className="text-xs font-medium"
-                  style={{
-                    color: imageUri
-                      ? (primaryInk ?? theme.colors.accent.primary)
-                      : theme.colors.text.secondary,
-                  }}
-                >
-                  {imageUri
-                    ? t('exercises.createExercise.imageSelected')
-                    : t('exercises.createExercise.uploadImage')}
-                </Text>
-              </SkinPressable>
-              <SkinPressable
-                tone={videoUrl ? 'primary' : 'neutral'}
-                onPress={handleVideoURL}
-                className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
-                style={{
-                  borderColor: videoUrl
-                    ? theme.colors.accent.primary
-                    : theme.colors.background.ink10,
-                  backgroundColor: videoUrl
-                    ? theme.colors.accent.primary10
-                    : theme.colors.background.cardElevated,
-                }}
-              >
-                {videoUrl ? (
-                  <Check
-                    size={theme.iconSize.xl}
-                    color={primaryInk ?? theme.colors.accent.primary}
-                  />
-                ) : (
-                  <Link size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
-                )}
-                <Text
-                  className="text-xs font-medium"
-                  style={{
-                    color: videoUrl
-                      ? (primaryInk ?? theme.colors.accent.primary)
-                      : theme.colors.text.secondary,
-                  }}
-                >
-                  {videoUrl
-                    ? t('exercises.createExercise.videoURLSet')
-                    : t('exercises.createExercise.videoURL')}
-                </Text>
-              </SkinPressable>
-            </View>
-            {showVideoInput ? (
-              <TextInput
-                label={t('exercises.createExercise.videoURL')}
-                value={videoUrl}
-                onChangeText={(value) => setField('videoUrl', value)}
-                placeholder="https://youtube.com/..."
-                icon={<Link size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-              />
-            ) : null}
           </View>
         </View>
-      </KeyboardAwareScrollView>
+
+        <ToggleInput
+          items={[
+            {
+              key: 'bodyweight',
+              label: t('exercises.createExercise.bodyweightOnly'),
+              subtitle: t('exercises.createExercise.bodyweightOnlySubtitle'),
+              value: isBodyweightOnly,
+              onValueChange: (value) => setField('isBodyweightOnly', value),
+            },
+          ]}
+        />
+
+        <View style={{ gap: theme.spacing.gap.md }}>
+          <Text className="text-lg font-semibold text-text-primary">
+            {t('exercises.createExercise.addVisuals')}
+          </Text>
+          <View className="flex-row gap-4">
+            <SkinPressable
+              tone={imageUri ? 'primary' : 'neutral'}
+              onPress={handleUploadImage}
+              className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
+              style={{
+                borderColor: imageUri ? theme.colors.accent.primary : theme.colors.background.ink10,
+                backgroundColor: imageUri
+                  ? theme.colors.accent.primary10
+                  : theme.colors.background.cardElevated,
+                overflow: 'hidden',
+              }}
+            >
+              {imageUri ? (
+                <Image
+                  source={{ uri: imageUri }}
+                  style={{ width: 48, height: 48, borderRadius: theme.borderRadius.sm }}
+                />
+              ) : (
+                <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
+              )}
+              <Text
+                className="text-xs font-medium"
+                style={{
+                  color: imageUri
+                    ? (primaryInk ?? theme.colors.accent.primary)
+                    : theme.colors.text.secondary,
+                }}
+              >
+                {imageUri
+                  ? t('exercises.createExercise.imageSelected')
+                  : t('exercises.createExercise.uploadImage')}
+              </Text>
+            </SkinPressable>
+            <SkinPressable
+              tone={videoUrl ? 'primary' : 'neutral'}
+              onPress={handleVideoURL}
+              className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
+              style={{
+                borderColor: videoUrl ? theme.colors.accent.primary : theme.colors.background.ink10,
+                backgroundColor: videoUrl
+                  ? theme.colors.accent.primary10
+                  : theme.colors.background.cardElevated,
+              }}
+            >
+              {videoUrl ? (
+                <Check size={theme.iconSize.xl} color={primaryInk ?? theme.colors.accent.primary} />
+              ) : (
+                <Link size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
+              )}
+              <Text
+                className="text-xs font-medium"
+                style={{
+                  color: videoUrl
+                    ? (primaryInk ?? theme.colors.accent.primary)
+                    : theme.colors.text.secondary,
+                }}
+              >
+                {videoUrl
+                  ? t('exercises.createExercise.videoURLSet')
+                  : t('exercises.createExercise.videoURL')}
+              </Text>
+            </SkinPressable>
+          </View>
+          {showVideoInput ? (
+            <TextInput
+              label={t('exercises.createExercise.videoURL')}
+              value={videoUrl}
+              onChangeText={(value) => setField('videoUrl', value)}
+              placeholder="https://youtube.com/..."
+              icon={<Link size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
+            />
+          ) : null}
+        </View>
+      </View>
 
       <BottomPopUpMenu
         visible={isPickerVisible}
