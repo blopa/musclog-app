@@ -1,4 +1,10 @@
-import { getShareKindSpec, type MusclogShareKind } from './shareKinds';
+import {
+  getShareKindSpec,
+  type MusclogShareKind,
+  type RootedShareKindSpec,
+  WORKOUT_PLAN_SHARE_SPEC,
+  WORKOUT_SHARE_SPEC,
+} from './shareKinds';
 
 export const MUSCLOG_SHARE_ENVELOPE_VERSION = 1;
 export const SHARE_ASSET_REF_PREFIX = 'share-asset:';
@@ -100,8 +106,19 @@ export interface NutritionDayShareEnvelope extends ShareEnvelopeBase {
   summary: NutritionDayShareSummary;
 }
 
+export interface WorkoutShareSummary {
+  name: string;
+  description?: string;
+  workouts: { name: string; exerciseCount: number }[];
+}
+
+export interface WorkoutShareEnvelope extends RootedShareEnvelope {
+  kind: 'workout' | 'workoutPlan';
+  summary: WorkoutShareSummary;
+}
+
 export type MusclogShareEnvelope =
-  FoodShareEnvelope | MealShareEnvelope | NutritionDayShareEnvelope;
+  FoodShareEnvelope | MealShareEnvelope | NutritionDayShareEnvelope | WorkoutShareEnvelope;
 
 export type MusclogShareErrorCode =
   | 'not-a-share'
@@ -266,6 +283,72 @@ function validateFoodSummary(value: unknown): asserts value is FoodShareSummary 
   }
 }
 
+function validateWorkoutShare(parsed: Record<string, unknown>, spec: RootedShareKindSpec): void {
+  const summary = parsed.summary;
+  if (
+    !isRecord(summary) ||
+    typeof summary.name !== 'string' ||
+    (readOptional(summary, 'description') !== undefined &&
+      typeof summary.description !== 'string') ||
+    !Array.isArray(summary.workouts) ||
+    !summary.workouts.every(
+      (workout: unknown) =>
+        isRecord(workout) &&
+        typeof workout.name === 'string' &&
+        isFiniteNumber(workout.exerciseCount) &&
+        Number.isInteger(workout.exerciseCount) &&
+        workout.exerciseCount >= 0
+    )
+  ) {
+    malformed('Workout share summary has an invalid shape');
+  }
+
+  const records = parsed.records as Record<string, ShareRow[]>;
+  const ids = new Map(
+    Object.entries(records).map(([table, rows]) => [table, new Set(rows.map((row) => row.id))])
+  );
+  if (ids.get(spec.rootTable)?.size !== 1) {
+    malformed('Workout share must have exactly one root');
+  }
+
+  for (const [table, rows] of Object.entries(records)) {
+    for (const row of rows) {
+      if (row.deleted_at != null || row._status === 'deleted') {
+        malformed('Workout share contains a deleted row');
+      }
+
+      for (const [column, target] of Object.entries(spec.foreignKeys[table] ?? {})) {
+        const value = row[column];
+        if (
+          typeof target !== 'string' ||
+          typeof value !== 'string' ||
+          !ids.get(target)?.has(value)
+        ) {
+          malformed(`Workout share contains an invalid ${table}.${column} reference`);
+        }
+      }
+    }
+  }
+
+  const templates = ids.get('workout_templates') ?? new Set();
+  const memberships = records.workout_plan_templates ?? [];
+  const memberTemplates = new Set(memberships.map((row) => row.template_id));
+  if (
+    summary.workouts.length !== templates.size ||
+    (spec.kind === 'workoutPlan' &&
+      (memberTemplates.size !== templates.size || memberships.length !== templates.size))
+  ) {
+    malformed('Workout share has inconsistent workout membership');
+  }
+
+  const referencedExercises = new Set(
+    (records.workout_template_exercises ?? []).map((row) => row.exercise_id)
+  );
+  if (referencedExercises.size !== (ids.get('exercises')?.size ?? 0)) {
+    malformed('Workout share contains an unreferenced exercise');
+  }
+}
+
 const KIND_VALIDATORS: Record<MusclogShareKind, (parsed: Record<string, unknown>) => void> = {
   food: (parsed) => validateFoodSummary(parsed.summary),
   meal: (parsed) => {
@@ -284,6 +367,8 @@ const KIND_VALIDATORS: Record<MusclogShareKind, (parsed: Record<string, unknown>
 
     validateNutritionDaySummary(parsed.summary);
   },
+  workout: (parsed) => validateWorkoutShare(parsed, WORKOUT_SHARE_SPEC),
+  workoutPlan: (parsed) => validateWorkoutShare(parsed, WORKOUT_PLAN_SHARE_SPEC),
 };
 
 function decodedBase64Bytes(base64: string): number {

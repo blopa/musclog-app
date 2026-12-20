@@ -11,7 +11,9 @@ import type {
   MealShareEnvelope,
   NutritionDayShareEnvelope,
   ShareRow,
+  WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
+import { validateShareEnvelope } from '@/utils/share/shareEnvelope';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -271,9 +273,7 @@ function matchesClauses(record: Record<string, unknown>, clauses: any[]): boolea
   });
 }
 
-function wire(
-  stored: { foods?: unknown[]; food_portions?: unknown[]; nutrition_logs?: unknown[] } = {}
-) {
+function wire(stored: Record<string, unknown[]> = {}) {
   const created: Record<string, any[]> = {};
   const queriedTables: string[] = [];
   mockDatabase.get.mockImplementation(((table: string) => ({
@@ -917,5 +917,156 @@ describe('importShareEnvelope — nutritionDay', () => {
     expect(groups[0]).toBe(groups[1]);
     expect(groups[2]).not.toBe(groups[0]);
     expect(groups).not.toContain('sender-group');
+  });
+});
+
+function workoutPlanEnvelope(): WorkoutShareEnvelope {
+  const exercise = (id: string, name: string, source: string): ShareRow => ({
+    id,
+    name,
+    source,
+    description: '',
+    muscle_group: 'chest',
+    equipment_type: 'barbell',
+    mechanic_type: 'compound',
+    load_multiplier: 1,
+  });
+  return {
+    _musclogShare: 1,
+    createdAtMs: 1,
+    kind: 'workoutPlan',
+    kindVersion: 1,
+    rootId: 'plan',
+    rootTable: 'workout_plans',
+    summary: {
+      name: 'Plan',
+      workouts: [
+        { name: 'A', exerciseCount: 3 },
+        { name: 'B', exerciseCount: 1 },
+      ],
+    },
+    records: {
+      workout_plans: [{ id: 'plan', name: 'Plan', cycle_type: 'weekly' }],
+      workout_plan_templates: [
+        { id: 'm1', plan_id: 'plan', template_id: 'w1', position: 0, week_days_json: '[1]' },
+        { id: 'm2', plan_id: 'plan', template_id: 'w2', position: 1, week_days_json: '[3]' },
+      ],
+      workout_templates: [
+        { id: 'w1', name: 'A' },
+        { id: 'w2', name: 'B' },
+      ],
+      workout_template_exercises: [
+        {
+          id: 'te1',
+          template_id: 'w1',
+          exercise_id: 'fx-Bench',
+          exercise_order: 0,
+          group_id: 'sender-group',
+          progression_json: '{"type":"double"}',
+        },
+        {
+          id: 'te2',
+          template_id: 'w1',
+          exercise_id: 'fx-Missing',
+          exercise_order: 1,
+          group_id: 'sender-group',
+        },
+        { id: 'te3', template_id: 'w1', exercise_id: 'custom', exercise_order: 2 },
+        { id: 'te4', template_id: 'w2', exercise_id: 'fx-Bench', exercise_order: 0 },
+      ],
+      workout_template_sets: [
+        {
+          id: 'set',
+          template_exercise_id: 'te1',
+          target_reps: 8,
+          target_weight: 42,
+          set_order: 0,
+          set_type: 'normal',
+        },
+      ],
+      schedules: [
+        { id: 'schedule', template_id: 'w2', day_of_week: 'Monday', reminder_time: '10:00' },
+      ],
+      exercises: [
+        exercise('fx-Bench', 'Sender name', 'app'),
+        exercise('fx-Missing', 'Missing', 'app'),
+        exercise('custom', 'Same name', 'user'),
+      ],
+      exercise_muscles: [],
+      exercise_aliases: [],
+      muscles: [],
+    },
+  };
+}
+
+describe('importShareEnvelope — workout plan', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (mockDatabase.batch as jest.Mock).mockImplementation(async () => {
+      expect(mockInsideWrite).toBe(true);
+    });
+  });
+
+  it('reuses catalogue IDs and preserves all plan relationships while creating other exercises', async () => {
+    const { created } = wire({
+      exercises: [
+        { id: 'fx-Bench', name: 'Different local name', source: 'app', deleted_at: null },
+        { id: 'local-custom', name: 'Same name', source: 'user', deleted_at: null },
+      ],
+    });
+    const incoming = validateShareEnvelope(workoutPlanEnvelope());
+    const result = await importShareEnvelope({ envelope: incoming });
+    expect(result.reused).toContainEqual({
+      table: 'exercises',
+      sourceId: 'fx-Bench',
+      localId: 'fx-Bench',
+    });
+    expect(created.exercises).toHaveLength(2);
+    const missing = created.exercises.find((r: any) => r._raw.name === 'Missing')._raw;
+    const custom = created.exercises.find((r: any) => r._raw.name === 'Same name')._raw;
+    expect(missing.source).toBe('user');
+    expect(custom.source).toBe('user');
+    expect(custom.id).not.toBe('local-custom');
+    const templates = created.workout_templates.map((r: any) => r._raw);
+    const memberships = created.workout_plan_templates.map((r: any) => r._raw);
+    const blocks = created.workout_template_exercises.map((r: any) => r._raw);
+    expect(result.rootId).toBe(createdId(created.workout_plans));
+    expect(
+      memberships.map((r: any) => [r.plan_id, r.template_id, r.position, r.week_days_json])
+    ).toEqual([
+      [result.rootId, templates[0].id, 0, '[1]'],
+      [result.rootId, templates[1].id, 1, '[3]'],
+    ]);
+    expect(blocks.map((r: any) => [r.template_id, r.exercise_id])).toEqual([
+      [templates[0].id, 'fx-Bench'],
+      [templates[0].id, missing.id],
+      [templates[0].id, custom.id],
+      [templates[1].id, 'fx-Bench'],
+    ]);
+    expect(blocks[0].group_id).toBe(blocks[1].group_id);
+    expect(blocks[0].group_id).not.toBe('sender-group');
+    expect(blocks[0].progression_json).toBe('{"type":"double"}');
+    expect(created.workout_template_sets[0]._raw).toMatchObject({
+      template_exercise_id: blocks[0].id,
+      target_reps: 8,
+      target_weight: 42,
+    });
+    expect(created.schedules[0]._raw).toMatchObject({
+      template_id: templates[1].id,
+      day_of_week: 'Monday',
+      reminder_time: '10:00',
+    });
+  });
+
+  it('rejects a missing exercise dependency before writing', async () => {
+    wire();
+    const incoming = workoutPlanEnvelope();
+    incoming.records.exercises = incoming.records.exercises.filter(
+      (row) => row.id !== 'fx-Missing'
+    );
+    expect(() => validateShareEnvelope(incoming)).toThrow(
+      'invalid workout_template_exercises.exercise_id reference'
+    );
+    expect(mockDatabase.batch).not.toHaveBeenCalled();
   });
 });

@@ -38,6 +38,26 @@
         "encrypting": "Encrypting…"
       }
     },
+    "workoutShare": {
+      "option": "Share via QR",
+      "optionDescription": "Send the workout, sets, and exercises to another device offline.",
+      "sendTitle": "Share workout via QR",
+      "sendInstructions": "On the other device, open Optical Transfer and scan these QR codes.",
+      "readyTitle": "Workout share ready",
+      "saveWorkout": "Save workout",
+      "savePlan": "Save workout plan",
+      "savedWorkout": "Workout saved",
+      "savedPlan": "Workout plan saved",
+      "saving": "Saving workout data…",
+      "workouts_one": "{{count}} workout",
+      "workouts_other": "{{count}} workouts",
+      "exercises_one": "{{count}} exercise",
+      "exercises_other": "{{count}} exercises",
+      "workouts_few": "{{count}} workouts",
+      "workouts_many": "{{count}} workouts",
+      "exercises_few": "{{count}} exercises",
+      "exercises_many": "{{count}} exercises"
+    },
     "share": {
       "sendMealTitle": "Send meal",
       "sendMealReadyTitle": "Meal ready to send",

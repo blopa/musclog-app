@@ -251,6 +251,15 @@ export async function saveBase64ImageToFile(base64: string): Promise<string> {
   return destUri;
 }
 
+export async function saveBase64ExerciseImage(base64: string): Promise<string> {
+  const directory = `${documentDirectory}exercises/`;
+  await makeDirectoryAsync(directory, { intermediates: true });
+  const filename = `exercise-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+  const uri = `${directory}${filename}`;
+  await writeAsStringAsync(uri, base64, { encoding: EncodingType.Base64 });
+  return uri;
+}
+
 export async function saveBase64MealImage(base64: string): Promise<string> {
   await makeDirectoryAsync(MEAL_IMAGES_DIR, { intermediates: true });
   const filename = `meal-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;

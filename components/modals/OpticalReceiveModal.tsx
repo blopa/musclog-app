@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -76,6 +76,7 @@ export function OpticalReceiveModal({
   const [restoring, setRestoring] = useState(false);
   const [restored, setRestored] = useState(false);
   const [savingShare, setSavingShare] = useState(false);
+  const saveInProgress = useRef(false);
   const [shareResult, setShareResult] = useState<ShareImportResult>();
   const [pendingReplace, setPendingReplace] = useSubModalState<ShareImportRequest | undefined>(
     visible,
@@ -167,6 +168,11 @@ export function OpticalReceiveModal({
 
   const handleSaveShare = useCallback(
     async (request: ShareImportRequest) => {
+      if (saveInProgress.current) {
+        return;
+      }
+
+      saveInProgress.current = true;
       const { envelope } = request;
       setSavingShare(true);
       try {
@@ -179,6 +185,7 @@ export function OpticalReceiveModal({
           snackbarMessage: t('opticalTransfer.share.saveFailed'),
         });
       } finally {
+        saveInProgress.current = false;
         setSavingShare(false);
       }
     },

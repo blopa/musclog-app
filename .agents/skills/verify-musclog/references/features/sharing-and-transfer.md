@@ -28,6 +28,10 @@ sources:
   - utils/share/parseIncomingShare.ts
   - utils/share/shareLink.ts
   - database/share/buildShareLink.ts
+  - database/share/buildWorkoutShare.ts
+  - utils/share/shareKinds.ts
+  - utils/share/shareEnvelope.ts
+  - utils/share/shareImportPlan.ts
   - hooks/useShareLink.ts
   - database/share/importShareEnvelope.ts
   - utils/aiWorkoutPlan/templateShare.ts
@@ -40,6 +44,7 @@ sources:
   - app/(website)/open.web.tsx
 tests:
   - database/share/__tests__/importShareEnvelope.test.ts
+  - database/share/__tests__/buildWorkoutShare.test.ts
   - utils/__tests__/shareKindColumns.test.ts
   - components/modals/__tests__/shareOpticalSendModal.test.ts
   - components/modals/__tests__/opticalReceiveScreen.test.ts
@@ -67,7 +72,7 @@ runtime: [web]
 
 ## Overview
 
-Musclog moves data between phones without a server. A saved workout or plan can be sent as a link that opens Musclog on the other phone, or exported as JSON. A meal, a food or one day of the food diary can be sent as a QR stream that the other phone's camera reads. A meal or a food can also be sent as a link (`#share=`), which holds the whole share, compressed, and opens the same preview. Optical Transfer copies the whole database the same way. A musclog.app link with the data in its `#` fragment opens the app, or a bridge page when the app is not installed. Receiving a share never uploads anything, and a full database receive replaces the data on the phone (see [data-management](data-management.md)).
+Musclog moves data between phones without a server. A saved workout or plan can be sent as a link that opens Musclog on the other phone, or exported as JSON. A saved workout, plan, meal, food or day of the food diary can be sent as a QR stream that the other phone's camera reads. A meal or a food can also be sent as a link (`#share=`), which holds the whole share, compressed, and opens the same preview. Optical Transfer copies the whole database the same way. A musclog.app link with the data in its `#` fragment opens the app, or a bridge page when the app is not installed. Receiving a share never uploads anything, and a full database receive replaces the data on the phone (see [data-management](data-management.md)).
 
 ## Availability
 
@@ -81,6 +86,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 ## Sub-features
 
 - `send-workout-link`: a saved workout or plan shared as text plus an `https://musclog.app/open#workout=…` link (`utils/aiWorkoutPlan/templateShare.ts`). The link is only added when it fits, and leaves out exercises the person created.
+- `send-workout-qr` lets the receiver preview and save a workout or plan, including planned sets, schedules, and the exercise definitions needed on either device.
 - `export-workout-json`: the same sheet's "Copy as JSON" and "Share JSON file" (see [workout-library](workout-library.md)).
 - `send-meal`: "Send to another phone" on a meal (My Meals, copy `addMeal.importFromPhone` on the receiving side).
 - `send-food`: "Send to another phone" on a food (`food.json`).
@@ -89,12 +95,12 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - `receive-share-link`: a tapped `#share=` link opens "Shared with you" on the food screen (`ShareLinkImportModal`) with the same preview and save as a QR share.
 - `send-food-day`: "Send day to phone" in the food diary menu, offered only when the day has entries (`food.json`).
 - `optical-send-database`: Optical Transfer → Send from this phone (whole database; passphrase optional or required by settings).
-- `optical-receive`: Optical Transfer → Receive from another phone. Shows a preview and then the choice to replace.
+- `optical-receive`: Optical Transfer → Receive from another phone. Shows a preview and either the save action for the shared item or the choice to replace the whole database.
 - `open-link`: a tap on an `/open#…` link opens the workout or food review in the app.
 
 ## User navigation
 
-- Saved workout or plan: Workouts (`/app/workout/workouts`) → the workout's menu → "Share", or a plan's menu → "Share plan". `WorkoutShareSheet` offers "Send as message" (system share sheet; the text includes the "Open in Musclog:" line and the link when it fits), "Copy as JSON" and "Share JSON file".
+- Saved workout or plan: Workouts (`/app/workout/workouts`) → the workout's menu → "Share", or a plan's menu → "Share plan". `WorkoutShareSheet` offers "Share via QR", "Send as message" (system share sheet; the text includes the "Open in Musclog:" line and the link when it fits), "Copy as JSON" and "Share JSON file".
 - Meal and food: the food diary or My Meals → the item menu → "Send to another phone" (`food.json` key `sendToPhone`).
 - Meal and food as a link: the food diary → a food's, a meal section's or a grouped meal's menu → "Share link"; or My Meals → a meal's menu → "Share as recipe". Either hands the text to the system share sheet. Food day: the diary's selection menu → "Send day to phone".
 - Optical Transfer: Settings → Backups and data (`settings.advancedSettings.opticalTransfer`, "Move your data with light") → "Send from this phone" or "Receive from another phone".
@@ -112,7 +118,8 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 7. Share a meal as a link. Diary → a grouped meal's menu → "Share link". Result: the share sheet opens with the meal's name and energy, "Open it in Musclog:" and an `https://musclog.app/open#share=z1.…` link. A meal too big for a link shows "This is too big to share as a link. Use Send to another phone instead."
 8. Receive a shared link. Tap the link on a phone with the app: the food screen opens "Shared with you" with the preview; nothing is saved until the save tap. A damaged link says "This link is damaged or incomplete", a link from a newer app says to update, a diary day says it can't be opened from a link.
 9. Open a link. Tap a `https://musclog.app/open#workout=…` link on a phone with the app: the app opens on the workout review. Without the app the bridge page counts down and then offers "Open in Musclog".
-10. Cancel. Close the send screen with Stop; close the receive screen with its close control. Nothing is written unless the person confirms.
+10. Share a workout or plan. Choose "Share via QR" from its share sheet, then open Optical Transfer → "Receive from another phone" on the other device. Preview the workouts and tap "Save workout" or "Save workout plan". The imported item appears in Workouts.
+11. Cancel. Close the send screen with Stop; close the receive screen with its close control. Nothing is written unless the person confirms.
 11. Error. An unreadable stream or a newer app version shows a message ("Try again") and writes nothing.
 
 ## Programmatic interaction
@@ -132,6 +139,8 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - Share link: after the save tap the `foods` (and for a meal `meals`, `meal_foods`) rows appear; the imported rows' `created_at`/`updated_at` are the import time (the link carries no timestamps).
 - Needs a device: the camera reading a screen, the system share sheet, the app-link claim, the Game Boy cartridge. The web build and Jest can show the send screens, the parsers and the link decoder.
 - Tests: `database/share/__tests__/importShareEnvelope.test.ts` (merge, dedupe and replace), `utils/__tests__/shareKindColumns.test.ts` (column allowlist), `utils/__tests__/openLink.test.ts`, `openDeepLink.test.ts` and `openLinkWiring.test.ts` (link parse, routing and wiring), `utils/__tests__/shareLink.test.ts` (share-link codec: damaged, newer and oversized payloads, size budget), `components/modals/__tests__/shareLinkImportState.test.ts` (refusals), `utils/__tests__/gameBoyExport.test.ts` and `gameBoyDayShare.test.ts`.
+
+- For a workout or plan QR share, check that weekday or rotation order, set targets, supersets, and progression rules match after saving. Check that an installed built-in exercise keeps its local ID and a missing exercise appears in the exercise library.
 
 ## Implementation references
 

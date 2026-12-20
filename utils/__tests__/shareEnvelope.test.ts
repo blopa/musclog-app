@@ -158,7 +158,7 @@ describe('parseShareEnvelope', () => {
   // newer", so it must not fall through to the generic malformed message.
   it('rejects a kind this build does not know', () => {
     expectCode(
-      () => parseShareEnvelope(JSON.stringify({ ...foodShare(), kind: 'workout' })),
+      () => parseShareEnvelope(JSON.stringify({ ...foodShare(), kind: 'unknown-future-kind' })),
       'unsupported-kind'
     );
   });

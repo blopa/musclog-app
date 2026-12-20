@@ -74,7 +74,7 @@ runtime: [web]
 
 ## Overview
 
-The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude. A workout or a plan can also be shared, or exported as that same plan file.
+The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude. A workout or a plan can also be shared via QR or exported as that same plan file.
 
 ## Availability
 
@@ -96,7 +96,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
-- `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
+- `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Share via QR", "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
 - `plan-editor`: "New workout plan" / "Edit workout plan": name, description, icon, "Schedule type" (Weekly or Rotating) and the member list.
 - `plan-assignment`: "Add to plan" on a workout picks which plans include it.
 - `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.

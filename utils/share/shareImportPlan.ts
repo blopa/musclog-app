@@ -126,7 +126,7 @@ export function planShareImport(
   let rows: WorkingRow[] = [];
 
   for (const table of spec.tables) {
-    idMap[table] = {};
+    idMap[table] = Object.create(null) as Record<string, string>;
     for (const input of records[table] ?? []) {
       const sanitized = sanitizeRow(input, spec.columns[table] ?? []);
       if (!sanitized) {
@@ -138,7 +138,11 @@ export function planShareImport(
         throw new Error(`Share row in ${table} has no id`);
       }
 
-      const resolvedId = resolutions[table]?.[sourceId];
+      const tableResolutions = resolutions[table];
+      const resolvedId =
+        tableResolutions && Object.hasOwn(tableResolutions, sourceId)
+          ? tableResolutions[sourceId]
+          : undefined;
       const localId = resolvedId ?? mintId();
       usedLocalIds.add(localId);
       idMap[table][sourceId] = localId;

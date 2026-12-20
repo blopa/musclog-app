@@ -7,14 +7,20 @@ import {
   encryptNutritionLogSnapshot,
   readPlainNutritionLogSnapshotRow,
 } from '@/database/encryptionHelpers';
+import type Exercise from '@/database/models/Exercise';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
+import type Muscle from '@/database/models/Muscle';
 import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
+import { fetchByIds } from '@/database/queryByIds';
 import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
+import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import {
+  deleteExerciseImage,
   deleteFoodImage,
   deleteMealImage,
+  saveBase64ExerciseImage,
   saveBase64ImageToFile,
   saveBase64MealImage,
 } from '@/utils/file';
@@ -24,6 +30,7 @@ import {
   type MusclogShareEnvelope,
   type NutritionDayShareEnvelope,
   type ShareRow,
+  type WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 import {
   planShareImport,
@@ -46,6 +53,7 @@ const ASSET_STORES: Record<
   ShareAssetStore,
   { save: (base64: string) => Promise<string>; remove: (uri: string) => Promise<void> }
 > = {
+  exercise: { remove: deleteExerciseImage, save: saveBase64ExerciseImage },
   food: { remove: deleteFoodImage, save: saveBase64ImageToFile },
   meal: { remove: deleteMealImage, save: saveBase64MealImage },
 };
@@ -67,7 +75,7 @@ export interface ShareImportResult {
 export type NutritionDayImportMode = 'add' | 'replace';
 
 export type ShareImportRequest =
-  | { envelope: FoodShareEnvelope | MealShareEnvelope }
+  | { envelope: FoodShareEnvelope | MealShareEnvelope | WorkoutShareEnvelope }
   | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
 
 export interface ShareDedupeContext {
@@ -285,11 +293,46 @@ async function resolvePortions(
   return resolutions;
 }
 
+async function resolveExercises(rows: ShareRow[]): Promise<Record<string, string>> {
+  const catalogueIds = rows.flatMap((row) =>
+    row.source === 'app' && typeof row.id === 'string' && exerciseSlugFromId(row.id) ? [row.id] : []
+  );
+  const matches = await fetchByIds<Exercise>(
+    'exercises',
+    'id',
+    catalogueIds,
+    Q.where('source', 'app'),
+    Q.where('deleted_at', Q.eq(null))
+  );
+  return Object.fromEntries(matches.map((exercise) => [exercise.id, exercise.id]));
+}
+
+async function resolveMuscles(rows: ShareRow[]): Promise<Record<string, string>> {
+  const names = uniqueStrings(rows.map((row) => stringValue(row.name)));
+  const matches = await fetchByIds<Muscle>(
+    'muscles',
+    'name',
+    names,
+    Q.where('deleted_at', Q.eq(null))
+  );
+  const byName = indexBy(matches, (muscle) => muscle.name);
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const match = byName
+        .get(stringValue(row.name) ?? '')
+        ?.find((muscle) => muscle.muscleGroup === row.muscle_group);
+      return match && typeof row.id === 'string' ? [[row.id, match.id]] : [];
+    })
+  );
+}
+
 const DEDUPE_RESOLVERS: Record<
   Exclude<ShareDedupeStrategy, 'create'>,
   (rows: ShareRow[], context: ShareDedupeContext) => Promise<Record<string, string>>
 > = {
+  'exercise-identity': resolveExercises,
   'food-identity': resolveFoods,
+  'muscle-identity': resolveMuscles,
   'portion-identity': resolvePortions,
 };
 

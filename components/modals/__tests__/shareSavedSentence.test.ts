@@ -16,6 +16,11 @@ function result(overrides: Partial<ShareImportResult> = {}): ShareImportResult {
 }
 
 const envelopes: Record<string, MusclogShareEnvelope> = {
+  workout: { kind: 'workout', summary: { name: 'Push', workouts: [] } } as MusclogShareEnvelope,
+  workoutPlan: {
+    kind: 'workoutPlan',
+    summary: { name: 'Plan', workouts: [] },
+  } as MusclogShareEnvelope,
   food: { kind: 'food', summary: { name: 'Rice' } } as MusclogShareEnvelope,
   meal: { kind: 'meal', summary: { name: 'Rice bowl' } } as MusclogShareEnvelope,
   nutritionDay: {

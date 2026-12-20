@@ -1,5 +1,5 @@
-import { Copy, FileJson, Send } from 'lucide-react-native';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { Copy, FileJson, QrCode, Send } from 'lucide-react-native';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import {
   WorkoutExportService,
   type WorkoutExportTarget,
 } from '@/database/services/WorkoutExportService';
+import { buildWorkoutSharePayload } from '@/database/share/buildWorkoutShare';
 import { useCopyText } from '@/hooks/useCopyText';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useTheme } from '@/hooks/useTheme';
@@ -16,6 +17,8 @@ import { WORKOUT_PLAN_FILE_NAME } from '@/utils/aiWorkoutPlan/instructions';
 import type { ExportLoss } from '@/utils/aiWorkoutPlan/templateShare';
 import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+
+import { OpticalSendModal } from './OpticalSendModal';
 
 const LOSS_KEYS: Record<ExportLoss, string> = {
   weights: 'workouts.shareSheet.losses.weights',
@@ -39,11 +42,19 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   const { t } = useTranslation();
   const copyText = useCopyText();
   const { shareText } = useNativeShareText();
-  const [built, setBuilt] = useState<WorkoutExport | null>(null);
+  const [exportResult, setExportResult] = useState<{
+    target: WorkoutShareTarget;
+    value: WorkoutExport;
+  }>();
+  const built = exportResult?.target === target ? exportResult.value : null;
+  const [sendVisible, setSendVisible] = useState(false);
+  const buildQrPayload = useCallback(
+    () => buildWorkoutSharePayload({ kind: target.kind, id: target.id }),
+    [target.kind, target.id]
+  );
 
-  const giveUp = useEffectEvent((error: unknown) => {
+  const reportExportError = useEffectEvent((error: unknown) => {
     handleError(error, 'WorkoutShareSheet.build', { snackbarMessage: t('common.error') });
-    onClose();
   });
 
   useEffect(() => {
@@ -51,12 +62,12 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
     WorkoutExportService.build(target).then(
       (result) => {
         if (!cancelled) {
-          setBuilt(result);
+          setExportResult({ target, value: result });
         }
       },
       (error) => {
         if (!cancelled) {
-          giveUp(error);
+          reportExportError(error);
         }
       }
     );
@@ -75,7 +86,16 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
     }
   };
 
-  const items: BottomPopUpMenuItem[] = [];
+  const items: BottomPopUpMenuItem[] = [
+    {
+      icon: QrCode,
+      iconColor: theme.colors.text.primary,
+      title: t('opticalTransfer.workoutShare.option'),
+      description: t('opticalTransfer.workoutShare.optionDescription'),
+      keepOpenOnPress: true,
+      onPress: () => setSendVisible(true),
+    },
+  ];
   const notes: string[] = [];
 
   if (built) {
@@ -134,24 +154,38 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   }
 
   return (
-    <BottomPopUpMenu
-      visible
-      onClose={onClose}
-      title={t('workouts.shareSheet.title')}
-      subtitle={target.name}
-      isLoading={!built}
-      items={items}
-      footer={
-        notes.length > 0 ? (
-          <View className="gap-1">
-            {notes.map((note) => (
-              <Text key={note} className="text-sm text-text-tertiary">
-                {note}
-              </Text>
-            ))}
-          </View>
-        ) : undefined
-      }
-    />
+    <>
+      <BottomPopUpMenu
+        visible
+        onClose={onClose}
+        title={t('workouts.shareSheet.title')}
+        subtitle={target.name}
+        items={items}
+        footer={
+          notes.length > 0 ? (
+            <View className="gap-1">
+              {notes.map((note) => (
+                <Text key={note} className="text-sm text-text-tertiary">
+                  {note}
+                </Text>
+              ))}
+            </View>
+          ) : undefined
+        }
+      />
+      {sendVisible ? (
+        <OpticalSendModal
+          visible
+          onClose={() => setSendVisible(false)}
+          buildPayload={buildQrPayload}
+          copy={{
+            title: t('opticalTransfer.workoutShare.sendTitle'),
+            instructions: t('opticalTransfer.workoutShare.sendInstructions'),
+            readyTitle: t('opticalTransfer.workoutShare.readyTitle'),
+            buildingStep: t('opticalTransfer.share.buildingStep'),
+          }}
+        />
+      ) : null}
+    </>
   );
 }

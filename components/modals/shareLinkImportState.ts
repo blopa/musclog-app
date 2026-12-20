@@ -19,9 +19,11 @@ export type ShareLinkScreen =
   | { kind: 'failed'; failure: ShareLinkFailure };
 
 export function screenForEnvelope(envelope: MusclogShareEnvelope): ShareLinkScreen {
-  return envelope.kind === 'nutritionDay'
-    ? { kind: 'failed', failure: 'dayByLink' }
-    : { kind: 'ready', envelope };
+  if (envelope.kind === 'food' || envelope.kind === 'meal') {
+    return { kind: 'ready', envelope };
+  }
+
+  return { kind: 'failed', failure: envelope.kind === 'nutritionDay' ? 'dayByLink' : 'damaged' };
 }
 
 export function screenForError(error: unknown): ShareLinkScreen {

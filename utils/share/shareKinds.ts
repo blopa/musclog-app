@@ -1,4 +1,4 @@
-export type MusclogShareKind = 'food' | 'meal' | 'nutritionDay';
+export type MusclogShareKind = 'food' | 'meal' | 'nutritionDay' | 'workout' | 'workoutPlan';
 
 export type ShareForeignKeyTarget =
   | string
@@ -9,11 +9,12 @@ export type ShareForeignKeyTarget =
       };
     };
 
-export type ShareDedupeStrategy = 'create' | 'food-identity' | 'portion-identity';
+export type ShareDedupeStrategy =
+  'create' | 'food-identity' | 'portion-identity' | 'exercise-identity' | 'muscle-identity';
 
 export type ShareEncryptStrategy = 'nutrition-log-snapshot';
 
-export type ShareAssetStore = 'food' | 'meal';
+export type ShareAssetStore = 'food' | 'meal' | 'exercise';
 
 export interface ShareKindSpec {
   kind: MusclogShareKind;
@@ -281,10 +282,131 @@ export const NUTRITION_DAY_SHARE_SPEC: ShareKindSpec = {
   tables: ['foods', 'food_portions', 'food_food_portions', 'nutrition_logs'],
 };
 
+export const WORKOUT_SHARE_SPEC: RootedShareKindSpec = {
+  assetColumns: { exercises: ['image_url'] },
+  assetStore: 'exercise',
+  columns: {
+    exercises: [
+      'name',
+      'description',
+      'image_url',
+      'muscle_group',
+      'equipment_type',
+      'mechanic_type',
+      'source',
+      'load_multiplier',
+      'order_index',
+      'search_text',
+      ...TIMESTAMP_COLUMNS,
+    ],
+    exercise_aliases: ['exercise_id', 'alias', ...TIMESTAMP_COLUMNS],
+    exercise_muscles: ['exercise_id', 'muscle_id', 'role', ...TIMESTAMP_COLUMNS],
+    muscles: ['name', 'muscle_group', 'display_name', ...TIMESTAMP_COLUMNS],
+    schedules: ['template_id', 'day_of_week', 'reminder_time', ...TIMESTAMP_COLUMNS],
+    workout_templates: [
+      'name',
+      'description',
+      'workout_insights_type',
+      'icon',
+      'type',
+      'week_days_json',
+      'is_archived',
+      ...TIMESTAMP_COLUMNS,
+    ],
+    workout_template_exercises: [
+      'template_id',
+      'exercise_id',
+      'notes',
+      'exercise_order',
+      'group_id',
+      'progression_json',
+      ...TIMESTAMP_COLUMNS,
+    ],
+    workout_template_sets: [
+      'template_exercise_id',
+      'target_reps',
+      'target_weight',
+      'rest_time_after',
+      'set_order',
+      'set_type',
+      ...TIMESTAMP_COLUMNS,
+    ],
+  },
+  dedupe: { exercises: 'exercise-identity', muscles: 'muscle-identity' },
+  dropWhenParentReused: { exercise_aliases: 'exercise_id', exercise_muscles: 'exercise_id' },
+  forcedColumns: { exercises: { source: 'user' }, workout_templates: { is_archived: false } },
+  foreignKeys: {
+    exercise_aliases: { exercise_id: 'exercises' },
+    exercise_muscles: { exercise_id: 'exercises', muscle_id: 'muscles' },
+    schedules: { template_id: 'workout_templates' },
+    workout_template_exercises: { template_id: 'workout_templates', exercise_id: 'exercises' },
+    workout_template_sets: { template_exercise_id: 'workout_template_exercises' },
+  },
+  kind: 'workout',
+  kindVersion: 1,
+  pruneUnreferenced: ['muscles'],
+  regeneratedColumns: { workout_template_exercises: ['group_id'] },
+  rootTable: 'workout_templates',
+  tables: [
+    'muscles',
+    'exercises',
+    'workout_templates',
+    'schedules',
+    'workout_template_exercises',
+    'workout_template_sets',
+    'exercise_muscles',
+    'exercise_aliases',
+  ],
+};
+
+export const WORKOUT_PLAN_SHARE_SPEC: RootedShareKindSpec = {
+  ...WORKOUT_SHARE_SPEC,
+  columns: {
+    ...WORKOUT_SHARE_SPEC.columns,
+    workout_plans: [
+      'name',
+      'description',
+      'cycle_type',
+      'icon',
+      'difficulty',
+      'is_archived',
+      ...TIMESTAMP_COLUMNS,
+    ],
+    workout_plan_templates: [
+      'plan_id',
+      'template_id',
+      'week_days_json',
+      'position',
+      ...TIMESTAMP_COLUMNS,
+    ],
+  },
+  forcedColumns: { ...WORKOUT_SHARE_SPEC.forcedColumns, workout_plans: { is_archived: false } },
+  foreignKeys: {
+    ...WORKOUT_SHARE_SPEC.foreignKeys,
+    workout_plan_templates: { plan_id: 'workout_plans', template_id: 'workout_templates' },
+  },
+  kind: 'workoutPlan',
+  rootTable: 'workout_plans',
+  tables: [
+    'muscles',
+    'exercises',
+    'workout_templates',
+    'workout_plans',
+    'schedules',
+    'workout_plan_templates',
+    'workout_template_exercises',
+    'workout_template_sets',
+    'exercise_muscles',
+    'exercise_aliases',
+  ],
+};
+
 export const SHARE_KINDS: Readonly<Record<MusclogShareKind, ShareKindSpec>> = {
   food: FOOD_SHARE_SPEC,
   meal: MEAL_SHARE_SPEC,
   nutritionDay: NUTRITION_DAY_SHARE_SPEC,
+  workout: WORKOUT_SHARE_SPEC,
+  workoutPlan: WORKOUT_PLAN_SHARE_SPEC,
 };
 
 export function getShareKindSpec(kind: string): ShareKindSpec | undefined {

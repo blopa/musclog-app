@@ -304,6 +304,10 @@ export async function saveBase64ImageToFile(base64: string): Promise<string> {
   return Promise.resolve('');
 }
 
+export async function saveBase64ExerciseImage(base64: string): Promise<string> {
+  return `data:image/jpeg;base64,${base64}`;
+}
+
 export async function saveBase64MealImage(_base64: string): Promise<string> {
   throw new Error('Saving shared meal photos is not available on web');
 }
