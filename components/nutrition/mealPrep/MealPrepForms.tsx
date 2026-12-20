@@ -157,6 +157,35 @@ function QuantityField({
   );
 }
 
+function RecipeMultiplierField({
+  value,
+  onChange,
+  editable,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  editable?: boolean;
+}) {
+  const { tr } = usePrepText();
+
+  return (
+    <View className="gap-1">
+      <QuantityField
+        label={tr('recipeMultiplier', 'Recipe multiplier')}
+        value={value}
+        onChange={onChange}
+        editable={editable}
+      />
+      <PrepCaption>
+        {tr(
+          'recipeMultiplierHelp',
+          '1× uses the recipe as written. Enter 2 to double it or 0.5 to halve it.'
+        )}
+      </PrepCaption>
+    </View>
+  );
+}
+
 function RecipePicker({
   meals,
   chosen,
@@ -312,8 +341,7 @@ export function BatchForm({
           }}
         />
       ) : null}
-      <QuantityField
-        label={tr('amountCooked', 'Amount of recipe cooked (×)')}
+      <RecipeMultiplierField
         value={multiplier}
         onChange={setMultiplier}
         editable={!fixed}
@@ -637,11 +665,7 @@ export function CookForm({
         />
       )}
       <PrepDate label={tr('cookOn', 'Cook on')} date={date} onChange={setDate} />
-      <QuantityField
-        label={tr('amountToCook', 'Amount of recipe to cook (×)')}
-        value={multiplier}
-        onChange={setMultiplier}
-      />
+      <RecipeMultiplierField value={multiplier} onChange={setMultiplier} />
       <QuantityField
         label={tr('expectedYield', 'Expected servings')}
         value={servings}

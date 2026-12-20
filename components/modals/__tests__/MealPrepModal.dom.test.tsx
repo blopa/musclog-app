@@ -218,6 +218,23 @@ beforeEach(() => {
   });
 });
 
+it.each([
+  ['Active batches', 'Track a batch', 'Servings it made'],
+  ['Cook plans', 'Plan to cook', 'Expected servings'],
+])('explains the recipe multiplier in %s', async (tab, action, servingsLabel) => {
+  await act(async () => {
+    render(<MealPrepModal onClose={jest.fn()} />);
+  });
+
+  fireEvent.click(screen.getByRole('radio', { name: tab }));
+  fireEvent.click(screen.getByRole('button', { name: action }));
+  expect(screen.getByRole('textbox', { name: 'Recipe multiplier' })).not.toBeNull();
+  expect(screen.getByRole('textbox', { name: servingsLabel })).not.toBeNull();
+  expect(
+    screen.getByText('1× uses the recipe as written. Enter 2 to double it or 0.5 to halve it.')
+  ).not.toBeNull();
+});
+
 it('logs a measured portion only after confirming and offers undo', async () => {
   const logged = jest.fn();
   await act(async () => {
