@@ -498,7 +498,7 @@ function ComebackSetupBody({
         {tracksWorkouts(track) ? (
           <View className="gap-2">
             <Text className="text-sm font-semibold text-text-secondary">
-              {t('comeback.plan.programTitle')}
+              {t('comeback.screen.program')}
             </Text>
             {rows.map((row) => (
               <SkinBox

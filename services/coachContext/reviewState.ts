@@ -1,5 +1,4 @@
-import { SETTINGS } from '@/constants/settingDefinitions';
-import { SettingsService } from '@/database/services/SettingsService';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { readTrainingWeek } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
@@ -8,14 +7,14 @@ import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatReviewState, type ReviewComeback } from '@/utils/coachContext/formatReviewState';
 import type { Retriever } from '@/utils/coachContext/types';
 import {
-  COMEBACK_RAMP_WEEKS,
+  comebackDuration,
   comebackPhase,
   comebackWeek,
   currentWorkoutRamp,
 } from '@/utils/comeback/comebackProgram';
 
 async function readComeback(now: Date): Promise<ReviewComeback | null> {
-  const state = await SettingsService.get(SETTINGS.comebackState);
+  const state = await ComebackProgressService.reconcile(now.getTime());
   const today = localDayStartMs(now);
   const phase = comebackPhase(state, today);
   if (phase === 'none' || phase === 'ended') {
@@ -25,7 +24,7 @@ async function readComeback(now: Date): Promise<ReviewComeback | null> {
   return {
     phase,
     week: comebackWeek(state, today),
-    rampWeeks: COMEBACK_RAMP_WEEKS,
+    rampWeeks: comebackDuration(state),
     ramp: currentWorkoutRamp(state, today),
   };
 }

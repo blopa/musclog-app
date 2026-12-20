@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { COMEBACK_STATE_SETTING_TYPE } from '@/constants/settings';
 import { database } from '@/database/database-instance';
 import type Setting from '@/database/models/Setting';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { needsComebackReconciliation } from '@/utils/comeback/adaptiveComeback';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import {
-  COMEBACK_RAMP_WEEKS,
+  comebackDuration,
   type ComebackPhase,
   comebackPhase,
   comebackWeek,
@@ -56,12 +58,20 @@ export function useComebackState(): UseComebackStateResult {
 
   const state = useMemo(() => parseComebackState(raw), [raw]);
 
+  useEffect(() => {
+    if (!isLoading && needsComebackReconciliation(state, today)) {
+      void ComebackProgressService.reconcile(today).catch((error) =>
+        console.error('Error reconciling comeback weeks:', error)
+      );
+    }
+  }, [state, today, isLoading]);
+
   return useMemo(
     () => ({
       state,
       phase: comebackPhase(state, today),
       week: comebackWeek(state, today),
-      rampWeeks: COMEBACK_RAMP_WEEKS,
+      rampWeeks: comebackDuration(state),
       ramp: currentWorkoutRamp(state, today),
       today,
       isLoading,

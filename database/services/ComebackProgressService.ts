@@ -1,10 +1,14 @@
 import { Q } from '@nozbe/watermelondb';
 import { addDays } from 'date-fns';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
+import { SettingsService } from '@/database/services/SettingsService';
+import { answerAdaptiveComebackReview, needsComebackReconciliation, reconcileComebackWeeks } from '@/utils/comeback/adaptiveComeback';
+import type { ComebackFeel } from '@/utils/comeback/comebackState';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { countActiveDays } from '@/utils/comeback/activeDays';
 import type { ComebackState } from '@/utils/comeback/comebackState';
@@ -23,6 +27,41 @@ const RECENT_WEIGHT_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ComebackProgressService {
+  static async reconcile(now: number = Date.now()): Promise<ComebackState> {
+    const state = await SettingsService.get(SETTINGS.comebackState);
+    if (!needsComebackReconciliation(state, now) || state.startedAt === null) {
+      return state;
+    }
+
+    const startedAt = state.startedAt;
+    const [workouts, food] = await Promise.all([
+      database.get<WorkoutLog>('workout_logs').query(
+        Q.where('completed_at', Q.gte(startedAt)),
+        Q.where('completed_at', Q.lt(now)),
+        Q.where('deleted_at', Q.eq(null))
+      ).fetch(),
+      database.get<NutritionLog>('nutrition_logs').query(
+        Q.where('date', Q.gte(addDays(new Date(startedAt), -1).getTime())),
+        Q.where('date', Q.lt(addDays(new Date(now), 1).getTime())),
+        Q.where('deleted_at', Q.eq(null))
+      ).fetch(),
+    ]);
+    const workoutAt = workouts.flatMap((log) => log.completedAt == null ? [] : [log.completedAt]);
+    const foodAt = food.map((log) => log.date);
+
+    return SettingsService.updateComebackState((current) =>
+      current.startedAt === startedAt
+        ? reconcileComebackWeeks(current, now, workoutAt, foodAt)
+        : current
+    );
+  }
+
+  static async answerReview(startedAt: number, calendarWeek: number, feel: ComebackFeel) {
+    return SettingsService.updateComebackState((current) =>
+      answerAdaptiveComebackReview(current, startedAt, calendarWeek, feel)
+    );
+  }
+
   static async summarize(
     state: ComebackState,
     now: number = Date.now()

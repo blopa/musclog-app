@@ -33,7 +33,7 @@ import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
-import { checkpointsDue } from '@/utils/comeback/comebackProgram';
+import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import { minimumDayKey, rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
@@ -100,7 +100,8 @@ export default function ComebackScreen() {
   const reviewCheckpoints = due.filter((entry) => entry <= 4);
   const reflections = due.filter((entry) => entry > 4);
   const doneToday = state.minimumDays.includes(minimumDayKey(today));
-  const rows = planWeeks(state.answers);
+  const adaptiveReview = latestComebackReview(state);
+  const rows = planWeeks(state.answers, rampWeeks);
   const endsAt = rampEndsAt(state, rampWeeks);
   const dateLabel = (value: number) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
@@ -242,10 +243,10 @@ export default function ComebackScreen() {
                   </Text>
                 </View>
 
-                {reviewCheckpoints.length > 0 ? (
+                {adaptiveReview || reviewCheckpoints.length > 0 ? (
                   <ListRow
                     variant="card"
-                    title={t('comeback.screen.checkpointTitle', { week: reviewCheckpoints[0] })}
+                    title={t('comeback.screen.checkpointTitle', { week: adaptiveReview?.calendarWeek ?? reviewCheckpoints[0] })}
                     subtitle={t('comeback.screen.checkpointBody')}
                     onPress={() => router.push(WEEKLY_REVIEW_ROUTE)}
                     testID="comeback-checkpoint-link"

@@ -9,17 +9,17 @@ import { handleError } from '@/utils/handleError';
 
 export function ComebackSummaryLine() {
   const { t } = useTranslation();
-  const { phase, week, rampWeeks, isLoading } = useComebackState();
+  const { state, phase, week, rampWeeks, isLoading } = useComebackState();
   const closedRef = useRef(false);
 
   useEffect(() => {
-    if (isLoading || phase !== 'graduated' || closedRef.current) {
+    if (isLoading || phase !== 'graduated' || closedRef.current || (state.adaptive && state.adaptive.outcomes.at(-1)?.feel === undefined)) {
       return;
     }
 
     closedRef.current = true;
     void ComebackService.end().catch((error) => handleError(error, 'comebackSummaryLine.end'));
-  }, [isLoading, phase]);
+  }, [isLoading, phase, state.adaptive]);
 
   if (isLoading || (phase !== 'ramp' && phase !== 'graduated')) {
     return null;

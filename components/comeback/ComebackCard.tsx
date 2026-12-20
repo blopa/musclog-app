@@ -20,8 +20,9 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyWorkoutProgress } from '@/hooks/useWeeklyWorkoutProgress';
 import type { ComebackSetupResult } from '@/services/comebackSetup';
-import { checkpointsDue } from '@/utils/comeback/comebackProgram';
+import { checkpointsDue, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import type { ComebackTrack } from '@/utils/comeback/comebackState';
+import { comebackWorkoutTarget } from '@/utils/comeback/adaptiveComeback';
 import { minimumDayKey } from '@/utils/comeback/comebackTransitions';
 import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';
@@ -93,7 +94,7 @@ export function ComebackCard() {
   const renderBody = () => {
     if (phase === 'ramp' && week !== null) {
       const stalled = lapse !== null && isComebackStalled(state, lapse, today);
-      const target = state.answers.daysPerWeek ?? null;
+      const target = state.adaptive ? comebackWorkoutTarget(state) : state.answers.daysPerWeek ?? null;
 
       if (stalled) {
         return (
@@ -133,7 +134,7 @@ export function ComebackCard() {
         tracksNutrition(state.track) &&
         state.answers.eating === undefined &&
         state.answers.nutritionGoal === undefined;
-      const checkpointWaiting = checkpointsDue(state, today).some((due) => due <= 4);
+      const checkpointWaiting = latestComebackReview(state) !== null || checkpointsDue(state, today).some((due) => due <= 4);
 
       return (
         <SkinBox

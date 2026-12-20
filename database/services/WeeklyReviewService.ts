@@ -18,7 +18,8 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
-import { checkpointsDue, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
+import { checkpointsDue, currentWorkoutRamp, latestComebackReview } from '@/utils/comeback/comebackProgram';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
@@ -286,7 +287,7 @@ export class WeeklyReviewService {
       activity,
       reviews,
     });
-    const comebackState = await SettingsService.get(SETTINGS.comebackState);
+    const comebackState = await ComebackProgressService.reconcile();
     const comebackRamp = tracksWorkouts(comebackState.track)
       ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
       : null;
@@ -330,6 +331,8 @@ export class WeeklyReviewService {
       trendWeight,
       intuitive,
       activity,
+      comebackReview: !saved && !reviewDay ? latestComebackReview(comebackState) : null,
+      comebackStartedAt: comebackState.startedAt,
       training: {
         reviewedAt: trainingReviewedAtFor(reviews, period.end),
         workouts,

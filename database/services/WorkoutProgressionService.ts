@@ -15,6 +15,7 @@ import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { ComebackProgressService } from '@/database/services/ComebackProgressService';
 import { currentWorkoutRamp, type WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { loadStepFor } from '@/utils/loadIncrement';
@@ -200,7 +201,7 @@ export class WorkoutProgressionService {
       SettingsService.getProgressionMode(),
       GymService.getActiveGym().catch(() => null),
       TrainingWeekRepository.lighterWeekWindows(),
-      SettingsService.get(SETTINGS.comebackState),
+      ComebackProgressService.reconcile(),
     ]);
     const { unitsFor, repCeilingFor } = await ExerciseUserSettingsService.getResolvers(gym);
     return {
