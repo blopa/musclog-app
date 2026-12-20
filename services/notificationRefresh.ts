@@ -7,6 +7,7 @@ import {
   tracksNutrition,
   tracksWorkouts,
 } from '@/constants/trackingFocus';
+import { isComebackPaused } from '@/utils/comeback/comebackSupport';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { ComebackNotificationService } from '@/services/ComebackNotificationService';
@@ -35,6 +36,7 @@ async function loadComebackContext(focus: TrackingFocus): Promise<ComebackRemind
     return {
       lastActivityAt: stamps.length > 0 ? Math.max(...stamps) : null,
       comebackActive: state.status === 'active',
+      ...(isComebackPaused(state) ? { comebackPaused: true } : {}),
       now,
     };
   } catch {

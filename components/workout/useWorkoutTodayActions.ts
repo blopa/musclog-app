@@ -9,6 +9,7 @@ import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/Wo
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
+import type { WorkoutTimeBudget } from '@/utils/comeback/timeBudget';
 import { QuickComebackUnavailableError } from '@/utils/comeback/quickComeback';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -113,10 +114,10 @@ export function useWorkoutTodayActions({
   }, [showSnackbar, t]);
 
   const handleStartWorkout = useCallback(
-    async (templateId: string, planId?: string, quickName?: string) => {
+    async (templateId: string, planId?: string, quickName?: string, timeBudget?: WorkoutTimeBudget) => {
       try {
         const workoutLog = quickName
-          ? await WorkoutService.startWorkoutFromTemplate(templateId, planId, { quickComebackName: quickName })
+          ? await WorkoutService.startWorkoutFromTemplate(templateId, planId, { quickComebackName: quickName, ...(timeBudget ? { timeBudget } : {}) })
           : await WorkoutService.startWorkoutFromTemplate(templateId, planId);
         router.navigate(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`);
         triggerConfetti(ConfettiActivity.FIRST_WORKOUT_CREATED);
@@ -187,6 +188,14 @@ export function useWorkoutTodayActions({
     await handleStartWorkout(templateId, planId, name);
   }, [handleStartWorkout, previewTarget, previewTemplate, setPreviewTarget, t]);
 
+  const handleStartTimeBudgetFromPreview = useCallback(async (minutes: WorkoutTimeBudget) => {
+    if (!previewTarget || !previewTemplate) return;
+    const { planId, templateId } = previewTarget;
+    const name = t('comeback.budget.sessionName', { name: previewTemplate.name, minutes });
+    setPreviewTarget(null);
+    await handleStartWorkout(templateId, planId, name, minutes);
+  }, [handleStartWorkout, previewTarget, previewTemplate, setPreviewTarget, t]);
+
   const startEmpty = useCallback(() => {
     void handleStartFreeTraining();
   }, [handleStartFreeTraining]);
@@ -223,6 +232,7 @@ export function useWorkoutTodayActions({
     handleStartFreeTraining,
     handleStartWorkoutFromPreview,
     handleStartQuickComebackFromPreview,
+    handleStartTimeBudgetFromPreview,
     todayCardProps,
   };
 }

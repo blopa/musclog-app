@@ -3,7 +3,7 @@ import { isWarmupSet } from '@/utils/workoutSetCompletion';
 
 export const QUICK_COMEBACK_MAX_EXERCISES = 4;
 
-type Candidate = {
+export type Candidate = {
   id: string;
   exerciseId: string;
   exerciseOrder: number;
@@ -11,11 +11,12 @@ type Candidate = {
   muscleGroup: MuscleGroup;
 };
 
-type TemplateSet = {
+export type TemplateSet = {
   id: string;
   templateExerciseId: string;
   setOrder: number;
   setType?: string;
+  restTimeAfter?: number;
 };
 
 export type QuickComebackSelection = {
@@ -30,7 +31,7 @@ export class QuickComebackUnavailableError extends Error {
   }
 }
 
-function muscleBucket(group: MuscleGroup): string {
+export function muscleBucket(group: MuscleGroup): string {
   if (['legs', 'quads', 'calves'].includes(group)) {
     return 'legs';
   }
