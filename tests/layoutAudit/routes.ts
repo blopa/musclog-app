@@ -453,6 +453,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },
+  'components/modals/PlannedMealsModal.tsx': { fixture: 'Open Planned Meals Modal' },
   'components/modals/AdjustBatchPortionSheet.tsx': { fixture: 'Open Adjust Batch Portion Sheet' },
   'components/modals/AssistantFilesSheet.tsx': { fixture: 'Open Assistant Files Sheet' },
   'components/modals/ExternalWorkoutPlanModal.tsx': { fixture: 'Open External Workout Plan Modal' },

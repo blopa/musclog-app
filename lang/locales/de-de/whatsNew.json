@@ -540,12 +540,12 @@
           "description": "Koche einen Kochvorrat, lege Portionen für die kommenden Tage beiseite und kaufe dafür ein, alles unter Essen. Eine geplante Mahlzeit landet nie im Tagebuch: Du erfasst jede Portion, wenn du sie isst.",
           "action": {
             "label": "Essen öffnen",
-            "description": "Die Karte Mahlzeitenplanung findest du unter den Schnellaktionen oder in Meine Mahlzeiten."
+            "description": "Die Mahlzeitenplanung findest du unter Weitere Optionen auf dem Essen-Bildschirm oder in Meine Mahlzeiten."
           },
           "items": {
             "plan": {
               "label": "Plane deine Tage",
-              "description": "Lege einen gekochten Kochvorrat oder ein gespeichertes Rezept auf einen Tag und eine Mahlzeit. Geplante Mahlzeiten erscheinen unter Essen mit einem Button Portion erfassen."
+              "description": "Lege einen gekochten Vorrat oder ein gespeichertes Rezept auf einen Tag und eine Mahlzeit. Die Karte Heute geplant im Essen-Bereich öffnet die Mahlzeiten, die du noch nicht erfasst hast, jeweils mit der Schaltfläche Portion erfassen."
             },
             "batches": {
               "label": "Verfolge, was du gekocht hast",

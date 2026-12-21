@@ -44,6 +44,7 @@ import { MealInsightsModal } from '@/components/modals/MealInsightsModal';
 import { MealPrepModal, type PrepEntry } from '@/components/modals/MealPrepModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { PlannedMealsModal } from '@/components/modals/PlannedMealsModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import {
@@ -75,9 +76,9 @@ import {
   mealGroupShareTarget,
   sumMacros,
 } from '@/components/nutrition/foodTypes';
-import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
 import { useMealPrepState } from '@/components/nutrition/mealPrep/mealPrepUi';
-import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
+import { plannedMealsOn } from '@/components/nutrition/mealPrep/plannedMeals';
+import { PlannedMealsCard } from '@/components/nutrition/mealPrep/PlannedMealsCard';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
@@ -253,6 +254,7 @@ export default function FoodScreen() {
     entry?: PrepEntry;
     mealType?: MealType;
   }>();
+  const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
@@ -302,6 +304,13 @@ export default function FoodScreen() {
     },
     [dateParam, today]
   );
+  const selectedDayIso = formatLocalCalendarDayIso(selectedDate);
+  const planningEnabled = mealPrepState.state.planningEnabled !== false;
+  const plannedMeals = useMemo(
+    () => plannedMealsOn(mealPrepState.state.reservations, selectedDayIso),
+    [mealPrepState.state.reservations, selectedDayIso]
+  );
+  const plannedMealsVisible = plannedMealsOpen && plannedMeals.length > 0;
 
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,
@@ -1412,23 +1421,6 @@ export default function FoodScreen() {
                     />
                   ) : null}
 
-                  {!diarySelection.isSelecting && mealPrepState.state.planningEnabled !== false ? (
-                    <PlannedFoodSection
-                      date={formatLocalCalendarDayIso(selectedDate)}
-                      reservations={mealPrepState.state.reservations}
-                      onOpen={() => setPrepDialog({ tab: 'plan' })}
-                      onLog={
-                        isFastedDayView
-                          ? undefined
-                          : (reservationId) =>
-                              setPrepDialog({
-                                tab: 'plan',
-                                entry: { kind: 'portion', reservationId, mode: 'log' },
-                              })
-                      }
-                    />
-                  ) : null}
-
                   {showTrackedDayContent && isFastedDayView ? (
                     <FastingDayCard
                       isFasted
@@ -1469,6 +1461,14 @@ export default function FoodScreen() {
                         </>
                       )}
 
+                      {!diarySelection.isSelecting && planningEnabled && plannedMeals.length > 0 ? (
+                        <PlannedMealsCard
+                          date={selectedDayIso}
+                          count={plannedMeals.length}
+                          onPress={() => setPlannedMealsOpen(true)}
+                        />
+                      ) : null}
+
                       {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 
                       {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
@@ -1496,13 +1496,6 @@ export default function FoodScreen() {
                           openAddFoodModal();
                         }}
                       />
-
-                      {mealPrepState.state.planningEnabled !== false ? (
-                        <MealPlanningEntry
-                          state={mealPrepState.state}
-                          onPress={() => setPrepDialog({ tab: 'plan' })}
-                        />
-                      ) : null}
 
                       <MealSectionsList
                         byMealType={dailyNutrients?.byMealType}
@@ -1575,6 +1568,7 @@ export default function FoodScreen() {
             selectMealType(mealType);
             screenModals.createCustomFood.open();
           })}
+          onOpenPlannerPress={planningEnabled ? () => setPrepDialog({ tab: 'plan' }) : undefined}
           onTrackFromPrepPress={
             mealPrepState.state.batches.some((batch) => !batch.closed && batch.unassigned > 0)
               ? (mealType) => {
@@ -1627,6 +1621,24 @@ export default function FoodScreen() {
           }}
           initialFoods={createMealInitialFoods}
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+        />
+
+        <PlannedMealsModal
+          visible={plannedMealsVisible}
+          onClose={() => setPlannedMealsOpen(false)}
+          date={selectedDayIso}
+          meals={plannedMeals}
+          onLog={(reservationId) => {
+            setPlannedMealsOpen(false);
+            setPrepDialog({
+              tab: 'plan',
+              entry: { kind: 'portion', reservationId, mode: 'log' },
+            });
+          }}
+          onOpenPlanner={() => {
+            setPlannedMealsOpen(false);
+            setPrepDialog({ tab: 'plan' });
+          }}
         />
 
         {prepDialog ? (

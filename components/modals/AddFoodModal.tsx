@@ -1,6 +1,7 @@
 import {
   Box,
   Clock,
+  CookingPot,
   Edit,
   type LucideIcon,
   MessageSquareText,
@@ -52,6 +53,7 @@ type AddFoodModalProps = {
   hasSavedMeals?: boolean;
   onTrackFromSavedPress?: (mealType: MealType) => void;
   onTrackFromPrepPress?: (mealType: MealType) => void;
+  onOpenPlannerPress?: () => void;
 };
 
 export function AddFoodModal({
@@ -70,6 +72,7 @@ export function AddFoodModal({
   hasSavedMeals = false,
   onTrackFromSavedPress,
   onTrackFromPrepPress,
+  onOpenPlannerPress,
   favorites,
 }: AddFoodModalProps) {
   const theme = useTheme();
@@ -147,6 +150,13 @@ export function AddFoodModal({
       titleKey: 'meals.prep.logFromBatch',
       descriptionKey: 'meals.prep.logFromBatchDesc',
       onPress: onTrackFromPrepPress,
+    },
+    {
+      key: 'planner',
+      icon: CookingPot,
+      titleKey: 'meals.prep.planningTitle',
+      descriptionKey: 'meals.prep.planningDescription',
+      onPress: onOpenPlannerPress,
     },
     {
       key: 'saved',

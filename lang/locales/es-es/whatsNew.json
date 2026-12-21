@@ -540,12 +540,12 @@
           "description": "Cocina un lote, reserva raciones para los días siguientes y haz la compra, todo desde Comida. Planificar una comida nunca la añade al diario: registras cada ración cuando la comes.",
           "action": {
             "label": "Abrir Comida",
-            "description": "Busca la tarjeta Planificación de comidas entre las acciones rápidas, o en Mis comidas."
+            "description": "Busca Planificación de comidas en Más Opciones de la pantalla Comida o en Mis Comidas."
           },
           "items": {
             "plan": {
               "label": "Planifica tus días",
-              "description": "Pon un lote cocinado o una receta guardada en un día y una comida. Las comidas planificadas aparecen en Comida con un botón Registrar ración."
+              "description": "Asigna un lote cocinado o una receta guardada a un día y una comida. La tarjeta Previsto para hoy de Comida abre las comidas que aún no has registrado, cada una con un botón Registrar ración."
             },
             "batches": {
               "label": "Anota lo que cocinaste",

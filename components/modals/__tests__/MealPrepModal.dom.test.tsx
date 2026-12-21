@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { IngredientsPreview } from '@/components/nutrition/mealPrep/MealPrepFields';
-import { PlannedFoodSection } from '@/components/nutrition/mealPrep/PlannedFoodSection';
 
 jest.setTimeout(15000);
 
@@ -747,29 +746,6 @@ it('reserves multiple dates via addToPlan and opens ExternalMealPlanModal for bu
   fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addToPlan' }));
   fireEvent.click(screen.getByRole('button', { name: 'meals.prep.buildWithAi' }));
   expect(screen.getByTestId('meal-plan-import')).not.toBeNull();
-});
-
-it('shows only still-planned meals for the selected diary day', async () => {
-  const onLog = jest.fn();
-  await act(async () =>
-    render(
-      <PlannedFoodSection
-        date="2020-12-19"
-        onOpen={jest.fn()}
-        onLog={onLog}
-        reservations={[
-          { ...reservation, date: '2020-12-19' },
-          { ...reservation, id: 'logged', name: 'Already eaten', status: 'logged' },
-          { ...reservation, id: 'future', name: 'Not this day', date: '2026-12-20' },
-        ]}
-      />
-    )
-  );
-  expect(screen.getByText('meals.prep.notLogged')).not.toBeNull();
-  expect(screen.queryByText('Already eaten')).toBeNull();
-  expect(screen.queryByText('Not this day')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.logPortion' }));
-  expect(onLog).toHaveBeenCalledWith('plan-1');
 });
 
 it('pauses planning without modifying saved meals and resumes from header options', async () => {

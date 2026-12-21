@@ -23,15 +23,15 @@ function summaryOf(
   return parts.length > 0 ? parts.join(' · ') : t('meals.prep.planningDescription');
 }
 
-export function MealPlanningEntry({ onPress, state }: { onPress: () => void; state?: PrepState }) {
+export function MealPlanningEntry({ onPress }: { onPress: () => void }) {
   const { t, num } = usePrepFormat();
-  const own = useMealPrepState(state === undefined);
+  const { state } = useMealPrepState();
   return (
     <ListRow
       variant="card"
       icon={CookingPot}
       title={t('meals.prep.planningTitle')}
-      subtitle={summaryOf(state ?? own.state, t, num)}
+      subtitle={summaryOf(state, t, num)}
       onPress={onPress}
       testID="meal-planning-entry"
     />

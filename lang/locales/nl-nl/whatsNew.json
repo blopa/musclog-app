@@ -540,12 +540,12 @@
           "description": "Kook een batch, zet porties apart voor de komende dagen en doe je boodschappen, allemaal in Voeding. Een maaltijd plannen voegt hem nooit toe aan je dagboek: je registreert elke portie wanneer je hem eet.",
           "action": {
             "label": "Open Voeding",
-            "description": "Zoek de kaart Maaltijdplanning bij de snelle acties, of onder Mijn maaltijden."
+            "description": "Zoek Maaltijdplanning onder Meer opties op het scherm Voeding, of onder Mijn maaltijden."
           },
           "items": {
             "plan": {
               "label": "Plan je dagen",
-              "description": "Zet een gekookte batch of een opgeslagen recept op een dag en maaltijd. Geplande maaltijden verschijnen in Voeding met een knop Portie registreren."
+              "description": "Zet een gekookte batch of een opgeslagen recept op een dag en maaltijd. Een kaart Vandaag gepland op Voeding opent de maaltijden die je nog niet hebt geregistreerd, elk met een knop Portie registreren."
             },
             "batches": {
               "label": "Houd bij wat je hebt gekookt",

@@ -82,6 +82,7 @@ import { PastWorkoutBottomMenu } from '@/components/modals/PastWorkoutBottomMenu
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import { PastWorkoutsHistoryFilterMenu } from '@/components/modals/PastWorkoutsHistoryFilterMenu';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
+import { PlannedMealsModal } from '@/components/modals/PlannedMealsModal';
 import { PortionSizesPickerModal } from '@/components/modals/PortionSizesPickerModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
 import { RecentNutritionHistoryModal } from '@/components/modals/RecentNutritionHistoryModal';
@@ -104,6 +105,7 @@ import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
+import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mealPrepUi';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
 import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
 import { Button } from '@/components/theme/Button';
@@ -192,6 +194,27 @@ const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
 
 const SHARE_LINK_FIXTURE = { key: 1, text: JSON.stringify(SHARE_LINK_FIXTURE_ENVELOPE) };
 
+const PLANNED_MEALS_FIXTURE: PrepReservation[] = [
+  {
+    id: 'fixture-plan-1',
+    recipeId: 'fixture-recipe-1',
+    name: 'Chicken & Rice Bowl',
+    date: TODAY(),
+    mealType: 'lunch',
+    servings: 1,
+    status: 'planned',
+  },
+  {
+    id: 'fixture-plan-2',
+    recipeId: 'fixture-recipe-2',
+    name: 'Salmon Salad',
+    date: TODAY(),
+    mealType: 'dinner',
+    servings: 1,
+    status: 'planned',
+  },
+];
+
 const MEAL_PHOTO_FIXTURE_URIS = [
   require('@/assets/camera-widget.png'),
   require('@/assets/exercise-fallback.webp'),
@@ -274,9 +297,9 @@ export default function ModalsTestScreen() {
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
-  const [mealPrepFixture, setMealPrepFixture] = useState<'planner' | 'adjust' | 'import' | null>(
-    null
-  );
+  const [mealPrepFixture, setMealPrepFixture] = useState<
+    'planner' | 'adjust' | 'import' | 'planned' | null
+  >(null);
 
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
   const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
@@ -746,6 +769,13 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setMealPrepFixture('import')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Planned Meals Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setMealPrepFixture('planned')}
             />
             <View className="h-3" />
             <Button
@@ -2105,6 +2135,16 @@ export default function ModalsTestScreen() {
       ) : null}
       {mealPrepFixture === 'import' ? (
         <ExternalMealPlanModal visible onClose={() => setMealPrepFixture(null)} />
+      ) : null}
+      {mealPrepFixture === 'planned' ? (
+        <PlannedMealsModal
+          visible
+          date={TODAY()}
+          meals={PLANNED_MEALS_FIXTURE}
+          onClose={() => setMealPrepFixture(null)}
+          onLog={() => setMealPrepFixture(null)}
+          onOpenPlanner={() => setMealPrepFixture(null)}
+        />
       ) : null}
 
       <ExternalFoodLogModal

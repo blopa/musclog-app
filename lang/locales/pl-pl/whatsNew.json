@@ -540,12 +540,12 @@
           "description": "Ugotuj partię, odłóż porcje na kolejne dni i zrób zakupy, wszystko w Jedzeniu. Zaplanowany posiłek nigdy nie trafia do dziennika: każdą porcję zapisujesz, gdy ją zjesz.",
           "action": {
             "label": "Otwórz Jedzenie",
-            "description": "Kartę Planowanie posiłków znajdziesz w szybkich akcjach albo w Moich posiłkach."
+            "description": "Planowanie posiłków znajdziesz w Więcej opcji na ekranie Jedzenie albo w Moich posiłkach."
           },
           "items": {
             "plan": {
               "label": "Zaplanuj swoje dni",
-              "description": "Wstaw ugotowaną partię lub zapisany przepis na dzień i posiłek. Zaplanowane posiłki pojawią się w Jedzeniu z przyciskiem Zapisz porcję."
+              "description": "Przypisz ugotowaną partię lub zapisany przepis do dnia i posiłku. Kafelek Plan na dziś w Jedzeniu otwiera posiłki, których jeszcze nie zapisałeś, każdy z przyciskiem Zapisz porcję."
             },
             "batches": {
               "label": "Śledź, co ugotowano",

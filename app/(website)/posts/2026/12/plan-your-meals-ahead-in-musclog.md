@@ -10,17 +10,18 @@ On Sunday I cook a big pot of chicken and rice. By Wednesday I can no longer say
 
 So Food now has **Meal planning**. It keeps four things apart that a diary tends to blur together: a recipe, a cook you intend to do, a batch you actually made, and a meal you plan to eat. None of them is in your diary until you log a portion, so planning a week never adds a calorie you have not eaten.
 
-![The Food screen with a Meal planning card under the quick actions, reading 2 planned today and 1 batch ready](/images/blog/2026/12/meal-planning-food-entry.webp 'The Meal planning card sits under the quick actions on Food. Captured in the web app with demo recipes.')
+![The More options sheet on Food with a Meal planning option in the list of tracking methods](/images/blog/2026/12/meal-planning-more-options.webp 'Meal planning is in the More options sheet on Food. Captured in the web app with demo recipes.')
 
 ## Where it lives
 
-Open **Food** and tap the **Meal planning** card under the quick actions. It is also in **Food → My meals**. The planner opens as one full-screen sheet with four tabs: **Plan**, **Batches**, **Cooks** and **Shopping**.
+Open **Food**, tap **More options** under the quick actions and choose **Meal planning**. It is also in **Food → My meals**. The planner opens as one full-screen sheet with four tabs: **Plan**, **Batches**, **Cooks** and **Shopping**.
 
 Everything below works without an account and without a connection. You do not need an AI provider for batches, plans, shopping lists or budgets. The two places where an AI can help are marked as optional further down.
 
-If you open Food on a day with something planned, the meals show up in a **Planned today** section above your diary, each with a **Log portion** button and a **See plan** link.
+If you open Food on a day with something planned, a **Planned today** card appears under your daily summary and says how many meals you have not logged yet. Tap it to see them, each with a **Log portion** button and a **See plan** button that opens the planner.
 
-![Food showing a Planned today section with Salmon Salad for dinner and Chicken & Rice Bowl for lunch, each with a Log portion button](/images/blog/2026/12/meal-planning-food-planned.webp 'Planned meals wait in their own section until you log them.')
+![The Food screen with a Planned today card under the daily summary, reading 2 meals not logged yet](/images/blog/2026/12/meal-planning-planned-card.webp 'The Planned today card sits under the daily summary and only appears when something is planned.')
+![The Planned meals sheet listing Salmon Salad for dinner and Chicken & Rice Bowl for lunch, each with a Log portion button](/images/blog/2026/12/meal-planning-planned-sheet.webp 'Planned meals wait in this sheet until you log them.')
 
 ## Track a batch
 
@@ -84,7 +85,7 @@ Only the instructions are copied. Nothing about you and no API key is included. 
 
 ## Pausing it, and what it does not do
 
-If you do not want planning on your Food screen, open the planner’s menu and choose **Pause meal planning**. The card and the Planned today section disappear from Food. Nothing is deleted, and your diary entries are untouched. To bring it back, go to **Food → My meals → Meal planning** and choose **Resume meal planning**.
+If you do not want planning on your Food screen, open the planner’s menu and choose **Pause meal planning**. The **Planned today** card and the **Meal planning** option in More options disappear from Food. Nothing is deleted, and your diary entries are untouched. To bring it back, go to **Food → My meals → Meal planning** and choose **Resume meal planning**.
 
 ![The Meal planning options sheet with Meal budgets and Pause meal planning](/images/blog/2026/12/meal-planning-options.webp 'Pausing hides the planning surfaces without deleting a plan.')
 
@@ -97,10 +98,10 @@ Some limits you should know about:
 
 ## Try it
 
-1. Open **Food** and tap **Meal planning**, or find it in **Food → My meals**.
+1. Open **Food**, tap **More options** and choose **Meal planning**, or find it in **Food → My meals**.
 2. On **Batches**, tap **Track a batch** and pick a recipe you cooked this week.
 3. On **Plan**, tap **Add to plan → Plan a meal** and reserve a serving for tomorrow’s lunch.
-4. When you eat it, tap **Log portion** on the plan card or in the **Planned today** section of Food.
+4. When you eat it, tap **Log portion** on the plan card, or open the **Planned today** card on Food and tap it there.
 5. Before your next cook, use **Cooks → Plan to cook** and open **Shopping**.
 
 If you are logging food by other means, [the many ways I log food in Musclog](/en/blog/2026/12/the-many-ways-i-log-food-in-musclog) covers the rest. For food you already logged and want to save for another day, see [cook once, eat twice](/en/blog/2026/12/cook-once-eat-twice-recipes-portions-and-leftovers). Saved for later is for food that is already in the diary. Meal planning is for the food you have not eaten yet.

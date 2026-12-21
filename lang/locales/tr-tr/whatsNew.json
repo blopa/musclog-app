@@ -540,12 +540,12 @@
           "description": "Bir parti pişir, porsiyonları önümüzdeki günler için ayır ve alışverişini yap; hepsi Besin'de. Planlanan bir öğün günlüğe hiç eklenmez: her porsiyonu yediğinde kaydedersin.",
           "action": {
             "label": "Besin'i aç",
-            "description": "Öğün planlama kartını hızlı işlemlerin altında veya Öğünlerim'de bulabilirsin."
+            "description": "Öğün planlama seçeneğini Besin ekranındaki Diğer seçenekler içinde veya Öğünlerim'de bulabilirsin."
           },
           "items": {
             "plan": {
               "label": "Günlerini planla",
-              "description": "Pişmiş bir partiyi ya da kayıtlı bir tarifi bir gün ve öğüne koy. Planlanan öğünler Besin'de Porsiyonu kaydet düğmesiyle görünür."
+              "description": "Pişirdiğin bir hazırlığı ya da kayıtlı bir tarifi bir güne ve öğüne koy. Besin'deki Bugün için planlananlar kartı, henüz kaydetmediğin öğünleri açar; her birinde Porsiyonu kaydet düğmesi bulunur."
             },
             "batches": {
               "label": "Ne pişirdiğini takip et",

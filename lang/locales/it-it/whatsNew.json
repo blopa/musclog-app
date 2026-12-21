@@ -540,12 +540,12 @@
           "description": "Cucina una volta sola, metti da parte le porzioni per i giorni successivi e fai la spesa, tutto in Cibo. Pianificare un pasto non lo aggiunge mai al diario: registri ogni porzione quando la mangi.",
           "action": {
             "label": "Apri Cibo",
-            "description": "Trovi la scheda Pianificazione dei pasti tra le azioni rapide, oppure in I miei pasti."
+            "description": "Trova Pianificazione dei pasti in Altre opzioni nella schermata Cibo, oppure in I miei pasti."
           },
           "items": {
             "plan": {
               "label": "Pianifica le tue giornate",
-              "description": "Assegna una preparazione cotta o una ricetta salvata a un giorno e a un pasto. I pasti pianificati compaiono in Cibo con un pulsante Registra porzione."
+              "description": "Assegna una preparazione cotta o una ricetta salvata a un giorno e a un pasto. La scheda In programma oggi in Cibo apre i pasti che non hai ancora registrato, ciascuno con un pulsante Registra porzione."
             },
             "batches": {
               "label": "Tieni traccia di ciò che hai cucinato",

@@ -13,6 +13,7 @@ sources:
   - components/modals/AdjustBatchPortionSheet.tsx
   - components/modals/MealGroupDetailsModal.tsx
   - components/modals/ExternalMealPlanModal.tsx
+  - components/modals/PlannedMealsModal.tsx
   - database/models/MealPrepRecord.ts
   - database/services/mealPrepDiaryGroups.ts
   - services/mealPrep.ts
@@ -39,7 +40,9 @@ tests:
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/MealPrepModal.dom.test.tsx
   - components/modals/__tests__/ExternalMealPlanModal.dom.test.tsx
-testIds: [meal-planning-entry, meal-prep-options, meal-prep-choose-recipe]
+  - components/modals/__tests__/PlannedMealsModal.dom.test.tsx
+  - components/modals/__tests__/AddFoodModalPlanner.dom.test.tsx
+testIds: [meal-planning-entry, planned-meals-card, meal-prep-options, meal-prep-choose-recipe]
 tables: [meal_prep_records, foods, meals, meal_foods, nutrition_logs]
 related: [meals, food-diary, food-logging, food-database, nutrition-goals, sharing-and-transfer]
 runtime: []
@@ -69,7 +72,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 
 ## User navigation
 
-- **Entry points**: On **Food** (`/app/nutrition/food`), when planning is not paused, a **Meal planning** card (`testID="meal-planning-entry"`) sits directly under the quick actions, and planned meals for the selected day appear in `PlannedFoodSection` with a **Log portion** button (for today or past non-fasted days) and a **See plan** link. **Food → My meals** always shows the **Meal planning** row (`testID="meal-planning-entry"`), and each active recipe's overflow menu also offers **Track a batch** and **Plan to cook**.
+- **Entry points**: On **Food** (`/app/nutrition/food`), when planning is not paused, **More options** (under the quick actions) lists a **Meal planning** option that opens the planner on **Plan**; a **Planned today** (or **Planned for this day**) compact card (`testID="planned-meals-card"`) sits directly under the daily summary only when the selected day has still-planned meals and opens the `PlannedMealsModal` sheet (**Planned meals**) with one row per meal (`testID="planned-meal-<id>"`), a **Log portion** button on rows for today or a past day (not on a fasted day, where the card is not shown, and not for a future day) and a **See plan** button that opens the planner. **Food → My meals** always shows the **Meal planning** row (`testID="meal-planning-entry"`), and each active recipe's overflow menu also offers **Track a batch** and **Plan to cook**.
 - **Planner modal (`MealPrepModal`)**: Opens as a single full-screen modal titled **Meal planning** with a four-item navigation bar—**Plan**, **Batches**, **Cooks**, and **Shopping**. Switching items resets scroll to the top. The header overflow menu (`testID="meal-prep-options"`) holds **Meal budgets** and **Pause meal planning** / **Resume meal planning**.
 - **Tab footer CTAs & controls**:
   - **Plan**: **Add to plan** opens a menu with **Plan a meal**, **Suggest a meal**, and **Build with ChatGPT or Claude** (disabled while planning is paused).
@@ -84,14 +87,14 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 
 1. **Track a batch**: On **Batches**, tap **Track a batch** (or **Track a batch** from a recipe's menu in **My meals**), pick a recipe via the searchable recipe picker, adjust multiplier and servings with steppers, and optionally edit **Cooked weight**. The batch appears immediately without adding calories. Tap **Log portion** on the card (or **Log from a batch** from Food), log a portion, then undo from the snackbar to restore it; use the card overflow menu to edit, discard a portion, or close the batch.
 2. **Plan to cook & shop**: On **Cooks**, tap **Plan to cook**, select a saved recipe and date, and save. Open **Shopping** (directly or via the **Shopping list** link on **Cooks**), filter cooks if multiple exist, check off items, tap **Add shopping item** / edit an item, or open the **To get** menu and **Share shopping list**. Tap **Mark as cooked** on the cook card only after preparing the food to create a batch.
-3. **Plan a meal & log**: On **Plan**, tap **Add to plan → Plan a meal**, choose a prepared batch or saved recipe, date(s), meal slot, and servings, then save. Reserved stock remains physically present. On **Food** or **Plan**, tap **Log portion** on a day up to today to log an actual quantity, or use the card menu to **Move or replace meal** or **Skip meal** (releasing its reservation without editing the diary).
-4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Meal budgets** (date-specific percentage steppers, a remaining-budget summary and a split-across-main-meals action) or **Pause meal planning**, which hides the **Meal planning** entry and `PlannedFoodSection` on **Food** without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
+3. **Plan a meal & log**: On **Plan**, tap **Add to plan → Plan a meal**, choose a prepared batch or saved recipe, date(s), meal slot, and servings, then save. Reserved stock remains physically present. From the **Planned today** card on **Food** (or on **Plan**), tap **Log portion** on a day up to today to log an actual quantity, or use the card menu to **Move or replace meal** or **Skip meal** (releasing its reservation without editing the diary).
+4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Meal budgets** (date-specific percentage steppers, a remaining-budget summary and a split-across-main-meals action) or **Pause meal planning**, which hides the **Planned today** card and the **Meal planning** option in **More options** on **Food** without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
 5. **Build with ChatGPT or Claude**: On **Plan**, tap **Add to plan → Build with ChatGPT or Claude** (or open an `/open` `meal-plan` link), bring back the plan, review ingredient sources and the starting date, then save. Cancel leaves recipes and diary unchanged.
 6. **Suggest a meal**: On **Plan**, tap **Add to plan → Suggest a meal**, pick an open date and meal slot, then swap or pin recommendations and review. Saving adds just that planned slot; if someone filled it while you were reviewing, the save leaves it alone. Drafting a new idea and closing the review adds nothing.
 
 ## Programmatic interaction
 
-The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable test IDs in the planner and entry points include `meal-planning-entry`, `meal-prep-options`, `meal-prep-choose-recipe`, and per-card `plan-<id>`, `batch-<id>`, and `cook-<id>` (with `-menu` suffixes). External payloads use the trusted `/open` bridge with a `meal-plan` fragment; the published v1 JSON Schema defines recipe ingredients, their source and exact provider ID, and nonnegative per-100-g nutrition and positive scheduled serving amounts.
+The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable test IDs in the planner and entry points include `meal-planning-entry` (My meals), `planned-meals-card`, `planned-meal-<id>`, `meal-prep-options`, `meal-prep-choose-recipe`, and per-card `plan-<id>`, `batch-<id>`, and `cook-<id>` (with `-menu` suffixes). External payloads use the trusted `/open` bridge with a `meal-plan` fragment; the published v1 JSON Schema defines recipe ingredients, their source and exact provider ID, and nonnegative per-100-g nutrition and positive scheduled serving amounts.
 
 ## Verification
 
@@ -101,7 +104,7 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 
 ## Implementation references
 
-- Planner & UI: `components/modals/MealPrepModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedFoodSection.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
+- Planner & UI: `components/modals/MealPrepModal.tsx`, `components/modals/PlannedMealsModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedMealsCard.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
 - Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
 - Provider lookup: `services/mealPlanIngredientResolution.ts`.
@@ -117,6 +120,6 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 
 ## Verification status
 
-- Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedFoodSection`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
+- Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedMealsCard`, `PlannedMealsModal`, `AddFoodModal`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
 - Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, planner and importer UI, and budget preview updates. Physical-device links are not covered by automated tests.
 - Runtime: not exercised.

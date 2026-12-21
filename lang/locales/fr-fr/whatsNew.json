@@ -540,12 +540,12 @@
           "description": "Préparez un lot, mettez de côté des portions pour les jours à venir et faites les courses qui vont avec, le tout dans Repas. Planifier un repas ne l’ajoute jamais à votre journal : vous enregistrez chaque portion au moment où vous la mangez.",
           "action": {
             "label": "Ouvrir Repas",
-            "description": "Trouvez la carte Planification des repas dans les actions rapides, ou dans Mes repas."
+            "description": "Trouvez Planification des repas dans Plus d'options sur l'écran Repas, ou dans Mes repas."
           },
           "items": {
             "plan": {
               "label": "Planifiez vos journées",
-              "description": "Placez un lot cuisiné ou une recette enregistrée sur un jour et un repas. Les repas prévus apparaissent dans Repas avec un bouton Enregistrer la portion."
+              "description": "Placez un lot cuisiné ou une recette enregistrée sur un jour et un repas. La carte Prévu aujourd’hui sur Repas ouvre les repas que vous n'avez pas encore enregistrés, chacun avec un bouton Enregistrer la portion."
             },
             "batches": {
               "label": "Suivez ce que vous avez cuisiné",

@@ -540,12 +540,12 @@
           "description": "Cook a batch, set portions aside for the days ahead and shop for it, all in Food. Planning a meal never adds it to your diary: you log each portion when you eat it.",
           "action": {
             "label": "Open Food",
-            "description": "Find the Meal planning card under the quick actions, or in My meals."
+            "description": "Find Meal planning under More options on the Food screen, or in My meals."
           },
           "items": {
             "plan": {
               "label": "Plan your days",
-              "description": "Put a cooked batch or a saved recipe on a day and meal. Planned meals show up in Food with a Log portion button."
+              "description": "Put a cooked batch or a saved recipe on a day and meal. A Planned today card on Food opens the meals you have not logged yet, each with a Log portion button."
             },
             "batches": {
               "label": "Track what you cooked",

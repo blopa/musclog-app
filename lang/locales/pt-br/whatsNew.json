@@ -540,12 +540,12 @@
           "description": "Cozinhe um lote, reserve porções para os próximos dias e faça a lista de compras, tudo em Alimento. Planejar uma refeição nunca a adiciona ao diário: você registra cada porção quando come.",
           "action": {
             "label": "Abrir Alimento",
-            "description": "Encontre o cartão Planejamento de refeições nos atalhos rápidos ou em Minhas refeições."
+            "description": "Encontre Planejamento de refeições em Mais Opções na tela Alimento, ou em Minhas Refeições."
           },
           "items": {
             "plan": {
               "label": "Planeje seus dias",
-              "description": "Coloque um lote pronto ou uma receita salva em um dia e refeição. As refeições planejadas aparecem em Alimento com um botão Registrar porção."
+              "description": "Coloque um lote cozido ou uma receita salva em um dia e refeição. O cartão Planejado para hoje em Alimento abre as refeições que você ainda não registrou, cada uma com um botão Registrar porção."
             },
             "batches": {
               "label": "Acompanhe o que você preparou",
