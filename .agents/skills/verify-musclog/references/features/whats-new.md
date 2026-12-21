@@ -29,7 +29,7 @@ tests:
   - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
   - hooks/__tests__/useThemePreview.dom.test.ts
 settings: [tracking_focus, theme_plated, theme_background]
-related: [tracking-focus, home, settings, onboarding, premium, appearance]
+related: [tracking-focus, home, settings, onboarding, premium, appearance, meal-prep]
 runtime: []
 ---
 
@@ -54,7 +54,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
 - `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps, choice blocks, or a hero banner. Release `2.20.16` (`data/whatsNew/2.20.16.json`) introduces Tracking focus with an `info` block and a `choice` block bound to `trackingFocus`. Each choice option has a description of what changes for that focus, and Nutrition uses the `utensils` icon (`WHATS_NEW_ICONS` in `utils/whatsNew/catalog.ts`, drawn by `components/whatsNew/whatsNewIcons.ts`). The page text names Settings → Appearance and home → What you track. Release `2.20.19` (`data/whatsNew/2.20.19.json`) adds the `themeStyle` page with an `info` block and two boolean `choice` blocks bound to `themePlated` and `themeBackground`, toggling the plated card style and patterned background.
 - `theme-preview`: the Retro Dark page (2.20.2) shows a poster drawn in Retro Dark whatever theme is active, with a "Try the Retro Dark theme" switch. On changes the app's theme at once; off restores the theme used before, remembered across tour replays and restarts, or System when none was remembered. The launcher icon changes once, when the tour is closed with a different theme than it opened with.
-- `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet).
+- `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet). Release `2.22.2` (`data/whatsNew/2.22.2.json`) introduces Meal planning on two pages: `mealPlanning` (an `info` block, a primary "Open Food" button on the `openFood` route action, and a `featureList` of planning days, tracking batches and shopping from cooks) and `mealIdeas` (suggestions, meal budgets and the ChatGPT or Claude hand-off). The button opens Food by route rather than the planner in place, so the nutrition lock still covers it; see [meal-prep](meal-prep.md).
 - `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
 
 ## User navigation
@@ -95,7 +95,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`, `components/whatsNew/WhatsNewThemePreview.tsx` with `hooks/useThemePreview.ts`.
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
-- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page) and `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles).
+- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) and `data/whatsNew/2.22.2.json` (`mealPlanning` and `mealIdeas` pages).
 - Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 

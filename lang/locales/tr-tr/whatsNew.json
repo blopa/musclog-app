@@ -533,6 +533,48 @@
             "description": "Ekranların ve pencerelerin arkasında hafif geometrik doku."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Öğünlerini önceden planla",
+          "description": "Bir parti pişir, porsiyonları önümüzdeki günler için ayır ve alışverişini yap; hepsi Besin'de. Planlanan bir öğün günlüğe hiç eklenmez: her porsiyonu yediğinde kaydedersin.",
+          "action": {
+            "label": "Besin'i aç",
+            "description": "Öğün planlama kartını hızlı işlemlerin altında veya Öğünlerim'de bulabilirsin."
+          },
+          "items": {
+            "plan": {
+              "label": "Günlerini planla",
+              "description": "Pişmiş bir partiyi ya da kayıtlı bir tarifi bir gün ve öğüne koy. Planlanan öğünler Besin'de Porsiyonu kaydet düğmesiyle görünür."
+            },
+            "batches": {
+              "label": "Ne pişirdiğini takip et",
+              "description": "Bir partiyi porsiyon sayısı ve ağırlığıyla kaydet, sonra porsiyonları tek tek işle. Kalan kısım partide kalır."
+            },
+            "shopping": {
+              "label": "Pişirme planlarına göre alışveriş",
+              "description": "Bir pişirme planla, Musclog malzemeleri toplasın. Maddeleri işaretle ya da listeyi kısa mesaj olarak gönder."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Ne pişireceğine karar veremedin mi?",
+          "description": "Planlama hesap ya da bağlantı gerektirmeden çalışır. Fikir istediğinde üç yol var. Planlamayı menüsünden duraklatabilirsin; Besin eski haline döner.",
+          "items": {
+            "suggest": {
+              "label": "Öğün öner",
+              "description": "Boş bir zaman seç; pişmiş porsiyonların ve kayıtlı tariflerin telefonunda sıralansın. Yapay zekadan yeni bir fikir de isteyebilir, kaydetmeden önce inceleyebilirsin."
+            },
+            "budgets": {
+              "label": "Öğün hedefleri",
+              "description": "Her öğüne günlük hedeflerinden bir pay ver. Hedeflerin ve günlüğün olduğu gibi kalır."
+            },
+            "assistant": {
+              "label": "ChatGPT veya Claude ile oluştur",
+              "description": "Planı asistanından getir ve kaydedilmeden önce her malzemeyi kontrol et."
+            }
+          }
+        }
       }
     }
   }

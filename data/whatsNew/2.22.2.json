@@ -1,0 +1,88 @@
+{
+  "version": "2.22.2",
+  "pages": [
+    {
+      "id": "mealPlanning",
+      "blocks": [
+        {
+          "id": "mealPlanning",
+          "type": "info",
+          "icon": "calendar",
+          "pose": "salad",
+          "titleKey": "whatsNew.releases.v2_22_2.mealPlanning.title",
+          "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.description"
+        },
+        {
+          "id": "openFood",
+          "type": "action",
+          "action": "openFood",
+          "icon": "utensils",
+          "labelKey": "whatsNew.releases.v2_22_2.mealPlanning.action.label",
+          "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.action.description",
+          "primary": true
+        },
+        {
+          "id": "mealPlanningItems",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "plan",
+              "icon": "calendar",
+              "labelKey": "whatsNew.releases.v2_22_2.mealPlanning.items.plan.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.items.plan.description"
+            },
+            {
+              "id": "batches",
+              "icon": "utensils",
+              "labelKey": "whatsNew.releases.v2_22_2.mealPlanning.items.batches.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.items.batches.description"
+            },
+            {
+              "id": "shopping",
+              "icon": "list",
+              "labelKey": "whatsNew.releases.v2_22_2.mealPlanning.items.shopping.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.items.shopping.description"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mealIdeas",
+      "blocks": [
+        {
+          "id": "mealIdeas",
+          "type": "info",
+          "icon": "shuffle",
+          "pose": "thinking",
+          "titleKey": "whatsNew.releases.v2_22_2.mealIdeas.title",
+          "descriptionKey": "whatsNew.releases.v2_22_2.mealIdeas.description"
+        },
+        {
+          "id": "mealIdeasItems",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "suggest",
+              "icon": "shuffle",
+              "labelKey": "whatsNew.releases.v2_22_2.mealIdeas.items.suggest.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealIdeas.items.suggest.description"
+            },
+            {
+              "id": "budgets",
+              "icon": "target",
+              "labelKey": "whatsNew.releases.v2_22_2.mealIdeas.items.budgets.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealIdeas.items.budgets.description"
+            },
+            {
+              "id": "assistant",
+              "icon": "bot",
+              "labelKey": "whatsNew.releases.v2_22_2.mealIdeas.items.assistant.label",
+              "descriptionKey": "whatsNew.releases.v2_22_2.mealIdeas.items.assistant.description"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

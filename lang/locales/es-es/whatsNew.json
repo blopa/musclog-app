@@ -533,6 +533,48 @@
             "description": "Textura geométrica sutil detrás de pantallas y modales."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Planifica tus comidas con antelación",
+          "description": "Cocina un lote, reserva raciones para los días siguientes y haz la compra, todo desde Comida. Planificar una comida nunca la añade al diario: registras cada ración cuando la comes.",
+          "action": {
+            "label": "Abrir Comida",
+            "description": "Busca la tarjeta Planificación de comidas entre las acciones rápidas, o en Mis comidas."
+          },
+          "items": {
+            "plan": {
+              "label": "Planifica tus días",
+              "description": "Pon un lote cocinado o una receta guardada en un día y una comida. Las comidas planificadas aparecen en Comida con un botón Registrar ración."
+            },
+            "batches": {
+              "label": "Anota lo que cocinaste",
+              "description": "Registra un lote con sus raciones y su peso, y luego registra una ración cada vez. Lo que queda se mantiene en el lote."
+            },
+            "shopping": {
+              "label": "Compra según tus planes de cocina",
+              "description": "Programa un plan de cocina y Musclog suma los ingredientes. Marca los artículos o envía la lista por mensaje de texto."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "¿No sabes qué cocinar?",
+          "description": "La planificación funciona sin cuenta ni conexión. Cuando quieras ideas, hay tres formas de conseguirlas. Puedes pausar la planificación desde su menú y Comida vuelve a ser como era.",
+          "items": {
+            "suggest": {
+              "label": "Sugerir una comida",
+              "description": "Elige un hueco libre y tus raciones cocinadas y recetas guardadas se ordenan en tu teléfono. También puedes pedirle a tu IA una idea nueva y revisarla antes."
+            },
+            "budgets": {
+              "label": "Objetivos por comida",
+              "description": "Asigna a cada comida una parte de tus objetivos diarios. Tus metas y tu diario siguen igual."
+            },
+            "assistant": {
+              "label": "Crear con ChatGPT o Claude",
+              "description": "Trae un plan de tu asistente y revisa cada ingrediente antes de guardarlo."
+            }
+          }
+        }
       }
     }
   }

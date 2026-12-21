@@ -275,3 +275,42 @@ describe('the theme style page of 2.20.19', () => {
     expect(choices.map((block) => block.setting)).toEqual(['themePlated', 'themeBackground']);
   });
 });
+
+describe('the meal planning tour of 2.22.2', () => {
+  const release = whatsNewReleases.find((candidate) => candidate.version === '2.22.2');
+  const blocksOf = (id: string) => release?.pages.find((page) => page.id === id)?.blocks ?? [];
+
+  it('is two ungated pages: the feature, then ways to get ideas', () => {
+    expect(release?.pages.map((page) => page.id)).toEqual(['mealPlanning', 'mealIdeas']);
+    expect(release?.pages.every((page) => page.requires === undefined)).toBe(true);
+    expect(release?.intro).toBeUndefined();
+  });
+
+  it('puts one filled button above a list of three things, like the other feature pages', () => {
+    const blocks = blocksOf('mealPlanning');
+
+    expect(blocks.map((block) => block.type)).toEqual(['info', 'action', 'featureList']);
+    expect(blocks[1]).toMatchObject({ type: 'action', action: 'openFood', primary: true });
+    const list = blocks[2] as Extract<(typeof blocks)[number], { type: 'featureList' }>;
+    expect(list.items).toHaveLength(3);
+  });
+
+  it('opens the Food screen by route, so the nutrition lock still covers the planner', () => {
+    expect(WHATS_NEW_ACTION_CATALOG.openFood).toEqual({
+      kind: 'route',
+      route: '/app/nutrition/food',
+    });
+  });
+
+  it('lists suggestions, budgets and the assistant hand-off on the second page', () => {
+    const blocks = blocksOf('mealIdeas');
+    const list = blocks.find((block) => block.type === 'featureList');
+
+    expect(blocks.map((block) => block.type)).toEqual(['info', 'featureList']);
+    expect(list?.type === 'featureList' ? list.items.map((item) => item.id) : []).toEqual([
+      'suggest',
+      'budgets',
+      'assistant',
+    ]);
+  });
+});

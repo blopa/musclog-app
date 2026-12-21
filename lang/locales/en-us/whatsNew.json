@@ -533,6 +533,48 @@
             "description": "Subtle geometric texture behind screens and modals."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Plan your meals ahead",
+          "description": "Cook a batch, set portions aside for the days ahead and shop for it, all in Food. Planning a meal never adds it to your diary: you log each portion when you eat it.",
+          "action": {
+            "label": "Open Food",
+            "description": "Find the Meal planning card under the quick actions, or in My meals."
+          },
+          "items": {
+            "plan": {
+              "label": "Plan your days",
+              "description": "Put a cooked batch or a saved recipe on a day and meal. Planned meals show up in Food with a Log portion button."
+            },
+            "batches": {
+              "label": "Track what you cooked",
+              "description": "Record a batch with its servings and weight, then log one portion at a time. What is left stays on the batch."
+            },
+            "shopping": {
+              "label": "Shop from your cooks",
+              "description": "Plan a cook and Musclog adds up the ingredients. Tick items off, or send the list as a text message."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Not sure what to cook?",
+          "description": "Planning works without an account or a connection. When you want ideas, there are three ways to get them. You can pause planning from its menu and Food goes back to how it was.",
+          "items": {
+            "suggest": {
+              "label": "Suggest a meal",
+              "description": "Pick an open slot and your cooked portions and saved recipes are ranked on your phone. You can also ask your AI for a new idea and review it first."
+            },
+            "budgets": {
+              "label": "Meal budgets",
+              "description": "Give each meal a share of your daily targets. Your goals and your diary stay as they are."
+            },
+            "assistant": {
+              "label": "Build with ChatGPT or Claude",
+              "description": "Bring a plan back from your assistant and check every ingredient before it is saved."
+            }
+          }
+        }
       }
     }
   }

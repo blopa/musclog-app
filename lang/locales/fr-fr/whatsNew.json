@@ -533,6 +533,48 @@
             "description": "Texture géométrique subtile derrière les écrans et fenêtres."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Planifiez vos repas à l’avance",
+          "description": "Préparez un lot, mettez de côté des portions pour les jours à venir et faites les courses qui vont avec, le tout dans Repas. Planifier un repas ne l’ajoute jamais à votre journal : vous enregistrez chaque portion au moment où vous la mangez.",
+          "action": {
+            "label": "Ouvrir Repas",
+            "description": "Trouvez la carte Planification des repas dans les actions rapides, ou dans Mes repas."
+          },
+          "items": {
+            "plan": {
+              "label": "Planifiez vos journées",
+              "description": "Placez un lot cuisiné ou une recette enregistrée sur un jour et un repas. Les repas prévus apparaissent dans Repas avec un bouton Enregistrer la portion."
+            },
+            "batches": {
+              "label": "Suivez ce que vous avez cuisiné",
+              "description": "Enregistrez un lot avec ses portions et son poids, puis enregistrez une portion à la fois. Ce qui reste reste sur le lot."
+            },
+            "shopping": {
+              "label": "Faites vos courses selon vos préparations",
+              "description": "Prévoyez une préparation et Musclog additionne les ingrédients. Cochez les articles, ou envoyez la liste par SMS."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Vous ne savez pas quoi cuisiner ?",
+          "description": "La planification fonctionne sans compte ni connexion. Quand vous voulez des idées, il y a trois façons d’en obtenir. Vous pouvez suspendre la planification depuis son menu, et Repas redevient comme avant.",
+          "items": {
+            "suggest": {
+              "label": "Suggérer un repas",
+              "description": "Choisissez un créneau libre : vos portions cuisinées et vos recettes enregistrées sont classées sur votre téléphone. Vous pouvez aussi demander une nouvelle idée à votre IA et la vérifier avant."
+            },
+            "budgets": {
+              "label": "Objectifs par repas",
+              "description": "Attribuez à chaque repas une part de vos objectifs quotidiens. Vos objectifs et votre journal restent inchangés."
+            },
+            "assistant": {
+              "label": "Créer avec ChatGPT ou Claude",
+              "description": "Récupérez un plan depuis votre assistant et vérifiez chaque ingrédient avant qu’il ne soit enregistré."
+            }
+          }
+        }
       }
     }
   }

@@ -533,6 +533,48 @@
             "description": "Dezente geometrische Textur hinter Bildschirmen und Dialogen."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Plane deine Mahlzeiten voraus",
+          "description": "Koche einen Kochvorrat, lege Portionen für die kommenden Tage beiseite und kaufe dafür ein, alles unter Essen. Eine geplante Mahlzeit landet nie im Tagebuch: Du erfasst jede Portion, wenn du sie isst.",
+          "action": {
+            "label": "Essen öffnen",
+            "description": "Die Karte Mahlzeitenplanung findest du unter den Schnellaktionen oder in Meine Mahlzeiten."
+          },
+          "items": {
+            "plan": {
+              "label": "Plane deine Tage",
+              "description": "Lege einen gekochten Kochvorrat oder ein gespeichertes Rezept auf einen Tag und eine Mahlzeit. Geplante Mahlzeiten erscheinen unter Essen mit einem Button Portion erfassen."
+            },
+            "batches": {
+              "label": "Verfolge, was du gekocht hast",
+              "description": "Erfasse einen Kochvorrat mit Portionen und Gewicht und erfasse dann jeweils eine Portion. Was übrig ist, bleibt beim Kochvorrat."
+            },
+            "shopping": {
+              "label": "Mit deinen Kochplänen einkaufen",
+              "description": "Lege einen Kochplan an, und Musclog addiert die Zutaten. Hake Artikel ab oder schick die Liste als Textnachricht."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Keine Idee, was du kochen sollst?",
+          "description": "Die Planung funktioniert ohne Konto und ohne Verbindung. Wenn du Ideen willst, gibt es drei Wege. Du kannst die Planung über ihr Menü pausieren, dann sieht Essen wieder so aus wie vorher.",
+          "items": {
+            "suggest": {
+              "label": "Mahlzeit vorschlagen",
+              "description": "Wähle einen freien Platz, dann werden deine gekochten Portionen und gespeicherten Rezepte auf deinem Handy sortiert. Du kannst auch deine KI nach einer neuen Idee fragen und sie vorher prüfen."
+            },
+            "budgets": {
+              "label": "Ziele pro Mahlzeit",
+              "description": "Gib jeder Mahlzeit einen Anteil deiner Tagesziele. Deine Ziele und dein Tagebuch bleiben, wie sie sind."
+            },
+            "assistant": {
+              "label": "Mit ChatGPT oder Claude erstellen",
+              "description": "Hol einen Plan von deinem Assistenten zurück und prüfe jede Zutat, bevor sie gespeichert wird."
+            }
+          }
+        }
       }
     }
   }
