@@ -27,6 +27,7 @@ import {
 } from '@/database/services/dailySteps';
 import { hasWeighInTwin } from '@/database/services/weighInTwins';
 import { handleError } from '@/utils/handleError';
+import { ianaZoneToTimezoneAt } from '@/utils/timezone';
 
 import { RETRY_CONFIG } from './healthConnectErrors';
 import {
@@ -373,12 +374,16 @@ async function syncOneMetricType(
   for (const sample of samples) {
     try {
       const { value, unit } = def.toApp(sample.quantity);
+      const at = sample.startDate;
+      const healthTimeZone = sample.metadata?.HKTimeZone;
+      const recordedOffset =
+        typeof healthTimeZone === 'string' ? ianaZoneToTimezoneAt(healthTimeZone, at) : undefined;
       const transformed = {
         type: def.metricType,
         value,
         unit,
-        date: sample.startDate.getTime(),
-        timezone: TimestampConverter.getTimezone(),
+        date: at.getTime(),
+        timezone: recordedOffset ?? TimestampConverter.getTimezone(at.getTime()),
       };
       if (!skipValidation) {
         DataValidator.validateMetricValue(transformed.type, transformed.value);

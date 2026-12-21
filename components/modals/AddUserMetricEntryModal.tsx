@@ -21,7 +21,7 @@ import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
-import { getCurrentTimezone } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 import { buildMetricEntryRows, markTouched, type MetricEntryField } from '@/utils/userMetricEntry';
@@ -222,6 +222,7 @@ export default function AddUserMetricEntryModal({
 
     setIsSaving(true);
     try {
+      const date = localDayStartMs(selectedDate);
       const rows = buildMetricEntryRows({
         touched,
         draft: {
@@ -231,8 +232,8 @@ export default function AddUserMetricEntryModal({
           mood,
         },
         units,
-        date: localDayStartMs(selectedDate),
-        timezone: getCurrentTimezone(),
+        date,
+        timezone: getTimezoneAt(date),
         note,
       });
 

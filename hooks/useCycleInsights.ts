@@ -3,7 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
-import { localDayStartFromUtcMs, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import {
+  localDayClosedRangeForLastCalendarDays,
+  localDayStartFromUtcMs,
+} from '@/utils/calendarDate';
 import { computeInsights, type Insight, type WorkoutPoint } from '@/utils/cycle/cycleInsights';
 
 const LOOKBACK_DAYS = 400;
@@ -24,10 +27,7 @@ export function useCycleInsights(): { insights: Insight[]; sessions: InsightSess
     }
 
     let cancelled = false;
-    const range = {
-      startDate: today - LOOKBACK_DAYS * MS_PER_SOLAR_DAY,
-      endDate: today + MS_PER_SOLAR_DAY - 1,
-    };
+    const range = localDayClosedRangeForLastCalendarDays(new Date(today), LOOKBACK_DAYS + 1);
     const load = async () => {
       const [logs, lighter] = await Promise.all([
         WorkoutService.getWorkoutHistory(range),

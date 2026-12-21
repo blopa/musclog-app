@@ -1,3 +1,4 @@
+import * as calendarDate from '@/utils/calendarDate';
 import { pickRotationSuggestion, ROTATION_LOOKBACK_DAYS } from '@/utils/workoutRotationSuggestion';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -36,6 +37,31 @@ describe('pickRotationSuggestion', () => {
       { templateId: 'push', completedAt: today - 1 * DAY },
     ];
     expect(pickRotationSuggestion(logs, live, today)?.templateId).toBe('push');
+  });
+
+  it.each([
+    ['spring', 1],
+    ['fall', -1],
+  ] as const)('uses the %s calendar cutoff rather than 42 fixed 24-hour days', (_season, shift) => {
+    const cutoff = today - ROTATION_LOOKBACK_DAYS * DAY + shift * 3_600_000;
+    const calendar = jest
+      .spyOn(calendarDate, 'localDayKeyPlusCalendarDays')
+      .mockReturnValue(cutoff);
+    try {
+      expect(
+        pickRotationSuggestion(
+          [
+            { templateId: 'old', completedAt: cutoff - 1 },
+            { templateId: 'push', completedAt: cutoff },
+          ],
+          live,
+          today
+        )
+      ).toEqual({ templateId: 'push', lastCompletedAt: cutoff });
+      expect(calendar).toHaveBeenCalledWith(today, -ROTATION_LOOKBACK_DAYS);
+    } finally {
+      calendar.mockRestore();
+    }
   });
 
   it('suggests nothing once a workout was finished today', () => {

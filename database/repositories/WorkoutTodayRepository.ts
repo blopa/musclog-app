@@ -7,7 +7,7 @@ import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
-import { pickRotationSuggestion, ROTATION_LOOKBACK_DAYS } from '@/utils/workoutRotationSuggestion';
+import { pickRotationSuggestion, rotationLookbackStart } from '@/utils/workoutRotationSuggestion';
 import { resolveWorkoutSchedules } from '@/utils/workoutScheduleOwnership';
 
 export type TodayWorkout = {
@@ -132,7 +132,7 @@ export class WorkoutTodayRepository {
     const recent = await database
       .get<WorkoutLog>('workout_logs')
       .query(
-        Q.where('completed_at', Q.gte(todayStart - ROTATION_LOOKBACK_DAYS * 24 * 60 * 60 * 1000)),
+        Q.where('completed_at', Q.gte(rotationLookbackStart(todayStart))),
         Q.where('deleted_at', Q.eq(null))
       )
       .fetch();

@@ -5,7 +5,7 @@ import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
 import { type CardioActivity, estimateCardioKcal, isCardioActivity } from '@/utils/cardioEnergy';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
-import { getCurrentTimezone } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
 
 import { SettingsService } from './SettingsService';
 import { UserMetricService } from './UserMetricService';
@@ -71,7 +71,7 @@ export class CardioLogService {
         record.distanceM = distanceM;
         record.startedAt = startedAt;
         record.completedAt = endedAt;
-        record.timezone = getCurrentTimezone();
+        record.timezone = getTimezoneAt(startedAt);
         record.totalVolume = 0;
         record.caloriesBurned = caloriesBurned > 0 ? caloriesBurned : undefined;
         record.exhaustionLevel = undefined;

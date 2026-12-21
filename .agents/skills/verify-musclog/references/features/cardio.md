@@ -79,6 +79,8 @@ A walk or a run that has no sets: a distance, a duration and an end time. It is 
 
 ## Verification
 
+- Backdated sessions keep the device’s UTC offset at the session start, rather than at save time.
+
 - A saved log adds one `workout_logs` row with `type` `cardio`, `activity` `walk` or `run`, `distance_m` set, and `total_volume` 0.
 - It adds one `workout_log_exercises` row pointing at the walk or run catalogue exercise, with no sets.
 - `calories_burned` is set only when the estimate or watch figure is above 0.

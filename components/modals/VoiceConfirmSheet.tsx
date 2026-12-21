@@ -9,7 +9,7 @@ import { Button } from '@/components/theme/Button';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
-import { getCurrentTimezone } from '@/utils/timezone';
+import { getTimezoneAt } from '@/utils/timezone';
 import type { VoiceConfirmAction } from '@/utils/voiceCommand/types';
 
 export type VoiceMetricWhen = { date: number; timezone: string };
@@ -48,7 +48,8 @@ export function VoiceConfirmSheet({
     savingRef.current = true;
     setIsSaving(true);
     try {
-      await write({ date: localDayStartMs(day), timezone: getCurrentTimezone() });
+      const date = localDayStartMs(day);
+      await write({ date, timezone: getTimezoneAt(date) });
       showSnackbar('success', savedMessage);
       onClose(true);
     } catch (error) {

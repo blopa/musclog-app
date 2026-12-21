@@ -150,6 +150,22 @@ describe('CardioLogService', () => {
       });
     });
 
+    it('stamps the session start offset rather than the offset when it is backfilled', async () => {
+      const created = captureCreates();
+      const start = base.endedAt - base.durationS * 1000;
+      const offset = jest.spyOn(Date.prototype, 'getTimezoneOffset').mockImplementation(function (
+        this: Date
+      ) {
+        return this.getTime() === start ? -120 : -60;
+      });
+      try {
+        await CardioLogService.logCardioSession(base);
+        expect(created.workout_logs[0]).toMatchObject({ startedAt: start, timezone: '+02:00' });
+      } finally {
+        offset.mockRestore();
+      }
+    });
+
     it('estimates calories from body mass, and lets a watch figure win', async () => {
       let created = captureCreates();
       await CardioLogService.logCardioSession(base);
