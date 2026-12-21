@@ -75,6 +75,45 @@ describe('meal plan ingredient resolution', () => {
     expect(payload.recipes[0].ingredients[0]).toEqual(off);
   });
 
+  test('reports every finished lookup, failures included, out of the unique foods to check', async () => {
+    const onProgress = jest.fn();
+    const lookup = jest.fn(async (_: string, id: string) => {
+      if (id === usda.externalId) {
+        throw new Error('offline');
+      }
+      return { nutritionPer100g: provider };
+    });
+    await resolveMealPlanIngredients(plan(off, usda, ai, { ...off, grams: 20 }), {
+      lookup,
+      onProgress,
+    });
+    expect(onProgress.mock.calls.map(([progress]) => progress)).toEqual([
+      { checked: 0, total: 2 },
+      { checked: 1, total: 2 },
+      { checked: 2, total: 2 },
+    ]);
+  });
+
+  test('reports nothing to check when no ingredient has an external id', async () => {
+    const onProgress = jest.fn();
+    await resolveMealPlanIngredients(plan(ai), { lookup: jest.fn(), onProgress });
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenCalledWith({ checked: 0, total: 0 });
+  });
+
+  test('stops reporting once the review is cancelled', async () => {
+    const controller = new AbortController();
+    const onProgress = jest.fn();
+    const lookup = jest.fn(async () => {
+      controller.abort();
+      return { nutritionPer100g: provider };
+    });
+    await expect(
+      resolveMealPlanIngredients(plan(off), { lookup, onProgress, signal: controller.signal })
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(onProgress).toHaveBeenCalledTimes(1);
+  });
+
   test('does not make requests to providers disabled by user settings', async () => {
     const lookup = jest.fn();
     const resolved = await resolveMealPlanIngredients(plan(off, usda), {

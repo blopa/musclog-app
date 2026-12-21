@@ -3,6 +3,33 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The scroll cue drew over the footer button again, fade included (2026-12-21)
+
+**Symptom:** on Android, in Retro with the plated skin, food search → pick a result opened Food details
+with the "more below" chevron and its fade drawn over the top of "Add to Lunch · Today". The
+screenshot showed the footer itself laid out correctly (its plated top rule, then the button one
+padding below), while the cue sat about 40dp lower than layout puts it. The same flow on the web
+build put the cue exactly above the rule.
+
+**Cause (most likely, not proven on a device):** the cue and the fill behind the footer had faded
+with Reanimated `entering`/`exiting` layout animations since `f00fb73a1` (2026-12-13), and every
+overlap report came after that commit. A layout animation has Reanimated place the native view
+itself; inside an Android `Modal` that slides in (every `FullScreenModal` does), that placement can be
+taken from a frame that has since moved, so the cue lands away from its layout box. The fixes of
+2026-12-17 and 2026-12-19 moved and bounded that box, which the animation then ignored. The same
+animation had already caused the blank screen on close (2026-12-14 below).
+
+**Fix:** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
+opacity only, through a shared value and `useAnimatedStyle`, and is used by the cue and by
+`FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
+at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
+`useScrollFade.tsx`, `BottomButtonWrapper.tsx` or any file rendering `{FadeIndicator}` or a
+`topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits
+above the button in the same flow and fades from 0 to 1 over about 200 ms.
+
+**Not proven:** no Android device or emulator was available, so the fix still needs the same flow
+(Retro, plated, search → pick) run on a phone.
+
 ## The scroll cue overlapped the food update button (2026-12-19)
 
 **Symptom:** after opening a logged food and tapping Edit, the scroll-down cue appeared over
@@ -230,12 +257,13 @@ left an empty window holding only the "more below" chevron, until the window fin
 `f00fb73a1` (in the 2.20.8 tag) the cue has a Reanimated `exiting` animation. When a removed subtree
 holds one, Reanimated deletes everything else at once and keeps the exiting view **and every
 ancestor, the modal's native window included**, until the animation ends. Any `exiting` animation on
-screen inside a closing modal does this, not just the cue.
+screen inside a closing modal does this, not just the cue. (Since 2026-12-21 the cue itself has no
+layout animation; the wrapper stays for the others, such as `NavOverlayFrame` and `LoggyCameo`.)
 
 The themed `Modal` (`Modal.tsx`, `Modal.ios.tsx`) wraps its content in `SkipExitingOnClose`:
 `LayoutAnimationConfig skipExiting` around a `View` with `collapsable={false}` (a flattened view has
 no native tag for Reanimated to check). It skips exit animations only when that whole content
-unmounts, so the cue still fades as you scroll. Jest has no native views, so
+unmounts. Jest has no native views, so
 `components/__tests__/modalExitAnimations.test.ts` only pins the wrapper. Reproduced and verified on
 an Android 36 emulator with `adb shell screenrecord` (about 0.2 s blank before the fix); not run on
 iOS.

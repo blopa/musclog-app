@@ -650,6 +650,11 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   - **Waiting for AI to build something** (`thinking`): the wait on My Meals while AI builds a meal,
     above the list of steps the estimate has really done. The review that follows has no Loggy, and
     with him turned off the steps (and their spinner) carry the screen alone.
+    The same pose waits on "Build a meal plan with ChatGPT or Claude" while the imported plan is
+    checked against food databases (`ExternalMealPlanChecking`): the plan's own name, a stat strip
+    of its recipes, planned meals and ingredients, and a progress bar of foods really looked up
+    (`MealPlanCheckProgress`, finished lookups out of the unique foods to check; no bar when there
+    is nothing to look up). Its review has no Loggy either.
   - **The supporter thank-you** (`celebrating`): on the Support Musclog sheet, only once a purchase
     or restore goes through, in place of the heart mark. The sheet otherwise shows the mark, and
     the supporter badge (heart on a white disc plus the word "Supporter", the same colours in every

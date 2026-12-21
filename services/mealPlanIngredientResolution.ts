@@ -32,6 +32,7 @@ type ProviderNutrition = {
   nutritionPer100g: MealPlanNutritionPer100g;
   name?: string;
 };
+export type MealPlanCheckProgress = { checked: number; total: number };
 type ProviderLookup = (
   source: ProviderSource,
   externalId: string,
@@ -227,6 +228,7 @@ export async function resolveMealPlanIngredients(
     signal?: AbortSignal;
     lookup?: ProviderLookup;
     foodSearchSource?: FoodSearchSource;
+    onProgress?: (progress: MealPlanCheckProgress) => void;
   } = {}
 ): Promise<ResolvedMealPlan> {
   if (options.signal?.aborted) {
@@ -259,6 +261,8 @@ export async function resolveMealPlanIngredients(
   const pending = [...provided].slice(0, MEAL_PLAN_MAX_INGREDIENTS);
   const verified = new Map<string, ProviderNutrition>();
   let next = 0;
+  let checked = 0;
+  options.onProgress?.({ checked, total: pending.length });
   try {
     await Promise.all(
       Array.from({ length: Math.min(CONCURRENCY, pending.length) }, async () => {
@@ -272,6 +276,11 @@ export async function resolveMealPlanIngredients(
           );
           if (result && readProviderNutrition(result.nutritionPer100g)) {
             verified.set(key, result);
+          }
+
+          if (!controller.signal.aborted) {
+            checked += 1;
+            options.onProgress?.({ checked, total: pending.length });
           }
         }
       })

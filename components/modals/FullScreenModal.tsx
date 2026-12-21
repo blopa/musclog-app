@@ -4,7 +4,6 @@ import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
@@ -21,7 +20,7 @@ import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { SCROLL_CUE_FADE_MS, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
+import { ScrollCueFadeIn, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
@@ -206,9 +205,7 @@ export function FullScreenModal({
             )}
 
             {showsScrollCue && FadeIndicator && footer ? (
-              <Animated.View
-                entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
-                exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
+              <ScrollCueFadeIn
                 pointerEvents="none"
                 style={{
                   position: 'absolute',

@@ -1,11 +1,12 @@
 import { CalendarCheck } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
+import { ExternalMealPlanChecking } from '@/components/nutrition/mealPrep/ExternalMealPlanChecking';
 import { ExternalMealPlanReview } from '@/components/nutrition/mealPrep/ExternalMealPlanReview';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
@@ -19,9 +20,11 @@ import {
 } from '@/hooks/useExternalAssistantImport';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { useTheme } from '@/hooks/useTheme';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { resolveMealPlanIngredients } from '@/services/mealPlanIngredientResolution';
+import {
+  type MealPlanCheckProgress,
+  resolveMealPlanIngredients,
+} from '@/services/mealPlanIngredientResolution';
 import {
   applyMealPlanReplacement,
   type MealPlanDraft,
@@ -38,6 +41,7 @@ import {
   MealPlanParseError,
   parseMealPlanJson,
 } from '@/utils/mealPlanExchange';
+import { type MealPlanSummary, summarizeMealPlan } from '@/utils/mealPlanSummary';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -60,6 +64,7 @@ const handoffCopy: ExternalHandoffCopy = {
 };
 
 type Review = MealPlanDraft & { startDate: Date };
+type Checking = { summary: MealPlanSummary; progress: MealPlanCheckProgress };
 const REFUSED_PICKS = {
   perServing: 'food.estimateReview.perServing',
   noNutrition: 'food.estimateReview.noNutrition',
@@ -79,12 +84,12 @@ export function ExternalMealPlanModal({
   incoming = null,
 }: ExternalMealPlanModalProps) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
   const { showSnackbar } = useSnackbar();
   const [review, setReview] = useSubModalState<Review | null>(visible, null);
   const [datePickerOpen, setDatePickerOpen] = useSubModalVisibility(visible);
   const [changing, setChanging] = useSubModalState<MealPlanIngredientTarget | null>(visible, null);
-  const [isChecking, setIsChecking] = useSubModalVisibility(visible);
+  const [checking, setChecking] = useSubModalState<Checking | null>(visible, null);
+  const isChecking = checking !== null;
   const [isSaving, setIsSaving] = useState(false);
   const checkRef = useRef<AbortController | null>(null);
   const saveRef = useRef(false);
@@ -101,7 +106,7 @@ export function ExternalMealPlanModal({
     checkRef.current?.abort();
     checkRef.current = null;
     setReview(null);
-    setIsChecking(false);
+    setChecking(null);
     if (!text.trim()) {
       return t(EMPTY_IMPORT_ERROR_KEY);
     }
@@ -123,9 +128,16 @@ export function ExternalMealPlanModal({
 
     const request = new AbortController();
     checkRef.current = request;
-    setIsChecking(true);
+    setChecking({ summary: summarizeMealPlan(parsed), progress: { checked: 0, total: 0 } });
     try {
-      const plan = await resolveMealPlanIngredients(parsed, { signal: request.signal });
+      const plan = await resolveMealPlanIngredients(parsed, {
+        signal: request.signal,
+        onProgress: (progress) => {
+          if (checkRef.current === request) {
+            setChecking((latest) => (latest ? { ...latest, progress } : latest));
+          }
+        },
+      });
       if (!request.signal.aborted) {
         setReview({ plan, localFoods: new Map(), startDate: localCalendarDayDate(new Date()) });
       }
@@ -137,7 +149,7 @@ export function ExternalMealPlanModal({
       if (checkRef.current === request) {
         checkRef.current = null;
         if (!request.signal.aborted) {
-          setIsChecking(false);
+          setChecking(null);
         }
       }
     }
@@ -161,7 +173,7 @@ export function ExternalMealPlanModal({
 
     checkRef.current?.abort();
     handoff.reset();
-    setIsChecking(false);
+    setChecking(null);
     setChanging(null);
     setReview(null);
     onClose();
@@ -237,15 +249,6 @@ export function ExternalMealPlanModal({
     );
   };
 
-  const status = (
-    <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
-      <ActivityIndicator color={theme.colors.accent.primary} />
-      <Text className="shrink text-sm text-text-secondary">
-        {t('food.externalMealPlan.checking')}
-      </Text>
-    </View>
-  );
-
   return (
     <FullScreenModal
       visible={visible}
@@ -254,7 +257,9 @@ export function ExternalMealPlanModal({
       closable={!isSaving}
       footer={footer}
     >
-      {isChecking ? <View className="p-4">{status}</View> : null}
+      {checking ? (
+        <ExternalMealPlanChecking summary={checking.summary} progress={checking.progress} />
+      ) : null}
       {!review && !isChecking ? (
         <ExternalAssistantHandoff copy={handoffCopy} handoff={handoff} />
       ) : null}

@@ -1,10 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronDown } from 'lucide-react-native';
-import { type RefObject, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScrollViewInstance } from 'react-native';
+import type { ScrollViewInstance, ViewStyle } from 'react-native';
 import { TouchableOpacity, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -17,6 +17,29 @@ import { useTheme } from './useTheme';
 export type ScrollCueVariant = 'full' | 'subtle';
 
 export const SCROLL_CUE_FADE_MS = 200;
+
+export function ScrollCueFadeIn({
+  children,
+  pointerEvents = 'box-none',
+  style,
+}: {
+  children?: ReactNode;
+  pointerEvents?: 'box-none' | 'none';
+  style?: ViewStyle;
+}) {
+  const opacity = useSharedValue(0);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+
+  useEffect(() => {
+    opacity.set(withTiming(1, { duration: SCROLL_CUE_FADE_MS }));
+  }, [opacity]);
+
+  return (
+    <Animated.View pointerEvents={pointerEvents} style={[style, fadeStyle]}>
+      {children}
+    </Animated.View>
+  );
+}
 
 const CUE_LOOK: Record<
   ScrollCueVariant,
@@ -90,12 +113,7 @@ export function useScrollFade(
         pointerEvents="box-none"
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: look.fade }}
       >
-        <Animated.View
-          entering={FadeIn.duration(SCROLL_CUE_FADE_MS)}
-          exiting={FadeOut.duration(SCROLL_CUE_FADE_MS)}
-          pointerEvents="box-none"
-          style={{ flex: 1 }}
-        >
+        <ScrollCueFadeIn style={{ flex: 1 }}>
           <LinearGradient
             colors={[addOpacityToHex(surface, 0), surface]}
             style={{
@@ -153,7 +171,7 @@ export function useScrollFade(
               <ChevronDown size={look.icon} color={theme.colors.text.primary} strokeWidth={2} />
             )}
           </TouchableOpacity>
-        </Animated.View>
+        </ScrollCueFadeIn>
       </View>
     ) : null;
 

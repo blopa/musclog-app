@@ -31,6 +31,7 @@ sources:
   - utils/shoppingListShare.ts
   - utils/mealPlanContract.ts
   - utils/mealPlanExchange.ts
+  - utils/mealPlanSummary.ts
   - utils/mealPlanPublicResources.ts
   - public/schemas/meal-plan/
 tests:
@@ -42,6 +43,7 @@ tests:
   - services/__tests__/mealPlanReplacement.test.ts
   - services/__tests__/saveExternalMealPlan.integration.test.ts
   - utils/__tests__/mealPlanExchange.test.ts
+  - utils/__tests__/mealPlanSummary.test.ts
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/MealPrepModal.dom.test.tsx
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
@@ -104,6 +106,7 @@ The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable
 
 ## Verification
 
+- While an imported plan is checked against its food databases (up to 12 s), the screen shows a thinking Loggy (with Show Loggy off, nothing in his place), the plan's own name, **Checking ingredients against their food databases…** with a spinner, a strip of the plan's recipes, meals and ingredients counts, and, when any ingredient carries a database id, a progress bar with "Foods checked  N of M" (finished lookups out of the unique foods, failures included; no bar when every ingredient is an AI estimate). Replacing the link or closing the screen cancels the check and a late answer never changes the screen.
 - In the external plan preview, review meal slots grouped by date (each date's icon and day sit in a narrow left column beside its meals, stacked above them only on a cramped screen; `testID="external-plan-day-<day>"` is the row), per-serving nutrition, and ingredient quantities with their individual source labels. The schedule is read-only (one plated list in Plated, a plain card in flat themes) and each recipe is a plated band card in Plated. Every ingredient row has a **Change** button (`testID="external-plan-change-<recipeId>-<index>"`) that opens the food search in pick mode, prefilled with the ingredient name; the picked food replaces that ingredient and keeps its amount, a food counted per serving, without nutrition, or from an unsupported source is refused with a message, and nothing is written until **Save meal plan**.
 
 Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 servings remain. Copy, move and undo the diary group and confirm neither a copy nor a failed restore consumes stock. Check that a cook plan, reservation or reviewed import never creates a nutrition log by itself, and that rejected imports leave local data unchanged. Exercise snapshots and the ledger after restart and after backup/restore. Manual prep remains usable offline; external review should distinguish fetched provider values from fallbacks and estimates.
@@ -115,7 +118,7 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 - Planner & UI: `components/modals/MealPrepModal.tsx`, `components/modals/PlannedMealsModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedMealsCard.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
 - Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
-- Provider lookup: `services/mealPlanIngredientResolution.ts`.
+- Provider lookup: `services/mealPlanIngredientResolution.ts` (`onProgress` reports finished lookups); the wait screen is `components/nutrition/mealPrep/ExternalMealPlanChecking.tsx` over `utils/mealPlanSummary.ts`.
 - Offline ranking and draft: `services/mealPrepSuggestions.ts` and `services/mealPrepDraft.ts`.
 
 ## Gotchas

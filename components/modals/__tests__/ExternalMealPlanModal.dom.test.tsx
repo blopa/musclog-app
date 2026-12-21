@@ -106,6 +106,12 @@ jest.mock('@/services/saveExternalMealPlan', () => ({
 }));
 jest.mock('@/services/mealPrep', () => ({ prepareMealPrepImport: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
+jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
+jest.mock('@/components/theme/ProgressBar', () => ({
+  ProgressBar: ({ percent }: { percent: number }) => (
+    <div data-testid="check-progress" data-percent={percent} />
+  ),
+}));
 jest.mock('@/components/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -333,6 +339,7 @@ it('resolves an inbound fragment through the same review without saving', async 
   await screen.findByText('Weekday meals');
   expect(resolveMealPlanIngredients).toHaveBeenCalledWith(payload, {
     signal: expect.any(AbortSignal),
+    onProgress: expect.any(Function),
   });
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
 });
@@ -449,6 +456,74 @@ it('aborts closed lookups and ignores late responses', async () => {
   await act(async () => finish(resolved));
   expect(screen.queryByText('Weekday meals')).toBeNull();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('shows what the plan holds and how many foods are checked while it looks them up', async () => {
+  let report: (progress: { checked: number; total: number }) => void = () => {};
+  let finish: (plan: ResolvedMealPlan) => void = () => {};
+  jest.mocked(resolveMealPlanIngredients).mockImplementationOnce(
+    (_plan, options) =>
+      new Promise<ResolvedMealPlan>((resolve) => {
+        report = options?.onProgress ?? report;
+        finish = resolve;
+      })
+  );
+  render(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+
+  await screen.findByText('food.externalMealPlan.checking');
+  expect(screen.getByText('Weekday meals')).toBeTruthy();
+  expect(screen.getByText('food.externalMealPlan.statRecipes')).toBeTruthy();
+  expect(screen.getByText('food.externalMealPlan.statMeals')).toBeTruthy();
+  expect(screen.getByText('food.externalMealPlan.statIngredients')).toBeTruthy();
+  expect(screen.queryByTestId('check-progress')).toBeNull();
+
+  act(() => report({ checked: 0, total: 4 }));
+  expect(screen.getByTestId('check-progress').getAttribute('data-percent')).toBe('0');
+  act(() => report({ checked: 3, total: 4 }));
+  expect(screen.getByTestId('check-progress').getAttribute('data-percent')).toBe('75');
+  expect(screen.getByText('food.externalMealPlan.checkingFoods')).toBeTruthy();
+
+  await act(async () => finish(resolved));
+  expect(screen.queryByTestId('check-progress')).toBeNull();
+  expect(screen.queryByText('food.externalMealPlan.checking')).toBeNull();
+});
+
+it('ignores progress reported by a lookup that was replaced', async () => {
+  let reportOld: (progress: { checked: number; total: number }) => void = () => {};
+  jest
+    .mocked(resolveMealPlanIngredients)
+    .mockImplementationOnce(
+      (_plan, options) =>
+        new Promise<ResolvedMealPlan>(() => {
+          reportOld = options?.onProgress ?? reportOld;
+        })
+    )
+    .mockImplementationOnce(() => new Promise<ResolvedMealPlan>(() => {}));
+  const { rerender } = render(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+  await screen.findByText('food.externalMealPlan.checking');
+  rerender(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 2, text: JSON.stringify({ ...payload, name: 'New plan' }) }}
+    />
+  );
+  await screen.findByText('New plan');
+
+  act(() => reportOld({ checked: 2, total: 2 }));
+  expect(screen.queryByTestId('check-progress')).toBeNull();
 });
 
 it('replaces an earlier lookup when a different assistant link arrives', async () => {
