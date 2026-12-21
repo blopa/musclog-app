@@ -10,11 +10,9 @@
       "edit": "Editar plano"
     },
     "joined": {
-      "title": "Suas semanas",
       "training": "Treinos {{done}} de {{target}} nesta semana",
       "food_one": "Comida registrada {{done}} de {{count}} dia nesta semana",
       "food_other": "Comida registrada {{done}} de {{count}} dias nesta semana",
-      "stripTitle": "Desde que você começou",
       "stripWorkouts": "Treinos",
       "stripFood": "Comida",
       "rest": "~~Sem folga~~ Os dias de descanso também contam",

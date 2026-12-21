@@ -269,7 +269,6 @@ export function HomeBody({
     <>
       <View className="mx-4 mb-4 gap-4">
         <AppUpdateBanner />
-        <FreshStartCard freshStart={freshStart} />
         {view.showComeback && !freshStart.view.suppressComeback ? <ComebackCard /> : null}
         <YearInReviewCard />
         {view.showWorkoutToday ? (
@@ -287,6 +286,8 @@ export function HomeBody({
           />
         ) : null}
       </View>
+
+      <FreshStartCard freshStart={freshStart} />
 
       <HomePrompts food={view.showFood} tdee={currentTdee} />
 

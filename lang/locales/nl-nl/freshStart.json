@@ -10,11 +10,9 @@
       "edit": "Plan aanpassen"
     },
     "joined": {
-      "title": "Jouw weken",
       "training": "Trainingen {{done}} van {{target}} deze week",
       "food_one": "Eten gelogd op {{done}} van {{count}} dag deze week",
       "food_other": "Eten gelogd op {{done}} van {{count}} dagen deze week",
-      "stripTitle": "Sinds je begon",
       "stripWorkouts": "Trainingen",
       "stripFood": "Eten",
       "rest": "~~Rust roest~~ Rustdagen horen erbij",

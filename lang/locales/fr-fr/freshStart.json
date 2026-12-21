@@ -10,11 +10,9 @@
       "edit": "Modifier le plan"
     },
     "joined": {
-      "title": "Tes semaines",
       "training": "Séances : {{done}} sur {{target}} cette semaine",
       "food_one": "Alimentation saisie : {{done}} jour sur {{count}} cette semaine",
       "food_other": "Alimentation saisie : {{done}} jours sur {{count}} cette semaine",
-      "stripTitle": "Depuis ton départ",
       "stripWorkouts": "Séances",
       "stripFood": "Alimentation",
       "rest": "~~Pas de jour off~~ Les jours de repos en font partie",

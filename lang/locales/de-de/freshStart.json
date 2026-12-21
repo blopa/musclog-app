@@ -10,11 +10,9 @@
       "edit": "Plan bearbeiten"
     },
     "joined": {
-      "title": "Deine Wochen",
       "training": "Trainings {{done}} von {{target}} diese Woche",
       "food_one": "Essen erfasst an {{done}} von {{count}} Tag diese Woche",
       "food_other": "Essen erfasst an {{done}} von {{count}} Tagen diese Woche",
-      "stripTitle": "Seit deinem Start",
       "stripWorkouts": "Trainings",
       "stripFood": "Essen",
       "rest": "~~Wer rastet, der rostet~~ Ruhetage gehören dazu",

@@ -34,6 +34,7 @@ tests:
   - components/freshStart/__tests__/FreshStartCard.dom.test.tsx
   - components/freshStart/__tests__/FreshStartSheet.dom.test.tsx
   - components/freshStart/__tests__/freshStartCopy.test.ts
+  - components/charts/__tests__/ActivityHeatmapStrip.dom.test.tsx
 testIds:
   [
     fresh-start-card,
@@ -65,14 +66,14 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 ## Sub-features
 
 - `offer`: the card "New year, ~~new~~ better me" with "Plan my weeks" and "Hide this for the season".
-- `sheet`: "~~Go big or go home~~ Go with what you can do". A stepper for workouts per week (1 to 7), optional usual weekdays, a reminder time and "Remind me", and a stepper for food days per week (1 to 7). With two tracks each can be switched off but one is required. Closing with typed changes asks first. Loggy appears once in the feature, the `writing` pose in this sheet's header.
-- `joined`: the card after joining (`fresh-start-card-joined`): this week's lines per track, an activity strip per committed track since joining, "~~No days off~~ Rest days are part of it", "~~Never miss a day~~ Missed one? The week isn't over" (only while the week is still reachable and the person is under the pace), and on the last day "~~All or nothing~~ Something, every week" with factual totals. "Edit plan" reopens the sheet and keeps the original join date.
+- `sheet`: "Go ~~big or go home~~ with what you can do". A stepper for workouts per week (1 to 7), optional usual weekdays, a reminder time and "Remind me", and a stepper for food days per week (1 to 7). With two tracks each can be switched off but one is required. Closing with typed changes asks first. Loggy appears once in the feature, the `writing` pose in this sheet's header.
+- `joined`: one compact card (`fresh-start-card-joined`) in the style of the Home activity heatmap's compact form. Its heading is the single contextual message, one at a time, in this priority: last day ("~~All or nothing~~ Something, every week", `fresh-start-last-day`), else "~~Never miss a day~~ Missed one? The week isn't over" when a track is behind (`fresh-start-behind`, only while the week is still reachable and the person is under the pace), else "~~No days off~~ Rest days are part of it" (`fresh-start-rest`). Below the heading there is one lane per committed track: an icon, a day strip since joining, and a count such as `1/3` at the lane end (accessibility label: the full sentence, for example "Workouts 1 of 3 this week"). An icon-only pencil button (`fresh-start-edit`, label "Edit plan") sits beside the lanes. On the last day a totals line (`fresh-start-totals`) appears under the lanes with factual totals. "Edit plan" reopens the sheet and keeps the original join date.
 - `reminders`: optional "Remind me" notifications on chosen weekdays (see [notifications](notifications.md)).
 
 ## User navigation
 
-- Home only: `FreshStartCard` sits in `HomeBody` after `AppUpdateBanner` and before `ComebackCard`, `YearInReviewCard` and today's workout.
-- "Plan my weeks" opens the sheet; "Hide this for the season" dismisses the card for that season; "Edit plan" reopens the sheet.
+- Home only: `FreshStartCard` sits in `HomeBody` below the summary block (the summary card and the steps strip) and above `HomePrompts` and the actions row. `ComebackCard`, `YearInReviewCard` and today's workout stay in the top block.
+- "Plan my weeks" opens the sheet; "Hide this for the season" dismisses the card for that season; the pencil "Edit plan" button (`fresh-start-edit`) reopens the sheet.
 - A Fresh start reminder opens Home (`/app`).
 
 ## User journeys
@@ -81,7 +82,7 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 2. Plan. Set workouts per week (the suggested number is prefilled), optionally the usual weekdays, and food days per week. Tap "Start". The card becomes `fresh-start-card-joined`.
 3. Goal. With a training track the sheet says it replaces the current goal of N workouts a week; saving writes the weekly consistency goal.
 4. Reminder. Turn on "Remind me", pick weekdays and a time. The first switch-on asks for notification permission; if it is refused the sheet says so and no reminder is made.
-5. Edit. Tap "Edit plan" (`fresh-start-edit`), change numbers, tap "Save plan". The join date is kept.
+5. Edit. Tap the pencil "Edit plan" button (`fresh-start-edit`), change numbers, tap "Save plan". The join date is kept.
 6. Dismiss. Tap "Hide this for the season" (`fresh-start-dismiss`); the card stays hidden until next season.
 7. Outside the window. Nothing shows.
 
@@ -90,7 +91,7 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 - Route: `/app`. Seed demo data with `/app/onboarding/landing?demoModeEnabled=true`. Fix the date with `page.clock.setFixedTime` before `goto`: inside the window use 2026-12-27; outside use 2026-12-20 or 2027-01-19 (after the joined days).
 - The demo data trains regularly, so expect only the food track to be offered, or nothing when food is established too.
 - Test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
-- Visible names come from `lang/locales/en-us/freshStart.json`: "Plan my weeks", "Hide this for the season", "Edit plan", "Start", "Save plan", "Remind me".
+- Visible names come from `lang/locales/en-us/freshStart.json`: "Plan my weeks", "Hide this for the season", "Start", "Save plan", "Remind me". The joined card's edit control is icon-only; find it by test id `fresh-start-edit` or its accessibility label "Edit plan".
 - No end-to-end test exists.
 
 ## Verification
@@ -109,6 +110,7 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 
 ## Gotchas
 
+- Intended: the joined card shows exactly one message line at a time, in the order last day, then behind, then rest.
 - Intended: the lookback is fixed, the 56 days ending 23 December of the season year (8 seven-day blocks), so holidays never count and the verdict is the same whenever it is evaluated; nothing is stored. Training is established at 6 of 8 weeks with a workout; food at 6 of 8 weeks with food logged (or a fast flagged) on at least 5 days. The suggestion is the highest weekly count reached in at least 2 of the 8 weeks, clamped to training 2 to 5 and food 3 to 7.
 - Intended: joining a training track supersedes the current weekly consistency goal and the old one is not restored afterwards; the sheet says so.
 - Intended: the food target is not a goal row; it lives only in `fresh_start_state`.

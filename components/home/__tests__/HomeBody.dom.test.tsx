@@ -98,7 +98,10 @@ jest.mock('@/components/cards/HomeWaterPrompt', () => {
 jest.mock('@/hooks/useFreshStart', () => ({
   useFreshStart: () => ({ view: { kind: 'hidden', tracks: [], suppressComeback: false } }),
 }));
-jest.mock('@/components/freshStart/FreshStartCard', () => ({ FreshStartCard: () => null }));
+let mockFreshStartVisible = false;
+jest.mock('@/components/freshStart/FreshStartCard', () => ({
+  FreshStartCard: () => (mockFreshStartVisible ? <div data-testid="fresh-start" /> : null),
+}));
 jest.mock('@/components/comeback/ComebackCard', () => ({ ComebackCard: () => null }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
@@ -197,7 +200,21 @@ describe('HomeBody', () => {
     jest.clearAllMocks();
     mockLockedScopes = new Set();
     mockLockPending = false;
+    mockFreshStartVisible = false;
   });
+  it('puts the Fresh start card right below the summary and its steps strip', () => {
+    mockFreshStartVisible = true;
+    const { container } = render(<HomeBody {...props('both')} />);
+
+    expect(ids(container).slice(0, 5)).toEqual([
+      'workout-today',
+      'daily-summary',
+      'footer',
+      'fresh-start',
+      'mood-prompt',
+    ]);
+  });
+
   it('draws every section for both areas', () => {
     const { container } = render(<HomeBody {...props('both')} />);
 

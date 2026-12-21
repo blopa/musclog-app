@@ -14,6 +14,9 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => new Date(2027, 0, 8).getTime() }));
+jest.mock('@/hooks/useFormatAppNumber', () => ({
+  useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
+}));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@/components/skin/SkinBox', () => ({
   SkinBox: ({ children, testID }: { children: React.ReactNode; testID?: string }) => (
@@ -40,28 +43,38 @@ jest.mock('@/components/theme/IconButton', () => ({
     <button type="button" aria-label={accessibilityLabel} data-testid={testID} onClick={onPress} />
   ),
 }));
-jest.mock('@/components/theme/TextButton', () => ({
-  TextButton: ({
-    label,
-    onPress,
-    testID,
-  }: {
-    label: string;
-    onPress: () => void;
-    testID?: string;
-  }) => (
-    <button type="button" data-testid={testID} onClick={onPress}>
-      {label}
-    </button>
-  ),
-}));
 jest.mock('@/components/charts/ActivityHeatmapStrip', () => ({
-  ActivityHeatmapStrip: ({ rows, dayCount }: { rows: { key: string }[]; dayCount: number }) => (
+  ActivityHeatmapStrip: ({
+    rows,
+    dayCount,
+    title,
+    titleNode,
+    sideAccessory,
+  }: {
+    rows: { key: string; trailing?: { text: string; accessibilityLabel: string } }[];
+    dayCount: number;
+    title: string;
+    titleNode?: React.ReactNode;
+    sideAccessory?: React.ReactNode;
+  }) => (
     <div
       data-testid="strip"
       data-rows={rows.map((row) => row.key).join(',')}
       data-days={dayCount}
-    />
+      data-title={title}
+    >
+      {titleNode}
+      {rows.map((row) => (
+        <span
+          key={row.key}
+          data-testid={`trailing-${row.key}`}
+          aria-label={row.trailing?.accessibilityLabel}
+        >
+          {row.trailing?.text}
+        </span>
+      ))}
+      {sideAccessory}
+    </div>
   ),
 }));
 jest.mock('@/components/freshStart/FreshStartSheet', () => ({
@@ -141,23 +154,29 @@ describe('FreshStartCard', () => {
     expect(dismiss).toHaveBeenCalled();
   });
 
-  it('shows progress lines, a strip row per track and no dismiss when joined', () => {
+  it('shows one compact strip card with a count per track and no dismiss when joined', () => {
     const { getByTestId, queryByTestId } = render(<FreshStartCard freshStart={joined()} />);
 
     expect(getByTestId('fresh-start-card-joined')).toBeTruthy();
-    expect(getByTestId('fresh-start-line-training').textContent).toContain('"done":1,"target":3');
-    expect(getByTestId('fresh-start-line-food').textContent).toContain('"count":4,"done":2');
+    expect(getByTestId('trailing-training').textContent).toBe('1/3');
+    expect(getByTestId('trailing-training').getAttribute('aria-label')).toContain(
+      '"done":1,"target":3'
+    );
+    expect(getByTestId('trailing-food').textContent).toBe('2/4');
+    expect(getByTestId('trailing-food').getAttribute('aria-label')).toContain('"count":4,"done":2');
     expect(getByTestId('strip').getAttribute('data-rows')).toBe('training,food');
     expect(getByTestId('strip').getAttribute('data-days')).toBe('7');
+    expect(getByTestId('strip').getAttribute('data-title')).toBe('freshStart.joined.rest');
     expect(getByTestId('fresh-start-rest')).toBeTruthy();
     expect(queryByTestId('fresh-start-behind')).toBeNull();
     expect(queryByTestId('fresh-start-last-day')).toBeNull();
+    expect(queryByTestId('fresh-start-totals')).toBeNull();
     expect(queryByTestId('fresh-start-dismiss')).toBeNull();
   });
 
-  it('shows the behind line only when a track is behind', () => {
+  it('says the behind line instead of the rest line when a track is behind', () => {
     const base2 = joined();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <FreshStartCard
         freshStart={{
           ...base2,
@@ -170,11 +189,12 @@ describe('FreshStartCard', () => {
     );
 
     expect(getByTestId('fresh-start-behind')).toBeTruthy();
+    expect(queryByTestId('fresh-start-rest')).toBeNull();
   });
 
-  it('shows factual totals for committed tracks on the last day and opens edit', () => {
+  it('shows the last-day line with factual totals for committed tracks and opens edit', () => {
     const base2 = joined();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <FreshStartCard
         freshStart={{
           ...base2,
@@ -183,10 +203,12 @@ describe('FreshStartCard', () => {
         }}
       />
     );
-    const last = getByTestId('fresh-start-last-day').textContent ?? '';
+    const totals = getByTestId('fresh-start-totals').textContent ?? '';
 
-    expect(last).toContain('freshStart.joined.totalsTraining');
-    expect(last).not.toContain('freshStart.joined.totalsFood');
+    expect(getByTestId('fresh-start-last-day')).toBeTruthy();
+    expect(queryByTestId('fresh-start-rest')).toBeNull();
+    expect(totals).toContain('freshStart.joined.totalsTraining');
+    expect(totals).not.toContain('freshStart.joined.totalsFood');
     fireEvent.click(getByTestId('fresh-start-edit'));
     expect(getByTestId('sheet').getAttribute('data-mode')).toBe('edit');
     expect(getByTestId('sheet').getAttribute('data-visible')).toBe('true');

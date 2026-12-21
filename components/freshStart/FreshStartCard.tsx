@@ -1,5 +1,5 @@
 import { differenceInCalendarDays } from 'date-fns';
-import { Dumbbell, Utensils, X } from 'lucide-react-native';
+import { Dumbbell, Pencil, Utensils, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -13,9 +13,10 @@ import { StruckText } from '@/components/freshStart/StruckText';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
-import { TextButton } from '@/components/theme/TextButton';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { UseFreshStartResult } from '@/hooks/useFreshStart';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { struckSpokenLabel } from '@/utils/freshStart/struckText';
 import type { FreshStartTrack } from '@/utils/freshStart/types';
 
 const MIN_STRIP_DAYS = 7;
@@ -38,6 +39,20 @@ function dayRows(isos: string[]) {
   return isos.map((date) => ({ date, value: 1 }));
 }
 
+const JOINED_MESSAGES = {
+  rest: { key: 'freshStart.joined.rest', testID: 'fresh-start-rest' },
+  behind: { key: 'freshStart.joined.behind', testID: 'fresh-start-behind' },
+  lastDay: { key: 'freshStart.joined.lastDay', testID: 'fresh-start-last-day' },
+} satisfies Record<string, { key: string; testID: string }>;
+
+function joinedMessage(isLastDay: boolean, anyBehind: boolean) {
+  if (isLastDay) {
+    return JOINED_MESSAGES.lastDay;
+  }
+
+  return anyBehind ? JOINED_MESSAGES.behind : JOINED_MESSAGES.rest;
+}
+
 function JoinedCard({
   freshStart,
   onEdit,
@@ -46,6 +61,7 @@ function JoinedCard({
   onEdit: () => void;
 }) {
   const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
   const today = useLocalToday();
   const { progress, state } = freshStart;
 
@@ -57,8 +73,15 @@ function JoinedCard({
     return Math.max(MIN_STRIP_DAYS, differenceInCalendarDays(today, state.joinedAt) + 1);
   }, [state.joinedAt, today]);
 
+  const progressTracks = progress?.tracks;
+  const anyBehind = progressTracks?.some((entry) => entry.behind) ?? false;
+  const isLastDay = progress?.isLastDay ?? false;
+  const message = joinedMessage(isLastDay, anyBehind);
+
   const rows = useMemo<ActivityStripRow[]>(() => {
     const result: ActivityStripRow[] = [];
+    const trainingProgress = progressTracks?.find((entry) => entry.track === 'training');
+    const foodProgress = progressTracks?.find((entry) => entry.track === 'food');
     if (state.training) {
       result.push({
         key: 'training',
@@ -68,6 +91,15 @@ function JoinedCard({
         maxValue: 1,
         describeValue: (value) =>
           value > 0 ? t('freshStart.joined.stripWorkoutDay') : t('freshStart.joined.stripNone'),
+        trailing: trainingProgress
+          ? {
+              text: `${formatInteger(trainingProgress.done)}/${formatInteger(trainingProgress.target)}`,
+              accessibilityLabel: t('freshStart.joined.training', {
+                done: trainingProgress.done,
+                target: trainingProgress.target,
+              }),
+            }
+          : undefined,
       });
     }
 
@@ -80,73 +112,72 @@ function JoinedCard({
         maxValue: 1,
         describeValue: (value) =>
           value > 0 ? t('freshStart.joined.stripFoodDay') : t('freshStart.joined.stripNone'),
+        trailing: foodProgress
+          ? {
+              text: `${formatInteger(foodProgress.done)}/${formatInteger(foodProgress.target)}`,
+              accessibilityLabel: t('freshStart.joined.food', {
+                count: foodProgress.target,
+                done: foodProgress.done,
+              }),
+            }
+          : undefined,
       });
     }
 
     return result;
-  }, [state.training, state.food, freshStart.workoutDayIsos, freshStart.foodDayIsos, t]);
+  }, [
+    state.training,
+    state.food,
+    progressTracks,
+    freshStart.workoutDayIsos,
+    freshStart.foodDayIsos,
+    formatInteger,
+    t,
+  ]);
 
-  const tracks = progress?.tracks ?? [];
-  const anyBehind = tracks.some((entry) => entry.behind);
-  const isLastDay = progress?.isLastDay ?? false;
+  const messageText = t(message.key);
+  const totals = [
+    state.training
+      ? t('freshStart.joined.totalsTraining', { count: progress?.totals.training })
+      : null,
+    state.food ? t('freshStart.joined.totalsFood', { count: progress?.totals.food }) : null,
+  ]
+    .filter((line) => line !== null)
+    .join(' ');
 
   return (
     <SkinBox
-      className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
+      className="rounded-card border border-border-light bg-bg-card p-3"
       testID="fresh-start-card-joined"
     >
-      <Text className="text-base font-semibold text-text-primary">
-        {t('freshStart.joined.title')}
-      </Text>
-      <View className="gap-1">
-        {tracks.map((entry) => (
-          <Text
-            key={entry.track}
-            className="text-sm text-text-primary"
-            testID={`fresh-start-line-${entry.track}`}
-          >
-            {entry.track === 'training'
-              ? t('freshStart.joined.training', { done: entry.done, target: entry.target })
-              : t('freshStart.joined.food', { count: entry.target, done: entry.done })}
-          </Text>
-        ))}
-      </View>
       <ActivityHeatmapStrip
         rows={rows}
         endDate={new Date(today)}
         dayCount={dayCount}
-        title={t('freshStart.joined.stripTitle')}
+        title={struckSpokenLabel(messageText)}
+        titleNode={
+          <StruckText
+            text={messageText}
+            className="text-xs font-medium text-text-primary"
+            testID={message.testID}
+          />
+        }
+        sideAccessory={
+          <IconButton
+            icon={Pencil}
+            variant="ghost"
+            size="sm"
+            accessibilityLabel={t('freshStart.card.edit')}
+            onPress={onEdit}
+            testID="fresh-start-edit"
+          />
+        }
       />
-      <StruckText
-        text={t('freshStart.joined.rest')}
-        className="text-sm text-text-primary"
-        testID="fresh-start-rest"
-      />
-      {anyBehind ? (
-        <StruckText
-          text={t('freshStart.joined.behind')}
-          className="text-sm text-text-primary"
-          testID="fresh-start-behind"
-        />
-      ) : null}
       {isLastDay && progress ? (
-        <View className="gap-1" testID="fresh-start-last-day">
-          <StruckText text={t('freshStart.joined.lastDay')} className="text-sm text-text-primary" />
-          {state.training ? (
-            <Text className="text-sm text-text-secondary">
-              {t('freshStart.joined.totalsTraining', { count: progress.totals.training })}
-            </Text>
-          ) : null}
-          {state.food ? (
-            <Text className="text-sm text-text-secondary">
-              {t('freshStart.joined.totalsFood', { count: progress.totals.food })}
-            </Text>
-          ) : null}
-        </View>
+        <Text className="mt-2 text-xs text-text-secondary" testID="fresh-start-totals">
+          {totals}
+        </Text>
       ) : null}
-      <View className="flex-row">
-        <TextButton label={t('freshStart.card.edit')} onPress={onEdit} testID="fresh-start-edit" />
-      </View>
     </SkinBox>
   );
 }
@@ -206,11 +237,13 @@ export function FreshStartCard({ freshStart }: { freshStart: UseFreshStartResult
 
   return (
     <>
-      {kind === 'joined' ? (
-        <JoinedCard freshStart={freshStart} onEdit={() => setSheetOpen(true)} />
-      ) : (
-        <OfferCard freshStart={freshStart} onOpen={() => setSheetOpen(true)} />
-      )}
+      <View className="mx-4 mb-4">
+        {kind === 'joined' ? (
+          <JoinedCard freshStart={freshStart} onEdit={() => setSheetOpen(true)} />
+        ) : (
+          <OfferCard freshStart={freshStart} onOpen={() => setSheetOpen(true)} />
+        )}
+      </View>
       <FreshStartSheet
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}

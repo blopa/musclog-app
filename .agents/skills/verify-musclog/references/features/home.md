@@ -106,7 +106,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## Programmatic interaction
 
 - Route: `/app` (web: `dist/app/index.html`). Seed demo data on web with `/app/onboarding/landing?demoModeEnabled=true` (see [onboarding](onboarding.md)).
-- Card order in `HomeBody`: `AppUpdateBanner`, `FreshStartCard`, `ComebackCard`, `YearInReviewCard`, today's workout. Fresh start test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
+- Card order in `HomeBody`: top block `AppUpdateBanner`, `ComebackCard`, `YearInReviewCard`, today's workout; then the summary block (summary card and steps strip); then `FreshStartCard`; then `HomePrompts` and the actions row. Fresh start test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
 - Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
 - Other controls are found by visible text ("Track food", "Start workout", "See all") or the accessibility labels above.
 - Settings that change Home are written through the settings screens; there is no direct toggle route.

@@ -10,11 +10,9 @@
       "edit": "Planı düzenle"
     },
     "joined": {
-      "title": "Haftaların",
       "training": "Bu hafta antrenman: {{done}} / {{target}}",
       "food_one": "Bu hafta yiyecek kaydı: {{done}} / {{count}} gün",
       "food_other": "Bu hafta yiyecek kaydı: {{done}} / {{count}} gün",
-      "stripTitle": "Başladığından beri",
       "stripWorkouts": "Antrenmanlar",
       "stripFood": "Yiyecek",
       "rest": "~~Dinlenmek yok~~ Dinlenme günleri de işin parçası",

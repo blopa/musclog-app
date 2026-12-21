@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import { isPlated } from '@/utils/skin';
 const CELL_HEIGHT = 20;
 const CELL_GAP = 2;
 const LABEL_ICON_WIDTH = 16;
+const TRAILING_MIN_WIDTH = 28;
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
 export type ActivityStripRow = {
@@ -29,6 +30,7 @@ export type ActivityStripRow = {
   days: ActivityHeatmapDay[];
   maxValue?: number;
   describeValue: (value: number) => string;
+  trailing?: { text: string; accessibilityLabel: string };
 };
 
 export type ActivityHeatmapStripProps = {
@@ -36,6 +38,8 @@ export type ActivityHeatmapStripProps = {
   endDate?: Date;
   dayCount: number;
   title: string;
+  titleNode?: ReactNode;
+  sideAccessory?: ReactNode;
   className?: string;
 };
 
@@ -44,6 +48,8 @@ export function ActivityHeatmapStrip({
   endDate,
   dayCount,
   title,
+  titleNode,
+  sideAccessory,
   className,
 }: ActivityHeatmapStripProps) {
   const theme = useTheme();
@@ -109,105 +115,133 @@ export function ActivityHeatmapStrip({
     }
   }
 
-  const heading = (
-    <Text
-      accessibilityRole="header"
-      className={
-        readout != null
-          ? 'text-xs font-medium tabular-nums text-text-primary'
-          : 'text-xs font-medium text-text-tertiary'
-      }
-      maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-      numberOfLines={1}
-    >
-      {readout ?? title}
-    </Text>
+  const heading =
+    readout == null && titleNode ? (
+      titleNode
+    ) : (
+      <Text
+        accessibilityRole="header"
+        className={
+          readout != null
+            ? 'text-xs font-medium tabular-nums text-text-primary'
+            : 'text-xs font-medium text-text-tertiary'
+        }
+        maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+        numberOfLines={1}
+      >
+        {readout ?? title}
+      </Text>
+    );
+
+  const lanes = (
+    <View style={{ gap: skin ? 8 : 6 }}>
+      {models.map(({ row, cells }) => {
+        const Icon = row.icon;
+        const strip = (
+          <View className="min-w-0 flex-1 flex-row" style={{ gap: skin ? 1.5 : CELL_GAP }}>
+            {cells.map((cell) => {
+              const isSelected = selected?.rowKey === row.key && selected.iso === cell.iso;
+              const level: ActivityHeatmapLevel = cell.level;
+              const plate = levels?.[level];
+
+              return (
+                <Pressable
+                  key={cell.iso}
+                  accessibilityLabel={describe(cell.date, cell.value, row.describeValue)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  hitSlop={{ top: 6, bottom: 6 }}
+                  onHoverIn={() => select(row.key, cell.iso)}
+                  onHoverOut={() =>
+                    setSelected((current) =>
+                      current?.rowKey === row.key && current.iso === cell.iso ? null : current
+                    )
+                  }
+                  onPress={() => select(row.key, cell.iso)}
+                  style={
+                    skin && plate
+                      ? {
+                          flex: 1,
+                          minWidth: 0,
+                          height: CELL_HEIGHT,
+                          borderRadius: 2,
+                          backgroundColor: isSelected ? skin.tones.yellow.fill : plate.fill,
+                          borderWidth: 1,
+                          borderBottomWidth: isSelected ? 1 : 3,
+                          borderColor: isSelected
+                            ? skin.tones.yellow.outline
+                            : theme.colors.background.primary,
+                          borderBottomColor: isSelected ? skin.tones.yellow.outline : plate.shadow,
+                        }
+                      : {
+                          flex: 1,
+                          height: CELL_HEIGHT,
+                          borderRadius: theme.borderRadius.tag,
+                          backgroundColor:
+                            level === 0 ? theme.colors.background.ink10 : activityColor,
+                          opacity: ACTIVITY_LEVEL_OPACITY[level],
+                          borderWidth: isSelected ? 2 : 0,
+                          borderColor: theme.colors.text.primary,
+                        }
+                  }
+                />
+              );
+            })}
+          </View>
+        );
+
+        const lane = (
+          <View key={row.key} className="flex-row items-center" style={{ gap: 8 }}>
+            <View accessibilityLabel={row.label} accessible style={{ width: LABEL_ICON_WIDTH }}>
+              <Icon size={LABEL_ICON_WIDTH} color={theme.colors.text.tertiary} />
+            </View>
+            {skin ? (
+              <SkinReadout className="min-w-0 flex-1 flex-row p-1">{strip}</SkinReadout>
+            ) : (
+              strip
+            )}
+            {row.trailing ? (
+              <View
+                accessibilityLabel={row.trailing.accessibilityLabel}
+                accessible
+                className="items-end"
+                style={{ minWidth: TRAILING_MIN_WIDTH }}
+              >
+                <Text
+                  className="text-xs font-semibold tabular-nums text-text-secondary"
+                  maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+                  numberOfLines={1}
+                >
+                  {row.trailing.text}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        );
+
+        return skin ? (
+          <FlexRules key={row.key} mode="strict">
+            {lane}
+          </FlexRules>
+        ) : (
+          lane
+        );
+      })}
+    </View>
   );
 
   return (
     <View className={className}>
       <View className="mb-2 min-h-[16px] justify-center">{heading}</View>
 
-      <View style={{ gap: skin ? 8 : 6 }}>
-        {models.map(({ row, cells }) => {
-          const Icon = row.icon;
-          const strip = (
-            <View className="min-w-0 flex-1 flex-row" style={{ gap: skin ? 1.5 : CELL_GAP }}>
-              {cells.map((cell) => {
-                const isSelected = selected?.rowKey === row.key && selected.iso === cell.iso;
-                const level: ActivityHeatmapLevel = cell.level;
-                const plate = levels?.[level];
-
-                return (
-                  <Pressable
-                    key={cell.iso}
-                    accessibilityLabel={describe(cell.date, cell.value, row.describeValue)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    hitSlop={{ top: 6, bottom: 6 }}
-                    onHoverIn={() => select(row.key, cell.iso)}
-                    onHoverOut={() =>
-                      setSelected((current) =>
-                        current?.rowKey === row.key && current.iso === cell.iso ? null : current
-                      )
-                    }
-                    onPress={() => select(row.key, cell.iso)}
-                    style={
-                      skin && plate
-                        ? {
-                            flex: 1,
-                            minWidth: 0,
-                            height: CELL_HEIGHT,
-                            borderRadius: 2,
-                            backgroundColor: isSelected ? skin.tones.yellow.fill : plate.fill,
-                            borderWidth: 1,
-                            borderBottomWidth: isSelected ? 1 : 3,
-                            borderColor: isSelected
-                              ? skin.tones.yellow.outline
-                              : theme.colors.background.primary,
-                            borderBottomColor: isSelected
-                              ? skin.tones.yellow.outline
-                              : plate.shadow,
-                          }
-                        : {
-                            flex: 1,
-                            height: CELL_HEIGHT,
-                            borderRadius: theme.borderRadius.tag,
-                            backgroundColor:
-                              level === 0 ? theme.colors.background.ink10 : activityColor,
-                            opacity: ACTIVITY_LEVEL_OPACITY[level],
-                            borderWidth: isSelected ? 2 : 0,
-                            borderColor: theme.colors.text.primary,
-                          }
-                    }
-                  />
-                );
-              })}
-            </View>
-          );
-
-          const lane = (
-            <View key={row.key} className="flex-row items-center" style={{ gap: 8 }}>
-              <View accessibilityLabel={row.label} accessible style={{ width: LABEL_ICON_WIDTH }}>
-                <Icon size={LABEL_ICON_WIDTH} color={theme.colors.text.tertiary} />
-              </View>
-              {skin ? (
-                <SkinReadout className="min-w-0 flex-1 flex-row p-1">{strip}</SkinReadout>
-              ) : (
-                strip
-              )}
-            </View>
-          );
-
-          return skin ? (
-            <FlexRules key={row.key} mode="strict">
-              {lane}
-            </FlexRules>
-          ) : (
-            lane
-          );
-        })}
-      </View>
+      {sideAccessory ? (
+        <View className="flex-row items-center" style={{ gap: 8 }}>
+          <View className="min-w-0 flex-1">{lanes}</View>
+          {sideAccessory}
+        </View>
+      ) : (
+        lanes
+      )}
     </View>
   );
 }

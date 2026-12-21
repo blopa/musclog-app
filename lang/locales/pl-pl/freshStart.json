@@ -10,11 +10,9 @@
       "edit": "Edytuj plan"
     },
     "joined": {
-      "title": "Twoje tygodnie",
       "training": "Treningi w tym tygodniu: {{done}} z {{target}}",
       "food_one": "Jedzenie zapisane w {{done}} z {{count}} dnia w tym tygodniu",
       "food_other": "Jedzenie zapisane w {{done}} z {{count}} dni w tym tygodniu",
-      "stripTitle": "Od początku",
       "stripWorkouts": "Treningi",
       "stripFood": "Jedzenie",
       "rest": "~~Odpoczynek jest dla słabych~~ Dni odpoczynku też się liczą",

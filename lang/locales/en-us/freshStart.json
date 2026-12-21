@@ -10,11 +10,9 @@
       "edit": "Edit plan"
     },
     "joined": {
-      "title": "Your weeks",
       "training": "Workouts {{done}} of {{target}} this week",
       "food_one": "Food logged {{done}} of {{count}} day this week",
       "food_other": "Food logged {{done}} of {{count}} days this week",
-      "stripTitle": "Since you started",
       "stripWorkouts": "Workouts",
       "stripFood": "Food",
       "rest": "~~No days off~~ Rest days are part of it",
@@ -29,7 +27,7 @@
       "stripNone": "Nothing logged"
     },
     "sheet": {
-      "title": "~~Go big or go home~~ Go with what you can do",
+      "title": "Go ~~big or go home~~ with what you can do",
       "intro": "Choose what you can do in most weeks. You can change it whenever you like.",
       "start": "Start",
       "save": "Save plan",
