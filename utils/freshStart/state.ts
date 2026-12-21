@@ -1,14 +1,13 @@
 import { z } from 'zod';
 
-import { parseClockTime } from '@/utils/notificationPolicy';
-import { progressionRules } from '@/utils/rules/progression';
-
 import {
   FRESH_START_STATUSES,
   type FreshStartCommitment,
   type FreshStartState,
   type FreshStartTrack,
-} from './types';
+} from '@/utils/freshStart/types';
+import { parseClockTime } from '@/utils/notificationPolicy';
+import { progressionRules } from '@/utils/rules/progression';
 
 const { training: trainingLimits, food: foodLimits } = progressionRules.freshStart;
 

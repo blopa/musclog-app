@@ -1,0 +1,59 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "New year, ~~new~~ better me",
+      "bodyTraining": "Pick how many workouts a week you can keep up. A few weeks of that beats a big plan you drop.",
+      "bodyFood": "Pick how many days a week you can log your food. A few weeks of that beats a big plan you drop.",
+      "bodyBoth": "Pick how many workouts a week and how many days of food logging you can keep up. A few weeks of that beats a big plan you drop.",
+      "open": "Plan my weeks",
+      "dismiss": "Hide this for the season",
+      "edit": "Edit plan"
+    },
+    "joined": {
+      "title": "Your weeks",
+      "training": "Workouts {{done}} of {{target}} this week",
+      "food_one": "Food logged {{done}} of {{count}} day this week",
+      "food_other": "Food logged {{done}} of {{count}} days this week",
+      "stripTitle": "Since you started",
+      "stripWorkouts": "Workouts",
+      "stripFood": "Food",
+      "rest": "~~No days off~~ Rest days are part of it",
+      "behind": "~~Never miss a day~~ Missed one? The week isn't over",
+      "lastDay": "~~All or nothing~~ Something, every week",
+      "totalsTraining_one": "{{count}} workout since you started.",
+      "totalsTraining_other": "{{count}} workouts since you started.",
+      "totalsFood_one": "Food logged on {{count}} day since you started.",
+      "totalsFood_other": "Food logged on {{count}} days since you started.",
+      "stripWorkoutDay": "Workout",
+      "stripFoodDay": "Food logged",
+      "stripNone": "Nothing logged"
+    },
+    "sheet": {
+      "title": "~~Go big or go home~~ Go with what you can do",
+      "intro": "Choose what you can do in most weeks. You can change it whenever you like.",
+      "start": "Start",
+      "save": "Save plan",
+      "includeTraining": "Plan workouts",
+      "includeFood": "Plan food logging",
+      "trainingTitle": "Workouts",
+      "trainingPerWeek": "Workouts per week",
+      "trainingFromHistory_one": "You've done {{count}} in a week before.",
+      "trainingFromHistory_other": "You've done {{count}} in a week before.",
+      "trainingReplaces_one": "This replaces your current goal of {{count}} workout a week.",
+      "trainingReplaces_other": "This replaces your current goal of {{count}} workouts a week.",
+      "trainingDays": "Days you usually train (optional)",
+      "foodTitle": "Food logging",
+      "foodPerWeek": "Days per week you'll log food",
+      "remind": "Remind me",
+      "remindHint": "A short notification on those days. It stays quiet once you've trained.",
+      "remindTime": "Reminder time",
+      "remindNeedsDays": "Pick at least one day to get reminders.",
+      "permissionDenied": "Notifications are off for Musclog, so there's no reminder yet. Turn them on in your phone's settings to get one.",
+      "saveFailed": "Couldn't save your plan. Try again."
+    },
+    "notification": {
+      "title": "Today's on your list",
+      "body": "Do what you can. It still counts."
+    }
+  }
+}

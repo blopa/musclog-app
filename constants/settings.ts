@@ -158,6 +158,7 @@ export const NOTIFICATIONS_WEEKLY_REVIEW_SETTING_TYPE = 'notifications_weekly_re
 export const WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE = 'weekly_review_welcome_seen';
 
 export const COMEBACK_STATE_SETTING_TYPE = 'comeback_state';
+export const FRESH_START_STATE_SETTING_TYPE = 'fresh_start_state';
 
 export const WORKOUT_AUTONOMY_SETTING_TYPE = 'workout_autonomy';
 

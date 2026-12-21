@@ -1,0 +1,59 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "Yeni yıl, ~~yeni ben~~ benim ritmim",
+      "bodyTraining": "Haftada kaç antrenmanı sürdürebileceğini seç. Birkaç hafta böyle gitmek, bırakacağın büyük bir plandan iyidir.",
+      "bodyFood": "Haftada kaç gün yiyecek kaydedebileceğini seç. Birkaç hafta böyle gitmek, bırakacağın büyük bir plandan iyidir.",
+      "bodyBoth": "Haftada kaç antrenman yapıp kaç gün yiyecek kaydedebileceğini seç. Birkaç hafta böyle gitmek, bırakacağın büyük bir plandan iyidir.",
+      "open": "Haftalarımı planla",
+      "dismiss": "Bu sezon için gizle",
+      "edit": "Planı düzenle"
+    },
+    "joined": {
+      "title": "Haftaların",
+      "training": "Bu hafta antrenman: {{done}} / {{target}}",
+      "food_one": "Bu hafta yiyecek kaydı: {{done}} / {{count}} gün",
+      "food_other": "Bu hafta yiyecek kaydı: {{done}} / {{count}} gün",
+      "stripTitle": "Başladığından beri",
+      "stripWorkouts": "Antrenmanlar",
+      "stripFood": "Yiyecek",
+      "rest": "~~Dinlenmek yok~~ Dinlenme günleri de işin parçası",
+      "behind": "~~Hiçbir günü kaçırma~~ Bir gün aksadı mı? Hafta bitmedi",
+      "lastDay": "~~Ya hep ya hiç~~ Her hafta bir şey",
+      "totalsTraining_one": "Başladığından beri {{count}} antrenman.",
+      "totalsTraining_other": "Başladığından beri {{count}} antrenman.",
+      "totalsFood_one": "Başladığından beri {{count}} günde yiyecek kaydı.",
+      "totalsFood_other": "Başladığından beri {{count}} günde yiyecek kaydı.",
+      "stripWorkoutDay": "Antrenman",
+      "stripFoodDay": "Yiyecek kaydedildi",
+      "stripNone": "Kayıt yok"
+    },
+    "sheet": {
+      "title": "~~Limitleri zorla~~ Yapabildiğinle ilerle",
+      "intro": "Çoğu haftada yapabileceğini seç. İstediğin zaman değiştirebilirsin.",
+      "start": "Başla",
+      "save": "Planı kaydet",
+      "includeTraining": "Antrenmanları planla",
+      "includeFood": "Yiyecek kaydını planla",
+      "trainingTitle": "Antrenmanlar",
+      "trainingPerWeek": "Haftalık antrenman",
+      "trainingFromHistory_one": "Daha önce bir haftada {{count}} yaptın.",
+      "trainingFromHistory_other": "Daha önce bir haftada {{count}} yaptın.",
+      "trainingReplaces_one": "Bu, haftada {{count}} antrenmanlık mevcut hedefinin yerine geçer.",
+      "trainingReplaces_other": "Bu, haftada {{count}} antrenmanlık mevcut hedefinin yerine geçer.",
+      "trainingDays": "Genelde antrenman yaptığın günler (isteğe bağlı)",
+      "foodTitle": "Yiyecek kaydı",
+      "foodPerWeek": "Haftada yiyecek kaydedeceğin gün",
+      "remind": "Hatırlat",
+      "remindHint": "O günlerde kısa bir bildirim. Antrenman yaptıysan sessiz kalır.",
+      "remindTime": "Hatırlatma saati",
+      "remindNeedsDays": "Hatırlatma için en az bir gün seç.",
+      "permissionDenied": "Musclog için bildirimler kapalı, bu yüzden henüz hatırlatma yok. Almak için telefonunun ayarlarından aç.",
+      "saveFailed": "Planın kaydedilemedi. Tekrar dene."
+    },
+    "notification": {
+      "title": "Bugün listende var",
+      "body": "Elinden geleni yap. Yine de sayılır."
+    }
+  }
+}

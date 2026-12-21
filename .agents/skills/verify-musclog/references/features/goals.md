@@ -25,7 +25,7 @@ tests:
   - hooks/__tests__/useExerciseGoals.test.ts
   - utils/__tests__/exerciseGoalProjection.test.ts
 tables: [exercise_goals]
-related: [nutrition-goals, progress-analytics, weekly-review, workout-library, home, food-diary]
+related: [fresh-start, nutrition-goals, progress-analytics, weekly-review, workout-library, home, food-diary]
 runtime: []
 ---
 
@@ -97,6 +97,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 
 ## Gotchas
 
+- Intended: joining a training track in Fresh start writes the weekly consistency goal through `ExerciseGoalService.saveGoal`, superseding the current one (the old goal is not restored afterwards); see [fresh-start](fresh-start.md).
 - Intended: a consistency goal is not tied to an exercise. Its creation flow skips the exercise step, saves no exercise, and the summary leaves the exercise out.
 - Intended: the Goals management sheet covers both nutrition and exercise goals, switched by tab. Its tab choice decides which "New goal" flow opens.
 - Intended: a lift goal's projection uses the realistic weekly rate cap; it does not promise a date.

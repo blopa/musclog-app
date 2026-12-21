@@ -160,4 +160,58 @@ describe('parseProgressionRules rejects invalid rules', () => {
       )
     ).toThrow();
   });
+
+  describe('fresh start', () => {
+    it('pins every shipped value', () => {
+      expect(progressionRules.freshStart).toEqual({
+        startDay: 26,
+        firstMondayMinDay: 3,
+        joinedDays: 14,
+        lookbackEndDay: 23,
+        lookbackWeeks: 8,
+        establishedWeeks: 6,
+        trainingDaysPerEstablishedWeek: 1,
+        foodDaysPerEstablishedWeek: 5,
+        suggestionMinWeeks: 2,
+        training: { floor: 2, cap: 5, max: 7 },
+        food: { floor: 3, cap: 7, max: 7 },
+        defaultReminderTime: '18:00',
+      });
+    });
+
+    it.each([
+      [
+        'a floor above its cap',
+        (raw: any) => {
+          raw.freshStart.training.floor = 6;
+        },
+      ],
+      [
+        'a cap above its max',
+        (raw: any) => {
+          raw.freshStart.training.max = 4;
+        },
+      ],
+      [
+        'establishedWeeks above lookbackWeeks',
+        (raw: any) => {
+          raw.freshStart.establishedWeeks = 9;
+        },
+      ],
+      [
+        'a bad defaultReminderTime',
+        (raw: any) => {
+          raw.freshStart.defaultReminderTime = '25:00';
+        },
+      ],
+      [
+        'an unknown extra key',
+        (raw: any) => {
+          raw.freshStart.unexpected = 1;
+        },
+      ],
+    ])('rejects %s', (_name, edit) => {
+      expect(() => parseProgressionRules(withEdit(edit))).toThrow();
+    });
+  });
 });

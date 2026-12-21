@@ -451,6 +451,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'not scripted yet: My meals → New meal → Generate meal with AI → generate meals and review the result',
   },
+  'components/freshStart/FreshStartSheet.tsx': {
+    unaudited:
+      'not scripted yet: Home → New year card (26 December to the first Monday of January, so the flow needs page.clock.setFixedTime inside it) → Plan my weeks',
+  },
   'components/modals/FreeSessionExerciseCompleteModal.tsx': {
     fixture: 'Open Free Session Exercise Complete Modal',
   },

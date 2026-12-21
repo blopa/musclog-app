@@ -8,6 +8,7 @@ import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
 import { ComebackCard } from '@/components/comeback/ComebackCard';
+import { FreshStartCard } from '@/components/freshStart/FreshStartCard';
 import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
@@ -29,6 +30,7 @@ import { type HomeActionKey } from '@/constants/homeActions';
 import { useAppLock } from '@/context/AppLockContext';
 import { type ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
+import { useFreshStart } from '@/hooks/useFreshStart';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -183,6 +185,7 @@ export function HomeBody({
     { nutrition: isLocked('nutrition'), workout: isLocked('workout') },
     lockPending
   );
+  const freshStart = useFreshStart();
   const reconciledActions = useReconciledHomeActions(homeActions);
   const hasGoal = dailySummary.nutritionGoal != null;
   const consumedKcal =
@@ -266,7 +269,8 @@ export function HomeBody({
     <>
       <View className="mx-4 mb-4 gap-4">
         <AppUpdateBanner />
-        {view.showComeback ? <ComebackCard /> : null}
+        <FreshStartCard freshStart={freshStart} />
+        {view.showComeback && !freshStart.view.suppressComeback ? <ComebackCard /> : null}
         <YearInReviewCard />
         {view.showWorkoutToday ? (
           <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />

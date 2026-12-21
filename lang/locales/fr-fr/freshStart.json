@@ -1,0 +1,59 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "Nouvelle année, ~~nouvelle vie~~ nouveau rythme",
+      "bodyTraining": "Choisis combien de séances par semaine tu peux tenir. Quelques semaines comme ça valent mieux qu'un gros plan abandonné.",
+      "bodyFood": "Choisis combien de jours par semaine tu peux enregistrer ton alimentation. Quelques semaines comme ça valent mieux qu'un gros plan abandonné.",
+      "bodyBoth": "Choisis combien de séances par semaine et combien de jours d'enregistrement de l'alimentation tu peux tenir. Quelques semaines comme ça valent mieux qu'un gros plan abandonné.",
+      "open": "Planifier mes semaines",
+      "dismiss": "Masquer pour la saison",
+      "edit": "Modifier le plan"
+    },
+    "joined": {
+      "title": "Tes semaines",
+      "training": "Séances : {{done}} sur {{target}} cette semaine",
+      "food_one": "Alimentation saisie : {{done}} jour sur {{count}} cette semaine",
+      "food_other": "Alimentation saisie : {{done}} jours sur {{count}} cette semaine",
+      "stripTitle": "Depuis ton départ",
+      "stripWorkouts": "Séances",
+      "stripFood": "Alimentation",
+      "rest": "~~Pas de jour off~~ Les jours de repos en font partie",
+      "behind": "~~Jamais un jour sans~~ Un jour manqué ? La semaine n'est pas finie",
+      "lastDay": "~~Tout ou rien~~ Un peu, chaque semaine",
+      "totalsTraining_one": "{{count}} séance depuis ton départ.",
+      "totalsTraining_other": "{{count}} séances depuis ton départ.",
+      "totalsFood_one": "Alimentation saisie sur {{count}} jour depuis ton départ.",
+      "totalsFood_other": "Alimentation saisie sur {{count}} jours depuis ton départ.",
+      "stripWorkoutDay": "Séance",
+      "stripFoodDay": "Alimentation saisie",
+      "stripNone": "Rien saisi"
+    },
+    "sheet": {
+      "title": "~~Donne tout~~ Fais ce que tu peux",
+      "intro": "Choisis ce que tu peux faire la plupart des semaines. Tu peux le changer quand tu veux.",
+      "start": "Commencer",
+      "save": "Enregistrer le plan",
+      "includeTraining": "Planifier les séances",
+      "includeFood": "Planifier la saisie de l'alimentation",
+      "trainingTitle": "Séances",
+      "trainingPerWeek": "Séances par semaine",
+      "trainingFromHistory_one": "Tu en as déjà fait {{count}} en une semaine.",
+      "trainingFromHistory_other": "Tu en as déjà fait {{count}} en une semaine.",
+      "trainingReplaces_one": "Cela remplace ton objectif actuel de {{count}} séance par semaine.",
+      "trainingReplaces_other": "Cela remplace ton objectif actuel de {{count}} séances par semaine.",
+      "trainingDays": "Jours où tu t'entraînes d'habitude (facultatif)",
+      "foodTitle": "Saisie de l'alimentation",
+      "foodPerWeek": "Jours par semaine où tu saisiras ton alimentation",
+      "remind": "Me le rappeler",
+      "remindHint": "Une courte notification ces jours-là. Elle reste silencieuse si tu t'es déjà entraîné.",
+      "remindTime": "Heure du rappel",
+      "remindNeedsDays": "Choisis au moins un jour pour recevoir des rappels.",
+      "permissionDenied": "Les notifications sont désactivées pour Musclog, donc pas encore de rappel. Active-les dans les réglages de ton téléphone pour en recevoir un.",
+      "saveFailed": "Impossible d'enregistrer ton plan. Réessaie."
+    },
+    "notification": {
+      "title": "C'est au programme aujourd'hui",
+      "body": "Fais ce que tu peux. Ça compte quand même."
+    }
+  }
+}

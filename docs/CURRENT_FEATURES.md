@@ -346,6 +346,8 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 ## Comeback Mode
 
+- **Fresh start (New Year)**: from 26 December to the first Monday of January (the 3rd or later), Home offers a card, "New year, ~~new~~ better me", for choosing workouts per week and days per week with food logged (never weight or calories). A track you already keep up (6 of the 8 weeks before 23 December) is not offered; people who join keep the card for 14 more days with this week's progress, an activity strip and gentle lines about rest days and a missed day. Joining a training track replaces your weekly workout goal. Optional reminders on chosen weekdays (phone only, quiet hours and pause apply). It replaces the Comeback offer while it is showing.
+
 - After 14 or more days without a workout or food log, Home offers (never forces) to ease back in; "Not now" stays quiet for that gap and the offer returns after new activity or 30 days
 - A short questionnaire (about 30 seconds, every step skippable): workouts, food or both; where you train; days a week (2 recommended); how to start (your own plan, a short plan, or later); how you eat; how much to track; your food goal; your energy. Long breaks get a see-a-doctor note, and a quiet support link sits under the energy question
 - A workout ramp of 4, 6, 8 or 10 weeks, depending on how long the break was. A week counts when you meet your attendance goal (workout days, or food-logging days on a nutrition-only plan), not just because time passed, and earned weeks are never taken away

@@ -1331,3 +1331,23 @@ Measured on a Pixel 6 (Android 17) with demo data, release builds that differ on
 | Home drawn at launch               | 1,023 ms           | 1,032 ms           |
 
 A return visit still re-renders the whole screen (about 2,100 components for Food or Workouts), and preloading does not change it: the revisit row above is noisy at four runs, so it was measured again with 20 return visits per build, alternating builds, timed to the first visible change. Workouts was 122 ms before and 132 ms after, Home 166 and 156. Not measured: React Compiler, which targets exactly that, mounting a modal only once it is first opened, and a database with a long history.
+
+## Fresh start (New Year) (2026-12-21)
+
+The Home card from 26 December (`utils/freshStart/`, numbers in `data/rules/progression.json` → `freshStart`). Every number below is a product choice, not a measurement.
+
+- **Window.** From 26 December until the first Monday of January that falls on the 3rd or later (if the first Monday is the 1st or 2nd, the following one: 2027 ends on 4 January, 2029 on 8 January, 2034 on 9 January). A Monday after the 2nd gives a clean first week once the 1st and 2nd have passed. People who joined keep the card for 14 more days; everyone else stops seeing it.
+- **Guardrail.** A track the person already does is never offered. The lookback is fixed: the 56 days ending 23 December of the season year, eight seven-day blocks, so holiday weeks never count and the verdict is the same whenever it is evaluated, which means nothing is stored. Training is established at 6 of the 8 weeks with a workout; food at 6 of the 8 weeks with food logged (or a fast flagged) on at least 5 days.
+- **Suggestion.** The highest weekly count reached in at least 2 of the 8 weeks, clamped to training 2 to 5 and food 3 to 7.
+- **Days per week only.** No weight or calorie goals: the card asks for something the person does, not for an outcome or a restriction. Training joins write the weekly consistency goal; the food target lives only in the Fresh start state.
+- **Reminders ignore the accountability style.** The person asked for these reminders by switching them on and choosing the days, so the style that decides whether the app nudges on its own does not apply. Quiet hours and a pause still do, and today is skipped once the person has trained.
+
+What the sources say, each read from its abstract:
+
+- Dai, Milkman & Riis (2014), Management Science 60(10), https://doi.org/10.1287/mnsc.2014.1901: searches, gym visits and commitments rise after temporal landmarks such as a new year; observational. It supports offering a plan at the landmark.
+- Oscarsson et al. (2020), PLOS ONE, https://doi.org/10.1371/journal.pone.0234097: approach goals 58.9% against avoidance goals 47.1% self-reported success at one year (N = 1,066). Why the card asks for something to do.
+- Gollwitzer & Sheeran (2006), https://doi.org/10.1016/S0065-2601(06)38002-1: if-then plans, d = .65 over 94 tests. Why the sheet asks for weekdays and a time.
+- Harkin et al. (2016), https://doi.org/10.1037/bul0000025: progress monitoring, d+ = 0.40 over 138 studies. Why the card shows progress.
+- Lally et al. (2010), https://doi.org/10.1002/ejsp.674: "Missing one opportunity to perform the behaviour did not materially affect the habit formation process". Why the behind line says the week isn't over.
+
+Evidence that a new-year start leads to more lasting success is unproven. "Quitter's Day" was not found as peer-reviewed data, so the app does not build on it.

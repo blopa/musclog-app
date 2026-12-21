@@ -92,6 +92,8 @@ import {
 } from '@/utils/comeback/comebackState';
 import { syncCrashReporting } from '@/utils/crashReporting';
 import { decryptDatabaseValue } from '@/utils/encryption';
+import { parseFreshStartState, serializeFreshStartState } from '@/utils/freshStart/state';
+import type { FreshStartState } from '@/utils/freshStart/types';
 import {
   type NotificationPreferences,
   parseNotificationPreferences,
@@ -121,6 +123,8 @@ const navSlotTypes = {
 } as const;
 
 const comebackQueue = createSerialQueue();
+
+const freshStartQueue = createSerialQueue();
 
 const coachPersonaQueue = createSerialQueue();
 
@@ -497,6 +501,24 @@ export class SettingsService {
           : { ...current, ...patchOrUpdater };
       const next = parseComebackState(serializeComebackState(candidate));
       await SettingsService.set(SETTINGS.comebackState, next);
+
+      return next;
+    });
+  }
+
+  static async getFreshStartState(): Promise<FreshStartState> {
+    return SettingsService.get(SETTINGS.freshStartState);
+  }
+
+  static async updateFreshStartState(
+    updater: (current: FreshStartState) => FreshStartState
+  ): Promise<FreshStartState> {
+    await waitForBootMigrations();
+
+    return freshStartQueue.run(async () => {
+      const current = await SettingsService.getFreshStartState();
+      const next = parseFreshStartState(serializeFreshStartState(updater(current)));
+      await SettingsService.set(SETTINGS.freshStartState, next);
 
       return next;
     });

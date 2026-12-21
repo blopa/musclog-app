@@ -49,7 +49,7 @@ testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked
 settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
-related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, year-in-review, widgets, whats-new]
+related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, fresh-start, year-in-review, widgets, whats-new]
 runtime: [web]
 ---
 
@@ -78,7 +78,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - `home-actions`: a grid of 2 to 4 quick actions, chosen in Settings → Home actions; `reconcileHomeActions` tops up according to focus (e.g. `nutrition` with no camera gets `my_meals`, never `start_workout`). Labels: "Start workout", "Track food", "Scan barcode", "AI photo", "My meals", "Add note", "Log walk/run".
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`. With Plated style enabled, the compact chart uses inset lanes, plain row icons and a text header, while the tappable day cells retain a raised edge. Tapping still shows the date and count.
 - `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". A recent food row ends in an arrow and opens its food details (a diary row keeps its menu button instead, and a row that opens nothing has neither). With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button, and populated workout rows show metric chips and one row-wide action. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
-- `prompts`: comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
+- `prompts`: the Fresh start card (26 December to the first Monday of January; see [fresh-start](fresh-start.md)), comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
 - `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
 
 ## User navigation
@@ -106,6 +106,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## Programmatic interaction
 
 - Route: `/app` (web: `dist/app/index.html`). Seed demo data on web with `/app/onboarding/landing?demoModeEnabled=true` (see [onboarding](onboarding.md)).
+- Card order in `HomeBody`: `AppUpdateBanner`, `FreshStartCard`, `ComebackCard`, `YearInReviewCard`, today's workout. Fresh start test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
 - Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
 - Other controls are found by visible text ("Track food", "Start workout", "See all") or the accessibility labels above.
 - Settings that change Home are written through the settings screens; there is no direct toggle route.

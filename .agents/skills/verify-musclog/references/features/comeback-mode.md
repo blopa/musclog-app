@@ -58,7 +58,7 @@ tests:
   - database/services/__tests__/WorkoutProgressionService.comeback.test.ts
 testIds: [comeback-card-offer, comeback-offer-start, comeback-offer-dismiss, comeback-card-active, comeback-minimum, comeback-tailor, comeback-card-stalled, comeback-summary-line, comeback-tips, comeback-screen-start, comeback-checkpoint-link, comeback-edit, comeback-deficit-offer, comeback-deficit-accept, comeback-deficit-decline]
 settings: [comeback_state, tracking_focus]
-related: [tracking-focus, weekly-review, progress-analytics, nutrition-goals, workout-session, notifications, food-diary, settings]
+related: [fresh-start, tracking-focus, weekly-review, progress-analytics, nutrition-goals, workout-session, notifications, food-diary, settings]
 runtime: []
 ---
 
@@ -95,6 +95,8 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - `stalled`: "Pick up where you left off" with "Pick up where I left off" or "Restart week 1" when no activity has happened for a while.
 - `graduated`: "Comeback complete" (Home card and screen) includes a graduation report and offers four weeks of optional maintenance support. A week after graduation the plan moves to maintenance on its own (`graduationGraceDays`).
 - `summary-line`: one line on the workout summary screen while a comeback runs.
+
+- Intended: Fresh start (New Year) replaces the Comeback offer inside its window. An active Comeback plan that is progressing hides Fresh start; a stalled one (`isComebackStalled`) shows Fresh start instead, and while Fresh start is visible the Comeback card is not shown (`suppressComeback`). Fresh start never writes `comeback_state` (see [fresh-start](fresh-start.md)).
 
 ## User navigation
 

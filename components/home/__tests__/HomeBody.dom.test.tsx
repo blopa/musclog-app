@@ -95,6 +95,10 @@ jest.mock('@/components/cards/HomeWaterPrompt', () => {
     },
   };
 });
+jest.mock('@/hooks/useFreshStart', () => ({
+  useFreshStart: () => ({ view: { kind: 'hidden', tracks: [], suppressComeback: false } }),
+}));
+jest.mock('@/components/freshStart/FreshStartCard', () => ({ FreshStartCard: () => null }));
 jest.mock('@/components/comeback/ComebackCard', () => ({ ComebackCard: () => null }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
