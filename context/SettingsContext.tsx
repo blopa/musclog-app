@@ -11,9 +11,9 @@ import { type HomeActionKey, parseHomeActions } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import {
   defaultSettings,
+  readFoodWeightUnits,
   readSetting,
   readSettings,
-  readFoodWeightUnits,
   type SettingName,
   SETTINGS,
   type SettingValue,

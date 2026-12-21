@@ -1,9 +1,13 @@
 import type { TFunction } from 'i18next';
 
+import { Platform } from 'react-native';
+
 import { buildSummaryCopy, shareAppointmentSummary } from '@/services/cycleExport';
 import * as appointmentSummary from '@/utils/cycle/appointmentSummary';
 import { computePredictionStats } from '@/utils/cycle/cycleStats';
 import { blankDayLog } from '@/utils/cycle/dayLog';
+import { printHtmlDocument } from '@/utils/printHtmlDocument';
+import * as Print from 'expo-print';
 
 jest.mock('expo-print', () => ({
   printAsync: jest.fn(),
@@ -11,6 +15,7 @@ jest.mock('expo-print', () => ({
 }));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
 jest.mock('@/utils/file', () => ({ shareTextFile: jest.fn() }));
+jest.mock('@/utils/printHtmlDocument', () => ({ printHtmlDocument: jest.fn(async () => {}) }));
 jest.mock('@/components/cycle/ContextFields', () => ({
   contraceptionTitleKey: (s: string) => s,
   lifeStageTitleKey: (s: string) => s,
@@ -96,4 +101,34 @@ it('clamps end-of-month ranges to the last day of the target month', async () =>
   expect(spy).toHaveBeenCalledTimes(1);
   expect(spy.mock.calls[0][0].from).toBe(feb28Start);
   spy.mockRestore();
+});
+
+it('prints the generated report itself on web instead of the page that is open', async () => {
+  jest.clearAllMocks();
+  const spy = jest.spyOn(appointmentSummary, 'buildAppointmentSummaryHtml');
+  const platform = jest.replaceProperty(Platform, 'OS', 'web');
+
+  try {
+    await shareAppointmentSummary({
+      t,
+      locale: 'en-US',
+      months: 3,
+      nowMs: date(20),
+      data: {
+        periods: [],
+        history: [],
+        contexts: [],
+        stats: computePredictionStats([]),
+        dayLogs: [],
+      },
+    });
+
+    const html = spy.mock.results[0].value as string;
+    expect(printHtmlDocument).toHaveBeenCalledWith(html);
+    expect(Print.printAsync).not.toHaveBeenCalled();
+    expect(Print.printToFileAsync).not.toHaveBeenCalled();
+  } finally {
+    platform.restore();
+    spy.mockRestore();
+  }
 });

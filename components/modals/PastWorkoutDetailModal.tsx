@@ -378,7 +378,7 @@ function PlatedExerciseCard({
         subtitle={
           exercise.isSkipped
             ? t('workout.skipped')
-            : t('workoutDetail.minsSpent', { minutes: exercise.timeSpent })
+            : t('workoutDetail.setsLogged', { count: exercise.performedSetCount })
         }
         leading={
           isCramped ? null : (
@@ -454,7 +454,7 @@ function ExerciseCard({ exercise, onEdit, onInfo }: ExerciseCardProps) {
             >
               {exercise.isSkipped
                 ? t('workout.skipped')
-                : t('workoutDetail.minsSpent', { minutes: exercise.timeSpent })}
+                : t('workoutDetail.setsLogged', { count: exercise.performedSetCount })}
             </Text>
           </View>
         </View>

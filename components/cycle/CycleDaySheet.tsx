@@ -39,6 +39,7 @@ import {
   observationDraft,
   resolveObservationDraft,
 } from '@/utils/cycle/observationDraft';
+import { isFutureDay } from '@/utils/cycle/periodRules';
 import { cycleSymptomLabel } from '@/utils/cycle/preferences';
 import type { CycleDayLogDto, SymptomSeverity } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
@@ -177,6 +178,47 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
   }
 
   const ratedSymptoms = draft.symptoms;
+  const hasRecordToClear = existing != null || loadedMood != null;
+  const clearButton = hasRecordToClear ? (
+    <TextButton
+      label={t('cycle.personalize.clearDayAndMood')}
+      tone="danger"
+      onPress={() => setConfirmClear(true)}
+    />
+  ) : null;
+  const clearDialog = (
+    <NestedModalScope closer={nested}>
+      <ConfirmationModal
+        visible={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        onConfirm={() => void handleClear()}
+        title={t('cycle.daySheet.clearTitle')}
+        message={t('cycle.daySheet.clearMessage')}
+        confirmLabel={t('cycle.daySheet.clearConfirm')}
+        variant="destructive"
+      />
+    </NestedModalScope>
+  );
+
+  if (isFutureDay(day)) {
+    return (
+      <BottomPopUp
+        visible={visible}
+        onClose={onClose}
+        title={t('cycle.daySheet.title')}
+        subtitle={dateLabel}
+        footer={
+          <Button label={t('common.close')} onPress={onClose} variant="outline" width="full" />
+        }
+      >
+        <View className="gap-4 pb-4">
+          <Text className="text-sm text-text-secondary">{t('cycle.errors.futureDay')}</Text>
+          {clearButton}
+        </View>
+        {clearDialog}
+      </BottomPopUp>
+    );
+  }
 
   return (
     <BottomPopUp
@@ -363,26 +405,10 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
           selectTextOnFocus={false}
         />
 
-        {existing || loadedMood != null ? (
-          <TextButton
-            label={t('cycle.personalize.clearDayAndMood')}
-            tone="danger"
-            onPress={() => setConfirmClear(true)}
-          />
-        ) : null}
+        {clearButton}
       </View>
 
-      <NestedModalScope closer={nested}>
-        <ConfirmationModal
-          visible={confirmClear}
-          onClose={() => setConfirmClear(false)}
-          onConfirm={() => void handleClear()}
-          title={t('cycle.daySheet.clearTitle')}
-          message={t('cycle.daySheet.clearMessage')}
-          confirmLabel={t('cycle.daySheet.clearConfirm')}
-          variant="destructive"
-        />
-      </NestedModalScope>
+      {clearDialog}
     </BottomPopUp>
   );
 }

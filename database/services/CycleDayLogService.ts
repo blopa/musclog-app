@@ -15,6 +15,7 @@ import {
 } from '@/database/repositories/CycleRepository';
 import { dayKeyRange, localDayStartFromUtcMs, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { isEmptyDayLog } from '@/utils/cycle/dayLog';
+import { isFutureDay, PeriodRuleViolation } from '@/utils/cycle/periodRules';
 import { observationsSchema } from '@/utils/cycle/preferences';
 import type { CycleDayLogDto } from '@/utils/cycle/types';
 import { getCurrentTimezone, getTimezoneAt } from '@/utils/timezone';
@@ -23,6 +24,12 @@ export type DayLogInput = Omit<CycleDayLogDto, 'id' | 'timezone'>;
 
 function isSameLocalDay(a: number, b: number): boolean {
   return localDayStartFromUtcMs(a) === localDayStartFromUtcMs(b);
+}
+
+function assertDayHasStarted(date: number, hasContent: boolean): void {
+  if (hasContent && isFutureDay(date)) {
+    throw new PeriodRuleViolation('day_log_date_in_future');
+  }
 }
 
 export class CycleDayLogService {
@@ -35,6 +42,7 @@ export class CycleDayLogService {
       throw new Error('invalid_mood');
     }
 
+    assertDayHasStarted(input.date, !isEmptyDayLog(input) || mood != null);
     await primeCycleEncryption();
     const date = localDayStartFromUtcMs(input.date);
 
@@ -53,6 +61,7 @@ export class CycleDayLogService {
         isSameLocalDay(log.date, date)
       );
       const input = update(existing);
+      assertDayHasStarted(input.date, !isEmptyDayLog(input));
       await CycleDayLogService.persist(input, undefined, null);
       return input;
     });

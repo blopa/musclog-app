@@ -259,7 +259,7 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
     expect(result.exercises.map((e) => e.id)).toEqual(['ex-1', 'ex-extra-2', 'ex-extra-1']);
   });
 
-  it('carries the exercise metadata and derives timeSpent from the set count', async () => {
+  it('carries the exercise metadata and counts the performed sets', async () => {
     const result = await transform(
       workoutLog(),
       [logSet({ id: 's1', setOrder: 1 }), logSet({ id: 's2', setOrder: 2 })],
@@ -270,11 +270,11 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
       id: 'ex-1',
       name: 'Bench Press',
       muscleGroup: 'chest',
-      timeSpent: 4,
+      performedSetCount: 2,
     });
   });
 
-  it('keeps skipped sets in the plan but excludes them from time spent', async () => {
+  it('keeps skipped sets in the plan but leaves them out of the performed count', async () => {
     const result = await transform(
       workoutLog(),
       [
@@ -289,7 +289,7 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
       [exercise()]
     );
 
-    expect(result.exercises[0]).toMatchObject({ timeSpent: 2, isSkipped: false });
+    expect(result.exercises[0]).toMatchObject({ performedSetCount: 1, isSkipped: false });
     expect(result.exercises[0].sets.map((set) => set.isSkipped)).toEqual([false, true]);
   });
 
@@ -300,7 +300,7 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
       [exercise()]
     );
 
-    expect(result.exercises[0]).toMatchObject({ timeSpent: 0, isSkipped: true });
+    expect(result.exercises[0]).toMatchObject({ performedSetCount: 0, isSkipped: true });
     expect(result.exercises[0].sets[0].isSkipped).toBe(true);
   });
 

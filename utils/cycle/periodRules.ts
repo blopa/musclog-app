@@ -5,6 +5,7 @@ import type { CyclePeriodInput, PeriodEndKind } from './types';
 
 export type PeriodRuleError =
   | 'period_date_in_future'
+  | 'day_log_date_in_future'
   | 'period_log_overlaps_existing'
   | 'period_end_before_start'
   | 'period_not_found';

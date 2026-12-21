@@ -204,6 +204,44 @@ describe('CycleDayLogService', () => {
     await CycleDayLogService.save({ ...base, date: day(2) + 5 * 3600_000, pain: 2 });
     expect(await liveLogs()).toHaveLength(1);
   });
+
+  describe('a day that has not started yet', () => {
+    const tomorrow = () => localDayStartMs(new Date(Date.now() + 36 * 3600_000));
+
+    it('refuses bleeding and symptoms and stores nothing', async () => {
+      await expect(
+        CycleDayLogService.save({
+          ...base,
+          date: tomorrow(),
+          bleeding: 'heavy',
+          symptoms: [{ key: 'cramps', severity: null }],
+        })
+      ).rejects.toMatchObject({ code: 'day_log_date_in_future' });
+      expect(await liveLogs()).toHaveLength(0);
+    });
+
+    it('refuses a mood on its own', async () => {
+      await expect(
+        CycleDayLogService.save({ ...base, date: tomorrow() }, 3)
+      ).rejects.toBeInstanceOf(PeriodRuleViolation);
+    });
+
+    it('refuses a quick patch that would add something', async () => {
+      await expect(
+        CycleDayLogService.patch(tomorrow(), () => ({ ...base, date: tomorrow(), pain: 4 }))
+      ).rejects.toMatchObject({ code: 'day_log_date_in_future' });
+      expect(await liveLogs()).toHaveLength(0);
+    });
+
+    it('still lets an empty form clear what is already stored there', async () => {
+      await expect(CycleDayLogService.save({ ...base, date: tomorrow() })).resolves.toBeUndefined();
+    });
+
+    it('accepts today', async () => {
+      await CycleDayLogService.save({ ...base, date: localDayStartMs(new Date()), pain: 2 });
+      expect(await liveLogs()).toHaveLength(1);
+    });
+  });
 });
 
 describe('CycleContextService and CycleTrackingService', () => {

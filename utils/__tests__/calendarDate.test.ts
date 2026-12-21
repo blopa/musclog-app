@@ -23,6 +23,7 @@ import {
   localDayStartFromUtcMs,
   localDayStartMs,
   localDayStartMsFromIsoDateOnly,
+  localDayStartOfRecordedDay,
   localNextDayStartMsFromDate,
   MS_PER_SOLAR_DAY,
   parseLocalCalendarDate,
@@ -290,5 +291,48 @@ describe('hasTimeOfDay', () => {
   it('is true for a reading with a real time', () => {
     expect(hasTimeOfDay(new Date(2026, 7, 12, 9, 5).getTime())).toBe(true);
     expect(hasTimeOfDay(Date.UTC(2026, 7, 12, 10, 3), '+02:00')).toBe(true);
+  });
+
+  describe('localDayStartOfRecordedDay', () => {
+    const recordedMidnight = (offsetMinutes: number) =>
+      Date.UTC(2026, 11, 17) - offsetMinutes * 60000;
+
+    it("returns this timezone's midnight of the calendar day the record was made on", () => {
+      const expected = new Date(2026, 11, 17).getTime();
+
+      expect(localDayStartOfRecordedDay(recordedMidnight(-600), '-10:00')).toBe(expected);
+      expect(localDayStartOfRecordedDay(recordedMidnight(60), '+01:00')).toBe(expected);
+      expect(localDayStartOfRecordedDay(recordedMidnight(840), '+14:00')).toBe(expected);
+    });
+
+    it('survives a stamped offset that is an hour off because of daylight saving', () => {
+      const expected = new Date(2026, 9, 22).getTime();
+
+      expect(localDayStartOfRecordedDay(Date.UTC(2026, 9, 22) - 120 * 60000, '+01:00')).toBe(
+        expected
+      );
+      expect(localDayStartOfRecordedDay(Date.UTC(2026, 9, 22) - 60 * 60000, '+02:00')).toBe(
+        expected
+      );
+    });
+
+    it('is the identity for a day already anchored in this timezone', () => {
+      const midnight = new Date(2026, 5, 3).getTime();
+
+      expect(
+        localDayStartOfRecordedDay(
+          midnight,
+          offsetMinutesToTimezone(-new Date(midnight).getTimezoneOffset())
+        )
+      ).toBe(midnight);
+    });
+
+    it('leaves a record with no readable timezone as stored', () => {
+      expect(localDayStartOfRecordedDay(1_800_000_000_000, '')).toBe(1_800_000_000_000);
+      expect(localDayStartOfRecordedDay(1_800_000_000_000, undefined)).toBe(1_800_000_000_000);
+      expect(localDayStartOfRecordedDay(1_800_000_000_000, 'Europe/Amsterdam')).toBe(
+        1_800_000_000_000
+      );
+    });
   });
 });

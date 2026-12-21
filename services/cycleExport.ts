@@ -23,6 +23,7 @@ import type {
 } from '@/utils/cycle/types';
 import { shareTextFile } from '@/utils/file';
 import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
+import { printHtmlDocument } from '@/utils/printHtmlDocument';
 import { timestampSlug } from '@/utils/timestampSlug';
 
 const CSV_MIME = 'text/csv';
@@ -227,7 +228,7 @@ export async function shareAppointmentSummary(args: {
   );
 
   if (Platform.OS === 'web') {
-    await Print.printAsync({ html });
+    await printHtmlDocument(html);
 
     return;
   }

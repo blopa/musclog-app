@@ -7,6 +7,7 @@ import type CycleContext from '@/database/models/CycleContext';
 import type CycleDayLog from '@/database/models/CycleDayLog';
 import type CyclePeriod from '@/database/models/CyclePeriod';
 import MenstrualCycle from '@/database/models/MenstrualCycle';
+import { localDayStartOfRecordedDay } from '@/utils/calendarDate';
 import type {
   CycleConfig,
   CycleContextDto,
@@ -15,6 +16,7 @@ import type {
   CyclePeriodDto,
 } from '@/utils/cycle/types';
 import { CONTRACEPTION_METHOD_KEYS, CYCLE_LIFE_STAGES } from '@/utils/cycle/types';
+import { getTimezoneAt } from '@/utils/timezone';
 
 export const DEFAULT_CYCLE_CONFIG: CycleConfig = {
   fallbackCycleLength: 28,
@@ -66,7 +68,25 @@ const contextPayloadSchema = z.object({
   note: z.string().optional(),
 });
 
-const dtoCache = new Map<string, { payload: string; updatedAt: number; dto: Promise<unknown> }>();
+type CachedDto = { payload: string; updatedAt: number; zone: string; dto: Promise<unknown> };
+
+const dtoCache = new Map<string, CachedDto>();
+
+function viewerZoneKey(): string {
+  return `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${new Date().getTimezoneOffset()}`;
+}
+
+function anchoredDay(
+  ms: number,
+  recordedTimezone: string | undefined
+): { ms: number; timezone: string } {
+  const anchored = localDayStartOfRecordedDay(ms, recordedTimezone);
+
+  return {
+    ms: anchored,
+    timezone: anchored === ms ? (recordedTimezone ?? '') : getTimezoneAt(anchored),
+  };
+}
 
 function decryptCached<S extends z.ZodTypeAny, D>(
   record: { id: string; updatedAt: number; payload: string },
@@ -74,14 +94,21 @@ function decryptCached<S extends z.ZodTypeAny, D>(
   build: (payload: z.infer<S>) => D
 ): Promise<D | null> {
   const { id, payload, updatedAt } = record;
+  const zone = viewerZoneKey();
   const cached = dtoCache.get(id);
-  if (cached && cached.payload === payload && cached.updatedAt === updatedAt) {
+  if (
+    cached &&
+    cached.payload === payload &&
+    cached.updatedAt === updatedAt &&
+    cached.zone === zone
+  ) {
     return cached.dto as Promise<D | null>;
   }
 
-  const entry: { payload: string; updatedAt: number; dto: Promise<unknown> } = {
+  const entry: CachedDto = {
     payload,
     updatedAt,
+    zone,
     dto: Promise.resolve(null),
   };
 
@@ -120,15 +147,18 @@ export function toPeriodDto(record: CyclePeriod): Promise<CyclePeriodDto | null>
   const { id, cycleId } = record;
 
   return decryptCached(record, periodPayloadSchema, (p): CyclePeriodDto => {
-    const endDate = p.endDate ?? null;
+    const start = anchoredDay(p.startDate, p.timezone);
+    const end = p.endDate == null ? null : anchoredDay(p.endDate, p.timezone);
+    const endDate = end?.ms ?? null;
+    const moved = start.ms !== p.startDate || (end != null && end.ms !== p.endDate);
 
     return {
       id,
       cycleId,
-      startDate: p.startDate,
+      startDate: start.ms,
       endDate,
       endKind: p.endKind ?? (endDate == null ? 'open' : 'logged'),
-      timezone: p.timezone ?? '',
+      timezone: moved ? start.timezone : (p.timezone ?? ''),
       excludedFromStats: p.excludedFromStats === true,
       ...(p.confirmedLongCycle != null ? { confirmedLongCycle: p.confirmedLongCycle } : {}),
       note: p.note ?? '',
@@ -139,32 +169,40 @@ export function toPeriodDto(record: CyclePeriod): Promise<CyclePeriodDto | null>
 export function toDayLogDto(record: CycleDayLog): Promise<CycleDayLogDto | null> {
   const { id } = record;
 
-  return decryptCached(record, dayLogPayloadSchema, (p): CycleDayLogDto => ({
-    id,
-    date: p.date,
-    timezone: p.timezone ?? '',
-    bleeding: p.bleeding ?? null,
-    symptoms: (p.symptoms ?? []).map((s) => ({ key: s.key, severity: s.severity ?? null })),
-    noSymptoms: p.noSymptoms === true,
-    pain: p.pain ?? null,
-    energy: p.energy ?? null,
-    note: p.note ?? '',
-    ...(p.observations ? { observations: p.observations as CycleObservations } : {}),
-  }));
+  return decryptCached(record, dayLogPayloadSchema, (p): CycleDayLogDto => {
+    const day = anchoredDay(p.date, p.timezone);
+
+    return {
+      id,
+      date: day.ms,
+      timezone: day.timezone,
+      bleeding: p.bleeding ?? null,
+      symptoms: (p.symptoms ?? []).map((s) => ({ key: s.key, severity: s.severity ?? null })),
+      noSymptoms: p.noSymptoms === true,
+      pain: p.pain ?? null,
+      energy: p.energy ?? null,
+      note: p.note ?? '',
+      ...(p.observations ? { observations: p.observations as CycleObservations } : {}),
+    };
+  });
 }
 
 export function toContextDto(record: CycleContext): Promise<CycleContextDto | null> {
   const { id, cycleId } = record;
 
-  return decryptCached(record, contextPayloadSchema, (p): CycleContextDto => ({
-    id,
-    cycleId,
-    effectiveFrom: p.effectiveFrom,
-    timezone: p.timezone ?? '',
-    lifeStage: p.lifeStage,
-    contraception: p.contraception,
-    note: p.note ?? '',
-  }));
+  return decryptCached(record, contextPayloadSchema, (p): CycleContextDto => {
+    const day = anchoredDay(p.effectiveFrom, p.timezone);
+
+    return {
+      id,
+      cycleId,
+      effectiveFrom: day.ms,
+      timezone: day.timezone,
+      lifeStage: p.lifeStage,
+      contraception: p.contraception,
+      note: p.note ?? '',
+    };
+  });
 }
 
 async function mapDtos<R, T extends object>(

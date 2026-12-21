@@ -138,8 +138,9 @@ describe('formatVolume', () => {
     expect(formatVolume(999.6, t, 'metric', 'en-US')).toBe('1000 workoutSession.kg');
   });
 
-  it('uses the imperial weight unit key without converting the number', () => {
-    expect(formatVolume(1234, t, 'imperial', 'en-US')).toBe('1.2k workoutSession.lb');
+  it('converts stored kilograms to pounds in imperial mode', () => {
+    expect(formatVolume(1234, t, 'imperial', 'en-US')).toBe('2.7k workoutSession.lb');
+    expect(formatVolume(108.4, t, 'imperial', 'en-US')).toBe('239 workoutSession.lb');
   });
 
   it('honours the app locale separator, not a hardcoded dot', () => {
@@ -361,6 +362,20 @@ describe('processWorkouts', () => {
     expect(
       item.stats.find((stat) => stat.label === 'pastWorkoutHistory.stats.calories')?.value
     ).toBe('1339 common.energyUnit.kj');
+  });
+
+  it('shows the stored kilogram volume in pounds for an imperial account', async () => {
+    const [item] = await processWorkouts(
+      [workoutLog({ totalVolume: 108.4 })],
+      ALL_WORKOUTS,
+      t,
+      'imperial',
+      theme
+    );
+
+    expect(item.stats.find((stat) => stat.label === 'pastWorkoutHistory.stats.volume')?.value).toBe(
+      '239 workoutSession.lb'
+    );
   });
 
   it('appends volume and calorie stats only when they are non-zero', async () => {

@@ -252,6 +252,28 @@ export function dayKeyForCalendarDateInTimezone(
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - offsetMs;
 }
 
+const RECORDED_DAY_ROUNDING_TOLERANCE_MS = 3 * 60 * 60 * 1000;
+
+export function localDayStartOfRecordedDay(
+  recordDate: number,
+  timezone: string | null | undefined
+): number {
+  const offsetMinutes = timezone ? parseTimezoneOffsetMinutes(timezone) : null;
+  if (offsetMinutes === null) {
+    return recordDate;
+  }
+
+  const shifted = recordDate + offsetMinutes * 60000;
+  const nearestMidnight = Math.round(shifted / MS_PER_SOLAR_DAY) * MS_PER_SOLAR_DAY;
+  const dayKey =
+    Math.abs(shifted - nearestMidnight) <= RECORDED_DAY_ROUNDING_TOLERANCE_MS
+      ? nearestMidnight
+      : Math.floor(shifted / MS_PER_SOLAR_DAY) * MS_PER_SOLAR_DAY;
+  const day = new Date(dayKey);
+
+  return new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()).getTime();
+}
+
 export function combineLocalDateAndTime(dayDate: Date, timeDate: Date): Date {
   return new Date(
     dayDate.getFullYear(),
