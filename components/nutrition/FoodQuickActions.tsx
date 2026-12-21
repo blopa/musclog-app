@@ -15,15 +15,18 @@ const SLOT_TONES = ['cyan', 'primary', 'yellow'] as const;
 
 export type FoodQuickActionsProps = {
   selectedActions: readonly FoodQuickAction[];
-} & (
-  | { preview: true; handlers?: never; onMoreOptions?: never; isLoading?: never }
-  | {
-      preview?: false;
-      handlers: Partial<Record<FoodQuickAction, () => void>>;
-      onMoreOptions: () => void;
-      isLoading?: boolean;
-    }
-);
+  preview?: false;
+  handlers: Partial<Record<FoodQuickAction, () => void>>;
+  onMoreOptions: () => void;
+  isLoading?: boolean;
+};
+
+type FoodQuickActionsPreviewProps = Pick<FoodQuickActionsProps, 'selectedActions'> & {
+  preview: true;
+  handlers?: never;
+  onMoreOptions?: never;
+  isLoading?: never;
+};
 
 export function FoodQuickActions({
   selectedActions,
@@ -31,7 +34,7 @@ export function FoodQuickActions({
   onMoreOptions,
   preview = false,
   isLoading = false,
-}: FoodQuickActionsProps) {
+}: FoodQuickActionsProps | FoodQuickActionsPreviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
