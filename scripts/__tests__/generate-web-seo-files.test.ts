@@ -40,14 +40,20 @@ describe('generate-web-seo-files blog routes', () => {
 
   it('discovers nested Markdown posts as public sitemap paths', async () => {
     await mkdir(path.join(directory, '2026', '08'), { recursive: true });
-    await writeFile(path.join(directory, '2026', '08', 'new-post.md'), '# New');
+    await writeFile(
+      path.join(directory, '2026', '08', 'new-post.md'),
+      '---\ntitle: New\ndate: 2026-08-09\ncategory: updates\ntags: [Expo]\n---\nNew body.\n'
+    );
     await writeFile(path.join(directory, '2026', '08', 'ignored.txt'), 'Not a post');
 
     expect(discoverBlogPostPaths(directory)).toEqual(['/blog/2026/08/new-post']);
   });
 
   it('rejects filenames that cannot form stable public URLs', async () => {
-    await writeFile(path.join(directory, 'bad post.md'), '# Bad');
+    await writeFile(
+      path.join(directory, 'bad post.md'),
+      '---\ntitle: Bad\ndate: 2026-08-09\ncategory: updates\ntags: []\n---\nBad body.\n'
+    );
 
     expect(() => discoverBlogPostPaths(directory)).toThrow(
       'Invalid blog post path for a public URL: bad post.md'
@@ -64,13 +70,16 @@ describe('generate-web-seo-files blog routes', () => {
   it('discovers category counts and adds each category pagination path', async () => {
     await writeFile(
       path.join(directory, 'update-one.md'),
-      '---\ncategory: product-updates\n---\nFirst update'
+      '---\ndate: 2026-08-01\ncategory: product-updates\n---\nFirst update'
     );
     await writeFile(
       path.join(directory, 'update-two.md'),
-      '---\ncategory: product-updates\n---\nSecond update'
+      '---\ndate: 2026-08-01\ncategory: product-updates\n---\nSecond update'
     );
-    await writeFile(path.join(directory, 'retro.md'), '---\ncategory: retro\n---\nRetro post');
+    await writeFile(
+      path.join(directory, 'retro.md'),
+      '---\ndate: 2026-08-01\ncategory: retro\n---\nRetro post'
+    );
 
     expect(discoverBlogCategoryPostCounts(directory)).toEqual({
       'product-updates': 2,
@@ -90,9 +99,12 @@ describe('generate-web-seo-files blog routes', () => {
   it('discovers tag counts, counting a post once per tag slug', async () => {
     await writeFile(
       path.join(directory, 'one.md'),
-      "---\ntags: ['Open Source', 'open source', 'Expo']\n---\nOne"
+      "---\ndate: 2026-08-01\ntags: ['Open Source', 'open source', 'Expo']\n---\nOne"
     );
-    await writeFile(path.join(directory, 'two.md'), "---\ntags: ['Expo']\n---\nTwo");
+    await writeFile(
+      path.join(directory, 'two.md'),
+      "---\ndate: 2026-08-01\ntags: ['Expo']\n---\nTwo"
+    );
 
     expect(discoverBlogTagPostCounts(directory)).toEqual({ expo: 2, 'open-source': 1 });
   });
@@ -106,18 +118,27 @@ describe('generate-web-seo-files blog routes', () => {
   });
 
   it('rejects a tag list that is missing, not an array, or has a blank entry', async () => {
-    await writeFile(path.join(directory, 'no-tags.md'), '---\ncategory: retro\n---\nNo tags');
+    await writeFile(
+      path.join(directory, 'no-tags.md'),
+      '---\ndate: 2026-08-01\ncategory: retro\n---\nNo tags'
+    );
     expect(() => discoverBlogTagPostCounts(directory)).toThrow(
       'Invalid blog tag in no-tags.md: tags must be an array of non-empty strings'
     );
 
     await rm(path.join(directory, 'no-tags.md'));
-    await writeFile(path.join(directory, 'bad.md'), "---\ntags: 'Expo'\n---\nBad");
+    await writeFile(
+      path.join(directory, 'bad.md'),
+      "---\ndate: 2026-08-01\ntags: 'Expo'\n---\nBad"
+    );
     expect(() => discoverBlogTagPostCounts(directory)).toThrow('Invalid blog tag in bad.md');
   });
 
   it('rejects a tag with no URL-safe characters', async () => {
-    await writeFile(path.join(directory, 'symbols.md'), "---\ntags: ['!!!']\n---\nSymbols");
+    await writeFile(
+      path.join(directory, 'symbols.md'),
+      "---\ndate: 2026-08-01\ntags: ['!!!']\n---\nSymbols"
+    );
 
     expect(() => discoverBlogTagPostCounts(directory)).toThrow(
       'Invalid blog tag in symbols.md: "!!!" has no URL-safe characters'
@@ -127,7 +148,7 @@ describe('generate-web-seo-files blog routes', () => {
   it('rejects categories that cannot form stable public URLs', async () => {
     await writeFile(
       path.join(directory, 'bad-category.md'),
-      '---\ncategory: Product updates\n---\nBad category'
+      '---\ndate: 2026-08-01\ncategory: Product updates\n---\nBad category'
     );
 
     expect(() => discoverBlogCategoryPostCounts(directory)).toThrow(
@@ -256,5 +277,66 @@ describe('generate-web-seo-files localized sitemap', () => {
   it('keeps robots.txt disallowing the unprefixed noindex routes', () => {
     expect(generateRobotsTxt()).toContain('Disallow: /open');
     expect(generateRobotsTxt()).toContain('Disallow: /test');
+  });
+});
+
+describe('generate-web-seo-files scheduled posts', () => {
+  let directory: string;
+
+  const post = (date: string, extra = 'category: updates\ntags: [Expo]') =>
+    `---\ntitle: Post\ndate: ${date}\n${extra}\n---\nBody.\n`;
+
+  beforeEach(async () => {
+    directory = await mkdtemp(path.join(tmpdir(), 'musclog-blog-scheduled-seo-'));
+    jest.useFakeTimers({
+      now: new Date('2026-12-25T12:00:00Z'),
+      doNotFake: [
+        'nextTick',
+        'queueMicrotask',
+        'setImmediate',
+        'clearImmediate',
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'performance',
+        'hrtime',
+      ],
+    });
+  });
+
+  afterEach(async () => {
+    jest.useRealTimers();
+    await rm(directory, { force: true, recursive: true });
+  });
+
+  it('leaves a future-dated post out of every blog list, keeping one dated today', async () => {
+    await writeFile(path.join(directory, 'today.md'), post('2026-12-25'));
+    await writeFile(
+      path.join(directory, 'future.md'),
+      post('2026-12-26', 'category: retro\ntags: [Scheduled]')
+    );
+
+    expect(discoverBlogPostPaths(directory)).toEqual(['/blog/today']);
+    expect(discoverBlogCategoryPostCounts(directory)).toEqual({ updates: 1 });
+    expect(discoverBlogTagPostCounts(directory)).toEqual({ expo: 1 });
+  });
+
+  it('throws when a post has no date', async () => {
+    await writeFile(
+      path.join(directory, 'no-date.md'),
+      '---\ntitle: No date\ncategory: updates\ntags: []\n---\nBody.\n'
+    );
+
+    expect(() => discoverBlogPostPaths(directory)).toThrow(
+      'Invalid blog date in no-date.md: date must use YYYY-MM-DD'
+    );
+  });
+
+  it('reads an unquoted YAML date and a quoted one the same way', async () => {
+    await writeFile(path.join(directory, 'unquoted.md'), post('2026-08-01'));
+    await writeFile(path.join(directory, 'quoted.md'), post("'2026-08-02'"));
+
+    expect(discoverBlogPostPaths(directory)).toEqual(['/blog/quoted', '/blog/unquoted']);
   });
 });

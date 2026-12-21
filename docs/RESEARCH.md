@@ -5,6 +5,12 @@ code dumps, speculative week-by-week plans, repeated setup instructions, and con
 by the current code have been removed. For implementation rules use `AGENTS.md`; for incident
 history use `docs/FIXES.md`.
 
+## Scheduled blog posts
+
+A post whose frontmatter `date` is after today (UTC) is not published. `readBlogPostSummaries` (`utils/blogPosts.server.ts`) drops it, so no route, listing, category, tag, count or static parameter exists for it, `loadBlogPost` refuses it, and `scripts/generate-web-seo-files.js` leaves it out of the sitemap and every count. Loader and generator read the one rule in `components/website/blogRoutes.js` (`isBlogPostPublished`, `blogDateKey`, `showsScheduledBlogPosts`). The development server (`NODE_ENV=development`) shows scheduled posts so they can be previewed; every export and the Pages build hides them. A post with no valid `YYYY-MM-DD` date fails the generator.
+
+The site is static files, so a post can only appear when a build runs. `deploy-gh-pages.yml` therefore also runs daily at 00:10 UTC. Its `due` job (`scripts/blog-posts-due.js`, no dependencies installed) answers `due=true` for a push or a manual run, and for a scheduled run only when some post carries today's date; the build and deploy jobs wait on it. A post dated 26 December goes live a little after 00:10 UTC on the 26th (01:10 or 02:10 in the Netherlands), or on the first push or manual run after that. The day is the UTC calendar day, so a post is never public earlier than its date anywhere. GitHub switches off scheduled workflows in a public repository after 60 days without repository activity; a missed run is made up by the next push or a manual run.
+
 ## Nutrition and energy balance
 
 ### Current calculation model

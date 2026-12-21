@@ -12,7 +12,10 @@ import {
   blogPagePathsAfterFirst,
   blogTagPagePathsAfterFirst,
   blogTagPath,
+  blogDateKey,
   blogTagSlug,
+  isBlogPostPublished,
+  showsScheduledBlogPosts,
   totalBlogPages,
 } from '@/components/website/blogRoutes';
 
@@ -135,5 +138,27 @@ describe('sitemap and router agree on which blog pages exist', () => {
         totalPages
       );
     }
+  });
+});
+
+describe('blog publication date', () => {
+  it('publishes a post dated today or earlier and holds back one dated after today', () => {
+    const now = new Date('2026-12-26T12:00:00Z');
+
+    expect(isBlogPostPublished('2026-12-26', now)).toBe(true);
+    expect(isBlogPostPublished('2026-12-25', now)).toBe(true);
+    expect(isBlogPostPublished('2026-12-27', now)).toBe(false);
+  });
+
+  it('takes the calendar date in UTC', () => {
+    expect(blogDateKey(new Date('2026-12-26T23:30:00Z'))).toBe('2026-12-26');
+    expect(blogDateKey(new Date('2026-12-27T00:30:00Z'))).toBe('2026-12-27');
+  });
+
+  it('shows scheduled posts only when NODE_ENV is development', () => {
+    expect(showsScheduledBlogPosts({ NODE_ENV: 'development' } as NodeJS.ProcessEnv)).toBe(true);
+    expect(showsScheduledBlogPosts({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(showsScheduledBlogPosts({ NODE_ENV: 'test' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(showsScheduledBlogPosts({} as NodeJS.ProcessEnv)).toBe(false);
   });
 });

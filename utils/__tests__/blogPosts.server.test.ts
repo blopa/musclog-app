@@ -434,4 +434,80 @@ const answer: number = 42;
       }
     });
   });
+
+  describe('scheduled posts', () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+
+    async function postDirectory(datesBySlug: Record<string, string>): Promise<string> {
+      const directory = await mkdtemp(path.join(tmpdir(), 'musclog-blog-scheduled-'));
+      temporaryDirectories.push(directory);
+      await Promise.all(
+        Object.entries(datesBySlug).map(([name, date]) =>
+          writeFile(
+            path.join(directory, `${name}.md`),
+            `---\ntitle: ${name}\ndate: ${date}\ncategory: updates\ntags: []\n---\nBody of ${name}.\n`
+          )
+        )
+      );
+      return directory;
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers({
+        now: new Date('2026-12-25T12:00:00Z'),
+        doNotFake: [
+          'nextTick',
+          'queueMicrotask',
+          'setImmediate',
+          'clearImmediate',
+          'setTimeout',
+          'clearTimeout',
+          'setInterval',
+          'clearInterval',
+          'performance',
+          'hrtime',
+        ],
+      });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      if (originalNodeEnv === undefined) {
+        delete process.env.NODE_ENV;
+      } else {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+
+    it('leaves a post dated after today out of the listing, keeping today and the past', async () => {
+      const directory = await postDirectory({
+        future: '2026-12-26',
+        today: '2026-12-25',
+        past: '2026-12-01',
+      });
+
+      const summaries = await loadBlogPostSummaries(directory);
+
+      expect(summaries.map((post) => post.slug)).toEqual(['today', 'past']);
+    });
+
+    it('refuses to load a scheduled post by its slug', async () => {
+      const directory = await postDirectory({ future: '2026-12-26' });
+
+      await expect(loadBlogPost('future', directory)).rejects.toThrow(
+        'Blog post is scheduled for 2026-12-26 and is not published: future'
+      );
+    });
+
+    it('lists and loads scheduled posts when NODE_ENV is development', async () => {
+      process.env.NODE_ENV = 'development';
+      const directory = await postDirectory({ future: '2026-12-26', today: '2026-12-25' });
+
+      const summaries = await loadBlogPostSummaries(directory);
+      const post = await loadBlogPost('future', directory);
+
+      expect(summaries.map((summary) => summary.slug)).toEqual(['future', 'today']);
+      expect(post.slug).toBe('future');
+    });
+  });
 });

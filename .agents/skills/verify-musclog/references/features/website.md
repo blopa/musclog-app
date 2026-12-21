@@ -30,6 +30,7 @@ sources:
   - components/website/tools/toolsRegistry.ts
   - components/website/programRoutes.js
   - components/website/blogRoutes.js
+  - utils/blogPosts.server.ts
   - components/website/alternatives/competitors.ts
   - components/website/WebsiteWrapper.web.tsx
   - components/website/WebsitePreferences.tsx
@@ -63,6 +64,8 @@ sources:
   - app/(website)/en/blog/index.web.tsx
   - app/(website)/[locale]/progress.web.tsx
   - utils/websiteAnalytics.web.ts
+  - scripts/blog-posts-due.js
+  - .github/workflows/deploy-gh-pages.yml
 tests:
   - components/website/__tests__/
   - utils/workoutBuilder/__tests__/
@@ -71,6 +74,10 @@ tests:
   - components/website/alternatives/__tests__/
   - components/__tests__/deslopGuards.test.ts
   - scripts/__tests__/stampSitemapLastmod.test.ts
+  - utils/__tests__/blogRoutes.test.ts
+  - utils/__tests__/blogPosts.server.test.ts
+  - scripts/__tests__/generate-web-seo-files.test.ts
+  - scripts/__tests__/blogPostsDue.test.ts
   - utils/__tests__/websiteAnalyticsGtag.test.ts
 related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
 runtime: [web]
@@ -123,7 +130,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 4. Search an exercise: `/en/exercises?q=squat` opens the library with "squat" already in the search box.
 5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search.
 6. Compare apps: `/en/alternatives` then one competitor page. Each fact row links to its source and carries a checked-on date.
-7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy.
+7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy. A post dated after today (UTC) does not exist yet: it has no page, listing, tag, category or sitemap entry until the first build on or after its date.
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
 9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch). The same page offers "Open in the web app", which opens the payload in the web app at `/app/open#…`.
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
@@ -166,6 +173,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: an unprefixed address such as `/tools/one-rep-max` serves the English page and rewrites its own URL to `/en/…` (`scripts/write-unprefixed-pages.js`). Never link to an unprefixed address or list one in the sitemap.
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
+- Intended: a post dated in the future is hidden by `isBlogPostPublished` (`components/website/blogRoutes.js`) in the loader and the sitemap generator, and the daily 00:10 UTC run of `deploy-gh-pages.yml` builds only when a post carries today's date; the development server shows scheduled posts for preview.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
 - Intended: the website's own components have no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Hard shadows come from the shared skin stylesheet (the plated and Retro skins), squiggles sit only on the home hero and closing block, and the background pattern is the app's, behind every page while Background pattern is on.
 - Intended: the homepage carries no invented statistics or testimonials.
