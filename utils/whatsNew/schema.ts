@@ -230,6 +230,7 @@ export function parseWhatsNewRelease(
           issue(path, 'unknown preview');
           return null;
         }
+
         if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
           issue(path, 'unknown pose');
           return null;
