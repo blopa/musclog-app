@@ -52,7 +52,12 @@ export type WhatsNewHeroCopy = {
 
 export type WhatsNewBlock = BlockBase &
   (
-    | (Copy & { type: 'info'; titleKey: WhatsNewKey; pose?: WhatsNewPoseName })
+    | (Copy & {
+        type: 'info';
+        titleKey: WhatsNewKey;
+        pose?: WhatsNewPoseName;
+        preview?: 'foodQuickActions';
+      })
     | {
         type: 'theme';
         themeId: WhatsNewTheme;
@@ -216,7 +221,15 @@ export function parseWhatsNewRelease(
     const common = ['id', 'type', 'supersededIn'];
     switch (value.type) {
       case 'info':
-        properties(value, [...common, 'icon', 'pose', 'titleKey', 'descriptionKey'], path);
+        properties(
+          value,
+          [...common, 'icon', 'pose', 'titleKey', 'descriptionKey', 'preview'],
+          path
+        );
+        if (value.preview !== undefined && value.preview !== 'foodQuickActions') {
+          issue(path, 'unknown preview');
+          return null;
+        }
         if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
           issue(path, 'unknown pose');
           return null;

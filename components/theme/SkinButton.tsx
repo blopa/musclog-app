@@ -33,6 +33,7 @@ export type SkinButtonProps = {
   stickerTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   loading?: boolean;
+  presentationOnly?: boolean;
   style?: ViewStyle;
   testID?: string;
   accessibilityLabel?: string;
@@ -53,6 +54,7 @@ export function SkinButton({
   stickerTone,
   disabled = false,
   loading = false,
+  presentationOnly = false,
   style,
   testID,
   accessibilityLabel,
@@ -122,7 +124,7 @@ export function SkinButton({
       seed={label}
       cutScale={0.5}
       radius={metrics.borderRadius}
-      press={press.progress}
+      press={presentationOnly ? undefined : press.progress}
       style={{ flexGrow: 1, ...(isDisabled ? { opacity: theme.colors.opacity.strong } : {}) }}
       faceStyle={{
         alignItems: 'center',
@@ -183,7 +185,11 @@ export function SkinButton({
 
   return (
     <FlexRules mode="strict">
-      {isDisabled ? (
+      {presentationOnly ? (
+        <View className={BUTTON_WIDTH_CLASSES[width]} style={containerStyle} testID={testID}>
+          {face}
+        </View>
+      ) : isDisabled ? (
         <View
           className={BUTTON_WIDTH_CLASSES[width]}
           style={containerStyle}

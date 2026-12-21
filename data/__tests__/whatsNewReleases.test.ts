@@ -297,6 +297,7 @@ describe('the meal planning tour of 2.22.2', () => {
         type: 'info',
         icon: 'list',
         pose: 'thinking',
+        preview: 'foodQuickActions',
         titleKey: 'whatsNew.releases.v2_22_2.foodQuickActions.title',
         descriptionKey: 'whatsNew.releases.v2_22_2.foodQuickActions.description',
       },

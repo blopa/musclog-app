@@ -10,11 +10,22 @@ jest.mock('@/hooks/useTheme', () => ({
   }),
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button type="button" onClick={onPress}>
-      {label}
-    </button>
-  ),
+  Button: ({
+    label,
+    onPress,
+    presentationOnly,
+  }: {
+    label: string;
+    onPress?: () => void;
+    presentationOnly?: boolean;
+  }) =>
+    presentationOnly ? (
+      <span>{label}</span>
+    ) : (
+      <button type="button" onClick={onPress}>
+        {label}
+      </button>
+    ),
 }));
 
 test('renders default actions in order and dispatches each handler', () => {
@@ -62,4 +73,14 @@ test('uses chosen order and hides actions without an available handler', () => {
   expect(quick).toHaveBeenCalledTimes(1);
   expect(planner).toHaveBeenCalledTimes(1);
   expect(more).toHaveBeenCalledTimes(1);
+});
+
+test('shows the three shortcut examples with no actionable buttons or More row item', () => {
+  render(<FoodQuickActions preview selectedActions={['scan', 'search', 'myMeals']} />);
+
+  expect(screen.getByText('food.actions.scanBarcode')).not.toBeNull();
+  expect(screen.getByText('food.actions.searchFood')).not.toBeNull();
+  expect(screen.getByText('food.actions.myMeals')).not.toBeNull();
+  expect(screen.queryByText('food.actions.moreFoodOptions')).toBeNull();
+  expect(screen.queryByRole('button')).toBeNull();
 });

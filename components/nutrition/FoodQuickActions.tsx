@@ -15,15 +15,21 @@ const SLOT_TONES = ['cyan', 'primary', 'yellow'] as const;
 
 export type FoodQuickActionsProps = {
   selectedActions: readonly FoodQuickAction[];
-  handlers: Partial<Record<FoodQuickAction, () => void>>;
-  onMoreOptions: () => void;
-  isLoading?: boolean;
-};
+} & (
+  | { preview: true; handlers?: never; onMoreOptions?: never; isLoading?: never }
+  | {
+      preview?: false;
+      handlers: Partial<Record<FoodQuickAction, () => void>>;
+      onMoreOptions: () => void;
+      isLoading?: boolean;
+    }
+);
 
 export function FoodQuickActions({
   selectedActions,
   handlers,
   onMoreOptions,
+  preview = false,
   isLoading = false,
 }: FoodQuickActionsProps) {
   const { t } = useTranslation();
@@ -51,8 +57,8 @@ export function FoodQuickActions({
     </View>
   );
   const renderAction = (action: FoodQuickAction, index: number) => {
-    const onPress = handlers[action];
-    if (!onPress) {
+    const onPress = handlers?.[action];
+    if (!preview && !onPress) {
       return null;
     }
 
@@ -68,6 +74,7 @@ export function FoodQuickActions({
         size="sm"
         width="full"
         style={index === 2 ? { flexGrow: 1, justifyContent: 'center' } : undefined}
+        presentationOnly={preview}
         onPress={onPress}
       />
     );
@@ -80,19 +87,21 @@ export function FoodQuickActions({
       {firstRow.length ? <View className="flex-row flex-wrap gap-2">{firstRow}</View> : null}
       <View className="flex-row flex-wrap gap-2">
         {selectedActions.slice(2, 3).map((action) => renderAction(action, 2))}
-        {slot(
-          'more',
-          <Button
-            label={t('food.actions.moreFoodOptions')}
-            icon={ListPlus}
-            variant="secondaryGradient"
-            platedTone="lilac"
-            size="sm"
-            width="full"
-            style={{ flexGrow: 1, justifyContent: 'center' }}
-            onPress={onMoreOptions}
-          />
-        )}
+        {onMoreOptions
+          ? slot(
+              'more',
+              <Button
+                label={t('food.actions.moreFoodOptions')}
+                icon={ListPlus}
+                variant="secondaryGradient"
+                platedTone="lilac"
+                size="sm"
+                width="full"
+                style={{ flexGrow: 1, justifyContent: 'center' }}
+                onPress={onMoreOptions}
+              />
+            )
+          : null}
       </View>
     </View>
   );
