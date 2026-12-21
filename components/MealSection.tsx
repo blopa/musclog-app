@@ -66,6 +66,25 @@ export const MealSectionHeader = memo(function MealSectionHeader({
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
 
+  const macroGrams = (grams: number) =>
+    t('common.weightFormatG', {
+      value: intuitiveMode ? 0 : formatInteger(Math.round(grams)),
+    });
+  const macroSummaryAccessibilityLabel = [
+    t('common.labelColonValue', {
+      label: t('food.macros.protein'),
+      value: macroGrams(totalProtein),
+    }),
+    t('common.labelColonValue', {
+      label: t('food.macros.carbsTotal'),
+      value: macroGrams(totalCarbs),
+    }),
+    t('common.labelColonValue', {
+      label: t('food.macros.fat'),
+      value: macroGrams(totalFat),
+    }),
+  ].join(', ');
+
   return (
     <View
       className={`flex-row items-center justify-between gap-3 ${compact ? 'mb-1 mt-3' : 'mb-2 mt-5'}`}
@@ -90,6 +109,8 @@ export const MealSectionHeader = memo(function MealSectionHeader({
           {totalProtein > 0 || totalCarbs > 0 || totalFat > 0
             ? mask(
                 <View
+                  accessible
+                  accessibilityLabel={macroSummaryAccessibilityLabel}
                   className="flex-row flex-wrap items-center justify-end"
                   style={intuitiveMode ? blurFilter(4) : undefined}
                 >

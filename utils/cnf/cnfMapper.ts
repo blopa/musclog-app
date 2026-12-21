@@ -3,8 +3,8 @@ import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import i18n from '@/lang/lang';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { formatEnergyWithUnitLabel } from '@/utils/energyLabel';
+import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { cnfExternalId, type CnfProduct } from './cnfTypes';
@@ -23,7 +23,7 @@ export function mapCnfProductToUnified(
     fiber,
   });
   const label = product.groupName || i18n.t('food.generic');
-  const amount = units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100;
+  const amount = per100gDisplayAmount(units);
 
   return {
     id: cnfExternalId(product.foodCode),

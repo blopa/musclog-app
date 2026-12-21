@@ -1,7 +1,7 @@
 {
   "workoutSummary": {
     "totalTime": "Total time",
-    "volume": "Volume",
+    "volume": "Estimated volume",
     "duration": "Duration",
     "personalRecords": "Personal records",
     "newPRs": "New PRs",

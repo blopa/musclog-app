@@ -137,7 +137,7 @@ describe('usdaMapper', () => {
         'imperial'
       );
 
-      expect(result.description).toBe('Acme • 250 kcal per 4 oz');
+      expect(result.description).toBe('Acme • 250 kcal per 3.5 oz');
     });
 
     it('labels per-100g/100ml nutrients accurately even when Branded servingSize differs', () => {

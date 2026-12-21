@@ -44,6 +44,7 @@ export function MealPhotoCaptureModal({
       visible={true}
       onClose={onClose}
       permissionGranted={permission?.granted ?? null}
+      permissionStatus={permission?.status}
       onRequestPermission={requestPermission}
       cameraSlot={
         permission?.granted ? (

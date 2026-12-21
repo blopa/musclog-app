@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "ИИ не настроен. Добавьте API-ключ в настройках ИИ."
+      "notConfigured": "ИИ не настроен. Настройте поставщика ИИ в настройках ИИ."
     },
     "notConfiguredModal": {
       "title": "ИИ ещё не настроен",
-      "subtitle": "Добавьте API-ключ, прежде чем общаться с тренером.",
-      "tipApiKey": "Используйте API-ключи OpenAI или Google Gemini в настройках ИИ.",
+      "subtitle": "Настройте поставщика ИИ, прежде чем общаться с тренером.",
+      "tipApiKey": "Используйте свой API-ключ OpenAI, Google Gemini или Claude либо локальную модель в настройках ИИ.",
       "tipFeatures": "После настройки ваши сообщения будут отправляться в выбранную вами модель.",
       "openSettings": "Открыть настройки ИИ",
       "notNow": "Не сейчас",
       "premium": "Получить Musclog Iron"
     },
     "providers": {
-      "openAIGemini": "OpenAI или Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini или Claude"
     },
     "icons": {
       "Dumbbell": "Гантель",

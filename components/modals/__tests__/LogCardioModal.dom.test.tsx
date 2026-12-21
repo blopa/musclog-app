@@ -173,13 +173,20 @@ describe('LogCardioModal', () => {
     );
   });
 
-  it('keeps the defaults when no initial is given', () => {
+  it('starts blank when no initial is given and cannot save until distance and time are entered', async () => {
     renderModal();
 
-    expect(screen.getByTestId('cardio.distanceInput').textContent).toBe('5');
-    expect(screen.getByTestId('cardio.minutes').textContent).toBe('30');
+    expect(screen.getByTestId('cardio.distanceInput').textContent).toBe('0');
+    expect(screen.getByTestId('cardio.minutes').textContent).toBe('0');
     expect(screen.getByTestId('cardio.hours').textContent).toBe('0');
     expect(screen.getByTestId('cardio.seconds').textContent).toBe('0');
-    expect(screen.queryByText('cardio.needsDistanceAndTime')).toBeNull();
+    expect((screen.getByText('cardio.save') as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'increase cardio.distanceInput' }));
+    expect((screen.getByText('cardio.save') as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'increase cardio.minutes' }));
+    expect((screen.getByText('cardio.save') as HTMLButtonElement).disabled).toBe(false);
+    expect(logCardioSession).not.toHaveBeenCalled();
   });
 });

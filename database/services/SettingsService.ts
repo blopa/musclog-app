@@ -80,6 +80,7 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations } from '@/database/dbReady';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
+import { flushWebDatabase } from '@/database/flushWebDatabase';
 import Setting, { type SettingType } from '@/database/models/Setting';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { DEFAULT_LANG } from '@/lang/lang';
@@ -191,6 +192,7 @@ export class SettingsService {
   static async setAnonymousBugReport(value: boolean) {
     await SettingsService.setBooleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, value);
     await syncCrashReporting(value);
+    await flushWebDatabase();
   }
 
   static async getAnonymousBugReport(): Promise<boolean> {

@@ -10,7 +10,7 @@ import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
-import { CameraView, type CameraViewRef } from '@/components/CameraView';
+import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
@@ -151,6 +151,7 @@ type CameraModalProps = {
   onOpenFoodSearch?: (mealType: MealType) => void;
   onBarcodeScanned?: (data: string) => void;
   permissionGranted: boolean | null;
+  permissionStatus?: PermissionResponse['status'];
   onRequestPermission: () => void;
 };
 
@@ -168,6 +169,7 @@ export default function SmartCameraModal({
   onOpenFoodSearch,
   onBarcodeScanned,
   permissionGranted,
+  permissionStatus,
   onRequestPermission,
 }: CameraModalProps) {
   const { t } = useTranslation();
@@ -463,6 +465,7 @@ export default function SmartCameraModal({
         onClose={handleShellClose}
         processingStatus={ai.progress}
         permissionGranted={permissionGranted}
+        permissionStatus={permissionStatus}
         onRequestPermission={onRequestPermission}
         cameraSlot={
           isCameraActive ? (

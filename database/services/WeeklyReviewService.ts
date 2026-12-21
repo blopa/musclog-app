@@ -77,6 +77,11 @@ export const MIN_WEEKLY_FOOD_DAYS = progressionRules.weeklyReview.minFoodDays;
 
 export const MIN_WEEKLY_WEIGHT_ENTRIES = progressionRules.weeklyReview.minWeightEntries;
 
+export type WeeklyNutritionEvidence = {
+  foodDays: number;
+  weightDays: number;
+};
+
 export type WeeklyEvidenceGaps = {
   foodDay: number | null;
   weightDay: number | null;
@@ -301,10 +306,15 @@ export class WeeklyReviewService {
     const current = goal
       ? await NutritionTargetService.resolve(goal, saved ? new Date(saved.periodEnd) : new Date())
       : null;
-    const { nutrition, trendWeight, gaps } =
+    const { nutrition, evidence, trendWeight, gaps } =
       goal && !intuitive
         ? await this.nutritionEvidence(goal, period, review)
-        : { nutrition: null, trendWeight: null, gaps: { foodDay: null, weightDay: null } };
+        : {
+            nutrition: null,
+            evidence: { foodDays: 0, weightDays: 0 },
+            trendWeight: null,
+            gaps: { foodDay: null, weightDay: null },
+          };
     let accepted: NutritionTargets | null = null;
     if (review?.acceptedJson) {
       try {
@@ -323,6 +333,7 @@ export class WeeklyReviewService {
       goal,
       current,
       nutrition,
+      evidence,
       gaps,
       accepted,
       trendWeight,
@@ -429,6 +440,7 @@ export class WeeklyReviewService {
     review: WeeklyReview | null
   ): Promise<{
     nutrition: WeeklyNutritionRecommendation | null;
+    evidence: WeeklyNutritionEvidence;
     trendWeight: number | null;
     gaps: WeeklyEvidenceGaps;
   }> {
@@ -465,6 +477,7 @@ export class WeeklyReviewService {
       range: dayKeyRange(startKey, utcDayKeyFromLocalDate(lastDay)),
     });
     const foodDays = foodDayKeys.size;
+    const evidence = { foodDays, weightDays };
     const days = Array.from({ length: 7 }, (_, offset) =>
       localDayKeyPlusCalendarDays(period.start, offset)
     ).filter((day) => day < period.end);
@@ -515,7 +528,7 @@ export class WeeklyReviewService {
       } catch {}
     }
 
-    return { nutrition, trendWeight, gaps };
+    return { nutrition, evidence, trendWeight, gaps };
   }
 
   static async decide(input: WeeklyReviewDecisionInput): Promise<string> {

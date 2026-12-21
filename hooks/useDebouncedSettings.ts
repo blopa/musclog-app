@@ -76,6 +76,8 @@ const createStore = () => ({
 
 type DebouncedKey = keyof typeof DEBOUNCED_SETTINGS;
 
+const IMMEDIATE_SETTING_KEYS: ReadonlySet<DebouncedKey> = new Set(['anonymousBugReport']);
+
 const typedSettings: {
   [K in DebouncedKey]:
     SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);
@@ -131,25 +133,29 @@ export function useDebouncedSettings(debounceMs = 200) {
         typeof setting === 'function' ? setting(newValue) : SettingsService.set(setting, newValue);
       store.pendingValues.set(settingKey, { save });
       clearTimeout(store.timeouts.get(settingKey));
-      store.timeouts.set(
-        settingKey,
-        setTimeout(() => {
-          store.timeouts.delete(settingKey);
-          store.pendingValues.delete(settingKey);
-          save()
-            .catch((error) => {
-              console.error(`[useDebouncedSettings] Error saving ${settingKey}:`, error);
-            })
-            .finally(() => {
-              if (store.generations.get(settingKey) !== generation) {
-                return;
-              }
+      const run = () => {
+        store.timeouts.delete(settingKey);
+        store.pendingValues.delete(settingKey);
+        save()
+          .catch((error) => {
+            console.error(`[useDebouncedSettings] Error saving ${settingKey}:`, error);
+          })
+          .finally(() => {
+            if (store.generations.get(settingKey) !== generation) {
+              return;
+            }
 
-              store.pendingKeys.delete(settingKey);
-              setHasPendingChanges(store.pendingKeys.size > 0);
-            });
-        }, debounceMs)
-      );
+            store.pendingKeys.delete(settingKey);
+            setHasPendingChanges(store.pendingKeys.size > 0);
+          });
+      };
+
+      if (IMMEDIATE_SETTING_KEYS.has(settingKey)) {
+        run();
+        return;
+      }
+
+      store.timeouts.set(settingKey, setTimeout(run, debounceMs));
     },
     [debounceMs, setLocalSettings, store]
   );

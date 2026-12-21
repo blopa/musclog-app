@@ -583,7 +583,9 @@
       "countdown": "Musclog {{seconds}} saniye içinde açılıyor…",
       "forwarded": "Musclog açılmadıysa aşağıdaki düğmeye dokun.",
       "installHint": "Henüz Musclog'un yok mu?",
-      "installLink": "Musclog'u indir"
+      "installLink": "Musclog'u indir",
+      "webHint": "Uygulama yüklü değil mi? Bağlantıyı bu tarayıcıda web sürümünde açın.",
+      "webButton": "Web uygulamasında aç"
     },
     "forwarding": {
       "title": "Doğru sayfaya yönlendiriliyorsun",

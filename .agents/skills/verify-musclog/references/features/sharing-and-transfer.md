@@ -10,7 +10,9 @@ gates: [camera permission for receiving]
 routes:
   - /app/nutrition/food
   - /app/workout/workouts
+  - /app/open
 sources:
+  - app/app/open.tsx
   - components/modals/OpticalTransferModal.tsx
   - components/modals/OpticalSendModal.tsx
   - components/modals/OpticalReceiveModal.tsx
@@ -94,6 +96,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - Musclog GB (`gameboy/`) is sender-only. It sends a whole database (`utils/optical/gameBoyExport.ts`) or one day of eating (`utils/optical/gameBoyDayShare.ts`). It never receives. Verifying it needs the Game Boy hardware or an emulator and the cartridge build from `gameboy/`.
 - Share links (`#share=`) work on Android, iOS and web; the system share sheet on native, Web Share on web where the browser has it, otherwise a downloaded text file (`useNativeShareText.web.ts`). They carry no photo, and a diary day cannot travel this way.
 - Open links need the app claim (Android app links, iOS associated domains) set up through the native build. Without it the link opens the bridge page `app/(website)/open.web.tsx` in a browser.
+- Intended: the bridge page also shows "Open in the web app" (`website.open.webButton`), a plain link to `/app/open#<kind>=<payload>` in the web app. That route keeps the link as the pending open link and replaces to the screen that owns it (workout to the workouts list; food, share and meal plan to the food diary). Before onboarding is complete, or with no usable payload, it goes to `/app` and keeps nothing. Route helper: `buildOpenWebAppPath` in `utils/openLink.ts`.
 - No subscription or AI provider is needed.
 
 ## Sub-features

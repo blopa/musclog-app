@@ -53,7 +53,7 @@ export function DailyIntakeCard({
 
   const items = [
     { key: 'protein', shown: showProtein, label: t('dailySummaryCard.protein') },
-    { key: 'carbs', shown: showCarbs, label: t('dailySummaryCard.carbs') },
+    { key: 'carbs', shown: showCarbs, label: t('dailySummaryCard.carbsNet') },
     { key: 'fats', shown: showFats, label: t('dailySummaryCard.fats') },
     { key: 'fiber', shown: showFiber, label: t('dailySummaryCard.fiber') },
   ] as const;

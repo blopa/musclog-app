@@ -175,3 +175,13 @@ export function roundToLoadable(
 
   return roundKg(Math.max(0, Math.round(kg / gym.weightIncrementKg) * gym.weightIncrementKg));
 }
+
+const EXACT_LOAD_TOLERANCE_KG = 0.05;
+
+export function isExactLoad(load: PlateLoad): boolean {
+  return !load.belowBar && Math.abs(load.remainderKg) < EXACT_LOAD_TOLERANCE_KG;
+}
+
+export function displayedLoadKg(load: PlateLoad, targetKg: number): number {
+  return isExactLoad(load) ? targetKg : load.loadedKg;
+}

@@ -10,7 +10,7 @@
     "loadingMore": "Wczytywanie...",
     "stats": {
       "duration": "Czas trwania",
-      "volume": "Objętość",
+      "volume": "Szacowana objętość",
       "calories": "Kalorie",
       "distance": "Dystans",
       "pace": "Tempo"

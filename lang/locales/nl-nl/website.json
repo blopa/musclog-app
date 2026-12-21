@@ -583,7 +583,9 @@
       "countdown": "Musclog wordt geopend over {{seconds}}…",
       "forwarded": "Is Musclog niet geopend? Tik dan op de knop hieronder.",
       "installHint": "Heb je Musclog nog niet?",
-      "installLink": "Download Musclog"
+      "installLink": "Download Musclog",
+      "webHint": "Geen app geïnstalleerd? Open de link in de webversie, in deze browser.",
+      "webButton": "Openen in de web-app"
     },
     "forwarding": {
       "title": "We brengen je naar de juiste pagina",

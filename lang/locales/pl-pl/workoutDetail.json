@@ -2,7 +2,7 @@
   "workoutDetail": {
     "secondaryFocus": "Drugorzędny nacisk",
     "totalTime": "Łączny czas",
-    "volume": "Objętość",
+    "volume": "Szacowana objętość",
     "calories": "Kalorie",
     "volumeTrend": "Trend objętości",
     "volumeTrendPercentage": "{{percentage}}% vs poprzednio",

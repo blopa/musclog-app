@@ -122,6 +122,7 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 
 - Intended: cooking and reserving are not logging, and clearing or pausing a plan doesn't remove previous nutrition logs.
 - Intended: a linked copy is ordinary food: it does not reserve or consume another serving of the batch.
+- Intended: on web, a snackbar shown while the planner or another modal is open (for example the Undo after logging a portion) is drawn inside the topmost modal, so the modal cannot cover it. The app-level snackbar only shows when no modal is on top.
 - Intended: a nutrition provider ID does not guarantee a current match. A failed lookup never makes the supplied values verified.
 - Intended: changing or pinning a suggestion during preview does not edit an existing plan. Nothing is saved until confirmation.
 - Intended: whole-batch nutrition is a snapshot. Later changes to recipes or macro goals do not resize a batch you already cooked.

@@ -156,6 +156,7 @@
       "description": "Registre seus treinos e sua nutrição. Não é preciso conta. Todo recurso é gratuito, exceto a cota opcional do Musclog Iron.",
       "viewTerms": "Ver Termos",
       "preparingApp": "Preparando o app para você...",
+      "setupFailed": "A configuração não terminou. Recarregue o Musclog e tente de novo.",
       "migratingPreamble": "Atualizando do Musclog anterior. Estamos trazendo seus dados.",
       "migratingData": "Migrando seus dados...",
       "migratingStep": "Migrando {{step}}...",

@@ -127,6 +127,7 @@ describe('CopyDayFromHistoryModal meal scope', () => {
   it('starts on the preset source day and confirms with that day', async () => {
     mockUseCopyDaySource.mockReturnValue({
       ...baseSource,
+      recentDays: [{ dayKey: utcDayKeyFromLocalDate(YESTERDAY), itemCount: 1, calories: 300 }],
       sections: [
         {
           mealType: 'breakfast',
@@ -155,6 +156,33 @@ describe('CopyDayFromHistoryModal meal scope', () => {
     const [confirmedIds, confirmedDate] = onConfirm.mock.calls[0];
     expect(confirmedIds).toEqual(['l1']);
     expect(utcDayKeyFromLocalDate(confirmedDate)).toBe(utcDayKeyFromLocalDate(YESTERDAY));
+  });
+
+  it('disables confirm and explains the empty history when no day has logged food', () => {
+    const { onConfirm } = renderModal({ initialSourceDate: YESTERDAY });
+
+    expect(screen.getByText('food.actions.copyDayNoRecentDays')).toBeTruthy();
+    expect((screen.getByText('common.confirm') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('common.confirm'));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('keeps confirm enabled when recent days with logged food exist', () => {
+    mockUseCopyDaySource.mockReturnValue({
+      ...baseSource,
+      recentDays: [{ dayKey: utcDayKeyFromLocalDate(YESTERDAY), itemCount: 1, calories: 300 }],
+      sections: [
+        {
+          mealType: 'breakfast',
+          titleKey: 'food.meals.breakfast',
+          items: [{ calories: 300, id: 'l1', kind: 'single', label: 'Oats', logIds: ['l1'] }],
+        },
+      ],
+    });
+    renderModal({ initialSourceDate: YESTERDAY });
+
+    expect(screen.queryByText('food.actions.copyDayNoRecentDays')).toBeNull();
+    expect((screen.getByText('common.confirm') as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('shows the target meal note only when targetMealType is set', () => {

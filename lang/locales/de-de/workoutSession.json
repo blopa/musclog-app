@@ -316,7 +316,7 @@
     "stats": {
       "workouts": "Trainings",
       "workingSets": "Arbeitssätze",
-      "volume": "Volumen",
+      "volume": "Geschätztes Volumen",
       "trendWeight": "Trendgewicht",
       "foodDays": "Essen erfasst",
       "weighIns": "Wiegungen"

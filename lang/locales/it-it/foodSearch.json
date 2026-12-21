@@ -2,6 +2,8 @@
   "foodSearch": {
     "commonFoods": "Alimenti comuni",
     "customFoodLabel": "Alimento personalizzato",
+    "builtInFoodLabel": "Alimento integrato",
+    "importedFoodLabel": "Alimento importato",
     "foodDescriptionFormat": "{{brand}} • {{calories}}",
     "foodDescriptionPer100g": "{{brand}} • {{calories}} per 100 g",
     "recentHistory": "Cronologia recente",

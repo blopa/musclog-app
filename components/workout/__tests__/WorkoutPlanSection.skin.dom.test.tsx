@@ -12,7 +12,7 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ locale: 'en-US' }),
+  useFormatAppNumber: () => ({ locale: 'en-US', formatInteger: String }),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),

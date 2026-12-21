@@ -6,6 +6,8 @@ import { Snackbar, type SnackbarType } from '@/components/Snackbar';
 import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
 import { useBottomBarHeight } from '@/utils/bottomBarInset';
+import { SNACKBAR_DOCK_TEST_ID } from '@/utils/snackbarLayer';
+import { useWebBottomDockLayerStyle } from '@/utils/webPhoneFrame';
 
 const SNACKBAR_LAYER_ELEVATION = 1000;
 
@@ -16,13 +18,34 @@ export function SnackbarHost({ isRoot = false }: { isRoot?: boolean }) {
   const [id] = useState(() => ++lastHostId);
   const registerHost = layer?.registerHost;
 
-  useEffect(() => registerHost?.(id), [registerHost, id]);
+  useEffect(() => registerHost?.(id, isRoot), [registerHost, id, isRoot]);
 
-  if (Platform.OS === 'web' || !layer || layer.topHostId !== id || !layer.snackbar) {
+  if (!layer || layer.topHostId !== id || !layer.snackbar) {
     return null;
   }
 
+  if (Platform.OS === 'web') {
+    return isRoot ? null : <WebSnackbarDock snackbar={layer.snackbar} layer={layer} />;
+  }
+
   return <SnackbarDock layer={layer} snackbar={layer.snackbar} isRoot={isRoot} />;
+}
+
+function WebSnackbarDock({ layer, snackbar }: { layer: SnackbarLayer; snackbar: SnackbarType }) {
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const dockStyle = useWebBottomDockLayerStyle();
+  const paddingBottom = Math.max(insets.bottom, theme.spacing.padding.base);
+
+  return (
+    <View
+      testID={SNACKBAR_DOCK_TEST_ID}
+      pointerEvents="box-none"
+      style={[dockStyle, { paddingBottom }]}
+    >
+      <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={layer.dismissSnackbar} />
+    </View>
+  );
 }
 
 type SnackbarDockProps = {

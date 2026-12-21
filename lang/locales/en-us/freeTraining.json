@@ -11,7 +11,7 @@
     "startFreeTrainingSubtitle": "Build your workout as you go. No templates, just progress.",
     "duration": "Duration",
     "calories": "Calories",
-    "volume": "Volume",
+    "volume": "Estimated volume",
     "inProgress": "In progress",
     "addExercise": {
       "title": "Add exercise",

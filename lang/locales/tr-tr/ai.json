@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "Yapay zeka yapılandırılmamış. Lütfen Yapay Zeka Ayarları'na bir API anahtarı ekle."
+      "notConfigured": "Yapay zeka yapılandırılmamış. Yapay Zeka Ayarları'ndan bir yapay zeka sağlayıcısı kur."
     },
     "notConfiguredModal": {
       "title": "Yapay zeka henüz kurulmadı",
-      "subtitle": "Koçla sohbet edebilmek için önce bir API anahtarı ekle.",
-      "tipApiKey": "Yapay zeka ayarlarından OpenAI veya Google Gemini API anahtarlarını kullan.",
+      "subtitle": "Koçla sohbet edebilmek için önce bir yapay zeka sağlayıcısı kur.",
+      "tipApiKey": "Yapay zeka ayarlarından kendi OpenAI, Google Gemini veya Claude API anahtarını ya da yerel bir modeli kullan.",
       "tipFeatures": "Yapılandırıldıktan sonra mesajların seçtiğin modele gönderilir.",
       "openSettings": "Yapay zeka ayarlarını aç",
       "notNow": "Şimdi değil",
       "premium": "Musclog Iron’ı al"
     },
     "providers": {
-      "openAIGemini": "OpenAI veya Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini veya Claude"
     },
     "icons": {
       "Dumbbell": "Halter",

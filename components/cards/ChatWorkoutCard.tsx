@@ -61,7 +61,10 @@ export function ChatWorkoutCard({
           <View className="flex-row items-center gap-1">
             <Dumbbell size={theme.iconSize.sm} color={theme.colors.text.secondary} />
             <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-              {formatInteger(exerciseCount)} {t('workouts.exercises')}
+              {t('workouts.exerciseCountLabel', {
+                count: exerciseCount,
+                formattedCount: formatInteger(exerciseCount),
+              })}
             </Text>
           </View>
           <View className="flex-row items-center gap-1">

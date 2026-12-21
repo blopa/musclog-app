@@ -106,6 +106,12 @@ export function buildOpenHttpsUrl(link: OpenLink): string {
   return `${OPEN_LINK_BASE_URL}#${link.kind}=${encodeOpenPayload(link.payload)}`;
 }
 
+export const OPEN_WEB_APP_PATH = '/app/open';
+
+export function buildOpenWebAppPath(link: OpenLink): string {
+  return `${OPEN_WEB_APP_PATH}#${link.kind}=${encodeOpenPayload(link.payload)}`;
+}
+
 export function buildOpenSchemeUrl(link: OpenLink): string {
   return `${OPEN_LINK_SCHEME}://open#${link.kind}=${encodeOpenPayload(link.payload)}`;
 }

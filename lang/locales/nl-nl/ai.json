@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "AI is niet geconfigureerd. Voeg een API-sleutel toe in AI-instellingen."
+      "notConfigured": "AI is niet geconfigureerd. Stel een AI-provider in bij AI-instellingen."
     },
     "notConfiguredModal": {
       "title": "AI is nog niet ingesteld",
-      "subtitle": "Voeg een API-sleutel toe voordat je kunt chatten met de coach.",
-      "tipApiKey": "Gebruik OpenAI of Google Gemini API-sleutels via de AI-instellingen.",
+      "subtitle": "Stel een AI-provider in voordat je kunt chatten met de coach.",
+      "tipApiKey": "Gebruik je eigen OpenAI-, Google Gemini- of Claude-API-sleutel, of een lokaal model, via de AI-instellingen.",
       "tipFeatures": "Eenmaal geconfigureerd, worden je berichten naar het model gestuurd dat je kiest.",
       "openSettings": "Open AI-instellingen",
       "notNow": "Niet nu",
       "premium": "Musclog Iron ophalen"
     },
     "providers": {
-      "openAIGemini": "OpenAI of Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini of Claude"
     },
     "icons": {
       "Dumbbell": "Halter",

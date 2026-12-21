@@ -22,6 +22,15 @@ const toPermissionResponse = (granted: boolean): PermissionResponse => ({
   expires: 'never',
 });
 
+const NO_CAMERA: PermissionResponse = {
+  granted: false,
+  status: 'restricted',
+  canAskAgain: false,
+  expires: 'never',
+};
+
+const NO_CAMERA_ERRORS = new Set(['NotFoundError', 'DevicesNotFoundError']);
+
 const NOT_DETERMINED: PermissionResponse = {
   granted: false,
   status: 'not-determined',
@@ -78,16 +87,22 @@ export const useCameraPermissions = (): [
   }, []);
 
   const requestPermission = useCallback(async (): Promise<PermissionResponse> => {
+    const respond = (response: PermissionResponse) => {
+      setPermission(response);
+      return response;
+    };
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices) {
+      return respond(NO_CAMERA);
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       stream.getTracks().forEach((track) => track.stop());
-      const response = toPermissionResponse(true);
-      setPermission(response);
-      return response;
-    } catch {
-      const response = toPermissionResponse(false);
-      setPermission(response);
-      return response;
+      return respond(toPermissionResponse(true));
+    } catch (error) {
+      const name = error instanceof Error ? error.name : '';
+      return respond(NO_CAMERA_ERRORS.has(name) ? NO_CAMERA : toPermissionResponse(false));
     }
   }, []);
 

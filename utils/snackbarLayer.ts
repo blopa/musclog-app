@@ -1,5 +1,20 @@
+export type SnackbarHostEntry = { id: number; isRoot: boolean };
+
 export function topSnackbarHost(hostIds: readonly number[]): number | null {
   return hostIds.length > 0 ? Math.max(...hostIds) : null;
+}
+
+export function topSnackbarHostIsRoot(hosts: readonly SnackbarHostEntry[]): boolean {
+  const topId = topSnackbarHost(hosts.map((host) => host.id));
+  return topId === null || hosts.some((host) => host.id === topId && host.isRoot);
+}
+
+export const SNACKBAR_DOCK_TEST_ID = 'snackbar-dock';
+
+export function isInsideSnackbarDock(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && target.closest(`[data-testid="${SNACKBAR_DOCK_TEST_ID}"]`) !== null
+  );
 }
 
 type OutsideTouchOptions = {

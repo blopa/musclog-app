@@ -6,7 +6,8 @@ export type SnackbarLayer = {
   snackbar: SnackbarType | null;
   dismissSnackbar: (id: number) => void;
   topHostId: number | null;
-  registerHost: (id: number) => () => void;
+  topHostIsRoot: boolean;
+  registerHost: (id: number, isRoot?: boolean) => () => void;
   onSnackbarTouchStart: () => boolean;
 };
 

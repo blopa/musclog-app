@@ -583,7 +583,9 @@
       "countdown": "Abriendo Musclog en {{seconds}}…",
       "forwarded": "Si Musclog no se abrió, toca el botón de abajo.",
       "installHint": "¿Aún no tienes Musclog?",
-      "installLink": "Descargar Musclog"
+      "installLink": "Descargar Musclog",
+      "webHint": "¿No tienes la app instalada? Abre el enlace en la versión web, en este navegador.",
+      "webButton": "Abrir en la app web"
     },
     "forwarding": {
       "title": "Te llevamos a la página correcta",

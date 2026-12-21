@@ -62,7 +62,7 @@ A walk or a run that has no sets: a distance, a duration and an end time. It is 
 
 ## User journeys
 
-1. Log a run: Home or Workouts → "Log walk or run". Choose "Run", enter Distance, then Duration in Hours, Minutes and Seconds. "Pace" and "Estimated calories" update as you type. Press "Save". The sheet confirms with "Run logged".
+1. Log a run: Home or Workouts → "Log walk or run". Choose "Run", enter Distance, then Duration in Hours, Minutes and Seconds. Both start blank (0), so nothing is pre-filled. "Pace" and "Estimated calories" update as you type. Press "Save". The sheet confirms with "Run logged".
 2. Treadmill: switch "On a treadmill" on before saving; the entry is stored under the treadmill catalogue variant.
 3. Watch calories: type a figure in "Calories from my watch (optional)". It replaces the estimate.
 4. Missing weight: "Add your weight in your profile to estimate calories." appears; the log still saves without calories.
@@ -97,6 +97,7 @@ A walk or a run that has no sets: a distance, a duration and an end time. It is 
 
 ## Gotchas
 
+- Intended: the walk or run form starts with distance and duration at 0, shown blank, not a sample distance or time.
 - Intended: a cardio log has no sets and is never given a fake set.
 - Intended: the estimated energy is not added to the daily balance.
 - Observed: `CardioLogService` writes the Health Connect record after the local save and only logs a warning and a handled error on failure; the log stays saved. Check the health-integrations page for the platform details.

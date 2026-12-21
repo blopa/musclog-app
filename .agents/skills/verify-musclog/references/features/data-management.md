@@ -27,6 +27,7 @@ sources:
   - database/exportDb.ts
   - database/exportDbCore.ts
   - database/importDb.ts
+  - components/modals/DisableEncryptionPhrase.tsx
   - database/preMigrationBackup.ts
   - database/webBackupPayloadStore.ts
   - database/legacyV1Import.ts
@@ -117,7 +118,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Each sub-screen is a sheet over the settings screen. Close with the close control.
 - Restore reloads the app on web and restarts the data layer on native.
 
-- Export encryption: Data management → Require export encryption (`require_export_encryption`) makes an encryption phrase mandatory for exports. Turning it off asks you to type a confirmation phrase first (`DataSettingsModal`).
+- Export encryption: Data management → Require export encryption (`require_export_encryption`) makes an encryption phrase mandatory for exports. Turning it off asks you to type a confirmation phrase first (`DataSettingsModal`); the phrase is shown in bold above the field (`components/modals/DisableEncryptionPhrase.tsx`, "Type the phrase above to confirm").
 
 ## User journeys
 
@@ -142,7 +143,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set).
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.
-- Wrong passphrase on an encrypted file: the import fails with "An error occurred while importing. Please check the file and try again." Nothing is replaced.
+- Wrong passphrase on an encrypted file: the import fails with "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again." Nothing is replaced.
 - Import workouts: `workout_logs` gains sessions with an import key; undo sets `deleted_at` on them.
 - Clear app data: the database and settings are gone; after the restart onboarding shows again.
 - Storage: sizes change after clearing a cache; the database size does not drop.

@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "Keine Trainings passen zu „{{query}}“",
     "noSearchResultsButtonLabel": "Suche löschen",
     "exercises": "Übungen",
+    "exerciseCountLabel_one": "{{formattedCount}} Übung",
+    "exerciseCountLabel_other": "{{formattedCount}} Übungen",
+    "exerciseCountLabel_few": "{{formattedCount}} Übungen",
+    "exerciseCountLabel_many": "{{formattedCount}} Übungen",
     "addExercise": {
       "createNamed": "„{{name}}“ anlegen",
       "title": "Übung hinzufügen",

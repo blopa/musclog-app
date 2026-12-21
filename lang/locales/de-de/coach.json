@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Ich kann noch keine Trainingseinblicke geben, weil du in den letzten 7 Tagen kein Training abgeschlossen hast. Schließe eins ab, dann analysiere ich dein Training."
     },
     "errors": {
-      "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Bitte füge in den Einstellungen einen Gemini- oder OpenAI-API-Schlüssel hinzu.",
+      "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Richte einen KI-Anbieter in den KI-Einstellungen ein.",
       "workoutGenerationFailed": "Entschuldigung, ich konnte keinen Trainingsplan erstellen. Bitte versuche es erneut.",
       "mealPlanGenerationFailed": "Entschuldigung, ich konnte keinen Essensplan erstellen. Bitte versuche es erneut.",
       "generalError": "Entschuldigung, etwas ist schiefgelaufen. Bitte versuche es erneut.",

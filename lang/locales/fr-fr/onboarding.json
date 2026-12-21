@@ -158,6 +158,7 @@
       "crashReports": "Les rapports de plantage anonymes sont activés. Désactive-les dans {{settings}} → {{section}}.",
       "viewTerms": "Voir les conditions",
       "preparingApp": "Préparation de l'application...",
+      "setupFailed": "La configuration ne s'est pas terminée. Rechargez Musclog et réessayez.",
       "migratingPreamble": "Mise à niveau depuis la version précédente de Musclog. Nous transférons tes données.",
       "migratingData": "Migration de tes données...",
       "migratingStep": "Migration : {{step}}...",

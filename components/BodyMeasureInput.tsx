@@ -53,6 +53,7 @@ export function BodyMeasureInput({
     return (
       <>
         <HeightPickerInput
+          required={required}
           label={label}
           totalInches={totalInches}
           onPress={() => setIsPickerVisible(true)}

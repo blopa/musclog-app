@@ -59,7 +59,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - Goals management is opened from several screens: Home (nutrition and exercise tabs, `index.tsx`), Food (`nutrition/food.tsx`, the summary menu), Workouts (a menu item titled "Exercise goals", description "Track 1RM targets and workout frequency") and Weekly Review (`app/app/(tabs)/weekly-review.tsx`).
 - In the sheet: tab "Nutrition & body" or tab "Fitness & exercise".
 - Nutrition tab: "New goal" → "New goal" method sheet with "Answer a few questions" (guided wizard), "Calculate it for me" and "Set manually".
-- Fitness tab: "New goal" → "New exercise goal" sheet → "What do you want to track?" → "Lift goal" or "Consistency" → choose exercise (lift; a search with no match offers `Create "{name}"`) → target → "Set goal".
+- Fitness tab: "New goal" → "New exercise goal" sheet → "What do you want to track?" → "Lift goal" or "Consistency" → for a lift, choose exercise (a search with no match offers `Create "{name}"`) → target → "Set goal". A consistency goal has no exercise step: it goes straight from the type to the target.
 - Each goal card has a menu. Exercise goal actions are "Delete goal" (confirm "Delete goal").
 - No route of its own; close the sheet with its close control.
 
@@ -97,6 +97,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 
 ## Gotchas
 
+- Intended: a consistency goal is not tied to an exercise. Its creation flow skips the exercise step, saves no exercise, and the summary leaves the exercise out.
 - Intended: the Goals management sheet covers both nutrition and exercise goals, switched by tab. Its tab choice decides which "New goal" flow opens.
 - Intended: a lift goal's projection uses the realistic weekly rate cap; it does not promise a date.
 - Observed: the model and copy list steps, distance, pace and duration goals, but the creation picker offers only lift and consistency. Not confirmed whether the other types are planned or retired.

@@ -36,12 +36,14 @@ function importsNativeModal(text: string): boolean {
 }
 
 describe('snackbar host placement', () => {
-  it.each(['components/theme/Modal.tsx', 'components/theme/Modal.ios.tsx', 'app/app/_layout.tsx'])(
-    '%s mounts the snackbar host',
-    (file) => {
-      expect(read(file)).toContain(HOST);
-    }
-  );
+  it.each([
+    'components/theme/Modal.tsx',
+    'components/theme/Modal.ios.tsx',
+    'components/theme/Modal.web.tsx',
+    'app/app/_layout.tsx',
+  ])('%s mounts the snackbar host', (file) => {
+    expect(read(file)).toContain(HOST);
+  });
 
   it.each(['components/theme/Modal.tsx', 'components/theme/Modal.ios.tsx'])(
     '%s draws the host after children and before the app lock overlay',
@@ -57,6 +59,16 @@ describe('snackbar host placement', () => {
     }
   );
 
+  it('draws the host after children in the web modal, so its dock sits inside the modal', () => {
+    const text = read('components/theme/Modal.web.tsx');
+    const first = text.indexOf(HOST);
+    const last = text.lastIndexOf(HOST);
+
+    expect(text.lastIndexOf('{children}')).toBeLessThan(last);
+    expect(first).toBeLessThan(last);
+    expect(text.match(/<SnackbarHost \/>/g)).toHaveLength(2);
+  });
+
   it('draws the host before the app lock overlay in the root layout', () => {
     const text = read('app/app/_layout.tsx');
 
@@ -67,6 +79,7 @@ describe('snackbar host placement', () => {
     expect(read('app/app/_layout.tsx')).toContain('<SnackbarHost isRoot />');
     expect(read('components/theme/Modal.tsx')).toContain('<SnackbarHost />');
     expect(read('components/theme/Modal.ios.tsx')).toContain('<SnackbarHost />');
+    expect(read('components/theme/Modal.web.tsx')).not.toContain('<SnackbarHost isRoot');
   });
 
   it('gives every file that renders a raw native Modal its own host, since a native Modal is its own window', () => {
@@ -74,7 +87,6 @@ describe('snackbar host placement', () => {
     const offenders = dirs
       .flatMap((dir) => tsxFiles(dir))
       .map((full) => relative(ROOT, full))
-      .filter((file) => file !== 'components/theme/Modal.web.tsx')
       .filter((file) => importsNativeModal(read(file)))
       .filter((file) => !read(file).includes(HOST));
 

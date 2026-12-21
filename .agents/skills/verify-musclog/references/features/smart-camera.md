@@ -9,6 +9,7 @@ keywords: [camera, barcode, scan, meal photo, ai photo, label scan, gallery]
 gates: [isAiConfigured, hasCamera]
 sources:
   - components/modals/AINutritionTrackingContextModal.tsx
+  - utils/webCameraPermissions.ts
   - components/CameraView.tsx
   - components/CameraView.web.tsx
   - components/CameraErrorBoundary.tsx
@@ -150,6 +151,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 ## Gotchas
 
+- Intended: when the browser reports no camera at all (no camera device, or no `navigator.mediaDevices`), the permission gate says "No camera was found on this device…" (`food.aiCamera.noCamera`) with a Close button and no "Grant permission" button. Other denials keep the grant button (`utils/webCameraPermissions.ts` maps the no-camera case to `restricted`).
 - Intended: the meal photos, name, note, origin, added fat and tags, and an estimate still waiting for review (with replaced foods and portion), are autosaved. Reopening the camera in AI meal mode restores the photos (on the draft button) or reopens the review, each with "Draft restored · Start over"; logging or Start over clears them. Barcode and label modes never restore.
 - Intended: barcode scanning has no shutter, and every still capture is cropped before it is processed.
 - Intended: the first photo is the one saved with the meal; the other photos only inform the estimate.

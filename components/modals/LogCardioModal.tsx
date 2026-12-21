@@ -43,8 +43,8 @@ export type LogCardioInitial = {
   endedAt: Date;
 };
 
-const DEFAULT_DISTANCE = 5;
-const DEFAULT_MINUTES = 30;
+const DEFAULT_DISTANCE = 0;
+const DEFAULT_MINUTES = 0;
 const DISTANCE_STEP = 0.5;
 const MINUTE_STEP = 5;
 const MAX_WATCH_CALORIES = 20000;

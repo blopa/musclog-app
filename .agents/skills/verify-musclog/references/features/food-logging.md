@@ -192,6 +192,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## Gotchas
 
+- Intended: search rows label a food without a brand by origin ("Built-in food", "Imported food" or "Custom food"), and imperial rows state the amount per 3.5 oz; see [food-database](food-database.md).
 - Intended: the external AI reply is never saved on paste; the review is the only write path.
 - Intended: the file's carbs are net of fiber, and the service stores the total; the review shows the stored total so the review and the diary agree.
 - Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; the service reports it instead.

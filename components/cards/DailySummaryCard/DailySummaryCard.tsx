@@ -152,8 +152,8 @@ export function DailySummaryCard({
           ? [
               {
                 label: isNarrowCarbs
-                  ? t('dailySummaryCard.carbsShort')
-                  : t('dailySummaryCard.carbs'),
+                  ? t('dailySummaryCard.carbsNetShort')
+                  : t('dailySummaryCard.carbsNet'),
                 value: macros.carbs.value,
                 goal: macros.carbs.goal,
                 progress: carbsProgress,
@@ -212,7 +212,7 @@ export function DailySummaryCard({
                   label:
                     !useFullWeeklyLabels && isNarrowCarbs
                       ? t('dailySummaryCard.carbsShort')
-                      : t('dailySummaryCard.carbs'),
+                      : t('dailySummaryCard.carbsTotal'),
                   key: 'carbs',
                   plateTone: MACRO_TONES.carbs,
                   value: weeklyAverages.carbs,

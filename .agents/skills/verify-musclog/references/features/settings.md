@@ -108,6 +108,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Intended: energy and macros are stored in kilocalories and grams; the unit settings change only how values are shown and typed.
 - Intended: "Translate foods" and "Translate exercises" are never automatic. They run only on the person's confirmation, from the two rows in "Profile and units" → "Localization".
 - Observed: the Musclog Iron (paid plan) row is not in `settings.tsx`; AGENTS.md says it sits inside AI providers. Confirm in [premium](premium.md) before relying on that.
+- Intended: the Anonymous bug report switch is saved at once, not after the usual 500 ms debounce, and on web the browser database is flushed right after (`flushWebDatabase`), so turning it off and reloading straight away keeps it off (`hooks/useDebouncedSettings.ts`, `SettingsService.setAnonymousBugReport`).
 - Observed: the "Devices" and "App lock" rows depend on platform checks in the screen, not on a setting, so a person cannot turn them on in the app.
 
 ## Verification status

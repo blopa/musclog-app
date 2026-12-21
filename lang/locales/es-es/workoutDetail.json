@@ -2,7 +2,7 @@
   "workoutDetail": {
     "secondaryFocus": "Foco Secundario",
     "totalTime": "Tiempo Total",
-    "volume": "Volumen",
+    "volume": "Volumen estimado",
     "calories": "Calorías",
     "volumeTrend": "Tendencia de Volumen",
     "volumeTrendPercentage": "{{percentage}}% vs anterior",

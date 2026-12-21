@@ -93,6 +93,8 @@ export function CopyDayFromHistoryModal({
       mealType: sourceMealType,
     });
 
+  const hasNoRecentDays = !isLoadingRecentDays && recentDays.length === 0;
+
   const chooseSourceDate = (date: Date) => {
     setSourceDate(localCalendarDayDate(date));
     setDeselectedItemIds(new Set());
@@ -120,7 +122,7 @@ export function CopyDayFromHistoryModal({
   };
 
   const handleConfirm = async () => {
-    if (isBusy || !sourceDate) {
+    if (isBusy || !sourceDate || hasNoRecentDays) {
       return;
     }
 
@@ -134,7 +136,7 @@ export function CopyDayFromHistoryModal({
     }
   };
 
-  const isConfirmDisabled = isBusy || !sourceDate || summary.itemCount === 0;
+  const isConfirmDisabled = isBusy || !sourceDate || hasNoRecentDays || summary.itemCount === 0;
   const latestSelectableSourceDate = localCalendarDayPlusDays(targetDate, -1);
 
   const renderRecentDay = (day: RecentLoggedDay) => {
@@ -212,7 +214,7 @@ export function CopyDayFromHistoryModal({
   };
 
   const renderPreview = () => {
-    if (sourceDate === null) {
+    if (sourceDate === null || hasNoRecentDays) {
       return null;
     }
 

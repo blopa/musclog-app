@@ -2,7 +2,7 @@
   "workoutDetail": {
     "secondaryFocus": "Второстепенный фокус",
     "totalTime": "Общее время",
-    "volume": "Объём",
+    "volume": "Оценочный объём",
     "calories": "Калории",
     "volumeTrend": "Динамика объёма",
     "volumeTrendPercentage": "{{percentage}}% к предыдущей",

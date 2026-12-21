@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "AI is not configured. Please add an API key in AI Settings."
+      "notConfigured": "AI is not configured. Set up an AI provider in AI Settings."
     },
     "notConfiguredModal": {
       "title": "AI isn't set up yet",
-      "subtitle": "Add an API key before you can chat with the coach.",
-      "tipApiKey": "Use OpenAI or Google Gemini API keys from AI settings.",
+      "subtitle": "Set up an AI provider before you can chat with the coach.",
+      "tipApiKey": "Use your own OpenAI, Google Gemini or Claude API key, or a local model, from AI settings.",
       "tipFeatures": "Once configured, your messages are sent to the model you choose.",
       "openSettings": "Open AI settings",
       "notNow": "Not now",
       "premium": "Get Musclog Iron"
     },
     "providers": {
-      "openAIGemini": "OpenAI or Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini or Claude"
     },
     "icons": {
       "Dumbbell": "Dumbbell",

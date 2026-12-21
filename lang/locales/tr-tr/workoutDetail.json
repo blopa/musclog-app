@@ -2,7 +2,7 @@
   "workoutDetail": {
     "secondaryFocus": "İkincil odak",
     "totalTime": "Toplam süre",
-    "volume": "Hacim",
+    "volume": "Tahmini hacim",
     "calories": "Kalori",
     "volumeTrend": "Hacim eğilimi",
     "volumeTrendPercentage": "Öncekine göre %{{percentage}}",

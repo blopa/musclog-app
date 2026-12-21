@@ -82,6 +82,7 @@ function SegmentOption({
       accessibilityRole="radio"
       accessibilityLabel={option.label}
       accessibilityState={{ selected: isSelected, checked: isSelected }}
+      aria-checked={isSelected}
       onPress={() => {
         if (!isSelected) {
           selectionHaptic();

@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Nie mogę jeszcze dać wskazówek o treningu, bo w ciągu ostatnich 7 dni nie ukończono żadnego treningu. Ukończ jeden, a przeanalizuję twoje ćwiczenia."
     },
     "errors": {
-      "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w ustawieniach.",
+      "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Skonfiguruj dostawcę AI w ustawieniach AI.",
       "workoutGenerationFailed": "Przepraszam, nie udało się wygenerować planu treningowego. Spróbuj ponownie.",
       "mealPlanGenerationFailed": "Przepraszam, nie udało się wygenerować planu posiłków. Spróbuj ponownie.",
       "generalError": "Przepraszam, coś poszło nie tak. Spróbuj ponownie.",

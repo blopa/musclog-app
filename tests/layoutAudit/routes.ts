@@ -231,6 +231,10 @@ export const AUDIT_FLOWS: AuditFlow[] = [
 export const UNAUDITED_ROUTES: UnauditedRoute[] = [
   { file: '_layout', reason: 'layout, renders no screen of its own' },
   {
+    file: 'open',
+    reason: 'hands a link from the public bridge page to the screen that owns it and draws nothing',
+  },
+  {
     file: 'nutrition/checkin-list',
     reason: 'deprecated redirect to the Weekly Review, kept for saved links',
   },

@@ -2,6 +2,8 @@
   "foodSearch": {
     "commonFoods": "Yaygın besinler",
     "customFoodLabel": "Özel besin",
+    "builtInFoodLabel": "Yerleşik besin",
+    "importedFoodLabel": "İçe aktarılan besin",
     "foodDescriptionFormat": "{{brand}} • {{calories}}",
     "foodDescriptionPer100g": "{{brand}} • 100g başına {{calories}}",
     "recentHistory": "Son geçmiş",

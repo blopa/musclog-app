@@ -6,6 +6,7 @@ import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicator';
+import type { PermissionResponse } from '@/components/CameraView';
 import { SmartCameraBottomActions, SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { SMALL_SCREEN_HEIGHT, SmartCameraFrame } from '@/components/SmartCameraFrame';
 import { SmartCameraModePicker } from '@/components/SmartCameraModePicker';
@@ -41,6 +42,7 @@ type SmartCameraShellProps = {
   visible: boolean;
   onClose: () => void;
   permissionGranted: boolean | null;
+  permissionStatus?: PermissionResponse['status'];
   onRequestPermission: () => void;
   children?: ReactNode;
   cameraSlot: ReactNode;
@@ -63,6 +65,7 @@ type SmartCameraShellProps = {
 function SmartCameraShellBody({
   onClose,
   permissionGranted,
+  permissionStatus,
   onRequestPermission,
   cameraSlot,
   isLoading,
@@ -126,13 +129,22 @@ function SmartCameraShellBody({
         style={{ backgroundColor: theme.colors.background.scrim90 }}
       >
         <Text className="mb-4 text-center text-lg" style={{ color: theme.colors.text.alwaysWhite }}>
-          {t('food.aiCamera.permissionRequired')}
+          {t(
+            permissionStatus === 'restricted'
+              ? 'food.aiCamera.noCamera'
+              : 'food.aiCamera.permissionRequired'
+          )}
         </Text>
-        <Button
-          label={t('food.aiCamera.grantPermission')}
-          onPress={onRequestPermission}
-          style={{ alignSelf: 'center' }}
-        />
+        {permissionStatus === 'restricted' ? null : (
+          <Button
+            label={t('food.aiCamera.grantPermission')}
+            onPress={onRequestPermission}
+            style={{ alignSelf: 'center' }}
+          />
+        )}
+        <View className="mt-3">
+          <Button label={t('common.close')} variant="outline" onPress={onClose} />
+        </View>
       </View>
     );
   }

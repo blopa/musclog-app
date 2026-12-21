@@ -87,6 +87,7 @@ function StepKey({
       className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
       style={{ backgroundColor: fill }}
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
       <Icon size={theme.iconSize.lg} color={ink} />

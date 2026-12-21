@@ -1,7 +1,7 @@
 {
   "workoutSummary": {
     "totalTime": "Tiempo Total",
-    "volume": "Volumen",
+    "volume": "Volumen estimado",
     "duration": "Duración",
     "personalRecords": "Récords Personales",
     "newPRs": "Nuevos Récords Personales (PRs)",

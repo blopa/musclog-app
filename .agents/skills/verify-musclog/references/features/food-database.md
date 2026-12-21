@@ -9,6 +9,8 @@ keywords: [food search, food library, custom food, portion, serving, barcode, nu
 routes: [/app/nutrition/food]
 sources:
   - components/modals/FoodSearchModal.tsx
+  - utils/foodOriginLabel.ts
+  - utils/foodDescriptionAmount.ts
   - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
   - components/modals/CreateCustomFoodModal.tsx
@@ -175,6 +177,8 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 ## Gotchas
 
+- Intended: a search row without a brand is labelled by where the food came from: "Built-in food" for bundled foundation foods, "Imported food" for USDA, Canadian Nutrient File, Open Food Facts and Musclog API foods, and "Custom food" for the person's own and AI-estimated foods (`utils/foodOriginLabel.ts`). The "Your Foods" section header and the "My foods" filter are unchanged.
+- Intended: in imperial units a search row's amount reads "per 3.5 oz" (one decimal), the same as the details screen (`utils/foodDescriptionAmount.ts`), not a rounded "per 4 oz".
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
 - Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.

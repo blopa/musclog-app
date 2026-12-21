@@ -10,7 +10,7 @@
     "loadingMore": "Loading...",
     "stats": {
       "duration": "Duration",
-      "volume": "Volume",
+      "volume": "Estimated volume",
       "calories": "Calories",
       "distance": "Distance",
       "pace": "Pace"

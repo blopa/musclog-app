@@ -1,5 +1,4 @@
 import { Q } from '@nozbe/watermelondb';
-import { Platform } from 'react-native';
 
 import {
   ASYNC_STORAGE_EXCLUDED_KEYS,
@@ -33,6 +32,7 @@ import {
   readPlainNutritionLogSnapshotRow,
   readSavedForLaterGroupNote,
 } from './encryptionHelpers';
+import { flushWebDatabase } from './flushWebDatabase';
 import { findImportedCurrentUserSyncId, markImportedProfileOnboarded } from './importCurrentUser';
 import { restoreLegacyV1Database } from './legacyV1Import';
 import { createPreRestoreBackup } from './preMigrationBackup';
@@ -469,18 +469,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     await markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData));
   }
 
-  // On web, force Loki to persist to IndexedDB before triggering a page reload.
-  // LokiJS autosaves every 500ms; if the reload fires before the first autosave
-  // the just-imported data disappears from IDB and the app boots with an empty DB.
-  if (Platform.OS === 'web') {
-    const adapter = database.adapter as any;
-    const loki = adapter?.underlyingAdapter?._driver?.loki ?? adapter?._driver?.loki;
-    if (loki) {
-      await new Promise<void>((resolve) => {
-        loki.saveDatabase(() => resolve());
-      });
-    }
-  }
+  await flushWebDatabase();
 
   await updateNutritionLogCountBaseline();
 

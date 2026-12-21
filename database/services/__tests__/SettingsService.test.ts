@@ -22,7 +22,12 @@ import { database } from '@/database/database-instance';
 import { setAppearance, setInitialAppearance } from '@/database/services/appearanceSettings';
 import { SettingsService } from '@/database/services/SettingsService';
 import { syncCrashReporting } from '@/utils/crashReporting';
+import { flushWebDatabase } from '@/database/flushWebDatabase';
 import { decryptDatabaseValue } from '@/utils/encryption';
+
+jest.mock('@/database/flushWebDatabase', () => ({
+  flushWebDatabase: jest.fn(async () => undefined),
+}));
 
 jest.mock('@/utils/crashReporting', () => ({
   syncCrashReporting: jest.fn(async () => undefined),
@@ -159,6 +164,21 @@ describe('SettingsService', () => {
 
       expect(syncCrashReporting).toHaveBeenCalledTimes(1);
       expect(syncCrashReporting).toHaveBeenCalledWith(false);
+    });
+
+    it('persists the choice to the browser database before it resolves', async () => {
+      installSettingsTable();
+      const order: string[] = [];
+      jest.mocked(syncCrashReporting).mockImplementationOnce(async () => {
+        order.push('sync');
+      });
+      jest.mocked(flushWebDatabase).mockImplementationOnce(async () => {
+        order.push('flush');
+      });
+
+      await SettingsService.setAnonymousBugReport(false);
+
+      expect(order).toEqual(['sync', 'flush']);
     });
 
     it('turning it on starts crash reporting at once', async () => {

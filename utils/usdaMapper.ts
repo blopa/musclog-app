@@ -5,8 +5,8 @@ import { components } from '@/types/usda-types';
 
 import { totalCarbsForFoodSource } from './carbsConvention';
 import { formatEnergyWithUnitLabel } from './energyLabel';
+import { per100gDisplayAmount } from './foodDescriptionAmount';
 import { resolveRoundedPer100gCaloriesForDisplay } from './inferCaloriesFromMacros';
-import { gramsToDisplay } from './unitConversion';
 import { getMassUnitI18nKey } from './units';
 
 export type USDAFood = components['schemas']['SearchResultFood'];
@@ -72,13 +72,13 @@ export function mapUSDAFoodToUnified(
 
   // USDA foodNutrients are always per 100g (or 100ml for liquids), regardless of servingSize.
   const isMilliliters = servingSizeUnit.toLowerCase() === 'ml';
-  let descriptionAmount: number;
+  let descriptionAmount: string;
   let descriptionUnit: string;
   if (isMilliliters) {
-    descriptionAmount = 100;
+    descriptionAmount = '100';
     descriptionUnit = 'ml';
   } else {
-    descriptionAmount = units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100;
+    descriptionAmount = per100gDisplayAmount(units);
     descriptionUnit = i18n.t(getMassUnitI18nKey(units));
   }
 
