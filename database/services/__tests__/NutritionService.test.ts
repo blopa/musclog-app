@@ -747,18 +747,51 @@ describe('NutritionService.transferNutritionLogs (edited time)', () => {
     }
   );
 
-  it('does not replace individual times in a bulk transfer', async () => {
-    await expect(
-      NutritionService.transferNutritionLogs(
-        [mockLog({ id: 'a' }), mockLog({ id: 'b' })],
-        'move',
-        new Date(2026, 7, 1),
-        'lunch',
+  it.each(['copy', 'move'] as const)(
+    'applies one chosen time to every log in a bulk %s and keeps each meal type',
+    async (mode) => {
+      const breakfast = mockLog({
+        id: 'a',
+        type: 'breakfast',
+        date: Date.UTC(2026, 6, 14, 8, 30),
+        timezone: '+02:00',
+      });
+      const dinner = mockLog({
+        id: 'b',
+        type: 'dinner',
+        date: Date.UTC(2026, 6, 14, 19, 45),
+        timezone: '+02:00',
+      });
+      const targetDate = new Date(2026, 7, 1);
+      const { created } = captureCreatedRecords();
+      const drafts = [breakfast, dinner].map(capturePreparedUpdate);
+      const originals = [breakfast.date, dinner.date];
+
+      await NutritionService.transferNutritionLogs(
+        [breakfast, dinner],
+        mode,
+        targetDate,
+        KEEP_MEAL_TYPES,
         new Date(2000, 0, 15, 13, 30)
-      )
-    ).rejects.toThrow('exactly one food entry');
-    expect(mockDatabase.batch).not.toHaveBeenCalled();
-  });
+      );
+
+      const written =
+        mode === 'copy' ? created : drafts.map((draft) => draft as Record<string, unknown>);
+      const expected = new Date(2026, 7, 1, 13, 30).getTime();
+      expect(written).toHaveLength(2);
+      expect(written[0].date).toBe(expected);
+      expect(written[1].date).toBe(expected);
+      for (const record of written) {
+        expect(utcNormalizedDayKey(record.date as number, record.timezone as string)).toBe(
+          utcDayKeyFromLocalDate(targetDate)
+        );
+      }
+      expect(written[0].type).toBe('breakfast');
+      expect(written[1].type).toBe('dinner');
+      expect([breakfast.date, dinner.date]).toEqual(originals);
+      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    }
+  );
 });
 
 describe('NutritionService.transferNutritionLogs (move, keeping meals)', () => {

@@ -228,6 +228,7 @@
       "sendDayToPhone": "Günü telefona gönder",
       "sendDayToPhoneDesc": "Bu günün tüm besinlerini animasyonlu QR kodlarla aktar",
       "keepMealTypes": "Öğünlerini koru",
+      "keepTheirTimes": "Saatlerini koru",
       "copyMealTitle": "Başka bir günden {{meal}}",
       "copyMealTargetNote": "Kopya şuraya eklenecek: {{meal}}"
     },

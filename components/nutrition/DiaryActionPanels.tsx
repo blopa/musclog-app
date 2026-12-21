@@ -142,10 +142,18 @@ export function DiaryActionPanels({
     case 'move':
     case 'split': {
       const { titleKey } = scopeCopy.transfer[panel];
-      const singleLog = panel !== 'split' && logs.length === 1 ? logs[0] : undefined;
-      const sourceTime = singleLog
-        ? transferPickerTime(singleLog.date, singleLog.timezone)
-        : undefined;
+      const sourceTime =
+        panel === 'split'
+          ? undefined
+          : logs
+              .map((log) => transferPickerTime(log.date, log.timezone))
+              .reduce<Date | undefined>(
+                (earliest, time) =>
+                  earliest && earliest.getTime() <= time.getTime() ? earliest : time,
+                undefined
+              );
+
+      const keepEntryTimes = panel !== 'split' && logs.length > 1;
 
       return (
         <MoveCopyMealModal
@@ -158,6 +166,7 @@ export function DiaryActionPanels({
           sourceMealType={sourceMealType}
           sourceDate={selectedDate}
           sourceTime={sourceTime}
+          keepEntryTimes={keepEntryTimes}
         />
       );
     }

@@ -228,6 +228,7 @@
       "sendDayToPhone": "Отправить день на телефон",
       "sendDayToPhoneDesc": "Передать всю еду за этот день с помощью анимированных QR-кодов",
       "keepMealTypes": "Оставить в своих приёмах пищи",
+      "keepTheirTimes": "Оставить своё время",
       "copyMealTitle": "{{meal}} из другого дня",
       "copyMealTargetNote": "Копия попадет в: {{meal}}"
     },

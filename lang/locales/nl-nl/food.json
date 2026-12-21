@@ -228,6 +228,7 @@
       "sendDayToPhone": "Dag naar telefoon sturen",
       "sendDayToPhoneDesc": "Zet het eten van deze hele dag over met bewegende QR-codes",
       "keepMealTypes": "Eigen maaltijden behouden",
+      "keepTheirTimes": "Eigen tijden behouden",
       "copyMealTitle": "{{meal}} van een andere dag",
       "copyMealTargetNote": "De kopie gaat naar: {{meal}}"
     },

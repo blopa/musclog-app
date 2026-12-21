@@ -222,6 +222,7 @@ export function ExternalMealPlanModal({
         width="full"
       />
     ) : undefined;
+  const pasteSheetVisible = handoff.pasteSheetProps.visible && !isChecking && !review;
   const needsReview = review ? mealPlanNeedsNutritionReview(review) : false;
   const changingIngredient = changing
     ? review?.plan.recipes.find(({ id }) => id === changing.recipeId)?.ingredients[changing.index]
@@ -306,7 +307,7 @@ export function ExternalMealPlanModal({
 
       <PasteJsonSheet
         {...handoff.pasteSheetProps}
-        busy={isChecking}
+        visible={pasteSheetVisible}
         title={t('food.externalMealPlan.pasteTitle')}
         subtitle={t('food.externalMealPlan.pasteHint')}
         placeholder={t('food.externalLog.paste.placeholder')}

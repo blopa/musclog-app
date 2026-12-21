@@ -228,6 +228,7 @@
       "sendDayToPhone": "Tag an Handy senden",
       "sendDayToPhoneDesc": "Alle Lebensmittel dieses Tages mit animierten QR-Codes übertragen",
       "keepMealTypes": "Mahlzeiten beibehalten",
+      "keepTheirTimes": "Uhrzeiten beibehalten",
       "copyMealTitle": "{{meal}} von einem anderen Tag",
       "copyMealTargetNote": "Die Kopie landet in: {{meal}}"
     },

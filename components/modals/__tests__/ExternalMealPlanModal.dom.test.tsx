@@ -183,7 +183,24 @@ jest.mock('@/components/modals/FoodSearchModal', () => ({
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({ PasteJsonSheet: () => null }));
+let mockPastedText = '';
+jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({
+  PasteJsonSheet: ({
+    visible,
+    error,
+    onSubmit,
+  }: {
+    visible: boolean;
+    error?: string | null;
+    onSubmit: (text: string) => void;
+  }) =>
+    visible ? (
+      <div data-testid="paste-sheet">
+        {error}
+        <button onClick={() => onSubmit(mockPastedText)}>Submit paste</button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     visible,
@@ -208,10 +225,16 @@ jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
   ExternalAssistantHandoff: ({
     handoff,
   }: {
-    handoff: { importFile: () => void; fileError: string | null; linkError: string | null };
+    handoff: {
+      importFile: () => void;
+      openPaste: () => void;
+      fileError: string | null;
+      linkError: string | null;
+    };
   }) => (
     <>
       <button onClick={handoff.importFile}>Import file</button>
+      <button onClick={handoff.openPaste}>Paste JSON</button>
       {handoff.fileError}
       {handoff.linkError}
     </>
@@ -491,6 +514,40 @@ it('shows what the plan holds and how many foods are checked while it looks them
 
   await act(async () => finish(resolved));
   expect(screen.queryByTestId('check-progress')).toBeNull();
+  expect(screen.queryByText('food.externalMealPlan.checking')).toBeNull();
+});
+
+it('closes the paste sheet while the check runs and leaves the review uncovered', async () => {
+  let finish: (plan: ResolvedMealPlan) => void = () => {};
+  jest.mocked(resolveMealPlanIngredients).mockImplementationOnce(
+    () =>
+      new Promise<ResolvedMealPlan>((resolve) => {
+        finish = resolve;
+      })
+  );
+  mockPastedText = JSON.stringify(payload);
+  render(<ExternalMealPlanModal visible onClose={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Paste JSON' }));
+  expect(screen.getByTestId('paste-sheet')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Submit paste' }));
+  await screen.findByText('food.externalMealPlan.checking');
+  expect(screen.queryByTestId('paste-sheet')).toBeNull();
+
+  await act(async () => finish(resolved));
+  await screen.findByText('Weekday meals');
+  expect(screen.queryByTestId('paste-sheet')).toBeNull();
+});
+
+it('brings the paste sheet back with the error when the check fails', async () => {
+  jest.mocked(resolveMealPlanIngredients).mockRejectedValueOnce(new Error('offline'));
+  mockPastedText = JSON.stringify(payload);
+  render(<ExternalMealPlanModal visible onClose={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Paste JSON' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Submit paste' }));
+
+  const sheet = await screen.findByTestId('paste-sheet');
+  expect(within(sheet).getByText('food.externalMealPlan.couldNotCheck')).toBeTruthy();
   expect(screen.queryByText('food.externalMealPlan.checking')).toBeNull();
 });
 

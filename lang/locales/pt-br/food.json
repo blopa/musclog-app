@@ -228,6 +228,7 @@
       "sendDayToPhone": "Enviar o dia para outro celular",
       "sendDayToPhoneDesc": "Transfira toda a comida deste dia com códigos QR animados",
       "keepMealTypes": "Manter as refeições de cada um",
+      "keepTheirTimes": "Manter os horários de cada um",
       "copyMealTitle": "{{meal}} de outro dia",
       "copyMealTargetNote": "A cópia vai para: {{meal}}"
     },

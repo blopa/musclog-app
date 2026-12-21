@@ -1045,10 +1045,6 @@ export class NutritionService {
       return 0;
     }
 
-    if (targetTime !== undefined && logs.length !== 1) {
-      throw new Error('An edited time needs exactly one food entry');
-    }
-
     const placementOf = (log: NutritionLog) => ({
       consumed: targetTime
         ? consumedDateTimeOnDay(targetDate, targetTime)

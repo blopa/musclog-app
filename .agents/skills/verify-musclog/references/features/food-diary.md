@@ -103,7 +103,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Retro themes: the diary uses the shared patterned background behind the list; its cards retain their own surfaces (see [appearance](appearance.md)).
 - `compact`: `food_diary_compact` on. Empty meals are hidden and one chip row offers "Add food to <meal>" for every category.
 - `bulk-select`: long-press a card to select loose entries or whole grouped meals; a bar appears with the selection count and an Actions button. On a phone the long-press vibrates and each tap that adds or removes a card gives a lighter tick.
-- `copy-or-move`: copy or move food entries to another day, with "Keep their meals" when the selection spans several meals. For a single food entry, the Time field starts at its recorded time and can be changed independently of the date. Multiple entries keep their individual times.
+- `copy-or-move`: copy or move food entries to another day, with "Keep their meals" when the selection spans several meals. The Time field starts at the entry's recorded time for a single food entry and can be changed independently of the date. For several entries (a selection or a whole meal) it starts as "Keep their times", which keeps each entry's own time; picking a time puts every copied or moved entry at that time, and "Clear time" goes back to keeping their times. Split has no Time field.
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, a card offers "Mark as fasting day" (from 20:00 for today). Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
