@@ -6,33 +6,26 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
+import { ExternalMealPlanReview } from '@/components/nutrition/mealPrep/ExternalMealPlanReview';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
   SHARED_HANDOFF_COPY,
   useExternalAssistantImport,
 } from '@/hooks/useExternalAssistantImport';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   type ResolvedMealPlan,
   resolveMealPlanIngredients,
 } from '@/services/mealPlanIngredientResolution';
-import {
-  externalMealPlanDate,
-  externalMealServingNutrition,
-  saveExternalMealPlan,
-} from '@/services/saveExternalMealPlan';
-import { formatLocalCalendarMonthDayShortIntl, localCalendarDayDate } from '@/utils/calendarDate';
+import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
+import { localCalendarDayDate } from '@/utils/calendarDate';
 import {
   buildMealPlanPrompt,
   MAX_MEAL_PLAN_BYTES,
@@ -67,12 +60,6 @@ type ExternalMealPlanModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
-const statusKeys = {
-  provider: 'food.externalMealPlan.verified',
-  'provided-fallback': 'food.externalMealPlan.providedFallback',
-  'ai-estimate': 'food.externalMealPlan.aiEstimate',
-} as const;
-
 export function ExternalMealPlanModal({
   visible,
   onClose,
@@ -82,9 +69,6 @@ export function ExternalMealPlanModal({
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { showSnackbar } = useSnackbar();
-  const { intuitiveEatingMode } = useSettings();
-  const { formatDecimal, locale } = useFormatAppNumber();
-  const { formatEnergyWithUnit } = useEnergyUnit();
   const [review, setReview] = useSubModalState<Review | null>(visible, null);
   const [datePickerOpen, setDatePickerOpen] = useSubModalVisibility(visible);
   const [isChecking, setIsChecking] = useSubModalVisibility(visible);
@@ -207,7 +191,6 @@ export function ExternalMealPlanModal({
         width="full"
       />
     ) : undefined;
-  const recipes = new Map(review?.plan.recipes.map((recipe) => [recipe.id, recipe]));
   const needsReview = review?.plan.recipes.some((recipe) =>
     recipe.ingredients.some((ingredient) => ingredient.nutritionStatus !== 'provider')
   );
@@ -255,77 +238,7 @@ export function ExternalMealPlanModal({
             onPress={() => setDatePickerOpen(true)}
             disabled={isSaving}
           />
-          <View className="gap-2">
-            <SectionLabel>{t('food.externalMealPlan.plannedMeals')}</SectionLabel>
-            {review.plan.meals.map((entry, index) => (
-              <SkinBox
-                key={`${entry.day}-${entry.mealType}-${entry.recipeId}-${index}`}
-                nested
-                className="p-3"
-              >
-                <Text className="font-semibold text-text-primary">
-                  {recipes.get(entry.recipeId)?.name}
-                </Text>
-                <Text className="text-sm text-text-secondary">
-                  {t('food.externalMealPlan.slot', {
-                    date: formatLocalCalendarMonthDayShortIntl(
-                      externalMealPlanDate(review.startDate, entry.day),
-                      locale
-                    ),
-                    meal: t(`food.meals.${entry.mealType === 'snack' ? 'snacks' : entry.mealType}`),
-                    amount: formatDecimal(entry.servings, 2),
-                  })}
-                </Text>
-              </SkinBox>
-            ))}
-          </View>
-          <View className="gap-3">
-            <SectionLabel>{t('food.externalMealPlan.ingredients')}</SectionLabel>
-            {review.plan.recipes.map((recipe) => {
-              const nutrients = externalMealServingNutrition(recipe);
-              return (
-                <SkinBox key={recipe.id} nested className="gap-2 p-3">
-                  <Text className="font-semibold text-text-primary">{recipe.name}</Text>
-                  {recipe.instructions ? (
-                    <Text className="text-sm text-text-secondary">{recipe.instructions}</Text>
-                  ) : null}
-                  {!intuitiveEatingMode ? (
-                    <Text className="text-sm text-text-secondary">
-                      {t('food.externalMealPlan.perServing', {
-                        energy: formatEnergyWithUnit(nutrients.calories),
-                        protein: formatDecimal(nutrients.protein, 1),
-                        carbs: formatDecimal(nutrients.carbs, 1),
-                        fat: formatDecimal(nutrients.fat, 1),
-                        fiber: formatDecimal(nutrients.fiber, 1),
-                      })}
-                    </Text>
-                  ) : null}
-                  {recipe.ingredients.map((ingredient, index) => (
-                    <View key={`${ingredient.name}-${index}`} className="gap-0.5">
-                      <Text className="text-sm text-text-primary">
-                        {t('food.externalMealPlan.ingredientQuantity', {
-                          name: ingredient.name,
-                          grams: formatDecimal(ingredient.grams, 2),
-                        })}
-                      </Text>
-                      <Text className="text-xs text-text-secondary">
-                        {t(statusKeys[ingredient.nutritionStatus], {
-                          source: ingredient.source === 'off' ? 'Open Food Facts' : 'USDA',
-                        })}
-                      </Text>
-                      {ingredient.providerName && ingredient.providerName !== ingredient.name ? (
-                        <Text className="text-xs text-text-secondary">
-                          {t('food.externalMealPlan.catalogueName', {
-                            name: ingredient.providerName,
-                          })}
-                        </Text>
-                      ) : null}
-                    </View>
-                  ))}
-                </SkinBox>
-              );
-            })}
-          </View>
+          <ExternalMealPlanReview plan={review.plan} startDate={review.startDate} />
           <TextButton
             label={t('food.externalMealPlan.tryAnother')}
             disabled={isSaving}

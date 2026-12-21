@@ -98,6 +98,8 @@ The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable
 
 ## Verification
 
+- In the external plan preview, review meal slots grouped by date, per-serving nutrition, and ingredient quantities with their individual source labels. Schedule and recipe cards are read-only in Plated and flat.
+
 Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 servings remain. Copy, move and undo the diary group and confirm neither a copy nor a failed restore consumes stock. Check that a cook plan, reservation or reviewed import never creates a nutrition log by itself, and that rejected imports leave local data unchanged. Exercise snapshots and the ledger after restart and after backup/restore. Manual prep remains usable offline; external review should distinguish fetched provider values from fallbacks and estimates.
 
 On a short screen, open **Edit batch**. When the form overflows, tap the down arrow above **Save batch**. Check that the last field comes into view, the arrow disappears and the save button stays in place. Scroll up to bring the arrow back.

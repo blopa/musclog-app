@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import {
@@ -8,7 +8,14 @@ import {
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { pickTextFile } from '@/utils/pickTextFile';
 
-jest.mock('lucide-react-native', () => ({ CalendarCheck: () => null }));
+jest.mock('lucide-react-native', () => ({
+  CalendarCheck: () => null,
+  CalendarDays: () => null,
+  CircleAlert: () => null,
+  CircleCheck: () => null,
+  Sparkles: () => null,
+  Utensils: () => null,
+}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -17,8 +24,33 @@ jest.mock('react-i18next', () => ({
 }));
 
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US' }));
+let mockPlated = false;
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({ colors: { accent: { primary: '#acf000' } } }),
+  useTheme: () => ({
+    skin: { plateOffset: { md: mockPlated ? 1 : 0 } },
+    borderRadius: { card: 12 },
+    iconSize: { xs: 14, sm: 16 },
+    colors: {
+      accent: { primary: '#acf000', primary10: '#172000' },
+      status: { warning: '#df9000' },
+      background: { primary: '#000' },
+    },
+  }),
+}));
+jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
+jest.mock('@/components/skin/SkinReadout', () => ({
+  SkinReadout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/skin/SkinSurface', () => ({
+  SkinSurface: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="review-plated">{children}</div>
+  ),
+}));
+jest.mock('@/components/cards/GenericCard', () => ({
+  GenericCard: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="review-flat">{children}</div>
+  ),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
@@ -139,6 +171,7 @@ const resolved: ResolvedMealPlan = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPlated = false;
   jest.mocked(resolveMealPlanIngredients).mockResolvedValue(resolved);
   jest.mocked(saveExternalMealPlan).mockResolvedValue(undefined);
 });
@@ -179,6 +212,50 @@ it('resolves an inbound fragment through the same review without saving', async 
   expect(resolveMealPlanIngredients).toHaveBeenCalledWith(payload, {
     signal: expect.any(AbortSignal),
   });
+  expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['flat', false],
+  ['plated', true],
+])('keeps schedule and ingredient details readable in the %s skin', async (skin, plated) => {
+  mockPlated = plated;
+  const mixed: ResolvedMealPlan = {
+    ...resolved,
+    recipes: [
+      {
+        ...resolved.recipes[0],
+        ingredients: [
+          { ...corn, nutritionStatus: 'provider', providerName: 'Sweet corn' },
+          { ...corn, name: 'Beans', grams: 85, nutritionStatus: 'provided-fallback' },
+          { ...corn, name: 'Rice', grams: 200, nutritionStatus: 'ai-estimate' },
+        ],
+      },
+    ],
+    meals: [payload.meals[0], { ...payload.meals[0], mealType: 'dinner' }],
+  };
+  jest.mocked(resolveMealPlanIngredients).mockResolvedValue(mixed);
+  render(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+  const schedule = within(await screen.findByTestId('external-plan-schedule'));
+  expect(schedule.getByTestId(`review-${skin}`)).not.toBeNull();
+  expect(schedule.getAllByText('Corn bowl')).toHaveLength(2);
+  expect(schedule.getAllByRole('heading')).toHaveLength(2);
+  expect(schedule.queryByRole('button')).toBeNull();
+
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.getByTestId(`review-${skin}`)).not.toBeNull();
+  expect(recipes.getByText('85 g')).not.toBeNull();
+  expect(recipes.getByText('food.externalMealPlan.verified')).not.toBeNull();
+  expect(recipes.getByText('food.externalMealPlan.providedFallback')).not.toBeNull();
+  expect(recipes.getByText('food.externalMealPlan.aiEstimate')).not.toBeNull();
+  expect(recipes.getByText('food.externalMealPlan.catalogueName')).not.toBeNull();
+  expect(recipes.queryByRole('button')).toBeNull();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
 });
 
