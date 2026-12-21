@@ -107,6 +107,8 @@ export type MealPrepShoppingItem = {
   sources: string[];
   manual: boolean;
   changed?: boolean;
+  /** Present when this row represents only some of the cooks using this ingredient. */
+  cookScope?: string[];
 };
 export type MealPrepShoppingInput = Omit<
   MealPrepShoppingItem,

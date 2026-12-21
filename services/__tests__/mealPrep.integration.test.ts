@@ -236,6 +236,47 @@ describe('meal prep cook plans, grocery lists and optional scheduling', () => {
     expect(await liveLogs()).toHaveLength(0);
   });
 
+  it('isolates checkmarks and edited quantities for partially selected cooks', async () => {
+    const { meal } = await recipe();
+    const [first, second] = await Promise.all([
+      mealPrep.saveCookPlan({
+        recipeId: meal.id,
+        date: cookDate,
+        multiplier: 1,
+        expectedServings: 4,
+      }),
+      mealPrep.saveCookPlan({
+        recipeId: meal.id,
+        date: '2026-12-22',
+        multiplier: 2,
+        expectedServings: 8,
+      }),
+    ]);
+    const [filtered] = await mealPrep.shoppingList([first.id]);
+    expect(filtered).toMatchObject({ quantity: 800, checked: false, cookScope: [first.id] });
+
+    await mealPrep.saveShoppingItem({ ...filtered, checked: true });
+    expect((await mealPrep.shoppingList([first.id]))[0]).toMatchObject({
+      quantity: 800,
+      checked: true,
+    });
+    expect((await mealPrep.shoppingList([second.id]))[0]).toMatchObject({
+      quantity: 1600,
+      checked: false,
+    });
+    expect((await mealPrep.shoppingList())[0]).toMatchObject({ quantity: 2400, checked: false });
+
+    await mealPrep.saveShoppingItem({ ...filtered, quantity: 750, checked: true });
+    expect((await mealPrep.shoppingList([first.id]))[0]).toMatchObject({
+      quantity: 750,
+      checked: true,
+    });
+    expect((await mealPrep.shoppingList([second.id, first.id]))[0]).toMatchObject({
+      quantity: 2400,
+      checked: false,
+    });
+  });
+
   it('keeps shopping based on ingredients rather than the number of portions, and cooks once', async () => {
     const { meal } = await recipe();
     const plan = await mealPrep.saveCookPlan({

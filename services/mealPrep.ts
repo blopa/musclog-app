@@ -519,16 +519,41 @@ function cookInput(input: MealPrepCookInput) {
   };
 }
 
+function shoppingOverrideKey(id: string, cookScope?: readonly string[]): string {
+  return JSON.stringify([id, cookScope ? [...cookScope].sort() : null]);
+}
+
+function contributingCookIds(cookPlans: readonly MealPrepCookPlan[], id: string): string[] {
+  return cookPlans
+    .filter(
+      (cook) =>
+        cook.status === 'planned' && cook.ingredients.some((line) => 'food-' + line.foodId === id)
+    )
+    .map((cook) => cook.id);
+}
+
 function groceryRows(
   cookPlans: readonly MealPrepCookPlan[],
   overrides: readonly MealPrepShoppingOverride[],
   selected?: readonly string[]
 ): MealPrepShoppingItem[] {
   const selectedIds = selected ? new Set(selected) : undefined;
+  const allContributorCounts = new Map<string, number>();
   const derived = new Map<string, MealPrepShoppingItem & { sourceIds: string[] }>();
   for (const cook of cookPlans) {
-    if (cook.status !== 'planned' || (selectedIds && !selectedIds.has(cook.id))) {
+    if (cook.status !== 'planned') {
       continue;
+    }
+
+    if (selectedIds) {
+      for (const foodId of new Set(cook.ingredients.map((ingredient) => ingredient.foodId))) {
+        const id = 'food-' + foodId;
+        allContributorCounts.set(id, (allContributorCounts.get(id) ?? 0) + 1);
+      }
+
+      if (!selectedIds.has(cook.id)) {
+        continue;
+      }
     }
 
     for (const ingredient of cook.ingredients) {
@@ -558,11 +583,19 @@ function groceryRows(
     }
   }
 
-  const overrideById = new Map(overrides.map((override) => [override.id, override]));
+  const overrideById = new Map(
+    overrides.map((override) => [shoppingOverrideKey(override.id, override.cookScope), override])
+  );
   const items = [...derived.values()].flatMap(({ sourceIds, ...item }) => {
-    const override = overrideById.get(item.id);
+    // Views containing every contributing cook share the full-list item.
+    const cookScope =
+      selectedIds && sourceIds.length < (allContributorCounts.get(item.id) ?? 0)
+        ? [...sourceIds].sort()
+        : undefined;
+    const scopedItem = cookScope ? { ...item, cookScope } : item;
+    const override = overrideById.get(shoppingOverrideKey(item.id, cookScope));
     if (!override) {
-      return [item];
+      return [scopedItem];
     }
 
     const changed =
@@ -574,10 +607,13 @@ function groceryRows(
 
     return [
       {
-        ...item,
+        ...scopedItem,
         // Preserve explicit overrides; regenerate only values the user never changed.
         name: override.name,
-        quantity: override.quantity === override.baseQuantity ? item.quantity : override.quantity,
+        quantity:
+          override.unit === item.unit && override.quantity === override.baseQuantity
+            ? item.quantity
+            : override.quantity,
         unit: override.unit,
         checked: override.checked && !changed,
         ...(changed ? { changed: true } : {}),
@@ -1151,7 +1187,11 @@ export const mealPrep = {
       const { rows } = await loadLedger();
       const id = input.id ?? randomUUID();
       const name = optionalText(input.name, 150);
-      const stored = rows.find((row) => decode(row, 'shopping')?.id === id);
+      const key = shoppingOverrideKey(id, input.cookScope);
+      const stored = rows.find((row) => {
+        const override = decode(row, 'shopping');
+        return override && shoppingOverrideKey(override.id, override.cookScope) === key;
+      });
       const storedUnit = stored ? decode(stored, 'shopping')?.unit : undefined;
       const rawUnit = optionalText(input.unit, 30);
       const unit =
@@ -1162,7 +1202,14 @@ export const mealPrep = {
       }
 
       const plans = recordsOf(rows, 'cook');
-      const baseline = groceryRows(plans, []).find((item) => item.id === id);
+      const baseline = groceryRows(plans, [], input.cookScope).find((item) => item.id === id);
+      if (
+        (input.cookScope || input.manual === false) &&
+        (!baseline || shoppingOverrideKey(id, baseline.cookScope) !== key)
+      ) {
+        throw new Error('This shopping item has changed; reload the list before editing it');
+      }
+
       const data: MealPrepShoppingOverride = {
         id,
         name,
@@ -1172,13 +1219,8 @@ export const mealPrep = {
         checked: input.checked ?? false,
         manual: !baseline,
         baseQuantity: baseline?.quantity,
-        baseSourceIds: plans
-          .filter(
-            (cook) =>
-              cook.status === 'planned' &&
-              cook.ingredients.some((line) => 'food-' + line.foodId === id)
-          )
-          .map((cook) => cook.id),
+        baseSourceIds: baseline?.cookScope ?? contributingCookIds(plans, id),
+        ...(baseline?.cookScope ? { cookScope: baseline.cookScope } : {}),
       };
       await commitMealPrep(stored ? [stored] : [], () => [
         stored ? prepareUpdate(stored, 'shopping', data) : prepareRecord('shopping', data),

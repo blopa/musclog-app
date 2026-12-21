@@ -155,6 +155,23 @@ describe('ActivityRepository.between', () => {
     expect(new Date(at).getDate()).toBe(5);
     expect(new Date(at).getHours()).toBe(4);
   });
+
+  it('keeps the recorded food day across a device daylight-saving offset change', async () => {
+    mockTables({
+      nutrition_logs: [{ date: Date.UTC(2026, 2, 29, 10, 30), timezone: '-10:00' }],
+    });
+    // The device sees the original instant after the Amsterdam DST switch.
+    const offset = jest.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValueOnce(-120);
+    try {
+      const { foodAt } = await ActivityRepository.between(
+        new Date(2026, 2, 29).getTime(),
+        new Date(2026, 2, 30).getTime()
+      );
+      expect(foodAt).toEqual([new Date(2026, 2, 29, 0, 30).getTime()]);
+    } finally {
+      offset.mockRestore();
+    }
+  });
 });
 
 describe('ActivityRepository.countWorkoutsBetween', () => {

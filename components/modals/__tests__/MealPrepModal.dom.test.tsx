@@ -790,6 +790,7 @@ it('keeps shopping changes separate from the food diary', async () => {
     render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
   });
   await screen.findByText('meals.prep.shoppingChanged');
+  expect(screen.getByText('600 meals.prep.shoppingUnits.g · Rice bowl')).not.toBeNull();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Rice · 600 meals.prep.shoppingUnits.g' }));
   await waitFor(() =>
     expect(mockSaveShoppingItem).toHaveBeenCalledWith(

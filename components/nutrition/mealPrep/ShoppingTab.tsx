@@ -106,7 +106,6 @@ export function ShoppingTab({
   onMenu,
 }: ShoppingTabProps) {
   const { t, dayLabel } = usePrepFormat();
-  const nameOf = (source: string) => cooks.find((cook) => cook.id === source)?.name ?? '';
   const groups = [
     { key: 'toGet', title: t('meals.prep.toGet'), rows: items.filter((item) => !item.checked) },
     {
@@ -166,7 +165,7 @@ export function ShoppingTab({
               <ItemRow
                 key={item.id}
                 item={item}
-                sources={item.sources.map(nameOf).filter(Boolean).join(' · ')}
+                sources={item.sources.join(' · ')}
                 onToggle={() => onToggleItem(item)}
                 onEdit={() => onEditItem(item)}
               />

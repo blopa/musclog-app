@@ -111,7 +111,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 2. Setup. The sheet asks how to start ("How do you want to start?" with "Ease into my own plan"), the break length ("Less than a month", "1 to 3 months", "3 to 6 months", "More than 6 months"), then the rest. Tap "Start my comeback". The plan is saved and the card shows week 1 of the recommended duration.
 3. Dismiss. Tap "Not now" on the offer. It stays away until you train or log food again, or for 30 days.
 4. Minimum day. On an active comeback, tap "I did my minimum today". The card reads "Minimum done today" for the rest of the day.
-5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Compare the logged activity with the target, and rate how it felt, or acknowledge the week when nothing was logged (no feeling is recorded then).
+5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Food counts on the date recorded in the diary even when the device timezone has since changed. Compare the logged activity with the target, and rate how it felt, or acknowledge the week when nothing was logged (no feeling is recorded then).
 6. Deficit offer. After week 2, if offered, accept or decline the small deficit (`comeback-deficit-accept` / `comeback-deficit-decline`).
 7. Edit. On the comeback screen tap "Edit my answers" to reopen the setup in edit mode.
 8. End. On the comeback screen tap "End comeback", then confirm "End comeback" ("Keep going" cancels). The history stays and workouts return to normal progression.

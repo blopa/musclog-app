@@ -352,12 +352,23 @@ export function hasTimeOfDay(ms: number, timezone?: string | null): boolean {
 
 export function wallClockDateInTimezone(ms: number, timezone?: string | null): Date {
   const recordingOffset = timezone ? parseTimezoneOffsetMinutes(timezone) : null;
-  if (recordingOffset === null) {
-    return new Date(ms);
+  const instant = new Date(ms);
+  if (recordingOffset === null || recordingOffset === -instant.getTimezoneOffset()) {
+    return instant;
   }
 
-  const deviceOffset = -new Date(ms).getTimezoneOffset();
-  return new Date(ms + (recordingOffset - deviceOffset) * 60000);
+  // Resolve the device offset at the recorded wall clock, not the original instant.
+  // Those instants can be on opposite sides of a daylight-saving transition.
+  const recorded = new Date(ms + recordingOffset * 60000);
+  return new Date(
+    recorded.getUTCFullYear(),
+    recorded.getUTCMonth(),
+    recorded.getUTCDate(),
+    recorded.getUTCHours(),
+    recorded.getUTCMinutes(),
+    recorded.getUTCSeconds(),
+    recorded.getUTCMilliseconds()
+  );
 }
 
 export function formatTimeInTimezone(
