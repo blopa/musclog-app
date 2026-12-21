@@ -13,6 +13,7 @@ const IMPORTS_MAX_BYTES = 8_000;
 
 const PROJECT_SKILLS = [
   'deslop-musclog',
+  'dogfood-musclog',
   'fix-sentry-issue',
   'maintain-feature-map',
   'musclog-aso-research',
