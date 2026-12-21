@@ -8,6 +8,7 @@ import {
   resolveMealPlanIngredients,
 } from '@/services/mealPlanIngredientResolution';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 jest.mock('lucide-react-native', () => ({
@@ -32,6 +33,7 @@ jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
+jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: jest.fn(() => false) }));
 jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
 jest.mock('@/components/skin/SkinReadout', () => ({
   SkinReadout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -285,6 +287,7 @@ const openSearchFor = (testId: string) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(useIsCramped).mockReturnValue(false);
   mockPlated = false;
   mockIntuitive = false;
   for (const key of Object.keys(mockPicks)) {
@@ -391,6 +394,21 @@ it.each([
     expect(recipes.getByTestId(`external-plan-change-a-${index}`)).not.toBeNull();
   }
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('puts each day beside its meals, and stacks them again when the screen is cramped', async () => {
+  const { unmount } = renderIncoming(mixedPlan);
+  const wide = await screen.findByTestId('external-plan-day-1');
+  expect(wide.children).toHaveLength(2);
+  expect(within(wide.children[0] as HTMLElement).getByRole('heading')).toBeTruthy();
+  expect(within(wide.children[1] as HTMLElement).getAllByText('Corn bowl')).toHaveLength(2);
+  unmount();
+
+  jest.mocked(useIsCramped).mockReturnValue(true);
+  renderIncoming(mixedPlan);
+  const stacked = await screen.findByTestId('external-plan-day-1');
+  expect(stacked.children).toHaveLength(3);
+  expect(within(stacked.children[0] as HTMLElement).getByRole('heading')).toBeTruthy();
 });
 
 it('does not render nutrition tiles in intuitive eating mode', async () => {

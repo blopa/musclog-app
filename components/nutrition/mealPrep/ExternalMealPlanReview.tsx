@@ -12,6 +12,7 @@ import { TextButton } from '@/components/theme/TextButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type {
@@ -36,6 +37,8 @@ const STATUS = {
 const OWN_FOOD_STATUS = { icon: CircleCheck, label: 'food.estimateReview.yourFood' } as const;
 
 type Recipe = ResolvedMealPlan['recipes'][number];
+
+const DAY_COLUMN_WIDTH = 64;
 
 function ScheduleSurface({ rows }: { rows: { key: string; content: ReactNode }[] }) {
   const theme = useTheme();
@@ -64,13 +67,16 @@ function ScheduleSurface({ rows }: { rows: { key: string; content: ReactNode }[]
   );
 }
 
-function DayHeading({ date, index }: { date: string; index: number }) {
+function DayHeading({ date, index, beside }: { date: string; index: number; beside: boolean }) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
 
   return (
-    <View className="flex-row items-center gap-2">
+    <View
+      className={beside ? 'shrink-0 items-center gap-1' : 'flex-row items-center gap-2'}
+      style={beside ? { width: DAY_COLUMN_WIDTH } : undefined}
+    >
       {plated ? (
         <IconBadge
           icon={CalendarDays}
@@ -85,7 +91,7 @@ function DayHeading({ date, index }: { date: string; index: number }) {
       )}
       <Text
         accessibilityRole="header"
-        className="text-sm font-semibold text-text-primary"
+        className={`text-sm font-semibold text-text-primary ${beside ? 'text-center' : ''}`}
         style={plated ? displayFont : undefined}
       >
         {date}
@@ -295,6 +301,7 @@ export function ExternalMealPlanReview({
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatDecimal, locale } = useFormatAppNumber();
+  const cramped = useIsCramped();
   const entryIndent = isPlated(theme.skin) ? 'pl-10' : 'pl-6';
   const recipes = new Map(plan.recipes.map((recipe) => [recipe.id, recipe]));
   const days = new Map<number, ResolvedMealPlan['meals'][number][]>();
@@ -306,38 +313,48 @@ export function ExternalMealPlanReview({
 
   const rows = [...days.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([day, entries], index) => ({
-      key: String(day),
-      content: (
-        <View className="gap-2">
-          <DayHeading
-            index={index}
-            date={formatLocalCalendarMonthDayShortIntl(
-              externalMealPlanDate(startDate, day),
-              locale
-            )}
-          />
-          {entries.map((entry, entryIndex) => (
-            <View
-              className={`gap-1 ${entryIndent}`}
-              key={`${entry.mealType}-${entry.recipeId}-${entryIndex}`}
-            >
-              <Text className="text-sm font-medium text-text-primary">
-                {recipes.get(entry.recipeId)?.name}
-              </Text>
-              <Text className="text-xs text-text-secondary">
-                {t(`food.meals.${entry.mealType === 'snack' ? 'snacks' : entry.mealType}`)}
-                {' · '}
-                {t('meals.prep.servingsCount', {
-                  count: entry.servings,
-                  amount: formatDecimal(entry.servings, 2),
-                })}
-              </Text>
-            </View>
-          ))}
+    .map(([day, entries], index) => {
+      const heading = (
+        <DayHeading
+          index={index}
+          beside={!cramped}
+          date={formatLocalCalendarMonthDayShortIntl(externalMealPlanDate(startDate, day), locale)}
+        />
+      );
+      const meals = entries.map((entry, entryIndex) => (
+        <View
+          className={cramped ? `gap-1 ${entryIndent}` : 'gap-1'}
+          key={`${entry.mealType}-${entry.recipeId}-${entryIndex}`}
+        >
+          <Text className="text-sm font-medium text-text-primary">
+            {recipes.get(entry.recipeId)?.name}
+          </Text>
+          <Text className="text-xs text-text-secondary">
+            {t(`food.meals.${entry.mealType === 'snack' ? 'snacks' : entry.mealType}`)}
+            {' · '}
+            {t('meals.prep.servingsCount', {
+              count: entry.servings,
+              amount: formatDecimal(entry.servings, 2),
+            })}
+          </Text>
         </View>
-      ),
-    }));
+      ));
+
+      return {
+        key: String(day),
+        content: cramped ? (
+          <View className="gap-2" testID={`external-plan-day-${day}`}>
+            {heading}
+            {meals}
+          </View>
+        ) : (
+          <View className="flex-row items-start gap-3" testID={`external-plan-day-${day}`}>
+            {heading}
+            <View className="min-w-0 flex-1 gap-2">{meals}</View>
+          </View>
+        ),
+      };
+    });
 
   return (
     <>
