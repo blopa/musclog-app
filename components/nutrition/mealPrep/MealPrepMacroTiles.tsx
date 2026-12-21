@@ -4,8 +4,10 @@ import { Text, useWindowDimensions, View } from 'react-native';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { contrastLineOn } from '@/theme.color';
+import { fitLineFontSize, lineHeightFor, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import type { MealNutrients } from '@/utils/recipeGraph';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
@@ -15,6 +17,52 @@ const MACROS = [
   { key: 'fat', tone: MACRO_TONES.fat, label: 'nutrition.fat' },
   { key: 'fiber', tone: 'cyan', label: 'nutrition.fiber' },
 ] as const;
+
+function FlatMacroTile({
+  label,
+  value,
+  compact,
+}: {
+  label: string;
+  value: string;
+  compact: boolean;
+}) {
+  const { typography } = useTheme();
+  const { width, fontScale, onLayout } = useMeasuredWidth();
+  const { xs, sm } = typography.fontSize;
+  // Measure only width; fitting from the tile's own height can collapse it on Android.
+  const labelSize = fitLineFontSize(label, width, {
+    maxSize: xs,
+    minSize: xs - 2,
+    fontScale,
+    glyphWidthRatio: WORD_GLYPH_RATIO,
+  });
+  const valueSize = fitLineFontSize(value, width, { maxSize: sm, minSize: xs, fontScale });
+
+  return (
+    <SkinReadout
+      className="min-w-0 flex-1"
+      padding={{ paddingHorizontal: 8, paddingVertical: compact ? 6 : 8 }}
+    >
+      <View onLayout={onLayout}>
+        <Text
+          className="text-text-secondary"
+          numberOfLines={1}
+          style={{ fontSize: labelSize, lineHeight: lineHeightFor(xs, 4 / 3) }}
+        >
+          {label}
+        </Text>
+        <Text
+          className="font-semibold tabular-nums text-text-primary"
+          numberOfLines={1}
+          style={{ fontSize: valueSize, lineHeight: lineHeightFor(sm, 4 / 3) }}
+        >
+          {value}
+        </Text>
+      </View>
+    </SkinReadout>
+  );
+}
 
 export function MealPrepMacroTiles({
   values,
@@ -51,26 +99,7 @@ export function MealPrepMacroTiles({
                 value={value}
               />
             ) : (
-              <SkinReadout
-                key={key}
-                className="min-w-0 flex-1"
-                padding={{ paddingHorizontal: 8, paddingVertical: compact ? 6 : 8 }}
-              >
-                <Text
-                  className="text-xs text-text-secondary"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {label}
-                </Text>
-                <Text
-                  className="text-sm font-semibold tabular-nums text-text-primary"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {value}
-                </Text>
-              </SkinReadout>
+              <FlatMacroTile key={key} label={label} value={value} compact={compact} />
             );
           })}
         </View>
