@@ -42,7 +42,6 @@ const input = (overrides: Partial<FreshStartViewInput> = {}): FreshStartViewInpu
   locks: { workout: false, nutrition: false },
   lockPending: false,
   habits: habits(),
-  comeback: { active: false, stalled: false },
   ...overrides,
 });
 
@@ -51,7 +50,6 @@ describe('freshStartView', () => {
     expect(freshStartView(input())).toEqual({
       kind: 'offer',
       tracks: ['training', 'food'],
-      suppressComeback: true,
     });
   });
 
@@ -60,20 +58,12 @@ describe('freshStartView', () => {
     ['lock pending', { lockPending: true }],
     ['dismissed this season', { state: { ...NO_STATE, seasonYear: 2026, status: 'dismissed' } }],
     ['joinedOnly and never joined', { window: joinedOnlyWindow }],
-    ['an active comeback', { comeback: { active: true, stalled: false } }],
     ['no habits', { habits: null }],
     ['every track established', { habits: habits(true, true) }],
   ] as const)('hides with %s', (_name, overrides) => {
     const view = freshStartView(input(overrides as Partial<FreshStartViewInput>));
 
-    expect(view).toEqual({ kind: 'hidden', tracks: [], suppressComeback: false });
-  });
-
-  it('shows through a stalled comeback and an inactive one', () => {
-    expect(freshStartView(input({ comeback: { active: true, stalled: true } })).kind).toBe('offer');
-    expect(freshStartView(input({ comeback: { active: false, stalled: true } })).kind).toBe(
-      'offer'
-    );
+    expect(view).toEqual({ kind: 'hidden', tracks: [] });
   });
 
   it('drops established tracks', () => {
@@ -101,7 +91,6 @@ describe('freshStartView', () => {
     expect(view).toEqual({
       kind: 'joined',
       tracks: ['training', 'food'],
-      suppressComeback: true,
     });
   });
 
@@ -119,11 +108,5 @@ describe('freshStartView', () => {
     expect(
       freshStartView(input({ state: joined({ seasonYear: 2025 }), window: joinedOnlyWindow })).kind
     ).toBe('hidden');
-  });
-
-  it('shows joined through a stalled comeback', () => {
-    expect(
-      freshStartView(input({ state: joined(), comeback: { active: true, stalled: true } })).kind
-    ).toBe('joined');
   });
 });

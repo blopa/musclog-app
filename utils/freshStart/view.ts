@@ -16,10 +16,9 @@ export type FreshStartViewInput = {
   locks: { workout: boolean; nutrition: boolean };
   lockPending: boolean;
   habits: FreshStartHabits | null;
-  comeback: { active: boolean; stalled: boolean };
 };
 
-const HIDDEN: FreshStartView = { kind: 'hidden', tracks: [], suppressComeback: false };
+const HIDDEN: FreshStartView = { kind: 'hidden', tracks: [] };
 
 function unlocked(track: FreshStartTrack, locks: FreshStartViewInput['locks']): boolean {
   return track === 'training' ? !locks.workout : !locks.nutrition;
@@ -36,7 +35,7 @@ function offeredTracks(input: FreshStartViewInput, habits: FreshStartHabits): Fr
 
 export function freshStartView(input: FreshStartViewInput): FreshStartView {
   const { window } = input;
-  if (!window || input.lockPending || (input.comeback.active && !input.comeback.stalled)) {
+  if (!window || input.lockPending) {
     return HIDDEN;
   }
 
@@ -48,7 +47,7 @@ export function freshStartView(input: FreshStartViewInput): FreshStartView {
   if (state.status === 'joined') {
     const tracks = commitmentTracks(state).filter((track) => unlocked(track, input.locks));
 
-    return tracks.length > 0 ? { kind: 'joined', tracks, suppressComeback: true } : HIDDEN;
+    return tracks.length > 0 ? { kind: 'joined', tracks } : HIDDEN;
   }
 
   if (window.phase === 'joinedOnly' || !input.habits) {
@@ -57,5 +56,5 @@ export function freshStartView(input: FreshStartViewInput): FreshStartView {
 
   const tracks = offeredTracks(input, input.habits);
 
-  return tracks.length > 0 ? { kind: 'offer', tracks, suppressComeback: true } : HIDDEN;
+  return tracks.length > 0 ? { kind: 'offer', tracks } : HIDDEN;
 }

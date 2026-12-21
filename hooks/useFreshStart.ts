@@ -1,12 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { useAppLock } from '@/context/AppLockContext';
-import { useComebackOffer } from '@/hooks/useComebackOffer';
-import { useComebackState } from '@/hooks/useComebackState';
-import { useFreshStartState } from '@/hooks/useFreshStartState';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useObservedSetting } from '@/hooks/useObservedSetting';
 import { useSettings } from '@/hooks/useSettings';
 import { dismissFreshStart, joinFreshStart } from '@/services/freshStart';
 import {
@@ -14,7 +13,6 @@ import {
   loadCurrentWeeklyGoal,
   loadFreshStartDays,
 } from '@/services/freshStartData';
-import { isComebackStalled } from '@/utils/comeback/lapse';
 import { assessHabits, usualWeekdays } from '@/utils/freshStart/habits';
 import { freshStartProgress } from '@/utils/freshStart/progress';
 import { freshStartWindow } from '@/utils/freshStart/season';
@@ -51,9 +49,10 @@ const NO_GOAL: number | null = null;
 
 export function useFreshStart(): UseFreshStartResult {
   const today = useLocalToday();
-  const { state, isLoading: stateLoading } = useFreshStartState();
-  const { state: comebackState } = useComebackState();
-  const { lapse } = useComebackOffer();
+  const { value: state, isLoading: stateLoading } = useObservedSetting(
+    SETTINGS.freshStartState,
+    'freshStart.observeState'
+  );
   const { trackingFocus, intuitiveEatingMode } = useSettings();
   const { isLocked, pending } = useAppLock();
 
@@ -108,8 +107,6 @@ export function useFreshStart(): UseFreshStartResult {
 
   const workoutLocked = isLocked('workout');
   const nutritionLocked = isLocked('nutrition');
-  const comebackActive = comebackState.status === 'active';
-  const comebackStalled = lapse ? isComebackStalled(comebackState, lapse, today) : false;
 
   const view = useMemo(
     () =>
@@ -121,7 +118,6 @@ export function useFreshStart(): UseFreshStartResult {
         locks: { workout: workoutLocked, nutrition: nutritionLocked },
         lockPending: pending,
         habits,
-        comeback: { active: comebackActive, stalled: comebackStalled },
       }),
     [
       window,
@@ -132,8 +128,6 @@ export function useFreshStart(): UseFreshStartResult {
       nutritionLocked,
       pending,
       habits,
-      comebackActive,
-      comebackStalled,
     ]
   );
 

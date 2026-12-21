@@ -18,6 +18,8 @@ sources:
   - database/services/ComebackNutritionService.ts
   - database/services/ComebackProgressService.ts
   - hooks/useComebackState.ts
+  - hooks/useRestartSlot.ts
+  - utils/restartOffer.ts
   - hooks/useComebackOffer.ts
   - services/ComebackNotificationService.ts
   - services/comebackSetup.ts
@@ -96,7 +98,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - `graduated`: "Comeback complete" (Home card and screen) includes a graduation report and offers four weeks of optional maintenance support. A week after graduation the plan moves to maintenance on its own (`graduationGraceDays`).
 - `summary-line`: one line on the workout summary screen while a comeback runs.
 
-- Intended: Fresh start (New Year) replaces the Comeback offer inside its window. An active Comeback plan that is progressing hides Fresh start; a stalled one (`isComebackStalled`) shows Fresh start instead, and while Fresh start is visible the Comeback card is not shown (`suppressComeback`). Fresh start never writes `comeback_state` (see [fresh-start](fresh-start.md)).
+- Intended: Fresh start (New Year) replaces the Comeback offer inside its window. An active Comeback plan that is progressing hides Fresh start; a stalled one (`isComebackStalled`) shows Fresh start instead. The choice is made by `pickRestartSlot` (`utils/restartOffer.ts`, read through `useRestartSlot`): while Fresh start is visible and no Comeback is running, the Comeback card is not shown. Fresh start never writes `comeback_state` (see [fresh-start](fresh-start.md)).
 
 ## User navigation
 

@@ -18,6 +18,7 @@ import {
   THEME_SETTING_TYPE,
   UNITS_SETTING_TYPE,
 } from '@/constants/settings';
+import { waitForBootMigrations } from '@/database/dbReady';
 import { database } from '@/database/database-instance';
 import { setAppearance, setInitialAppearance } from '@/database/services/appearanceSettings';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -62,6 +63,19 @@ jest.mock('@/utils/encryption', () => ({
 }));
 
 jest.mock('@/utils/units', () => ({ getDefaultUnits: jest.fn(() => 'metric') }));
+
+jest.mock('@/database/dbReady', () => ({
+  ...jest.requireActual('@/database/dbReady'),
+  waitForBootMigrations: jest.fn(async () => undefined),
+}));
+
+const deferred = <T = void>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+};
 
 type SettingRow = {
   id: string;
@@ -760,6 +774,17 @@ describe('SettingsService', () => {
       });
     });
 
+    it('observes the value column so in-place writes emit', () => {
+      const observeWithColumns = jest.fn(() => of([]));
+      mockDatabase.get.mockReturnValue({
+        query: () => ({ observeWithColumns }),
+      } as any);
+
+      SettingsService.observe(SETTINGS.coachCustomPersona).subscribe();
+
+      expect(observeWithColumns).toHaveBeenCalledWith(['value']);
+    });
+
     it('emits the default while nothing is stored', (done) => {
       observeRows([]);
 
@@ -767,6 +792,76 @@ describe('SettingsService', () => {
         expect(value).toEqual(SETTINGS.coachCustomPersona.defaultValue);
         done();
       });
+    });
+  });
+
+  describe('update', () => {
+    it('stores the normalized result of the updater and returns it', async () => {
+      const rows = installSettingsTable();
+
+      const next = await SettingsService.update(SETTINGS.coachCustomPersona, (current) => ({
+        ...current,
+        name: '  Atlas ',
+      }));
+
+      expect(next.name).toBe('Atlas');
+      expect(await SettingsService.get(SETTINGS.coachCustomPersona)).toEqual(next);
+      expect(valuesFor(rows, COACH_CUSTOM_PERSONA_SETTING_TYPE)).toHaveLength(1);
+    });
+
+    it('runs overlapping updates of the same setting one after the other', async () => {
+      installSettingsTable();
+      const seen: string[] = [];
+
+      await Promise.all([
+        SettingsService.update(SETTINGS.coachCustomPersona, (current) => {
+          seen.push(current.name);
+          return { ...current, name: 'First' };
+        }),
+        SettingsService.update(SETTINGS.coachCustomPersona, (current) => {
+          seen.push(current.name);
+          return { ...current, name: `${current.name}-second` };
+        }),
+      ]);
+
+      expect(seen).toEqual(['', 'First']);
+      expect((await SettingsService.get(SETTINGS.coachCustomPersona)).name).toBe('First-second');
+    });
+
+    it('does not wait for an update of a different setting', async () => {
+      installSettingsTable();
+      const gate = deferred();
+      const realGet = SettingsService.get.bind(SettingsService);
+      jest
+        .spyOn(SettingsService, 'get')
+        .mockImplementation(((setting: { type: string }) =>
+          setting.type === COACH_CUSTOM_PERSONA_SETTING_TYPE
+            ? gate.promise.then(() => realGet(setting as any))
+            : realGet(setting as any)) as any);
+
+      const held = SettingsService.update(SETTINGS.coachCustomPersona, (current) => current);
+      const other = await SettingsService.update(SETTINGS.freshStartState, (current) => current);
+
+      expect(other).toEqual(SETTINGS.freshStartState.defaultValue);
+      gate.resolve();
+      await held;
+      jest.restoreAllMocks();
+    });
+
+    it('waits for boot migrations before reading the setting', async () => {
+      installSettingsTable();
+      const boot = deferred();
+      jest.mocked(waitForBootMigrations).mockReturnValueOnce(boot.promise);
+      const get = jest.spyOn(SettingsService, 'get');
+
+      const pending = SettingsService.update(SETTINGS.coachCustomPersona, (current) => current);
+      await Promise.resolve();
+
+      expect(get).not.toHaveBeenCalled();
+      boot.resolve();
+      await pending;
+      expect(get).toHaveBeenCalledTimes(1);
+      get.mockRestore();
     });
   });
 

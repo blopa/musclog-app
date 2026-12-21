@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { FRESH_START_NOTIFICATION_TYPE } from '@/constants/notificationActions';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
@@ -38,7 +39,7 @@ export class FreshStartNotificationService {
       return;
     }
 
-    const state = await SettingsService.getFreshStartState();
+    const state = await SettingsService.get(SETTINGS.freshStartState);
     const now = new Date();
     const dates = planFreshStartReminders({
       now,

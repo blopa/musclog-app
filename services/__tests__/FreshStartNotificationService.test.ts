@@ -25,7 +25,7 @@ jest.mock('expo-notifications', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getNotifications: () => mockNotifications(),
-    getFreshStartState: () => mockState(),
+    get: () => mockState(),
   },
 }));
 jest.mock('@/database/repositories/ActivityRepository', () => ({

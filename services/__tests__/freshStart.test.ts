@@ -1,4 +1,5 @@
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { dismissFreshStart, joinFreshStart } from '@/services/freshStart';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
@@ -8,7 +9,7 @@ jest.mock('@/database/services/ExerciseGoalService', () => ({
   ExerciseGoalService: { saveGoal: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { updateFreshStartState: jest.fn() },
+  SettingsService: { update: jest.fn() },
 }));
 jest.mock('@/services/notificationRefresh', () => ({ refreshAllNotifications: jest.fn() }));
 
@@ -21,8 +22,8 @@ beforeEach(() => {
   stored = { seasonYear: 0, status: 'none', joinedAt: null, training: null, food: null };
   (ExerciseGoalService.saveGoal as jest.Mock).mockResolvedValue({});
   (refreshAllNotifications as jest.Mock).mockResolvedValue(undefined);
-  (SettingsService.updateFreshStartState as jest.Mock).mockImplementation(
-    async (updater: (current: FreshStartState) => FreshStartState) => {
+  (SettingsService.update as jest.Mock).mockImplementation(
+    async (_setting: unknown, updater: (current: FreshStartState) => FreshStartState) => {
       stored = updater(stored);
 
       return stored;
@@ -36,8 +37,8 @@ describe('joinFreshStart', () => {
     (ExerciseGoalService.saveGoal as jest.Mock).mockImplementation(async () => {
       order.push('goal');
     });
-    (SettingsService.updateFreshStartState as jest.Mock).mockImplementation(
-      async (updater: (current: FreshStartState) => FreshStartState) => {
+    (SettingsService.update as jest.Mock).mockImplementation(
+      async (_setting: unknown, updater: (current: FreshStartState) => FreshStartState) => {
         order.push('state');
 
         return updater(stored);
@@ -55,6 +56,10 @@ describe('joinFreshStart', () => {
       goalType: 'consistency',
       targetSessionsPerWeek: 3,
     });
+    expect(SettingsService.update).toHaveBeenCalledWith(
+      SETTINGS.freshStartState,
+      expect.any(Function)
+    );
     expect(result).toEqual({ seasonYear: 2026, status: 'joined', joinedAt: 1000, training, food });
     expect(refreshAllNotifications).toHaveBeenCalledTimes(1);
   });
@@ -97,7 +102,7 @@ describe('joinFreshStart', () => {
     await expect(
       joinFreshStart({ seasonYear: 2026, commitment: { training, food: null } })
     ).rejects.toThrow('boom');
-    expect(SettingsService.updateFreshStartState).not.toHaveBeenCalled();
+    expect(SettingsService.update).not.toHaveBeenCalled();
   });
 });
 

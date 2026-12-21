@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, isSameDay, startOfDay } from 'date-fns';
 
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
+import { countDistinctDaysInRange } from '@/utils/dayCounts';
 import { commitmentTracks } from '@/utils/freshStart/state';
 import type {
   FreshStartProgress,
@@ -58,13 +59,11 @@ export function freshStartProgress(input: FreshStartProgressInput): FreshStartPr
   const startIndex = joinedThisWeek ? dayIndex - differenceInCalendarDays(today, joinedDay) : 0;
 
   const daysFor = (track: FreshStartTrack) =>
-    new Set(track === 'training' ? input.workoutDayIsos : input.foodDayIsos);
-  const within = (days: Set<string>, first: string) =>
-    [...days].filter((iso) => iso >= first && iso <= todayIso).length;
+    track === 'training' ? input.workoutDayIsos : input.foodDayIsos;
 
   const tracks: FreshStartTrackProgress[] = commitmentTracks(state).map((track) => {
     const target = targetFor(state, track);
-    const done = within(daysFor(track), weekFirst);
+    const done = countDistinctDaysInRange(daysFor(track), weekFirst, todayIso);
 
     return { track, target, done, behind: isBehind({ target, done, dayIndex, startIndex }) };
   });
@@ -73,8 +72,8 @@ export function freshStartProgress(input: FreshStartProgressInput): FreshStartPr
     tracks,
     isLastDay: isSameDay(today, window.joinedLastDay),
     totals: {
-      training: within(daysFor('training'), joinedIso),
-      food: within(daysFor('food'), joinedIso),
+      training: countDistinctDaysInRange(daysFor('training'), joinedIso, todayIso),
+      food: countDistinctDaysInRange(daysFor('food'), joinedIso, todayIso),
     },
   };
 }

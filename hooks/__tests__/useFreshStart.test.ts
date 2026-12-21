@@ -7,7 +7,6 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useFreshStart } from '@/hooks/useFreshStart';
 import { dismissFreshStart, joinFreshStart } from '@/services/freshStart';
 import { loadCurrentWeeklyGoal, loadFreshStartDays } from '@/services/freshStartData';
-import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 import { emptyFreshStartState } from '@/utils/freshStart/state';
 import type { FreshStartState } from '@/utils/freshStart/types';
 
@@ -27,21 +26,13 @@ jest.mock('@/services/freshStartData', () => ({
 
 let mockToday = new Date(2026, 11, 28).getTime();
 let mockFresh: FreshStartState = emptyFreshStartState();
-let mockComeback: ComebackState = DEFAULT_COMEBACK_STATE;
-let mockLapse: unknown = null;
 let mockLocks = { workout: false, nutrition: false };
 let mockPending = false;
-let mockStalled = false;
 
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockToday }));
-jest.mock('@/hooks/useFreshStartState', () => ({
-  useFreshStartState: () => ({ state: mockFresh, isLoading: false }),
+jest.mock('@/hooks/useObservedSetting', () => ({
+  useObservedSetting: () => ({ value: mockFresh, isLoading: false }),
 }));
-jest.mock('@/hooks/useComebackState', () => ({
-  useComebackState: () => ({ state: mockComeback }),
-}));
-jest.mock('@/hooks/useComebackOffer', () => ({ useComebackOffer: () => ({ lapse: mockLapse }) }));
-jest.mock('@/utils/comeback/lapse', () => ({ isComebackStalled: () => mockStalled }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ trackingFocus: 'both', intuitiveEatingMode: false }),
 }));
@@ -56,11 +47,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockToday = new Date(2026, 11, 28).getTime();
   mockFresh = emptyFreshStartState();
-  mockComeback = DEFAULT_COMEBACK_STATE;
-  mockLapse = null;
   mockLocks = { workout: false, nutrition: false };
   mockPending = false;
-  mockStalled = false;
   (loadFreshStartDays as jest.Mock).mockResolvedValue({ workoutDayIsos: [], foodDayIsos: [] });
   (loadCurrentWeeklyGoal as jest.Mock).mockResolvedValue(2);
   (joinFreshStart as jest.Mock).mockResolvedValue(mockFresh);
@@ -100,21 +88,6 @@ describe('useFreshStart', () => {
 
     expect(result.current.view.kind).toBe('joined');
     expect(result.current.progress?.tracks[0]?.target).toBe(3);
-  });
-
-  it('is hidden while an active Comeback is not stalled, and offers when stalled', async () => {
-    mockComeback = { ...DEFAULT_COMEBACK_STATE, status: 'active' };
-    const { result, rerender } = renderHook(() => useFreshStart());
-    await waitFor(() => expect(loadFreshStartDays).toHaveBeenCalled());
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    expect(result.current.view.kind).toBe('hidden');
-
-    mockLapse = { lastActivityAt: 1 };
-    mockStalled = true;
-    rerender();
-
-    await waitFor(() => expect(result.current.view.kind).toBe('offer'));
   });
 
   it('is hidden while the lock state is pending', async () => {

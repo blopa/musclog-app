@@ -30,8 +30,8 @@ import { type HomeActionKey } from '@/constants/homeActions';
 import { useAppLock } from '@/context/AppLockContext';
 import { type ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
-import { useFreshStart } from '@/hooks/useFreshStart';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
+import { useRestartSlot } from '@/hooks/useRestartSlot';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type useWorkoutHistory } from '@/hooks/useWorkoutHistory';
@@ -185,7 +185,7 @@ export function HomeBody({
     { nutrition: isLocked('nutrition'), workout: isLocked('workout') },
     lockPending
   );
-  const freshStart = useFreshStart();
+  const { slot: restartSlot, freshStart } = useRestartSlot(view.showComeback);
   const reconciledActions = useReconciledHomeActions(homeActions);
   const hasGoal = dailySummary.nutritionGoal != null;
   const consumedKcal =
@@ -269,7 +269,7 @@ export function HomeBody({
     <>
       <View className="mx-4 mb-4 gap-4">
         <AppUpdateBanner />
-        {view.showComeback && !freshStart.view.suppressComeback ? <ComebackCard /> : null}
+        {restartSlot === 'comeback' ? <ComebackCard /> : null}
         <YearInReviewCard />
         {view.showWorkoutToday ? (
           <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />
@@ -287,7 +287,7 @@ export function HomeBody({
         ) : null}
       </View>
 
-      <FreshStartCard freshStart={freshStart} />
+      {restartSlot === 'freshStart' ? <FreshStartCard freshStart={freshStart} /> : null}
 
       <HomePrompts food={view.showFood} tdee={currentTdee} />
 

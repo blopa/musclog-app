@@ -13,7 +13,10 @@ sources:
   - utils/freshStart/**
   - components/freshStart/**
   - hooks/useFreshStart.ts
-  - hooks/useFreshStartState.ts
+  - hooks/useRestartSlot.ts
+  - hooks/useObservedSetting.ts
+  - utils/restartOffer.ts
+  - utils/dayCounts.ts
   - services/freshStart.ts
   - services/freshStartData.ts
   - services/FreshStartNotificationService.ts
@@ -60,7 +63,7 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 - Window (`utils/freshStart/season.ts`, numbers in `data/rules/progression.json` → `freshStart`): from 26 December until the first Monday of January that falls on the 3rd or later (if the first Monday is the 1st or 2nd, the following Monday; 2027: 4 January, 2029: 8 January, 2034: 9 January). After that Monday only people who joined keep the card, for 14 more days (`joinedLastDay`). Everyone else stops seeing it.
 - Tracks follow the tracking focus (workouts, food, both); food is not offered under intuitive eating; a locked area (workout or nutrition lock) hides its track; the whole card waits while lock settings are pending.
 - A track the person already does is never offered (see Gotchas).
-- Comeback: an active, progressing Comeback plan hides Fresh start; a stalled one (`isComebackStalled`) shows Fresh start instead. While Fresh start is visible the Comeback card is not shown (`suppressComeback`).
+- Comeback: Home shows one restart card, chosen by `pickRestartSlot` (`utils/restartOffer.ts`, read through `useRestartSlot`). An active, progressing Comeback plan (`isComebackRunning`) keeps the Comeback card and hides Fresh start; otherwise a visible Fresh start card replaces the Comeback card, and a stalled plan (`isComebackStalled`) counts as not running. `freshStartView` knows nothing about Comeback.
 - No AI provider or subscription is needed.
 
 ## Sub-features
@@ -99,13 +102,13 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 - After joining, the setting `fresh_start_state` holds the season year, the committed tracks, the join date and the reminder choice; another year's state reads as empty and malformed input resets the whole state.
 - A training join writes an `exercise_goals` row with `goal_type` `consistency` and the chosen `target_sessions_per_week`, and sets `effective_until` on the earlier active one. The food target exists only in `fresh_start_state`.
 - Reminders: up to the next 7 days of `fresh-start-<yyyy-MM-dd>` notifications at the chosen time on the chosen weekdays, inside the join day to `joinedLastDay`.
-- Covered by tests: the window (`season.test.ts`), the guardrail and suggestion (`habits.test.ts`), progress (`progress.test.ts`), the view and Comeback priority (`view.test.ts`), reminder planning (`reminders.test.ts`), state parsing (`state.test.ts`), the hook, the service and the notification service, the card and sheet in jsdom (`components/freshStart/__tests__/`, with the theme controls mocked) and the copy tables (`freshStartCopy.test.ts`: every struck line parses and every locale has the keys). Not covered: the real rendered layout, and a device notification.
+- Covered by tests: the window (`season.test.ts`), the guardrail and suggestion (`habits.test.ts`), progress (`progress.test.ts`), the view (`view.test.ts`), the Home slot (`restartOffer.test.ts`, `useRestartSlot.test.ts`), reminder planning (`reminders.test.ts`), state parsing (`state.test.ts`), the hook, the service and the notification service, the card and sheet in jsdom (`components/freshStart/__tests__/`, with the theme controls mocked) and the copy tables (`freshStartCopy.test.ts`: every struck line parses and every locale has the keys). Not covered: the real rendered layout, and a device notification.
 
 ## Implementation references
 
 - Pure logic: `utils/freshStart/` (`season.ts`, `habits.ts`, `progress.ts`, `view.ts`, `reminders.ts`, `state.ts`, `struckText.ts`, `types.ts`).
 - UI: `components/freshStart/` (`FreshStartCard.tsx`, `FreshStartSheet.tsx`, `StruckText.tsx`), wired in `components/home/HomeBody.tsx`.
-- Hooks and services: `hooks/useFreshStart.ts`, `hooks/useFreshStartState.ts`, `services/freshStart.ts`, `services/freshStartData.ts`, `services/FreshStartNotificationService.ts`, `SettingsService.updateFreshStartState`.
+- Hooks and services: `hooks/useFreshStart.ts`, `hooks/useRestartSlot.ts`, `services/freshStart.ts`, `services/freshStartData.ts`, `services/FreshStartNotificationService.ts`, `SettingsService.update(SETTINGS.freshStartState, …)`.
 - Rules: `data/rules/progression.json` → `freshStart`, schema in `utils/rules/progression.ts`. Copy: `lang/locales/*/freshStart.json`.
 
 ## Gotchas
@@ -114,7 +117,7 @@ Around the new year Home offers a card, "New year, ~~new~~ better me" (the struc
 - Intended: the lookback is fixed, the 56 days ending 23 December of the season year (8 seven-day blocks), so holidays never count and the verdict is the same whenever it is evaluated; nothing is stored. Training is established at 6 of 8 weeks with a workout; food at 6 of 8 weeks with food logged (or a fast flagged) on at least 5 days. The suggestion is the highest weekly count reached in at least 2 of the 8 weeks, clamped to training 2 to 5 and food 3 to 7.
 - Intended: joining a training track supersedes the current weekly consistency goal and the old one is not restored afterwards; the sheet says so.
 - Intended: the food target is not a goal row; it lives only in `fresh_start_state`.
-- Intended: Fresh start never writes `comeback_state`; Comeback priority is decided in the view only.
+- Intended: Fresh start never writes `comeback_state`; which restart card Home shows is decided in `pickRestartSlot` only.
 - Intended: reminders ignore the accountability style and the Comeback back-off, because the person asked for them; quiet hours and a pause still apply, and today is skipped once the person has trained.
 - Intended: `fresh_start_state` is deliberately not in `SettingsState`.
 

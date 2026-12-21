@@ -50,7 +50,6 @@ export type FreshStartViewKind = 'hidden' | 'offer' | 'joined';
 export type FreshStartView = {
   kind: FreshStartViewKind;
   tracks: FreshStartTrack[];
-  suppressComeback: boolean;
 };
 
 export type FreshStartTrackProgress = {

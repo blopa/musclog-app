@@ -84,7 +84,7 @@ jest.mock('@/components/freshStart/FreshStartSheet', () => ({
 }));
 
 const base: UseFreshStartResult = {
-  view: { kind: 'offer', tracks: ['training', 'food'], suppressComeback: false },
+  view: { kind: 'offer', tracks: ['training', 'food'] },
   progress: null,
   habits: null,
   state: { seasonYear: 2027, status: 'none', training: null, food: null, joinedAt: null },
@@ -101,7 +101,7 @@ const base: UseFreshStartResult = {
 
 const joined = (overrides: Partial<UseFreshStartResult> = {}): UseFreshStartResult => ({
   ...base,
-  view: { kind: 'joined', tracks: ['training', 'food'], suppressComeback: true },
+  view: { kind: 'joined', tracks: ['training', 'food'] },
   state: {
     seasonYear: 2027,
     status: 'joined',

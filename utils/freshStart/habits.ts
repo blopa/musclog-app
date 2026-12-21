@@ -1,6 +1,7 @@
 import { addDays } from 'date-fns';
 
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import { countDistinctDaysInRange } from '@/utils/dayCounts';
 import type {
   FreshStartHabits,
   FreshStartTrack,
@@ -21,7 +22,6 @@ export function freshStartLookback(seasonYear: number): { start: Date; end: Date
 function weeklyCounts(dayIsos: readonly string[], seasonYear: number): number[] {
   const { lookbackWeeks } = progressionRules.freshStart;
   const { start } = freshStartLookback(seasonYear);
-  const distinct = new Set(dayIsos);
 
   return Array.from({ length: lookbackWeeks }, (_, week) => {
     const first = formatLocalCalendarDayIso(addDays(start, week * DAYS_PER_WEEK));
@@ -29,7 +29,7 @@ function weeklyCounts(dayIsos: readonly string[], seasonYear: number): number[] 
       addDays(start, week * DAYS_PER_WEEK + DAYS_PER_WEEK - 1)
     );
 
-    return [...distinct].filter((iso) => iso >= first && iso <= last).length;
+    return countDistinctDaysInRange(dayIsos, first, last);
   });
 }
 
