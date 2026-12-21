@@ -11,15 +11,18 @@ screenshot showed the footer itself laid out correctly (its plated top rule, the
 padding below), while the cue sat about 40dp lower than layout puts it. The same flow on the web
 build put the cue exactly above the rule.
 
-**Cause (most likely, not proven on a device):** the cue and the fill behind the footer had faded
-with Reanimated `entering`/`exiting` layout animations since `f00fb73a1` (2026-12-13), and every
-overlap report came after that commit. A layout animation has Reanimated place the native view
-itself; inside an Android `Modal` that slides in (every `FullScreenModal` does), that placement can be
-taken from a frame that has since moved, so the cue lands away from its layout box. The fixes of
-2026-12-17 and 2026-12-19 moved and bounded that box, which the animation then ignored. The same
-animation had already caused the blank screen on close (2026-12-14 below).
+**Cause (not established):** the first suspect was the Reanimated `entering`/`exiting` layout
+animations the cue and the footer fill had used since `f00fb73a1` (2026-12-13): a layout animation
+places the native view itself, and the same animation had already caused the blank screen on close
+(2026-12-14 below). A device test did not confirm it. On a Pixel 6 (Android 17, debug build of
+`9a9f792d1` with a `.qa` app id, plated skin), food search → pick → scroll part way, to the end and
+back put the cue above the footer rule with the old animated code too, and the installed 2.21.6
+release (flat skin) also placed it correctly. The second suspect is a stale `footerHeight`: the
+screenshot shows the date field through the footer below its rule, where the fill sized from
+`footerHeight` should hide it, and before 2.20.21 the cue itself was positioned from that height. The
+version that took the screenshot is not known.
 
-**Fix:** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
+**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
 opacity only, through a shared value and `useAnimatedStyle`, and is used by the cue and by
 `FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
 at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
@@ -27,8 +30,8 @@ at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails 
 `topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits
 above the button in the same flow and fades from 0 to 1 over about 200 ms.
 
-**Not proven:** no Android device or emulator was available, so the fix still needs the same flow
-(Retro, plated, search → pick) run on a phone.
+**Not proven:** the overlap was not reproduced on a device with either version, so this change is
+not shown to fix it. Reproducing needs the app version and phone that took the screenshot.
 
 ## The scroll cue overlapped the food update button (2026-12-19)
 
