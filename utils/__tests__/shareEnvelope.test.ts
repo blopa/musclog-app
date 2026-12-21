@@ -158,7 +158,7 @@ describe('parseShareEnvelope', () => {
   // newer", so it must not fall through to the generic malformed message.
   it('rejects a kind this build does not know', () => {
     expectCode(
-      () => parseShareEnvelope(JSON.stringify({ ...foodShare(), kind: 'workout' })),
+      () => parseShareEnvelope(JSON.stringify({ ...foodShare(), kind: 'unknown-future-kind' })),
       'unsupported-kind'
     );
   });
@@ -186,8 +186,35 @@ describe('parseShareEnvelope', () => {
         parseShareEnvelope(
           JSON.stringify({ ...mealShare(), kindVersion: SHARE_KINDS.meal.kindVersion + 1 })
         ),
-      'unsupported-kind'
+      'unsupported-kind-version'
     );
+  });
+
+  it('allows a workout plan to reference the same template more than once', () => {
+    const plan = {
+      _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
+      createdAtMs: 1_754_000_000_000,
+      kind: 'workoutPlan',
+      kindVersion: 1,
+      rootId: 'plan-1',
+      rootTable: 'workout_plans',
+      records: {
+        exercises: [{ id: 'ex-1', name: 'Squat' }],
+        workout_plan_templates: [
+          { id: 'm-1', plan_id: 'plan-1', position: 0, template_id: 'tpl-1' },
+          { id: 'm-2', plan_id: 'plan-1', position: 1, template_id: 'tpl-1' },
+        ],
+        workout_plans: [{ id: 'plan-1', name: 'ABA' }],
+        workout_template_exercises: [{ exercise_id: 'ex-1', id: 'te-1', template_id: 'tpl-1' }],
+        workout_templates: [{ id: 'tpl-1', name: 'Full Body' }],
+      },
+      summary: {
+        name: 'ABA',
+        workouts: [{ exerciseCount: 1, name: 'Full Body' }],
+      },
+    };
+
+    expect(parseShareEnvelope(JSON.stringify(plan)).kind).toBe('workoutPlan');
   });
 
   it('round-trips a day share, which has no root row at all', () => {

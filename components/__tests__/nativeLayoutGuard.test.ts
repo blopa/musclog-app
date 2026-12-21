@@ -32,6 +32,10 @@ const PERCENT_HEIGHTS_SIZED_ELSEWHERE: Known = {
   'components/modals/UserMenuModal.tsx': [3, 'avatar filling its fixed circle'],
   'components/skin/PlatedOptionRow.tsx': [1, 'photo filling its fixed tile'],
   'components/skin/Sticker.tsx': [2, 'photo filling a sticker of set size'],
+  'components/theme/ProgressBar.tsx': [
+    1,
+    'animated fill inside either fixed-height progress track',
+  ],
 };
 
 const GROWERS_IN_HUGGING_CARDS: Known = {

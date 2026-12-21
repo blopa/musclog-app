@@ -18,6 +18,7 @@ import {
   MEAL_SHARE_NESTED_VERSION,
   MEAL_SHARE_SPEC,
 } from '@/utils/share/shareKinds';
+import { type ShareBuild, shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
 import {
   applyCarriedFoodImage,
@@ -27,9 +28,7 @@ import {
   isActive,
   optionalNumber,
   prepareShareImage,
-  type ShareBuild,
   shareRow,
-  shareSenderPayload,
 } from './shareRecords';
 
 export interface BuildMealShareOptions {

@@ -57,6 +57,7 @@ type ExternalAssistantImportOptions = {
   scope: string;
   visible: boolean;
   incoming?: IncomingOpenLink | null;
+  replaceIncomingWhileReading?: boolean;
   onLeave?: () => void | Promise<void>;
 };
 
@@ -68,6 +69,7 @@ export function useExternalAssistantImport({
   scope,
   visible,
   incoming = null,
+  replaceIncomingWhileReading = false,
   onLeave,
 }: ExternalAssistantImportOptions) {
   const { t } = useTranslation();
@@ -81,11 +83,11 @@ export function useExternalAssistantImport({
   const [linkError, setLinkError] = useState<string | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState(false);
 
-  const latest = useRef({ accept, buildInstructions, copy, onLeave });
+  const latest = useRef({ accept, buildInstructions, copy, onLeave, replaceIncomingWhileReading });
   useEffect(() => {
-    latest.current = { accept, buildInstructions, copy, onLeave };
+    latest.current = { accept, buildInstructions, copy, onLeave, replaceIncomingWhileReading };
   });
-  const isReading = useRef(false);
+  const activeRead = useRef<symbol | null>(null);
   const handledLinkKey = useRef<number | null>(null);
 
   const loadInstructions = useCallback(async (): Promise<string | null> => {
@@ -155,24 +157,32 @@ export function useExternalAssistantImport({
     }
   };
 
-  const acceptText = useCallback(async (text: string): Promise<string | null> => {
-    if (isReading.current) {
-      return null;
-    }
+  const acceptText = useCallback(
+    async (text: string, replacePending = false): Promise<string | null> => {
+      if (activeRead.current && !replacePending) {
+        return null;
+      }
 
-    isReading.current = true;
-    try {
-      return await latest.current.accept(text);
-    } finally {
-      isReading.current = false;
-    }
-  }, []);
+      const token = Symbol('assistant-import');
+      activeRead.current = token;
+      try {
+        return await latest.current.accept(text);
+      } finally {
+        if (activeRead.current === token) {
+          activeRead.current = null;
+        }
+      }
+    },
+    []
+  );
 
   const acceptIncoming = useCallback(
     async (link: IncomingOpenLink) => {
-      const problem = await acceptText(link.text);
+      const problem = await acceptText(link.text, latest.current.replaceIncomingWhileReading);
       const key = latest.current.copy.linkError;
-      setLinkError(problem && key ? t(key, { reason: problem }) : null);
+      if (handledLinkKey.current === link.key) {
+        setLinkError(problem && key ? t(key, { reason: problem }) : null);
+      }
     },
     [acceptText, t]
   );

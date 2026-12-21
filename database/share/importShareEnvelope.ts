@@ -7,23 +7,31 @@ import {
   encryptNutritionLogSnapshot,
   readPlainNutritionLogSnapshotRow,
 } from '@/database/encryptionHelpers';
+import type Exercise from '@/database/models/Exercise';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
+import type Muscle from '@/database/models/Muscle';
 import { prepareLocalCreateFromRaw } from '@/database/prepareLocalCreateFromRaw';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
+import { fetchByIds } from '@/database/queryByIds';
+import { assertWholeMealPrepDiaryGroups } from '@/database/services/mealPrepDiaryGroups';
 import { dayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
 import {
+  deleteExerciseImage,
   deleteFoodImage,
   deleteMealImage,
+  saveBase64ExerciseImage,
   saveBase64ImageToFile,
   saveBase64MealImage,
 } from '@/utils/file';
 import {
   type FoodShareEnvelope,
+  isFiniteNumber,
   type MealShareEnvelope,
   type MusclogShareEnvelope,
   type NutritionDayShareEnvelope,
   type ShareRow,
+  type WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 import {
   planShareImport,
@@ -40,12 +48,12 @@ import {
 
 const MACRO_COLUMNS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 const IDENTITY_EPSILON = 1e-6;
-const QUERY_VALUE_BATCH_SIZE = 500;
 
 const ASSET_STORES: Record<
   ShareAssetStore,
   { save: (base64: string) => Promise<string>; remove: (uri: string) => Promise<void> }
 > = {
+  exercise: { remove: deleteExerciseImage, save: saveBase64ExerciseImage },
   food: { remove: deleteFoodImage, save: saveBase64ImageToFile },
   meal: { remove: deleteMealImage, save: saveBase64MealImage },
 };
@@ -67,7 +75,7 @@ export interface ShareImportResult {
 export type NutritionDayImportMode = 'add' | 'replace';
 
 export type ShareImportRequest =
-  | { envelope: FoodShareEnvelope | MealShareEnvelope }
+  | { envelope: FoodShareEnvelope | MealShareEnvelope | WorkoutShareEnvelope }
   | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
 
 export interface ShareDedupeContext {
@@ -76,10 +84,6 @@ export interface ShareDedupeContext {
 
 function stringValue(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
 }
 
 function incomingFoodBasis(row: ShareRow): 'per_100g' | 'per_serving' {
@@ -99,28 +103,6 @@ function foodMacrosMatch(food: Food, row: ShareRow): boolean {
 
 function uniqueStrings(values: (string | undefined)[]): string[] {
   return [...new Set(values.filter((value): value is string => Boolean(value)))];
-}
-
-function batches<T>(values: T[]): T[][] {
-  const result: T[][] = [];
-  for (let index = 0; index < values.length; index += QUERY_VALUE_BATCH_SIZE) {
-    result.push(values.slice(index, index + QUERY_VALUE_BATCH_SIZE));
-  }
-
-  return result;
-}
-
-async function activeFoodsWhereAny(column: string, values: string[]): Promise<Food[]> {
-  return (
-    await Promise.all(
-      batches(values).map((batch) =>
-        database
-          .get<Food>('foods')
-          .query(Q.where(column, Q.oneOf(batch)), Q.where('deleted_at', Q.eq(null)))
-          .fetch()
-      )
-    )
-  ).flat();
 }
 
 function indexBy<T>(items: T[], getKey: (item: T) => string | undefined): Map<string, T[]> {
@@ -146,10 +128,11 @@ async function resolveFoods(rows: ShareRow[]): Promise<Record<string, string>> {
   const externalIds = uniqueStrings(rows.map((row) => stringValue(row.external_id)));
   const barcodes = uniqueStrings(rows.map((row) => stringValue(row.barcode)));
   const names = uniqueStrings(rows.map((row) => stringValue(row.name)));
+  const activeFood = Q.where('deleted_at', Q.eq(null));
   const [externalMatches, barcodeMatches, nameMatches] = await Promise.all([
-    activeFoodsWhereAny('external_id', externalIds),
-    activeFoodsWhereAny('barcode', barcodes),
-    activeFoodsWhereAny('name', names),
+    fetchByIds<Food>('foods', 'external_id', externalIds, activeFood),
+    fetchByIds<Food>('foods', 'barcode', barcodes, activeFood),
+    fetchByIds<Food>('foods', 'name', names, activeFood),
   ]);
   const byExternalId = indexBy(externalMatches, (food) => food.externalId);
   const byBarcode = indexBy(barcodeMatches, (food) => food.barcode);
@@ -212,13 +195,6 @@ function portionIdentityMatches(portion: FoodPortion, row: ShareRow): boolean {
   );
 }
 
-async function activePortionsWhere(...clauses: Q.Clause[]): Promise<FoodPortion[]> {
-  return database
-    .get<FoodPortion>('food_portions')
-    .query(...clauses, Q.where('deleted_at', Q.eq(null)))
-    .fetch();
-}
-
 function portionCandidates(
   row: ShareRow,
   name: string,
@@ -251,17 +227,22 @@ async function resolvePortions(
       .filter((row) => stringValue(row.owner_type) === 'food')
       .map((row) => context.reusedLocalId('foods', stringValue(row.owner_id)))
   );
+  const activePortion = Q.where('deleted_at', Q.eq(null));
   const [globalMatches, ownedMatches] = await Promise.all([
-    Promise.all(
-      batches(globalNames).map((batch) =>
-        activePortionsWhere(Q.where('name', Q.oneOf(batch)), Q.where('owner_id', Q.eq(null)))
-      )
-    ).then((matches) => matches.flat()),
-    Promise.all(
-      batches(ownerLocalIds).map((batch) =>
-        activePortionsWhere(Q.where('owner_type', 'food'), Q.where('owner_id', Q.oneOf(batch)))
-      )
-    ).then((matches) => matches.flat()),
+    fetchByIds<FoodPortion>(
+      'food_portions',
+      'name',
+      globalNames,
+      Q.where('owner_id', Q.eq(null)),
+      activePortion
+    ),
+    fetchByIds<FoodPortion>(
+      'food_portions',
+      'owner_id',
+      ownerLocalIds,
+      Q.where('owner_type', 'food'),
+      activePortion
+    ),
   ]);
   const globalsByName = indexBy(globalMatches, (portion) => portion.name);
   const ownedByOwnerId = indexBy(ownedMatches, (portion) => portion.ownerId);
@@ -285,11 +266,67 @@ async function resolvePortions(
   return resolutions;
 }
 
+async function resolveExercises(rows: ShareRow[]): Promise<Record<string, string>> {
+  const catalogueIds = uniqueStrings(rows.map((row) => stringValue(row.catalogue_origin_id)));
+  const [installed, fallbacks] = await Promise.all([
+    fetchByIds<Exercise>(
+      'exercises',
+      'id',
+      catalogueIds,
+      Q.where('source', 'app'),
+      Q.where('deleted_at', Q.eq(null))
+    ),
+    fetchByIds<Exercise>(
+      'exercises',
+      'catalogue_origin_id',
+      catalogueIds,
+      Q.where('source', 'user'),
+      Q.where('deleted_at', Q.eq(null))
+    ),
+  ]);
+  const installedIds = new Set(installed.map((exercise) => exercise.id));
+  const fallbackByOrigin = new Map(
+    fallbacks.map((exercise) => [exercise.catalogueOriginId, exercise.id])
+  );
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const originId = stringValue(row.catalogue_origin_id);
+      if (!originId || typeof row.id !== 'string') {
+        return [];
+      }
+
+      const localId = installedIds.has(originId) ? originId : fallbackByOrigin.get(originId);
+      return localId ? [[row.id, localId]] : [];
+    })
+  );
+}
+
+async function resolveMuscles(rows: ShareRow[]): Promise<Record<string, string>> {
+  const names = uniqueStrings(rows.map((row) => stringValue(row.name)));
+  const matches = await fetchByIds<Muscle>(
+    'muscles',
+    'name',
+    names,
+    Q.where('deleted_at', Q.eq(null))
+  );
+  const byName = indexBy(matches, (muscle) => muscle.name);
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const match = byName
+        .get(stringValue(row.name) ?? '')
+        ?.find((muscle) => muscle.muscleGroup === row.muscle_group);
+      return match && typeof row.id === 'string' ? [[row.id, match.id]] : [];
+    })
+  );
+}
+
 const DEDUPE_RESOLVERS: Record<
   Exclude<ShareDedupeStrategy, 'create'>,
   (rows: ShareRow[], context: ShareDedupeContext) => Promise<Record<string, string>>
 > = {
+  'exercise-identity': resolveExercises,
   'food-identity': resolveFoods,
+  'muscle-identity': resolveMuscles,
   'portion-identity': resolvePortions,
 };
 
@@ -337,6 +374,7 @@ async function encryptShareRecords(
 interface ReplaceableRecord extends Model {
   date: number;
   deletedAt?: number;
+  groupId?: string;
   timezone?: string;
   updatedAt: number;
 }
@@ -416,7 +454,8 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
   }
 
   const writtenAssetUriSet = new Set(writtenAssetUris);
-  const records = await encryptShareRecords(spec, envelope.records);
+  const preparedRecords = spec.prepareRecords?.(envelope.records) ?? envelope.records;
+  const records = await encryptShareRecords(spec, preparedRecords);
 
   let committed: { result: ShareImportResult; usedAssetUris: Set<string> };
   try {
@@ -426,6 +465,7 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
       const plan = planShareImport(spec, records, {
         assets: resolvedAssets,
         nowMs: now,
+        prepared: true,
         resolutions,
         rootId: 'rootId' in envelope ? envelope.rootId : undefined,
       });
@@ -433,6 +473,10 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
       const replacing = replaceTable
         ? await existingRowsOnSharedDays(replaceTable, records[replaceTable] ?? [])
         : [];
+
+      if (replaceTable === 'nutrition_logs') {
+        await assertWholeMealPrepDiaryGroups(replacing);
+      }
 
       await commitPrepared(database, replacing, () => [
         ...replacing.map((log) => prepareSoftDelete(log, now)),

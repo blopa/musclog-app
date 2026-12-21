@@ -2,7 +2,6 @@ import { ChevronRight, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { LoadableContent } from '@/components/LoadableContent';
@@ -167,7 +166,37 @@ function CreateWorkoutForm({
       visible={visible}
       onClose={guard.requestClose}
       title={isEditMode ? t('createWorkout.editTitle') : t('createWorkout.title')}
-      scrollable={false}
+      fixedContent={
+        <>
+          <View style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+            <View
+              style={{
+                position: 'absolute',
+                top: -theme.size['100'],
+                right: -theme.size['100'],
+                width: theme.size['300'],
+                height: theme.size['300'],
+                borderRadius: theme.borderRadius['150'],
+                backgroundColor: theme.colors.accent.primary20,
+                opacity: theme.colors.opacity.subtle,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                bottom: -theme.size['100'],
+                left: -theme.size['100'],
+                width: theme.size['250'],
+                height: theme.size['250'],
+                borderRadius: theme.borderRadius['125'],
+                backgroundColor: theme.colors.status.indigo10,
+                opacity: theme.colors.opacity.subtle,
+              }}
+            />
+          </View>
+          <View style={{ height: theme.size.md }} />
+        </>
+      }
       showConfetti={showConfetti}
       footer={
         <FormFooter
@@ -178,42 +207,7 @@ function CreateWorkoutForm({
         />
       }
     >
-      <View style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-        <View
-          style={{
-            position: 'absolute',
-            top: -theme.size['100'],
-            right: -theme.size['100'],
-            width: theme.size['300'],
-            height: theme.size['300'],
-            borderRadius: theme.borderRadius['150'],
-            backgroundColor: theme.colors.accent.primary20,
-            opacity: theme.colors.opacity.subtle,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            bottom: -theme.size['100'],
-            left: -theme.size['100'],
-            width: theme.size['250'],
-            height: theme.size['250'],
-            borderRadius: theme.borderRadius['125'],
-            backgroundColor: theme.colors.status.indigo10,
-            opacity: theme.colors.opacity.subtle,
-          }}
-        />
-      </View>
-      <View style={{ height: theme.size.md }} />
-      <KeyboardAwareScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: theme.spacing.padding.base,
-          paddingBottom: theme.size['120'],
-        }}
-        bottomOffset={16}
-      >
+      <View className="px-4">
         {draft.restored ? (
           <View style={{ marginBottom: theme.spacing.gap.base }}>
             <DraftRestoredNotice onStartOver={handleStartOver} />
@@ -618,7 +612,7 @@ function CreateWorkoutForm({
             )}
           </SkinBox>
         </View>
-      </KeyboardAwareScrollView>
+      </View>
       {addExerciseVisible ? (
         <AddExerciseModal
           visible={addExerciseVisible}

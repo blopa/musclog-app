@@ -1,5 +1,5 @@
-import { Copy, FileJson, Send } from 'lucide-react-native';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { Copy, FileJson, QrCode, Send } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -9,13 +9,18 @@ import {
   WorkoutExportService,
   type WorkoutExportTarget,
 } from '@/database/services/WorkoutExportService';
+import { workoutTargetHasImage } from '@/database/share/buildWorkoutShare';
 import { useCopyText } from '@/hooks/useCopyText';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_PLAN_FILE_NAME } from '@/utils/aiWorkoutPlan/instructions';
 import type { ExportLoss } from '@/utils/aiWorkoutPlan/templateShare';
 import { shareTextFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
+import { showSnackbar } from '@/utils/snackbarService';
+
+import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
 const LOSS_KEYS: Record<ExportLoss, string> = {
   weights: 'workouts.shareSheet.losses.weights',
@@ -39,32 +44,30 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
   const { t } = useTranslation();
   const copyText = useCopyText();
   const { shareText } = useNativeShareText();
-  const [built, setBuilt] = useState<WorkoutExport | null>(null);
+  const { value: built } = useKeyedAsync<WorkoutShareTarget, WorkoutExport | null>(
+    target,
+    (forTarget) => WorkoutExportService.build(forTarget),
+    null,
+    {
+      scope: 'WorkoutShareSheet.build',
+      onError: () => {
+        showSnackbar('error', t('common.error'));
 
-  const giveUp = useEffectEvent((error: unknown) => {
-    handleError(error, 'WorkoutShareSheet.build', { snackbarMessage: t('common.error') });
-    onClose();
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    WorkoutExportService.build(target).then(
-      (result) => {
-        if (!cancelled) {
-          setBuilt(result);
-        }
+        return null;
       },
-      (error) => {
-        if (!cancelled) {
-          giveUp(error);
-        }
-      }
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [target]);
+    }
+  );
+  const exportTarget = useMemo<WorkoutExportTarget>(
+    () => ({ id: target.id, kind: target.kind }),
+    [target.id, target.kind]
+  );
+  const { value: hasImage } = useKeyedAsync<WorkoutExportTarget, boolean>(
+    exportTarget,
+    workoutTargetHasImage,
+    false,
+    { scope: 'WorkoutShareSheet.hasImage' }
+  );
+  const [sendVisible, setSendVisible] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -75,7 +78,16 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
     }
   };
 
-  const items: BottomPopUpMenuItem[] = [];
+  const items: BottomPopUpMenuItem[] = [
+    {
+      icon: QrCode,
+      iconColor: theme.colors.text.primary,
+      title: t('opticalTransfer.workoutShare.option'),
+      description: t('opticalTransfer.workoutShare.optionDescription'),
+      keepOpenOnPress: true,
+      onPress: () => setSendVisible(true),
+    },
+  ];
   const notes: string[] = [];
 
   if (built) {
@@ -139,7 +151,6 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
       onClose={onClose}
       title={t('workouts.shareSheet.title')}
       subtitle={target.name}
-      isLoading={!built}
       items={items}
       footer={
         notes.length > 0 ? (
@@ -150,6 +161,15 @@ export function WorkoutShareSheet({ target, onClose }: WorkoutShareSheetProps) {
               </Text>
             ))}
           </View>
+        ) : undefined
+      }
+      nestedModals={
+        sendVisible ? (
+          <ShareOpticalSendModal
+            visible
+            onClose={() => setSendVisible(false)}
+            target={{ hasImage, kind: 'workout', target: exportTarget }}
+          />
         ) : undefined
       }
     />

@@ -18,7 +18,7 @@
  * preset that is 121² × 4 = 58 564 B per frame — ~700 KB/s of copies at 12 fps, i.e. nothing.
  */
 
-const WHITE = 0xffffffff;
+export const WHITE = 0xffffffff;
 const BLACK = 0xff000000;
 
 export interface QrRaster {

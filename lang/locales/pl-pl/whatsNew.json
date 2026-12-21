@@ -533,6 +533,52 @@
             "description": "Subtelna geometryczna tekstura za ekranami i oknami."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Zaplanuj posiłki z wyprzedzeniem",
+          "description": "Ugotuj partię, odłóż porcje na kolejne dni i zrób zakupy, wszystko w Jedzeniu. Zaplanowany posiłek nigdy nie trafia do dziennika: każdą porcję zapisujesz, gdy ją zjesz.",
+          "action": {
+            "label": "Otwórz Jedzenie",
+            "description": "Planowanie posiłków znajdziesz w Więcej opcji na ekranie Jedzenie albo w Moich posiłkach."
+          },
+          "items": {
+            "plan": {
+              "label": "Zaplanuj swoje dni",
+              "description": "Przypisz ugotowaną partię lub zapisany przepis do dnia i posiłku. Kafelek Plan na dziś w Jedzeniu otwiera posiłki, których jeszcze nie zapisałeś, każdy z przyciskiem Zapisz porcję."
+            },
+            "batches": {
+              "label": "Śledź, co ugotowano",
+              "description": "Zapisz partię z liczbą porcji i wagą, a potem zapisuj po jednej porcji. Reszta zostaje przy partii."
+            },
+            "shopping": {
+              "label": "Zakupy z planów gotowania",
+              "description": "Zaplanuj gotowanie, a Musclog doda składniki do listy. Odhaczaj pozycje albo wyślij listę jako wiadomość tekstową."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Nie wiesz, co ugotować?",
+          "description": "Planowanie działa bez konta i bez połączenia. Gdy chcesz pomysłów, masz trzy sposoby. Planowanie możesz wstrzymać w jego menu, a Jedzenie wróci do dawnego wyglądu.",
+          "items": {
+            "suggest": {
+              "label": "Zaproponuj posiłek",
+              "description": "Wybierz wolne miejsce, a Twoje ugotowane porcje i zapisane przepisy zostaną uszeregowane na telefonie. Możesz też poprosić AI o nowy pomysł i sprawdzić go przed zapisem."
+            },
+            "budgets": {
+              "label": "Cele dla posiłków",
+              "description": "Przydziel każdemu posiłkowi część dziennych celów. Twoje cele i dziennik zostają bez zmian."
+            },
+            "assistant": {
+              "label": "Ułóż z ChatGPT lub Claude",
+              "description": "Przynieś plan od asystenta i sprawdź każdy składnik, zanim zostanie zapisany."
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "Dostosuj skróty żywieniowe",
+          "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Wygląd i ekran główny → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
+        }
       }
     }
   }

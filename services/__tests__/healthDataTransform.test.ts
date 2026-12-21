@@ -232,6 +232,34 @@ describe('HealthDataTransformer record transforms', () => {
     expect(result).toMatchObject({ type: MetricType.WEIGHT, value: 82.4, unit: 'kg' });
   });
 
+  it('uses the historical device offset for a sample without zone metadata', () => {
+    const summer = Date.parse('2026-10-23T22:30:00Z');
+    const device = jest.spyOn(Date.prototype, 'getTimezoneOffset').mockImplementation(function (
+      this: Date
+    ) {
+      return this.getTime() === summer ? -120 : -60;
+    });
+    try {
+      const result = HealthDataTransformer.transformWeight({
+        weight: { inKilograms: 82.4 },
+        time: new Date(summer).toISOString(),
+      } as any);
+      expect(result).toMatchObject({ date: summer, timezone: '+02:00' });
+      expect(HealthDataTransformer.transformSteps(1200, summer).timezone).toBe('+02:00');
+    } finally {
+      device.mockRestore();
+    }
+  });
+
+  it('preserves the Health Connect offset for a sample recorded while travelling', () => {
+    const result = HealthDataTransformer.transformWeight({
+      weight: { inKilograms: 82.4 },
+      time,
+      zoneOffset: { id: '-10:00', totalSeconds: -36000 },
+    } as any);
+    expect(result.timezone).toBe('-10:00');
+  });
+
   it('passes body fat through as a percentage', () => {
     const result = HealthDataTransformer.transformBodyFat({ percentage: 18.5, time } as any);
 

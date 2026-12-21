@@ -5,6 +5,35 @@ const root = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('the "more below" scroll cue', () => {
+  it.each([
+    'AddFoodItemToMealModal',
+    'AddUserMetricEntryModal',
+    'CreateCustomFoodModal',
+    'CreateEditPlanModal',
+    'CreateExerciseModal',
+    'CreateWorkoutModal',
+    'DynamicMealCreatorModal',
+    'EditFoodModal',
+    'GenericEditModal',
+    'GoalWizardModal',
+    'NutritionGoalsModal',
+    'WorkoutSessionOverviewModal',
+  ])('%s lets the full-screen modal measure its scrolling form and fixed footer', (name) => {
+    const form = read(`components/modals/${name}.tsx`);
+    expect(form).not.toContain('scrollable={false}');
+    expect(form).not.toContain('<KeyboardAwareScrollView');
+  });
+
+  it('shows a subtle scroll cue on both ReplaceExerciseModal steps', () => {
+    const modal = read('components/modals/ReplaceExerciseModal.tsx');
+
+    expect(modal).toContain("useScrollFade(undefined, 'subtle')");
+    expect(modal.match(/<ScrollableStep/g)).toHaveLength(2);
+    expect(modal).toMatch(
+      /<KeyboardAwareScrollView[\s\S]*\{\.\.\.scrollHandlers\}[\s\S]*<\/KeyboardAwareScrollView>\s*\{FadeIndicator\}/
+    );
+  });
+
   it('fades into the surface it sits on, never a fixed dark scrim', () => {
     const hook = read('hooks/useScrollFade.tsx');
 

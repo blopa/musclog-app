@@ -29,6 +29,7 @@ sources:
   - components/modals/BrowseTemplatesModal.tsx
   - components/modals/GenerateWorkoutWithAiModal.tsx
   - components/modals/ExternalWorkoutPlanModal.tsx
+  - utils/share/parseWorkoutShareFile.ts
   - utils/shortSession.ts
   - components/modals/AssistantFilesSheet.tsx
   - components/modals/WorkoutShareSheet.tsx
@@ -54,6 +55,7 @@ tests:
   - hooks/__tests__/useWorkoutPlans.test.ts
   - hooks/__tests__/useWorkoutTemplates.test.ts
   - utils/aiWorkoutPlan/__tests__/aiWorkoutPlan.test.ts
+  - utils/__tests__/parseWorkoutShareFile.test.ts
   - utils/aiWorkoutPlan/__tests__/publicResources.test.ts
   - utils/aiWorkoutPlan/__tests__/templateShare.test.ts
   - database/services/__tests__/WorkoutExportService.test.ts
@@ -74,7 +76,7 @@ runtime: [web]
 
 ## Overview
 
-The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude. A workout or a plan can also be shared, or exported as that same plan file.
+The Workouts tab is where a person keeps their saved workouts (templates) and groups them into plans. A workout is a named list of exercises with planned sets, reps and loads. A plan either repeats on chosen weekdays (weekly) or cycles through its workouts in order (rotating). From here a person starts a session, previews a workout, edits or archives it, or creates new ones from scratch, from a bundled program, with AI, or from a plan file built in ChatGPT or Claude. A workout or a plan can also be shared via QR or exported as that same plan file.
 
 ## Availability
 
@@ -94,9 +96,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
-- `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back.
+- `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
-- `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
+- `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Share via QR", "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
 - `plan-editor`: "New workout plan" / "Edit workout plan": name, description, icon, "Schedule type" (Weekly or Rotating) and the member list.
 - `plan-assignment`: "Add to plan" on a workout picks which plans include it.
 - `today-card`: the one primary action on the screen, `testID` `workout-today`. Unless a session is active it also offers "Start free training" (an empty workout), as a button when nothing is left to start today.
@@ -145,6 +147,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Fixtures: `/app/test/modals` has "Open Assistant Files Sheet" and "Open Workout Share Sheet".
 
 ## Verification
+
+- The Today card’s fallback for standalone workouts uses the previous 42 local calendar days, including across daylight-saving changes.
+- On a short screen, use the down arrow above the fixed buttons in the workout and plan editors to reach the end. Check that the arrow disappears there.
 
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.

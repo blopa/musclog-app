@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
+import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { Button } from '@/components/theme/Button';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
@@ -13,6 +14,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug, getExerciseCatalogue } from '@/data/exerciseCatalogue';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { importShareEnvelope } from '@/database/share/importShareEnvelope';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
@@ -23,16 +25,23 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { MAX_PLAN_BYTES, type PlanParseError } from '@/utils/aiWorkoutPlan/contract';
+import { type PlanParseError } from '@/utils/aiWorkoutPlan/contract';
 import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions';
 import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/resolveExercises';
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
 import { appExerciseId, exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
+import {
+  MAX_WORKOUT_SHARE_FILE_BYTES,
+  parseWorkoutShareFile,
+} from '@/utils/share/parseWorkoutShareFile';
+import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
 import { FullScreenModal } from './FullScreenModal';
+import { resolveShareImportPanel } from './shareImportPanels';
+import { shareSavedSentence } from './shareSavedSentence';
 
 const IMPORT_ERROR_KEYS: Record<PlanParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
@@ -68,6 +77,8 @@ type ExternalWorkoutPlanModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
+type Preview = { kind: 'plan'; review: Review } | { kind: 'share'; envelope: WorkoutShareEnvelope };
+
 type Review = {
   resolved: ResolvedPlan;
   skippedExercises: number;
@@ -99,11 +110,33 @@ export function ExternalWorkoutPlanModal({
   const { formatInteger } = useFormatAppNumber();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
-  const [review, setReview] = useState<Review | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const review = preview?.kind === 'plan' ? preview.review : null;
+  const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
   const accept = async (text: string): Promise<string | null> => {
+    try {
+      const envelope = parseWorkoutShareFile(text);
+      if (envelope) {
+        setPreview({ kind: 'share', envelope });
+        return null;
+      }
+    } catch (error) {
+      if (error instanceof MusclogShareError) {
+        if (error.code === 'too-large') {
+          return t(IMPORT_ERROR_KEYS.tooLarge);
+        }
+
+        if (error.code === 'unsupported-envelope' || error.code === 'unsupported-kind-version') {
+          return t(IMPORT_ERROR_KEYS.newerVersion);
+        }
+      }
+
+      return t(IMPORT_ERROR_KEYS.invalidPlan);
+    }
+
     const result = parseWorkoutPlanText(text);
     if (!result.ok) {
       return t(IMPORT_ERROR_KEYS[result.error]);
@@ -122,22 +155,25 @@ export function ExternalWorkoutPlanModal({
       return t(IMPORT_ERROR_KEYS.noExercises);
     }
 
-    setReview({
-      resolved,
-      skippedExercises: result.skippedExercises,
-      exerciseNames: new Map([
-        ...getExerciseCatalogue(locale).map(
-          (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
-        ),
-        ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
-      ]),
+    setPreview({
+      kind: 'plan',
+      review: {
+        resolved,
+        skippedExercises: result.skippedExercises,
+        exerciseNames: new Map([
+          ...getExerciseCatalogue(locale).map(
+            (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
+          ),
+          ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
+        ]),
+      },
     });
     return null;
   };
 
   const handoff = useExternalAssistantImport({
     buildInstructions: () => buildWorkoutPlanInstructions({ language: locale }),
-    maxBytes: MAX_PLAN_BYTES,
+    maxBytes: MAX_WORKOUT_SHARE_FILE_BYTES,
     accept,
     copy: HANDOFF_COPY,
     scope: 'ExternalWorkoutPlanModal',
@@ -165,12 +201,39 @@ export function ExternalWorkoutPlanModal({
         return;
       }
 
-      setReview(null);
+      setPreview(null);
       onCreated?.();
       onClose();
     } catch (error) {
       handleError(error, 'ExternalWorkoutPlanModal.create');
       showSnackbar('error', t('common.error'));
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const saveSharedWorkout = async () => {
+    if (!sharedEnvelope || isCreating) {
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const result = await importShareEnvelope({ envelope: sharedEnvelope });
+      const { title } = shareSavedSentence({
+        envelope: sharedEnvelope,
+        formatInteger,
+        result,
+        t,
+      });
+      showSnackbar('success', title);
+      setPreview(null);
+      onCreated?.();
+      onClose();
+    } catch (error) {
+      handleError(error, 'ExternalWorkoutPlanModal.saveSharedWorkout', {
+        snackbarMessage: t('common.error'),
+      });
     } finally {
       setIsCreating(false);
     }
@@ -184,7 +247,7 @@ export function ExternalWorkoutPlanModal({
   const textStyle = (color: string, size: number) => ({ color, fontSize: size });
 
   const close = () => {
-    setReview(null);
+    setPreview(null);
     handoff.reset();
     onClose();
   };
@@ -286,18 +349,45 @@ export function ExternalWorkoutPlanModal({
             variant="outline"
             width="full"
             disabled={isCreating}
-            onPress={() => setReview(null)}
+            onPress={() => setPreview(null)}
           />
         </View>
       </View>
     );
   };
 
+  const sharedPanel = sharedEnvelope
+    ? resolveShareImportPanel({
+        envelope: sharedEnvelope,
+        formatInteger,
+        onSave: () => void saveSharedWorkout(),
+        t,
+      })
+    : null;
+
   return (
     <FullScreenModal visible={visible} onClose={close} title={t('workouts.externalPlan.title')}>
-      {review ? (
-        renderReview(review)
-      ) : (
+      {sharedPanel ? (
+        <View className="gap-4 px-4 py-6">
+          <ShareImportPanel
+            actions={sharedPanel.actions}
+            closeLabel={t('common.close')}
+            isSaving={isCreating}
+            onClose={close}
+            preview={sharedPanel.preview}
+            savingMessage={sharedPanel.savingMessage}
+          />
+          <Button
+            disabled={isCreating}
+            label={t('workouts.externalPlan.review.differentFile')}
+            onPress={() => setPreview(null)}
+            variant="outline"
+            width="full"
+          />
+        </View>
+      ) : null}
+      {review ? renderReview(review) : null}
+      {!review && !sharedPanel ? (
         <ExternalAssistantHandoff
           copy={HANDOFF_COPY}
           handoff={handoff}
@@ -309,7 +399,7 @@ export function ExternalWorkoutPlanModal({
             />
           }
         />
-      )}
+      ) : null}
 
       <PasteJsonSheet
         {...handoff.pasteSheetProps}

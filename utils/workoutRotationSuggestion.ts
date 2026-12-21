@@ -1,6 +1,10 @@
+import { localDayKeyPlusCalendarDays } from '@/utils/calendarDate';
+
 export const ROTATION_LOOKBACK_DAYS = 42;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export function rotationLookbackStart(todayStartMs: number): number {
+  return localDayKeyPlusCalendarDays(todayStartMs, -ROTATION_LOOKBACK_DAYS);
+}
 
 export type RotationLog = { templateId?: string | null; completedAt?: number | null };
 
@@ -14,7 +18,7 @@ export function pickRotationSuggestion(
   templateIds: ReadonlySet<string>,
   todayStartMs: number
 ): RotationSuggestion | null {
-  const since = todayStartMs - ROTATION_LOOKBACK_DAYS * DAY_MS;
+  const since = rotationLookbackStart(todayStartMs);
   const latest = new Map<string, number>();
   for (const log of logs) {
     if (!log.templateId || log.completedAt == null || !templateIds.has(log.templateId)) {

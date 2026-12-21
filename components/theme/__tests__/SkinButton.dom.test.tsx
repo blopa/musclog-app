@@ -229,3 +229,18 @@ describe('Button width="auto" on web', () => {
     expect(style).not.toContain('align-self');
   });
 });
+
+it.each([
+  ['flat', depth],
+  ['plated', retro],
+] as const)('shows a static %s button face without an interactive role', (_skin, theme) => {
+  mockedTheme.mockReturnValue(theme);
+  const onPress = jest.fn();
+  const { getByText, queryByRole } = render(
+    <Button label="Example" presentationOnly onPress={onPress} />
+  );
+
+  fireEvent.click(getByText('Example'));
+  expect(queryByRole('button')).toBeNull();
+  expect(onPress).not.toHaveBeenCalled();
+});

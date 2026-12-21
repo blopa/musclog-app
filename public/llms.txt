@@ -23,6 +23,7 @@ Musclog is built and maintained in the open; the full source is on GitHub. This 
 - [Net Carbs vs Total Carbs](https://musclog.app/en/tools/net-carbs): Convert between net and total carbs and see why US and EU food labels disagree.
 - [Progressive Overload Calculator](https://musclog.app/en/tools/progressive-overload-calculator): Next session's weight and reps from last session, using the progression rule the app uses.
 - [Deload Calculator](https://musclog.app/en/tools/deload-calculator): The lighter weight, the sets to keep, the effort and the length of a deload week, from the app's own rules.
+- [Workout Builder](https://musclog.app/en/tools/workout-builder): Build a workout or training plan without an account, then send it to the Musclog app by QR.
 - [Free Printable Workout Log](https://musclog.app/en/tools/workout-log-template): A printable workout log (PDF) and a spreadsheet template (XLSX, CSV) that the Musclog app can import.
 - [Free Printable Food Diary](https://musclog.app/en/tools/nutrition-log-template): A printable food diary (PDF) with the macros worked out, or per 100 g so you do the sums, plus a spreadsheet that does them for you.
 - [Free Workout Programs](https://musclog.app/en/programs): Free workout programs with every day, exercise, set and rep, that you can open in Musclog.

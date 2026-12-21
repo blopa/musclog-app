@@ -10,10 +10,13 @@ import {
   Users,
   Wrench,
 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { ActivityIndicator, type ScrollViewProps, Text, View } from 'react-native';
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FilterTabs } from '@/components/FilterTabs';
@@ -45,6 +48,7 @@ import { useCreatableExercises } from '@/hooks/useCreatableExercises';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import {
   excludedExerciseIds,
@@ -91,6 +95,37 @@ const REASON_ICONS = {
   machine_occupied: Users,
   just_today: CalendarDays,
 } as const satisfies Record<SubstitutionReason, unknown>;
+
+type ScrollableStepProps = Pick<
+  ScrollViewProps,
+  'children' | 'contentContainerStyle' | 'keyboardShouldPersistTaps'
+>;
+
+function ScrollableStep({
+  children,
+  contentContainerStyle,
+  keyboardShouldPersistTaps,
+}: ScrollableStepProps) {
+  const { scrollProps, FadeIndicator } = useScrollFade(undefined, 'subtle');
+  const { ref, ...scrollHandlers } = scrollProps;
+
+  return (
+    <View className="flex-1">
+      <KeyboardAwareScrollView
+        {...scrollHandlers}
+        ref={ref as RefObject<KeyboardAwareScrollViewRef | null>}
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator
+        contentContainerStyle={contentContainerStyle}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        bottomOffset={16}
+      >
+        {children}
+      </KeyboardAwareScrollView>
+      {FadeIndicator}
+    </View>
+  );
+}
 
 function exerciseToReplaceData(exercise: Exercise): ReplaceExerciseData {
   return {
@@ -418,15 +453,12 @@ export function ReplaceExerciseModal({
             />
           </View>
 
-          <KeyboardAwareScrollView
-            style={{ flex: 1 }}
-            showsVerticalScrollIndicator={true}
+          <ScrollableStep
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               paddingBottom: theme.spacing.padding.xl,
               paddingTop: theme.spacing.padding.sm,
             }}
-            bottomOffset={16}
           >
             {showSpinner ? (
               <View className="items-center justify-center py-8">
@@ -499,15 +531,10 @@ export function ReplaceExerciseModal({
                 />
               </View>
             ) : null}
-          </KeyboardAwareScrollView>
+          </ScrollableStep>
         </View>
       ) : (
-        <KeyboardAwareScrollView
-          style={{ flex: 1 }}
-          showsVerticalScrollIndicator={true}
-          contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}
-          bottomOffset={16}
-        >
+        <ScrollableStep contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}>
           <View className="gap-4" testID="replace-reason-step">
             <OptionsSelector
               title={t('replaceExercise.reason.question')}
@@ -566,7 +593,7 @@ export function ReplaceExerciseModal({
               />
             ) : null}
           </View>
-        </KeyboardAwareScrollView>
+        </ScrollableStep>
       )}
 
       {newName === null ? null : (

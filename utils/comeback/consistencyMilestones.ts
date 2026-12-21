@@ -1,9 +1,5 @@
 import { tracksWorkouts } from '@/constants/trackingFocus';
-import {
-  comebackDuration,
-  completedComebackWeeks,
-  outcomeAdvances,
-} from '@/utils/comeback/comebackProgram';
+import { completedComebackWeeks, outcomeAdvances } from '@/utils/comeback/comebackProgram';
 import type { ComebackState } from '@/utils/comeback/comebackState';
 import { trainingRules } from '@/utils/rules/training';
 
@@ -26,7 +22,7 @@ export function comebackConsistency(
   activity: { workouts: number; foodDays: number }
 ) {
   const workout = tracksWorkouts(state.track);
-  const duration = comebackDuration(state);
+  const duration = state.adaptive.durationWeeks;
   const activityCount = workout ? activity.workouts : activity.foodDays;
   const attendanceWeeks = state.adaptive.outcomes.filter(outcomeAdvances).length;
   const programWeeks = Math.min(duration, completedComebackWeeks(state));

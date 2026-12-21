@@ -373,16 +373,40 @@ class TranslationScanner {
       }
     }
 
-    // Then, handle dynamic prefixes - mark all nested keys as used
-    for (const usedKey of this.usedKeys) {
-      for (const existingKey of this.existingKeys) {
-        if (
-          existingKey.startsWith(usedKey + '.') ||
-          existingKey.startsWith(usedKey + '_') ||
-          (this.dynamicPrefixes.has(usedKey) && existingKey.startsWith(usedKey))
-        ) {
-          this.usedKeys.add(existingKey);
+    // Index matching prefixes once, preserving existing key order for each prefix.
+    const keysByPrefix = new Map();
+    const addPrefix = (prefix, existingKey) => {
+      let list = keysByPrefix.get(prefix);
+      if (!list) {
+        list = [];
+        keysByPrefix.set(prefix, list);
+      }
+
+      list.push(existingKey);
+    };
+
+    for (const existingKey of this.existingKeys) {
+      for (let i = 0; i < existingKey.length; i++) {
+        if (existingKey[i] === '.' || existingKey[i] === '_') {
+          addPrefix(existingKey.slice(0, i), existingKey);
         }
+      }
+
+      for (const prefix of this.dynamicPrefixes) {
+        if (
+          existingKey.startsWith(prefix) &&
+          existingKey[prefix.length] !== '.' &&
+          existingKey[prefix.length] !== '_'
+        ) {
+          addPrefix(prefix, existingKey);
+        }
+      }
+    }
+
+    // Set iteration includes newly added keys, so retain chained prefix expansion.
+    for (const usedKey of this.usedKeys) {
+      for (const existingKey of keysByPrefix.get(usedKey) || []) {
+        this.usedKeys.add(existingKey);
       }
     }
 

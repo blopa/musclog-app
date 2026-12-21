@@ -45,6 +45,7 @@ export function useScrollFade(
   const layoutHeightRef = useRef(0);
   const contentHeightRef = useRef(0);
   const scrollOffsetYRef = useRef(0);
+  const scrollTargetRef = useRef<number | object | null>(null);
 
   const updateScrollState = () => {
     const layoutHeight = layoutHeightRef.current;
@@ -56,6 +57,16 @@ export function useScrollFade(
   const scrollProps = {
     ref: scrollRef,
     onLayout: ({ nativeEvent }: { nativeEvent: any }) => {
+      // A new step or modal can mount a fresh scroller while this hook stays mounted.
+      const target = nativeEvent.target;
+      if (target != null && target !== scrollTargetRef.current) {
+        if (scrollTargetRef.current !== null) {
+          scrollOffsetYRef.current = 0;
+        }
+
+        scrollTargetRef.current = target;
+      }
+
       layoutHeightRef.current = nativeEvent.layout.height;
       updateScrollState();
     },

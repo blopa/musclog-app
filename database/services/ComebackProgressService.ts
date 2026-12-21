@@ -3,9 +3,8 @@ import { addDays } from 'date-fns';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
-import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
-import type WorkoutLog from '@/database/models/WorkoutLog';
+import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { countActiveDays } from '@/utils/comeback/activeDays';
@@ -30,7 +29,6 @@ export type ComebackProgress = {
 
 const START_WEIGHT_LOOKBACK_DAYS = 14;
 const RECENT_WEIGHT_DAYS = 7;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ComebackProgressService {
   static async reconcile(
@@ -55,27 +53,11 @@ export class ComebackProgressService {
   }
 
   static async attendance(startedAt: number, now: number) {
-    const [workouts, food] = await Promise.all([
-      database
-        .get<WorkoutLog>('workout_logs')
-        .query(
-          Q.where('completed_at', Q.gte(startedAt)),
-          Q.where('completed_at', Q.lt(now)),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch(),
-      database
-        .get<NutritionLog>('nutrition_logs')
-        .query(
-          Q.where('date', Q.gte(addDays(new Date(startedAt), -1).getTime())),
-          Q.where('date', Q.lt(addDays(new Date(now), 1).getTime())),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch(),
-    ]);
+    const { workouts, foodAt } = await ActivityRepository.between(startedAt, now);
+
     return {
       workoutAt: workouts.flatMap((log) => (log.completedAt == null ? [] : [log.completedAt])),
-      foodAt: food.map((log) => log.date),
+      foodAt,
     };
   }
 
@@ -106,18 +88,12 @@ export class ComebackProgressService {
       return { workouts: 0, foodDays: 0, minimumDays: 0, weight: null };
     }
 
-    const [workouts, foodLogs, weight] = await Promise.all([
-      database
-        .get<WorkoutLog>('workout_logs')
-        .query(Q.where('completed_at', Q.gte(startedAt)), Q.where('deleted_at', Q.eq(null)))
-        .fetchCount(),
-      database
-        .get<NutritionLog>('nutrition_logs')
-        .query(Q.where('date', Q.gte(startedAt)), Q.where('deleted_at', Q.eq(null)))
-        .fetch(),
+    const [workouts, foodAt, weight] = await Promise.all([
+      ActivityRepository.countWorkoutsBetween(startedAt, now),
+      ActivityRepository.foodAtBetween(startedAt, now),
       this.weightChange(startedAt, now),
     ]);
-    const foodDays = new Set(foodLogs.map((log) => localDayStartFromUtcMs(log.date))).size;
+    const foodDays = new Set(foodAt.map(localDayStartFromUtcMs)).size;
     const minimumDays = state.minimumDays.filter(
       (day) => new Date(`${day}T00:00:00`).getTime() >= startedAt
     ).length;
@@ -130,27 +106,11 @@ export class ComebackProgressService {
       return buildGraduationReport(state, [], 0, now);
     }
 
-    const start = state.startedAt;
-    const end = state.endedAt ?? now;
-    const [workouts, food] = await Promise.all([
-      database
-        .get<WorkoutLog>('workout_logs')
-        .query(Q.where('completed_at', Q.between(start, end)), Q.where('deleted_at', Q.eq(null)))
-        .fetch(),
-      database
-        .get<NutritionLog>('nutrition_logs')
-        .query(
-          Q.where(
-            'date',
-            Q.between(addDays(new Date(start), -1).getTime(), addDays(new Date(end), 1).getTime())
-          ),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch(),
-    ]);
-    const foodDays = new Set(
-      food.map((log) => localDayStartFromUtcMs(log.date)).filter((at) => at >= start && at <= end)
-    ).size;
+    const { workouts, foodAt } = await ActivityRepository.between(
+      state.startedAt,
+      state.endedAt ?? now
+    );
+    const foodDays = new Set(foodAt.map(localDayStartFromUtcMs)).size;
     return buildGraduationReport(state, workouts, foodDays, now);
   }
 
@@ -158,26 +118,11 @@ export class ComebackProgressService {
     const week = calendarWeekBounds(new Date(now));
     const weekStart = week.start.getTime();
     const weekEnd = week.end.getTime();
-    const [workouts, foodLogs] = await Promise.all([
-      database
-        .get<WorkoutLog>('workout_logs')
-        .query(
-          Q.where('completed_at', Q.between(weekStart, weekEnd - 1)),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch(),
-      database
-        .get<NutritionLog>('nutrition_logs')
-        .query(
-          Q.where('date', Q.between(weekStart - DAY_MS, weekEnd + DAY_MS)),
-          Q.where('deleted_at', Q.eq(null))
-        )
-        .fetch(),
-    ]);
+    const { workouts, foodAt } = await ActivityRepository.between(weekStart, weekEnd);
 
     return countActiveDays({
       workoutAt: workouts.map((log) => log.completedAt ?? 0),
-      foodDayAt: foodLogs.map((log) => localDayStartFromUtcMs(log.date)),
+      foodDayAt: foodAt.map(localDayStartFromUtcMs),
       minimumDays: state.minimumDays,
       weekStart,
       weekEnd,

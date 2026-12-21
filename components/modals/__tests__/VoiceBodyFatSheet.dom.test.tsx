@@ -11,7 +11,7 @@ let mockLocale = 'en-US';
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: mockLocale } }),
 }));
-jest.mock('@/utils/timezone', () => ({ getCurrentTimezone: () => 'UTC' }));
+jest.mock('@/utils/timezone', () => ({ getTimezoneAt: () => 'UTC' }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/components/BottomPopUp', () => ({

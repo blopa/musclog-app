@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "musclog-meal-plan"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "\\S"
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "\\S"
+    },
+    "recipes": {
+      "minItems": 1,
+      "maxItems": 24,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "\\S"
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "pattern": "\\S"
+          },
+          "ingredients": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "\\S"
+                    },
+                    "grams": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 25000,
+                      "description": "Ingredient weight for the whole recipe."
+                    },
+                    "nutritionPer100g": {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000,
+                          "description": "Energy in kcal per 100 g."
+                        },
+                        "protein": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Protein in grams per 100 g."
+                        },
+                        "carbs": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Total carbohydrate, including fiber, in g per 100 g."
+                        },
+                        "fat": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fat in grams per 100 g."
+                        },
+                        "fiber": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fiber in grams per 100 g, included in total carbs."
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "protein",
+                        "carbs",
+                        "fat",
+                        "fiber"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "usda"
+                    },
+                    "externalId": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,9}$",
+                      "description": "USDA FoodData Central FDC ID."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "grams",
+                    "nutritionPer100g",
+                    "source",
+                    "externalId"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "\\S"
+                    },
+                    "grams": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 25000,
+                      "description": "Ingredient weight for the whole recipe."
+                    },
+                    "nutritionPer100g": {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000,
+                          "description": "Energy in kcal per 100 g."
+                        },
+                        "protein": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Protein in grams per 100 g."
+                        },
+                        "carbs": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Total carbohydrate, including fiber, in g per 100 g."
+                        },
+                        "fat": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fat in grams per 100 g."
+                        },
+                        "fiber": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fiber in grams per 100 g, included in total carbs."
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "protein",
+                        "carbs",
+                        "fat",
+                        "fiber"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "off"
+                    },
+                    "externalId": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4,24}$",
+                      "description": "Exact OFF barcode; keep leading zeros."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "grams",
+                    "nutritionPer100g",
+                    "source",
+                    "externalId"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "\\S"
+                    },
+                    "grams": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 25000,
+                      "description": "Ingredient weight for the whole recipe."
+                    },
+                    "nutritionPer100g": {
+                      "type": "object",
+                      "properties": {
+                        "calories": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000,
+                          "description": "Energy in kcal per 100 g."
+                        },
+                        "protein": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Protein in grams per 100 g."
+                        },
+                        "carbs": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Total carbohydrate, including fiber, in g per 100 g."
+                        },
+                        "fat": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fat in grams per 100 g."
+                        },
+                        "fiber": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Fiber in grams per 100 g, included in total carbs."
+                        }
+                      },
+                      "required": [
+                        "calories",
+                        "protein",
+                        "carbs",
+                        "fat",
+                        "fiber"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "ai"
+                    },
+                    "externalId": {
+                      "type": "null",
+                      "description": "AI estimates do not have a verified external identifier."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "grams",
+                    "nutritionPer100g",
+                    "source",
+                    "externalId"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "servings",
+          "ingredients"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "meals": {
+      "minItems": 1,
+      "maxItems": 70,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14,
+            "description": "Day 1 is the chosen start date."
+          },
+          "mealType": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack",
+              "other"
+            ]
+          },
+          "recipeId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+          },
+          "servings": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "day",
+          "mealType",
+          "recipeId",
+          "servings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "name",
+    "recipes",
+    "meals"
+  ],
+  "additionalProperties": false,
+  "$id": "https://musclog.app/schemas/meal-plan/v1.json",
+  "title": "Musclog meal plan v1",
+  "description": "Offline-importable meal plan. Nothing is logged as eaten. Recipe IDs must be unique; every meal must reference an included recipe. No duplicate (day, mealType, recipeId) slots. Maximum 120 ingredient rows total. Values are per 100 grams, not per recipe or per 100 mL. Fiber is included in total carbs."
+}

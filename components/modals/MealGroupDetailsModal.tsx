@@ -26,12 +26,16 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
+import { mealPrep } from '@/services/mealPrep';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { mealPrepOperationId } from '@/utils/mealPrepGroupId';
 import { portionIncreaseSubject } from '@/utils/portionIncrease';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
+import { AdjustBatchPortionSheet } from './AdjustBatchPortionSheet';
+import { ConfirmationModal } from './ConfirmationModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { IncreasePortionSheet } from './IncreasePortionSheet';
@@ -93,11 +97,14 @@ export function MealGroupDetailsModal({
     null
   );
   const [isScaling, setIsScaling] = useSubModalVisibility(visible);
+  const [servingsToEdit, setServingsToEdit] = useSubModalState<number | null>(visible, null);
+  const [confirmDetach, setConfirmDetach] = useSubModalVisibility(visible);
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const massUnit = getMassUnitLabel(units);
   const totalGrams = entries.reduce((sum, entry) => sum + entry.gramWeight, 0);
+  const batchOperationId = mealPrepOperationId(entries[0]?.log.groupId);
 
   const handleSaved = () => {
     onSaved();
@@ -118,6 +125,40 @@ export function MealGroupDetailsModal({
     handleSaved();
   };
 
+  const openBatchAdjustment = async () => {
+    if (!batchOperationId) {
+      return;
+    }
+
+    try {
+      const portion = await mealPrep.getLoggedPortion(batchOperationId);
+      if (!portion) {
+        throw new Error('Batch portion is no longer linked');
+      }
+
+      setServingsToEdit(portion.servings);
+    } catch (error) {
+      handleError(error, 'MealPrep.loadDiaryPortion', {
+        snackbarMessage: t('food.mealGroup.batchAdjustError'),
+      });
+    }
+  };
+
+  const detachBatchPortion = async () => {
+    if (!batchOperationId) {
+      return;
+    }
+
+    try {
+      await mealPrep.detachLoggedPortion(batchOperationId);
+      handleSaved();
+    } catch (error) {
+      handleError(error, 'MealPrep.detachDiaryPortion', {
+        snackbarMessage: t('food.mealGroup.batchDetachError'),
+      });
+    }
+  };
+
   const handleIncreased = () => {
     setIncreasingEntry(null);
     onSaved();
@@ -129,7 +170,25 @@ export function MealGroupDetailsModal({
       onClose={onClose}
       title={mealName}
       footer={
-        totalGrams > 0 ? (
+        batchOperationId ? (
+          <View className="gap-2 pb-6">
+            <Button
+              label={t('food.mealGroup.batchAdjust')}
+              icon={Scale}
+              variant="accent"
+              size="sm"
+              width="full"
+              onPress={openBatchAdjustment}
+            />
+            <Button
+              label={t('food.mealGroup.batchDetach')}
+              variant="outline"
+              size="sm"
+              width="full"
+              onPress={() => setConfirmDetach(true)}
+            />
+          </View>
+        ) : totalGrams > 0 ? (
           <View className="pb-6">
             <Button
               label={t('food.actions.scaleMealPortion')}
@@ -187,13 +246,15 @@ export function MealGroupDetailsModal({
           {entries.map((entry) => {
             const formattedGrams = formatDisplayGrams(locale, units, entry.gramWeight);
 
-            const canIncrease = portionIncreaseSubject(entry.log, entry.gramWeight) !== null;
+            const canIncrease =
+              !batchOperationId && portionIncreaseSubject(entry.log, entry.gramWeight) !== null;
 
             return (
               <GenericCard key={entry.log.id} variant="flat">
                 <View className="flex-row items-center">
                   <Pressable
-                    accessibilityRole="button"
+                    accessibilityRole={batchOperationId ? undefined : 'button'}
+                    disabled={Boolean(batchOperationId)}
                     onPress={() => setEditingEntry(entry)}
                     className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
@@ -228,7 +289,7 @@ export function MealGroupDetailsModal({
                       </Text>
                     </View>
 
-                    {canIncrease ? null : (
+                    {canIncrease || batchOperationId ? null : (
                       <ChevronIndicator
                         icon={ChevronRight}
                         size={theme.iconSize.md}
@@ -256,6 +317,30 @@ export function MealGroupDetailsModal({
       </View>
 
       <NestedModalScope closer={nested}>
+        {batchOperationId && servingsToEdit !== null ? (
+          <AdjustBatchPortionSheet
+            initialServings={servingsToEdit}
+            onClose={() => setServingsToEdit(null)}
+            onSave={async (value) => {
+              await mealPrep.scaleLoggedPortion(
+                batchOperationId,
+                value / servingsToEdit,
+                servingsToEdit
+              );
+              handleSaved();
+            }}
+          />
+        ) : null}
+        {batchOperationId ? (
+          <ConfirmationModal
+            visible={confirmDetach}
+            onClose={() => setConfirmDetach(false)}
+            onConfirm={detachBatchPortion}
+            title={t('food.mealGroup.batchDetach')}
+            message={t('food.mealGroup.batchDetachHelp')}
+            confirmLabel={t('food.mealGroup.batchDetach')}
+          />
+        ) : null}
         {isScaling ? (
           <ScaleMealPortionModal
             visible

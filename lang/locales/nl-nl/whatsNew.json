@@ -533,6 +533,52 @@
             "description": "Subtiele geometrische textuur achter schermen en vensters."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Plan je maaltijden vooruit",
+          "description": "Kook een batch, zet porties apart voor de komende dagen en doe je boodschappen, allemaal in Voeding. Een maaltijd plannen voegt hem nooit toe aan je dagboek: je registreert elke portie wanneer je hem eet.",
+          "action": {
+            "label": "Open Voeding",
+            "description": "Zoek Maaltijdplanning onder Meer opties op het scherm Voeding, of onder Mijn maaltijden."
+          },
+          "items": {
+            "plan": {
+              "label": "Plan je dagen",
+              "description": "Zet een gekookte batch of een opgeslagen recept op een dag en maaltijd. Een kaart Vandaag gepland op Voeding opent de maaltijden die je nog niet hebt geregistreerd, elk met een knop Portie registreren."
+            },
+            "batches": {
+              "label": "Houd bij wat je hebt gekookt",
+              "description": "Registreer een batch met het aantal porties en het gewicht, en registreer daarna één portie per keer. Wat overblijft, blijft op de batch staan."
+            },
+            "shopping": {
+              "label": "Boodschappen op basis van je kookplannen",
+              "description": "Plan een kookmoment en Musclog telt de ingrediënten op. Vink items af of stuur de lijst als sms."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Geen idee wat je moet koken?",
+          "description": "Plannen werkt zonder account of verbinding. Als je ideeën wilt, zijn er drie manieren. Je kunt het plannen pauzeren via het menu, dan gaat Voeding weer zoals het was.",
+          "items": {
+            "suggest": {
+              "label": "Maaltijd voorstellen",
+              "description": "Kies een open moment en je gekookte porties en opgeslagen recepten worden op je telefoon gerangschikt. Je kunt ook je AI om een nieuw idee vragen en het eerst nakijken."
+            },
+            "budgets": {
+              "label": "Maaltijddoelen",
+              "description": "Geef elke maaltijd een deel van je dagelijkse doelen. Je doelen en je dagboek blijven zoals ze zijn."
+            },
+            "assistant": {
+              "label": "Samenstellen met ChatGPT of Claude",
+              "description": "Haal een plan terug van je assistent en controleer elk ingrediënt voordat het wordt opgeslagen."
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "Pas je voedingssnelkoppelingen aan",
+          "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Uiterlijk en start → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
+        }
       }
     }
   }

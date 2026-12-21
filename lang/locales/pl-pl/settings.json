@@ -642,6 +642,11 @@
             "description": "Sekcje godzinowe, w kolejności, w jakiej jadłeś."
           }
         }
+      },
+      "quickActions": {
+        "title": "Skróty żywieniowe",
+        "description": "Wybierz działania wyświetlane na ekranie Żywienie i ustal ich kolejność. Skróty pojawiają się, gdy są dostępne.",
+        "slot": "Przycisk {{number}}"
       }
     },
     "notificationsSettings": {

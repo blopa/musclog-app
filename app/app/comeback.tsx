@@ -34,15 +34,19 @@ import { ComebackService } from '@/database/services/ComebackService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import {
+  pauseComebackAndReschedule,
+  resumeComebackAndReschedule,
+} from '@/services/comebackPausing';
 import { COMEBACK_STAGE_NOTICES } from '@/utils/comeback/comebackCopy';
 import { planWeeks } from '@/utils/comeback/comebackPlanSummary';
-import { latestComebackReview } from '@/utils/comeback/comebackProgram';
-import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import {
+  latestComebackReview,
   maintenanceWeek,
   maintenanceWeeks,
   offersMaintenanceReview,
-} from '@/utils/comeback/comebackSupport';
+} from '@/utils/comeback/comebackProgram';
+import type { ComebackTrackingDepth } from '@/utils/comeback/comebackState';
 import { minimumDayKey, rampEndsAt } from '@/utils/comeback/comebackTransitions';
 import type { GraduationReport } from '@/utils/comeback/graduationReport';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
@@ -82,7 +86,7 @@ export default function ComebackScreen() {
       ]);
       setProgress(summary);
       setDepth(currentDepth);
-      if (phase === 'graduated' || state.support?.maintenanceAt !== undefined) {
+      if (phase === 'graduated' || state.support.maintenanceAt !== undefined) {
         setGraduation(await ComebackProgressService.graduationReport(state));
       } else {
         setGraduation(null);
@@ -232,7 +236,7 @@ export default function ComebackScreen() {
           <View className="gap-6 px-4 pt-4">
             {!isLoading &&
             graduation &&
-            (phase === 'graduated' || state.support?.maintenanceAt !== undefined) ? (
+            (phase === 'graduated' || state.support.maintenanceAt !== undefined) ? (
               <ComebackGraduationReport report={graduation} />
             ) : null}
             {!isLoading && maintenance !== null ? (
@@ -290,7 +294,7 @@ export default function ComebackScreen() {
                         size="md"
                         width="full"
                         loading={busy}
-                        onPress={() => void run(() => ComebackService.resume())}
+                        onPress={() => void run(() => resumeComebackAndReschedule())}
                       />
                     </View>
                   ) : null}
@@ -301,7 +305,7 @@ export default function ComebackScreen() {
                       size="md"
                       width="full"
                       loading={busy}
-                      onPress={() => void run(() => ComebackService.pause())}
+                      onPress={() => void run(() => pauseComebackAndReschedule())}
                     />
                   ) : null}
                   {phase === 'ramp' && tracksWorkouts(state.track) ? (

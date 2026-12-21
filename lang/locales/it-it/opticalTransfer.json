@@ -38,6 +38,26 @@
         "encrypting": "Cifratura…"
       }
     },
+    "workoutShare": {
+      "option": "Condividi tramite QR",
+      "optionDescription": "Invia l’allenamento, le serie e gli esercizi a un altro dispositivo offline.",
+      "sendTitle": "Condividi allenamento tramite QR",
+      "sendInstructions": "Sull’altro dispositivo apri Trasferimento ottico e scansiona questi codici QR.",
+      "readyTitle": "Allenamento pronto da condividere",
+      "saveWorkout": "Salva allenamento",
+      "savePlan": "Salva piano di allenamento",
+      "savedWorkout": "Allenamento salvato",
+      "savedPlan": "Piano di allenamento salvato",
+      "saving": "Salvataggio dei dati di allenamento…",
+      "workouts_one": "{{count}} allenamento",
+      "workouts_other": "{{count}} allenamenti",
+      "exercises_one": "{{count}} esercizio",
+      "exercises_other": "{{count}} esercizi",
+      "workouts_few": "{{count}} allenamenti",
+      "workouts_many": "{{count}} allenamenti",
+      "exercises_few": "{{count}} esercizi",
+      "exercises_many": "{{count}} esercizi"
+    },
     "share": {
       "sendMealTitle": "Invia pasto",
       "sendMealReadyTitle": "Pasto pronto per l'invio",

@@ -75,7 +75,7 @@ tests:
   - utils/__tests__/mealImageFiles.test.ts
 tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
-related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals]
+related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals, meal-prep]
 runtime: [web]
 ---
 
@@ -95,6 +95,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## Sub-features
 
+- `meal-prep`: track cooked batches and planned cooks from saved recipes; see [Meal Prep](meal-prep.md) for what differs from Saved for later.
 - `saved-meals`: "My meals" lists active saved meals with All / High protein / Breakfast / Lunch / Archived filters and a search box; archived meals appear only under the Archived filter and can be archived or unarchived. Tags are derived from macros and meal type.
 - Duplicated meals get a default name in the app language (unless supplied) and copy their favorite state, meal-owned portions and photo file (`utils/mealImageFiles.ts`).
 - `create-meal`: a recipe built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`). An "Add to favorites" switch (`MealFavoriteToggle`) is on the create and edit form (hidden for an archived meal), on Quick track meal while "Save to My meals" is on, and on the dynamic meal creator's save step; it is saved together with the meal.
@@ -112,7 +113,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 ## User navigation
 
 - Food tab (`/app/nutrition/food`): the meal add menu and the meal section menu. The add menu has "Create meal" and a group's options menu has "Save for later" (and "Get meal insights" when AI is configured). "Create new meal", "Dynamic meal creator" and "Generate meal with AI" (AI only) are the entries of `AddMealModal`, which My meals' "New meal" button opens (in the header, and under the empty list). A meal in My meals has a "Meal options" menu: "Track", "Edit meal", "Share meal as recipe" (the text ends with a link that opens the meal in Musclog, see [sharing-and-transfer](sharing-and-transfer.md)), "Send to another phone", "Add to favorites" / "Remove from favorites" (not on archived meals), "Archive meal" (on active meals) / "Unarchive meal" (on archived meals, both with an Undo snackbar), and "Delete meal" (confirm: "Are you sure you want to delete this meal? This action cannot be undone."); the bookmark on the meal card does the same (left out on a card too narrow for it) (`MealService.toggleMealFavorite`).
-- My meals (`MyMealsModal`, title "My meals") opens from the food screen and from Home. Its "Generate meals with AI" entry is shown while AI is configured.
+- My meals (`MyMealsModal`, title "My meals") opens from the food screen (the My meals shortcut, or More options if My meals is displaced) and from Home. Its "Generate meals with AI" entry is shown while AI is configured. Its **Meal planning** card above Search opens the [Meal Prep hub](meal-prep.md); **New meal** stays in the header.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Your temporary meals") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
 - Leave any sheet with its Close or Cancel button, or the header back action.
@@ -144,6 +145,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Existing automation: the layout audit reaches the modals through the modals fixture (`/app/test/modals`); no end-to-end test drives meal creation.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the meal builder and its food picker to reach the end. Check that the arrow disappears there.
 
 - After saving a meal, `meals` has one new live row (`deleted_at` empty) and `meal_foods` has one row per food with its `amount`.
 - Logging a meal adds `nutrition_logs` rows that share one `group_id`; the diary shows one card for them.
@@ -171,7 +173,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Observed: in `CreateMealModal` the ingredient list has no seed to compare against, so any ingredient edit, even add-then-remove, counts as a change, while pre-filled ingredients alone do not.
 - Intended: the Saved for later list and the Quick track meal form open from the Add food sheet through `AddFoodSheetModals` (`hooks/useAddFoodSheet.ts`) on Home and the Food diary; the "Track from saved for later" row is hidden while nothing is saved.
 - Intended: "Track this meal" restores a saved meal by its saved name; the name is the person's own text and is not translated.
-- Observed: the exact label of the entry that opens My meals from the food screen menu was not confirmed in source; the modal title is "My meals".
+- Intended: the "My meals" shortcut can be replaced in Food shortcuts. More options then offers "My meals".
 
 ## Verification status
 

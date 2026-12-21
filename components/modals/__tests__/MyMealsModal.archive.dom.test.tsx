@@ -475,3 +475,8 @@ describe('MyMealsModal favourite from the meal options menu', () => {
     expect(mockToggleFavorite).not.toHaveBeenCalled();
   });
 });
+
+jest.mock('@/components/modals/MealPrepModal', () => ({ MealPrepModal: () => null }));
+jest.mock('@/components/nutrition/mealPrep/MealPlanningEntry', () => ({
+  MealPlanningEntry: () => null,
+}));

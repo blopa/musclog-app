@@ -533,6 +533,52 @@
             "description": "Trama geometrica discreta dietro schermate e finestre."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Pianifica i pasti in anticipo",
+          "description": "Cucina una volta sola, metti da parte le porzioni per i giorni successivi e fai la spesa, tutto in Cibo. Pianificare un pasto non lo aggiunge mai al diario: registri ogni porzione quando la mangi.",
+          "action": {
+            "label": "Apri Cibo",
+            "description": "Trova Pianificazione dei pasti in Altre opzioni nella schermata Cibo, oppure in I miei pasti."
+          },
+          "items": {
+            "plan": {
+              "label": "Pianifica le tue giornate",
+              "description": "Assegna una preparazione cotta o una ricetta salvata a un giorno e a un pasto. La scheda In programma oggi in Cibo apre i pasti che non hai ancora registrato, ciascuno con un pulsante Registra porzione."
+            },
+            "batches": {
+              "label": "Tieni traccia di ciò che hai cucinato",
+              "description": "Registra una preparazione con le sue porzioni e il peso, poi registra una porzione alla volta. Ciò che resta rimane sulla preparazione."
+            },
+            "shopping": {
+              "label": "Fai la spesa dai tuoi piani di preparazione",
+              "description": "Metti in programma una preparazione e Musclog somma gli ingredienti. Spunta gli articoli o invia la lista come messaggio di testo."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Non sai cosa cucinare?",
+          "description": "La pianificazione funziona senza account né connessione. Quando vuoi delle idee, ci sono tre modi per averle. Puoi mettere in pausa la pianificazione dal suo menu e Cibo torna com’era.",
+          "items": {
+            "suggest": {
+              "label": "Suggerisci un pasto",
+              "description": "Scegli uno slot libero e le tue porzioni cucinate e le ricette salvate vengono ordinate sul telefono. Puoi anche chiedere alla tua IA una nuova idea e controllarla prima."
+            },
+            "budgets": {
+              "label": "Obiettivi per pasto",
+              "description": "Assegna a ogni pasto una quota dei tuoi obiettivi giornalieri. Obiettivi e diario restano invariati."
+            },
+            "assistant": {
+              "label": "Crea con ChatGPT o Claude",
+              "description": "Riporta un piano dal tuo assistente e controlla ogni ingrediente prima che venga salvato."
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "Personalizza le scorciatoie alimentari",
+          "description": "Scegli i tre pulsanti della schermata Cibo in Impostazioni → Aspetto e home → Diario alimentare. Seleziona un metodo da Altre opzioni e disponi i pulsanti nell’ordine che preferisci."
+        }
       }
     }
   }

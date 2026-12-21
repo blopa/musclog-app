@@ -4,7 +4,7 @@ import type { RecordResult } from 'react-native-health-connect';
 import type { Units } from '@/constants/settings';
 import i18n from '@/lang/lang';
 import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
-import { getCurrentTimezone } from '@/utils/timezone';
+import { getTimezoneAt, offsetMinutesToTimezone } from '@/utils/timezone';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 
 import { HealthConnectError, HealthConnectErrorCode } from './healthConnectErrors';
@@ -178,8 +178,16 @@ export class TimestampConverter {
     return new Date().getTimezoneOffset();
   }
 
-  static getTimezone(): string {
-    return getCurrentTimezone();
+  static getTimezone(at: number = Date.now(), recordedOffsetSeconds?: number): string {
+    if (
+      recordedOffsetSeconds !== undefined &&
+      Number.isInteger(recordedOffsetSeconds / 60) &&
+      Math.abs(recordedOffsetSeconds) <= 14 * 60 * 60
+    ) {
+      return offsetMinutesToTimezone(recordedOffsetSeconds / 60);
+    }
+
+    return getTimezoneAt(at);
   }
 
   static isValidTimestamp(timestamp: number): boolean {
@@ -253,7 +261,7 @@ export class HealthDataTransformer {
       value: heightCm,
       unit: 'cm',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp, hcRecord.zoneOffset?.totalSeconds),
     };
   }
 
@@ -276,7 +284,7 @@ export class HealthDataTransformer {
       value: weightKg,
       unit: 'kg',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp, hcRecord.zoneOffset?.totalSeconds),
     };
   }
 
@@ -299,7 +307,7 @@ export class HealthDataTransformer {
       value: bodyFatPercent,
       unit: '%',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp, hcRecord.zoneOffset?.totalSeconds),
     };
   }
 
@@ -322,7 +330,7 @@ export class HealthDataTransformer {
       value: leanBodyMassKg,
       unit: 'kg',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp, hcRecord.zoneOffset?.totalSeconds),
     };
   }
 
@@ -345,7 +353,7 @@ export class HealthDataTransformer {
       value: caloriesKcal,
       unit: 'kcal',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp),
     };
   }
 
@@ -368,7 +376,7 @@ export class HealthDataTransformer {
       value: bmrKcal,
       unit: 'kcal/day',
       date: timestamp,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(timestamp, hcRecord.zoneOffset?.totalSeconds),
     };
   }
 
@@ -389,7 +397,7 @@ export class HealthDataTransformer {
       value: count,
       unit: 'steps',
       date,
-      timezone: TimestampConverter.getTimezone(),
+      timezone: TimestampConverter.getTimezone(date),
     };
   }
 

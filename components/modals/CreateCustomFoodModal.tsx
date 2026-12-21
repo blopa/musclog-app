@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
@@ -280,7 +279,6 @@ function CreateCustomFoodForm({
       <FullScreenModal
         visible={visible}
         onClose={discardGuard.requestClose}
-        scrollable={false}
         title={t('food.newCustomFood.title')}
         footer={
           <FormFooter
@@ -291,31 +289,25 @@ function CreateCustomFoodForm({
           />
         }
       >
-        <KeyboardAwareScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          bottomOffset={16}
-        >
-          <View className="gap-6 px-4 pb-40 pt-6">
-            {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
-            <FoodIdentityFields
-              form={form}
-              setField={setFoodField}
-              onScanPress={openScanner}
-              onPickImage={image.pick}
-              onRemoveImage={image.remove}
-            />
-            <FoodServingSection
-              form={form}
-              setField={setField}
-              portions={selectedPortionsOrdered}
-              isLoading={isLoadingPortions}
-              onRemovePortion={handleRemovePortion}
-              onAddPortion={() => setShowPortionPicker(true)}
-            />
-            <FoodNutritionFields form={form} setField={setFoodField} />
-          </View>
-        </KeyboardAwareScrollView>
+        <View className="gap-6 px-4 pt-6">
+          {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
+          <FoodIdentityFields
+            form={form}
+            setField={setFoodField}
+            onScanPress={openScanner}
+            onPickImage={image.pick}
+            onRemoveImage={image.remove}
+          />
+          <FoodServingSection
+            form={form}
+            setField={setField}
+            portions={selectedPortionsOrdered}
+            isLoading={isLoadingPortions}
+            onRemovePortion={handleRemovePortion}
+            onAddPortion={() => setShowPortionPicker(true)}
+          />
+          <FoodNutritionFields form={form} setField={setFoodField} />
+        </View>
         <NestedModalScope closer={nested}>
           {isFoodDetailsVisible && createdFood ? (
             <FoodMealTrackingDetailsModal

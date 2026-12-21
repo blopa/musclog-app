@@ -533,6 +533,52 @@
             "description": "Textura geométrica sutil atrás de telas e modais."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Planeje suas refeições com antecedência",
+          "description": "Cozinhe um lote, reserve porções para os próximos dias e faça a lista de compras, tudo em Alimento. Planejar uma refeição nunca a adiciona ao diário: você registra cada porção quando come.",
+          "action": {
+            "label": "Abrir Alimento",
+            "description": "Encontre Planejamento de refeições em Mais Opções na tela Alimento, ou em Minhas Refeições."
+          },
+          "items": {
+            "plan": {
+              "label": "Planeje seus dias",
+              "description": "Coloque um lote cozido ou uma receita salva em um dia e refeição. O cartão Planejado para hoje em Alimento abre as refeições que você ainda não registrou, cada uma com um botão Registrar porção."
+            },
+            "batches": {
+              "label": "Acompanhe o que você preparou",
+              "description": "Registre um lote com as porções e o peso, depois registre uma porção por vez. O que sobrar fica no lote."
+            },
+            "shopping": {
+              "label": "Compras a partir dos seus preparos",
+              "description": "Planeje um preparo e o Musclog soma os ingredientes. Marque os itens ou envie a lista por mensagem de texto."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Não sabe o que preparar?",
+          "description": "O planejamento funciona sem conta e sem conexão. Quando quiser ideias, há três formas de obtê-las. Você pode pausar o planejamento pelo menu e o Alimento volta a ser como era.",
+          "items": {
+            "suggest": {
+              "label": "Sugerir uma refeição",
+              "description": "Escolha um horário livre e seus preparos e receitas salvas são ordenados no seu celular. Você também pode pedir uma ideia nova à sua IA e revisá-la antes."
+            },
+            "budgets": {
+              "label": "Metas por refeição",
+              "description": "Dê a cada refeição uma parte das suas metas diárias. Suas metas e seu diário continuam como estão."
+            },
+            "assistant": {
+              "label": "Montar com ChatGPT ou Claude",
+              "description": "Traga um plano do seu assistente e confira cada ingrediente antes de salvar."
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "Personalize seus atalhos de alimentação",
+          "description": "Escolha os três botões da tela Alimento em Configurações → Aparência e início → Diário alimentar. Selecione qualquer método em Mais Opções e organize os botões na ordem que preferir."
+        }
       }
     }
   }

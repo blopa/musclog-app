@@ -7,12 +7,7 @@ import { localDayStartMs } from '@/utils/calendarDate';
 import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatReviewState, type ReviewComeback } from '@/utils/coachContext/formatReviewState';
 import type { Retriever } from '@/utils/coachContext/types';
-import {
-  comebackDuration,
-  comebackPhase,
-  comebackWeek,
-  currentWorkoutRamp,
-} from '@/utils/comeback/comebackProgram';
+import { comebackPhase, comebackWeek, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 
 async function readComeback(now: Date): Promise<ReviewComeback | null> {
   const state = await SettingsService.get(SETTINGS.comebackState);
@@ -25,7 +20,7 @@ async function readComeback(now: Date): Promise<ReviewComeback | null> {
   return {
     phase,
     week: comebackWeek(state),
-    rampWeeks: comebackDuration(state),
+    rampWeeks: state.adaptive.durationWeeks,
     ramp: currentWorkoutRamp(state, today),
   };
 }

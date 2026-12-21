@@ -1,10 +1,16 @@
-import { getShareKindSpec, type MusclogShareKind } from './shareKinds';
+import {
+  getShareKindSpec,
+  type MusclogShareKind,
+  type RootedShareKindSpec,
+  WORKOUT_PLAN_SHARE_SPEC,
+  WORKOUT_SHARE_SPEC,
+} from './shareKinds';
 
 export const MUSCLOG_SHARE_ENVELOPE_VERSION = 1;
 export const SHARE_ASSET_REF_PREFIX = 'share-asset:';
 
 const MAX_SHARE_ROWS = 2_000;
-const MAX_SHARE_ASSET_BYTES = 4 * 1024 * 1024;
+export const MAX_SHARE_ASSET_BYTES = 4 * 1024 * 1024;
 
 export type ShareRow = Record<string, unknown>;
 
@@ -100,13 +106,25 @@ export interface NutritionDayShareEnvelope extends ShareEnvelopeBase {
   summary: NutritionDayShareSummary;
 }
 
+export interface WorkoutShareSummary {
+  name: string;
+  description?: string;
+  workouts: { name: string; exerciseCount: number }[];
+}
+
+export interface WorkoutShareEnvelope extends RootedShareEnvelope {
+  kind: 'workout' | 'workoutPlan';
+  summary: WorkoutShareSummary;
+}
+
 export type MusclogShareEnvelope =
-  FoodShareEnvelope | MealShareEnvelope | NutritionDayShareEnvelope;
+  FoodShareEnvelope | MealShareEnvelope | NutritionDayShareEnvelope | WorkoutShareEnvelope;
 
 export type MusclogShareErrorCode =
   | 'not-a-share'
   | 'unsupported-envelope'
   | 'unsupported-kind'
+  | 'unsupported-kind-version'
   | 'malformed'
   | 'too-large'
   | 'no-ingredients';
@@ -125,7 +143,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isFiniteNumber(value: unknown): value is number {
+export function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
@@ -266,27 +284,98 @@ function validateFoodSummary(value: unknown): asserts value is FoodShareSummary 
   }
 }
 
-const KIND_VALIDATORS: Record<MusclogShareKind, (parsed: Record<string, unknown>) => void> = {
+function validateWorkoutShare(
+  parsed: Record<string, unknown>,
+  records: Record<string, ShareRow[]>,
+  spec: RootedShareKindSpec
+): void {
+  const summary = parsed.summary;
+  if (
+    !isRecord(summary) ||
+    typeof summary.name !== 'string' ||
+    (readOptional(summary, 'description') !== undefined &&
+      typeof summary.description !== 'string') ||
+    !Array.isArray(summary.workouts) ||
+    !summary.workouts.every(
+      (workout: unknown) =>
+        isRecord(workout) &&
+        typeof workout.name === 'string' &&
+        isFiniteNumber(workout.exerciseCount) &&
+        Number.isInteger(workout.exerciseCount) &&
+        workout.exerciseCount >= 0
+    )
+  ) {
+    malformed('Workout share summary has an invalid shape');
+  }
+
+  const ids = new Map(
+    Object.entries(records).map(([table, rows]) => [table, new Set(rows.map((row) => row.id))])
+  );
+  if (ids.get(spec.rootTable)?.size !== 1) {
+    malformed('Workout share must have exactly one root');
+  }
+
+  for (const [table, rows] of Object.entries(records)) {
+    for (const row of rows) {
+      if (row.deleted_at != null || row._status === 'deleted') {
+        malformed('Workout share contains a deleted row');
+      }
+
+      for (const [column, target] of Object.entries(spec.foreignKeys[table] ?? {})) {
+        const value = row[column];
+        if (
+          typeof target !== 'string' ||
+          typeof value !== 'string' ||
+          !ids.get(target)?.has(value)
+        ) {
+          malformed(`Workout share contains an invalid ${table}.${column} reference`);
+        }
+      }
+    }
+  }
+
+  const templates = ids.get('workout_templates') ?? new Set();
+  const memberships = records.workout_plan_templates ?? [];
+  const memberTemplates = new Set(memberships.map((row) => row.template_id));
+  if (
+    summary.workouts.length !== templates.size ||
+    (spec.kind === 'workoutPlan' && memberTemplates.size !== templates.size)
+  ) {
+    malformed('Workout share has inconsistent workout membership');
+  }
+
+  const referencedExercises = new Set(
+    (records.workout_template_exercises ?? []).map((row) => row.exercise_id)
+  );
+  if (referencedExercises.size !== (ids.get('exercises')?.size ?? 0)) {
+    malformed('Workout share contains an unreferenced exercise');
+  }
+}
+
+const KIND_VALIDATORS: Record<
+  MusclogShareKind,
+  (parsed: Record<string, unknown>, records: Record<string, ShareRow[]>) => void
+> = {
   food: (parsed) => validateFoodSummary(parsed.summary),
-  meal: (parsed) => {
-    const mealFoods = (parsed.records as Record<string, unknown>).meal_foods;
-    if (!Array.isArray(mealFoods) || mealFoods.length === 0) {
+  meal: (parsed, records) => {
+    if (!records.meal_foods?.length) {
       malformed('Meal share has no ingredients');
     }
 
     validateMealSummary(parsed.summary);
   },
-  nutritionDay: (parsed) => {
-    const logs = (parsed.records as Record<string, unknown>).nutrition_logs;
-    if (!Array.isArray(logs) || logs.length === 0) {
+  nutritionDay: (parsed, records) => {
+    if (!records.nutrition_logs?.length) {
       malformed('Day share has no entries');
     }
 
     validateNutritionDaySummary(parsed.summary);
   },
+  workout: (parsed, records) => validateWorkoutShare(parsed, records, WORKOUT_SHARE_SPEC),
+  workoutPlan: (parsed, records) => validateWorkoutShare(parsed, records, WORKOUT_PLAN_SHARE_SPEC),
 };
 
-function decodedBase64Bytes(base64: string): number {
+export function decodedBase64Bytes(base64: string): number {
   const compact = base64.replace(/\s/g, '');
   if (!compact || compact.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(compact)) {
     malformed('Share asset contains invalid base64');
@@ -361,14 +450,10 @@ export function validateShareEnvelope(parsed: unknown): MusclogShareEnvelope {
   }
 
   if (Number(parsed.kindVersion) > spec.kindVersion) {
-    throw new MusclogShareError('unsupported-kind', 'Share kind is from a newer app');
+    throw new MusclogShareError('unsupported-kind-version', 'Share kind is from a newer app');
   }
 
-  if (
-    typeof parsed.createdAtMs !== 'number' ||
-    !Number.isFinite(parsed.createdAtMs) ||
-    !isRecord(parsed.records)
-  ) {
+  if (!isFiniteNumber(parsed.createdAtMs) || !isRecord(parsed.records)) {
     malformed('Share envelope metadata is invalid');
   }
 
@@ -384,35 +469,40 @@ export function validateShareEnvelope(parsed: unknown): MusclogShareEnvelope {
     malformed('Share envelope metadata is invalid');
   }
 
+  const records: Record<string, ShareRow[]> = {};
   let rowCount = 0;
-  for (const [table, rows] of Object.entries(parsed.records)) {
-    if (!spec.tables.includes(table) || !Array.isArray(rows)) {
+  for (const [table, rawRows] of Object.entries(parsed.records)) {
+    if (!spec.tables.includes(table) || !Array.isArray(rawRows)) {
       malformed(`Share records contain an unsupported table: ${table}`);
     }
 
+    const rows: ShareRow[] = [];
     const ids = new Set<string>();
-    for (const row of rows) {
+    for (const row of rawRows) {
       if (!isRecord(row) || typeof row.id !== 'string' || !row.id || ids.has(row.id)) {
         malformed(`Share records contain an invalid ${table} row`);
       }
 
       ids.add(row.id);
+      rows.push(row);
       rowCount++;
       if (rowCount > MAX_SHARE_ROWS) {
         throw new MusclogShareError('too-large', 'Share contains more than 2000 rows');
       }
     }
+
+    records[table] = rows;
   }
 
   if (spec.rootTable !== null) {
-    const roots = parsed.records[spec.rootTable];
-    if (!Array.isArray(roots) || roots.filter((row) => row.id === parsed.rootId).length !== 1) {
+    const roots = records[spec.rootTable];
+    if (!roots || roots.filter((row) => row.id === parsed.rootId).length !== 1) {
       malformed('Share root row is missing or duplicated');
     }
   }
 
   validateAssets(readOptional(parsed, 'assets'));
-  KIND_VALIDATORS[spec.kind](parsed);
+  KIND_VALIDATORS[spec.kind](parsed, records);
 
   return parsed as unknown as MusclogShareEnvelope;
 }

@@ -152,6 +152,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Existing automation: `tests/layoutAudit/routes.ts` lists the food route; no end-to-end test drives food search.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the custom food and edit food forms to reach the end. Check that the arrow disappears there.
 
 - After creating a custom food, `foods` has one new live row (`deleted_at` empty) with the name and macros entered; `food_portions` has a row per portion.
 - Changing "Food search sources" writes the `food_search_source` setting; search and barcode lookups use enabled sources.

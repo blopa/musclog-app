@@ -10,7 +10,7 @@ jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en-US' } }),
 }));
-jest.mock('@/utils/timezone', () => ({ getCurrentTimezone: () => 'UTC' }));
+jest.mock('@/utils/timezone', () => ({ getTimezoneAt: () => 'UTC' }));
 let mockUnits: 'metric' | 'imperial' = 'metric';
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: mockUnits }),

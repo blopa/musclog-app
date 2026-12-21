@@ -638,6 +638,11 @@
             "description": "Hourly sections, in the order you ate."
           }
         }
+      },
+      "quickActions": {
+        "title": "Food shortcuts",
+        "description": "Choose which actions appear on the Food screen, in order. Shortcuts appear when available.",
+        "slot": "Button {{number}}"
       }
     },
     "notificationsSettings": {

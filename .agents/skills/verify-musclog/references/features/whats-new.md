@@ -21,6 +21,7 @@ tests:
   - utils/__tests__/whatsNewSchema.test.ts
   - utils/__tests__/whatsNewStorage.test.ts
   - utils/__tests__/whatsNewVersion.test.ts
+  - utils/__tests__/whatsNewPageSwipe.test.ts
   - utils/__tests__/whatsNewSettingIO.test.ts
   - data/__tests__/whatsNewReleases.test.ts
   - hooks/__tests__/useWhatsNewAutoFlow.test.ts
@@ -29,7 +30,7 @@ tests:
   - components/whatsNew/__tests__/WhatsNewThemePreview.dom.test.tsx
   - hooks/__tests__/useThemePreview.dom.test.ts
 settings: [tracking_focus, theme_plated, theme_background]
-related: [tracking-focus, home, settings, onboarding, premium, appearance]
+related: [tracking-focus, home, settings, onboarding, premium, appearance, meal-prep]
 runtime: []
 ---
 
@@ -54,12 +55,13 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - `intro-page`: a release's first page, with the title "What's new in Musclog" when the tour has several releases.
 - `feature-pages`: one page per feature with an icon, Loggy pose, phrases, steps, choice blocks, or a hero banner. Release `2.20.16` (`data/whatsNew/2.20.16.json`) introduces Tracking focus with an `info` block and a `choice` block bound to `trackingFocus`. Each choice option has a description of what changes for that focus, and Nutrition uses the `utensils` icon (`WHATS_NEW_ICONS` in `utils/whatsNew/catalog.ts`, drawn by `components/whatsNew/whatsNewIcons.ts`). The page text names Settings → Appearance and home → What you track. Release `2.20.19` (`data/whatsNew/2.20.19.json`) adds the `themeStyle` page with an `info` block and two boolean `choice` blocks bound to `themePlated` and `themeBackground`, toggling the plated card style and patterned background.
 - `theme-preview`: the Retro Dark page (2.20.2) shows a poster drawn in Retro Dark whatever theme is active, with a "Try the Retro Dark theme" switch. On changes the app's theme at once; off restores the theme used before, remembered across tour replays and restarts, or System when none was remembered. The launcher icon changes once, when the tour is closed with a different theme than it opened with.
-- `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet).
+- `actions`: a page button can open a screen or a sheet (for example a Supporter or workout import sheet). Release `2.22.2` (`data/whatsNew/2.22.2.json`) introduces Meal planning on two pages: `mealPlanning` (an `info` block, a primary "Open food" button on the `openFood` route action, and a `featureList` of planning days, tracking batches and shopping from cooks) and `mealIdeas` (suggestions, meal budgets and the ChatGPT or Claude hand-off). The button opens Food by route rather than the planner in place, so the nutrition lock still covers it; see [meal-prep](meal-prep.md). The third page, `foodQuickActions`, shows noninteractive examples of Scan barcode, Search food, and My meals in the active theme, and describes configuring them in Settings → Appearance and home → Food diary; see [food-logging](food-logging.md).
 - `debug`: Debug page → "What's new" section to show the record, clear it, set it, or preview a release.
 
 ## User navigation
 
 - Automatic: open Home after an update. The tour's buttons are "Next", "Back", "Skip for now" (first page) and "Done" (last page). Closing with X or Back saves the record.
+- Swipe: drag a page left for the next one and right for the previous one (at least 40 px, more sideways than up or down). It stops at the first and last page and never closes the tour; vertical scrolling is unaffected. It is off for a single-page tour, while a sheet opened from a page is showing and while a save or close is in progress. The buttons stay, so a swipe is never the only way to move.
 - Replay: Settings → "What's new" card.
 - Debug: the debug page (`/app/test/debug`) → "What's new" section with "Clear record (simulate upgrade)", "Set seen-through version", "Preview release {{version}}". The debug route is a development route.
 - Single-page tours show "Not now" under the page's primary button, and "Done" once it has been opened.
@@ -67,12 +69,13 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 ## User journeys
 
 1. Upgrade tour. Install a newer version that carries a release file, open the app and reach Home: the tour opens over Home. Tap "Next" through the pages, then "Done". Reopen Home: the tour does not return.
-2. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
-3. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
-4. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
-5. Theme preview. On the Retro Dark page turn "Try the Retro Dark theme" on: the whole app switches to Retro Dark. Turn it off: the previous theme returns. Closing with it on keeps Retro Dark.
-6. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
-7. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
+2. Swipe. On the intro page drag left: the first feature page opens. Drag right: the previous page returns. Dragging right on the intro, or left on the last page, does nothing and the tour stays open.
+3. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
+4. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
+5. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
+6. Theme preview. On the Retro Dark page turn "Try the Retro Dark theme" on: the whole app switches to Retro Dark. Turn it off: the previous theme returns. Closing with it on keeps Retro Dark.
+7. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
+8. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
 
 ## Programmatic interaction
 
@@ -88,15 +91,16 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Settings replay does not change the stored record.
 - A release with a gated page (premium, cycle tracking) hides that page when the condition is false.
 - On the Retro Dark page, the switch state matches the theme in Settings → Appearance and home → Appearance.
-- Tests cover the flow, schema, storage, version rules, the theme switch and modal behavior (see the frontmatter list).
+- Dragging a page sideways changes the page as described under User navigation, and a short or mostly vertical drag does not.
+- Tests cover the flow, schema, storage, version rules, the theme switch, swipe paging and modal behavior (see the frontmatter list).
 
 ## Implementation references
 
 - Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`, `components/whatsNew/WhatsNewThemePreview.tsx` with `hooks/useThemePreview.ts`.
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
-- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page) and `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles).
-- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
+- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) and `data/whatsNew/2.22.2.json` (`mealPlanning`, `mealIdeas` and `foodQuickActions` pages).
+- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/pageSwipe.ts` (swipe distance and direction rule, used by the pan in `WhatsNewModal.tsx`), `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 
 ## Gotchas

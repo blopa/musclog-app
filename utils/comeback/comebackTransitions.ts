@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 
+import { comebackBoundary } from '@/utils/comeback/comebackPause';
 import { completedComebackWeeks, recommendedComebackWeeks } from '@/utils/comeback/comebackProgram';
 import {
   type ComebackAnswers,
@@ -7,7 +8,6 @@ import {
   type ComebackTrack,
   MAX_MINIMUM_DAYS,
 } from '@/utils/comeback/comebackState';
-import { comebackBoundary } from '@/utils/comeback/comebackSupport';
 
 export const minimumDayKey = (day: number): string => format(new Date(day), 'yyyy-MM-dd');
 
@@ -22,7 +22,7 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 
   return {
     ...current,
-    support: undefined,
+    support: { pauses: [] },
     status: 'active',
     track: input.track,
     startedAt: input.today,
@@ -38,7 +38,7 @@ export function startedState(current: ComebackState, input: StartInput): Comebac
 export function restartedState(current: ComebackState, today: number): ComebackState {
   return {
     ...current,
-    support: undefined,
+    support: { pauses: [] },
     status: 'active',
     startedAt: today,
     endedAt: null,

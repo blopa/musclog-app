@@ -4,17 +4,16 @@ import {
   settleGraduatedComeback,
 } from '@/utils/comeback/adaptiveComeback';
 import {
-  comebackDuration,
   comebackPhase,
   comebackWeek,
   currentWorkoutRamp,
+  maintenanceWeek,
 } from '@/utils/comeback/comebackProgram';
 import {
   DEFAULT_COMEBACK_STATE,
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
-import { maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { rampEndsAt, startedState } from '@/utils/comeback/comebackTransitions';
 
 const day = (n: number) => new Date(2026, 8, 1 + n).getTime();
@@ -37,7 +36,7 @@ describe('adaptive comeback', () => {
       track: 'workout',
       answers: { breakLength },
     });
-    expect(comebackDuration(state)).toBe(weeks);
+    expect(state.adaptive.durationWeeks).toBe(weeks);
     expect(currentWorkoutRamp(state, day(0))?.week).toBe(1);
   });
 

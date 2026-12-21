@@ -59,6 +59,7 @@ export default class Exercise extends Model {
   @field('equipment_type') declare equipmentType: EquipmentType;
   @field('mechanic_type') declare mechanicType: MechanicType;
   @field('source') source?: ExerciseSource;
+  @field('catalogue_origin_id') catalogueOriginId?: string;
   @field('load_multiplier') declare loadMultiplier: number;
   @field('order_index') orderIndex?: number;
   @field('search_text') searchText?: string;

@@ -151,6 +151,10 @@
           "title": "Journal alimentaire imprimable gratuit (PDF) et tableur | Musclog",
           "description": "Télécharge un journal alimentaire gratuit à imprimer en A4 ou Letter US : macros déjà calculées, ou pour 100 g pour faire les calculs toi-même. Avec un tableur qui les fait pour toi."
         },
+        "toolWorkoutBuilder": {
+          "title": "Créateur de séances et de plans gratuit | Musclog",
+          "description": "Compose une séance ou un plan dans ton navigateur et envoie-le à l’app Musclog par QR code. Sans compte."
+        },
         "programs": {
           "title": "Programmes d'entraînement gratuits | Musclog",
           "description": "Programmes gratuits : push pull legs, haut bas, full body et plus. Chaque jour, exercice, série et répétition sont indiqués, et tu peux l'ouvrir dans Musclog."
@@ -571,6 +575,7 @@
     "open": {
       "title": "Ouvrir dans Musclog",
       "descriptionWorkout": "Ton programme d'entraînement est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
+      "descriptionMealPlan": "Ton plan de repas est prêt. Ouvre-le dans Musclog pour le vérifier avant tout enregistrement.",
       "descriptionFood": "Ton journal alimentaire est prêt. Ouvre-le dans Musclog pour le vérifier avant que quoi que ce soit ne soit enregistré.",
       "descriptionShare": "Un repas ou un aliment vous a été partagé. Ouvrez-le dans Musclog pour le voir avant que quoi que ce soit ne soit enregistré.",
       "descriptionEmpty": "Ce lien ne contient aucune donnée à importer. Retourne dans ton chat et touche à nouveau le lien.",

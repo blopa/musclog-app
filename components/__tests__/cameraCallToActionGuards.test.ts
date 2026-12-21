@@ -9,7 +9,6 @@ function source(relativePath: string): string {
 
 const LEAF_PROPS: Array<[string, string]> = [
   ['components/BarcodeInput.tsx', 'onScanPress'],
-  ['components/nutrition/FoodQuickActions.tsx', 'onScanBarcode'],
   ['components/modals/FoodSearchModal.tsx', 'onBarcodeScanPress'],
 ];
 

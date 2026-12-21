@@ -642,6 +642,11 @@
             "description": "Sections par heure, dans l'ordre où tu as mangé."
           }
         }
+      },
+      "quickActions": {
+        "title": "Raccourcis alimentaires",
+        "description": "Choisissez les actions affichées sur l’écran Alimentation et leur ordre. Les raccourcis apparaissent lorsqu’ils sont disponibles.",
+        "slot": "Bouton {{number}}"
       }
     },
     "notificationsSettings": {

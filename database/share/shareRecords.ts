@@ -3,34 +3,15 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { createThumbnail } from '@/utils/file';
 import {
-  OPTICAL_EXPORT_VERSION_SHARE,
-  OPTICAL_PAYLOAD_KIND_SHARE,
-} from '@/utils/optical/container';
-import {
+  isFiniteNumber,
   type MealShareIngredient,
-  type MusclogShareEnvelope,
   SHARE_ASSET_REF_PREFIX,
   type ShareAsset,
   type ShareRow,
 } from '@/utils/share/shareEnvelope';
+import type { SharePhotoOutcome } from '@/utils/share/shareSenderPayload';
 
 const SHARE_THUMBNAIL_WIDTH = 400;
-
-export type SharePhotoOutcome = 'embedded' | 'linked' | 'none' | 'unavailable';
-
-export interface ShareBuild<TEnvelope extends MusclogShareEnvelope = MusclogShareEnvelope> {
-  envelope: TEnvelope;
-  photo: SharePhotoOutcome;
-}
-
-export function shareSenderPayload(build: ShareBuild) {
-  return {
-    exportVersion: OPTICAL_EXPORT_VERSION_SHARE,
-    json: JSON.stringify(build.envelope),
-    payloadKind: OPTICAL_PAYLOAD_KIND_SHARE,
-    photo: build.photo,
-  };
-}
 
 export function shareRow(model: { id: string; _raw?: Record<string, unknown> }): ShareRow {
   const raw = { ...(model._raw ?? {}), id: model.id };
@@ -58,10 +39,6 @@ export function ingredientUnit(
 
 export function isActive(model: { deletedAt?: number } | null | undefined): boolean {
   return Boolean(model && model.deletedAt == null);
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
 }
 
 export async function defaultPortionLink(

@@ -151,6 +151,10 @@
           "title": "Kostenloses Ernährungstagebuch zum Ausdrucken (PDF) und Tabelle | Musclog",
           "description": "Lade ein kostenloses Ernährungstagebuch zum Ausdrucken in A4 oder US Letter herunter: Makros bereits berechnet oder pro 100 g, damit du selbst rechnest. Dazu eine Tabelle, die die Rechnung für dich übernimmt."
         },
+        "toolWorkoutBuilder": {
+          "title": "Kostenloser Workout-Builder und Trainingsplaner | Musclog",
+          "description": "Erstelle ein Workout oder einen Trainingsplan im Browser und sende ihn per QR-Code an die Musclog-App. Ohne Konto."
+        },
         "programs": {
           "title": "Kostenlose Trainingspläne | Musclog",
           "description": "Kostenlose Trainingspläne: Push-Pull-Legs, Oberkörper-Unterkörper, Ganzkörper und mehr. Jeder Tag, jede Übung, jeder Satz und jede Wiederholung ist aufgelistet, und du kannst ihn in Musclog öffnen."
@@ -571,6 +575,7 @@
     "open": {
       "title": "In Musclog öffnen",
       "descriptionWorkout": "Dein Trainingsplan ist bereit. Öffne ihn in Musclog, um ihn zu prüfen, bevor etwas gespeichert wird.",
+      "descriptionMealPlan": "Dein Essensplan ist bereit. Öffne ihn in Musclog, um ihn vor dem Speichern zu prüfen.",
       "descriptionFood": "Dein Ernährungsprotokoll ist bereit. Öffne es in Musclog, um es zu prüfen, bevor etwas gespeichert wird.",
       "descriptionShare": "Dir wurde eine Mahlzeit oder ein Lebensmittel geteilt. Öffne es in Musclog, um es zu sehen, bevor etwas gespeichert wird.",
       "descriptionEmpty": "Dieser Link enthält keine Daten zum Importieren. Geh zurück in deinen Chat und tippe den Link erneut an.",

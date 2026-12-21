@@ -14,6 +14,7 @@ routes:
   - /exercises
   - /tools
   - /tools/one-rep-max
+  - /tools/workout-builder
   - /programs
   - /alternatives
   - /blog
@@ -47,6 +48,12 @@ sources:
   - app/(website)/_layout.web.tsx
   - app/(website)/[locale]/index.web.tsx
   - app/(website)/[locale]/tools/index.web.tsx
+  - app/(website)/en/tools/workout-builder.web.tsx
+  - components/website/WorkoutBuilderEditor.web.tsx
+  - components/website/WorkoutBuilderHandoff.web.tsx
+  - components/website/workoutBuilder/
+  - components/website/tools/workoutBuilderModel.ts
+  - utils/workoutBuilder/
   - app/(website)/[locale]/programs/index.web.tsx
   - app/(website)/[locale]/programs/[slug].web.tsx
   - app/(website)/[locale]/exercises.web.tsx
@@ -57,6 +64,7 @@ sources:
   - utils/websiteAnalytics.web.ts
 tests:
   - components/website/__tests__/
+  - utils/workoutBuilder/__tests__/
   - components/website/tools/__tests__/
   - components/website/programs/__tests__/
   - components/website/alternatives/__tests__/
@@ -77,7 +85,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 - Platforms: web only. Files under `app/(website)/` with a `.web.tsx` sibling are the real pages; the unsuffixed `.tsx` files are native stubs or redirects and are never shown.
 - No account, permission or subscription is needed to read the site.
-- Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`). Home is `/en`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` is English only (`locales: "en"`).
+- Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`). Home is `/en`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` and `/tools/workout-builder` are English only (`locales: "en"`).
 - The `/premium` page is unlisted and `noindex` until launch (`robots` in `websiteRoutes.json`).
 - Analytics only run after the visitor accepts the cookie banner (`AnalyticsConsent`).
 - Dev server: `npm run web:site` (website only, `/app` routes absent) or `npm run web` (app and website together). For app routes always use `npm run web:app:fast` instead (one up-front bundle; the lazy `web` and `web:app` servers ran out of heap).
@@ -90,7 +98,8 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
 - `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`).
-- `tools`: twelve calculators and printable logs under `/tools/<slug>`.
+- `tools`: calculators and printable logs under `/tools/<slug>`.
+- `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
 - `blog`: English-only articles, with category, tag and pagination listings.
 - `open`: the bridge page that forwards an `open#…` link to the app.
@@ -103,7 +112,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
 - Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
 - Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.
-- Tools index: `/tools` lists the calculators grouped as strength, training and nutrition.
+- Tools index: `/tools` lists the tools that exist in the page's language, grouped as strength, training and nutrition. Only the English training list includes the Workout Builder.
 
 ## User journeys
 

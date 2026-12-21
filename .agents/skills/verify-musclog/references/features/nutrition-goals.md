@@ -100,6 +100,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Existing automation: `components/__tests__/NutritionGoalsBody.dom.test.tsx` renders the form; no end-to-end test drives it.
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the nutrition goal form to reach the end. Check that the arrow disappears there.
 
 - Saving a goal writes a `nutrition_goals` row with the calories, macros and mode. Updating a goal keeps the previous row for history.
 - Check-ins appear as `nutrition_checkins` rows created when a goal is set.

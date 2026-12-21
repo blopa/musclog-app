@@ -35,6 +35,7 @@ type ThemeButtonProps = {
   stickerTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   loading?: boolean;
+  presentationOnly?: boolean;
   className?: string;
   style?: ViewStyle;
   testID?: string;
@@ -54,6 +55,7 @@ function FlatButton({
   variant = 'accent',
   disabled = false,
   loading = false,
+  presentationOnly = false,
   style,
   testID,
   accessibilityLabel,
@@ -152,6 +154,14 @@ function FlatButton({
     ...(width === 'auto' ? { flexShrink: 0 } : {}),
     ...style,
   };
+
+  if (presentationOnly) {
+    return (
+      <View className={BUTTON_WIDTH_CLASSES[width]} style={buttonStyle} testID={testID}>
+        {content}
+      </View>
+    );
+  }
 
   if (isDisabled) {
     return (

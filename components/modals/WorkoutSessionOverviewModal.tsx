@@ -9,7 +9,7 @@ import {
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { GenericCard } from '@/components/cards/GenericCard';
@@ -455,7 +455,6 @@ export default function WorkoutSessionOverviewModal({
       visible={visible}
       onClose={onClose}
       title={t('workout.sessionOverview')}
-      scrollable={false}
       headerRight={
         <HeaderMenuButton
           flatInk={theme.colors.text.primary}
@@ -474,28 +473,20 @@ export default function WorkoutSessionOverviewModal({
         />
       }
     >
-      <View className="flex-1">
-        <BottomPopUpMenu
-          visible={isMenuVisible}
-          onClose={() => setIsMenuVisible(false)}
-          title={t('workoutOptions.title')}
-          items={menuItems}
+      <BottomPopUpMenu
+        visible={isMenuVisible}
+        onClose={() => setIsMenuVisible(false)}
+        title={t('workoutOptions.title')}
+        items={menuItems}
+      />
+      <View style={{ height: theme.spacing.gap.lg }} />
+      <View className="gap-4 px-4">
+        <WorkoutInfo
+          workoutLog={workoutLog}
+          exerciseCount={exerciseData.length}
+          isLoading={isLoading}
         />
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: theme.spacing.padding['5xl'] }}
-        >
-          <View style={{ height: theme.spacing.gap.lg }} />
-          <View className="gap-4 px-4">
-            <WorkoutInfo
-              workoutLog={workoutLog}
-              exerciseCount={exerciseData.length}
-              isLoading={isLoading}
-            />
-            <ExerciseList exercises={exerciseData} onSelectExercise={onSelectExercise} />
-          </View>
-        </ScrollView>
+        <ExerciseList exercises={exerciseData} onSelectExercise={onSelectExercise} />
       </View>
     </FullScreenModal>
   );

@@ -140,6 +140,24 @@ export async function dumpRowsToJson(
       continue;
     }
 
+    if (tableName === 'meal_prep_records') {
+      // Portable exports use the user's backup encryption (if selected), not the
+      // source device's database key. Pre-migration capture stays device-local.
+      dbData[tableName] = options.keepCycleCiphertext
+        ? rows
+        : await Promise.all(
+            rows.map(async (row) => {
+              try {
+                const text = await decryptDatabaseValue(row.payload as string | undefined);
+                return text ? { ...row, payload: text, _decrypted: true } : row;
+              } catch {
+                return row;
+              }
+            })
+          );
+      continue;
+    }
+
     if (tableName === 'nutrition_logs' || tableName === 'saved_for_later_items') {
       const decryptedRows = await Promise.all(
         rows.map(async (row) => ({

@@ -11,6 +11,7 @@ import { Platform, useColorScheme, View } from 'react-native';
 
 import { ThemeTransitionHost } from '@/components/theme/ThemeTransitionHost';
 import type { ThemeId, ThemeOption } from '@/constants/settings';
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { resolveTheme, type Theme } from '@/theme';
@@ -52,16 +53,6 @@ const THEME_VARIABLES = Object.fromEntries(
 ) as Record<ThemeId, ReturnType<typeof vars>>;
 
 const SERVER_COLOR_SCHEME = 'light';
-
-const subscribeToNothing = () => () => {};
-
-function useIsHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  );
-}
 
 function valueForTheme(
   themeId: ThemeId,

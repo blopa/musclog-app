@@ -172,10 +172,16 @@ describe('ChatService', () => {
       const record = stubMessage();
       mockDatabase.get.mockReturnValue({ find: jest.fn().mockResolvedValue(record) } as any);
 
-      await ChatService.deleteMessage('msg-1');
+      const deletedAt = 1_798_000_000_000;
+      const now = jest.spyOn(Date, 'now').mockReturnValue(deletedAt);
+      try {
+        await ChatService.deleteMessage('msg-1');
+      } finally {
+        now.mockRestore();
+      }
 
-      expect(typeof record.deletedAt).toBe('number');
-      expect(record.updatedAt).toBe(record.deletedAt);
+      expect(record.deletedAt).toBe(deletedAt);
+      expect(record.updatedAt).toBe(deletedAt);
       expect(record.destroyPermanently).toBeUndefined();
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
     });

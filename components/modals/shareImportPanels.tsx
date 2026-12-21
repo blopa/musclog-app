@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
 import { OpticalMealSharePreview } from '@/components/optical/OpticalMealSharePreview';
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
+import { OpticalWorkoutSharePreview } from '@/components/optical/OpticalWorkoutSharePreview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
@@ -14,7 +15,7 @@ import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentenc
 export interface ShareImportPanelContext {
   envelope: MusclogShareEnvelope;
   formatInteger: (value: number) => string;
-  onRequestReplaceDay: (request: ShareImportRequest) => void;
+  onRequestReplaceDay?: (request: ShareImportRequest) => void;
   onSave: (request: ShareImportRequest) => void;
   result?: ShareImportResult;
   t: TFunction;
@@ -64,6 +65,27 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
         savingMessage: t('opticalTransfer.share.saving'),
       };
 
+    case 'workout':
+    case 'workoutPlan':
+      return {
+        actions: (
+          <Button
+            label={t(
+              envelope.kind === 'workout'
+                ? 'opticalTransfer.workoutShare.saveWorkout'
+                : 'opticalTransfer.workoutShare.savePlan'
+            )}
+            onPress={() => onSave({ envelope })}
+            size="sm"
+            variant="accent"
+            width="full"
+          />
+        ),
+        preview: <OpticalWorkoutSharePreview summary={envelope.summary} />,
+        saved,
+        savingMessage: t('opticalTransfer.workoutShare.saving'),
+      };
+
     case 'nutritionDay':
       return {
         actions: (
@@ -78,13 +100,15 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
               variant="accent"
               width="full"
             />
-            <Button
-              label={t('opticalTransfer.share.dayReplace')}
-              onPress={() => onRequestReplaceDay({ dayMode: 'replace', envelope })}
-              size="sm"
-              variant="outline"
-              width="full"
-            />
+            {onRequestReplaceDay ? (
+              <Button
+                label={t('opticalTransfer.share.dayReplace')}
+                onPress={() => onRequestReplaceDay({ dayMode: 'replace', envelope })}
+                size="sm"
+                variant="outline"
+                width="full"
+              />
+            ) : null}
           </>
         ),
         preview: <OpticalNutritionDaySharePreview summary={envelope.summary} />,

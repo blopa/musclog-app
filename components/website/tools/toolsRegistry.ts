@@ -13,6 +13,7 @@ export const TOOLS = [
   { key: 'deloadCalculator', routeKey: 'toolDeloadCalculator', group: 'training' },
   { key: 'workoutLogTemplate', routeKey: 'toolWorkoutLogTemplate', group: 'training' },
   { key: 'nutritionLogTemplate', routeKey: 'toolNutritionLogTemplate', group: 'nutrition' },
+  { key: 'workoutBuilder', routeKey: 'toolWorkoutBuilder', group: 'training' },
 ] as const;
 
 export const TOOL_GROUPS = ['strength', 'training', 'nutrition'] as const;

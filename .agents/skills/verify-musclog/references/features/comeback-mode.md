@@ -21,13 +21,16 @@ sources:
   - hooks/useComebackOffer.ts
   - services/ComebackNotificationService.ts
   - services/comebackSetup.ts
+  - services/comebackPausing.ts
   - database/services/ComebackStateUpgrade.ts
   - services/comebackRefresh.ts
   - hooks/boot/useComebackReconciliation.ts
   - utils/shortSession.ts
 tests:
   - utils/comeback/__tests__/adaptiveComeback.test.ts
-  - utils/comeback/__tests__/comebackSupport.test.ts
+  - utils/comeback/__tests__/comebackPause.test.ts
+  - utils/comeback/__tests__/comebackMaintenance.test.ts
+  - utils/comeback/__tests__/comebackHardReview.test.ts
   - utils/comeback/__tests__/externalAttendance.test.ts
   - utils/comeback/__tests__/graduationReport.test.ts
   - utils/comeback/__tests__/comebackProgram.test.ts
@@ -50,6 +53,9 @@ tests:
   - database/services/__tests__/ComebackNutritionService.test.ts
   - database/services/__tests__/ComebackProgressService.test.ts
   - services/__tests__/comebackSetup.test.ts
+  - services/__tests__/comebackPausing.test.ts
+  - utils/comeback/__tests__/comebackLoadPlan.test.ts
+  - database/services/__tests__/WorkoutProgressionService.comeback.test.ts
 testIds: [comeback-card-offer, comeback-offer-start, comeback-offer-dismiss, comeback-card-active, comeback-minimum, comeback-tailor, comeback-card-stalled, comeback-summary-line, comeback-tips, comeback-screen-start, comeback-checkpoint-link, comeback-edit, comeback-deficit-offer, comeback-deficit-accept, comeback-deficit-decline]
 settings: [comeback_state, tracking_focus]
 related: [tracking-focus, weekly-review, progress-analytics, nutrition-goals, workout-session, notifications, food-diary, settings]
@@ -105,7 +111,7 @@ Someone who has stopped training or logging food for a while is offered a gentle
 2. Setup. The sheet asks how to start ("How do you want to start?" with "Ease into my own plan"), the break length ("Less than a month", "1 to 3 months", "3 to 6 months", "More than 6 months"), then the rest. Tap "Start my comeback". The plan is saved and the card shows week 1 of the recommended duration.
 3. Dismiss. Tap "Not now" on the offer. It stays away until you train or log food again, or for 30 days.
 4. Minimum day. On an active comeback, tap "I did my minimum today". The card reads "Minimum done today" for the rest of the day.
-5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Compare the logged activity with the target, and rate how it felt, or acknowledge the week when nothing was logged (no feeling is recorded then).
+5. Check-in. After a plan week closes, follow the check-in link (`comeback-checkpoint-link`) to Weekly Review. Food counts on the date recorded in the diary even when the device timezone has since changed. Compare the logged activity with the target, and rate how it felt, or acknowledge the week when nothing was logged (no feeling is recorded then).
 6. Deficit offer. After week 2, if offered, accept or decline the small deficit (`comeback-deficit-accept` / `comeback-deficit-decline`).
 7. Edit. On the comeback screen tap "Edit my answers" to reopen the setup in edit mode.
 8. End. On the comeback screen tap "End comeback", then confirm "End comeback" ("Keep going" cancels). The history stays and workouts return to normal progression.
@@ -134,8 +140,8 @@ Someone who has stopped training or logging food for a while is offered a gentle
 - Screen: `app/app/comeback.tsx`. Cards and sheets: `components/comeback/` (`ComebackCard.tsx`, `ComebackSetupModal.tsx`, `ComebackDeficitOffer.tsx`, `ComebackTips.tsx`, `ComebackSummaryLine.tsx`). Week check-in: `components/weeklyReview/AdaptiveComebackReview.tsx`. Short sessions (10, 20 or 30 minutes, quick): `utils/shortSession.ts`.
 - Rules and pure logic: `utils/comeback/` (`comebackProgram.ts` for the ramp, `lapse.ts` for focus-aware lapse detection, `comebackState.ts` for the state shape, `comebackTransitions.ts`, `comebackNotifications.ts`); `tracksWorkouts` / `tracksNutrition` live in `constants/trackingFocus.ts`.
 - Ramp numbers: `data/rules/progression.json` under `comeback` (durations and activity targets, target RIR, load steps, working-set caps, base load factor by break length, recovery, maintenance and graduation days). Short-session timings and milestone targets: `data/rules/training.json` (`shortSession`, `comebackMilestones`).
-- Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; state and offer hooks `hooks/useComebackState.ts`, `hooks/useComebackOffer.ts`.
-- Precedence with the weekly review: `utils/trainingWeekOverride.ts`, where the active ramp owns the prescription and incorporates hold or recovery signals.
+- Services: `database/services/ComebackService.ts`, `ComebackNutritionService.ts`, `ComebackProgressService.ts`; notifications `services/ComebackNotificationService.ts`; setup `services/comebackSetup.ts`; pausing and resuming (with the reminders re-planned) `services/comebackPausing.ts`; state and offer hooks `hooks/useComebackState.ts`, `hooks/useComebackOffer.ts`.
+- Loads and reps during a ramp: `utils/comeback/comebackLoadPlan.ts`, where the active ramp owns the prescription over a weekly review's repeat or lighter week and takes in its hold or recovery signals.
 
 ## Gotchas
 

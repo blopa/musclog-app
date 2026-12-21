@@ -243,20 +243,24 @@ async function ensureFoodImagesDir(): Promise<void> {
   await makeDirectoryAsync(FOOD_IMAGES_DIR, { intermediates: true });
 }
 
-export async function saveBase64ImageToFile(base64: string): Promise<string> {
-  await ensureFoodImagesDir();
-  const filename = `food_${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-  const destUri = `${FOOD_IMAGES_DIR}${filename}`;
+async function saveBase64Asset(directory: string, prefix: string, base64: string): Promise<string> {
+  await makeDirectoryAsync(directory, { intermediates: true });
+  const filename = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+  const destUri = `${directory}${filename}`;
   await writeAsStringAsync(destUri, base64, { encoding: EncodingType.Base64 });
   return destUri;
 }
 
+export async function saveBase64ImageToFile(base64: string): Promise<string> {
+  return saveBase64Asset(FOOD_IMAGES_DIR, 'food', base64);
+}
+
+export async function saveBase64ExerciseImage(base64: string): Promise<string> {
+  return saveBase64Asset(`${documentDirectory}exercises/`, 'exercise', base64);
+}
+
 export async function saveBase64MealImage(base64: string): Promise<string> {
-  await makeDirectoryAsync(MEAL_IMAGES_DIR, { intermediates: true });
-  const filename = `meal-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
-  const destUri = `${MEAL_IMAGES_DIR}${filename}`;
-  await writeAsStringAsync(destUri, base64, { encoding: EncodingType.Base64 });
-  return destUri;
+  return saveBase64Asset(MEAL_IMAGES_DIR, 'meal', base64);
 }
 
 export async function copyImageToDocumentDirectory(sourceUri: string): Promise<string> {

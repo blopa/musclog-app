@@ -2,12 +2,14 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
+import { DEFAULT_FOOD_QUICK_ACTIONS } from '@/constants/settings';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
@@ -58,6 +60,9 @@ export function WhatsNewBlockView({ block, choices, onAction, themePreview, disa
             <WhatsNewText size={18} minSize={16} className="text-lg leading-7 text-text-secondary">
               {description}
             </WhatsNewText>
+          ) : null}
+          {block.preview === 'foodQuickActions' ? (
+            <FoodQuickActions preview selectedActions={DEFAULT_FOOD_QUICK_ACTIONS} />
           ) : null}
         </View>
       );

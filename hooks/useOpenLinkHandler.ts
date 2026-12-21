@@ -27,7 +27,7 @@ export function useOpenLinkHandler(kind: OpenLinkKind, onPayload: (payload: stri
 
 export type IncomingOpenLink = { text: string; key: number };
 
-export function useIncomingOpenLink(kind: OpenLinkKind, onArrive: () => void) {
+export function useIncomingOpenLink(kind: OpenLinkKind, onArrive?: () => void) {
   const [incoming, setIncoming] = useState<IncomingOpenLink | null>(null);
   const counter = useRef(0);
 
@@ -35,7 +35,7 @@ export function useIncomingOpenLink(kind: OpenLinkKind, onArrive: () => void) {
     (text: string) => {
       counter.current += 1;
       setIncoming({ text, key: counter.current });
-      onArrive();
+      onArrive?.();
     },
     [onArrive]
   );

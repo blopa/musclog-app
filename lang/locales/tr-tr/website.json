@@ -151,6 +151,10 @@
           "title": "Ücretsiz Yazdırılabilir Besin Günlüğü (PDF) ve Tablo | Musclog",
           "description": "A4 veya US Letter olarak yazdırmak için ücretsiz bir besin günlüğü indir: makrolar önceden hesaplanmış ya da 100 g başına, hesabı sen yap. Hesabı senin yerine yapan bir tablo da dahil."
         },
+        "toolWorkoutBuilder": {
+          "title": "Ücretsiz antrenman ve plan oluşturucu | Musclog",
+          "description": "Tarayıcında antrenman ya da plan oluştur ve QR ile Musclog uygulamasına gönder. Hesap gerekmez."
+        },
         "programs": {
           "title": "Ücretsiz Antrenman Programları | Musclog",
           "description": "Ücretsiz antrenman programları: itme çekme bacak, üst alt, tüm vücut ve daha fazlası. Her gün, egzersiz, set ve tekrar listelenir ve Musclog'da açabilirsin."
@@ -571,6 +575,7 @@
     "open": {
       "title": "Musclog'da aç",
       "descriptionWorkout": "Antrenman planın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
+      "descriptionMealPlan": "Öğün planın hazır. Kaydetmeden önce incelemek için Musclog’da aç.",
       "descriptionFood": "Besin kaydın hazır. Hiçbir şey kaydedilmeden önce incelemek için Musclog'da aç.",
       "descriptionShare": "Sana bir öğün veya besin paylaşıldı. Hiçbir şey kaydedilmeden önce görmek için Musclog’da aç.",
       "descriptionEmpty": "Bu bağlantıda içe aktarılacak veri yok. Sohbetine dön ve bağlantıya yeniden dokun.",

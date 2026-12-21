@@ -103,15 +103,16 @@ describe('screenForEnvelope', () => {
 });
 
 describe('screenForError', () => {
-  it.each<MusclogShareErrorCode>(['unsupported-envelope', 'unsupported-kind'])(
-    'reports a %s error as a share from a newer build',
-    (code) => {
-      expect(screenForError(new MusclogShareError(code, 'newer'))).toEqual({
-        kind: 'failed',
-        failure: 'tooNew',
-      });
-    }
-  );
+  it.each<MusclogShareErrorCode>([
+    'unsupported-envelope',
+    'unsupported-kind',
+    'unsupported-kind-version',
+  ])('reports a %s error as a share from a newer build', (code) => {
+    expect(screenForError(new MusclogShareError(code, 'newer'))).toEqual({
+      kind: 'failed',
+      failure: 'tooNew',
+    });
+  });
 
   it.each<MusclogShareErrorCode>(['malformed', 'too-large', 'not-a-share'])(
     'reports a %s error as damaged',

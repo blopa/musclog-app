@@ -38,6 +38,26 @@
         "encrypting": "Şifreleniyor…"
       }
     },
+    "workoutShare": {
+      "option": "QR ile paylaş",
+      "optionDescription": "Antrenmanı, setleri ve egzersizleri internet olmadan başka bir cihaza gönder.",
+      "sendTitle": "Antrenmanı QR ile paylaş",
+      "sendInstructions": "Diğer cihazda Optik aktarım ekranını aç ve bu QR kodlarını tara.",
+      "readyTitle": "Antrenman paylaşılmaya hazır",
+      "saveWorkout": "Antrenmanı kaydet",
+      "savePlan": "Antrenman planını kaydet",
+      "savedWorkout": "Antrenman kaydedildi",
+      "savedPlan": "Antrenman planı kaydedildi",
+      "saving": "Antrenman verileri kaydediliyor…",
+      "workouts_one": "{{count}} antrenman",
+      "workouts_other": "{{count}} antrenman",
+      "exercises_one": "{{count}} egzersiz",
+      "exercises_other": "{{count}} egzersiz",
+      "workouts_few": "{{count}} antrenman",
+      "workouts_many": "{{count}} antrenman",
+      "exercises_few": "{{count}} egzersiz",
+      "exercises_many": "{{count}} egzersiz"
+    },
     "share": {
       "sendMealTitle": "Öğün gönder",
       "sendMealReadyTitle": "Öğün göndermeye hazır",

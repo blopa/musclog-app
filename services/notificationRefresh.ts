@@ -19,7 +19,7 @@ import {
   type ComebackReminderContext,
   shouldBackOffReminders,
 } from '@/utils/comeback/comebackNotifications';
-import { isComebackPaused } from '@/utils/comeback/comebackSupport';
+import { isComebackPaused } from '@/utils/comeback/comebackPause';
 
 async function loadComebackContext(focus: TrackingFocus): Promise<ComebackReminderContext> {
   const now = Date.now();

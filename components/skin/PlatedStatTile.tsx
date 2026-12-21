@@ -14,21 +14,25 @@ const DISPLAY_GLYPH_RATIO = 0.66;
 
 type PlatedStatTileProps = {
   tone: ToneName;
+  accent?: string;
   label: string;
   value: string;
   detail?: string;
   icon?: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
   centered?: boolean;
+  compact?: boolean;
   blurred?: boolean;
 };
 
 export function PlatedStatTile({
   tone,
+  accent,
   label,
   value,
   detail,
   icon: Icon,
   centered = false,
+  compact = false,
   blurred = false,
 }: PlatedStatTileProps) {
   const theme = useTheme();
@@ -53,11 +57,11 @@ export function PlatedStatTile({
 
   return (
     <SkinReadout
-      accent={skin.tones[tone].fill}
+      accent={accent ?? skin.tones[tone].fill}
       className="min-w-0 flex-1"
       padding={{
         paddingHorizontal: centered ? theme.spacing.padding.xs : theme.spacing.padding.sm,
-        paddingVertical: theme.spacing.padding.md,
+        paddingVertical: compact ? theme.spacing.padding.xs : theme.spacing.padding.md,
       }}
     >
       <View onLayout={onLayout}>

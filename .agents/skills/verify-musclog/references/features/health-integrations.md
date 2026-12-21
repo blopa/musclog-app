@@ -79,7 +79,7 @@ runtime: []
 
 ## Overview
 
-Musclog can read the body and activity data that Health Connect (Android) or Apple Health (iOS) already holds, and it can write the weigh-ins, food, workouts and walk distance it logs back to them. The point is that a weigh-in from a smart scale or another app appears in Musclog, and a meal logged in Musclog appears in the health app. Nothing is sent to a server by this path; the data moves between the phone's own health stores and the local database.
+Musclog can read the body and activity data that Health Connect (Android) or Apple Health (iOS) already holds, and it can write the weigh-ins, food, workouts and walk distance it logs back to them. The point is that a weigh-in from a smart scale or another app appears in Musclog, and a meal logged in Musclog appears in the health app. New metric imports use the sample’s recorded offset or timezone when available, or the device’s offset at the sample’s date and time. Nothing is sent to a server by this path; the data moves between the phone's own health stores and the local database.
 
 ## Availability
 

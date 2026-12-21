@@ -138,6 +138,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Never drive restore, import or clear on a real profile. Use the throwaway demo profile seeded by `/app/onboarding/landing?demoModeEnabled=true` (see [test data](../verification/test-data.md) when it exists).
 
 ## Verification
+- On a short screen, use the down arrow above the fixed buttons in the record editor to reach the end. Check that the arrow disappears there.
 
 - Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set).
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.

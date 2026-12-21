@@ -19,6 +19,7 @@ import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { withRepair } from './DatabaseRepairService';
+import { assertOrdinaryDiaryRows } from './mealPrepDiaryGroups';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
@@ -33,6 +34,7 @@ export class SavedForLaterService {
     percentage: number = 100,
     note?: string
   ): Promise<SavedForLaterGroup> {
+    assertOrdinaryDiaryRows(logs);
     const group = await withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       const encryptedNote = await encryptOptionalString(note);
 

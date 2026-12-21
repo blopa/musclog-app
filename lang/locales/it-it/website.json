@@ -151,6 +151,10 @@
           "title": "Diario alimentare stampabile gratuito (PDF) e foglio di calcolo | Musclog",
           "description": "Scarica un diario alimentare gratuito da stampare in A4 o US Letter: macronutrienti già calcolati, oppure per 100 g così fai i conti da solo. Più un foglio di calcolo che li fa per te."
         },
+        "toolWorkoutBuilder": {
+          "title": "Creatore di allenamenti e piani gratis | Musclog",
+          "description": "Crea un allenamento o un piano nel browser e invialo all’app Musclog tramite QR. Senza account."
+        },
         "programs": {
           "title": "Programmi di allenamento gratuiti | Musclog",
           "description": "Programmi di allenamento gratuiti: push pull legs, upper lower, full body e altro. Ogni giorno, esercizio, serie e ripetizione è indicato, e puoi aprirlo in Musclog."
@@ -571,6 +575,7 @@
     "open": {
       "title": "Apri in Musclog",
       "descriptionWorkout": "Il tuo piano di allenamento è pronto. Aprilo in Musclog per controllarlo prima che venga salvato qualcosa.",
+      "descriptionMealPlan": "Il piano pasti è pronto. Aprilo in Musclog per rivederlo prima di salvare.",
       "descriptionFood": "Il tuo registro alimentare è pronto. Aprilo in Musclog per controllarlo prima che venga salvato qualcosa.",
       "descriptionShare": "Ti è stato condiviso un pasto o un alimento. Aprilo in Musclog per vederlo prima che venga salvato qualcosa.",
       "descriptionEmpty": "Questo link non contiene dati da importare. Torna alla chat e tocca di nuovo il link.",

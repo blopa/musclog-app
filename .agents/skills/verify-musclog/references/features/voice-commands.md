@@ -130,6 +130,8 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 
 ## Verification
 
+- Confirming a dated body-metric entry stores the device’s UTC offset at midnight on the selected day.
+
 - With the fakes, a hold shows "Listening…", then the transcript, then the command sheet or the opened screen. Nothing is written until the final tap in the sheet.
 - The database changes only on the final save in the opened form: for example a weigh-in adds a `user_metrics` row, a note adds a `notes` row. A cancelled command leaves the tables as they were.
 - Without a microphone permission, or with speech unavailable, the centre button is disabled and the set-up dialog opens instead of recording.

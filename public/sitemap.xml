@@ -3231,6 +3231,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://musclog.app/en/tools/deload-calculator"/>
   </url>
   <url>
+    <loc>https://musclog.app/en/tools/workout-builder</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/tools/workout-log-template</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://musclog.app/en/tools/workout-log-template"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://musclog.app/es/tools/workout-log-template"/>
@@ -6318,6 +6321,9 @@
     <loc>https://musclog.app/en/blog/tag/cloudflare-workers</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/comeback-mode</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/css</loc>
   </url>
   <url>
@@ -6592,6 +6598,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/qr-codes</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/qr-sharing</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/react-native</loc>
@@ -6948,6 +6957,9 @@
     <loc>https://musclog.app/en/blog/2026/12/from-a-meal-photo-or-nutrition-label-to-a-food-log-i-can-check</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/12/getting-back-into-a-routine-with-musclog</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/12/how-musclogs-coach-decides-which-data-to-read</loc>
   </url>
   <url>
@@ -6982,6 +6994,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/separating-theme-geometry-from-theme-color-in-react-native</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/share-musclog-workouts-and-plans-with-qr</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/the-many-ways-i-log-food-in-musclog</loc>

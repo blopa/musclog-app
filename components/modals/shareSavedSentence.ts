@@ -43,6 +43,12 @@ export function shareSavedSentence({
       };
     }
 
+    case 'workout':
+      return { title: t('opticalTransfer.workoutShare.savedWorkout') };
+
+    case 'workoutPlan':
+      return { title: t('opticalTransfer.workoutShare.savedPlan') };
+
     case 'nutritionDay': {
       const added = formatInteger(envelope.summary.entries.length);
 

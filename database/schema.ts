@@ -2,6 +2,7 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 
+import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
 import { weeklyReviewSchemaTables } from './weeklyReviewSchema';
 
@@ -9,6 +10,7 @@ export const schema = appSchema({
   version: CURRENT_DATABASE_VERSION,
   tables: [
     tableSchema(nutritionHealthOwnershipTable),
+    tableSchema(mealPrepTable),
     ...weeklyReviewSchemaTables.map(tableSchema),
     tableSchema({
       name: 'exercises',
@@ -20,6 +22,7 @@ export const schema = appSchema({
         { name: 'equipment_type', type: 'string', isIndexed: true },
         { name: 'mechanic_type', type: 'string' },
         { name: 'source', type: 'string', isOptional: true },
+        { name: 'catalogue_origin_id', type: 'string', isOptional: true, isIndexed: true },
         { name: 'load_multiplier', type: 'number' },
         { name: 'order_index', type: 'number', isOptional: true },
         { name: 'search_text', type: 'string', isOptional: true },

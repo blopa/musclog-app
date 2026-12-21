@@ -8,7 +8,10 @@ import { THEMES } from '@/theme';
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) }));
 jest.mock('@/hooks/useScrollFade', () => ({
-  useScrollFade: () => ({ scrollProps: {}, FadeIndicator: null }),
+  useScrollFade: () => ({
+    scrollProps: { testID: 'choices' },
+    FadeIndicator: <div data-testid="scroll-cue" />,
+  }),
 }));
 jest.mock('@/components/theme/Modal', () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -64,6 +67,9 @@ describe('SelectModal skin', () => {
       />
     );
     expect(screen.getByText('Dialog title')).toBeTruthy();
+    const scroller = screen.getByTestId('choices');
+    expect(scroller.contains(screen.getByText('Choice'))).toBe(true);
+    expect(screen.getByTestId('scroll-cue').parentElement).toBe(scroller.parentElement);
     fireEvent.click(screen.getByText('Choice'));
     expect(action).toHaveBeenCalledWith('a');
     const surface = screen.queryByTestId('select-skin-surface');

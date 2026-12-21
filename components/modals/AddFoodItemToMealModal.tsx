@@ -2,7 +2,6 @@ import { PlusCircle, ScanLine } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { EmptyResultsState } from '@/components/nutrition/mealPicker/EmptyResultsState';
 import { FoodResultCard } from '@/components/nutrition/mealPicker/FoodResultCard';
@@ -160,11 +159,7 @@ export function AddFoodItemToMealModal({
           }
         />
       ) : (
-        <KeyboardAwareScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ gap: theme.spacing.gap.md }}
-          bottomOffset={16}
-        >
+        <View className="gap-3">
           {visibleRecipes.map((option) => {
             const startingGrams = startingRecipeGrams(option.meal, option.referenceGrams);
             const selection = recipeSelections[option.meal.id];
@@ -186,8 +181,7 @@ export function AddFoodItemToMealModal({
               />
             );
           })}
-          <View style={{ height: theme.size['100'] }} />
-        </KeyboardAwareScrollView>
+        </View>
       );
   } else if (isLoading) {
     resultsContent = (
@@ -223,11 +217,7 @@ export function AddFoodItemToMealModal({
     );
   } else {
     resultsContent = (
-      <KeyboardAwareScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ gap: theme.spacing.gap.md }}
-        bottomOffset={16}
-      >
+      <View className="gap-3">
         {foods.map((food) => {
           const selection = foodSelections[food.id];
 
@@ -265,8 +255,7 @@ export function AddFoodItemToMealModal({
             />
           </View>
         ) : null}
-        <View style={{ height: theme.size['100'] }} />
-      </KeyboardAwareScrollView>
+      </View>
     );
   }
 
@@ -274,7 +263,6 @@ export function AddFoodItemToMealModal({
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      scrollable={false}
       title={t('food.addFoodItemToMeal.title')}
       headerRight={
         <Text
@@ -286,6 +274,60 @@ export function AddFoodItemToMealModal({
         >
           {t('food.addFoodItemToMeal.selectedCount', { count: selectedCount })}
         </Text>
+      }
+      scrollViewKey={tab}
+      fixedContent={
+        <View className="px-4 pt-2">
+          {canAddRecipes ? (
+            <View className="mb-4">
+              <SegmentedControl
+                fullWidth
+                options={[
+                  { label: t('food.addFoodItemToMeal.tabFoods'), value: 'foods' },
+                  { label: t('food.addFoodItemToMeal.tabMeals'), value: 'meals' },
+                ]}
+                value={tab}
+                onValueChange={(next) => setTab(next as PickerTab)}
+              />
+            </View>
+          ) : null}
+          <View className="mb-6">
+            <TextInput
+              label={t('food.addFoodItemToMeal.searchFood')}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={t('food.addFoodItemToMeal.searchPlaceholder')}
+              action={
+                openScanner
+                  ? {
+                      icon: ScanLine,
+                      accessibilityLabel: t('common.a11y.scanBarcode'),
+                      onPress: openScanner,
+                      color: theme.colors.accent.primary,
+                    }
+                  : undefined
+              }
+            />
+          </View>
+          <View className="mb-4 flex-row items-end justify-between px-1">
+            <Text
+              style={{
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.bold,
+                color: theme.colors.text.secondary,
+              }}
+            >
+              {t('food.addFoodItemToMeal.searchResults')}
+            </Text>
+            <Text
+              style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.tertiary }}
+            >
+              {t('food.addFoodItemToMeal.foundItems', {
+                count: canAddRecipes && tab === 'meals' ? visibleRecipes.length : foods.length,
+              })}
+            </Text>
+          </View>
+        </View>
       }
       footer={
         <Button
@@ -299,60 +341,7 @@ export function AddFoodItemToMealModal({
         />
       }
     >
-      <View className="flex-1 px-4 py-2">
-        {canAddRecipes ? (
-          <View className="mb-4">
-            <SegmentedControl
-              fullWidth
-              options={[
-                { label: t('food.addFoodItemToMeal.tabFoods'), value: 'foods' },
-                { label: t('food.addFoodItemToMeal.tabMeals'), value: 'meals' },
-              ]}
-              value={tab}
-              onValueChange={(next) => setTab(next as PickerTab)}
-            />
-          </View>
-        ) : null}
-        <View className="mb-6">
-          <TextInput
-            label={t('food.addFoodItemToMeal.searchFood')}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder={t('food.addFoodItemToMeal.searchPlaceholder')}
-            action={
-              openScanner
-                ? {
-                    icon: ScanLine,
-                    accessibilityLabel: t('common.a11y.scanBarcode'),
-                    onPress: openScanner,
-                    color: theme.colors.accent.primary,
-                  }
-                : undefined
-            }
-          />
-        </View>
-
-        <View className="mb-4 flex-row items-end justify-between px-1">
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.xs,
-              fontWeight: theme.typography.fontWeight.bold,
-              color: theme.colors.text.secondary,
-            }}
-          >
-            {t('food.addFoodItemToMeal.searchResults')}
-          </Text>
-          <Text
-            style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.tertiary }}
-          >
-            {t('food.addFoodItemToMeal.foundItems', {
-              count: canAddRecipes && tab === 'meals' ? visibleRecipes.length : foods.length,
-            })}
-          </Text>
-        </View>
-
-        {resultsContent}
-      </View>
+      <View className="px-4">{resultsContent}</View>
       {scanner}
       <ScannedFoodDetailsModal
         visible={showScannedFoodDetails}

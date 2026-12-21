@@ -143,6 +143,7 @@ const REGISTERED_SETTINGS = [
   'themePlated',
   'themeBackground',
   'foodDiaryGrouping',
+  'foodQuickActions',
   'navCenterAction',
   'voiceAutoSendSeconds',
   'speechEngine',

@@ -1,20 +1,14 @@
 import { X } from 'lucide-react-native';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
+import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { Modal } from '@/components/theme/Modal';
+import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -94,7 +88,13 @@ export function CenteredModal({
         </View>
       </View>
 
-      {scrollable ? <ScrollView style={{ flexShrink: 1 }}>{body}</ScrollView> : body}
+      {scrollable ? (
+        <SurfaceColorProvider color={sheetSurfaceColor(theme)}>
+          <ModalScrollBody style={{ flexShrink: 1 }}>{body}</ModalScrollBody>
+        </SurfaceColorProvider>
+      ) : (
+        body
+      )}
 
       {footer ? (
         <View className="border-t border-border-dark bg-bg-tint/50 px-5 py-3">{footer}</View>

@@ -90,7 +90,10 @@ export function AddFoodSheetModals({
       return (
         <SavedForLaterModal
           visible
-          onClose={sheet.closePanel}
+          onClose={() => {
+            sheet.closePanel();
+            void sheet.refreshSavedMeals();
+          }}
           onTracked={() => {
             sheet.stayClosed();
             onLogged();

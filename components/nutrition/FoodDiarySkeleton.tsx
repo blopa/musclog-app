@@ -11,18 +11,16 @@ import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { FoodDiaryGrouping } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 
-import { FoodQuickActions } from './FoodQuickActions';
+import { FoodQuickActions, type FoodQuickActionsProps } from './FoodQuickActions';
 
 const PLACEHOLDER_SECTIONS = ['first', 'second'];
-
-const noop = () => undefined;
 
 type FoodDiarySkeletonProps = {
   nutritionDisplay: string;
   compact: boolean;
   grouping: FoodDiaryGrouping;
   showReviewCard: boolean;
-  onScanBarcode?: () => void;
+  quickActions: Omit<FoodQuickActionsProps, 'isLoading'>;
 };
 
 export function FoodDiarySkeleton({
@@ -30,7 +28,7 @@ export function FoodDiarySkeleton({
   compact,
   grouping,
   showReviewCard,
-  onScanBarcode,
+  quickActions,
 }: FoodDiarySkeletonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -51,13 +49,7 @@ export function FoodDiarySkeleton({
         </SkeletonControl>
       ) : null}
 
-      <FoodQuickActions
-        isLoading
-        onScanBarcode={onScanBarcode}
-        onSearchFood={noop}
-        onMyMeals={noop}
-        onMoreOptions={noop}
-      />
+      <FoodQuickActions isLoading {...quickActions} />
 
       {PLACEHOLDER_SECTIONS.map((section) => (
         <View key={section}>

@@ -5,7 +5,6 @@ import type { ViewInstance } from 'react-native';
 import {
   Keyboard,
   Platform,
-  ScrollView,
   Text,
   TextInput as RNTextInput,
   TouchableWithoutFeedback, // it's deprecated, but using Pressable instead causes a gap below the modal on mobile
@@ -24,6 +23,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { shouldDismissBottomSheet } from '@/components/bottomSheetSwipe';
 import { computeKeyboardSheetLift } from '@/components/keyboardSheetLift';
+import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
 import { sheetSurfaceColor } from '@/components/sheetSurfaceColor';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SkinPressable } from '@/components/skin/SkinBox';
@@ -55,6 +55,7 @@ type BottomPopUpProps = {
   title: string;
   subtitle?: string;
   children?: ReactNode;
+  nestedModals?: ReactNode;
   footer?: ReactNode;
   maxHeight?: number | 'auto' | `${number}%`;
   headerIcon?: ReactNode;
@@ -67,6 +68,7 @@ export function BottomPopUp({
   title,
   subtitle,
   children,
+  nestedModals,
   footer,
   maxHeight,
   headerIcon,
@@ -109,9 +111,10 @@ export function BottomPopUp({
 
     if (scrollable) {
       return (
-        <ScrollView
-          className="p-6"
+        <ModalScrollBody
           contentContainerStyle={{
+            paddingHorizontal: theme.spacing.padding.xl,
+            paddingTop: theme.spacing.padding.xl,
             paddingBottom: footer ? theme.spacing.padding.lg : contentBottomPadding,
           }}
           scrollEnabled={true}
@@ -119,7 +122,7 @@ export function BottomPopUp({
           keyboardShouldPersistTaps="handled"
         >
           {children}
-        </ScrollView>
+        </ModalScrollBody>
       );
     }
 
@@ -407,6 +410,7 @@ export function BottomPopUp({
             </View>
           </View>
         </SheetGestureRoot>
+        {nestedModals}
       </Modal>
     </SurfaceColorProvider>
   );

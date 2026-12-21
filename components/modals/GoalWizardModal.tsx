@@ -10,7 +10,6 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { InfoCard } from '@/components/cards/InfoCard';
 import { type NutritionGoals } from '@/components/NutritionGoalsBody';
@@ -696,7 +695,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
       visible={visible}
       onClose={onClose}
       title={t('goalsManagement.goalWizard.title')}
-      scrollable={false}
+      scrollable={!isLoadingWeight}
       footer={footer}
     >
       {isLoadingWeight ? (
@@ -704,12 +703,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           <ActivityIndicator size="large" color={theme.colors.accent.primary} />
         </View>
       ) : (
-        <KeyboardAwareScrollView
-          style={{ flex: 1 }}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ padding: 20, paddingBottom: theme.spacing.padding['4xl'] }}
-          bottomOffset={16}
-        >
+        <View style={{ padding: 20 }}>
           <View
             style={{
               height: plated ? 10 : 4,
@@ -776,7 +770,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           </Text>
 
           {renderStepContent()}
-        </KeyboardAwareScrollView>
+        </View>
       )}
     </FullScreenModal>
   );

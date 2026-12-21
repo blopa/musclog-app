@@ -219,6 +219,15 @@
       "summary": "The lighter weight, the sets to keep, the effort and the length of a deload week, from the app's own rules."
     }
   },
+  "toolWorkoutBuilder": {
+    "path": "/tools/workout-builder",
+    "locales": "en",
+    "llms": {
+      "section": "Product",
+      "title": "Workout Builder",
+      "summary": "Build a workout or training plan without an account, then send it to the Musclog app by QR."
+    }
+  },
   "toolWorkoutLogTemplate": {
     "path": "/tools/workout-log-template",
     "llms": {

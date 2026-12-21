@@ -642,6 +642,11 @@
             "description": "Yediğin sıraya göre saatlik bölümler."
           }
         }
+      },
+      "quickActions": {
+        "title": "Beslenme kısayolları",
+        "description": "Beslenme ekranında hangi işlemlerin ve hangi sırayla görüneceğini seçin. Kısayollar kullanılabilir olduklarında görünür.",
+        "slot": "Düğme {{number}}"
       }
     },
     "notificationsSettings": {

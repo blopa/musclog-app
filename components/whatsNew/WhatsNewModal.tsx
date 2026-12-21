@@ -1,7 +1,8 @@
 import { X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, ScrollView, Text, View } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
@@ -29,6 +30,7 @@ import {
   type WhatsNewRoute,
 } from '@/utils/whatsNew/catalog';
 import { isSinglePageTour, type WhatsNewFlow } from '@/utils/whatsNew/flow';
+import { pageAfterSwipe } from '@/utils/whatsNew/pageSwipe';
 
 import { WhatsNewBlockView } from './WhatsNewBlockView';
 import { whatsNewIcons } from './whatsNewIcons';
@@ -139,6 +141,16 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     }
   };
 
+  const swipe = Gesture.Pan()
+    .enabled(total > 1 && !busy && activeAction === null)
+    .maxPointers(1)
+    .activeOffsetX([-18, 18])
+    .failOffsetY([-12, 12])
+    .runOnJS(true)
+    .onEnd(({ translationX, translationY }) => {
+      setPageIndex((index) => pageAfterSwipe(index, total, translationX, translationY));
+    });
+
   const page = flow.pages[singlePage ? 0 : pageIndex - 1];
   const pinned = singlePage
     ? page.blocks.find((block) => block.type === 'action' && block.primary)
@@ -217,6 +229,27 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     </>
   );
 
+  const pageArea = (
+    <GestureDetector gesture={swipe} touchAction="pan-y">
+      <View collapsable={false} className="flex-1" testID="whats-new-swipe">
+        <ScrollView
+          {...scrollProps}
+          className="flex-1"
+          contentContainerStyle={{
+            flexGrow: 1,
+            padding: theme.spacing.padding.lg,
+            gap: theme.spacing.gap.xl,
+            paddingVertical: singlePage ? theme.spacing.padding.sm : theme.spacing.padding.lg,
+            justifyContent: singlePage ? 'center' : undefined,
+          }}
+        >
+          {!singlePage && pageIndex === 0 ? <WhatsNewIntro flow={flow} /> : pageBlocks}
+        </ScrollView>
+        {FadeIndicator}
+      </View>
+    </GestureDetector>
+  );
+
   return (
     <FullScreenModal
       visible={visible}
@@ -238,22 +271,11 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
           onPress={() => void dismiss()}
         />
       </View>
-      <View className="flex-1">
-        <ScrollView
-          {...scrollProps}
-          className="flex-1"
-          contentContainerStyle={{
-            flexGrow: 1,
-            padding: theme.spacing.padding.lg,
-            gap: theme.spacing.gap.xl,
-            paddingVertical: singlePage ? theme.spacing.padding.sm : theme.spacing.padding.lg,
-            justifyContent: singlePage ? 'center' : undefined,
-          }}
-        >
-          {!singlePage && pageIndex === 0 ? <WhatsNewIntro flow={flow} /> : pageBlocks}
-        </ScrollView>
-        {FadeIndicator}
-      </View>
+      {Platform.OS === 'android' ? (
+        <GestureHandlerRootView style={{ flex: 1 }}>{pageArea}</GestureHandlerRootView>
+      ) : (
+        pageArea
+      )}
       <View className="gap-4 border-t border-border-light bg-bg-primary px-4 py-4">
         {closeFailed ? (
           <Text accessibilityRole="alert" className="text-sm text-status-error">

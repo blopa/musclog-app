@@ -5,6 +5,7 @@ import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
 import { getWebBackupContent } from '@/database/preMigrationBackup';
 
+import { downloadTextFile, downloadUrl } from './browserDownload';
 import { timestampSlug } from './timestampSlug';
 
 export { toFileUri } from './fileUri';
@@ -48,24 +49,12 @@ export async function downloadFile(uri: string, fileName?: string): Promise<void
     const resolvedFileName =
       fileName && fileName !== hash ? fileName : `${ts}-${reason}${versionStr}.json`;
 
-    const blob = new Blob([content], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = resolvedFileName;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadTextFile(resolvedFileName, content, 'application/json');
 
     return;
   }
 
-  const a = document.createElement('a');
-  a.href = uri;
-  if (fileName) {
-    a.download = fileName;
-  }
-
-  a.click();
+  downloadUrl(uri, fileName);
 }
 
 export async function shareTextFile(
@@ -73,10 +62,7 @@ export async function shareTextFile(
   content: string,
   mimeType: string
 ): Promise<void> {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  await downloadFile(url, fileName);
-  URL.revokeObjectURL(url);
+  downloadTextFile(fileName, content, mimeType);
 }
 
 export async function exportDatabase(
@@ -84,11 +70,7 @@ export async function exportDatabase(
   options: ExportDatabaseOptions = {}
 ): Promise<void> {
   const dbDump = await dumpDatabase(encryptionPhrase, options);
-  const fileName = getExportFileName();
-  const blob = new Blob([dbDump], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  await downloadFile(url, fileName);
-  URL.revokeObjectURL(url);
+  downloadTextFile(getExportFileName(), dbDump, 'application/json');
 }
 
 export async function importDatabase(decryptionPhrase?: string): Promise<boolean> {
@@ -127,7 +109,11 @@ export async function importDatabase(decryptionPhrase?: string): Promise<boolean
   });
 }
 
-export async function resizeImage(photoUri: string, width: number = 256): Promise<string> {
+async function resizeImageToDataUrl(
+  photoUri: string,
+  width: number,
+  mimeType?: 'image/jpeg'
+): Promise<{ dataUrl: string; width: number; height: number }> {
   try {
     const image = new Image();
     image.src = photoUri;
@@ -151,26 +137,37 @@ export async function resizeImage(photoUri: string, width: number = 256): Promis
 
     ctx.drawImage(image, 0, 0, width, newHeight);
 
-    return canvas.toDataURL();
+    const dataUrl = mimeType ? canvas.toDataURL(mimeType, 0.8) : canvas.toDataURL();
+    return { dataUrl, width, height: newHeight };
   } catch (error) {
     console.error('Failed to resize image:', error);
     throw new Error('Failed to resize image');
   }
 }
 
+export async function resizeImage(
+  photoUri: string,
+  width: number = 256,
+  mimeType?: 'image/jpeg'
+): Promise<string> {
+  const { dataUrl } = await resizeImageToDataUrl(photoUri, width, mimeType);
+  return dataUrl;
+}
+
 export async function createThumbnail(
   uri: string,
   width: number = 300
 ): Promise<{ uri: string; base64?: string; width: number; height: number }> {
-  const dataUrl = await resizeImage(uri, width);
-  const base64 = dataUrl.split(',')[1];
-  const image = new Image();
-  image.src = dataUrl;
-  await new Promise<void>((resolve, reject) => {
-    image.onload = () => resolve();
-    image.onerror = (error) => reject(error);
-  });
-  return { uri, base64, width: image.width, height: image.height };
+  const {
+    dataUrl,
+    width: resizedWidth,
+    height,
+  } = await resizeImageToDataUrl(uri, width, 'image/jpeg');
+  if (!dataUrl.startsWith('data:image/jpeg;base64,')) {
+    throw new Error('Unable to encode thumbnail as JPEG');
+  }
+
+  return { uri, base64: dataUrl.split(',')[1], width: resizedWidth, height };
 }
 
 export async function detectBarcodes(imageUri: string) {
@@ -298,14 +295,19 @@ export function shouldSeedRecipeScreenshotData() {
   return new URLSearchParams(window.location.search).get('recipeScreenshotData') === 'true';
 }
 
-async function ensureFoodImagesDir(): Promise<void> {}
+const toJpegDataUri = (base64: string): string =>
+  base64.startsWith('data:') ? base64 : `data:image/jpeg;base64,${base64}`;
 
 export async function saveBase64ImageToFile(base64: string): Promise<string> {
-  return Promise.resolve('');
+  return toJpegDataUri(base64);
 }
 
-export async function saveBase64MealImage(_base64: string): Promise<string> {
-  throw new Error('Saving shared meal photos is not available on web');
+export async function saveBase64ExerciseImage(base64: string): Promise<string> {
+  return toJpegDataUri(base64);
+}
+
+export async function saveBase64MealImage(base64: string): Promise<string> {
+  return toJpegDataUri(base64);
 }
 
 export async function copyImageToDocumentDirectory(sourceUri: string): Promise<string> {

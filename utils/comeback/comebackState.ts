@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { TRACKING_FOCUSES, type TrackingFocus } from '@/constants/trackingFocus';
-import { type ComebackSupport, parseComebackSupport } from '@/utils/comeback/comebackSupport';
 import { isRecord } from '@/utils/isRecord';
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
 import { COMEBACK_WEEK_BOUNDS, progressionRules } from '@/utils/rules/progression';
@@ -73,9 +72,53 @@ export type AdaptiveComeback = {
   outcomes: ComebackWeekOutcome[];
 };
 
+export type ComebackPause = { from: number; until: number | null };
+export type ComebackSupport = {
+  pauses: ComebackPause[];
+  maintenanceAt?: number;
+  maintenanceDismissed?: boolean;
+};
+
+function parseComebackSupport(value: unknown): ComebackSupport {
+  if (!isRecord(value) || !Array.isArray(value['pauses'])) {
+    return { pauses: [] };
+  }
+
+  const pauses: ComebackPause[] = [];
+  for (const entry of value['pauses']) {
+    if (!isRecord(entry)) {
+      break;
+    }
+
+    const { from, until } = entry;
+    if (
+      typeof from !== 'number' ||
+      !Number.isFinite(from) ||
+      (until !== null && (typeof until !== 'number' || !Number.isFinite(until) || until < from))
+    ) {
+      break;
+    }
+
+    const previous = pauses.at(-1);
+    if (previous && (previous.until === null || previous.until > from)) {
+      break;
+    }
+
+    pauses.push({ from, until });
+  }
+
+  return {
+    pauses,
+    ...(typeof value['maintenanceAt'] === 'number' && Number.isFinite(value['maintenanceAt'])
+      ? { maintenanceAt: value['maintenanceAt'] }
+      : {}),
+    ...(value['maintenanceDismissed'] === true ? { maintenanceDismissed: true } : {}),
+  };
+}
+
 export type ComebackState = {
   adaptive: AdaptiveComeback;
-  support?: ComebackSupport;
+  support: ComebackSupport;
   status: ComebackStatus;
   track: ComebackTrack;
   startedAt: number | null;
@@ -89,20 +132,25 @@ export type ComebackState = {
   shortPlanId: string | null;
 };
 
-export const DEFAULT_COMEBACK_STATE: ComebackState = {
-  adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
-  status: 'none',
-  track: 'both',
-  startedAt: null,
-  baseBefore: null,
-  endedAt: null,
-  answers: {},
-  minimumDays: [],
-  offerDismissal: null,
-  appliedTargets: null,
-  shortPlanId: null,
-  deficitDecision: null,
-};
+export function defaultComebackState(): ComebackState {
+  return {
+    adaptive: { durationWeeks: progressionRules.comeback.rampWeeks, outcomes: [] },
+    support: { pauses: [] },
+    status: 'none',
+    track: 'both',
+    startedAt: null,
+    baseBefore: null,
+    endedAt: null,
+    answers: {},
+    minimumDays: [],
+    offerDismissal: null,
+    appliedTargets: null,
+    shortPlanId: null,
+    deficitDecision: null,
+  };
+}
+
+export const DEFAULT_COMEBACK_STATE: ComebackState = defaultComebackState();
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -251,30 +299,23 @@ function parseAdaptive(value: unknown): AdaptiveComeback {
 
 export function parseComebackState(raw: string | null | undefined): ComebackState {
   if (!raw) {
-    return {
-      ...DEFAULT_COMEBACK_STATE,
-      adaptive: { ...DEFAULT_COMEBACK_STATE.adaptive, outcomes: [] },
-      answers: {},
-      minimumDays: [],
-    };
+    return defaultComebackState();
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return parseComebackState(null);
+    return defaultComebackState();
   }
 
   if (!isRecord(parsed)) {
-    return parseComebackState(null);
+    return defaultComebackState();
   }
-
-  const support = parseComebackSupport(parsed['support']);
 
   return {
     adaptive: parseAdaptive(parsed['adaptive']),
-    ...(support ? { support } : {}),
+    support: parseComebackSupport(parsed['support']),
     status: pick(COMEBACK_STATUSES, parsed['status']) ?? 'none',
     track: pick(TRACKING_FOCUSES, parsed['track']) ?? DEFAULT_COMEBACK_STATE.track,
     startedAt: finiteOrNull(parsed['startedAt']),

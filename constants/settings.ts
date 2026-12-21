@@ -246,6 +246,8 @@ export const FOOD_DIARY_COMPACT_SETTING_TYPE = 'food_diary_compact';
 
 export const FOOD_DIARY_GROUPING_SETTING_TYPE = 'food_diary_grouping';
 
+export const FOOD_QUICK_ACTIONS_SETTING_TYPE = 'food_quick_actions';
+
 export const AI_MEAL_CAMERA_FLOW_SETTING_TYPE = 'ai_meal_camera_flow';
 
 export const HOME_ACTIONS_SETTING_TYPE = 'home_actions';
@@ -398,6 +400,59 @@ export type FoodDiaryGrouping = (typeof FOOD_DIARY_GROUPING_OPTIONS)[number];
 
 export function parseFoodDiaryGrouping(raw: string | null | undefined): FoodDiaryGrouping {
   return FOOD_DIARY_GROUPING_OPTIONS.find((option) => option === raw) ?? 'categories';
+}
+
+export const FOOD_QUICK_ACTIONS = [
+  'search',
+  'scan',
+  'ai',
+  'external',
+  'custom',
+  'customMeal',
+  'quick',
+  'batch',
+  'planner',
+  'saved',
+  'myMeals',
+] as const;
+export type FoodQuickAction = (typeof FOOD_QUICK_ACTIONS)[number];
+export const DEFAULT_FOOD_QUICK_ACTIONS: readonly FoodQuickAction[] = ['scan', 'search', 'myMeals'];
+
+export function parseFoodQuickActions(raw: string | null | undefined): readonly FoodQuickAction[] {
+  if (!raw) {
+    return DEFAULT_FOOD_QUICK_ACTIONS;
+  }
+
+  const choices = raw.split(',');
+  if (
+    choices.length !== 3 ||
+    choices.some((choice) => !FOOD_QUICK_ACTIONS.includes(choice as FoodQuickAction)) ||
+    new Set(choices).size !== 3
+  ) {
+    return DEFAULT_FOOD_QUICK_ACTIONS;
+  }
+
+  return choices as FoodQuickAction[];
+}
+
+export function serializeFoodQuickActions(actions: readonly FoodQuickAction[]): string {
+  return actions.join(',');
+}
+
+export function selectFoodQuickAction(
+  actions: readonly FoodQuickAction[],
+  index: number,
+  choice: FoodQuickAction
+): readonly FoodQuickAction[] {
+  const next = [...actions];
+  const existingIndex = next.indexOf(choice);
+  if (existingIndex >= 0) {
+    next[existingIndex] = next[index];
+  }
+
+  next[index] = choice;
+
+  return next;
 }
 
 export const VOICE_COMMAND_TOOLS_SETTING_TYPE = 'voice_command_tools';

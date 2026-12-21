@@ -71,6 +71,43 @@ it('treats i18next plural variants as satisfying and using their base key', () =
   );
 });
 
+it('expands prefixes in insertion order, including dynamically discovered prefixes', () => {
+  const scanner = new TranslationScanner();
+  scanner.existingKeys = new Set([
+    'root.child.deep',
+    'root_child',
+    'root.child',
+    'root.child_extra',
+    'dynamicSuffix',
+    'dynamic',
+    'unrelated',
+  ]);
+  scanner.usedKeys = new Set(['root', 'dynamic', 'missing']);
+  scanner.dynamicPrefixes = new Set(['dynamic', 'root.child']);
+  scanner.findMissingTranslations();
+  expect([...scanner.usedKeys]).toEqual([
+    'root',
+    'dynamic',
+    'missing',
+    'root.child.deep',
+    'root_child',
+    'root.child',
+    'root.child_extra',
+    'dynamicSuffix',
+  ]);
+  expect([...scanner.missingKeys]).toEqual(['missing']);
+});
+
+it('treats an empty dynamic prefix as matching every existing key', () => {
+  const scanner = new TranslationScanner();
+  scanner.existingKeys = new Set(['first', 'second.child']);
+  scanner.usedKeys = new Set(['']);
+  scanner.dynamicPrefixes = new Set(['']);
+  scanner.findMissingTranslations();
+  expect([...scanner.usedKeys]).toEqual(['', 'first', 'second.child']);
+  expect(scanner.missingKeys.size).toBe(0);
+});
+
 it('finds nested JSON keys, protects them from cleanup, and reports missing ones', () => {
   const filePath = join(fixtureDir, '2.13.1.json');
   writeFileSync(

@@ -371,7 +371,10 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
           raw.payload = await encryptCycleText(raw.payload);
         } else if (tableName === 'menstrual_cycles' && typeof raw.config === 'string') {
           raw.config = await encryptCycleText(raw.config);
-        } else if (tableName === 'scale_readings' && typeof raw.payload === 'string') {
+        } else if (
+          (tableName === 'scale_readings' || tableName === 'meal_prep_records') &&
+          typeof raw.payload === 'string'
+        ) {
           raw.payload = await encryptDatabaseValue(raw.payload);
         }
       }

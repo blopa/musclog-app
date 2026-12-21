@@ -92,7 +92,6 @@ export function NutritionGoalsModal({
       visible={visible}
       onClose={isSaving ? () => {} : onClose}
       title={isEditing ? t('nutritionGoals.editTitle') : t('nutritionGoals.title')}
-      scrollable={false}
       closable={!isSaving}
       footer={
         <Button

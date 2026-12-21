@@ -2,7 +2,6 @@ import { ChevronDown, Circle } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
@@ -480,7 +479,7 @@ export function GenericEditModal({
     <FullScreenModal
       visible={visible}
       onClose={guard.requestClose}
-      scrollable={false}
+      scrollable={!isLoading}
       title={title}
       footer={
         <FormFooter
@@ -496,29 +495,19 @@ export function GenericEditModal({
           <Text className="text-base text-text-secondary">{t('common.loading')}</Text>
         </View>
       ) : (
-        <KeyboardAwareScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingHorizontal: theme.spacing.padding.base,
-            paddingTop: theme.spacing.padding['6'],
-            paddingBottom: theme.spacing.padding['4xl'],
-          }}
-          bottomOffset={16}
-        >
-          <View className="gap-6">
-            {hint ? (
-              <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
-                {hint}
-              </Text>
-            ) : null}
-            {fields.map((field) => (
-              <Fragment key={field.key}>
-                {renderField(field)}
-                <FieldError message={fieldErrors[field.key]} />
-              </Fragment>
-            ))}
-          </View>
-        </KeyboardAwareScrollView>
+        <View className="gap-6 px-4 pt-6">
+          {hint ? (
+            <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
+              {hint}
+            </Text>
+          ) : null}
+          {fields.map((field) => (
+            <Fragment key={field.key}>
+              {renderField(field)}
+              <FieldError message={fieldErrors[field.key]} />
+            </Fragment>
+          ))}
+        </View>
       )}
       <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>

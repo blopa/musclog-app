@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowRight,
   Copy,
@@ -34,14 +34,17 @@ import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { CopyDayFromHistoryModal } from '@/components/modals/CopyDayFromHistoryModal';
 import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 import { CreateMealModal } from '@/components/modals/CreateMealModal';
+import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal';
 import { MealInsightsModal } from '@/components/modals/MealInsightsModal';
+import { MealPrepModal, type PrepEntry } from '@/components/modals/MealPrepModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { PlannedMealsModal } from '@/components/modals/PlannedMealsModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import {
@@ -65,7 +68,10 @@ import {
   resolveDiarySelection,
 } from '@/components/nutrition/foodDiarySelection';
 import { FoodDiarySkeleton } from '@/components/nutrition/FoodDiarySkeleton';
-import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import {
+  FoodQuickActions,
+  type FoodQuickActionsProps,
+} from '@/components/nutrition/FoodQuickActions';
 import { foodReviewCardSlot } from '@/components/nutrition/foodReviewCardSlot';
 import {
   mealFoodsFromEntries,
@@ -73,6 +79,9 @@ import {
   mealGroupShareTarget,
   sumMacros,
 } from '@/components/nutrition/foodTypes';
+import { useMealPrepState } from '@/components/nutrition/mealPrep/mealPrepUi';
+import { plannedMealsOn } from '@/components/nutrition/mealPrep/plannedMeals';
+import { PlannedMealsCard } from '@/components/nutrition/mealPrep/PlannedMealsCard';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
@@ -82,6 +91,7 @@ import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
+import { parseFoodQuickActions } from '@/constants/settings';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -130,11 +140,13 @@ import {
   localDayStartMs,
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import { portionIncreaseSubject } from '@/utils/portionIncrease';
 
@@ -169,6 +181,7 @@ export default function FoodScreen() {
     enableFastedDay,
     foodDiaryCompact,
     foodDiaryGrouping,
+    foodQuickActions,
   } = useSettings();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { openCoach } = useCoach();
@@ -241,13 +254,29 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
+  const mealPrepState = useMealPrepState();
+  const [prepDialog, setPrepDialog] = useState<{
+    tab: 'plan' | 'batches';
+    entry?: PrepEntry;
+    mealType?: MealType;
+  }>();
+  const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
+  const { refreshSavedMeals } = addFoodSheet;
+  const selectedQuickActions = parseFoodQuickActions(foodQuickActions);
+  useFocusEffect(
+    useCallback(() => {
+      inBackground(refreshSavedMeals(), 'FoodScreen.refreshSavedMeals');
+    }, [refreshSavedMeals])
+  );
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
     addFoodSheet.openExternalLog
   );
   const { incoming: incomingShareLink, clearIncoming: clearIncomingShareLink } =
     useIncomingOpenLink('share', screenModals.shareLink.open);
+  const { incoming: incomingMealPlan, clearIncoming: clearIncomingMealPlan } =
+    useIncomingOpenLink('meal-plan');
   const { shareLink } = useShareLink();
 
   const {
@@ -288,6 +317,13 @@ export default function FoodScreen() {
     },
     [dateParam, today]
   );
+  const selectedDayIso = formatLocalCalendarDayIso(selectedDate);
+  const planningEnabled = mealPrepState.state.planningEnabled !== false;
+  const plannedMeals = useMemo(
+    () => plannedMealsOn(mealPrepState.state.reservations, selectedDayIso),
+    [mealPrepState.state.reservations, selectedDayIso]
+  );
+  const plannedMealsVisible = plannedMealsOpen && plannedMeals.length > 0;
 
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,
@@ -954,7 +990,7 @@ export default function FoodScreen() {
     try {
       const grouped = new Map<string, typeof entries>();
       for (const entry of entries) {
-        if (!entry.log.foodId) {
+        if (!entry.log.foodId || isMealPrepGroupId(entry.log.groupId)) {
           continue;
         }
 
@@ -1197,6 +1233,7 @@ export default function FoodScreen() {
     },
   ];
 
+  const isBatchMealGroup = isMealPrepGroupId(selectedMealGroup?.groupId);
   const mealGroupMenuItems = [
     ...(isAiConfigured
       ? [
@@ -1212,11 +1249,21 @@ export default function FoodScreen() {
     {
       icon: Scale,
       iconColor: theme.colors.accent.primary,
-      title: t('food.actions.scaleMealPortion'),
-      description: t('food.actions.scaleMealPortionDesc'),
-      onPress: () => requestGroupAction('scale'),
+      title: t(isBatchMealGroup ? 'food.mealGroup.batchAdjust' : 'food.actions.scaleMealPortion'),
+      description: t(
+        isBatchMealGroup ? 'food.mealGroup.batchAdjustHelp' : 'food.actions.scaleMealPortionDesc'
+      ),
+      onPress: () => {
+        if (isBatchMealGroup && selectedMealGroup) {
+          closeMealGroupMenu(true);
+          handleMealGroupCardPress(selectedMealGroup);
+          return;
+        }
+
+        requestGroupAction('scale');
+      },
     },
-    ...(selectedMealGroup && selectedMealGroup.entries.length > 1
+    ...(!isBatchMealGroup && selectedMealGroup && selectedMealGroup.entries.length > 1
       ? [
           {
             icon: Ungroup,
@@ -1241,31 +1288,39 @@ export default function FoodScreen() {
       description: t('food.actions.moveToAnotherDayDesc'),
       onPress: () => requestGroupAction('move'),
     },
-    {
-      icon: Scissors,
-      iconColor: theme.colors.status.warning,
-      title: t('food.actions.splitMeal'),
-      description: t('food.actions.splitMealDesc'),
-      onPress: () => requestGroupAction('split'),
-    },
+    ...(!isBatchMealGroup
+      ? [
+          {
+            icon: Scissors,
+            iconColor: theme.colors.status.warning,
+            title: t('food.actions.splitMeal'),
+            description: t('food.actions.splitMealDesc'),
+            onPress: () => requestGroupAction('split'),
+          },
+        ]
+      : []),
     sendToPhoneMenuItem('food.actions.sendMealToPhoneDesc', handleSendMealGroupToPhone),
     shareLinkMenuItem('food.actions.shareMealLinkDesc', handleShareMealGroupLink),
-    {
-      icon: Save,
-      iconColor: theme.colors.accent.primary,
-      title: t('food.mealGroup.saveForLater'),
-      description: t('food.mealGroup.saveForLaterDesc'),
-      onPress: () => {
-        closeMealGroupMenu();
-        if (selectedMealGroup) {
-          screenModals.savedForLater.request(
-            selectedMealGroup.entries.map((e) => e.log),
-            selectedMealGroup.entries[0]?.log.type || 'other'
-          );
-          clearSelectedMealGroup();
-        }
-      },
-    },
+    ...(!isBatchMealGroup
+      ? [
+          {
+            icon: Save,
+            iconColor: theme.colors.accent.primary,
+            title: t('food.mealGroup.saveForLater'),
+            description: t('food.mealGroup.saveForLaterDesc'),
+            onPress: () => {
+              closeMealGroupMenu();
+              if (selectedMealGroup) {
+                screenModals.savedForLater.request(
+                  selectedMealGroup.entries.map((e) => e.log),
+                  selectedMealGroup.entries[0]?.log.type || 'other'
+                );
+                clearSelectedMealGroup();
+              }
+            },
+          },
+        ]
+      : []),
     {
       icon: Trash2,
       iconColor: theme.colors.status.error,
@@ -1319,6 +1374,57 @@ export default function FoodScreen() {
       }
     : undefined;
 
+  const openCustomFoodForMeal = (mealType: MealType) => {
+    selectMealType(mealType);
+    screenModals.createCustomFood.open();
+  };
+  const openTrackMeal = (mealType: MealType) => {
+    selectMealType(mealType);
+    screenModals.foodSearch.open('meals');
+  };
+  const openPlanner = planningEnabled ? () => setPrepDialog({ tab: 'plan' }) : undefined;
+  const openBatch = mealPrepState.state.batches.some(
+    (batch) => !batch.closed && batch.unassigned > 0
+  )
+    ? (mealType: MealType) => setPrepDialog({ tab: 'batches', mealType })
+    : undefined;
+  const openMyMeals = () => {
+    clearMealType();
+    screenModals.myMeals.open();
+  };
+
+  // The direct shortcuts share the sheet's methods, but there is no sheet to reopen on close.
+  const directFoodAction = (open?: (mealType: MealType) => void) =>
+    open
+      ? () => {
+          open(defaultMealType());
+          addFoodSheet.stayClosed();
+        }
+      : undefined;
+
+  const quickActions: FoodQuickActionsProps = {
+    selectedActions: selectedQuickActions,
+    handlers: {
+      scan: handleQuickScan,
+      search: () => {
+        clearMealType();
+        screenModals.foodSearch.open('all');
+      },
+      myMeals: openMyMeals,
+      ai: directFoodAction(isAiConfigured ? handleAddFoodAiCamera : undefined),
+      external: directFoodAction(addFoodSheet.rows.onTrackWithExternalAiPress),
+      custom: directFoodAction(openCustomFoodForMeal),
+      customMeal: directFoodAction(openTrackMeal),
+      quick: directFoodAction(addFoodSheet.rows.onQuickTrackMealPress),
+      batch: directFoodAction(openBatch),
+      planner: openPlanner,
+      saved: directFoodAction(
+        addFoodSheet.rows.hasSavedMeals ? addFoodSheet.rows.onTrackFromSavedPress : undefined
+      ),
+    },
+    onMoreOptions: () => openAddFoodModal(),
+  };
+
   let mergeDuplicatesMealName = '';
   if (selectedMealGroup) {
     mergeDuplicatesMealName = selectedMealGroup.mealName;
@@ -1361,7 +1467,7 @@ export default function FoodScreen() {
                     compact={foodDiaryCompact}
                     grouping={foodDiaryGrouping}
                     showReviewCard={!!reviewStatus?.ready}
-                    onScanBarcode={handleQuickScan}
+                    quickActions={quickActions}
                   />
                 }
               >
@@ -1419,6 +1525,14 @@ export default function FoodScreen() {
                         </>
                       )}
 
+                      {!diarySelection.isSelecting && planningEnabled && plannedMeals.length > 0 ? (
+                        <PlannedMealsCard
+                          date={selectedDayIso}
+                          count={plannedMeals.length}
+                          onPress={() => setPlannedMealsOpen(true)}
+                        />
+                      ) : null}
+
                       {reviewCardSlot === 'belowSummary' ? <WeeklyReviewCard compact /> : null}
 
                       {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
@@ -1432,20 +1546,7 @@ export default function FoodScreen() {
                         />
                       ) : null}
 
-                      <FoodQuickActions
-                        onScanBarcode={handleQuickScan}
-                        onSearchFood={() => {
-                          clearMealType();
-                          screenModals.foodSearch.open('all');
-                        }}
-                        onMyMeals={() => {
-                          clearMealType();
-                          screenModals.myMeals.open();
-                        }}
-                        onMoreOptions={() => {
-                          openAddFoodModal();
-                        }}
-                      />
+                      <FoodQuickActions {...quickActions} />
 
                       <MealSectionsList
                         byMealType={dailyNutrients?.byMealType}
@@ -1514,14 +1615,18 @@ export default function FoodScreen() {
             selectMealType(mealType);
             screenModals.foodSearch.open('all');
           })}
-          onCreateCustomFoodPress={addFoodSheet.withReturn((mealType) => {
-            selectMealType(mealType);
-            screenModals.createCustomFood.open();
-          })}
-          onTrackCustomMealPress={addFoodSheet.withReturn((mealType) => {
-            selectMealType(mealType);
-            screenModals.foodSearch.open('meals');
-          })}
+          onCreateCustomFoodPress={addFoodSheet.withReturn(openCustomFoodForMeal)}
+          onOpenPlannerPress={openPlanner}
+          onTrackFromPrepPress={openBatch}
+          onTrackCustomMealPress={addFoodSheet.withReturn(openTrackMeal)}
+          onMyMealsPress={
+            selectedQuickActions.includes('myMeals')
+              ? undefined
+              : (mealType) => {
+                  selectMealType(mealType);
+                  screenModals.myMeals.open();
+                }
+          }
         />
 
         <AddFoodSheetModals
@@ -1530,6 +1635,13 @@ export default function FoodScreen() {
           onExternalLogClosed={clearIncomingFoodLog}
           {...foodLogCallbacks}
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+        />
+
+        <ExternalMealPlanModal
+          visible={incomingMealPlan !== null}
+          incoming={incomingMealPlan}
+          onClose={clearIncomingMealPlan}
+          onCreated={setSelectedDate}
         />
 
         <ShareLinkImportModal
@@ -1558,7 +1670,36 @@ export default function FoodScreen() {
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
 
+        <PlannedMealsModal
+          visible={plannedMealsVisible}
+          onClose={() => setPlannedMealsOpen(false)}
+          date={selectedDayIso}
+          meals={plannedMeals}
+          onLog={(reservationId) => {
+            setPlannedMealsOpen(false);
+            setPrepDialog({
+              tab: 'plan',
+              entry: { kind: 'portion', reservationId, mode: 'log' },
+            });
+          }}
+          onOpenPlanner={() => {
+            setPlannedMealsOpen(false);
+            setPrepDialog({ tab: 'plan' });
+          }}
+        />
+
+        {prepDialog ? (
+          <MealPrepModal
+            onClose={() => setPrepDialog(undefined)}
+            initialTab={prepDialog.tab}
+            initialEntry={prepDialog.entry}
+            initialDate={selectedDate}
+            initialMealType={prepDialog.mealType}
+            onDiaryChanged={foodLogCallbacks.onLogged}
+          />
+        ) : null}
         <MyMealsModal
+          onPrepDiaryChanged={foodLogCallbacks.onLogged}
           visible={screenModals.myMeals.visible}
           onClose={screenModals.myMeals.close}
           initialMealType={selectedMealType}

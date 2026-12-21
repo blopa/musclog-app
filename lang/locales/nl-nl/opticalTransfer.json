@@ -38,6 +38,26 @@
         "encrypting": "Versleutelen…"
       }
     },
+    "workoutShare": {
+      "option": "Delen via QR",
+      "optionDescription": "Stuur de workout, sets en oefeningen offline naar een ander apparaat.",
+      "sendTitle": "Workout delen via QR",
+      "sendInstructions": "Open op het andere apparaat Optische overdracht en scan deze QR-codes.",
+      "readyTitle": "Workout klaar om te delen",
+      "saveWorkout": "Workout opslaan",
+      "savePlan": "Workoutplan opslaan",
+      "savedWorkout": "Workout opgeslagen",
+      "savedPlan": "Workoutplan opgeslagen",
+      "saving": "Workoutgegevens opslaan…",
+      "workouts_one": "{{count}} workout",
+      "workouts_other": "{{count}} workouts",
+      "exercises_one": "{{count}} oefening",
+      "exercises_other": "{{count}} oefeningen",
+      "workouts_few": "{{count}} workouts",
+      "workouts_many": "{{count}} workouts",
+      "exercises_few": "{{count}} oefeningen",
+      "exercises_many": "{{count}} oefeningen"
+    },
     "share": {
       "sendMealTitle": "Maaltijd versturen",
       "sendMealReadyTitle": "Maaltijd klaar om te versturen",

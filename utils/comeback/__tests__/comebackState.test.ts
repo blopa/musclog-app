@@ -27,9 +27,16 @@ describe('parseComebackState', () => {
     const first = parseComebackState(null);
     first.minimumDays.push('2026-10-01');
     first.answers.energy = 'low';
+    first.support.pauses.push({ from: 1, until: null });
 
     expect(parseComebackState(null).minimumDays).toEqual([]);
     expect(parseComebackState(null).answers).toEqual({});
+    expect(parseComebackState(null).support.pauses).toEqual([]);
+    expect(DEFAULT_COMEBACK_STATE.support.pauses).toEqual([]);
+  });
+
+  it('ignores non-record support values such as arrays', () => {
+    expect(parseComebackState(JSON.stringify({ support: [] })).support).toEqual({ pauses: [] });
   });
 
   it('round-trips a full state', () => {
@@ -69,6 +76,7 @@ describe('parseComebackState', () => {
       offerDismissal: { at: 1_690_000_000_000, lastActivityAt: 1_680_000_000_000 },
       appliedTargets: { totalCalories: 2400, at: 1_700_000_000_000 },
       shortPlanId: 'plan-1',
+      support: { pauses: [] },
       deficitDecision: 'accepted',
     };
 

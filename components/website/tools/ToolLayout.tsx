@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { localeForLanguage, localePrefixesFor } from '@/components/website/localeRoutes';
 import { StoreButtons } from '@/components/website/StoreButtons';
 import { useWebsiteHref } from '@/components/website/useWebsiteHref';
 import {
@@ -30,6 +31,8 @@ interface ToolLayoutProps {
   title: string;
   intro: string;
   children: ReactNode;
+  wide?: boolean;
+  action?: ReactNode;
   sections?: ToolSection[];
   sources?: ToolSource[];
   related?: ToolKey[];
@@ -41,6 +44,8 @@ export function ToolLayout({
   title,
   intro,
   children,
+  wide = false,
+  action,
   sections = [],
   sources = [],
   related = [],
@@ -48,8 +53,17 @@ export function ToolLayout({
 }: ToolLayoutProps) {
   const { i18n, t } = useTranslation(undefined, { keyPrefix: 'websiteTools.layout' });
   const language = i18n.resolvedLanguage ?? i18n.language;
+  const { prefix } = localeForLanguage(language);
   const href = useWebsiteHref();
   const seo = fixedPageSeo(routeKey, language);
+  const relatedTools = related.flatMap((key) => {
+    const tool = TOOLS.find((entry) => entry.key === key);
+    if (!tool || !localePrefixesFor(toolPath(key)).includes(prefix)) {
+      return [];
+    }
+
+    return [tool];
+  });
 
   return (
     <main className="pb-20 pt-28">
@@ -58,7 +72,7 @@ export function ToolLayout({
         description={seo.description}
         path={websiteRoutes[routeKey].path}
       />
-      <div className="container mx-auto max-w-5xl px-4">
+      <div className={`container mx-auto px-4 ${wide ? 'max-w-7xl' : 'max-w-5xl'}`}>
         <a
           href={href('/tools')}
           className="text-sm font-semibold transition-colors hover:text-accent-primary"
@@ -66,12 +80,17 @@ export function ToolLayout({
         >
           {t('allTools')}
         </a>
-        <h1 className="mb-3 mt-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
-          {title}
-        </h1>
-        <p className="mb-8 max-w-2xl text-base leading-relaxed" style={{ color: BODY_TEXT }}>
-          {intro}
-        </p>
+        <div className="mb-8 mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1 className="mb-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
+              {title}
+            </h1>
+            <p className="text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+              {intro}
+            </p>
+          </div>
+          {action}
+        </div>
 
         {children}
 
@@ -141,27 +160,24 @@ export function ToolLayout({
           </section>
         ) : null}
 
-        {related.length > 0 ? (
+        {relatedTools.length > 0 ? (
           <section
             className="site-section mt-8 max-w-3xl border-t pt-8"
             style={{ borderColor: ink(0.08) }}
           >
             <h2 className="mb-3 text-lg font-bold text-text-primary">{t('related')}</h2>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-              {related.map((key) => {
-                const tool = TOOLS.find((entry) => entry.key === key)!;
-                return (
-                  <li key={key}>
-                    <a
-                      href={href(toolPath(key))}
-                      className="underline underline-offset-2"
-                      style={{ color: BRAND_GREEN_BRIGHT }}
-                    >
-                      {stripSiteName(fixedPageSeo(tool.routeKey, language).title)}
-                    </a>
-                  </li>
-                );
-              })}
+              {relatedTools.map((tool) => (
+                <li key={tool.key}>
+                  <a
+                    href={href(toolPath(tool.key))}
+                    className="underline underline-offset-2"
+                    style={{ color: BRAND_GREEN_BRIGHT }}
+                  >
+                    {stripSiteName(fixedPageSeo(tool.routeKey, language).title)}
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
         ) : null}

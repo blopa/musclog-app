@@ -114,6 +114,8 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 
 ## Verification
 
+- Workout insights include the full last calendar day, including 23- and 25-hour daylight-saving transition days.
+
 - After logging a start, `cycle_periods` has one live row for that day and the calendar marks it.
 - After "Pause tracking", the Cycle item leaves the account menu and the screen shows the paused state; after reload the state is the same.
 - After "Delete everything", the four cycle tables hold no rows for the cycle (destroyed, not `deleted_at`).

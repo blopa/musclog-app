@@ -1,10 +1,12 @@
+import { differenceInCalendarDays } from 'date-fns';
+
+import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import {
   type BreakLength,
   type ComebackAnswers,
   type ComebackState,
   type ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
-import { isComebackPaused, maintenanceWeek } from '@/utils/comeback/comebackSupport';
 import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_RAMP_WEEKS = progressionRules.comeback.rampWeeks;
@@ -13,10 +15,6 @@ export function recommendedComebackWeeks(answers: ComebackAnswers): number {
   return answers.breakLength
     ? progressionRules.comeback.rampWeeksByBreakLength[answers.breakLength]
     : COMEBACK_RAMP_WEEKS;
-}
-
-export function comebackDuration(state: ComebackState): number {
-  return state.adaptive.durationWeeks;
 }
 
 export function isLongBreak(answers: ComebackAnswers): boolean {
@@ -82,7 +80,7 @@ export function comebackWeek(state: ComebackState): number | null {
     return null;
   }
 
-  return Math.min(comebackDuration(state) + 1, completedComebackWeeks(state) + 1);
+  return Math.min(state.adaptive.durationWeeks + 1, completedComebackWeeks(state) + 1);
 }
 
 export function comebackPhase(state: ComebackState, today: number): ComebackPhase {
@@ -98,7 +96,7 @@ export function comebackPhase(state: ComebackState, today: number): ComebackPhas
     return 'paused';
   }
 
-  return completedComebackWeeks(state) >= comebackDuration(state) ? 'graduated' : 'ramp';
+  return completedComebackWeeks(state) >= state.adaptive.durationWeeks ? 'graduated' : 'ramp';
 }
 
 export function isComebackRamp(state: ComebackState, today: number): boolean {
@@ -146,5 +144,37 @@ export function currentWorkoutRamp(state: ComebackState, today: number): Workout
 
   const week = comebackWeek(state);
 
-  return week === null ? null : workoutRamp(state.answers, week, comebackDuration(state));
+  return week === null ? null : workoutRamp(state.answers, week, state.adaptive.durationWeeks);
+}
+
+export function beginMaintenance(state: ComebackState, now: number): ComebackState {
+  return {
+    ...state,
+    status: 'ended',
+    endedAt: now,
+    support: { ...state.support, maintenanceAt: now },
+  };
+}
+
+export function dismissMaintenance(state: ComebackState): ComebackState {
+  return state.support
+    ? { ...state, support: { ...state.support, maintenanceDismissed: true } }
+    : state;
+}
+
+export const maintenanceWeeks = Math.ceil(progressionRules.comeback.maintenanceDays / 7);
+
+export const offersMaintenanceReview = (week: number) =>
+  week <= progressionRules.comeback.maintenanceEarlyReviewWeeks || week === maintenanceWeeks;
+
+export function maintenanceWeek(state: ComebackState, now: number): number | null {
+  const started = state.support.maintenanceAt;
+  if (state.status !== 'ended' || started === undefined || state.support.maintenanceDismissed) {
+    return null;
+  }
+
+  const days = differenceInCalendarDays(now, started);
+  return days >= 0 && days < progressionRules.comeback.maintenanceDays
+    ? Math.floor(days / 7) + 1
+    : null;
 }

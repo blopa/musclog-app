@@ -38,6 +38,26 @@
         "encrypting": "Шифрование…"
       }
     },
+    "workoutShare": {
+      "option": "Поделиться через QR",
+      "optionDescription": "Отправьте тренировку, подходы и упражнения на другое устройство без интернета.",
+      "sendTitle": "Поделиться тренировкой через QR",
+      "sendInstructions": "На другом устройстве откройте «Оптическая передача» и отсканируйте эти QR-коды.",
+      "readyTitle": "Тренировка готова к отправке",
+      "saveWorkout": "Сохранить тренировку",
+      "savePlan": "Сохранить план тренировок",
+      "savedWorkout": "Тренировка сохранена",
+      "savedPlan": "План тренировок сохранён",
+      "saving": "Сохранение данных тренировки…",
+      "workouts_one": "{{count}} тренировка",
+      "workouts_few": "{{count}} тренировки",
+      "workouts_many": "{{count}} тренировок",
+      "workouts_other": "{{count}} тренировки",
+      "exercises_one": "{{count}} упражнение",
+      "exercises_few": "{{count}} упражнения",
+      "exercises_many": "{{count}} упражнений",
+      "exercises_other": "{{count}} упражнения"
+    },
     "share": {
       "sendMealTitle": "Отправить блюдо",
       "sendMealReadyTitle": "Блюдо готово к отправке",

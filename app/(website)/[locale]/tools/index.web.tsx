@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
+import { localeForLanguage, localePrefixesFor } from '@/components/website/localeRoutes';
 import { localeStaticParams } from '@/components/website/localeStaticParams';
 import { StoreButtons } from '@/components/website/StoreButtons';
 import {
@@ -62,6 +63,8 @@ function ToolRow({ href: path, title, description }: ToolRowProps) {
 export default function ToolsIndexPage() {
   const { i18n, t } = useTranslation(undefined, { keyPrefix: 'websiteTools' });
   const language = i18n.resolvedLanguage ?? i18n.language;
+  const { prefix } = localeForLanguage(language);
+  const tools = TOOLS.filter((tool) => localePrefixesFor(toolPath(tool.key)).includes(prefix));
 
   return (
     <main className="pb-20 pt-28">
@@ -86,17 +89,19 @@ export default function ToolsIndexPage() {
               </p>
             </div>
             <ul className="site-list border-t md:border-t-0" style={{ borderColor: ink(0.08) }}>
-              {TOOLS.filter((tool) => tool.group === group).map(({ key, routeKey }) => {
-                const seo = fixedPageSeo(routeKey, language);
-                return (
-                  <ToolRow
-                    key={key}
-                    href={toolPath(key)}
-                    title={stripSiteName(seo.title)}
-                    description={seo.description}
-                  />
-                );
-              })}
+              {tools
+                .filter((tool) => tool.group === group)
+                .map(({ key, routeKey }) => {
+                  const seo = fixedPageSeo(routeKey, language);
+                  return (
+                    <ToolRow
+                      key={key}
+                      href={toolPath(key)}
+                      title={stripSiteName(seo.title)}
+                      description={seo.description}
+                    />
+                  );
+                })}
               {group === 'training' ? (
                 <ToolRow
                   href={websiteRoutes.programs.path}

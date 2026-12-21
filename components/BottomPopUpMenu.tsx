@@ -30,6 +30,7 @@ type BottomPopUpMenuProps = {
   subtitle?: string;
   items?: BottomPopUpMenuItem[];
   children?: ReactNode;
+  nestedModals?: ReactNode;
   footer?: ReactNode;
   maxHeight?: number | 'auto' | `${number}%`;
   headerIcon?: ReactNode;
@@ -53,6 +54,7 @@ export function BottomPopUpMenu({
   subtitle,
   items,
   children,
+  nestedModals,
   footer,
   maxHeight,
   headerIcon,
@@ -88,6 +90,7 @@ export function BottomPopUpMenu({
       maxHeight={maxHeight}
       headerIcon={headerIcon}
       footer={footer}
+      nestedModals={nestedModals}
       scrollable={scrollable}
     >
       {isLoading ? (

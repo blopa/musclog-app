@@ -642,6 +642,11 @@
             "description": "Secciones por hora, en el orden en que comiste."
           }
         }
+      },
+      "quickActions": {
+        "title": "Accesos directos de comida",
+        "description": "Elige qué acciones aparecen en la pantalla Comida y en qué orden. Los accesos aparecen cuando están disponibles.",
+        "slot": "Botón {{number}}"
       }
     },
     "notificationsSettings": {

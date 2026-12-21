@@ -32,6 +32,7 @@ export default function Open() {
   const href = useWebsiteHref();
   const describe = {
     food: () => t('descriptionFood'),
+    'meal-plan': () => t('descriptionMealPlan'),
     share: () => t('descriptionShare'),
     workout: () => t('descriptionWorkout'),
   } satisfies Record<OpenLinkKind, () => string>;

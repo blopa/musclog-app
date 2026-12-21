@@ -1,8 +1,7 @@
 import { Trash2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Pressable, Text, View } from 'react-native';
 
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
@@ -313,7 +312,6 @@ export default function DynamicMealCreatorModal({
       <FullScreenModal
         visible={visible}
         onClose={requestBuilderClose}
-        scrollable={false}
         title={
           step === 'save'
             ? t('meals.dynamicCreator.saveMealTitle')
@@ -350,61 +348,52 @@ export default function DynamicMealCreatorModal({
             />
           )
         }
+        scrollViewKey={step}
+        fixedContent={
+          step === 'builder' && ingredients.length > 0 ? (
+            <View className="px-4 pt-4">
+              <MealNutritionHighlightCard
+                caption={t('meals.dynamicCreator.totalNutrition')}
+                calories={totals.calories}
+                protein={totals.protein}
+                carbs={totals.carbs}
+                fat={totals.fat}
+              />
+            </View>
+          ) : null
+        }
       >
         {step === 'builder' ? (
-          <View className="flex-1 px-4 pt-4">
-            {ingredients.length > 0 ? (
-              <View className="mb-4">
-                <MealNutritionHighlightCard
-                  caption={t('meals.dynamicCreator.totalNutrition')}
-                  calories={totals.calories}
-                  protein={totals.protein}
-                  carbs={totals.carbs}
-                  fat={totals.fat}
-                />
+          <View className="px-4 pt-4">
+            {ingredients.length === 0 ? (
+              <View className="items-center justify-center py-12">
+                <Text
+                  className="text-center"
+                  style={{
+                    color: theme.colors.text.secondary,
+                    fontSize: theme.typography.fontSize.sm,
+                  }}
+                >
+                  {t('meals.dynamicCreator.noIngredients')}
+                </Text>
               </View>
-            ) : null}
-
-            <ScrollView
-              className="flex-1"
-              contentContainerStyle={{ paddingBottom: theme.spacing.padding['5xl'] }}
-              showsVerticalScrollIndicator={false}
-            >
-              {ingredients.length === 0 ? (
-                <View className="items-center justify-center py-12">
-                  <Text
-                    className="text-center"
-                    style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {t('meals.dynamicCreator.noIngredients')}
-                  </Text>
-                </View>
-              ) : (
-                <View className="gap-2 pb-4">
-                  {ingredients.map((ingredient) => (
-                    <IngredientRow
-                      key={ingredient.localId}
-                      ingredient={ingredient}
-                      amountLabel={ingredientAmountLabel(ingredient.food, ingredient.amount)}
-                      caloriesLabel={ingredientCalories(ingredient.food, ingredient.amount)}
-                      kcalLabel={unitLabel}
-                      onRemove={handleRemoveIngredient}
-                    />
-                  ))}
-                </View>
-              )}
-            </ScrollView>
+            ) : (
+              <View className="gap-2 pb-4">
+                {ingredients.map((ingredient) => (
+                  <IngredientRow
+                    key={ingredient.localId}
+                    ingredient={ingredient}
+                    amountLabel={ingredientAmountLabel(ingredient.food, ingredient.amount)}
+                    caloriesLabel={ingredientCalories(ingredient.food, ingredient.amount)}
+                    kcalLabel={unitLabel}
+                    onRemove={handleRemoveIngredient}
+                  />
+                ))}
+              </View>
+            )}
           </View>
         ) : (
-          <KeyboardAwareScrollView
-            className="flex-1"
-            contentContainerStyle={{ padding: theme.spacing.padding.xl, gap: theme.spacing.gap.xl }}
-            showsVerticalScrollIndicator={false}
-            bottomOffset={16}
-          >
+          <View className="gap-6 px-6 pt-6">
             <MealNutritionHighlightCard
               caption={t('meals.dynamicCreator.ingredientsSummary', { count: ingredients.length })}
               calories={totals.calories}
@@ -531,8 +520,7 @@ export default function DynamicMealCreatorModal({
                 {t('food.createMeal.preparedWeightHelper')}
               </Text>
             </View>
-            <View style={{ height: theme.size['20'] }} />
-          </KeyboardAwareScrollView>
+          </View>
         )}
 
         {addFoodModalVisible ? (

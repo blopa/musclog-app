@@ -533,6 +533,52 @@
             "description": "Ekranların ve pencerelerin arkasında hafif geometrik doku."
           }
         }
+      },
+      "v2_22_2": {
+        "mealPlanning": {
+          "title": "Öğünlerini önceden planla",
+          "description": "Bir parti pişir, porsiyonları önümüzdeki günler için ayır ve alışverişini yap; hepsi Besin'de. Planlanan bir öğün günlüğe hiç eklenmez: her porsiyonu yediğinde kaydedersin.",
+          "action": {
+            "label": "Besin'i aç",
+            "description": "Öğün planlama seçeneğini Besin ekranındaki Diğer seçenekler içinde veya Öğünlerim'de bulabilirsin."
+          },
+          "items": {
+            "plan": {
+              "label": "Günlerini planla",
+              "description": "Pişirdiğin bir hazırlığı ya da kayıtlı bir tarifi bir güne ve öğüne koy. Besin'deki Bugün için planlananlar kartı, henüz kaydetmediğin öğünleri açar; her birinde Porsiyonu kaydet düğmesi bulunur."
+            },
+            "batches": {
+              "label": "Ne pişirdiğini takip et",
+              "description": "Bir partiyi porsiyon sayısı ve ağırlığıyla kaydet, sonra porsiyonları tek tek işle. Kalan kısım partide kalır."
+            },
+            "shopping": {
+              "label": "Pişirme planlarına göre alışveriş",
+              "description": "Bir pişirme planla, Musclog malzemeleri toplasın. Maddeleri işaretle ya da listeyi kısa mesaj olarak gönder."
+            }
+          }
+        },
+        "mealIdeas": {
+          "title": "Ne pişireceğine karar veremedin mi?",
+          "description": "Planlama hesap ya da bağlantı gerektirmeden çalışır. Fikir istediğinde üç yol var. Planlamayı menüsünden duraklatabilirsin; Besin eski haline döner.",
+          "items": {
+            "suggest": {
+              "label": "Öğün öner",
+              "description": "Boş bir zaman seç; pişmiş porsiyonların ve kayıtlı tariflerin telefonunda sıralansın. Yapay zekadan yeni bir fikir de isteyebilir, kaydetmeden önce inceleyebilirsin."
+            },
+            "budgets": {
+              "label": "Öğün hedefleri",
+              "description": "Her öğüne günlük hedeflerinden bir pay ver. Hedeflerin ve günlüğün olduğu gibi kalır."
+            },
+            "assistant": {
+              "label": "ChatGPT veya Claude ile oluştur",
+              "description": "Planı asistanından getir ve kaydedilmeden önce her malzemeyi kontrol et."
+            }
+          }
+        },
+        "foodQuickActions": {
+          "title": "Beslenme kısayollarını özelleştirin",
+          "description": "Besin ekranındaki üç düğmeyi Ayarlar → Görünüm ve ana ekran → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
+        }
       }
     }
   }
