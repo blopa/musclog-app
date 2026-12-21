@@ -16,7 +16,7 @@ import type { FoodQuickAction } from '@/constants/settings';
 
 export const FOOD_QUICK_ACTION_OPTIONS: Record<
   FoodQuickAction,
-  { icon: LucideIcon; titleKey: string; descriptionKey?: string; buttonLabelKey?: string }
+  { icon: LucideIcon; titleKey: string; descriptionKey: string; buttonLabelKey?: string }
 > = {
   search: {
     icon: Search,
@@ -73,5 +73,6 @@ export const FOOD_QUICK_ACTION_OPTIONS: Record<
   myMeals: {
     icon: UtensilsCrossed,
     titleKey: 'food.actions.myMeals',
+    descriptionKey: 'food.actions.myMealsDescription',
   },
 };

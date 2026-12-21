@@ -5,7 +5,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 
-type MenuItem = { title: string; selected: boolean; onPress: () => void };
+type MenuItem = { title: string; description: string; selected: boolean; onPress: () => void };
 
 jest.mock('@/hooks/useSettings', () => ({ useSettings: jest.fn() }));
 jest.mock('@/hooks/useTheme', () => ({
@@ -37,6 +37,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
             onPress={item.onPress}
           >
             <Text>{item.selected ? `selected:${item.title}` : item.title}</Text>
+            <Text>{item.description}</Text>
           </Pressable>
         ))
       : null;
@@ -76,6 +77,7 @@ describe('FoodQuickActionsPicker', () => {
     expect(screen.getByLabelText('food.actions.searchFood')).toBeTruthy();
     expect(screen.getByLabelText('food.actions.myMeals')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('food.actions.scanBarcode'));
+    expect(screen.getByText('food.actions.myMealsDescription')).not.toBeNull();
     expect(
       screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))
     ).toEqual([

@@ -187,6 +187,7 @@
       "searchFood": "Pesquisar Alimento",
       "moreFoodOptions": "Mais Opções",
       "myMeals": "Minhas Refeições",
+      "myMealsDescription": "Veja e gerencie suas refeições salvas",
       "delete": "Excluir",
       "deleteDesc": "Remover este alimento da refeição",
       "deleteError": "Falha ao excluir alimento",

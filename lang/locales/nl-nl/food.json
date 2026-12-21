@@ -187,6 +187,7 @@
       "searchFood": "Zoeken naar voeding",
       "moreFoodOptions": "Meer opties",
       "myMeals": "Mijn maaltijden",
+      "myMealsDescription": "Bekijk en beheer je opgeslagen maaltijden",
       "delete": "Verwijderen",
       "deleteDesc": "Verwijder dit item uit de maaltijd",
       "deleteError": "Verwijderen van item mislukt",

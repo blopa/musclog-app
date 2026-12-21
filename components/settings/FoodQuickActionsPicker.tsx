@@ -77,7 +77,7 @@ export function FoodQuickActionsPicker({ visible }: { visible: boolean }) {
                 return {
                   icon: option.icon,
                   title: t(option.titleKey),
-                  description: option.descriptionKey ? t(option.descriptionKey) : undefined,
+                  description: t(option.descriptionKey),
                   selected: selectedActions[activeSlot] === action,
                   onPress: () => void save(action, activeSlot),
                 };

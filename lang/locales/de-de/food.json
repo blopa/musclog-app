@@ -187,6 +187,7 @@
       "searchFood": "Lebensmittel suchen",
       "moreFoodOptions": "Weitere Optionen",
       "myMeals": "Meine Mahlzeiten",
+      "myMealsDescription": "Gespeicherte Mahlzeiten ansehen und verwalten",
       "delete": "Löschen",
       "deleteDesc": "Dieses Lebensmittel aus der Mahlzeit entfernen",
       "deleteError": "Lebensmittel konnte nicht gelöscht werden",

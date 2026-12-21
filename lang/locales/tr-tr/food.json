@@ -187,6 +187,7 @@
       "searchFood": "Besin ara",
       "moreFoodOptions": "Diğer seçenekler",
       "myMeals": "Öğünlerim",
+      "myMealsDescription": "Kayıtlı öğünlerini görüntüle ve yönet",
       "delete": "Sil",
       "deleteDesc": "Bu besini öğünden kaldır",
       "deleteError": "Besin silinemedi",

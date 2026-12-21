@@ -187,6 +187,7 @@
       "searchFood": "Search food",
       "moreFoodOptions": "More options",
       "myMeals": "My meals",
+      "myMealsDescription": "View and manage your saved meals",
       "delete": "Delete",
       "deleteDesc": "Remove this food from the meal",
       "deleteError": "Failed to delete food",

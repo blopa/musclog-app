@@ -187,6 +187,7 @@
       "searchFood": "Rechercher un aliment",
       "moreFoodOptions": "Plus d'options",
       "myMeals": "Mes repas",
+      "myMealsDescription": "Consultez et gérez vos repas enregistrés",
       "delete": "Supprimer",
       "deleteDesc": "Retirer cet aliment du repas",
       "deleteError": "Impossible de supprimer l'aliment",

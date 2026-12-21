@@ -187,6 +187,7 @@
       "searchFood": "Szukaj produktu",
       "moreFoodOptions": "Więcej opcji",
       "myMeals": "Moje posiłki",
+      "myMealsDescription": "Przeglądaj zapisane posiłki i zarządzaj nimi",
       "delete": "Usuń",
       "deleteDesc": "Usuń ten produkt z posiłku",
       "deleteError": "Nie udało się usunąć produktu",

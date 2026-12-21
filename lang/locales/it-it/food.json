@@ -187,6 +187,7 @@
       "searchFood": "Cerca alimento",
       "moreFoodOptions": "Altre opzioni",
       "myMeals": "I miei pasti",
+      "myMealsDescription": "Visualizza e gestisci i tuoi pasti salvati",
       "delete": "Elimina",
       "deleteDesc": "Rimuovi questo alimento dal pasto",
       "deleteError": "Impossibile eliminare l'alimento",
