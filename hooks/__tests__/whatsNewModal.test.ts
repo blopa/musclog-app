@@ -1,8 +1,44 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { WhatsNewModal } from '@/components/whatsNew/WhatsNewModal';
 import type { WhatsNewFlow } from '@/utils/whatsNew/flow';
+
+const mockSwipe: {
+  enabled: boolean;
+  onEnd: ((event: { translationX: number; translationY: number }) => void) | null;
+} = { enabled: false, onEnd: null };
+jest.mock('react-native-gesture-handler', () => {
+  const { ScrollView, View } = require('react-native');
+  const gesture: any = {};
+  for (const method of [
+    'maxPointers',
+    'activeOffsetX',
+    'activeOffsetY',
+    'failOffsetX',
+    'failOffsetY',
+    'runOnJS',
+    'onUpdate',
+    'onFinalize',
+  ]) {
+    gesture[method] = () => gesture;
+  }
+  gesture.enabled = (value: boolean) => {
+    mockSwipe.enabled = value;
+    return gesture;
+  };
+  gesture.onEnd = (callback: (event: { translationX: number; translationY: number }) => void) => {
+    mockSwipe.onEnd = callback;
+    return gesture;
+  };
+
+  return {
+    Gesture: { Pan: () => gesture },
+    GestureDetector: ({ children }: any) => children,
+    GestureHandlerRootView: View,
+    ScrollView,
+  };
+});
 
 // The tour tests exercise navigation and dismissal; decorative art pulls in Reanimated's
 // native animation runtime, which is unavailable in this jsdom project.
@@ -133,6 +169,8 @@ function setup(onDismiss = jest.fn(async () => undefined)) {
   return { ...render(createElement(WhatsNewModal, props)), props, onDismiss, onNavigate };
 }
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name, exact: true }));
+const swipe = (translationX: number, translationY = 0) =>
+  act(() => mockSwipe.onEnd?.({ translationX, translationY }));
 
 beforeEach(() => {
   mockPreference = 'system';
@@ -328,4 +366,47 @@ test('a one-page tour opens on its page, pins the main button and says Done once
 
   click('whatsNew.done');
   await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
+});
+
+test('swiping left and right moves between pages and never past either end', () => {
+  const { onDismiss } = setup();
+  expect(screen.getByRole('heading', { name: 'whatsNew.intro.title' })).toBeTruthy();
+  swipe(120);
+  expect(screen.getByRole('heading', { name: 'whatsNew.intro.title' })).toBeTruthy();
+  swipe(-120);
+  expect(screen.getByRole('button', { name: 'whatsNew.openSettings' })).toBeTruthy();
+  swipe(-120);
+  expect(screen.getByRole('button', { name: 'whatsNew.openReview' })).toBeTruthy();
+  swipe(-120);
+  expect(screen.getByRole('button', { name: 'whatsNew.openReview' })).toBeTruthy();
+  swipe(120);
+  expect(screen.getByRole('button', { name: 'whatsNew.openSettings' })).toBeTruthy();
+  expect(onDismiss).not.toHaveBeenCalled();
+});
+
+test('a short or mostly vertical drag does not change the page', () => {
+  setup();
+  swipe(-20);
+  swipe(-60, 90);
+  expect(screen.getByRole('heading', { name: 'whatsNew.intro.title' })).toBeTruthy();
+});
+
+test('the swipe is off while a child sheet is open and for a one-page tour', () => {
+  setup();
+  expect(mockSwipe.enabled).toBe(true);
+  click('whatsNew.next');
+  click('whatsNew.openSettings');
+  expect(mockSwipe.enabled).toBe(false);
+  click('Close settings');
+  expect(mockSwipe.enabled).toBe(true);
+  cleanup();
+  render(
+    createElement(WhatsNewModal, {
+      visible: true,
+      flow: { ...flow, pages: [flow.pages[0]] },
+      onDismiss: jest.fn(async () => undefined),
+      onNavigate: jest.fn(),
+    })
+  );
+  expect(mockSwipe.enabled).toBe(false);
 });

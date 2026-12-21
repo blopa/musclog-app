@@ -21,6 +21,7 @@ tests:
   - utils/__tests__/whatsNewSchema.test.ts
   - utils/__tests__/whatsNewStorage.test.ts
   - utils/__tests__/whatsNewVersion.test.ts
+  - utils/__tests__/whatsNewPageSwipe.test.ts
   - utils/__tests__/whatsNewSettingIO.test.ts
   - data/__tests__/whatsNewReleases.test.ts
   - hooks/__tests__/useWhatsNewAutoFlow.test.ts
@@ -60,6 +61,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 ## User navigation
 
 - Automatic: open Home after an update. The tour's buttons are "Next", "Back", "Skip for now" (first page) and "Done" (last page). Closing with X or Back saves the record.
+- Swipe: drag a page left for the next one and right for the previous one (at least 40 px, more sideways than up or down). It stops at the first and last page and never closes the tour; vertical scrolling is unaffected. It is off for a single-page tour, while a sheet opened from a page is showing and while a save or close is in progress. The buttons stay, so a swipe is never the only way to move.
 - Replay: Settings → "What's new" card.
 - Debug: the debug page (`/app/test/debug`) → "What's new" section with "Clear record (simulate upgrade)", "Set seen-through version", "Preview release {{version}}". The debug route is a development route.
 - Single-page tours show "Not now" under the page's primary button, and "Done" once it has been opened.
@@ -67,12 +69,13 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 ## User journeys
 
 1. Upgrade tour. Install a newer version that carries a release file, open the app and reach Home: the tour opens over Home. Tap "Next" through the pages, then "Done". Reopen Home: the tour does not return.
-2. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
-3. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
-4. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
-5. Theme preview. On the Retro Dark page turn "Try the Retro Dark theme" on: the whole app switches to Retro Dark. Turn it off: the previous theme returns. Closing with it on keeps Retro Dark.
-6. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
-7. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
+2. Swipe. On the intro page drag left: the first feature page opens. Drag right: the previous page returns. Dragging right on the intro, or left on the last page, does nothing and the tour stays open.
+3. Skip. On any page tap "Skip for now": the tour closes and the record is saved, so the tour does not return.
+4. Replay. Settings → "What's new": the newest release tour opens. Closing it leaves the stored record unchanged.
+5. Page action. On a feature page with an action button (for example opening a sheet), the sheet opens inside the tour; closing it returns to the page.
+6. Theme preview. On the Retro Dark page turn "Try the Retro Dark theme" on: the whole app switches to Retro Dark. Turn it off: the previous theme returns. Closing with it on keeps Retro Dark.
+7. Failure. If saving the choice fails, the tour shows "Couldn't save this choice. Please try again." with a retry.
+8. Debug reset. Debug page → "Clear record (simulate upgrade)", then reopen Home: the tour opens again.
 
 ## Programmatic interaction
 
@@ -88,7 +91,8 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Settings replay does not change the stored record.
 - A release with a gated page (premium, cycle tracking) hides that page when the condition is false.
 - On the Retro Dark page, the switch state matches the theme in Settings → Appearance and home → Appearance.
-- Tests cover the flow, schema, storage, version rules, the theme switch and modal behavior (see the frontmatter list).
+- Dragging a page sideways changes the page as described under User navigation, and a short or mostly vertical drag does not.
+- Tests cover the flow, schema, storage, version rules, the theme switch, swipe paging and modal behavior (see the frontmatter list).
 
 ## Implementation references
 
@@ -96,7 +100,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
 - Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) and `data/whatsNew/2.22.2.json` (`mealPlanning`, `mealIdeas` and `foodQuickActions` pages).
-- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
+- Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/pageSwipe.ts` (swipe distance and direction rule, used by the pan in `WhatsNewModal.tsx`), `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 
 ## Gotchas
