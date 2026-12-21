@@ -246,9 +246,16 @@ function prepareStrengthLog(
 function prepareCardioLogs(
   session: ImportedSession,
   startedAt: number,
-  ctx: CommitContext
-): Model[] {
-  return session.cardio.flatMap((cardio, index) => {
+  ctx: CommitContext,
+  liveKeys: ReadonlySet<string>
+): { ops: Model[]; count: number } {
+  let count = 0;
+  const ops = session.cardio.flatMap((cardio, index) => {
+    if (liveKeys.has(cardioImportKey(session.importKey, index))) {
+      return [];
+    }
+
+    count += 1;
     const durationS = cardio.durationSeconds ?? 0;
     const kcal =
       ctx.bodyWeightKg > 0
@@ -274,6 +281,8 @@ function prepareCardioLogs(
 
     return [log, prepareLogExercise(ctx, log.id, exerciseId, 0)];
   });
+
+  return { ops, count };
 }
 
 interface SessionWrites {
@@ -283,18 +292,25 @@ interface SessionWrites {
   timedSets: number;
 }
 
-function prepareSession(session: ImportedSession, ctx: CommitContext): SessionWrites {
-  const planned = plannedBlocks(session, ctx.exerciseIdByName);
+function prepareSession(
+  session: ImportedSession,
+  ctx: CommitContext,
+  liveKeys: ReadonlySet<string>
+): SessionWrites {
+  const planned = liveKeys.has(session.importKey)
+    ? []
+    : plannedBlocks(session, ctx.exerciseIdByName);
   const startedAt = sessionStartedAt(session.day, session.startMinutes);
   const strength =
     planned.length > 0
       ? prepareStrengthLog(session, startedAt, planned, ctx)
       : { ops: [], setCount: 0, timedSets: 0 };
+  const cardio = prepareCardioLogs(session, startedAt, ctx, liveKeys);
 
   return {
-    ops: [...strength.ops, ...prepareCardioLogs(session, startedAt, ctx)],
+    ops: [...strength.ops, ...cardio.ops],
     setCount: strength.setCount,
-    cardioCount: session.cardio.length,
+    cardioCount: cardio.count,
     timedSets: strength.timedSets,
   };
 }
@@ -386,7 +402,7 @@ async function writeSessions(
       continue;
     }
 
-    const writes = prepareSession(session, ctx);
+    const writes = prepareSession(session, ctx, seenKeys);
     if (writes.ops.length === 0) {
       done += 1;
       continue;
@@ -402,7 +418,7 @@ async function writeSessions(
     totals.setsImported += writes.setCount;
     totals.cardioImported += writes.cardioCount;
     totals.timedSets += writes.timedSets;
-    seenKeys.add(session.importKey);
+    sessionImportKeys(session).forEach((key) => seenKeys.add(key));
   }
 
   await flush();
@@ -470,7 +486,7 @@ export class WorkoutImportService {
       );
 
       const namesToWrite = new Set(
-        distinctBlockNames(input.sessions.filter((session) => !isSessionPresent(session, liveKeys)))
+        distinctBlockNames(input.sessions.filter((session) => !liveKeys.has(session.importKey)))
       );
       const custom = prepareCustomExercises(
         [...resolved.custom].filter(([fileName]) => namesToWrite.has(fileName))

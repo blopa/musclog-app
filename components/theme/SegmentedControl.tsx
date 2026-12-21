@@ -59,6 +59,59 @@ function usePillFit(options: Option[], fullWidth: boolean, plateRoom: number) {
   return { fitClass, onLayout };
 }
 
+const ARROW_STEPS: Record<string, number> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+type RadioKeyEvent = {
+  key: string;
+  target: unknown;
+  currentTarget: unknown;
+  preventDefault: () => void;
+};
+
+function useRadioGroupKeys(options: Option[], onValueChange: (value: string) => void) {
+  if (Platform.OS !== 'web') {
+    return undefined;
+  }
+
+  return (rawEvent: unknown) => {
+    const event = rawEvent as RadioKeyEvent;
+    const group = event.currentTarget as HTMLElement | null;
+    const target = event.target as HTMLElement | null;
+    const radios = group?.querySelectorAll?.('[role="radio"]');
+    if (!radios || !target) {
+      return;
+    }
+
+    const list = Array.from(radios) as HTMLElement[];
+    const current = list.findIndex((radio) => radio === target || radio.contains(target));
+    if (current < 0) {
+      return;
+    }
+
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      onValueChange(options[current].value);
+
+      return;
+    }
+
+    const step = ARROW_STEPS[event.key];
+    if (!step) {
+      return;
+    }
+
+    event.preventDefault();
+    const next = (current + step + options.length) % options.length;
+    onValueChange(options[next].value);
+    list[next]?.focus();
+  };
+}
+
 export function SegmentedControl(props: TestSegmentedControlProps) {
   const theme = useTheme();
 
@@ -83,6 +136,7 @@ function SegmentOption({
       accessibilityLabel={option.label}
       accessibilityState={{ selected: isSelected, checked: isSelected }}
       aria-checked={isSelected}
+      tabIndex={isSelected ? 0 : -1}
       onPress={() => {
         if (!isSelected) {
           selectionHaptic();
@@ -123,6 +177,7 @@ function FlatSegmentedControl({
 }: TestSegmentedControlProps) {
   const theme = useTheme();
   const { fitClass, onLayout: onTrackLayout } = usePillFit(options, fullWidth, 0);
+  const onKeyDown = useRadioGroupKeys(options, onValueChange);
 
   const containerBase = 'flex-row rounded-control';
   const segmentBorderRadius = theme.borderRadius.xs;
@@ -147,7 +202,12 @@ function FlatSegmentedControl({
 
   if (variant === 'pill') {
     return (
-      <View className={containerClass} accessibilityRole="radiogroup" onLayout={onTrackLayout}>
+      <View
+        className={containerClass}
+        accessibilityRole="radiogroup"
+        onLayout={onTrackLayout}
+        {...{ onKeyDown }}
+      >
         {options.map((option) => {
           const isSelected = value === option.value;
           return (
@@ -182,6 +242,7 @@ function FlatSegmentedControl({
     <View
       className={containerClass}
       accessibilityRole="radiogroup"
+      {...{ onKeyDown }}
       style={{
         flexWrap: 'wrap',
         minHeight: theme.size['12'],
@@ -262,6 +323,7 @@ function PlatedSegmentedControl({
   const plateOffset = skin.plateOffset.sm;
   const isPill = variant === 'pill';
   const { fitClass, onLayout } = usePillFit(options, fullWidth, plateOffset);
+  const onKeyDown = useRadioGroupKeys(options, onValueChange);
   const optionClass = isPill
     ? `min-w-0 justify-center ${fitClass}`
     : 'min-w-0 flex-auto justify-center self-stretch';
@@ -273,7 +335,12 @@ function PlatedSegmentedControl({
   const selectedInk = skin.tones.primary.ink;
 
   return (
-    <View accessibilityRole="radiogroup" onLayout={onLayout} style={{ alignSelf }}>
+    <View
+      accessibilityRole="radiogroup"
+      onLayout={onLayout}
+      style={{ alignSelf }}
+      {...{ onKeyDown }}
+    >
       <SkinSurface
         tone="dark"
         plate="none"

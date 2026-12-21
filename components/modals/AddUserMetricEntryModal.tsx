@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
@@ -71,6 +71,12 @@ async function loadLatestReadings(): Promise<LatestReadings> {
   const bodyFat = bodyFatMetric ? (await bodyFatMetric.getDecrypted()).value : null;
 
   return { weightKg, heightCm, bodyFat };
+}
+
+function markInert(node: unknown) {
+  if (Platform.OS === 'web' && node) {
+    (node as Element).setAttribute('inert', '');
+  }
 }
 
 export default function AddUserMetricEntryModal({
@@ -349,6 +355,10 @@ export default function AddUserMetricEntryModal({
                 pointerEvents: 'none',
               }}
               onLayout={(e) => setPagerHeight(e.nativeEvent.layout.height)}
+              ref={markInert}
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
             >
               {renderMetricEntry(selectedMetric)}
             </View>

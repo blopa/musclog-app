@@ -8,6 +8,7 @@ import { displayToKg, kgToDisplay } from './unitConversion';
 const UNITS_PER_KG = 100;
 const MAX_PAIRS_PER_PLATE = 12;
 const NOT_REACHABLE = 0xffff;
+const BAR_TOLERANCE_KG = 0.005;
 
 type LoadingGym = Pick<GymSnapshot, 'barWeightKg' | 'plates'>;
 
@@ -99,7 +100,7 @@ function loadFromUnits(table: ReachableTable, units: number, gym: LoadingGym, ta
 
 export function platesPerSide(targetKg: number, gym: LoadingGym): PlateLoad {
   const { barWeightKg } = gym;
-  if (!Number.isFinite(targetKg) || targetKg < barWeightKg) {
+  if (!Number.isFinite(targetKg) || targetKg < barWeightKg - BAR_TOLERANCE_KG) {
     return {
       platesPerSide: [],
       loadedKg: roundKg(barWeightKg),
@@ -108,7 +109,10 @@ export function platesPerSide(targetKg: number, gym: LoadingGym): PlateLoad {
     };
   }
 
-  const perSideUnits = Math.floor(((targetKg - barWeightKg) / 2) * UNITS_PER_KG + 1e-6);
+  const perSideUnits = Math.max(
+    0,
+    Math.floor(((targetKg - barWeightKg) / 2) * UNITS_PER_KG + 0.5 + 1e-6)
+  );
   const table = reachableWithin(denominationsOf(gym.plates), perSideUnits);
 
   for (let u = perSideUnits; u >= 0; u--) {

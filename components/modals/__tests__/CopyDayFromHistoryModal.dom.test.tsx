@@ -167,6 +167,27 @@ describe('CopyDayFromHistoryModal meal scope', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it('copies a manually chosen older day when the recent list is empty', async () => {
+    const older = new Date(2026, 2, 31, 10, 0);
+    mockUseCopyDaySource.mockReturnValue({
+      ...baseSource,
+      sections: [
+        {
+          mealType: 'breakfast',
+          titleKey: 'food.meals.breakfast',
+          items: [{ calories: 300, id: 'l1', kind: 'single', label: 'Oats', logIds: ['l1'] }],
+        },
+      ],
+    });
+    const { onConfirm } = renderModal({ initialSourceDate: older });
+
+    expect(screen.getByText('Oats')).toBeTruthy();
+    expect((screen.getByText('common.confirm') as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByText('common.confirm'));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+    expect(onConfirm.mock.calls[0][0]).toEqual(['l1']);
+  });
+
   it('keeps confirm enabled when recent days with logged food exist', () => {
     mockUseCopyDaySource.mockReturnValue({
       ...baseSource,

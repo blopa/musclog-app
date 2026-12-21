@@ -16,6 +16,35 @@ const sumOfSide = (load: ReturnType<typeof platesPerSide>) =>
 const plateCount = (load: ReturnType<typeof platesPerSide>) =>
   load.platesPerSide.reduce((sum, plate) => sum + plate.count, 0);
 
+describe('platesPerSide in pounds', () => {
+  const imperialGym = (plates: { lb: number; count: number }[]) => ({
+    barWeightKg: displayToKg(45, 'imperial'),
+    plates: plates.map(({ lb, count }) => ({ weightKg: displayToKg(lb, 'imperial'), count })),
+  });
+
+  it('loads 95 lb with one 25 lb plate per side when that is all the gym has', () => {
+    const load = platesPerSide(displayToKg(95, 'imperial'), imperialGym([{ lb: 25, count: 2 }]));
+    expect(load.platesPerSide).toHaveLength(1);
+    expect(load.platesPerSide[0].count).toBe(1);
+    expect(isExactLoad(load)).toBe(true);
+  });
+
+  it('prefers one 25 lb plate over six small ones in the default imperial gym', () => {
+    const load = platesPerSide(displayToKg(95, 'imperial'), {
+      barWeightKg: defaultBarWeightKg('imperial'),
+      plates: defaultPlates('imperial'),
+    });
+    expect(plateCount(load)).toBe(1);
+  });
+
+  it('does not call a bar-weight target lighter than the bar', () => {
+    const load = platesPerSide(displayToKg(45, 'imperial'), imperialGym([{ lb: 25, count: 2 }]));
+    expect(load.belowBar).toBe(false);
+    expect(load.platesPerSide).toEqual([]);
+    expect(isExactLoad(load)).toBe(true);
+  });
+});
+
 describe('platesPerSide', () => {
   it('loads an exact weight with the fewest plates', () => {
     const load = platesPerSide(100, commercial);
