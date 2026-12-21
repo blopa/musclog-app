@@ -22,6 +22,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import { distributeMealPrepBudget } from '@/utils/mealPrepBudgetAllocation';
 import {
   defaultShoppingUnit,
   isBulkyShoppingUnit,
@@ -848,12 +849,17 @@ export function BudgetForm({
   const [shares, setShares] = useState<Shares>(() => sharesFrom(sharesByDate[selectedDate]));
   const sum = MEALS.reduce((total, meal) => total + shares[meal], 0);
   const valid = sum <= 100;
-  const previewInput = useMemo(() => (valid ? { date, shares } : null), [date, shares, valid]);
-  const { value: current } = useKeyedAsync(
-    previewInput,
-    (input) => mealPrep.previewBudgets(input),
-    undefined as MacroPreview | undefined,
-    { scope: 'MealPrep.previewBudgets' }
+  // The target depends on the date, not the draft. Recompute shares synchronously so edits
+  // never clear the estimates or briefly show the result of an earlier edit.
+  const { value: targets } = useKeyedAsync(
+    date,
+    async (day) => (await mealPrep.previewBudgets({ date: day, shares: {} })).targets,
+    undefined as MacroPreview['targets'] | undefined,
+    { scope: 'MealPrep.budgetTargets' }
+  );
+  const current = useMemo(
+    () => (valid && targets ? distributeMealPrepBudget({ date, shares }, targets) : undefined),
+    [date, shares, targets, valid]
   );
   const action = valid ? () => mealPrep.saveBudgets({ date, shares }) : undefined;
   const macros = (values: NonNullable<MacroPreview['unallocated']>) =>
@@ -883,12 +889,11 @@ export function BudgetForm({
           setShares(sharesFrom(sharesByDate[day]));
         }}
       />
-      <BudgetSummary
-        sum={sum}
-        valid={valid}
-        current={current}
-        intuitiveEatingMode={intuitiveEatingMode}
-      />
+      <BudgetSummary sum={sum} current={current} intuitiveEatingMode={intuitiveEatingMode} />
+      {!valid ? <PrepNote tone="error">{t('meals.prep.budgetOver')}</PrepNote> : null}
+      {targets === null && !intuitiveEatingMode ? (
+        <PrepNote>{t('meals.prep.noTargets')}</PrepNote>
+      ) : null}
       <Button
         label={t('meals.prep.splitEvenly')}
         variant="secondary"

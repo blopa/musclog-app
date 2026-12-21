@@ -1,4 +1,11 @@
+import { useEffect } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
+import Animated, {
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
@@ -11,7 +18,26 @@ type ProgressBarProps = {
   className?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  animate?: boolean;
 };
+
+function AnimatedFill({
+  percent,
+  style,
+  className,
+}: {
+  percent: number;
+  style?: ViewStyle;
+  className: string;
+}) {
+  const width = useSharedValue(percent);
+  useEffect(() => {
+    width.set(withTiming(percent, { duration: 180, reduceMotion: ReduceMotion.System }));
+  }, [percent, width]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${width.get()}%` as const }));
+
+  return <Animated.View className={className} style={[style, fillStyle]} />;
+}
 
 export function ProgressBar({
   percent,
@@ -19,6 +45,7 @@ export function ProgressBar({
   className = '',
   style,
   testID,
+  animate = false,
 }: ProgressBarProps) {
   const theme = useTheme();
   const { skin } = theme;
@@ -43,15 +70,23 @@ export function ProgressBar({
           style,
         ]}
       >
-        <View
-          className="h-full"
-          style={{
-            width: `${clamped}%`,
-            backgroundColor: skin.tones.primary.fill,
-            borderRightWidth: clamped > 0 && clamped < 100 ? skin.outline.regular : 0,
-            borderRightColor: skin.tones.dark.outline,
-          }}
-        />
+        {animate ? (
+          <AnimatedFill
+            percent={clamped}
+            className="h-full"
+            style={{ backgroundColor: skin.tones.primary.fill }}
+          />
+        ) : (
+          <View
+            className="h-full"
+            style={{
+              width: `${clamped}%`,
+              backgroundColor: skin.tones.primary.fill,
+              borderRightWidth: clamped > 0 && clamped < 100 ? skin.outline.regular : 0,
+              borderRightColor: skin.tones.dark.outline,
+            }}
+          />
+        )}
       </View>
     );
   }
@@ -62,7 +97,11 @@ export function ProgressBar({
       className={`${size === 'sm' ? 'h-1.5' : 'h-2'} w-full overflow-hidden rounded-full bg-bg-tint ${className}`}
       style={style}
     >
-      <View className="h-full bg-accent-primary" style={{ width: `${clamped}%` }} />
+      {animate ? (
+        <AnimatedFill percent={clamped} className="h-full bg-accent-primary" />
+      ) : (
+        <View className="h-full bg-accent-primary" style={{ width: `${clamped}%` }} />
+      )}
     </View>
   );
 }

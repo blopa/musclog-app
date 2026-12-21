@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
@@ -8,11 +8,26 @@ jest.setTimeout(15000);
 
 const mockList = jest.fn();
 let mockPlated = false;
-const mockPreviewBudgets = jest.fn(async (_input: unknown) => ({
-  targets: null,
-  allocations: {},
-  unallocated: null,
-}));
+type BudgetTargets = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+};
+const mockPreviewBudgets = jest.fn(
+  async (
+    _input: unknown
+  ): Promise<{
+    targets: BudgetTargets | null;
+    allocations: Record<string, BudgetTargets>;
+    unallocated: BudgetTargets | null;
+  }> => ({
+    targets: null,
+    allocations: {},
+    unallocated: null,
+  })
+);
 const mockSetPlanningEnabled = jest.fn(async (_value: boolean) => {});
 const mockCreateBatch = jest.fn(async (_params: unknown) => {});
 const mockLogPortion = jest.fn(async (_params: unknown) => {});
@@ -23,6 +38,14 @@ const mockSkipReservation = jest.fn(async (_id: string) => {});
 const mockShoppingList = jest.fn<Promise<unknown[]>, [unknown?]>(async () => []);
 const mockUndo = jest.fn();
 const mockObserver = jest.fn(() => () => {});
+const mockRecipe = {
+  id: 'recipe-bowl',
+  name: 'Rice bowl',
+  description: '',
+  recipeServingsCount: 4,
+};
+let mockMeals = [mockRecipe];
+const mockReloadMeals = jest.fn(async () => {});
 const mockSuggest = jest.fn();
 const mockSaveSuggested = jest.fn();
 const mockGenerateDraft = jest.fn();
@@ -76,6 +99,21 @@ jest.mock('@/services/mealPrep', () => ({
 jest.mock('@/utils/undoSnackbar', () => ({
   showUndoSnackbar: (props: unknown) => mockUndo(props),
 }));
+jest.mock('@/components/modals/CreateMealModal', () => ({
+  CreateMealModal: ({ onClose, onSave }: { onClose: () => void; onSave: () => void }) => (
+    <div role="dialog" aria-label="Meal editor">
+      <button onClick={onClose}>Cancel recipe</button>
+      <button
+        onClick={() => {
+          onSave();
+          onClose();
+        }}
+      >
+        Save recipe
+      </button>
+    </div>
+  ),
+}));
 jest.mock('@/components/modals/ExternalMealPlanModal', () => ({
   ExternalMealPlanModal: () => <div data-testid="meal-plan-import">External import</div>,
 }));
@@ -124,8 +162,8 @@ jest.mock('@/hooks/useSettings', () => ({
 }));
 jest.mock('@/hooks/useMeals', () => ({
   useMeals: () => ({
-    meals: [{ id: 'recipe-bowl', name: 'Rice bowl', description: '', recipeServingsCount: 4 }],
-    refresh: jest.fn(),
+    meals: mockMeals,
+    refresh: mockReloadMeals,
   }),
 }));
 jest.mock('@/hooks/useNativeShareText', () => ({
@@ -142,11 +180,13 @@ jest.mock('@/database/services/mealResolution', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, string>) =>
-      key === 'meals.prep.gramsValue'
-        ? `${opts?.amount ?? ''} g`
-        : (opts?.defaultValue ?? key).replace(/{{(.*?)}}/g, (_, field: string) =>
-            String(opts?.[field] ?? '')
-          ),
+      key === 'meals.prep.allocated'
+        ? `${opts?.percent}% allocated`
+        : key === 'meals.prep.gramsValue'
+          ? `${opts?.amount ?? ''} g`
+          : (opts?.defaultValue ?? key).replace(/{{(.*?)}}/g, (_, field: string) =>
+              String(opts?.[field] ?? '')
+            ),
     i18n: { language: 'en-US' },
   }),
 }));
@@ -543,6 +583,7 @@ const reservation = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAiEnabled = false;
+  mockMeals = [mockRecipe];
   mockPreviewBudgets.mockResolvedValue({ targets: null, allocations: {}, unallocated: null });
   mockSuggest.mockResolvedValue([]);
   mockSaveSuggested.mockResolvedValue(undefined);
@@ -555,22 +596,76 @@ beforeEach(() => {
   });
 });
 
-it('keeps the meal budget preview stable after opening and refreshes it when shares change', async () => {
-  render(<MealPrepModal onClose={jest.fn()} />);
-  fireEvent.click(screen.getByTestId('meal-prep-options'));
-  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.mealBudgets' }));
-  await waitFor(() => expect(mockPreviewBudgets).toHaveBeenCalledTimes(1));
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  expect(mockPreviewBudgets).toHaveBeenCalledTimes(1);
-  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.splitEvenly' }));
-  await waitFor(() => expect(mockPreviewBudgets).toHaveBeenCalledTimes(2));
-  expect(mockPreviewBudgets.mock.calls[1][0]).toEqual({
-    date: expect.any(String),
-    shares: { breakfast: 30, lunch: 35, dinner: 35, snack: 0, other: 0 },
+it('can create a recipe from the planner and pick it without leaving the current tab', async () => {
+  render(<MealPrepModal initialTab="cooks" onClose={jest.fn()} />);
+  const openEditor = () => {
+    fireEvent.click(screen.getByTestId('meal-prep-options'));
+    fireEvent.click(screen.getByRole('button', { name: 'food.createMeal.title' }));
+  };
+  openEditor();
+  expect(screen.getByRole('dialog', { name: 'Meal editor' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel recipe' }));
+  expect(mockReloadMeals).not.toHaveBeenCalled();
+
+  openEditor();
+  mockReloadMeals.mockImplementationOnce(async () => {
+    mockMeals = [...mockMeals, { ...mockRecipe, id: 'new-recipe', name: 'Toast' }];
   });
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  expect(mockPreviewBudgets).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }));
+  expect(screen.queryByRole('dialog', { name: 'Meal editor' })).toBeNull();
+  expect(mockReloadMeals).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'meals.prep.planCook' }));
+  fireEvent.click(screen.getByTestId('meal-prep-choose-recipe'));
+  expect(screen.getByRole('button', { name: /Toast/ })).toBeTruthy();
 });
+
+it.each([false, true])(
+  'updates allocated budgets without remounting the overview (plated: %s)',
+  async (plated) => {
+    mockPlated = plated;
+    try {
+      const targets = { calories: 2781, protein: 160, carbs: 306, fat: 102, fiber: 39 };
+      mockPreviewBudgets.mockResolvedValueOnce({ targets, allocations: {}, unallocated: targets });
+      render(<MealPrepModal onClose={jest.fn()} />);
+      fireEvent.click(screen.getByTestId('meal-prep-options'));
+      fireEvent.click(screen.getByRole('button', { name: 'meals.prep.mealBudgets' }));
+
+      const summary = screen.getByTestId('meal-budget-summary');
+      const macros = within(summary).getByTestId('meal-prep-macros');
+      await within(summary).findByText('0 kcal');
+      const split = screen.getByRole('button', { name: 'meals.prep.splitEvenly' });
+      fireEvent.click(split);
+      expect(within(summary).getByText('2781 kcal')).toBeTruthy();
+      expect(within(macros).getByText('160 g')).toBeTruthy();
+      expect(within(summary).getByText('100% allocated')).toBeTruthy();
+
+      const decrement = screen.getByRole('button', { name: /^decrease .*breakfast$/ });
+      const increment = screen.getByRole('button', { name: /^increase .*breakfast$/ });
+      fireEvent.click(decrement);
+      expect(within(summary).getByText('2642 kcal')).toBeTruthy();
+      expect(within(macros).getByText('152 g')).toBeTruthy();
+      expect(within(summary).getByText('95% allocated')).toBeTruthy();
+      fireEvent.click(increment);
+      fireEvent.click(increment);
+      expect(screen.getByText('meals.prep.budgetOver')).toBeTruthy();
+      expect(within(macros).getAllByText('—')).toHaveLength(4);
+      fireEvent.click(decrement);
+      expect(screen.queryByText('meals.prep.budgetOver')).toBeNull();
+      expect(within(summary).getByText('2781 kcal')).toBeTruthy();
+
+      expect(screen.getByTestId('meal-budget-summary')).toBe(summary);
+      expect(within(summary).getByTestId('meal-prep-macros')).toBe(macros);
+      expect(mockPreviewBudgets).toHaveBeenCalledTimes(1);
+      expect(mockPreviewBudgets).toHaveBeenCalledWith({
+        date: expect.any(String),
+        shares: {},
+      });
+    } finally {
+      mockPlated = false;
+    }
+  }
+);
 
 it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm', async () => {
   await act(async () => {

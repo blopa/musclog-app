@@ -17,6 +17,7 @@ import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controlle
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { CreateMealModal } from '@/components/modals/CreateMealModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { BatchesTab } from '@/components/nutrition/mealPrep/BatchesTab';
@@ -68,6 +69,7 @@ export type PrepEntry =
   | { kind: 'reservation'; reservationId?: string }
   | { kind: 'shopping'; item?: PrepShoppingItem }
   | { kind: 'suggest' }
+  | { kind: 'createMeal' }
   | { kind: 'budget' }
   | { kind: 'import' };
 
@@ -281,6 +283,12 @@ export function MealPrepModal({
 
     if (panel?.kind === 'options') {
       return [
+        {
+          icon: Plus,
+          iconColor: ink,
+          title: t('food.createMeal.title'),
+          onPress: act(() => setEntry({ kind: 'createMeal' })),
+        },
         {
           icon: Scale,
           iconColor: ink,
@@ -546,6 +554,9 @@ export function MealPrepModal({
           onClose={closeForm}
           onSaved={saved}
         />
+      ) : null}
+      {entry?.kind === 'createMeal' ? (
+        <CreateMealModal visible onClose={closeForm} onSave={() => void reloadMeals()} />
       ) : null}
       {entry?.kind === 'budget' ? (
         <BudgetForm

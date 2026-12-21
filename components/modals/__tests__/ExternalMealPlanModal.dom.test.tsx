@@ -13,7 +13,7 @@ jest.mock('lucide-react-native', () => ({
   CalendarDays: () => null,
   CircleAlert: () => null,
   CircleCheck: () => null,
-  Sparkles: () => null,
+  CircleHelp: () => null,
   Utensils: () => null,
 }));
 jest.mock('react-i18next', () => ({
@@ -25,17 +25,9 @@ jest.mock('react-i18next', () => ({
 
 jest.mock('@/lang/lang', () => ({ DEFAULT_LANG: 'en-US' }));
 let mockPlated = false;
+let mockIntuitive = false;
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({
-    skin: { plateOffset: { md: mockPlated ? 1 : 0 } },
-    borderRadius: { card: 12 },
-    iconSize: { xs: 14, sm: 16 },
-    colors: {
-      accent: { primary: '#acf000', primary10: '#172000' },
-      status: { warning: '#df9000' },
-      background: { primary: '#000' },
-    },
-  }),
+  useTheme: () => require('@/theme').resolveTheme('kinetic-scope', { isPlated: mockPlated }),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
 jest.mock('@/components/theme/IconBadge', () => ({ IconBadge: () => null }));
@@ -52,7 +44,9 @@ jest.mock('@/components/cards/GenericCard', () => ({
     <div data-testid="review-flat">{children}</div>
   ),
 }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitive }),
+}));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
@@ -172,6 +166,7 @@ const resolved: ResolvedMealPlan = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockPlated = false;
+  mockIntuitive = false;
   jest.mocked(resolveMealPlanIngredients).mockResolvedValue(resolved);
   jest.mocked(saveExternalMealPlan).mockResolvedValue(undefined);
 });
@@ -251,12 +246,38 @@ it.each([
   const recipes = within(screen.getByTestId('external-plan-recipes'));
   expect(recipes.getByTestId(`review-${skin}`)).not.toBeNull();
   expect(recipes.getByText('85 g')).not.toBeNull();
+  expect(recipes.getByText('food.foodDetails.perServing')).not.toBeNull();
+  expect(recipes.getByText('43 kcal')).not.toBeNull();
+  const tiles = within(recipes.getByTestId('meal-prep-macros'));
+  expect(tiles.getByText('nutrition.protein')).not.toBeNull();
+  expect(tiles.getByText('1.5 g')).not.toBeNull();
+  expect(tiles.getByText('nutrition.carbs')).not.toBeNull();
+  expect(tiles.getByText('9.5 g')).not.toBeNull();
+  expect(tiles.getByText('nutrition.fat')).not.toBeNull();
+  expect(tiles.getByText('0.5 g')).not.toBeNull();
+  expect(tiles.getByText('nutrition.fiber')).not.toBeNull();
+  expect(tiles.getByText('1 g')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.verified')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.providedFallback')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.aiEstimate')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.catalogueName')).not.toBeNull();
   expect(recipes.queryByRole('button')).toBeNull();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('does not render nutrition tiles in intuitive eating mode', async () => {
+  mockIntuitive = true;
+  render(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+  expect(await screen.findByTestId('external-plan-recipes')).toBeTruthy();
+  expect(screen.queryByTestId('meal-prep-macros')).toBeNull();
+  expect(screen.queryByText('43 kcal')).toBeNull();
+  expect(screen.getByText('food.externalMealPlan.providedFallback')).toBeTruthy();
 });
 
 it('aborts closed lookups and ignores late responses', async () => {

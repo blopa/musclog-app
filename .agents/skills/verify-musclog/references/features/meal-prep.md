@@ -9,6 +9,7 @@ keywords: [meal prep, batch, cook plan, grocery list, meal budget, meal plan, ch
 routes: [/app/nutrition/food, /open]
 sources:
   - components/modals/MealPrepModal.tsx
+  - components/modals/CreateMealModal.tsx
   - components/nutrition/mealPrep/
   - components/modals/AdjustBatchPortionSheet.tsx
   - components/modals/MealGroupDetailsModal.tsx
@@ -23,6 +24,7 @@ sources:
   - services/mealPrepTypes.ts
   - services/mealPlanIngredientResolution.ts
   - services/saveExternalMealPlan.ts
+  - utils/mealPrepBudgetAllocation.ts
   - utils/mealPrepGroupId.ts
   - utils/shoppingListShare.ts
   - utils/mealPlanContract.ts
@@ -39,6 +41,7 @@ tests:
   - utils/__tests__/mealPlanExchange.test.ts
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/MealPrepModal.dom.test.tsx
+  - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/modals/__tests__/ExternalMealPlanModal.dom.test.tsx
   - components/modals/__tests__/PlannedMealsModal.dom.test.tsx
   - components/modals/__tests__/AddFoodModalPlanner.dom.test.tsx
@@ -88,7 +91,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 1. **Track a batch**: On **Batches**, tap **Track a batch** (or **Track a batch** from a recipe's menu in **My meals**), pick a recipe via the searchable recipe picker, adjust multiplier and servings with steppers, and optionally edit **Cooked weight**. The batch appears immediately without adding calories. Tap **Log portion** on the card (or **Log from a batch** from Food), log a portion, then undo from the snackbar to restore it; use the card overflow menu to edit, discard a portion, or close the batch.
 2. **Plan to cook & shop**: On **Cooks**, tap **Plan to cook**, select a saved recipe and date, and save. Open **Shopping** (directly or via the **Shopping list** link on **Cooks**), filter cooks if multiple exist, check off items (edits and checkmarks on partial ingredient totals do not change totals for other selections), tap **Add shopping item** / edit an item, or open the **To get** menu and **Share shopping list**. Tap **Mark as cooked** on the cook card only after preparing the food to create a batch.
 3. **Plan a meal & log**: On **Plan**, tap **Add to plan → Plan a meal**, choose a prepared batch or saved recipe, date(s), meal slot, and servings, then save. Reserved stock remains physically present. From the **Planned today** card on **Food** (or on **Plan**), tap **Log portion** on a day up to today to log an actual quantity, or use the card menu to **Move or replace meal** or **Skip meal** (releasing its reservation without editing the diary).
-4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Meal budgets** (date-specific percentage steppers, a remaining-budget summary and a split-across-main-meals action) or **Pause meal planning**, which hides the **Planned today** card, the **Meal planning** option in **More options** and its configured Food shortcut on Food without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
+4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Create new meal** (save a recipe and return to the same tab, with the new recipe ready to pick), **Meal budgets** (date-specific percentage steppers, an allocated-budget summary that updates without reloading on ratio edits and a split-across-main-meals action) or **Pause meal planning**, which hides the **Planned today** card, the **Meal planning** option in **More options** and its configured Food shortcut on Food without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
 5. **Build with ChatGPT or Claude**: On **Plan**, tap **Add to plan → Build with ChatGPT or Claude** (or open an `/open` `meal-plan` link), bring back the plan, review ingredient sources and the starting date, then save. Cancel leaves recipes and diary unchanged.
 6. **Suggest a meal**: On **Plan**, tap **Add to plan → Suggest a meal**, pick an open date and meal slot, then swap or pin recommendations and review. Saving adds just that planned slot; if someone filled it while you were reviewing, the save leaves it alone. Drafting a new idea and closing the review adds nothing.
 

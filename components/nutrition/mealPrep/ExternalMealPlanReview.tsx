@@ -1,10 +1,9 @@
-import { CalendarDays, CircleAlert, CircleCheck, Sparkles, Utensils } from 'lucide-react-native';
+import { CalendarDays, CircleAlert, CircleCheck, CircleHelp, Utensils } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -21,10 +20,12 @@ import {
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
 import { isPlated } from '@/utils/skin';
 
+import { MealPrepMacroTiles } from './MealPrepMacroTiles';
+
 const STATUS = {
   provider: { icon: CircleCheck, label: 'food.externalMealPlan.verified' },
   'provided-fallback': { icon: CircleAlert, label: 'food.externalMealPlan.providedFallback' },
-  'ai-estimate': { icon: Sparkles, label: 'food.externalMealPlan.aiEstimate' },
+  'ai-estimate': { icon: CircleHelp, label: 'food.externalMealPlan.aiEstimate' },
 } as const;
 
 function ReviewSurface({ children }: { children: ReactNode }) {
@@ -178,21 +179,17 @@ export function ExternalMealPlanReview({
                   <Text className="text-sm text-text-secondary">{recipe.instructions}</Text>
                 ) : null}
                 {!intuitiveEatingMode ? (
-                  <SkinReadout
-                    accent={theme.colors.accent.primary}
-                    background={theme.colors.background.primary}
-                    padding={{ paddingHorizontal: 10, paddingVertical: 8 }}
-                  >
-                    <Text className="text-sm text-text-primary">
-                      {t('food.externalMealPlan.perServing', {
-                        energy: formatEnergyWithUnit(nutrients.calories),
-                        protein: formatDecimal(nutrients.protein, 1),
-                        carbs: formatDecimal(nutrients.carbs, 1),
-                        fat: formatDecimal(nutrients.fat, 1),
-                        fiber: formatDecimal(nutrients.fiber, 1),
-                      })}
-                    </Text>
-                  </SkinReadout>
+                  <View className="gap-2">
+                    <View className="flex-row flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                      <Text className="text-xs font-semibold text-text-secondary">
+                        {t('food.foodDetails.perServing')}
+                      </Text>
+                      <Text className="text-sm font-semibold tabular-nums text-text-primary">
+                        {formatEnergyWithUnit(nutrients.calories)}
+                      </Text>
+                    </View>
+                    <MealPrepMacroTiles values={nutrients} compact />
+                  </View>
                 ) : null}
                 <View>
                   {recipe.ingredients.map((ingredient, index) => (
