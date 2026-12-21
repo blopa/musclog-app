@@ -170,6 +170,12 @@ export function aiErrorTags(error: unknown): Record<string, string> | undefined 
   return Object.keys(tags).length > 0 ? tags : undefined;
 }
 
+const PROVIDER_OUTAGE_STATUSES: ReadonlySet<number> = new Set([502, 503, 504, 529]);
+
+export function isAiProviderOutage(error: unknown): boolean {
+  return PROVIDER_OUTAGE_STATUSES.has(Number(statusOf(asSdkError(error))));
+}
+
 export function isAiTimeoutError(error: unknown): boolean {
   if (error instanceof AiTimeoutError) {
     return true;

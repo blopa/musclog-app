@@ -4,6 +4,7 @@ import {
   AiInvalidKeyError,
   AiTimeoutError,
   describeAiError,
+  isAiProviderOutage,
   isAiTimeoutError,
   isInvalidApiKeyError,
   rethrowUserFacingAiError,
@@ -146,6 +147,27 @@ describe('describeAiError', () => {
     expect(describeAiError(new AiTimeoutError(), t)).toBe('errors.aiTimeout');
     expect(describeAiError(new AiCancelledError(), t)).toBeNull();
     expect(describeAiError(new Error('boom'), t)).toBeNull();
+  });
+});
+
+describe('isAiProviderOutage', () => {
+  it.each([502, 503, 504, 529])('is true for HTTP %s', (status) => {
+    expect(isAiProviderOutage(Object.assign(new Error('down'), { status }))).toBe(true);
+  });
+
+  it('reads the status from a nested body or a response', () => {
+    expect(isAiProviderOutage({ error: { code: 503, status: 'UNAVAILABLE' } })).toBe(true);
+    expect(isAiProviderOutage({ response: { status: 504 } })).toBe(true);
+  });
+
+  it.each([400, 401, 403, 404, 429, 500])('is false for HTTP %s', (status) => {
+    expect(isAiProviderOutage(Object.assign(new Error('nope'), { status }))).toBe(false);
+  });
+
+  it('is false for an error with no status, null and a string', () => {
+    expect(isAiProviderOutage(new Error('boom'))).toBe(false);
+    expect(isAiProviderOutage(null)).toBe(false);
+    expect(isAiProviderOutage('503')).toBe(false);
   });
 });
 

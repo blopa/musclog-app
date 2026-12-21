@@ -2871,9 +2871,19 @@ vision-camera 4.7.3 resolves the camera's native view by tag in `CameraViewModul
 
 **Fix:** `reportAiError` attaches two Sentry tags through `handleError`'s `tags` option, built by `aiErrorTags` (`utils/aiErrors.ts`): `ai_http_status` (the error's numeric HTTP status) and `ai_api_status` (Google's status name from the body, only when it is one of the canonical RPC names such as `UNAVAILABLE` or `INVALID_ARGUMENT`). Both are fixed vocabularies, never text from the body, and they are attached only when the error is reported at all (quota, dropped connection, rejected key, timeout and cancel stay out of Sentry as before). Grouping is unchanged.
 
-**Open:** read the two tags on the next WORKOUT-NC events. A persistent 500, 503 or 504 is Google's outage and should stop being reported, like the 429 and dropped-connection cases above; a 400 is a request defect to fix.
+The tags settled the open question: see the next entry.
 
 **Guard:** `utils/__tests__/aiErrors.test.ts` (`aiErrorTags`), `utils/__tests__/coachAIErrorReporting.test.ts`, `utils/__tests__/handleError.test.ts`.
+
+## A provider outage still reached Sentry after its retries (2026-12-22)
+
+**Symptom:** Sentry WORKOUT-NC, `ApiError: {"error":{…}}` with context `coachAI.generateWorkoutPlan` on 2.22.0+420, now tagged `ai_http_status: 503`, `ai_api_status: UNAVAILABLE`: Gemini's "the model is overloaded", answered after `withLlmRetry` had already tried the request four times (the first and three retries at about 1, 2 and 4 s). Nothing in the app can fix it, and each outage filed events.
+
+**Root cause:** `reportAiError` kept out the failures a person or the network causes (spent quota, dropped connection, rejected key, timeout, cancel) but not the provider answering that it is down. The previous entry left this as an open question until the status tags showed which kind of failure the issue held.
+
+**Fix:** `isAiProviderOutage` (`utils/aiErrors.ts`) is true for HTTP 502, 503, 504 and 529, read from the same status the tags use, and `reportAiError` no longer sends such an error to Sentry (it is still logged, and the person still gets the job's own failure state). A **500 is deliberately still reported**: Gemini answers `INTERNAL` for a request it cannot handle (an input that is too long), which is a defect on our side, so the `ai_http_status`/`ai_api_status` tags stay on it. A 400 is reported as before. Musclog Iron's own faults are unaffected: its failures arrive as `HostedAiError` (`unavailable`, `alreadyProcessed`, `consentRequired` stay in `HOSTED_KINDS_REPORTED`) and the Worker reports its own events.
+
+**Guard:** `utils/__tests__/coachAIErrorReporting.test.ts` (an outage is not sent; a 500 and a 400 are, with their tags and without the body's text), `utils/__tests__/aiErrors.test.ts` (`isAiProviderOutage`), `utils/__tests__/hostedErrors.test.ts` (hosted faults still reported).
 
 ## Background failures stopped reaching Sentry (2026-12-07)
 
