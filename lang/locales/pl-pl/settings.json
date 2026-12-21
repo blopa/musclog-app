@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Trwale usuń ten suplement",
       "alwaysAllowFoodEditing": "Zawsze zezwalaj na edycję produktów",
       "alwaysAllowFoodEditingSubtitle": "Wymuś edytowalność szczegółów produktu, nawet gdy pochodzi z API",
+      "showFoodWeightUnits": "Pokaż gramy i uncje",
+      "showFoodWeightUnitsSubtitle": "Wybierz gramy lub uncje podczas zapisywania jedzenia.",
       "showWeightPrediction": "Pokaż przewidywaną wagę",
       "showWeightPredictionSubtitle": "Pokaż na ekranie profilu kartę z przewidywaną wagą, gdy przez 4 dni nie zapisano wagi",
       "intuitiveEatingMode": "Tryb intuicyjnego śledzenia",

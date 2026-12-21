@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Dit supplement definitief verwijderen",
       "alwaysAllowFoodEditing": "Eten altijd kunnen bewerken",
       "alwaysAllowFoodEditingSubtitle": "Dwing af dat voedingsgegevens bewerkbaar zijn, ook als ze van de API komen",
+      "showFoodWeightUnits": "Gram en ounces tonen",
+      "showFoodWeightUnitsSubtitle": "Kies gram of ounces bij het registreren van voeding.",
       "showWeightPrediction": "Voorspeld gewicht tonen",
       "showWeightPredictionSubtitle": "Toon een kaart met het voorspelde gewicht op het profielscherm als er 4 dagen geen gewicht is gelogd",
       "intuitiveEatingMode": "Intuïtieve volgmodus",

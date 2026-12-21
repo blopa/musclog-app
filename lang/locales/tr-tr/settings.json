@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Bu takviyeyi kalıcı olarak kaldır",
       "alwaysAllowFoodEditing": "Besin düzenlemeye her zaman izin ver",
       "alwaysAllowFoodEditingSubtitle": "API'den gelen besin bilgileri de düzenlenebilir olsun",
+      "showFoodWeightUnits": "Gram ve ons göster",
+      "showFoodWeightUnitsSubtitle": "Yemek kaydederken gram veya ons seçin.",
       "showWeightPrediction": "Kilo tahminini göster",
       "showWeightPredictionSubtitle": "4 gündür kilo kaydedilmediğinde profil ekranında tahmini bir kilo kartı göster",
       "intuitiveEatingMode": "Sezgisel takip modu",

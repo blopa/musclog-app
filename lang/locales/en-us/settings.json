@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Remove this supplement permanently",
       "alwaysAllowFoodEditing": "Always allow food editing",
       "alwaysAllowFoodEditingSubtitle": "Force food details to be editable even when sourced from the API",
+      "showFoodWeightUnits": "Show grams and ounces",
+      "showFoodWeightUnitsSubtitle": "Choose grams or ounces when logging food.",
       "showWeightPrediction": "Show weight prediction",
       "showWeightPredictionSubtitle": "Show a predicted weight card on the profile screen when no weight has been logged for 4 days",
       "intuitiveEatingMode": "Intuitive tracking mode",

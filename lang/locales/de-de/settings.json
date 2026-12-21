@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Dieses Supplement dauerhaft entfernen",
       "alwaysAllowFoodEditing": "Lebensmittelbearbeitung immer erlauben",
       "alwaysAllowFoodEditingSubtitle": "Lebensmitteldetails auch dann bearbeitbar machen, wenn sie aus der API stammen",
+      "showFoodWeightUnits": "Gramm und Unzen anzeigen",
+      "showFoodWeightUnitsSubtitle": "Beim Erfassen von Lebensmitteln Gramm oder Unzen wählen.",
       "showWeightPrediction": "Gewichtsprognose anzeigen",
       "showWeightPredictionSubtitle": "Zeigt auf dem Profilbildschirm eine Gewichtsprognose, wenn seit 4 Tagen kein Gewicht erfasst wurde",
       "intuitiveEatingMode": "Intuitiver Tracking-Modus",

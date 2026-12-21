@@ -5,10 +5,13 @@ import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import type Food from '@/database/models/Food';
 
 let mockUnits: 'metric' | 'imperial' = 'metric';
+let mockShowFoodWeightUnits = true;
 let mockPortions: { name: string; gramWeight: number }[] = [];
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: mockUnits }) }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ units: mockUnits, showFoodWeightUnits: mockShowFoodWeightUnits }),
+}));
 jest.mock('@/hooks/useFoodPortions', () => ({
   useFoodPortions: () => ({ portions: mockPortions, allGlobalPortions: mockPortions }),
 }));
@@ -60,7 +63,59 @@ function Harness({
 
 beforeEach(() => {
   mockUnits = 'metric';
+  mockShowFoodWeightUnits = true;
   mockPortions = [];
+});
+
+test('hides ounces for metric users when the extra unit preference is off', () => {
+  mockShowFoodWeightUnits = false;
+  mockPortions = [{ name: 'Portion', gramWeight: 50 }];
+  render(<Harness onChange={jest.fn()} food={{} as Food} />);
+
+  expect(screen.getByRole('radio', { name: 'food.foodDetails.byGrams' })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'food.foodDetails.byOz' })).toBeNull();
+  fireEvent.click(screen.getByRole('radio', { name: 'food.foodDetails.servings' }));
+  expect(screen.getByRole('radio', { name: 'food.foodDetails.servings' })).toBeTruthy();
+});
+
+test('hides grams for imperial users when the extra unit preference is off', () => {
+  mockUnits = 'imperial';
+  mockShowFoodWeightUnits = false;
+  mockPortions = [{ name: 'Portion', gramWeight: 50 }];
+  render(<Harness onChange={jest.fn()} food={{} as Food} />);
+
+  expect(screen.queryByRole('radio', { name: 'food.foodDetails.byGrams' })).toBeNull();
+  expect(screen.getByRole('radio', { name: 'food.foodDetails.byOz' })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'food.foodDetails.servings' })).toBeTruthy();
+});
+
+test('hides the unit selector when the preference is off and no servings are available', () => {
+  mockShowFoodWeightUnits = false;
+  render(<Harness onChange={jest.fn()} />);
+
+  expect(screen.queryByRole('radio')).toBeNull();
+});
+
+test('updates available units when the preference changes while mounted', () => {
+  function PreferenceHarness() {
+    const [showBoth, setShowBoth] = useState(false);
+    return (
+      <>
+        <button onClick={() => setShowBoth(true)}>Enable extra unit</button>
+        <PreferenceProvider showBoth={showBoth} />
+      </>
+    );
+  }
+
+  function PreferenceProvider({ showBoth }: { showBoth: boolean }) {
+    mockShowFoodWeightUnits = showBoth;
+    return <Harness onChange={jest.fn()} />;
+  }
+
+  render(<PreferenceHarness />);
+  expect(screen.queryByRole('radio', { name: 'food.foodDetails.byOz' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Enable extra unit' }));
+  expect(screen.getByRole('radio', { name: 'food.foodDetails.byOz' })).toBeTruthy();
 });
 
 test('switching units preserves grams, including an untouched field blur', () => {

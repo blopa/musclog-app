@@ -104,6 +104,7 @@ import {
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
+  SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
@@ -122,6 +123,7 @@ import {
   VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
   VOICE_COMMAND_TOOLS_SETTING_TYPE,
   type VoiceAutoSendSeconds,
+  type Units,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
   WORKOUT_AUTONOMY_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
@@ -216,6 +218,7 @@ export const SETTINGS = {
   showDailyWaterPrompt: booleanSetting(SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true),
   showDailySupplementPrompt: booleanSetting(SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, true),
   alwaysAllowFoodEditing: booleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
+  showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
   requireExportEncryption: booleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
   disableMinimumCalories: booleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
@@ -438,4 +441,10 @@ export function readSetting<T>(
 ): T {
   const raw = map.get(setting.type);
   return raw === undefined ? setting.defaultValue : setting.parse(raw);
+}
+
+export function readFoodWeightUnits(map: ReadonlyMap<string, string>, units: Units): boolean {
+  const raw = map.get(SETTINGS.showFoodWeightUnits.type);
+
+  return raw === undefined ? units === 'imperial' : SETTINGS.showFoodWeightUnits.parse(raw);
 }

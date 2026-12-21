@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Remover este suplemento permanentemente",
       "alwaysAllowFoodEditing": "Sempre Permitir Edição de Alimentos",
       "alwaysAllowFoodEditingSubtitle": "Forçar que os detalhes dos alimentos sejam editáveis mesmo quando vierem da API",
+      "showFoodWeightUnits": "Mostrar gramas e onças",
+      "showFoodWeightUnitsSubtitle": "Escolha gramas ou onças ao registrar alimentos.",
       "showWeightPrediction": "Mostrar Previsão de Peso",
       "showWeightPredictionSubtitle": "Mostrar um cartão de peso previsto na tela de perfil quando nenhum peso for registrado por 4 dias",
       "intuitiveEatingMode": "Modo de Rastreamento Intuitivo",

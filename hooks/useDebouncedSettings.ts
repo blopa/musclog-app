@@ -47,6 +47,7 @@ const DEBOUNCED_SETTINGS = {
   showDailyWaterPrompt: SETTINGS.showDailyWaterPrompt,
   showDailySupplementPrompt: SETTINGS.showDailySupplementPrompt,
   alwaysAllowFoodEditing: SETTINGS.alwaysAllowFoodEditing,
+  showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
   showWeightPrediction: SETTINGS.showWeightPrediction,
   requireExportEncryption: SETTINGS.requireExportEncryption,
   disableMinimumCalories: SETTINGS.disableMinimumCalories,

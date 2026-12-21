@@ -57,9 +57,11 @@ export function ServingSizeSelector({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { units: preferredUnits } = useSettings();
-  const [selectedMode, setSelectedMode] = useState<Units | 'portions'>(preferredUnits);
-  const units = showUnitSelector && selectedMode !== 'portions' ? selectedMode : preferredUnits;
+  const { units: preferredUnits, showFoodWeightUnits } = useSettings();
+  const [selectedMode, setSelectedMode] = useState<Units | 'portions'>();
+  const canChooseUnits = showUnitSelector && showFoodWeightUnits;
+  const units =
+    canChooseUnits && selectedMode && selectedMode !== 'portions' ? selectedMode : preferredUnits;
   const mass = useFoodMass(units);
   const displayValue = mass.toDisplay(value);
   const massUnit = mass.unitLabel;
@@ -230,6 +232,7 @@ export function ServingSizeSelector({
   }, [showUnitSelector, food, portions, effectiveQuickSizes]);
 
   const servingMode = selectedMode === 'portions' && defaultPortionForMode ? 'portions' : units;
+  const showModeSelector = showUnitSelector && (canChooseUnits || defaultPortionForMode !== null);
 
   const servingCount = useMemo(() => {
     if (!defaultPortionForMode || defaultPortionForMode.gramWeight <= 0) {
@@ -248,13 +251,17 @@ export function ServingSizeSelector({
 
   return (
     <GenericCard variant="flat">
-      {showUnitSelector ? (
+      {showModeSelector ? (
         <View className="mt-4 w-full pl-4 pr-4">
           <SegmentedControl
             variant="outline"
             options={[
-              { label: t('food.foodDetails.byGrams'), value: 'metric' },
-              { label: t('food.foodDetails.byOz'), value: 'imperial' },
+              ...(canChooseUnits || preferredUnits === 'metric'
+                ? [{ label: t('food.foodDetails.byGrams'), value: 'metric' }]
+                : []),
+              ...(canChooseUnits || preferredUnits === 'imperial'
+                ? [{ label: t('food.foodDetails.byOz'), value: 'imperial' }]
+                : []),
               ...(defaultPortionForMode
                 ? [{ label: t('food.foodDetails.servings'), value: 'portions' }]
                 : []),
@@ -265,7 +272,7 @@ export function ServingSizeSelector({
         </View>
       ) : null}
       <View
-        className={`${showUnitSelector ? 'mt-2' : 'mt-6'} w-full gap-3 pl-4 pr-4 ${servingMode === 'portions' ? 'pb-6' : ''}`}
+        className={`${showModeSelector ? 'mt-2' : 'mt-6'} w-full gap-3 pl-4 pr-4 ${servingMode === 'portions' ? 'pb-6' : ''}`}
       >
         {servingMode === 'portions' && defaultPortionForMode ? (
           <StepperInput

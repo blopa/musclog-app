@@ -127,6 +127,7 @@ export const LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE =
   'last_home_water_prompt_answered_day';
 
 export const ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE = 'always_allow_food_editing';
+export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
 

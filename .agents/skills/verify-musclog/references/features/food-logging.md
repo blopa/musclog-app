@@ -168,7 +168,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 ## Verification
 
-- For a food logged by weight, switch between "By grams" and "By oz" after a search or barcode scan. The step size changes between 10 g and 0.5 oz. Check that the saved weight in grams matches the amount entered and the next food opens in the account unit.
+- For a food logged by weight, enable Settings → Tracking preferences → Nutrition → "Show grams and ounces" if the account uses metric, then switch between "By grams" and "By oz" after a search or barcode scan. The step size changes between 10 g and 0.5 oz. Check that the saved weight in grams matches the amount entered and the next food opens in the account unit.
 - On a short screen, use the down arrow above the fixed buttons in the custom food form to reach the end. Check that the arrow disappears there.
 
 - After "Add to <meal> · <day>", the diary shows the entry under the chosen meal and the day total moves by its calories.

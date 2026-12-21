@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Удалить эту добавку навсегда",
       "alwaysAllowFoodEditing": "Всегда разрешать редактирование продуктов",
       "alwaysAllowFoodEditingSubtitle": "Принудительно разрешать редактирование деталей продуктов, даже если они получены из API",
+      "showFoodWeightUnits": "Показывать граммы и унции",
+      "showFoodWeightUnitsSubtitle": "Выбирайте граммы или унции при записи еды.",
       "showWeightPrediction": "Показывать прогноз веса",
       "showWeightPredictionSubtitle": "Показывать карточку с прогнозируемым весом на экране профиля, если вес не регистрировался 4 дня",
       "intuitiveEatingMode": "Интуитивный режим отслеживания",

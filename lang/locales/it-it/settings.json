@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Rimuovi definitivamente questo integratore",
       "alwaysAllowFoodEditing": "Consenti sempre la modifica degli alimenti",
       "alwaysAllowFoodEditingSubtitle": "Rendi modificabili i dettagli degli alimenti anche quando provengono dall'API",
+      "showFoodWeightUnits": "Mostra grammi e once",
+      "showFoodWeightUnitsSubtitle": "Scegli grammi o once quando registri gli alimenti.",
       "showWeightPrediction": "Mostra previsione del peso",
       "showWeightPredictionSubtitle": "Mostra nel profilo una scheda con il peso previsto quando non registri un peso da 4 giorni",
       "intuitiveEatingMode": "Modalità di monitoraggio intuitivo",

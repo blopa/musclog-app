@@ -219,6 +219,8 @@
       "deleteSupplementDescription": "Supprime définitivement ce complément",
       "alwaysAllowFoodEditing": "Toujours autoriser la modification des aliments",
       "alwaysAllowFoodEditingSubtitle": "Rend les détails d'un aliment modifiables même quand ils viennent d'une API",
+      "showFoodWeightUnits": "Afficher les grammes et les onces",
+      "showFoodWeightUnitsSubtitle": "Choisissez les grammes ou les onces lors de la saisie des aliments.",
       "showWeightPrediction": "Afficher la prévision de poids",
       "showWeightPredictionSubtitle": "Affiche une carte de poids prévu sur le profil quand aucun poids n'a été noté depuis 4 jours",
       "intuitiveEatingMode": "Mode de suivi intuitif",

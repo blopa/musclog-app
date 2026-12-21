@@ -13,6 +13,7 @@ import {
   defaultSettings,
   readSetting,
   readSettings,
+  readFoodWeightUnits,
   type SettingName,
   SETTINGS,
   type SettingValue,
@@ -206,6 +207,7 @@ type SettingsState = RegisteredSettings & {
   showDailyWaterPrompt: boolean;
   showDailySupplementPrompt: boolean;
   alwaysAllowFoodEditing: boolean;
+  showFoodWeightUnits: boolean;
   showWeightPrediction: boolean;
   requireExportEncryption: boolean;
   disableMinimumCalories: boolean;
@@ -278,6 +280,7 @@ const DEFAULT_STATE: SettingsState = {
   showDailyWaterPrompt: true,
   showDailySupplementPrompt: true,
   alwaysAllowFoodEditing: false,
+  showFoodWeightUnits: getDefaultUnits() === 'imperial',
   showWeightPrediction: true,
   requireExportEncryption: true,
   disableMinimumCalories: false,
@@ -431,6 +434,7 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     showDailyWaterPrompt: getBoolean(map, SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true),
     showDailySupplementPrompt: getBoolean(map, SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, true),
     alwaysAllowFoodEditing: getBoolean(map, ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
+    showFoodWeightUnits: readFoodWeightUnits(map, units),
     showWeightPrediction: getBoolean(map, SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
     requireExportEncryption: getBoolean(map, REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
     disableMinimumCalories: getBoolean(map, DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
