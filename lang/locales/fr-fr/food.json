@@ -839,6 +839,8 @@
       "aiEstimate": "Estimation nutritionnelle par IA",
       "catalogueName": "Correspondance dans le catalogue : {{name}}",
       "fallbackWarning": "Certaines valeurs sont estimées ou n’ont pas pu être vérifiées. Vérifie ces ingrédients avant d’enregistrer.",
+      "changeHint": "Touche Changer pour remplacer un ingrédient par un autre aliment. La quantité reste la même.",
+      "unsupportedFood": "Cet aliment ne peut pas être utilisé dans un plan de repas. Choisis-en un autre.",
       "pasteTitle": "Coller un plan de repas",
       "pasteHint": "Colle le JSON ou le lien Ouvrir dans Musclog fourni par l’assistant.",
       "tryAnother": "Choisir un autre plan",

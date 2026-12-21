@@ -839,6 +839,8 @@
       "aiEstimate": "Szacunkowe wartości od AI",
       "catalogueName": "Dopasowanie w katalogu: {{name}}",
       "fallbackWarning": "Niektóre wartości są szacunkowe lub niezweryfikowane. Sprawdź składniki przed zapisaniem.",
+      "changeHint": "Stuknij Zmień, aby zamienić składnik na inny produkt. Ilość pozostaje taka sama.",
+      "unsupportedFood": "Tego produktu nie można użyć w planie posiłków. Wybierz inny.",
       "pasteTitle": "Wklej plan posiłków",
       "pasteHint": "Wklej JSON lub link Otwórz w Musclog podany przez asystenta.",
       "tryAnother": "Użyj innego planu",

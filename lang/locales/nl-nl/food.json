@@ -839,6 +839,8 @@
       "aiEstimate": "AI-schatting van voedingswaarden",
       "catalogueName": "Overeenkomst in de databank: {{name}}",
       "fallbackWarning": "Sommige voedingswaarden zijn geschat of konden niet worden bevestigd. Controleer die ingrediënten voordat je opslaat.",
+      "changeHint": "Tik op Wijzigen om een ingrediënt door een ander product te vervangen. De hoeveelheid blijft gelijk.",
+      "unsupportedFood": "Dit product kan niet in een maaltijdplan worden gebruikt. Kies een ander.",
       "pasteTitle": "Een maaltijdplan plakken",
       "pasteHint": "Plak de JSON of de link Openen in Musclog van de assistent.",
       "tryAnother": "Een ander plan gebruiken",

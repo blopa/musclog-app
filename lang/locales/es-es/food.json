@@ -839,6 +839,8 @@
       "aiEstimate": "Estimación nutricional de IA",
       "catalogueName": "Coincidencia en el catálogo: {{name}}",
       "fallbackWarning": "Algunos valores no se pudieron verificar o son estimados. Revisa esos ingredientes antes de guardar.",
+      "changeHint": "Toca Cambiar para sustituir un ingrediente por otro alimento. La cantidad se mantiene.",
+      "unsupportedFood": "Ese alimento no se puede usar en un plan de comidas. Elige otro.",
       "pasteTitle": "Pegar un plan de comidas",
       "pasteHint": "Pega el JSON o el enlace Abrir en Musclog que te dio el asistente.",
       "tryAnother": "Usar otro plan",

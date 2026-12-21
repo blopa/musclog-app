@@ -20,10 +20,16 @@ import {
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import { resolveMealPlanIngredients } from '@/services/mealPlanIngredientResolution';
 import {
-  type ResolvedMealPlan,
-  resolveMealPlanIngredients,
-} from '@/services/mealPlanIngredientResolution';
+  applyMealPlanReplacement,
+  type MealPlanDraft,
+  mealPlanIngredientFromPickedFood,
+  type MealPlanIngredientTarget,
+  mealPlanNeedsNutritionReview,
+  type MealPlanReplacementRefusal,
+} from '@/services/mealPlanReplacement';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import {
@@ -35,6 +41,7 @@ import {
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const handoffCopy: ExternalHandoffCopy = {
@@ -52,7 +59,12 @@ const handoffCopy: ExternalHandoffCopy = {
   linkError: 'food.externalMealPlan.linkError',
 };
 
-type Review = { plan: ResolvedMealPlan; startDate: Date };
+type Review = MealPlanDraft & { startDate: Date };
+const REFUSED_PICKS = {
+  perServing: 'food.estimateReview.perServing',
+  noNutrition: 'food.estimateReview.noNutrition',
+  unsupported: 'food.externalMealPlan.unsupportedFood',
+} as const satisfies Record<MealPlanReplacementRefusal, string>;
 type ExternalMealPlanModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -71,6 +83,7 @@ export function ExternalMealPlanModal({
   const { showSnackbar } = useSnackbar();
   const [review, setReview] = useSubModalState<Review | null>(visible, null);
   const [datePickerOpen, setDatePickerOpen] = useSubModalVisibility(visible);
+  const [changing, setChanging] = useSubModalState<MealPlanIngredientTarget | null>(visible, null);
   const [isChecking, setIsChecking] = useSubModalVisibility(visible);
   const [isSaving, setIsSaving] = useState(false);
   const checkRef = useRef<AbortController | null>(null);
@@ -114,7 +127,7 @@ export function ExternalMealPlanModal({
     try {
       const plan = await resolveMealPlanIngredients(parsed, { signal: request.signal });
       if (!request.signal.aborted) {
-        setReview({ plan, startDate: localCalendarDayDate(new Date()) });
+        setReview({ plan, localFoods: new Map(), startDate: localCalendarDayDate(new Date()) });
       }
 
       return null;
@@ -149,6 +162,7 @@ export function ExternalMealPlanModal({
     checkRef.current?.abort();
     handoff.reset();
     setIsChecking(false);
+    setChanging(null);
     setReview(null);
     onClose();
   };
@@ -161,10 +175,15 @@ export function ExternalMealPlanModal({
     saveRef.current = true;
     setIsSaving(true);
     try {
-      await saveExternalMealPlan(review.plan, review.startDate, {
-        'provided-fallback': t('food.externalMealPlan.providedFallback'),
-        'ai-estimate': t('food.externalMealPlan.aiEstimate'),
-      });
+      await saveExternalMealPlan(
+        review.plan,
+        review.startDate,
+        {
+          'provided-fallback': t('food.externalMealPlan.providedFallback'),
+          'ai-estimate': t('food.externalMealPlan.aiEstimate'),
+        },
+        { reviewedLocalFoods: review.localFoods }
+      );
     } catch {
       // Do not attach imported names, nutrition or payloads to diagnostics.
       showSnackbar('error', t('food.externalMealPlan.saveError'));
@@ -191,9 +210,33 @@ export function ExternalMealPlanModal({
         width="full"
       />
     ) : undefined;
-  const needsReview = review?.plan.recipes.some((recipe) =>
-    recipe.ingredients.some((ingredient) => ingredient.nutritionStatus !== 'provider')
-  );
+  const needsReview = review ? mealPlanNeedsNutritionReview(review) : false;
+  const changingIngredient = changing
+    ? review?.plan.recipes.find(({ id }) => id === changing.recipeId)?.ingredients[changing.index]
+    : undefined;
+
+  const replaceIngredient = (picked: UnifiedFoodResult) => {
+    const target = changing;
+    setChanging(null);
+    const current =
+      target && review
+        ? review.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index]
+        : undefined;
+    if (!target || !current) {
+      return;
+    }
+
+    const replacement = mealPlanIngredientFromPickedFood(current, picked);
+    if (!replacement.ok) {
+      showSnackbar('error', t(REFUSED_PICKS[replacement.reason]));
+      return;
+    }
+
+    setReview((latest) =>
+      latest ? { ...latest, ...applyMealPlanReplacement(latest, target, replacement) } : null
+    );
+  };
+
   const status = (
     <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
       <ActivityIndicator color={theme.colors.accent.primary} />
@@ -225,7 +268,7 @@ export function ExternalMealPlanModal({
             ) : null}
           </View>
           {needsReview ? (
-            <SkinBox tone="warning" nested className="p-3">
+            <SkinBox tone="warning" className="rounded-control bg-status-warning/10 p-3">
               <Text className="text-sm text-text-primary">
                 {t('food.externalMealPlan.fallbackWarning')}
               </Text>
@@ -238,7 +281,13 @@ export function ExternalMealPlanModal({
             onPress={() => setDatePickerOpen(true)}
             disabled={isSaving}
           />
-          <ExternalMealPlanReview plan={review.plan} startDate={review.startDate} />
+          <ExternalMealPlanReview
+            plan={review.plan}
+            startDate={review.startDate}
+            localFoods={review.localFoods}
+            disabled={isSaving}
+            onChangeIngredient={setChanging}
+          />
           <TextButton
             label={t('food.externalMealPlan.tryAnother')}
             disabled={isSaving}
@@ -268,6 +317,14 @@ export function ExternalMealPlanModal({
           setDatePickerOpen(false);
         }}
       />
+      {changingIngredient ? (
+        <FoodSearchModal
+          visible
+          onClose={() => setChanging(null)}
+          initialQuery={changingIngredient.name}
+          onFoodPicked={replaceIngredient}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

@@ -839,6 +839,8 @@
       "aiEstimate": "KI-Schätzung der Nährwerte",
       "catalogueName": "Katalogtreffer: {{name}}",
       "fallbackWarning": "Einige Nährwerte wurden geschätzt oder konnten nicht geprüft werden. Prüfe diese Zutaten vor dem Speichern.",
+      "changeHint": "Tippe auf Ändern, um eine Zutat durch ein anderes Lebensmittel zu ersetzen. Die Menge bleibt gleich.",
+      "unsupportedFood": "Dieses Lebensmittel kann nicht in einem Essensplan verwendet werden. Wähle ein anderes.",
       "pasteTitle": "Essensplan einfügen",
       "pasteHint": "Füge den JSON-Text oder den Link In Musclog öffnen des Assistenten ein.",
       "tryAnother": "Anderen Plan verwenden",

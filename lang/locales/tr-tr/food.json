@@ -839,6 +839,8 @@
       "aiEstimate": "Yapay zekâ besin değeri tahmini",
       "catalogueName": "Katalog eşleşmesi: {{name}}",
       "fallbackWarning": "Bazı değerler tahmin edildi veya doğrulanamadı. Kaydetmeden önce bu malzemeleri kontrol et.",
+      "changeHint": "Bir malzemeyi başka bir besinle değiştirmek için Değiştir'e dokun. Miktar aynı kalır.",
+      "unsupportedFood": "Bu besin öğün planında kullanılamaz. Başka birini seç.",
       "pasteTitle": "Öğün planını yapıştır",
       "pasteHint": "Asistanın verdiği JSON’u veya Musclog’da aç bağlantısını yapıştır.",
       "tryAnother": "Başka bir plan kullan",

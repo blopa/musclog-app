@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
+import type Food from '@/database/models/Food';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   type ResolvedMealPlan,
   resolveMealPlanIngredients,
@@ -39,6 +41,31 @@ jest.mock('@/components/skin/SkinSurface', () => ({
     <div data-testid="review-plated">{children}</div>
   ),
 }));
+jest.mock('@/components/skin/PlatedList', () => ({
+  PlatedList: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="review-plated">{children}</div>
+  ),
+}));
+jest.mock('@/components/skin/PlatedBandCard', () => ({
+  PlatedBandCard: ({
+    title,
+    subtitle,
+    leading,
+    children,
+  }: {
+    title: string;
+    subtitle: React.ReactNode;
+    leading: React.ReactNode;
+    children: React.ReactNode;
+  }) => (
+    <div data-testid="review-plated">
+      <h3>{title}</h3>
+      {subtitle}
+      {leading}
+      {children}
+    </div>
+  ),
+}));
 jest.mock('@/components/cards/GenericCard', () => ({
   GenericCard: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="review-flat">{children}</div>
@@ -50,8 +77,9 @@ jest.mock('@/hooks/useSettings', () => ({
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
+const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
-  useSnackbar: () => ({ showSnackbar: jest.fn() }),
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 jest.mock('@/hooks/useCopyText', () => ({ useCopyText: () => jest.fn() }));
 jest.mock('@/hooks/useNativeShareText', () => ({
@@ -98,9 +126,52 @@ jest.mock('@/components/theme/Button', () => ({
   ),
 }));
 jest.mock('@/components/theme/TextButton', () => ({
-  TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  TextButton: ({
+    label,
+    accessibilityLabel,
+    testID,
+    disabled,
+    onPress,
+  }: {
+    label: string;
+    accessibilityLabel?: string;
+    testID?: string;
+    disabled?: boolean;
+    onPress: () => void;
+  }) => (
+    <button
+      aria-label={accessibilityLabel}
+      data-testid={testID}
+      disabled={disabled}
+      onClick={onPress}
+    >
+      {label}
+    </button>
   ),
+}));
+const mockPicks: Record<string, UnifiedFoodResult> = {};
+jest.mock('@/components/modals/FoodSearchModal', () => ({
+  FoodSearchModal: ({
+    visible,
+    onClose,
+    initialQuery,
+    onFoodPicked,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    initialQuery: string;
+    onFoodPicked: (food: UnifiedFoodResult) => void;
+  }) =>
+    visible ? (
+      <div data-testid="food-search" data-query={initialQuery}>
+        <button onClick={onClose}>Close search</button>
+        {Object.entries(mockPicks).map(([label, food]) => (
+          <button key={label} onClick={() => onFoodPicked(food)}>
+            {label}
+          </button>
+        ))}
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
@@ -162,11 +233,63 @@ const resolved: ResolvedMealPlan = {
     },
   ],
 };
+const mixedPlan: ResolvedMealPlan = {
+  ...resolved,
+  recipes: [
+    {
+      ...resolved.recipes[0],
+      ingredients: [
+        { ...corn, nutritionStatus: 'provider', providerName: 'Sweet corn' },
+        { ...corn, name: 'Beans', grams: 85, nutritionStatus: 'provided-fallback' },
+        { ...corn, name: 'Rice', grams: 200, nutritionStatus: 'ai-estimate' },
+      ],
+    },
+  ],
+  meals: [payload.meals[0], { ...payload.meals[0], mealType: 'dinner' }],
+};
+
+const storedFood = (overrides: Record<string, unknown> = {}): UnifiedFoodResult => ({
+  id: 'food-rice',
+  name: 'Brown rice',
+  description: '',
+  source: 'local',
+  _raw: {
+    id: 'food-rice',
+    name: 'Brown rice',
+    resolvedNutritionBasis: 'per_100g',
+    calories: 123,
+    protein: 2.7,
+    carbs: 25.6,
+    fat: 1,
+    fiber: 1.6,
+    deletedAt: undefined,
+    ...overrides,
+  } as unknown as Food,
+});
+
+const renderIncoming = (plan: ResolvedMealPlan = resolved) => {
+  jest.mocked(resolveMealPlanIngredients).mockResolvedValue(plan);
+  return render(
+    <ExternalMealPlanModal
+      visible
+      onClose={jest.fn()}
+      incoming={{ key: 1, text: JSON.stringify(payload) }}
+    />
+  );
+};
+
+const openSearchFor = (testId: string) => {
+  fireEvent.click(screen.getByTestId(testId));
+  return screen.getByTestId('food-search');
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockPlated = false;
   mockIntuitive = false;
+  for (const key of Object.keys(mockPicks)) {
+    delete mockPicks[key];
+  }
   jest.mocked(resolveMealPlanIngredients).mockResolvedValue(resolved);
   jest.mocked(saveExternalMealPlan).mockResolvedValue(undefined);
 });
@@ -190,7 +313,8 @@ it('previews file fallback explicitly and writes only after the user saves', asy
   expect(saveExternalMealPlan).toHaveBeenCalledWith(
     resolved,
     expect.any(Date),
-    expect.objectContaining({ 'provided-fallback': 'food.externalMealPlan.providedFallback' })
+    expect.objectContaining({ 'provided-fallback': 'food.externalMealPlan.providedFallback' }),
+    { reviewedLocalFoods: expect.any(Map) }
   );
   expect(close).toHaveBeenCalledTimes(1);
 });
@@ -261,7 +385,11 @@ it.each([
   expect(recipes.getByText('food.externalMealPlan.providedFallback')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.aiEstimate')).not.toBeNull();
   expect(recipes.getByText('food.externalMealPlan.catalogueName')).not.toBeNull();
-  expect(recipes.queryByRole('button')).toBeNull();
+  const changeButtons = recipes.getAllByRole('button');
+  expect(changeButtons).toHaveLength(3);
+  for (const index of [0, 1, 2]) {
+    expect(recipes.getByTestId(`external-plan-change-a-${index}`)).not.toBeNull();
+  }
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
 });
 
@@ -339,4 +467,150 @@ it('replaces an earlier lookup when a different assistant link arrives', async (
   await act(async () => finishOld(resolved));
   expect(screen.queryByText('Weekday meals')).toBeNull();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('replaces an ingredient with an own food and saves the reviewed food with the plan', async () => {
+  mockPicks['Pick brown rice'] = storedFood();
+  renderIncoming(mixedPlan);
+  await screen.findByText('Weekday meals');
+
+  const search = openSearchFor('external-plan-change-a-0');
+  expect(search.getAttribute('data-query')).toBe('Corn');
+  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+
+  expect(screen.queryByTestId('food-search')).toBeNull();
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.getByText('Brown rice')).not.toBeNull();
+  expect(recipes.getByText('100 g')).not.toBeNull();
+  expect(recipes.getByText('food.estimateReview.yourFood')).not.toBeNull();
+  expect(recipes.queryByText('Corn')).toBeNull();
+  expect(recipes.getByText('Beans')).not.toBeNull();
+  expect(recipes.getByText('Rice')).not.toBeNull();
+  expect(saveExternalMealPlan).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const [savedPlan, , , options] = jest.mocked(saveExternalMealPlan).mock.calls[0];
+  const ingredient = savedPlan.recipes[0].ingredients[0];
+  expect(ingredient).toEqual({
+    name: 'Brown rice',
+    grams: 100,
+    source: 'ai',
+    externalId: null,
+    nutritionPer100g: { calories: 123, protein: 2.7, carbs: 25.6, fat: 1, fiber: 1.6 },
+    nutritionStatus: 'ai-estimate',
+  });
+  expect(options?.reviewedLocalFoods.get(ingredient)).toBe('food-rice');
+});
+
+it('drops the fallback warning once the only unverified ingredient is replaced by an own food', async () => {
+  mockPicks['Pick brown rice'] = storedFood();
+  renderIncoming(resolved);
+  await screen.findByText('food.externalMealPlan.fallbackWarning');
+
+  openSearchFor('external-plan-change-a-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+
+  expect(screen.queryByText('food.externalMealPlan.fallbackWarning')).toBeNull();
+});
+
+it('keeps the fallback warning while another unverified ingredient remains', async () => {
+  mockPicks['Pick brown rice'] = storedFood();
+  renderIncoming({
+    ...resolved,
+    recipes: [
+      {
+        ...resolved.recipes[0],
+        ingredients: [
+          { ...corn, nutritionStatus: 'provided-fallback' },
+          { ...corn, name: 'Beans', grams: 85, nutritionStatus: 'provided-fallback' },
+        ],
+      },
+    ],
+  });
+  await screen.findByText('food.externalMealPlan.fallbackWarning');
+
+  openSearchFor('external-plan-change-a-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+
+  expect(screen.getByText('Brown rice')).not.toBeNull();
+  expect(screen.getByText('food.externalMealPlan.fallbackWarning')).not.toBeNull();
+});
+
+it.each([
+  [
+    'a per-serving food',
+    'Pick per serving',
+    storedFood({ resolvedNutritionBasis: 'per_serving' }),
+    'error',
+    'food.estimateReview.perServing',
+  ],
+  [
+    'implausible nutrition',
+    'Pick implausible',
+    storedFood({ calories: 400, protein: 60, carbs: 60, fat: 60, fiber: 0 }),
+    'error',
+    'food.estimateReview.noNutrition',
+  ],
+  [
+    'an unsupported source',
+    'Pick cnf',
+    { id: 'cnf:1', name: 'Rice', description: '', source: 'cnf' } as UnifiedFoodResult,
+    'error',
+    'food.externalMealPlan.unsupportedFood',
+  ],
+])('refuses %s and leaves the ingredient unchanged', async (_case, label, food, level, message) => {
+  mockPicks[label] = food;
+  renderIncoming(mixedPlan);
+  await screen.findByText('Weekday meals');
+
+  openSearchFor('external-plan-change-a-0');
+  fireEvent.click(screen.getByRole('button', { name: label }));
+
+  expect(mockShowSnackbar).toHaveBeenCalledWith(level, message);
+  expect(screen.queryByTestId('food-search')).toBeNull();
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.getByText('Corn')).not.toBeNull();
+  expect(recipes.queryByText('Brown rice')).toBeNull();
+  expect(recipes.queryByText('food.estimateReview.yourFood')).toBeNull();
+  expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('closing the ingredient search without a pick changes nothing', async () => {
+  mockPicks['Pick brown rice'] = storedFood();
+  renderIncoming(mixedPlan);
+  await screen.findByText('Weekday meals');
+
+  openSearchFor('external-plan-change-a-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Close search' }));
+
+  expect(screen.queryByTestId('food-search')).toBeNull();
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.getByText('Corn')).not.toBeNull();
+  expect(recipes.queryByText('Brown rice')).toBeNull();
+  expect(mockShowSnackbar).not.toHaveBeenCalled();
+  expect(saveExternalMealPlan).not.toHaveBeenCalled();
+});
+
+it('a replacement does not leak into the next import of the same plan', async () => {
+  mockPicks['Pick brown rice'] = storedFood();
+  jest
+    .mocked(pickTextFile)
+    .mockResolvedValue({ status: 'picked', text: JSON.stringify(payload), name: 'meal-plan.json' });
+  renderIncoming(resolved);
+  await screen.findByText('food.externalMealPlan.fallbackWarning');
+
+  openSearchFor('external-plan-change-a-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+  expect(screen.getByText('Brown rice')).not.toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.tryAnother' }));
+  expect(screen.queryByText('Weekday meals')).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Import file' }));
+  await screen.findByText('Weekday meals');
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.getByText('Corn')).not.toBeNull();
+  expect(recipes.queryByText('Brown rice')).toBeNull();
+  expect(recipes.queryByText('food.estimateReview.yourFood')).toBeNull();
 });

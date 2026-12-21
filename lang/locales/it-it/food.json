@@ -839,6 +839,8 @@
       "aiEstimate": "Stima nutrizionale dell’IA",
       "catalogueName": "Corrispondenza nel catalogo: {{name}}",
       "fallbackWarning": "Alcuni valori sono stimati o non verificati. Controlla questi ingredienti prima di salvare.",
+      "changeHint": "Tocca Cambia per sostituire un ingrediente con un altro alimento. La quantità resta la stessa.",
+      "unsupportedFood": "Questo alimento non può essere usato in un piano pasti. Scegline un altro.",
       "pasteTitle": "Incolla un piano pasti",
       "pasteHint": "Incolla il JSON o il link Apri in Musclog fornito dall’assistente.",
       "tryAnother": "Usa un altro piano",

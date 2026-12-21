@@ -23,6 +23,8 @@ sources:
   - services/mealPrepDraft.ts
   - services/mealPrepTypes.ts
   - services/mealPlanIngredientResolution.ts
+  - services/mealPlanReplacement.ts
+  - components/nutrition/mealPrep/ExternalMealPlanReview.tsx
   - services/saveExternalMealPlan.ts
   - utils/mealPrepBudgetAllocation.ts
   - utils/mealPrepGroupId.ts
@@ -37,6 +39,7 @@ tests:
   - services/__tests__/mealPrepDraft.test.ts
   - services/__tests__/mealPrepDraft.integration.test.ts
   - services/__tests__/mealPlanIngredientResolution.test.ts
+  - services/__tests__/mealPlanReplacement.test.ts
   - services/__tests__/saveExternalMealPlan.integration.test.ts
   - utils/__tests__/mealPlanExchange.test.ts
   - database/services/__tests__/NutritionService.test.ts
@@ -101,7 +104,7 @@ The app entry point is `/app/nutrition/food` (and **Food → My meals**). Stable
 
 ## Verification
 
-- In the external plan preview, review meal slots grouped by date, per-serving nutrition, and ingredient quantities with their individual source labels. Schedule and recipe cards are read-only in Plated and flat.
+- In the external plan preview, review meal slots grouped by date, per-serving nutrition, and ingredient quantities with their individual source labels. The schedule is read-only (one plated list in Plated, a plain card in flat themes) and each recipe is a plated band card in Plated. Every ingredient row has a **Change** button (`testID="external-plan-change-<recipeId>-<index>"`) that opens the food search in pick mode, prefilled with the ingredient name; the picked food replaces that ingredient and keeps its amount, a food counted per serving, without nutrition, or from an unsupported source is refused with a message, and nothing is written until **Save meal plan**.
 
 Start with four servings and a 1,600 g cooked yield. Log 300 g and verify 3.25 servings remain. Copy, move and undo the diary group and confirm neither a copy nor a failed restore consumes stock. Check that a cook plan, reservation or reviewed import never creates a nutrition log by itself, and that rejected imports leave local data unchanged. Exercise snapshots and the ledger after restart and after backup/restore. Manual prep remains usable offline; external review should distinguish fetched provider values from fallbacks and estimates.
 

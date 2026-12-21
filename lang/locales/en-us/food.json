@@ -839,6 +839,8 @@
       "aiEstimate": "AI nutrition estimate",
       "catalogueName": "Catalogue match: {{name}}",
       "fallbackWarning": "Some ingredient nutrition could not be verified or was estimated. Check those ingredients before saving.",
+      "changeHint": "Tap Change to swap an ingredient for another food. The amount stays the same.",
+      "unsupportedFood": "That food can't be used in a meal plan. Pick another.",
       "pasteTitle": "Paste a meal plan",
       "pasteHint": "Paste the JSON or the Open in Musclog link the assistant gave you.",
       "tryAnother": "Use a different plan",
