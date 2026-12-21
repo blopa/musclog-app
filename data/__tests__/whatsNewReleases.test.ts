@@ -280,10 +280,27 @@ describe('the meal planning tour of 2.22.2', () => {
   const release = whatsNewReleases.find((candidate) => candidate.version === '2.22.2');
   const blocksOf = (id: string) => release?.pages.find((page) => page.id === id)?.blocks ?? [];
 
-  it('is two ungated pages: the feature, then ways to get ideas', () => {
-    expect(release?.pages.map((page) => page.id)).toEqual(['mealPlanning', 'mealIdeas']);
+  it('is three ungated pages: meal planning, ideas and food shortcuts', () => {
+    expect(release?.pages.map((page) => page.id)).toEqual([
+      'mealPlanning',
+      'mealIdeas',
+      'foodQuickActions',
+    ]);
     expect(release?.pages.every((page) => page.requires === undefined)).toBe(true);
     expect(release?.intro).toBeUndefined();
+  });
+
+  it('introduces the configurable Food screen shortcuts', () => {
+    expect(blocksOf('foodQuickActions')).toEqual([
+      {
+        id: 'foodQuickActions',
+        type: 'info',
+        icon: 'list',
+        pose: 'thinking',
+        titleKey: 'whatsNew.releases.v2_22_2.foodQuickActions.title',
+        descriptionKey: 'whatsNew.releases.v2_22_2.foodQuickActions.description',
+      },
+    ]);
   });
 
   it('puts one filled button above a list of three things, like the other feature pages', () => {

@@ -539,7 +539,7 @@
           "title": "Plan your meals ahead",
           "description": "Cook a batch, set portions aside for the days ahead and shop for it, all in Food. Planning a meal never adds it to your diary: you log each portion when you eat it.",
           "action": {
-            "label": "Open Food",
+            "label": "Open food",
             "description": "Find Meal planning under More options on the Food screen, or in My meals."
           },
           "items": {
@@ -574,6 +574,10 @@
               "description": "Bring a plan back from your assistant and check every ingredient before it is saved."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Customize your food shortcuts",
+          "description": "Choose your three Food screen buttons in Settings → Appearance and home → Food diary. Pick any method from More options, and arrange the buttons in the order you prefer."
         }
       }
     }

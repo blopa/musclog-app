@@ -1,26 +1,28 @@
-import { ListPlus, ScanLine, Search, UtensilsCrossed } from 'lucide-react-native';
+import { ListPlus } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 
+import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
 import { quickActionBasis } from '@/components/nutrition/quickActionBasis';
 import { Button } from '@/components/theme/Button';
 import { SkeletonControl } from '@/components/theme/SkeletonControl';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+import type { FoodQuickAction } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 
-type FoodQuickActionsProps = {
-  onScanBarcode?: () => void;
-  onSearchFood: () => void;
-  onMyMeals: () => void;
+const SLOT_TONES = ['cyan', 'primary', 'yellow'] as const;
+
+export type FoodQuickActionsProps = {
+  selectedActions: readonly FoodQuickAction[];
+  handlers: Partial<Record<FoodQuickAction, () => void>>;
   onMoreOptions: () => void;
   isLoading?: boolean;
 };
 
 export function FoodQuickActions({
-  onScanBarcode,
-  onSearchFood,
-  onMyMeals,
+  selectedActions,
+  handlers,
   onMoreOptions,
   isLoading = false,
 }: FoodQuickActionsProps) {
@@ -28,7 +30,6 @@ export function FoodQuickActions({
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
   const basis = quickActionBasis(fontScale);
-
   const slot = (key: string, button: ReactNode) => (
     <View key={key} style={{ flexGrow: 1, flexBasis: basis }}>
       {isLoading ? (
@@ -49,52 +50,36 @@ export function FoodQuickActions({
       )}
     </View>
   );
+  const renderAction = (action: FoodQuickAction, index: number) => {
+    const onPress = handlers[action];
+    if (!onPress) {
+      return null;
+    }
+
+    const option = FOOD_QUICK_ACTION_OPTIONS[action];
+    return slot(
+      action,
+      <Button
+        label={t(option.buttonLabelKey ?? option.titleKey)}
+        icon={option.icon}
+        iconColor={index === 1 ? theme.colors.accent.primary : undefined}
+        variant={index === 1 ? 'secondaryGradient' : 'secondary'}
+        platedTone={SLOT_TONES[index]}
+        size="sm"
+        width="full"
+        style={index === 2 ? { flexGrow: 1, justifyContent: 'center' } : undefined}
+        onPress={onPress}
+      />
+    );
+  };
+
+  const firstRow = selectedActions.slice(0, 2).map(renderAction).filter(Boolean);
 
   return (
     <View className="gap-2">
+      {firstRow.length ? <View className="flex-row flex-wrap gap-2">{firstRow}</View> : null}
       <View className="flex-row flex-wrap gap-2">
-        {onScanBarcode
-          ? slot(
-              'scan',
-              <Button
-                label={t('food.actions.scanBarcode')}
-                icon={ScanLine}
-                variant="secondary"
-                platedTone="cyan"
-                size="sm"
-                width="full"
-                onPress={onScanBarcode}
-              />
-            )
-          : null}
-        {slot(
-          'search',
-          <Button
-            label={t('food.actions.searchFood')}
-            icon={Search}
-            iconColor={theme.colors.accent.primary}
-            variant="secondaryGradient"
-            platedTone="primary"
-            size="sm"
-            width="full"
-            onPress={onSearchFood}
-          />
-        )}
-      </View>
-      <View className="flex-row flex-wrap gap-2">
-        {slot(
-          'meals',
-          <Button
-            label={t('food.actions.myMeals')}
-            icon={UtensilsCrossed}
-            variant="secondary"
-            platedTone="yellow"
-            size="sm"
-            width="full"
-            style={{ flexGrow: 1, justifyContent: 'center' }}
-            onPress={onMyMeals}
-          />
-        )}
+        {selectedActions.slice(2, 3).map((action) => renderAction(action, 2))}
         {slot(
           'more',
           <Button

@@ -574,6 +574,10 @@
               "description": "Récupérez un plan depuis votre assistant et vérifiez chaque ingrédient avant qu’il ne soit enregistré."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Personnalisez vos raccourcis alimentaires",
+          "description": "Choisissez les trois boutons de l’écran Repas dans Paramètres → Apparence et accueil → Journal alimentaire. Choisissez une méthode dans Plus d'options et classez les boutons dans l’ordre souhaité."
         }
       }
     }

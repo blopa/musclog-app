@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowRight,
   Copy,
@@ -68,7 +68,10 @@ import {
   resolveDiarySelection,
 } from '@/components/nutrition/foodDiarySelection';
 import { FoodDiarySkeleton } from '@/components/nutrition/FoodDiarySkeleton';
-import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import {
+  FoodQuickActions,
+  type FoodQuickActionsProps,
+} from '@/components/nutrition/FoodQuickActions';
 import { foodReviewCardSlot } from '@/components/nutrition/foodReviewCardSlot';
 import {
   mealFoodsFromEntries,
@@ -88,6 +91,7 @@ import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
+import { parseFoodQuickActions } from '@/constants/settings';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -136,6 +140,7 @@ import {
   localDayStartMs,
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
+import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
@@ -176,6 +181,7 @@ export default function FoodScreen() {
     enableFastedDay,
     foodDiaryCompact,
     foodDiaryGrouping,
+    foodQuickActions,
   } = useSettings();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { openCoach } = useCoach();
@@ -256,6 +262,13 @@ export default function FoodScreen() {
   }>();
   const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
+  const { refreshSavedMeals } = addFoodSheet;
+  const selectedQuickActions = parseFoodQuickActions(foodQuickActions);
+  useFocusEffect(
+    useCallback(() => {
+      inBackground(refreshSavedMeals(), 'FoodScreen.refreshSavedMeals');
+    }, [refreshSavedMeals])
+  );
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
     addFoodSheet.openExternalLog
@@ -1361,6 +1374,57 @@ export default function FoodScreen() {
       }
     : undefined;
 
+  const openCustomFoodForMeal = (mealType: MealType) => {
+    selectMealType(mealType);
+    screenModals.createCustomFood.open();
+  };
+  const openTrackMeal = (mealType: MealType) => {
+    selectMealType(mealType);
+    screenModals.foodSearch.open('meals');
+  };
+  const openPlanner = planningEnabled ? () => setPrepDialog({ tab: 'plan' }) : undefined;
+  const openBatch = mealPrepState.state.batches.some(
+    (batch) => !batch.closed && batch.unassigned > 0
+  )
+    ? (mealType: MealType) => setPrepDialog({ tab: 'batches', mealType })
+    : undefined;
+  const openMyMeals = () => {
+    clearMealType();
+    screenModals.myMeals.open();
+  };
+
+  // The direct shortcuts share the sheet's methods, but there is no sheet to reopen on close.
+  const directFoodAction = (open?: (mealType: MealType) => void) =>
+    open
+      ? () => {
+          open(defaultMealType());
+          addFoodSheet.stayClosed();
+        }
+      : undefined;
+
+  const quickActions: FoodQuickActionsProps = {
+    selectedActions: selectedQuickActions,
+    handlers: {
+      scan: handleQuickScan,
+      search: () => {
+        clearMealType();
+        screenModals.foodSearch.open('all');
+      },
+      myMeals: openMyMeals,
+      ai: directFoodAction(isAiConfigured ? handleAddFoodAiCamera : undefined),
+      external: directFoodAction(addFoodSheet.rows.onTrackWithExternalAiPress),
+      custom: directFoodAction(openCustomFoodForMeal),
+      customMeal: directFoodAction(openTrackMeal),
+      quick: directFoodAction(addFoodSheet.rows.onQuickTrackMealPress),
+      batch: directFoodAction(openBatch),
+      planner: openPlanner,
+      saved: directFoodAction(
+        addFoodSheet.rows.hasSavedMeals ? addFoodSheet.rows.onTrackFromSavedPress : undefined
+      ),
+    },
+    onMoreOptions: () => openAddFoodModal(),
+  };
+
   let mergeDuplicatesMealName = '';
   if (selectedMealGroup) {
     mergeDuplicatesMealName = selectedMealGroup.mealName;
@@ -1403,7 +1467,7 @@ export default function FoodScreen() {
                     compact={foodDiaryCompact}
                     grouping={foodDiaryGrouping}
                     showReviewCard={!!reviewStatus?.ready}
-                    onScanBarcode={handleQuickScan}
+                    quickActions={quickActions}
                   />
                 }
               >
@@ -1482,20 +1546,7 @@ export default function FoodScreen() {
                         />
                       ) : null}
 
-                      <FoodQuickActions
-                        onScanBarcode={handleQuickScan}
-                        onSearchFood={() => {
-                          clearMealType();
-                          screenModals.foodSearch.open('all');
-                        }}
-                        onMyMeals={() => {
-                          clearMealType();
-                          screenModals.myMeals.open();
-                        }}
-                        onMoreOptions={() => {
-                          openAddFoodModal();
-                        }}
-                      />
+                      <FoodQuickActions {...quickActions} />
 
                       <MealSectionsList
                         byMealType={dailyNutrients?.byMealType}
@@ -1564,22 +1615,18 @@ export default function FoodScreen() {
             selectMealType(mealType);
             screenModals.foodSearch.open('all');
           })}
-          onCreateCustomFoodPress={addFoodSheet.withReturn((mealType) => {
-            selectMealType(mealType);
-            screenModals.createCustomFood.open();
-          })}
-          onOpenPlannerPress={planningEnabled ? () => setPrepDialog({ tab: 'plan' }) : undefined}
-          onTrackFromPrepPress={
-            mealPrepState.state.batches.some((batch) => !batch.closed && batch.unassigned > 0)
-              ? (mealType) => {
-                  setPrepDialog({ tab: 'batches', mealType });
+          onCreateCustomFoodPress={addFoodSheet.withReturn(openCustomFoodForMeal)}
+          onOpenPlannerPress={openPlanner}
+          onTrackFromPrepPress={openBatch}
+          onTrackCustomMealPress={addFoodSheet.withReturn(openTrackMeal)}
+          onMyMealsPress={
+            selectedQuickActions.includes('myMeals')
+              ? undefined
+              : (mealType) => {
+                  selectMealType(mealType);
+                  screenModals.myMeals.open();
                 }
-              : undefined
           }
-          onTrackCustomMealPress={addFoodSheet.withReturn((mealType) => {
-            selectMealType(mealType);
-            screenModals.foodSearch.open('meals');
-          })}
         />
 
         <AddFoodSheetModals

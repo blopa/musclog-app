@@ -574,6 +574,10 @@
               "description": "Riporta un piano dal tuo assistente e controlla ogni ingrediente prima che venga salvato."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Personalizza le scorciatoie alimentari",
+          "description": "Scegli i tre pulsanti della schermata Cibo in Impostazioni → Aspetto e home → Diario alimentare. Seleziona un metodo da Altre opzioni e disponi i pulsanti nell’ordine che preferisci."
         }
       }
     }

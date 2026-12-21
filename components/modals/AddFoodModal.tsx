@@ -1,16 +1,4 @@
-import {
-  Box,
-  Clock,
-  CookingPot,
-  Edit,
-  type LucideIcon,
-  MessageSquareText,
-  PlusCircle,
-  ScanLine,
-  Search,
-  Sparkles,
-  UtensilsCrossed,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -19,6 +7,7 @@ import {
   type FavoriteMealActions,
   FavoriteMealShortcuts,
 } from '@/components/nutrition/FavoriteMealShortcuts';
+import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -54,6 +43,7 @@ type AddFoodModalProps = {
   onTrackFromSavedPress?: (mealType: MealType) => void;
   onTrackFromPrepPress?: (mealType: MealType) => void;
   onOpenPlannerPress?: () => void;
+  onMyMealsPress?: (mealType: MealType) => void;
 };
 
 export function AddFoodModal({
@@ -73,6 +63,7 @@ export function AddFoodModal({
   onTrackFromSavedPress,
   onTrackFromPrepPress,
   onOpenPlannerPress,
+  onMyMealsPress,
   favorites,
 }: AddFoodModalProps) {
   const theme = useTheme();
@@ -92,78 +83,63 @@ export function AddFoodModal({
     key: string;
     icon: LucideIcon;
     titleKey: string;
-    descriptionKey: string;
+    descriptionKey?: string;
     onPress?: (mealType: MealType) => void;
   }[] = [
     {
       key: 'search',
-      icon: Search,
-      titleKey: 'food.addFoodModal.searchFood.title',
-      descriptionKey: 'food.addFoodModal.searchFood.description',
+      ...FOOD_QUICK_ACTION_OPTIONS.search,
       onPress: onSearchFoodPress,
     },
     {
       key: 'scan',
-      icon: ScanLine,
-      titleKey: 'food.addFoodModal.scanBarcode.title',
-      descriptionKey: 'food.addFoodModal.scanBarcode.description',
+      ...FOOD_QUICK_ACTION_OPTIONS.scan,
       onPress: onScanBarcodePress,
     },
     {
       key: 'ai',
-      icon: Sparkles,
-      titleKey: 'food.addFoodModal.aiCamera.title',
-      descriptionKey: 'food.addFoodModal.aiCamera.description',
+      ...FOOD_QUICK_ACTION_OPTIONS.ai,
       onPress: isAiEnabled ? onAiCameraPress : undefined,
     },
     {
       key: 'external',
-      icon: MessageSquareText,
-      titleKey: 'food.addFoodModal.externalLog.title',
-      descriptionKey: 'food.addFoodModal.externalLog.description',
+      ...FOOD_QUICK_ACTION_OPTIONS.external,
       onPress: onTrackWithExternalAiPress,
     },
     {
       key: 'custom',
-      icon: Edit,
-      titleKey: 'food.addFoodModal.createCustomFood',
-      descriptionKey: 'food.addFoodModal.createCustomFoodDescription',
+      ...FOOD_QUICK_ACTION_OPTIONS.custom,
       onPress: onCreateCustomFoodPress,
     },
     {
       key: 'customMeal',
-      icon: UtensilsCrossed,
-      titleKey: 'food.addFoodModal.trackCustomMeal',
-      descriptionKey: 'food.addFoodModal.trackCustomMealDescription',
+      ...FOOD_QUICK_ACTION_OPTIONS.customMeal,
       onPress: onTrackCustomMealPress,
     },
     {
       key: 'quick',
-      icon: PlusCircle,
-      titleKey: 'food.addFoodModal.quickTrackMeal',
-      descriptionKey: 'food.addFoodModal.quickTrackMealDescription',
+      ...FOOD_QUICK_ACTION_OPTIONS.quick,
       onPress: onQuickTrackMealPress,
     },
     {
       key: 'batch',
-      icon: Box,
-      titleKey: 'meals.prep.logFromBatch',
-      descriptionKey: 'meals.prep.logFromBatchDesc',
+      ...FOOD_QUICK_ACTION_OPTIONS.batch,
       onPress: onTrackFromPrepPress,
     },
     {
       key: 'planner',
-      icon: CookingPot,
-      titleKey: 'meals.prep.planningTitle',
-      descriptionKey: 'meals.prep.planningDescription',
+      ...FOOD_QUICK_ACTION_OPTIONS.planner,
       onPress: onOpenPlannerPress,
     },
     {
       key: 'saved',
-      icon: Clock,
-      titleKey: 'food.addFoodModal.trackFromSaved',
-      descriptionKey: 'food.addFoodModal.trackFromSavedDescription',
+      ...FOOD_QUICK_ACTION_OPTIONS.saved,
       onPress: hasSavedMeals ? onTrackFromSavedPress : undefined,
+    },
+    {
+      key: 'myMeals',
+      ...FOOD_QUICK_ACTION_OPTIONS.myMeals,
+      onPress: onMyMealsPress,
     },
   ];
 
@@ -222,7 +198,7 @@ export function AddFoodModal({
                       key={key}
                       icon={icon}
                       title={t(titleKey)}
-                      description={t(descriptionKey)}
+                      description={descriptionKey ? t(descriptionKey) : ''}
                       onPress={() => {
                         onPress(selectedMeal);
                         onClose();

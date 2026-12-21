@@ -574,6 +574,10 @@
               "description": "Haal een plan terug van je assistent en controleer elk ingrediënt voordat het wordt opgeslagen."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Pas je voedingssnelkoppelingen aan",
+          "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Uiterlijk en start → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
         }
       }
     }

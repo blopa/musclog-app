@@ -642,6 +642,11 @@
             "description": "Secties per uur, in de volgorde waarin je at."
           }
         }
+      },
+      "quickActions": {
+        "title": "Voedingssnelkoppelingen",
+        "description": "Kies welke acties en in welke volgorde op het scherm Voeding verschijnen. Snelkoppelingen worden getoond wanneer ze beschikbaar zijn.",
+        "slot": "Knop {{number}}"
       }
     },
     "notificationsSettings": {

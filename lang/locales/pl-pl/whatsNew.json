@@ -574,6 +574,10 @@
               "description": "Przynieś plan od asystenta i sprawdź każdy składnik, zanim zostanie zapisany."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Dostosuj skróty żywieniowe",
+          "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Wygląd i ekran główny → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
         }
       }
     }

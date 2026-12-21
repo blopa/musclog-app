@@ -21,6 +21,7 @@ sources:
   - hooks/useSetupNudge.ts
   - components/onboarding/SetupNudgeCard.tsx
   - components/nutrition/MealSectionsList.tsx
+  - components/nutrition/FoodDiarySkeleton.tsx
   - components/nutrition/CategoryGroupedDiary.tsx
   - components/nutrition/TimeGroupedDiary.tsx
   - components/nutrition/DiaryCards.tsx
@@ -93,6 +94,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## Sub-features
 
+- `quick-actions`: choose three ordered Food shortcuts in Settings → Appearance and home → Food diary; see [food logging](food-logging.md). The loading skeleton uses the same shortcut layout.
 - `planned-food`: planned meals are separate from consumed totals. [Meal Prep](meal-prep.md) explains the planner, stock and linked diary entries.
 - `no-goal`: with no calculable target and no saved goal, the summary card (`DailyIntakeCard`) shows only what was eaten, with "Set goals" (`diary-set-goals`), or "Finish setup" (`diary-finish-setup`) for someone who skipped onboarding. No target or progress bar is invented. Once that person has logged a food, a setup card takes the place of the button (see [onboarding](onboarding.md)).
 - `by-meal`: the default grouping. Cards sit under each meal type; a meal logged as one group shows as one card.

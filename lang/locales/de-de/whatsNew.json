@@ -574,6 +574,10 @@
               "description": "Hol einen Plan von deinem Assistenten zurück und prüfe jede Zutat, bevor sie gespeichert wird."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Passe deine Ernährungs-Kurzbefehle an",
+          "description": "Wähle die drei Schaltflächen auf dem Bildschirm „Essen“ unter Einstellungen → Darstellung und Startseite → Ernährungstagebuch. Wähle eine beliebige Methode unter Weitere Optionen und ordne die Schaltflächen nach Wunsch."
         }
       }
     }

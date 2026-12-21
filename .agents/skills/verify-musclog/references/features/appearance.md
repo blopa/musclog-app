@@ -112,7 +112,7 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 - Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section — its current-theme row opens the full-screen "Choose a theme" preview with "Plated style" and "Background pattern" toggles — and the "Loggy" section with "Show Loggy" and "Animated Loggy", followed by the "Haptics" section with "Haptic feedback".
 - Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization".
-- The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
+- The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout, Food shortcuts and home heatmaps. See [navigation](navigation.md), [food diary](food-diary.md), [food logging](food-logging.md) and [home](home.md).
 - The website has its own language and theme popover (`WebsitePreferences`), which also exposes the plated style and background pattern toggles. It is documented on the website pages, not here.
 
 ## User journeys

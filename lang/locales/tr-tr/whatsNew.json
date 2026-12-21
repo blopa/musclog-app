@@ -574,6 +574,10 @@
               "description": "Planı asistanından getir ve kaydedilmeden önce her malzemeyi kontrol et."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Beslenme kısayollarını özelleştirin",
+          "description": "Besin ekranındaki üç düğmeyi Ayarlar → Görünüm ve ana ekran → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
         }
       }
     }

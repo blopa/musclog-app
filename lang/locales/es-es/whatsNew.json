@@ -574,6 +574,10 @@
               "description": "Trae un plan de tu asistente y revisa cada ingrediente antes de guardarlo."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Personaliza los accesos directos de comida",
+          "description": "Elige los tres botones de la pantalla Comida en Ajustes → Apariencia e inicio → Diario de comidas. Selecciona cualquier método de Más Opciones y organiza los botones en el orden que prefieras."
         }
       }
     }

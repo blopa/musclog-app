@@ -79,6 +79,11 @@ const baseProps = {
   compact: false,
   grouping: 'categories' as const,
   showReviewCard: false,
+  quickActions: {
+    selectedActions: ['scan', 'search', 'myMeals'] as const,
+    handlers: {},
+    onMoreOptions: jest.fn(),
+  },
 };
 
 describe('FoodDiarySkeleton', () => {
@@ -98,17 +103,26 @@ describe('FoodDiarySkeleton', () => {
 
   it('passes onScanBarcode through to FoodQuickActions with isLoading set', () => {
     const onScanBarcode = jest.fn();
-    render(<FoodDiarySkeleton {...baseProps} onScanBarcode={onScanBarcode} />);
+    render(
+      <FoodDiarySkeleton
+        {...baseProps}
+        quickActions={{ ...baseProps.quickActions, handlers: { scan: onScanBarcode } }}
+      />
+    );
 
     expect(lastProps('FoodQuickActions')).toMatchObject({ isLoading: true });
-    expect(lastProps('FoodQuickActions')?.onScanBarcode).toBe(onScanBarcode);
+    expect((lastProps('FoodQuickActions')?.handlers as Record<string, unknown>)?.scan).toBe(
+      onScanBarcode
+    );
   });
 
   it('leaves onScanBarcode undefined when no camera handler is given', () => {
     render(<FoodDiarySkeleton {...baseProps} />);
 
     expect(lastProps('FoodQuickActions')).toMatchObject({ isLoading: true });
-    expect(lastProps('FoodQuickActions')?.onScanBarcode).toBeUndefined();
+    expect(
+      (lastProps('FoodQuickActions')?.handlers as Record<string, unknown>)?.scan
+    ).toBeUndefined();
   });
 
   it('draws the add-food placeholder under each section only for categories and not compact', () => {

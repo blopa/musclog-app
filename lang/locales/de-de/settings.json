@@ -642,6 +642,11 @@
             "description": "Stundenabschnitte in der Reihenfolge, in der du gegessen hast."
           }
         }
+      },
+      "quickActions": {
+        "title": "Ernährungs-Kurzbefehle",
+        "description": "Wähle, welche Aktionen auf dem Ernährungsbildschirm erscheinen und in welcher Reihenfolge. Kurzbefehle erscheinen, wenn sie verfügbar sind.",
+        "slot": "Schaltfläche {{number}}"
       }
     },
     "notificationsSettings": {

@@ -574,6 +574,10 @@
               "description": "Traga um plano do seu assistente e confira cada ingrediente antes de salvar."
             }
           }
+        },
+        "foodQuickActions": {
+          "title": "Personalize seus atalhos de alimentação",
+          "description": "Escolha os três botões da tela Alimento em Configurações → Aparência e início → Diário alimentar. Selecione qualquer método em Mais Opções e organize os botões na ordem que preferir."
         }
       }
     }

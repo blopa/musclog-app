@@ -642,6 +642,11 @@
             "description": "Seções por hora, na ordem em que você comeu."
           }
         }
+      },
+      "quickActions": {
+        "title": "Atalhos de alimentação",
+        "description": "Escolha quais ações aparecem na tela Alimentação e em que ordem. Os atalhos aparecem quando estão disponíveis.",
+        "slot": "Botão {{number}}"
       }
     },
     "notificationsSettings": {

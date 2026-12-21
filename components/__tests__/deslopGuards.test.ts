@@ -367,6 +367,7 @@ const SPARKLES_ALLOWLIST = [
   'components/modals/NotificationsModal.tsx',
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
+  'components/nutrition/foodQuickActionOptions.ts',
 ];
 const PROPER_NOUNS =
   /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Canadian Nutrient File|Foundation Foods|Weekly Review|Musclog Iron|Tokenmaxxing|English|Kinetic \w+|Retro(?: Dark| Light)?|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Loggy|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes|Bluetooth)\b/g;

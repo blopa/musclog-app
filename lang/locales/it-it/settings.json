@@ -642,6 +642,11 @@
             "description": "Sezioni orarie, nell'ordine in cui hai mangiato."
           }
         }
+      },
+      "quickActions": {
+        "title": "Scorciatoie alimentari",
+        "description": "Scegli quali azioni mostrare nella schermata Alimentazione e in quale ordine. Le scorciatoie appaiono quando sono disponibili.",
+        "slot": "Pulsante {{number}}"
       }
     },
     "notificationsSettings": {

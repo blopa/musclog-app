@@ -41,6 +41,7 @@ import {
 } from '@/components/home/homeActions';
 import { HomeActionsPicker } from '@/components/home/HomeActionsPicker';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { FoodQuickActionsPicker } from '@/components/settings/FoodQuickActionsPicker';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { PickerButton } from '@/components/theme/PickerButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
@@ -544,6 +545,17 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
                 },
               ]}
             />
+          </View>
+          <View className="mt-4">
+            <Text className="mb-1 px-1 text-sm font-medium text-text-primary">
+              {t('settings.foodDiary.quickActions.title')}
+            </Text>
+            <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
+              {t('settings.foodDiary.quickActions.description')}
+            </Text>
+            <View className="gap-2">
+              <FoodQuickActionsPicker visible={visible} />
+            </View>
           </View>
         </View>
 
