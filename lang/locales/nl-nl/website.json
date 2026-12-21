@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 16 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -688,6 +688,7 @@
               "Gegevens die u zelf exporteert, back-upt, deelt of naar een ander apparaat verplaatst.",
               "Gebruiksgegevens van bezoeken aan de website (zie \"Website-analyse\" hieronder).",
               "Verzoeken voor oefenfoto's, die de applicatie van musclog.app laadt wanneer ze worden getoond. Zoals elk webverzoek onthullen ze Uw IP-adres aan de webserver.",
+              "Verzoeken voor productfoto's, die de applicatie laadt van de server die ze host (voor voedingsmiddelen van Open Food Facts: de eigen afbeeldingsserver van die dienst) wanneer ze een voedingsmiddel toont dat U hebt gevonden door te zoeken of te scannen. Zoals elk webverzoek onthullen ze Uw IP-adres aan die server.",
               "Een rapport dat U kiest te versturen over een AI-antwoord (zie “Anonieme crashrapporten” hieronder).",
               "Het openen van het scherm „Steun Musclog“, of het kopen of herstellen van een steunaankoop, waarbij RevenueCat en Uw appwinkel worden benaderd (zie „Steunaankopen“ hieronder)."
             ]
@@ -739,7 +740,7 @@
           },
           "foodData": {
             "title": "Voedingsdatabases",
-            "content": "Wanneer U naar een voedingsmiddel zoekt of een barcode scant, wordt de zoektekst of barcode gestuurd naar de voedingsdatabase die in de instellingen van de applicatie is gekozen: Open Food Facts, de USDA FoodData Central-database of de eigen voedingsdatabase van Musclog, die productinformatie van supermarkten in Nederland bevat. Er wordt geen account, naam of andere persoonlijke informatie aan deze verzoeken gekoppeld, hoewel ze, zoals elk internetverzoek, Uw IP-adres onthullen aan de dienst die ze ontvangt. Als U het Canadian Nutrient File inschakelt, downloadt de applicatie de voedingsgegevens van Health Canada eenmaal van de website van Musclog en doorzoekt ze daarna op Uw Apparaat, zodat wat U zoekt nergens naartoe wordt gestuurd. U kunt ook kiezen alleen te zoeken in de voedingsmiddelen die op Uw Apparaat zijn opgeslagen."
+            "content": "Wanneer U naar een voedingsmiddel zoekt of een barcode scant, wordt de zoektekst of barcode gestuurd naar de voedingsdatabase die in de instellingen van de applicatie is gekozen: Open Food Facts, de USDA FoodData Central-database of de eigen voedingsdatabase van Musclog, die productinformatie van supermarkten in Nederland bevat. Er wordt geen account, naam of andere persoonlijke informatie aan deze verzoeken gekoppeld, hoewel ze, zoals elk internetverzoek, Uw IP-adres onthullen aan de dienst die ze ontvangt, samen met technische gegevens die Uw apparaat aan elk verzoek toevoegt; afhankelijk van het apparaat kunnen die het besturingssysteem en de versie van de applicatie bevatten. Productfoto's worden rechtstreeks geladen van de server die ze host (voor Open Food Facts de eigen afbeeldingsserver van die dienst) wanneer de applicatie een voedingsmiddel toont dat U hebt gevonden door te zoeken of te scannen, dus die server ziet ook Uw IP-adres. Open Food Facts en USDA worden onafhankelijk van Musclog beheerd: Musclog bepaalt niet wat zij registreren of bewaren, en hun eigen privacybeleid is van toepassing op wat zij ontvangen. Als U het Canadian Nutrient File inschakelt, downloadt de applicatie de voedingsgegevens van Health Canada eenmaal van de website van Musclog en doorzoekt ze daarna op Uw Apparaat, zodat wat U zoekt nergens naartoe wordt gestuurd. U kunt ook kiezen alleen te zoeken in de voedingsmiddelen die op Uw Apparaat zijn opgeslagen."
           },
           "supporter": {
             "title": "Steunaankopen",
@@ -900,7 +901,7 @@
     "terms": {
       "titleStart": "Algemene",
       "conditions": "Voorwaarden",
-      "lastUpdated": "Laatst bijgewerkt: 29 november 2026",
+      "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
       "highlights": {
         "agreement": {
           "title": "Gebruikersovereenkomst",
@@ -976,7 +977,8 @@
           "title": "Disclaimer",
           "content1": "Behalve wat de wet vereist, wordt de Dienst geleverd “AS IS” en “AS AVAILABLE”. Als U een consument bent, blijft de wettelijke garantie gelden dat digitale inhoud en digitale diensten voldoen aan wat is overeengekomen, en niets hierin beperkt die.",
           "content2": "Zonder het voorgaande te beperken, biedt het Bedrijf geen garantie dat de Service aan je vereisten voldoet, beoogde resultaten bereikt of compatibel is met andere software, applicaties, systemen of diensten.",
-          "content3": "In het bijzonder wordt AI-uitvoer geleverd zonder enige garantie dat zij nauwkeurig, volledig, betrouwbaar, actueel of geschikt voor enig doel is (zie \"AI-functies en AI-uitvoer\")."
+          "content3": "In het bijzonder wordt AI-uitvoer geleverd zonder enige garantie dat zij nauwkeurig, volledig, betrouwbaar, actueel of geschikt voor enig doel is (zie \"AI-functies en AI-uitvoer\").",
+          "content4": "Voedings- en productinformatie in de applicatie komt uit databases van derden, zoals Open Food Facts, dat door zijn bijdragers wordt onderhouden, en USDA FoodData Central, en uit schattingen die U zelf maakt of die een AI-functie maakt. Het Bedrijf controleert deze informatie niet en geeft, behalve wat de wet vereist, geen garantie dat zij nauwkeurig, volledig of actueel is. Wanneer dat voor U van belang is, bijvoorbeeld vanwege een allergie of een medisch dieet, controleer dan het etiket van het product."
         },
         "governingLaw": {
           "title": "Toepasselijk recht",

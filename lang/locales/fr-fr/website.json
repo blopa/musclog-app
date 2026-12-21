@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 16 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -688,6 +688,7 @@
               "Les données que tu exportes, sauvegardes, partages ou transfères toi-même vers un autre appareil.",
               "Les données d'utilisation issues des visites du site web (voir « Statistiques du site » ci-dessous).",
               "Requêtes pour les images d'exercices, que l'application charge depuis musclog.app lorsqu'elle les affiche. Comme toute requête web, elles révèlent Ton adresse IP au serveur web.",
+              "Requêtes pour les images de produits, que l'application charge depuis le serveur qui les héberge (pour les aliments d'Open Food Facts, son propre serveur d'images), chaque fois qu'elle affiche un aliment trouvé par recherche ou scan. Comme toute requête web, elles révèlent Ton adresse IP à ce serveur.",
               "Un rapport que Tu choisis d'envoyer à propos d'une réponse de l'IA (voir « Rapports de plantage anonymes » ci-dessous).",
               "Ouvrir l'écran « Soutenir Musclog », ou acheter ou restaurer un achat de soutien, ce qui contacte RevenueCat et ton store d'applications (voir « Achats de soutien » ci-dessous)."
             ]
@@ -739,7 +740,7 @@
           },
           "foodData": {
             "title": "Bases d'aliments",
-            "content": "Quand Tu recherches un aliment ou scannes un code-barres, le texte de recherche ou le code-barres est envoyé à la base d'aliments choisie dans les paramètres de l'application : Open Food Facts, la base USDA FoodData Central ou la base alimentaire propre à Musclog, qui contient les informations produits des supermarchés aux Pays-Bas. Aucun compte, nom ni autre information personnelle n'est joint à ces requêtes, même si, comme toute requête Internet, elles révèlent Ton adresse IP au service qui les reçoit. Si Tu actives le Fichier canadien sur les éléments nutritifs, l'application télécharge une fois les données alimentaires de Santé Canada depuis le site de Musclog, puis les recherche sur Ton Appareil, de sorte que ce que Tu recherches n'est envoyé nulle part. Tu peux aussi choisir de ne rechercher que les aliments enregistrés sur Ton Appareil."
+            "content": "Quand Tu recherches un aliment ou scannes un code-barres, le texte de recherche ou le code-barres est envoyé à la base d'aliments choisie dans les paramètres de l'application : Open Food Facts, la base USDA FoodData Central ou la base alimentaire propre à Musclog, qui contient les informations produits des supermarchés aux Pays-Bas. Aucun compte, nom ni autre information personnelle n'est joint à ces requêtes, même si, comme toute requête Internet, elles révèlent Ton adresse IP au service qui les reçoit, ainsi que des détails techniques que Ton appareil ajoute à chaque requête, qui peuvent inclure, selon l'appareil, son système d'exploitation et la version de l'application. Les images de produits sont chargées directement depuis le serveur qui les héberge (pour Open Food Facts, son propre serveur d'images) lorsque l'application affiche un aliment que Tu as trouvé par recherche ou scan, de sorte que ce serveur voit lui aussi Ton adresse IP. Open Food Facts et USDA sont exploités indépendamment de Musclog : Musclog ne contrôle pas ce qu'ils enregistrent ni ce qu'ils conservent, et leurs propres politiques de confidentialité s'appliquent à ce qu'ils reçoivent. Si Tu actives le Fichier canadien sur les éléments nutritifs, l'application télécharge une fois les données alimentaires de Santé Canada depuis le site de Musclog, puis les recherche sur Ton Appareil, de sorte que ce que Tu recherches n'est envoyé nulle part. Tu peux aussi choisir de ne rechercher que les aliments enregistrés sur Ton Appareil."
           },
           "supporter": {
             "title": "Achats de soutien",
@@ -900,7 +901,7 @@
     "terms": {
       "titleStart": "Conditions",
       "conditions": "générales d'utilisation",
-      "lastUpdated": "Dernière mise à jour : 29 novembre 2026",
+      "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
       "highlights": {
         "agreement": {
           "title": "Accord d'utilisation",
@@ -976,7 +977,8 @@
           "title": "Avertissement",
           "content1": "Sauf ce que la loi exige, le Service est fourni « EN L'ÉTAT » et « SELON DISPONIBILITÉ ». Si Tu es un consommateur, la garantie légale selon laquelle les contenus et services numériques doivent répondre à ce qui a été convenu continue de s'appliquer, et rien ici ne la limite.",
           "content2": "Sans limiter ce qui précède, la Société ne donne aucune garantie ni engagement, et ne fait aucune déclaration de quelque nature que ce soit selon laquelle le Service répondra à tes besoins, atteindra les résultats escomptés, ou sera compatible avec d'autres logiciels, applications, systèmes ou services, ou fonctionnera avec eux.",
-          "content3": "En particulier, le contenu généré par l'IA est fourni sans aucune garantie qu'il est exact, complet, fiable, à jour ou adapté à un usage particulier (voir « Fonctions d'IA et contenu généré par l'IA »)."
+          "content3": "En particulier, le contenu généré par l'IA est fourni sans aucune garantie qu'il est exact, complet, fiable, à jour ou adapté à un usage particulier (voir « Fonctions d'IA et contenu généré par l'IA »).",
+          "content4": "Les informations sur les aliments et les produits affichées dans l'application proviennent de bases de données tierces, comme Open Food Facts, que ses contributeurs tiennent à jour, et USDA FoodData Central, ainsi que d'estimations faites par Toi ou par une fonction d'IA. La Société ne vérifie pas ces informations et, sauf ce que la loi exige, ne garantit pas qu'elles sont exactes, complètes ou à jour. Lorsque cela compte pour Toi, par exemple en raison d'une allergie ou d'un régime médical, vérifie l'étiquette du produit."
         },
         "governingLaw": {
           "title": "Droit applicable",

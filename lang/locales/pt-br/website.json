@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidade",
-      "lastUpdated": "Última atualização: 16 de dezembro de 2026",
+      "lastUpdated": "Última atualização: 22 de dezembro de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Proteção de dados",
@@ -688,6 +688,7 @@
               "Dados que você mesmo exporta, copia, compartilha ou transfere para outro dispositivo.",
               "Dados de Uso das visitas ao site (consulte \"Análise do site\" abaixo).",
               "Solicitações de imagens de exercícios, que o aplicativo carrega de musclog.app quando as exibe. Como qualquer solicitação web, elas revelam o seu endereço IP ao servidor web.",
+              "Solicitações de imagens de produtos, que o aplicativo carrega do servidor que as hospeda (para alimentos do Open Food Facts, o próprio servidor de imagens dele) sempre que exibe um alimento que você encontrou pesquisando ou escaneando. Como qualquer solicitação web, elas revelam o seu endereço IP a esse servidor.",
               "Um relatório que você escolhe enviar sobre uma resposta da IA (veja \"Relatórios anônimos de falhas\" abaixo).",
               "Abrir a tela \"Apoie o Musclog\", ou comprar ou restaurar uma compra de apoio, o que entra em contato com o RevenueCat e com a sua loja de aplicativos (consulte \"Compras de apoio\" abaixo)."
             ]
@@ -739,7 +740,7 @@
           },
           "foodData": {
             "title": "Bancos de dados de alimentos",
-            "content": "Quando você pesquisa um alimento ou escaneia um código de barras, o texto da busca ou o código de barras é enviado ao banco de alimentos escolhido nas configurações do aplicativo: Open Food Facts, o banco USDA FoodData Central ou o banco de alimentos próprio do Musclog, que contém informações de produtos de supermercados nos Países Baixos. Nenhuma conta, nome ou outra informação pessoal é anexada a essas solicitações, embora, como qualquer solicitação pela internet, elas revelem o seu endereço IP ao serviço que as recebe. Se você ativar o Canadian Nutrient File, o aplicativo baixa os dados de alimentos da Health Canada uma vez pelo site do Musclog e depois pesquisa neles no seu dispositivo, então o que você pesquisa não é enviado a lugar nenhum. Você também pode optar por pesquisar apenas os alimentos armazenados no seu dispositivo."
+            "content": "Quando você pesquisa um alimento ou escaneia um código de barras, o texto da busca ou o código de barras é enviado ao banco de alimentos escolhido nas configurações do aplicativo: Open Food Facts, o banco USDA FoodData Central ou o banco de alimentos próprio do Musclog, que contém informações de produtos de supermercados nos Países Baixos. Nenhuma conta, nome ou outra informação pessoal é anexada a essas solicitações, embora, como qualquer solicitação pela internet, elas revelem o seu endereço IP ao serviço que as recebe, junto com dados técnicos que o seu dispositivo acrescenta a cada solicitação, que, dependendo do dispositivo, podem incluir o sistema operacional e a versão do aplicativo. As imagens dos produtos são carregadas diretamente do servidor que as hospeda (para o Open Food Facts, o próprio servidor de imagens dele) sempre que o aplicativo exibe um alimento que você encontrou pesquisando ou escaneando, então esse servidor também vê o seu endereço IP. O Open Food Facts e a USDA funcionam de forma independente do Musclog: o Musclog não controla o que eles registram ou guardam, e as políticas de privacidade próprias deles se aplicam ao que recebem. Se você ativar o Canadian Nutrient File, o aplicativo baixa os dados de alimentos da Health Canada uma vez pelo site do Musclog e depois pesquisa neles no seu dispositivo, então o que você pesquisa não é enviado a lugar nenhum. Você também pode optar por pesquisar apenas os alimentos armazenados no seu dispositivo."
           },
           "supporter": {
             "title": "Compras de apoio",
@@ -900,7 +901,7 @@
     "terms": {
       "titleStart": "Termos e",
       "conditions": "Condições",
-      "lastUpdated": "Última atualização: 29 de novembro de 2026",
+      "lastUpdated": "Última atualização: 22 de dezembro de 2026",
       "highlights": {
         "agreement": {
           "title": "Acordo de uso",
@@ -976,7 +977,8 @@
           "title": "Isenção de responsabilidade",
           "content1": "Exceto quando a lei exigir o contrário, o Serviço é fornecido \"NO ESTADO EM QUE SE ENCONTRA\" e \"CONFORME DISPONIBILIDADE\". Se você é consumidor, a garantia legal de que o conteúdo e os serviços digitais atendem ao que foi acordado continua valendo, e nada aqui a limita.",
           "content2": "Sem limitar o exposto acima, a Empresa não oferece garantia de que o Serviço atenderá aos seus requisitos, alcançará os resultados pretendidos ou será compatível com outros softwares, aplicativos, sistemas ou serviços.",
-          "content3": "Em particular, os Resultados da IA são fornecidos sem qualquer garantia de que sejam precisos, completos, confiáveis, atuais ou adequados a qualquer finalidade (veja \"Recursos de IA e Resultados da IA\")."
+          "content3": "Em particular, os Resultados da IA são fornecidos sem qualquer garantia de que sejam precisos, completos, confiáveis, atuais ou adequados a qualquer finalidade (veja \"Recursos de IA e Resultados da IA\").",
+          "content4": "As informações de alimentos e produtos exibidas no aplicativo vêm de bases de dados de terceiros, como o Open Food Facts, mantido por seus colaboradores, e o USDA FoodData Central, e de estimativas feitas por você ou por um recurso de IA. A Empresa não verifica essas informações e, exceto no que a lei exigir, não garante que sejam exatas, completas ou atuais. Quando isso for importante para você, por exemplo por causa de uma alergia ou de uma dieta médica, confira o rótulo do produto."
         },
         "governingLaw": {
           "title": "Lei aplicável",

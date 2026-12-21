@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 16, 2026",
+      "lastUpdated": "Last updated: December 22, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -688,6 +688,7 @@
               "Data You export, back up, share or move to another device yourself.",
               "Usage Data from visits to the website (see \"Website Analytics\" below).",
               "Requests for exercise pictures, which the application loads from musclog.app when it shows them. Like any web request, they reveal Your IP address to the web server.",
+              "Requests for product pictures, which the application loads from the server that hosts them (for foods from Open Food Facts, its own image server) whenever it shows a food You found by searching or scanning. Like any web request, they reveal Your IP address to that server.",
               "A report You choose to send about an AI reply (see \"Anonymous Crash Reports\" below).",
               "Opening the \"Support Musclog\" screen, or buying or restoring a supporter purchase, which contacts RevenueCat and Your app store (see \"Supporter Purchases\" below)."
             ]
@@ -739,7 +740,7 @@
           },
           "foodData": {
             "title": "Food Databases",
-            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them. If You turn on the Canadian Nutrient File, the application downloads Health Canada's food data once from Musclog's website and then searches it on Your Device, so what You search for is not sent anywhere. You can also choose to search only the foods stored on Your Device."
+            "content": "When You search for a food or scan a barcode, the search text or barcode is sent to the food database selected in the application's settings: Open Food Facts, the USDA FoodData Central database or Musclog's own food database, which holds product information from supermarkets in the Netherlands. No account, name or other personal information is attached to these requests, although, like any internet request, they reveal Your IP address to the service that receives them, together with technical details Your device adds to every request, which, depending on the device, can include its operating system and the application version. Product pictures are loaded straight from the server that hosts them (for Open Food Facts, its own image server) whenever the application shows a food You found by searching or scanning, so that server sees Your IP address as well. Open Food Facts and USDA are run independently of Musclog: Musclog does not control what they log or keep, and their own privacy policies apply to what they receive. If You turn on the Canadian Nutrient File, the application downloads Health Canada's food data once from Musclog's website and then searches it on Your Device, so what You search for is not sent anywhere. You can also choose to search only the foods stored on Your Device."
           },
           "supporter": {
             "title": "Supporter Purchases",
@@ -900,7 +901,7 @@
     "terms": {
       "titleStart": "Terms &",
       "conditions": "Conditions",
-      "lastUpdated": "Last updated: November 29, 2026",
+      "lastUpdated": "Last updated: December 22, 2026",
       "highlights": {
         "agreement": {
           "title": "User Agreement",
@@ -976,7 +977,8 @@
           "title": "Disclaimer",
           "content1": "Except for what the law requires, the Service is provided \"AS IS\" and \"AS AVAILABLE\". If You are a consumer, the legal guarantee that digital content and digital services must meet what was agreed still applies, and nothing here limits it.",
           "content2": "Without limiting the foregoing, the Company provides no warranty or undertaking, and makes no representation of any kind that the Service will meet your requirements, achieve any intended results, or be compatible or work with any other software, applications, systems, or services.",
-          "content3": "In particular, AI Output is provided without any warranty that it is accurate, complete, reliable, current or fit for any purpose (see \"AI Features and AI Output\")."
+          "content3": "In particular, AI Output is provided without any warranty that it is accurate, complete, reliable, current or fit for any purpose (see \"AI Features and AI Output\").",
+          "content4": "Food and product information shown in the application comes from third-party databases, such as Open Food Facts, which its contributors maintain, and USDA FoodData Central, and from estimates made by You or by an AI feature. The Company does not check this information and, except for what the law requires, does not warrant that it is accurate, complete or current. Where it matters to You, for example because of an allergy or a medical diet, check the product's label."
         },
         "governingLaw": {
           "title": "Governing Law",

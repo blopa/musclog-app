@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Datenschutz",
       "titleHighlight": "erklärung",
-      "lastUpdated": "Zuletzt aktualisiert: 16. Dezember 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 22. Dezember 2026",
       "highlights": {
         "dataProtection": {
           "title": "Datenschutz",
@@ -688,6 +688,7 @@
               "Daten, die du selbst exportierst, sicherst, teilst oder auf ein anderes Gerät überträgst.",
               "Nutzungsdaten aus Besuchen der Website (siehe „Website-Analyse“ weiter unten).",
               "Anfragen für Übungsbilder, die die App von musclog.app lädt, wenn sie diese anzeigt. Wie jede Webanfrage verraten sie dem Webserver deine IP-Adresse.",
+              "Anfragen für Produktbilder, die die App von dem Server lädt, der sie hostet (bei Lebensmitteln von Open Food Facts dessen eigener Bildserver), sobald sie ein Lebensmittel anzeigt, das du per Suche oder Scan gefunden hast. Wie jede Webanfrage verraten sie diesem Server deine IP-Adresse.",
               "Ein Bericht, den du senden möchtest, über eine KI-Antwort (siehe „Anonyme Absturzberichte“ weiter unten).",
               "Das Öffnen des Bildschirms „Musclog unterstützen“ sowie das Kaufen oder Wiederherstellen eines Unterstützungskaufs, wodurch RevenueCat und dein App-Store kontaktiert werden (siehe „Unterstützungskäufe“ weiter unten)."
             ]
@@ -739,7 +740,7 @@
           },
           "foodData": {
             "title": "Lebensmitteldatenbanken",
-            "content": "Wenn du nach einem Lebensmittel suchst oder einen Barcode scannst, werden der Suchtext oder der Barcode an die Lebensmitteldatenbank gesendet, die in den Einstellungen der App gewählt ist: Open Food Facts, die Datenbank USDA FoodData Central oder die eigene Lebensmitteldatenbank von Musclog, die Produktinformationen aus Supermärkten in den Niederlanden enthält. Mit diesen Anfragen wird kein Konto, kein Name und keine andere persönliche Information verknüpft, obwohl sie, wie jede Internetanfrage, dem empfangenden Dienst deine IP-Adresse verraten. Wenn du das Canadian Nutrient File einschaltest, lädt die App die Lebensmitteldaten von Health Canada einmal von der Website von Musclog herunter und durchsucht sie dann auf deinem Gerät, sodass das, was du suchst, nirgendwohin gesendet wird. Du kannst auch wählen, nur in den Lebensmitteln zu suchen, die auf deinem Gerät gespeichert sind."
+            "content": "Wenn du nach einem Lebensmittel suchst oder einen Barcode scannst, werden der Suchtext oder der Barcode an die Lebensmitteldatenbank gesendet, die in den Einstellungen der App gewählt ist: Open Food Facts, die Datenbank USDA FoodData Central oder die eigene Lebensmitteldatenbank von Musclog, die Produktinformationen aus Supermärkten in den Niederlanden enthält. Mit diesen Anfragen wird kein Konto, kein Name und keine andere persönliche Information verknüpft, obwohl sie, wie jede Internetanfrage, dem empfangenden Dienst deine IP-Adresse verraten, zusammen mit technischen Angaben, die dein Gerät jeder Anfrage beifügt und die je nach Gerät das Betriebssystem und die Version der App enthalten können. Produktbilder werden direkt von dem Server geladen, der sie hostet (bei Open Food Facts von dessen eigenem Bildserver), sobald die App ein Lebensmittel anzeigt, das du per Suche oder Scan gefunden hast, sodass auch dieser Server deine IP-Adresse sieht. Open Food Facts und USDA werden unabhängig von Musclog betrieben: Musclog bestimmt nicht, was sie protokollieren oder speichern, und für das, was sie empfangen, gelten ihre eigenen Datenschutzerklärungen. Wenn du das Canadian Nutrient File einschaltest, lädt die App die Lebensmitteldaten von Health Canada einmal von der Website von Musclog herunter und durchsucht sie dann auf deinem Gerät, sodass das, was du suchst, nirgendwohin gesendet wird. Du kannst auch wählen, nur in den Lebensmitteln zu suchen, die auf deinem Gerät gespeichert sind."
           },
           "supporter": {
             "title": "Unterstützungskäufe",
@@ -900,7 +901,7 @@
     "terms": {
       "titleStart": "Nutzungs-",
       "conditions": "bedingungen",
-      "lastUpdated": "Zuletzt aktualisiert: 29. November 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 22. Dezember 2026",
       "highlights": {
         "agreement": {
           "title": "Nutzungsvereinbarung",
@@ -976,7 +977,8 @@
           "title": "Haftungsausschluss",
           "content1": "Außer was das Gesetz verlangt, wird der Dienst „WIE BESEHEN“ und „WIE VERFÜGBAR“ bereitgestellt. Wenn du Verbraucher bist, gilt weiterhin die gesetzliche Gewährleistung, dass digitale Inhalte und digitale Dienste das vereinbarte Niveau erfüllen müssen, und hier wird sie nicht eingeschränkt.",
           "content2": "Unbeschadet des Vorstehenden gibt das Unternehmen keine Garantie oder Zusicherung und keine Erklärung jeglicher Art dafür ab, dass der Dienst deine Anforderungen erfüllt, bestimmte Ergebnisse erzielt oder mit anderer Software, Anwendungen, Systemen oder Diensten kompatibel ist oder funktioniert.",
-          "content3": "Insbesondere wird KI-Ausgabe ohne jede Gewähr dafür bereitgestellt, dass sie richtig, vollständig, zuverlässig, aktuell oder für einen bestimmten Zweck geeignet ist (siehe „KI-Funktionen und KI-Ausgaben“)."
+          "content3": "Insbesondere wird KI-Ausgabe ohne jede Gewähr dafür bereitgestellt, dass sie richtig, vollständig, zuverlässig, aktuell oder für einen bestimmten Zweck geeignet ist (siehe „KI-Funktionen und KI-Ausgaben“).",
+          "content4": "Lebensmittel- und Produktangaben in der App stammen aus Datenbanken Dritter, etwa Open Food Facts, das von seinen Mitwirkenden gepflegt wird, und USDA FoodData Central, sowie aus Schätzungen, die du selbst oder eine KI-Funktion erstellst. Das Unternehmen prüft diese Angaben nicht und übernimmt, soweit das Gesetz nichts anderes verlangt, keine Gewähr dafür, dass sie richtig, vollständig oder aktuell sind. Wenn es für dich wichtig ist, etwa wegen einer Allergie oder einer medizinischen Diät, prüfe das Etikett des Produkts."
         },
         "governingLaw": {
           "title": "Anwendbares Recht",
