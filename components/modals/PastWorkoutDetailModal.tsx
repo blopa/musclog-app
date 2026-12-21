@@ -592,6 +592,7 @@ type PastWorkoutDetailModalProps = {
   onClose: () => void;
   workoutId?: string;
   onDelete?: () => void;
+  onSetsSaved?: () => void;
 };
 
 export default function PastWorkoutDetailModal({
@@ -599,6 +600,7 @@ export default function PastWorkoutDetailModal({
   onClose,
   workoutId,
   onDelete,
+  onSetsSaved,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -1048,6 +1050,7 @@ export default function PastWorkoutDetailModal({
             try {
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
+              onSetsSaved?.();
             } catch (err) {
               handleError(err, 'PastWorkoutDetailModal.saveEditedSets', { showSnackbar: false });
               throw err;

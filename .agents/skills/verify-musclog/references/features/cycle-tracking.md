@@ -114,6 +114,7 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 
 ## Verification
 
+- "Export daily log (CSV)" includes symptoms and mood through the current local calendar day. Older future-dated entries stay in storage and backups; they appear in this CSV only once their date arrives.
 - Workout insights include the full last calendar day, including 23- and 25-hour daylight-saving transition days.
 
 - After logging a start, `cycle_periods` has one live row for that day and the calendar marks it.

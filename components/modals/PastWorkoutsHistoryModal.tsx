@@ -402,6 +402,7 @@ function PastWorkoutsHistoryModal({
     isLoadingMore,
     hasMore,
     loadMore: loadMoreWorkouts,
+    refresh,
     searchQuery,
     setSearchQuery,
     filters,
@@ -542,6 +543,7 @@ function PastWorkoutsHistoryModal({
         visible={!!selectedWorkoutId}
         onClose={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
+        onSetsSaved={refresh}
       />
 
       {createWorkoutName !== null ? (

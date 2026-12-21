@@ -105,7 +105,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Re-importing the same file adds no `workout_logs` rows with the same `import_key`.
 - Undo: the batch's `workout_logs` rows are soft-deleted (`deleted_at` set); exercises created during the import stay in `exercises`.
 - Delete a session: `workout_logs.deleted_at` is set; reload and the list no longer shows it.
-- Edit a session: the changed set values are stored; the list totals reflect them after reload.
+- Edit a session: save a changed set, then return to the still-open list. Its volume and calories use the saved values without reopening History; already loaded pages remain available.
 - Units: an imported file's weight is converted to kilograms for storage; the chosen unit is shown back in the history using the account setting.
 - Automated coverage: `WorkoutImportService.test.ts` and `utils/workoutImport/__tests__/` cover parsing, matching, commit and undo; `useWorkoutHistory.test.ts` covers the list hook. No automated test drives the list or the import sheet end to end.
 
