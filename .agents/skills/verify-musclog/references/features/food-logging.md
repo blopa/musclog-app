@@ -34,6 +34,7 @@ sources:
   - hooks/boot/useRecentMealTypeWatch.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
+  - components/modals/TrackedAmountInput.tsx
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
   - components/nutrition/FoodLogDateTime.tsx
@@ -166,6 +167,8 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Web: wait about 500 ms after a save before reading the LokiJS store.
 
 ## Verification
+
+- For a food logged by weight, switch between "By grams" and "By oz" after a search or barcode scan. The step size changes between 10 g and 0.5 oz. Check that the saved weight in grams matches the amount entered and the next food opens in the account unit.
 - On a short screen, use the down arrow above the fixed buttons in the custom food form to reach the end. Check that the arrow disappears there.
 
 - After "Add to <meal> · <day>", the diary shows the entry under the chosen meal and the day total moves by its calories.
@@ -208,4 +211,4 @@ The set of entry points that write a food into the diary. The person taps "Add f
 
 - Source: inspected the add-food sheet, search, quick actions, detail sheets, the review modal and the external-log contract and service.
 - Tests: service, contract and review rules are unit or integration tested; no test drives the sheet.
-- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, used Add from the diary and opened the editor from Home. Checked the date, meal and Undo in `nutrition_logs` and expanded Favorites in Retro Dark.
+- Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, used Add from the diary and opened the editor from Home. Checked the date, meal and Undo in `nutrition_logs` and expanded Favorites in Retro Dark. On 2026-12-21, a fresh web export saved 30 g with imperial defaults and 2 oz with metric defaults. The new `nutrition_logs` rows held 30 g and 56.69904625 g. A new search used the account default again.

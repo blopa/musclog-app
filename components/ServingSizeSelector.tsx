@@ -1,13 +1,14 @@
-import { Food } from 'database/models';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import type { Units } from '@/constants/settings';
+import type Food from '@/database/models/Food';
+import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { GenericCard } from './cards/GenericCard';
 import { FilterTabs } from './FilterTabs';
@@ -21,12 +22,13 @@ type ServingSizeSelectorProps = {
   food?: Food;
   onFocus?: () => void;
   productServingSize?: number;
-  showPortionSelector?: boolean;
+  showUnitSelector?: boolean;
   productMeasures?: { name: string; gramWeight: number }[];
 };
 
 const STEP_GRAMS = 10;
 const STEP_OZ = 0.5;
+const MASS_FRACTION_DIGITS = 1;
 const COMMON_GRAM_WEIGHTS = [25, 50, 100, 200] as const;
 
 function isFarEnough(candidateGrams: number, existingGrams: number[]): boolean {
@@ -39,7 +41,7 @@ function isFarEnough(candidateGrams: number, existingGrams: number[]): boolean {
 function hasGramWeight<T extends { gramWeight?: number }>(
   item: T
 ): item is T & { gramWeight: number } {
-  return item.gramWeight != null;
+  return item.gramWeight != null && item.gramWeight > 0;
 }
 
 export function ServingSizeSelector({
@@ -50,17 +52,18 @@ export function ServingSizeSelector({
   onFocus,
   productServingSize,
   productMeasures,
-  showPortionSelector = false,
+  showUnitSelector = false,
 }: ServingSizeSelectorProps) {
-  const [servingMode, setServingMode] = useState<'grams' | 'portions'>('grams');
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
-  const { units } = useSettings();
-
-  const displayValue = gramsToDisplay(value, units);
-  const massUnit = getMassUnitLabel(units);
-  const stepAmount = units === 'imperial' ? displayToGrams(STEP_OZ, units) : STEP_GRAMS;
+  const { formatRoundedDecimal } = useFormatAppNumber();
+  const { units: preferredUnits } = useSettings();
+  const [selectedMode, setSelectedMode] = useState<Units | 'portions'>(preferredUnits);
+  const units = showUnitSelector && selectedMode !== 'portions' ? selectedMode : preferredUnits;
+  const mass = useFoodMass(units);
+  const displayValue = mass.toDisplay(value);
+  const massUnit = mass.unitLabel;
+  const stepAmount = mass.stepGrams(STEP_GRAMS);
   const stepDisplay = units === 'imperial' ? STEP_OZ : STEP_GRAMS;
 
   const { portions, allGlobalPortions } = useFoodPortions({
@@ -68,95 +71,53 @@ export function ServingSizeSelector({
     food,
   });
 
-  const databaseQuickSizes = useMemo(() => {
-    return portions.filter(hasGramWeight).map((portion) => {
-      const display = gramsToDisplay(portion.gramWeight, units);
-      const labelVal = display % 1 === 0 ? display : Math.round(display * 10) / 10;
-      const valueLabel =
-        labelVal % 1 === 0 ? formatInteger(Math.round(labelVal)) : formatDecimal(labelVal, 1);
+  const formatQuickSize = useCallback(
+    (name: string, gramWeight: number) => {
+      const value = formatRoundedDecimal(mass.toDisplay(gramWeight), MASS_FRACTION_DIGITS);
+      const label =
+        name.replace(/\s/g, '') === `${value}${mass.unitLabel}`
+          ? mass.formatMass(gramWeight)
+          : t('portionSizes.portionWithValueUnit', { name, value, unit: mass.unitLabel });
 
-      return {
-        label: t('portionSizes.portionWithValueUnit', {
-          name: portion.name,
-          value: valueLabel,
-          unit: massUnit === 'g' ? t('common.units.g') : t('common.units.oz'),
-        }),
-        value: portion.gramWeight,
-      };
-    });
-  }, [portions, units, massUnit, t, formatInteger, formatDecimal]);
+      return { label, value: gramWeight };
+    },
+    [t, formatRoundedDecimal, mass]
+  );
+
+  const databaseQuickSizes = useMemo(
+    () =>
+      portions
+        .filter(hasGramWeight)
+        .map((portion) => formatQuickSize(portion.name, portion.gramWeight)),
+    [portions, formatQuickSize]
+  );
 
   const commonPortionQuickSizes = useMemo(() => {
-    return COMMON_GRAM_WEIGHTS.flatMap((gw) => {
+    return COMMON_GRAM_WEIGHTS.flatMap((weight) => {
       const match = allGlobalPortions.find(
-        (p): p is typeof p & { gramWeight: number } => p.gramWeight != null && p.gramWeight === gw
+        (portion): portion is typeof portion & { gramWeight: number } =>
+          portion.gramWeight === weight
       );
 
-      if (!match) {
-        return [];
-      }
-
-      const display = gramsToDisplay(match.gramWeight, units);
-      const labelVal = display % 1 === 0 ? display : Math.round(display * 10) / 10;
-      const valueLabel =
-        labelVal % 1 === 0 ? formatInteger(Math.round(labelVal)) : formatDecimal(labelVal, 1);
-
-      return [
-        {
-          label: t('portionSizes.portionWithValueUnit', {
-            name: match.name,
-            value: valueLabel,
-            unit: massUnit === 'g' ? t('common.units.g') : t('common.units.oz'),
-          }),
-          value: match.gramWeight,
-        },
-      ];
+      return match ? [formatQuickSize(match.name, match.gramWeight)] : [];
     });
-  }, [allGlobalPortions, units, massUnit, t, formatInteger, formatDecimal]);
+  }, [allGlobalPortions, formatQuickSize]);
 
   const productServingQuickSize = useMemo(() => {
     if (!productServingSize || productServingSize <= 0) {
       return null;
     }
 
-    const display = gramsToDisplay(productServingSize, units);
-    const labelVal = display % 1 === 0 ? display : Math.round(display * 10) / 10;
-    const valueLabel =
-      labelVal % 1 === 0 ? formatInteger(Math.round(labelVal)) : formatDecimal(labelVal, 1);
+    return formatQuickSize(t('food.foodDetails.serving'), productServingSize);
+  }, [productServingSize, formatQuickSize, t]);
 
-    return {
-      label: t('portionSizes.portionWithValueUnit', {
-        name: t('food.foodDetails.serving'),
-        value: valueLabel,
-        unit: massUnit === 'g' ? t('common.units.g') : t('common.units.oz'),
-      }),
-      value: productServingSize,
-    };
-  }, [productServingSize, units, massUnit, t, formatInteger, formatDecimal]);
-
-  const productMeasureQuickSizes = useMemo(() => {
-    if (!productMeasures || productMeasures.length === 0) {
-      return [];
-    }
-
-    return productMeasures
-      .filter((m) => m.gramWeight > 0)
-      .map((m) => {
-        const display = gramsToDisplay(m.gramWeight, units);
-        const labelVal = display % 1 === 0 ? display : Math.round(display * 10) / 10;
-        const valueLabel =
-          labelVal % 1 === 0 ? formatInteger(Math.round(labelVal)) : formatDecimal(labelVal, 1);
-
-        return {
-          label: t('portionSizes.portionWithValueUnit', {
-            name: m.name,
-            value: valueLabel,
-            unit: massUnit === 'g' ? t('common.units.g') : t('common.units.oz'),
-          }),
-          value: m.gramWeight,
-        };
-      });
-  }, [productMeasures, units, massUnit, t, formatInteger, formatDecimal]);
+  const productMeasureQuickSizes = useMemo(
+    () =>
+      (productMeasures ?? [])
+        .filter((measure) => measure.gramWeight > 0)
+        .map((measure) => formatQuickSize(measure.name, measure.gramWeight)),
+    [productMeasures, formatQuickSize]
+  );
 
   const effectiveQuickSizes = useMemo(() => {
     if (quickSizes) {
@@ -247,23 +208,28 @@ export function ServingSizeSelector({
 
   const handleDecrease = () => onChange(Math.max(0, value - stepAmount));
   const handleIncrease = () => onChange(value + stepAmount);
-  const handleChangeValue = (displayVal: number) => onChange(displayToGrams(displayVal, units));
+  const handleChangeValue = (displayVal: number) =>
+    onChange(mass.gramsAfterEdit(value, displayVal, MASS_FRACTION_DIGITS));
 
   const defaultPortionForMode = useMemo(() => {
+    if (!showUnitSelector || !food) {
+      return null;
+    }
+
     const first = portions.find(hasGramWeight);
     if (first) {
       return { name: first.name, gramWeight: first.gramWeight };
     }
 
-    const firstQuick = effectiveQuickSizes[0];
+    const firstQuick = effectiveQuickSizes.find((size) => size.value > 0);
     if (firstQuick) {
       return { name: firstQuick.label, gramWeight: firstQuick.value };
     }
 
     return null;
-  }, [portions, effectiveQuickSizes]);
+  }, [showUnitSelector, food, portions, effectiveQuickSizes]);
 
-  const canShowPortionMode = showPortionSelector && defaultPortionForMode !== null;
+  const servingMode = selectedMode === 'portions' && defaultPortionForMode ? 'portions' : units;
 
   const servingCount = useMemo(() => {
     if (!defaultPortionForMode || defaultPortionForMode.gramWeight <= 0) {
@@ -282,25 +248,24 @@ export function ServingSizeSelector({
 
   return (
     <GenericCard variant="flat">
-      {canShowPortionMode ? (
+      {showUnitSelector ? (
         <View className="mt-4 w-full pl-4 pr-4">
           <SegmentedControl
             variant="outline"
             options={[
-              {
-                label:
-                  units === 'imperial' ? t('food.foodDetails.byOz') : t('food.foodDetails.byGrams'),
-                value: 'grams',
-              },
-              { label: t('food.foodDetails.servings'), value: 'portions' },
+              { label: t('food.foodDetails.byGrams'), value: 'metric' },
+              { label: t('food.foodDetails.byOz'), value: 'imperial' },
+              ...(defaultPortionForMode
+                ? [{ label: t('food.foodDetails.servings'), value: 'portions' }]
+                : []),
             ]}
             value={servingMode}
-            onValueChange={(v) => setServingMode(v as 'grams' | 'portions')}
+            onValueChange={(v) => setSelectedMode(v as Units | 'portions')}
           />
         </View>
       ) : null}
       <View
-        className={`${canShowPortionMode ? 'mt-2' : 'mt-6'} w-full gap-3 pl-4 pr-4 ${servingMode === 'portions' ? 'pb-6' : ''}`}
+        className={`${showUnitSelector ? 'mt-2' : 'mt-6'} w-full gap-3 pl-4 pr-4 ${servingMode === 'portions' ? 'pb-6' : ''}`}
       >
         {servingMode === 'portions' && defaultPortionForMode ? (
           <StepperInput
@@ -313,10 +278,16 @@ export function ServingSizeSelector({
               onChange(defaultPortionForMode.gramWeight * Math.max(0.5, servingCount - 0.5))
             }
             onChangeValue={(count) =>
-              onChange(defaultPortionForMode.gramWeight * Math.max(0.5, count))
+              count === servingCount
+                ? onChange(value)
+                : onChange(defaultPortionForMode.gramWeight * Math.max(0.5, count))
             }
             onFocus={onFocus}
-            unit={defaultPortionForMode.name}
+            unit={
+              /^\d/.test(defaultPortionForMode.name)
+                ? `× ${defaultPortionForMode.name}`
+                : defaultPortionForMode.name
+            }
             variant="portion"
           />
         ) : (
@@ -325,6 +296,7 @@ export function ServingSizeSelector({
               label={t('food.foodDetails.servingSize')}
               value={displayValue}
               step={stepDisplay}
+              maxFractionDigits={MASS_FRACTION_DIGITS}
               onIncrement={handleIncrease}
               onDecrement={handleDecrease}
               onChangeValue={handleChangeValue}

@@ -109,7 +109,7 @@ function FoodGramsInput({
           food={food}
           productServingSize={productServingSize}
           productMeasures={productMeasures}
-          showPortionSelector={food !== undefined}
+          showUnitSelector
         />
       )}
       {food ? (
