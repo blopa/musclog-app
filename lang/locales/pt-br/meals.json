@@ -333,8 +333,6 @@
       "noRecipes": "Nenhuma receita salva ainda.",
       "recipe": "Receita",
       "yieldFixedSummary": "O rendimento está fixo em {{servings}} porque uma porção já foi registrada ou descartada.",
-      "weighedToggle": "Pesei a comida pronta",
-      "weighedToggleHelp": "Permite registrar porções por peso em um lote bem misturado.",
       "batchOption": "Preparado em {{date}} · Disponível: {{servings}}",
       "overBooked": "Precisa de {{needed}}, mas há apenas {{available}}.",
       "mealSource": "Origem da refeição",

@@ -15,6 +15,7 @@ const mockPreviewBudgets = jest.fn(async (_input: unknown) => ({
   unallocated: null,
 }));
 const mockSetPlanningEnabled = jest.fn(async (_value: boolean) => {});
+const mockCreateBatch = jest.fn(async (_params: unknown) => {});
 const mockLogPortion = jest.fn(async (_params: unknown) => {});
 const mockLogReservation = jest.fn(async (_params: unknown) => {});
 const mockSaveReservations = jest.fn(async (_params: unknown) => {});
@@ -63,6 +64,7 @@ jest.mock('@/services/mealPrep', () => ({
     previewBudgets: (input: unknown) => mockPreviewBudgets(input),
     setPlanningEnabled: (value: boolean) => mockSetPlanningEnabled(value),
     subscribe: (...args: []) => mockObserver(...args),
+    createBatch: (params: unknown) => mockCreateBatch(params),
     logPortion: (params: unknown) => mockLogPortion(params),
     logReservation: (params: unknown) => mockLogReservation(params),
     saveReservations: (params: unknown) => mockSaveReservations(params),
@@ -583,10 +585,8 @@ it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm
 
   fireEvent.click(screen.getByTestId('meal-prep-choose-recipe'));
   fireEvent.click(screen.getByRole('button', { name: /Rice bowl/ }));
-  const weighedSwitch = await screen.findByRole('switch', { name: /meals\.prep\.weighedToggle/ });
-  expect(screen.queryByRole('textbox', { name: 'meals.prep.cookedGrams' })).toBeNull();
-  fireEvent.click(weighedSwitch);
-  expect(screen.getByRole('textbox', { name: 'meals.prep.cookedGrams' })).not.toBeNull();
+  expect(await screen.findByRole('textbox', { name: 'meals.prep.cookedGrams' })).not.toBeNull();
+  expect(screen.queryByRole('switch', { name: /meals\.prep\.weighedToggle/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.trackBatch' }));
 
   fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabCooks' }));
@@ -594,6 +594,34 @@ it('uses steppers and the weighed cooked weight toggle in BatchForm and CookForm
   expect(screen.getByRole('textbox', { name: 'meals.prep.recipeMultiplier' })).not.toBeNull();
   expect(screen.getByRole('textbox', { name: 'meals.prep.expectedYield' })).not.toBeNull();
   expect(screen.getByText('meals.prep.recipeMultiplierHelp')).not.toBeNull();
+});
+
+it('saves the cooked weight only once it has been edited, like the meal creator', async () => {
+  await act(async () => {
+    render(<MealPrepModal initialTab="batches" onClose={jest.fn()} />);
+  });
+
+  const openBatchForm = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'meals.prep.trackBatch' }));
+    fireEvent.click(screen.getByTestId('meal-prep-choose-recipe'));
+    fireEvent.click(screen.getByRole('button', { name: /Rice bowl/ }));
+    return (await screen.findByRole('textbox', {
+      name: 'meals.prep.cookedGrams',
+    })) as HTMLInputElement;
+  };
+
+  expect((await openBatchForm()).value).toBe('400');
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.saveBatch' }));
+  await waitFor(() => expect(mockCreateBatch).toHaveBeenCalledTimes(1));
+  expect(mockCreateBatch.mock.calls[0][0]).toEqual(
+    expect.objectContaining({ cookedGrams: undefined })
+  );
+
+  const gramsInput = await openBatchForm();
+  fireEvent.change(gramsInput, { target: { value: '350' } });
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.saveBatch' }));
+  await waitFor(() => expect(mockCreateBatch).toHaveBeenCalledTimes(2));
+  expect(mockCreateBatch.mock.calls[1][0]).toEqual(expect.objectContaining({ cookedGrams: 350 }));
 });
 
 it('switches across the four tabs with batch sections and per-tab footer CTAs', async () => {

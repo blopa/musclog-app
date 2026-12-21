@@ -333,8 +333,6 @@
       "noRecipes": "Noch keine gespeicherten Rezepte.",
       "recipe": "Rezept",
       "yieldFixedSummary": "Die Menge bleibt bei {{servings}}, da bereits eine Portion erfasst oder entsorgt wurde.",
-      "weighedToggle": "Ich habe das gekochte Essen gewogen",
-      "weighedToggleHelp": "Ermöglicht das Erfassen von Portionen nach Gewicht bei gleichmäßig gemischtem Vorrat.",
       "batchOption": "Gekocht am {{date}} · {{servings}} verfügbar",
       "overBooked": "Benötigt {{needed}}, aber nur {{available}} verfügbar.",
       "mealSource": "Mahlzeitenquelle",

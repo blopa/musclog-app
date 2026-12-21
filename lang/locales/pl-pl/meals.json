@@ -333,8 +333,6 @@
       "noRecipes": "Brak zapisanych przepisów.",
       "recipe": "Przepis",
       "yieldFixedSummary": "Liczba porcji jest ustalona na {{servings}}, ponieważ część została już zapisana lub wyrzucona.",
-      "weighedToggle": "Zważono ugotowane jedzenie",
-      "weighedToggleHelp": "Pozwala zapisywać porcje wagowo w przypadku równomiernie wymieszanej partii.",
       "batchOption": "Ugotowano {{date}} · Dostępne: {{servings}}",
       "overBooked": "Potrzeba {{needed}}, a dostępne jest tylko {{available}}.",
       "mealSource": "Źródło posiłku",

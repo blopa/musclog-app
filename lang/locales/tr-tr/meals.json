@@ -333,8 +333,6 @@
       "noRecipes": "Henüz kayıtlı tarif yok.",
       "recipe": "Tarif",
       "yieldFixedSummary": "Bir porsiyon zaten kaydedildiği veya atıldığı için toplam miktar {{servings}} olarak sabitlendi.",
-      "weighedToggle": "Pişmiş yemeği tarttım",
-      "weighedToggleHelp": "Eşit şekilde karıştırılmış bir hazırlıkta porsiyonları ağırlıkla kaydetmenizi sağlar.",
       "batchOption": "{{date}} tarihinde pişirildi · {{servings}} mevcut",
       "overBooked": "{{needed}} gerekiyor, ancak yalnızca {{available}} mevcut.",
       "mealSource": "Öğün kaynağı",

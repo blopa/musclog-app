@@ -333,8 +333,6 @@
       "noRecipes": "Aucune recette enregistrée pour le moment.",
       "recipe": "Recette",
       "yieldFixedSummary": "Le nombre de portions reste fixé à {{servings}} car une portion a déjà été enregistrée ou jetée.",
-      "weighedToggle": "J’ai pesé le plat cuisiné",
-      "weighedToggleHelp": "Permet d’enregistrer les portions au poids pour un lot bien mélangé.",
       "batchOption": "Préparé le {{date}} · Disponible : {{servings}}",
       "overBooked": "{{needed}} requis, mais il ne reste que {{available}}.",
       "mealSource": "Source du repas",

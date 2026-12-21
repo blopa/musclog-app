@@ -333,8 +333,6 @@
       "noRecipes": "Nessuna ricetta salvata.",
       "recipe": "Ricetta",
       "yieldFixedSummary": "La resa è fissata a {{servings}} perché una porzione è già stata registrata o buttata.",
-      "weighedToggle": "Ho pesato il cibo cotto",
-      "weighedToggleHelp": "Consente di registrare le porzioni a peso per una preparazione ben mescolata.",
       "batchOption": "Preparato il {{date}} · Disponibilità: {{servings}}",
       "overBooked": "Ne servono {{needed}}, disponibilità: {{available}}.",
       "mealSource": "Origine del pasto",

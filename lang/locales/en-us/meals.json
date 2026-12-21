@@ -333,8 +333,6 @@
       "noRecipes": "No saved recipes yet.",
       "recipe": "Recipe",
       "yieldFixedSummary": "Yield is fixed at {{servings}} because a portion has already been logged or discarded.",
-      "weighedToggle": "I weighed the cooked food",
-      "weighedToggleHelp": "Lets you log portions by weight for an evenly mixed batch.",
       "batchOption": "Cooked {{date}} · {{servings}} available",
       "overBooked": "Needs {{needed}}, but only {{available}} available.",
       "mealSource": "Meal source",

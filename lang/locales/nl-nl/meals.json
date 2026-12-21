@@ -333,8 +333,6 @@
       "noRecipes": "Nog geen opgeslagen recepten.",
       "recipe": "Recept",
       "yieldFixedSummary": "De opbrengst staat vast op {{servings}} omdat er al een portie is geregistreerd of weggegooid.",
-      "weighedToggle": "Ik heb het bereide eten gewogen",
-      "weighedToggleHelp": "Hiermee kun je porties op gewicht registreren bij een goed gemengde batch.",
       "batchOption": "Bereid op {{date}} · {{servings}} beschikbaar",
       "overBooked": "{{needed}} nodig, maar slechts {{available}} beschikbaar.",
       "mealSource": "Maaltijdbron",

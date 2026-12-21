@@ -72,6 +72,9 @@ describe('FullScreenModal skin', () => {
       expect(screen.getByText('Footer').parentElement?.style.borderTopWidth).toBe(
         `${retro.skin.outline.strong}px`
       );
+      expect(screen.getByText('Footer').parentElement?.style.paddingTop).toBe(
+        `${retro.spacing.padding.base}px`
+      );
     } else {
       expect(title.style.fontStyle).toBe('');
       expect(title.nextElementSibling).toBeNull();

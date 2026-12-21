@@ -229,7 +229,13 @@ export function FullScreenModal({
                 topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}
               >
                 {rule ? (
-                  <View style={{ borderTopWidth: rule.borderWidth, borderColor: rule.borderColor }}>
+                  <View
+                    style={{
+                      borderTopWidth: rule.borderWidth,
+                      borderColor: rule.borderColor,
+                      paddingTop: theme.spacing.padding.base,
+                    }}
+                  >
                     {footer}
                     <View style={{ height: theme.spacing.margin.base }} />
                   </View>

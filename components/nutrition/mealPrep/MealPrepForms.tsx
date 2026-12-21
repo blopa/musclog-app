@@ -14,7 +14,6 @@ import { SectionLabel } from '@/components/theme/SectionLabel';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
-import { ToggleInput } from '@/components/theme/ToggleInput';
 import type { MealType } from '@/database/models';
 import type Meal from '@/database/models/Meal';
 import { useFoodMass } from '@/hooks/useFoodMass';
@@ -163,7 +162,6 @@ export function BatchForm({
   const [servingsOverride, setServingsOverride] = useState<number | undefined>(
     batch?.servings ?? cook?.expectedServings
   );
-  const [weighed, setWeighed] = useState(Boolean(batch?.cookedGrams));
   const [gramsOverride, setGramsOverride] = useState<number | undefined>(batch?.cookedGrams);
   const [date, setDate] = useState(batch?.cookedOn ?? TODAY());
   const [note, setNote] = useState(batch?.note ?? cook?.note ?? '');
@@ -182,7 +180,7 @@ export function BatchForm({
   const estimatedGrams = Math.round(rawGrams * multiplier);
   const grams = gramsOverride ?? estimatedGrams;
   const canWeigh = estimatedGrams > 0 || Boolean(batch?.cookedGrams);
-  const cookedGrams = weighed && canWeigh && grams > 0 ? grams : undefined;
+  const cookedGrams = canWeigh && gramsOverride !== undefined && grams > 0 ? grams : undefined;
   const ready = Boolean(batch ? name.trim() : recipeId);
   const action = ready
     ? () => {
@@ -280,36 +278,21 @@ export function BatchForm({
             onChange={setServingsOverride}
           />
           {canWeigh ? (
-            <View className="gap-3">
-              <ToggleInput
-                items={[
-                  {
-                    key: 'weighed',
-                    label: t('meals.prep.weighedToggle'),
-                    subtitle: t('meals.prep.weighedToggleHelp'),
-                    value: weighed,
-                    onValueChange: setWeighed,
-                  },
-                ]}
+            <View className="gap-1">
+              <QuantityStepper
+                label={t('meals.prep.cookedGrams', { unit: mass.unitLabel })}
+                value={Math.round(mass.toDisplay(grams) * 10) / 10}
+                step={units === 'imperial' ? 0.5 : 50}
+                min={1}
+                maxFractionDigits={mass.fractionDigits}
+                unit={mass.unitLabel}
+                onChange={(entered) => setGramsOverride(mass.gramsAfterEdit(grams, entered))}
               />
-              {weighed ? (
-                <>
-                  <QuantityStepper
-                    label={t('meals.prep.cookedGrams', { unit: mass.unitLabel })}
-                    value={Math.round(mass.toDisplay(grams) * 10) / 10}
-                    step={units === 'imperial' ? 0.5 : 50}
-                    min={1}
-                    maxFractionDigits={mass.fractionDigits}
-                    unit={mass.unitLabel}
-                    onChange={(entered) => setGramsOverride(mass.gramsAfterEdit(grams, entered))}
-                  />
-                  <PrepNote>
-                    {t('meals.prep.gramsPerServing', {
-                      amount: mass.formatMass(grams / servings),
-                    })}
-                  </PrepNote>
-                </>
-              ) : null}
+              <PrepNote>
+                {t('meals.prep.gramsPerServing', {
+                  amount: mass.formatMass(grams / servings),
+                })}
+              </PrepNote>
             </View>
           ) : null}
         </>
