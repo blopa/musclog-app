@@ -21,22 +21,14 @@ type ProgressBarProps = {
   animate?: boolean;
 };
 
-function AnimatedFill({
-  percent,
-  style,
-  className,
-}: {
-  percent: number;
-  style?: ViewStyle;
-  className: string;
-}) {
+function AnimatedFill({ percent, style }: { percent: number; style: ViewStyle }) {
   const width = useSharedValue(percent);
   useEffect(() => {
     width.set(withTiming(percent, { duration: 180, reduceMotion: ReduceMotion.System }));
   }, [percent, width]);
   const fillStyle = useAnimatedStyle(() => ({ width: `${width.get()}%` as const }));
 
-  return <Animated.View className={className} style={[style, fillStyle]} />;
+  return <Animated.View style={[{ height: '100%' }, style, fillStyle]} />;
 }
 
 export function ProgressBar({
@@ -71,11 +63,7 @@ export function ProgressBar({
         ]}
       >
         {animate ? (
-          <AnimatedFill
-            percent={clamped}
-            className="h-full"
-            style={{ backgroundColor: skin.tones.primary.fill }}
-          />
+          <AnimatedFill percent={clamped} style={{ backgroundColor: skin.tones.primary.fill }} />
         ) : (
           <View
             className="h-full"
@@ -98,7 +86,7 @@ export function ProgressBar({
       style={style}
     >
       {animate ? (
-        <AnimatedFill percent={clamped} className="h-full bg-accent-primary" />
+        <AnimatedFill percent={clamped} style={{ backgroundColor: theme.colors.accent.primary }} />
       ) : (
         <View className="h-full bg-accent-primary" style={{ width: `${clamped}%` }} />
       )}
