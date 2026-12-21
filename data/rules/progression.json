@@ -40,5 +40,19 @@
     "maxWorkingSetsByWeek": [2, 2, 3, null],
     "lowEnergyWeek1MaxWorkingSets": 1,
     "offerMinGapDays": 14
+  },
+  "freshStart": {
+    "startDay": 26,
+    "firstMondayMinDay": 3,
+    "joinedDays": 14,
+    "lookbackEndDay": 23,
+    "lookbackWeeks": 8,
+    "establishedWeeks": 6,
+    "trainingDaysPerEstablishedWeek": 1,
+    "foodDaysPerEstablishedWeek": 5,
+    "suggestionMinWeeks": 2,
+    "training": { "floor": 2, "cap": 5, "max": 7 },
+    "food": { "floor": 3, "cap": 7, "max": 7 },
+    "defaultReminderTime": "18:00"
   }
 }
