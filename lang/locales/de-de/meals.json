@@ -226,9 +226,11 @@
       "servingsLeft": "Noch {{servings}}",
       "servingsMade": "Ergibt so viele Portionen",
       "servingsPerDay": "Portionen pro Tag",
+      "shareShoppingList": "Einkaufsliste teilen",
       "shoppingChanged": "Ein Kochplan hat sich geändert. Prüfe diese Menge erneut.",
       "shoppingHelp": "Zutaten werden einmal pro Kochtermin gezählt und nur bei kompatiblen Einheiten zusammengefasst.",
       "shoppingList": "Einkaufsliste",
+      "shoppingOptions": "Optionen der Einkaufsliste",
       "shoppingUnits": {
         "bottle": "Flasche",
         "bunch": "Bund",

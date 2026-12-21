@@ -226,9 +226,11 @@
       "servingsLeft": "Reste : {{servings}}",
       "servingsMade": "Portions obtenues",
       "servingsPerDay": "Portions par jour",
+      "shareShoppingList": "Partager la liste de courses",
       "shoppingChanged": "Une préparation a changé. Vérifiez cette quantité.",
       "shoppingHelp": "Les ingrédients sont comptés une fois par préparation et regroupés seulement si leurs unités sont compatibles.",
       "shoppingList": "Liste de courses",
+      "shoppingOptions": "Options de la liste de courses",
       "shoppingUnits": {
         "bottle": "bouteille",
         "bunch": "botte",

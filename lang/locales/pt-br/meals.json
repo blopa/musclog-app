@@ -226,9 +226,11 @@
       "servingsLeft": "Restante: {{servings}}",
       "servingsMade": "Rendimento em porções",
       "servingsPerDay": "Porções por dia",
+      "shareShoppingList": "Compartilhar lista de compras",
       "shoppingChanged": "Um preparo foi alterado. Confira esta quantidade.",
       "shoppingHelp": "Os ingredientes são contados uma vez por preparo e só são somados quando as unidades são compatíveis.",
       "shoppingList": "Lista de compras",
+      "shoppingOptions": "Opções da lista de compras",
       "shoppingUnits": {
         "bottle": "garrafa",
         "bunch": "maço",

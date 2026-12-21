@@ -226,9 +226,11 @@
       "servingsLeft": "{{servings}} kaldı",
       "servingsMade": "Çıkan porsiyon sayısı",
       "servingsPerDay": "Günlük porsiyon",
+      "shareShoppingList": "Alışveriş listesini paylaş",
       "shoppingChanged": "Bir hazırlık değişti. Bu miktarı tekrar kontrol edin.",
       "shoppingHelp": "Malzemeler her hazırlık için bir kez sayılır ve yalnızca uyumlu birimler kullanıldığında birleştirilir.",
       "shoppingList": "Alışveriş listesi",
+      "shoppingOptions": "Alışveriş listesi seçenekleri",
       "shoppingUnits": {
         "bottle": "şişe",
         "bunch": "demet",

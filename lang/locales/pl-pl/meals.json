@@ -226,9 +226,11 @@
       "servingsLeft": "Pozostało: {{servings}}",
       "servingsMade": "Liczba uzyskanych porcji",
       "servingsPerDay": "Porcje na dzień",
+      "shareShoppingList": "Udostępnij listę zakupów",
       "shoppingChanged": "Plan gotowania uległ zmianie. Sprawdź ilość ponownie.",
       "shoppingHelp": "Składniki liczą się raz na każde gotowanie i są łączone tylko wtedy, gdy mają zgodne jednostki.",
       "shoppingList": "Lista zakupów",
+      "shoppingOptions": "Opcje listy zakupów",
       "shoppingUnits": {
         "bottle": "butelka",
         "bunch": "pęczek",

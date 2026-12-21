@@ -23,6 +23,7 @@ sources:
   - services/mealPlanIngredientResolution.ts
   - services/saveExternalMealPlan.ts
   - utils/mealPrepGroupId.ts
+  - utils/shoppingListShare.ts
   - utils/mealPlanContract.ts
   - utils/mealPlanExchange.ts
   - utils/mealPlanPublicResources.ts
@@ -74,7 +75,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
   - **Plan**: **Add to plan** opens a menu with **Plan a meal**, **Suggest a meal**, and **Build with ChatGPT or Claude** (disabled while planning is paused).
   - **Batches**: **Track a batch**; active stock appears under **Active batches**, followed by **History** when finished batches exist.
   - **Cooks**: **Plan to cook**; a **Shopping list** link below upcoming cooks switches to the **Shopping** tab.
-  - **Shopping**: **Add shopping item**.
+  - **Shopping**: **Add shopping item**. The **To get** heading has its own overflow button (`testID="shopping-list-menu"`, shown only while something is still to get) whose **Shopping list** sheet offers **Share shopping list**: it opens the system share sheet with the unchecked items as plain text (the title, then one `• Name (amount unit)` line each; items already ticked off are left out), so the list can go to a partner or friend by SMS, Telegram and the like. On web it needs the browser's share support.
 - **Cards & forms**: Card actions (**Move or replace meal**, **Skip meal**, **Edit batch**, **Discard portion**, **Close batch**, **Edit cook plan**, **Cancel this cook**) live in each card's overflow menu; the primary action (**Log portion** or **Mark as cooked**) is a button on the card. Forms use a searchable recipe picker modal (`testID="meal-prep-choose-recipe"`), steppers for recipe multiplier, servings, portions, and budgets, and an optional **I weighed the cooked food** toggle (prefilled from ingredient weight × multiplier, unit-aware).
 - **Ingredients preview** appears after you choose a recipe in **Plan to cook** and when you select **Mark as cooked** on a cook plan. Changing **Recipe multiplier** updates the gram amounts. With **Plated style** on, long ingredient names wrap beside the right-aligned weights.
 - **Diary & deep links**: **Log from a batch** in the Food add menu opens **Batches** for available unassigned prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog `/open` link carrying a `meal-plan` fragment opens the Food import review.
@@ -82,7 +83,7 @@ Keep saved recipes, cook plans, prepared batches, scheduled meals and actual dia
 ## User journeys
 
 1. **Track a batch**: On **Batches**, tap **Track a batch** (or **Track a batch** from a recipe's menu in **My meals**), pick a recipe via the searchable recipe picker, adjust multiplier and servings with steppers, and optionally enable **I weighed the cooked food**. The batch appears immediately without adding calories. Tap **Log portion** on the card (or **Log from a batch** from Food), log a portion, then undo from the snackbar to restore it; use the card overflow menu to edit, discard a portion, or close the batch.
-2. **Plan to cook & shop**: On **Cooks**, tap **Plan to cook**, select a saved recipe and date, and save. Open **Shopping** (directly or via the **Shopping list** link on **Cooks**), filter cooks if multiple exist, check off items, or tap **Add shopping item** / edit an item. Tap **Mark as cooked** on the cook card only after preparing the food to create a batch.
+2. **Plan to cook & shop**: On **Cooks**, tap **Plan to cook**, select a saved recipe and date, and save. Open **Shopping** (directly or via the **Shopping list** link on **Cooks**), filter cooks if multiple exist, check off items, tap **Add shopping item** / edit an item, or open the **To get** menu and **Share shopping list**. Tap **Mark as cooked** on the cook card only after preparing the food to create a batch.
 3. **Plan a meal & log**: On **Plan**, tap **Add to plan → Plan a meal**, choose a prepared batch or saved recipe, date(s), meal slot, and servings, then save. Reserved stock remains physically present. On **Food** or **Plan**, tap **Log portion** on a day up to today to log an actual quantity, or use the card menu to **Move or replace meal** or **Skip meal** (releasing its reservation without editing the diary).
 4. **Budgets & pausing**: Open the header menu (`testID="meal-prep-options"`) for **Meal budgets** (date-specific percentage steppers, a remaining-budget summary and a split-across-main-meals action) or **Pause meal planning**, which hides the **Meal planning** entry and `PlannedFoodSection` on **Food** without deleting plans or diary logs; resume via **Food → My meals → Meal planning**.
 5. **Build with ChatGPT or Claude**: On **Plan**, tap **Add to plan → Build with ChatGPT or Claude** (or open an `/open` `meal-plan` link), bring back the plan, review ingredient sources and the starting date, then save. Cancel leaves recipes and diary unchanged.
@@ -100,7 +101,7 @@ On a short screen, open **Edit batch** and enable **I weighed the cooked food**.
 
 ## Implementation references
 
-- Planner & UI: `components/modals/MealPrepModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedFoodSection.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`.
+- Planner & UI: `components/modals/MealPrepModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedFoodSection.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
 - Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
 - Provider lookup: `services/mealPlanIngredientResolution.ts`.

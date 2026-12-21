@@ -226,9 +226,11 @@
       "servingsLeft": "{{servings}} left",
       "servingsMade": "Servings it made",
       "servingsPerDay": "Servings per day",
+      "shareShoppingList": "Share shopping list",
       "shoppingChanged": "A cook changed. Check this quantity again.",
       "shoppingHelp": "Ingredients are counted once per cook and combined only when they use compatible units.",
       "shoppingList": "Shopping list",
+      "shoppingOptions": "Shopping list options",
       "shoppingUnits": {
         "bottle": "bottle",
         "bunch": "bunch",

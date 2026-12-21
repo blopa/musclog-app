@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Chip } from '@/components/theme/Chip';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { IconButton } from '@/components/theme/IconButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
@@ -28,6 +29,7 @@ type ShoppingTabProps = {
   onRetry: () => void;
   onToggleItem: (item: PrepShoppingItem) => void;
   onEditItem: (item: PrepShoppingItem) => void;
+  onMenu: () => void;
 };
 
 function ItemRow({
@@ -101,6 +103,7 @@ export function ShoppingTab({
   onRetry,
   onToggleItem,
   onEditItem,
+  onMenu,
 }: ShoppingTabProps) {
   const { t, dayLabel } = usePrepFormat();
   const nameOf = (source: string) => cooks.find((cook) => cook.id === source)?.name ?? '';
@@ -146,7 +149,19 @@ export function ShoppingTab({
       {groups.map(({ key, title, rows }) =>
         rows.length > 0 ? (
           <View key={key} className="gap-3">
-            <SectionLabel>{title}</SectionLabel>
+            <View className="flex-row flex-wrap items-center justify-between gap-2">
+              <SectionLabel>{title}</SectionLabel>
+              {key === 'toGet' ? (
+                <View className="shrink-0">
+                  <HeaderMenuButton
+                    size="sm"
+                    accessibilityLabel={t('meals.prep.shoppingOptions')}
+                    onPress={onMenu}
+                    testID="shopping-list-menu"
+                  />
+                </View>
+              ) : null}
+            </View>
             {rows.map((item) => (
               <ItemRow
                 key={item.id}

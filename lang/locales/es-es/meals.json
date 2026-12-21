@@ -226,9 +226,11 @@
       "servingsLeft": "Restante: {{servings}}",
       "servingsMade": "Raciones obtenidas",
       "servingsPerDay": "Raciones por día",
+      "shareShoppingList": "Compartir lista de la compra",
       "shoppingChanged": "Un plan de cocina ha cambiado. Revisa esta cantidad.",
       "shoppingHelp": "Los ingredientes se cuentan una vez por preparación y solo se combinan si usan unidades compatibles.",
       "shoppingList": "Lista de la compra",
+      "shoppingOptions": "Opciones de la lista de la compra",
       "shoppingUnits": {
         "bottle": "botella",
         "bunch": "manojo",

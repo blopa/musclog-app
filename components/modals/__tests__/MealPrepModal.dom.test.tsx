@@ -29,6 +29,8 @@ const mockGenerateDraft = jest.fn();
 const mockSaveDraft = jest.fn();
 const mockResolveDraft = jest.fn();
 const mockLocalFoods = jest.fn();
+const mockShareText = jest.fn(async (_message: string) => ({ action: 'sharedAction' }));
+const mockHandleError = jest.fn();
 let mockAiEnabled = false;
 
 jest.mock('lucide-react-native', () => {
@@ -124,6 +126,12 @@ jest.mock('@/hooks/useMeals', () => ({
     meals: [{ id: 'recipe-bowl', name: 'Rice bowl', description: '', recipeServingsCount: 4 }],
     refresh: jest.fn(),
   }),
+}));
+jest.mock('@/hooks/useNativeShareText', () => ({
+  useNativeShareText: () => ({ shareText: (message: string) => mockShareText(message) }),
+}));
+jest.mock('@/utils/handleError', () => ({
+  handleError: (...args: unknown[]) => mockHandleError(...args),
 }));
 jest.mock('@/database/services/mealResolution', () => ({
   resolveMeals: jest.fn(
@@ -787,6 +795,75 @@ it('keeps shopping changes separate from the food diary', async () => {
   expect(mockLogPortion).not.toHaveBeenCalled();
   expect(mockLogReservation).not.toHaveBeenCalled();
 }, 15000);
+
+const shoppingItems = [
+  {
+    id: 'food-1',
+    name: 'Rice',
+    quantity: 600,
+    unit: 'g',
+    checked: false,
+    manual: false,
+    sources: [],
+    changed: false,
+  },
+  {
+    id: 'food-2',
+    name: 'Eggs',
+    quantity: 12,
+    unit: 'pcs',
+    checked: false,
+    manual: true,
+    sources: [],
+    changed: false,
+  },
+  {
+    id: 'food-3',
+    name: 'Salt',
+    quantity: 1,
+    unit: 'pack',
+    checked: true,
+    manual: true,
+    sources: [],
+    changed: false,
+  },
+];
+
+it('shares the items still to get as text from the To get menu', async () => {
+  mockShoppingList.mockResolvedValue(shoppingItems);
+  await act(async () => {
+    render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
+  });
+  await screen.findByText('Rice');
+
+  fireEvent.click(screen.getByTestId('shopping-list-menu'));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.shareShoppingList' }));
+
+  await waitFor(() => expect(mockShareText).toHaveBeenCalledTimes(1));
+  expect(mockShareText).toHaveBeenCalledWith(
+    'meals.prep.shoppingList\n\n• Rice (600 meals.prep.shoppingUnits.g)\n• Eggs (12 meals.prep.shoppingUnits.pcs)'
+  );
+  expect(screen.queryByRole('dialog', { name: 'meals.prep.shoppingList' })).toBeNull();
+  expect(mockHandleError).not.toHaveBeenCalled();
+});
+
+it('reports a failed share without leaving the shopping tab', async () => {
+  const failure = new Error('share unavailable');
+  mockShoppingList.mockResolvedValue(shoppingItems);
+  mockShareText.mockRejectedValueOnce(failure);
+  await act(async () => {
+    render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
+  });
+  await screen.findByText('Rice');
+
+  fireEvent.click(screen.getByTestId('shopping-list-menu'));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.shareShoppingList' }));
+
+  await waitFor(() =>
+    expect(mockHandleError).toHaveBeenCalledWith(failure, 'mealPrep.shareShoppingList')
+  );
+  expect(screen.getByText('Rice')).toBeTruthy();
+});
 
 it('picks shopping item unit from chips without a free-text unit input', async () => {
   await act(async () => {

@@ -226,9 +226,11 @@
       "servingsLeft": "Nog {{servings}}",
       "servingsMade": "Bereid aantal porties",
       "servingsPerDay": "Porties per dag",
+      "shareShoppingList": "Boodschappenlijst delen",
       "shoppingChanged": "Een kookplan is gewijzigd. Controleer deze hoeveelheid opnieuw.",
       "shoppingHelp": "Ingrediënten tellen één keer per kookmoment mee en worden alleen samengevoegd als de eenheden bij elkaar passen.",
       "shoppingList": "Boodschappenlijst",
+      "shoppingOptions": "Opties voor boodschappenlijst",
       "shoppingUnits": {
         "bottle": "fles",
         "bunch": "bos",

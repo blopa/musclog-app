@@ -226,9 +226,11 @@
       "servingsLeft": "Rimanenza: {{servings}}",
       "servingsMade": "Porzioni ottenute",
       "servingsPerDay": "Porzioni al giorno",
+      "shareShoppingList": "Condividi lista della spesa",
       "shoppingChanged": "Un piano di preparazione è cambiato. Controlla di nuovo questa quantità.",
       "shoppingHelp": "Gli ingredienti vengono contati una volta per preparazione e uniti solo se le unità sono compatibili.",
       "shoppingList": "Lista della spesa",
+      "shoppingOptions": "Opzioni della lista della spesa",
       "shoppingUnits": {
         "bottle": "bottiglia",
         "bunch": "mazzo",

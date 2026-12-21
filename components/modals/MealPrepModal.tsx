@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   Scale,
+  Share2,
   Trash2,
 } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
@@ -51,9 +52,13 @@ import type { MealType } from '@/database/models';
 import type Meal from '@/database/models/Meal';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
+import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
+import { handleError } from '@/utils/handleError';
+import { buildShoppingListMessage } from '@/utils/shoppingListShare';
+import { formatShoppingUnit } from '@/utils/shoppingUnits';
 import { showUndoSnackbar } from '@/utils/undoSnackbar';
 
 export type PrepEntry =
@@ -71,6 +76,7 @@ type Confirm = { type: 'cancelCook' | 'skip'; id: string };
 type Panel =
   | { kind: 'add' }
   | { kind: 'options' }
+  | { kind: 'shopping' }
   | { kind: 'plan'; plan: PrepReservation }
   | { kind: 'batch'; batch: PrepBatch }
   | { kind: 'cook'; cook: PrepCook };
@@ -94,9 +100,10 @@ export function MealPrepModal({
   initialMealType,
   onDiaryChanged,
 }: Props) {
-  const { t } = usePrepFormat();
+  const { t, num } = usePrepFormat();
   const theme = useTheme();
   const { showSnackbar } = useSnackbar();
+  const { shareText } = useNativeShareText();
   const { state, loading, failed, reload } = useMealPrepState();
   const { meals, refresh: reloadMeals } = useMeals({
     getAll: true,
@@ -203,9 +210,44 @@ export function MealPrepModal({
       .finally(() => setPlanningBusy(false));
   };
 
+  const shareShoppingList = async () => {
+    const message = buildShoppingListMessage({
+      title: t('meals.prep.shoppingList'),
+      items: shopping.value,
+      formatQuantity: num,
+      unitLabel: (unit) => formatShoppingUnit(unit, t),
+    });
+    if (!message) {
+      return;
+    }
+
+    try {
+      await shareText(message);
+    } catch (error) {
+      handleError(error, 'mealPrep.shareShoppingList');
+    }
+  };
+
   const act = (run: () => void) => () => {
     setPanel(undefined);
     run();
+  };
+
+  const panelTitle = (current: Panel) => {
+    switch (current.kind) {
+      case 'add':
+        return t('meals.prep.addToPlan');
+      case 'options':
+        return t('meals.prep.planningOptions');
+      case 'shopping':
+        return t('meals.prep.shoppingList');
+      case 'plan':
+        return current.plan.name;
+      case 'batch':
+        return current.batch.name;
+      case 'cook':
+        return current.cook.name;
+    }
   };
 
   const menuItems = (): BottomPopUpMenuItem[] => {
@@ -250,6 +292,17 @@ export function MealPrepModal({
           iconColor: ink,
           title: planningEnabled ? t('meals.prep.pausePlanning') : t('meals.prep.resumePlanning'),
           onPress: act(togglePlanning),
+        },
+      ];
+    }
+
+    if (panel?.kind === 'shopping') {
+      return [
+        {
+          icon: Share2,
+          iconColor: ink,
+          title: t('meals.prep.shareShoppingList'),
+          onPress: act(() => void shareShoppingList()),
         },
       ];
     }
@@ -424,6 +477,7 @@ export function MealPrepModal({
             onRetry={() => void refreshShopping()}
             onToggleItem={toggleItem}
             onEditItem={(item) => setEntry({ kind: 'shopping', item })}
+            onMenu={() => setPanel({ kind: 'shopping' })}
           />
         ) : null}
       </View>
@@ -431,17 +485,7 @@ export function MealPrepModal({
         <BottomPopUpMenu
           visible
           onClose={() => setPanel(undefined)}
-          title={
-            panel.kind === 'add'
-              ? t('meals.prep.addToPlan')
-              : panel.kind === 'options'
-                ? t('meals.prep.planningOptions')
-                : panel.kind === 'plan'
-                  ? panel.plan.name
-                  : panel.kind === 'batch'
-                    ? panel.batch.name
-                    : panel.cook.name
-          }
+          title={panelTitle(panel)}
           items={menuItems()}
         />
       ) : null}
