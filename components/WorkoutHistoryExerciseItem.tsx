@@ -11,7 +11,7 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, listCardTone, type PlatedSkin, tiltFor } from '@/utils/skin';
 
-import { SetData, SetRow, SetTableHeader } from './WorkoutHistorySetRow';
+import { SetData, WorkoutSetTable } from './WorkoutHistorySetRow';
 
 export type ExerciseData = Pick<Exercise, 'id' | 'name'> & {
   time: string;
@@ -49,17 +49,11 @@ function SetTable({
 
   return (
     <>
-      <SetTableHeader isPreview={isPreview} />
-      <View className="gap-1 p-2">
-        {exercise.sets.map((set) => (
-          <SetRow
-            key={set.setNumber}
-            set={set}
-            isPreview={isPreview}
-            weightUnitSuffix={t(weightUnitKey)}
-          />
-        ))}
-      </View>
+      <WorkoutSetTable
+        sets={exercise.sets}
+        weightUnitSuffix={t(weightUnitKey)}
+        isPreview={isPreview}
+      />
       <SetProgressBars exercise={exercise} />
     </>
   );
