@@ -12,18 +12,16 @@ describe('web export wrapper', () => {
     jest.resetModules();
     spawn = require('child_process').spawn;
     child = new EventEmitter();
-    child.stdout = new EventEmitter();
     spawn.mockReturnValue(child);
     exit = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
   });
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('propagates a late failure even after the export message', () => {
+  it.each([0, 7])('exits with the code Expo exits with (%i)', (code) => {
     require('../export-web-wrapper');
-    child.stdout.emit('data', Buffer.from('Exported: dist'));
-    child.emit('close', 7, null);
-    expect(exit).toHaveBeenCalledWith(7);
+    child.emit('close', code, null);
+    expect(exit).toHaveBeenCalledWith(code);
   });
 
   it('fails when the child is terminated by a signal', () => {
@@ -32,13 +30,20 @@ describe('web export wrapper', () => {
     expect(exit).toHaveBeenCalledWith(1);
   });
 
-  it('runs Expo directly and reports spawn errors', () => {
+  it('runs Expo directly in production mode with inherited output', () => {
     require('../export-web-wrapper');
     expect(spawn).toHaveBeenCalledWith(
       process.execPath,
       expect.arrayContaining(['export', '--platform', 'web']),
-      expect.objectContaining({ stdio: 'inherit' })
+      expect.objectContaining({
+        stdio: 'inherit',
+        env: expect.objectContaining({ NODE_ENV: 'production' }),
+      })
     );
+  });
+
+  it('reports spawn errors as a failure', () => {
+    require('../export-web-wrapper');
     child.emit('error', new Error('spawn failed'));
     expect(exit).toHaveBeenCalledWith(1);
   });

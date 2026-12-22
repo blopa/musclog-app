@@ -64,6 +64,15 @@ describe('deploy-website workflow', () => {
     expect(code).not.toMatch(/id-token:\s*write/);
   });
 
+  it('bounds the build and deploy jobs so a hung step cannot run for hours', () => {
+    for (const job of [build, deploy]) {
+      const minutes = Number(job.match(/timeout-minutes:\s*(\d+)/)?.[1]);
+
+      expect(minutes).toBeGreaterThan(0);
+      expect(minutes).toBeLessThanOrEqual(30);
+    }
+  });
+
   it('deploys only from main into the cloudflare-pages environment with a pinned wrangler', () => {
     expect(deploy).toContain("if: github.ref == 'refs/heads/main'");
     expect(deploy).toMatch(/environment:\s*\n\s*name:\s*cloudflare-pages/);
