@@ -1,24 +1,33 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const base =
   process.env.MUSCLOG_TEST_BASE_URL ?? `http://localhost:${process.env.MUSCLOG_TEST_PORT ?? 8081}`;
 
-test('both external imports open the shared draft ingredient editor', async ({
-  page,
-}, testInfo) => {
-  test.setTimeout(180000);
-  await page.setViewportSize({ width: 390, height: 844 });
+// Keep the catalogue query deterministic; local/demo foods are real database records.
+// Public provider outages must not prevent a local replacement from being tested.
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    /^https:\/\/(?:[^/]*openfoodfacts\.(?:org|net)|api\.musclog\.app|api\.nal\.usda\.gov)\//i,
+    (route) => route.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } })
+  );
+  page.setDefaultTimeout(20000);
   await page.goto(`${base}/app/onboarding/landing?demoModeEnabled=true`);
   await page.waitForURL(/\/app\/?$/, { timeout: 120000 });
-  await page.waitForTimeout(1000); // Let demo database persist before navigating.
-  const open = async (kind: string, payload: unknown) =>
-    page.goto(`${base}/app/open#${kind}=${encodeURIComponent(JSON.stringify(payload))}`);
-  const screenshot = async (name: string) => {
-    await page.screenshot({
-      path: testInfo.outputPath(`ingredient-${name}.png`),
-      animations: 'disabled',
-    });
-  };
+  await page.waitForTimeout(1000);
+});
+
+function open(page: Page, kind: string, payload: unknown) {
+  return page.goto(`${base}/app/open#${kind}=${encodeURIComponent(JSON.stringify(payload))}`);
+}
+
+async function screenshot(page: Page, testInfo: TestInfo, name: string) {
+  await page.screenshot({
+    path: testInfo.outputPath(`ingredient-${name}.png`),
+    animations: 'disabled',
+  });
+}
+
+test('external food log reviews and replaces a draft ingredient', async ({ page }, testInfo) => {
   const food = {
     schema: 'musclog-food-log',
     version: 1,
@@ -57,34 +66,40 @@ test('both external imports open the shared draft ingredient editor', async ({
       },
     ],
   };
-  await open('food', food);
+  await open(page, 'food', food);
   const chicken = page.getByTestId('external-log-change-1');
   await expect(chicken).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('external-log-change-5').scrollIntoViewIfNeeded();
+  await screenshot(page, testInfo, '01-log-review');
   await chicken.scrollIntoViewIfNeeded();
-  await screenshot('01-log-review');
   await chicken.click();
   await expect(page.getByText('Ingredient details', { exact: true })).toBeVisible();
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
-  await screenshot('02-details-warning');
+  await screenshot(page, testInfo, '02-details-warning');
   await page.getByRole('button', { name: /Update to/ }).click();
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Increase', exact: true }).click();
   await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
-  await screenshot('03-edit');
+  await screenshot(page, testInfo, '03-edit');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Replace ingredient', exact: true }).click();
   await expect(page.getByPlaceholder('Search for food')).toBeVisible();
   await page.getByPlaceholder('Search for food').fill('Chicken Breast');
+  await expect(page.getByText(/^All results \([1-9]\d*\)$/)).toBeVisible({ timeout: 30000 });
   const picked = page.getByText('Chicken Breast', { exact: true }).first();
-  await expect(picked).toBeVisible({ timeout: 30000 });
-  await screenshot('04-replacement-search');
-  await picked.click();
+  const row = picked.locator('xpath=ancestor::*[.//*[@aria-label="Add"]][1]');
+  const add = row.getByRole('button', { name: 'Add', exact: true }).first();
+  await expect(add).toBeVisible({ timeout: 30000 });
+  await screenshot(page, testInfo, '04-replacement-search');
+  await add.click({ timeout: 15000 });
   await expect(page.getByRole('button', { name: 'Apply changes', exact: true })).toBeEnabled();
-  await screenshot('05-replaced-details');
+  await screenshot(page, testInfo, '05-replaced-details');
   await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(chicken).toContainText('Chicken Breast');
   await expect(chicken).not.toContainText('100 kcal');
+});
 
+test('external meal plan reviews and corrects a draft ingredient', async ({ page }, testInfo) => {
   const plan = {
     schema: 'musclog-meal-plan',
     version: 1,
@@ -114,15 +129,15 @@ test('both external imports open the shared draft ingredient editor', async ({
     ],
     meals: [{ day: 1, mealType: 'lunch', recipeId: 'chicken', servings: 1 }],
   };
-  await open('meal-plan', plan);
+  await open(page, 'meal-plan', plan);
   const ingredient = page.getByTestId('external-plan-change-chicken-0');
   await expect(ingredient).toBeVisible({ timeout: 30000 });
   await ingredient.scrollIntoViewIfNeeded();
-  await screenshot('06-plan-review');
+  await screenshot(page, testInfo, '06-plan-review');
   await ingredient.click();
   await expect(page.getByText('Ingredient details', { exact: true })).toBeVisible();
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
-  await screenshot('07-plan-details');
+  await screenshot(page, testInfo, '07-plan-details');
   await page.getByRole('button', { name: /Update to/ }).click();
   await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(ingredient).toContainText('320 kcal');
