@@ -105,12 +105,14 @@ describe('deploy-website workflow', () => {
 });
 
 describe('package.json build-android-web script', () => {
-  it('ends with the chunk split, after the flatten and unprefixed-page steps', () => {
+  it('ends with the chunk split, after the flatten, node_modules rename and unprefixed-page steps', () => {
     const script: string = JSON.parse(read('package.json')).scripts['build-android-web'];
     const split = script.indexOf('node scripts/split-large-web-chunks.js');
+    const rename = script.indexOf('node scripts/rename-node-modules-assets.js');
 
     expect(script.endsWith('node scripts/split-large-web-chunks.js')).toBe(true);
-    expect(split).toBeGreaterThan(script.indexOf('node scripts/flatten-web-indexes.js'));
+    expect(rename).toBeGreaterThan(script.indexOf('node scripts/flatten-web-indexes.js'));
+    expect(rename).toBeLessThan(split);
     expect(split).toBeGreaterThan(script.indexOf('node scripts/write-unprefixed-pages.js'));
   });
 });

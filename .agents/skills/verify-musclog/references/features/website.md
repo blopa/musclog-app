@@ -68,6 +68,7 @@ sources:
   - utils/websiteAnalytics.web.ts
   - scripts/blog-posts-due.js
   - .github/workflows/deploy-website.yml
+  - scripts/rename-node-modules-assets.js
   - scripts/split-large-web-chunks.js
   - scripts/check-pages-deploy.js
   - public/_headers
@@ -151,7 +152,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 ## Verification
 
-- Structure: `npm run build-android-web` must finish. It runs the export, then `localize-web-exports` (which fails when a language home page is missing), then `write-unprefixed-pages`, `flatten-web-indexes` and `split-large-web-chunks`, which cuts any script over 20 MiB into parts (Cloudflare Pages allows 25 MiB per file) and adds their script tags to every page.
+- Structure: `npm run build-android-web` must finish. It runs the export, then `localize-web-exports` (which fails when a language home page is missing), then `write-unprefixed-pages`, `flatten-web-indexes`, `rename-node-modules-assets` (which moves `assets/node_modules` to `assets/vendor`, because Cloudflare Pages does not upload node_modules paths) and `split-large-web-chunks`, which cuts any script over 20 MiB into parts (Cloudflare Pages allows 25 MiB per file) and adds their script tags to every page.
 - SEO files: `public/robots.txt`, `public/sitemap.xml` and `public/llms.txt` are generated on every `npm run web` and `npm run build-android-web`. Never edit them. The sitemap lists only prefixed URLs, one `<url>` per language with `xhtml:link` alternates.
 - `<lastmod>` exists only on the deployed sitemap, never in `public/sitemap.xml`. After the export, `deploy-website.yml` runs `scripts/stamp-sitemap-lastmod.js`, which fingerprints each built page (title, meta description and `<main>` text; header, footer, markup, scripts and asset names do not count) and compares it with `https://musclog.app/sitemap-lastmod.json`, the manifest of the published build. A changed or new page gets the deploy date, an unchanged one keeps its date, and a page whose change date is unknown gets none, so the first deploy dates nothing. If the manifest cannot be read the deploy goes on without dates and starts over next time. Changing what is fingerprinted needs a new `FINGERPRINT_VERSION`, or every page would be dated at once.
 - Locale copy: `npm run check-translations` lists missing or unused keys. Website `*Key` strings in JSON are read by the scanner.
@@ -182,6 +183,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
 - Intended: a post dated in the future is hidden by `isBlogPostPublished` (`components/website/blogRoutes.js`) in the loader and the sitemap generator, and the daily 00:10 UTC run of `deploy-website.yml` builds only when a post carries today's date; the development server shows scheduled posts for preview.
 - Intended: the site is published to Cloudflare Pages by `deploy-website.yml`, and only from `main`; `public/404.html` is the 404 page (without one, Pages answers every unknown URL with the home page and a 200).
+- Intended: package assets (the icon font, the navigation images) are served from `/assets/vendor/...`, never `/assets/node_modules/...`, which Cloudflare Pages does not upload.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
 - Intended: the website's own components have no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Hard shadows come from the shared skin stylesheet (the plated and Retro skins), squiggles sit only on the home hero and closing block, and the background pattern is the app's, behind every page while Background pattern is on.
 - Intended: the homepage carries no invented statistics or testimonials.

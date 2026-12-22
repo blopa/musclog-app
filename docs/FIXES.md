@@ -2982,3 +2982,13 @@ The tags settled the open question: see the next entry.
 ## The shared web chunk was larger than Cloudflare Pages allows (2026-12)
 
 **Symptom:** moving the website from GitHub Pages to Cloudflare Pages was blocked by one file: `_expo/static/js/web/__common-<hash>.js` was 35.2 MiB, over the 25 MiB per-file limit of Pages and Workers Static Assets (GitHub Pages has no such cap). **Cause:** Metro (Expo's bundler) splits only per route and per `import()`; everything several routes share goes into one `__common` chunk with no size cap. The website, the web app and every language's copy and exercise catalogue share one root layout and are `require`d synchronously, so the chunk held about 25 MiB of shared core, 7 MiB of app and 3 MiB of website (exporting each tree alone gave 31.8 and 28.2 MiB). **Fix:** `scripts/split-large-web-chunks.js` splits any chunk over 20 MiB into parts of at most 12 MiB after the export and adds script tags for the parts to every page; it was compared in a browser with the unsplit build on six pages (same text, no new errors, a typed filter still works, so hydration holds). `scripts/check-pages-deploy.js` stops the workflow before the upload when a file is over the limit. **Not done:** what a visitor downloads is unchanged (35 MiB raw, about 6.2 MiB brotli, even for a blog post); per-language data behind `import()` and a lighter root layout would cut that. **Also found:** `/app/onboarding/landing?demoModeEnabled=true` logs React error #418 (a hydration mismatch) in the build from before this change too.
+
+## Cloudflare Pages skipped the node_modules assets of the export (2026-12)
+
+**Symptom:** on a Pages preview deployment the Material Icons font and the expo-router navigation images answered 404, although the files were in `dist` (7,695 files built, 7,675 uploaded).
+
+**Cause:** `wrangler pages deploy` (4.165.0) silently skips every path with a `node_modules` segment. The export puts package assets under `dist/assets/node_modules/`.
+
+**Fix:** `scripts/rename-node-modules-assets.js` (a step of `build-android-web`, after `flatten-web-indexes.js`) renames that folder to `dist/assets/vendor` and rewrites every reference in the built text files, throwing if one is left. `scripts/check-pages-deploy.js` fails the build, naming the file, for any path wrangler would skip. The assets are now served from `/assets/vendor/...`.
+
+**Also found:** wrangler 4.165.0 detects an AI agent running it and redirects `pages project create` for a new project into a Workers deploy that fails with "Missing entry-point"; the hidden `--force` flag creates the Pages project directly. A person's shell and CI are not affected, and an existing project is never redirected.

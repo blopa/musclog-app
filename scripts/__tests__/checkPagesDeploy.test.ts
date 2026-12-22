@@ -9,6 +9,7 @@ const {
   REQUIRED_FILES,
   checkPagesDeploy,
   deployProblems,
+  isSkippedByWrangler,
   listFiles,
 } = require('../check-pages-deploy') as {
   MAX_FILE_BYTES: number;
@@ -19,6 +20,7 @@ const {
     largest: { path: string; size: number };
   };
   deployProblems: (files: { path: string; size: number }[]) => string[];
+  isSkippedByWrangler: (filePath: string) => boolean;
   listFiles: (directory: string) => { path: string; size: number }[];
 };
 
@@ -90,6 +92,69 @@ describe('check-pages-deploy', () => {
       }
       expect(problems).toContain('2 more files are over the per-file limit');
       expect(problems.some((problem) => problem.includes('_expo/huge-5.js'))).toBe(false);
+    });
+  });
+
+  describe('files wrangler would skip', () => {
+    it.each([
+      'assets/node_modules/a/b.ttf',
+      'x/.git/config',
+      'a/.DS_Store',
+      'functions/x.js',
+      '_redirects',
+      '_routes.json',
+      '_worker.js',
+      '.wrangler/x',
+    ])('reports %s by path', (skipped) => {
+      const files = [...healthyFiles(), { path: skipped, size: 1 }];
+
+      expect(deployProblems(files)).toEqual([
+        expect.stringContaining(`${skipped} is never uploaded by wrangler pages deploy`),
+      ]);
+    });
+
+    it.each([
+      'assets/vendor/a.ttf',
+      '_headers',
+      'src/functions/x.js',
+      'node_modules_x/y.js',
+      'my.git.txt',
+    ])('does not report %s', (kept) => {
+      const files = [...healthyFiles(), { path: kept, size: 1 }];
+
+      expect(deployProblems(files)).toEqual([]);
+    });
+
+    it('lists five skipped files and then how many more would not be uploaded', () => {
+      const skipped = Array.from({ length: 7 }, (_, index) => ({
+        path: `page-${index}/.git/config`,
+        size: 1,
+      }));
+      const problems = deployProblems([...healthyFiles(), ...skipped]);
+
+      expect(problems).toHaveLength(6);
+      for (const file of skipped.slice(0, 5)) {
+        expect(problems.some((problem) => problem.startsWith(file.path))).toBe(true);
+      }
+      expect(problems).toContain('2 more files would not be uploaded');
+    });
+
+    it.each([
+      ['assets/node_modules/a/b.ttf', true],
+      ['x/.git/config', true],
+      ['a/.DS_Store', true],
+      ['functions/x.js', true],
+      ['_redirects', true],
+      ['_routes.json', true],
+      ['_worker.js', true],
+      ['.wrangler/x', true],
+      ['assets/vendor/a.ttf', false],
+      ['_headers', false],
+      ['src/functions/x.js', false],
+      ['node_modules_x/y.js', false],
+      ['my.git.txt', false],
+    ])('isSkippedByWrangler(%s) is %s', (filePath, expected) => {
+      expect(isSkippedByWrangler(filePath)).toBe(expected);
     });
   });
 

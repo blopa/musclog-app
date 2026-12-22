@@ -30,6 +30,23 @@ function listFiles(directory, prefix = '') {
   return files;
 }
 
+const SKIPPED_ANYWHERE = new Set(['node_modules', '.git', '.DS_Store']);
+const SKIPPED_AT_TOP = new Set([
+  'functions',
+  '.wrangler',
+  '_worker.js',
+  '_redirects',
+  '_routes.json',
+]);
+
+function isSkippedByWrangler(filePath) {
+  const segments = filePath.split('/');
+
+  return (
+    segments.some((segment) => SKIPPED_ANYWHERE.has(segment)) || SKIPPED_AT_TOP.has(segments[0])
+  );
+}
+
 function describeBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
@@ -53,6 +70,17 @@ function deployProblems(files) {
 
   if (oversized.length > 5) {
     problems.push(`${oversized.length - 5} more files are over the per-file limit`);
+  }
+
+  const skipped = files.filter((file) => isSkippedByWrangler(file.path));
+  for (const file of skipped.slice(0, 5)) {
+    problems.push(
+      `${file.path} is never uploaded by wrangler pages deploy (it skips node_modules, .git, .DS_Store, .wrangler, functions, _worker.js, _redirects and _routes.json), so the site would answer 404 for it`
+    );
+  }
+
+  if (skipped.length > 5) {
+    problems.push(`${skipped.length - 5} more files would not be uploaded`);
   }
 
   for (const required of REQUIRED_FILES) {
@@ -99,5 +127,6 @@ module.exports = {
   REQUIRED_FILES,
   checkPagesDeploy,
   deployProblems,
+  isSkippedByWrangler,
   listFiles,
 };
