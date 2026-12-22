@@ -18,6 +18,8 @@ const OFF_BARCODE = /^[0-9]{4,24}$/;
 const USDA_FDC_ID = /^[1-9][0-9]{0,9}$/;
 const MAX_NAME_LENGTH = 120;
 
+type IngredientAmount = Pick<ResolvedMealPlanIngredient, 'name' | 'grams'>;
+
 export type MealPlanLocalFoods = ReadonlyMap<ResolvedMealPlanIngredient, string>;
 export type MealPlanDraft = { plan: ResolvedMealPlan; localFoods: MealPlanLocalFoods };
 export type MealPlanIngredientTarget = { recipeId: string; index: number };
@@ -36,7 +38,7 @@ function readNutrition(input: unknown): MealPlanNutritionPer100g | null {
   return parsed.success && isPlausibleMealPlanNutrition(parsed.data) ? parsed.data : null;
 }
 
-function fromStoredFood(current: ResolvedMealPlanIngredient, food: Food): MealPlanReplacement {
+function fromStoredFood(current: IngredientAmount, food: Food): MealPlanReplacement {
   if (food.deletedAt) {
     return refused('unsupported');
   }
@@ -71,7 +73,7 @@ function fromStoredFood(current: ResolvedMealPlanIngredient, food: Food): MealPl
 }
 
 function fromProduct(
-  current: ResolvedMealPlanIngredient,
+  current: IngredientAmount,
   picked: UnifiedFoodResult,
   source: 'openfood' | 'usda'
 ): MealPlanReplacement {
@@ -108,7 +110,7 @@ function fromProduct(
 
 /** Pure: the amount stays the assistant's, nothing is written until the plan is saved. */
 export function mealPlanIngredientFromPickedFood(
-  current: ResolvedMealPlanIngredient,
+  current: IngredientAmount,
   picked: UnifiedFoodResult
 ): MealPlanReplacement {
   switch (picked.source) {
