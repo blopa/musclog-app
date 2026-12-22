@@ -31,7 +31,7 @@ The card shrinks to something like the activity strips on Home. Each plan you ch
 
 - most of the time, "~~No days off~~ Rest days are part of it"
 - if you're behind the pace but the week isn't over, "~~Never miss a day~~ Missed one? The week isn't over"
-- on the last day of the week, "~~All or nothing~~ Something, every week"
+- on the card's last day, for example 18 January, "~~All or nothing~~ Something, every week"
 
 The crossed-out parts are the cliché each line is arguing with. On that last day it also adds how many workouts and food-logging days you've had since you started.
 
