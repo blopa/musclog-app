@@ -83,12 +83,6 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await expect(carousel).toBeVisible();
   await carousel.scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '00-summary-card');
-  await carousel.evaluate((node) =>
-    node.scrollTo({ left: node.scrollWidth - node.clientWidth, behavior: 'instant' })
-  );
-  await expect.poll(() => carousel.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
-  await screenshot(page, testInfo, '00b-summary-chart');
-  await carousel.evaluate((node) => node.scrollTo({ left: 0, behavior: 'instant' }));
   await page.getByTestId('external-log-change-5').scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '01-log-review');
   await chicken.scrollIntoViewIfNeeded();
@@ -129,6 +123,16 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(chicken).toContainText('Chicken Breast');
   await expect(chicken).not.toContainText('100 kcal');
+
+  // Capture the second carousel page last, so a web-only scroll issue never
+  // prevents the primary ingredient journey and its screenshots.
+  await carousel.scrollIntoViewIfNeeded();
+  await carousel.hover();
+  await page.mouse.wheel(650, 0);
+  const chartLegend = carousel.getByText(/^Protein \(/);
+  await chartLegend.scrollIntoViewIfNeeded();
+  await expect(chartLegend).toBeInViewport({ ratio: 0.5 });
+  await screenshot(page, testInfo, '00b-summary-chart');
 });
 
 test('external meal plan reviews and corrects a draft ingredient', async ({ page }, testInfo) => {
@@ -172,7 +176,7 @@ test('external meal plan reviews and corrects a draft ingredient', async ({ page
   await screenshot(page, testInfo, '07-plan-details');
   await page.getByRole('button', { name: /Update to/ }).click();
   await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
-  await expect(page.getByText('Edit food info', { exact: true })).toBeVisible();
+  await expect(page.getByText('Micronutrients', { exact: true })).toBeVisible();
   await screenshot(page, testInfo, '08-plan-edit');
   await page.getByText('Micronutrients', { exact: true }).click();
   const sugar = page
