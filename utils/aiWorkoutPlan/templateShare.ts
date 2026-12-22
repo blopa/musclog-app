@@ -251,6 +251,7 @@ export function buildPlanExport(
     document: {
       schema: PLAN_SCHEMA_ID,
       version: PLAN_MAJOR,
+      source: 'musclog',
       title,
       ...(description ? { description } : {}),
       ...(difficulty ? { difficulty } : {}),

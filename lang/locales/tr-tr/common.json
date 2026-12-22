@@ -39,6 +39,8 @@
       "keepEditing": "Düzenlemeye devam et"
     },
     "draft": {
+      "resume": "Taslağa devam et",
+      "discard": "Sil",
       "restored": "Taslak geri yüklendi",
       "startOver": "Baştan başla"
     },

@@ -39,6 +39,8 @@
       "keepEditing": "Continuer à modifier"
     },
     "draft": {
+      "resume": "Reprendre le brouillon",
+      "discard": "Supprimer",
       "restored": "Brouillon restauré",
       "startOver": "Recommencer"
     },

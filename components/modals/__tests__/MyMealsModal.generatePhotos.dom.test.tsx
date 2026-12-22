@@ -25,8 +25,12 @@ jest.mock('lucide-react-native', () => {
 const mockT = (key: string) => key;
 const mockFormatRoundedDecimal = (v: number) => String(v);
 
+jest.mock('@/hooks/useDateFnsLocale', () => ({
+  useDateFnsLocale: () => jest.requireActual('date-fns/locale').enUS,
+}));
+
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: mockT }),
+  useTranslation: () => ({ t: mockT, i18n: { language: 'en-US' } }),
 }));
 
 jest.mock('@/lang/lang', () => ({
@@ -255,7 +259,9 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 const mockDrafts = new Map<string, unknown>();
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  readDraftEntry: jest.fn(async (kind: string) =>
+    mockDrafts.has(kind) ? { data: mockDrafts.get(kind), savedAt: 1 } : null
+  ),
   writeDraft: jest.fn(async (kind: string, data: unknown) => {
     mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
   }),
@@ -473,6 +479,7 @@ describe('MyMealsModal AI meal generation with photos', () => {
 
     await openGenerator();
 
+    fireEvent.click(await screen.findByText('common.draft.resume'));
     expect(await screen.findByText('add-photo:1')).toBeTruthy();
     fireEvent.click(screen.getByText('common.draft.startOver'));
     expect(await screen.findByText('add-photo:0')).toBeTruthy();

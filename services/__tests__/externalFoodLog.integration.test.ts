@@ -10,10 +10,15 @@ import '@/database/services/__tests__/cycleTestSetup';
 import { database } from '@/database/database-instance';
 import Food from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
 import { sumIngredients } from '@/utils/aiFoodLog/logPlan';
 
 import { logExternalFoods, readExternalFoodLog } from '../externalFoodLog';
+import {
+  materializeExternalFoodReplacements,
+  previewExternalFoodReplacement,
+} from '../externalFoodLogReplacement';
 
 const file = (foods: unknown[], extra: Record<string, unknown> = {}) =>
   JSON.stringify({ schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, foods, ...extra });
@@ -195,5 +200,139 @@ describe('logging an assistant-written file', () => {
       unresolvedNames: ['Mystery fruit'],
       ingredients: [{ name: 'Chicken' }],
     });
+  });
+});
+
+describe('review ingredient replacement', () => {
+  it('logs only the edited list with the selected stored food and without a removed ingredient', async () => {
+    const stored = await database.write(() =>
+      database.get<Food>('foods').create((food) => {
+        food.name = 'Replacement oats';
+        food.calories = 180;
+        food.protein = 5;
+        food.carbs = 30;
+        food.fat = 3;
+        food.fiber = 6;
+        food.micros = {};
+        food.isAiGenerated = false;
+        food.isFavorite = false;
+        food.createdAt = Date.now();
+        food.updatedAt = Date.now();
+      })
+    );
+    const read = await readExternalFoodLog(
+      file([
+        rice,
+        chicken,
+        { name: 'Lettuce', grams: 15, calories: 2, protein: 0.2, carbs: 0.3, fat: 0 },
+      ])
+    );
+    if (!read.ok) {
+      throw new Error('test payload failed');
+    }
+    const replacement = await previewExternalFoodReplacement(read.ingredients[0], {
+      id: stored.id,
+      name: stored.name,
+      description: '',
+      source: 'local',
+      _raw: stored,
+    });
+    expect(replacement).toMatchObject({
+      ok: true,
+      ingredient: {
+        name: 'Replacement oats',
+        foodId: stored.id,
+        grams: 200,
+        kcal: 360,
+        carbs: 60,
+        fiber: 12,
+      },
+    });
+    expect(await storedLogs()).toHaveLength(0);
+    expect(await database.get<Food>('foods').query().fetch()).toHaveLength(1);
+    if (!replacement.ok) {
+      throw new Error('test replacement failed');
+    }
+    const ingredients = await materializeExternalFoodReplacements(
+      [replacement.ingredient, read.ingredients[1]],
+      new Map()
+    );
+    const reviewed = sumIngredients(ingredients);
+    await logExternalFoods({
+      ingredients,
+      date: day,
+      time: lunchtime,
+      mealType: 'lunch',
+      grouping: { group: true, mealName: 'Test meal' },
+    });
+    const logs = await storedLogs();
+    expect(logs).toHaveLength(2);
+    expect(logs.some((log) => log.amount === 15)).toBe(false);
+    expect(logs.find((log) => log.foodId === stored.id)?.amount).toBe(200);
+    const nutrientRows = await Promise.all(logs.map((log) => log.getNutrients()));
+    expect(nutrientRows.reduce((n, row) => n + row.carbs, 0)).toBeCloseTo(reviewed.carbs);
+  });
+
+  it('keeps an unsaved provider pick in review, then saves it with source and correct carbs on Log', async () => {
+    const read = await readExternalFoodLog(file([rice]));
+    if (!read.ok) {
+      throw new Error('test payload failed');
+    }
+    const pick: UnifiedFoodResult = {
+      id: '3017620425035',
+      name: 'Sweet corn',
+      description: '',
+      source: 'openfood',
+      calories: 88,
+      protein: 2,
+      carbs: 20,
+      fat: 1,
+      fiber: 2,
+      _raw: {
+        code: '3017620425035',
+        product_name: 'Sweet corn',
+        nutriments: {
+          'energy-kcal_100g': 88,
+          proteins_100g: 2,
+          carbohydrates_100g: 20,
+          fat_100g: 1,
+          fiber_100g: 2,
+        },
+      },
+    };
+    const replacement = await previewExternalFoodReplacement(read.ingredients[0], pick);
+    expect(replacement).toMatchObject({
+      ok: true,
+      ingredient: { name: 'Sweet corn', grams: 200, kcal: 176 },
+      pendingPick: pick,
+    });
+    expect(await storedLogs()).toHaveLength(0);
+    expect(await database.get<Food>('foods').query().fetch()).toHaveLength(0);
+    if (!replacement.ok || !replacement.pendingPick) {
+      throw new Error('test replacement failed');
+    }
+    const pending = new Map([[replacement.ingredient, replacement.pendingPick]]);
+    expect(await materializeExternalFoodReplacements([], pending)).toEqual([]);
+    expect(await database.get<Food>('foods').query().fetch()).toHaveLength(0);
+    const reviewed = sumIngredients([replacement.ingredient]);
+    const ingredients = await materializeExternalFoodReplacements(
+      [replacement.ingredient],
+      new Map([[replacement.ingredient, replacement.pendingPick]])
+    );
+    expect(ingredients[0].foodId).toBeTruthy();
+    await logExternalFoods({
+      ingredients,
+      date: day,
+      time: lunchtime,
+      mealType: 'lunch',
+      grouping: { group: false, mealName: '' },
+    });
+    const [food] = await database.get<Food>('foods').query().fetch();
+    const [log] = await storedLogs();
+    expect(food.source).toBe('openfood');
+    expect(food.barcode).toBe(pick.id);
+    expect(log.foodId).toBe(food.id);
+    expect((await log.getNutrients()).carbs).toBeCloseTo(reviewed.carbs);
+    expect((await log.getNutrients()).calories).toBeCloseTo(reviewed.kcal);
   });
 });

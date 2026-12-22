@@ -41,7 +41,9 @@ jest.mock('@/database/services/mealResolution', () => ({
 }));
 const mockDrafts = new Map<string, unknown>();
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  readDraftEntry: jest.fn(async (kind: string) =>
+    mockDrafts.has(kind) ? { data: mockDrafts.get(kind), savedAt: 1 } : null
+  ),
   writeDraft: jest.fn(async (kind: string, data: unknown) => {
     mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
   }),
@@ -446,6 +448,11 @@ describe('CreateMealModal draft', () => {
 
     await openMeal();
 
+    expect(nameValue()).toBe('');
+    expect(screen.getByText('common.draft.resume')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     expect(nameValue()).toBe('Porridge');
     expect(screen.getByText('common.draft.restored')).toBeTruthy();
   });
@@ -459,6 +466,10 @@ describe('CreateMealModal draft', () => {
       view.rerender(<CreateMealModal visible onClose={view.onClose} />);
     });
 
+    expect(nameValue()).toBe('');
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     expect(nameValue()).toBe('Porridge');
     expect(screen.getByText('common.draft.restored')).toBeTruthy();
   });
@@ -468,6 +479,9 @@ describe('CreateMealModal draft', () => {
     typeName('Porridge');
     first.unmount();
     await openMeal();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByText('common.draft.startOver'));
@@ -527,6 +541,9 @@ describe('CreateMealModal draft', () => {
       ],
     });
     const view = await openMeal();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     typeName('Porridge');
 
     await act(async () => {

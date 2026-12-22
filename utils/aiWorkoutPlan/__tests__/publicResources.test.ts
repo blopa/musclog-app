@@ -69,6 +69,8 @@ describe('public AI resources', () => {
 
     expect(schema.$id).toBe(PLAN_SCHEMA_URL);
     expect(schema.properties.schema).toEqual({ const: PLAN_SCHEMA_ID });
+    expect(schema.properties.source).toMatchObject({ const: 'musclog' });
+    expect(schema.required).not.toContain('source');
     expect(schema.required).toEqual(
       expect.arrayContaining(['schema', 'version', 'title', 'workouts'])
     );

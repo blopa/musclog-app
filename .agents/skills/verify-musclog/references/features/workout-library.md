@@ -61,6 +61,7 @@ tests:
   - database/services/__tests__/WorkoutExportService.test.ts
   - components/workout/__tests__/WorkoutTodayCard.dom.test.tsx
   - components/modals/__tests__/GenerateWorkoutWithAiModal.dom.test.tsx
+  - components/modals/__tests__/ExternalWorkoutPlanModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
   - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
   - components/cards/__tests__/WorkoutCard.test.ts
@@ -96,7 +97,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
-- `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed.
+- `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed. Workout documents marked `source: "musclog"` by the Programs site or the app’s export use a neutral review without AI wording. Untagged or unrecognized sources retain the AI review wording.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
 - `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Share via QR", "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
 - `plan-editor`: "New workout plan" / "Edit workout plan": name, description, icon, "Schedule type" (Weekly or Rotating) and the member list.
@@ -149,7 +150,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 ## Verification
 
 - The Today card’s fallback for standalone workouts uses the previous 42 local calendar days, including across daylight-saving changes.
-- On a short screen, use the down arrow above the fixed buttons in the workout and plan editors to reach the end. Check that the arrow disappears there.
+- On a short screen, use the down arrow above the fixed buttons in the workout and plan editors and the external workout plan review to reach the end. Check that the arrow disappears there and the review actions stay visible.
 
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.
@@ -158,7 +159,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - After reload the library and plans are unchanged.
 - Units: loads on the cards follow the account's weight unit (`useSettings().units`); the stored value is kilograms.
 - Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, and the weekdays when the file could express them.
-- Automated coverage: `WorkoutPlanService` and `WorkoutTemplateService` tests cover membership and save rules; `useWorkoutPlans` and `useWorkoutTemplates` cover the hooks; the AI plan contract is covered by `aiWorkoutPlan.test.ts`. `templateShare.test.ts` and `WorkoutExportService.test.ts` cover the export and its losses, `publicResources.test.ts` the three public files. No automated test drives the screen end to end.
+- Automated coverage: `WorkoutPlanService` and `WorkoutTemplateService` tests cover membership and save rules; `useWorkoutPlans` and `useWorkoutTemplates` cover the hooks; the plan contract is covered by `aiWorkoutPlan.test.ts`, and `ExternalWorkoutPlanModal.dom.test.tsx` covers the source-aware review and confirmation. `templateShare.test.ts` and `WorkoutExportService.test.ts` cover the export and its losses, `publicResources.test.ts` the three public files. No automated test drives the screen end to end.
 
 ## Implementation references
 
@@ -179,7 +180,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
 - Intended: accepting "Delete workout plan?" gives one warning haptic, from the dialog itself; deleting a workout from its card menu has no dialog, offers Undo and gives the same warning haptic once the delete went through.
 - Intended: a workout in an active weekly plan takes its weekdays from the plan. Archived plan memberships do not own scheduling or hide the workout from the standalone library.
-- Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft instead ("Draft restored · Start over"), deleted on save; a titled one keeps none and asks.
+- Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft on close. A fresh form offers "Resume draft" or "Discard" for up to seven days, and saving clears it; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
 - Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.

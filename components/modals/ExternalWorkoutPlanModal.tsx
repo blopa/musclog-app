@@ -113,6 +113,7 @@ export function ExternalWorkoutPlanModal({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const review = preview?.kind === 'plan' ? preview.review : null;
+  const isMusclogPlan = review?.resolved.plan.source === 'musclog';
   const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
@@ -263,7 +264,7 @@ export function ExternalWorkoutPlanModal({
           {t('workouts.externalPlan.review.intro')}
         </Text>
 
-        <AiOutputNotice kind="plan" />
+        {isMusclogPlan ? null : <AiOutputNotice kind="plan" />}
 
         <View className="gap-1">
           <Text
@@ -335,38 +336,54 @@ export function ExternalWorkoutPlanModal({
             {t('workouts.externalPlan.review.skipped', { count: skippedExercises })}
           </Text>
         ) : null}
-
-        <View className="gap-3">
-          <Button
-            label={t('workouts.externalPlan.review.create')}
-            variant="accent"
-            width="full"
-            loading={isCreating}
-            onPress={create}
-          />
-          <Button
-            label={t('workouts.externalPlan.review.differentFile')}
-            variant="outline"
-            width="full"
-            disabled={isCreating}
-            onPress={() => setPreview(null)}
-          />
-        </View>
       </View>
     );
   };
 
-  const sharedPanel = sharedEnvelope
-    ? resolveShareImportPanel({
-        envelope: sharedEnvelope,
-        formatInteger,
-        onSave: () => void saveSharedWorkout(),
-        t,
-      })
-    : null;
+  const { isReadingIncoming } = handoff;
+  const sharedPanel =
+    !isReadingIncoming && sharedEnvelope
+      ? resolveShareImportPanel({
+          envelope: sharedEnvelope,
+          formatInteger,
+          onSave: () => void saveSharedWorkout(),
+          t,
+        })
+      : null;
 
   return (
-    <FullScreenModal visible={visible} onClose={close} title={t('workouts.externalPlan.title')}>
+    <FullScreenModal
+      visible={visible}
+      onClose={close}
+      title={t(
+        isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
+      )}
+      footer={
+        !isReadingIncoming && review ? (
+          <View className="gap-3">
+            <Button
+              label={t('workouts.externalPlan.review.create')}
+              variant="accent"
+              width="full"
+              loading={isCreating}
+              onPress={create}
+            />
+            <Button
+              label={t('workouts.externalPlan.review.differentFile')}
+              variant="outline"
+              width="full"
+              disabled={isCreating}
+              onPress={() => setPreview(null)}
+            />
+          </View>
+        ) : undefined
+      }
+    >
+      {isReadingIncoming ? (
+        <Text accessibilityLiveRegion="polite" className="px-4 pt-4 text-base text-text-secondary">
+          {t('common.loading')}
+        </Text>
+      ) : null}
       {sharedPanel ? (
         <View className="gap-4 px-4 py-6">
           <ShareImportPanel
@@ -386,8 +403,8 @@ export function ExternalWorkoutPlanModal({
           />
         </View>
       ) : null}
-      {review ? renderReview(review) : null}
-      {!review && !sharedPanel ? (
+      {!isReadingIncoming && review ? renderReview(review) : null}
+      {!isReadingIncoming && !review && !sharedPanel ? (
         <ExternalAssistantHandoff
           copy={HANDOFF_COPY}
           handoff={handoff}

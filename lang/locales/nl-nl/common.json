@@ -39,6 +39,8 @@
       "keepEditing": "Verder bewerken"
     },
     "draft": {
+      "resume": "Concept hervatten",
+      "discard": "Verwerpen",
       "restored": "Concept hersteld",
       "startOver": "Opnieuw beginnen"
     },

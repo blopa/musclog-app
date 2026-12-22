@@ -68,15 +68,22 @@ describe('open links', () => {
   const programs = listPrograms('en-US');
 
   it.each(programs.map((program) => [program.slug, program] as const))(
-    'the %s link is a plan the app accepts, with the same exercises',
+    'the %s link is a Musclog plan the app accepts, with the same exercises',
     (_slug, program) => {
+      const document = programToPlanDocument(program, dayLabel);
+      expect(document).toHaveProperty('source', 'musclog');
+
       const url = programOpenUrl(program, dayLabel);
       const parsed = parseOpenLink(url);
-      expect(parsed).toMatchObject({ matches: true, link: { kind: 'workout' } });
+      expect(parsed).toMatchObject({
+        matches: true,
+        link: { kind: 'workout', payload: JSON.stringify(document) },
+      });
 
       const result = parseWorkoutPlanText(url);
       expect(result.ok).toBe(true);
       if (result.ok) {
+        expect(result.plan).toHaveProperty('source', 'musclog');
         expect(result.skippedExercises).toBe(0);
         expect(result.plan.workouts).toHaveLength(program.days.length);
         expect(result.plan.workouts.map((workout) => workout.exercises.length)).toEqual(
@@ -88,6 +95,23 @@ describe('open links', () => {
       }
     }
   );
+
+  it('keeps the first-party source alongside the localized title and day names', () => {
+    const program = getProgram('push-pull-legs', 'ru-RU')!;
+    const localizedDayLabel = (position: number) => `День ${position}`;
+    const result = parseWorkoutPlanText(programOpenUrl(program, localizedDayLabel));
+
+    expect(result).toMatchObject({
+      ok: true,
+      plan: {
+        source: 'musclog',
+        title: program.title,
+        workouts: program.days.map((day) => ({
+          name: day.name ?? localizedDayLabel(day.position),
+        })),
+      },
+    });
+  });
 
   it('keeps the program days named by the program, and numbers the rest', () => {
     const cable = getProgram('cable-superset-workout', 'en-US')!;

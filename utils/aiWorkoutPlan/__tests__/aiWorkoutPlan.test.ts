@@ -74,6 +74,30 @@ describe('parseWorkoutPlanText', () => {
     });
   });
 
+  it('preserves explicit Musclog attribution through a workout link', () => {
+    const url = buildOpenHttpsUrl({
+      kind: 'workout',
+      payload: JSON.stringify(document({ source: 'musclog' })),
+    });
+    const parsed = parseWorkoutPlanText(url);
+
+    expect(parsed).toMatchObject({ ok: true, plan: { source: 'musclog' } });
+    if (parsed.ok) {
+      expect(resolvePlanExercises(parsed.plan, CATALOGUE).plan.source).toBe('musclog');
+    }
+  });
+
+  it.each([undefined, 'ai', 'other', 'MUSCLOG', ' musclog ', null, true])(
+    'falls back to the untagged review for source %p',
+    (source) => {
+      const parsed = parse(document({ source }));
+      expect(parsed.ok).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.plan).not.toHaveProperty('source');
+      }
+    }
+  );
+
   it('finds the JSON inside a code fence and a sentence', () => {
     const wrapped = `Here is your plan:\n\`\`\`json\n${JSON.stringify(document())}\n\`\`\`\nEnjoy!`;
 
@@ -436,10 +460,11 @@ describe('buildWorkoutPlanInstructions', () => {
   const text = buildWorkoutPlanInstructions({ language: 'pt-BR' });
 
   it('carries the revision, the language and the file name', () => {
-    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(3);
+    expect(WORKOUT_INSTRUCTIONS_REVISION).toBe(4);
     expect(text).toContain(`revision ${WORKOUT_INSTRUCTIONS_REVISION}`);
     expect(text).toContain('"pt-BR"');
     expect(text).toContain(WORKOUT_PLAN_FILE_NAME);
+    expect(text).toContain('Leave out "source"');
   });
 
   it('links the exercise list, the schema and the example instead of carrying them', () => {

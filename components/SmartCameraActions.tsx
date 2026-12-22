@@ -120,10 +120,12 @@ type SmartCameraTopActionsProps = {
   flashEnabled?: boolean;
   onFlashToggle?: () => void;
   controlsLocked?: boolean;
+  centerSlot?: ReactNode;
 };
 
 export function SmartCameraTopActions({
   controlsLocked = false,
+  centerSlot,
   flashEnabled = false,
   onClose,
   onFlashToggle,
@@ -141,6 +143,8 @@ export function SmartCameraTopActions({
       >
         {(ink) => <X size={theme.iconSize.lg} color={ink} />}
       </SmartCameraRoundButton>
+
+      <View className="flex-1 items-center px-2">{centerSlot}</View>
 
       {onFlashToggle ? (
         <SmartCameraRoundButton

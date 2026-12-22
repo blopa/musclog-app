@@ -830,6 +830,18 @@ describe('hooks/useWorkoutForm', () => {
       expect(result.current.exerciseMetadata.get('ex-1')).toMatchObject({ weight: 40 });
     });
 
+    it('does not apply a restore invalidated while loading', async () => {
+      const { result } = renderHook(() => useWorkoutForm());
+      let allowed = true;
+      await act(async () => {
+        const restoring = result.current.restoreForm(saved, () => allowed);
+        allowed = false;
+        await restoring;
+      });
+      expect(result.current.workoutTitle).toBe('');
+      expect(result.current.exercises).toEqual([]);
+    });
+
     it('empties everything on reset', async () => {
       const { result } = renderHook(() => useWorkoutForm());
       await act(async () => {

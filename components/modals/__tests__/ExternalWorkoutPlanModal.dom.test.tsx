@@ -1,17 +1,26 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
+import { ExerciseService } from '@/database/services/ExerciseService';
+import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
 import { useExternalAssistantImport } from '@/hooks/useExternalAssistantImport';
+import { buildOpenHttpsUrl, parseOpenLink } from '@/utils/openLink';
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
+jest.mock('lucide-react-native', () => ({ Paperclip: () => null }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
-jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => ({
+    colors: { text: {}, status: {} },
+    typography: { fontSize: {}, fontWeight: {} },
+  }),
+}));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
 }));
@@ -23,7 +32,21 @@ jest.mock('@/hooks/useSubModalVisibility', () => ({
   useSubModalVisibility: () => [false, jest.fn()],
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  FullScreenModal: ({
+    children,
+    title,
+    footer,
+  }: {
+    children: ReactNode;
+    title: string;
+    footer?: ReactNode;
+  }) => (
+    <div>
+      <h1>{title}</h1>
+      <div data-testid="modal-body">{children}</div>
+      <div data-testid="modal-footer">{footer}</div>
+    </div>
+  ),
 }));
 jest.mock('@/components/modals/AssistantFilesSheet', () => ({
   AssistantFilesSheet: () => null,
@@ -32,9 +55,24 @@ jest.mock('@/components/aiOnboarding/PasteJsonSheet', () => ({
   PasteJsonSheet: () => null,
 }));
 jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
-  ExternalAssistantHandoff: () => null,
+  ExternalAssistantHandoff: ({
+    handoff,
+  }: {
+    handoff: ReturnType<typeof useExternalAssistantImport>;
+  }) => <div>{handoff.linkError ?? 'Assistant handoff'}</div>,
 }));
-jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
+jest.mock('@/components/ai/AiOutputNotice', () => ({
+  AiOutputNotice: () => <div>AI output notice</div>,
+}));
+jest.mock('@/components/optical/OpticalFoodSharePreview', () => ({
+  OpticalFoodSharePreview: () => null,
+}));
+jest.mock('@/components/optical/OpticalMealSharePreview', () => ({
+  OpticalMealSharePreview: () => null,
+}));
+jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
+  OpticalNutritionDaySharePreview: () => null,
+}));
 jest.mock('@/components/optical/ShareImportPanel', () => ({
   ShareImportPanel: ({ actions, preview }: { actions: ReactNode; preview: ReactNode }) => (
     <div>
@@ -51,13 +89,17 @@ jest.mock('@/components/theme/Button', () => ({
 jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
 jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
 jest.mock('@/data/exerciseCatalogue', () => ({
-  getAllLocaleExerciseNamesBySlug: () => [],
-  getExerciseCatalogue: () => [],
+  getAllLocaleExerciseNamesBySlug: () => new Map([['push-up', ['Push-up']]]),
+  getExerciseCatalogue: () => [{ exerciseSlug: 'push-up', name: 'Push-up' }],
 }));
-jest.mock('@/database/services/ExerciseService', () => ({ ExerciseService: {} }));
+jest.mock('@/database/services/ExerciseService', () => ({
+  ExerciseService: { getAllExercises: jest.fn() },
+}));
 jest.mock('@/database/services/WorkoutTemplateService', () => ({
-  WorkoutTemplateService: {},
+  WorkoutTemplateService: { createWorkoutsFromJsonTemplate: jest.fn() },
 }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
+jest.mock('@/utils/pickTextFile', () => ({ pickTextFile: jest.fn() }));
 jest.mock('@/database/share/importShareEnvelope', () => ({
   importShareEnvelope: jest.fn(),
 }));
@@ -67,8 +109,7 @@ jest.mock('@/utils/share/parseWorkoutShareFile', () => ({
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/hooks/useExternalAssistantImport', () => ({
-  EMPTY_IMPORT_ERROR_KEY: 'empty',
-  SHARED_HANDOFF_COPY: {},
+  ...jest.requireActual('@/hooks/useExternalAssistantImport'),
   useExternalAssistantImport: jest.fn(),
 }));
 
@@ -110,6 +151,7 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
       await accept?.('{"schema":"musclog-share"}');
     });
 
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
     fireEvent.click(screen.getByText('opticalTransfer.workoutShare.saveWorkout'));
     await act(async () => {});
 
@@ -141,5 +183,148 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
       throw new MusclogShareError('unsupported-kind', 'not a workout');
     });
     await expect(accept?.('{}')).resolves.toBe('workouts.externalPlan.errors.invalidPlan');
+  });
+});
+
+const planPayload = (source?: unknown) =>
+  JSON.stringify({
+    schema: 'musclog-workout-plan',
+    version: 1,
+    title: 'Push-up plan',
+    weekdays: ['thursday'],
+    workouts: [{ name: 'Push day', exercises: [{ exerciseSlug: 'push-up', sets: 3, reps: 8 }] }],
+    source,
+  });
+
+function workoutIncoming(payload: string, key = 1) {
+  const parsed = parseOpenLink(buildOpenHttpsUrl({ kind: 'workout', payload }));
+  if (!parsed.matches || !parsed.link) {
+    throw new Error('Expected the workout deep link to be parsed');
+  }
+
+  return { text: parsed.link.payload, key };
+}
+
+describe('ExternalWorkoutPlanModal incoming workout links', () => {
+  const createPlan = jest.mocked(WorkoutTemplateService.createWorkoutsFromJsonTemplate);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedUseImport.mockImplementation(
+      jest.requireActual<typeof import('@/hooks/useExternalAssistantImport')>(
+        '@/hooks/useExternalAssistantImport'
+      ).useExternalAssistantImport
+    );
+    mockedParse.mockImplementation(
+      jest.requireActual<typeof import('@/utils/share/parseWorkoutShareFile')>(
+        '@/utils/share/parseWorkoutShareFile'
+      ).parseWorkoutShareFile
+    );
+    jest.mocked(ExerciseService.getAllExercises).mockResolvedValue([]);
+    createPlan.mockResolvedValue({
+      plan: { id: 'qa-plan' },
+      templates: [],
+    } as Awaited<ReturnType<typeof WorkoutTemplateService.createWorkoutsFromJsonTemplate>>);
+  });
+
+  it('reviews a tagged Musclog plan without AI wording and waits for explicit save', async () => {
+    const onCreated = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('musclog'))}
+        onClose={onClose}
+        onCreated={onCreated}
+      />
+    );
+
+    await screen.findByText('Push-up plan');
+    expect(screen.getByRole('heading', { name: 'workouts.plans.title' })).toBeTruthy();
+    expect(screen.queryByText('AI output notice')).toBeNull();
+    expect(screen.getByText('workouts.externalPlan.review.intro')).toBeTruthy();
+    expect(screen.getByText('Push-up')).toBeTruthy();
+    expect(createPlan).not.toHaveBeenCalled();
+
+    const footer = within(screen.getByTestId('modal-footer'));
+    expect(
+      footer.getByRole('button', { name: 'workouts.externalPlan.review.differentFile' })
+    ).toBeTruthy();
+    fireEvent.click(footer.getByRole('button', { name: 'workouts.externalPlan.review.create' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+    expect(createPlan).toHaveBeenCalledWith(
+      {
+        title: 'Push-up plan',
+        dayNames: { '1': 'Push day' },
+        exercises: [{ day: 1, exerciseId: 'fx-push-up', reps: 8, sets: 3 }],
+      },
+      { cycleType: 'weekly', weekDays: [3] }
+    );
+    expect(onCreated).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([undefined, 'assistant', 'MUSCLOG'])(
+    'keeps the AI wording for an untagged or unrecognized source (%s)',
+    async (source) => {
+      render(
+        <ExternalWorkoutPlanModal
+          visible
+          incoming={workoutIncoming(planPayload(source))}
+          onClose={jest.fn()}
+        />
+      );
+      await screen.findByText('Push-up plan');
+      expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
+      expect(screen.getByText('AI output notice')).toBeTruthy();
+      const body = within(screen.getByTestId('modal-body'));
+      const footer = within(screen.getByTestId('modal-footer'));
+      expect(body.getByText('Push-up plan')).toBeTruthy();
+      for (const name of [
+        'workouts.externalPlan.review.create',
+        'workouts.externalPlan.review.differentFile',
+      ]) {
+        expect(footer.getByRole('button', { name })).toBeTruthy();
+        expect(body.queryByRole('button', { name })).toBeNull();
+      }
+      expect(createPlan).not.toHaveBeenCalled();
+    }
+  );
+
+  it('opens a link without flashing the AI handoff and still surfaces a bad-link error', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming('invalid JSON')}
+        onClose={jest.fn()}
+      />
+    );
+    expect(screen.getByText('common.loading')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'workouts.plans.title' })).toBeTruthy();
+    expect(screen.queryByText('Assistant handoff')).toBeNull();
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
+
+    await screen.findByText('workouts.externalPlan.linkError');
+    expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
+    expect(createPlan).not.toHaveBeenCalled();
+  });
+
+  it('restores the manual assistant handoff when choosing a different file', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(planPayload('musclog'))}
+        onClose={jest.fn()}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'workouts.externalPlan.review.differentFile' })
+    );
+
+    expect(screen.getByText('Assistant handoff')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
+    expect(screen.queryByText('common.loading')).toBeNull();
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
+    expect(createPlan).not.toHaveBeenCalled();
   });
 });

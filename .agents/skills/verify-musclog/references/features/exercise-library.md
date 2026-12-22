@@ -141,7 +141,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 - Intended: a built-in exercise's id is `fx-<slug>` and never changes; custom exercises have their own ids.
 - Intended: an injury restriction with an expiry stops counting once the expiry passes, without being deleted.
-- Intended: a new exercise (`CreateExerciseModal`) keeps a draft (silent close, restored with "Draft restored · Start over", deleted on creation); one opened with a searched name keeps none and asks before closing after a change. The exercise editor in `ViewExerciseModal` asks "Discard your changes?" ("Keep editing" / "Discard") through `GenericEditModal`; an untouched form closes at once and saving never asks.
+- Intended: a new exercise (`CreateExerciseModal`) keeps a draft on close. A new form opens fresh and offers "Resume draft" or "Discard" for up to seven days. Creation clears the draft; one opened with a searched name keeps none and asks before closing after a change. The exercise editor in `ViewExerciseModal` asks "Discard your changes?" ("Keep editing" / "Discard") through `GenericEditModal`; an untouched form closes at once and saving never asks.
 - Intended: "Dislike" ranks an exercise last but still allows it.
 - Intended: the pickers' tabs are All, Frequent, chest, back, legs and arms; an exercise of any other muscle group (core, abdomen, full body) is listed under All and in search only.
 - Intended: the Frequent tab counts an exercise once per finished workout, and only when at least one of its sets was performed (planned and skipped sets, unfinished and deleted workouts do not count). A swap that splits a block still counts once. It shows at most 20 exercises with no "Load more", and it ignores the muscle filters.

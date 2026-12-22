@@ -29,6 +29,7 @@ sources:
   - components/website/localeRoutes.js
   - components/website/tools/toolsRegistry.ts
   - components/website/programRoutes.js
+  - components/website/programs/programsModel.ts
   - components/website/blogRoutes.js
   - utils/blogPosts.server.ts
   - components/website/alternatives/competitors.ts
@@ -130,7 +131,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 2. Use a calculator: `/en/tools`, pick a tool such as "One-Rep Max Calculator", type numbers. Weights can be typed in kg or lb; the choice is kept in the browser only.
 3. Print a log: `/en/tools/workout-log-template` or `/en/tools/nutrition-log-template` links to the generated PDFs and spreadsheets in `public/downloads/`.
 4. Search an exercise: `/en/exercises?q=squat` opens the library with "squat" already in the search box.
-5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search. On `/en/programs/push-pull-legs`, "Print it" links to the PDF in A4 and US Letter.
+5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search. "Open in Musclog" shows the workout plan review without AI attribution; nothing is saved until you confirm. On `/en/programs/push-pull-legs`, "Print it" links to the PDF in A4 and US Letter.
 6. Compare apps: `/en/alternatives` then one competitor page. Each fact row links to its source and carries a checked-on date.
 7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy. A post dated after today (UTC) does not exist yet: it has no page, listing, tag, category or sitemap entry until the first build on or after its date.
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.

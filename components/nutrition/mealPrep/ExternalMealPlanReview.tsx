@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { PlatedList } from '@/components/skin/PlatedList';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { SectionLabel } from '@/components/theme/SectionLabel';
-import { TextButton } from '@/components/theme/TextButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -100,81 +100,35 @@ function DayHeading({ date, index, beside }: { date: string; index: number; besi
   );
 }
 
-function rowDivider(index: number, theme: ReturnType<typeof useTheme>) {
-  if (index === 0) {
-    return undefined;
-  }
-
-  const { skin } = theme;
-  if (isPlated(skin)) {
-    return { borderTopWidth: skin.outline.regular, borderTopColor: skin.tones.dark.outline };
-  }
-
-  return { borderTopWidth: 1, borderTopColor: theme.colors.border.light };
-}
-
-type IngredientRowProps = {
-  recipeId: string;
-  index: number;
-  ingredient: ResolvedMealPlanIngredient;
-  isOwnFood: boolean;
-  disabled: boolean;
-  onChange: (target: MealPlanIngredientTarget) => void;
-};
-
-function IngredientRow({
-  recipeId,
-  index,
+function IngredientStatus({
   ingredient,
   isOwnFood,
-  disabled,
-  onChange,
-}: IngredientRowProps) {
+}: {
+  ingredient: ResolvedMealPlanIngredient;
+  isOwnFood: boolean;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { formatDecimal } = useFormatAppNumber();
   const { icon: StatusIcon, label } = isOwnFood
     ? OWN_FOOD_STATUS
     : STATUS[ingredient.nutritionStatus];
   const verified = isOwnFood || ingredient.nutritionStatus === 'provider';
   const statusColor = verified ? theme.colors.accent.primary : theme.colors.status.warning;
-  const divider = rowDivider(index, theme);
 
   return (
-    <View className="gap-1 py-2" style={divider}>
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="min-w-0 flex-1 text-sm font-medium text-text-primary">
-          {ingredient.name}
-        </Text>
-        <Text className="shrink-0 text-sm font-medium text-text-primary">
-          {formatDecimal(ingredient.grams, 2)} g
+    <>
+      <View className="flex-row items-start gap-1.5">
+        <StatusIcon size={theme.iconSize.xs} color={statusColor} />
+        <Text className="min-w-0 flex-1 text-xs text-text-secondary">
+          {t(label, { source: ingredient.source === 'off' ? 'Open Food Facts' : 'USDA' })}
         </Text>
       </View>
-      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-        <View className="min-w-0 grow basis-[160px] gap-0.5">
-          <View className="flex-row items-start gap-1.5">
-            <StatusIcon size={theme.iconSize.xs} color={statusColor} />
-            <Text className="min-w-0 flex-1 text-xs text-text-secondary">
-              {t(label, { source: ingredient.source === 'off' ? 'Open Food Facts' : 'USDA' })}
-            </Text>
-          </View>
-          {ingredient.providerName && ingredient.providerName !== ingredient.name ? (
-            <Text className="text-xs text-text-secondary">
-              {t('food.externalMealPlan.catalogueName', { name: ingredient.providerName })}
-            </Text>
-          ) : null}
-        </View>
-        <View className="ml-auto shrink-0">
-          <TextButton
-            label={t('food.estimateReview.change')}
-            accessibilityLabel={t('food.estimateReview.changeFood', { name: ingredient.name })}
-            disabled={disabled}
-            testID={`external-plan-change-${recipeId}-${index}`}
-            onPress={() => onChange({ recipeId, index })}
-          />
-        </View>
-      </View>
-    </View>
+      {ingredient.providerName && ingredient.providerName !== ingredient.name ? (
+        <Text className="text-xs text-text-secondary">
+          {t('food.externalMealPlan.catalogueName', { name: ingredient.providerName })}
+        </Text>
+      ) : null}
+    </>
   );
 }
 
@@ -216,19 +170,19 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
           <MealPrepMacroTiles values={nutrients} compact />
         </View>
       ) : null}
-      <View>
-        {recipe.ingredients.map((ingredient, position) => (
-          <IngredientRow
-            key={`${ingredient.name}-${position}`}
-            recipeId={recipe.id}
-            index={position}
-            ingredient={ingredient}
-            isOwnFood={localFoods.has(ingredient)}
-            disabled={disabled}
-            onChange={onChangeIngredient}
-          />
-        ))}
-      </View>
+      <IngredientReviewList
+        disabled={disabled}
+        items={recipe.ingredients.map((ingredient, position) => ({
+          key: `${ingredient.name}-${position}`,
+          name: ingredient.name,
+          amount: `${formatDecimal(ingredient.grams, 2)} g`,
+          details: (
+            <IngredientStatus ingredient={ingredient} isOwnFood={localFoods.has(ingredient)} />
+          ),
+          changeTestID: `external-plan-change-${recipe.id}-${position}`,
+          onChange: () => onChangeIngredient({ recipeId: recipe.id, index: position }),
+        }))}
+      />
     </>
   );
 

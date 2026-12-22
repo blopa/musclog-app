@@ -39,6 +39,8 @@
       "keepEditing": "Continua a modificare"
     },
     "draft": {
+      "resume": "Riprendi bozza",
+      "discard": "Elimina",
       "restored": "Bozza ripristinata",
       "startOver": "Ricomincia"
     },

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react-native';
+import { Utensils, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,10 +6,13 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { GenericCard } from '@/components/cards/GenericCard';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { FilterTabs } from '@/components/FilterTabs';
-import { SkinBox } from '@/components/skin/SkinBox';
+import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Button } from '@/components/theme/Button';
+import { IconBadge } from '@/components/theme/IconBadge';
 import { IconButton } from '@/components/theme/IconButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
@@ -28,11 +31,17 @@ import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   loadFoodLogInstructions,
   logExternalFoods,
   readExternalFoodLog,
 } from '@/services/externalFoodLog';
+import {
+  type ExternalFoodLogPendingPicks,
+  materializeExternalFoodReplacements,
+  previewExternalFoodReplacement,
+} from '@/services/externalFoodLogReplacement';
 import {
   type FoodLogParseError,
   MAX_FOOD_LOG_BYTES,
@@ -45,15 +54,16 @@ import {
   type FoodLogIngredient,
   sumIngredients,
 } from '@/utils/aiFoodLog/logPlan';
-import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { isPlated, listCardTone } from '@/utils/skin';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
@@ -96,6 +106,7 @@ type ExternalFoodLogModalProps = {
 
 type Review = {
   ingredients: FoodLogIngredient[];
+  pendingPicks: ExternalFoodLogPendingPicks;
   skippedFoods: number;
   unresolvedNames: string[];
   grouping: FoodLogGrouping;
@@ -137,6 +148,9 @@ export function ExternalFoodLogModal({
   const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [isLogging, setIsLogging] = useState(false);
+  const [changing, setChanging] = useSubModalState<FoodLogIngredient | null>(visible, null);
+  const [isReplacing, setIsReplacing] = useSubModalState(visible, false);
+  const reviewBusy = isLogging || isReplacing;
 
   const accept = async (text: string): Promise<string | null> => {
     try {
@@ -146,8 +160,10 @@ export function ExternalFoodLogModal({
       }
 
       const now = new Date();
+      setChanging(null);
       setReview({
         ingredients: result.ingredients,
+        pendingPicks: new Map(),
         skippedFoods: result.skippedFoods,
         unresolvedNames: result.unresolvedNames,
         grouping: defaultGrouping(result.ingredients.length, result.log.mealName),
@@ -174,30 +190,86 @@ export function ExternalFoodLogModal({
 
   const close = () => {
     handoff.reset();
+    setChanging(null);
     onClose();
   };
 
   const updateReview = (patch: Partial<Review>) =>
     setReview((current) => (current ? { ...current, ...patch } : current));
 
-  const removeFood = (index: number) => {
-    if (!review) {
+  const removeFood = (ingredient: FoodLogIngredient) => {
+    setReview((current) => {
+      if (!current) {
+        return current;
+      }
+
+      const ingredients = current.ingredients.filter((item) => item !== ingredient);
+      const pendingPicks = new Map(current.pendingPicks);
+      pendingPicks.delete(ingredient);
+      return ingredients.length === 0 ? null : { ...current, ingredients, pendingPicks };
+    });
+  };
+
+  const replaceIngredient = async (picked: UnifiedFoodResult) => {
+    const target = changing;
+    setChanging(null);
+    if (!target || !review?.ingredients.includes(target) || isLogging || isReplacing) {
       return;
     }
 
-    const ingredients = review.ingredients.filter((_, position) => position !== index);
-    setReview(ingredients.length === 0 ? null : { ...review, ingredients });
+    setIsReplacing(true);
+    try {
+      const replacement = await previewExternalFoodReplacement(target, picked);
+      if (!replacement.ok) {
+        const messages = {
+          perServing: 'food.estimateReview.perServing',
+          noNutrition: 'food.estimateReview.noNutrition',
+          unsupported: 'food.estimateReview.replaceFailed',
+        } as const;
+        showSnackbar('error', t(messages[replacement.reason]));
+        return;
+      }
+
+      setReview((current) => {
+        if (!current?.ingredients.includes(target)) {
+          return current;
+        }
+
+        const pendingPicks = new Map(current.pendingPicks);
+        pendingPicks.delete(target);
+        if (replacement.pendingPick) {
+          pendingPicks.set(replacement.ingredient, replacement.pendingPick);
+        }
+
+        return {
+          ...current,
+          ingredients: current.ingredients.map((item) =>
+            item === target ? replacement.ingredient : item
+          ),
+          pendingPicks,
+        };
+      });
+    } catch (error) {
+      handleError(error, 'ExternalFoodLogModal.replaceIngredient', { showSnackbar: false });
+      showSnackbar('error', t('food.estimateReview.replaceFailed'));
+    } finally {
+      setIsReplacing(false);
+    }
   };
 
   const log = async () => {
-    if (!review || isLogging) {
+    if (!review || isLogging || isReplacing || changing) {
       return;
     }
 
     setIsLogging(true);
     try {
+      const ingredients = await materializeExternalFoodReplacements(
+        review.ingredients,
+        review.pendingPicks
+      );
       await logExternalFoods({
-        ingredients: review.ingredients,
+        ingredients,
         date: review.date,
         time: review.time,
         mealType: review.mealType,
@@ -216,8 +288,62 @@ export function ExternalFoodLogModal({
 
   const textStyle = (color: string, size: number) => ({ color, fontSize: size });
 
+  const reviewSourceLabel = (current: Review, ingredient: FoodLogIngredient) => {
+    if (ingredient.foodId) {
+      return t('food.estimateReview.yourFood');
+    }
+
+    const picked = current.pendingPicks.get(ingredient);
+    if (!picked) {
+      return t('food.estimateReview.estimate');
+    }
+
+    const sources = { openfood: 'Open Food Facts', cnf: 'CNF', usda: 'USDA' };
+    if (picked.source === 'openfood' || picked.source === 'cnf' || picked.source === 'usda') {
+      return t('food.externalMealPlan.verified', { source: sources[picked.source] });
+    }
+
+    return t('food.estimateReview.estimate');
+  };
+
+  const renderIngredients = (current: Review, disabled: boolean) => (
+    <IngredientReviewList
+      disabled={disabled}
+      blurAmount={intuitiveEatingMode}
+      items={current.ingredients.map((ingredient, index) => ({
+        key: `${ingredient.name}-${index}`,
+        name: ingredient.name,
+        amount: formatMass(ingredient.grams),
+        details: (
+          <Text className="text-xs tabular-nums text-text-secondary">
+            {intuitiveEatingMode
+              ? reviewSourceLabel(current, ingredient)
+              : t('common.joinDot', {
+                  first: formatEnergyWithUnit(ingredient.kcal),
+                  second: reviewSourceLabel(current, ingredient),
+                })}
+          </Text>
+        ),
+        changeTestID: `external-log-change-${index}`,
+        onChange: () => setChanging(ingredient),
+        trailing: (
+          <IconButton
+            icon={X}
+            variant={isPlated(theme.skin) ? 'filled' : 'ghost'}
+            size="sm"
+            accessibilityLabel={t('food.externalLog.review.remove', { name: ingredient.name })}
+            onPress={() => removeFood(ingredient)}
+            disabled={disabled}
+          />
+        ),
+      }))}
+    />
+  );
+
   const renderReview = (current: Review) => {
     const { ingredients, grouping } = current;
+    const plated = isPlated(theme.skin);
+    const disabled = isLogging || isReplacing;
     const totals = sumIngredients(ingredients);
     const canGroup = canGroupFoods(ingredients.length);
     const summaryName = summaryNameFor(
@@ -247,52 +373,31 @@ export function ExternalFoodLogModal({
           intuitiveMode={intuitiveEatingMode}
         />
 
-        <View className="gap-2">
-          <SectionLabel>{t('food.externalLog.review.foodsLabel')}</SectionLabel>
-          {ingredients.map((ingredient, index) => (
-            <SkinBox
-              nested
-              key={`${ingredient.name}-${index}`}
-              className="flex-row items-center gap-2 rounded-control py-1 pl-3 pr-1"
-              style={{ backgroundColor: theme.colors.background.ink5 }}
-            >
-              <View className="min-w-0 flex-1 py-1.5">
-                <Text
-                  style={{
-                    ...textStyle(theme.colors.text.primary, theme.typography.fontSize.base),
-                    fontWeight: theme.typography.fontWeight.semibold,
-                  }}
-                >
-                  {ingredient.name}
-                </Text>
-                <Text
-                  className="tabular-nums"
-                  style={{
-                    ...textStyle(theme.colors.text.secondary, theme.typography.fontSize.sm),
-                    ...(intuitiveEatingMode ? blurFilter(4) : {}),
-                  }}
-                >
-                  {t('food.externalLog.review.item', {
-                    amount: formatMass(ingredient.grams),
-                    kcal: formatEnergyWithUnit(ingredient.kcal),
-                  })}
-                </Text>
-              </View>
-              <View className="shrink-0">
-                <IconButton
-                  icon={X}
-                  variant="ghost"
-                  size="sm"
-                  accessibilityLabel={t('food.externalLog.review.remove', {
-                    name: ingredient.name,
-                  })}
-                  onPress={() => removeFood(index)}
-                  disabled={isLogging}
-                />
-              </View>
-            </SkinBox>
-          ))}
-        </View>
+        {plated ? (
+          <PlatedBandCard
+            title={t('food.externalLog.review.foodsLabel')}
+            tone={listCardTone(0)}
+            plateTone={listCardTone(0)}
+            leading={
+              <IconBadge
+                icon={Utensils}
+                tone="paper"
+                color={theme.colors.accent.primary}
+                backgroundColor={theme.colors.accent.primary10}
+                radius={theme.borderRadius.control}
+              />
+            }
+          >
+            <View className="px-3 py-1">{renderIngredients(current, disabled)}</View>
+          </PlatedBandCard>
+        ) : (
+          <View className="gap-2">
+            <SectionLabel>{t('food.externalLog.review.foodsLabel')}</SectionLabel>
+            <GenericCard variant="flat">
+              <View className="px-3 py-1">{renderIngredients(current, disabled)}</View>
+            </GenericCard>
+          </View>
+        )}
 
         {current.unresolvedNames.length > 0 ? (
           <Text style={textStyle(theme.colors.status.warning, theme.typography.fontSize.sm)}>
@@ -371,7 +476,7 @@ export function ExternalFoodLogModal({
           label={t('food.externalLog.review.differentFile')}
           variant="outline"
           width="full"
-          disabled={isLogging}
+          disabled={disabled}
           onPress={() => setReview(null)}
         />
       </View>
@@ -384,7 +489,7 @@ export function ExternalFoodLogModal({
       variant="accent"
       width="full"
       loading={isLogging}
-      disabled={isLogging}
+      disabled={isLogging || isReplacing || changing !== null}
       onPress={log}
     />
   ) : undefined;
@@ -395,7 +500,7 @@ export function ExternalFoodLogModal({
       onClose={close}
       title={t('food.externalLog.title')}
       footer={footer}
-      closable={!isLogging}
+      closable={!reviewBusy}
     >
       {review ? (
         renderReview(review)
@@ -419,6 +524,15 @@ export function ExternalFoodLogModal({
           setShowDatePicker(false);
         }}
       />
+      {changing && review?.ingredients.includes(changing) ? (
+        <FoodSearchModal
+          visible
+          onClose={() => setChanging(null)}
+          initialQuery={changing.name}
+          mealType={review.mealType}
+          onFoodPicked={(food) => void replaceIngredient(food)}
+        />
+      ) : null}
       <TimePickerModal
         visible={showTimePicker}
         onClose={() => setShowTimePicker(false)}

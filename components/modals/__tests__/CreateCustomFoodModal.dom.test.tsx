@@ -4,6 +4,10 @@ import CreateCustomFoodModal from '@/components/modals/CreateCustomFoodModal';
 
 import { FoodService } from '@/database/services/FoodService';
 
+jest.mock('@/hooks/useDateFnsLocale', () => ({
+  useDateFnsLocale: () => jest.requireActual('date-fns/locale').enUS,
+}));
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -121,7 +125,9 @@ jest.mock('react-native-keyboard-controller', () => {
 });
 const mockDrafts = new Map<string, unknown>();
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  readDraftEntry: jest.fn(async (kind: string) =>
+    mockDrafts.has(kind) ? { data: mockDrafts.get(kind), savedAt: 1 } : null
+  ),
   writeDraft: jest.fn(async (kind: string, data: unknown) => {
     mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
   }),
@@ -237,6 +243,10 @@ describe('CreateCustomFoodModal initialName', () => {
       rerender(<CreateCustomFoodModal visible onClose={onClose} />);
     });
 
+    expect(nameField().value).toBe('');
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     expect(nameField().value).toBe('Typed draft');
   });
 });
@@ -262,6 +272,10 @@ describe('CreateCustomFoodModal draft', () => {
     first.unmount();
     await openForm();
 
+    expect(nameField().value).toBe('');
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     expect(nameField().value).toBe('Typed name');
     expect(brandField().value).toBe('Typed brand');
     expect(screen.getByText('common.draft.restored')).toBeTruthy();
@@ -272,6 +286,9 @@ describe('CreateCustomFoodModal draft', () => {
     fireEvent.change(nameField(), { target: { value: 'Typed name' } });
     first.unmount();
     await openForm();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByText('common.draft.startOver'));

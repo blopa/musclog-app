@@ -634,6 +634,7 @@ export default function FoodScreen() {
     fastingLoading,
     isFastedDayView,
     showFastingMarkPrompt,
+    canMarkFastingDay,
     openConfirm: openFastingConfirm,
     closeConfirm: closeFastingConfirm,
     markFastedDay: handleMarkFastedDay,
@@ -1777,6 +1778,9 @@ export default function FoodScreen() {
           onGoalsManagementPress={screenModals.goalsManagement.open}
           showEditCurrentGoal={currentNutritionGoal != null}
           onCopyDayFromHistoryPress={openWholeCopyDay}
+          onMarkFastingDayPress={
+            !isScreenLoading && canMarkFastingDay && !fastingLoading ? openFastingConfirm : undefined
+          }
           onSendDayToPhonePress={logs.length > 0 ? handleSendDayToPhone : undefined}
           weeklyReview={
             resolvedMacros

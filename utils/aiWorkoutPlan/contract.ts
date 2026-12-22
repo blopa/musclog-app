@@ -96,6 +96,10 @@ const workoutSchema = z.strictObject({
 export const planDocumentSchema = z.strictObject({
   schema: z.literal(PLAN_SCHEMA_ID),
   version: z.literal(PLAN_MAJOR),
+  source: z
+    .literal('musclog')
+    .describe('Reserved for workout links and files issued by Musclog. Leave it out otherwise.')
+    .optional(),
   title: z.string().min(1).max(TITLE_MAX),
   description: z.string().max(DESCRIPTION_MAX).optional(),
   difficulty: z.enum(PLAN_DIFFICULTIES).optional(),
@@ -127,6 +131,7 @@ export type PlanWorkout = {
 };
 
 export type WorkoutPlanDraft = {
+  source?: 'musclog';
   title: string;
   description?: string;
   difficulty?: PlanDifficulty;
@@ -259,6 +264,7 @@ export function normalizeWorkoutPlan(parsed: unknown): NormalizedPlan {
     skippedExercises,
     plan: {
       title,
+      ...(raw.source === 'musclog' ? { source: 'musclog' } : {}),
       description: trimmedText(raw.description, DESCRIPTION_MAX),
       difficulty,
       weekDays: readWeekDays(raw.weekdays),

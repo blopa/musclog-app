@@ -6,7 +6,7 @@ import {
   type WorkoutTemplateDifficulty,
 } from '@/data/workoutTemplates';
 import workoutTemplatesData from '@/data/workoutTemplatesData.json';
-import { PLAN_MAJOR, PLAN_SCHEMA_ID } from '@/utils/aiWorkoutPlan/contract';
+import { type PlanDocument, PLAN_MAJOR, PLAN_SCHEMA_ID } from '@/utils/aiWorkoutPlan/contract';
 import { buildOpenHttpsUrl } from '@/utils/openLink';
 
 export interface ProgramExercise {
@@ -97,10 +97,14 @@ export function getProgram(slug: string, locale: string | undefined): Program | 
 
 export const workoutCount = (program: Program): number => program.days.length;
 
-export function programToPlanDocument(program: Program, dayLabel: (position: number) => string) {
+export function programToPlanDocument(
+  program: Program,
+  dayLabel: (position: number) => string
+): PlanDocument {
   return {
     schema: PLAN_SCHEMA_ID,
     version: PLAN_MAJOR,
+    source: 'musclog',
     title: program.title,
     ...(program.description ? { description: program.description } : {}),
     difficulty: program.difficulty,

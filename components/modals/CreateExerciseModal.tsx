@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FieldError } from '@/components/theme/FieldError';
@@ -229,6 +229,7 @@ function CreateExerciseForm({
       }
     >
       <View className="px-4 pt-2" style={{ gap: theme.spacing.gap.xl }}>
+        <DraftOffer draft={draft} />
         {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
         <View>
           <TextInput

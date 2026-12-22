@@ -55,6 +55,10 @@ jest.mock('@/components/camera/MealPhotoDetailsModal', () => ({
   MealPhotoDetailsModal: mockNull,
 }));
 jest.mock('@/components/CameraView', () => ({ CameraView: mockNull }));
+jest.mock('@/components/DraftRestoredNotice', () => ({
+  DraftOffer: mockNull,
+  DraftRestoredNotice: mockNull,
+}));
 jest.mock('@/components/ConfettiOverlay', () => ({ __esModule: true, default: mockNull }));
 jest.mock('@/components/SmartCameraActions', () => ({}));
 jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
