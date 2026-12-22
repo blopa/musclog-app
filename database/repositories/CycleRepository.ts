@@ -16,7 +16,7 @@ import type {
   CyclePeriodDto,
 } from '@/utils/cycle/types';
 import { CONTRACEPTION_METHOD_KEYS, CYCLE_LIFE_STAGES } from '@/utils/cycle/types';
-import { getTimezoneAt } from '@/utils/timezone';
+import { getTimezoneAt, viewerTimeZoneKey } from '@/utils/timezone';
 
 export const DEFAULT_CYCLE_CONFIG: CycleConfig = {
   fallbackCycleLength: 28,
@@ -72,10 +72,6 @@ type CachedDto = { payload: string; updatedAt: number; zone: string; dto: Promis
 
 const dtoCache = new Map<string, CachedDto>();
 
-function viewerZoneKey(): string {
-  return `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${new Date().getTimezoneOffset()}`;
-}
-
 function anchoredDay(
   ms: number,
   recordedTimezone: string | undefined
@@ -94,7 +90,7 @@ function decryptCached<S extends z.ZodTypeAny, D>(
   build: (payload: z.infer<S>) => D
 ): Promise<D | null> {
   const { id, payload, updatedAt } = record;
-  const zone = viewerZoneKey();
+  const zone = viewerTimeZoneKey();
   const cached = dtoCache.get(id);
   if (
     cached &&

@@ -3,6 +3,29 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Cycle dates shifted a day after the device timezone changed while the app was open (2026-12-22)
+
+**Symptom:** QA entered a period, a note and a mood on 29 March in Europe/Amsterdam, switched the
+browser to Pacific/Honolulu without reloading and exported the cycle CSVs: every date was one day
+earlier (28 March, period start 5 January instead of 6 January). After a reload the same export
+showed the entered dates again. The appointment summary read the same state.
+
+**Cause:** `CycleRepository` already re-anchors each period, day log and context to the calendar day
+it was entered on and keys its DTO cache by the viewer's zone (2026-12-21), but that happens only
+when a record is read. `MenstrualCycleProvider` and `useCycleMoods` read on a WatermelonDB emission,
+so the records already in React state kept the midnights of the old zone, and the exports and the
+calendar formatted them in the new one.
+
+**Change:** `useViewerTimeZone` (`hooks/useViewerTimeZone.ts`, a `useSyncExternalStore` over
+`viewerTimeZoneKey()` in `utils/timezone.ts`, re-checked every 15 seconds and when the app returns to
+the foreground) gives the provider a zone key that is part of the dependencies of the periods,
+contexts, day-log and mood reads, so a new zone re-reads and re-anchors all of them. It runs only
+while a cycle is tracked. A phone that is asleep when the zone changes is covered by the foreground
+check.
+
+**Not covered:** other screens that format stored day keys in the live zone (the food diary, body
+metrics) were not part of this report and were not checked.
+
 ## The scroll cue drew over the footer button again, fade included (2026-12-21)
 
 **Symptom:** on Android, in Retro with the plated skin, food search → pick a result opened Food details

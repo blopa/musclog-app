@@ -14,6 +14,8 @@
     "unarchive": "Désarchiver",
     "unarchiveDescription": "Restaurer dans tes séances actives",
     "delete": "Supprimer",
-    "deleteDescription": "Supprimer définitivement cette séance"
+    "deleteDescription": "Supprimer définitivement cette séance",
+    "deleteConfirmTitle": "Supprimer cette séance ?",
+    "deleteConfirmMessage": "Cela retire la séance et ses séries de ton historique. Cette action est irréversible."
   }
 }

@@ -8,7 +8,7 @@ import type UserMetric from '@/database/models/UserMetric';
 import { calendarDateFromRecordDay } from '@/utils/calendarDate';
 import type { MoodPoint } from '@/utils/cycle/cycleInsights';
 
-export function useCycleMoods(enabled = true) {
+export function useCycleMoods(enabled = true, zoneKey = '') {
   const [moods, setMoods] = useState<MoodPoint[]>([]);
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -68,6 +68,6 @@ export function useCycleMoods(enabled = true) {
       token++;
       subscription.unsubscribe();
     };
-  }, [enabled]);
+  }, [enabled, zoneKey]);
   return { moods, isLoading, error };
 }

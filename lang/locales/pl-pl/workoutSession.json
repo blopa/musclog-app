@@ -246,6 +246,8 @@
     "rotationNext": "Najdłużej od ostatniego treningu · ostatnio {{date}}",
     "rirQuickLabel": "Zostało powtórzeń w zapasie?",
     "setReopened": "Seria otwarta ponownie",
+    "setSkipped": "Seria pominięta",
+    "unskip": "Cofnij pominięcie",
     "undo": "Cofnij",
     "plus15": "+15 s",
     "allDoneSets": "Zapisane serie: {{sets}}",

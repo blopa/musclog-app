@@ -246,6 +246,8 @@
     "rotationNext": "Langst niet getraind · laatst op {{date}}",
     "rirQuickLabel": "Herhalingen over?",
     "setReopened": "Set heropend",
+    "setSkipped": "Set overgeslagen",
+    "unskip": "Overslaan ongedaan maken",
     "undo": "Ongedaan maken",
     "plus15": "+15 s",
     "allDoneSets": "Sets gelogd: {{sets}}",

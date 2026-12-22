@@ -1645,6 +1645,7 @@ export function CoachModal({
         visible={!!selectedWorkoutId}
         onClose={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
+        allowDelete={false}
       />
 
       <WorkoutMusclesModal

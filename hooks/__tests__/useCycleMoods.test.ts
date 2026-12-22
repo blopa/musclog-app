@@ -78,3 +78,18 @@ it('leaves out a stored mood that is not on the 0–4 scale instead of breaking 
   await waitFor(() => expect(result.current.isLoading).toBe(false));
   expect(result.current.moods.map((m) => m.value)).toEqual([3]);
 });
+
+it('subscribes again when the viewer zone changes so moods are re-read', async () => {
+  const { rerender, unmount } = renderHook(
+    ({ zone }: { zone: string }) => useCycleMoods(true, zone),
+    {
+      initialProps: { zone: 'Europe/Amsterdam|-60' },
+    }
+  );
+  const firstObserver = mockObserver;
+  rerender({ zone: 'Pacific/Honolulu|600' });
+  expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
+  expect(mockObserver).not.toBe(firstObserver);
+  unmount();
+  expect(mockUnsubscribe).toHaveBeenCalledTimes(2);
+});

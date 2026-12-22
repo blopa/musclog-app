@@ -57,6 +57,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Between-set weight/rep re-targeting that states what it changed and why (carried-over load, or a recalculation that holds your target reps in reserve), with the marker on the field it actually moved
 - Automatic personal record (PR) detection
 - Review the full planned set list in workout history, with unfinished sets and exercises marked skipped and excluded from volume, records, trends, and other performance calculations
+- Delete a finished workout from its session menu in workout history or Home, after a confirmation (the session and its sets leave the list and the totals)
 - Browse every completed session from the Workouts screen menu ("Workout history"), not only from Home's "See all". Previewing a workout also has a "View past sessions" button that lists every time you did that specific workout, newest first, over all time
 - Import workouts by pasting text — AI parses it into a session
 - AI errors you can act on say so: a rejected Gemini/OpenAI/Claude key names the provider and points to AI settings, a stalled request times out (retried once) instead of spinning forever, and the AI photo scan has a Cancel button. A "Test key" button in AI settings checks a key while you set it up
@@ -68,6 +69,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Keep screen awake during active workout sessions
 - Optional session feedback from the workout summary: difficulty, exhaustion, enjoyment, and notes; a failed save keeps the form open for retry.
 - Add, replace, or skip exercises mid-session
+- Skipping a set mid-session happens at once and offers Undo; a skipped set can be put back to planned from its own button, and never counts as performed until you complete it
 - Add one more set to an exercise during a workout (it copies the last working set), and remove it again while it is not done; a set added and left undone does not count as missed next time
 - Swap an exercise mid-session and say why (equipment unavailable, pain, too hard or too easy, dislike, machine occupied, or just for today): suggestions are ranked for the same body region, and only the session changes — never the plan. Sets already logged keep their original movement; remaining sets move to a replacement block while retaining their superset rounds and rest boundaries. Swap is disabled once all sets in a block are done. A swap's follow-ups (stop suggesting it for a while, remove the equipment from your gym) are choices you switch on, not defaults applied behind your back
 - Exercise restrictions: mark any exercise Dislike, Injury (with an end date) or Never suggest from its screen or when swapping. Injured and never-suggest exercises are hidden from swap suggestions and AI-generated plans; disliked ones are ranked last

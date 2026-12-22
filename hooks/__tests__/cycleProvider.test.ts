@@ -56,13 +56,17 @@ jest.mock('@/database/repositories/CycleRepository', () => ({
     dayLogs: () => mockEmptyQuery,
   },
 }));
-const mockMoods = jest.fn((_enabled: boolean) => ({
+const mockMoods = jest.fn((_enabled: boolean, _zoneKey: string) => ({
   moods: [{ date: 1, value: 3 }],
   isLoading: false,
   error: false,
 }));
 jest.mock('@/hooks/useCycleMoods', () => ({
-  useCycleMoods: (enabled: boolean) => mockMoods(enabled),
+  useCycleMoods: (enabled: boolean, zoneKey: string) => mockMoods(enabled, zoneKey),
+}));
+let mockZoneKey = 'Europe/Amsterdam|-60';
+jest.mock('@/hooks/useViewerTimeZone', () => ({
+  useViewerTimeZone: () => mockZoneKey,
 }));
 jest.mock('@/database/services/CycleTrackingService', () => ({ CycleTrackingService: {} }));
 jest.mock('@/database/services/CycleContextService', () => ({ CycleContextService: {} }));
@@ -79,6 +83,7 @@ const wrapper = ({ children }: { children: ReactNode }) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockZoneKey = 'Europe/Amsterdam|-60';
   mockDbReady = Promise.resolve();
   mockCycle = { id: 'cycle', isActive: true, config: 'old' };
   mockReadConfig.mockImplementation(async (cycle) => (cycle?.config === 'new' ? updated : initial));
@@ -130,7 +135,7 @@ it('observes shared mood once for every cycle surface, and only while a cycle ex
   await act(async () => {});
   expect(result.current.moods).toEqual([{ date: 1, value: 3 }]);
   expect(result.current.moodsLoading).toBe(false);
-  expect(mockMoods).toHaveBeenLastCalledWith(true);
+  expect(mockMoods).toHaveBeenLastCalledWith(true, 'Europe/Amsterdam|-60');
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   expect(result.current.today).toBe(today.getTime());
@@ -178,4 +183,9 @@ it('shows no cycle, not a spinner, when the database never becomes ready', async
   expect(result.current.pausedCycle).toBeNull();
   expect(mockObserver).toBeUndefined();
   unmount();
+});
+
+it('passes the viewer zone to the moods query', async () => {
+  const { result } = renderHook(() => useMenstrualCycleContext(), { wrapper });
+  await waitFor(() => expect(mockMoods).toHaveBeenCalledWith(true, 'Europe/Amsterdam|-60'));
 });

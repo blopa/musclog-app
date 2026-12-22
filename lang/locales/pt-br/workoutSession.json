@@ -246,6 +246,8 @@
     "rotationNext": "O que você está há mais tempo sem treinar · última vez em {{date}}",
     "rirQuickLabel": "Repetições que sobraram?",
     "setReopened": "Série reaberta",
+    "setSkipped": "Série pulada",
+    "unskip": "Desfazer pulo",
     "undo": "Desfazer",
     "plus15": "+15 s",
     "allDoneSets": "Séries registradas: {{sets}}",

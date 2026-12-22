@@ -246,6 +246,8 @@
     "rotationNext": "Le plus longtemps depuis ta dernière fois · faite le {{date}}",
     "rirQuickLabel": "Il te restait combien de rép. ?",
     "setReopened": "Série rouverte",
+    "setSkipped": "Série passée",
+    "unskip": "Annuler le passage",
     "undo": "Annuler",
     "plus15": "+15 s",
     "allDoneSets": "Séries enregistrées : {{sets}}",

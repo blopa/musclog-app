@@ -14,6 +14,8 @@
     "unarchive": "Ripristina",
     "unarchiveDescription": "Ripristina nei tuoi allenamenti attivi",
     "delete": "Elimina",
-    "deleteDescription": "Rimuovi definitivamente questo allenamento"
+    "deleteDescription": "Rimuovi definitivamente questo allenamento",
+    "deleteConfirmTitle": "Eliminare questo allenamento?",
+    "deleteConfirmMessage": "Questo rimuove la sessione e le sue serie dalla cronologia. L'operazione non può essere annullata."
   }
 }

@@ -14,6 +14,8 @@
     "unarchive": "Desarchivar",
     "unarchiveDescription": "Restaurar a tus entrenamientos activos",
     "delete": "Eliminar",
-    "deleteDescription": "Eliminar este entrenamiento permanentemente"
+    "deleteDescription": "Eliminar este entrenamiento permanentemente",
+    "deleteConfirmTitle": "¿Eliminar este entrenamiento?",
+    "deleteConfirmMessage": "Esto elimina la sesión y sus series de tu historial. No se puede deshacer."
   }
 }

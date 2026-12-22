@@ -104,6 +104,13 @@ export function InlineSetRow({
   const marked = (field: 'weight' | 'reps') =>
     !done && draft?.[field] === undefined && appAdjusted[field];
   const previous = prescription?.previous;
+  let checkLabel = t('trainingFlow.complete');
+  if (done) {
+    checkLabel = t('trainingFlow.reopen');
+  } else if (skipped) {
+    checkLabel = t('trainingFlow.unskip');
+  }
+
   const setLabel =
     workingNumber == null
       ? t('trainingFlow.warmupShort')
@@ -165,7 +172,7 @@ export function InlineSetRow({
       face={40}
       tone={done ? 'primary' : skipped ? 'dark' : isCurrent ? 'yellow' : 'dark'}
       radius={theme.borderRadius.tag}
-      accessibilityLabel={done ? t('trainingFlow.reopen') : t('trainingFlow.complete')}
+      accessibilityLabel={checkLabel}
       accessibilityState={{ disabled: busy, checked: done }}
       disabled={busy}
       onPress={onComplete}
@@ -183,7 +190,7 @@ export function InlineSetRow({
   ) : (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={done ? t('trainingFlow.reopen') : t('trainingFlow.complete')}
+      accessibilityLabel={checkLabel}
       accessibilityState={{ disabled: busy, checked: done }}
       disabled={busy}
       onPress={onComplete}

@@ -31,6 +31,7 @@ import {
   isPerformedWorkoutSet,
   isRemovableExtraSet,
   isResolvedWorkoutSet,
+  isSkippedWorkoutSet,
   isWorkingSet,
 } from '@/utils/workoutSetCompletion';
 import {
@@ -189,6 +190,11 @@ export function WorkoutTrainingView({
       return;
     }
 
+    if (isSkippedWorkoutSet(set)) {
+      void controller.unskip(setId);
+      return;
+    }
+
     const reopening = isPerformedWorkoutSet(set);
     const invalid = reopening ? null : setDraftProblem(valuesFor(setId), locale);
     if (invalid) {
@@ -225,7 +231,17 @@ export function WorkoutTrainingView({
   };
 
   const skip = (setId: string) => {
-    void controller.skip(setId);
+    void controller.skip(setId).then((skipped) => {
+      if (!skipped) {
+        return;
+      }
+
+      showSnackbar('success', t('trainingFlow.setSkipped'), {
+        action: t('trainingFlow.undo'),
+        duration: 5000,
+        onAction: () => void controller.unskip(setId),
+      });
+    });
   };
 
   const warmupOfferForBlock = (block: SessionBlock) =>

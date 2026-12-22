@@ -246,6 +246,8 @@
     "rotationNext": "Yapalı en uzun süre oldu · son yapılış {{date}}",
     "rirQuickLabel": "Deponda tekrar kaldı mı?",
     "setReopened": "Set yeniden açıldı",
+    "setSkipped": "Set atlandı",
+    "unskip": "Atlamayı geri al",
     "undo": "Geri al",
     "plus15": "+15 sn",
     "allDoneSets": "Kaydedilen setler: {{sets}}",

@@ -246,6 +246,8 @@
     "rotationNext": "Longest since you trained it · last done {{date}}",
     "rirQuickLabel": "Reps left in the tank?",
     "setReopened": "Set reopened",
+    "setSkipped": "Set skipped",
+    "unskip": "Undo skip",
     "undo": "Undo",
     "plus15": "+15 s",
     "allDoneSets": "Sets logged: {{sets}}",

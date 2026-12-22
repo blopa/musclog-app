@@ -58,6 +58,7 @@ export type UseWorkoutHistoryResultFlat = {
   isLoadingMore: boolean;
   hasMore: boolean;
   loadMore: () => Promise<void>;
+  refresh: () => void;
 };
 
 export type UseWorkoutHistoryResultGrouped = {
@@ -520,8 +521,9 @@ export function useWorkoutHistory({
       isLoadingMore,
       hasMore,
       loadMore,
+      refresh,
     }),
-    [workouts, isLoading, isLoadingMore, hasMore, loadMore]
+    [workouts, isLoading, isLoadingMore, hasMore, loadMore, refresh]
   );
 
   const groupedResult = useMemo(

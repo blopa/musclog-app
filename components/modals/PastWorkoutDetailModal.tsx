@@ -34,6 +34,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { usePastWorkoutDetail } from '@/hooks/usePastWorkoutDetail';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -57,6 +58,7 @@ import {
 } from '@/utils/workoutDetail';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
+import { ConfirmationModal } from './ConfirmationModal';
 import EditPastWorkoutDataModal from './EditPastWorkoutDataModal';
 import EditWorkoutMetadataModal from './EditWorkoutMetadataModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -591,7 +593,8 @@ type PastWorkoutDetailModalProps = {
   visible: boolean;
   onClose: () => void;
   workoutId?: string;
-  onDelete?: () => void;
+  allowDelete?: boolean;
+  onDeleted?: () => void;
   onSetsSaved?: () => void;
 };
 
@@ -599,7 +602,8 @@ export default function PastWorkoutDetailModal({
   visible,
   onClose,
   workoutId,
-  onDelete,
+  allowDelete = true,
+  onDeleted,
   onSetsSaved,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
@@ -644,6 +648,8 @@ export default function PastWorkoutDetailModal({
   const [isEditModalVisible, setIsEditModalVisible] = useSubModalVisibility(visible);
   const [isEditMetadataVisible, setIsEditMetadataVisible] = useSubModalVisibility(visible);
   const [isPreviewModalVisible, setIsPreviewModalVisible] = useSubModalVisibility(visible);
+  const [isConfirmDeleteVisible, setIsConfirmDeleteVisible] = useSubModalVisibility(visible);
+  const nested = useCloseAfterNestedModals(onClose);
   const [infoExerciseId, setInfoExerciseId] = useSubModalState<string | null>(visible, null);
   const [loadedInfoMuscles, setLoadedInfoMuscles] = useState<{
     exerciseId: string;
@@ -848,6 +854,25 @@ export default function PastWorkoutDetailModal({
     <HeaderMenuButton flatInk={theme.colors.text.primary} onPress={() => setIsMenuVisible(true)} />
   );
 
+  async function handleConfirmDelete() {
+    if (!workoutId) {
+      return;
+    }
+
+    try {
+      await WorkoutService.deleteWorkoutLog(workoutId);
+    } catch (err) {
+      setIsConfirmDeleteVisible(false);
+      handleError(err, 'PastWorkoutDetailModal.deleteWorkout', { showSnackbar: false });
+      showSnackbar('error', t('errors.somethingWentWrong'));
+      return;
+    }
+
+    setIsConfirmDeleteVisible(false);
+    onDeleted?.();
+    nested.closeAfterNested();
+  }
+
   if (!workout) {
     return (
       <FullScreenModal visible={visible} onClose={onClose} title="" scrollable={false}>
@@ -976,7 +1001,13 @@ export default function PastWorkoutDetailModal({
           setIsEditMetadataVisible(true);
         }}
         onShare={handleShare}
-        onDelete={onDelete ? onDelete : undefined}
+        onDelete={
+          allowDelete && workoutId
+            ? () => {
+                setIsConfirmDeleteVisible(true);
+              }
+            : undefined
+        }
         onPreview={async () => {
           if (!workoutId) {
             return;
@@ -990,13 +1021,25 @@ export default function PastWorkoutDetailModal({
               exercises: data.exercises,
               logExercises: data.logExercises.map((le) => ({ exerciseId: le.exerciseId })),
             });
-            console.log('ON PREVIEW CLICKED', data, 11, workoutId);
             setIsPreviewModalVisible(true);
           } catch (error) {
             console.error('Error loading workout for preview:', error);
           }
         }}
       />
+      <NestedModalScope closer={nested}>
+        <ConfirmationModal
+          visible={isConfirmDeleteVisible}
+          onClose={() => setIsConfirmDeleteVisible(false)}
+          onConfirm={handleConfirmDelete}
+          title={t('workoutDetails.deleteConfirmTitle')}
+          message={t('workoutDetails.deleteConfirmMessage')}
+          confirmLabel={t('workoutDetails.delete')}
+          cancelLabel={t('common.cancel')}
+          variant="destructive"
+        />
+      </NestedModalScope>
+
       {workoutId && workout ? (
         <EditWorkoutMetadataModal
           visible={isEditMetadataVisible}

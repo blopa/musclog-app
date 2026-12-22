@@ -14,6 +14,8 @@
     "unarchive": "Dearchiveren",
     "unarchiveDescription": "Terugzetten naar je actieve workouts",
     "delete": "Verwijderen",
-    "deleteDescription": "Deze workout permanent verwijderen"
+    "deleteDescription": "Deze workout permanent verwijderen",
+    "deleteConfirmTitle": "Deze workout verwijderen?",
+    "deleteConfirmMessage": "Dit verwijdert de sessie en de sets uit je geschiedenis. Dit kan niet ongedaan worden gemaakt."
   }
 }

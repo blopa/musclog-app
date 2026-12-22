@@ -14,6 +14,8 @@
     "unarchive": "Unarchive",
     "unarchiveDescription": "Restore to your active workouts",
     "delete": "Delete",
-    "deleteDescription": "Permanently remove this workout"
+    "deleteDescription": "Permanently remove this workout",
+    "deleteConfirmTitle": "Delete this workout?",
+    "deleteConfirmMessage": "This removes the session and its sets from your history. This can't be undone."
   }
 }

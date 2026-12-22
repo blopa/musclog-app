@@ -246,6 +246,8 @@
     "rotationNext": "La que más tiempo llevas sin hacer · última vez el {{date}}",
     "rirQuickLabel": "¿Repeticiones que te quedaban?",
     "setReopened": "Serie reabierta",
+    "setSkipped": "Serie saltada",
+    "unskip": "Deshacer salto",
     "undo": "Deshacer",
     "plus15": "+15 s",
     "allDoneSets": "Series registradas: {{sets}}",

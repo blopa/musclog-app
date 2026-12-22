@@ -51,6 +51,7 @@ tests:
   - components/workout/session/__tests__/sessionModel.test.ts
   - components/workout/session/__tests__/setDraft.test.ts
   - components/workout/session/__tests__/RestGame.dom.test.tsx
+  - components/workout/session/__tests__/InlineSetRow.dom.test.tsx
   - hooks/__tests__/useWorkoutFueling.test.ts
   - hooks/__tests__/useSessionTotalTime.test.ts
   - hooks/__tests__/useWorkTimer.test.ts
@@ -98,7 +99,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `remove-set`: a set added that way and not yet done has "Remove set" in "Effort and details", in place of "Skip set".
 - `create-exercise`: searching in the add or swap sheet for a name that is not listed offers `Create "{name}"`; the new exercise comes back selected.
 - `notes`: session note and per-exercise note ("Add note", "Save notes").
-- `skip-set`: "Skip this set?" confirmation with "Yes, skip".
+- `skip-set`: "Skip this set" (under the current set in Inline, in "Effort and details" in both views) skips at once and shows a "Set skipped" snackbar with "Undo". A skipped set's check button then reads "Undo skip" and puts the set back to planned; it never logs the planned numbers as performed. The voice command `skip_set` still asks "Skip this set?" first.
 - `haptics`: logging a set gives one success tap once the save went through, re-opening a logged set a light tick and skipping a set a light tap; a failed save gives none. Finishing a workout gives a stronger pattern on the summary when the workout ended in the last 15 minutes, stronger still with a personal record; re-opening an older summary stays silent. All of it follows "Haptic feedback" in Appearance and home (see [appearance](appearance.md)); the rest countdown has its own settings.
 - `plate-calculator`: a sheet for loading a bar (`PlateCalculatorSheet`, `components/workout/PlateCalculatorSheet.tsx`, opened from `app/app/workout/workout-session.tsx`).
 - `rir-quick-pick`: a quick "Reps left in the tank?" picker for a set's reps in reserve (`RirQuickPick`).
@@ -128,7 +129,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 3. Repeat last time. Tap "Last time" on a row. Its numbers fill the draft.
 4. Effort. Tap the set number, enter RIR (0–9) or RPE (1–10), tap Done. Leaving it empty keeps the set unrated.
 5. Invalid input. Clear the weight and tap the check: the field is outlined with "Enter the weight you lifted (0 for bodyweight only)." and the set is not saved.
-6. Skip a set. Choose skip, confirm "Yes, skip". The set is marked skipped and not counted as performed.
+6. Skip a set. Choose "Skip this set". The set is marked skipped at once and not counted as performed; "Set skipped" offers "Undo" for a few seconds, and the set's check button ("Undo skip") restores it to planned afterwards.
 7. Rest. After a set the rest bar counts down. "Skip rest" ends it early. With auto-start off, tap "Start rest".
 8. Starting target explained. A row shows a change note (for example "Up to … from last time's …"). Tap "Use the plan's" to restore the plan's numbers for that set.
 9. Swap an exercise. Exercise "Replace" → pick a substitute → "Replace" confirm. Only the rest of this session changes; the saved workout keeps its exercise.
@@ -144,7 +145,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 - Routes: `/app/workout/workout-session` and `/app/workout/workout-summary`. A session needs an active workout log in the database. The seeded progression fixture `/app/test/progression-flow` drives a real session (`playwright.progression.config.ts`).
 - `testID`s present in the session files: `session-rest-timer`, `session-work-timer`, `session-voice-button`, `voice-log-set-sheet`, `voice-log-set-save`, `set-adjustment-notice`, `set-adjustment-revert` ("Use the plan's"), `replace-now`, `replace-reason-step`, `progression-why`, `guidance-why`, `rest-timer-settings`, `exercise-actions-more`. The `workout-notes` id belongs to the past-workout detail modal, not the live session (see [workout-history](workout-history.md)).
-- Accessible names: "Complete set", "Start rest", "Skip rest", "Finish workout", "Pause", "Last time".
+- Accessible names: "Complete set", "Undo skip" (the check button of a skipped set), "Start rest", "Skip rest", "Finish workout", "Pause", "Last time".
 - Existing automation: `playwright.progression.config.ts` (see above); `hooks/__tests__/useWorkoutSessionController.test.ts`.
 
 ## Verification
@@ -173,6 +174,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - Intended: an automatic change to weight or reps is never shown as the person's own choice; it is labelled and can be reverted with "Use the plan's".
 - Intended: an added set that was never done is left out of the next session's progression, so it cannot count as a missed set.
 - Intended: only a set added in the session can be removed; a planned one is skipped.
+- Intended: skipping asks for no confirmation because it can be put back (the snackbar's Undo, or "Undo skip" on the set); only the voice command asks first.
 - Intended: a warm-up set is never the "previous set" for a working set and does not count toward volume or personal records.
 - Intended: `workout_autonomy = manual` makes no changes on the app's own, but a Weekly Review repeat or lighter week still applies.
 - Intended: rest-over and work-over alerts are the only time-sensitive notifications and are not silenced by quiet hours.

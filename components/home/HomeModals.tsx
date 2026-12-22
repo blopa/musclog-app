@@ -45,6 +45,7 @@ type UseHomeModalsInput = {
   nutritionGoalsDefaults: NutritionGoalsInitialValues;
   triggerConfetti: (activity: ConfettiActivity) => void;
   onFoodLogged: () => void;
+  onWorkoutDeleted: () => void;
 };
 
 export function useHomeModals({
@@ -52,6 +53,7 @@ export function useHomeModals({
   nutritionGoalsDefaults,
   triggerConfetti,
   onFoodLogged,
+  onWorkoutDeleted,
 }: UseHomeModalsInput) {
   const { t } = useTranslation();
   const { openCamera: openSmartCamera } = useSmartCamera();
@@ -229,6 +231,7 @@ export function useHomeModals({
     closeWorkoutHistory: () => setIsWorkoutHistoryVisible(false),
     selectedWorkoutId,
     closeWorkout: () => setSelectedWorkoutId(undefined),
+    onWorkoutDeleted,
     isAddFoodVisible,
     closeAddFood: () => setIsAddFoodVisible(false),
     addFoodMealType,
@@ -289,6 +292,7 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
       <PastWorkoutDetailModal
         visible={shown('workout', !!modals.selectedWorkoutId)}
         onClose={modals.closeWorkout}
+        onDeleted={modals.onWorkoutDeleted}
         workoutId={modals.selectedWorkoutId || ''}
       />
 

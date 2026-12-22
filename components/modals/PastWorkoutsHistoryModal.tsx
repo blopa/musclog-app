@@ -543,6 +543,7 @@ function PastWorkoutsHistoryModal({
         visible={!!selectedWorkoutId}
         onClose={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
+        onDeleted={refresh}
         onSetsSaved={refresh}
       />
 
