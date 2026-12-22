@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { AppState } from 'react-native';
 
-import { useViewerTimeZone, VIEWER_TIME_ZONE_POLL_MS } from '@/hooks/useViewerTimeZone';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
 let mockKey = 'Europe/Amsterdam|-60';
 jest.mock('@/utils/timezone', () => ({
@@ -32,13 +32,14 @@ it('returns the current viewer zone key', () => {
   expect(result.current).toBe('Europe/Amsterdam|-60');
 });
 
-it('picks up a zone change after the poll interval', () => {
+it('starts no timer: the zone is only re-read when the app becomes active', () => {
   const { result } = renderHook(() => useViewerTimeZone());
   mockKey = 'Pacific/Honolulu|600';
+  expect(jest.getTimerCount()).toBe(0);
   act(() => {
-    jest.advanceTimersByTime(VIEWER_TIME_ZONE_POLL_MS);
+    jest.advanceTimersByTime(60 * 60 * 1000);
   });
-  expect(result.current).toBe('Pacific/Honolulu|600');
+  expect(result.current).toBe('Europe/Amsterdam|-60');
 });
 
 it('picks up a zone change when the app becomes active', () => {
@@ -53,15 +54,11 @@ it('picks up a zone change when the app becomes active', () => {
 it('does not subscribe when disabled', () => {
   const addSpy = AppState.addEventListener as jest.Mock;
   renderHook(() => useViewerTimeZone(false));
-  act(() => {
-    jest.advanceTimersByTime(VIEWER_TIME_ZONE_POLL_MS * 2);
-  });
   expect(addSpy).not.toHaveBeenCalled();
 });
 
-it('stops polling and removes the AppState listener on unmount', () => {
+it('removes the AppState listener on unmount', () => {
   const { unmount } = renderHook(() => useViewerTimeZone());
   unmount();
   expect(mockRemove).toHaveBeenCalledTimes(1);
-  expect(jest.getTimerCount()).toBe(0);
 });

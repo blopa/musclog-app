@@ -17,11 +17,11 @@ so the records already in React state kept the midnights of the old zone, and th
 calendar formatted them in the new one.
 
 **Change:** `useViewerTimeZone` (`hooks/useViewerTimeZone.ts`, a `useSyncExternalStore` over
-`viewerTimeZoneKey()` in `utils/timezone.ts`, re-checked every 15 seconds and when the app returns to
-the foreground) gives the provider a zone key that is part of the dependencies of the periods,
-contexts, day-log and mood reads, so a new zone re-reads and re-anchors all of them. It runs only
-while a cycle is tracked. A phone that is asleep when the zone changes is covered by the foreground
-check.
+`viewerTimeZoneKey()` in `utils/timezone.ts`, re-checked only when the app returns to the
+foreground, never on a timer) gives the provider a zone key that is part of the dependencies of the
+periods, contexts, day-log and mood reads, so a new zone re-reads and re-anchors all of them. It
+runs only while a cycle is tracked. A zone changes while the phone is away from the app (travel,
+settings), so the foreground check covers it; an interval would only spend battery.
 
 **Not covered:** other screens that format stored day keys in the live zone (the food diary, body
 metrics) were not part of this report and were not checked.
