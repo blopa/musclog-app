@@ -8,6 +8,11 @@
     "version": {
       "const": 1
     },
+    "source": {
+      "type": "string",
+      "const": "musclog",
+      "description": "Reserved for workout links and files issued by Musclog. Leave it out otherwise."
+    },
     "title": {
       "type": "string",
       "minLength": 1,

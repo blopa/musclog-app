@@ -126,6 +126,7 @@ describe('planShareUrl', () => {
     const parsed = parseWorkoutPlanText(url);
     expect(parsed.ok).toBe(true);
     expect(parsed.ok && parsed.plan.title).toBe('Legs (heavy) & more');
+    expect(parsed.ok && parsed.plan.source).toBe('musclog');
     expect(parsed.ok && parsed.plan.workouts[0].exercises[0]).toMatchObject({
       exerciseSlug: 'Barbell_Squat',
       sets: 3,

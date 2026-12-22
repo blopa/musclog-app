@@ -81,6 +81,7 @@ export function useExternalAssistantImport({
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [settledLinkKey, setSettledLinkKey] = useState<number | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState(false);
 
   const latest = useRef({ accept, buildInstructions, copy, onLeave, replaceIncomingWhileReading });
@@ -178,10 +179,16 @@ export function useExternalAssistantImport({
 
   const acceptIncoming = useCallback(
     async (link: IncomingOpenLink) => {
-      const problem = await acceptText(link.text, latest.current.replaceIncomingWhileReading);
-      const key = latest.current.copy.linkError;
-      if (handledLinkKey.current === link.key) {
-        setLinkError(problem && key ? t(key, { reason: problem }) : null);
+      try {
+        const problem = await acceptText(link.text, latest.current.replaceIncomingWhileReading);
+        const key = latest.current.copy.linkError;
+        if (handledLinkKey.current === link.key) {
+          setLinkError(problem && key ? t(key, { reason: problem }) : null);
+        }
+      } finally {
+        if (handledLinkKey.current === link.key) {
+          setSettledLinkKey(link.key);
+        }
       }
     },
     [acceptText, t]
@@ -241,6 +248,7 @@ export function useExternalAssistantImport({
     reset,
     fileError,
     linkError,
+    isReadingIncoming: visible && !!incoming && incoming.key !== settledLinkKey,
     fallbackNotice,
     pasteSheetProps: {
       visible: pasteOpen,

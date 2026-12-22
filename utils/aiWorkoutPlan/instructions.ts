@@ -10,7 +10,7 @@ import {
   PLAN_SCHEMA_URL,
 } from './contract';
 
-export const WORKOUT_INSTRUCTIONS_REVISION = 3;
+export const WORKOUT_INSTRUCTIONS_REVISION = 4;
 
 export const WORKOUT_PLAN_FILE_NAME = 'musclog-workout-plan.json';
 
@@ -48,6 +48,7 @@ export function buildWorkoutPlanInstructions({ language }: { language: string })
     '- Copy each exerciseSlug exactly from the list. If nothing there is the same movement, write its plain name instead and tell me.',
     `- At most ${MAX_WORKOUTS} workouts of ${MAX_EXERCISES_PER_WORKOUT} exercises. For a rep range, "reps" is the top and "minReps" the bottom. There is no weight field: Musclog suggests weights.`,
     '- Add "weekdays" only if I train on fixed days.',
+    '- Leave out "source"; Musclog adds it to links and files it creates.',
     '',
     '## Finish',
     '1. If you can run code, validate the JSON against the schema.',
