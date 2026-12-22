@@ -896,7 +896,7 @@
     "estimateReview": {
       "ingredientDetails": "Сведения об ингредиенте",
       "ingredientDetailsFor": "Сведения: {{name}}",
-      "replaceIngredient": "Заменить ингредиент",
+      "replaceIngredient": "Заменить продукт",
       "removeIngredient": "Удалить ингредиент",
       "removeTitle": "Удалить этот ингредиент?",
       "removeMessage": "«{{name}}» будет удалён из этой проверки.",

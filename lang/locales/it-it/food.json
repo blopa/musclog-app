@@ -896,7 +896,7 @@
     "estimateReview": {
       "ingredientDetails": "Dettagli ingrediente",
       "ingredientDetailsFor": "Dettagli di {{name}}",
-      "replaceIngredient": "Sostituisci ingrediente",
+      "replaceIngredient": "Sostituisci alimento",
       "removeIngredient": "Rimuovi ingrediente",
       "removeTitle": "Rimuovere questo ingrediente?",
       "removeMessage": "{{name}} verrà rimosso da questa revisione.",

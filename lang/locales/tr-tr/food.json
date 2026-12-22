@@ -896,7 +896,7 @@
     "estimateReview": {
       "ingredientDetails": "Malzeme ayrıntıları",
       "ingredientDetailsFor": "{{name}} ayrıntıları",
-      "replaceIngredient": "Malzemeyi değiştir",
+      "replaceIngredient": "Yiyeceği değiştir",
       "removeIngredient": "Malzemeyi kaldır",
       "removeTitle": "Bu malzeme kaldırılsın mı?",
       "removeMessage": "{{name}} bu incelemeden kaldırılacak.",

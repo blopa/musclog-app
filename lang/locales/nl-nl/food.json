@@ -896,7 +896,7 @@
     "estimateReview": {
       "ingredientDetails": "Ingrediëntdetails",
       "ingredientDetailsFor": "Details van {{name}}",
-      "replaceIngredient": "Ingrediënt vervangen",
+      "replaceIngredient": "Voedingsmiddel vervangen",
       "removeIngredient": "Ingrediënt verwijderen",
       "removeTitle": "Dit ingrediënt verwijderen?",
       "removeMessage": "{{name}} wordt uit deze controle verwijderd.",

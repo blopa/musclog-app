@@ -104,7 +104,7 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await sugar.scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '03b-micronutrients');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.getByRole('button', { name: 'Replace ingredient', exact: true }).click();
+  await page.getByRole('button', { name: 'Replace food', exact: true }).click();
   await expect(page.getByPlaceholder('Search for food')).toBeVisible();
   await page.getByPlaceholder('Search for food').fill('Chicken Breast');
   await expect(page.getByText(/^All results \([1-9]\d*\)$/)).toBeVisible({ timeout: 30000 });
