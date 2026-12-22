@@ -78,10 +78,11 @@ jest.mock('@/components/cards/GenericCard', () => ({
   ),
 }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ intuitiveEatingMode: mockIntuitive }),
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitive, includeFiberInCarbs: true }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({
+    energyUnit: 'kcal',
     formatEnergyWithUnit: (kcal: number) => `${kcal} kcal`,
     toDisplay: (v: number) => v,
     fromDisplay: (v: number) => v,
@@ -100,21 +101,63 @@ jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () =
 jest.mock('@/components/cards/InfoCard', () => ({
   InfoCard: ({ label }: { label: string }) => <div>{label}</div>,
 }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({
-  StepperInlineInput: ({
-    label,
+jest.mock('@/components/ServingSizeSelector', () => ({
+  ServingSizeSelector: ({
     value,
-    onChangeValue,
+    onChange,
   }: {
-    label: string;
     value: number;
-    onChangeValue: (value: number) => void;
+    onChange: (value: number) => void;
   }) => (
     <input
-      aria-label={label}
+      aria-label="food.foodDetails.portionSize"
       type="number"
       value={value}
-      onChange={(e) => onChangeValue(Number(e.target.value))}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
+  ),
+}));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: { getLiveFoodsByIds: jest.fn(async () => new Map()) },
+}));
+jest.mock('@/hooks/useFoodImageField', () => ({ useFoodImageField: jest.fn() }));
+jest.mock('@/utils/file', () => ({ deleteFoodImage: jest.fn() }));
+jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
+  useBarcodeCameraModal: jest.fn(),
+}));
+jest.mock('@/components/nutrition/NamesYouUse', () => ({ NamesYouUse: () => null }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
+jest.mock('@/hooks/useNestedModalGuard', () => ({
+  NestedModalScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
+}));
+jest.mock('@/components/nutrition/FoodIdentityFields', () => ({
+  FoodNameField: ({
+    form,
+    setField,
+  }: {
+    form: { foodName: string };
+    setField: (key: string, value: string) => void;
+  }) => (
+    <input
+      aria-label="food.newCustomFood.foodName"
+      value={form.foodName}
+      onChange={(e) => setField('foodName', e.target.value)}
+    />
+  ),
+}));
+jest.mock('@/components/nutrition/FoodNutritionFields', () => ({
+  FoodNutritionFields: ({
+    form,
+    setField,
+  }: {
+    form: { calories: string };
+    setField: (key: string, value: string) => void;
+  }) => (
+    <input
+      aria-label="food.newCustomFood.calories"
+      value={form.calories}
+      onChange={(e) => setField('calories', e.target.value)}
     />
   ),
 }));
@@ -840,10 +883,12 @@ it('edits portion and nutrients, checks calories and detaches the catalogue iden
     target: { value: '125' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'food.foodDetails.editFoodInfo' }));
-  fireEvent.change(screen.getByLabelText('food.foodDetails.foodName'), {
+  fireEvent.change(screen.getByLabelText('food.newCustomFood.foodName'), {
     target: { value: 'Edited corn' },
   });
-  fireEvent.change(screen.getByLabelText('food.calories (kcal)'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('food.newCustomFood.calories'), {
+    target: { value: '10' },
+  });
   expect(screen.getAllByText('food.foodDetails.caloriesTooLowTitle').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'food.foodDetails.caloriesTooLowAction' }));
   fireEvent.click(screen.getByRole('button', { name: 'common.save' }));

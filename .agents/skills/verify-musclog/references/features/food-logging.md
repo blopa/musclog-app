@@ -43,6 +43,8 @@ sources:
   - components/modals/ExternalFoodLogModal.tsx
   - components/nutrition/IngredientReviewList.tsx
   - components/modals/DraftIngredientDetailsModal.tsx
+  - components/modals/EditFoodModal.tsx
+  - tests/draft-ingredient-details.spec.ts
   - utils/ingredientDraft.ts
   - services/externalFoodLogReplacement.ts
   - components/modals/RetrospectiveNutritionModal.tsx
@@ -216,3 +218,4 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Source: inspected the add-food sheet, search, quick actions, detail sheets, the review modal and the external-log contract and service.
 - Tests: service, contract and review rules are unit or integration tested; no test drives the sheet.
 - Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, used Add from the diary and opened the editor from Home. Checked the date, meal and Undo in `nutrition_logs` and expanded Favorites in Retro Dark. On 2026-12-21, a fresh web export saved 30 g with imperial defaults and 2 oz with metric defaults. The new `nutrition_logs` rows held 30 g and 56.69904625 g. A new search used the account default again.
+- The external AI ingredient review reuses the regular portion selector and food editor in draft mode; name, macro and micronutrient edits are applied only upon confirmation. The compact food summary retains both macro carousel pages.

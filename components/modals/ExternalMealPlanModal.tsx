@@ -261,6 +261,7 @@ export function ExternalMealPlanModal({
       name: ingredient.name,
       grams: draft.grams,
       nutritionPer100g: ingredient.nutritionPer100g,
+      microsPer100g: ingredient.microsPer100g,
       origin: { ingredient, localFoodId },
       sourceLabel: sourceLabel(ingredient, localFoodId),
     };
@@ -277,6 +278,7 @@ export function ExternalMealPlanModal({
           name: draft.name,
           grams: draft.grams,
           nutritionPer100g: draft.nutritionPer100g,
+          microsPer100g: draft.microsPer100g,
           source: 'ai',
           externalId: null,
           nutritionStatus: 'ai-estimate',
@@ -326,15 +328,15 @@ export function ExternalMealPlanModal({
       {review && !isChecking ? (
         <View className="gap-5 px-4 pb-8 pt-4">
           <View className="gap-2">
-            <Text className="text-xl font-semibold text-text-primary">{review.plan.name}</Text>
-            <Text className="text-sm text-text-secondary">{t('food.externalMealPlan.review')}</Text>
+            <Text className="text-text-primary text-xl font-semibold">{review.plan.name}</Text>
+            <Text className="text-text-secondary text-sm">{t('food.externalMealPlan.review')}</Text>
             {review.plan.notes ? (
-              <Text className="text-sm text-text-secondary">{review.plan.notes}</Text>
+              <Text className="text-text-secondary text-sm">{review.plan.notes}</Text>
             ) : null}
           </View>
           {needsReview ? (
             <SkinBox tone="warning" className="rounded-control bg-status-warning/10 p-3">
-              <Text className="text-sm text-text-primary">
+              <Text className="text-text-primary text-sm">
                 {t('food.externalMealPlan.fallbackWarning')}
               </Text>
             </SkinBox>
@@ -384,10 +386,12 @@ export function ExternalMealPlanModal({
       />
       {changing && changingIngredient && review ? (
         <DraftIngredientDetailsModal
+          getLocalFoodId={(origin) => origin.localFoodId}
           initial={{
             name: changingIngredient.name,
             grams: changingIngredient.grams,
             nutritionPer100g: changingIngredient.nutritionPer100g,
+            microsPer100g: changingIngredient.microsPer100g,
             origin: {
               ingredient: changingIngredient,
               localFoodId: review.localFoods.get(changingIngredient),

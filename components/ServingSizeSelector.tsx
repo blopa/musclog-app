@@ -23,6 +23,7 @@ type ServingSizeSelectorProps = {
   onFocus?: () => void;
   productServingSize?: number;
   showUnitSelector?: boolean;
+  massFractionDigits?: number;
   productMeasures?: { name: string; gramWeight: number }[];
 };
 
@@ -53,6 +54,7 @@ export function ServingSizeSelector({
   productServingSize,
   productMeasures,
   showUnitSelector = false,
+  massFractionDigits = MASS_FRACTION_DIGITS,
 }: ServingSizeSelectorProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -211,7 +213,7 @@ export function ServingSizeSelector({
   const handleDecrease = () => onChange(Math.max(0, value - stepAmount));
   const handleIncrease = () => onChange(value + stepAmount);
   const handleChangeValue = (displayVal: number) =>
-    onChange(mass.gramsAfterEdit(value, displayVal, MASS_FRACTION_DIGITS));
+    onChange(mass.gramsAfterEdit(value, displayVal, massFractionDigits));
 
   const defaultPortionForMode = useMemo(() => {
     if (!showUnitSelector || !food) {
@@ -303,7 +305,7 @@ export function ServingSizeSelector({
               label={t('food.foodDetails.servingSize')}
               value={displayValue}
               step={stepDisplay}
-              maxFractionDigits={MASS_FRACTION_DIGITS}
+              maxFractionDigits={massFractionDigits}
               onIncrement={handleIncrease}
               onDecrement={handleDecrease}
               onChangeValue={handleChangeValue}

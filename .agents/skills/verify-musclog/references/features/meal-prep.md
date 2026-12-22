@@ -27,6 +27,8 @@ sources:
   - components/nutrition/mealPrep/ExternalMealPlanReview.tsx
   - components/nutrition/IngredientReviewList.tsx
   - components/modals/DraftIngredientDetailsModal.tsx
+  - components/modals/EditFoodModal.tsx
+  - tests/draft-ingredient-details.spec.ts
   - utils/ingredientDraft.ts
   - services/saveExternalMealPlan.ts
   - utils/mealPrepBudgetAllocation.ts
@@ -120,6 +122,7 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 
 - Planner & UI: `components/modals/MealPrepModal.tsx`, `components/modals/PlannedMealsModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedMealsCard.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
 - Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
+- Draft ingredients use the existing portion selector and food editor; applied micronutrients are carried into saved recipe foods, without logging intake.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
 - Provider lookup: `services/mealPlanIngredientResolution.ts` (`onProgress` reports finished lookups); the wait screen is `components/nutrition/mealPrep/ExternalMealPlanChecking.tsx` over `utils/mealPlanSummary.ts`.
 - Offline ranking and draft: `services/mealPrepSuggestions.ts` and `services/mealPrepDraft.ts`.

@@ -31,6 +31,7 @@ const example: ResolvedMealPlan = {
           source: 'off',
           externalId: '0123456789012',
           nutritionStatus: 'provider',
+          microsPer100g: { sugar: 3, sodium: 0.2 },
           nutritionPer100g: { calories: 100, protein: 3, carbs: 19, fat: 1, fiber: 2 },
         },
         {
@@ -67,6 +68,7 @@ describe('external meal plan confirmation', () => {
           externalId: '0123456789012',
           isAiGenerated: false,
           calories: 100,
+          micros: expect.objectContaining({ sugar: 3, sodium: 0.2 }),
         }),
         expect.objectContaining({
           source: 'usda',
@@ -88,6 +90,37 @@ describe('external meal plan confirmation', () => {
     ]);
     expect(state.batches).toHaveLength(0);
     expect(await database.get<NutritionLog>('nutrition_logs').query().fetch()).toHaveLength(0);
+  });
+
+  it('preserves distinct draft micronutrients for otherwise identical ingredients', async () => {
+    const original = example.recipes[0].ingredients[0];
+    const draft: ResolvedMealPlan = {
+      ...example,
+      recipes: [
+        {
+          ...example.recipes[0],
+          ingredients: [
+            {
+              ...original,
+              source: 'ai',
+              externalId: null,
+              nutritionStatus: 'ai-estimate',
+              microsPer100g: { sugar: 1 },
+            },
+            {
+              ...original,
+              source: 'ai',
+              externalId: null,
+              nutritionStatus: 'ai-estimate',
+              microsPer100g: { sugar: 2 },
+            },
+          ],
+        },
+      ],
+    };
+    await saveExternalMealPlan(draft, firstDay, notes);
+    const foods = await database.get<Food>('foods').query().fetch();
+    expect(foods.map((food) => food.micros?.sugar).sort()).toEqual([1, 2]);
   });
 
   it('leaves nothing saved when the final database write fails', async () => {

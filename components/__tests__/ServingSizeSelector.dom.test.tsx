@@ -39,11 +39,13 @@ function Harness({
   food,
   productServingSize,
   showUnitSelector = true,
+  massFractionDigits,
 }: {
   onChange: (value: number) => void;
   food?: Food;
   productServingSize?: number;
   showUnitSelector?: boolean;
+  massFractionDigits?: number;
 }) {
   const [value, setValue] = useState(100);
 
@@ -57,6 +59,7 @@ function Harness({
       food={food}
       productServingSize={productServingSize}
       showUnitSelector={showUnitSelector}
+      massFractionDigits={massFractionDigits}
     />
   );
 }
@@ -218,4 +221,15 @@ test('formats weight-named portions in the selected mass unit and serving mode',
   expect(screen.getByText('100g (3.5 oz)')).toBeTruthy();
   fireEvent.click(screen.getByRole('radio', { name: 'food.foodDetails.servings' }));
   expect(screen.getByText('× 100g')).toBeTruthy();
+});
+
+test('draft weight entry supports hundredths of a gram while preserving unit conversion', () => {
+  const onChange = jest.fn();
+  render(<Harness onChange={onChange} massFractionDigits={2} />);
+  fireEvent.click(screen.getByText('100'));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '0.01' } });
+  fireEvent.blur(screen.getByRole('textbox'));
+  expect(onChange).toHaveBeenLastCalledWith(0.01);
+  fireEvent.click(screen.getByRole('radio', { name: 'food.foodDetails.byOz' }));
+  expect(onChange).toHaveBeenLastCalledWith(0.01);
 });

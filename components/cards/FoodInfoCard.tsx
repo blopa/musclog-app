@@ -79,12 +79,12 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   }
 
   return (
-    <View className="flex-1 overflow-hidden rounded-control border border-ink/5 bg-ink/5 p-3">
+    <View className="rounded-control border-ink/5 bg-ink/5 flex-1 overflow-hidden border p-3">
       <View
         className={`absolute bottom-0 left-0 h-1 w-full opacity-50 ${MACRO_ACCENT_CLASSES[macro]}`}
       />
-      <Text className="mb-1 text-xs font-medium text-text-secondary">{label}</Text>
-      <Text className="text-xl font-bold text-text-primary" style={blur}>
+      <Text className="text-text-secondary mb-1 text-xs font-medium">{label}</Text>
+      <Text className="text-text-primary text-xl font-bold" style={blur}>
         {value}
       </Text>
     </View>
@@ -164,11 +164,11 @@ export function FoodInfoCard({
   return (
     <GenericCard variant="raised">
       <View className="p-5">
-        <View className="mb-6 flex-row items-start justify-between">
+        <View className="mb-4 flex-row items-start justify-between">
           <View className="flex-1 pr-5">
             {showName ? (
               <View className="mb-1 flex-row items-start">
-                <Text className="flex-1 text-xl font-semibold text-text-primary">{food.name}</Text>
+                <Text className="text-text-primary flex-1 text-xl font-semibold">{food.name}</Text>
                 {onInfoPress ? (
                   <Pressable
                     accessibilityRole="button"
@@ -182,20 +182,20 @@ export function FoodInfoCard({
                 ) : null}
               </View>
             ) : null}
-            <Text className="text-sm text-text-secondary">{food.category}</Text>
+            <Text className="text-text-secondary text-sm">{food.category}</Text>
             {food.source === 'openfood' ||
             food.source === 'usda' ||
             food.source === 'ai' ||
             food.source === 'musclog' ||
             food.source === 'cnf' ? (
-              <Text className="mt-1 text-xs text-text-tertiary opacity-50">
+              <Text className="text-text-tertiary mt-1 text-xs opacity-50">
                 {getSourceText(food.source, t)}
               </Text>
             ) : null}
           </View>
           <View className="items-end">
             <Text
-              className={`text-4xl text-accent-primary ${plated ? '' : 'font-bold'}`}
+              className={`text-accent-primary text-4xl ${plated ? '' : 'font-bold'}`}
               style={[displayFont, intuitiveMode ? blurFilter(8) : undefined]}
             >
               {intuitiveMode
@@ -204,7 +204,7 @@ export function FoodInfoCard({
                     useGrouping: false,
                   })}
             </Text>
-            <Text className="text-xs font-semibold text-text-secondary">{unitLabel}</Text>
+            <Text className="text-text-secondary text-xs font-semibold">{unitLabel}</Text>
           </View>
         </View>
 
@@ -212,6 +212,7 @@ export function FoodInfoCard({
           <>
             <ScrollView
               ref={scrollViewRef}
+              testID="food-info-macro-carousel"
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
@@ -236,33 +237,33 @@ export function FoodInfoCard({
                 }
               }}
               scrollEventThrottle={16}
-              className="mb-4"
+              className="mb-2"
             >
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
-                <View className="mb-2 flex-row gap-3">{macroTiles}</View>
+                <View className="flex-row gap-3">{macroTiles}</View>
               </View>
 
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
                 <SkinBox
                   nested
-                  className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
+                  className="rounded-control border-ink/5 bg-ink/5 flex-row items-center gap-2 border p-2"
                   style={{ marginLeft: 2 }}
                 >
-                  <View className="h-24 w-24 flex-none">
+                  <View className="flex-none">
                     <MacrosPizzaChart
                       protein={food.protein}
                       carbs={food.carbs}
                       fats={food.fat}
-                      size={theme.size['20']}
+                      size={theme.size['16']}
                       showInsight={false}
                     />
                   </View>
-                  <View className="flex-1 gap-2">
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                  <View className="min-w-0 flex-1 gap-1">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="protein" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="text-text-secondary min-w-0 flex-1 text-xs"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.protein')} (
@@ -270,7 +271,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-xs font-semibold text-text-primary"
+                        className="text-text-primary text-xs font-semibold"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {
@@ -278,11 +279,11 @@ export function FoodInfoCard({
                         })}
                       </Text>
                     </View>
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="fat" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="text-text-secondary min-w-0 flex-1 text-xs"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.fat')} (
@@ -290,7 +291,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-xs font-semibold text-text-primary"
+                        className="text-text-primary text-xs font-semibold"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {
@@ -298,11 +299,11 @@ export function FoodInfoCard({
                         })}
                       </Text>
                     </View>
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="carbs" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="text-text-secondary min-w-0 flex-1 text-xs"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.carbs')} (
@@ -310,7 +311,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-xs font-semibold text-text-primary"
+                        className="text-text-primary text-xs font-semibold"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {

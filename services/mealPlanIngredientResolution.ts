@@ -1,6 +1,11 @@
+import type { MicrosData } from '@/database/models/Food';
 import { type FoodSearchSource, isFoodSourceEnabled } from '@/constants/settings';
 import { fetchOFFProductByBarcode, fetchUSDAProductById } from '@/hooks/useFoodProductDetails';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
+import {
+  reviewedMicrosFromNutrition,
+  parseProductNutritionPer100g,
+} from '@/utils/externalFoodProduct';
 import { isRecord } from '@/utils/isRecord';
 import {
   isPlausibleMealPlanNutrition,
@@ -20,6 +25,7 @@ import { mapUSDANutritient } from '@/utils/usdaMapper';
 export type MealPlanNutritionStatus = 'provider' | 'provided-fallback' | 'ai-estimate';
 export type ResolvedMealPlanIngredient = MealPlanIngredient & {
   nutritionStatus: MealPlanNutritionStatus;
+  microsPer100g?: MicrosData;
   providerName?: string;
 };
 export type ResolvedMealPlan = Omit<MealPlanV1, 'recipes'> & {
@@ -30,6 +36,7 @@ export type ResolvedMealPlan = Omit<MealPlanV1, 'recipes'> & {
 type ProviderSource = Exclude<MealPlanIngredient['source'], 'ai'>;
 type ProviderNutrition = {
   nutritionPer100g: MealPlanNutritionPer100g;
+  microsPer100g?: MicrosData;
   name?: string;
 };
 export type MealPlanCheckProgress = { checked: number; total: number };
@@ -178,16 +185,26 @@ const lookupProvider: ProviderLookup = async (source, id, signal) => {
     const product = await fetchUSDAProductById(id, signal);
     const nutritionPer100g = readUSDAFood(product, id);
     const result = getProductName(product);
-    return nutritionPer100g
-      ? { nutritionPer100g, name: result.found ? result.name : undefined }
+    return nutritionPer100g && product
+      ? {
+          nutritionPer100g,
+          microsPer100g: reviewedMicrosFromNutrition(parseProductNutritionPer100g('usda', product)),
+          name: result.found ? result.name : undefined,
+        }
       : null;
   }
 
   const state = await fetchOFFProductByBarcode(id, signal);
   const nutritionPer100g = offPer100g(state, id);
   const result = getProductName(state);
-  return nutritionPer100g
-    ? { nutritionPer100g, name: result.found ? result.name : undefined }
+  return nutritionPer100g && isSuccessFoodDetailProductState(state)
+    ? {
+        nutritionPer100g,
+        microsPer100g: reviewedMicrosFromNutrition(
+          parseProductNutritionPer100g('openfood', state.product)
+        ),
+        name: result.found ? result.name : undefined,
+      }
     : null;
 };
 
@@ -309,6 +326,7 @@ export async function resolveMealPlanIngredients(
               ...food,
               nutritionPer100g: match.nutritionPer100g,
               nutritionStatus: 'provider',
+              ...(match.microsPer100g !== undefined ? { microsPer100g: match.microsPer100g } : {}),
               ...(match.name ? { providerName: match.name.trim().slice(0, 120) } : {}),
             }
           : { ...food, nutritionStatus: 'provided-fallback' };

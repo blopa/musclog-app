@@ -5,7 +5,10 @@ import type {
   ResolvedMealPlanIngredient,
 } from '@/services/mealPlanIngredientResolution';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
-import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import {
+  reviewedMicrosFromNutrition,
+  parseProductNutritionPer100g,
+} from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {
   isPlausibleMealPlanNutrition,
@@ -67,6 +70,7 @@ function fromStoredFood(current: IngredientAmount, food: Food): MealPlanReplacem
       source: 'ai',
       externalId: null,
       nutritionPer100g,
+      microsPer100g: food.micros,
       nutritionStatus: 'ai-estimate',
     },
   };
@@ -99,7 +103,13 @@ function fromProduct(
   }
 
   const name = picked.name.trim().slice(0, MAX_NAME_LENGTH) || current.name;
-  const fields = { name, grams: current.grams, nutritionPer100g, providerName: name };
+  const fields = {
+    name,
+    grams: current.grams,
+    nutritionPer100g,
+    providerName: name,
+    microsPer100g: reviewedMicrosFromNutrition(product),
+  };
   return {
     ok: true,
     ingredient: isOff

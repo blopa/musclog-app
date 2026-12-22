@@ -376,6 +376,7 @@ it('logs a corrected draft, not the original JSON or a linked catalogue food', a
     name: 'Corrected oats',
     grams: 125,
     nutritionPer100g: { ...corrected, calories: inferred },
+    microsPer100g: { sugar: 2.5, sodium: 0.1 },
     origin: null,
     sourceLabel: 'Estimate',
   });
@@ -399,6 +400,10 @@ it('logs a corrected draft, not the original JSON or a linked catalogue food', a
     loggedProtein: 15,
     loggedCarbs: 30,
     loggedFiber: 6,
+    loggedMicros: { sugar: 2.5, sodium: 0.1 },
   });
+  const saved = await database.get<Food>('foods').find(log.foodId);
+  expect(saved.micros).toMatchObject({ sugar: 2.5, sodium: 0.1 });
+  expect(local.micros?.sugar).toBeUndefined();
   expect(local.protein).toBe(5);
 });

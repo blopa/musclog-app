@@ -10,13 +10,13 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconBadge } from '@/components/theme/IconBadge';
-import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
+import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { TextButton } from '@/components/theme/TextButton';
-import { TextInput } from '@/components/theme/TextInput';
+import type { MicrosData } from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFoodMass } from '@/hooks/useFoodMass';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { FoodService } from '@/database/services/FoodService';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
@@ -25,36 +25,25 @@ import {
   mismatchedMacroCalories,
   portionNutrition,
 } from '@/utils/ingredientDraft';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
-import {
-  isPlausibleMealPlanNutrition,
-  type MealPlanNutritionPer100g,
-  mealPlanNutritionSchema,
-} from '@/utils/mealPlanContract';
+import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import { isPlated, listCardTone } from '@/utils/skin';
 
+import EditFoodModal from './EditFoodModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 
-const NUTRIENTS = [
-  { key: 'calories', label: 'food.calories' },
-  { key: 'protein', label: 'food.macros.protein' },
-  { key: 'carbs', label: 'food.estimateReview.totalCarbs' },
-  { key: 'fat', label: 'food.macros.fat' },
-  { key: 'fiber', label: 'food.macros.fiber' },
-] as const;
-type EditFields = Record<keyof MealPlanNutritionPer100g | 'name', string>;
-
 function MacroCheck({
   nutrition,
+  micros,
   onAccept,
 }: {
   nutrition: MealPlanNutritionPer100g;
+  micros?: MicrosData;
   onAccept: (calories: number) => void;
 }) {
   const { t } = useTranslation();
   const energy = useEnergyUnit();
-  const inferred = mismatchedMacroCalories(nutrition);
+  const inferred = mismatchedMacroCalories(nutrition, micros);
   if (inferred === undefined) {
     return null;
   }
@@ -78,125 +67,6 @@ function MacroCheck({
   );
 }
 
-function EditNutrition<Origin>({
-  draft,
-  onClose,
-  onApply,
-  maxNameLength,
-}: {
-  draft: IngredientDraft<Origin>;
-  onClose: () => void;
-  onApply: (draft: IngredientDraft<Origin>) => void;
-  maxNameLength: number;
-}) {
-  const { t } = useTranslation();
-  const energy = useEnergyUnit();
-  const { locale, formatDecimal } = useFormatAppNumber();
-  const separator = getDecimalSeparator(locale);
-  const toString = (value: number) => formatDecimal(value, 2, { useGrouping: false });
-  const [initial] = useState<EditFields>(() => ({
-    name: draft.name,
-    calories: toString(energy.toDisplay(draft.nutritionPer100g.calories)),
-    protein: toString(draft.nutritionPer100g.protein),
-    carbs: toString(draft.nutritionPer100g.carbs),
-    fat: toString(draft.nutritionPer100g.fat),
-    fiber: toString(draft.nutritionPer100g.fiber),
-  }));
-  const [fields, setFields] = useState(initial);
-  const value = (key: keyof MealPlanNutritionPer100g) => {
-    if (fields[key] === initial[key]) {
-      return draft.nutritionPer100g[key];
-    }
-    const parsed = parseStrictLocalizedNumber(fields[key], separator);
-    return parsed === null ? NaN : key === 'calories' ? energy.fromDisplay(parsed) : parsed;
-  };
-  const nutrition = mealPlanNutritionSchema.safeParse({
-    calories: value('calories'),
-    protein: value('protein'),
-    carbs: value('carbs'),
-    fat: value('fat'),
-    fiber: value('fiber'),
-  });
-  const valid =
-    fields.name.trim().length > 0 &&
-    nutrition.success &&
-    isPlausibleMealPlanNutrition(nutrition.data);
-  const apply = () => {
-    if (!nutrition.success || !valid) {
-      return;
-    }
-    const name = fields.name.trim();
-    const unchanged =
-      name === draft.name &&
-      NUTRIENTS.every(({ key }) => nutrition.data[key] === draft.nutritionPer100g[key]);
-    onApply(
-      unchanged
-        ? draft
-        : {
-            ...draft,
-            name,
-            nutritionPer100g: nutrition.data,
-            origin: null,
-            sourceLabel: t('food.estimateReview.estimate'),
-          }
-    );
-  };
-
-  return (
-    <FullScreenModal
-      visible
-      title={t('food.foodDetails.editFoodInfo')}
-      onClose={onClose}
-      footer={
-        <Button
-          label={t('common.save')}
-          variant="accent"
-          width="full"
-          onPress={apply}
-          disabled={!valid}
-        />
-      }
-    >
-      <View className="gap-4 px-4 py-4">
-        <TextInput
-          label={t('food.foodDetails.foodName')}
-          value={fields.name}
-          maxLength={Math.max(maxNameLength, draft.name.length)}
-          onChangeText={(name) => setFields((current) => ({ ...current, name }))}
-        />
-        <Text className="text-sm font-semibold text-text-secondary">
-          {t('food.foodDetails.macrosPer100g')}
-        </Text>
-        {NUTRIENTS.map(({ key, label }) => (
-          <TextInput
-            key={key}
-            label={`${t(label)} (${key === 'calories' ? energy.unitLabel : 'g'})`}
-            value={fields[key]}
-            inputMode="decimal"
-            onChangeText={(text) => setFields((current) => ({ ...current, [key]: text }))}
-          />
-        ))}
-        {nutrition.success ? (
-          <MacroCheck
-            nutrition={nutrition.data}
-            onAccept={(calories) =>
-              setFields((current) => ({
-                ...current,
-                calories: toString(energy.toDisplay(calories)),
-              }))
-            }
-          />
-        ) : null}
-        {!valid ? (
-          <Text className="text-sm text-status-error">
-            {t('food.estimateReview.invalidNutrition')}
-          </Text>
-        ) : null}
-      </View>
-    </FullScreenModal>
-  );
-}
-
 type Props<Origin> = {
   initial: IngredientDraft<Origin>;
   onClose: () => void;
@@ -209,6 +79,7 @@ type Props<Origin> = {
   gramsRange: readonly [number, number];
   maxNameLength: number;
   mealType?: MealType;
+  getLocalFoodId?: (origin: Origin) => string | undefined;
 };
 
 export function DraftIngredientDetailsModal<Origin>({
@@ -220,13 +91,20 @@ export function DraftIngredientDetailsModal<Origin>({
   gramsRange,
   maxNameLength,
   mealType,
+  getLocalFoodId,
 }: Props<Origin>) {
   const { t } = useTranslation();
   const theme = useTheme();
   const energy = useEnergyUnit();
-  const mass = useFoodMass();
   const { intuitiveEatingMode } = useSettings();
   const [draft, setDraft] = useState(initial);
+  const localFoodId = draft.origin ? (getLocalFoodId?.(draft.origin) ?? null) : null;
+  const { value: food } = useKeyedAsync(
+    localFoodId,
+    async (id) => (await FoodService.getLiveFoodsByIds([id])).get(id),
+    undefined,
+    { scope: 'DraftIngredientDetailsModal.portions' }
+  );
   const [editing, setEditing] = useState(false);
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -273,7 +151,7 @@ export function DraftIngredientDetailsModal<Origin>({
       accessibilityRole="button"
       disabled={disabled}
       accessibilityState={{ disabled }}
-      className="min-h-12 flex-row items-center gap-3 border-t border-border-light py-3 active:opacity-70"
+      className="border-border-light min-h-12 flex-row items-center gap-3 border-t py-3 active:opacity-70"
       onPress={onPress}
     >
       <IconBadge
@@ -282,7 +160,7 @@ export function DraftIngredientDetailsModal<Origin>({
         color={theme.colors.accent.primary}
         backgroundColor={theme.colors.accent.primary10}
       />
-      <Text className="min-w-0 flex-1 text-sm font-medium text-text-primary">{label}</Text>
+      <Text className="text-text-primary min-w-0 flex-1 text-sm font-medium">{label}</Text>
       <ChevronIndicator
         icon={ChevronRight}
         size={theme.iconSize.md}
@@ -292,33 +170,30 @@ export function DraftIngredientDetailsModal<Origin>({
   );
   const content = (
     <View className="gap-4 p-3" pointerEvents={busy ? 'none' : 'auto'}>
-      <StepperInlineInput
-        label={t('food.foodDetails.portionSize')}
-        value={mass.toDisplay(draft.grams)}
-        onChangeValue={(value) => setGrams(mass.gramsAfterEdit(draft.grams, value, 2))}
-        onIncrement={() =>
-          setGrams(
-            Math.min(gramsRange[1], Math.max(gramsRange[0], draft.grams + mass.stepGrams(5)))
-          )
-        }
-        onDecrement={() => setGrams(Math.max(gramsRange[0], draft.grams - mass.stepGrams(5)))}
-        unit={mass.unitLabel}
-        maxFractionDigits={2}
-        step={mass.toDisplay(mass.stepGrams(5))}
+      <ServingSizeSelector
+        value={draft.grams}
+        onChange={setGrams}
+        showUnitSelector
+        massFractionDigits={2}
+        food={food}
       />
       {!validAmount ? (
-        <Text className="text-sm text-status-error">{t('food.estimateReview.invalidAmount')}</Text>
+        <Text className="text-status-error text-sm">{t('food.estimateReview.invalidAmount')}</Text>
       ) : null}
       {!intuitiveEatingMode ? (
         <View className="gap-2">
-          <Text className="text-sm text-text-secondary">
+          <Text className="text-text-secondary text-sm">
             {t('food.estimateReview.portionNutrition')}
           </Text>
-          <Text className="text-xl font-bold text-text-primary">
+          <Text className="text-text-primary text-xl font-bold">
             {energy.formatEnergyWithUnit(nutrients.calories)}
           </Text>
           <MealPrepMacroTiles values={nutrients} compact />
-          <MacroCheck nutrition={draft.nutritionPer100g} onAccept={acceptCalories} />
+          <MacroCheck
+            nutrition={draft.nutritionPer100g}
+            micros={draft.microsPer100g}
+            onAccept={acceptCalories}
+          />
         </View>
       ) : null}
       {action(t('food.foodDetails.editFoodInfo'), Edit3, () => setEditing(true))}
@@ -329,7 +204,7 @@ export function DraftIngredientDetailsModal<Origin>({
         busy || !validAmount
       )}
       {!onRemove ? (
-        <Text className="text-xs text-text-secondary">
+        <Text className="text-text-secondary text-xs">
           {t('food.estimateReview.lastIngredient')}
         </Text>
       ) : null}
@@ -385,22 +260,45 @@ export function DraftIngredientDetailsModal<Origin>({
         ) : (
           <GenericCard variant="flat">
             <View className="gap-1 px-3 pt-3">
-              <Text className="text-lg font-semibold text-text-primary">{draft.name}</Text>
-              <Text className="text-sm text-text-secondary">{draft.sourceLabel}</Text>
+              <Text className="text-text-primary text-lg font-semibold">{draft.name}</Text>
+              <Text className="text-text-secondary text-sm">{draft.sourceLabel}</Text>
             </View>
             {content}
           </GenericCard>
         )}
       </View>
       {editing ? (
-        <EditNutrition
-          draft={draft}
+        <EditFoodModal
+          mode="draft"
+          visible
+          food={{
+            name: draft.name,
+            ...draft.nutritionPer100g,
+            micros: draft.microsPer100g,
+            isFavorite: false,
+          }}
           maxNameLength={maxNameLength}
           onClose={() => setEditing(false)}
-          onApply={(next) => {
-            setDraft(next);
-            setEditing(false);
+          onSaveDraft={(updates) => {
+            if (Object.keys(updates).length === 0) return;
+            setDraft((current) => ({
+              ...current,
+              name: updates.name ?? current.name,
+              nutritionPer100g: {
+                calories: updates.calories ?? current.nutritionPer100g.calories,
+                protein: updates.protein ?? current.nutritionPer100g.protein,
+                carbs: updates.carbs ?? current.nutritionPer100g.carbs,
+                fat: updates.fat ?? current.nutritionPer100g.fat,
+                fiber: updates.fiber ?? current.nutritionPer100g.fiber,
+              },
+              microsPer100g: updates.micros ?? current.microsPer100g,
+              origin: null,
+              sourceLabel: t('food.estimateReview.estimate'),
+            }));
           }}
+          renderNutritionNotice={(food, acceptCalories) => (
+            <MacroCheck nutrition={food} micros={food.micros} onAccept={acceptCalories} />
+          )}
         />
       ) : null}
       {searching ? (

@@ -239,6 +239,7 @@ export type LogFoodEntry = {
 };
 
 export type TrackedLogFood = {
+  microsPer100g?: Food['micros'];
   name: string;
   calories: number;
   protein: number;
@@ -288,7 +289,7 @@ export class NutritionService {
       loggedCarbs: per100g.carbs,
       loggedFat: per100g.fat,
       loggedFiber: per100g.fiber,
-      loggedMicros: {},
+      loggedMicros: ingredient.microsPer100g ?? {},
     });
 
     const food = database.get<Food>('foods').prepareCreate((record) => {
@@ -301,7 +302,7 @@ export class NutritionService {
       record.carbs = per100g.carbs;
       record.fat = per100g.fat;
       record.fiber = per100g.fiber;
-      record.micros = { sugar: 0, sodium: 0 };
+      record.micros = ingredient.microsPer100g ?? { sugar: 0, sodium: 0 };
       record.imageUrl = entry.imageUrl;
       record.isFavorite = false;
       record.createdAt = now;
@@ -1780,6 +1781,7 @@ export class NutritionService {
 
   static async logCustomMealsBatch(
     ingredients: {
+      microsPer100g?: Food['micros'];
       name: string;
       calories: number;
       protein: number;

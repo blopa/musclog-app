@@ -374,6 +374,17 @@ export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): Micros
   return out;
 }
 
+/** The product macro mapper defaults missing values to zero. Drafts should leave unknown
+ * micronutrients blank instead of claiming those nutrients are absent. */
+export function reviewedMicrosFromNutrition(
+  n: Partial<ProductNutritionPer100g>
+): MicrosData | undefined {
+  const values = Object.entries(microsFromNutrition(n)).filter(
+    ([, value]) => typeof value === 'number' && value > 0
+  );
+  return values.length ? Object.fromEntries(values) : undefined;
+}
+
 export function parseCoreMacrosFromAlternateSource(state: ProductDetailsQueryData): {
   calories: number;
   protein: number;

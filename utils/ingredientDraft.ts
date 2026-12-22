@@ -1,3 +1,4 @@
+import type { MicrosData } from '@/database/models/Food';
 import type { FoodLogIngredient } from '@/utils/aiFoodLog/logPlan';
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
@@ -8,6 +9,7 @@ export type IngredientDraft<Origin> = {
   name: string;
   grams: number;
   nutritionPer100g: MealPlanNutritionPer100g;
+  microsPer100g?: MicrosData;
   /** Null after a manual edit: never mutate or claim a catalogue match. */
   origin: Origin | null;
   sourceLabel: string;
@@ -51,14 +53,18 @@ export function foodLogFromDraft(draft: IngredientDraft<{ foodId?: string }>): F
     fat: round(n.fat),
     fiber: round(n.fiber),
     hasOwnMacros: true,
+    ...(draft.microsPer100g !== undefined ? { microsPer100g: draft.microsPer100g } : {}),
     ...(origin?.foodId ? { foodId: origin.foodId } : {}),
   };
 }
 
 /** Same 30% mismatch tolerance as the regular food details; include zero reported kcal. */
-export function mismatchedMacroCalories(nutrition: MealPlanNutritionPer100g): number | undefined {
+export function mismatchedMacroCalories(
+  nutrition: MealPlanNutritionPer100g,
+  micros?: MicrosData
+): number | undefined {
   const { calories, protein, carbs, fat, fiber } = nutrition;
-  const inferred = inferCaloriesFromMacrosPer100g(protein, carbs, fat, fiber);
+  const inferred = inferCaloriesFromMacrosPer100g(protein, carbs, fat, fiber, micros?.alcohol);
   return inferred > 0 && (calories < inferred * 0.7 || calories > inferred * 1.3)
     ? roundToDecimalPlaces(inferred, 2)
     : undefined;

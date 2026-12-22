@@ -9,7 +9,10 @@ import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 import { type FoodLogIngredient, sumIngredients } from '@/utils/aiFoodLog/logPlan';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
-import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import {
+  reviewedMicrosFromNutrition,
+  parseProductNutritionPer100g,
+} from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {
   isPlausibleMealPlanNutrition,
@@ -23,6 +26,7 @@ export type ExternalFoodLogReplacement =
       ok: true;
       ingredient: FoodLogIngredient;
       nutritionPer100g: MealPlanNutritionPer100g;
+      microsPer100g?: Food['micros'];
       pendingPick?: UnifiedFoodResult;
     }
   | { ok: false; reason: MealPlanReplacementRefusal };
@@ -120,6 +124,7 @@ export async function previewExternalFoodReplacement(
         nutrition.data
       ),
       nutritionPer100g: nutrition.data,
+      microsPer100g: reviewedMicrosFromNutrition(data),
       pendingPick: candidate,
     };
   }
@@ -138,6 +143,7 @@ export async function previewExternalFoodReplacement(
       replacement.localFoodId
     ),
     nutritionPer100g: replacement.ingredient.nutritionPer100g,
+    microsPer100g: replacement.ingredient.microsPer100g,
     ...(replacement.localFoodId ? {} : { pendingPick: candidate }),
   };
 }

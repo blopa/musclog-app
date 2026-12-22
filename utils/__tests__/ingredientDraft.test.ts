@@ -42,3 +42,15 @@ it('uses the same fiber-aware 30% macro calorie warning, including zero energy',
     mismatchedMacroCalories({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 })
   ).toBeUndefined();
 });
+
+it('carries per-100g micronutrients unchanged when the portion changes', () => {
+  const drafted = foodLogFromDraft({
+    name: 'Oats',
+    grams: 250,
+    nutritionPer100g: { calories: 100, protein: 3, carbs: 20, fat: 1, fiber: 2 },
+    microsPer100g: { sugar: 2.5, sodium: 0.1 },
+    origin: null,
+    sourceLabel: 'Estimate',
+  });
+  expect(drafted.microsPer100g).toEqual({ sugar: 2.5, sodium: 0.1 });
+});

@@ -169,7 +169,11 @@ export function ExternalFoodLogModal({
       );
       const foods = await FoodService.getLiveFoodsByIds(ids);
       const bases = new Map<FoodLogIngredient, MealPlanNutritionPer100g>();
-      for (const ingredient of result.ingredients) {
+      const ingredients = result.ingredients.map((ingredient) => {
+        const food = ingredient.foodId ? foods.get(ingredient.foodId) : undefined;
+        return food ? { ...ingredient, microsPer100g: food.micros } : ingredient;
+      });
+      for (const ingredient of ingredients) {
         const food = ingredient.foodId ? foods.get(ingredient.foodId) : undefined;
         if (food) {
           bases.set(ingredient, {
@@ -184,7 +188,7 @@ export function ExternalFoodLogModal({
       const now = new Date();
       setChanging(null);
       setReview({
-        ingredients: result.ingredients,
+        ingredients,
         bases,
         pendingPicks: new Map(),
         skippedFoods: result.skippedFoods,
@@ -256,6 +260,7 @@ export function ExternalFoodLogModal({
         name: replacement.ingredient.name,
         grams: draft.grams,
         nutritionPer100g: replacement.nutritionPer100g,
+        microsPer100g: replacement.microsPer100g,
         origin: { foodId: replacement.ingredient.foodId, pendingPick: replacement.pendingPick },
         sourceLabel: sourceLabel(replacement.ingredient.foodId, replacement.pendingPick),
       };
@@ -347,7 +352,7 @@ export function ExternalFoodLogModal({
         name: ingredient.name,
         amount: formatMass(ingredient.grams),
         details: (
-          <Text className="text-xs tabular-nums text-text-secondary">
+          <Text className="text-text-secondary text-xs tabular-nums">
             {intuitiveEatingMode
               ? sourceLabel(ingredient.foodId, current.pendingPicks.get(ingredient))
               : t('common.joinDot', {
@@ -548,10 +553,12 @@ export function ExternalFoodLogModal({
       />
       {changing && review?.ingredients.includes(changing) ? (
         <DraftIngredientDetailsModal
+          getLocalFoodId={(origin) => origin.foodId}
           initial={{
             name: changing.name,
             grams: changing.grams,
             nutritionPer100g: review.bases.get(changing) ?? foodLogBasis(changing),
+            microsPer100g: changing.microsPer100g,
             origin: { foodId: changing.foodId, pendingPick: review.pendingPicks.get(changing) },
             sourceLabel: sourceLabel(changing.foodId, review.pendingPicks.get(changing)),
           }}

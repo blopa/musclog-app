@@ -8,7 +8,8 @@ const base =
 test.beforeEach(async ({ page }) => {
   await page.route(
     /^https:\/\/(?:[^/]*openfoodfacts\.(?:org|net)|api\.musclog\.app|api\.nal\.usda\.gov)\//i,
-    (route) => route.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } })
+    (route) =>
+      route.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } })
   );
   page.setDefaultTimeout(20000);
   await page.goto(`${base}/app/onboarding/landing?demoModeEnabled=true`);
@@ -66,9 +67,28 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
       },
     ],
   };
+  // Use the ordinary settings UI to enable both units on the synthetic demo profile.
+  await page.goto(`${base}/app/settings`);
+  await page.getByText('Tracking preferences', { exact: true }).click();
+  const units = page.getByRole('switch', { name: 'Show grams and ounces' });
+  await expect(units).toBeVisible();
+  if (!(await units.isChecked()))
+    await page.getByText('Show grams and ounces', { exact: true }).click();
+  await expect(units).toBeChecked();
+  await page.waitForTimeout(1000);
   await open(page, 'food', food);
   const chicken = page.getByTestId('external-log-change-1');
   await expect(chicken).toBeVisible({ timeout: 30000 });
+  const carousel = page.getByTestId('food-info-macro-carousel');
+  await expect(carousel).toBeVisible();
+  await carousel.scrollIntoViewIfNeeded();
+  await screenshot(page, testInfo, '00-summary-card');
+  await carousel.evaluate((node) =>
+    node.scrollTo({ left: node.scrollWidth - node.clientWidth, behavior: 'instant' })
+  );
+  await expect.poll(() => carousel.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  await screenshot(page, testInfo, '00b-summary-chart');
+  await carousel.evaluate((node) => node.scrollTo({ left: 0, behavior: 'instant' }));
   await page.getByTestId('external-log-change-5').scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '01-log-review');
   await chicken.scrollIntoViewIfNeeded();
@@ -78,9 +98,17 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await screenshot(page, testInfo, '02-details-warning');
   await page.getByRole('button', { name: /Update to/ }).click();
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: 'Increase', exact: true }).click();
+  await page.getByRole('button', { name: 'Increase value', exact: true }).click();
   await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
   await screenshot(page, testInfo, '03-edit');
+  await page.getByText('Micronutrients', { exact: true }).click();
+  const sugar = page
+    .getByText('Sugar', { exact: true })
+    .locator('xpath=ancestor::*[.//input][1]')
+    .locator('input');
+  await sugar.fill('2.5');
+  await sugar.scrollIntoViewIfNeeded();
+  await screenshot(page, testInfo, '03b-micronutrients');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Replace ingredient', exact: true }).click();
   await expect(page.getByPlaceholder('Search for food')).toBeVisible();
@@ -94,6 +122,10 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await add.click({ timeout: 15000 });
   await expect(page.getByRole('button', { name: 'Apply changes', exact: true })).toBeEnabled();
   await screenshot(page, testInfo, '05-replaced-details');
+  const byOz = page.getByText('By oz', { exact: true });
+  await expect(byOz).toBeVisible();
+  await byOz.click();
+  await screenshot(page, testInfo, '05b-portion-oz');
   await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(chicken).toContainText('Chicken Breast');
   await expect(chicken).not.toContainText('100 kcal');
@@ -139,6 +171,18 @@ test('external meal plan reviews and corrects a draft ingredient', async ({ page
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
   await screenshot(page, testInfo, '07-plan-details');
   await page.getByRole('button', { name: /Update to/ }).click();
+  await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
+  await expect(page.getByText('Edit food info', { exact: true })).toBeVisible();
+  await screenshot(page, testInfo, '08-plan-edit');
+  await page.getByText('Micronutrients', { exact: true }).click();
+  const sugar = page
+    .getByText('Sugar', { exact: true })
+    .locator('xpath=ancestor::*[.//input][1]')
+    .locator('input');
+  await sugar.fill('1.5');
+  await sugar.scrollIntoViewIfNeeded();
+  await screenshot(page, testInfo, '09-plan-micronutrients');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(ingredient).toContainText('320 kcal');
 });
