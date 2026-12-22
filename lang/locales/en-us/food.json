@@ -899,7 +899,6 @@
       "replaceIngredient": "Replace ingredient",
       "removeIngredient": "Remove ingredient",
       "applyChanges": "Apply changes",
-      "portionNutrition": "Nutrition for this portion",
       "totalCarbs": "Total carbs (including fiber)",
       "invalidNutrition": "Enter a name and valid nutrition values per 100 g.",
       "invalidAmount": "Enter a valid portion size.",

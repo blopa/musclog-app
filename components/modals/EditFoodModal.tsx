@@ -20,13 +20,13 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { deleteFoodImage } from '@/utils/file';
 import {
   foodEditFields,
-  foodEditUpdates,
   type FoodEditSource,
   type FoodEditUpdates,
+  foodEditUpdates,
 } from '@/utils/foodEditForm';
-import { isPlausibleMealPlanNutrition, mealPlanNutritionSchema } from '@/utils/mealPlanContract';
 import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
+import { isPlausibleMealPlanNutrition, mealPlanNutritionSchema } from '@/utils/mealPlanContract';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -155,15 +155,15 @@ function EditFoodForm({ visible, food, onClose, onSave }: CatalogueEditFoodProps
         />
         <NamesYouUse target={{ foodId: food.id }} visible={visible} />
         <View>
-          <Text className="text-text-secondary mb-2 ml-1 text-sm font-medium">
+          <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
             {t('food.foodDetails.serving')}
           </Text>
-          <Text className="text-text-primary ml-1 text-base">
+          <Text className="ml-1 text-base text-text-primary">
             {food.resolvedNutritionBasis === 'per_serving'
               ? t('food.editFood.servingPerServing')
               : t('food.editFood.servingPer100g')}
           </Text>
-          <Text className="text-text-tertiary ml-1 mt-1 text-sm">
+          <Text className="ml-1 mt-1 text-sm text-text-tertiary">
             {t('food.editFood.servingLocked')}
           </Text>
         </View>
@@ -213,6 +213,7 @@ function DraftFoodForm({
     const value = parseStrictLocalizedNumber(text, options.decimalSeparator);
     return value !== null && Number.isFinite(value) && value >= 0;
   };
+
   const valid =
     form.foodName.trim().length > 0 &&
     (['calories', 'protein', 'carbs', 'fat', 'fiber'] as const).every(
@@ -224,7 +225,10 @@ function DraftFoodForm({
     nutrition.success &&
     isPlausibleMealPlanNutrition(nutrition.data);
   const save = () => {
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
+
     onSaveDraft(updates);
     nested.closeAfterNested();
   };
@@ -243,10 +247,10 @@ function DraftFoodForm({
           maxLength={Math.max(maxNameLength, food.name.length)}
         />
         <View>
-          <Text className="text-text-secondary mb-2 ml-1 text-sm font-medium">
+          <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
             {t('food.foodDetails.serving')}
           </Text>
-          <Text className="text-text-primary ml-1 text-base">
+          <Text className="ml-1 text-base text-text-primary">
             {t('food.editFood.servingPer100g')}
           </Text>
         </View>
@@ -263,7 +267,7 @@ function DraftFoodForm({
             )
           : null}
         {!valid ? (
-          <Text className="text-status-error text-sm">
+          <Text className="text-sm text-status-error">
             {t('food.estimateReview.invalidNutrition')}
           </Text>
         ) : null}

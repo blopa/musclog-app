@@ -1,10 +1,10 @@
-import type { MicrosData } from '@/database/models/Food';
 import { type FoodSearchSource, isFoodSourceEnabled } from '@/constants/settings';
+import type { MicrosData } from '@/database/models/Food';
 import { fetchOFFProductByBarcode, fetchUSDAProductById } from '@/hooks/useFoodProductDetails';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import {
-  reviewedMicrosFromNutrition,
   parseProductNutritionPer100g,
+  reviewedMicrosFromNutrition,
 } from '@/utils/externalFoodProduct';
 import { isRecord } from '@/utils/isRecord';
 import {

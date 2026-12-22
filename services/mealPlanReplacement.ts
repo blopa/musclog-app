@@ -6,8 +6,8 @@ import type {
 } from '@/services/mealPlanIngredientResolution';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
 import {
-  reviewedMicrosFromNutrition,
   parseProductNutritionPer100g,
+  reviewedMicrosFromNutrition,
 } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {
@@ -179,6 +179,7 @@ export function removeMealPlanIngredient(
   if (!recipe || !ingredient || recipe.ingredients.length <= 1) {
     return draft;
   }
+
   const localFoods = new Map(draft.localFoods);
   localFoods.delete(ingredient);
   return {

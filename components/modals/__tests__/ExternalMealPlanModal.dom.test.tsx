@@ -101,6 +101,35 @@ jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () =
 jest.mock('@/components/cards/InfoCard', () => ({
   InfoCard: ({ label }: { label: string }) => <div>{label}</div>,
 }));
+jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
+  FoodNutritionSectionCard: ({
+    food,
+    canEdit,
+    onEditPress,
+    servingSize,
+    caloriesTooLowWarning,
+  }: {
+    food: { name: string; category: string; calories: number };
+    canEdit: boolean;
+    onEditPress?: () => void;
+    servingSize: number;
+    caloriesTooLowWarning?: { inferredCalories: number; onAccept: () => void };
+  }) => (
+    <div data-testid="details-card">
+      <span>{food.name}</span>
+      <span>{food.category}</span>
+      <span data-testid="details-kcal">{Math.round(food.calories)}</span>
+      <span data-testid="details-grams">{servingSize}</span>
+      {canEdit && onEditPress ? <button aria-label="common.edit" onClick={onEditPress} /> : null}
+      {caloriesTooLowWarning ? (
+        <button
+          data-testid="details-accept-calories"
+          onClick={caloriesTooLowWarning.onAccept}
+        >{`Update to ${caloriesTooLowWarning.inferredCalories}`}</button>
+      ) : null}
+    </div>
+  ),
+}));
 jest.mock('@/components/ServingSizeSelector', () => ({
   ServingSizeSelector: ({
     value,
@@ -871,6 +900,44 @@ it('a replacement does not leak into the next import of the same plan', async ()
   expect(recipes.queryByText('food.estimateReview.yourFood')).toBeNull();
 });
 
+it('shows the portion in the shared nutrition card and offers the macro-based calories there', async () => {
+  const mismatched: ResolvedMealPlan = {
+    ...resolved,
+    recipes: [
+      {
+        ...resolved.recipes[0],
+        ingredients: [
+          {
+            ...corn,
+            nutritionPer100g: { ...corn.nutritionPer100g, calories: 20 },
+            nutritionStatus: 'ai-estimate',
+          },
+        ],
+      },
+    ],
+  };
+  renderIncoming(mismatched);
+  await screen.findByText('Weekday meals');
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  const card = within(screen.getByTestId('details-card'));
+  expect(card.getByText('Corn')).not.toBeNull();
+  expect(screen.getByTestId('details-kcal').textContent).toBe('20');
+  fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
+    target: { value: '200' },
+  });
+  expect(screen.getByTestId('details-grams').textContent).toBe('200');
+  expect(screen.getByTestId('details-kcal').textContent).toBe('40');
+  fireEvent.click(screen.getByTestId('details-accept-calories'));
+  expect(screen.queryByTestId('details-accept-calories')).toBeNull();
+  expect(Number(screen.getByTestId('details-kcal').textContent)).toBeGreaterThan(150);
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const ingredient = jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
+  expect(ingredient.grams).toBe(200);
+  expect(ingredient.nutritionPer100g.calories).toBeGreaterThan(75);
+});
+
 it('edits portion and nutrients, checks calories and detaches the catalogue identity only on Apply', async () => {
   renderIncoming(mixedPlan);
   await screen.findByText('Weekday meals');
@@ -882,7 +949,7 @@ it('edits portion and nutrients, checks calories and detaches the catalogue iden
   fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
     target: { value: '125' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'food.foodDetails.editFoodInfo' }));
+  fireEvent.click(screen.getByRole('button', { name: 'common.edit' }));
   fireEvent.change(screen.getByLabelText('food.newCustomFood.foodName'), {
     target: { value: 'Edited corn' },
   });

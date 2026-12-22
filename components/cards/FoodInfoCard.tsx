@@ -30,6 +30,7 @@ type FoodInfoCardProps = {
   intuitiveMode?: boolean;
   showName?: boolean;
   showChart?: boolean;
+  reserveActionSpace?: boolean;
   onInfoPress?: () => void;
 };
 
@@ -79,12 +80,12 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   }
 
   return (
-    <View className="rounded-control border-ink/5 bg-ink/5 flex-1 overflow-hidden border p-3">
+    <View className="flex-1 overflow-hidden rounded-control border border-ink/5 bg-ink/5 p-3">
       <View
         className={`absolute bottom-0 left-0 h-1 w-full opacity-50 ${MACRO_ACCENT_CLASSES[macro]}`}
       />
-      <Text className="text-text-secondary mb-1 text-xs font-medium">{label}</Text>
-      <Text className="text-text-primary text-xl font-bold" style={blur}>
+      <Text className="mb-1 text-xs font-medium text-text-secondary">{label}</Text>
+      <Text className="text-xl font-bold text-text-primary" style={blur}>
         {value}
       </Text>
     </View>
@@ -116,6 +117,7 @@ export function FoodInfoCard({
   intuitiveMode = false,
   showName = true,
   showChart = true,
+  reserveActionSpace = false,
   onInfoPress,
 }: FoodInfoCardProps) {
   const theme = useTheme();
@@ -163,12 +165,16 @@ export function FoodInfoCard({
 
   return (
     <GenericCard variant="raised">
-      <View className="p-5">
+      <View
+        testID="food-info-content"
+        className="p-5"
+        style={reserveActionSpace ? { paddingBottom: theme.spacing.padding['3xl'] } : undefined}
+      >
         <View className="mb-4 flex-row items-start justify-between">
           <View className="flex-1 pr-5">
             {showName ? (
               <View className="mb-1 flex-row items-start">
-                <Text className="text-text-primary flex-1 text-xl font-semibold">{food.name}</Text>
+                <Text className="flex-1 text-xl font-semibold text-text-primary">{food.name}</Text>
                 {onInfoPress ? (
                   <Pressable
                     accessibilityRole="button"
@@ -182,20 +188,20 @@ export function FoodInfoCard({
                 ) : null}
               </View>
             ) : null}
-            <Text className="text-text-secondary text-sm">{food.category}</Text>
+            <Text className="text-sm text-text-secondary">{food.category}</Text>
             {food.source === 'openfood' ||
             food.source === 'usda' ||
             food.source === 'ai' ||
             food.source === 'musclog' ||
             food.source === 'cnf' ? (
-              <Text className="text-text-tertiary mt-1 text-xs opacity-50">
+              <Text className="mt-1 text-xs text-text-tertiary opacity-50">
                 {getSourceText(food.source, t)}
               </Text>
             ) : null}
           </View>
           <View className="items-end">
             <Text
-              className={`text-accent-primary text-4xl ${plated ? '' : 'font-bold'}`}
+              className={`text-4xl text-accent-primary ${plated ? '' : 'font-bold'}`}
               style={[displayFont, intuitiveMode ? blurFilter(8) : undefined]}
             >
               {intuitiveMode
@@ -204,7 +210,7 @@ export function FoodInfoCard({
                     useGrouping: false,
                   })}
             </Text>
-            <Text className="text-text-secondary text-xs font-semibold">{unitLabel}</Text>
+            <Text className="text-xs font-semibold text-text-secondary">{unitLabel}</Text>
           </View>
         </View>
 
@@ -246,7 +252,7 @@ export function FoodInfoCard({
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
                 <SkinBox
                   nested
-                  className="rounded-control border-ink/5 bg-ink/5 flex-row items-center gap-2 border p-2"
+                  className="flex-row items-center gap-2 rounded-control border border-ink/5 bg-ink/5 p-2"
                   style={{ marginLeft: 2 }}
                 >
                   <View className="flex-none">
@@ -263,7 +269,7 @@ export function FoodInfoCard({
                       <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="protein" />
                         <Text
-                          className="text-text-secondary min-w-0 flex-1 text-xs"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.protein')} (
@@ -271,7 +277,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-text-primary text-xs font-semibold"
+                        className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {
@@ -283,7 +289,7 @@ export function FoodInfoCard({
                       <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="fat" />
                         <Text
-                          className="text-text-secondary min-w-0 flex-1 text-xs"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.fat')} (
@@ -291,7 +297,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-text-primary text-xs font-semibold"
+                        className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {
@@ -303,7 +309,7 @@ export function FoodInfoCard({
                       <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="carbs" />
                         <Text
-                          className="text-text-secondary min-w-0 flex-1 text-xs"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.carbs')} (
@@ -311,7 +317,7 @@ export function FoodInfoCard({
                         </Text>
                       </View>
                       <Text
-                        className="text-text-primary text-xs font-semibold"
+                        className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
                         {t('common.weightFormatG', {

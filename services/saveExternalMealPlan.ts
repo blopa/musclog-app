@@ -193,7 +193,10 @@ export async function saveExternalMealPlan(
         row.carbs = ingredient.nutritionPer100g.carbs;
         row.fat = ingredient.nutritionPer100g.fat;
         row.fiber = ingredient.nutritionPer100g.fiber;
-        if (ingredient.microsPer100g !== undefined) row.micros = ingredient.microsPer100g;
+        if (ingredient.microsPer100g !== undefined) {
+          row.micros = ingredient.microsPer100g;
+        }
+
         row.nutritionBasis = 'per_100g';
         row.isFavorite = false;
         row.createdAt = now;

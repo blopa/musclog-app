@@ -43,11 +43,11 @@ import {
   previewExternalFoodReplacement,
 } from '@/services/externalFoodLogReplacement';
 import {
+  FOOD_NAME_MAX,
   type FoodLogParseError,
+  GRAMS_RANGE,
   MAX_FOOD_LOG_BYTES,
   MEAL_NAME_MAX,
-  FOOD_NAME_MAX,
-  GRAMS_RANGE,
 } from '@/utils/aiFoodLog/contract';
 import {
   canGroupFoods,
@@ -185,6 +185,7 @@ export function ExternalFoodLogModal({
           });
         }
       }
+
       const now = new Date();
       setChanging(null);
       setReview({
@@ -277,12 +278,14 @@ export function ExternalFoodLogModal({
       if (!current?.ingredients.includes(target)) {
         return current;
       }
+
       const ingredient = foodLogFromDraft(draft);
       const pendingPicks = new Map(current.pendingPicks);
       pendingPicks.delete(target);
       if (draft.origin?.pendingPick) {
         pendingPicks.set(ingredient, draft.origin.pendingPick);
       }
+
       const bases = new Map(current.bases);
       bases.delete(target);
       bases.set(ingredient, draft.nutritionPer100g);
@@ -352,7 +355,7 @@ export function ExternalFoodLogModal({
         name: ingredient.name,
         amount: formatMass(ingredient.grams),
         details: (
-          <Text className="text-text-secondary text-xs tabular-nums">
+          <Text className="text-xs tabular-nums text-text-secondary">
             {intuitiveEatingMode
               ? sourceLabel(ingredient.foodId, current.pendingPicks.get(ingredient))
               : t('common.joinDot', {

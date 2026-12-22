@@ -93,7 +93,7 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await page.getByRole('button', { name: /Update to/ }).click();
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Increase value', exact: true }).click();
-  await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
   await screenshot(page, testInfo, '03-edit');
   await page.getByText('Micronutrients', { exact: true }).click();
   const sugar = page
@@ -175,7 +175,7 @@ test('external meal plan reviews and corrects a draft ingredient', async ({ page
   await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
   await screenshot(page, testInfo, '07-plan-details');
   await page.getByRole('button', { name: /Update to/ }).click();
-  await page.getByRole('button', { name: 'Edit food info', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
   await expect(page.getByText('Micronutrients', { exact: true })).toBeVisible();
   await screenshot(page, testInfo, '08-plan-edit');
   await page.getByText('Micronutrients', { exact: true }).click();

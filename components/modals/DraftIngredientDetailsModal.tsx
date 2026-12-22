@@ -1,24 +1,19 @@
-import { AlertCircle, ArrowLeftRight, ChevronRight, Edit3, Utensils } from 'lucide-react-native';
+import { AlertCircle, Repeat } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
+import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { InfoCard } from '@/components/cards/InfoCard';
-import { MealPrepMacroTiles } from '@/components/nutrition/mealPrep/MealPrepMacroTiles';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { IconBadge } from '@/components/theme/IconBadge';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import type { MicrosData } from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
+import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { FoodService } from '@/database/services/FoodService';
 import { useSettings } from '@/hooks/useSettings';
-import { useTheme } from '@/hooks/useTheme';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   type IngredientDraft,
@@ -26,7 +21,6 @@ import {
   portionNutrition,
 } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
-import { isPlated, listCardTone } from '@/utils/skin';
 
 import EditFoodModal from './EditFoodModal';
 import { FoodSearchModal } from './FoodSearchModal';
@@ -94,8 +88,6 @@ export function DraftIngredientDetailsModal<Origin>({
   getLocalFoodId,
 }: Props<Origin>) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const energy = useEnergyUnit();
   const { intuitiveEatingMode } = useSettings();
   const [draft, setDraft] = useState(initial);
   const localFoodId = draft.origin ? (getLocalFoodId?.(draft.origin) ?? null) : null;
@@ -123,6 +115,7 @@ export function DraftIngredientDetailsModal<Origin>({
     if (pending.current || !validAmount) {
       return;
     }
+
     pending.current = true;
     setSearching(false);
     setBusy(true);
@@ -138,6 +131,7 @@ export function DraftIngredientDetailsModal<Origin>({
       }
     }
   };
+
   const acceptCalories = (calories: number) =>
     setDraft((current) => ({
       ...current,
@@ -146,68 +140,67 @@ export function DraftIngredientDetailsModal<Origin>({
       sourceLabel: t('food.estimateReview.estimate'),
     }));
   const nutrients = portionNutrition(draft.nutritionPer100g, validAmount ? draft.grams : 0);
-  const action = (label: string, icon: typeof Edit3, onPress: () => void, disabled = busy) => (
-    <Pressable
-      accessibilityRole="button"
-      disabled={disabled}
-      accessibilityState={{ disabled }}
-      className="border-border-light min-h-12 flex-row items-center gap-3 border-t py-3 active:opacity-70"
-      onPress={onPress}
-    >
-      <IconBadge
-        icon={icon}
-        tone="paper"
-        color={theme.colors.accent.primary}
-        backgroundColor={theme.colors.accent.primary10}
-      />
-      <Text className="text-text-primary min-w-0 flex-1 text-sm font-medium">{label}</Text>
-      <ChevronIndicator
-        icon={ChevronRight}
-        size={theme.iconSize.md}
-        color={theme.colors.text.secondary}
-      />
-    </Pressable>
-  );
+  const micros = draft.microsPer100g;
+  const macroMismatch = mismatchedMacroCalories(draft.nutritionPer100g, micros);
   const content = (
-    <View className="gap-4 p-3" pointerEvents={busy ? 'none' : 'auto'}>
-      {!intuitiveEatingMode ? (
-        <View className="gap-2">
-          <Text className="text-text-secondary text-sm">
-            {t('food.estimateReview.portionNutrition')}
-          </Text>
-          <Text className="text-text-primary text-xl font-bold">
-            {energy.formatEnergyWithUnit(nutrients.calories)}
-          </Text>
-          <MealPrepMacroTiles values={nutrients} compact />
-          <MacroCheck
-            nutrition={draft.nutritionPer100g}
-            micros={draft.microsPer100g}
-            onAccept={acceptCalories}
-          />
-        </View>
-      ) : null}
-      {action(t('food.foodDetails.editFoodInfo'), Edit3, () => setEditing(true))}
-      <ServingSizeSelector
-        value={draft.grams}
-        onChange={setGrams}
-        showUnitSelector
-        massFractionDigits={2}
-        food={food}
+    <View className="px-4 pb-4" pointerEvents={busy ? 'none' : 'auto'}>
+      <FoodNutritionSectionCard
+        food={{
+          name: draft.name,
+          category: draft.sourceLabel,
+          calories: nutrients.calories,
+          protein: nutrients.protein,
+          carbs: nutrients.carbs,
+          fat: nutrients.fat,
+        }}
+        canEdit={!busy}
+        mode="food"
+        onEditPress={() => setEditing(true)}
+        nutritionalData={{
+          fiber: draft.nutritionPer100g.fiber,
+          saturatedFat: micros?.saturatedFat ?? 0,
+          sodium: micros?.sodium ?? 0,
+          sugar: micros?.sugar,
+          alcohol: micros?.alcohol,
+          potassium: micros?.potassium,
+          magnesium: micros?.magnesium,
+          zinc: micros?.zinc,
+        }}
+        servingSize={validAmount ? draft.grams : 0}
+        isLoadingDetails={false}
+        intuitiveMode={intuitiveEatingMode}
+        caloriesTooLowWarning={
+          macroMismatch !== undefined && !intuitiveEatingMode
+            ? { inferredCalories: macroMismatch, onAccept: () => acceptCalories(macroMismatch) }
+            : undefined
+        }
       />
-      {!validAmount ? (
-        <Text className="text-status-error text-sm">{t('food.estimateReview.invalidAmount')}</Text>
-      ) : null}
-      {action(
-        t('food.estimateReview.replaceIngredient'),
-        ArrowLeftRight,
-        () => setSearching(true),
-        busy || !validAmount
-      )}
-      {!onRemove ? (
-        <Text className="text-text-secondary text-xs">
-          {t('food.estimateReview.lastIngredient')}
-        </Text>
-      ) : null}
+      <View className="mt-6 gap-4">
+        <ServingSizeSelector
+          value={draft.grams}
+          onChange={setGrams}
+          showUnitSelector
+          massFractionDigits={2}
+          food={food}
+        />
+        {!validAmount ? (
+          <Text className="text-sm text-status-error">
+            {t('food.estimateReview.invalidAmount')}
+          </Text>
+        ) : null}
+        <TextButton
+          label={t('food.estimateReview.replaceIngredient')}
+          icon={Repeat}
+          align="center"
+          disabled={busy || !validAmount}
+          onPress={() => setSearching(true)}
+        />
+        {!onRemove ? (
+          <Text className="text-xs text-text-secondary">
+            {t('food.estimateReview.lastIngredient')}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 
@@ -239,34 +232,7 @@ export function DraftIngredientDetailsModal<Origin>({
         </View>
       }
     >
-      <View className="px-4 py-4">
-        {isPlated(theme.skin) ? (
-          <PlatedBandCard
-            title={draft.name}
-            subtitle={draft.sourceLabel}
-            tone={listCardTone(0)}
-            plateTone={listCardTone(0)}
-            leading={
-              <IconBadge
-                icon={Utensils}
-                tone="paper"
-                color={theme.colors.accent.primary}
-                backgroundColor={theme.colors.accent.primary10}
-              />
-            }
-          >
-            {content}
-          </PlatedBandCard>
-        ) : (
-          <GenericCard variant="flat">
-            <View className="gap-1 px-3 pt-3">
-              <Text className="text-text-primary text-lg font-semibold">{draft.name}</Text>
-              <Text className="text-text-secondary text-sm">{draft.sourceLabel}</Text>
-            </View>
-            {content}
-          </GenericCard>
-        )}
-      </View>
+      {content}
       {editing ? (
         <EditFoodModal
           mode="draft"
@@ -280,7 +246,10 @@ export function DraftIngredientDetailsModal<Origin>({
           maxNameLength={maxNameLength}
           onClose={() => setEditing(false)}
           onSaveDraft={(updates) => {
-            if (Object.keys(updates).length === 0) return;
+            if (Object.keys(updates).length === 0) {
+              return;
+            }
+
             setDraft((current) => ({
               ...current,
               name: updates.name ?? current.name,

@@ -78,11 +78,11 @@ export function FoodIdentityFields({
       />
 
       <View>
-        <Text className="text-text-secondary mb-2 ml-1 text-sm font-medium">
+        <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
           {t('common.photo')}
         </Text>
         {form.imageUrl ? (
-          <View className="rounded-card relative h-48 w-full overflow-hidden">
+          <View className="relative h-48 w-full overflow-hidden rounded-card">
             <Image source={{ uri: form.imageUrl }} className="h-full w-full" resizeMode="cover" />
             <View className="absolute bottom-2 right-2 flex-row gap-2">
               <SkinPressable
@@ -126,10 +126,10 @@ export function FoodIdentityFields({
             accessibilityRole="button"
             accessibilityLabel={t('food.newCustomFood.addPhoto')}
             onPress={onPickImage}
-            className="rounded-card border-ink/10 bg-ink/5 h-32 w-full flex-col items-center justify-center border-2 border-dashed"
+            className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-ink/5"
           >
             <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
-            <Text className="text-text-tertiary mt-2 text-sm">
+            <Text className="mt-2 text-sm text-text-tertiary">
               {t('food.newCustomFood.addPhoto')}
             </Text>
           </SkinPressable>

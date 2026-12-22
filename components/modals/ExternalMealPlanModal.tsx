@@ -36,8 +36,8 @@ import {
   removeMealPlanIngredient,
 } from '@/services/mealPlanReplacement';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
-import type { IngredientDraft } from '@/utils/ingredientDraft';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   buildMealPlanPrompt,
   MAX_MEAL_PLAN_BYTES,
@@ -235,11 +235,16 @@ export function ExternalMealPlanModal({
   const changingIngredient = changing ? changingRecipe?.ingredients[changing.index] : undefined;
 
   const sourceLabel = (ingredient: ResolvedMealPlanIngredient, localFoodId?: string) => {
-    if (localFoodId) return t('food.estimateReview.yourFood');
-    if (ingredient.nutritionStatus === 'provider')
+    if (localFoodId) {
+      return t('food.estimateReview.yourFood');
+    }
+
+    if (ingredient.nutritionStatus === 'provider') {
       return t('food.externalMealPlan.verified', {
         source: ingredient.source === 'off' ? 'Open Food Facts' : 'USDA',
       });
+    }
+
     return t(
       ingredient.nutritionStatus === 'provided-fallback'
         ? 'food.externalMealPlan.providedFallback'
@@ -256,6 +261,7 @@ export function ExternalMealPlanModal({
       showSnackbar('error', t(REFUSED_PICKS[replacement.reason]));
       return null;
     }
+
     const { ingredient, localFoodId } = replacement;
     return {
       name: ingredient.name,
@@ -298,6 +304,7 @@ export function ExternalMealPlanModal({
         : latest
     );
   };
+
   const removeIngredient = (
     target: MealPlanIngredientTarget,
     original: ResolvedMealPlanIngredient
@@ -328,15 +335,15 @@ export function ExternalMealPlanModal({
       {review && !isChecking ? (
         <View className="gap-5 px-4 pb-8 pt-4">
           <View className="gap-2">
-            <Text className="text-text-primary text-xl font-semibold">{review.plan.name}</Text>
-            <Text className="text-text-secondary text-sm">{t('food.externalMealPlan.review')}</Text>
+            <Text className="text-xl font-semibold text-text-primary">{review.plan.name}</Text>
+            <Text className="text-sm text-text-secondary">{t('food.externalMealPlan.review')}</Text>
             {review.plan.notes ? (
-              <Text className="text-text-secondary text-sm">{review.plan.notes}</Text>
+              <Text className="text-sm text-text-secondary">{review.plan.notes}</Text>
             ) : null}
           </View>
           {needsReview ? (
             <SkinBox tone="warning" className="rounded-control bg-status-warning/10 p-3">
-              <Text className="text-text-primary text-sm">
+              <Text className="text-sm text-text-primary">
                 {t('food.externalMealPlan.fallbackWarning')}
               </Text>
             </SkinBox>

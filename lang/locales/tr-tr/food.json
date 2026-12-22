@@ -899,7 +899,6 @@
       "replaceIngredient": "Malzemeyi değiştir",
       "removeIngredient": "Malzemeyi kaldır",
       "applyChanges": "Değişiklikleri uygula",
-      "portionNutrition": "Bu porsiyonun besin değerleri",
       "totalCarbs": "Toplam karbonhidrat (lif dahil)",
       "invalidNutrition": "Bir ad ve 100 g için geçerli besin değerleri gir.",
       "invalidAmount": "Geçerli bir porsiyon boyutu gir.",

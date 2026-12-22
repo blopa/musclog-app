@@ -64,6 +64,17 @@ const food = {
 };
 
 describe('FoodInfoCard skin', () => {
+  it('keeps extra bottom padding only when an action button is laid over the card', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
+    const { rerender } = render(<FoodInfoCard food={food} />);
+    expect(screen.getByTestId('food-info-content').style.paddingBottom).toBe('');
+
+    rerender(<FoodInfoCard food={food} reserveActionSpace />);
+    expect(screen.getByTestId('food-info-content').style.paddingBottom).toBe(
+      `${THEMES['kinetic-depth'].spacing.padding['3xl']}px`
+    );
+  });
+
   it.each([
     ['flat', THEMES['kinetic-depth']],
     ['retro', THEMES['kinetic-retro']],

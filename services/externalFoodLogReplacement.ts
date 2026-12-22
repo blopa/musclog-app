@@ -10,8 +10,8 @@ import { type FoodLogIngredient, sumIngredients } from '@/utils/aiFoodLog/logPla
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
 import {
-  reviewedMicrosFromNutrition,
   parseProductNutritionPer100g,
+  reviewedMicrosFromNutrition,
 } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {

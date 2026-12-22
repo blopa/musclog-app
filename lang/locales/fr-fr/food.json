@@ -899,7 +899,6 @@
       "replaceIngredient": "Remplacer l’ingrédient",
       "removeIngredient": "Retirer l’ingrédient",
       "applyChanges": "Appliquer les modifications",
-      "portionNutrition": "Nutrition de cette portion",
       "totalCarbs": "Glucides totaux (fibres incluses)",
       "invalidNutrition": "Saisis un nom et des valeurs nutritionnelles valides pour 100 g.",
       "invalidAmount": "Saisis une taille de portion valide.",
