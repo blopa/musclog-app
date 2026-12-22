@@ -152,7 +152,12 @@
     "prebuild:ios": "expo prebuild -p ios --clean",
     "check-widget-bundles": "node scripts/check-widget-bundles.js",
     "test:upgrade:web": "node tests/run-tests.js --grep \"SDK 58 compatibility\" --project portrait-6.7",
-    "check:unused": "knip --include files,exports --no-exit-code"
+    "check:unused": "knip --include files,exports --no-exit-code",
+    "storybook": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo start --dev-client",
+    "storybook:web": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo start --web",
+    "storybook:android": "npm run storybook -- --android",
+    "storybook:ios": "npm run storybook -- --ios",
+    "storybook:export": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo export --platform web --output-dir storybook-static"
   },
   "optionalDependencies": {
     "fontkit": "^2.0.4",
@@ -307,6 +312,9 @@
     "@babel/plugin-transform-typescript": "7.29.20",
     "@playwright/test": "^1.66.1",
     "@react-native/jest-preset": "0.88.2",
+    "@storybook/addon-ondevice-actions": "11.0.1",
+    "@storybook/addon-ondevice-controls": "11.0.1",
+    "@storybook/react-native": "11.0.1",
     "@testing-library/react": "16.3.3",
     "@types/canvas-confetti": "^1.9.0",
     "@types/crypto-js": "4.2.2",
@@ -336,6 +344,7 @@
     "patch-package": "^8.0.1",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "storybook": "11.1.0",
     "svgo": "4.1.0",
     "tailwindcss": "3.4.19",
     "typescript": "~6.0.3"

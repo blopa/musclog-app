@@ -3,6 +3,7 @@ const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
 const config = getSentryExpoConfig(__dirname);
+const storybookEnabled = process.env.STORYBOOK_ENABLED === 'true';
 
 config.resolver.assetExts = [...(config.resolver.assetExts ?? []), 'wasm'];
 
@@ -40,6 +41,16 @@ if (webTarget) {
   ];
 }
 
+if (storybookEnabled) {
+  // Storybook never imports the Router tree; avoid scanning thousands of routes
+  // and website assets when loading a small set of component stories.
+  const ignoredTree = path.join(__dirname, 'app').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  config.resolver.blockList = [
+    ...[].concat(config.resolver.blockList),
+    new RegExp(`^${ignoredTree}[\\\\/]`),
+  ];
+}
+
 // Only the website reads these: its copy, and RevenueCat's web SDK, which react-native-purchases
 // requires statically.
 const WEB_ONLY_MODULES = [
@@ -55,6 +66,12 @@ const WEB_ROUTE_FILE = new RegExp(
 
 // Sharp is a Node-only native module; stub it so Metro never tries to load it.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  // The catalogue is a separate entry point, not an Expo Router route. Both
+  // index.js and index.web.js import this entry, including Metro's web shim.
+  if (storybookEnabled && moduleName === 'expo-router/entry') {
+    return { filePath: path.join(__dirname, '.rnstorybook/index.tsx'), type: 'sourceFile' };
+  }
+
   if (platform !== 'web' && WEB_ONLY_MODULES.some((pattern) => pattern.test(moduleName))) {
     return {
       filePath: path.resolve(__dirname, 'native-empty-stub.js'),
@@ -111,6 +128,31 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 
   const resolution = context.resolveRequest(context, moduleName, platform);
 
+  if (storybookEnabled && resolution.type === 'sourceFile') {
+    // Real UI, synthetic settings/portion data. Never open the app database
+    // or send diagnostics from the isolated catalogue.
+    const relative = path.relative(__dirname, resolution.filePath).replaceAll(path.sep, '/');
+    const fixtures = {
+      'hooks/useSettings.ts': 'settings.ts',
+      'database/services/SettingsService.ts': 'settingsService.ts',
+      'hooks/useFoodPortions.ts': 'foodPortions.ts',
+      'utils/sentry.ts': 'sentry.ts',
+    };
+    if (Object.hasOwn(fixtures, relative)) {
+      return {
+        filePath: path.join(__dirname, '.rnstorybook/fixtures', fixtures[relative]),
+        type: 'sourceFile',
+      };
+    }
+
+    if (
+      relative === 'database/database-instance.ts' ||
+      /^database\/adapter(\.|\/)/.test(relative)
+    ) {
+      throw new Error('Storybook stories must not load the Musclog database; use a fixture.');
+    }
+  }
+
   if (
     platform !== 'web' &&
     resolution.type === 'sourceFile' &&
@@ -134,4 +176,13 @@ config.transformer.getTransformOptions = async (entryPoints, options, getDepende
   };
 };
 
-module.exports = withNativeWind(config, { input: './global.css' });
+const nativewindConfig = withNativeWind(config, { input: './global.css' });
+
+// Keep the normal Metro config and dependency graph untouched unless explicitly enabled.
+module.exports = storybookEnabled
+  ? require('@storybook/react-native/withStorybook').withStorybook(nativewindConfig, {
+      configPath: path.join(__dirname, '.rnstorybook'),
+      docTools: false,
+      enabled: true,
+    })
+  : nativewindConfig;

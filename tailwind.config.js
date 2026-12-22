@@ -24,7 +24,12 @@ const { createTailwindColors, darkCssVariables, lightCssVariables } = require('.
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.{js,ts,tsx}', './app/**/*.{js,ts,tsx}', './components/**/*.{js,ts,tsx}'],
+  content: [
+    './App.{js,ts,tsx}',
+    './app/**/*.{js,ts,tsx}',
+    './components/**/*.{js,ts,tsx}',
+    ...(process.env.STORYBOOK_ENABLED === 'true' ? ['./.rnstorybook/**/*.{ts,tsx}'] : []),
+  ],
   darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {

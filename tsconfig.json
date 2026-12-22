@@ -14,6 +14,8 @@
   },
 
   "include": [
+    ".rnstorybook/**/*.ts",
+    ".rnstorybook/**/*.tsx",
     "theme.ts",
     "nativewind-env.d.ts",
     "app/app",
@@ -34,6 +36,7 @@
   ],
   "exclude": [
     "node_modules",
+    ".rnstorybook/storybook.requires.ts",
     "babel.config.js",
     "metro.config.js",
     "tailwind.config.js",

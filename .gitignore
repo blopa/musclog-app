@@ -156,3 +156,7 @@ coach-context-model/.prompts/
 
 # Generated workout voice prompts (scripts/workout-voice-sentences.js prompts)
 workout-voice-model/.prompts/
+
+# Generated development-only component catalogue
+.rnstorybook/storybook.requires.ts
+storybook-static/

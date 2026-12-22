@@ -1,0 +1,94 @@
+import type { Meta, StoryObj } from '@storybook/react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { fn } from 'storybook/test';
+
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
+import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
+import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+
+const meta = { title: 'Nutrition/Review and logging' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const foods = [
+  { key: 'chicken', name: 'Crispy fried chicken breast', amount: '150 g · 375 kcal' },
+  { key: 'lettuce', name: 'Lettuce', amount: '15 g · 2 kcal' },
+  {
+    key: 'sauce',
+    name: 'Extra long ingredient name with roasted garlic and basil mayonnaise',
+    amount: '25 g · 170 kcal',
+  },
+];
+
+export const IngredientReview: Story = {
+  render: () => (
+    <IngredientReviewCard title="What you ate">
+      <IngredientReviewList items={foods.map((food) => ({ ...food, onChange: fn() }))} />
+    </IngredientReviewCard>
+  ),
+};
+
+export const NoIngredients: Story = {
+  render: () => (
+    <IngredientReviewCard title="What you ate">
+      <IngredientReviewList items={[]} />
+      <Text className="py-2 text-sm text-text-secondary">No ingredients to review.</Text>
+    </IngredientReviewCard>
+  ),
+};
+
+export const NutritionSummary: Story = {
+  render: () => (
+    <FoodInfoCard
+      food={{
+        name: 'Chicken burger',
+        category: '3 foods',
+        calories: 547,
+        protein: 30,
+        carbs: 42,
+        fat: 28,
+        source: 'ai',
+      }}
+      showChart
+    />
+  ),
+};
+
+function ServingExample() {
+  const [grams, setGrams] = useState(150);
+  return (
+    <View testID="portion-story">
+      <ServingSizeSelector
+        value={grams}
+        onChange={setGrams}
+        showUnitSelector
+        massFractionDigits={2}
+      />
+    </View>
+  );
+}
+
+export const PortionSelector: Story = { render: () => <ServingExample /> };
+
+export const QuickActions: Story = {
+  render: () => (
+    <FoodQuickActions
+      selectedActions={['scan', 'search', 'customMeal']}
+      handlers={{ scan: fn(), search: fn(), customMeal: fn() }}
+      onMoreOptions={fn()}
+    />
+  ),
+};
+export const LoadingQuickActions: Story = {
+  render: () => (
+    <FoodQuickActions
+      selectedActions={['scan', 'search', 'customMeal']}
+      handlers={{}}
+      onMoreOptions={fn()}
+      isLoading
+    />
+  ),
+};

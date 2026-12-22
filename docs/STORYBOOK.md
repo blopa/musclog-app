@@ -1,0 +1,80 @@
+# Musclog component catalogue (Storybook)
+
+Storybook is a **development-only** entry point for the actual React Native
+components. The same stories run through Expo's Metro bundler on web, Android
+and iOS. This preserves Musclog's platform-specific components (including
+`.web.tsx` implementations), NativeWind, SVGs, Reanimated and the real theme
+tokens. A separate Vite configuration would have to duplicate those rules.
+
+## Run it
+
+From a clean checkout, using the same Node version as the app:
+
+```sh
+npm ci
+npm run storybook:web
+# On an existing Musclog development build:
+npm run storybook:android
+npm run storybook:ios
+# Start Metro and choose your development device manually:
+npm run storybook
+# Export a standalone browser catalogue:
+npm run storybook:export
+```
+
+The browser catalogue opens in the Expo web server. The export can be served
+from `storybook-static/` with any static HTTP server. The Storybook commands use a separate public-assets directory (`.rnstorybook/public/`) so the catalogue does not copy the full production website. The native commands use
+a Musclog development client; they do not require Expo Go to support Musclog's
+native modules. The normal `npm start`, `npm run web` and release commands
+remain unchanged. Do not set `STORYBOOK_ENABLED=true` when publishing a normal
+app build.
+
+## Preview and QA
+
+Pick a story in the Storybook navigator. The canvas uses the existing
+`ThemeScope` and `MemphisBackground`, not a copy of the theme. Tap the theme
+name to advance through every palette, then use the independent Plated and
+Background toggles. Browser device emulation at 320 or 390 px checks phone
+layouts; use native devices for platform-specific keyboard, font scaling,
+gestures and rendering. Controls can change component props, and Actions
+records the callback spies.
+
+Initial inventory (all import the real UI implementations):
+
+- **Theme/Button:** variants, loading, disabled and long labels.
+- **Theme/Form controls:** text validation, segmented selection, chips, toggle and
+  numeric stepper; writable local state.
+- **Theme/Cards and navigation:** card surfaces, info cards, grouped list rows,
+  icon button, progress indicator and skeleton states.
+- **Training and cycle/Readouts:** workout set history (warmup, current, partial and skipped sets), cycle phase wheel and unknown phase.
+- **Nutrition/Review and logging:** shared ingredient review card/list, long names,
+  empty review, macro summary/chart, the real serving selector (g and oz),
+  food quick actions and their loading state.
+
+These are a starting catalogue of reusable components, not every screen or
+feature. Keep adding stories for reusable components and state boundaries as
+they are changed. Do not replace full-app dogfooding with isolated stories:
+database persistence, navigation, Permissions, barcode/camera and health sync
+still require the real app and relevant devices.
+
+## Add a story
+
+Add a `*.stories.tsx` file in `.rnstorybook/stories/`. Import the component from
+`@/components/...` and declare typed `Meta` and `StoryObj` exports. Use realistic
+synthetic data, `fn()` callbacks, and local React state for controlled inputs.
+Prefer small focused cases over recreating entire screens. Include long text,
+empty/disabled/loading/validation states where appropriate.
+
+The catalogue never runs the Expo Router app initialization or mounts the
+production SettingsProvider. Its Metro resolver supplies the explicit
+`.rnstorybook/fixtures/` for settings (including the legacy theme helper), food portions, and diagnostics.
+Opening the actual database is rejected in the catalogue bundle. Add only
+the fixture data needed for a story; do not use personal records, real AI
+providers, or network-backed write actions. The preview loads the app's
+English translations from source. Add the relevant translation files when
+adding a story which needs new keys.
+
+Storybook generates `.rnstorybook/storybook.requires.ts` at startup, and this
+file and `storybook-static/` are ignored. The normal Metro path never imports
+Storybook; the dependencies are development dependencies. The regular app
+does not add a Storybook route, menu item, or persistent preferences.

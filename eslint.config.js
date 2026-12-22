@@ -220,6 +220,8 @@ module.exports = defineConfig([
       'services/premium-worker/**',
       '.claude/**',
       '.agents/**',
+      '.rnstorybook/storybook.requires.ts',
+      'storybook-static/**',
       'training-data/.venv/**',
       'training-data/output/**',
       'utils/repCountingModel/*.js',
