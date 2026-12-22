@@ -26,6 +26,10 @@
       "openTitle": "Open dit programma in Musclog",
       "openBody": "Dit opent het programma in de app als een overzicht, dus er wordt niets opgeslagen tot je bevestigt. Startgewichten worden voorgesteld op basis van je profiel, en jij kiest de weekdagen. Heb je de app nog niet, dan staan de downloadlinks op de volgende pagina.",
       "openButton": "Openen in Musclog",
+      "pdfTitle": "Print het uit",
+      "pdfBody": "Een afdrukbare versie van dit programma: één pagina per training, met kolommen om het gewicht op te schrijven dat je in vier sessies tilt.",
+      "pdfDownload": "PDF downloaden ({{size}})",
+      "pdfWeight": "Gewicht",
       "howTitle": "Hoe je het doet",
       "how": [
         "Doe de trainingen in volgorde en herhaal de cyclus. Eén training per trainingsdag is de eenvoudigste manier; de volgorde is belangrijker dan de weekdag.",

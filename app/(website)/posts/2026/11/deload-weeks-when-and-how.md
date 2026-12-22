@@ -24,6 +24,8 @@ These are rules of thumb, not study results:
 - **Keep the sessions.** Training at the normal frequency with lighter work keeps the movement pattern familiar. Skipping the week entirely is a rest week, which is a different thing.
 - **Go back to normal after one week.** Then judge the next block against the numbers you wrote down before the deload.
 
+To turn those percentages into a real week for one lift, enter your working weight and set count in the [deload calculator](/tools/deload-calculator). It shows the lighter weight and the sets to keep.
+
 If a joint hurts, or the pain is sharp rather than tired, stop and see a doctor or physiotherapist rather than treating it as a deload.
 
 ## What Musclog does on its own

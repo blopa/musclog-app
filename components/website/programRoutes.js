@@ -39,11 +39,41 @@ function programPath(slug) {
   return `/programs/${slug}`;
 }
 
+const PROGRAM_PDF_SLUGS = ['push-pull-legs'];
+
+const PROGRAM_PDF_SIZES = ['a4', 'letter'];
+
+const PROGRAM_PDF_DIRECTORY = '/downloads/programs';
+
+const SAFE_LOCALE_PREFIX = /^[a-z]{2}(-[a-z]{2})?$/;
+
+function programPdfFile(slug, localePrefix, size) {
+  programPath(slug);
+  if (!SAFE_LOCALE_PREFIX.test(localePrefix)) {
+    throw new Error(`Invalid locale prefix for a program PDF: ${localePrefix}`);
+  }
+
+  if (!PROGRAM_PDF_SIZES.includes(size)) {
+    throw new Error(`Invalid paper size for a program PDF: ${size}`);
+  }
+
+  return `musclog-${slug}-${localePrefix}-${size}.pdf`;
+}
+
+function programPdfPath(slug, localePrefix, size) {
+  return `${PROGRAM_PDF_DIRECTORY}/${programPdfFile(slug, localePrefix, size)}`;
+}
+
 module.exports = {
   PROGRAM_GUIDE_POSTS,
+  PROGRAM_PDF_DIRECTORY,
+  PROGRAM_PDF_SIZES,
+  PROGRAM_PDF_SLUGS,
   PROGRAM_RELATED,
   PROGRAM_SLUGS,
   PROGRAM_SLUGS_BY_TEMPLATE_TITLE,
   SAFE_PROGRAM_SLUG,
   programPath,
+  programPdfFile,
+  programPdfPath,
 };

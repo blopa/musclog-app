@@ -26,6 +26,10 @@
       "openTitle": "Open this program in Musclog",
       "openBody": "This opens the program in the app as a review, so nothing is saved until you confirm. Starting weights are suggested from your profile, and you choose the weekdays. If you do not have the app yet, the next page has the download links.",
       "openButton": "Open in Musclog",
+      "pdfTitle": "Print it",
+      "pdfBody": "A printable copy of this program: one page per workout, with columns to write down the weight you lift in four sessions.",
+      "pdfDownload": "Download PDF ({{size}})",
+      "pdfWeight": "Weight",
       "howTitle": "How to run it",
       "how": [
         "Do the workouts in order and repeat the cycle. One workout per training day is the simplest way to run it; the order matters more than the weekday.",

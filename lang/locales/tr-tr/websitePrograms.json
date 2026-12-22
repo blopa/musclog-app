@@ -26,6 +26,10 @@
       "openTitle": "Bu programı Musclog'da aç",
       "openBody": "Bu, programı uygulamada bir inceleme olarak açar; sen onaylayana kadar hiçbir şey kaydedilmez. Başlangıç ağırlıkları profilinden önerilir ve haftanın günlerini sen seçersin. Uygulamaya sahip değilsen, sonraki sayfada indirme bağlantıları var.",
       "openButton": "Musclog'da aç",
+      "pdfTitle": "Yazdır",
+      "pdfBody": "Bu programın yazdırılabilir bir kopyası: her antrenman için bir sayfa ve dört seanstaki ağırlığı yazabilmen için sütunlar.",
+      "pdfDownload": "PDF indir ({{size}})",
+      "pdfWeight": "Ağırlık",
       "howTitle": "Nasıl uygulanır",
       "how": [
         "Antrenmanları sırayla yap ve döngüyü tekrarla. Antrenman günü başına bir antrenman en basit uygulama biçimidir; sıra, haftanın gününden daha önemlidir.",

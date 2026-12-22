@@ -26,6 +26,10 @@
       "openTitle": "Abra este programa no Musclog",
       "openBody": "Isso abre o programa no app como uma revisão, então nada é salvo até você confirmar. As cargas iniciais são sugeridas pelo seu perfil, e você escolhe os dias da semana. Se ainda não tiver o app, a próxima página tem os links de download.",
       "openButton": "Abrir no Musclog",
+      "pdfTitle": "Imprima",
+      "pdfBody": "Uma cópia para imprimir deste programa: uma página por treino, com colunas para anotar a carga que você usa em quatro sessões.",
+      "pdfDownload": "Baixar PDF ({{size}})",
+      "pdfWeight": "Carga",
       "howTitle": "Como fazer",
       "how": [
         "Faça os treinos na ordem e repita o ciclo. Um treino por dia de treino é o jeito mais simples; a ordem importa mais que o dia da semana.",

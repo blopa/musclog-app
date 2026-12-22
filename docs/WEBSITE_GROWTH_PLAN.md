@@ -165,21 +165,30 @@ review date, so its effect is measured. Off-site (no code): post the engineering
 the lifter posts where people ask these questions (r/fitness daily threads, r/weightroom, r/GYM), tagged with
 `utm_source`, which `presence:snapshot` then shows in GA4's sources.
 
-## Deferred: a printable PDF for each program (decided 2026-12-15, not started)
+## A printable PDF for each program (pilot built 2026-12-22: Push Pull Legs)
 
 The printable logs are what win clicks in Italian and Russian (`diario alimentare pdf`, `журнал тренировок`,
-`фитнес дневник скачать бесплатно`, 28 days to 2026-12-12), and the generator already exists
-(`npm run generate-workout-log`, `pdfkit`, deterministic output pinned by a test). Idea: each `/programs/<slug>`
-page offers the program as an A4 and US Letter PDF (days, exercises, sets, reps, a column to write the weight in),
-built from the same `data/workoutTemplatesData.json` as the page.
+`фитнес дневник скачать бесплатно`, 28 days to 2026-12-12). The first PDF queries next to a program name appeared
+in the 28 days to 2026-12-19 (`programme push pull legs pdf`, 2 impressions, far too few to rank on), and Google
+autocomplete lists `<program> pdf` searches in German, French, Polish, Spanish, Portuguese and Italian, so one
+program is the test.
 
-Not built yet because the demand is unverified: nothing in Search Console asks for a program PDF so far. Before
-building, check `presence:snapshot` for queries containing `pdf`, `printable`, `скачать`, `imprimir` or `stampabile`
-next to a program name; if there are none, build one program (Push Pull Legs) as the test and watch for the first
-`pdf` query. Rules when it is built: fifteen programs times two paper sizes times ten languages is 300 files, so
-generate them at build time into the git-ignored `public/` output rather than committing them (the committed log
-templates are a handful of files); a test fails on a program with no PDF; and the page copy never promises a PDF
-the build did not draw.
+`PROGRAM_PDF_SLUGS` in `components/website/programRoutes.js` lists the programs that have a PDF (only
+`push-pull-legs`). `npm run generate-program-pdfs` (`scripts/generate-program-pdfs.js`, run by `npm run web` and
+`npm run build-android-web`) draws one A4 and one US Letter file per language into the git-ignored
+`public/downloads/programs/` (`musclog-<slug>-<locale prefix>-<size>.pdf`, 20 files today): one page per workout,
+the exercises with sets and reps (and rest when the program has it), four blank columns to write the weight in,
+the medical disclaimer and the site name. Text is set in Manrope (`assets/fonts/manrope/`), which covers all ten
+languages. The generator reads the same data files as `programsModel.ts` (it cannot load that module in plain
+Node, because it imports `lang/lang.ts`), and `scripts/__tests__/generateProgramPdfs.test.ts` compares the two in
+all ten languages and fails when a registered program has no file for a language or size. The program page shows
+its "Print it" section only for a registered slug, so the copy never promises a PDF the build did not draw.
+
+Adding a program: add its slug to `PROGRAM_PDF_SLUGS`, run the generator and look at one page in Russian (Cyrillic)
+and one in German (long words). Fifteen programs would be 300 files, still generated at build time and never
+committed. Nothing counts PDF downloads yet: the site sends no download event and `presence:snapshot` reads only
+`store_button_click` and `demo_start`. Until it does, judge the pilot by Search Console clicks and impressions on
+`/programs/push-pull-legs` (and the `pdf` queries next to a program name) before adding more programs.
 
 ## Status
 
@@ -192,4 +201,4 @@ the build did not draw.
 | Share links (optional)              | routine link done; the image card from the workout summary is not started                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Phase 2 (long-tail backlog)         | researched 2026-11-19. Done 2026-11-19: #19 `/tools/progressive-overload-calculator`, #25 `/tools/deload-calculator`, #20 `/tools/workout-log-template` (PDF and spreadsheet from `npm run generate-workout-log`). Also done 2026-11-19: a free printable food diary at `/tools/nutrition-log-template` (PDF in two versions, XLSX; `npm run generate-nutrition-log`). Rest of the table not written. Per-locale URLs (`/es/…`, `hreflang`, sitemap alternates) done 2026-11-20                                                                                 |
 | Phase 2 posts                       | "How many sets per muscle per week? A table by goal" (`/blog/2026/02/how-many-sets-per-muscle-per-week`, #16) and "How many reps before adding weight? Three simple rules" (`/blog/2026/01/how-many-reps-before-adding-weight`, #17) written 2026-11-19; "How much rest between sets? Muscle, strength, endurance" (`/blog/2026/03/how-much-rest-between-sets-muscle-strength-endurance`, #18) and "Body recomposition: how to eat, lift and track it" (`/blog/2026/01/body-recomposition-eat-at-maintenance-lift-and-track-the-trend`, #21) written 2026-11-20 |
-| Program pages (2026-12-15)          | guide links on Push Pull Legs and Upper/Lower 4-Day; pilot of an about section, FAQ and related programs on Bro Split, PHUL and Arnold Split (ten languages). A printable PDF per program is deferred (section above)                                                                                                                                                                                                                                                                                                                                           |
+| Program pages (2026-12-15)          | guide links on Push Pull Legs and Upper/Lower 4-Day; pilot of an about section, FAQ and related programs on Bro Split, PHUL and Arnold Split (ten languages). Push Pull Legs also offers a printable PDF in A4 and US Letter (pilot, 2026-12-22, section above)                                                                                                                                                                                                                                                                                                 |

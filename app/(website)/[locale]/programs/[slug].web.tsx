@@ -5,12 +5,15 @@ import { useTranslation } from 'react-i18next';
 
 import { blogPostPath } from '@/components/website/blogRoutes';
 import { exerciseSearchPath } from '@/components/website/exerciseSearchParam';
-import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
+import { localeForLanguage, WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import {
   PROGRAM_GUIDE_POSTS,
+  PROGRAM_PDF_SIZES,
+  PROGRAM_PDF_SLUGS,
   PROGRAM_RELATED,
   PROGRAM_SLUGS,
   programPath,
+  programPdfPath,
 } from '@/components/website/programRoutes';
 import {
   getProgram,
@@ -47,6 +50,9 @@ import plPrograms from '@/lang/locales/pl-pl/websitePrograms.json';
 import ptPrograms from '@/lang/locales/pt-br/websitePrograms.json';
 import ruPrograms from '@/lang/locales/ru-ru/websitePrograms.json';
 import trPrograms from '@/lang/locales/tr-tr/websitePrograms.json';
+import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
+
+const PDF_SIZE_LABELS: Record<string, string> = { a4: 'A4', letter: 'US Letter' };
 
 interface ProgramAbout {
   who: string;
@@ -103,6 +109,8 @@ export default function ProgramPage() {
     .map((slug) => getProgram(slug, language))
     .filter((item) => item !== null);
   const guidePost = (PROGRAM_GUIDE_POSTS as Record<string, string | undefined>)[program.slug];
+  const hasPdf = (PROGRAM_PDF_SLUGS as string[]).includes(program.slug);
+  const pdfPrefix = localeForLanguage(language).prefix;
   const reps = (min: number | undefined, top: number) =>
     min === undefined ? formatInteger(top) : `${formatInteger(min)}–${formatInteger(top)}`;
 
@@ -155,6 +163,28 @@ export default function ProgramPage() {
             {t('detail.openButton')}
           </a>
         </section>
+
+        {hasPdf ? (
+          <section className="mb-10 max-w-3xl">
+            <h2 className="mb-2 text-xl font-bold text-text-primary">{t('detail.pdfTitle')}</h2>
+            <p className="mb-4 text-base leading-relaxed" style={{ color: BODY_TEXT }}>
+              {t('detail.pdfBody')}
+            </p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {PROGRAM_PDF_SIZES.map((size) => (
+                <a
+                  key={size}
+                  href={withExpoBaseUrl(programPdfPath(program.slug, pdfPrefix, size))}
+                  download
+                  className="text-base font-bold underline underline-offset-2"
+                  style={{ color: BRAND_GREEN_BRIGHT }}
+                >
+                  {t('detail.pdfDownload', { size: PDF_SIZE_LABELS[size] })}
+                </a>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {program.days.map((day) => (
           <section key={day.position} className="mb-8">

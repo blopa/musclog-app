@@ -26,6 +26,10 @@
       "openTitle": "Otwórz ten program w Musclog",
       "openBody": "Otwiera program w aplikacji jako przegląd, więc nic nie zostaje zapisane, dopóki nie potwierdzisz. Ciężary startowe są podpowiadane z profilu, a dni tygodnia wybierasz sam. Jeśli nie masz jeszcze aplikacji, na następnej stronie są linki do pobrania.",
       "openButton": "Otwórz w Musclog",
+      "pdfTitle": "Do wydruku",
+      "pdfBody": "Wersja tego programu do wydruku: jedna strona na trening, z kolumnami do zapisania ciężaru z czterech sesji.",
+      "pdfDownload": "Pobierz PDF ({{size}})",
+      "pdfWeight": "Ciężar",
       "howTitle": "Jak go prowadzić",
       "how": [
         "Wykonuj treningi po kolei i powtarzaj cykl. Jeden trening na dzień treningowy to najprostszy sposób; kolejność jest ważniejsza niż dzień tygodnia.",
