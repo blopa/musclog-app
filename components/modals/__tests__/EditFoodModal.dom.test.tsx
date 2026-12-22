@@ -24,6 +24,7 @@ jest.mock('@/hooks/useSettings', () => ({
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({
     energyUnit: 'kcal',
+    toDisplay: (value: number) => value,
     unitLabel: 'kcal',
     fromDisplay: (value: number) => value,
     formatEnergyWithUnit: (value: number) => `${value}`,
@@ -304,6 +305,33 @@ describe('EditFoodModal', () => {
 
     expect(FoodService.updateFood).not.toHaveBeenCalled();
     expect(onSave).toHaveBeenCalledWith({ foodId: 'food-1' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the same nutrition form in draft mode and returns micronutrient edits without updating the catalogue', async () => {
+    const onSaveDraft = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <EditFoodModal
+        mode="draft"
+        food={food}
+        visible
+        maxNameLength={120}
+        onClose={onClose}
+        onSaveDraft={onSaveDraft}
+      />
+    );
+    expect(nameField().value).toBe('Rice');
+    expect(screen.queryByLabelText('food.newCustomFood.brand')).toBeNull();
+    fireEvent.click(screen.getByText('food.newCustomFood.micronutrients'));
+    fireEvent.change(screen.getByLabelText('food.newCustomFood.sugar'), {
+      target: { value: '2.5' },
+    });
+    fireEvent.change(nameField(), { target: { value: 'Edited rice' } });
+    fireEvent.click(screen.getByText('common.save'));
+    expect(onSaveDraft).toHaveBeenCalledWith({ name: 'Edited rice', micros: { sugar: 2.5 } });
+    expect(FoodService.updateFood).not.toHaveBeenCalled();
+    expect(FoodService.createCustomFood).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

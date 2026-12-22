@@ -458,6 +458,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/FreeSessionExerciseCompleteModal.tsx': {
     fixture: 'Open Free Session Exercise Complete Modal',
   },
+  'components/modals/DraftIngredientDetailsModal.tsx': {
+    unaudited:
+      'covered separately by tests/draft-ingredient-details.spec.ts: both external import details, edit and replacement flows',
+  },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },

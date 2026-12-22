@@ -164,7 +164,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
 - Bulk actions: `BulkFoodActions.tsx`, `FoodSelectionBar.tsx`, `diaryActions.ts`, `MoveCopyMealModal.tsx`.
 - Fasting: `hooks/useFastingDay.ts`, `FastingDayCard.tsx`, `database/repositories/FastedDayRepository.ts`, `database/models/FastedDay.ts`, `database/nutritionDayCoverage.ts`, `database/nutritionDayStatusRange.ts`.
-- Writes: `database/services/NutritionService.ts` (copy, move, regroup, delete, `increaseNutritionLogAmount`).
+- Writes: `database/services/NutritionService.ts` (copy, move, regroup, delete, `increaseNutritionLogAmount`). When an external AI draft is edited, its per-100 g micronutrient changes are saved in the nutrition log snapshot alongside the reviewed macros.
 - Increase portion: `components/modals/IncreasePortionSheet.tsx` (the sheet), `utils/portionIncrease.ts` (which unit an entry is added in and the arithmetic), `NutritionService.increaseNutritionLogAmount` (reads and writes inside one writer), opened as the `increase` panel of `components/nutrition/DiaryActionPanels.tsx` and from `MealGroupDetailsModal`.
 
 ## Gotchas

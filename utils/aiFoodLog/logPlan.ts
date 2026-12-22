@@ -1,3 +1,4 @@
+import type { MicrosData } from '@/database/models/Food';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import { truncateCodePoints } from '@/utils/truncateCodePoints';
 
@@ -12,6 +13,7 @@ export type FoodLogIngredient = {
   fiber: number;
   grams: number;
   foodId?: string;
+  microsPer100g?: MicrosData;
   hasOwnMacros: boolean;
 };
 
@@ -24,6 +26,7 @@ export type FoodLogBatchIngredient = {
   fiber: number;
   grams: number;
   foodId?: string;
+  microsPer100g?: MicrosData;
 };
 
 export type FoodLogTotals = {
@@ -93,6 +96,7 @@ export function toBatchIngredients(
     fat: ingredient.fat,
     fiber: ingredient.fiber,
     grams: ingredient.grams,
+    ...(ingredient.microsPer100g !== undefined ? { microsPer100g: ingredient.microsPer100g } : {}),
     ...(ingredient.foodId ? { foodId: ingredient.foodId } : {}),
   }));
 }
