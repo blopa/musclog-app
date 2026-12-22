@@ -21,7 +21,7 @@ export const CardSurfaces: Story = {
     <View style={{ gap: 14 }}>
       <GenericCard variant="flat">
         <View className="p-4">
-          <Text className="text-base font-bold text-text-primary">Today's progress</Text>
+          <Text className="text-base font-bold text-text-primary">Today&apos;s progress</Text>
           <Text className="mb-3 text-sm text-text-secondary">3 out of 5 workouts</Text>
           <ProgressBar percent={60} animate={false} />
         </View>

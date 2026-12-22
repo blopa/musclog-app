@@ -1,4 +1,4 @@
-import i18next from 'i18next';
+import { createInstance } from 'i18next';
 import { colorScheme } from 'nativewind';
 import { type ReactNode, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -15,10 +15,10 @@ import food from '@/lang/locales/en-us/food.json';
 import foodSearch from '@/lang/locales/en-us/foodSearch.json';
 import nutrition from '@/lang/locales/en-us/nutrition.json';
 import portionSizes from '@/lang/locales/en-us/portionSizes.json';
-import workoutSummary from '@/lang/locales/en-us/workoutSummary.json';
 import workoutSession from '@/lang/locales/en-us/workoutSession.json';
+import workoutSummary from '@/lang/locales/en-us/workoutSummary.json';
 
-const i18n = i18next.createInstance();
+const i18n = createInstance();
 void i18n.init({
   lng: 'en-US',
   fallbackLng: 'en-US',

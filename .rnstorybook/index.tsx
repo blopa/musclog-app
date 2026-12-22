@@ -1,11 +1,12 @@
-// The generated file initializes Storybook's polyfills before the rest of the app.
-import { view } from './storybook.requires';
-
-import '../global.css';
+// Initialize Storybook's polyfills before loading the UI or any story.
+import '@storybook/react-native/polyfills';
+import '@/global.css';
 
 import { registerRootComponent } from 'expo';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { view } from './storybook.requires';
 
 const StorybookUI = view.getStorybookUI({
   initialSelection: 'theme-button--primary',
