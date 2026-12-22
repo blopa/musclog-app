@@ -4,10 +4,14 @@ import { StoryCanvas } from './StoryCanvas';
 
 const preview: Preview = {
   decorators: [
-    (Story) => (
-      <StoryCanvas>
-        <Story />
-      </StoryCanvas>
+    (Story, context) => (
+      <StoryCanvas
+        storyId={context.id}
+        args={context.args}
+        renderStory={(overrides) =>
+          overrides ? <Story args={{ ...context.args, ...overrides }} /> : <Story />
+        }
+      />
     ),
   ],
   parameters: {

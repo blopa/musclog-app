@@ -1,6 +1,6 @@
 import { createInstance } from 'i18next';
 import { colorScheme } from 'nativewind';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -17,6 +17,12 @@ import nutrition from '@/lang/locales/en-us/nutrition.json';
 import portionSizes from '@/lang/locales/en-us/portionSizes.json';
 import workoutSession from '@/lang/locales/en-us/workoutSession.json';
 import workoutSummary from '@/lang/locales/en-us/workoutSummary.json';
+
+import { useDeviceChoice } from './deviceChoice';
+import { DeviceFrame, SUPPORTS_DEVICE_FRAME } from './DeviceFrame';
+import { DevicePicker } from './DevicePicker';
+import { useFrameState } from './frameBridge';
+import { deviceSize, type FrameState, isStoryFrame, serializableArgs } from './storyFrame';
 
 const i18n = createInstance();
 void i18n.init({
@@ -56,48 +62,132 @@ function CanvasBody({ children }: { children: ReactNode }) {
   );
 }
 
-export function StoryCanvas({ children }: { children: ReactNode }) {
-  const [themeId, setThemeId] = useState<ThemeId>('kinetic-scope');
+type StoryArgs = Record<string, unknown>;
+
+type StoryCanvasProps = {
+  storyId: string;
+  args: StoryArgs;
+  renderStory: (args?: StoryArgs) => ReactElement;
+};
+
+const DEFAULT_THEME_ID: ThemeId = 'kinetic-scope';
+
+const STANDALONE_FRAME_STATE: FrameState = {
+  themeId: DEFAULT_THEME_ID,
+  plated: true,
+  background: true,
+  args: {},
+};
+
+function themeIdFrom(value: string): ThemeId {
+  return THEME_IDS.find((candidate) => candidate === value) ?? DEFAULT_THEME_ID;
+}
+
+function FramedStory({ renderStory }: Pick<StoryCanvasProps, 'renderStory'>) {
+  const frame = useFrameState(STANDALONE_FRAME_STATE);
+  if (!frame) {
+    return null;
+  }
+
+  return (
+    <ThemeScope
+      themeId={themeIdFrom(frame.themeId)}
+      isPlated={frame.plated}
+      hasBackground={frame.background}
+    >
+      <CanvasBody>{renderStory(frame.args)}</CanvasBody>
+    </ThemeScope>
+  );
+}
+
+function CatalogueStory({ storyId, args, renderStory }: StoryCanvasProps) {
+  const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [plated, setPlated] = useState(true);
   const [background, setBackground] = useState(true);
+  const choice = useDeviceChoice();
+  const size = SUPPORTS_DEVICE_FRAME ? deviceSize(choice) : null;
   const currentIndex = THEME_IDS.indexOf(themeId);
   const nextTheme = () => setThemeId(THEME_IDS[(currentIndex + 1) % THEME_IDS.length]);
 
   return (
-    <I18nextProvider i18n={i18n}>
-      <ThemeScope themeId={themeId} isPlated={plated} hasBackground={background}>
-        <CanvasBody>
-          <View style={{ gap: 8, marginBottom: 20 }}>
-            <Text className="text-sm font-bold text-text-primary">Story preview</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Next Musclog theme"
-              onPress={nextTheme}
-            >
-              <Text className="text-sm text-text-primary">{themeId} ›</Text>
-            </Pressable>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text className="text-sm text-text-primary">Plated</Text>
-                <Switch
-                  value={plated}
-                  onValueChange={setPlated}
-                  accessibilityLabel="Preview Plated"
-                />
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text className="text-sm text-text-primary">Background</Text>
-                <Switch
-                  value={background}
-                  onValueChange={setBackground}
-                  accessibilityLabel="Preview background"
-                />
-              </View>
+    <ThemeScope themeId={themeId} isPlated={plated} hasBackground={background}>
+      <CanvasBody>
+        <View style={{ gap: 8, marginBottom: 20 }}>
+          <Text className="text-sm font-bold text-text-primary">Story preview</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Next Musclog theme"
+            onPress={nextTheme}
+          >
+            <Text className="text-sm text-text-primary">{themeId} ›</Text>
+          </Pressable>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text className="text-sm text-text-primary">Plated</Text>
+              <Switch
+                value={plated}
+                onValueChange={setPlated}
+                accessibilityLabel="Preview Plated"
+              />
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text className="text-sm text-text-primary">Background</Text>
+              <Switch
+                value={background}
+                onValueChange={setBackground}
+                accessibilityLabel="Preview background"
+              />
             </View>
           </View>
-          {children}
-        </CanvasBody>
-      </ThemeScope>
+          {SUPPORTS_DEVICE_FRAME ? <DevicePicker /> : null}
+        </View>
+        {size ? (
+          <FrameInTheme
+            storyId={storyId}
+            width={size.width}
+            height={size.height}
+            state={{ themeId, plated, background, args: serializableArgs(args) }}
+          />
+        ) : (
+          renderStory()
+        )}
+      </CanvasBody>
+    </ThemeScope>
+  );
+}
+
+function FrameInTheme({
+  storyId,
+  width,
+  height,
+  state,
+}: {
+  storyId: string;
+  width: number;
+  height: number;
+  state: FrameState;
+}) {
+  const theme = useTheme();
+
+  return (
+    <DeviceFrame
+      storyId={storyId}
+      width={width}
+      height={height}
+      borderColor={theme.colors.border.default}
+      state={state}
+    />
+  );
+}
+
+export function StoryCanvas(props: StoryCanvasProps) {
+  return (
+    <I18nextProvider i18n={i18n}>
+      {isStoryFrame() ? (
+        <FramedStory renderStory={props.renderStory} />
+      ) : (
+        <CatalogueStory {...props} />
+      )}
     </I18nextProvider>
   );
 }

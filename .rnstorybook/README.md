@@ -34,10 +34,25 @@ app build.
 Pick a story in the Storybook navigator. The canvas uses the existing
 `ThemeScope` and `MemphisBackground`, not a copy of the theme. Tap the theme
 name to advance through every palette, then use the independent Plated and
-Background toggles. Browser device emulation at 320 or 390 px checks phone
-layouts; use native devices for platform-specific keyboard, font scaling,
-gestures and rendering. Controls can change component props, and Actions
-records the callback spies.
+Background toggles. Controls can change component props, and Actions records
+the callback spies.
+
+**Device picker (web only).** The Device chips under the toggles render the
+story inside an iframe of a phone or tablet size (320×568, 360×800, 390×844,
+412×915, 768×1024), with Rotate for landscape; Fit window is the plain
+preview. It is an iframe on purpose: `useWindowDimensions`, `useIsCramped` and
+the other window-width checks see the frame's size, which a fixed-width wrapper
+would not give them. The frame loads this same page with
+`?musclogFrame=1&STORYBOOK_STORY_ID=<id>`, which starts Storybook with
+`onDeviceUI: false` (the story alone), and the page that holds the controls
+sends it the theme, Plated, Background and serialisable control values through
+`postMessage` and receives the Actions back (`storyFrame.ts` is the pure
+protocol, `DeviceFrame.web.tsx` the page side, `frameBridge.web.ts` the frame
+side). Callback args (`fn()`) stay the frame's own. The chosen device is kept
+in `localStorage` (`musclog-storybook-device`), and picking another story
+reloads the frame. Native builds have no picker: the device is the frame, so
+use native devices for platform-specific keyboard, font scaling, gestures and
+rendering.
 
 Initial inventory (all import the real UI implementations):
 

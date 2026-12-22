@@ -7,8 +7,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { view } from './storybook.requires';
+import { isStoryFrame } from './storyFrame';
 
 const StorybookUI = view.getStorybookUI({
+  onDeviceUI: !isStoryFrame(),
   initialSelection: 'theme-button--primary',
   shouldPersistSelection: false,
   // Don't share the production app's persistent settings or database.
