@@ -170,16 +170,6 @@ export function DraftIngredientDetailsModal<Origin>({
   );
   const content = (
     <View className="gap-4 p-3" pointerEvents={busy ? 'none' : 'auto'}>
-      <ServingSizeSelector
-        value={draft.grams}
-        onChange={setGrams}
-        showUnitSelector
-        massFractionDigits={2}
-        food={food}
-      />
-      {!validAmount ? (
-        <Text className="text-status-error text-sm">{t('food.estimateReview.invalidAmount')}</Text>
-      ) : null}
       {!intuitiveEatingMode ? (
         <View className="gap-2">
           <Text className="text-text-secondary text-sm">
@@ -197,6 +187,16 @@ export function DraftIngredientDetailsModal<Origin>({
         </View>
       ) : null}
       {action(t('food.foodDetails.editFoodInfo'), Edit3, () => setEditing(true))}
+      <ServingSizeSelector
+        value={draft.grams}
+        onChange={setGrams}
+        showUnitSelector
+        massFractionDigits={2}
+        food={food}
+      />
+      {!validAmount ? (
+        <Text className="text-status-error text-sm">{t('food.estimateReview.invalidAmount')}</Text>
+      ) : null}
       {action(
         t('food.estimateReview.replaceIngredient'),
         ArrowLeftRight,
