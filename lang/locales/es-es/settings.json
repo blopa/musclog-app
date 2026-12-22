@@ -250,11 +250,11 @@
       "enableAdvancedDataManagementConfirmMessage": "Esto es solo para usuarios avanzados. Jugar con los datos aquí puede romper tu app de forma irreparable. Úsalo solo si sabes lo que haces.",
       "dataManagement": "Gestión de datos",
       "manageFoodData": "Gestionar Datos de Alimentos",
-      "manageFoodDataSubtitle": "Ver, editar o eliminar tus entradas de alimentos personalizados",
+      "manageFoodDataSubtitle": "Ver, editar o eliminar tus alimentos personalizados",
       "manageNutritionLogsData": "Gestionar Datos de Registros de Nutrición",
       "manageNutritionLogsDataSubtitle": "Revisar y modificar tus registros diarios de nutrición",
-      "manageMealsData": "Gestionar Datos de Comidas",
-      "manageMealsDataSubtitle": "Organizar y ajustar tus configuraciones de comidas guardadas",
+      "manageMealsData": "Gestionar datos de comidas",
+      "manageMealsDataSubtitle": "Organizar y ajustar tus comidas guardadas",
       "managePortionsData": "Gestionar Datos de Porciones",
       "managePortionsDataSubtitle": "Gestionar tamaños de porción personalizados para varios alimentos",
       "manageWorkoutsData": "Gestionar Datos de Entrenamientos",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Solo cambia cómo se muestra el diario, no tus comidas ni tus datos nutricionales.",
         "options": {
           "categories": {
-            "label": "Categorías de comida",
+            "label": "Tipos de comida",
             "description": "Desayuno, almuerzo, cena, snacks y otros."
           },
           "time": {

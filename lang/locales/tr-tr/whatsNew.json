@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Günlerini planla",
-              "description": "Pişirdiğin bir hazırlığı ya da kayıtlı bir tarifi bir güne ve öğüne koy. Besin'deki Bugün için planlananlar kartı, henüz kaydetmediğin öğünleri açar; her birinde Porsiyonu kaydet düğmesi bulunur."
+              "description": "Pişirdiğin bir hazırlığı ya da kayıtlı bir öğünü bir güne ve öğün türüne koy. Besin'deki Bugün için planlananlar kartı, henüz kaydetmediğin öğünleri açar; her birinde Porsiyonu kaydet düğmesi bulunur."
             },
             "batches": {
               "label": "Ne pişirdiğini takip et",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Öğün öner",
-              "description": "Boş bir zaman seç; pişmiş porsiyonların ve kayıtlı tariflerin telefonunda sıralansın. Yapay zekadan yeni bir fikir de isteyebilir, kaydetmeden önce inceleyebilirsin."
+              "description": "Boş bir zaman seç; pişmiş porsiyonların ve kayıtlı öğünlerin telefonunda sıralansın. Yapay zekadan yeni bir fikir de isteyebilir, kaydetmeden önce inceleyebilirsin."
             },
             "budgets": {
               "label": "Öğün hedefleri",

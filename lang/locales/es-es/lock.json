@@ -27,7 +27,7 @@
       },
       "nutrition": {
         "label": "Nutrición",
-        "hint": "Diario de comidas, platos y objetivos semanales",
+        "hint": "Diario de alimentos, comidas y objetivos semanales",
         "lockedTitle": "La nutrición está bloqueada",
         "lockedDescription": "Autentícate para ver tus datos de nutrición."
       },

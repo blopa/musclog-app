@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Plane deine Tage",
-              "description": "Lege einen gekochten Vorrat oder ein gespeichertes Rezept auf einen Tag und eine Mahlzeit. Die Karte Heute geplant im Essen-Bereich öffnet die Mahlzeiten, die du noch nicht erfasst hast, jeweils mit der Schaltfläche Portion erfassen."
+              "description": "Lege einen gekochten Vorrat oder eine gespeicherte Mahlzeit auf einen Tag und einen Mahlzeitentyp. Die Karte Heute geplant im Essen-Bereich öffnet die Mahlzeiten, die du noch nicht erfasst hast, jeweils mit der Schaltfläche Portion erfassen."
             },
             "batches": {
               "label": "Verfolge, was du gekocht hast",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Mahlzeit vorschlagen",
-              "description": "Wähle einen freien Platz, dann werden deine gekochten Portionen und gespeicherten Rezepte auf deinem Handy sortiert. Du kannst auch deine KI nach einer neuen Idee fragen und sie vorher prüfen."
+              "description": "Wähle einen freien Platz, dann werden deine gekochten Portionen und gespeicherten Mahlzeiten auf deinem Handy sortiert. Du kannst auch deine KI nach einer neuen Idee fragen und sie vorher prüfen."
             },
             "budgets": {
               "label": "Ziele pro Mahlzeit",

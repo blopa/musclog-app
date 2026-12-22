@@ -653,7 +653,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
     with him turned off the steps (and their spinner) carry the screen alone.
     The same pose waits on "Build a meal plan with ChatGPT or Claude" while the imported plan is
     checked against food databases (`ExternalMealPlanChecking`): the plan's own name, a stat strip
-    of its recipes, planned meals and ingredients, and a progress bar of foods really looked up
+    of its meals, planned meals and ingredients, and a progress bar of foods really looked up
     (`MealPlanCheckProgress`, finished lookups out of the unique foods to check; no bar when there
     is nothing to look up). Its review has no Loggy either.
   - **The supporter thank-you** (`celebrating`): on the Support Musclog sheet, only once a purchase
@@ -873,6 +873,19 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
 - Menstrual-cycle guidance is context, not instruction. The app never prescribes training from a cycle phase (the evidence does not support universal rules); it reports observations from the person's own records, always with how many cycles they rest on and the days behind them.
 - A modeled value shows its uncertainty (a range and a confidence line), and a logged fact is never drawn the same way as an estimate.
 - Cycle calendars never rely on color alone: each kind of mark has its own shape (filled, outlined, dashed, bar, dot), a word in the legend, and a spoken description per day.
+
+### Food vocabulary
+
+One word per concept, in every locale (decided 2026-12-22 after a sweep of the copy; the locale files already used these words for My meals, so a locale keeps ITS word for "meal"):
+
+- **Food**: one thing with nutrition (an apple, a scanned product, a custom food). Never "item", "product" or "record" for the thing itself; "Product data" credits Open Food Facts and the Musclog barcode database, which is about the source.
+- **Meal**: a named group of foods, saved (My meals) or logged together in the diary. There is no separate "recipe": a recipe is a meal with ingredients, servings and maybe a prepared weight, so a saved meal is never called "recipe" in the UI. The code keeps `recipe` identifiers (`recipeId`, `meal_subrecipes`, the `food.recipe.*` and `meals.prep.recipe*` keys) and the `musclog-meal-plan` contract keeps its `recipes` field: only the words people read changed. A recipe idea jotted in Notes is the person's own text.
+- **Ingredient**: a food (or a meal) listed inside a meal, in the meal editor, an AI estimate and the shopping list. A standalone food is not an ingredient.
+- **Meal type**: Breakfast, Lunch, Dinner, Snack, Other. A label or sentence that asks for the choice says "meal type" ("Keep their meal types", "another day or meal type"), never "meal category" or a bare "Meal". A planner cell is a "slot" (a day plus a meal type).
+- **Saved for later** is the diary's own list. What is in it is "a meal saved for later"; "saved meal" always means My meals.
+- **Diary entry**: one logged food in the diary. The photo review's "dish" is a meal ("Change meal"). A person's own words keep "dish" and "recipe" (the example sentence in the meal description field, the restaurant tip in Comeback, the Notes example "a recipe idea").
+- Locales keep one word per concept too, and not every locale can follow English word for word. **Russian splits "meal" in two**: "блюдо" is a meal as a thing made of foods (My meals, creating, saving, sharing, photographing or estimating one, a meal saved for later, a nested meal) and "приём пищи" is the occasion or the act (logging one, the meal type, the time or date it was eaten, a budget per occasion, the diary section you move or copy); a string that holds both senses changes only the thing sense. **Dutch** says "voedingsmiddel" for a food and "maaltijd" for a meal, never "gerecht" (dish) for either, apart from the person's own words. Turkish uses "yemek" for both food and meal and Spanish "comida" is also "food"; the 2026-12-22 sweep left those two as they were.
+- A new string that needs another word for one of these takes the term from this list first, and the translation reuses the locale's existing word for it.
 
 ## Website
 

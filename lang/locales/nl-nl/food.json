@@ -175,9 +175,9 @@
       "copySuccess": "Maaltijd succesvol gekopieerd",
       "copyError": "Kopiëren van maaltijd mislukt",
       "splitMeal": "Maaltijd splitsen",
-      "splitMealDesc": "Verplaats een deel van deze maaltijd naar een andere dag of maaltijd",
+      "splitMealDesc": "Verplaats een deel van deze maaltijd naar een andere dag of maaltijdtype",
       "split": "Splitsen",
-      "splitDesc": "Verplaats een deel van dit item naar een andere dag of maaltijd",
+      "splitDesc": "Verplaats een deel van dit voedingsmiddel naar een andere dag of maaltijdtype",
       "splitModalTitle": "Maaltijd splitsen",
       "splitFoodModalTitle": "Item splitsen",
       "splitPercentage": "Percentage om te verplaatsen",
@@ -194,9 +194,9 @@
       "deleteError": "Verwijderen van item mislukt",
       "deleteSuccess": "{{foodName}} verwijderd",
       "duplicate": "Kopiëren",
-      "duplicateDesc": "Kopieer dit item naar een andere maaltijd of dag",
+      "duplicateDesc": "Kopieer dit voedingsmiddel naar een ander maaltijdtype of dag",
       "move": "Verplaatsen",
-      "moveDesc": "Verplaats dit item naar een andere maaltijd of dag",
+      "moveDesc": "Verplaats dit voedingsmiddel naar een ander maaltijdtype of dag",
       "edit": "Bewerken",
       "editDesc": "Portiegrootte en voedingswaarden wijzigen",
       "goToToday": "Ga naar vandaag",
@@ -227,7 +227,7 @@
       "scaleMealPortionPreview": "Geschatte totalen voor deze portie",
       "sendDayToPhone": "Dag naar telefoon sturen",
       "sendDayToPhoneDesc": "Zet het eten van deze hele dag over met bewegende QR-codes",
-      "keepMealTypes": "Eigen maaltijden behouden",
+      "keepMealTypes": "Eigen maaltijdtypes behouden",
       "keepTheirTimes": "Eigen tijden behouden",
       "copyMealTitle": "{{meal}} van een andere dag",
       "copyMealTargetNote": "De kopie gaat naar: {{meal}}"
@@ -248,7 +248,7 @@
         "mealOptions": "Maaltijdopties",
         "editMeal": "Maaltijd bewerken",
         "editMealDesc": "Maaltijdnaam en ingrediënten wijzigen",
-        "shareMealAsRecipe": "Maaltijd delen als recept",
+        "shareMealAsRecipe": "Maaltijd delen als tekst",
         "shareMealAsRecipeDesc": "Stuur de ingrediënten als tekst, met een link die de maaltijd in Musclog opent",
         "sendToPhone": "Naar een andere telefoon sturen",
         "sendToPhoneDesc": "Zet deze maaltijd over met bewegende QR-codes",
@@ -280,8 +280,8 @@
       "snacks": "Snacks",
       "snack": "Snack",
       "other": "Overig",
-      "addFood": "Item toevoegen",
-      "addFoodTo": "Item toevoegen aan {{meal}}",
+      "addFood": "Voedingsmiddel toevoegen",
+      "addFoodTo": "Voedingsmiddel toevoegen aan {{meal}}",
       "trackOther": "Andere bijhouden",
       "descriptions": {
         "breakfast": "Begin je dag",
@@ -305,7 +305,7 @@
         "dinner": "Wat heb je bij het diner gegeten?",
         "snack": "Wat heb je als snack gegeten?"
       },
-      "trackByMealType": "Maaltijd",
+      "trackByMealType": "Maaltijdtype",
       "trackingMethod": "Methode",
       "aiCamera": {
         "title": "AI-camera",
@@ -327,7 +327,7 @@
       "quickTrackMeal": "Snel maaltijd bijhouden",
       "quickTrackMealDescription": "Stel een maaltijd samen, houd het nu bij. Optioneel opslaan in Mijn Maaltijden.",
       "trackFromSaved": "Bijhouden van 'Bewaard voor later'",
-      "trackFromSavedDescription": "Kies een maaltijd die je eerder hebt bewaard",
+      "trackFromSavedDescription": "Kies een maaltijd die je eerder hebt bewaard voor later",
       "externalLog": {
         "title": "Bijhouden met ChatGPT of Claude",
         "description": "Beschrijf of fotografeer je eten in je eigen AI-app"
@@ -381,12 +381,12 @@
       "portionSize": "Portiegrootte",
       "servings": "Porties",
       "perServing": "Per portie",
-      "perRecipe": "Per recept",
+      "perRecipe": "Per maaltijd",
       "byGrams": "Op gram",
       "byOz": "Op oz",
       "servingName": "Portienaam",
       "servingNamePlaceholder": "bijv. pannenkoek",
-      "recipeServings": "Porties per recept",
+      "recipeServings": "Porties per maaltijd",
       "servingWeight": "Portiegewicht ({{unit}})",
       "namedServing": "Benoemde portie",
       "privateServing": "Privéportie",
@@ -421,7 +421,7 @@
       "sourceCnf": "Canadian Nutrient File",
       "sourceAi": "AI",
       "sourceMusclog": "Musclog",
-      "incompleteNutritionWarning": "Voedingswaarden ontbreken voor dit product. Tik op het bewerk-icoon om ze handmatig toe te voegen.",
+      "incompleteNutritionWarning": "Voedingswaarden ontbreken voor dit voedingsmiddel. Tik op het bewerk-icoon om ze handmatig toe te voegen.",
       "zeroMacrosBannerTitle": "Controleer de gegevens",
       "zeroMacrosWarningBody": "Lijkt dit onjuist? Probeer gegevens van een andere bron op te halen.",
       "zeroMacrosNotFoundTitle": "Niets gevonden van andere bronnen",
@@ -467,7 +467,7 @@
       "addPhoto": "Foto toevoegen",
       "editList": "Lijst bewerken",
       "noIngredients": "Geen ingrediënten",
-      "addFoodItem": "Item toevoegen",
+      "addFoodItem": "Voedingsmiddel toevoegen",
       "deleteIngredient": "Ingrediënt verwijderen",
       "deleteIngredientWarning": "Weet je zeker dat je dit ingrediënt wilt verwijderen?",
       "mealNameRequired": "Voer een maaltijdnaam in",
@@ -479,7 +479,7 @@
       "amountSheet": {
         "title": "Hoeveelheid bewerken",
         "apply": "Toepassen",
-        "recipeHint": "Een recept wordt toegevoegd op gewicht. De voedingswaarden volgen het recept telkens wanneer je het bewerkt."
+        "recipeHint": "Een maaltijd wordt toegevoegd op gewicht. De voedingswaarden volgen de maaltijd telkens wanneer je hem bewerkt."
       }
     },
     "aiCamera": {
@@ -555,7 +555,7 @@
       "observingPhotos_many": "Je {{count}} foto's zorgvuldig bekijken…",
       "identifyingPhoto_few": "Foto {{index}} van {{count}} bekijken…",
       "identifyingPhoto_many": "Foto {{index}} van {{count}} bekijken…",
-      "listing": "Gerechten worden opgesomd…",
+      "listing": "Voedingsmiddelen worden opgesomd…",
       "matching": "Je opgeslagen maaltijden en items worden doorzocht…"
     },
     "aiLabelContext": {
@@ -662,10 +662,10 @@
       "batchServings": "Gegeten porties",
       "badge": "Maaltijd",
       "mealOptions": "Maaltijdopties",
-      "deleteGroupDesc": "Verwijder alle items in deze maaltijd",
-      "deleteGroupWarning": "Dit verwijdert permanent alle items in deze maaltijd. Dit kan niet ongedaan worden gemaakt.",
+      "deleteGroupDesc": "Verwijder alle voedingsmiddelen in deze maaltijd",
+      "deleteGroupWarning": "Dit verwijdert permanent alle voedingsmiddelen in deze maaltijd. Dit kan niet ongedaan worden gemaakt.",
       "saveForLater": "Bewaren voor later",
-      "saveForLaterDesc": "Verwijder uit logboek en sla op als tijdelijke maaltijd",
+      "saveForLaterDesc": "Verwijder uit het dagboek en bewaar in Bewaard voor later",
       "saveForLaterSuccess": "Maaltijd bewaard voor later",
       "saveForLaterError": "Bewaren van maaltijd voor later mislukt",
       "saveForLaterPercentageLabel": "Percentage om te bewaren",
@@ -679,18 +679,18 @@
       "ingredients": "Ingrediënten",
       "savedForLaterModal": {
         "title": "Bewaard voor later",
-        "subtitle": "Je tijdelijke maaltijden",
-        "noSavedMeals": "Nog geen bewaarde maaltijden",
+        "subtitle": "Maaltijden die je hebt bewaard voor later",
+        "noSavedMeals": "Nog geen maaltijden bewaard voor later",
         "noSavedMealsDesc": "Maaltijden die je bewaart voor later verschijnen hier",
         "goToDiary": "Ga naar het voedingsdagboek",
         "trackThisMeal": "Deze maaltijd bijhouden",
         "trackThisMealDesc": "Voeg deze maaltijd weer toe aan je dagboek",
         "deleteMeal": "Verwijderen",
-        "deleteMealDesc": "Deze bewaarde maaltijd permanent verwijderen",
+        "deleteMealDesc": "Deze maaltijd permanent verwijderen uit Bewaard voor later",
         "trackSuccess": "Maaltijd succesvol bijgehouden",
         "trackError": "Bijhouden van maaltijd mislukt",
-        "deleteSuccess": "Bewaarde maaltijd verwijderd",
-        "deleteError": "Verwijderen van bewaarde maaltijd mislukt"
+        "deleteSuccess": "Maaltijd verwijderd",
+        "deleteError": "Verwijderen van maaltijd mislukt"
       },
       "unpack": "Maaltijd uitpakken",
       "unpackDesc": "Toon de voedingsmiddelen als losse items",
@@ -816,10 +816,10 @@
     },
     "externalMealPlan": {
       "title": "Maak een maaltijdplan met ChatGPT of Claude",
-      "intro": "Laat een externe assistent recepten en een plan opstellen. Musclog controleert beschikbare voedingsgegevens en slaat niets op totdat je bevestigt.",
+      "intro": "Laat een externe assistent maaltijden en een plan opstellen. Musclog controleert beschikbare voedingsgegevens en slaat niets op totdat je bevestigt.",
       "steps": {
         "one": "Open ChatGPT of Claude en plak de gekopieerde instructies.",
-        "two": "Beantwoord de vragen over je doelen, favoriete gerechten, kookgewoonten en planning. Vraag om het Musclog-maaltijdplan als het voorstel klopt.",
+        "two": "Beantwoord de vragen over je doelen, favoriete voedingsmiddelen, kookgewoonten en planning. Vraag om het Musclog-maaltijdplan als het voorstel klopt.",
         "three": "Tik op Openen in Musclog, importeer het JSON-bestand of plak de inhoud hier."
       },
       "backSection": "Stap 2: zet je maaltijdplan terug",
@@ -832,14 +832,14 @@
       "checking": "Ingrediënten worden gecontroleerd in de voedingsdatabanken…",
       "checkingFoods": "Gecontroleerde levensmiddelen",
       "checkingCount": "{{checked}} van {{total}}",
-      "statRecipes": "Recepten",
-      "statMeals": "Maaltijden",
+      "statRecipes": "Maaltijden",
+      "statMeals": "Geplande maaltijden",
       "statIngredients": "Ingrediënten",
-      "review": "Controleer de ingrediënten en kies de eerste dag. Je slaat recepten en geplande maaltijden op, geen dagboekvermeldingen.",
+      "review": "Controleer de ingrediënten en kies de eerste dag. Je slaat maaltijden en geplande maaltijden op, geen dagboekvermeldingen.",
       "startDate": "Startdatum",
       "plannedMeals": "Geplande maaltijden",
       "slot": "{{date}} · {{meal}} · Porties: {{amount}}",
-      "ingredients": "Recepten en bronnen van ingrediënten",
+      "ingredients": "Maaltijden en bronnen van ingrediënten",
       "ingredientQuantity": "{{name}} · {{grams}} g",
       "perServing": "Per portie: {{energy}} · Eiwit {{protein}} g · Koolhydraten {{carbs}} g · Vet {{fat}} g · Vezels {{fiber}} g",
       "verified": "Voedingswaarden van {{source}}",
@@ -905,7 +905,7 @@
       "totalCarbs": "Totale koolhydraten (inclusief vezels)",
       "invalidNutrition": "Voer een naam en geldige voedingswaarden per 100 g in.",
       "invalidAmount": "Voer een geldige portie in.",
-      "lastIngredient": "Een recept heeft minstens één ingrediënt nodig.",
+      "lastIngredient": "Een maaltijd heeft minstens één ingrediënt nodig.",
       "logFood": "Item bijhouden",
       "fromDatabase": "Uit je voedingsdatabase",
       "newFood": "Nieuw item",
@@ -921,7 +921,7 @@
       "noNutrition": "Dit item heeft geen voedingswaarden. Kies een ander.",
       "replaceFailed": "Dit item kon niet worden gebruikt. Probeer het opnieuw.",
       "yourMeal": "Jouw maaltijd",
-      "changeDish": "Gerecht wijzigen",
+      "changeDish": "Maaltijd wijzigen",
       "mealUnusable": "Deze maaltijd heeft geen gewicht, dus die kan hier niet worden gebruikt.",
       "amountOf": "Hoeveelheid van {{name}}"
     },
@@ -986,15 +986,15 @@
       }
     },
     "recipe": {
-      "tag": "Recept",
-      "deletedTag": "Verwijderd recept",
-      "deletedName": "Verwijderd recept",
-      "deleteUsedBy": "Het wordt ook gebruikt in: {{names}}. Die recepten houden de huidige voedingswaarden.",
-      "ingredientName": "{{name}} (recept)",
+      "tag": "Maaltijd",
+      "deletedTag": "Verwijderde maaltijd",
+      "deletedName": "Verwijderde maaltijd",
+      "deleteUsedBy": "Het wordt ook gebruikt in: {{names}}. Die maaltijden houden de huidige voedingswaarden.",
+      "ingredientName": "{{name}} (maaltijd)",
       "nestingErrors": {
-        "cycle": "Een recept kan zichzelf niet bevatten, ook niet via een ander recept.",
-        "depth": "Deze recepten zijn te diep genest. Vereenvoudig er een en probeer het opnieuw.",
-        "missing": "Een recept in deze maaltijd bestaat niet meer. Verwijder het en probeer het opnieuw."
+        "cycle": "Een maaltijd kan zichzelf niet bevatten, ook niet via een andere maaltijd.",
+        "depth": "Deze maaltijden zijn te diep genest. Vereenvoudig er een en probeer het opnieuw.",
+        "missing": "Een maaltijd binnen deze maaltijd bestaat niet meer. Verwijder hem en probeer het opnieuw."
       }
     },
     "namesYouUse": {

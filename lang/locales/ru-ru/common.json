@@ -255,7 +255,7 @@
       },
       "sections": {
         "dateRange": "Период",
-        "mealType": "Приём пищи",
+        "mealType": "Тип приёма пищи",
         "source": "Источник",
         "muscleGroup": "Группа мышц",
         "equipment": "Оборудование",

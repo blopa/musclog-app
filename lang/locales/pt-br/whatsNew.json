@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Planeje seus dias",
-              "description": "Coloque um lote cozido ou uma receita salva em um dia e refeição. O cartão Planejado para hoje em Alimento abre as refeições que você ainda não registrou, cada uma com um botão Registrar porção."
+              "description": "Coloque um lote cozido ou uma refeição salva em um dia e tipo de refeição. O cartão Planejado para hoje em Alimento abre as refeições que você ainda não registrou, cada uma com um botão Registrar porção."
             },
             "batches": {
               "label": "Acompanhe o que você preparou",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Sugerir uma refeição",
-              "description": "Escolha um horário livre e seus preparos e receitas salvas são ordenados no seu celular. Você também pode pedir uma ideia nova à sua IA e revisá-la antes."
+              "description": "Escolha um horário livre e seus preparos e refeições salvas são ordenados no seu celular. Você também pode pedir uma ideia nova à sua IA e revisá-la antes."
             },
             "budgets": {
               "label": "Metas por refeição",

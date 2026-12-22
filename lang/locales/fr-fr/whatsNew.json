@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Planifiez vos journées",
-              "description": "Placez un lot cuisiné ou une recette enregistrée sur un jour et un repas. La carte Prévu aujourd’hui sur Repas ouvre les repas que vous n'avez pas encore enregistrés, chacun avec un bouton Enregistrer la portion."
+              "description": "Placez un lot cuisiné ou un repas enregistré sur un jour et un type de repas. La carte Prévu aujourd’hui sur Repas ouvre les repas que vous n'avez pas encore enregistrés, chacun avec un bouton Enregistrer la portion."
             },
             "batches": {
               "label": "Suivez ce que vous avez cuisiné",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Suggérer un repas",
-              "description": "Choisissez un créneau libre : vos portions cuisinées et vos recettes enregistrées sont classées sur votre téléphone. Vous pouvez aussi demander une nouvelle idée à votre IA et la vérifier avant."
+              "description": "Choisissez un créneau libre : vos portions cuisinées et vos repas enregistrés sont classés sur votre téléphone. Vous pouvez aussi demander une nouvelle idée à votre IA et la vérifier avant."
             },
             "budgets": {
               "label": "Objectifs par repas",

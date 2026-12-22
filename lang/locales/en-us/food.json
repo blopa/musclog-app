@@ -175,9 +175,9 @@
       "copySuccess": "Meal copied successfully",
       "copyError": "Failed to copy meal",
       "splitMeal": "Split meal",
-      "splitMealDesc": "Move a portion of this meal to another day or meal",
+      "splitMealDesc": "Move a portion of this meal to another day or meal type",
       "split": "Split",
-      "splitDesc": "Move a portion of this food to another day or meal",
+      "splitDesc": "Move a portion of this food to another day or meal type",
       "splitModalTitle": "Split meal",
       "splitFoodModalTitle": "Split food",
       "splitPercentage": "Percentage to move",
@@ -194,9 +194,9 @@
       "deleteError": "Failed to delete food",
       "deleteSuccess": "{{foodName}} removed",
       "duplicate": "Copy",
-      "duplicateDesc": "Copy this food to another meal or day",
+      "duplicateDesc": "Copy this food to another meal type or day",
       "move": "Move",
-      "moveDesc": "Move this food to another meal or day",
+      "moveDesc": "Move this food to another meal type or day",
       "edit": "Edit",
       "editDesc": "Modify serving size and nutrition",
       "goToToday": "Go to today",
@@ -227,7 +227,7 @@
       "scaleMealPortionPreview": "Estimated totals for this portion",
       "sendDayToPhone": "Send day to phone",
       "sendDayToPhoneDesc": "Transfer this whole day's food with animated QR codes",
-      "keepMealTypes": "Keep their meals",
+      "keepMealTypes": "Keep their meal types",
       "keepTheirTimes": "Keep their times",
       "copyMealTitle": "{{meal}} from another day",
       "copyMealTargetNote": "The copy goes into: {{meal}}"
@@ -248,7 +248,7 @@
         "mealOptions": "Meal options",
         "editMeal": "Edit meal",
         "editMealDesc": "Modify meal name and ingredients",
-        "shareMealAsRecipe": "Share meal as recipe",
+        "shareMealAsRecipe": "Share meal as text",
         "shareMealAsRecipeDesc": "Send the ingredients as text, with a link that opens the meal in Musclog",
         "sendToPhone": "Send to another phone",
         "sendToPhoneDesc": "Transfer this meal with animated QR codes",
@@ -305,7 +305,7 @@
         "dinner": "What did you eat for dinner?",
         "snack": "What did you have as a snack?"
       },
-      "trackByMealType": "Meal",
+      "trackByMealType": "Meal type",
       "trackingMethod": "Tracking method",
       "aiCamera": {
         "title": "AI camera",
@@ -327,7 +327,7 @@
       "quickTrackMeal": "Quick track meal",
       "quickTrackMealDescription": "Build a meal, track it now. Optionally save to My Meals.",
       "trackFromSaved": "Track from saved for later",
-      "trackFromSavedDescription": "Pick a meal you saved earlier",
+      "trackFromSavedDescription": "Pick a meal you saved for later",
       "externalLog": {
         "title": "Track with ChatGPT or Claude",
         "description": "Describe or photograph your food in your own AI app"
@@ -381,12 +381,12 @@
       "portionSize": "Portion size",
       "servings": "Servings",
       "perServing": "Per serving",
-      "perRecipe": "Per recipe",
+      "perRecipe": "Per meal",
       "byGrams": "By grams",
       "byOz": "By oz",
       "servingName": "Serving name",
       "servingNamePlaceholder": "e.g. pancake",
-      "recipeServings": "Recipe servings",
+      "recipeServings": "Meal servings",
       "servingWeight": "Serving weight ({{unit}})",
       "namedServing": "Named serving",
       "privateServing": "Private serving",
@@ -421,7 +421,7 @@
       "sourceCnf": "Canadian Nutrient File",
       "sourceAi": "AI",
       "sourceMusclog": "Musclog",
-      "incompleteNutritionWarning": "Nutrition data is missing for this product. Tap the edit icon to add it manually.",
+      "incompleteNutritionWarning": "Nutrition data is missing for this food. Tap the edit icon to add it manually.",
       "zeroMacrosBannerTitle": "Check the data",
       "zeroMacrosWarningBody": "Does this seem wrong? Try to get this food data from another source.",
       "zeroMacrosNotFoundTitle": "Nothing from other sources",
@@ -467,7 +467,7 @@
       "addPhoto": "Add photo",
       "editList": "Edit list",
       "noIngredients": "No ingredients",
-      "addFoodItem": "Add food item",
+      "addFoodItem": "Add food",
       "deleteIngredient": "Delete ingredient",
       "deleteIngredientWarning": "Are you sure you want to remove this ingredient?",
       "mealNameRequired": "Please enter a meal name",
@@ -479,7 +479,7 @@
       "amountSheet": {
         "title": "Edit amount",
         "apply": "Apply",
-        "recipeHint": "A recipe is added by weight. Its nutrition follows the recipe whenever you edit it."
+        "recipeHint": "A meal is added by weight. Its nutrition follows the meal whenever you edit it."
       }
     },
     "aiCamera": {
@@ -555,7 +555,7 @@
       "observingPhotos_many": "Taking a careful first look at your {{count}} photos…",
       "identifyingPhoto_few": "Looking at photo {{index}} of {{count}}…",
       "identifyingPhoto_many": "Looking at photo {{index}} of {{count}}…",
-      "listing": "Listing the dishes…",
+      "listing": "Listing the foods…",
       "matching": "Looking through your saved meals and foods…"
     },
     "aiLabelContext": {
@@ -662,10 +662,10 @@
       "batchServings": "Servings eaten",
       "badge": "Meal",
       "mealOptions": "Meal options",
-      "deleteGroupDesc": "Remove all items in this meal",
-      "deleteGroupWarning": "This will permanently delete all food items in this meal. This action cannot be undone.",
+      "deleteGroupDesc": "Remove all foods in this meal",
+      "deleteGroupWarning": "This will permanently delete all foods in this meal. This action cannot be undone.",
       "saveForLater": "Save for later",
-      "saveForLaterDesc": "Remove from log and save to temporary meals",
+      "saveForLaterDesc": "Remove from the diary and keep it in Saved for later",
       "saveForLaterSuccess": "Meal saved for later",
       "saveForLaterError": "Failed to save meal for later",
       "saveForLaterPercentageLabel": "Percentage to save",
@@ -679,18 +679,18 @@
       "ingredients": "Ingredients",
       "savedForLaterModal": {
         "title": "Saved for later",
-        "subtitle": "Your temporary meals",
-        "noSavedMeals": "No saved meals yet",
+        "subtitle": "Meals you saved for later",
+        "noSavedMeals": "No meals saved for later yet",
         "noSavedMealsDesc": "Meals you save for later will appear here",
         "goToDiary": "Go to the food diary",
         "trackThisMeal": "Track this meal",
         "trackThisMealDesc": "Add this meal back to your daily log",
         "deleteMeal": "Delete",
-        "deleteMealDesc": "Permanently remove this saved meal",
+        "deleteMealDesc": "Permanently remove this meal from Saved for later",
         "trackSuccess": "Meal tracked successfully",
         "trackError": "Failed to track meal",
-        "deleteSuccess": "Saved meal deleted",
-        "deleteError": "Failed to delete saved meal"
+        "deleteSuccess": "Meal deleted",
+        "deleteError": "Failed to delete meal"
       },
       "unpack": "Unpack meal",
       "unpackDesc": "Show its foods as separate items",
@@ -816,7 +816,7 @@
     },
     "externalMealPlan": {
       "title": "Build a meal plan with ChatGPT or Claude",
-      "intro": "Use an external assistant to draft recipes and a plan. Musclog checks food data where available and saves nothing until you confirm.",
+      "intro": "Use an external assistant to draft meals and a plan. Musclog checks food data where available and saves nothing until you confirm.",
       "steps": {
         "one": "Open ChatGPT or Claude and paste the copied instructions.",
         "two": "Answer its questions about your goals, favorite foods, cooking and schedule. Ask for the Musclog meal plan when the draft looks right.",
@@ -832,14 +832,14 @@
       "checking": "Checking ingredients against their food databases…",
       "checkingFoods": "Foods checked",
       "checkingCount": "{{checked}} of {{total}}",
-      "statRecipes": "Recipes",
-      "statMeals": "Meals",
+      "statRecipes": "Meals",
+      "statMeals": "Planned meals",
       "statIngredients": "Ingredients",
-      "review": "Review the ingredients and choose the first day. Saving adds recipes and planned meals, not food diary entries.",
+      "review": "Review the ingredients and choose the first day. Saving adds meals and planned meals, not food diary entries.",
       "startDate": "Start date",
       "plannedMeals": "Planned meals",
       "slot": "{{date}} · {{meal}} · Servings: {{amount}}",
-      "ingredients": "Recipes and ingredient sources",
+      "ingredients": "Meals and ingredient sources",
       "ingredientQuantity": "{{name}} · {{grams}} g",
       "perServing": "Per serving: {{energy}} · Protein {{protein}} g · Carbs {{carbs}} g · Fat {{fat}} g · Fiber {{fiber}} g",
       "verified": "Nutrition from {{source}}",
@@ -905,7 +905,7 @@
       "totalCarbs": "Total carbs (including fiber)",
       "invalidNutrition": "Enter a name and valid nutrition values per 100 g.",
       "invalidAmount": "Enter a valid portion size.",
-      "lastIngredient": "A recipe needs at least one ingredient.",
+      "lastIngredient": "A meal needs at least one ingredient.",
       "logFood": "Log food",
       "fromDatabase": "From your food database",
       "newFood": "New food",
@@ -921,7 +921,7 @@
       "noNutrition": "That food has no nutrition values. Pick another.",
       "replaceFailed": "Couldn't use that food. Try again.",
       "yourMeal": "Your meal",
-      "changeDish": "Change dish",
+      "changeDish": "Change meal",
       "mealUnusable": "This meal has no weight, so it can't be used here.",
       "amountOf": "Amount of {{name}}"
     },
@@ -986,15 +986,15 @@
       }
     },
     "recipe": {
-      "tag": "Recipe",
-      "deletedTag": "Deleted recipe",
-      "deletedName": "Deleted recipe",
-      "deleteUsedBy": "It is also used in: {{names}}. Those recipes keep its current nutrition.",
-      "ingredientName": "{{name}} (recipe)",
+      "tag": "Meal",
+      "deletedTag": "Deleted meal",
+      "deletedName": "Deleted meal",
+      "deleteUsedBy": "It is also used in: {{names}}. Those meals keep its current nutrition.",
+      "ingredientName": "{{name}} (meal)",
       "nestingErrors": {
-        "cycle": "A recipe can't contain itself, even through another recipe.",
-        "depth": "These recipes are nested too deeply. Simplify one of them and try again.",
-        "missing": "A recipe in this meal no longer exists. Remove it and try again."
+        "cycle": "A meal can't contain itself, even through another meal.",
+        "depth": "These meals are nested too deeply. Simplify one of them and try again.",
+        "missing": "A meal inside this one no longer exists. Remove it and try again."
       }
     },
     "namesYouUse": {

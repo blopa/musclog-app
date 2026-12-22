@@ -175,9 +175,9 @@
       "copySuccess": "Repas copié",
       "copyError": "Impossible de copier le repas",
       "splitMeal": "Diviser le repas",
-      "splitMealDesc": "Déplacer une partie de ce repas vers un autre jour ou un autre repas",
+      "splitMealDesc": "Déplacer une partie de ce repas vers un autre jour ou un autre type de repas",
       "split": "Diviser",
-      "splitDesc": "Déplacer une partie de cet aliment vers un autre jour ou un autre repas",
+      "splitDesc": "Déplacer une partie de cet aliment vers un autre jour ou un autre type de repas",
       "splitModalTitle": "Diviser le repas",
       "splitFoodModalTitle": "Diviser l'aliment",
       "splitPercentage": "Pourcentage à déplacer",
@@ -194,9 +194,9 @@
       "deleteError": "Impossible de supprimer l'aliment",
       "deleteSuccess": "Retiré : {{foodName}}",
       "duplicate": "Copier",
-      "duplicateDesc": "Copier cet aliment vers un autre repas ou jour",
+      "duplicateDesc": "Copier cet aliment vers un autre type de repas ou jour",
       "move": "Déplacer",
-      "moveDesc": "Déplacer cet aliment vers un autre repas ou jour",
+      "moveDesc": "Déplacer cet aliment vers un autre type de repas ou jour",
       "edit": "Modifier",
       "editDesc": "Modifier la portion et les valeurs nutritionnelles",
       "goToToday": "Aller à aujourd'hui",
@@ -227,7 +227,7 @@
       "scaleMealPortionPreview": "Totaux estimés pour cette portion",
       "sendDayToPhone": "Envoyer la journée vers un téléphone",
       "sendDayToPhoneDesc": "Transférer toute l'alimentation de cette journée avec des QR codes animés",
-      "keepMealTypes": "Garder leurs repas",
+      "keepMealTypes": "Garder leurs types de repas",
       "keepTheirTimes": "Garder leurs heures",
       "copyMealTitle": "{{meal}} d’un autre jour",
       "copyMealTargetNote": "La copie va dans : {{meal}}"
@@ -248,7 +248,7 @@
         "mealOptions": "Options du repas",
         "editMeal": "Modifier le repas",
         "editMealDesc": "Modifier le nom et les ingrédients du repas",
-        "shareMealAsRecipe": "Partager le repas comme recette",
+        "shareMealAsRecipe": "Partager le repas comme texte",
         "shareMealAsRecipeDesc": "Envoyer les ingrédients en texte, avec un lien qui ouvre le repas dans Musclog",
         "sendToPhone": "Envoyer vers un autre téléphone",
         "sendToPhoneDesc": "Transférer ce repas avec des QR codes animés",
@@ -305,7 +305,7 @@
         "dinner": "Qu'as-tu mangé au dîner ?",
         "snack": "Qu'as-tu mangé en collation ?"
       },
-      "trackByMealType": "Repas",
+      "trackByMealType": "Type de repas",
       "trackingMethod": "Méthode de saisie",
       "aiCamera": {
         "title": "Caméra IA",
@@ -327,7 +327,7 @@
       "quickTrackMeal": "Saisie rapide du repas",
       "quickTrackMealDescription": "Compose un repas et saisis-le maintenant. Tu peux aussi l'enregistrer dans Mes repas.",
       "trackFromSaved": "Saisir depuis les repas à garder",
-      "trackFromSavedDescription": "Choisis un repas gardé plus tôt",
+      "trackFromSavedDescription": "Choisis un repas gardé pour plus tard",
       "externalLog": {
         "title": "Saisir avec ChatGPT ou Claude",
         "description": "Décris ou photographie ton alimentation dans ton application d'IA"
@@ -381,12 +381,12 @@
       "portionSize": "Taille de la portion",
       "servings": "Portions",
       "perServing": "Par portion",
-      "perRecipe": "Par recette",
+      "perRecipe": "Par repas",
       "byGrams": "En grammes",
       "byOz": "En oz",
       "servingName": "Nom de la portion",
       "servingNamePlaceholder": "ex. crêpe",
-      "recipeServings": "Portions de la recette",
+      "recipeServings": "Portions du repas",
       "servingWeight": "Poids d'une portion ({{unit}})",
       "namedServing": "Portion nommée",
       "privateServing": "Portion privée",
@@ -421,7 +421,7 @@
       "sourceCnf": "Fichier canadien sur les éléments nutritifs",
       "sourceAi": "IA",
       "sourceMusclog": "Musclog",
-      "incompleteNutritionWarning": "Les données nutritionnelles de ce produit sont incomplètes. Touche l'icône de modification pour les ajouter à la main.",
+      "incompleteNutritionWarning": "Les données nutritionnelles de cet aliment sont incomplètes. Touche l'icône de modification pour les ajouter à la main.",
       "zeroMacrosBannerTitle": "Vérifie les données",
       "zeroMacrosWarningBody": "Ça semble faux ? Essaie de trouver les données de cet aliment dans une autre source.",
       "zeroMacrosNotFoundTitle": "Rien dans les autres sources",
@@ -479,7 +479,7 @@
       "amountSheet": {
         "title": "Modifier la quantité",
         "apply": "Appliquer",
-        "recipeHint": "Une recette s'ajoute au poids. Ses valeurs nutritionnelles suivent la recette chaque fois que tu la modifies."
+        "recipeHint": "Un repas s'ajoute au poids. Ses valeurs nutritionnelles suivent le repas chaque fois que tu le modifies."
       }
     },
     "aiCamera": {
@@ -555,7 +555,7 @@
       "observingPhotos_many": "Premier examen attentif de vos {{count}} photos…",
       "identifyingPhoto_few": "Analyse de la photo {{index}} sur {{count}}…",
       "identifyingPhoto_many": "Analyse de la photo {{index}} sur {{count}}…",
-      "listing": "Recensement des plats…",
+      "listing": "Recensement des aliments…",
       "matching": "Recherche parmi tes repas et aliments enregistrés…"
     },
     "aiLabelContext": {
@@ -662,10 +662,10 @@
       "batchServings": "Portions consommées",
       "badge": "Repas",
       "mealOptions": "Options du repas",
-      "deleteGroupDesc": "Retirer tous les éléments de ce repas",
+      "deleteGroupDesc": "Retirer tous les aliments de ce repas",
       "deleteGroupWarning": "Tous les aliments de ce repas seront supprimés définitivement. Cette action est irréversible.",
       "saveForLater": "Garder pour plus tard",
-      "saveForLaterDesc": "Retirer du journal et enregistrer dans les repas temporaires",
+      "saveForLaterDesc": "Retirer du journal et garder dans Gardés pour plus tard",
       "saveForLaterSuccess": "Repas gardé pour plus tard",
       "saveForLaterError": "Impossible de garder le repas pour plus tard",
       "saveForLaterPercentageLabel": "Pourcentage à garder",
@@ -679,18 +679,18 @@
       "ingredients": "Ingrédients",
       "savedForLaterModal": {
         "title": "Gardés pour plus tard",
-        "subtitle": "Tes repas temporaires",
+        "subtitle": "Les repas que tu as gardés pour plus tard",
         "noSavedMeals": "Aucun repas gardé pour l'instant",
         "noSavedMealsDesc": "Les repas que tu gardes pour plus tard apparaîtront ici",
         "goToDiary": "Aller au journal alimentaire",
         "trackThisMeal": "Saisir ce repas",
         "trackThisMealDesc": "Remettre ce repas dans ton journal du jour",
         "deleteMeal": "Supprimer",
-        "deleteMealDesc": "Supprimer définitivement ce repas gardé",
+        "deleteMealDesc": "Supprimer définitivement ce repas de Gardés pour plus tard",
         "trackSuccess": "Repas saisi",
         "trackError": "Impossible de saisir le repas",
-        "deleteSuccess": "Repas gardé supprimé",
-        "deleteError": "Impossible de supprimer le repas gardé"
+        "deleteSuccess": "Repas supprimé",
+        "deleteError": "Impossible de supprimer le repas"
       },
       "unpack": "Dissocier le repas",
       "unpackDesc": "Afficher ses aliments comme éléments séparés",
@@ -816,7 +816,7 @@
     },
     "externalMealPlan": {
       "title": "Crée un plan de repas avec ChatGPT ou Claude",
-      "intro": "Demande à un assistant externe de préparer des recettes et un plan. Musclog vérifie les données disponibles et n’enregistre rien sans ta confirmation.",
+      "intro": "Demande à un assistant externe de préparer des repas et un plan. Musclog vérifie les données disponibles et n’enregistre rien sans ta confirmation.",
       "steps": {
         "one": "Ouvre ChatGPT ou Claude et colle les instructions copiées.",
         "two": "Réponds aux questions sur tes objectifs, aliments préférés, habitudes et horaires. Demande le plan Musclog quand le brouillon te convient.",
@@ -832,14 +832,14 @@
       "checking": "Vérification des ingrédients dans les bases alimentaires…",
       "checkingFoods": "Aliments vérifiés",
       "checkingCount": "{{checked}} sur {{total}}",
-      "statRecipes": "Recettes",
-      "statMeals": "Repas",
+      "statRecipes": "Repas",
+      "statMeals": "Repas prévus",
       "statIngredients": "Ingrédients",
-      "review": "Vérifie les ingrédients et choisis le premier jour. L’enregistrement ajoute des recettes et des repas prévus, sans remplir le journal.",
+      "review": "Vérifie les ingrédients et choisis le premier jour. L’enregistrement ajoute des repas et des repas prévus, sans remplir le journal.",
       "startDate": "Date de début",
       "plannedMeals": "Repas prévus",
       "slot": "{{date}} · {{meal}} · Portions : {{amount}}",
-      "ingredients": "Recettes et sources des ingrédients",
+      "ingredients": "Repas et sources des ingrédients",
       "ingredientQuantity": "{{name}} · {{grams}} g",
       "perServing": "Par portion : {{energy}} · Protéines {{protein}} g · Glucides {{carbs}} g · Lipides {{fat}} g · Fibres {{fiber}} g",
       "verified": "Données nutritionnelles de {{source}}",
@@ -905,7 +905,7 @@
       "totalCarbs": "Glucides totaux (fibres incluses)",
       "invalidNutrition": "Saisis un nom et des valeurs nutritionnelles valides pour 100 g.",
       "invalidAmount": "Saisis une taille de portion valide.",
-      "lastIngredient": "Une recette nécessite au moins un ingrédient.",
+      "lastIngredient": "Un repas nécessite au moins un ingrédient.",
       "logFood": "Enregistrer l'aliment",
       "fromDatabase": "Issu de ta base d'aliments",
       "newFood": "Nouvel aliment",
@@ -921,7 +921,7 @@
       "noNutrition": "Cet aliment n'a pas de valeurs nutritionnelles. Choisis-en un autre.",
       "replaceFailed": "Impossible d'utiliser cet aliment. Réessaie.",
       "yourMeal": "Ton repas",
-      "changeDish": "Changer de plat",
+      "changeDish": "Changer de repas",
       "mealUnusable": "Ce repas n'a pas de poids, il ne peut donc pas être utilisé ici.",
       "amountOf": "Quantité de {{name}}"
     },
@@ -986,15 +986,15 @@
       }
     },
     "recipe": {
-      "tag": "Recette",
-      "deletedTag": "Recette supprimée",
-      "deletedName": "Recette supprimée",
-      "deleteUsedBy": "Elle est aussi utilisée dans : {{names}}. Ces recettes gardent ses valeurs nutritionnelles actuelles.",
-      "ingredientName": "{{name}} (recette)",
+      "tag": "Repas",
+      "deletedTag": "Repas supprimé",
+      "deletedName": "Repas supprimé",
+      "deleteUsedBy": "Il est aussi utilisé dans : {{names}}. Ces repas gardent ses valeurs nutritionnelles actuelles.",
+      "ingredientName": "{{name}} (repas)",
       "nestingErrors": {
-        "cycle": "Une recette ne peut pas se contenir elle-même, même par l'intermédiaire d'une autre recette.",
-        "depth": "Ces recettes sont imbriquées trop profondément. Simplifie l'une d'elles et réessaie.",
-        "missing": "Une recette de ce repas n'existe plus. Retire-la et réessaie."
+        "cycle": "Un repas ne peut pas se contenir lui-même, même par l'intermédiaire d'un autre repas.",
+        "depth": "Ces repas sont imbriqués trop profondément. Simplifie l'un d'eux et réessaie.",
+        "missing": "Un repas contenu dans ce repas n'existe plus. Retire-le et réessaie."
       }
     },
     "namesYouUse": {
