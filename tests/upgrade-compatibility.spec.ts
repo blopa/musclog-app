@@ -99,6 +99,35 @@ test.describe('SDK 58 compatibility', () => {
     const preferences = page.getByRole('dialog', { name: 'Preferences', exact: true });
     await menuButton.click();
     await expect(menu).toBeVisible();
+    // Measure real touch targets: the website skin's inline link style used to
+    // override row padding, collapsing the mobile menu even though JSX had py-3.
+    const menuLinks = menu.getByRole('link');
+    await expect(menuLinks).toHaveCount(10);
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 640 });
+      const rectangles = await menuLinks.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { height, width, left, right, top, bottom } = element.getBoundingClientRect();
+          return { height, width, left, right, top, bottom };
+        })
+      );
+      for (const [index, rectangle] of rectangles.entries()) {
+        expect(rectangle.height).toBeGreaterThanOrEqual(48);
+        expect(rectangle.width).toBeGreaterThanOrEqual(width - 48);
+        expect(rectangle.left).toBeGreaterThanOrEqual(0);
+        expect(rectangle.right).toBeLessThanOrEqual(width);
+        if (index > 0) {
+          expect(rectangle.top).toBeGreaterThanOrEqual(rectangles[index - 1].bottom);
+        }
+      }
+      const panel = page.locator('#website-mobile-menu');
+      expect(await panel.evaluate((element) => element.scrollWidth)).toBe(
+        await panel.evaluate((element) => element.clientWidth)
+      );
+      await menuLinks.last().scrollIntoViewIfNeeded();
+      await expect(menuLinks.last()).toBeInViewport();
+      await openPreferences.scrollIntoViewIfNeeded();
+    }
     await openPreferences.click();
     await expect(preferences).toBeVisible();
     await preferences.getByRole('tab', { name: 'Theme', exact: true }).click();

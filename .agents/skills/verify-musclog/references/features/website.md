@@ -119,7 +119,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 ## User navigation
 
-- Header: Features, Progress, Calculator, Exercises, Game Boy, Alternatives, Blog, Download, and Language (the `WebsitePreferences` control). Below the large breakpoint these collapse into a `Menu` button (`MobileMenu`).
+- Header: Features, Progress, Calculator, Exercises, Game Boy, Alternatives, Blog, Download, and Language (the `WebsitePreferences` control). Below the large breakpoint these collapse into a `Menu` button (`MobileMenu`), with full-width icon-and-chevron rows of at least 48 CSS pixels, a current-page highlight, a separate Preferences button, and a vertically scrollable panel with store downloads.
 - Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
 - Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
 - Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.

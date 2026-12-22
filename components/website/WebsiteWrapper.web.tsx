@@ -1,4 +1,22 @@
-import { Download, Dumbbell, Globe, Menu, X } from 'lucide-react-native';
+import { usePathname } from 'expo-router';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Calculator,
+  ChartNoAxesCombined,
+  ChevronRight,
+  CircleHelp,
+  Code,
+  Columns2,
+  Download,
+  Dumbbell,
+  Gamepad2,
+  Globe,
+  LayoutGrid,
+  Menu,
+  Wrench,
+  X,
+} from 'lucide-react-native';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -194,6 +212,7 @@ const MOBILE_MENU_ID = 'website-mobile-menu';
 export function MobileMenu() {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'website.navigation' });
   const href = useWebsiteHref();
+  const pathname = usePathname().replace(/\/$/, '');
   const [isOpen, setIsOpen] = useState(false);
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -234,19 +253,21 @@ export function MobileMenu() {
   }, [isOpen]);
 
   const menuLinks = [
-    { text: t('features'), href: '/#features' },
-    { text: t('blog'), href: '/blog' },
-    { text: t('tools'), href: '/tools' },
-    { text: t('calculator'), href: '/calculator' },
-    { text: t('exercises'), href: '/exercises' },
-    { text: t('progress'), href: '/progress' },
-    { text: 'FAQ', href: '/faq' },
-    { text: t('gameboy'), href: '/gameboy' },
-    { text: t('alternatives'), href: '/alternatives' },
-    { text: t('github'), href: GITHUB_REPO_URL },
+    { text: t('features'), href: '/#features', icon: LayoutGrid },
+    { text: t('blog'), href: '/blog', icon: BookOpen },
+    { text: t('tools'), href: '/tools', icon: Wrench },
+    { text: t('calculator'), href: '/calculator', icon: Calculator },
+    { text: t('exercises'), href: '/exercises', icon: Dumbbell },
+    { text: t('progress'), href: '/progress', icon: ChartNoAxesCombined },
+    { text: 'FAQ', href: '/faq', icon: CircleHelp },
+    { text: t('gameboy'), href: '/gameboy', icon: Gamepad2 },
+    { text: t('alternatives'), href: '/alternatives', icon: Columns2 },
+    { text: t('github'), href: GITHUB_REPO_URL, icon: Code },
   ];
-  const linkClasses =
-    'site-link rounded-control px-4 py-3 text-base font-semibold transition-colors hover:bg-ink/10';
+  // site-link is for inline links: the plated/Retro rules reset its padding and margins.
+  // Use dedicated, full-width rows so the tap target stays large in every skin.
+  const rowClasses =
+    'flex min-h-12 w-full items-center gap-3 px-3 py-3 text-left text-base font-semibold text-text-primary transition-colors hover:bg-ink/10 active:bg-ink/10';
 
   return (
     <>
@@ -295,16 +316,13 @@ export function MobileMenu() {
                 ref={panelRef}
                 id={MOBILE_MENU_ID}
                 tabIndex={-1}
-                className="site-header absolute inset-x-0 top-0 max-h-full overflow-y-auto border-b"
+                className="site-header absolute inset-x-0 top-0 max-h-full overflow-y-auto overscroll-contain border-b"
                 style={{
                   borderColor: ink(0.08),
                   backgroundColor: surface(),
                 }}
               >
-                <div
-                  className="container mx-auto border-b px-4 py-2"
-                  style={{ borderColor: ink(0.08) }}
-                >
+                <div className="container mx-auto flex flex-col gap-4 px-4 py-4">
                   <button
                     type="button"
                     aria-haspopup="dialog"
@@ -312,44 +330,56 @@ export function MobileMenu() {
                       setIsOpen(false);
                       setIsPreferencesOpen(true);
                     }}
-                    className={`${linkClasses} flex w-full items-center gap-3 text-text-primary`}
+                    className={`site-key rounded-control border border-ink/15 bg-bg-card ${rowClasses}`}
                   >
-                    <Globe className="h-5 w-5 text-text-primary" />
-                    <span className="flex-1 text-left">{t('preferences')}</span>
-                    <span className="text-sm font-medium" style={{ color: BODY_TEXT_SOFT }}>
+                    <span aria-hidden="true" className="shrink-0 text-accent-primary">
+                      <Globe className="h-5 w-5" color="currentColor" />
+                    </span>
+                    <span className="min-w-0 flex-1 break-words">{t('preferences')}</span>
+                    <span className="min-w-0 break-words text-right text-sm font-medium text-text-secondary">
                       {languageName(i18n.resolvedLanguage ?? i18n.language)}
                     </span>
+                    <span aria-hidden="true" className="shrink-0 text-text-secondary">
+                      <ChevronRight className="h-4 w-4" color="currentColor" />
+                    </span>
                   </button>
-                </div>
 
-                <nav
-                  aria-label={t('menu')}
-                  className="container mx-auto flex flex-col gap-1 px-4 py-4"
-                >
-                  {menuLinks.map((link) =>
-                    link.href.startsWith('http') ? (
-                      <a
-                        key={link.text}
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setIsOpen(false)}
-                        className={`${linkClasses} text-text-primary`}
-                      >
-                        {link.text}
-                      </a>
-                    ) : (
-                      <a
-                        key={link.text}
-                        href={href(link.href)}
-                        onClick={() => setIsOpen(false)}
-                        className={`${linkClasses} text-text-primary`}
-                      >
-                        {link.text}
-                      </a>
-                    )
-                  )}
-                </nav>
+                  <nav
+                    aria-label={t('menu')}
+                    className="site-card flex flex-col rounded-card border border-ink/15 bg-bg-card"
+                  >
+                    {menuLinks.map(({ text, href: destination, icon: Icon }) => {
+                      const external = destination.startsWith('http');
+                      const url = external ? destination : href(destination);
+                      const current =
+                        !external && !url.includes('#') && pathname === url.replace(/\/$/, '');
+
+                      return (
+                        <a
+                          key={destination}
+                          href={url}
+                          target={external ? '_blank' : undefined}
+                          rel={external ? 'noopener noreferrer' : undefined}
+                          aria-current={current ? 'page' : undefined}
+                          onClick={() => setIsOpen(false)}
+                          className={`${rowClasses} border-b border-ink/15 last:border-b-0 ${current ? 'bg-accent-primary/10' : ''}`}
+                        >
+                          <span aria-hidden="true" className="shrink-0 text-accent-primary">
+                            <Icon className="h-5 w-5" color="currentColor" />
+                          </span>
+                          <span className="min-w-0 flex-1 break-words">{text}</span>
+                          <span aria-hidden="true" className="shrink-0 text-text-secondary">
+                            {external ? (
+                              <ArrowUpRight className="h-4 w-4" color="currentColor" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4" color="currentColor" />
+                            )}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </nav>
+                </div>
 
                 <div
                   className="container mx-auto border-t px-4 py-5"
