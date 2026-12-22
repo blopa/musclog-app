@@ -74,6 +74,7 @@ describe('useFastingDay', () => {
     await flush();
 
     expect(mockIsFasted).not.toHaveBeenCalled();
+    expect(result.current.canMarkFastingDay).toBe(false);
     expect(result.current.showFastingMarkPrompt).toBe(false);
     expect(result.current.isFastedDayView).toBe(false);
   });
@@ -83,6 +84,7 @@ describe('useFastingDay', () => {
     await flush();
 
     expect(mockIsFasted).toHaveBeenCalledWith(YESTERDAY);
+    expect(result.current.canMarkFastingDay).toBe(true);
     expect(result.current.showFastingMarkPrompt).toBe(true);
   });
 
@@ -90,16 +92,29 @@ describe('useFastingDay', () => {
     const { result } = render({ hasLoggedFoodOnSelectedDay: true, selectedDate: YESTERDAY });
     await flush();
 
+    expect(result.current.canMarkFastingDay).toBe(false);
     expect(result.current.showFastingMarkPrompt).toBe(false);
   });
 
-  it('does not offer the current day before 20:00 local', async () => {
+  it('allows an explicit fasting mark before 20:00 without showing the unsolicited card', async () => {
     jest.setSystemTime(CLOCK_1959);
 
     const { result } = render({ selectedDate: TODAY });
     await flush();
 
+    expect(result.current.canMarkFastingDay).toBe(true);
     expect(result.current.showFastingMarkPrompt).toBe(false);
+    act(() => result.current.openConfirm());
+    expect(result.current.confirmVisible).toBe(true);
+    expect(mockMarkFasted).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.markFastedDay();
+    });
+
+    expect(mockMarkFasted).toHaveBeenCalledWith(TODAY);
+    expect(result.current.canMarkFastingDay).toBe(false);
+    expect(result.current.isFastedDayView).toBe(true);
   });
 
   it('offers the current day from 20:00 local onwards', async () => {
@@ -117,6 +132,7 @@ describe('useFastingDay', () => {
     const { result } = render({ selectedDate: TOMORROW });
     await flush();
 
+    expect(result.current.canMarkFastingDay).toBe(false);
     expect(result.current.showFastingMarkPrompt).toBe(false);
   });
 
@@ -127,6 +143,7 @@ describe('useFastingDay', () => {
     await flush();
 
     expect(result.current.isFastedDayView).toBe(true);
+    expect(result.current.canMarkFastingDay).toBe(false);
     expect(result.current.showFastingMarkPrompt).toBe(false);
   });
 
@@ -189,6 +206,7 @@ describe('useFastingDay', () => {
     });
 
     expect(result.current.isFastedDayView).toBe(false);
+    expect(result.current.canMarkFastingDay).toBe(false);
     expect(result.current.showFastingMarkPrompt).toBe(false);
   });
 });

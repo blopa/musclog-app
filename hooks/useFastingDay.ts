@@ -17,6 +17,7 @@ type UseFastingDayResult = {
   fastingLoading: boolean;
   isFastedDayView: boolean;
   showFastingMarkPrompt: boolean;
+  canMarkFastingDay: boolean;
   openConfirm: () => void;
   closeConfirm: () => void;
   markFastedDay: () => Promise<void>;
@@ -92,17 +93,16 @@ export function useFastingDay({
   const isPastDay = selectedDayKey < todayKey;
   const isToday = selectedDayKey === todayKey;
   const isTodayEvening = isToday && now.getHours() >= FASTING_DAY_TODAY_MIN_HOUR;
-  const canOfferFastingMark = isPastDay || isTodayEvening;
+  // The unsolicited card waits until evening, but an explicit menu action can mark today earlier.
+  const canMarkFastingDay =
+    enabled && !hasLoggedFoodOnSelectedDay && isSelectedDayFasted === false && (isPastDay || isToday);
 
   return {
     confirmVisible,
     fastingLoading,
     isFastedDayView: enabled && !hasLoggedFoodOnSelectedDay && isSelectedDayFasted === true,
-    showFastingMarkPrompt:
-      enabled &&
-      !hasLoggedFoodOnSelectedDay &&
-      isSelectedDayFasted === false &&
-      canOfferFastingMark,
+    canMarkFastingDay,
+    showFastingMarkPrompt: canMarkFastingDay && (isPastDay || isTodayEvening),
     openConfirm: () => setConfirmVisible(true),
     closeConfirm: () => setConfirmVisible(false),
     markFastedDay,

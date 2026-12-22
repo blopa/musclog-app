@@ -64,6 +64,7 @@ tests:
   - database/__tests__/nutritionDayCoverage.test.ts
   - database/repositories/__tests__/FastedDayRepository.test.ts
   - hooks/__tests__/useFastingDay.test.ts
+  - components/__tests__/DailySummaryBottomMenu.dom.test.tsx
   - hooks/__tests__/useResolvedDiaryLogs.test.ts
   - hooks/__tests__/useKeyedAsync.test.ts
   - hooks/__tests__/useNutritionLogs.test.ts
@@ -105,7 +106,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `bulk-select`: long-press a card to select loose entries or whole grouped meals; a bar appears with the selection count and an Actions button. On a phone the long-press vibrates and each tap that adds or removes a card gives a lighter tick.
 - `copy-or-move`: copy or move food entries to another day, with "Keep their meals" when the selection spans several meals. The Time field starts at the entry's recorded time for a single food entry and can be changed independently of the date. For several entries (a selection or a whole meal) it starts as "Keep their times", which keeps each entry's own time; picking a time puts every copied or moved entry at that time, and "Clear time" goes back to keeping their times. Split has no Time field.
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
-- `fasting-day`: on an empty, non-future day, a card offers "Mark as fasting day" (from 20:00 for today). Marked days count as 0 kcal in averages, TDEE and streaks.
+- `fasting-day`: on an empty, non-future day, the Food summary menu offers "Mark as fasting day" at any time. The unsolicited card still waits until 20:00 for today. Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
 - `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed kcal and macros, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 
@@ -118,7 +119,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
 - Long-press a diary card to start selection; the selection bar shows "Cancel selection" (accessibility label) and "Actions".
 - Bulk actions sheet titles: "Copy to another day", "Move to another day", "Change portion", "Combine into meal", "Create meal", "Delete selected".
-- Fasting card: "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" once marked.
+- Fasting: Food daily summary menu or fasting card → "Mark as fasting day", confirmation title "Mark as fasting day?", button "Unmark fasting day" on the card once marked.
 - Deep links: the screen accepts `?date=yyyy-MM-dd` (opens that day) and `?open=myMeals|copyDay` (opens My Meals or the copy-day sheet).
 - Leave: back goes to Home; the Food tab stays mounted and follows midnight.
 
@@ -131,7 +132,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 3. Compact view. Turn on compact in the same settings. Empty meals disappear; "Add food to …" chips stay available.
 4. Bulk move. Long-press a card, tap more cards, open Actions → "Move to another day", pick a day. The cards leave this day. Cancel: "Cancel selection" clears the selection without changes.
 5. Copy a previous day. Open the day menu → "Copy a previous day", pick a recent day, tick items (Select all / Deselect all), confirm. Expected: items added on top of today; if the target already has items, the sheet warns the copy is added on top. With no recent day that has logged food, the sheet shows its empty message and Confirm stays disabled until a source date is picked manually; a manually picked older day then previews and copies like a recent one.
-6. Mark a fasting day. With fasting enabled, open an empty past day, tap "Mark as fasting day", confirm. The card changes to "Fasting day" and the averages count it as 0 kcal. Unmark: "Unmark fasting day".
+6. Mark a fasting day. With fasting enabled, open an empty past day or today, open the Food daily summary menu → "Mark as fasting day", confirm. Before 20:00 today the menu action is available but the card does not offer a mark. The card changes to "Fasting day" and averages count it as 0 kcal. Unmark: "Unmark fasting day". The menu action is absent for future days, days with food, already marked days and while loading.
 7. Empty day. A day with nothing logged shows the add-food actions and, if the setting is on and the day is past or it is evening, the fasting card.
 8. Date picker status. Open the date picker: tracked and fasted days are marked; logged food wins when a day is both.
 9. Increase a portion. Food ⋮ → "Increase portion" → type 17 (or tap "Half again") → the card reads "Adding 17 g" with the added kcal and macros and the table shows Now and New total → "Add 17 g". The entry shows the new amount and the meal total grows. With nothing typed the button reads "Add" and does nothing; Cancel or the X closes without changes; a failed save keeps the sheet open with an error snackbar.

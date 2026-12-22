@@ -1,4 +1,4 @@
-import { CalendarPlus, Pencil, QrCode, Scale, Target } from 'lucide-react-native';
+import { CalendarPlus, Coffee, Pencil, QrCode, Scale, Target } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -10,6 +10,7 @@ type DailySummaryBottomMenuProps = {
   onEditCurrentGoalPress?: () => void;
   showEditCurrentGoal?: boolean;
   onCopyDayFromHistoryPress?: () => void;
+  onMarkFastingDayPress?: () => void;
   onSendDayToPhonePress?: () => void;
   weeklyReview?: { onPress: () => void; targetsSummary: string };
 };
@@ -21,6 +22,7 @@ export function DailySummaryBottomMenu({
   onEditCurrentGoalPress,
   showEditCurrentGoal = false,
   onCopyDayFromHistoryPress,
+  onMarkFastingDayPress,
   onSendDayToPhonePress,
   weeklyReview,
 }: DailySummaryBottomMenuProps) {
@@ -46,6 +48,17 @@ export function DailySummaryBottomMenu({
             title: t('food.actions.copyDayFromHistory'),
             description: t('food.actions.copyDayFromHistoryDesc'),
             onPress: onCopyDayFromHistoryPress,
+          },
+        ]
+      : []),
+    ...(onMarkFastingDayPress
+      ? [
+          {
+            icon: Coffee,
+            showChevron: true,
+            title: t('food.fastingDay.markButton'),
+            description: t('food.fastingDay.markDescription'),
+            onPress: onMarkFastingDayPress,
           },
         ]
       : []),
