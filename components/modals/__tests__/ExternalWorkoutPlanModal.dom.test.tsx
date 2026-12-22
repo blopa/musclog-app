@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
@@ -32,10 +32,19 @@ jest.mock('@/hooks/useSubModalVisibility', () => ({
   useSubModalVisibility: () => [false, jest.fn()],
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ children, title }: { children: ReactNode; title: string }) => (
+  FullScreenModal: ({
+    children,
+    title,
+    footer,
+  }: {
+    children: ReactNode;
+    title: string;
+    footer?: ReactNode;
+  }) => (
     <div>
       <h1>{title}</h1>
-      {children}
+      <div data-testid="modal-body">{children}</div>
+      <div data-testid="modal-footer">{footer}</div>
     </div>
   ),
 }));
@@ -142,6 +151,7 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
       await accept?.('{"schema":"musclog-share"}');
     });
 
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
     fireEvent.click(screen.getByText('opticalTransfer.workoutShare.saveWorkout'));
     await act(async () => {});
 
@@ -236,7 +246,11 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByText('Push-up')).toBeTruthy();
     expect(createPlan).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'workouts.externalPlan.review.create' }));
+    const footer = within(screen.getByTestId('modal-footer'));
+    expect(
+      footer.getByRole('button', { name: 'workouts.externalPlan.review.differentFile' })
+    ).toBeTruthy();
+    fireEvent.click(footer.getByRole('button', { name: 'workouts.externalPlan.review.create' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
     expect(createPlan).toHaveBeenCalledWith(
@@ -263,6 +277,16 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       await screen.findByText('Push-up plan');
       expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
       expect(screen.getByText('AI output notice')).toBeTruthy();
+      const body = within(screen.getByTestId('modal-body'));
+      const footer = within(screen.getByTestId('modal-footer'));
+      expect(body.getByText('Push-up plan')).toBeTruthy();
+      for (const name of [
+        'workouts.externalPlan.review.create',
+        'workouts.externalPlan.review.differentFile',
+      ]) {
+        expect(footer.getByRole('button', { name })).toBeTruthy();
+        expect(body.queryByRole('button', { name })).toBeNull();
+      }
       expect(createPlan).not.toHaveBeenCalled();
     }
   );
@@ -278,6 +302,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByText('common.loading')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'workouts.plans.title' })).toBeTruthy();
     expect(screen.queryByText('Assistant handoff')).toBeNull();
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
 
     await screen.findByText('workouts.externalPlan.linkError');
     expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
@@ -299,6 +324,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.getByText('Assistant handoff')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
     expect(screen.queryByText('common.loading')).toBeNull();
+    expect(screen.getByTestId('modal-footer').childElementCount).toBe(0);
     expect(createPlan).not.toHaveBeenCalled();
   });
 });

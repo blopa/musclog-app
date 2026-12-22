@@ -336,23 +336,6 @@ export function ExternalWorkoutPlanModal({
             {t('workouts.externalPlan.review.skipped', { count: skippedExercises })}
           </Text>
         ) : null}
-
-        <View className="gap-3">
-          <Button
-            label={t('workouts.externalPlan.review.create')}
-            variant="accent"
-            width="full"
-            loading={isCreating}
-            onPress={create}
-          />
-          <Button
-            label={t('workouts.externalPlan.review.differentFile')}
-            variant="outline"
-            width="full"
-            disabled={isCreating}
-            onPress={() => setPreview(null)}
-          />
-        </View>
       </View>
     );
   };
@@ -375,6 +358,26 @@ export function ExternalWorkoutPlanModal({
       title={t(
         isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
       )}
+      footer={
+        !isReadingIncoming && review ? (
+          <View className="gap-3">
+            <Button
+              label={t('workouts.externalPlan.review.create')}
+              variant="accent"
+              width="full"
+              loading={isCreating}
+              onPress={create}
+            />
+            <Button
+              label={t('workouts.externalPlan.review.differentFile')}
+              variant="outline"
+              width="full"
+              disabled={isCreating}
+              onPress={() => setPreview(null)}
+            />
+          </View>
+        ) : undefined
+      }
     >
       {isReadingIncoming ? (
         <Text accessibilityLiveRegion="polite" className="px-4 pt-4 text-base text-text-secondary">

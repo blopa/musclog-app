@@ -150,7 +150,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 ## Verification
 
 - The Today card’s fallback for standalone workouts uses the previous 42 local calendar days, including across daylight-saving changes.
-- On a short screen, use the down arrow above the fixed buttons in the workout and plan editors to reach the end. Check that the arrow disappears there.
+- On a short screen, use the down arrow above the fixed buttons in the workout and plan editors and the external workout plan review to reach the end. Check that the arrow disappears there and the review actions stay visible.
 
 - Create a workout: the list shows its name, and `workout_templates` gains one live row (`deleted_at` empty). Its exercises are in `workout_template_exercises` and planned sets in `workout_template_sets`.
 - Weekly plan: `workout_plans` has `cycle_type` weekly, and `workout_plan_templates` links it to each member. `week_days_json` on the plan holds the chosen days.
