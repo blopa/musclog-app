@@ -13,6 +13,7 @@ import NutritionLog from '@/database/models/NutritionLog';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
 import { sumIngredients } from '@/utils/aiFoodLog/logPlan';
+import { foodLogFromDraft, mismatchedMacroCalories } from '@/utils/ingredientDraft';
 
 import { logExternalFoods, readExternalFoodLog } from '../externalFoodLog';
 import {
@@ -311,14 +312,18 @@ describe('review ingredient replacement', () => {
     if (!replacement.ok || !replacement.pendingPick) {
       throw new Error('test replacement failed');
     }
-    const pending = new Map([[replacement.ingredient, replacement.pendingPick]]);
+    const resized = foodLogFromDraft({
+      name: replacement.ingredient.name,
+      grams: 135,
+      nutritionPer100g: replacement.nutritionPer100g,
+      origin: {},
+      sourceLabel: 'Open Food Facts',
+    });
+    const pending = new Map([[resized, replacement.pendingPick]]);
     expect(await materializeExternalFoodReplacements([], pending)).toEqual([]);
     expect(await database.get<Food>('foods').query().fetch()).toHaveLength(0);
-    const reviewed = sumIngredients([replacement.ingredient]);
-    const ingredients = await materializeExternalFoodReplacements(
-      [replacement.ingredient],
-      new Map([[replacement.ingredient, replacement.pendingPick]])
-    );
+    const reviewed = sumIngredients([resized]);
+    const ingredients = await materializeExternalFoodReplacements([resized], pending);
     expect(ingredients[0].foodId).toBeTruthy();
     await logExternalFoods({
       ingredients,
@@ -332,7 +337,68 @@ describe('review ingredient replacement', () => {
     expect(food.source).toBe('openfood');
     expect(food.barcode).toBe(pick.id);
     expect(log.foodId).toBe(food.id);
+    expect(log.amount).toBe(135);
     expect((await log.getNutrients()).carbs).toBeCloseTo(reviewed.carbs);
     expect((await log.getNutrients()).calories).toBeCloseTo(reviewed.kcal);
   });
+});
+
+it('logs a corrected draft, not the original JSON or a linked catalogue food', async () => {
+  const local = await database.write(() =>
+    database.get<Food>('foods').create((food) => {
+      food.name = 'Base oats';
+      food.calories = 180;
+      food.protein = 5;
+      food.carbs = 30;
+      food.fat = 3;
+      food.fiber = 6;
+      food.micros = {};
+      food.isAiGenerated = false;
+      food.isFavorite = false;
+      food.createdAt = Date.now();
+      food.updatedAt = Date.now();
+    })
+  );
+  const read = await readExternalFoodLog(file([rice, chicken]));
+  if (!read.ok) throw new Error('test payload failed');
+  const pick = await previewExternalFoodReplacement(read.ingredients[0], {
+    id: local.id,
+    name: local.name,
+    source: 'local',
+    description: '',
+    _raw: local,
+  });
+  if (!pick.ok) throw new Error('test pick failed');
+  const corrected = { ...pick.nutritionPer100g, protein: 15, calories: 10 };
+  const inferred = mismatchedMacroCalories(corrected);
+  if (!inferred) throw new Error('expected a mismatch');
+  const edited = foodLogFromDraft({
+    name: 'Corrected oats',
+    grams: 125,
+    nutritionPer100g: { ...corrected, calories: inferred },
+    origin: null,
+    sourceLabel: 'Estimate',
+  });
+  expect(await storedLogs()).toHaveLength(0);
+  expect(await database.get<Food>('foods').query().fetch()).toHaveLength(1);
+  // Only the edited row remains; the second original JSON row was removed.
+  await logExternalFoods({
+    ingredients: [edited],
+    date: day,
+    time: lunchtime,
+    mealType: 'lunch',
+    grouping: { group: false, mealName: '' },
+  });
+  const [log] = await storedLogs();
+  expect(await storedLogs()).toHaveLength(1);
+  expect(log.foodId).not.toBe(local.id);
+  expect(log.amount).toBe(125);
+  expect(await log.getDecryptedSnapshot()).toMatchObject({
+    loggedFoodName: 'Corrected oats',
+    loggedCalories: inferred,
+    loggedProtein: 15,
+    loggedCarbs: 30,
+    loggedFiber: 6,
+  });
+  expect(local.protein).toBe(5);
 });

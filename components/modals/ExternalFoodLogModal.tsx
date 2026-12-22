@@ -1,4 +1,4 @@
-import { Utensils, X } from 'lucide-react-native';
+import { Utensils } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -13,12 +13,12 @@ import { IngredientReviewList } from '@/components/nutrition/IngredientReviewLis
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Button } from '@/components/theme/Button';
 import { IconBadge } from '@/components/theme/IconBadge';
-import { IconButton } from '@/components/theme/IconButton';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models/NutritionLog';
+import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import {
   EMPTY_IMPORT_ERROR_KEY,
@@ -46,6 +46,8 @@ import {
   type FoodLogParseError,
   MAX_FOOD_LOG_BYTES,
   MEAL_NAME_MAX,
+  FOOD_NAME_MAX,
+  GRAMS_RANGE,
 } from '@/utils/aiFoodLog/contract';
 import {
   canGroupFoods,
@@ -58,12 +60,14 @@ import { localCalendarDayDate } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { foodLogBasis, foodLogFromDraft, type IngredientDraft } from '@/utils/ingredientDraft';
+import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import { isPlated, listCardTone } from '@/utils/skin';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
-import { FoodSearchModal } from './FoodSearchModal';
+import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
@@ -104,7 +108,9 @@ type ExternalFoodLogModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
+type LogOrigin = { foodId?: string; pendingPick?: UnifiedFoodResult };
 type Review = {
+  bases: ReadonlyMap<FoodLogIngredient, MealPlanNutritionPer100g>;
   ingredients: FoodLogIngredient[];
   pendingPicks: ExternalFoodLogPendingPicks;
   skippedFoods: number;
@@ -149,8 +155,7 @@ export function ExternalFoodLogModal({
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [isLogging, setIsLogging] = useState(false);
   const [changing, setChanging] = useSubModalState<FoodLogIngredient | null>(visible, null);
-  const [isReplacing, setIsReplacing] = useSubModalState(visible, false);
-  const reviewBusy = isLogging || isReplacing;
+  const reviewBusy = isLogging;
 
   const accept = async (text: string): Promise<string | null> => {
     try {
@@ -159,10 +164,28 @@ export function ExternalFoodLogModal({
         return t(IMPORT_ERROR_KEYS[result.error]);
       }
 
+      const ids = result.ingredients.flatMap((ingredient) =>
+        ingredient.foodId ? [ingredient.foodId] : []
+      );
+      const foods = await FoodService.getLiveFoodsByIds(ids);
+      const bases = new Map<FoodLogIngredient, MealPlanNutritionPer100g>();
+      for (const ingredient of result.ingredients) {
+        const food = ingredient.foodId ? foods.get(ingredient.foodId) : undefined;
+        if (food) {
+          bases.set(ingredient, {
+            calories: food.calories,
+            protein: food.protein,
+            carbs: food.carbs,
+            fat: food.fat,
+            fiber: food.fiber,
+          });
+        }
+      }
       const now = new Date();
       setChanging(null);
       setReview({
         ingredients: result.ingredients,
+        bases,
         pendingPicks: new Map(),
         skippedFoods: result.skippedFoods,
         unresolvedNames: result.unresolvedNames,
@@ -198,6 +221,7 @@ export function ExternalFoodLogModal({
     setReview((current) => (current ? { ...current, ...patch } : current));
 
   const removeFood = (ingredient: FoodLogIngredient) => {
+    setChanging(null);
     setReview((current) => {
       if (!current) {
         return current;
@@ -206,20 +230,18 @@ export function ExternalFoodLogModal({
       const ingredients = current.ingredients.filter((item) => item !== ingredient);
       const pendingPicks = new Map(current.pendingPicks);
       pendingPicks.delete(ingredient);
-      return ingredients.length === 0 ? null : { ...current, ingredients, pendingPicks };
+      const bases = new Map(current.bases);
+      bases.delete(ingredient);
+      return ingredients.length === 0 ? null : { ...current, ingredients, pendingPicks, bases };
     });
   };
 
-  const replaceIngredient = async (picked: UnifiedFoodResult) => {
-    const target = changing;
-    setChanging(null);
-    if (!target || !review?.ingredients.includes(target) || isLogging || isReplacing) {
-      return;
-    }
-
-    setIsReplacing(true);
+  const replaceIngredient = async (
+    draft: IngredientDraft<LogOrigin>,
+    picked: UnifiedFoodResult
+  ): Promise<IngredientDraft<LogOrigin> | null> => {
     try {
-      const replacement = await previewExternalFoodReplacement(target, picked);
+      const replacement = await previewExternalFoodReplacement(foodLogFromDraft(draft), picked);
       if (!replacement.ok) {
         const messages = {
           perServing: 'food.estimateReview.perServing',
@@ -227,38 +249,49 @@ export function ExternalFoodLogModal({
           unsupported: 'food.estimateReview.replaceFailed',
         } as const;
         showSnackbar('error', t(messages[replacement.reason]));
-        return;
+        return null;
       }
 
-      setReview((current) => {
-        if (!current?.ingredients.includes(target)) {
-          return current;
-        }
-
-        const pendingPicks = new Map(current.pendingPicks);
-        pendingPicks.delete(target);
-        if (replacement.pendingPick) {
-          pendingPicks.set(replacement.ingredient, replacement.pendingPick);
-        }
-
-        return {
-          ...current,
-          ingredients: current.ingredients.map((item) =>
-            item === target ? replacement.ingredient : item
-          ),
-          pendingPicks,
-        };
-      });
+      return {
+        name: replacement.ingredient.name,
+        grams: draft.grams,
+        nutritionPer100g: replacement.nutritionPer100g,
+        origin: { foodId: replacement.ingredient.foodId, pendingPick: replacement.pendingPick },
+        sourceLabel: sourceLabel(replacement.ingredient.foodId, replacement.pendingPick),
+      };
     } catch (error) {
       handleError(error, 'ExternalFoodLogModal.replaceIngredient', { showSnackbar: false });
       showSnackbar('error', t('food.estimateReview.replaceFailed'));
-    } finally {
-      setIsReplacing(false);
+      return null;
     }
   };
 
+  const applyIngredient = (target: FoodLogIngredient, draft: IngredientDraft<LogOrigin>) => {
+    setChanging(null);
+    setReview((current) => {
+      if (!current?.ingredients.includes(target)) {
+        return current;
+      }
+      const ingredient = foodLogFromDraft(draft);
+      const pendingPicks = new Map(current.pendingPicks);
+      pendingPicks.delete(target);
+      if (draft.origin?.pendingPick) {
+        pendingPicks.set(ingredient, draft.origin.pendingPick);
+      }
+      const bases = new Map(current.bases);
+      bases.delete(target);
+      bases.set(ingredient, draft.nutritionPer100g);
+      return {
+        ...current,
+        ingredients: current.ingredients.map((item) => (item === target ? ingredient : item)),
+        pendingPicks,
+        bases,
+      };
+    });
+  };
+
   const log = async () => {
-    if (!review || isLogging || isReplacing || changing) {
+    if (!review || isLogging || changing) {
       return;
     }
 
@@ -288,12 +321,11 @@ export function ExternalFoodLogModal({
 
   const textStyle = (color: string, size: number) => ({ color, fontSize: size });
 
-  const reviewSourceLabel = (current: Review, ingredient: FoodLogIngredient) => {
-    if (ingredient.foodId) {
+  const sourceLabel = (foodId?: string, picked?: UnifiedFoodResult) => {
+    if (foodId) {
       return t('food.estimateReview.yourFood');
     }
 
-    const picked = current.pendingPicks.get(ingredient);
     if (!picked) {
       return t('food.estimateReview.estimate');
     }
@@ -317,25 +349,15 @@ export function ExternalFoodLogModal({
         details: (
           <Text className="text-xs tabular-nums text-text-secondary">
             {intuitiveEatingMode
-              ? reviewSourceLabel(current, ingredient)
+              ? sourceLabel(ingredient.foodId, current.pendingPicks.get(ingredient))
               : t('common.joinDot', {
                   first: formatEnergyWithUnit(ingredient.kcal),
-                  second: reviewSourceLabel(current, ingredient),
+                  second: sourceLabel(ingredient.foodId, current.pendingPicks.get(ingredient)),
                 })}
           </Text>
         ),
         changeTestID: `external-log-change-${index}`,
         onChange: () => setChanging(ingredient),
-        trailing: (
-          <IconButton
-            icon={X}
-            variant={isPlated(theme.skin) ? 'filled' : 'ghost'}
-            size="sm"
-            accessibilityLabel={t('food.externalLog.review.remove', { name: ingredient.name })}
-            onPress={() => removeFood(ingredient)}
-            disabled={disabled}
-          />
-        ),
       }))}
     />
   );
@@ -343,7 +365,7 @@ export function ExternalFoodLogModal({
   const renderReview = (current: Review) => {
     const { ingredients, grouping } = current;
     const plated = isPlated(theme.skin);
-    const disabled = isLogging || isReplacing;
+    const disabled = isLogging || changing !== null;
     const totals = sumIngredients(ingredients);
     const canGroup = canGroupFoods(ingredients.length);
     const summaryName = summaryNameFor(
@@ -489,7 +511,7 @@ export function ExternalFoodLogModal({
       variant="accent"
       width="full"
       loading={isLogging}
-      disabled={isLogging || isReplacing || changing !== null}
+      disabled={isLogging || changing !== null}
       onPress={log}
     />
   ) : undefined;
@@ -525,12 +547,21 @@ export function ExternalFoodLogModal({
         }}
       />
       {changing && review?.ingredients.includes(changing) ? (
-        <FoodSearchModal
-          visible
+        <DraftIngredientDetailsModal
+          initial={{
+            name: changing.name,
+            grams: changing.grams,
+            nutritionPer100g: review.bases.get(changing) ?? foodLogBasis(changing),
+            origin: { foodId: changing.foodId, pendingPick: review.pendingPicks.get(changing) },
+            sourceLabel: sourceLabel(changing.foodId, review.pendingPicks.get(changing)),
+          }}
+          gramsRange={GRAMS_RANGE}
+          maxNameLength={FOOD_NAME_MAX}
           onClose={() => setChanging(null)}
-          initialQuery={changing.name}
           mealType={review.mealType}
-          onFoodPicked={(food) => void replaceIngredient(food)}
+          onReplace={replaceIngredient}
+          onApply={(draft) => applyIngredient(changing, draft)}
+          onRemove={() => removeFood(changing)}
         />
       ) : null}
       <TimePickerModal

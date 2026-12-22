@@ -19,7 +19,12 @@ import {
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 export type ExternalFoodLogReplacement =
-  | { ok: true; ingredient: FoodLogIngredient; pendingPick?: UnifiedFoodResult }
+  | {
+      ok: true;
+      ingredient: FoodLogIngredient;
+      nutritionPer100g: MealPlanNutritionPer100g;
+      pendingPick?: UnifiedFoodResult;
+    }
   | { ok: false; reason: MealPlanReplacementRefusal };
 
 export type ExternalFoodLogPendingPicks = ReadonlyMap<FoodLogIngredient, UnifiedFoodResult>;
@@ -114,6 +119,7 @@ export async function previewExternalFoodReplacement(
         current.grams,
         nutrition.data
       ),
+      nutritionPer100g: nutrition.data,
       pendingPick: candidate,
     };
   }
@@ -131,6 +137,7 @@ export async function previewExternalFoodReplacement(
       replacement.ingredient.nutritionPer100g,
       replacement.localFoodId
     ),
+    nutritionPer100g: replacement.ingredient.nutritionPer100g,
     ...(replacement.localFoodId ? {} : { pendingPick: candidate }),
   };
 }

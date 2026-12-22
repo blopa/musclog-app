@@ -177,7 +177,16 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
           name: ingredient.name,
           amount: `${formatDecimal(ingredient.grams, 2)} g`,
           details: (
-            <IngredientStatus ingredient={ingredient} isOwnFood={localFoods.has(ingredient)} />
+            <>
+              {!intuitiveEatingMode ? (
+                <Text className="text-xs tabular-nums text-text-secondary">
+                  {formatEnergyWithUnit(
+                    (ingredient.nutritionPer100g.calories * ingredient.grams) / 100
+                  )}
+                </Text>
+              ) : null}
+              <IngredientStatus ingredient={ingredient} isOwnFood={localFoods.has(ingredient)} />
+            </>
           ),
           changeTestID: `external-plan-change-${recipe.id}-${position}`,
           onChange: () => onChangeIngredient({ recipeId: recipe.id, index: position }),

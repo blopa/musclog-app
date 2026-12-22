@@ -160,6 +160,30 @@ export function applyMealPlanReplacement(
   };
 }
 
+export function removeMealPlanIngredient(
+  draft: MealPlanDraft,
+  target: MealPlanIngredientTarget
+): MealPlanDraft {
+  const recipe = draft.plan.recipes.find(({ id }) => id === target.recipeId);
+  const ingredient = recipe?.ingredients[target.index];
+  if (!recipe || !ingredient || recipe.ingredients.length <= 1) {
+    return draft;
+  }
+  const localFoods = new Map(draft.localFoods);
+  localFoods.delete(ingredient);
+  return {
+    localFoods,
+    plan: {
+      ...draft.plan,
+      recipes: draft.plan.recipes.map((item) =>
+        item === recipe
+          ? { ...item, ingredients: item.ingredients.filter((_, index) => index !== target.index) }
+          : item
+      ),
+    },
+  };
+}
+
 export function mealPlanNeedsNutritionReview({ plan, localFoods }: MealPlanDraft): boolean {
   return plan.recipes.some((recipe) =>
     recipe.ingredients.some(
