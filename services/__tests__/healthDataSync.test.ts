@@ -115,3 +115,67 @@ describe('healthDataSyncService error reporting', () => {
     expect(stored.value).toBe('123');
   });
 });
+
+describe('healthDataSyncService change notifications', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSettingsFetch.mockResolvedValue([{ value: 'true' }]);
+    mockHasAnyPermission.mockResolvedValue(false);
+  });
+
+  it('tells subscribers when a sync starts and again when it has finished', async () => {
+    const seen: boolean[] = [];
+    const unsubscribe = healthDataSyncService.subscribe(() => {
+      seen.push(healthDataSyncService.isSyncInProgress());
+    });
+
+    await healthDataSyncService.syncFromHealthPlatform({ trigger: 'background' });
+    unsubscribe();
+
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('stops telling a subscriber that has unsubscribed', async () => {
+    const listener = jest.fn();
+    healthDataSyncService.subscribe(listener)();
+
+    await healthDataSyncService.syncFromHealthPlatform({ trigger: 'background' });
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('does not announce a sync that was refused because one is already running', async () => {
+    const seen: boolean[] = [];
+    const unsubscribe = healthDataSyncService.subscribe(() => {
+      seen.push(healthDataSyncService.isSyncInProgress());
+    });
+    let release!: (value: boolean) => void;
+    mockHasAnyPermission.mockReturnValueOnce(
+      new Promise<boolean>((resolve) => (release = resolve))
+    );
+
+    const first = healthDataSyncService.syncFromHealthPlatform({ trigger: 'background' });
+    await healthDataSyncService.syncFromHealthPlatform({ trigger: 'background' });
+    expect(seen).toEqual([true]);
+
+    release(false);
+    await first;
+    unsubscribe();
+
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('tells subscribers when sync is enabled or disabled', async () => {
+    mockSettingsFetch.mockResolvedValue([
+      { value: 'false', update: async (change: (record: object) => void) => change({}) },
+    ]);
+    const listener = jest.fn();
+    const unsubscribe = healthDataSyncService.subscribe(listener);
+
+    await healthDataSyncService.enableSync();
+    await healthDataSyncService.disableSync();
+    unsubscribe();
+
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});

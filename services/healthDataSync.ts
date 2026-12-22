@@ -82,6 +82,21 @@ async function upsertBooleanSetting(type: string, value: boolean): Promise<void>
 class HealthDataSyncService {
   private syncInProgress = false;
   private lastSyncTime: number = 0;
+  private listeners = new Set<() => void>();
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) {
+      listener();
+    }
+  }
 
   async isSyncEnabled(options: { reportErrors?: boolean } = {}): Promise<boolean> {
     const { reportErrors = true } = options;
@@ -104,10 +119,12 @@ class HealthDataSyncService {
   async enableSync(): Promise<void> {
     await upsertBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, true);
     await upsertBooleanSetting(READ_HEALTH_DATA_SETTING_TYPE, true);
+    this.notify();
   }
 
   async disableSync(): Promise<void> {
     await upsertBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, false);
+    this.notify();
   }
 
   async getLastSyncTime(): Promise<number> {
@@ -185,6 +202,7 @@ class HealthDataSyncService {
     }
 
     this.syncInProgress = true;
+    this.notify();
 
     try {
       const syncEnabled = await this.isSyncEnabled({ reportErrors: trigger === 'manual' });
@@ -280,6 +298,7 @@ class HealthDataSyncService {
       this.syncInProgress = false;
       result.endTime = Date.now();
       result.duration = result.endTime - result.startTime;
+      this.notify();
     }
 
     return result;

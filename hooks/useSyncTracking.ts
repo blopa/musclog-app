@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
-import { isStaticExport } from '@/constants/platform';
 import { useSnackbar } from '@/context/SnackbarContext';
 import {
   HealthConnectError,
@@ -181,17 +180,13 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     loadStatus();
   }, [refreshSyncStatus]);
 
-  useEffect(() => {
-    if (isStaticExport) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      void refreshSyncStatus();
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [refreshSyncStatus]);
+  useEffect(
+    () =>
+      healthDataSyncService.subscribe(() => {
+        void refreshSyncStatus();
+      }),
+    [refreshSyncStatus]
+  );
 
   return {
     isSyncing,
