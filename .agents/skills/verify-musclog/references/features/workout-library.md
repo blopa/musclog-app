@@ -179,7 +179,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
 - Intended: accepting "Delete workout plan?" gives one warning haptic, from the dialog itself; deleting a workout from its card menu has no dialog, offers Undo and gives the same warning haptic once the delete went through.
 - Intended: a workout in an active weekly plan takes its weekdays from the plan. Archived plan memberships do not own scheduling or hide the workout from the standalone library.
-- Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft instead ("Draft restored · Start over"), deleted on save; a titled one keeps none and asks.
+- Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft on close. A fresh form offers "Resume draft" or "Discard" for up to seven days, and saving clears it; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
 - Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
 - Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.

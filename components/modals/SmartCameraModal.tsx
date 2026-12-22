@@ -12,7 +12,7 @@ import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinBox } from '@/components/skin/SkinBox';
 import {
@@ -463,6 +463,7 @@ export default function SmartCameraModal({
       <SmartCameraShell
         visible={visible}
         onClose={handleShellClose}
+        topCenterSlot={meal.draftOffer ? <DraftOffer draft={meal.draftOffer} compact /> : null}
         processingStatus={ai.progress}
         permissionGranted={permissionGranted}
         permissionStatus={permissionStatus}

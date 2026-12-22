@@ -56,6 +56,7 @@ type SmartCameraShellProps = {
   onShutterPress?: () => void | Promise<void>;
   bottomRightControl?: ReactNode;
   noticeSlot?: ReactNode;
+  topCenterSlot?: ReactNode;
   showModePicker?: boolean;
   isAiEnabled?: boolean;
   isAIVisionEnabled?: boolean;
@@ -78,6 +79,7 @@ function SmartCameraShellBody({
   onShutterPress,
   bottomRightControl,
   noticeSlot,
+  topCenterSlot,
   showModePicker = false,
   isAiEnabled = false,
   isAIVisionEnabled = false,
@@ -173,6 +175,7 @@ function SmartCameraShellBody({
 
         <SmartCameraTopActions
           onClose={onClose}
+          centerSlot={controlsLocked ? null : topCenterSlot}
           flashEnabled={flashEnabled}
           onFlashToggle={onFlashToggle}
           controlsLocked={controlsLocked}

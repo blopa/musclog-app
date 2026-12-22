@@ -14,4 +14,14 @@ export function keepDraftPhoto(folder: PhotoDraftKind, uri: string): string {
   return uri;
 }
 
-export async function removeDraftPhotos(folder: string): Promise<void> {}
+export function snapshotDraftPhotos(folder: string): string[] {
+  return [];
+}
+
+export function releaseDraftPhotos(data: unknown): void {}
+
+export async function removeDraftPhotos(
+  folder: string,
+  snapshot: string[],
+  retainedData?: unknown
+): Promise<void> {}

@@ -65,6 +65,7 @@ export function useMealCameraSession({
   const [error, setError] = useSubModalState<string | null>(visible, null);
   const [review, setReview] = useSubModalState<SessionReview | null>(visible, null);
   const [isReviewHidden, setIsReviewHidden] = useSubModalVisibility(visible);
+  const [reviewDismissedAt, setReviewDismissedAt] = useSubModalState<number | null>(visible, null);
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
 
@@ -75,7 +76,10 @@ export function useMealCameraSession({
     enabled: detailed,
     ready: isMealPhotoMode,
     data: hasDraftInput(draft) ? toStoredPhotoDraft(draft) : null,
-    onRestore: (saved) => setDraft(fromStoredPhotoDraft(saved)),
+    onRestore: (saved) => {
+      setDraft(fromStoredPhotoDraft(saved));
+      setIsSheetVisible(true);
+    },
   });
 
   const controls = mealCameraControls({
@@ -87,7 +91,7 @@ export function useMealCameraSession({
     restored: photoDraft.restored,
   });
 
-  const restoreReview = async (saved: MealEstimateDraft) => {
+  const restoreReview = async (saved: MealEstimateDraft, canApply: () => boolean) => {
     const [liveFoods, liveMeals] = await Promise.all([
       findLiveIds(
         'foods',
@@ -98,6 +102,11 @@ export function useMealCameraSession({
         saved.ingredients.flatMap((ingredient) => ingredient.mealId ?? [])
       ),
     ]);
+    if (!canApply()) {
+      return;
+    }
+
+    setIsReviewHidden(false);
     setReview({
       meal: saved.meal,
       ingredients: withoutDeletedMeals(saved.ingredients, liveMeals).map(
@@ -127,6 +136,48 @@ export function useMealCameraSession({
     onRestore: restoreReview,
   });
 
+  const getDraftOffer = () => {
+    if (!isMealPhotoMode || hasDraftInput(draft)) {
+      return null;
+    }
+
+    if (review && isReviewHidden) {
+      return {
+        ...reviewDraft,
+        availableAt: reviewDismissedAt,
+        resume: () => setIsReviewHidden(false),
+        discard: () => {
+          reviewDraft.startOver();
+          setReview(null);
+        },
+      };
+    }
+
+    if (reviewDraft.availableAt !== null) {
+      return {
+        ...reviewDraft,
+        resume: () => {
+          photoDraft.cancelResume();
+          reviewDraft.resume();
+        },
+      };
+    }
+
+    if (photoDraft.availableAt !== null) {
+      return {
+        ...photoDraft,
+        resume: () => {
+          reviewDraft.cancelResume();
+          photoDraft.resume();
+        },
+      };
+    }
+
+    return null;
+  };
+
+  const draftOffer = getDraftOffer();
+
   const openSheet = useCallback(() => setIsSheetVisible(true), [setIsSheetVisible]);
   const hideSheet = useCallback(() => setIsSheetVisible(false), [setIsSheetVisible]);
   const clearError = useCallback(() => setError(null), [setError]);
@@ -140,9 +191,16 @@ export function useMealCameraSession({
     [dispatch, setReview, setIsReviewHidden]
   );
 
+  const { cancelResume: cancelPhotoResume } = photoDraft;
+  const { cancelResume: cancelReviewResume } = reviewDraft;
   const takePhoto = useCallback(
     async (uri: string) => {
       setError(null);
+      if (!hasDraftInput(draft)) {
+        cancelPhotoResume();
+        cancelReviewResume();
+      }
+
       if (detailed) {
         dispatch({ type: 'addPhoto', uri: keptPhoto('cameraMeal', uri), limit: photoLimit });
         setIsSheetVisible(true);
@@ -157,7 +215,19 @@ export function useMealCameraSession({
         onError: setError,
       });
     },
-    [detailed, photoLimit, note, estimate, showReview, dispatch, setError, setIsSheetVisible]
+    [
+      detailed,
+      photoLimit,
+      note,
+      estimate,
+      showReview,
+      dispatch,
+      setError,
+      setIsSheetVisible,
+      draft,
+      cancelPhotoResume,
+      cancelReviewResume,
+    ]
   );
 
   const estimateDraft = () => {
@@ -189,7 +259,10 @@ export function useMealCameraSession({
     setTypedNote(next);
   }, []);
 
-  const dismissReview = useCallback(() => setIsReviewHidden(true), [setIsReviewHidden]);
+  const dismissReview = useCallback(() => {
+    setReviewDismissedAt(Date.now());
+    setIsReviewHidden(true);
+  }, [setReviewDismissedAt, setIsReviewHidden]);
   const editReview = useCallback(
     (patch: MealReviewEdit) =>
       setReview((current) => current && { ...current, edit: { ...current.edit, ...patch } }),
@@ -240,6 +313,7 @@ export function useMealCameraSession({
   );
 
   return {
+    draftOffer,
     collectsPhotos: detailed && isMealPhotoMode,
     draft,
     dispatch,

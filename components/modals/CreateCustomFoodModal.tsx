@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
 import { FoodIdentityFields } from '@/components/nutrition/FoodIdentityFields';
 import { FoodNutritionFields } from '@/components/nutrition/FoodNutritionFields';
@@ -132,12 +132,15 @@ function CreateCustomFoodForm({
       .filter((p): p is FoodPortion => p != null);
   }, [selectedPortionIds, portions]);
 
-  const restoreDraft = async ({
-    image: storedImage,
-    energyUnit: savedUnit,
-    ...saved
-  }: FoodDraft) => {
+  const restoreDraft = async (
+    { image: storedImage, energyUnit: savedUnit, ...saved }: FoodDraft,
+    canApply: () => boolean
+  ) => {
     const portionIds = await findLiveIds('food_portions', saved.selectedPortionIds);
+    if (!canApply()) {
+      return;
+    }
+
     const savedCalories = parseLocalizedDecimalString(saved.calories, decimalSeparator);
 
     setForm({
@@ -290,6 +293,7 @@ function CreateCustomFoodForm({
         }
       >
         <View className="gap-6 px-4 pt-6">
+          <DraftOffer draft={draft} />
           {draft.restored ? <DraftRestoredNotice onStartOver={handleStartOver} /> : null}
           <FoodIdentityFields
             form={form}

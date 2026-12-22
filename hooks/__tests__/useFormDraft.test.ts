@@ -6,16 +6,16 @@ import { act, renderHook } from '@testing-library/react';
 import { z } from 'zod';
 
 import { DRAFT_SAVE_INTERVAL_MS, useFormDraft } from '@/hooks/useFormDraft';
-import { deleteDraft, readDraft, writeDraft } from '@/utils/drafts/draftStore';
+import { deleteDraft, readDraftEntry, writeDraft } from '@/utils/drafts/draftStore';
 
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(),
+  readDraftEntry: jest.fn(),
   writeDraft: jest.fn().mockResolvedValue(undefined),
   deleteDraft: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-const read = readDraft as jest.Mock;
+const read = readDraftEntry as jest.Mock;
 const write = writeDraft as jest.Mock;
 const remove = deleteDraft as jest.Mock;
 
@@ -25,7 +25,7 @@ type Props = {
   visible?: boolean;
   enabled?: boolean;
   name?: string;
-  onRestore?: (data: { name: string }) => void;
+  onRestore?: (data: { name: string }, claim: () => boolean) => void | Promise<void>;
 };
 
 function renderDraft(initial: Props = {}) {
@@ -96,13 +96,16 @@ describe('useFormDraft', () => {
     expect(write).toHaveBeenLastCalledWith('food', { name: 'Oats' });
   });
 
-  it('hands a stored draft to the form and reports it', async () => {
-    read.mockResolvedValue({ name: 'Oats' });
+  it('offers a stored draft and applies it only after an explicit resume', async () => {
+    read.mockResolvedValue({ data: { name: 'Oats' }, savedAt: Date.now() });
     const onRestore = jest.fn();
     const { result } = renderDraft({ onRestore });
     await flush();
 
-    expect(onRestore).toHaveBeenCalledWith({ name: 'Oats' });
+    expect(onRestore).not.toHaveBeenCalled();
+    expect(result.current.availableAt).toBe(Date.now());
+    await act(async () => result.current.resume());
+    expect(onRestore).toHaveBeenCalledWith({ name: 'Oats' }, expect.any(Function));
     expect(result.current.restored).toBe(true);
   });
 
@@ -113,14 +116,59 @@ describe('useFormDraft', () => {
     const { rerender, result } = renderDraft({ onRestore });
 
     rerender({ name: 'Rice', onRestore });
-    await act(async () => resolve({ name: 'Oats' }));
+    await act(async () => resolve({ data: { name: 'Oats' }, savedAt: Date.now() }));
 
     expect(onRestore).not.toHaveBeenCalled();
     expect(result.current.restored).toBe(false);
   });
 
+  it('discards an offer without applying it', async () => {
+    read.mockResolvedValue({ data: { name: 'Oats' }, savedAt: Date.now() });
+    const onRestore = jest.fn();
+    const { result } = renderDraft({ onRestore });
+    await flush();
+    act(() => result.current.discard());
+    expect(remove).toHaveBeenCalledWith('food');
+    expect(result.current.availableAt).toBeNull();
+    expect(onRestore).not.toHaveBeenCalled();
+  });
+
+  it('invalidates an in-flight resume when fresh work starts', async () => {
+    read.mockResolvedValue({ data: { name: 'Oats' }, savedAt: Date.now() });
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const applied = jest.fn();
+    const onRestore = jest.fn(async (_data: { name: string }, claim: () => boolean) => {
+      await pending;
+      if (claim()) {
+        applied();
+      }
+    });
+    const { result, rerender } = renderDraft({ onRestore });
+    await flush();
+    await act(async () => result.current.resume());
+    expect(onRestore).toHaveBeenCalledTimes(1);
+    rerender({ name: 'Rice' });
+    await act(async () => finish());
+    expect(applied).not.toHaveBeenCalled();
+    expect(result.current.restored).toBe(false);
+    expect(result.current.availableAt).toBeNull();
+  });
+
+  it('rechecks expiry before applying a draft left open in the background', async () => {
+    read.mockResolvedValueOnce({ data: { name: 'Oats' }, savedAt: Date.now() });
+    const onRestore = jest.fn();
+    const { result } = renderDraft({ onRestore });
+    await flush();
+    await act(async () => result.current.resume());
+    expect(onRestore).not.toHaveBeenCalled();
+    expect(result.current.availableAt).toBeNull();
+  });
+
   it('touches nothing while drafts are off for the form', async () => {
-    read.mockResolvedValue({ name: 'Oats' });
+    read.mockResolvedValue({ data: { name: 'Oats' }, savedAt: Date.now() });
     const { rerender, result } = renderDraft({ enabled: false });
     await flush();
 
@@ -182,9 +230,10 @@ describe('useFormDraft', () => {
   });
 
   it('deletes the draft and hides the notice on start over', async () => {
-    read.mockResolvedValue({ name: 'Oats' });
+    read.mockResolvedValue({ data: { name: 'Oats' }, savedAt: Date.now() });
     const { rerender, result } = renderDraft();
     await flush();
+    await act(async () => result.current.resume());
     rerender({ name: 'Oats' });
 
     act(() => result.current.startOver());

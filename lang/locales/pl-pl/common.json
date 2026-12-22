@@ -39,6 +39,8 @@
       "keepEditing": "Edytuj dalej"
     },
     "draft": {
+      "resume": "Wznów wersję roboczą",
+      "discard": "Odrzuć",
       "restored": "Przywrócono wersję roboczą",
       "startOver": "Zacznij od nowa"
     },

@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { z } from 'zod';
 
-import { removeDraftPhotos } from '@/utils/drafts/draftImages';
+import { removeDraftPhotos, snapshotDraftPhotos } from '@/utils/drafts/draftImages';
 import {
   deleteDraft,
   readDraft,
+  readDraftEntry,
+  draftLifetimeMs,
   removeOrphanDraftPhotos,
   writeDraft,
 } from '@/utils/drafts/draftStore';
@@ -13,7 +15,11 @@ jest.mock('@/database/encryptionHelpers', () => ({
   encryptOptionalString: jest.fn(async (value: string) => `sealed:${value}`),
   decryptOptionalString: jest.fn(async (value: string) => value.replace(/^sealed:/, '')),
 }));
-jest.mock('@/utils/drafts/draftImages', () => ({ removeDraftPhotos: jest.fn() }));
+jest.mock('@/utils/drafts/draftImages', () => ({
+  removeDraftPhotos: jest.fn(),
+  snapshotDraftPhotos: jest.fn(() => []),
+  releaseDraftPhotos: jest.fn(),
+}));
 
 const schema = z.object({ name: z.string() });
 
@@ -22,6 +28,45 @@ beforeEach(async () => {
 });
 
 describe('draftStore', () => {
+  it('expires drafts by kind and removes expired photos during cleanup', async () => {
+    const now = 1_700_000_000_000;
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+    await writeDraft('cameraMeal', { name: 'Oats' });
+    await writeDraft('food', { name: 'Oats' });
+    jest.mocked(Date.now).mockReturnValue(now + draftLifetimeMs('cameraMeal'));
+    await removeOrphanDraftPhotos();
+    expect(await readDraft('cameraMeal', schema)).toBeNull();
+    expect(await readDraft('food', schema)).toEqual({ name: 'Oats' });
+    expect(removeDraftPhotos).toHaveBeenCalledWith('cameraMeal', expect.any(Array));
+    jest.restoreAllMocks();
+  });
+
+  it('migrates legacy drafts with a timestamp on first encounter', async () => {
+    await AsyncStorage.setItem(
+      'formDraft.food',
+      'sealed:' + JSON.stringify({ v: 1, data: { name: 'Oats' } })
+    );
+    const now = 1_700_000_000_000;
+    jest.spyOn(Date, 'now').mockReturnValue(now);
+    expect(await readDraftEntry('food', schema)).toEqual({ data: { name: 'Oats' }, savedAt: now });
+    jest.mocked(Date.now).mockReturnValue(now + draftLifetimeMs('food'));
+    expect(await readDraft('food', schema)).toBeNull();
+    jest.restoreAllMocks();
+  });
+
+  it('cleans a snapshot while keeping images referenced by the current draft', async () => {
+    jest
+      .mocked(snapshotDraftPhotos)
+      .mockReturnValue(['drafts/cameraMeal/old.jpg', 'drafts/cameraMeal/current.jpg']);
+    await writeDraft('cameraMeal', { name: 'Oats', image: 'drafts/cameraMeal/current.jpg' });
+    await removeOrphanDraftPhotos();
+    expect(removeDraftPhotos).toHaveBeenCalledWith(
+      'cameraMeal',
+      ['drafts/cameraMeal/old.jpg', 'drafts/cameraMeal/current.jpg'],
+      { name: 'Oats', image: 'drafts/cameraMeal/current.jpg' }
+    );
+  });
+
   it('keeps one encrypted record per kind', async () => {
     await writeDraft('food', { name: 'Oats' });
     await writeDraft('meal', { name: 'Porridge' });
@@ -53,8 +98,10 @@ describe('draftStore', () => {
 
     await removeOrphanDraftPhotos();
 
-    expect(removeDraftPhotos).not.toHaveBeenCalledWith('cameraMeal');
-    expect(removeDraftPhotos).toHaveBeenCalledWith('generatedMeal');
-    expect(removeDraftPhotos).toHaveBeenCalledWith('mealEstimate');
+    expect(removeDraftPhotos).toHaveBeenCalledWith('cameraMeal', expect.any(Array), {
+      name: 'Oats',
+    });
+    expect(removeDraftPhotos).toHaveBeenCalledWith('generatedMeal', expect.any(Array), undefined);
+    expect(removeDraftPhotos).toHaveBeenCalledWith('mealEstimate', expect.any(Array), undefined);
   });
 });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -208,6 +208,7 @@ function CreateWorkoutForm({
       }
     >
       <View className="px-4">
+        <DraftOffer draft={draft} />
         {draft.restored ? (
           <View style={{ marginBottom: theme.spacing.gap.base }}>
             <DraftRestoredNotice onStartOver={handleStartOver} />

@@ -39,6 +39,8 @@
       "keepEditing": "Keep editing"
     },
     "draft": {
+      "resume": "Resume draft",
+      "discard": "Discard",
       "restored": "Draft restored",
       "startOver": "Start over"
     },

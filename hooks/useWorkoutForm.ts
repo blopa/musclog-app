@@ -378,7 +378,7 @@ export function useWorkoutForm({
   );
 
   const restoreForm = useCallback(
-    async (saved: WorkoutDraft) => {
+    async (saved: WorkoutDraft, canApply: () => boolean = () => true) => {
       const [records, planIds] = await Promise.all([
         fetchByIds<Exercise>(
           'exercises',
@@ -388,6 +388,10 @@ export function useWorkoutForm({
         ),
         findLiveIds('workout_plans', saved.planIds),
       ]);
+      if (!canApply()) {
+        return;
+      }
+
       const recordsById = new Map(records.map((record) => [record.id, record]));
       const restored = saved.exercises.flatMap(({ id, progression, ...rest }) => {
         const exercise = recordsById.get(id);

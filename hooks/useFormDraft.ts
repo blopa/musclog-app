@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import type { ZodType } from 'zod';
 
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { deleteDraft, type DraftKind, readDraft, writeDraft } from '@/utils/drafts/draftStore';
+import { deleteDraft, type DraftKind, readDraftEntry, writeDraft } from '@/utils/drafts/draftStore';
 import { inBackground } from '@/utils/inBackground';
 import { createThrottledEmitter, type ThrottledEmitter } from '@/utils/throttledEmitter';
 
@@ -16,7 +17,8 @@ type FormDraftOptions<T> = {
   enabled: boolean;
   ready?: boolean;
   data: T | null;
-  onRestore: (data: T) => void | Promise<void>;
+  // Async consumers claim the draft immediately before applying their resolved fields.
+  onRestore: (data: T, claim: () => boolean) => void | Promise<void>;
 };
 
 export function useFormDraft<T>({
@@ -36,19 +38,61 @@ export function useFormDraft<T>({
   const isSaved = useRef(false);
   const serialized = data === null ? null : JSON.stringify(data);
 
-  const hasTyped = useEffectEvent(() => serialized !== null);
-  const restoreDraft = useEffectEvent(async (isStale: () => boolean) => {
-    const saved = await readDraft(kind, schema);
-    if (saved === null || isStale() || hasTyped()) {
+  // The generation also guards async lookups made by individual forms during resume.
+  const generation = useRef<symbol | null>(null);
+  const [availableAt, setAvailableAt] = useKeyedState<number | null>(
+    () => null,
+    [active, kind, serialized !== null]
+  );
+  const cancelResume = useCallback(() => {
+    generation.current = Symbol();
+    setAvailableAt(null);
+  }, [setAvailableAt]);
+
+  const resume = () => {
+    if (!active || serialized !== null || availableAt === null) {
       return;
     }
 
-    await onRestore(saved);
-    if (!isStale()) {
-      owns.current = true;
-      setIsRestored(true);
+    cancelResume();
+    const request = generation.current;
+    const canApply = () => generation.current === request;
+    // Recheck expiry and identity in case the form was left open in the background.
+    const apply = async () => {
+      const entry = await readDraftEntry(kind, schema);
+      if (!canApply() || !entry || entry.savedAt !== availableAt) {
+        return;
+      }
+
+      const claim = () => {
+        if (!canApply()) {
+          return false;
+        }
+
+        owns.current = true;
+        setIsRestored(true);
+        return true;
+      };
+
+      const pending = onRestore(entry.data, claim);
+      if (pending) {
+        await pending;
+      } else {
+        claim();
+      }
+    };
+
+    inBackground(apply(), 'useFormDraft.resume');
+  };
+
+  const discard = () => {
+    if (availableAt === null || serialized !== null) {
+      return;
     }
-  });
+
+    cancelResume();
+    inBackground(deleteDraft(kind), 'useFormDraft.discard');
+  };
 
   useEffect(() => {
     if (!active) {
@@ -62,10 +106,15 @@ export function useFormDraft<T>({
       inBackground(writeDraft(kind, JSON.parse(json)), 'useFormDraft.save');
     }, DRAFT_SAVE_INTERVAL_MS);
     emitter.current = throttled;
-    let stale = false;
+    const request = Symbol();
+    generation.current = request;
     inBackground(
-      restoreDraft(() => stale),
-      'useFormDraft.restore'
+      readDraftEntry(kind, schema).then((entry) => {
+        if (entry && generation.current === request) {
+          setAvailableAt(entry.savedAt);
+        }
+      }),
+      'useFormDraft.offer'
     );
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
@@ -74,12 +123,12 @@ export function useFormDraft<T>({
     });
 
     return () => {
-      stale = true;
+      generation.current = null;
       subscription.remove();
       throttled.flush();
       emitter.current = null;
     };
-  }, [active, kind]);
+  }, [active, kind, schema, setAvailableAt]);
 
   useEffect(() => {
     if (!active) {
@@ -87,6 +136,7 @@ export function useFormDraft<T>({
     }
 
     if (serialized !== null) {
+      generation.current = Symbol();
       if (!isSaved.current) {
         owns.current = true;
         wasDirty.current = true;
@@ -106,6 +156,7 @@ export function useFormDraft<T>({
   }, [active, serialized, kind]);
 
   const drop = useCallback(() => {
+    cancelResume();
     emitter.current?.cancel();
     wasDirty.current = false;
     if (!owns.current) {
@@ -115,7 +166,7 @@ export function useFormDraft<T>({
     owns.current = false;
 
     return deleteDraft(kind);
-  }, [kind]);
+  }, [cancelResume, kind]);
 
   const complete = useCallback(() => {
     isSaved.current = true;
@@ -128,5 +179,5 @@ export function useFormDraft<T>({
     inBackground(drop(), 'useFormDraft.startOver');
   }, [drop, setIsRestored]);
 
-  return { restored: isRestored, startOver, complete };
+  return { availableAt, resume, discard, cancelResume, restored: isRestored, startOver, complete };
 }

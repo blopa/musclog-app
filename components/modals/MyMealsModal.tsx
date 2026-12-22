@@ -19,7 +19,7 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
 import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
@@ -599,7 +599,9 @@ export default function MyMealsModal({
               notice={
                 generation.restored ? (
                   <DraftRestoredNotice onStartOver={generation.startOver} />
-                ) : null
+                ) : (
+                  <DraftOffer draft={generation.savedDraft} />
+                )
               }
               value={generation.draft}
               onChange={(value) =>

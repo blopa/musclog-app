@@ -299,6 +299,7 @@ export function useGenerateMealFromAi({
     draft,
     setDraft,
     restored: saved.restored,
+    savedDraft: saved,
     startOver,
   };
 }

@@ -5,7 +5,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
-import { DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
@@ -293,7 +293,10 @@ function CreateMealForm({
   );
   const draftEnabled = !meal && !initialName && !initialFoods?.length;
 
-  const restoreDraft = async ({ image, amount, ingredients: stored, ...fields }: MealDraft) => {
+  const restoreDraft = async (
+    { image, amount, ingredients: stored, ...fields }: MealDraft,
+    canApply: () => boolean
+  ) => {
     const [foodIds, recipeIds] = await Promise.all([
       findLiveIds(
         'foods',
@@ -304,6 +307,10 @@ function CreateMealForm({
         stored.flatMap((item) => (item.kind === 'subrecipe' ? [item.subrecipeMealId] : []))
       ),
     ]);
+    if (!canApply()) {
+      return;
+    }
+
     const kept = stored.filter((item) =>
       item.kind === 'food' ? foodIds.has(item.foodId) : recipeIds.has(item.subrecipeMealId)
     );
@@ -715,6 +722,7 @@ function CreateMealForm({
       }
     >
       <View className="flex-1 px-4 py-6">
+        <DraftOffer draft={draft} />
         {draft.restored ? (
           <View className="mb-4">
             <DraftRestoredNotice onStartOver={handleStartOver} />

@@ -8,6 +8,10 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/hooks/useDateFnsLocale', () => ({
+  useDateFnsLocale: () => jest.requireActual('date-fns/locale').enUS,
+}));
+
 jest.mock('react-i18next', () => {
   const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
   return { useTranslation: () => value };
@@ -27,7 +31,9 @@ jest.mock('@/utils/file', () => ({
 }));
 const mockDrafts = new Map<string, unknown>();
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  readDraftEntry: jest.fn(async (kind: string) =>
+    mockDrafts.has(kind) ? { data: mockDrafts.get(kind), savedAt: 1 } : null
+  ),
   writeDraft: jest.fn(async (kind: string, data: unknown) => {
     mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
   }),
@@ -201,6 +207,10 @@ describe('CreateExerciseModal draft', () => {
     first.unmount();
     await openForm();
 
+    expect(nameValue()).toBe('');
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
     expect(nameValue()).toBe('Row');
     expect(screen.getByText('exercises.createExercise.muscleGroups.primary.chest')).toBeTruthy();
     expect(screen.getByText('common.draft.restored')).toBeTruthy();
@@ -211,6 +221,9 @@ describe('CreateExerciseModal draft', () => {
     fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Row' } });
     first.unmount();
     await openForm();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByText('common.draft.startOver'));

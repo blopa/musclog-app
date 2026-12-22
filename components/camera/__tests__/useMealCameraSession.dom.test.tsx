@@ -21,7 +21,10 @@ jest.mock('../useMealPhotoEstimate', () => ({
 }));
 const mockDrafts = new Map<string, unknown>();
 jest.mock('@/utils/drafts/draftStore', () => ({
-  readDraft: jest.fn(async (kind: string) => mockDrafts.get(kind) ?? null),
+  readDraftEntry: jest.fn(async (kind: string) => {
+    const data = mockDrafts.get(kind);
+    return data ? { data, savedAt: 123 } : null;
+  }),
   writeDraft: jest.fn(async (kind: string, data: unknown) => {
     mockDrafts.set(kind, JSON.parse(JSON.stringify(data)));
   }),
@@ -136,9 +139,12 @@ describe('the detailed flow', () => {
 
     const next = await reopen();
 
+    expect(next.result.current.draft.photos).toEqual([]);
+    expect(next.result.current.draftOffer?.availableAt).toBe(123);
+    await act(async () => next.result.current.draftOffer?.resume());
     expect(next.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
     expect(next.result.current.photoDraftRestored).toBe(true);
-    expect(next.result.current.isSheetVisible).toBe(false);
+    expect(next.result.current.isSheetVisible).toBe(true);
   });
 
   it('does not bring the photos back into barcode scanning', async () => {
@@ -149,6 +155,29 @@ describe('the detailed flow', () => {
     const next = await reopen('barcode-scan');
 
     expect(next.result.current.draft.photos).toEqual([]);
+    expect(next.result.current.draftOffer).toBeNull();
+  });
+
+  it('offers the draft only in meal mode after switching modes', async () => {
+    const previous = render();
+    await act(async () => previous.result.current.takePhoto('file:///a.jpg'));
+    previous.unmount();
+    const next = renderHook(
+      ({ cameraMode }) => useMealCameraSession({ visible: true, cameraMode, ai }),
+      {
+        initialProps: { cameraMode: 'barcode-scan' as CameraMode },
+      }
+    );
+    await act(async () => {});
+    expect(next.result.current.draftOffer).toBeNull();
+    await act(async () => next.rerender({ cameraMode: 'ai-label-scan' }));
+    expect(next.result.current.draftOffer).toBeNull();
+    await act(async () => next.rerender({ cameraMode: 'ai-meal-photo' }));
+    expect(next.result.current.draft.photos).toEqual([]);
+    expect(next.result.current.draftOffer).not.toBeNull();
+    await act(async () => next.result.current.draftOffer?.resume());
+    expect(next.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
+    expect(next.result.current.isSheetVisible).toBe(true);
   });
 
   it('forgets the photos once they are discarded', async () => {
@@ -201,10 +230,14 @@ describe('an estimate waiting for review', () => {
     );
     await act(async () => hook.result.current.dismissReview());
     expect(hook.result.current.review).toBeNull();
+    expect(hook.result.current.draftOffer).not.toBeNull();
     hook.unmount();
 
     const next = await reopen();
 
+    expect(next.result.current.review).toBeNull();
+    expect(next.result.current.draftOffer?.availableAt).toBe(123);
+    await act(async () => next.result.current.draftOffer?.resume());
     expect(next.result.current.review).toEqual({
       ...keptReview,
       ingredients: loggedIngredients,
@@ -212,6 +245,28 @@ describe('an estimate waiting for review', () => {
     });
     expect(next.result.current.reviewRestored).toBe(true);
     expect(mockEstimate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open a pending review after a new scan starts', async () => {
+    const previous = await reviewing();
+    previous.unmount();
+    const next = await reopen();
+    let finishLookup!: (ids: Set<string>) => void;
+    const lookup = new Promise<Set<string>>((resolve) => {
+      finishLookup = resolve;
+    });
+    jest.mocked(findLiveIds).mockReturnValue(lookup);
+    mockEstimate.mockImplementation(async () => {});
+
+    act(() => next.result.current.draftOffer?.resume());
+    await act(async () => {});
+    await act(async () => next.result.current.takePhoto('file:///new.jpg'));
+    await act(async () => finishLookup(new Set()));
+
+    expect(next.result.current.review).toBeNull();
+    expect(mockEstimate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ photos: ['file:///new.jpg'] })
+    );
   });
 
   it('is forgotten on start over', async () => {
