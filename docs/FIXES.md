@@ -23,8 +23,11 @@ periods, contexts, day-log and mood reads, so a new zone re-reads and re-anchors
 runs only while a cycle is tracked. A zone changes while the phone is away from the app (travel,
 settings), so the foreground check covers it; an interval would only spend battery.
 
-**Not covered:** other screens that format stored day keys in the live zone (the food diary, body
-metrics) were not part of this report and were not checked.
+**Checked and fine:** the food diary and body metrics already keep each record on the day it was
+entered: every `nutrition_logs` and `user_metrics` row carries its own `timezone`, day grouping and
+range filters apply it per row (`utcNormalizedDayKey`, `dayKeyRange.filterRecords`), and the range
+bounds are the viewer's calendar days on purpose. `userMetricTimezoneTravel.integration.test.ts`
+pins it for weigh-ins recorded west and east of the viewer.
 
 ## The scroll cue drew over the footer button again, fade included (2026-12-21)
 
