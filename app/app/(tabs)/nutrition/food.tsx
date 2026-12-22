@@ -1379,10 +1379,12 @@ export default function FoodScreen() {
     selectMealType(mealType);
     screenModals.createCustomFood.open();
   };
+
   const openTrackMeal = (mealType: MealType) => {
     selectMealType(mealType);
     screenModals.foodSearch.open('meals');
   };
+
   const openPlanner = planningEnabled ? () => setPrepDialog({ tab: 'plan' }) : undefined;
   const openBatch = mealPrepState.state.batches.some(
     (batch) => !batch.closed && batch.unassigned > 0
@@ -1779,7 +1781,9 @@ export default function FoodScreen() {
           showEditCurrentGoal={currentNutritionGoal != null}
           onCopyDayFromHistoryPress={openWholeCopyDay}
           onMarkFastingDayPress={
-            !isScreenLoading && canMarkFastingDay && !fastingLoading ? openFastingConfirm : undefined
+            !isScreenLoading && canMarkFastingDay && !fastingLoading
+              ? openFastingConfirm
+              : undefined
           }
           onSendDayToPhonePress={logs.length > 0 ? handleSendDayToPhone : undefined}
           weeklyReview={
