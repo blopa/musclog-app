@@ -186,9 +186,9 @@ its "Print it" section only for a registered slug, so the copy never promises a 
 
 Adding a program: add its slug to `PROGRAM_PDF_SLUGS`, run the generator and look at one page in Russian (Cyrillic)
 and one in German (long words). Fifteen programs would be 300 files, still generated at build time and never
-committed. Nothing counts PDF downloads yet: the site sends no download event and `presence:snapshot` reads only
-`store_button_click` and `demo_start`. Until it does, judge the pilot by Search Console clicks and impressions on
-`/programs/push-pull-legs` (and the `pdf` queries next to a program name) before adding more programs.
+committed. Downloads are counted by GA4's own `file_download` event (the site sends none of its own), which
+`presence:snapshot` lists per page as "File downloads". Judge the pilot by those on `/programs/push-pull-legs`, and
+by Search Console clicks and the `pdf` queries next to a program name, before adding more programs.
 
 ## Status
 
