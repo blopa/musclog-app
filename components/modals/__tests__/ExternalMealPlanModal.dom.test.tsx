@@ -16,6 +16,7 @@ jest.mock('lucide-react-native', () => ({
   ArrowLeftRight: () => null,
   ChevronRight: () => null,
   Edit3: () => null,
+  Trash2: () => null,
   CalendarCheck: () => null,
   CalendarDays: () => null,
   CircleAlert: () => null,
@@ -239,6 +240,31 @@ jest.mock('@/components/skin/SkinBox', () => ({
 }));
 jest.mock('@/components/theme/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: string }) => <h2>{children}</h2>,
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({
+    visible,
+    title,
+    message,
+    confirmLabel,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div role="alertdialog">
+        <span>{title}</span>
+        <span>{message}</span>
+        <button onClick={onClose}>common.cancel</button>
+        <button onClick={onConfirm}>{confirmLabel}</button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({
@@ -995,6 +1021,13 @@ it('removes just the targeted ingredient without saving anything', async () => {
   await screen.findByText('Weekday meals');
   fireEvent.click(screen.getByTestId('external-plan-change-a-1'));
   fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeIngredient' }));
+  expect(screen.getByText('food.estimateReview.removeTitle')).toBeTruthy();
+  expect(within(screen.getByTestId('external-plan-recipes')).getByText('Beans')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+  expect(screen.queryByText('food.estimateReview.removeTitle')).toBeNull();
+  expect(within(screen.getByTestId('external-plan-recipes')).getByText('Beans')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeIngredient' }));
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeConfirm' }));
   expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Beans')).toBeNull();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));

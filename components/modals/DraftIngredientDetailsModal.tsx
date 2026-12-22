@@ -1,4 +1,4 @@
-import { AlertCircle, Repeat } from 'lucide-react-native';
+import { AlertCircle, Repeat, Trash2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -13,7 +13,9 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   type IngredientDraft,
@@ -22,6 +24,7 @@ import {
 } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 
+import { ConfirmationModal } from './ConfirmationModal';
 import EditFoodModal from './EditFoodModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -100,6 +103,8 @@ export function DraftIngredientDetailsModal<Origin>({
   const [editing, setEditing] = useState(false);
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useSubModalVisibility(true);
+  const nested = useCloseAfterNestedModals(() => onRemove?.());
   const active = useRef(true);
   const pending = useRef(false);
   useEffect(() => {
@@ -211,21 +216,22 @@ export function DraftIngredientDetailsModal<Origin>({
       onClose={onClose}
       closable={!busy}
       footer={
-        <View className="gap-1">
+        <View className="gap-3">
           {onRemove ? (
-            <TextButton
-              tone="danger"
-              align="center"
+            <Button
+              variant="roseOutline"
+              width="full"
+              icon={Trash2}
               label={t('food.estimateReview.removeIngredient')}
-              onPress={onRemove}
-              disabled={busy || editing || searching}
+              onPress={() => setConfirmingRemove(true)}
+              disabled={busy || editing || searching || confirmingRemove}
             />
           ) : null}
           <Button
             variant="accent"
             width="full"
             label={t('food.estimateReview.applyChanges')}
-            disabled={!validAmount || busy || editing || searching}
+            disabled={!validAmount || busy || editing || searching || confirmingRemove}
             loading={busy}
             onPress={() => onApply(draft)}
           />
@@ -233,6 +239,22 @@ export function DraftIngredientDetailsModal<Origin>({
       }
     >
       {content}
+      <NestedModalScope closer={nested}>
+        {confirmingRemove ? (
+          <ConfirmationModal
+            visible
+            variant="destructive"
+            title={t('food.estimateReview.removeTitle')}
+            message={t('food.estimateReview.removeMessage', { name: draft.name })}
+            confirmLabel={t('food.estimateReview.removeConfirm')}
+            onClose={() => setConfirmingRemove(false)}
+            onConfirm={() => {
+              setConfirmingRemove(false);
+              nested.closeAfterNested();
+            }}
+          />
+        ) : null}
+      </NestedModalScope>
       {editing ? (
         <EditFoodModal
           mode="draft"
