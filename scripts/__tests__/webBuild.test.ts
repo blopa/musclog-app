@@ -6,7 +6,6 @@ import path from 'node:path';
 const webBuild = require('../web-build.js') as {
   STAMP_VERSION: number;
   buildEnv: (mode: string, env: Record<string, string | undefined>) => [string, string][];
-  buildScriptsFrom: (packageJson: { scripts?: Record<string, string> }) => Set<string>;
   decide: (
     stamp: Record<string, unknown> | null,
     expected: { mode: string; fingerprint: string; distIndexSha: string | null }
@@ -17,7 +16,7 @@ const webBuild = require('../web-build.js') as {
     files: Iterable<[string, string]>;
     env: [string, string][];
   }) => string;
-  isBuildInput: (file: string, buildScripts: Set<string>) => boolean;
+  isBuildInput: (file: string) => boolean;
   readSourceState: (
     mode: string,
     env: Record<string, string>,
@@ -29,11 +28,6 @@ const { resolveDistFile } = require('../dist-server.js') as {
   resolveDistFile: (distPath: string, pathname: string) => string | null;
 };
 
-const realPackageJson = require('../../package.json') as { scripts: Record<string, string> };
-
-const NO_SCRIPTS = new Set<string>();
-const WITH_WRAPPER = new Set(['scripts/export-web-wrapper.js']);
-
 describe('isBuildInput', () => {
   it('excludes paths under directories the build never reads', () => {
     for (const file of [
@@ -44,51 +38,41 @@ describe('isBuildInput', () => {
       'screenshots/app-store/a.png',
       'services/premium-worker/src/index.ts',
     ]) {
-      expect(webBuild.isBuildInput(file, NO_SCRIPTS)).toBe(false);
+      expect(webBuild.isBuildInput(file)).toBe(false);
     }
   });
 
+  it('includes Google Play phone screenshots as build inputs', () => {
+    expect(webBuild.isBuildInput('screenshots/google-play/phone/en-US/01-home.png')).toBe(true);
+    expect(webBuild.isBuildInput('screenshots/google-play/phone/en-US/02-progress.png')).toBe(
+      false
+    );
+  });
+
   it('excludes test files and root markdown', () => {
-    expect(webBuild.isBuildInput('utils/__tests__/a.ts', NO_SCRIPTS)).toBe(false);
-    expect(webBuild.isBuildInput('utils/x.test.ts', NO_SCRIPTS)).toBe(false);
-    expect(webBuild.isBuildInput('AGENTS.md', NO_SCRIPTS)).toBe(false);
+    expect(webBuild.isBuildInput('utils/__tests__/a.ts')).toBe(false);
+    expect(webBuild.isBuildInput('utils/x.test.ts')).toBe(false);
+    expect(webBuild.isBuildInput('AGENTS.md')).toBe(false);
   });
 
   it('excludes the generated public files', () => {
-    expect(webBuild.isBuildInput('public/robots.txt', NO_SCRIPTS)).toBe(false);
-    expect(webBuild.isBuildInput('public/sitemap.xml', NO_SCRIPTS)).toBe(false);
+    expect(webBuild.isBuildInput('public/robots.txt')).toBe(false);
+    expect(webBuild.isBuildInput('public/sitemap.xml')).toBe(false);
   });
 
   it('includes app, util, public asset, package and blog source files', () => {
-    expect(webBuild.isBuildInput('app/app/_layout.tsx', NO_SCRIPTS)).toBe(true);
-    expect(webBuild.isBuildInput('utils/a.ts', NO_SCRIPTS)).toBe(true);
-    expect(webBuild.isBuildInput('public/images/a.png', NO_SCRIPTS)).toBe(true);
-    expect(webBuild.isBuildInput('package.json', NO_SCRIPTS)).toBe(true);
-    expect(webBuild.isBuildInput('app/(website)/posts/a.md', NO_SCRIPTS)).toBe(true);
+    expect(webBuild.isBuildInput('app/app/_layout.tsx')).toBe(true);
+    expect(webBuild.isBuildInput('utils/a.ts')).toBe(true);
+    expect(webBuild.isBuildInput('public/images/a.png')).toBe(true);
+    expect(webBuild.isBuildInput('package.json')).toBe(true);
+    expect(webBuild.isBuildInput('app/(website)/posts/a.md')).toBe(true);
   });
 
-  it('includes a scripts file only when the build runs it', () => {
-    expect(webBuild.isBuildInput('scripts/x.js', new Set(['scripts/x.js']))).toBe(true);
-    expect(webBuild.isBuildInput('scripts/x.js', NO_SCRIPTS)).toBe(false);
-  });
-});
-
-describe('buildScriptsFrom', () => {
-  it('reads the node scripts named in build-android-web', () => {
-    const scripts = webBuild.buildScriptsFrom({
-      scripts: { 'build-android-web': 'node scripts/a.js && npm run x && node scripts/b-c.js' },
-    });
-    expect([...scripts].sort()).toEqual(['scripts/a.js', 'scripts/b-c.js']);
-  });
-
-  it('returns an empty set when build-android-web is missing', () => {
-    expect(webBuild.buildScriptsFrom({ scripts: {} }).size).toBe(0);
-  });
-
-  it('finds the export wrapper in the real package.json', () => {
-    expect(webBuild.buildScriptsFrom(realPackageJson).has('scripts/export-web-wrapper.js')).toBe(
-      true
-    );
+  it('includes the runner and pipeline scripts but not unrelated scripts', () => {
+    expect(webBuild.isBuildInput('scripts/web-build.js')).toBe(true);
+    expect(webBuild.isBuildInput('scripts/web-build-pipeline.js')).toBe(true);
+    expect(webBuild.isBuildInput('scripts/export-web-wrapper.js')).toBe(true);
+    expect(webBuild.isBuildInput('scripts/x.js')).toBe(false);
   });
 });
 

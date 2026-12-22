@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 /* global Buffer, __dirname */
 const path = require('path');
+const { buildScripts } = require('./web-build-pipeline');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -11,6 +12,11 @@ const STAMP_PATH = path.join(ROOT, 'node_modules', '.cache', 'musclog', 'web-bui
 const STAMP_VERSION = 1;
 const BUILD_SCRIPT = 'build-android-web';
 const ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local'];
+const BUILD_SCRIPTS = new Set([
+  ...buildScripts,
+  'scripts/web-build.js',
+  'scripts/web-build-pipeline.js',
+]);
 
 const MODES = {
   screenshot: { EXPO_PUBLIC_SCREENSHOT_MODE: '1' },
@@ -32,7 +38,6 @@ const IGNORED_PREFIXES = [
   'gameboy/',
   'infra/',
   'ios/',
-  'screenshots/',
   'services/premium-worker/',
   'spikes/',
   'tests/',
@@ -51,18 +56,17 @@ const GENERATED_BY_BUILD = new Set([
   'public/zxing_reader.wasm',
 ]);
 
-function buildScriptsFrom(packageJson) {
-  const command = packageJson.scripts?.[BUILD_SCRIPT] ?? '';
-  return new Set([...command.matchAll(/node (scripts\/[\w.-]+\.js)/g)].map((match) => match[1]));
-}
+function isBuildInput(file) {
+  if (file.startsWith('screenshots/')) {
+    return /^screenshots\/google-play\/phone\/[^/]+\/01-home\.png$/.test(file);
+  }
 
-function isBuildInput(file, buildScripts) {
   if (IGNORED_PREFIXES.some((prefix) => file.startsWith(prefix))) {
     return false;
   }
 
   if (file.startsWith('scripts/')) {
-    return buildScripts.has(file);
+    return BUILD_SCRIPTS.has(file);
   }
 
   if (GENERATED_BY_BUILD.has(file)) {
@@ -161,10 +165,7 @@ function workTreeHash(root, file) {
 }
 
 function readSourceState(mode, env = process.env, root = ROOT) {
-  const buildScripts = buildScriptsFrom(
-    JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-  );
-  const isInput = (file) => isBuildInput(file, buildScripts);
+  const isInput = isBuildInput;
 
   const indexed = new Map();
   for (const entry of splitNul(git(root, ['ls-files', '-s', '-z']))) {
@@ -331,7 +332,6 @@ if (require.main === module) {
 module.exports = {
   STAMP_VERSION,
   buildEnv,
-  buildScriptsFrom,
   decide,
   describeSource,
   describeStamp,

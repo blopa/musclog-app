@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 
 // The script is CommonJS because the workflow runs it directly with Node.
 const { affectsWebBuild, decide, isIgnorable, readChangedFiles } = require('../ci-web-changes');
+const { buildScripts } = require('../web-build-pipeline');
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -77,12 +78,7 @@ describe('affectsWebBuild', () => {
   });
 
   it('treats every script of the web build chain as a web input', () => {
-    const buildScript: string = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-      .scripts['build-android-web'];
-    const chain = [...buildScript.matchAll(/node (scripts\/[\w-]+\.js)/g)].map((match) => match[1]);
-
-    expect(chain.length).toBeGreaterThanOrEqual(8);
-    for (const file of chain) {
+    for (const file of ['scripts/web-build-pipeline.js', ...buildScripts]) {
       expect({ file, runs: affectsWebBuild([file]) }).toEqual({ file, runs: true });
     }
   });

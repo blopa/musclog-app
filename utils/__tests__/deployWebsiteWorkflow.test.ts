@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '../..');
+const { buildScripts } = require('../../scripts/web-build-pipeline');
 const WORKFLOW = '.github/workflows/deploy-website.yml';
 
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -105,15 +106,18 @@ describe('deploy-website workflow', () => {
 });
 
 describe('package.json build-android-web script', () => {
-  it('ends with the chunk split, after the flatten, node_modules rename and unprefixed-page steps', () => {
-    const script: string = JSON.parse(read('package.json')).scripts['build-android-web'];
-    const split = script.indexOf('node scripts/split-large-web-chunks.js');
-    const rename = script.indexOf('node scripts/rename-node-modules-assets.js');
+  it('wires npm to the declared build scripts and keeps required post-build ordering', () => {
+    const scripts = JSON.parse(read('package.json')).scripts;
+    expect(scripts['build-android-web']).toBe('node scripts/web-build-pipeline.js');
 
-    expect(script.endsWith('node scripts/split-large-web-chunks.js')).toBe(true);
-    expect(rename).toBeGreaterThan(script.indexOf('node scripts/flatten-web-indexes.js'));
-    expect(rename).toBeLessThan(split);
-    expect(split).toBeGreaterThan(script.indexOf('node scripts/write-unprefixed-pages.js'));
+    const index = (name: string) => buildScripts.indexOf(`scripts/${name}.js`);
+    expect(buildScripts).toContain('scripts/rename-node-modules-assets.js');
+    expect(index('flatten-web-indexes')).toBeGreaterThan(-1);
+    expect(index('write-unprefixed-pages')).toBeGreaterThan(-1);
+    expect(index('split-large-web-chunks')).toBe(buildScripts.length - 1);
+    expect(index('rename-node-modules-assets')).toBeGreaterThan(index('flatten-web-indexes'));
+    expect(index('rename-node-modules-assets')).toBeLessThan(index('split-large-web-chunks'));
+    expect(index('split-large-web-chunks')).toBeGreaterThan(index('write-unprefixed-pages'));
   });
 });
 
