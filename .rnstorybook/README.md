@@ -54,6 +54,20 @@ reloads the frame. Native builds have no picker: the device is the frame, so
 use native devices for platform-specific keyboard, font scaling, gestures and
 rendering.
 
+**Addons panel on the right.** In a window 1000 px wide or more (the library's
+desktop layout) Controls, Actions and Backgrounds sit in a 360 px column on the
+right, mirroring the story list on the left, so the preview keeps its full
+height for phone-sized frames. Storybook has no option for this (its panel is a
+fixed 300 px strip under the story), so
+`patches/@storybook+react-native-ui+11.0.1.patch` moves it and gives the
+collapsed state a right-panel icon. The patch edits `dist/index.js`, which
+Expo's web bundler loads (web resolves `browser`/`module`/`main`), and
+`src/Layout.tsx`, which native loads through the `react-native` field (an iPad
+in landscape is wide enough for the desktop layout). On a `@storybook/react-native`
+upgrade, redo the change in both files and run
+`npx patch-package @storybook/react-native-ui`, or drop the patch. Below 1000 px
+and on phones the stock bottom bar and sheet are unchanged.
+
 Initial inventory (all import the real UI implementations):
 
 - **Theme/Button:** variants, loading, disabled and long labels.
