@@ -303,6 +303,12 @@ export function useWorkoutSessionController(
       lightImpactHaptic();
     });
 
+  const unskip = (id: string) =>
+    run(async () => {
+      await WorkoutSessionService.saveSet(logId!, id, 'planned');
+      selectionHaptic();
+    });
+
   const clearValueDrafts = (logExerciseId: string) => {
     const affected = new Set(
       sets
@@ -361,6 +367,7 @@ export function useWorkoutSessionController(
     edit,
     complete,
     skip,
+    unskip,
     revert,
     clearValueDrafts,
     finish,

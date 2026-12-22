@@ -20,6 +20,8 @@ const GUARDED_FORMS = [
   'components/modals/DynamicMealCreatorModal.tsx',
 ];
 
+const GUARDED_FULL_SCREEN_SHEETS = ['components/freshStart/FreshStartSheet.tsx'];
+
 const GUARDED_SHEETS = [
   'components/modals/CustomCoachPersonaModal.tsx',
   'components/modals/AiCustomPromptEditModal.tsx',
@@ -73,6 +75,16 @@ describe('forms that ask before discarding typed work', () => {
     expect(text).toMatch(/<BottomPopUp[^>]*onClose=\{\w+\.requestClose\}/);
     expect(text).toMatch(/<DiscardChangesModal \{\.\.\.\w+\.confirmationProps\} \/>/);
   });
+
+  it.each(GUARDED_FULL_SCREEN_SHEETS)(
+    '%s sends the full-screen close through the guard',
+    (path) => {
+      const text = source(path);
+
+      expect(text).toMatch(/<FullScreenModal[^>]*onClose=\{\w+\.requestClose\}/);
+      expect(text).toMatch(/<DiscardChangesModal \{\.\.\.\w+\.confirmationProps\} \/>/);
+    }
+  );
 
   it('keeps a nested form closing through its closer', () => {
     for (const path of [

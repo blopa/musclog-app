@@ -35,7 +35,7 @@
       "noWorkoutLogs": "I can't give workout insights yet because you haven't completed a workout in the past 7 days. Finish one and I'll analyze your training."
     },
     "errors": {
-      "aiNotConfigured": "AI features are not configured. Please add a Gemini or OpenAI API key in Settings.",
+      "aiNotConfigured": "AI features are not configured. Set up an AI provider in AI settings.",
       "workoutGenerationFailed": "Sorry, I couldn't generate a workout plan. Please try again.",
       "mealPlanGenerationFailed": "Sorry, I couldn't generate a meal plan. Please try again.",
       "generalError": "Sorry, something went wrong. Please try again.",

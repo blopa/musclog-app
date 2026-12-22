@@ -379,6 +379,30 @@ describe('WorkoutImportService.commit', () => {
     expect((await liveLogs()).filter((log) => log.type === 'cardio')).toHaveLength(1);
   });
 
+  it('restores only the deleted strength log of a mixed session and never duplicates the live cardio', async () => {
+    const sessions = [
+      session('mixed', [block('Barbell Squat', [set(), set()])], {
+        cardio: [
+          { name: 'Walk', activity: 'walk', distanceM: 3000, durationSeconds: 1800, notes: null },
+        ],
+      }),
+    ];
+    const resolutions: [string, ExerciseResolution][] = [['Barbell Squat', existing(squatId)]];
+    await commit(sessions, resolutions);
+    await WorkoutService.deleteWorkoutLog((await logByKey('mixed')).id);
+    const cardioId = (await logByKey('mixed#cardio0')).id;
+
+    const restored = await commit(sessions, resolutions);
+    expect(restored).toMatchObject({ sessionsImported: 1, setsImported: 2, cardioImported: 0 });
+    expect((await logByKey('mixed#cardio0')).id).toBe(cardioId);
+    expect((await liveLogs()).filter((log) => log.type === 'free')).toHaveLength(1);
+    expect((await liveLogs()).filter((log) => log.type === 'cardio')).toHaveLength(1);
+
+    const again = await commit(sessions, resolutions);
+    expect(again).toMatchObject({ sessionsImported: 0, sessionsAlreadyHere: 1, setsImported: 0 });
+    expect(await liveLogs()).toHaveLength(2);
+  });
+
   it('writes nothing for a block that is skipped, and no log for a session left empty', async () => {
     const summary = await commit(
       [session('none', [block('Mystery Lift', [set()])])],

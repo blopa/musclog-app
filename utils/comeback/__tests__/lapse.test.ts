@@ -5,6 +5,7 @@ import {
   COMEBACK_OFFER_REMIND_AFTER_DAYS,
   COMEBACK_STALL_DAYS,
   detectLapse,
+  isComebackRunning,
   isComebackStalled,
   shouldOfferComeback,
   type LapseInput,
@@ -274,5 +275,34 @@ describe('isComebackStalled', () => {
     expect(
       isComebackStalled(running({ status: 'ended', endedAt: daysAgo(3) }), lapse(daysAgo(60)), NOW)
     ).toBe(false);
+  });
+});
+
+describe('isComebackRunning', () => {
+  const running = (patch: Partial<ComebackState> = {}) =>
+    state({ status: 'active', startedAt: daysAgo(20), ...patch });
+  const lapse = (lastActivityAt: number | null) => ({
+    ...detectLapse(input({ lastWorkoutAt: lastActivityAt, lastFoodAt: null, everFood: false })),
+    lastActivityAt,
+    lastWorkoutAt: lastActivityAt,
+  });
+
+  it('is false when the comeback is not active', () => {
+    expect(isComebackRunning(state(), lapse(daysAgo(1)), NOW)).toBe(false);
+    expect(isComebackRunning(running({ status: 'ended', endedAt: daysAgo(3) }), null, NOW)).toBe(
+      false
+    );
+  });
+
+  it('is true when active and there is no lapse to judge', () => {
+    expect(isComebackRunning(running(), null, NOW)).toBe(true);
+  });
+
+  it('is true when active and not stalled', () => {
+    expect(isComebackRunning(running(), lapse(daysAgo(1)), NOW)).toBe(true);
+  });
+
+  it('is false when active and stalled', () => {
+    expect(isComebackRunning(running(), lapse(daysAgo(10)), NOW)).toBe(false);
   });
 });

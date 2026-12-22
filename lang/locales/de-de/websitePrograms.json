@@ -26,6 +26,10 @@
       "openTitle": "Diesen Plan in Musclog öffnen",
       "openBody": "Das öffnet den Plan in der App zur Prüfung, damit nichts gespeichert wird, bevor du bestätigst. Die Startgewichte werden aus deinem Profil vorgeschlagen, und die Wochentage wählst du selbst. Wenn du die App noch nicht hast, findest du auf der nächsten Seite die Download-Links.",
       "openButton": "In Musclog öffnen",
+      "pdfTitle": "Zum Ausdrucken",
+      "pdfBody": "Eine druckbare Fassung dieses Plans: eine Seite pro Training, mit Spalten, um das Gewicht aus vier Einheiten einzutragen.",
+      "pdfDownload": "PDF herunterladen ({{size}})",
+      "pdfWeight": "Gewicht",
       "howTitle": "So führst du ihn durch",
       "how": [
         "Absolviere die Trainings in der Reihenfolge und wiederhole den Zyklus. Ein Training pro Trainingstag ist die einfachste Art, das durchzuziehen; die Reihenfolge ist wichtiger als der Wochentag.",

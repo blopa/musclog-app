@@ -32,6 +32,7 @@ const {
   blogTagPagePathsAfterFirst,
   blogTagPath,
   blogTagSlug,
+  isBlogPostPublished,
   SAFE_CATEGORY_KEY,
   SAFE_SLUG_SEGMENT,
 } = require('../components/website/blogRoutes');
@@ -97,6 +98,19 @@ const routes = Object.values(websiteRoutes);
 const indexableRoutes = routes.filter(isIndexable);
 const noindexRoutes = routes.filter((route) => !isIndexable(route));
 
+const ISO_CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isPublishedBlogPostFile(postsDirectory, file) {
+  const { date } = matter(fs.readFileSync(file, 'utf8')).data;
+  const postDate = date instanceof Date ? date.toISOString().slice(0, 10) : date;
+  if (typeof postDate !== 'string' || !ISO_CALENDAR_DATE.test(postDate)) {
+    const relativePath = path.relative(postsDirectory, file).replaceAll('\\', '/');
+    throw new Error(`Invalid blog date in ${relativePath}: date must use YYYY-MM-DD`);
+  }
+
+  return isBlogPostPublished(postDate);
+}
+
 function discoverBlogPostFiles(postsDirectory) {
   const files = [];
 
@@ -112,7 +126,7 @@ function discoverBlogPostFiles(postsDirectory) {
   }
 
   visit(postsDirectory);
-  return files.sort();
+  return files.filter((file) => isPublishedBlogPostFile(postsDirectory, file)).sort();
 }
 
 function discoverBlogPostPaths(postsDirectory = BLOG_POSTS_DIRECTORY) {

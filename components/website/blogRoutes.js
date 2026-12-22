@@ -6,6 +6,18 @@ const SAFE_SLUG_SEGMENT = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/i;
 
 const SAFE_CATEGORY_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+function blogDateKey(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+function isBlogPostPublished(postDate, now = new Date()) {
+  return postDate <= blogDateKey(now);
+}
+
+function showsScheduledBlogPosts(env = process.env) {
+  return env.NODE_ENV === 'development';
+}
+
 function totalBlogPages(postCount, postsPerPage = BLOG_POSTS_PER_PAGE) {
   if (!Number.isInteger(postsPerPage) || postsPerPage < 1) {
     throw new Error('Blog posts per page must be a positive integer');
@@ -68,6 +80,7 @@ module.exports = {
   BLOG_POSTS_PER_PAGE,
   BLOG_TAGS_PATH,
   blogCategoryPath,
+  blogDateKey,
   blogListingPath,
   blogPagePath,
   blogPostPath,
@@ -75,7 +88,9 @@ module.exports = {
   blogTagPagePathsAfterFirst,
   blogTagPath,
   blogTagSlug,
+  isBlogPostPublished,
   SAFE_CATEGORY_KEY,
   SAFE_SLUG_SEGMENT,
+  showsScheduledBlogPosts,
   totalBlogPages,
 };

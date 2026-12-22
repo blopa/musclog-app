@@ -156,6 +156,7 @@
       "description": "Houd je trainingen en voeding bij. Je hebt geen account nodig. Elke functie is gratis, behalve het optionele tegoed van Musclog Iron.",
       "viewTerms": "Voorwaarden bekijken",
       "preparingApp": "De app voorbereiden...",
+      "setupFailed": "De installatie is niet voltooid. Laad Musclog opnieuw en probeer het nog eens.",
       "migratingPreamble": "Upgraden van de vorige Musclog. We zetten je gegevens over.",
       "migratingData": "Gegevens migreren...",
       "migratingStep": "Migreren van {{step}}...",

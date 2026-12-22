@@ -13,10 +13,11 @@ import {
 import { mapCnfProductToUnified } from '@/utils/cnf/cnfMapper';
 import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
+import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
+import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
-import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnit, getMassUnitI18nKey } from '@/utils/units';
 import { mapUSDAFoodToUnified, type USDAFood } from '@/utils/usdaMapper';
 
@@ -373,7 +374,7 @@ export function useUnifiedFoodSearch({
 
     return localFoods.map((food) => {
       const massUnit = getMassUnit(units);
-      const displayAmount = units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100;
+      const displayAmount = per100gDisplayAmount(units);
 
       const displayCalories = resolveRoundedPer100gCaloriesForDisplay({
         calories: food.calories,
@@ -387,7 +388,7 @@ export function useUnifiedFoodSearch({
         id: food.id,
         name: food.name,
         description: t('food.descriptionFormat', {
-          brand: food.brand || t('food.customFood'),
+          brand: food.brand || t(foodOriginLabelKey(food.source)),
           calories: formatEnergyWithUnit(displayCalories),
           amount: displayAmount,
           unit: t(getMassUnitI18nKey(units)),

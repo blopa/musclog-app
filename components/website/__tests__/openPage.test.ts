@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 
 import Open from '@/app/(website)/open.web';
-import { buildOpenSchemeUrl, OPEN_FORWARD_SECONDS } from '@/utils/openLink';
+import { buildOpenSchemeUrl, buildOpenWebAppPath, OPEN_FORWARD_SECONDS } from '@/utils/openLink';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -98,6 +98,15 @@ describe('the /open bridge page', () => {
     );
   });
 
+  it('also offers the same payload to the web app, for a browser with no app installed', () => {
+    visit(`#workout=${encodeURIComponent(WORKOUT.payload)}`);
+    render(createElement(Open));
+
+    expect(screen.getByText('webButton').closest('a')?.getAttribute('href')).toBe(
+      buildOpenWebAppPath(WORKOUT)
+    );
+  });
+
   it('has nothing to forward, and no countdown or button, without a payload', () => {
     visit('');
     render(createElement(Open));
@@ -111,6 +120,7 @@ describe('the /open bridge page', () => {
     expect(screen.queryByText(/^countdown/)).toBeNull();
     expect(screen.queryByText('forwarded')).toBeNull();
     expect(screen.queryByText('openButton')).toBeNull();
+    expect(screen.queryByText('webButton')).toBeNull();
   });
 });
 

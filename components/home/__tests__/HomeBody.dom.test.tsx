@@ -95,7 +95,20 @@ jest.mock('@/components/cards/HomeWaterPrompt', () => {
     },
   };
 });
-jest.mock('@/components/comeback/ComebackCard', () => ({ ComebackCard: () => null }));
+let mockRestartSlot: 'comeback' | 'freshStart' | null = null;
+jest.mock('@/hooks/useRestartSlot', () => ({
+  useRestartSlot: () => ({
+    slot: mockRestartSlot,
+    freshStart: { view: { kind: 'hidden', tracks: [] } },
+  }),
+}));
+jest.mock('@/components/freshStart/FreshStartCard', () => ({
+  FreshStartCard: () =>
+    mockRestartSlot === 'freshStart' ? <div data-testid="fresh-start" /> : null,
+}));
+jest.mock('@/components/comeback/ComebackCard', () => ({
+  ComebackCard: () => (mockRestartSlot === 'comeback' ? <div data-testid="comeback" /> : null),
+}));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
 jest.mock('@/components/home/HomeHeatmaps', () => ({
@@ -193,7 +206,36 @@ describe('HomeBody', () => {
     jest.clearAllMocks();
     mockLockedScopes = new Set();
     mockLockPending = false;
+    mockRestartSlot = null;
   });
+  it('puts the Fresh start card right below the summary and its steps strip', () => {
+    mockRestartSlot = 'freshStart';
+    const { container } = render(<HomeBody {...props('both')} />);
+
+    expect(ids(container).slice(0, 5)).toEqual([
+      'workout-today',
+      'daily-summary',
+      'footer',
+      'fresh-start',
+      'mood-prompt',
+    ]);
+  });
+
+  it('shows the Comeback card and no Fresh start card when the slot is comeback', () => {
+    mockRestartSlot = 'comeback';
+    const { queryByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('comeback')).not.toBeNull();
+    expect(queryByTestId('fresh-start')).toBeNull();
+  });
+
+  it('shows neither restart card when the slot is empty', () => {
+    const { queryByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('comeback')).toBeNull();
+    expect(queryByTestId('fresh-start')).toBeNull();
+  });
+
   it('draws every section for both areas', () => {
     const { container } = render(<HomeBody {...props('both')} />);
 

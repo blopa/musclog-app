@@ -1,6 +1,7 @@
 import { DEFAULT_REST_SECONDS } from '@/constants/restTimer';
 import {
   defaultSettings,
+  readFoodWeightUnits,
   readSetting,
   readSettings,
   SETTINGS,
@@ -67,6 +68,29 @@ describe('SETTINGS', () => {
     expect(() => SETTINGS.reviewWeekday.serialize(7)).toThrow('Invalid weekday');
     expect(SETTINGS.reviewWeekday.serialize(0)).toBe('0');
     expect(SETTINGS.activeGymId.serialize(null)).toBe('');
+  });
+});
+
+describe('food weight units setting', () => {
+  const setting = SETTINGS.showFoodWeightUnits;
+
+  it('defaults to the account unit preference when no override is stored', () => {
+    expect(readFoodWeightUnits(new Map(), 'metric')).toBe(false);
+    expect(readFoodWeightUnits(new Map(), 'imperial')).toBe(true);
+  });
+
+  it('persists an explicit choice and keeps it when account units change', () => {
+    for (const enabled of [true, false]) {
+      const stored = new Map([[setting.type, setting.serialize(enabled)]]);
+      expect(readFoodWeightUnits(stored, 'metric')).toBe(enabled);
+      expect(readFoodWeightUnits(stored, 'imperial')).toBe(enabled);
+    }
+  });
+
+  it('leaves the preference absent until the user chooses', () => {
+    expect(new Map().has(setting.type)).toBe(false);
+    expect(setting.parse('true')).toBe(true);
+    expect(setting.parse('false')).toBe(false);
   });
 });
 

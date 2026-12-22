@@ -158,6 +158,7 @@
       "crashReports": "Anonim çökme raporları açık. Bunları {{settings}} → {{section}} ekranından kapatabilirsin.",
       "viewTerms": "Koşulları gör",
       "preparingApp": "Uygulama senin için hazırlanıyor...",
+      "setupFailed": "Kurulum tamamlanamadı. Musclog'u yeniden yükleyin ve tekrar deneyin.",
       "migratingPreamble": "Önceki Musclog'dan yükseltiliyorsun. Verilerini buraya taşıyoruz.",
       "migratingData": "Verilerin taşınıyor...",
       "migratingStep": "{{step}} taşınıyor...",

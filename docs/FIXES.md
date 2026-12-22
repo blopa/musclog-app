@@ -3,6 +3,62 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Cycle dates shifted a day after the device timezone changed while the app was open (2026-12-22)
+
+**Symptom:** QA entered a period, a note and a mood on 29 March in Europe/Amsterdam, switched the
+browser to Pacific/Honolulu without reloading and exported the cycle CSVs: every date was one day
+earlier (28 March, period start 5 January instead of 6 January). After a reload the same export
+showed the entered dates again. The appointment summary read the same state.
+
+**Cause:** `CycleRepository` already re-anchors each period, day log and context to the calendar day
+it was entered on and keys its DTO cache by the viewer's zone (2026-12-21), but that happens only
+when a record is read. `MenstrualCycleProvider` and `useCycleMoods` read on a WatermelonDB emission,
+so the records already in React state kept the midnights of the old zone, and the exports and the
+calendar formatted them in the new one.
+
+**Change:** `useViewerTimeZone` (`hooks/useViewerTimeZone.ts`, a `useSyncExternalStore` over
+`viewerTimeZoneKey()` in `utils/timezone.ts`, re-checked only when the app returns to the
+foreground, never on a timer) gives the provider a zone key that is part of the dependencies of the
+periods, contexts, day-log and mood reads, so a new zone re-reads and re-anchors all of them. It
+runs only while a cycle is tracked. A zone changes while the phone is away from the app (travel,
+settings), so the foreground check covers it; an interval would only spend battery.
+
+**Checked and fine:** the food diary and body metrics already keep each record on the day it was
+entered: every `nutrition_logs` and `user_metrics` row carries its own `timezone`, day grouping and
+range filters apply it per row (`utcNormalizedDayKey`, `dayKeyRange.filterRecords`), and the range
+bounds are the viewer's calendar days on purpose. `userMetricTimezoneTravel.integration.test.ts`
+pins it for weigh-ins recorded west and east of the viewer.
+
+## The scroll cue drew over the footer button again, fade included (2026-12-21)
+
+**Symptom:** on Android, in Retro with the plated skin, food search → pick a result opened Food details
+with the "more below" chevron and its fade drawn over the top of "Add to Lunch · Today". The
+screenshot showed the footer itself laid out correctly (its plated top rule, then the button one
+padding below), while the cue sat about 40dp lower than layout puts it. The same flow on the web
+build put the cue exactly above the rule.
+
+**Cause (not established):** the first suspect was the Reanimated `entering`/`exiting` layout
+animations the cue and the footer fill had used since `f00fb73a1` (2026-12-13): a layout animation
+places the native view itself, and the same animation had already caused the blank screen on close
+(2026-12-14 below). A device test did not confirm it. On a Pixel 6 (Android 17, debug build of
+`9a9f792d1` with a `.qa` app id, plated skin), food search → pick → scroll part way, to the end and
+back put the cue above the footer rule with the old animated code too, and the installed 2.21.6
+release (flat skin) also placed it correctly. The second suspect is a stale `footerHeight`: the
+screenshot shows the date field through the footer below its rule, where the fill sized from
+`footerHeight` should hide it, and before 2.20.21 the cue itself was positioned from that height. The
+version that took the screenshot is not known.
+
+**Change (defensive):** no layout animation on the cue path. `ScrollCueFadeIn` (`hooks/useScrollFade.tsx`) fades
+opacity only, through a shared value and `useAnimatedStyle`, and is used by the cue and by
+`FullScreenModal`'s footer fill; nothing animates position. The cue still fades in; it now disappears
+at once when the end is reached. `components/__tests__/scrollCue.test.ts` fails when
+`useScrollFade.tsx`, `BottomButtonWrapper.tsx` or any file rendering `{FadeIndicator}` or a
+`topAccessory` uses `entering`, `exiting` or `layout` again. Checked on the web build: the cue sits
+above the button in the same flow and fades from 0 to 1 over about 200 ms.
+
+**Not proven:** the overlap was not reproduced on a device with either version, so this change is
+not shown to fix it. Reproducing needs the app version and phone that took the screenshot.
+
 ## The scroll cue overlapped the food update button (2026-12-19)
 
 **Symptom:** after opening a logged food and tapping Edit, the scroll-down cue appeared over
@@ -230,12 +286,13 @@ left an empty window holding only the "more below" chevron, until the window fin
 `f00fb73a1` (in the 2.20.8 tag) the cue has a Reanimated `exiting` animation. When a removed subtree
 holds one, Reanimated deletes everything else at once and keeps the exiting view **and every
 ancestor, the modal's native window included**, until the animation ends. Any `exiting` animation on
-screen inside a closing modal does this, not just the cue.
+screen inside a closing modal does this, not just the cue. (Since 2026-12-21 the cue itself has no
+layout animation; the wrapper stays for the others, such as `NavOverlayFrame` and `LoggyCameo`.)
 
 The themed `Modal` (`Modal.tsx`, `Modal.ios.tsx`) wraps its content in `SkipExitingOnClose`:
 `LayoutAnimationConfig skipExiting` around a `View` with `collapsable={false}` (a flattened view has
 no native tag for Reanimated to check). It skips exit animations only when that whole content
-unmounts, so the cue still fades as you scroll. Jest has no native views, so
+unmounts. Jest has no native views, so
 `components/__tests__/modalExitAnimations.test.ts` only pins the wrapper. Reproduced and verified on
 an Android 36 emulator with `adb shell screenrecord` (about 0.2 s blank before the fix); not run on
 iOS.
@@ -2840,9 +2897,19 @@ vision-camera 4.7.3 resolves the camera's native view by tag in `CameraViewModul
 
 **Fix:** `reportAiError` attaches two Sentry tags through `handleError`'s `tags` option, built by `aiErrorTags` (`utils/aiErrors.ts`): `ai_http_status` (the error's numeric HTTP status) and `ai_api_status` (Google's status name from the body, only when it is one of the canonical RPC names such as `UNAVAILABLE` or `INVALID_ARGUMENT`). Both are fixed vocabularies, never text from the body, and they are attached only when the error is reported at all (quota, dropped connection, rejected key, timeout and cancel stay out of Sentry as before). Grouping is unchanged.
 
-**Open:** read the two tags on the next WORKOUT-NC events. A persistent 500, 503 or 504 is Google's outage and should stop being reported, like the 429 and dropped-connection cases above; a 400 is a request defect to fix.
+The tags settled the open question: see the next entry.
 
 **Guard:** `utils/__tests__/aiErrors.test.ts` (`aiErrorTags`), `utils/__tests__/coachAIErrorReporting.test.ts`, `utils/__tests__/handleError.test.ts`.
+
+## A provider outage still reached Sentry after its retries (2026-12-22)
+
+**Symptom:** Sentry WORKOUT-NC, `ApiError: {"error":{…}}` with context `coachAI.generateWorkoutPlan` on 2.22.0+420, now tagged `ai_http_status: 503`, `ai_api_status: UNAVAILABLE`: Gemini's "the model is overloaded", answered after `withLlmRetry` had already tried the request four times (the first and three retries at about 1, 2 and 4 s). Nothing in the app can fix it, and each outage filed events.
+
+**Root cause:** `reportAiError` kept out the failures a person or the network causes (spent quota, dropped connection, rejected key, timeout, cancel) but not the provider answering that it is down. The previous entry left this as an open question until the status tags showed which kind of failure the issue held.
+
+**Fix:** `isAiProviderOutage` (`utils/aiErrors.ts`) is true for HTTP 502, 503, 504 and 529, read from the same status the tags use, and `reportAiError` no longer sends such an error to Sentry (it is still logged, and the person still gets the job's own failure state). A **500 is deliberately still reported**: Gemini answers `INTERNAL` for a request it cannot handle (an input that is too long), which is a defect on our side, so the `ai_http_status`/`ai_api_status` tags stay on it. A 400 is reported as before. Musclog Iron's own faults are unaffected: its failures arrive as `HostedAiError` (`unavailable`, `alreadyProcessed`, `consentRequired` stay in `HOSTED_KINDS_REPORTED`) and the Worker reports its own events.
+
+**Guard:** `utils/__tests__/coachAIErrorReporting.test.ts` (an outage is not sent; a 500 and a 400 are, with their tags and without the body's text), `utils/__tests__/aiErrors.test.ts` (`isAiProviderOutage`), `utils/__tests__/hostedErrors.test.ts` (hosted faults still reported).
 
 ## Background failures stopped reaching Sentry (2026-12-07)
 

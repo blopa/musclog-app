@@ -109,3 +109,12 @@ describe('handleNotificationResponse: workout reminder', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/app/workout/workouts');
   });
 });
+
+describe('handleNotificationResponse: fresh start', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens Home', async () => {
+    await handleNotificationResponse(response({ type: 'fresh-start' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/app');
+  });
+});

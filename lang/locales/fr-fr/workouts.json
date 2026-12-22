@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "Aucune séance ne correspond à « {{query}} »",
     "noSearchResultsButtonLabel": "Effacer la recherche",
     "exercises": "Exercices",
+    "exerciseCountLabel_one": "{{formattedCount}} exercice",
+    "exerciseCountLabel_other": "{{formattedCount}} exercices",
+    "exerciseCountLabel_few": "{{formattedCount}} exercices",
+    "exerciseCountLabel_many": "{{formattedCount}} exercices",
     "addExercise": {
       "createNamed": "Créer « {{name}} »",
       "title": "Ajouter un exercice",

@@ -127,6 +127,7 @@ export const LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE =
   'last_home_water_prompt_answered_day';
 
 export const ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE = 'always_allow_food_editing';
+export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
 
@@ -157,6 +158,7 @@ export const NOTIFICATIONS_WEEKLY_REVIEW_SETTING_TYPE = 'notifications_weekly_re
 export const WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE = 'weekly_review_welcome_seen';
 
 export const COMEBACK_STATE_SETTING_TYPE = 'comeback_state';
+export const FRESH_START_STATE_SETTING_TYPE = 'fresh_start_state';
 
 export const WORKOUT_AUTONOMY_SETTING_TYPE = 'workout_autonomy';
 

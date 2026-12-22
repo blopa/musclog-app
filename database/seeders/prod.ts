@@ -16,6 +16,7 @@ import usdaFoundationFoodsData from '@/data/usda_foundation_foods.json';
 import { clearAppAsyncStorage } from '@/database/asyncStorageReset';
 import { database } from '@/database/database-instance';
 import { markDbReady } from '@/database/dbReady';
+import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
 import type { ChatMessageContext } from '@/database/models/ChatMessage';
 import Food from '@/database/models/Food';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
@@ -345,6 +346,7 @@ async function runSeedProductionData(options?: SeedProductionDataOptions): Promi
     }
 
     try {
+      await waitForWebDatabaseIdle();
       await database.write(async () => {
         await database.unsafeResetDatabase();
       });

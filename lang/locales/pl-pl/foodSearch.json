@@ -2,6 +2,8 @@
   "foodSearch": {
     "commonFoods": "Popularne produkty",
     "customFoodLabel": "Własny produkt",
+    "builtInFoodLabel": "Wbudowany produkt",
+    "importedFoodLabel": "Zaimportowany produkt",
     "foodDescriptionFormat": "{{brand}} • {{calories}}",
     "foodDescriptionPer100g": "{{brand}} • {{calories}} na 100 g",
     "recentHistory": "Ostatnie",

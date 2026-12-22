@@ -1,4 +1,8 @@
-import { createOutsideTouchDismissal, topSnackbarHost } from '../snackbarLayer';
+import {
+  createOutsideTouchDismissal,
+  topSnackbarHost,
+  topSnackbarHostIsRoot,
+} from '../snackbarLayer';
 
 describe('topSnackbarHost', () => {
   it('has no host when none is mounted', () => {
@@ -7,6 +11,25 @@ describe('topSnackbarHost', () => {
 
   it('picks the newest host', () => {
     expect(topSnackbarHost([3, 9, 5])).toBe(9);
+  });
+});
+
+describe('topSnackbarHostIsRoot', () => {
+  it('counts as the app dock when no host is mounted', () => {
+    expect(topSnackbarHostIsRoot([])).toBe(true);
+  });
+
+  it('is the app dock while only the root host is mounted', () => {
+    expect(topSnackbarHostIsRoot([{ id: 1, isRoot: true }])).toBe(true);
+  });
+
+  it('moves to the newest modal host and back when it unmounts', () => {
+    const root = { id: 1, isRoot: true };
+    const modal = { id: 4, isRoot: false };
+
+    expect(topSnackbarHostIsRoot([root, modal])).toBe(false);
+    expect(topSnackbarHostIsRoot([modal, root])).toBe(false);
+    expect(topSnackbarHostIsRoot([root])).toBe(true);
   });
 });
 

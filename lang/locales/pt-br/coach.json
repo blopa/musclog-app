@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Ainda não consigo dar insights de treino porque você não concluiu nenhum treino nos últimos 7 dias. Conclua um e eu analiso seu treinamento."
     },
     "errors": {
-      "aiNotConfigured": "Os recursos de IA não estão configurados. Por favor, adicione uma chave de API do Gemini ou OpenAI em Configurações.",
+      "aiNotConfigured": "Os recursos de IA não estão configurados. Configure um provedor de IA nas configurações de IA.",
       "workoutGenerationFailed": "Desculpe, não consegui gerar um plano de treino. Por favor, tente novamente.",
       "mealPlanGenerationFailed": "Desculpe, não consegui gerar um plano alimentar. Por favor, tente novamente.",
       "generalError": "Desculpe, algo deu errado. Por favor, tente novamente.",

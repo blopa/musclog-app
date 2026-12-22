@@ -24,6 +24,7 @@ import { getDateFnsLocale } from './dateFnsLocale';
 import { formatEnergyAmount } from './energyUnit';
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import type { Translate } from './translate';
+import { kgToDisplay } from './unitConversion';
 import { getWeightUnitI18nKey } from './units';
 import { isPerformedWorkoutSet } from './workoutSetCompletion';
 
@@ -81,8 +82,9 @@ export function formatDuration(minutes: number, t: Translate, locale: string): s
     : t('common.duration.hoursOnly', { hours: formatAppInteger(locale, hours) });
 }
 
-export function formatVolume(volume: number, t: Translate, units: Units, locale: string): string {
+export function formatVolume(volumeKg: number, t: Translate, units: Units, locale: string): string {
   const unit = t(getWeightUnitI18nKey(units));
+  const volume = kgToDisplay(volumeKg, units);
   if (volume >= 1000) {
     return `${formatAppDecimal(locale, volume / 1000, 1)}k ${unit}`;
   }

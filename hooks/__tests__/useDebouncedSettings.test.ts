@@ -62,6 +62,22 @@ describe('useDebouncedSettings', () => {
     jest.useRealTimers();
   });
 
+  it('writes the diagnostics switch at once instead of waiting for the debounce window', async () => {
+    setSettings({ anonymousBugReport: true });
+    const { result } = renderHook(() => useDebouncedSettings(500));
+
+    act(() => result.current.handleChange('anonymousBugReport', false));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.anonymousBugReport).toBe(false);
+    expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledTimes(1);
+    expect(SettingsService.setAnonymousBugReport).toHaveBeenCalledWith(false);
+    expect(result.current.hasPendingChanges).toBe(false);
+  });
+
   it('shows the toggled value instantly and writes it only after the debounce window', async () => {
     const { result } = renderHook(() => useDebouncedSettings());
 

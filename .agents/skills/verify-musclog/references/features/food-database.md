@@ -9,6 +9,8 @@ keywords: [food search, food library, custom food, portion, serving, barcode, nu
 routes: [/app/nutrition/food]
 sources:
   - components/modals/FoodSearchModal.tsx
+  - utils/foodOriginLabel.ts
+  - utils/foodDescriptionAmount.ts
   - hooks/useSuggestedFoods.ts
   - components/modals/BasicSettingsModal.tsx
   - components/modals/CreateCustomFoodModal.tsx
@@ -21,6 +23,7 @@ sources:
   - components/modals/CreateFoodPortionModal.tsx
   - components/modals/PortionSizesPickerModal.tsx
   - components/ServingSizeSelector.tsx
+  - hooks/useFoodMass.ts
   - components/cards/FoodSearchItemCard.tsx
   - database/services/FoodService.ts
   - database/services/FoodPortionService.ts
@@ -60,6 +63,7 @@ sources:
   - utils/localFoodPhoto.ts
 tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
+  - components/__tests__/ServingSizeSelector.dom.test.tsx
   - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
   - hooks/__tests__/useFoodAliases.test.ts
   - utils/__tests__/foodEditForm.test.ts
@@ -92,7 +96,7 @@ tests:
 tables: [foods, food_portions, food_food_portions, food_aliases]
 settings: [food_search_source, include_fiber_in_carbs]
 related: [food-logging, meals, nutrition-goals, settings, data-management]
-runtime: []
+runtime: [web]
 ---
 
 # Food database
@@ -118,7 +122,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it never asks: what was typed is kept as a draft and restored the next time it opens without a carried name ("Draft restored · Start over"); saving clears it. Opened with a carried name it keeps no draft and asks before closing after a change.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
-- `serving-size`: `ServingSizeSelector` shows a food's amount in grams or ounces, or as a portion count.
+- `serving-size`: For foods logged by weight, the amount card starts in the account unit. "Servings" appears when a portion is available. Settings → Tracking preferences → Nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
 - `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list) with a stored food, prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft.
 - `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
@@ -137,7 +141,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 1. Search a food. Food tab → add food → type in the search box → results list the source, the name and the macros for 100 g or the portion. Tapping a result opens its details.
 2. Change the search sources. Settings → Basic settings → "Food search sources" → switch sources on or off. Turn all off to search only local foods; Musclog is used for barcode lookup.
 3. Create a custom food. Add food → "Create custom food" → "Food name" → enter macros under "Macronutrients" → "Save". The food is saved and listed in the search.
-4. Choose a portion. A food with portions shows "Portion size" in its details. Pick a portion; the amount updates in grams.
+4. Choose a portion. With "Show grams and ounces" on, pick a quick portion, switch between "By grams" and "By oz", then switch back. The amount returns to the original weight and the nutrition totals stay the same.
 5. Create a portion. Settings → Data → Advanced → "Manage portions data" → add a portion with a name and gram weight. It can then be picked for foods that use it.
 6. Translate built-in foods. Settings → Profile and units → Localization → "Translate foods" → confirm in the dialog. A snackbar reports "Foods translated: {{total}}", or "Foods are already in this language".
 7. Empty search. With no match the list says "No foods yet" in the library or no results in the search.
@@ -175,6 +179,8 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 ## Gotchas
 
+- Intended: a search row without a brand is labelled by where the food came from: "Built-in food" for bundled foundation foods, "Imported food" for USDA, Canadian Nutrient File, Open Food Facts and Musclog API foods, and "Custom food" for the person's own and AI-estimated foods (`utils/foodOriginLabel.ts`). The "Your Foods" section header and the "My foods" filter are unchanged.
+- Intended: in imperial units a search row's amount reads "per 3.5 oz" (one decimal), the same as the details screen (`utils/foodDescriptionAmount.ts`), not a rounded "per 4 oz".
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
 - Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.
 - Intended: a foundation food's stored words may not be English. AI lists and meal matching read the English copy through `getEnglishFoundationFoodText`.
@@ -192,5 +198,5 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Verification status
 
 - Source: inspected the search, create and portion modals, the food services and the carbs and badge utilities.
-- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the names section and the edit mode of the create-food form have DOM tests; the search UI has no automated test.
-- Runtime: not exercised.
+- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the names section and the edit mode of the create-food form have DOM tests; the search UI has no automated test. ServingSizeSelector.dom.test.tsx covers weight entry, defaults, quick portions and serving counts.
+- Runtime: exercised 2026-12-21 on web. In Chromium, searched for Greek Yogurt, switched between grams, ounces and servings, and checked the same weight after switching back.

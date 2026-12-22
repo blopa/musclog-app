@@ -8,6 +8,7 @@ import { SettingsCard } from '@/components/cards/SettingsCard';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
+import { useClock } from '@/hooks/useClock';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useHealthConnectPermissions } from '@/hooks/useHealthConnectPermissions';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
@@ -21,6 +22,7 @@ type HelpKind = 'manage' | 'doubleCounting';
 
 const isIos = Platform.OS === 'ios';
 const platformKey = isIos ? 'Ios' : 'Android';
+const HEALTH_SYNC_LABEL_TICK_MS = 60_000;
 
 function Notice({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -55,16 +57,11 @@ export function HealthSyncPanel() {
     needsHealthConnectInstall,
   } = useHealthConnectPermissions();
   const [helpKind, setHelpKind] = useState<HelpKind | null>(null);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const nowMs = useClock(HEALTH_SYNC_LABEL_TICK_MS);
   const [historyLimit, setHistoryLimit] = useState<HealthHistoryLimit>({
     limited: false,
     earliestMs: null,
   });
-
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!isIos) {

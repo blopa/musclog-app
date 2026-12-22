@@ -42,7 +42,7 @@ export type WorkoutSet = Pick<WorkoutLogSet, 'reps' | 'repsInReserve' | 'rirReco
 
 export type WorkoutExercise = Pick<Exercise, 'id' | 'name'> & {
   muscleGroup?: string | null;
-  timeSpent: number;
+  performedSetCount: number;
   iconColor: string;
   iconBgColor: string;
   icon: LucideIcon | ComponentType<{ size: number; color: string }>;
@@ -241,13 +241,12 @@ export async function transformWorkoutToDetailData(
     });
 
     const loggedSetCount = exerciseSets.filter(isPerformedWorkoutSet).length;
-    const timeSpent = loggedSetCount * 2;
 
     return {
       id: exerciseId,
       name: exerciseName,
       muscleGroup: exercise?.muscleGroup ?? null,
-      timeSpent,
+      performedSetCount: loggedSetCount,
       iconColor: iconData.iconBgColor,
       iconBgColor: iconData.iconBgOpacity,
       icon: iconData.icon,

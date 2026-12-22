@@ -47,7 +47,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 ## Availability
 
 - Platforms: Android, iOS and web. The same modal is used everywhere (`CoachModal.tsx`).
-- Gate: the chat needs an AI provider. The bottom-bar "Coach" entry (route `null`, it opens a modal) is always shown. With no provider configured it opens `AINotConfiguredModal` with an "Open AI settings" action instead of the chat. Source: `components/navigation/navDestinations.ts`, `components/modals/AINotConfiguredModal.tsx`.
+- Gate: the chat needs an AI provider. The bottom-bar "Coach" entry (route `null`, it opens a modal) is always shown. With no provider configured it opens `AINotConfiguredModal` with an "Open AI settings" action instead of the chat; that action opens the AI providers screen (`aiSettingsHref()` in `constants/aiSettingsRoute.ts`). The copy names OpenAI, Google Gemini or Claude as the providers, plus the free tier and on-device options. Source: `components/navigation/navDestinations.ts`, `components/modals/AINotConfiguredModal.tsx`.
 - Inside menus and sheets, AI buttons are hidden unless `isAiConfigured` is true (AGENTS rule). The coach entry point is the one deliberate exception.
 - On-device AI always answers as Loggy and cannot run plan generation (see [on-device-ai](on-device-ai.md)).
 - Settings that change behaviour: coach persona (`coach_persona`), custom persona (`coach_custom_persona`), memories count (`max_ai_memories`), thinking level (`use_thinking_mode`).

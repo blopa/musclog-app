@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { database } from '@/database/database-instance';
 import { markDbReady } from '@/database/dbReady';
+import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
 import { seedProductionData } from '@/database/seeders/prod';
 import { persistInstallTheme } from '@/services/installTheme';
 
@@ -19,6 +21,9 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 jest.mock('@/database/dbReady', () => ({ markDbReady: jest.fn() }));
+jest.mock('@/database/flushWebDatabase', () => ({
+  waitForWebDatabaseIdle: jest.fn(async () => undefined),
+}));
 jest.mock('@/database/asyncStorageReset', () => ({ clearAppAsyncStorage: jest.fn() }));
 jest.mock('@/database/services/MigrationService', () => ({
   MigrationService: jest.fn(() => ({
@@ -67,6 +72,15 @@ describe('seeding and the install theme', () => {
     expect(persistInstallTheme).toHaveBeenCalledTimes(1);
     expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: false });
     expect(orderOf(persistInstallTheme)).toBeLessThan(orderOf(markDbReady));
+  });
+
+  it('lets a running web save finish before it resets the database', async () => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
+
+    await seedProductionData();
+
+    expect(waitForWebDatabaseIdle).toHaveBeenCalledTimes(1);
+    expect(orderOf(waitForWebDatabaseIdle)).toBeLessThan(orderOf(database.unsafeResetDatabase));
   });
 
   it('persists the fresh install appearance once before announcing the database is ready', async () => {

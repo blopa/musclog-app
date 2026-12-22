@@ -35,3 +35,4 @@ export const UNFINISHED_WORKOUT_NOTIFICATION_ID = 'unfinished-workout-notificati
 export const GOAL_AT_RISK_NOTIFICATION_TYPE = 'goal-at-risk';
 export const COMEBACK_WELCOME_NOTIFICATION_TYPE = 'comeback-welcome';
 export const YEAR_REVIEW_NOTIFICATION_TYPE = 'year-review';
+export const FRESH_START_NOTIFICATION_TYPE = 'fresh-start';

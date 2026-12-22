@@ -30,7 +30,7 @@ tests:
   - hooks/__tests__/useDebouncedSettings.test.ts
   - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
-settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
 tables: [settings]
 related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
 runtime: []
@@ -68,6 +68,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Each modal closes back to the list with its own close control; the list has no search.
 
 - Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), Manage supplements (`ManageSupplementsModal`, which adds supplements with its "Add supplement" button, on the empty state and then in the header, and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
+- Settings → "Tracking preferences" → Nutrition → "Show grams and ounces" controls the extra food weight choice. It defaults on for imperial and off for metric until the person changes it.
 
 ## User journeys
 
@@ -108,6 +109,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Intended: energy and macros are stored in kilocalories and grams; the unit settings change only how values are shown and typed.
 - Intended: "Translate foods" and "Translate exercises" are never automatic. They run only on the person's confirmation, from the two rows in "Profile and units" → "Localization".
 - Observed: the Musclog Iron (paid plan) row is not in `settings.tsx`; AGENTS.md says it sits inside AI providers. Confirm in [premium](premium.md) before relying on that.
+- Intended: the Anonymous bug report switch is saved at once, not after the usual 500 ms debounce, and on web the browser database is flushed right after (`flushWebDatabase`), so turning it off and reloading straight away keeps it off (`hooks/useDebouncedSettings.ts`, `SettingsService.setAnonymousBugReport`).
 - Observed: the "Devices" and "App lock" rows depend on platform checks in the screen, not on a setting, so a person cannot turn them on in the app.
 
 ## Verification status

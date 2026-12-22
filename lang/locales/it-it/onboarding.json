@@ -158,6 +158,7 @@
       "crashReports": "Le segnalazioni anonime di errori sono attive. Puoi disattivarle in {{settings}} → {{section}}.",
       "viewTerms": "Leggi i termini",
       "preparingApp": "Preparazione dell'app in corso...",
+      "setupFailed": "La configurazione non è stata completata. Ricarica Musclog e riprova.",
       "migratingPreamble": "Aggiornamento dalla versione precedente di Musclog. Stiamo trasferendo i tuoi dati.",
       "migratingData": "Migrazione dei dati in corso...",
       "migratingStep": "Migrazione di {{step}}...",

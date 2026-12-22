@@ -231,6 +231,10 @@ export const AUDIT_FLOWS: AuditFlow[] = [
 export const UNAUDITED_ROUTES: UnauditedRoute[] = [
   { file: '_layout', reason: 'layout, renders no screen of its own' },
   {
+    file: 'open',
+    reason: 'hands a link from the public bridge page to the screen that owns it and draws nothing',
+  },
+  {
     file: 'nutrition/checkin-list',
     reason: 'deprecated redirect to the Weekly Review, kept for saved links',
   },
@@ -446,6 +450,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/GeneratedMealModal.tsx': {
     unaudited:
       'not scripted yet: My meals → New meal → Generate meal with AI → generate meals and review the result',
+  },
+  'components/freshStart/FreshStartSheet.tsx': {
+    unaudited:
+      'not scripted yet: Home → New year card (26 December to the first Monday of January, so the flow needs page.clock.setFixedTime inside it) → Plan my weeks',
   },
   'components/modals/FreeSessionExerciseCompleteModal.tsx': {
     fixture: 'Open Free Session Exercise Complete Modal',

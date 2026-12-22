@@ -6,10 +6,10 @@ import { ProductV3, SearchResultProduct, SuccessFoodProductState } from '@/types
 
 import { totalCarbsForFoodSource } from './carbsConvention';
 import { formatEnergyWithUnitLabel } from './energyLabel';
+import { per100gDisplayAmount } from './foodDescriptionAmount';
 import type { FoodDisplayQuality } from './foodDisplayQuality';
 import { resolveRoundedPer100gCaloriesForDisplay, toFiniteMacro } from './inferCaloriesFromMacros';
 import { getProductName as _getProductName } from './productName';
-import { gramsToDisplay } from './unitConversion';
 import { getMassUnitI18nKey } from './units';
 
 export type { ProductNameResult } from './productName';
@@ -659,7 +659,7 @@ export function mapOpenFoodFactsProduct(
       ? i18n.t('food.descriptionFormat', {
           brand: product.brands || product.generic_name || i18n.t('food.generic'),
           calories: formatEnergyWithUnitLabel(calories, energyUnit),
-          amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
+          amount: per100gDisplayAmount(units),
           unit: i18n.t(getMassUnitI18nKey(units)),
         })
       : i18n.t('common.joinBullet', {

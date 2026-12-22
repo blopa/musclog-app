@@ -32,6 +32,7 @@ import {
 import { CycleTrackingService, type NewCycleInput } from '@/database/services/CycleTrackingService';
 import { useCycleMoods } from '@/hooks/useCycleMoods';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import { CycleNotificationService } from '@/services/CycleNotificationService';
 import type { ContextGuidance } from '@/utils/cycle/contraception';
 import type { MoodPoint } from '@/utils/cycle/cycleInsights';
@@ -220,26 +221,27 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
   }, [trackedCycle?.id, trackedConfigCipher]);
 
   const trackedCycleId = trackedCycle?.id ?? null;
+  const zoneKey = useViewerTimeZone(trackedCycleId != null);
   const periods = useDecryptedQuery(
     trackedCycleId ? CycleRepository.periods(trackedCycleId) : null,
     readPeriods,
-    [trackedCycleId]
+    [trackedCycleId, zoneKey]
   );
   const contexts = useDecryptedQuery(
     trackedCycleId ? CycleRepository.contexts(trackedCycleId) : null,
     readContexts,
-    [trackedCycleId]
+    [trackedCycleId, zoneKey]
   );
   const dayLogs = useDecryptedQuery(
     trackedCycleId ? CycleRepository.dayLogs() : null,
     readDayLogs,
-    [trackedCycleId != null]
+    [trackedCycleId != null, zoneKey]
   );
   const {
     moods,
     isLoading: moodsLoading,
     error: moodsError,
-  } = useCycleMoods(trackedCycleId != null);
+  } = useCycleMoods(trackedCycleId != null, zoneKey);
 
   const afterWrite = useCallback(() => {
     void CycleNotificationService.scheduleMenstrualCycleNotifications().catch(() => undefined);

@@ -92,11 +92,12 @@ import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
+import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { isPlated } from '@/utils/skin';
-import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -520,7 +521,7 @@ export function FoodSearchModal({
         id: food.id,
         name: food.name ?? '',
         description: t('food.descriptionFormat', {
-          brand: food.brand || t('foodSearch.customFoodLabel'),
+          brand: food.brand || t(foodOriginLabelKey(food.source)),
           calories: formatEnergyWithUnit(
             resolveRoundedPer100gCaloriesForDisplay({
               calories: food.calories,
@@ -530,7 +531,7 @@ export function FoodSearchModal({
               fiber: food.fiber,
             })
           ),
-          amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
+          amount: per100gDisplayAmount(units),
           unit: t(getMassUnitI18nKey(units)),
         }),
         brand: food.brand,
@@ -682,7 +683,7 @@ export function FoodSearchModal({
         id: f.id,
         name: f.name ?? t('food.generic'),
         description: t('food.descriptionFormat', {
-          brand: f.brand || t('foodSearch.customFoodLabel'),
+          brand: f.brand || t(foodOriginLabelKey(f.source)),
           calories: formatEnergyWithUnit(
             resolveRoundedPer100gCaloriesForDisplay({
               calories: f.calories,
@@ -692,7 +693,7 @@ export function FoodSearchModal({
               fiber: f.fiber,
             })
           ),
-          amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
+          amount: per100gDisplayAmount(units),
           unit: t(getMassUnitI18nKey(units)),
         }),
         brand: f.brand,

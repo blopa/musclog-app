@@ -1,11 +1,13 @@
 import {
   buildOpenHttpsUrl,
   buildOpenSchemeUrl,
+  buildOpenWebAppPath,
   encodeOpenPayload,
   findOpenLinkInText,
   MAX_OPEN_LINK_PAYLOAD_CHARS,
   OPEN_LINK_BASE_URL,
   OPEN_LINK_ROUTES,
+  OPEN_WEB_APP_PATH,
   parseOpenFragment,
   parseOpenLink,
 } from '../openLink';
@@ -230,5 +232,21 @@ describe('share links', () => {
 
   it('opens the food diary for a share', () => {
     expect(OPEN_LINK_ROUTES.share).toBe('/app/nutrition/food');
+  });
+});
+
+describe('buildOpenWebAppPath', () => {
+  it('points at the web app route and carries the payload in the fragment', () => {
+    const path = buildOpenWebAppPath({ kind: 'meal-plan', payload: PLAN });
+
+    expect(path.startsWith(`${OPEN_WEB_APP_PATH}#meal-plan=`)).toBe(true);
+    expect(path).not.toContain('?');
+  });
+
+  it('reads back to the same link, including characters an assistant would escape', () => {
+    const link = { kind: 'workout' as const, payload: 'Bench press (barbell) 100% #1' };
+    const path = buildOpenWebAppPath(link);
+
+    expect(parseOpenFragment(path.slice(path.indexOf('#')))).toEqual(link);
   });
 });

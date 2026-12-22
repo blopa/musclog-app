@@ -8,6 +8,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import {
   buildOpenSchemeUrl,
+  buildOpenWebAppPath,
   OPEN_FORWARD_SECONDS,
   type OpenLink,
   type OpenLinkKind,
@@ -50,6 +51,7 @@ export default function Open() {
   }, []);
 
   const schemeUrl = link === null ? null : buildOpenSchemeUrl(link);
+  const webAppPath = link === null ? null : buildOpenWebAppPath(link);
   const forward = useCallback(() => {
     if (schemeUrl !== null) {
       window.location.assign(schemeUrl);
@@ -81,6 +83,15 @@ export default function Open() {
             {t('openButton')}
           </a>
         </>
+      )}
+
+      {webAppPath === null ? null : (
+        <p className="mt-6 text-sm leading-6 text-text-secondary">
+          {t('webHint')}{' '}
+          <a href={href(webAppPath)} className="font-semibold text-text-primary underline">
+            {t('webButton')}
+          </a>
+        </p>
       )}
 
       <p className="mt-10 text-sm leading-6 text-text-secondary">

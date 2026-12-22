@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "No workouts match \"{{query}}\"",
     "noSearchResultsButtonLabel": "Clear search",
     "exercises": "Exercises",
+    "exerciseCountLabel_one": "{{formattedCount}} exercise",
+    "exerciseCountLabel_other": "{{formattedCount}} exercises",
+    "exerciseCountLabel_few": "{{formattedCount}} exercises",
+    "exerciseCountLabel_many": "{{formattedCount}} exercises",
     "addExercise": {
       "createNamed": "Create \"{{name}}\"",
       "title": "Add exercise",

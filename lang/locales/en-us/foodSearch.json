@@ -2,6 +2,8 @@
   "foodSearch": {
     "commonFoods": "Common foods",
     "customFoodLabel": "Custom food",
+    "builtInFoodLabel": "Built-in food",
+    "importedFoodLabel": "Imported food",
     "foodDescriptionFormat": "{{brand}} • {{calories}}",
     "foodDescriptionPer100g": "{{brand}} • {{calories}} per 100g",
     "recentHistory": "Recent history",

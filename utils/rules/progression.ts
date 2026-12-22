@@ -52,6 +52,38 @@ const comebackSchema = z
     { message: 'a base load factor cannot exceed maxLoadFactor' }
   );
 
+const freshStartTrackLimits = z
+  .strictObject({
+    floor: z.number().int().min(1).max(7),
+    cap: z.number().int().min(1).max(7),
+    max: z.number().int().min(1).max(7),
+  })
+  .refine((limits) => limits.floor <= limits.cap && limits.cap <= limits.max, {
+    message: 'floor, cap and max must be in ascending order',
+  });
+
+const freshStartSchema = z
+  .strictObject({
+    startDay: z.number().int().min(1).max(31),
+    firstMondayMinDay: z.number().int().min(1).max(7),
+    joinedDays: z.number().int().min(0).max(56),
+    lookbackEndDay: z.number().int().min(1).max(31),
+    lookbackWeeks: z.number().int().min(2).max(26),
+    establishedWeeks: z.number().int().min(1).max(26),
+    trainingDaysPerEstablishedWeek: z.number().int().min(1).max(7),
+    foodDaysPerEstablishedWeek: z.number().int().min(1).max(7),
+    suggestionMinWeeks: z.number().int().min(1).max(26),
+    training: freshStartTrackLimits,
+    food: freshStartTrackLimits,
+    defaultReminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  })
+  .refine((rules) => rules.establishedWeeks <= rules.lookbackWeeks, {
+    message: 'establishedWeeks cannot exceed lookbackWeeks',
+  })
+  .refine((rules) => rules.suggestionMinWeeks <= rules.lookbackWeeks, {
+    message: 'suggestionMinWeeks cannot exceed lookbackWeeks',
+  });
+
 const progressionRulesSchema = z.strictObject({
   setProgression: z.strictObject({
     compoundBaseReps: z.number().int().min(1).max(30),
@@ -78,6 +110,7 @@ const progressionRulesSchema = z.strictObject({
     largeChangeShare: z.number().min(0.01).max(1),
   }),
   comeback: comebackSchema,
+  freshStart: freshStartSchema,
 });
 
 export type ProgressionRules = z.infer<typeof progressionRulesSchema>;

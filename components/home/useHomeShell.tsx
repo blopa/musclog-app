@@ -57,7 +57,11 @@ export function useHomeShell() {
     date: today,
     visible: sections.food && !nutritionLocked,
   });
-  const { workouts, isLoading: isLoadingRecentWorkouts } = useWorkoutHistory({
+  const {
+    workouts,
+    isLoading: isLoadingRecentWorkouts,
+    refresh: refreshRecentWorkouts,
+  } = useWorkoutHistory({
     initialLimit: 2,
     groupByMonth: false,
     visible: sections.workouts && !workoutLocked,
@@ -65,6 +69,7 @@ export function useHomeShell() {
   });
 
   const modals = useHomeModals({
+    onWorkoutDeleted: refreshRecentWorkouts,
     currentNutritionGoal: dailySummary.nutritionGoal,
     nutritionGoalsDefaults,
     triggerConfetti,

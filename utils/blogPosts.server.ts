@@ -8,8 +8,10 @@ import MarkdownIt from 'markdown-it';
 import {
   BLOG_POSTS_PER_PAGE,
   blogTagSlug,
+  isBlogPostPublished,
   SAFE_CATEGORY_KEY,
   SAFE_SLUG_SEGMENT,
+  showsScheduledBlogPosts,
   totalBlogPages,
 } from '@/components/website/blogRoutes';
 import { blogGallery } from '@/utils/blogMarkdownGallery';
@@ -266,7 +268,11 @@ async function readBlogPostSummaries(postsDirectory: string): Promise<BlogPostSu
     })
   );
 
-  return posts.sort((left, right) => {
+  const visible = showsScheduledBlogPosts()
+    ? posts
+    : posts.filter((post) => isBlogPostPublished(post.date));
+
+  return visible.sort((left, right) => {
     const dateOrder = right.date.localeCompare(left.date);
     return dateOrder !== 0 ? dateOrder : left.title.localeCompare(right.title);
   });
@@ -512,9 +518,13 @@ export async function loadBlogPost(
     'utf8'
   );
   const { content } = matter(markdown);
+  const summary = parseBlogPostSummary(markdown, relativePath);
+  if (!showsScheduledBlogPosts() && !isBlogPostPublished(summary.date)) {
+    throw new Error(`Blog post is scheduled for ${summary.date} and is not published: ${postSlug}`);
+  }
 
   return {
-    ...parseBlogPostSummary(markdown, relativePath),
+    ...summary,
     html: renderBlogPostMarkdown(content),
   };
 }

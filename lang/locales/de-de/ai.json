@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "KI ist nicht eingerichtet. Bitte füge in den KI-Einstellungen einen API-Schlüssel hinzu."
+      "notConfigured": "KI ist nicht eingerichtet. Richte in den KI-Einstellungen einen KI-Anbieter ein."
     },
     "notConfiguredModal": {
       "title": "KI ist noch nicht eingerichtet",
-      "subtitle": "Füge einen API-Schlüssel hinzu, bevor du mit dem Coach chatten kannst.",
-      "tipApiKey": "Verwende OpenAI- oder Google-Gemini-API-Schlüssel aus den KI-Einstellungen.",
+      "subtitle": "Richte einen KI-Anbieter ein, bevor du mit dem Coach chatten kannst.",
+      "tipApiKey": "Verwende deinen eigenen OpenAI-, Google-Gemini- oder Claude-API-Schlüssel oder ein lokales Modell aus den KI-Einstellungen.",
       "tipFeatures": "Sobald alles eingerichtet ist, werden deine Nachrichten an das Modell gesendet, das du wählst.",
       "openSettings": "KI-Einstellungen öffnen",
       "notNow": "Nicht jetzt",
       "premium": "Musclog Iron holen"
     },
     "providers": {
-      "openAIGemini": "OpenAI oder Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini oder Claude"
     },
     "icons": {
       "Dumbbell": "Hantel",

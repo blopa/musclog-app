@@ -9,6 +9,7 @@ import {
   Droplets,
   Dumbbell,
   Pill,
+  Scale,
   Wheat,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -43,6 +44,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     showDailyWaterPrompt: debouncedShowDailyWaterPrompt,
     showDailySupplementPrompt: debouncedShowDailySupplementPrompt,
     alwaysAllowFoodEditing: debouncedAlwaysAllowFoodEditing,
+    showFoodWeightUnits: debouncedShowFoodWeightUnits,
     showWeightPrediction: debouncedShowWeightPrediction,
     disableMinimumCalories: debouncedDisableMinimumCalories,
     useBfForCalculations: debouncedUseBfForCalculations,
@@ -257,6 +259,27 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
   };
 
   const nutritionItems = [
+    {
+      key: 'show-food-weight-units',
+      label: t('settings.advancedSettings.showFoodWeightUnits'),
+      subtitle: t('settings.advancedSettings.showFoodWeightUnitsSubtitle'),
+      icon: (
+        <View
+          style={{
+            width: theme.size['10'],
+            height: theme.size['10'],
+            borderRadius: theme.borderRadius.sm,
+            backgroundColor: theme.colors.accent.primary20,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Scale size={theme.iconSize.xl} color={theme.colors.accent.primary} />
+        </View>
+      ),
+      value: debouncedShowFoodWeightUnits,
+      onValueChange: handleChange.bind(null, 'showFoodWeightUnits'),
+    },
     {
       key: 'disable-minimum-calories',
       label: t('settings.advancedSettings.disableMinimumCalories'),

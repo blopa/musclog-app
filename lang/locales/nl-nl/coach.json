@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Ik kan nog geen workout-inzichten geven omdat je de afgelopen 7 dagen geen workout hebt voltooid. Rond er een af en ik analyseer je training."
     },
     "errors": {
-      "aiNotConfigured": "AI-functies zijn niet geconfigureerd. Voeg een Gemini- of OpenAI API-sleutel toe bij de Instellingen.",
+      "aiNotConfigured": "AI-functies zijn niet geconfigureerd. Stel een AI-provider in bij AI-instellingen.",
       "workoutGenerationFailed": "Sorry, ik kon geen workoutplan genereren. Probeer het opnieuw.",
       "mealPlanGenerationFailed": "Sorry, ik kon geen maaltijdplan genereren. Probeer het opnieuw.",
       "generalError": "Sorry, er is iets misgegaan. Probeer het opnieuw.",

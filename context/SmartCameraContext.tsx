@@ -109,6 +109,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
           logDate={logDate}
           mealTypeForLog={mealTypeForLog}
           permissionGranted={permissionGranted}
+          permissionStatus={permission?.status}
           onRequestPermission={requestPermission}
         />
       ) : null}
@@ -125,6 +126,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
           logDate={logDate}
           mealTypeForLog={mealTypeForLog}
           permissionGranted={permissionGranted}
+          permissionStatus={permission?.status}
           onRequestPermission={requestPermission}
         />
       ) : null}

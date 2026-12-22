@@ -420,6 +420,24 @@ it('a failed goal edit keeps cached goal and periods intact and can be retried',
   expect((await NutritionTargetService.resolve(g)).mode).toBe('manual');
 });
 
+it("reports the reviewed week's food and weigh-in counts even without a recommendation", async () => {
+  await goal();
+  const period = weeklyReviewPeriod();
+  const day = (offset: number) => localDayKeyPlusCalendarDays(period.start, offset);
+  jest
+    .spyOn(NutritionService, 'getNutritionLogsForDateRange')
+    .mockResolvedValue([0, 0, 0].map(() => ({ date: day(0) + 12 * 3600_000 })) as any);
+  jest.spyOn(UserMetricService, 'getMetricsHistory').mockResolvedValue([] as any);
+  (resolveWeeklyRecommendation as jest.Mock).mockResolvedValue(null);
+  try {
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.nutrition).toBeNull();
+    expect(overview.evidence).toEqual({ foodDays: 1, weightDays: 0 });
+  } finally {
+    jest.restoreAllMocks();
+  }
+});
+
 it('counts flagged fasts as food days and points the review at the days it is missing', async () => {
   await goal();
   const period = weeklyReviewPeriod();

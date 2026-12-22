@@ -11,6 +11,7 @@ routes:
   - /app/nutrition/food
 sources:
   - components/DailySummaryBottomMenu.tsx
+  - components/MealSection.tsx
   - components/modals/MealInsightsModal.tsx
   - app/app/(tabs)/nutrition/food.tsx
   - components/cards/DailySummaryCard/DailyIntakeCard.tsx
@@ -102,7 +103,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Retro themes: the diary uses the shared patterned background behind the list; its cards retain their own surfaces (see [appearance](appearance.md)).
 - `compact`: `food_diary_compact` on. Empty meals are hidden and one chip row offers "Add food to <meal>" for every category.
 - `bulk-select`: long-press a card to select loose entries or whole grouped meals; a bar appears with the selection count and an Actions button. On a phone the long-press vibrates and each tap that adds or removes a card gives a lighter tick.
-- `copy-or-move`: copy or move food entries to another day, with "Keep their meals" when the selection spans several meals. For a single food entry, the Time field starts at its recorded time and can be changed independently of the date. Multiple entries keep their individual times.
+- `copy-or-move`: copy or move food entries to another day, with "Keep their meals" when the selection spans several meals. The Time field starts at the entry's recorded time for a single food entry and can be changed independently of the date. For several entries (a selection or a whole meal) it starts as "Keep their times", which keeps each entry's own time; picking a time puts every copied or moved entry at that time, and "Clear time" goes back to keeping their times. Split has no Time field.
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, a card offers "Mark as fasting day" (from 20:00 for today). Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
@@ -129,7 +130,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 2. Switch grouping. Turn on "by time" in Visual settings → Food diary. Cards regroup into hour sections; the day total does not change.
 3. Compact view. Turn on compact in the same settings. Empty meals disappear; "Add food to …" chips stay available.
 4. Bulk move. Long-press a card, tap more cards, open Actions → "Move to another day", pick a day. The cards leave this day. Cancel: "Cancel selection" clears the selection without changes.
-5. Copy a previous day. Open the day menu → "Copy a previous day", pick a recent day, tick items (Select all / Deselect all), confirm. Expected: items added on top of today; if the target already has items, the sheet warns the copy is added on top.
+5. Copy a previous day. Open the day menu → "Copy a previous day", pick a recent day, tick items (Select all / Deselect all), confirm. Expected: items added on top of today; if the target already has items, the sheet warns the copy is added on top. With no recent day that has logged food, the sheet shows its empty message and Confirm stays disabled until a source date is picked manually; a manually picked older day then previews and copies like a recent one.
 6. Mark a fasting day. With fasting enabled, open an empty past day, tap "Mark as fasting day", confirm. The card changes to "Fasting day" and the averages count it as 0 kcal. Unmark: "Unmark fasting day".
 7. Empty day. A day with nothing logged shows the add-food actions and, if the setting is on and the day is past or it is evening, the fasting card.
 8. Date picker status. Open the date picker: tracked and fasted days are marked; logged food wins when a day is both.
@@ -167,6 +168,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 ## Gotchas
 
+- Carbs wording: the daily summary card (`components/cards/DailySummaryCard/DailySummaryCard.tsx`) and the intake card (`DailyIntakeCard.tsx`) label the daily carbs figure "Net carbs" (`dailySummaryCard.carbsNet`; a narrow window uses the short "Net C", `carbsNetShort`), because the daily goal counts digestible carbs (carbs minus fiber). The weekly-average tiles show raw carbs and say "Total carbs" (`dailySummaryCard.carbsTotal`; short form `carbsShort`). The meal section header (`components/MealSection.tsx`) and the food entries show total carbs including fiber, and the header's accessible name lists "Total carbs" (`food.macros.carbsTotal`). The `/app/test/cards` fixture cards (`CaloriesRemainingCard`, `MacroCard`) are not used by any app route and were left unchanged.
 - Intended: opening the diary shows the skeleton, then the skeleton fades out over the content (about 220 ms), which is already at full opacity underneath; there is no blank frame between them and the content is never left dimmed (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Changing the day shows the skeleton on the first render of the new day (`useNutritionLogs.test.ts`); it never paints the previous day's logs as loaded under the new date. Not measured in a browser (`docs/FIXES.md`).
 - Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.

@@ -64,6 +64,7 @@ import {
   WorkoutLogDataModal,
   WorkoutTemplateDataModal,
 } from './dataLogModals';
+import { DisableEncryptionPhrase } from './DisableEncryptionPhrase';
 import { FullScreenModal } from './FullScreenModal';
 import { LocalBackupsModal } from './LocalBackupsModal';
 import { OpticalTransferModal } from './OpticalTransferModal';
@@ -717,6 +718,9 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               {t('settings.advancedSettings.disableEncryptionWarning')}
             </Text>
           </SkinBox>
+          <DisableEncryptionPhrase
+            phrase={t('settings.advancedSettings.disableEncryptionConfirmPhrase')}
+          />
           <TextInput
             label={t('settings.advancedSettings.disableEncryptionInputLabel')}
             value={disableEncryptionConfirmText}

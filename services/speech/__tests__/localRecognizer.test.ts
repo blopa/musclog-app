@@ -404,4 +404,32 @@ describe('createLocalRecognizer', () => {
     sliceDecode.resolve({ text: 'first slice', aborted: false });
     await flush();
   });
+
+  it('starts the committed slice the moment the aborted draft settles, without waiting on a timer', async () => {
+    const env = setup();
+    const draft = deferredTranscription();
+    env.recognizer.start({ lang: 'en-US' } as never);
+    await flush();
+
+    env.queue(draft);
+    env.push(speechChunk());
+    await flush();
+    env.push(speechChunk());
+    await flush();
+    expect(env.transcribe).toHaveBeenCalledTimes(1);
+
+    for (let second = 2; second < 12; second += 1) {
+      env.push(second === 10 ? silentChunk() : speechChunk());
+      await flush();
+    }
+
+    expect(draft.stop).toHaveBeenCalled();
+    expect(env.transcribe).toHaveBeenCalledTimes(1);
+
+    draft.resolve({ text: '', aborted: true });
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(env.transcribe).toHaveBeenCalledTimes(2);
+    expect(env.transcribe.mock.calls[1][0]).toHaveLength(SAMPLES_PER_SECOND * 11);
+  });
 });

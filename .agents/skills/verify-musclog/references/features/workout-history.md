@@ -26,6 +26,7 @@ sources:
   - utils/workoutDetail.ts
 tests:
   - components/modals/__tests__/EditPastWorkoutDataModal.dom.test.tsx
+  - components/modals/__tests__/PastWorkoutDetailDelete.dom.test.tsx
   - database/services/__tests__/WorkoutImportService.test.ts
   - utils/workoutImport/__tests__/
   - hooks/__tests__/useWorkoutHistory.test.ts
@@ -42,7 +43,7 @@ runtime: []
 
 ## Overview
 
-Every finished workout is kept as a session that a person can reopen. The history list shows date, duration, volume and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets, edited afterwards, shared, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
+Every finished workout is kept as a session that a person can reopen. The history list shows date, duration, estimated volume ("Est. vol") and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets, edited afterwards, shared, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
 
 ## Availability
 
@@ -58,9 +59,9 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
-- `session-detail`: `PastWorkoutDetailModal` shows total time, volume, calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.
+- `session-detail`: `PastWorkoutDetailModal` shows total time, estimated volume (a sum of estimated one-rep maxes, not tonnage), calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.
 - `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact.
-- `delete`: the session menu (`PastWorkoutBottomMenu`) deletes a finished workout after confirmation.
+- `delete`: the session menu (`PastWorkoutBottomMenu`, "Manage this workout") has Delete, which asks "Delete this workout?" first and then removes the session. It is offered wherever the session is opened from the history list or Home; the coach chat and the post-workout summary open the same detail without it.
 - `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions. Set comments stay on the original sets rather than being merged into exercise notes.
 - `import-undo`: "Undo import" on an earlier import removes its sessions. Custom exercises created during the import stay.
 
@@ -84,7 +85,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 3. Filter. "Filter workouts" → choose a type, a minimum duration and a date range → "Apply filters". "Reset" clears them. A range with no sessions shows "No workouts in this date range." with a "Show all time" button that widens the date range to All time and keeps the other filters.
 4. Open a session. Tap it. The detail shows its sets; an unrated set reads "Unrated".
 5. Edit a session. Open it → "Edit" → change a set → "Save changes" (pinned at the bottom). Each set's weight is a stepper: tap the number to type it, or step by 1. It shows at most 1 decimal in pounds and 2 in kilograms, and a weight left untouched is saved with its exact stored value; reps, partials, rest and RIR stay numeric inputs. The list and totals update. Saving recalculates the session's total volume and (for non-cardio sessions) estimated calories burned.
-6. Delete a session. Its menu → Delete → confirm. It disappears from the list and history totals.
+6. Delete a session. Open it → the menu → Delete → confirm "Delete" in "Delete this workout?". The detail closes and the session disappears from the list and history totals; Cancel keeps it.
 7. Import from a Strong or Hevy export. Settings → Data → "Import workouts" → "Choose a file" (or "Paste text instead") → pick the export. If the file does not say whether weights are kg or lb, "Is this file in kg or lb?" asks first → "Continue".
 8. Review. The review lists new sessions ("Import {{count}} sessions") and exercise names. A name with several possible matches shows "Needs your choice" with "Choose exercise", "Create as custom" or "Skip". "Remember this name" keeps a choice for future imports. Import stays disabled until every name is settled.
 9. Import. Tap "Import N sessions". Progress reads "Importing {{done}} of {{total}} sessions". The summary shows the result with "Done" and "Undo this import".
@@ -104,8 +105,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Import: each new session is one `workout_logs` row with `import_source` (strong, hevy or fitnotes), `import_batch_id` and `import_key` set. Its sets are in `workout_log_sets` with `completion_status` = `performed`.
 - Re-importing the same file adds no `workout_logs` rows with the same `import_key`.
 - Undo: the batch's `workout_logs` rows are soft-deleted (`deleted_at` set); exercises created during the import stay in `exercises`.
-- Delete a session: `workout_logs.deleted_at` is set; reload and the list no longer shows it.
-- Edit a session: the changed set values are stored; the list totals reflect them after reload.
+- Delete a session: `workout_logs.deleted_at` is set, and so is `deleted_at` on its `workout_log_exercises` and `workout_log_sets`; reload and the list no longer shows it. Cancel in the dialog changes nothing.
+- Edit a session: save a changed set, then return to the still-open list. Its volume and calories use the saved values without reopening History; already loaded pages remain available.
 - Units: an imported file's weight is converted to kilograms for storage; the chosen unit is shown back in the history using the account setting.
 - Automated coverage: `WorkoutImportService.test.ts` and `utils/workoutImport/__tests__/` cover parsing, matching, commit and undo; `useWorkoutHistory.test.ts` covers the list hook. No automated test drives the list or the import sheet end to end.
 

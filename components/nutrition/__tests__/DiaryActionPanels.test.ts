@@ -49,7 +49,10 @@ jest.mock('@/components/modals/ScaleMealPortionModal', () => ({ ScaleMealPortion
 jest.mock('@/components/modals/CombineIntoMealModal', () => ({ CombineIntoMealModal: mockStub }));
 jest.mock('@/components/modals/IncreasePortionSheet', () => ({ IncreasePortionSheet: mockStub }));
 
-const logs = [{ id: 'a' }, { id: 'b' }];
+const logs = [
+  { id: 'a', date: Date.UTC(2026, 6, 14, 19, 45), timezone: '+00:00' },
+  { id: 'b', date: Date.UTC(2026, 6, 14, 8, 30), timezone: '+00:00' },
+];
 const selection = {
   entries: logs.map((log) => ({ log, gramWeight: 100 })),
   groups: [],
@@ -107,7 +110,9 @@ describe('DiaryActionPanels', () => {
     const { onDone, refresh } = mount('copy');
 
     expect(mockSheet.allowKeepMealTypes).toBe(true);
-    expect(mockSheet.sourceTime).toBeUndefined();
+    expect(mockSheet.keepEntryTimes).toBe(true);
+    expect(mockSheet.sourceTime.getHours()).toBe(8);
+    expect(mockSheet.sourceTime.getMinutes()).toBe(30);
     await act(() =>
       mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: KEEP_MEAL_TYPES })
     );
@@ -140,6 +145,7 @@ describe('DiaryActionPanels', () => {
       } as unknown as DiarySelection;
       mount(mode, { scope: 'food', selection: single });
 
+      expect(mockSheet.keepEntryTimes).toBe(false);
       expect(mockSheet.sourceTime.getHours()).toBe(14);
       expect(mockSheet.sourceTime.getMinutes()).toBe(0);
       const targetTime = new Date(2000, 0, 15, 17, 45);
@@ -155,6 +161,33 @@ describe('DiaryActionPanels', () => {
       );
     }
   );
+
+  it.each(['copy', 'move'] as const)(
+    'applies one chosen time to every entry of a multi-entry %s',
+    async (mode) => {
+      mount(mode);
+
+      expect(mockSheet.keepEntryTimes).toBe(true);
+      const targetTime = new Date(2000, 0, 15, 17, 45);
+      await act(() =>
+        mockSheet.onConfirm({ targetDate: selectedDate, targetMealType: 'snack', targetTime })
+      );
+      expect(service.transferNutritionLogs).toHaveBeenCalledWith(
+        logs,
+        mode,
+        selectedDate,
+        'snack',
+        targetTime
+      );
+    }
+  );
+
+  it('leaves split without a source time or the keep-times option', () => {
+    mount('split', { scope: 'meal' });
+
+    expect(mockSheet.sourceTime).toBeUndefined();
+    expect(mockSheet.keepEntryTimes).toBe(false);
+  });
 
   it('splits a concrete meal, and refuses to split into "keep"', async () => {
     mount('split', { scope: 'meal' });

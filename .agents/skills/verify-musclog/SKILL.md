@@ -16,6 +16,10 @@ Musclog is an Expo/React Native app with a public website in the same project. T
 
 Looking up where something is: `node scripts/feature-map.js impact --files <path>` shows which pages own a file; `grep -n "<label>" lang/locales/en-us/*.json` finds a visible label.
 
+## Exploratory QA
+
+For an open-ended bug hunt, use [dogfood-musclog](../dogfood-musclog/SKILL.md). It uses the same feature map and web harness, adds native device driving, and defaults to a report rather than edits. Continue below for targeted verification.
+
 ## 2. Pick a target
 
 | Target | Use it for | Procedure |

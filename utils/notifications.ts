@@ -6,6 +6,7 @@ import {
   COMEBACK_WELCOME_NOTIFICATION_TYPE,
   CYCLE_NOTIFICATION_TYPE,
   CYCLE_SNOOZE_NOTIFICATION_TYPE,
+  FRESH_START_NOTIFICATION_TYPE,
   GOAL_AT_RISK_NOTIFICATION_TYPE,
   NOTIFICATION_ACTIONS,
   YEAR_REVIEW_NOTIFICATION_TYPE,
@@ -73,6 +74,7 @@ export async function handleNotificationResponse(response: Notifications.Notific
       break;
 
     case COMEBACK_WELCOME_NOTIFICATION_TYPE:
+    case FRESH_START_NOTIFICATION_TYPE:
       router.navigate('/app');
       break;
 

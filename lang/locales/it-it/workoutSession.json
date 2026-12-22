@@ -246,6 +246,8 @@
     "rotationNext": "Il più lontano nel tempo da quando l'hai fatto · ultima volta {{date}}",
     "rirQuickLabel": "Ti restano ripetizioni nel serbatoio?",
     "setReopened": "Serie riaperta",
+    "setSkipped": "Serie saltata",
+    "unskip": "Annulla salto",
     "undo": "Annulla",
     "plus15": "+15 s",
     "allDoneSets": "Serie registrate: {{sets}}",
@@ -316,7 +318,7 @@
     "stats": {
       "workouts": "Allenamenti",
       "workingSets": "Serie di lavoro",
-      "volume": "Volume",
+      "volume": "Volume stimato",
       "trendWeight": "Peso in tendenza",
       "foodDays": "Giorni con cibo registrato",
       "weighIns": "Pesate"

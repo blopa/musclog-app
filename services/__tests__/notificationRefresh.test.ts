@@ -37,6 +37,11 @@ jest.mock('@/services/YearReviewNotificationService', () => ({
     scheduleYearReview: (options: unknown) => mockRun('yearReview', options),
   },
 }));
+jest.mock('@/services/FreshStartNotificationService', () => ({
+  FreshStartNotificationService: {
+    scheduleFreshStartReminders: () => mockRun('freshStart'),
+  },
+}));
 jest.mock('@/services/CycleNotificationService', () => ({
   CycleNotificationService: { scheduleMenstrualCycleNotifications: () => mockRun() },
 }));
@@ -62,7 +67,7 @@ describe('refreshAllNotifications', () => {
 
   it('re-plans every reminder family', async () => {
     await refreshAllNotifications();
-    expect(mockRun).toHaveBeenCalledTimes(7);
+    expect(mockRun).toHaveBeenCalledTimes(8);
   });
 
   it('passes the same back-off to the year-review planner', async () => {
@@ -83,6 +88,22 @@ describe('refreshAllNotifications', () => {
       expect(optionsFor('workout')).toEqual({ backOff: false });
     } finally {
       YearReviewNotificationService.scheduleYearReview = original;
+    }
+  });
+
+  it('a failed fresh-start plan does not stop the other reminders', async () => {
+    const { FreshStartNotificationService } = jest.requireMock(
+      '@/services/FreshStartNotificationService'
+    );
+    const original = FreshStartNotificationService.scheduleFreshStartReminders;
+    FreshStartNotificationService.scheduleFreshStartReminders = async () => {
+      throw new Error('scheduler down');
+    };
+    try {
+      await expect(refreshAllNotifications()).resolves.toBeUndefined();
+      expect(optionsFor('workout')).toEqual({ backOff: false });
+    } finally {
+      FreshStartNotificationService.scheduleFreshStartReminders = original;
     }
   });
 

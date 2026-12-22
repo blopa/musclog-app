@@ -27,6 +27,7 @@ sources:
   - database/exportDb.ts
   - database/exportDbCore.ts
   - database/importDb.ts
+  - components/modals/DisableEncryptionPhrase.tsx
   - database/preMigrationBackup.ts
   - database/webBackupPayloadStore.ts
   - database/legacyV1Import.ts
@@ -117,7 +118,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Each sub-screen is a sheet over the settings screen. Close with the close control.
 - Restore reloads the app on web and restarts the data layer on native.
 
-- Export encryption: Data management → Require export encryption (`require_export_encryption`) makes an encryption phrase mandatory for exports. Turning it off asks you to type a confirmation phrase first (`DataSettingsModal`).
+- Export encryption: Data management → Require export encryption (`require_export_encryption`) makes an encryption phrase mandatory for exports. Turning it off asks you to type a confirmation phrase first (`DataSettingsModal`); the phrase is shown in bold above the field (`components/modals/DisableEncryptionPhrase.tsx`, "Type the phrase above to confirm").
 
 ## User journeys
 
@@ -125,7 +126,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 2. Export with the setting on. Turn on "Require export encryption". Export asks for a passphrase and says "An encryption phrase is required." Leave it empty: the confirm button does not proceed.
 3. Restore a backup. "Import fitness data" → choose the file → if encrypted, enter the same passphrase → "Confirm". Result: a copy of the current data is saved first, then the data is replaced and the app reloads. Message on success: "Database restored successfully" (`localBackups.restoreSuccess`).
 4. Restore a safety copy. "Manage local backups" → pick a copy → "Restore database" → confirm "This will replace all current data with the data from this backup."
-5. Import workouts. "Import workouts" → "Choose a file" (or "Paste text instead") → if the file does not say kg or lb, pick one → review the names matched to exercises (unmatched names must be picked, created or skipped) → Import. Result: sessions appear in the workout history, with supported per-set comments retained on their sets; a second import of the same file does not duplicate them.
+5. Import workouts. "Import workouts" → "Choose a file" (or "Paste text instead") → if the file does not say kg or lb, pick one → review the names matched to exercises (unmatched names must be picked, created or skipped) → Import. Result: sessions appear in the workout history, with supported per-set comments retained on their sets; a second import of the same file does not duplicate them, and when part of a mixed strength-and-cardio session was deleted, importing again restores only the missing logs.
 6. Undo an import. Past imports → "Undo" → "Undo this import?" → "Undo import". Result: the imported sessions are removed; custom exercises stay.
 7. Check storage. "Storage" lists the categories with their sizes. "Clear" on a rebuildable cache asks "Clear {{name}}?". Your photos and the database are shown but never offered for clearing.
 8. Clear all data. "Clear app data" → authenticate → "Delete everything". Result: the app returns to first-run state. This cannot be undone.
@@ -142,7 +143,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set).
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.
-- Wrong passphrase on an encrypted file: the import fails with "An error occurred while importing. Please check the file and try again." Nothing is replaced.
+- Wrong passphrase on an encrypted file: the import fails with "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again." Nothing is replaced.
 - Import workouts: `workout_logs` gains sessions with an import key; undo sets `deleted_at` on them.
 - Clear app data: the database and settings are gone; after the restart onboarding shows again.
 - Storage: sizes change after clearing a cache; the database size does not drop.

@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "\"{{query}}\" ile eşleşen antrenman yok",
     "noSearchResultsButtonLabel": "Aramayı temizle",
     "exercises": "Egzersizler",
+    "exerciseCountLabel_one": "{{formattedCount}} egzersiz",
+    "exerciseCountLabel_other": "{{formattedCount}} egzersiz",
+    "exerciseCountLabel_few": "{{formattedCount}} egzersiz",
+    "exerciseCountLabel_many": "{{formattedCount}} egzersiz",
     "addExercise": {
       "createNamed": "\"{{name}}\" oluştur",
       "title": "Egzersiz ekle",

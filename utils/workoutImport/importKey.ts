@@ -23,8 +23,14 @@ export function sessionImportKeys(session: ImportedSession): string[] {
   ];
 }
 
+export function expectedSessionKeys(session: ImportedSession): string[] {
+  const cardioKeys = session.cardio.map((_, index) => cardioImportKey(session.importKey, index));
+  return session.exercises.length > 0 ? [session.importKey, ...cardioKeys] : cardioKeys;
+}
+
 export function isSessionPresent(session: ImportedSession, keys: ReadonlySet<string>): boolean {
-  return sessionImportKeys(session).some((key) => keys.has(key));
+  const expected = expectedSessionKeys(session);
+  return expected.length > 0 && expected.every((key) => keys.has(key));
 }
 
 function canonicalStart(raw: string): string {

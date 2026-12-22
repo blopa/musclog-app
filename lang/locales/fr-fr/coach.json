@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Je ne peux pas encore donner de conseils sur tes séances car tu n'as terminé aucune séance ces 7 derniers jours. Termines-en une et j'analyserai ton entraînement."
     },
     "errors": {
-      "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Ajoute une clé API Gemini ou OpenAI dans les réglages.",
+      "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Configure un fournisseur d'IA dans les réglages IA.",
       "workoutGenerationFailed": "Désolé, je n'ai pas pu générer de plan d'entraînement. Réessaie.",
       "mealPlanGenerationFailed": "Désolé, je n'ai pas pu générer de plan de repas. Réessaie.",
       "generalError": "Désolé, une erreur s'est produite. Réessaie.",

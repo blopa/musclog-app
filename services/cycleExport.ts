@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 
 import { contraceptionTitleKey, lifeStageTitleKey } from '@/components/cycle/ContextFields';
 import { SEVERITY_LABEL_KEYS } from '@/constants/cycle';
-import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { localDayStartFromUtcMs, localNextDayStartMsFromDate } from '@/utils/calendarDate';
 import {
   buildAppointmentSummaryHtml,
   collectSummaryFacts,
@@ -23,6 +23,7 @@ import type {
 } from '@/utils/cycle/types';
 import { shareTextFile } from '@/utils/file';
 import { formatAppDecimal, formatAppInteger } from '@/utils/formatAppNumber';
+import { printHtmlDocument } from '@/utils/printHtmlDocument';
 import { timestampSlug } from '@/utils/timestampSlug';
 
 const CSV_MIME = 'text/csv';
@@ -39,9 +40,14 @@ export async function exportDayLogsCsv(
   dayLogs: CycleDayLogDto[],
   moods: { date: number; value: number }[] = []
 ) {
+  // Only this CSV is date-limited. Keep legacy future records in storage and backups.
+  const tomorrow = localNextDayStartMsFromDate(new Date());
   await shareTextFile(
     `${timestampSlug()}-musclog-cycle-days.csv`,
-    dayLogsCsv(dayLogs, moods),
+    dayLogsCsv(
+      dayLogs.filter((log) => log.date < tomorrow),
+      moods.filter((mood) => mood.date < tomorrow)
+    ),
     CSV_MIME
   );
 }
@@ -227,7 +233,7 @@ export async function shareAppointmentSummary(args: {
   );
 
   if (Platform.OS === 'web') {
-    await Print.printAsync({ html });
+    await printHtmlDocument(html);
 
     return;
   }

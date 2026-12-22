@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Platform, View, type ViewInstance } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Snackbar, type SnackbarType } from '@/components/Snackbar';
@@ -17,7 +17,14 @@ import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLaye
 import { useTheme } from '@/hooks/useTheme';
 import { useBottomBarHeight } from '@/utils/bottomBarInset';
 import { errorHaptic } from '@/utils/feedbackHaptics';
-import { createOutsideTouchDismissal, topSnackbarHost } from '@/utils/snackbarLayer';
+import {
+  createOutsideTouchDismissal,
+  isInsideSnackbarDock,
+  SNACKBAR_DOCK_TEST_ID,
+  type SnackbarHostEntry,
+  topSnackbarHost,
+  topSnackbarHostIsRoot,
+} from '@/utils/snackbarLayer';
 import {
   registerSnackbarService,
   type SnackbarOptions,
@@ -45,11 +52,10 @@ function recommendedTimeoutMs(durationMs: number): Promise<number> {
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
   const [snackbar, setSnackbar] = useState<ActiveSnackbar | null>(null);
-  const [hostIds, setHostIds] = useState<number[]>([]);
+  const [hosts, setHosts] = useState<SnackbarHostEntry[]>([]);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const theme = useTheme();
-  const webDockRef = useRef<ViewInstance>(null);
   const lastIdRef = useRef(0);
   const isShowing = snackbar !== null;
 
@@ -97,9 +103,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     setSnackbar((current) => (current?.id === id ? null : current));
   }, []);
 
-  const registerHost = useCallback((id: number) => {
-    setHostIds((prev) => [...prev, id]);
-    return () => setHostIds((prev) => prev.filter((hostId) => hostId !== id));
+  const registerHost = useCallback((id: number, isRoot = false) => {
+    setHosts((prev) => [...prev, { id, isRoot }]);
+    return () => setHosts((prev) => prev.filter((host) => host.id !== id));
   }, []);
 
   useEffect(() => {
@@ -134,8 +140,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      const dock = webDockRef.current as unknown as HTMLElement | null;
-      if (dock && event.target instanceof Node && dock.contains(event.target)) {
+      if (isInsideSnackbarDock(event.target)) {
         return;
       }
 
@@ -157,11 +162,12 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     () => ({
       snackbar,
       dismissSnackbar,
-      topHostId: topSnackbarHost(hostIds),
+      topHostId: topSnackbarHost(hosts.map((host) => host.id)),
+      topHostIsRoot: topSnackbarHostIsRoot(hosts),
       registerHost,
       onSnackbarTouchStart: outsideTouch.onSnackbarTouchStart,
     }),
-    [snackbar, dismissSnackbar, hostIds, registerHost, outsideTouch]
+    [snackbar, dismissSnackbar, hosts, registerHost, outsideTouch]
   );
 
   return (
@@ -171,12 +177,11 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
           <>
             {children}
             <View
-              ref={webDockRef}
-              testID="snackbar-dock"
+              testID={SNACKBAR_DOCK_TEST_ID}
               pointerEvents="box-none"
               style={[webBottomDockStyle, { paddingBottom }]}
             >
-              {snackbar ? (
+              {snackbar && layer.topHostIsRoot ? (
                 <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={dismissSnackbar} />
               ) : null}
             </View>

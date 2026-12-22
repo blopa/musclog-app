@@ -14,6 +14,8 @@
     "unarchive": "Desarquivar",
     "unarchiveDescription": "Restaurar para seus treinos ativos",
     "delete": "Excluir",
-    "deleteDescription": "Remover este treino permanentemente"
+    "deleteDescription": "Remover este treino permanentemente",
+    "deleteConfirmTitle": "Excluir este treino?",
+    "deleteConfirmMessage": "Isso remove a sessão e as séries do seu histórico. Esta ação não pode ser desfeita."
   }
 }

@@ -2,7 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { type CustomCoachPersona, normalizeCustomPersona } from '@/constants/coachPersonas';
+import type { CustomCoachPersona } from '@/constants/coachPersonas';
 import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import {
@@ -80,22 +80,19 @@ import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations } from '@/database/dbReady';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
+import { flushWebDatabase } from '@/database/flushWebDatabase';
 import Setting, { type SettingType } from '@/database/models/Setting';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { DEFAULT_LANG } from '@/lang/lang';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
-import {
-  type ComebackState,
-  parseComebackState,
-  serializeComebackState,
-} from '@/utils/comeback/comebackState';
+import type { ComebackState } from '@/utils/comeback/comebackState';
 import { syncCrashReporting } from '@/utils/crashReporting';
 import { decryptDatabaseValue } from '@/utils/encryption';
 import {
   type NotificationPreferences,
   parseNotificationPreferences,
 } from '@/utils/notificationPolicy';
-import { createSerialQueue } from '@/utils/serialQueue';
+import { createKeyedSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits } from '@/utils/units';
@@ -119,9 +116,7 @@ const navSlotTypes = {
   3: NAV_SLOT_3_SETTING_TYPE,
 } as const;
 
-const comebackQueue = createSerialQueue();
-
-const coachPersonaQueue = createSerialQueue();
+const settingUpdateQueue = createKeyedSerialQueue();
 
 export class SettingsService {
   static async getUnits(): Promise<'metric' | 'imperial'> {
@@ -191,6 +186,7 @@ export class SettingsService {
   static async setAnonymousBugReport(value: boolean) {
     await SettingsService.setBooleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, value);
     await syncCrashReporting(value);
+    await flushWebDatabase();
   }
 
   static async getAnonymousBugReport(): Promise<boolean> {
@@ -482,32 +478,33 @@ export class SettingsService {
     return SettingsService.get(SETTINGS.comebackState);
   }
 
-  static async updateComebackState(
-    patchOrUpdater: Partial<ComebackState> | ((current: ComebackState) => ComebackState)
-  ): Promise<ComebackState> {
+  static async update<T>(setting: SettingDefinition<T>, updater: (current: T) => T): Promise<T> {
     await waitForBootMigrations();
 
-    return comebackQueue.run(async () => {
-      const current = await SettingsService.getComebackState();
-      const candidate =
-        typeof patchOrUpdater === 'function'
-          ? patchOrUpdater(current)
-          : { ...current, ...patchOrUpdater };
-      const next = parseComebackState(serializeComebackState(candidate));
-      await SettingsService.set(SETTINGS.comebackState, next);
+    return settingUpdateQueue.run([setting.type], async () => {
+      const current = await SettingsService.get(setting);
+      const next = setting.parse(setting.serialize(updater(current)));
+      await SettingsService.set(setting, next);
 
       return next;
     });
   }
 
-  static updateCoachCustomPersona(patch: Partial<CustomCoachPersona>): Promise<CustomCoachPersona> {
-    return coachPersonaQueue.run(async () => {
-      const current = await SettingsService.get(SETTINGS.coachCustomPersona);
-      const next = normalizeCustomPersona({ ...current, ...patch });
-      await SettingsService.set(SETTINGS.coachCustomPersona, next);
+  static updateComebackState(
+    patchOrUpdater: Partial<ComebackState> | ((current: ComebackState) => ComebackState)
+  ): Promise<ComebackState> {
+    return SettingsService.update(SETTINGS.comebackState, (current) =>
+      typeof patchOrUpdater === 'function'
+        ? patchOrUpdater(current)
+        : { ...current, ...patchOrUpdater }
+    );
+  }
 
-      return next;
-    });
+  static updateCoachCustomPersona(patch: Partial<CustomCoachPersona>): Promise<CustomCoachPersona> {
+    return SettingsService.update(SETTINGS.coachCustomPersona, (current) => ({
+      ...current,
+      ...patch,
+    }));
   }
 
   static async getCoachConversationContext(): Promise<'general' | 'exercise' | 'nutrition'> {

@@ -9,6 +9,10 @@ export function getTimezoneAt(date: Date | number): string {
   return offsetMinutesToTimezone(-d.getTimezoneOffset());
 }
 
+export function viewerTimeZoneKey(): string {
+  return `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${new Date().getTimezoneOffset()}`;
+}
+
 export function offsetMinutesToTimezone(offsetMinutes: number): string {
   const sign = offsetMinutes < 0 ? '-' : '+';
   const abs = Math.abs(Math.trunc(offsetMinutes));

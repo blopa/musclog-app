@@ -6,12 +6,15 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { PeriodEndChoice } from '@/components/cycle/PeriodEndChoice';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { type PeriodLogMode } from '@/constants/cycle';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useTheme } from '@/hooks/useTheme';
 import { getLocalCalendarYear, localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { type EndChoice, resolveEnd } from '@/utils/cycle/periodEnd';
 import { periodErrorKey } from '@/utils/cycle/periodErrors';
+import { PeriodRuleViolation } from '@/utils/cycle/periodRules';
 import { getPastPeriodQuickDates } from '@/utils/cycleUtils';
 import { handleError } from '@/utils/handleError';
 
@@ -54,6 +57,10 @@ export function PeriodLogModal({
   const [picker, setPicker] = useState<'start' | 'end' | null>(null);
   const [endChoice, setEndChoice] = useState<EndChoice>({ kind: 'unknown', date: null });
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useKeyedState<string | null>(
+    () => null,
+    [visible, selectedDate.getTime(), endChoice.kind, endChoice.date]
+  );
 
   useEffect(() => {
     if (!visible) {
@@ -79,6 +86,7 @@ export function PeriodLogModal({
 
   const handleSave = async () => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       const dateMs = localDayStartMs(selectedDate);
 
@@ -95,9 +103,13 @@ export function PeriodLogModal({
 
       onClose();
     } catch (error) {
-      handleError(error, 'PeriodLogModal.handleSave', {
-        snackbarMessage: t(periodErrorKey(error)),
-      });
+      if (error instanceof PeriodRuleViolation) {
+        setSaveError(t(periodErrorKey(error)));
+      } else {
+        handleError(error, 'PeriodLogModal.handleSave', {
+          snackbarMessage: t(periodErrorKey(error)),
+        });
+      }
     } finally {
       setIsSaving(false);
     }
@@ -122,15 +134,18 @@ export function PeriodLogModal({
       title={t(titleKey)}
       scrollable
       footer={
-        <View className="flex-row gap-4">
-          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
-          <Button
-            label={t('cycle.periodLog.save')}
-            onPress={handleSave}
-            variant="accent"
-            width="flex-1"
-            loading={isSaving}
-          />
+        <View className="gap-3">
+          <FieldError message={saveError} />
+          <View className="flex-row gap-4">
+            <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+            <Button
+              label={t('cycle.periodLog.save')}
+              onPress={handleSave}
+              variant="accent"
+              width="flex-1"
+              loading={isSaving}
+            />
+          </View>
         </View>
       }
     >

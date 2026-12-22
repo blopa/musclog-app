@@ -9,7 +9,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayPlateWeightKg } from '@/utils/formatDisplayWeight';
 import { defaultBarWeightKg, defaultPlates, type GymSnapshot } from '@/utils/gym';
-import { platesPerSide } from '@/utils/plateCalculator';
+import { displayedLoadKg, isExactLoad, platesPerSide } from '@/utils/plateCalculator';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 type PlateCalculatorSheetProps = {
@@ -23,7 +23,6 @@ type PlateCalculatorSheetProps = {
 const MIN_PLATE_HEIGHT = 36;
 const PLATE_HEIGHT_RANGE = 60;
 const PLATE_WIDTH = 14;
-const REMAINDER_NOISE_KG = 0.05;
 
 export function PlateCalculatorSheet({
   visible,
@@ -50,7 +49,7 @@ export function PlateCalculatorSheet({
   const show = (kg: number) => formatDisplayPlateWeightKg(locale, units, kg);
   const heaviestPlateKg = Math.max(...loading.plates.map((plate) => plate.weightKg), 1);
   const shortByKg = load.remainderKg;
-  const isExact = !load.belowBar && Math.abs(shortByKg) < REMAINDER_NOISE_KG;
+  const isExact = isExactLoad(load);
   const isBarOnly = !load.belowBar && load.platesPerSide.length === 0;
   const hasPlates = !load.belowBar && load.platesPerSide.length > 0;
 
@@ -150,7 +149,10 @@ export function PlateCalculatorSheet({
             style={{ color: isExact ? theme.colors.status.success : theme.colors.status.warning }}
           >
             {isExact
-              ? t('workoutSettings.plateCalculator.exact', { weight: show(load.loadedKg), unit })
+              ? t('workoutSettings.plateCalculator.exact', {
+                  weight: show(displayedLoadKg(load, targetKg)),
+                  unit,
+                })
               : t('workoutSettings.plateCalculator.closest', {
                   weight: show(load.loadedKg),
                   unit,

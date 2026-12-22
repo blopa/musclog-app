@@ -14,6 +14,8 @@ const mockSyncFromHealthConnect = jest.fn();
 const mockIsSyncEnabled = jest.fn();
 const mockGetLastSyncTime = jest.fn();
 const mockIsSyncInProgress = jest.fn();
+const mockSubscribe = jest.fn();
+const mockUnsubscribe = jest.fn();
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -42,6 +44,7 @@ jest.mock('@/services/healthDataSync', () => ({
     isSyncEnabled: (...args: unknown[]) => mockIsSyncEnabled(...args),
     getLastSyncTime: (...args: unknown[]) => mockGetLastSyncTime(...args),
     isSyncInProgress: (...args: unknown[]) => mockIsSyncInProgress(...args),
+    subscribe: (...args: unknown[]) => mockSubscribe(...args),
     enableSync: jest.fn(),
     disableSync: jest.fn(),
   },
@@ -64,6 +67,8 @@ function permissionResult(): SyncResult {
   };
 }
 
+let announceChange: (() => void) | undefined;
+
 describe('useSyncTracking feedback', () => {
   const originalPlatform = Platform.OS;
 
@@ -73,6 +78,11 @@ describe('useSyncTracking feedback', () => {
     mockGetLastSyncTime.mockResolvedValue(0);
     mockIsSyncInProgress.mockReturnValue(false);
     mockSyncFromHealthConnect.mockResolvedValue(permissionResult());
+    mockSubscribe.mockImplementation((listener: () => void) => {
+      announceChange = listener;
+
+      return mockUnsubscribe;
+    });
   });
 
   afterEach(() => {
@@ -124,30 +134,33 @@ describe('useSyncTracking feedback', () => {
     expect(mockShowSnackbar).not.toHaveBeenCalled();
   });
 
-  it('refreshes status when a sync started elsewhere finishes', async () => {
+  it('refreshes status when the service announces a sync started or finished elsewhere', async () => {
     const { result } = renderHook(() => useSyncTracking());
-    await waitFor(() => expect(mockIsSyncInProgress).toHaveBeenCalled());
+    await waitFor(() => expect(mockSubscribe).toHaveBeenCalled());
+
+    mockIsSyncInProgress.mockReturnValue(true);
     await act(async () => {
-      mockIsSyncInProgress.mockReturnValue(true);
-      await result.current.refreshSyncStatus();
+      announceChange?.();
     });
-    expect(result.current.isSyncing).toBe(true);
+    await waitFor(() => expect(result.current.isSyncing).toBe(true));
 
     mockIsSyncInProgress.mockReturnValue(false);
-    let intervalCallback: (() => void) | undefined;
-    jest.spyOn(global, 'setInterval').mockImplementation((callback: TimerHandler) => {
-      if (typeof callback === 'function') intervalCallback = callback;
-      return 1 as unknown as ReturnType<typeof setInterval>;
-    });
-    const { result: pollingResult, unmount } = renderHook(() => useSyncTracking());
-    await waitFor(() => expect(intervalCallback).toBeDefined());
     await act(async () => {
-      intervalCallback?.();
-      await Promise.resolve();
-      await Promise.resolve();
+      announceChange?.();
     });
-    expect(pollingResult.current.isSyncing).toBe(false);
+    await waitFor(() => expect(result.current.isSyncing).toBe(false));
+  });
+
+  it('listens to the service instead of polling, and stops listening on unmount', () => {
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    const { unmount } = renderHook(() => useSyncTracking());
+
+    expect(setIntervalSpy).not.toHaveBeenCalledWith(expect.any(Function), 30000);
+    expect(mockSubscribe).toHaveBeenCalledTimes(1);
+
     unmount();
-    jest.restoreAllMocks();
+
+    expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
+    setIntervalSpy.mockRestore();
   });
 });

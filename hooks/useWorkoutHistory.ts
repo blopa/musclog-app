@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import type { Locale } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
@@ -58,6 +58,7 @@ export type UseWorkoutHistoryResultFlat = {
   isLoadingMore: boolean;
   hasMore: boolean;
   loadMore: () => Promise<void>;
+  refresh: () => void;
 };
 
 export type UseWorkoutHistoryResultGrouped = {
@@ -67,6 +68,7 @@ export type UseWorkoutHistoryResultGrouped = {
   isLoadingMore: boolean;
   hasMore: boolean;
   loadMore: () => Promise<void>;
+  refresh: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   filters: WorkoutFilters;
@@ -163,9 +165,12 @@ export function useWorkoutHistory({
 
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [hasMore, setHasMore] = useState(true);
 
   const requests = useRequestSequence();
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const refresh = useCallback(() => setRefreshVersion((version) => version + 1), []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [workoutFilters, setWorkoutFilters] = useState<WorkoutFilters>(
@@ -184,33 +189,93 @@ export function useWorkoutHistory({
     [templateId]
   );
 
-  const loadInitialWorkouts = useCallback(async () => {
-    const ticket = requests.startInitial();
-    setIsLoadingMore(false);
+  const loadInitialWorkouts = useCallback(
+    async (retainPages = false) => {
+      const previousOffset = requests.offset();
+      const limit = retainPages ? Math.max(initialLimit, previousOffset) : initialLimit;
+      const ticket = requests.startInitial();
+      setIsLoadingMore(false);
+      setIsRefreshing(retainPages);
 
-    if (!visible) {
-      ticket.done();
-      setIsLoading(false);
-      if (groupByMonth) {
-        setSections([]);
-      } else {
-        setWorkouts([]);
+      if (retainPages) {
+        // Another save can arrive while a refresh is in flight. Keep the loaded window
+        // even though the new ticket invalidates the previous request.
+        requests.setOffset(previousOffset);
       }
 
-      return;
-    }
+      if (!visible) {
+        ticket.done();
+        setIsLoading(false);
+        if (groupByMonth) {
+          setSections([]);
+        } else {
+          setWorkouts([]);
+        }
 
-    setIsLoading(true);
-    setHasMore(true);
+        return;
+      }
 
-    try {
-      const timeframe = workoutFilters?.dateRange
-        ? calculateDateRange(workoutFilters.dateRange)
-        : undefined;
+      if (!retainPages) {
+        setIsLoading(true);
+        setHasMore(true);
+      }
 
-      const workoutLogs = ticket.ensure(await fetchLogs(timeframe, initialLimit, 0));
+      try {
+        const timeframe = workoutFilters?.dateRange
+          ? calculateDateRange(workoutFilters.dateRange)
+          : undefined;
 
-      if (workoutLogs.length === 0) {
+        const workoutLogs = ticket.ensure(await fetchLogs(timeframe, limit, 0));
+
+        if (workoutLogs.length === 0) {
+          if (groupByMonth) {
+            setSections([]);
+          } else {
+            setWorkouts([]);
+          }
+
+          setHasMore(false);
+          return;
+        }
+
+        if (groupByMonth && workoutFilters) {
+          const validWorkouts = ticket.ensure(
+            await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
+          );
+
+          const groupedSections = groupWorkoutsByMonth(validWorkouts);
+          setSections(groupedSections);
+        } else {
+          const processedWorkouts = ticket.ensure(
+            await Promise.all(
+              workoutLogs.map((workout) =>
+                processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
+              )
+            )
+          );
+
+          setWorkouts(processedWorkouts);
+        }
+
+        requests.setOffset(workoutLogs.length);
+
+        if (workoutLogs.length < limit) {
+          setHasMore(false);
+        } else {
+          const nextBatch = ticket.ensure(await fetchLogs(timeframe, 1, limit));
+          setHasMore(nextBatch.length > 0);
+        }
+      } catch (err) {
+        if (isStaleRequest(err)) {
+          return;
+        }
+
+        handleError(err, 'useWorkoutHistory.loadHistory');
+        console.error('Error loading workout history:', err);
+        if (retainPages) {
+          return;
+        }
+
         if (groupByMonth) {
           setSections([]);
         } else {
@@ -218,70 +283,29 @@ export function useWorkoutHistory({
         }
 
         setHasMore(false);
-        return;
+      } finally {
+        if (ticket.isCurrent()) {
+          ticket.done();
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
       }
-
-      if (groupByMonth && workoutFilters) {
-        const validWorkouts = ticket.ensure(
-          await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
-        );
-
-        const groupedSections = groupWorkoutsByMonth(validWorkouts);
-        setSections(groupedSections);
-      } else {
-        const processedWorkouts = ticket.ensure(
-          await Promise.all(
-            workoutLogs.map((workout) =>
-              processWorkoutSimple(workout, t, dateFnsLocale, theme, skipPRDetection)
-            )
-          )
-        );
-
-        setWorkouts(processedWorkouts);
-      }
-
-      requests.setOffset(initialLimit);
-
-      if (workoutLogs.length < initialLimit) {
-        setHasMore(false);
-      } else {
-        const nextBatch = ticket.ensure(await fetchLogs(timeframe, 1, initialLimit));
-        setHasMore(nextBatch.length > 0);
-      }
-    } catch (err) {
-      if (isStaleRequest(err)) {
-        return;
-      }
-
-      handleError(err, 'useWorkoutHistory.loadHistory');
-      console.error('Error loading workout history:', err);
-      if (groupByMonth) {
-        setSections([]);
-      } else {
-        setWorkouts([]);
-      }
-
-      setHasMore(false);
-    } finally {
-      if (ticket.isCurrent()) {
-        ticket.done();
-        setIsLoading(false);
-      }
-    }
-  }, [
-    requests,
-    visible,
-    groupByMonth,
-    workoutFilters,
-    initialLimit,
-    t,
-    units,
-    energyUnit,
-    theme,
-    dateFnsLocale,
-    skipPRDetection,
-    fetchLogs,
-  ]);
+    },
+    [
+      requests,
+      visible,
+      groupByMonth,
+      workoutFilters,
+      initialLimit,
+      t,
+      units,
+      energyUnit,
+      theme,
+      dateFnsLocale,
+      skipPRDetection,
+      fetchLogs,
+    ]
+  );
 
   const loadMore = useCallback(async () => {
     if (!hasMore || !visible) {
@@ -440,6 +464,21 @@ export function useWorkoutHistory({
     };
   }, [requests, enableReactivity, visible, loadInitialWorkouts]);
 
+  const refreshLoadedWorkouts = useEffectEvent(() => {
+    if (visible) {
+      void loadInitialWorkouts(true);
+    }
+  });
+
+  useEffect(() => {
+    if (refreshVersion === 0) {
+      return;
+    }
+
+    const timeout = setTimeout(() => refreshLoadedWorkouts(), 0);
+    return () => clearTimeout(timeout);
+  }, [refreshVersion]);
+
   const filteredSections = useMemo(() => {
     if (!groupByMonth || !searchQuery) {
       return sections;
@@ -455,6 +494,7 @@ export function useWorkoutHistory({
       isLoading ||
       !hasMore ||
       isLoadingMore ||
+      isRefreshing ||
       (searchQuery.trim().length === 0 && filteredSections.length > 0)
     ) {
       return;
@@ -468,6 +508,7 @@ export function useWorkoutHistory({
     isLoading,
     hasMore,
     isLoadingMore,
+    isRefreshing,
     searchQuery,
     filteredSections,
     loadMore,
@@ -480,8 +521,9 @@ export function useWorkoutHistory({
       isLoadingMore,
       hasMore,
       loadMore,
+      refresh,
     }),
-    [workouts, isLoading, isLoadingMore, hasMore, loadMore]
+    [workouts, isLoading, isLoadingMore, hasMore, loadMore, refresh]
   );
 
   const groupedResult = useMemo(
@@ -491,6 +533,7 @@ export function useWorkoutHistory({
       isLoadingMore,
       hasMore,
       loadMore,
+      refresh,
       searchQuery,
       setSearchQuery,
       filters: workoutFilters,
@@ -503,6 +546,7 @@ export function useWorkoutHistory({
       isLoadingMore,
       hasMore,
       loadMore,
+      refresh,
       searchQuery,
       workoutFilters,
       handleApplyFilters,

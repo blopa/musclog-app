@@ -411,3 +411,12 @@ describe('utcWeekIndex / bucketPointsByUtcWeek', () => {
     expect(buckets.get(1)).toHaveLength(2);
   });
 });
+
+describe('viewerTimeZoneKey', () => {
+  it('combines the IANA zone and the current offset', () => {
+    const { viewerTimeZoneKey } =
+      jest.requireActual<typeof import('@/utils/timezone')>('@/utils/timezone');
+    const expected = `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${new Date().getTimezoneOffset()}`;
+    expect(viewerTimeZoneKey()).toBe(expected);
+  });
+});

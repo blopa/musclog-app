@@ -200,8 +200,11 @@ export default function Terms() {
           <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
             {t('sections.disclaimer.content2')}
           </p>
-          <p className="leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
             {t('sections.disclaimer.content3')}
+          </p>
+          <p className="leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.disclaimer.content4')}
           </p>
         </>
       ),

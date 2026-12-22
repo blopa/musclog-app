@@ -2,11 +2,12 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 
 const mockUseWorkoutHistory = jest.fn();
+const mockSaveSets = jest.fn<Promise<void>, []>();
 
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },
@@ -22,7 +23,27 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/modals/PastWorkoutDetailModal', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({
+    visible,
+    onClose,
+    onSetsSaved,
+  }: {
+    visible: boolean;
+    onClose: () => void;
+    onSetsSaved?: () => void;
+  }) =>
+    visible ? (
+      <>
+        <button
+          onClick={() => {
+            void mockSaveSets().then(onSetsSaved, () => undefined);
+          }}
+        >
+          Save edited sets
+        </button>
+        <button onClick={onClose}>Back to history</button>
+      </>
+    ) : null,
 }));
 jest.mock('@/components/modals/PastWorkoutsHistoryFilterMenu', () => ({
   PastWorkoutsHistoryFilterMenu: () => null,
@@ -132,4 +153,49 @@ describe('PastWorkoutsHistoryModal show all time', () => {
     expect(screen.getByText('pastWorkoutHistory.noWorkoutsFound')).toBeTruthy();
     expect(screen.queryByText('common.showAllTime')).toBeNull();
   });
+});
+
+it('refreshes History only when the opened detail reports a successful set save', async () => {
+  const refresh = jest.fn();
+  mockUseWorkoutHistory.mockReturnValue({
+    ...historyFor(''),
+    refresh,
+    sections: [
+      {
+        monthKey: '2026-07',
+        month: 'July',
+        workouts: [
+          {
+            id: 'push-1',
+            name: 'Push A',
+            date: 'July 1',
+            stats: [],
+            icon: () => null,
+          },
+        ],
+      },
+    ],
+  });
+  render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
+
+  fireEvent.click(screen.getByText('Push A'));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to history' }));
+  expect(refresh).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByText('Push A'));
+  mockSaveSets.mockRejectedValueOnce(new Error('Save failed'));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Save edited sets' }));
+  });
+  expect(refresh).not.toHaveBeenCalled();
+
+  mockSaveSets.mockResolvedValueOnce(undefined);
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Save edited sets' }));
+  });
+  expect(refresh).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Back to history' }));
+  expect(screen.getByText('Push A')).toBeTruthy();
+  expect(refresh).toHaveBeenCalledTimes(1);
 });

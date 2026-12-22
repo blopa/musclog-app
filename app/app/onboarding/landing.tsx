@@ -27,6 +27,7 @@ import { useHasCamera } from '@/components/CameraView';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
+import { LandingSetupFailed } from '@/components/onboarding/LandingSetupFailed';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
@@ -47,7 +48,7 @@ import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { ensureGuestUsername } from '@/services/guestUsername';
 import { setTrackingFocus } from '@/services/trackingFocus';
-import { isProduction } from '@/utils/app';
+import { isProduction, reloadApp } from '@/utils/app';
 import {
   importDatabase,
   shouldSeedDevData,
@@ -289,6 +290,7 @@ export default function LandingScreen() {
   };
 
   const [isInitializing, setIsInitializing] = useState(true);
+  const [setupFailed, setSetupFailed] = useState(false);
   const [initPhase, setInitPhase] = useState<'seeding' | 'migrating' | null>(null);
   const [initStep, setInitStep] = useState<string | null>(null);
   const [initProgressCurrent, setInitProgressCurrent] = useState<number | null>(null);
@@ -334,6 +336,7 @@ export default function LandingScreen() {
           router.navigate('/app');
         }
       } catch (error) {
+        setSetupFailed(true);
         handleError(error, 'landing.initializeApp', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -429,7 +432,7 @@ export default function LandingScreen() {
                   icon={Download}
                   tone="cyan"
                   onPress={() => setImportModalVisible(true)}
-                  disabled={isInitializing}
+                  disabled={isInitializing || setupFailed}
                   accessibilityLabel={t('onboarding.landing.importData')}
                 />
                 {hasCamera ? (
@@ -437,7 +440,7 @@ export default function LandingScreen() {
                     icon={ScanLine}
                     tone="lilac"
                     onPress={() => setOpticalImportVisible(true)}
-                    disabled={isInitializing}
+                    disabled={isInitializing || setupFailed}
                     accessibilityLabel={t('onboarding.landing.importOptically')}
                   />
                 ) : null}
@@ -490,7 +493,11 @@ export default function LandingScreen() {
                       </Text>
                     </View>
                   </View>
-                ) : (
+                ) : null}
+                {!isInitializing && setupFailed ? (
+                  <LandingSetupFailed onRetry={() => void reloadApp()} />
+                ) : null}
+                {!isInitializing && !setupFailed ? (
                   <>
                     <Button
                       label={t('onboarding.landing.skipSetup')}
@@ -591,7 +598,7 @@ export default function LandingScreen() {
                       </Text>
                     </View>
                   </>
-                )}
+                ) : null}
               </View>
             </View>
           </ScrollView>

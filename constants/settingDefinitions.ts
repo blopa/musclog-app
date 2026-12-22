@@ -45,6 +45,7 @@ import {
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   FOOD_QUICK_ACTIONS_SETTING_TYPE,
   type FoodDiaryGrouping,
+  FRESH_START_STATE_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
@@ -104,6 +105,7 @@ import {
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
+  SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE,
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
@@ -114,6 +116,7 @@ import {
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
   TRACKING_FOCUS_SETTING_TYPE,
+  type Units,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
@@ -142,6 +145,12 @@ import {
   parseComebackState,
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
+import {
+  emptyFreshStartState,
+  parseFreshStartState,
+  serializeFreshStartState,
+} from '@/utils/freshStart/state';
+import type { FreshStartState } from '@/utils/freshStart/types';
 import { type OnDeviceEngineChoice, parseOnDeviceEngineChoice } from '@/utils/onDeviceEngine';
 import { clampRestSeconds } from '@/utils/restTimer';
 import {
@@ -216,6 +225,7 @@ export const SETTINGS = {
   showDailyWaterPrompt: booleanSetting(SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true),
   showDailySupplementPrompt: booleanSetting(SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, true),
   alwaysAllowFoodEditing: booleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
+  showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
   requireExportEncryption: booleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true),
   disableMinimumCalories: booleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false),
@@ -390,6 +400,12 @@ export const SETTINGS = {
     parse: parseComebackState,
     serialize: serializeComebackState,
   } satisfies SettingDefinition<ComebackState>,
+  freshStartState: {
+    type: FRESH_START_STATE_SETTING_TYPE,
+    defaultValue: emptyFreshStartState(),
+    parse: parseFreshStartState,
+    serialize: serializeFreshStartState,
+  } satisfies SettingDefinition<FreshStartState>,
   yearReviewDismissedYear: {
     type: YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE,
     defaultValue: null,
@@ -438,4 +454,10 @@ export function readSetting<T>(
 ): T {
   const raw = map.get(setting.type);
   return raw === undefined ? setting.defaultValue : setting.parse(raw);
+}
+
+export function readFoodWeightUnits(map: ReadonlyMap<string, string>, units: Units): boolean {
+  const raw = map.get(SETTINGS.showFoodWeightUnits.type);
+
+  return raw === undefined ? units === 'imperial' : SETTINGS.showFoodWeightUnits.parse(raw);
 }

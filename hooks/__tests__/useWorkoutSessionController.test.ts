@@ -334,6 +334,25 @@ it('reports whether an action happened, and refuses to overlap two of them', asy
   hook.unmount();
 });
 
+it('puts a skipped set back to planned, and refuses to overlap two actions', async () => {
+  const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+
+  let results: boolean[] = [];
+  await act(async () => {
+    results = await Promise.all([
+      hook.result.current.unskip('s1'),
+      hook.result.current.unskip('s1'),
+    ]);
+  });
+
+  expect(results).toEqual([true, false]);
+  expect(WorkoutSessionService.saveSet).toHaveBeenCalledTimes(1);
+  expect(WorkoutSessionService.saveSet).toHaveBeenCalledWith('log', 's1', 'planned');
+  expect(selectionHaptic).toHaveBeenCalled();
+  hook.unmount();
+});
+
 it('can complete a set without starting a rest, as when undoing a reopen', async () => {
   (getRestTimerEndAt as jest.Mock).mockResolvedValueOnce(null);
   const hook = renderHook(() => useWorkoutSessionController('log', [set], options));

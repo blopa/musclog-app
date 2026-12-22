@@ -8,6 +8,7 @@ import { StartWorkoutButton } from '@/components/StartWorkoutButton';
 import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { WORKOUT_ICON_MAP, type WorkoutIconName } from '@/utils/workoutIconUtils';
 
@@ -69,6 +70,7 @@ export function WorkoutCard({
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
   const IconComponent =
     icon && Object.hasOwn(WORKOUT_ICON_MAP, icon)
       ? WORKOUT_ICON_MAP[icon as WorkoutIconName]
@@ -119,10 +121,16 @@ export function WorkoutCard({
               <Text className="text-sm tabular-nums text-text-secondary">
                 {duration
                   ? t('common.joinDot', {
-                      first: `${exerciseCount} ${t('workouts.exercises')}`,
+                      first: t('workouts.exerciseCountLabel', {
+                        count: exerciseCount,
+                        formattedCount: formatInteger(exerciseCount),
+                      }),
                       second: duration,
                     })
-                  : `${exerciseCount} ${t('workouts.exercises')}`}
+                  : t('workouts.exerciseCountLabel', {
+                      count: exerciseCount,
+                      formattedCount: formatInteger(exerciseCount),
+                    })}
               </Text>
               {formattedLastCompleted ? (
                 <View className="flex-row items-center gap-1">

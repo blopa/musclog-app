@@ -158,6 +158,7 @@
       "crashReports": "Anonyme Absturzberichte sind aktiviert. Du kannst sie in {{settings}} → {{section}} ausschalten.",
       "viewTerms": "Nutzungsbedingungen ansehen",
       "preparingApp": "Die App wird für dich vorbereitet …",
+      "setupFailed": "Die Einrichtung wurde nicht abgeschlossen. Lade Musclog neu und versuche es erneut.",
       "migratingPreamble": "Aktualisierung von der vorherigen Musclog-Version. Wir übernehmen deine Daten.",
       "migratingData": "Deine Daten werden übernommen …",
       "migratingStep": "{{step}} wird übernommen …",

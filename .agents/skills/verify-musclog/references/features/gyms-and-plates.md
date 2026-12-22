@@ -60,7 +60,7 @@ A gym is a named set of equipment: its bar weight, the plate sizes it has, the s
 
 1. Add a gym: Settings → Workout settings → "Add a gym". Enter "Name", "Bar weight", "Smallest weight step", then add plates with "Add plate" and equipment. "Save gym" stores it.
 2. Make it active: in "My gyms" tap "Use this gym". The row shows "Active".
-3. Plate math: start a workout with a barbell exercise, open its progression sheet, choose "Plate calculator". It lists the plates "On each side" for the target weight, with "Bar" and "Loaded: exactly …" or "Closest you can load: … short".
+3. Plate math: start a workout with a barbell exercise, open its progression sheet, choose "Plate calculator". It lists the plates "On each side" for the target weight, with "Bar" and "Loaded: exactly …" or "Closest you can load: … short". When the load is exact within tolerance, the footer shows the requested weight, not the plate sum, so a target of 94.96 lb reads 94.96 lb rather than "exactly 95". A target equal to the bar (45 lb) is the bar alone, not "below the bar", and 95 lb with 25 lb plates takes one plate per side despite unit-conversion rounding.
 4. Below the bar: a target lighter than the bar says "That's lighter than the … bar.".
 5. Defaults: with no gym the sheet says "Using standard plates. Set up your gym in Workout Settings for exact results.".
 6. Per-gym unit: "Weight unit" set to kg or lbs overrides the account unit for this gym; "Account setting" follows the account.

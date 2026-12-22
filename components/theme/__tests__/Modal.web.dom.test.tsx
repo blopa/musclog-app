@@ -24,6 +24,8 @@ jest.mock('react-native', () => {
   };
 });
 
+jest.mock('@/components/SnackbarHost', () => ({ SnackbarHost: () => null }));
+
 jest.mock('@/context/WebModalShellContext', () => ({
   useWebModalShellHost: () => mockHostElement,
 }));

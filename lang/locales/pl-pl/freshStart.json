@@ -1,0 +1,57 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "Nowy rok, ~~nowy ty~~ dobry plan",
+      "bodyTraining": "Wybierz, ile treningów tygodniowo jesteś w stanie utrzymać. Kilka takich tygodni znaczy więcej niż wielki plan, który porzucisz.",
+      "bodyFood": "Wybierz, w ile dni tygodniowo jesteś w stanie zapisywać jedzenie. Kilka takich tygodni znaczy więcej niż wielki plan, który porzucisz.",
+      "bodyBoth": "Wybierz, ile treningów tygodniowo i w ile dni zapisywania jedzenia jesteś w stanie utrzymać. Kilka takich tygodni znaczy więcej niż wielki plan, który porzucisz.",
+      "open": "Zaplanuj moje tygodnie",
+      "dismiss": "Ukryj na ten sezon",
+      "edit": "Edytuj plan"
+    },
+    "joined": {
+      "training": "Treningi w tym tygodniu: {{done}} z {{target}}",
+      "food_one": "Jedzenie zapisane w {{done}} z {{count}} dnia w tym tygodniu",
+      "food_other": "Jedzenie zapisane w {{done}} z {{count}} dni w tym tygodniu",
+      "stripWorkouts": "Treningi",
+      "stripFood": "Jedzenie",
+      "rest": "~~Odpoczynek jest dla słabych~~ Dni odpoczynku też się liczą",
+      "behind": "~~Bez dnia przerwy~~ Jeden dzień ominięty? Tydzień jeszcze trwa",
+      "lastDay": "~~Albo wszystko, albo nic~~ Coś w każdym tygodniu",
+      "totalsTraining_one": "Treningi od początku: {{count}}.",
+      "totalsTraining_other": "Treningi od początku: {{count}}.",
+      "totalsFood_one": "Dni z zapisanym jedzeniem od początku: {{count}}.",
+      "totalsFood_other": "Dni z zapisanym jedzeniem od początku: {{count}}.",
+      "stripWorkoutDay": "Trening",
+      "stripFoodDay": "Jedzenie zapisane",
+      "stripNone": "Nic nie zapisano"
+    },
+    "sheet": {
+      "title": "~~Zawsze na maksa~~ Rób tyle, ile dasz radę",
+      "intro": "Wybierz to, co uda ci się w większości tygodni. Możesz to zmienić, kiedy zechcesz.",
+      "start": "Zacznij",
+      "save": "Zapisz plan",
+      "includeTraining": "Zaplanuj treningi",
+      "includeFood": "Zaplanuj zapisywanie jedzenia",
+      "trainingTitle": "Treningi",
+      "trainingPerWeek": "Treningi w tygodniu",
+      "trainingFromHistory_one": "Dotychczas najwięcej treningów w tygodniu: {{count}}.",
+      "trainingFromHistory_other": "Dotychczas najwięcej treningów w tygodniu: {{count}}.",
+      "trainingReplaces_one": "To zastąpi twój obecny cel (treningi w tygodniu: {{count}}).",
+      "trainingReplaces_other": "To zastąpi twój obecny cel (treningi w tygodniu: {{count}}).",
+      "trainingDays": "Dni, w które zwykle trenujesz (opcjonalnie)",
+      "foodTitle": "Zapisywanie jedzenia",
+      "foodPerWeek": "Dni w tygodniu z zapisanym jedzeniem",
+      "remind": "Przypominaj mi",
+      "remindHint": "Krótkie powiadomienie w te dni. Nie odezwie się, gdy już potrenujesz.",
+      "remindTime": "Godzina przypomnienia",
+      "remindNeedsDays": "Wybierz co najmniej jeden dzień, aby dostawać przypomnienia.",
+      "permissionDenied": "Powiadomienia dla Musclog są wyłączone, więc przypomnienia jeszcze nie ma. Włącz je w ustawieniach telefonu.",
+      "saveFailed": "Nie udało się zapisać planu. Spróbuj ponownie."
+    },
+    "notification": {
+      "title": "Dziś masz coś na liście",
+      "body": "Zrób, ile możesz. To nadal się liczy."
+    }
+  }
+}

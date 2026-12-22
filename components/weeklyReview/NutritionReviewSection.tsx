@@ -332,13 +332,13 @@ export function NutritionReviewSection({
           },
           {
             key: 'food',
-            value: `${formatInteger(recommendation?.foodDays ?? 0)}/7`,
+            value: `${formatInteger(recommendation?.foodDays ?? data.evidence.foodDays)}/7`,
             label: t('weeklyReview.stats.foodDays'),
             valueColor: theme.colors.text.primary,
           },
           {
             key: 'weight',
-            value: `${formatInteger(recommendation?.weightDays ?? 0)}/7`,
+            value: `${formatInteger(recommendation?.weightDays ?? data.evidence.weightDays)}/7`,
             label: t('weeklyReview.stats.weighIns'),
             valueColor: theme.colors.text.primary,
           },

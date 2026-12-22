@@ -101,17 +101,28 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
             transform: springProps.x.to((x) => `translateX(${x}%)`),
           }}
         >
-          {childrenArray.map((child, index) => (
-            <View
-              key={index}
-              style={{
-                width: `${100 / totalPages}%`,
-                flexShrink: 0,
-              }}
-            >
-              {child}
-            </View>
-          ))}
+          {childrenArray.map((child, index) => {
+            const hidden = index !== currentPage;
+
+            return (
+              <div
+                key={index}
+                inert={hidden}
+                aria-hidden={hidden ? true : undefined}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  width: `${100 / totalPages}%`,
+                  flexShrink: 0,
+                  position: 'relative',
+                  boxSizing: 'border-box',
+                  minWidth: 0,
+                }}
+              >
+                {child}
+              </div>
+            );
+          })}
         </AnimatedDiv>
       </View>
     );

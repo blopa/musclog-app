@@ -17,6 +17,16 @@ type FakeWorkoutLog = {
   totalVolume?: number;
 };
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 let subscribeNext: (val: FakeWorkoutLog[]) => void;
 let unsubscribeFn: jest.Mock;
 
@@ -96,7 +106,10 @@ jest.mock('../../utils/workoutHistory', () => ({
       iconBgOpacity: '#131314',
       icon: jest.fn(),
       prCount: null,
-      stats: [],
+      stats: [
+        { label: 'Volume', value: String(w.totalVolume ?? 0) },
+        { label: 'Calories', value: String(w.caloriesBurned ?? 0) },
+      ],
     }));
   }),
   groupWorkoutsByMonth: jest.fn((workouts: any[]) => {
@@ -418,6 +431,109 @@ describe('useWorkoutHistory', () => {
   });
 
   describe('Grouped mode (groupByMonth = true)', () => {
+    it('updates an edited older session without closing history or dropping already loaded pages', async () => {
+      const now = Date.now();
+      const logs: FakeWorkoutLog[] = [
+        { id: 'newer', workoutName: 'Push A', startedAt: now - 100, completedAt: now },
+        {
+          id: 'edited',
+          workoutName: 'Push B',
+          startedAt: now - 200,
+          completedAt: now - 100,
+          totalVolume: 108,
+          caloriesBurned: 28,
+        },
+        { id: 'oldest', workoutName: 'Push C', startedAt: now - 300, completedAt: now - 200 },
+      ];
+      const fetch = jest.mocked(WorkoutService.getWorkoutHistory);
+      fetch.mockImplementation(
+        async (_range, limit, offset = 0) =>
+          logs.slice(offset, offset + (limit ?? logs.length)).map((log) => ({ ...log })) as Awaited<
+            ReturnType<typeof WorkoutService.getWorkoutHistory>
+          >
+      );
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({ initialLimit: 1, batchSize: 1, groupByMonth: true })
+      );
+      const rows = () => result.current.sections.flatMap((section) => section.workouts);
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await act(async () => result.current.loadMore());
+      expect(rows().map((row) => row.id)).toEqual(['newer', 'edited']);
+      expect(rows()[1].stats.map((stat) => stat.value)).toEqual(['108', '28']);
+
+      logs[1] = { ...logs[1], totalVolume: 110, caloriesBurned: 30 };
+      // Saving the older workout does not change the observed newest workout.
+      act(() => result.current.refresh());
+
+      await waitFor(() =>
+        expect(rows()[1]?.stats.map((stat) => stat.value)).toEqual(['110', '30'])
+      );
+      expect(rows().map((row) => row.id)).toEqual(['newer', 'edited']);
+      await act(async () => result.current.loadMore());
+      expect(rows().map((row) => row.id)).toEqual(['newer', 'edited', 'oldest']);
+    });
+
+    it('keeps already-loaded pages when a later set save supersedes a pending refresh', async () => {
+      const fetch = jest.mocked(WorkoutService.getWorkoutHistory);
+      const now = Date.now();
+      const earlier: FakeWorkoutLog = {
+        id: 'earlier',
+        workoutName: 'Earlier workout',
+        startedAt: now - 100,
+        completedAt: now,
+      };
+      const edited: FakeWorkoutLog = {
+        id: 'edited',
+        workoutName: 'Edited workout',
+        startedAt: now - 200,
+        completedAt: now - 100,
+      };
+      const logs = [earlier, edited];
+      fetch.mockImplementation(
+        async (_range, limit, offset = 0) =>
+          logs.slice(offset, offset + (limit ?? logs.length)) as Awaited<
+            ReturnType<typeof WorkoutService.getWorkoutHistory>
+          >
+      );
+
+      const { result } = renderHook(() =>
+        useWorkoutHistory({
+          initialLimit: 1,
+          batchSize: 1,
+          groupByMonth: true,
+          enableReactivity: false,
+        })
+      );
+      const rows = () => result.current.sections.flatMap((section) => section.workouts);
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await act(async () => result.current.loadMore());
+      expect(rows().map((row) => row.id)).toEqual(['earlier', 'edited']);
+
+      const pending = deferred<Awaited<ReturnType<typeof WorkoutService.getWorkoutHistory>>>();
+      fetch.mockClear().mockImplementationOnce(() => pending.promise);
+      act(() => result.current.refresh());
+      await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.anything(), 2, 0));
+      expect(result.current.isLoading).toBe(false);
+      expect(rows().map((row) => row.id)).toEqual(['earlier', 'edited']);
+
+      logs[1] = { ...edited, caloriesBurned: 240 };
+      act(() => result.current.refresh());
+      await waitFor(() =>
+        expect(rows()[1]?.stats.find((stat) => stat.label === 'Calories')?.value).toBe('240')
+      );
+
+      await act(async () => {
+        pending.resolve([earlier, { ...edited, caloriesBurned: 220 }] as Awaited<
+          ReturnType<typeof WorkoutService.getWorkoutHistory>
+        >);
+        await pending.promise;
+      });
+      expect(rows()[1]?.stats.find((stat) => stat.label === 'Calories')?.value).toBe('240');
+    });
+
     it('returns empty sections when no workouts', async () => {
       (WorkoutService.getWorkoutHistory as jest.Mock).mockResolvedValue([]);
 
@@ -1230,16 +1346,6 @@ describe('useWorkoutHistory', () => {
   });
 
   describe('Race and duplicate-load guards', () => {
-    function deferred<T>() {
-      let resolve!: (value: T) => void;
-      let reject!: (reason?: unknown) => void;
-      const promise = new Promise<T>((res, rej) => {
-        resolve = res;
-        reject = rej;
-      });
-      return { promise, resolve, reject };
-    }
-
     const makeLog = (id: string, name: string, ts = 1_700_000_000_000) =>
       ({
         id,

@@ -37,6 +37,7 @@ type MoveCopyMealModalProps = {
   sourceMealType: MealType;
   sourceDate: Date;
   sourceTime?: Date;
+  keepEntryTimes?: boolean;
   isLoading?: boolean;
   allowKeepMealTypes?: boolean;
 };
@@ -52,6 +53,7 @@ export function MoveCopyMealModal({
   sourceMealType,
   sourceDate,
   sourceTime,
+  keepEntryTimes = false,
   isLoading = false,
   allowKeepMealTypes = false,
 }: MoveCopyMealModalProps) {
@@ -78,6 +80,7 @@ export function MoveCopyMealModal({
     [...draftKeyDeps, mode, sourceTime?.getTime()]
   );
   const displayTime = mode === 'split' ? undefined : (editedTime ?? sourceTime);
+  const keepsOwnTimes = keepEntryTimes && editedTime === undefined;
   const [splitPercentage, setSplitPercentage] = useKeyedState<number>(
     (previous) => (previous === undefined || visible ? 50 : previous.value),
     draftKeyDeps
@@ -181,6 +184,10 @@ export function MoveCopyMealModal({
             onPress={() => setIsTimePickerVisible(true)}
             disabled={isBusy}
             variant="compact"
+            unset={keepsOwnTimes}
+            unsetPlaceholder={t('food.actions.keepTheirTimes')}
+            showClearButton={keepEntryTimes}
+            onClear={() => setEditedTime(undefined)}
             timezoneLabel={format(combineLocalDateAndTime(targetDate, displayTime), 'zzzz', {
               locale: dateFnsLocale,
             })}

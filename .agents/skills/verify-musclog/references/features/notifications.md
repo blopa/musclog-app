@@ -22,6 +22,7 @@ sources:
   - services/CycleNotificationService.ts
   - services/ComebackNotificationService.ts
   - services/YearReviewNotificationService.ts
+  - services/FreshStartNotificationService.ts
   - services/notificationScheduling.ts
   - services/notificationRefresh.ts
   - utils/notificationPolicy.ts
@@ -79,6 +80,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - `rest-alert-settings`: the chime (`rest_alert_sound`), haptic strength (`rest_haptic_strength`) and heads-up seconds before the end of a rest (`rest_heads_up_seconds`). They are three independent settings.
 - `your-training-plan`: "Workout reminders" (`notifications_workout_reminders`) on planned days, with an accountability style (Structured, Gentle, Flexible; Structured reminds on planned days, Gentle only when the weekly goal is slipping, Flexible never nudges) and "Remind me before the workout" lead time. "Weekly goal at risk" warns when the weekly workout goal is slipping.
 - `reports-and-food`: "Daily nutrition overview" (`notifications_nutrition_overview`), Weekly Review ready (`notifications_weekly_review`), and "Menstrual cycle alerts" (`notifications_menstrual_cycle`).
+- `fresh-start`: optional reminders from the Fresh start sheet (type `fresh-start`, identifiers `fresh-start-<yyyy-MM-dd>`), up to the next 7 days of one-shot notifications on the chosen weekdays and time; quiet hours and a pause apply, the accountability style and the Comeback back-off do not; a tap opens Home. See [fresh-start](fresh-start.md).
 - `lock-screen`: "Full details" or "Minimal" text on the lock screen.
 - `quiet-hours`: a daily window (default 22:00 to 07:00) that silences planned reminders.
 - `pause`: silence planned reminders for 3 days or 1 week.
@@ -137,7 +139,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - Intended: stopping or changing a rest or work timer invalidates any earlier notification scheduling still waiting on preferences, so stale requests cannot recreate its alert.
 - Intended: the cycle pill reminder's buttons are neutral ("Done", "Later", "Skip") so a discreet reminder does not reveal its purpose.
 - Intended: `refreshAllNotifications()` runs on boot, every foreground and after a workout; it is the one place plans are rebuilt.
-- The routing table in `utils/notifications.ts` sends: `weekly-review` to the Weekly Review (with `reviewId` when present), `goal-at-risk` to `/app/workout/workouts`, `nutrition-checkin` to a check-in route, `cycle` types to `/app/cycle`, `comeback-welcome` to `/app`.
+- The routing table in `utils/notifications.ts` sends: `weekly-review` to the Weekly Review (with `reviewId` when present), `goal-at-risk` to `/app/workout/workouts`, `nutrition-checkin` to a check-in route, `cycle` types to `/app/cycle`, `comeback-welcome` and `fresh-start` to `/app`.
 - Observed: the Settings row is shown in the app group; whether it is hidden on web was not confirmed from source.
 - Only the rest alert is `timeSensitive`; Android uses a separate `rest-timer` channel and `rest-timer-quiet` for the silent option.
 

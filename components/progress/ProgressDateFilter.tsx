@@ -7,6 +7,7 @@ import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { Button } from '@/components/theme/Button';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { DateRangePreset } from '@/hooks/useProgressData';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 
@@ -38,7 +39,10 @@ export function ProgressDateFilter({
   const [tempEndDate, setTempEndDate] = useState(() =>
     localCalendarDayDate(appliedRange?.endDate || new Date())
   );
-  const [showCustomUI, setShowCustomUI] = useState(activePreset === 'custom');
+  const [showCustomUI, setShowCustomUI] = useKeyedState(
+    () => activePreset === 'custom',
+    [activePreset]
+  );
 
   const presets = [
     { label: '7D', id: '7d' },

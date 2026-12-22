@@ -6,6 +6,8 @@ allowed-tools: Bash(agent-device:*), Bash(npx agent-device:*)
 
 # Dogfood
 
+For Musclog itself, start with [dogfood-musclog](../../../.agents/skills/dogfood-musclog/SKILL.md) for target selection, safe fixtures, and the report format. Return here for the native driver loop.
+
 Router for exploratory QA. Private setup before using this skill:
 
 ```bash

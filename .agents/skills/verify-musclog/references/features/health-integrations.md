@@ -21,6 +21,8 @@ sources:
   - services/healthConnectWorkout.ios.ts
   - services/healthConnectWorkout.web.ts
   - services/healthDataSync.ts
+  - services/healthDataSync.web.ts
+  - hooks/useSyncTracking.ts
   - services/healthHistoryLimit.ts
   - services/healthHistoryLimit.ios.ts
   - services/healthSyncScopes.ts
@@ -152,7 +154,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Intended: each day's step count is the total the health store works out (Health Connect aggregate, HealthKit statistics), so a phone and a watch counting the same walk are not added together. Days older than the sync lookback are not rewritten.
 - Intended: the daily steps refresh stamps its clock only on success, so one declined permission does not block retries for a long time.
 - Intended: `health_connect_last_sync` records successful full syncs only; failed or partial syncs leave the previous successful time intact.
-- Intended: `useSyncTracking` refreshes the shared sync status while mounted, including syncs started by another screen.
+- Intended: `useSyncTracking` refreshes the shared sync status while mounted, including syncs started by another screen or at launch, because `healthDataSyncService.subscribe` announces when a sync starts, finishes, or is enabled or disabled; there is no timer. The Settings switch writes `connect_health_data` directly, so the hook's `isSyncEnabled` is not refreshed by it (no screen reads that field).
 - Intended: old imported `active_calories_burned` rows are destroyed at boot by `ImportedActiveCaloriesPurge` (`database/services/ImportedActiveCaloriesPurge.ts`), only rows that carry an `external_id`; rows typed in by hand stay, and a restored old backup is cleaned on the next launch. Cleanup removes attached notes before their imported measurements so the next launch can safely retry an interrupted batch.
 - Intended: scale weigh-ins read from Health are matched against existing weigh-ins and a twin is skipped (`database/services/weighInTwins.ts`).
 - Intended: Android uses the Health Connect TurboModule in a native build. The permissions manifest test checks the declared record permissions; Jest mocks the module and cannot catch native registration or permission-sheet failures.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { CameraView, type CameraViewRef } from '@/components/CameraView';
+import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import {
   SmartCameraPlaceholder,
   SmartCameraTextSearchButton,
@@ -28,6 +28,7 @@ type BarcodeCameraModalProps = {
   logDate?: Date;
   mealTypeForLog?: MealType;
   permissionGranted: boolean | null;
+  permissionStatus?: PermissionResponse['status'];
   onRequestPermission: () => void;
 };
 
@@ -41,6 +42,7 @@ export function BarcodeCameraModal({
   logDate,
   mealTypeForLog,
   permissionGranted,
+  permissionStatus,
   onRequestPermission,
 }: BarcodeCameraModalProps) {
   const cameraRef = useRef<CameraViewRef>(null);
@@ -129,6 +131,7 @@ export function BarcodeCameraModal({
         visible={visible}
         onClose={handleClose}
         permissionGranted={permissionGranted}
+        permissionStatus={permissionStatus}
         onRequestPermission={onRequestPermission}
         cameraSlot={
           isCameraActive ? (

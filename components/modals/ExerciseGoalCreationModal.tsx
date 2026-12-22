@@ -342,7 +342,7 @@ export default function ExerciseGoalCreationModal({
     if (step === 'exercise') {
       setStep('type');
     } else if (step === 'target') {
-      setStep('exercise');
+      setStep(goalType === 'consistency' ? 'type' : 'exercise');
     } else if (step === 'summary') {
       setStep('target');
     } else {
@@ -358,8 +358,8 @@ export default function ExerciseGoalCreationModal({
     const targetKg = displayToKg(parseTargetWeight(targetWeightDisplay), units);
     void onSave({
       goalType,
-      exerciseId: selectedExercise?.id,
-      exerciseNameSnapshot: selectedExercise?.name,
+      exerciseId: goalType === '1rm' ? selectedExercise?.id : undefined,
+      exerciseNameSnapshot: goalType === '1rm' ? selectedExercise?.name : undefined,
       targetWeight: targetKg,
       baseline1rm: current1RM,
       targetSessionsPerWeek: sessionsPerWeek,
@@ -409,7 +409,8 @@ export default function ExerciseGoalCreationModal({
         description={t('exerciseGoals.goalTypes.consistencyDescription')}
         onPress={() => {
           setGoalType('consistency');
-          handleNext();
+          setSelectedExercise(null);
+          setStep('target');
         }}
         isSelected={goalType === 'consistency'}
         index={1}
@@ -534,25 +535,29 @@ export default function ExerciseGoalCreationModal({
           backgroundColor: theme.colors.background.card,
         }}
       >
-        <Image
-          source={
-            selectedExercise?.imageUrl?.trim()
-              ? { uri: selectedExercise.imageUrl }
-              : FALLBACK_EXERCISE_IMAGE
-          }
-          style={{ width: '100%', height: '100%' }}
-          resizeMode="cover"
-        />
-        <LinearGradient
-          colors={['transparent', theme.colors.overlay.backdrop]}
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            top: 0,
-          }}
-        />
+        {goalType === 'consistency' ? null : (
+          <>
+            <Image
+              source={
+                selectedExercise?.imageUrl?.trim()
+                  ? { uri: selectedExercise.imageUrl }
+                  : FALLBACK_EXERCISE_IMAGE
+              }
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+            <LinearGradient
+              colors={['transparent', theme.colors.overlay.backdrop]}
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                top: 0,
+              }}
+            />
+          </>
+        )}
         <View
           style={{
             position: 'absolute',
@@ -596,52 +601,54 @@ export default function ExerciseGoalCreationModal({
         </View>
       </View>
 
-      <SkinBox
-        style={{
-          borderRadius: 20,
-          backgroundColor: theme.colors.background.card,
-          padding: 20,
-        }}
-      >
-        <View
+      {goalType === 'consistency' ? null : (
+        <SkinBox
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            borderRadius: 20,
+            backgroundColor: theme.colors.background.card,
+            padding: 20,
           }}
         >
-          <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text
-              style={{
-                fontSize: theme.typography.fontSize.xs,
-                fontWeight: theme.typography.fontWeight.bold,
-                color: theme.colors.text.secondary,
-              }}
-            >
-              {t('exerciseGoals.creation.exerciseLabel')}
-            </Text>
-            <Text
-              style={{
-                fontSize: theme.typography.fontSize.xl,
-                fontWeight: theme.typography.fontWeight.bold,
-                color: theme.colors.text.primary,
-                marginTop: 4,
-              }}
-              numberOfLines={1}
-            >
-              {selectedExercise?.name || '-'}
-            </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text
+                style={{
+                  fontSize: theme.typography.fontSize.xs,
+                  fontWeight: theme.typography.fontWeight.bold,
+                  color: theme.colors.text.secondary,
+                }}
+              >
+                {t('exerciseGoals.creation.exerciseLabel')}
+              </Text>
+              <Text
+                style={{
+                  fontSize: theme.typography.fontSize.xl,
+                  fontWeight: theme.typography.fontWeight.bold,
+                  color: theme.colors.text.primary,
+                  marginTop: 4,
+                }}
+                numberOfLines={1}
+              >
+                {selectedExercise?.name || '-'}
+              </Text>
+            </View>
+            <IconBadge
+              icon={Dumbbell}
+              size={48}
+              iconSize={24}
+              radius={12}
+              color={theme.colors.accent.primary}
+              backgroundColor={theme.colors.background.card}
+            />
           </View>
-          <IconBadge
-            icon={Dumbbell}
-            size={48}
-            iconSize={24}
-            radius={12}
-            color={theme.colors.accent.primary}
-            backgroundColor={theme.colors.background.card}
-          />
-        </View>
-      </SkinBox>
+        </SkinBox>
+      )}
 
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <SkinBox

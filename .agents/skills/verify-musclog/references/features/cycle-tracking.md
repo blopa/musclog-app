@@ -20,6 +20,8 @@ sources:
   - components/modals/CycleContextModal.tsx
   - components/MenstrualCycleContext.tsx
   - hooks/useMenstrualCycle.ts
+  - hooks/useViewerTimeZone.ts
+  - hooks/useCycleMoods.ts
   - utils/cycle/
   - database/services/CyclePeriodService.ts
   - database/services/CycleDayLogService.ts
@@ -45,6 +47,9 @@ tests:
   - widgets/__tests__/cycleWidgetSnapshot.test.ts
   - database/repositories/__tests__/CycleRepository.test.ts
   - services/__tests__/cycleExport.test.ts
+  - hooks/__tests__/useViewerTimeZone.test.ts
+  - hooks/__tests__/cycleProvider.test.ts
+  - database/services/__tests__/cycleTimezoneTravel.integration.test.ts
   - services/__tests__/cycleHealth.test.ts
   - services/__tests__/cycleHealthIos.test.ts
 settings: [cycle_show_predictions, cycle_show_fertility, cycle_notification_style, cycle_pin_suggested, cycle_quick_log, cycle_variability_hint_dismissed]
@@ -114,6 +119,8 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 
 ## Verification
 
+- Timezone: change the device (or browser) timezone while the cycle screen is open, send the app to the background and back (switch tab or window on web), then export the daily log and periods CSVs: the dates match the ones entered (no one-day shift) without reloading.
+- "Export daily log (CSV)" includes symptoms and mood through the current local calendar day. Older future-dated entries stay in storage and backups; they appear in this CSV only once their date arrives.
 - Workout insights include the full last calendar day, including 23- and 25-hour daylight-saving transition days.
 
 - After logging a start, `cycle_periods` has one live row for that day and the calendar marks it.
@@ -138,6 +145,7 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 - Intended: "Delete everything" destroys rows, because soft-deleted ciphertext could still be decrypted.
 - Intended: a period end is a fact only when the person gave it; estimated ends never feed the average length.
 - Intended: the day counter does not wrap; with no new period logged the prediction becomes "late".
+- Intended: a record keeps the calendar day it was entered on when the device timezone changes. Reads re-anchor it (`CycleRepository`), and `MenstrualCycleProvider` re-reads periods, day logs, contexts and moods when `useViewerTimeZone` sees a new zone (checked whenever the app returns to the foreground; there is no timer), so a CSV or the appointment summary made right after the change shows the same dates as after a reload.
 - Intended: the cycle widget does not follow the notification style and has no logging buttons.
 - Observed: `period_logs` is the retired plaintext period table (legacy, not written by any current screen). Only the `CycleDataEncryptionMigration` boot task reads it, moves its rows into the encrypted cycle tables and then destroys the originals. A person never sees it.
 

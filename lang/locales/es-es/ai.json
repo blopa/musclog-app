@@ -1,19 +1,19 @@
 {
   "ai": {
     "settings": {
-      "notConfigured": "La IA no está configurada. Por favor, añade una clave API en los Ajustes de IA."
+      "notConfigured": "La IA no está configurada. Configura un proveedor de IA en los Ajustes de IA."
     },
     "notConfiguredModal": {
       "title": "La IA aún no está configurada",
-      "subtitle": "Añade una clave API antes de poder chatear con el entrenador.",
-      "tipApiKey": "Usa claves API de OpenAI o Google Gemini en los ajustes de IA.",
+      "subtitle": "Configura un proveedor de IA antes de poder chatear con el entrenador.",
+      "tipApiKey": "Usa tu propia clave API de OpenAI, Google Gemini o Claude, o un modelo local, desde los ajustes de IA.",
       "tipFeatures": "Una vez configurado, tus mensajes se envían al modelo que elijas.",
       "openSettings": "Abrir ajustes de IA",
       "notNow": "Ahora no",
       "premium": "Obtener Musclog Iron"
     },
     "providers": {
-      "openAIGemini": "OpenAI o Google Gemini"
+      "openAIGemini": "OpenAI, Google Gemini o Claude"
     },
     "icons": {
       "Dumbbell": "Mancuerna",

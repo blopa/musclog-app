@@ -583,7 +583,9 @@
       "countdown": "Musclog {{seconds}} saniye içinde açılıyor…",
       "forwarded": "Musclog açılmadıysa aşağıdaki düğmeye dokun.",
       "installHint": "Henüz Musclog'un yok mu?",
-      "installLink": "Musclog'u indir"
+      "installLink": "Musclog'u indir",
+      "webHint": "Uygulama yüklü değil mi? Bağlantıyı bu tarayıcıda web sürümünde açın.",
+      "webButton": "Web uygulamasında aç"
     },
     "forwarding": {
       "title": "Doğru sayfaya yönlendiriliyorsun",
@@ -611,7 +613,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 16 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 22 Aralık 2026",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -686,6 +688,7 @@
               "Kendin dışa aktardığın, yedeklediğin, paylaştığın veya başka bir cihaza taşıdığın veriler.",
               "Web sitesi ziyaretlerinden gelen kullanım verileri (aşağıdaki \"Web sitesi analitiği\" bölümüne bak).",
               "Uygulamanın gösterirken musclog.app'ten yüklediği egzersiz görselleri için istekler. Her web isteği gibi, bunlar IP adresinizi web sunucusuna açığa çıkarır.",
+              "Uygulamanın, arama veya tarama ile bulduğunuz bir besini gösterirken ürün görsellerini barındırıldıkları sunucudan yüklemesi için istekler (Open Food Facts'ten gelen besinlerde kendi görsel sunucusundan). Her web isteği gibi, bunlar IP adresinizi o sunucuya açığa çıkarır.",
               "Bir yapay zekâ yanıtı hakkında göndermeyi seçtiğiniz bir rapor (aşağıdaki “Anonim çökme raporları” bölümüne bakın).",
               "«Musclog'u destekleyin» ekranını açmak ya da bir destek satın alımı yapmak veya geri yüklemek; bu, RevenueCat ve uygulama mağazanla iletişime geçer (aşağıdaki «Destek satın alımları» bölümüne bak)."
             ]
@@ -737,7 +740,7 @@
           },
           "foodData": {
             "title": "Besin veritabanları",
-            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi açığa çıkarırlar. Canadian Nutrient File'ı açarsanız, uygulama Health Canada'nın besin verilerini Musclog'un web sitesinden bir kez indirir ve sonra bunları cihazınızda arar; bu yüzden aradığınız şey hiçbir yere gönderilmez. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
+            "content": "Bir besin aradığınızda veya bir barkod taradığınızda, arama metni veya barkod, uygulamanın ayarlarında seçtiğiniz besin veritabanına gönderilir: Open Food Facts, USDA FoodData Central veritabanı veya Hollanda'daki süpermarketlerden ürün bilgisi içeren Musclog'un kendi besin veritabanı. Bu isteklere hesap, ad ya da başka kişisel bilgi eklenmez; ancak her internet isteği gibi, isteği alan hizmete IP adresinizi, Cihazınızın her isteğe eklediği teknik ayrıntılarla birlikte açığa çıkarırlar; cihaza göre bunlar işletim sistemini ve uygulama sürümünü de içerebilir. Ürün görselleri, uygulama arama veya tarama ile bulduğunuz bir besini gösterdiğinde doğrudan barındırıldıkları sunucudan yüklenir (Open Food Facts için kendi görsel sunucusundan); bu yüzden o sunucu da IP adresinizi görür. Open Food Facts ve USDA, Musclog'dan bağımsız işletilir: Musclog, bunların neyi kaydettiğini ya da sakladığını kontrol etmez ve aldıkları veriler için kendi gizlilik politikaları geçerlidir. Canadian Nutrient File'ı açarsanız, uygulama Health Canada'nın besin verilerini Musclog'un web sitesinden bir kez indirir ve sonra bunları cihazınızda arar; bu yüzden aradığınız şey hiçbir yere gönderilmez. Yalnızca Cihazınızda kayıtlı besinlerde arama yapmayı da seçebilirsiniz."
           },
           "supporter": {
             "title": "Destek satın alımları",
@@ -898,7 +901,7 @@
     "terms": {
       "titleStart": "Kullanım ve",
       "conditions": "Koşullar",
-      "lastUpdated": "Son güncelleme: 29 Kasım 2026",
+      "lastUpdated": "Son güncelleme: 22 Aralık 2026",
       "highlights": {
         "agreement": {
           "title": "Kullanıcı sözleşmesi",
@@ -974,7 +977,8 @@
           "title": "Feragat",
           "content1": "Yasanın gerektirdiği durumlar dışında Hizmet “OLDUĞU GİBİ” ve “MEVCUT OLDUĞU ÖLÇÜDE” sunulur. Tüketiciysen, dijital içeriğin ve dijital hizmetlerin üzerinde anlaşılana uygun olması yönündeki yasal garanti hâlâ geçerlidir ve burada hiçbir şey bunu sınırlamaz.",
           "content2": "Yukarıdakileri sınırlandırmaksızın, Şirket, Hizmetin gereksinimlerini karşılayacağına, amaçlanan sonuçları elde edeceğine veya başka herhangi bir yazılım, uygulama, sistem ya da hizmetle uyumlu olacağına ya da çalışacağına dair hiçbir garanti, taahhüt veya beyanda bulunmaz.",
-          "content3": "Özellikle, Yapay Zekâ Çıktısı doğru, eksiksiz, güvenilir, güncel veya herhangi bir amaca uygun olduğuna dair hiçbir garanti verilmeden sunulur (bkz. “Yapay Zekâ Özellikleri ve Yapay Zekâ Çıktısı”)."
+          "content3": "Özellikle, Yapay Zekâ Çıktısı doğru, eksiksiz, güvenilir, güncel veya herhangi bir amaca uygun olduğuna dair hiçbir garanti verilmeden sunulur (bkz. “Yapay Zekâ Özellikleri ve Yapay Zekâ Çıktısı”).",
+          "content4": "Uygulamada gösterilen besin ve ürün bilgileri; katkıda bulunanlarının sürdürdüğü Open Food Facts ve USDA FoodData Central gibi üçüncü taraf veritabanlarından ve sizin ya da bir yapay zekâ özelliğinin yaptığı tahminlerden gelir. Şirket bu bilgileri denetlemez ve yasanın gerektirdiği haller dışında doğru, eksiksiz veya güncel olduğunu garanti etmez. Bu bilgi sizin için önemliyse, örneğin bir alerji ya da tıbbi diyet nedeniyle, ürünün etiketini kontrol edin."
         },
         "governingLaw": {
           "title": "Uygulanacak hukuk",

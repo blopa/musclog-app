@@ -55,6 +55,10 @@ class HealthDataSyncServiceWebStub {
     return false;
   }
 
+  subscribe(_listener: () => void): () => void {
+    return () => {};
+  }
+
   async syncFromHealthPlatform(_config: SyncConfig = {}): Promise<SyncResult> {
     return emptyResult();
   }

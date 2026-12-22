@@ -1,8 +1,24 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(join(root, dir)).flatMap((name) => {
+    if (name === '__tests__' || name === 'node_modules') {
+      return [];
+    }
+
+    const relative = join(dir, name);
+
+    if (statSync(join(root, relative)).isDirectory()) {
+      return sourceFiles(relative);
+    }
+
+    return name.endsWith('.tsx') ? [relative] : [];
+  });
+}
 
 describe('the "more below" scroll cue', () => {
   it.each([
@@ -125,8 +141,24 @@ describe('the "more below" scroll cue', () => {
     expect(fill).toBeGreaterThan(-1);
     expect(fill).toBeLessThan(modal.indexOf('<BottomButtonWrapper'));
     expect(modal).toMatch(
-      /FadeIndicator && footer \? \([^<]*<Animated\.View[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
+      /FadeIndicator && footer \? \([^<]*<ScrollCueFadeIn[^>]*pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
     );
+  });
+
+  it('never fades with a Reanimated layout animation, which drew the cue over the footer button on Android', () => {
+    const cueFiles = [
+      'hooks/useScrollFade.tsx',
+      'components/BottomButtonWrapper.tsx',
+      ...[...sourceFiles('components'), ...sourceFiles('app')].filter((file) =>
+        /\{FadeIndicator\}|topAccessory=/.test(read(file))
+      ),
+    ];
+
+    const offenders = cueFiles.filter((file) => /\b(entering|exiting|layout)=\{/.test(read(file)));
+
+    expect(cueFiles).toContain('components/modals/FullScreenModal.tsx');
+    expect(offenders).toEqual([]);
+    expect(read('hooks/useScrollFade.tsx')).toMatch(/useAnimatedStyle\(\(\) => \(\{ opacity:/);
   });
 
   it('keeps the footer accessory inside its parent bounds on Android', () => {

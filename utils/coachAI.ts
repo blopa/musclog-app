@@ -30,6 +30,7 @@ import {
   AiInvalidKeyError,
   AiTimeoutError,
   isAiConnectionError,
+  isAiProviderOutage,
   OnDeviceUnavailableError,
   rethrowUserFacingAiError,
 } from './aiErrors';
@@ -146,6 +147,7 @@ export function reportAiError(error: unknown, context: string): void {
   const sendToSentry =
     !isAiCreditsError(error) &&
     !isAiConnectionError(error) &&
+    !isAiProviderOutage(error) &&
     (hostedKind === null || HOSTED_KINDS_REPORTED.has(hostedKind)) &&
     !(
       error instanceof AiInvalidKeyError ||

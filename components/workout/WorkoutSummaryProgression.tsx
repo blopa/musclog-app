@@ -114,6 +114,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
         <PastWorkoutDetailModal
           visible
           workoutId={logId}
+          allowDelete={false}
           onClose={() => {
             setEdit(false);
             void Promise.resolve()

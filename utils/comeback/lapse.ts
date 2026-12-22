@@ -151,3 +151,11 @@ export function isComebackStalled(
 
   return differenceInCalendarDays(today, lastShownUp) >= COMEBACK_STALL_DAYS;
 }
+
+export function isComebackRunning(
+  state: ComebackState,
+  lapse: LapseResult | null,
+  today: number
+): boolean {
+  return state.status === 'active' && !(lapse !== null && isComebackStalled(state, lapse, today));
+}

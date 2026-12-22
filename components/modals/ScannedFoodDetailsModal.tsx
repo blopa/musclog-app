@@ -604,6 +604,7 @@ export function ScannedFoodDetailsModal({
           onChange={setAmount}
           productServingSize={parsedProductServingSize}
           productMeasures={parsedProductMeasures}
+          showUnitSelector
         />
       </ScrollView>
     );

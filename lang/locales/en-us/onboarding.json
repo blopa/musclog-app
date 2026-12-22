@@ -158,6 +158,7 @@
       "crashReports": "Anonymous crash reports are on. Turn them off in {{settings}} → {{section}}.",
       "viewTerms": "View terms",
       "preparingApp": "Preparing the app for you...",
+      "setupFailed": "Setup didn't finish. Reload Musclog and try again.",
       "migratingPreamble": "Upgrading from the previous Musclog. We're bringing your data over.",
       "migratingData": "Migrating your data...",
       "migratingStep": "Migrating {{step}}...",

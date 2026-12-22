@@ -10,17 +10,43 @@ import { useTheme } from '@/hooks/useTheme';
 
 const WELCOME_POSE_HEIGHT = 128;
 
-const POINTS: readonly { key: string; icon: LucideIcon; textKey: string }[] = [
-  { key: 'training', icon: Dumbbell, textKey: 'weeklyReview.welcome.training' },
-  { key: 'nutrition', icon: Utensils, textKey: 'weeklyReview.welcome.nutrition' },
-  { key: 'control', icon: CalendarCheck, textKey: 'weeklyReview.welcome.control' },
+type WelcomePoint = {
+  key: string;
+  icon: LucideIcon;
+  textKey: string;
+  shownWhen: (focus: { showTraining: boolean; showNutrition: boolean }) => boolean;
+};
+
+const POINTS: readonly WelcomePoint[] = [
+  {
+    key: 'training',
+    icon: Dumbbell,
+    textKey: 'weeklyReview.welcome.training',
+    shownWhen: ({ showTraining }) => showTraining,
+  },
+  {
+    key: 'nutrition',
+    icon: Utensils,
+    textKey: 'weeklyReview.welcome.nutrition',
+    shownWhen: ({ showNutrition }) => showNutrition,
+  },
+  {
+    key: 'control',
+    icon: CalendarCheck,
+    textKey: 'weeklyReview.welcome.control',
+    shownWhen: () => true,
+  },
 ];
 
 export function WeeklyReviewWelcome({
   weekdayLabel,
+  showTraining,
+  showNutrition,
   onClose,
 }: {
   weekdayLabel: string;
+  showTraining: boolean;
+  showNutrition: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -41,20 +67,22 @@ export function WeeklyReviewWelcome({
             <LoggyPose pose="pointing" height={WELCOME_POSE_HEIGHT} />
           </View>
         ) : null}
-        {POINTS.map(({ key, icon: Icon, textKey }) => (
-          <View key={key} className="flex-row items-start gap-3">
-            <Sticker
-              size={theme.size['10']}
-              flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
-              flatInk={theme.colors.accent.primary}
-            >
-              {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
-            </Sticker>
-            <Text className="flex-1 text-sm text-text-secondary">
-              {t(textKey, { weekday: weekdayLabel })}
-            </Text>
-          </View>
-        ))}
+        {POINTS.filter(({ shownWhen }) => shownWhen({ showTraining, showNutrition })).map(
+          ({ key, icon: Icon, textKey }) => (
+            <View key={key} className="flex-row items-start gap-3">
+              <Sticker
+                size={theme.size['10']}
+                flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+                flatInk={theme.colors.accent.primary}
+              >
+                {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
+              </Sticker>
+              <Text className="flex-1 text-sm text-text-secondary">
+                {t(textKey, { weekday: weekdayLabel })}
+              </Text>
+            </View>
+          )
+        )}
       </View>
     </BottomPopUp>
   );

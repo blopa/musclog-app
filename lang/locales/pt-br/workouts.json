@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "Nenhum treino corresponde a \"{{query}}\"",
     "noSearchResultsButtonLabel": "Limpar Pesquisa",
     "exercises": "Exercícios",
+    "exerciseCountLabel_one": "{{formattedCount}} exercício",
+    "exerciseCountLabel_other": "{{formattedCount}} exercícios",
+    "exerciseCountLabel_few": "{{formattedCount}} exercícios",
+    "exerciseCountLabel_many": "{{formattedCount}} exercícios",
     "addExercise": {
       "createNamed": "Criar \"{{name}}\"",
       "title": "Adicionar Exercício",

@@ -263,3 +263,18 @@ describe('AddUserMetricEntryModal', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 });
+
+describe('AddUserMetricEntryModal measuring copy', () => {
+  it('keeps the opacity-zero measuring copy out of the tab order and the accessibility tree', () => {
+    renderModal();
+    const hiddenCopies = Array.from(document.querySelectorAll<HTMLElement>('div')).filter(
+      (element) => element.style.opacity === '0'
+    );
+
+    expect(hiddenCopies.length).toBeGreaterThan(0);
+    for (const copy of hiddenCopies) {
+      expect(copy.hasAttribute('inert')).toBe(true);
+      expect(copy.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+});

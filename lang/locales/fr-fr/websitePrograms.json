@@ -26,6 +26,10 @@
       "openTitle": "Ouvrir ce programme dans Musclog",
       "openBody": "Cela ouvre le programme dans l'application sous forme d'examen : rien n'est enregistré tant que tu ne confirmes pas. Les charges de départ sont suggérées à partir de ton profil, et tu choisis les jours de la semaine. Si tu n'as pas encore l'application, la page suivante contient les liens de téléchargement.",
       "openButton": "Ouvrir dans Musclog",
+      "pdfTitle": "À imprimer",
+      "pdfBody": "Une version imprimable de ce programme : une page par séance, avec des colonnes pour noter le poids que tu soulèves sur quatre séances.",
+      "pdfDownload": "Télécharger le PDF ({{size}})",
+      "pdfWeight": "Poids",
       "howTitle": "Comment le suivre",
       "how": [
         "Fais les séances dans l'ordre et répète le cycle. Une séance par jour d'entraînement est la façon la plus simple de le suivre : l'ordre compte plus que le jour de la semaine.",

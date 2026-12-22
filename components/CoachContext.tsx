@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 
+import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { ChatIntention } from '@/constants/chat';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
@@ -88,7 +89,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
         onClose={() => setIsNotConfiguredVisible(false)}
         onOpenAISettings={() => {
           setIsNotConfiguredVisible(false);
-          router.navigate('/app/settings');
+          router.navigate(aiSettingsHref());
         }}
       />
       <MyMealsModal visible={isMyMealsVisible} onClose={handleCloseMyMeals} />

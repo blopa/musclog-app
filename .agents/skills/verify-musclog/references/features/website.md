@@ -24,11 +24,13 @@ routes:
   - /open
   - /premium
 sources:
+  - app/app/open.tsx
   - components/website/websiteRoutes.json
   - components/website/localeRoutes.js
   - components/website/tools/toolsRegistry.ts
   - components/website/programRoutes.js
   - components/website/blogRoutes.js
+  - utils/blogPosts.server.ts
   - components/website/alternatives/competitors.ts
   - components/website/WebsiteWrapper.web.tsx
   - components/website/WebsitePreferences.tsx
@@ -44,6 +46,7 @@ sources:
   - components/website/websiteMetadata.ts
   - components/website/exerciseSearchParam.ts
   - scripts/generate-web-seo-files.js
+  - scripts/generate-program-pdfs.js
   - scripts/stamp-sitemap-lastmod.js
   - app/(website)/_layout.web.tsx
   - app/(website)/[locale]/index.web.tsx
@@ -62,6 +65,8 @@ sources:
   - app/(website)/en/blog/index.web.tsx
   - app/(website)/[locale]/progress.web.tsx
   - utils/websiteAnalytics.web.ts
+  - scripts/blog-posts-due.js
+  - .github/workflows/deploy-gh-pages.yml
 tests:
   - components/website/__tests__/
   - utils/workoutBuilder/__tests__/
@@ -70,6 +75,11 @@ tests:
   - components/website/alternatives/__tests__/
   - components/__tests__/deslopGuards.test.ts
   - scripts/__tests__/stampSitemapLastmod.test.ts
+  - scripts/__tests__/generateProgramPdfs.test.ts
+  - utils/__tests__/blogRoutes.test.ts
+  - utils/__tests__/blogPosts.server.test.ts
+  - scripts/__tests__/generate-web-seo-files.test.ts
+  - scripts/__tests__/blogPostsDue.test.ts
   - utils/__tests__/websiteAnalyticsGtag.test.ts
 related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
 runtime: [web]
@@ -97,7 +107,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.
 - `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
-- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`).
+- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`. Push Pull Legs and Upper/Lower 4-day end with a link to their English blog guide (`PROGRAM_GUIDE_POSTS` in `programRoutes.js`). Bro Split, PHUL and Arnold Split also carry a who-it-is-for, week, progression and FAQ section (with FAQ structured data) and a list of related programs (`about` in `websitePrograms.json`, `PROGRAM_RELATED`). Push Pull Legs also has a "Print it" section with two download links, the program as a PDF in A4 and US Letter (`PROGRAM_PDF_SLUGS`): one page per workout and four blank weight columns, drawn per language by `scripts/generate-program-pdfs.js` into the git-ignored `public/downloads/programs/` on every `npm run web` and `npm run build-android-web`.
 - `tools`: calculators and printable logs under `/tools/<slug>`.
 - `workout-builder`: a public English editor for single workouts, weekly plans or rotating plans. It is a `tools` page (the standard tool layout, with the store buttons under it) whose route is English only. Drafts auto-save to the current browser and transfer by QR, a downloadable looping QR GIF or a compatible workout file without a Musclog account. Loads are typed in the kg or lb choice shared with the calculators.
 - `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
@@ -120,11 +130,11 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 2. Use a calculator: `/en/tools`, pick a tool such as "One-Rep Max Calculator", type numbers. Weights can be typed in kg or lb; the choice is kept in the browser only.
 3. Print a log: `/en/tools/workout-log-template` or `/en/tools/nutrition-log-template` links to the generated PDFs and spreadsheets in `public/downloads/`.
 4. Search an exercise: `/en/exercises?q=squat` opens the library with "squat" already in the search box.
-5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search.
+5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search. On `/en/programs/push-pull-legs`, "Print it" links to the PDF in A4 and US Letter.
 6. Compare apps: `/en/alternatives` then one competitor page. Each fact row links to its source and carries a checked-on date.
-7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy.
+7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy. A post dated after today (UTC) does not exist yet: it has no page, listing, tag, category or sitemap entry until the first build on or after its date.
 8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
-9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
+9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch). The same page offers "Open in the web app", which opens the payload in the web app at `/app/open#…`.
 10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
 11. Turn the site Retro style on: press Preferences in the header (inside the menu on a narrow screen), open the Theme tab and pick "Retro Dark" or "Retro Light". Outlines, hard shadows, cut corners and the italic headings appear at once, with the app's faint background pattern (grain, zigzags, triangles, arcs and dots, repeating across wide windows) behind the page, and `<html>` carries `data-skin="memphis"`; both themes share that skin, and the browser tab icon changes to the chosen theme's (see [appearance](appearance.md)). A first visit with no stored theme shows Scope with Plated style and the background pattern on (`data-skin="plated"`); any other theme draws `plated` with Plated style on and `flat`, the plain site, with it off. The home hero screenshot and the themes section's preview follow the current theme, including Retro Light; a theme picked in the preview stays until the site theme changes. Scope with Plated style shows the plated Home capture from the phone slides; every other combination shows the theme's capture in its own default style. The two side phones of the hero are grayscale under any theme but Scope.
 
@@ -165,9 +175,11 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Intended: an unprefixed address such as `/tools/one-rep-max` serves the English page and rewrites its own URL to `/en/…` (`scripts/write-unprefixed-pages.js`). Never link to an unprefixed address or list one in the sitemap.
 - Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
 - Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
+- Intended: a post dated in the future is hidden by `isBlogPostPublished` (`components/website/blogRoutes.js`) in the loader and the sitemap generator, and the daily 00:10 UTC run of `deploy-gh-pages.yml` builds only when a post carries today's date; the development server shows scheduled posts for preview.
 - Intended: `/premium` is noindex until launch and is not linked from the navigation.
 - Intended: the website's own components have no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero. Hard shadows come from the shared skin stylesheet (the plated and Retro skins), squiggles sit only on the home hero and closing block, and the background pattern is the app's, behind every page while Background pattern is on.
 - Intended: the homepage carries no invented statistics or testimonials.
+- Intended: the "Print it" section renders only for a slug in `PROGRAM_PDF_SLUGS`, and `generateProgramPdfs.test.ts` fails when a registered program lacks a file for any language or size, so the page never links a PDF the build did not draw.
 - Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
 - Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
 - Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.
@@ -177,5 +189,5 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 ## Verification status
 
 - Source: inspected for the registries, the layout shell, the home page link, the tools, programs and competitor data.
-- Tests: the guards in `components/website/__tests__/`, `components/website/tools/__tests__/` and `components/__tests__/deslopGuards.test.ts` exist; no test drives the pages in a browser.
+- Tests: the guards in `components/website/__tests__/`, `components/website/tools/__tests__/` and `components/__tests__/deslopGuards.test.ts` exist, and `scripts/__tests__/generateProgramPdfs.test.ts` pins the program PDFs; no test drives the pages in a browser. The generated PDFs were rasterised and looked at (English, Russian, Turkish, German), the program page's download section was not opened in a browser.
 - Runtime: 2026-12-12, selected Retro Light in website preferences on a fresh web export and verified the checked radio and `data-skin="memphis"` with the selected theme id through reload.

@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch: # Allows manual triggering from the Actions tab
+  # A post dated in the future is left out of every build, so the site needs one more build on
+  # the day it falls due. This run does nothing unless a post carries today's date (UTC).
+  schedule:
+    - cron: '10 0 * * *'
 
 # One Pages deployment at a time. A newer push waits for the running one instead of cancelling it
 # mid-sync, which would leave the site half published.
@@ -13,7 +17,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - name: Checkout the posts and the date rule
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            app/(website)/posts
+            components/website
+            scripts
+
+      - name: Check whether a build is due
+        id: due
+        run: node scripts/blog-posts-due.js
+
   build:
+    needs: due
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,0 +1,57 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "Año nuevo, ~~vida nueva~~ a mi ritmo",
+      "bodyTraining": "Elige cuántos entrenamientos a la semana puedes mantener. Unas semanas así valen más que un plan enorme que dejas.",
+      "bodyFood": "Elige cuántos días a la semana puedes registrar tu comida. Unas semanas así valen más que un plan enorme que dejas.",
+      "bodyBoth": "Elige cuántos entrenamientos a la semana y cuántos días de registro de comida puedes mantener. Unas semanas así valen más que un plan enorme que dejas.",
+      "open": "Planear mis semanas",
+      "dismiss": "Ocultar durante la temporada",
+      "edit": "Editar plan"
+    },
+    "joined": {
+      "training": "Entrenamientos {{done}} de {{target}} esta semana",
+      "food_one": "Comida registrada {{done}} de {{count}} día esta semana",
+      "food_other": "Comida registrada {{done}} de {{count}} días esta semana",
+      "stripWorkouts": "Entrenamientos",
+      "stripFood": "Comida",
+      "rest": "~~Sin días libres~~ Los días de descanso también cuentan",
+      "behind": "~~Nunca faltes un día~~ ¿Te saltaste uno? La semana no ha acabado",
+      "lastDay": "~~Todo o nada~~ Algo, cada semana",
+      "totalsTraining_one": "{{count}} entrenamiento desde que empezaste.",
+      "totalsTraining_other": "{{count}} entrenamientos desde que empezaste.",
+      "totalsFood_one": "Comida registrada en {{count}} día desde que empezaste.",
+      "totalsFood_other": "Comida registrada en {{count}} días desde que empezaste.",
+      "stripWorkoutDay": "Entrenamiento",
+      "stripFoodDay": "Comida registrada",
+      "stripNone": "Nada registrado"
+    },
+    "sheet": {
+      "title": "~~A por todas~~ Ve con lo que puedes hacer",
+      "intro": "Elige lo que puedes hacer la mayoría de las semanas. Puedes cambiarlo cuando quieras.",
+      "start": "Empezar",
+      "save": "Guardar plan",
+      "includeTraining": "Planear entrenamientos",
+      "includeFood": "Planear el registro de comida",
+      "trainingTitle": "Entrenamientos",
+      "trainingPerWeek": "Entrenamientos por semana",
+      "trainingFromHistory_one": "Ya has hecho {{count}} en una semana.",
+      "trainingFromHistory_other": "Ya has hecho {{count}} en una semana.",
+      "trainingReplaces_one": "Esto sustituye tu objetivo actual de {{count}} entrenamiento a la semana.",
+      "trainingReplaces_other": "Esto sustituye tu objetivo actual de {{count}} entrenamientos a la semana.",
+      "trainingDays": "Días en que sueles entrenar (opcional)",
+      "foodTitle": "Registro de comida",
+      "foodPerWeek": "Días por semana en que registrarás comida",
+      "remind": "Recuérdamelo",
+      "remindHint": "Una notificación breve esos días. Se queda en silencio cuando ya has entrenado.",
+      "remindTime": "Hora del recordatorio",
+      "remindNeedsDays": "Elige al menos un día para recibir recordatorios.",
+      "permissionDenied": "Las notificaciones de Musclog están desactivadas, así que aún no hay recordatorio. Actívalas en los ajustes del teléfono para recibirlo.",
+      "saveFailed": "No se pudo guardar tu plan. Inténtalo de nuevo."
+    },
+    "notification": {
+      "title": "Hoy está en tu lista",
+      "body": "Haz lo que puedas. También cuenta."
+    }
+  }
+}

@@ -35,7 +35,7 @@
       "noWorkoutLogs": "Son 7 günde bir antrenmanı tamamlamadığın için henüz antrenman içgörüsü veremem. Birini bitir, antrenmanını analiz edeyim."
     },
     "errors": {
-      "aiNotConfigured": "Yapay zeka özellikleri yapılandırılmamış. Lütfen Ayarlar'a bir Gemini ya da OpenAI API anahtarı ekle.",
+      "aiNotConfigured": "Yapay zeka özellikleri yapılandırılmamış. Yapay zeka ayarlarından bir yapay zeka sağlayıcısı kur.",
       "workoutGenerationFailed": "Üzgünüm, bir antrenman planı oluşturamadım. Lütfen tekrar dene.",
       "mealPlanGenerationFailed": "Üzgünüm, bir öğün planı oluşturamadım. Lütfen tekrar dene.",
       "generalError": "Üzgünüm, bir şeyler ters gitti. Lütfen tekrar dene.",

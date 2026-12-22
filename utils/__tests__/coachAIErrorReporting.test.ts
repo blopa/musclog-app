@@ -108,11 +108,33 @@ describe('coachAI error reporting', () => {
     );
   });
 
-  it('sends a Gemini 503 with its HTTP and RPC status but not its message', async () => {
+  it.each([
+    [502, 'Bad Gateway', 'UNKNOWN'],
+    [503, 'overloaded', 'UNAVAILABLE'],
+    [504, 'deadline expired', 'DEADLINE_EXCEEDED'],
+    [529, 'overloaded', undefined],
+  ])('does not send a provider outage (%s) to Sentry', async (status, message, rpcStatus) => {
+    const body = rpcStatus
+      ? `{"error":{"code":${status},"message":"${message}","status":"${rpcStatus}"}}`
+      : message;
+    mockSendOnDeviceStructured.mockRejectedValueOnce(
+      Object.assign(new Error(body), { status, name: 'ApiError' })
+    );
+
+    const result = await trackMeal({ provider: 'on-device' } as never, 'rice');
+
+    expect(result).toBeNull();
+    expect(mockHandleError).toHaveBeenCalled();
+    for (const [, , options] of mockHandleError.mock.calls) {
+      expect(options).toEqual({ sendToSentry: false });
+    }
+  });
+
+  it('sends a Gemini 500 with its HTTP and RPC status but not its message', async () => {
     mockSendOnDeviceStructured.mockRejectedValueOnce(
       Object.assign(
-        new Error('{"error":{"code":503,"message":"overloaded","status":"UNAVAILABLE"}}'),
-        { status: 503, name: 'ApiError' }
+        new Error('{"error":{"code":500,"message":"context too long","status":"INTERNAL"}}'),
+        { status: 500, name: 'ApiError' }
       )
     );
 
@@ -121,12 +143,29 @@ describe('coachAI error reporting', () => {
     expect(mockHandleError).toHaveBeenCalledWith(
       expect.any(Error),
       'coachAI.generateStructured[trackMeal]',
-      { sendToSentry: true, tags: { ai_http_status: '503', ai_api_status: 'UNAVAILABLE' } }
+      { sendToSentry: true, tags: { ai_http_status: '500', ai_api_status: 'INTERNAL' } }
     );
     for (const [, , options] of mockHandleError.mock.calls) {
       for (const value of Object.values(options.tags ?? {})) {
-        expect(String(value)).not.toContain('overloaded');
+        expect(String(value)).not.toContain('too long');
       }
     }
+  });
+
+  it('sends a rejected request (400 INVALID_ARGUMENT) to Sentry', async () => {
+    mockSendOnDeviceStructured.mockRejectedValueOnce(
+      Object.assign(
+        new Error('{"error":{"code":400,"message":"bad schema","status":"INVALID_ARGUMENT"}}'),
+        { status: 400, name: 'ApiError' }
+      )
+    );
+
+    await trackMeal({ provider: 'on-device' } as never, 'rice');
+
+    expect(mockHandleError).toHaveBeenCalledWith(
+      expect.any(Error),
+      'coachAI.generateStructured[trackMeal]',
+      { sendToSentry: true, tags: { ai_http_status: '400', ai_api_status: 'INVALID_ARGUMENT' } }
+    );
   });
 });

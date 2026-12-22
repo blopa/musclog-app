@@ -2,6 +2,8 @@
   "foodSearch": {
     "commonFoods": "Популярные продукты",
     "customFoodLabel": "Пользовательский продукт",
+    "builtInFoodLabel": "Встроенный продукт",
+    "importedFoodLabel": "Импортированный продукт",
     "foodDescriptionFormat": "{{brand}} • {{calories}}",
     "foodDescriptionPer100g": "{{brand}} • {{calories}} на 100г",
     "recentHistory": "Недавняя история",

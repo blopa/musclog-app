@@ -26,6 +26,10 @@
       "openTitle": "Apri questo programma in Musclog",
       "openBody": "Si apre il programma nell'app come revisione, quindi non viene salvato nulla finché non confermi. I pesi di partenza sono suggeriti dal tuo profilo, e scegli tu i giorni della settimana. Se non hai ancora l'app, la pagina successiva contiene i link per il download.",
       "openButton": "Apri in Musclog",
+      "pdfTitle": "Da stampare",
+      "pdfBody": "Una versione stampabile di questo programma: una pagina per allenamento, con colonne dove annotare il peso che sollevi in quattro sessioni.",
+      "pdfDownload": "Scarica il PDF ({{size}})",
+      "pdfWeight": "Peso",
       "howTitle": "Come eseguirlo",
       "how": [
         "Fai gli allenamenti in ordine e ripeti il ciclo. Un allenamento per giorno di allenamento è il modo più semplice; l'ordine conta più del giorno della settimana.",

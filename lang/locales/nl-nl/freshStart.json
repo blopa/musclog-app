@@ -1,0 +1,57 @@
+{
+  "freshStart": {
+    "card": {
+      "title": "Nieuw jaar, ~~nieuwe ik~~ een beter ik",
+      "bodyTraining": "Kies hoeveel trainingen per week je kunt volhouden. Een paar weken dat doen is meer waard dan een groot plan dat je laat vallen.",
+      "bodyFood": "Kies op hoeveel dagen per week je je eten kunt loggen. Een paar weken dat doen is meer waard dan een groot plan dat je laat vallen.",
+      "bodyBoth": "Kies hoeveel trainingen per week en op hoeveel dagen je je eten kunt loggen. Een paar weken dat doen is meer waard dan een groot plan dat je laat vallen.",
+      "open": "Mijn weken plannen",
+      "dismiss": "Verberg dit voor dit seizoen",
+      "edit": "Plan aanpassen"
+    },
+    "joined": {
+      "training": "Trainingen {{done}} van {{target}} deze week",
+      "food_one": "Eten gelogd op {{done}} van {{count}} dag deze week",
+      "food_other": "Eten gelogd op {{done}} van {{count}} dagen deze week",
+      "stripWorkouts": "Trainingen",
+      "stripFood": "Eten",
+      "rest": "~~Rust roest~~ Rustdagen horen erbij",
+      "behind": "~~Geen dag overslaan~~ Eentje gemist? De week is nog niet voorbij",
+      "lastDay": "~~Alles of niets~~ Elke week iets",
+      "totalsTraining_one": "{{count}} training sinds je begon.",
+      "totalsTraining_other": "{{count}} trainingen sinds je begon.",
+      "totalsFood_one": "Eten gelogd op {{count}} dag sinds je begon.",
+      "totalsFood_other": "Eten gelogd op {{count}} dagen sinds je begon.",
+      "stripWorkoutDay": "Training",
+      "stripFoodDay": "Eten gelogd",
+      "stripNone": "Niets gelogd"
+    },
+    "sheet": {
+      "title": "~~Vol gas of niks~~ Ga voor wat je aankunt",
+      "intro": "Kies wat je in de meeste weken kunt doen. Je kunt het altijd aanpassen.",
+      "start": "Beginnen",
+      "save": "Plan opslaan",
+      "includeTraining": "Trainingen plannen",
+      "includeFood": "Eten loggen plannen",
+      "trainingTitle": "Trainingen",
+      "trainingPerWeek": "Trainingen per week",
+      "trainingFromHistory_one": "Je hebt eerder {{count}} in een week gedaan.",
+      "trainingFromHistory_other": "Je hebt eerder {{count}} in een week gedaan.",
+      "trainingReplaces_one": "Dit vervangt je huidige doel van {{count}} training per week.",
+      "trainingReplaces_other": "Dit vervangt je huidige doel van {{count}} trainingen per week.",
+      "trainingDays": "Dagen waarop je meestal traint (optioneel)",
+      "foodTitle": "Eten loggen",
+      "foodPerWeek": "Dagen per week dat je eten logt",
+      "remind": "Herinner me",
+      "remindHint": "Een korte melding op die dagen. Hij blijft stil zodra je hebt getraind.",
+      "remindTime": "Tijdstip van de herinnering",
+      "remindNeedsDays": "Kies minstens één dag om herinneringen te krijgen.",
+      "permissionDenied": "Meldingen staan uit voor Musclog, dus er is nog geen herinnering. Zet ze aan in de instellingen van je telefoon.",
+      "saveFailed": "Je plan kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "notification": {
+      "title": "Vandaag staat er iets op je lijst",
+      "body": "Doe wat je kunt. Het telt nog steeds mee."
+    }
+  }
+}

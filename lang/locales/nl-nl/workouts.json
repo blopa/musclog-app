@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "Geen workouts gevonden voor \"{{query}}\"",
     "noSearchResultsButtonLabel": "Zoekopdracht wissen",
     "exercises": "Oefeningen",
+    "exerciseCountLabel_one": "{{formattedCount}} oefening",
+    "exerciseCountLabel_other": "{{formattedCount}} oefeningen",
+    "exerciseCountLabel_few": "{{formattedCount}} oefeningen",
+    "exerciseCountLabel_many": "{{formattedCount}} oefeningen",
     "addExercise": {
       "createNamed": "\"{{name}}\" aanmaken",
       "title": "Oefening toevoegen",

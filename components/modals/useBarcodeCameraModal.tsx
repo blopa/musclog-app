@@ -24,6 +24,7 @@ export function useBarcodeCameraModal(
       onBarcodeScanned={onBarcodeScanned}
       showBarcodeTextSearch={true}
       permissionGranted={permission?.granted ?? null}
+      permissionStatus={permission?.status}
       onRequestPermission={requestPermission}
     />
   ) : null;

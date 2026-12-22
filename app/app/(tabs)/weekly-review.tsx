@@ -366,6 +366,8 @@ export default function WeeklyReviewScreen() {
     modal = (
       <WeeklyReviewWelcome
         weekdayLabel={new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(data.period.next)}
+        showTraining={showTraining}
+        showNutrition={showNutrition}
         onClose={dismissWelcome}
       />
     );

@@ -144,8 +144,8 @@
           "description": "Inserisci il tuo peso di lavoro e le serie e ottieni una settimana di scarico: il peso più leggero, le serie da mantenere, quanto spingere e per quanto tempo."
         },
         "toolWorkoutLogTemplate": {
-          "title": "Registro allenamenti stampabile gratuito (PDF) e foglio di calcolo | Musclog",
-          "description": "Scarica un registro allenamenti gratuito da stampare in A4 o US Letter, più un modello Excel e CSV. Il foglio di calcolo si importa nell'app Musclog."
+          "title": "Scheda allenamento stampabile gratis (PDF) e Excel | Musclog",
+          "description": "Scarica una scheda allenamento gratuita da stampare in A4 o US Letter, più un modello Excel e CSV. Il foglio di calcolo si importa nell'app Musclog."
         },
         "toolNutritionLogTemplate": {
           "title": "Diario alimentare stampabile gratuito (PDF) e foglio di calcolo | Musclog",
@@ -583,7 +583,9 @@
       "countdown": "Apertura di Musclog tra {{seconds}}…",
       "forwarded": "Se Musclog non si apre, tocca il pulsante qui sotto.",
       "installHint": "Non hai ancora Musclog?",
-      "installLink": "Scarica Musclog"
+      "installLink": "Scarica Musclog",
+      "webHint": "Non hai l'app installata? Apri il link nella versione web, in questo browser.",
+      "webButton": "Apri nell'app web"
     },
     "forwarding": {
       "title": "Ti stiamo portando alla pagina giusta",
@@ -611,7 +613,7 @@
     "privacy": {
       "titleStart": "Informativa",
       "titleHighlight": "sulla privacy",
-      "lastUpdated": "Ultimo aggiornamento: 16 dicembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 22 dicembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protezione dei dati",
@@ -686,6 +688,7 @@
               "Dati che esporti, salvi come backup, condividi o trasferisci tu stesso su un altro dispositivo.",
               "Dati di utilizzo delle visite al sito web (vedi «Analisi del sito web» più sotto).",
               "Richieste per le immagini degli esercizi, che l'app carica da musclog.app quando le mostra. Come ogni richiesta web, rivelano il Tuo indirizzo IP al server web.",
+              "Richieste per le immagini dei prodotti, che l'app carica dal server che le ospita (per gli alimenti di Open Food Facts, il suo server di immagini) ogni volta che mostra un alimento trovato con una ricerca o una scansione. Come ogni richiesta web, rivelano il Tuo indirizzo IP a quel server.",
               "Una segnalazione che Tu scegli di inviare su una risposta dell'AI (vedi «Segnalazioni anonime di errori» più sotto).",
               "Aprire la schermata «Sostieni Musclog», oppure acquistare o ripristinare un acquisto di sostegno, che contatta RevenueCat e il Tuo store di app (vedi «Acquisti di sostegno» più sotto)."
             ]
@@ -737,7 +740,7 @@
           },
           "foodData": {
             "title": "Database alimentari",
-            "content": "Quando cerchi un alimento o scansioni un codice a barre, il testo di ricerca o il codice a barre viene inviato al database alimentare scelto nelle impostazioni dell'app: Open Food Facts, il database USDA FoodData Central o il database alimentare di Musclog, che contiene informazioni sui prodotti dei supermercati nei Paesi Bassi. A queste richieste non è associato alcun account, nome o altra informazione personale, anche se, come ogni richiesta internet, rivelano il Tuo indirizzo IP al servizio che le riceve. Se attivi il Canadian Nutrient File, l'app scarica una volta i dati alimentari di Health Canada dal sito di Musclog e poi li cerca sul Tuo Dispositivo, quindi ciò che cerchi non viene inviato da nessuna parte. Puoi anche scegliere di cercare solo tra gli alimenti memorizzati sul Tuo Dispositivo."
+            "content": "Quando cerchi un alimento o scansioni un codice a barre, il testo di ricerca o il codice a barre viene inviato al database alimentare scelto nelle impostazioni dell'app: Open Food Facts, il database USDA FoodData Central o il database alimentare di Musclog, che contiene informazioni sui prodotti dei supermercati nei Paesi Bassi. A queste richieste non è associato alcun account, nome o altra informazione personale, anche se, come ogni richiesta internet, rivelano il Tuo indirizzo IP al servizio che le riceve, insieme ai dettagli tecnici che il Tuo Dispositivo aggiunge a ogni richiesta, che a seconda del dispositivo possono includere il sistema operativo e la versione dell'app. Le immagini dei prodotti vengono caricate direttamente dal server che le ospita (per Open Food Facts, dal suo server di immagini) ogni volta che l'app mostra un alimento trovato con una ricerca o una scansione, quindi anche quel server vede il Tuo indirizzo IP. Open Food Facts e USDA sono gestiti indipendentemente da Musclog: Musclog non controlla ciò che registrano o conservano, e a ciò che ricevono valgono le loro informative sulla privacy. Se attivi il Canadian Nutrient File, l'app scarica una volta i dati alimentari di Health Canada dal sito di Musclog e poi li cerca sul Tuo Dispositivo, quindi ciò che cerchi non viene inviato da nessuna parte. Puoi anche scegliere di cercare solo tra gli alimenti memorizzati sul Tuo Dispositivo."
           },
           "supporter": {
             "title": "Acquisti di sostegno",
@@ -898,7 +901,7 @@
     "terms": {
       "titleStart": "Termini e",
       "conditions": "Condizioni",
-      "lastUpdated": "Ultimo aggiornamento: 29 novembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 22 dicembre 2026",
       "highlights": {
         "agreement": {
           "title": "Accordo con l'utente",
@@ -974,7 +977,8 @@
           "title": "Esclusione di garanzia",
           "content1": "Salvo quanto richiesto dalla legge, il Servizio è fornito «COSÌ COM'È» e «COME DISPONIBILE». Se sei un consumatore, la garanzia legale per cui i contenuti e i servizi digitali devono corrispondere a quanto concordato continua a valere, e nulla in questo documento la limita.",
           "content2": "Senza limitare quanto sopra, la Società non fornisce alcuna garanzia o impegno e non dichiara in alcun modo che il Servizio soddisferà le tue esigenze, otterrà i risultati previsti o sarà compatibile o funzionerà con altri software, applicazioni, sistemi o servizi.",
-          "content3": "In particolare, l'Output dell'IA è fornito senza alcuna garanzia che sia accurato, completo, affidabile, aggiornato o idoneo a qualsiasi scopo (vedi «Funzioni AI e Output dell'IA»)."
+          "content3": "In particolare, l'Output dell'IA è fornito senza alcuna garanzia che sia accurato, completo, affidabile, aggiornato o idoneo a qualsiasi scopo (vedi «Funzioni AI e Output dell'IA»).",
+          "content4": "Le informazioni su alimenti e prodotti mostrate nell'app provengono da database di terzi, come Open Food Facts, mantenuto dai suoi collaboratori, e USDA FoodData Central, nonché da stime fatte da Te o da una funzione AI. La Società non verifica queste informazioni e, salvo quanto richiesto dalla legge, non garantisce che siano accurate, complete o aggiornate. Quando conta per Te, per esempio a causa di un'allergia o di una dieta medica, controlla l'etichetta del prodotto."
         },
         "governingLaw": {
           "title": "Legge applicabile",

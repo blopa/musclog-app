@@ -86,6 +86,10 @@
     "noSearchResultsDescription": "Нет тренировок по запросу «{{query}}»",
     "noSearchResultsButtonLabel": "Очистить поиск",
     "exercises": "Упражнения",
+    "exerciseCountLabel_one": "{{formattedCount}} упражнение",
+    "exerciseCountLabel_few": "{{formattedCount}} упражнения",
+    "exerciseCountLabel_many": "{{formattedCount}} упражнений",
+    "exerciseCountLabel_other": "{{formattedCount}} упражнения",
     "addExercise": {
       "createNamed": "Создать «{{name}}»",
       "title": "Добавить упражнение",

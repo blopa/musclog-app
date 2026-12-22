@@ -16,6 +16,7 @@ export type HeightPickerInputProps = {
   disabled?: boolean;
   className?: string;
   error?: string | null;
+  required?: boolean;
 };
 
 export function formatImperialHeight(totalInches: number): string {
@@ -35,6 +36,7 @@ export function HeightPickerInput({
   disabled = false,
   className,
   error,
+  required = false,
 }: HeightPickerInputProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -45,12 +47,16 @@ export function HeightPickerInput({
   return (
     <View className={className}>
       {!hideLabel ? (
-        <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
-          {label ?? t('editFitnessDetails.height')}
-        </Text>
+        <View className="mb-2 ml-1 flex-row items-center">
+          <Text className="text-sm font-medium text-text-secondary">
+            {label ?? t('editFitnessDetails.height')}
+          </Text>
+          {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
+        </View>
       ) : null}
       <SkinPressable
         accessibilityRole="button"
+        aria-required={required}
         className="rounded-control border border-ink/10 bg-bg-card"
         onPress={onPress}
         disabled={disabled}

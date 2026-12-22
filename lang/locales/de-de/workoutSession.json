@@ -246,6 +246,8 @@
     "rotationNext": "Am längsten nicht trainiert · zuletzt am {{date}}",
     "rirQuickLabel": "Noch Wdh. im Tank?",
     "setReopened": "Satz wieder geöffnet",
+    "setSkipped": "Satz übersprungen",
+    "unskip": "Überspringen rückgängig",
     "undo": "Rückgängig",
     "plus15": "+15 s",
     "allDoneSets": "Erfasste Sätze: {{sets}}",
@@ -316,7 +318,7 @@
     "stats": {
       "workouts": "Trainings",
       "workingSets": "Arbeitssätze",
-      "volume": "Volumen",
+      "volume": "Geschätztes Volumen",
       "trendWeight": "Trendgewicht",
       "foodDays": "Essen erfasst",
       "weighIns": "Wiegungen"

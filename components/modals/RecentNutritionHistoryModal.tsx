@@ -11,8 +11,9 @@ import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
+import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
-import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -70,7 +71,7 @@ export function RecentNutritionHistoryModal({
         id: food.id,
         name: food.name ?? '',
         description: t('food.descriptionFormat', {
-          brand: food.brand || t('foodSearch.customFoodLabel'),
+          brand: food.brand || t(foodOriginLabelKey(food.source)),
           calories: formatEnergyWithUnit(
             resolveRoundedPer100gCaloriesForDisplay({
               calories: food.calories,
@@ -80,7 +81,7 @@ export function RecentNutritionHistoryModal({
               fiber: food.fiber,
             })
           ),
-          amount: units === 'imperial' ? Math.round(gramsToDisplay(100, units)) : 100,
+          amount: per100gDisplayAmount(units),
           unit: t(getMassUnitI18nKey(units)),
         }),
         brand: food.brand,

@@ -583,7 +583,9 @@
       "countdown": "Otwieranie Musclog za {{seconds}}…",
       "forwarded": "Jeśli Musclog się nie otworzył, dotknij przycisku poniżej.",
       "installHint": "Nie masz jeszcze Musclog?",
-      "installLink": "Pobierz Musclog"
+      "installLink": "Pobierz Musclog",
+      "webHint": "Nie masz zainstalowanej aplikacji? Otwórz link w wersji internetowej, w tej przeglądarce.",
+      "webButton": "Otwórz w aplikacji internetowej"
     },
     "forwarding": {
       "title": "Przenosimy Cię na właściwą stronę",
@@ -611,7 +613,7 @@
     "privacy": {
       "titleStart": "Polityka",
       "titleHighlight": "prywatności",
-      "lastUpdated": "Ostatnia aktualizacja: 16 grudnia 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 22 grudnia 2026",
       "highlights": {
         "dataProtection": {
           "title": "Ochrona danych",
@@ -686,6 +688,7 @@
               "Dane, które sam eksportujesz, tworzysz z nich kopię zapasową, udostępniasz lub przenosisz na inne urządzenie.",
               "Dane o użytkowaniu z wizyt na stronie internetowej (zob. „Analityka strony” poniżej).",
               "Żądania o zdjęcia ćwiczeń, które aplikacja pobiera z musclog.app, gdy je wyświetla. Jak każde żądanie w sieci, ujawniają Twój adres IP serwerowi WWW.",
+              "Żądania o zdjęcia produktów, które aplikacja pobiera z serwera, na którym są umieszczone (w przypadku żywności z Open Food Facts z jego własnego serwera obrazów), gdy wyświetla żywność znalezioną przez wyszukiwanie lub skanowanie. Jak każde żądanie w sieci, ujawniają Twój adres IP temu serwerowi.",
               "Zgłoszenie, które wybierzesz wysłać o odpowiedzi AI (zobacz „Anonimowe raporty o awariach” poniżej).",
               "Otwarcie ekranu „Wesprzyj Musclog” albo zakup lub przywrócenie zakupu wspierającego, co kontaktuje się z RevenueCat i Twoim sklepem z aplikacjami (patrz „Zakupy wspierające” poniżej)."
             ]
@@ -737,7 +740,7 @@
           },
           "foodData": {
             "title": "Bazy produktów",
-            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera. Jeśli włączysz Canadian Nutrient File, aplikacja pobiera dane o żywności z Health Canada raz ze strony Musclog, a potem przeszukuje je na Twoim urządzeniu, więc to, czego szukasz, nigdzie nie jest wysyłane. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
+            "content": "Gdy wyszukujesz produkt lub skanujesz kod kreskowy, tekst wyszukiwania lub kod jest wysyłany do bazy produktów wybranej w ustawieniach aplikacji: Open Food Facts, bazy USDA FoodData Central albo własnej bazy Musclog, która zawiera informacje o produktach z supermarketów w Holandii. Do tych żądań nie dołącza się konta, imienia ani innych danych osobowych, chociaż jak każde żądanie w internecie ujawniają Twój adres IP usłudze, która je odbiera, wraz z danymi technicznymi, które Twoje urządzenie dodaje do każdego żądania; zależnie od urządzenia mogą to być system operacyjny i wersja aplikacji. Zdjęcia produktów są pobierane bezpośrednio z serwera, na którym są umieszczone (w przypadku Open Food Facts z jego własnego serwera obrazów), gdy aplikacja pokazuje żywność znalezioną przez wyszukiwanie lub skanowanie, więc ten serwer również zobaczy Twój adres IP. Open Food Facts i USDA działają niezależnie od Musclog: Musclog nie kontroluje tego, co zapisują ani przechowują, a do otrzymanych danych stosują się ich własne polityki prywatności. Jeśli włączysz Canadian Nutrient File, aplikacja pobiera dane o żywności z Health Canada raz ze strony Musclog, a potem przeszukuje je na Twoim urządzeniu, więc to, czego szukasz, nigdzie nie jest wysyłane. Możesz też wybrać wyszukiwanie wyłącznie wśród produktów zapisanych na Twoim urządzeniu."
           },
           "supporter": {
             "title": "Zakupy wspierające",
@@ -898,7 +901,7 @@
     "terms": {
       "titleStart": "Warunki",
       "conditions": "korzystania",
-      "lastUpdated": "Ostatnia aktualizacja: 29 listopada 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 22 grudnia 2026",
       "highlights": {
         "agreement": {
           "title": "Umowa z użytkownikiem",
@@ -974,7 +977,8 @@
           "title": "Zastrzeżenie",
           "content1": "Poza tym, czego wymaga prawo, Usługa jest udostępniana w stanie „TAK JAK JEST” i „TAK JAK JEST DOSTĘPNA”. Jeśli jesteś konsumentem, ustawowa gwarancja, że treści cyfrowe i usługi cyfrowe spełniają to, co uzgodniono, nadal obowiązuje, i nic tutaj jej nie ogranicza.",
           "content2": "Nie ograniczając powyższego, Firma nie udziela żadnej gwarancji ani zobowiązania i nie składa żadnych oświadczeń, że Usługa spełni Twoje wymagania, osiągnie zamierzone rezultaty lub będzie zgodna albo będzie współpracować z innym oprogramowaniem, aplikacjami, systemami lub usługami.",
-          "content3": "W szczególności „Wyniki AI” są udostępniane bez jakiejkolwiek gwarancji, że są dokładne, kompletne, wiarygodne, aktualne lub odpowiednie do jakiegokolwiek celu (zob. „Funkcje AI i Wyniki AI”)."
+          "content3": "W szczególności „Wyniki AI” są udostępniane bez jakiejkolwiek gwarancji, że są dokładne, kompletne, wiarygodne, aktualne lub odpowiednie do jakiegokolwiek celu (zob. „Funkcje AI i Wyniki AI”).",
+          "content4": "Informacje o żywności i produktach pokazywane w aplikacji pochodzą z zewnętrznych baz danych, takich jak Open Food Facts, którą prowadzą jej współtwórcy, oraz USDA FoodData Central, a także z szacunków wykonanych przez Ciebie lub przez funkcję AI. Firma nie sprawdza tych informacji i, poza tym, czego wymaga prawo, nie gwarantuje, że są dokładne, kompletne lub aktualne. Jeśli ma to dla Ciebie znaczenie, na przykład ze względu na alergię lub dietę medyczną, sprawdź etykietę produktu."
         },
         "governingLaw": {
           "title": "Prawo właściwe",

@@ -4,14 +4,17 @@ import { Text, View } from 'react-native';
 
 import { PeriodEndChoice } from '@/components/cycle/PeriodEndChoice';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { getLocalCalendarYear, localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { type EndChoice, endChoiceOf, resolveEnd } from '@/utils/cycle/periodEnd';
 import { periodErrorKey } from '@/utils/cycle/periodErrors';
+import { PeriodRuleViolation } from '@/utils/cycle/periodRules';
 import type { CyclePeriodDto } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
 
@@ -37,6 +40,10 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
   const [picker, setPicker] = useSubModalState<'start' | 'end' | null>(visible, null);
   const [confirmDelete, setConfirmDelete] = useSubModalVisibility(visible);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useKeyedState<string | null>(
+    () => null,
+    [visible, startDate.getTime(), endChoice.kind, endChoice.date]
+  );
 
   useEffect(() => {
     if (!visible || !period) {
@@ -57,6 +64,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
 
   const handleSave = async () => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       const start = localDayStartMs(startDate);
       await updatePeriod(period.id, {
@@ -65,9 +73,13 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
       });
       onClose();
     } catch (error) {
-      handleError(error, 'EditPeriodModal.save', {
-        snackbarMessage: t(periodErrorKey(error)),
-      });
+      if (error instanceof PeriodRuleViolation) {
+        setSaveError(t(periodErrorKey(error)));
+      } else {
+        handleError(error, 'EditPeriodModal.save', {
+          snackbarMessage: t(periodErrorKey(error)),
+        });
+      }
     } finally {
       setIsSaving(false);
     }
@@ -108,15 +120,18 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
       title={t('cycle.edit.title')}
       scrollable
       footer={
-        <View className="flex-row gap-4">
-          <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
-          <Button
-            label={t('cycle.periodLog.save')}
-            onPress={handleSave}
-            variant="accent"
-            width="flex-1"
-            loading={isSaving}
-          />
+        <View className="gap-3">
+          <FieldError message={saveError} />
+          <View className="flex-row gap-4">
+            <Button label={t('common.cancel')} onPress={onClose} variant="outline" width="flex-1" />
+            <Button
+              label={t('cycle.periodLog.save')}
+              onPress={handleSave}
+              variant="accent"
+              width="flex-1"
+              loading={isSaving}
+            />
+          </View>
         </View>
       }
     >
