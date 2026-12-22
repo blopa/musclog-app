@@ -104,7 +104,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
 - Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
 - Entry 4: home screen widget (Android and iOS) with `open-camera`: opens barcode scan on Home (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
-- Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open. In AI meal mode, the "Resume draft" or "Discard" offer sits between close and flash.
+- Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open. In AI meal mode, the "Resume draft" or "Discard" offer sits between close and flash. The compact pill has extra left padding for the resume label while retaining the discard button’s padding.
 - Titles per mode: "Snap your meal" (hint "Macros estimated by AI"), "Scan a label", "Scan a barcode" (hint "Detected automatically"). Sheet title "Camera".
 - Leave: the close control. Closing the camera keeps the meal draft, photos included; only on the web, where photos cannot be kept, does closing with a draft open reopen the draft sheet instead, unless an estimate is running.
 - Permission: "Camera permission is required to use this feature" with "Grant permission".

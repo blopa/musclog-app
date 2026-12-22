@@ -37,7 +37,7 @@ export function DraftOffer({
   if (compact) {
     return (
       <View
-        className="flex-row items-center rounded-full bg-black/80 px-2"
+        className="flex-row items-center rounded-full bg-black/80 pl-3.5 pr-2"
         style={{ flexShrink: 1 }}
       >
         <Pressable
