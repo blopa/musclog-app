@@ -1,4 +1,4 @@
-name: Build and Deploy to GitHub Pages
+name: Build and Deploy Website to Cloudflare Pages
 
 on:
   push:
@@ -10,10 +10,10 @@ on:
   schedule:
     - cron: '10 0 * * *'
 
-# One Pages deployment at a time. A newer push waits for the running one instead of cancelling it
-# mid-sync, which would leave the site half published.
+# One deployment at a time. A newer push waits for the running one instead of cancelling it
+# mid-upload.
 concurrency:
-  group: pages
+  group: website-deploy
   cancel-in-progress: false
 
 jobs:
@@ -69,9 +69,7 @@ jobs:
       - name: Build web application
         env:
           NODE_ENV: production
-        run: |
-          npm run build-android-web
-          touch dist/.nojekyll
+        run: npm run build-android-web
 
       - name: Date the changed pages in the sitemap
         run: node scripts/stamp-sitemap-lastmod.js
@@ -91,30 +89,55 @@ jobs:
           mkdir -p dist/.well-known
           cp -rL public/.well-known/. dist/.well-known/
 
-      # include-hidden-files is required: since v4 the action drops every dot-entry by default,
-      # which would silently remove /.well-known/ (app link verification) from the published site.
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      # Fails here, with the file named, instead of in the middle of the upload: Cloudflare Pages
+      # takes at most 20,000 files and 25 MiB each on the free plan.
+      - name: Check the export fits Cloudflare Pages
+        run: node scripts/check-pages-deploy.js
+
+      # include-hidden-files is required: the action drops every dot-entry by default, which would
+      # silently remove /.well-known/ (app link verification) from the published site.
+      - name: Upload the site
+        uses: actions/upload-artifact@v7
         with:
+          name: website
           path: ./dist
           include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
+  # A separate job on a fresh runner: only this one holds the Cloudflare token, and nothing that
+  # `npm ci` ran in the build job shares its machine. Only main reaches production, whatever
+  # branch a manual run was started from.
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Backstop for a deployment that hangs: the action's own timeout below ends it first.
-    timeout-minutes: 40
+    timeout-minutes: 30
     permissions:
-      pages: write
-      id-token: write
+      contents: read
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: cloudflare-pages
+      url: https://musclog.app
     steps:
-      # Syncing ~2,000 files (the exercise photos are most of them) has run past the action's
-      # 10 minute default, which cancels the deployment. Allow 30 minutes (milliseconds).
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Download the site
+        uses: actions/download-artifact@v8
         with:
-          timeout: 1800000
+          name: website
+          path: dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4.165.0 pages deploy dist
+          --project-name=musclog-website
+          --branch=main
+          --commit-hash="$GITHUB_SHA"
+          --commit-message="${GITHUB_EVENT_NAME} ${GITHUB_SHA::7}"
+          --commit-dirty=true

@@ -63,11 +63,16 @@ describe('app link verification files', () => {
     expect(aasa.applinks.details[0].components).toEqual([{ '/': OPEN_LINK_PATH }]);
   });
 
-  it('is published with the site, which GitHub Pages only serves from the dot-folder when copied', () => {
-    expect(read('.github/workflows/deploy-gh-pages.yml')).toContain(
+  it('is copied into dist by the deploy workflow because it sits in a dot-folder', () => {
+    expect(read('.github/workflows/deploy-website.yml')).toContain(
       'cp -rL public/.well-known/. dist/.well-known/'
     );
-    expect(read('.github/workflows/deploy-gh-pages.yml')).toContain('touch dist/.nojekyll');
+  });
+
+  it('is served as application/json from the extensionless path in public/_headers', () => {
+    expect(read('public/_headers')).toMatch(
+      /\/\.well-known\/apple-app-site-association\n {2}Content-Type: application\/json\n/
+    );
   });
 });
 

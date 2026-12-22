@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found - Musclog</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --background: #0a0a0a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --link: #34d399;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --background: #fafafa;
+          --text: #18181b;
+          --muted: #52525b;
+          --link: #047857;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--background);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 28rem;
+        padding: 1.5rem;
+      }
+      h1 {
+        margin: 0 0 0.75rem;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      a {
+        margin-right: 1.25rem;
+        color: var(--link);
+        font-size: 1.0625rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>There is nothing at this address. It may have moved, or the link may be mistyped.</p>
+      <a href="/">Musclog home</a>
+      <a href="/blog">Blog</a>
+    </main>
+  </body>
+</html>

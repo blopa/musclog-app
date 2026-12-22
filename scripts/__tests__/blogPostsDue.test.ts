@@ -58,7 +58,7 @@ describe('blog-posts-due', () => {
 
   it('runs the blog deploy workflow on a schedule and gates the build on the due check', async () => {
     const workflow = await readFile(
-      path.join(__dirname, '..', '..', '.github', 'workflows', 'deploy-gh-pages.yml'),
+      path.join(__dirname, '..', '..', '.github', 'workflows', 'deploy-website.yml'),
       'utf8'
     );
 
