@@ -328,19 +328,11 @@ export function DraftIngredientDetailsModal<Origin>({
         () => setSearching(true),
         busy || !validAmount
       )}
-      {onRemove ? (
-        <TextButton
-          tone="danger"
-          align="center"
-          label={t('food.estimateReview.removeIngredient')}
-          onPress={onRemove}
-          disabled={busy}
-        />
-      ) : (
+      {!onRemove ? (
         <Text className="text-xs text-text-secondary">
           {t('food.estimateReview.lastIngredient')}
         </Text>
-      )}
+      ) : null}
     </View>
   );
 
@@ -351,14 +343,25 @@ export function DraftIngredientDetailsModal<Origin>({
       onClose={onClose}
       closable={!busy}
       footer={
-        <Button
-          variant="accent"
-          width="full"
-          label={t('food.estimateReview.applyChanges')}
-          disabled={!validAmount || busy || editing || searching}
-          loading={busy}
-          onPress={() => onApply(draft)}
-        />
+        <View className="gap-1">
+          {onRemove ? (
+            <TextButton
+              tone="danger"
+              align="center"
+              label={t('food.estimateReview.removeIngredient')}
+              onPress={onRemove}
+              disabled={busy || editing || searching}
+            />
+          ) : null}
+          <Button
+            variant="accent"
+            width="full"
+            label={t('food.estimateReview.applyChanges')}
+            disabled={!validAmount || busy || editing || searching}
+            loading={busy}
+            onPress={() => onApply(draft)}
+          />
+        </View>
       }
     >
       <View className="px-4 py-4">
