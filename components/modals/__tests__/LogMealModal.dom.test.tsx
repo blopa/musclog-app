@@ -35,6 +35,82 @@ jest.mock('@/hooks/useFoodMass', () => ({
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
+jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
+  DraftIngredientDetailsModal: (props: {
+    initial: { name: string; grams: number; sourceLabel: string };
+    searchQuery?: string;
+    onApply: (draft: unknown) => void;
+    onClose: () => void;
+    onRemove?: () => void;
+    onReplace: (draft: unknown, pick: unknown) => Promise<unknown>;
+    onReplaceMeal?: (draft: unknown, meal: unknown) => Promise<unknown>;
+  }) => (
+    <div data-testid="details-modal">
+      <span>
+        details:{props.initial.name}|{props.initial.grams}|{props.initial.sourceLabel}
+      </span>
+      <span>query:{props.searchQuery}</span>
+      <button onClick={() => props.onApply({ ...props.initial, grams: props.initial.grams + 10 })}>
+        apply-more
+      </button>
+      <button
+        onClick={async () => {
+          const next = await props.onReplace(props.initial, {
+            id: 'p1',
+            name: 'Picked',
+            source: 'local',
+          });
+          if (next) {
+            props.onApply(next);
+          }
+        }}
+      >
+        apply-replace
+      </button>
+      {props.onReplaceMeal ? (
+        <button
+          onClick={async () => {
+            const next = await props.onReplaceMeal?.(props.initial, {
+              id: 'm9',
+              name: 'Pizza night',
+            });
+            if (next) {
+              props.onApply(next);
+            }
+          }}
+        >
+          apply-replace-meal
+        </button>
+      ) : (
+        <span>no-meals</span>
+      )}
+      {props.onRemove ? (
+        <button onClick={props.onRemove}>remove-row</button>
+      ) : (
+        <span>last-row</span>
+      )}
+      <button onClick={props.onClose}>close-details</button>
+    </div>
+  ),
+}));
+jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
+  IngredientReviewCard: ({
+    title,
+    trailing,
+    children,
+  }: {
+    title?: string;
+    trailing?: React.ReactNode;
+    children: React.ReactNode;
+  }) => (
+    <section>
+      {title ? <h3>{title}</h3> : null}
+      {trailing}
+      {children}
+    </section>
+  ),
+}));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/modals/FoodSearchModal', () => ({
   FoodSearchModal: ({
     initialQuery,
@@ -228,7 +304,7 @@ describe('LogMealModal', () => {
       />
     );
 
-    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.logFood' }));
 
     await waitFor(() =>
@@ -242,7 +318,7 @@ describe('LogMealModal', () => {
   it('shows the stored food name for a single ingredient with a foodId', async () => {
     renderModal([rice]);
 
-    expect(await screen.findByText('Arborio Rice')).toBeTruthy();
+    expect((await screen.findAllByText('Arborio Rice')).length).toBeGreaterThan(0);
     expect(screen.getByText('food.estimateReview.fromDatabase')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
     expect(screen.getAllByText('food.estimateReview.logFood')).toHaveLength(2);
@@ -252,7 +328,7 @@ describe('LogMealModal', () => {
   it('shows the ingredient name for a single new food without a foodId', async () => {
     renderModal([{ name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 }]);
 
-    expect(screen.getByText('Rice')).toBeTruthy();
+    expect(within(screen.getByTestId('meal-review-edit-0')).getByText('Rice')).toBeTruthy();
     expect(screen.getByText('food.estimateReview.newFood')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
     expect(mockGetLiveFoodsByIds).not.toHaveBeenCalled();
@@ -264,7 +340,7 @@ describe('LogMealModal', () => {
     renderModal([rice]);
 
     await waitFor(() => expect(mockGetLiveFoodsByIds).toHaveBeenCalledWith(['f1']));
-    expect(screen.getByText('Rice')).toBeTruthy();
+    expect(within(screen.getByTestId('meal-review-edit-0')).getByText('Rice')).toBeTruthy();
     expect(screen.queryByText('food.estimateReview.fromDatabase')).toBeNull();
     expect(screen.queryByText('food.estimateReview.savedEstimate')).toBeNull();
     expect(screen.queryByText('food.estimateReview.newFood')).toBeNull();
@@ -292,7 +368,7 @@ describe('LogMealModal', () => {
     expect(screen.getByText(/food\.estimateReview\.estimate/)).toBeTruthy();
   });
 
-  it('opens the search with the original name of the changed row and replaces it with the picked food', async () => {
+  it('replaces the changed row with the picked food from its details', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
       ingredient: {
@@ -308,14 +384,14 @@ describe('LogMealModal', () => {
     const onLogMeal = jest.fn();
     renderModal([rice, oats, milk], onLogMeal);
 
-    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('260'));
 
-    fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
+    fireEvent.click(screen.getByTestId('meal-review-edit-1'));
 
-    expect(screen.getByText('search:Oats')).toBeTruthy();
+    expect(screen.getByText('query:Oats')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('pick'));
+    fireEvent.click(screen.getByText('apply-replace'));
 
     await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('400'));
     expect(mockIngredientFromPickedFood).toHaveBeenCalledWith(
@@ -331,14 +407,22 @@ describe('LogMealModal', () => {
         portionGrams: 232,
         ingredients: [
           rice,
-          { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40, foodId: 'p1' },
+          expect.objectContaining({
+            name: 'Oats',
+            kcal: 200,
+            protein: 9,
+            carbs: 30,
+            fat: 4,
+            grams: 40,
+            foodId: 'p1',
+          }),
           milk,
         ],
       })
     );
   });
 
-  it('replaces a single food from the change button', async () => {
+  it('replaces a single food from its row details', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
       ingredient: {
@@ -353,10 +437,10 @@ describe('LogMealModal', () => {
     });
     renderModal([{ name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 }]);
 
-    fireEvent.click(screen.getByText('food.estimateReview.changeSingle'));
-    expect(screen.getByText('search:Rice')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    expect(screen.getByText('query:Rice')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('pick'));
+    fireEvent.click(screen.getByText('apply-replace'));
 
     await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('200'));
   });
@@ -365,33 +449,89 @@ describe('LogMealModal', () => {
     mockIngredientFromPickedFood.mockResolvedValue({ ok: false, reason: 'perServing' });
     renderModal([rice, oats]);
 
-    expect(await screen.findByText('Saved Oats')).toBeTruthy();
-    fireEvent.click(screen.getAllByText('food.estimateReview.change')[0]);
-    fireEvent.click(screen.getByText('pick'));
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    fireEvent.click(screen.getByText('apply-replace'));
 
     await waitFor(() =>
       expect(mockShowSnackbar).toHaveBeenCalledWith('error', 'food.estimateReview.perServing')
     );
     expect(screen.getByTestId('card-kcal').textContent).toBe('180');
-    expect(screen.getByText('Saved Oats')).toBeTruthy();
+    expect(screen.getByTestId('meal-review-edit-1')).toBeTruthy();
     expect(screen.getByText('Arborio Rice')).toBeTruthy();
   });
 
   it('labels a single AI-saved food as a saved estimate', async () => {
     renderModal([{ ...oats }]);
 
-    expect(await screen.findByText('food.estimateReview.savedEstimate')).toBeTruthy();
-    const card = screen.getByText('Saved Oats').parentElement;
-    expect(card && within(card).getByText('food.estimateReview.savedEstimate')).toBeTruthy();
+    expect(
+      (await screen.findAllByText(/food\.estimateReview\.savedEstimate/)).length
+    ).toBeGreaterThan(0);
+    expect(
+      within(screen.getByTestId('meal-review-edit-0')).getByText(
+        /food\.estimateReview\.savedEstimate/
+      )
+    ).toBeTruthy();
+  });
+
+  it('opens the details of a row with the stored food name and the ingredient name as the search', async () => {
+    renderModal([rice, oats, milk]);
+
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText(/^details:Arborio Rice\|92\|/)).toBeTruthy();
+    expect(screen.getByText('query:Rice')).toBeTruthy();
+  });
+
+  it('logs a row edited in the details with its grams changed and remembers nothing for an automatic match', async () => {
+    const onLogMeal = jest.fn();
+    renderModal([rice, oats, milk], onLogMeal);
+
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    fireEvent.click(screen.getByText('apply-more'));
+    fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(onLogMeal.mock.calls[0][0].ingredients[0]).toEqual(
+      expect.objectContaining({ name: 'Rice', foodId: 'f1', grams: 102 })
+    );
+    expect(onLogMeal.mock.calls[0][0].ingredients.slice(1)).toEqual([oats, milk]);
+    expect(mockRemember).not.toHaveBeenCalled();
+  });
+
+  it('removes a row from what is logged, and a lone food offers no removal', async () => {
+    const onLogMeal = jest.fn();
+    const view = renderModal([rice, oats, milk], onLogMeal);
+
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-1'));
+    fireEvent.click(screen.getByText('remove-row'));
+    fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(onLogMeal.mock.calls[0][0].ingredients).toEqual([rice, milk]);
+    view.unmount();
+
+    renderModal([rice]);
+
+    expect((await screen.findAllByText('Arborio Rice')).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText('last-row')).toBeTruthy();
   });
 
   describe('remembering a changed food', () => {
     const picked = { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40 };
 
     const changeOats = async () => {
-      expect(await screen.findByText('Saved Oats')).toBeTruthy();
-      fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
-      fireEvent.click(screen.getByText('pick'));
+      expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+      fireEvent.click(screen.getByTestId('meal-review-edit-1'));
+      fireEvent.click(screen.getByText('apply-replace'));
       await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('400'));
     };
 
@@ -451,9 +591,9 @@ describe('LogMealModal', () => {
       mockIngredientFromPickedFood.mockResolvedValue({ ok: false, reason: 'perServing' });
       const onClose = jest.fn();
       renderModal([rice, oats, milk], jest.fn(), onClose);
-      expect(await screen.findByText('Saved Oats')).toBeTruthy();
-      fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
-      fireEvent.click(screen.getByText('pick'));
+      expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+      fireEvent.click(screen.getByTestId('meal-review-edit-1'));
+      fireEvent.click(screen.getByText('apply-replace'));
       await waitFor(() => expect(mockShowSnackbar).toHaveBeenCalled());
 
       log();
@@ -526,32 +666,28 @@ describe('LogMealModal', () => {
       screen.getAllByRole('button', { name: 'food.estimateReview.change' });
     const log = () => fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
 
-    it('gives each dish its own amount and change button, and no serving size selector', () => {
-      renderModal([pizza, salad]);
+    it('gives a multi-food dish its own amount and change button, and a lone food neither', () => {
+      renderModal([pizza, cheese, salad]);
 
-      expect(amountInputs()).toHaveLength(2);
-      expect(changeButtons()).toHaveLength(2);
+      expect(amountInputs()).toHaveLength(1);
+      expect(changeButtons()).toHaveLength(1);
+      expect(screen.getByTestId('meal-review-edit-2')).toBeTruthy();
       expect(screen.queryByTestId('serving-size')).toBeNull();
     });
 
     it('logs a dish scaled to the grams typed for it, with the total as the portion', async () => {
       const onLogMeal = jest.fn();
-      renderModal([pizza, salad], onLogMeal);
+      renderModal([pizza, cheese, salad], onLogMeal);
 
       fireEvent.change(amountInputs()[0], { target: { value: '100' } });
       log();
 
-      await waitFor(() =>
-        expect(onLogMeal).toHaveBeenCalledWith(
-          expect.objectContaining({
-            portionGrams: 200,
-            ingredients: [
-              expect.objectContaining({ name: 'Pizza', grams: 100, kcal: 150, protein: 6 }),
-              salad,
-            ],
-          })
-        )
-      );
+      await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+      expect(onLogMeal.mock.calls[0][0].portionGrams).toBe(200);
+      expect(
+        onLogMeal.mock.calls[0][0].ingredients.map((row: { grams: number }) => row.grams)
+      ).toEqual([80, 20, 100]);
+      expect(onLogMeal.mock.calls[0][0].ingredients[2]).toBe(salad);
     });
 
     it('shows a single saved meal as your meal and logs it as a meal', () => {
@@ -612,7 +748,7 @@ describe('LogMealModal', () => {
     it('offers no saved meals for one food of a dish', () => {
       renderModal([pizza, cheese, salad]);
 
-      fireEvent.click(changeButtons()[1]);
+      fireEvent.click(screen.getByTestId('meal-review-edit-1'));
 
       expect(screen.getByText('no-meals')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'pickMeal' })).toBeNull();

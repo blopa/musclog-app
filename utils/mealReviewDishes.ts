@@ -93,6 +93,41 @@ export function withRowsReplaced(
   return { ingredients, changedRows: changed };
 }
 
+export function withRowRemoved(
+  rows: readonly TrackMealIngredient[],
+  changedRows: ReadonlySet<number>,
+  position: number
+): { ingredients: TrackMealIngredient[]; changedRows: number[] } {
+  const changed: number[] = [];
+  rows.forEach((_, index) => {
+    if (index !== position && changedRows.has(index)) {
+      changed.push(index > position ? index - 1 : index);
+    }
+  });
+
+  return { ingredients: rows.filter((_, index) => index !== position), changedRows: changed };
+}
+
+export function withRowSet(
+  rows: readonly TrackMealIngredient[],
+  changedRows: ReadonlySet<number>,
+  position: number,
+  replacement: TrackMealIngredient,
+  isChanged: boolean
+): { ingredients: TrackMealIngredient[]; changedRows: number[] } {
+  const changed = new Set(changedRows);
+  if (isChanged) {
+    changed.add(position);
+  } else {
+    changed.delete(position);
+  }
+
+  return {
+    ingredients: rows.map((row, index) => (index === position ? replacement : row)),
+    changedRows: [...changed],
+  };
+}
+
 export function withoutDeletedMeals(
   rows: readonly TrackMealIngredient[],
   liveMealIds: ReadonlySet<string>

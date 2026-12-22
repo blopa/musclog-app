@@ -1,0 +1,205 @@
+import type { TrackMealIngredient } from '@/utils/coachAI';
+import {
+  basisFromTracked,
+  draftFromTracked,
+  isPickedLink,
+  trackedFromDraft,
+} from '@/utils/trackedIngredientDraft';
+
+const rice: TrackMealIngredient = {
+  name: 'Rice',
+  grams: 92,
+  kcal: 120,
+  protein: 2.5,
+  carbs: 26,
+  fat: 0.3,
+  fiber: 0.4,
+  foodId: 'f1',
+};
+
+const estimate: TrackMealIngredient = {
+  name: 'Lentil stew',
+  grams: 100,
+  kcal: 200,
+  protein: 10,
+  carbs: 20,
+  fat: 5,
+  fiber: 2,
+};
+
+describe('basisFromTracked', () => {
+  it('scales a linked row to grams per 100 g and keeps its carbs as total', () => {
+    const basis = basisFromTracked(rice);
+
+    expect(basis.calories).toBeCloseTo((120 / 92) * 100, 9);
+    expect(basis.protein).toBeCloseTo((2.5 / 92) * 100, 9);
+    expect(basis.carbs).toBeCloseTo((26 / 92) * 100, 9);
+    expect(basis.fiber).toBeCloseTo((0.4 / 92) * 100, 9);
+  });
+
+  it('treats an unlinked estimate as net carbs, so total carbs are carbs plus fiber', () => {
+    expect(basisFromTracked(estimate).carbs).toBeCloseTo(22, 9);
+  });
+
+  it('counts a missing fiber as zero', () => {
+    const { fiber: _fiber, ...noFiber } = estimate;
+
+    expect(basisFromTracked(noFiber).fiber).toBe(0);
+    expect(basisFromTracked(noFiber).carbs).toBeCloseTo(20, 9);
+  });
+
+  it('gives all zeros for a row of zero grams', () => {
+    expect(basisFromTracked({ ...estimate, grams: 0 })).toEqual({
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+      fiber: 0,
+    });
+  });
+});
+
+describe('draftFromTracked', () => {
+  it('carries the name, grams, source label and origin of the row', () => {
+    const draft = draftFromTracked(rice, 'Jasmine rice', 'From your food database');
+
+    expect(draft).toEqual({
+      name: 'Jasmine rice',
+      grams: 92,
+      nutritionPer100g: basisFromTracked(rice),
+      origin: { foodId: 'f1', mealId: undefined },
+      sourceLabel: 'From your food database',
+    });
+  });
+});
+
+describe('trackedFromDraft', () => {
+  it('restores every number of an unchanged linked row and keeps its foodId', () => {
+    const draft = draftFromTracked(rice, 'Rice', 'Your food');
+    const result = trackedFromDraft(draft, rice);
+
+    expect(result.foodId).toBe('f1');
+    expect(result.grams).toBe(92);
+    expect(result.kcal).toBeCloseTo(120, 9);
+    expect(result.protein).toBeCloseTo(2.5, 9);
+    expect(result.carbs).toBeCloseTo(26, 9);
+    expect(result.fat).toBeCloseTo(0.3, 9);
+    expect(result.fiber).toBeCloseTo(0.4, 9);
+  });
+
+  it('restores the original net carbs and fiber of an unchanged estimate', () => {
+    const draft = draftFromTracked(estimate, estimate.name, 'Estimate');
+    const result = trackedFromDraft(draft, estimate);
+
+    expect(result.carbs).toBeCloseTo(20, 9);
+    expect(result.fiber).toBeCloseTo(2, 9);
+    expect(result).not.toHaveProperty('foodId');
+    expect(result).not.toHaveProperty('mealId');
+  });
+
+  it('scales kcal, protein, carbs, fat and fiber with the grams', () => {
+    const draft = { ...draftFromTracked(rice, 'Rice', 'Your food'), grams: 46 };
+    const result = trackedFromDraft(draft, rice);
+
+    expect(result.grams).toBe(46);
+    expect(result.kcal).toBeCloseTo(60, 9);
+    expect(result.protein).toBeCloseTo(1.25, 9);
+    expect(result.carbs).toBeCloseTo(13, 9);
+    expect(result.fat).toBeCloseTo(0.15, 9);
+    expect(result.fiber).toBeCloseTo(0.2, 9);
+  });
+
+  it('scales the net carbs of an estimate proportionally', () => {
+    const draft = { ...draftFromTracked(estimate, estimate.name, 'Estimate'), grams: 50 };
+    const result = trackedFromDraft(draft, estimate);
+
+    expect(result.kcal).toBeCloseTo(100, 9);
+    expect(result.carbs).toBeCloseTo(10, 9);
+    expect(result.fiber).toBeCloseTo(1, 9);
+  });
+
+  it('keeps the original name when the draft still has an origin, even if the draft name differs', () => {
+    const draft = { ...draftFromTracked(rice, 'Basmati', 'Your food') };
+    expect(trackedFromDraft(draft, rice).name).toBe('Rice');
+  });
+
+  it('takes the draft name, drops the links and makes carbs net when the person edited by hand', () => {
+    const draft = {
+      ...draftFromTracked(rice, 'Homemade rice', 'Edited'),
+      origin: null,
+    };
+    const result = trackedFromDraft(draft, rice);
+
+    expect(result.name).toBe('Homemade rice');
+    expect(result).not.toHaveProperty('foodId');
+    expect(result).not.toHaveProperty('mealId');
+    expect(result.carbs).toBeCloseTo(26 - 0.4, 9);
+  });
+
+  it('keeps a mealId from the origin as mealId', () => {
+    const meal: TrackMealIngredient = { ...estimate, mealId: 'm1' };
+    const draft = draftFromTracked(meal, 'Bowl', 'Saved meal');
+    const result = trackedFromDraft(draft, meal);
+
+    expect(result.mealId).toBe('m1');
+    expect(result).not.toHaveProperty('foodId');
+  });
+
+  it('marks the item as said when the grams changed', () => {
+    const item = { index: 0, name: 'Rice', said: false };
+    const original = { ...rice, item };
+    const draft = { ...draftFromTracked(original, 'Rice', 'Your food'), grams: 50 };
+    const result = trackedFromDraft(draft, original);
+
+    expect(result.item).toEqual({ ...item, said: true });
+  });
+
+  it('leaves the item untouched when the grams did not change', () => {
+    const item = { index: 0, name: 'Rice', said: false };
+    const original = { ...rice, item };
+    const result = trackedFromDraft(draftFromTracked(original, 'Rice', 'Your food'), original);
+
+    expect(result.item).toBe(item);
+  });
+
+  it('adds no item when the original has none', () => {
+    const draft = { ...draftFromTracked(rice, 'Rice', 'Your food'), grams: 50 };
+
+    expect(trackedFromDraft(draft, rice)).not.toHaveProperty('item');
+  });
+});
+
+describe('isPickedLink', () => {
+  it('is false when the draft has no origin', () => {
+    const draft = { ...draftFromTracked(rice, 'Rice', 'Your food'), origin: null };
+
+    expect(isPickedLink(draft, rice)).toBe(false);
+  });
+
+  it('is false when the origin names neither a food nor a meal', () => {
+    const draft = draftFromTracked(estimate, estimate.name, 'Estimate');
+
+    expect(isPickedLink(draft, estimate)).toBe(false);
+  });
+
+  it('is false when the origin ids equal the original ids', () => {
+    const draft = draftFromTracked(rice, 'Rice', 'Your food');
+
+    expect(isPickedLink(draft, rice)).toBe(false);
+  });
+
+  it('is true when the food id differs from the original', () => {
+    const draft = { ...draftFromTracked(rice, 'Rice', 'Your food'), origin: { foodId: 'f2' } };
+
+    expect(isPickedLink(draft, rice)).toBe(true);
+  });
+
+  it('is true when the origin names a meal the original did not have', () => {
+    const draft = {
+      ...draftFromTracked(estimate, estimate.name, 'Estimate'),
+      origin: { mealId: 'm1' },
+    };
+
+    expect(isPickedLink(draft, estimate)).toBe(true);
+  });
+});

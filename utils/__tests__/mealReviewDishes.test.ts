@@ -2,6 +2,8 @@ import type { TrackMealIngredient } from '@/utils/coachAI';
 import {
   groupDishes,
   planReplacement,
+  withRowRemoved,
+  withRowSet,
   withDishGrams,
   withoutDeletedMeals,
   withRowsReplaced,
@@ -179,5 +181,70 @@ describe('planReplacement', () => {
     const rows = [row('Rice', { index: 0, name: 'Rice', said: true }, 80)];
 
     expect(planReplacement(rows, [0], undefined).keepsGrams).toBe(true);
+  });
+});
+
+describe('withRowRemoved', () => {
+  const rows = [row('A'), row('B'), row('C'), row('D')];
+
+  it('removes the row at the position and keeps the others in order', () => {
+    const result = withRowRemoved(rows, new Set(), 1);
+
+    expect(result.ingredients).toEqual([rows[0], rows[2], rows[3]]);
+    expect(result.changedRows).toEqual([]);
+  });
+
+  it('shifts changed indexes above the removed row down by one', () => {
+    const result = withRowRemoved(rows, new Set([0, 2, 3]), 1);
+
+    expect(result.changedRows).toEqual([0, 1, 2]);
+  });
+
+  it('drops the removed index from the changed rows and keeps lower ones', () => {
+    expect(withRowRemoved(rows, new Set([1, 0]), 1).changedRows).toEqual([0]);
+    expect(withRowRemoved(rows, new Set([2]), 2).changedRows).toEqual([]);
+  });
+
+  it('does not mutate the rows or the changed set', () => {
+    const changed = new Set([2]);
+    const snapshot = [...rows];
+
+    withRowRemoved(rows, changed, 0);
+
+    expect(rows).toEqual(snapshot);
+    expect([...changed]).toEqual([2]);
+  });
+});
+
+describe('withRowSet', () => {
+  const rows = [row('A'), row('B'), row('C')];
+  const replacement = row('B2');
+
+  it('replaces only the row at the position', () => {
+    const result = withRowSet(rows, new Set(), 1, replacement, false);
+
+    expect(result.ingredients).toEqual([rows[0], replacement, rows[2]]);
+  });
+
+  it('adds the position to the changed rows when isChanged is true', () => {
+    const result = withRowSet(rows, new Set([0]), 1, replacement, true);
+
+    expect(result.changedRows).toEqual([0, 1]);
+  });
+
+  it('removes the position from the changed rows when isChanged is false and keeps the others', () => {
+    const result = withRowSet(rows, new Set([0, 1]), 1, replacement, false);
+
+    expect(result.changedRows).toEqual([0]);
+  });
+
+  it('does not mutate the rows or the changed set', () => {
+    const changed = new Set([0, 1]);
+    const snapshot = [...rows];
+
+    withRowSet(rows, changed, 1, replacement, false);
+
+    expect(rows).toEqual(snapshot);
+    expect([...changed]).toEqual([0, 1]);
   });
 });

@@ -73,8 +73,70 @@ jest.mock('@/components/theme/TextButton', () => ({
     <button onClick={onPress}>{label}</button>
   ),
 }));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
+  IngredientReviewCard: ({
+    title,
+    trailing,
+    children,
+  }: {
+    title?: string;
+    trailing?: ReactNode;
+    children: ReactNode;
+  }) => (
+    <section>
+      {title ? <h3>{title}</h3> : null}
+      {trailing}
+      {children}
+    </section>
+  ),
+}));
 jest.mock('@/components/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
+  DraftIngredientDetailsModal: (props: {
+    initial: { name: string; grams: number; sourceLabel: string };
+    searchQuery?: string;
+    onApply: (draft: unknown) => void;
+    onClose: () => void;
+    onRemove?: () => void;
+    onReplace: (draft: unknown, pick: unknown) => Promise<unknown>;
+  }) => (
+    <div data-testid="details-modal">
+      <span>
+        details:{props.initial.name}|{props.initial.grams}|{props.initial.sourceLabel}
+      </span>
+      <span>query:{props.searchQuery}</span>
+      <button onClick={() => props.onApply({ ...props.initial, grams: props.initial.grams + 10 })}>
+        apply-more
+      </button>
+      <button
+        onClick={async () => {
+          const next = await props.onReplace(props.initial, {
+            id: 'p1',
+            name: 'Picked',
+            source: 'local',
+          });
+          if (next) {
+            props.onApply(next);
+          }
+        }}
+      >
+        apply-replace
+      </button>
+      {props.onRemove ? (
+        <button onClick={props.onRemove}>remove-row</button>
+      ) : (
+        <span>last-row</span>
+      )}
+      <button onClick={props.onClose}>close-details</button>
+    </div>
+  ),
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -94,15 +156,6 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
       {children}
       {footer}
     </div>
-  ),
-}));
-jest.mock('@/components/modals/ConfirmationModal', () => ({
-  ConfirmationModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
-    visible ? <button onClick={onConfirm}>confirm-discard</button> : null,
-}));
-jest.mock('@/components/modals/FoodSearchModal', () => ({
-  FoodSearchModal: ({ onFoodPicked }: { onFoodPicked: (food: unknown) => void }) => (
-    <button onClick={() => onFoodPicked({ id: 'p1', source: 'local' })}>pick</button>
   ),
 }));
 
@@ -167,17 +220,39 @@ describe('GeneratedMealModal', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith([rice, chicken]));
   });
 
-  it('lets a food be replaced', async () => {
-    const eggs = { ...rice, name: 'Eggs', foodId: 'p1' };
+  it('opens the details of a food row with the ingredient name as the search', () => {
+    renderModal(session());
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText(/^details:Rice\|150\|/)).toBeTruthy();
+    expect(screen.getByText('query:Rice')).toBeTruthy();
+  });
+
+  it('offers no removal when a single food is left in the meal', () => {
+    renderModal(
+      session({ review: { ingredients: [rice], name: 'Rice', suggestedName: 'Rice', edit: {} } })
+    );
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText('last-row')).toBeTruthy();
+  });
+
+  it('lets a food be replaced from its details', async () => {
+    const eggs = { ...rice, foodId: 'p1' };
     jest.mocked(ingredientFromPickedFood).mockResolvedValue({ ok: true, ingredient: eggs });
     const { onChange } = renderModal(session());
 
-    fireEvent.click(screen.getAllByText('food.estimateReview.change')[0]);
-    fireEvent.click(screen.getByText('pick'));
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    fireEvent.click(screen.getByText('apply-replace'));
 
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith({
-        edit: { ingredients: [eggs, chicken], changedRows: [0] },
+        edit: {
+          ingredients: [expect.objectContaining({ foodId: 'p1', grams: 150 }), chicken],
+          changedRows: [0],
+        },
       })
     );
   });
@@ -202,6 +277,27 @@ describe('GeneratedMealModal', () => {
       expect(mockRemember).toHaveBeenCalledWith([{ name: 'Rice', foodId: 'p1' }])
     );
     expect(onSave).toHaveBeenCalledWith([eggs, chicken]);
+  });
+
+  it('forgets nothing when the review closes without saving', () => {
+    const { onCancel } = renderModal(
+      session({
+        review: {
+          ingredients: [rice, chicken],
+          name: 'Chicken and rice',
+          suggestedName: 'Chicken and rice',
+          edit: { ingredients: [{ ...rice, foodId: 'p1' }, chicken], changedRows: [0] },
+        },
+      })
+    );
+
+    fireEvent.click(screen.getByText('header-back'));
+
+    expect(onCancel).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('confirm-discard'));
+    expect(onCancel).toHaveBeenCalled();
+    expect(mockRemember).not.toHaveBeenCalled();
   });
 
   it('closes straight away when nothing was changed', () => {

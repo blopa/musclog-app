@@ -65,12 +65,16 @@ sources:
   - utils/mealItems.ts
   - utils/mealItemPrompts.ts
   - database/models/FoodAlias.ts
+  - components/nutrition/IngredientReviewCard.tsx
+  - components/modals/GeneratedMealModal.tsx
+  - utils/trackedIngredientDraft.ts
 tests:
   - components/nutrition/__tests__/FavoriteMealShortcuts.dom.test.tsx
   - utils/__tests__/mealPortion.test.ts
   - services/__tests__/externalFoodLog.integration.test.ts
   - utils/aiFoodLog/__tests__/aiFoodLog.test.ts
   - database/services/__tests__/FoodAliasService.integration.test.ts
+  - utils/__tests__/trackedIngredientDraft.test.ts
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/FoodSearchModalPickMode.dom.test.tsx
   - components/modals/__tests__/FoodSearchModalCreate.dom.test.tsx
@@ -160,14 +164,15 @@ The set of entry points that write a food into the diary. The person taps "Add f
 9. Bookmark a meal in [My meals](meals.md). On a past date, tap "Add food to Dinner" and use "Add" on that favorite. Check the displayed portion appears under Dinner on the selected date. Repeat and tap "Undo". Only the new ingredient rows should disappear. Tap the card itself to open the amount editor without logging. In intuitive eating mode check that no energy amount appears on the card.
 10. Back to the sheet. Diary → Add food to Lunch → Create custom food → close the form without saving (confirm the discard if asked). Expected: the "What did you eat for lunch?" sheet reappears after a moment. Repeat from Home with the chip set to Dinner and "Search for food": the sheet returns with Dinner still selected. Save a custom food instead and the sheet stays closed.
 
-11. Reuse something saved. With a cloud AI and at least one saved meal or food of your own, log by voice, the coach's "Track meal" or the meal camera something that includes a saved meal ("a coffee and my oatmeal and berries"). Expected: the review shows one card per dish, the saved one tagged "Your meal" with its own amount and "Change"; each dish becomes its own diary entry, and a saved meal logs its own ingredients scaled to that amount. With a single dish the usual review and portion selector show instead.
+11. Reuse something saved. With a cloud AI and at least one saved meal or food of your own, log by voice, the coach's "Track meal" or the meal camera something that includes a saved meal ("a coffee and my oatmeal and berries"). Expected: the review shows one card per dish, the saved one tagged "Your meal" with its own amount and "Change" (a dish with one food is just its tappable row; tap a food row to open "Ingredient details"); each dish becomes its own diary entry, and a saved meal logs its own ingredients scaled to that amount. With a single dish the usual review and portion selector show instead.
 
 12. Customize shortcuts. Settings → Appearance and home → Food diary → Food shortcuts → Button 1 → Quick track meal; Button 2 → Meal planning. On Food, open both shortcuts and close them. More options is still available. Replace My meals and find My meals inside More options. Reload and verify the chosen order persists.
+13. Same rows everywhere. The ChatGPT or Claude food review (journey 6), the AI meal estimate (journey 11), the My Meals AI generator and the external meal plan review all list foods the same way: tap a row → "Ingredient details" → "Apply changes". Check the row looks and behaves the same in each, in the dark and a plated theme, and that Remove asks for confirmation and is missing when only one food is left.
 
 ## Programmatic interaction
 
 - No route of its own: every path opens a modal over `/app/nutrition/food`. Open the diary first, then tap "Add food to …" or the add-food control.
-- testIDs: none in these modals except amount controls in `FoodAmountInput.tsx` (`amount-unit-<unit>`, `amount-weight-hint`, `density-input`); the add-food options have no testIDs. Use accessible names or visible text such as "Search for food", "Add to", "Log food".
+- testIDs: amount controls in `FoodAmountInput.tsx` (`amount-unit-<unit>`, `amount-weight-hint`, `density-input`); the food rows of the AI estimate review (`meal-review-edit-<position>`), the external food log (`external-log-change-<n>`) and the external meal plan (`external-plan-change-<recipe>-<n>`). The add-food options have no testIDs. Use accessible names or visible text such as "Search for food", "Add to", "Log food".
 - Required state: a seeded day (demo seeding works); AI configured for the AI camera option; a camera for barcode.
 - Stored result: new rows in `nutrition_logs` (`food_id`, `logged_food_name`, `logged_meal_name` for a group, `group_id`); a new `foods` row for custom or AI-created foods; `food_aliases` for a food or saved meal (`meal_id`) the person picked for an AI estimate.
 - Web: wait about 500 ms after a save before reading the LokiJS store.

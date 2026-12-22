@@ -24,6 +24,7 @@ import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 import { type MealReviewDish, MealReviewDishList } from './MealReviewDishList';
@@ -117,18 +118,6 @@ export function LogMealModal({
     },
     [onEdit, setLocalEdit]
   );
-  const {
-    foods,
-    items,
-    dishes,
-    changing,
-    isReplacing,
-    startChange,
-    cancelChange,
-    replace,
-    setGrams,
-    rememberChanged,
-  } = useMealReviewFoods({ ingredients, edit, onEdit: applyEdit, visible });
   const syncKeyDeps = [visible, initialDate, initialMealType];
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) =>
@@ -148,6 +137,26 @@ export function LogMealModal({
       previous === undefined || visible ? (initialMealType ?? defaultMealType()) : previous.value,
     syncKeyDeps
   );
+  const {
+    foods,
+    items,
+    dishes,
+    changing,
+    isReplacing,
+    startChange,
+    cancelChange,
+    replace,
+    startEdit,
+    details,
+    setGrams,
+    rememberChanged,
+  } = useMealReviewFoods({
+    ingredients,
+    edit,
+    onEdit: applyEdit,
+    visible,
+    mealType: selectedMealType,
+  });
   const [isLogging, setIsLogging] = useState(false);
 
   const totals = useMemo(() => (foods.length > 0 ? trackedMealTotals(foods) : meal), [foods, meal]);
@@ -287,12 +296,12 @@ export function LogMealModal({
         <AiOutputNotice kind="estimate" />
 
         {singleFood ? (
-          <TextButton
-            label={t('food.estimateReview.changeSingle')}
-            align="center"
-            icon={Repeat}
+          <MealReviewFoodList
+            foods={reviewFoods}
+            intuitiveMode={intuitiveEatingMode}
             disabled={isLogging || isReplacing}
-            onPress={() => startChange([0])}
+            onEdit={(index) => startEdit(index, portionGrams)}
+            showTitle={false}
           />
         ) : null}
 
@@ -312,6 +321,7 @@ export function LogMealModal({
             intuitiveMode={intuitiveEatingMode}
             disabled={isLogging || isReplacing}
             onChange={startChange}
+            onEdit={(position) => startEdit(position)}
             onGrams={setGrams}
           />
         ) : null}
@@ -321,7 +331,7 @@ export function LogMealModal({
             foods={reviewFoods}
             intuitiveMode={intuitiveEatingMode}
             disabled={isLogging || isReplacing}
-            onChange={(index) => startChange([index])}
+            onEdit={(index) => startEdit(index, portionGrams)}
           />
         ) : null}
 
@@ -381,6 +391,7 @@ export function LogMealModal({
         title={t('timePicker.selectTime')}
         onTimeSelect={setSelectedTime}
       />
+      {details ? <DraftIngredientDetailsModal {...details} /> : null}
       {changing ? (
         <FoodSearchModal
           visible

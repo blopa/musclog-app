@@ -9,6 +9,7 @@ import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import type { MicrosData } from '@/database/models/Food';
+import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -73,9 +74,14 @@ type Props<Origin> = {
     draft: IngredientDraft<Origin>,
     pick: UnifiedFoodResult
   ) => Promise<IngredientDraft<Origin> | null> | IngredientDraft<Origin> | null;
+  onReplaceMeal?: (
+    draft: IngredientDraft<Origin>,
+    meal: Meal
+  ) => Promise<IngredientDraft<Origin> | null> | IngredientDraft<Origin> | null;
   gramsRange: readonly [number, number];
   maxNameLength: number;
   mealType?: MealType;
+  searchQuery?: string;
   getLocalFoodId?: (origin: Origin) => string | undefined;
 };
 
@@ -85,9 +91,11 @@ export function DraftIngredientDetailsModal<Origin>({
   onApply,
   onRemove,
   onReplace,
+  onReplaceMeal,
   gramsRange,
   maxNameLength,
   mealType,
+  searchQuery,
   getLocalFoodId,
 }: Props<Origin>) {
   const { t } = useTranslation();
@@ -116,7 +124,9 @@ export function DraftIngredientDetailsModal<Origin>({
   const validAmount =
     Number.isFinite(draft.grams) && draft.grams >= gramsRange[0] && draft.grams <= gramsRange[1];
   const setGrams = (grams: number) => setDraft((current) => ({ ...current, grams }));
-  const replace = async (pick: UnifiedFoodResult) => {
+  const replace = async (
+    resolve: () => Promise<IngredientDraft<Origin> | null> | IngredientDraft<Origin> | null
+  ) => {
     if (pending.current || !validAmount) {
       return;
     }
@@ -125,7 +135,7 @@ export function DraftIngredientDetailsModal<Origin>({
     setSearching(false);
     setBusy(true);
     try {
-      const result = await onReplace(draft, pick);
+      const result = await resolve();
       if (result && active.current) {
         setDraft(result);
       }
@@ -295,10 +305,13 @@ export function DraftIngredientDetailsModal<Origin>({
       {searching ? (
         <FoodSearchModal
           visible
-          initialQuery={draft.name}
+          initialQuery={searchQuery ?? draft.name}
           mealType={mealType}
           onClose={() => setSearching(false)}
-          onFoodPicked={(pick) => void replace(pick)}
+          onFoodPicked={(pick) => void replace(() => onReplace(draft, pick))}
+          onMealPicked={
+            onReplaceMeal ? (meal) => void replace(() => onReplaceMeal(draft, meal)) : undefined
+          }
         />
       ) : null}
     </FullScreenModal>

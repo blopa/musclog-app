@@ -56,6 +56,11 @@ sources:
   - utils/mealImageFiles.web.ts
   - components/modals/MealReviewDishList.tsx
   - services/savedItemMatch.ts
+  - components/nutrition/IngredientReviewList.tsx
+  - components/nutrition/IngredientReviewCard.tsx
+  - components/modals/DraftIngredientDetailsModal.tsx
+  - utils/trackedIngredientDraft.ts
+  - utils/ingredientDraft.ts
 tests:
   - components/modals/__tests__/MyMealsModal.archive.dom.test.tsx
   - database/services/__tests__/MealService.test.ts
@@ -65,6 +70,7 @@ tests:
   - components/modals/__tests__/CreateMealModal.dom.test.tsx
   - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
+  - utils/__tests__/trackedIngredientDraft.test.ts
   - components/modals/__tests__/MyMealsModal.generatePhotos.dom.test.tsx
   - components/modals/__tests__/GeneratedMealModal.dom.test.tsx
   - services/__tests__/generatedMealSaving.test.ts
@@ -130,12 +136,12 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 6. Save for later. Group options → "Save for later" → choose the percentage, add an optional note → save. The meal leaves the diary and appears in "Saved for later". Empty state: "No saved meals yet", with a "Go to the food diary" button that closes the list and opens the diary.
 7. Track a saved meal. Saved for later → "Track this meal" → the meal returns to the diary and a "Meal tracked successfully" snackbar shows.
 8. Combine. Select diary items → "Combine into meal" → name it → confirm. Cancel leaves the items untouched.
-9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → change any food with "Change food" → "Log food". Nothing is logged until you confirm.
+9. AI estimate (AI configured). Type a meal or use the AI camera → review the foods in the estimate sheet → tap a food to open "Ingredient details" (Edit food info, serving size, "Replace ingredient", "Remove ingredient") → "Apply changes" → "Log food". Nothing is logged until you confirm.
 10. Archive and unarchive a meal. In My meals, open "Meal options" on an active meal → "Archive meal" → "Meal archived" snackbar with Undo. The meal leaves the active list, searches, favourites, suggestions and nested-meal pickers, and appears under the "Archived" filter. Switch to "Archived" (empty state: "No archived meals" / "Archived meals will appear here") and choose "Unarchive meal" → "Meal unarchived" snackbar with Undo; it returns to active lists.
 11. Empty state. My meals with no items shows "No meals yet", "Create your first meal to get started" and a "New meal" button. A search with no match shows "No meals found" and a `Create "{name}"` button that opens the new-meal form with the name filled in; a filter with no match only shows the message.
 12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
 13. Tap the bookmark on the card of an active meal in "My meals". Check the list stays where it is (no loading state, pages already scrolled in remain), `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
-14. AI generated meal. My meals → "New meal" → "Generate meal with AI" → describe or add photos → "Generate meals" → check the review → "Save meal". Closing a renamed or changed review asks "Discard your changes?".
+14. AI generated meal. My meals → "New meal" → "Generate meal with AI" → describe or add photos → "Generate meals" → check the review (tap a food to edit, replace or remove it in "Ingredient details") → "Save meal". Closing a renamed or changed review asks "Discard your changes?".
 
 ## Programmatic interaction
 

@@ -25,7 +25,7 @@ import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
-import { FoodSearchModal } from './FoodSearchModal';
+import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import type { MealReviewEdit } from './LogMealModal';
 import { MealReviewFoodList } from './MealReviewFoodList';
@@ -131,16 +131,7 @@ export function GeneratedMealModal({
   const { intuitiveEatingMode } = useSettings();
   const { review, steps, request } = session;
   const isGenerating = steps !== null;
-  const {
-    foods,
-    items,
-    changing,
-    isReplacing,
-    startChange,
-    cancelChange,
-    replace,
-    rememberChanged,
-  } = useMealReviewFoods({
+  const { foods, items, isReplacing, startEdit, details, rememberChanged } = useMealReviewFoods({
     ingredients: review?.ingredients,
     edit: review?.edit ?? NO_EDIT,
     onEdit: (patch) => onChange({ edit: { ...review?.edit, ...patch } }),
@@ -241,7 +232,7 @@ export function GeneratedMealModal({
           }))}
           intuitiveMode={intuitiveEatingMode}
           disabled={isBusy}
-          onChange={(index) => startChange([index])}
+          onEdit={(index) => startEdit(index)}
         />
 
         <RequestSummary request={request} />
@@ -273,14 +264,7 @@ export function GeneratedMealModal({
         renderReview(review)
       )}
 
-      {changing ? (
-        <FoodSearchModal
-          visible
-          onClose={cancelChange}
-          initialQuery={changing.name}
-          onFoodPicked={(food) => void replace({ food })}
-        />
-      ) : null}
+      {details ? <DraftIngredientDetailsModal {...details} /> : null}
       <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );

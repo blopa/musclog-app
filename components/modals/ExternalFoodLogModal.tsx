@@ -1,4 +1,3 @@
-import { Utensils } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -6,14 +5,11 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { GenericCard } from '@/components/cards/GenericCard';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { FilterTabs } from '@/components/FilterTabs';
+import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Button } from '@/components/theme/Button';
-import { IconBadge } from '@/components/theme/IconBadge';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -62,7 +58,6 @@ import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { foodLogBasis, foodLogFromDraft, type IngredientDraft } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
-import { isPlated, listCardTone } from '@/utils/skin';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -372,7 +367,6 @@ export function ExternalFoodLogModal({
 
   const renderReview = (current: Review) => {
     const { ingredients, grouping } = current;
-    const plated = isPlated(theme.skin);
     const disabled = isLogging || changing !== null;
     const totals = sumIngredients(ingredients);
     const canGroup = canGroupFoods(ingredients.length);
@@ -403,31 +397,9 @@ export function ExternalFoodLogModal({
           intuitiveMode={intuitiveEatingMode}
         />
 
-        {plated ? (
-          <PlatedBandCard
-            title={t('food.externalLog.review.foodsLabel')}
-            tone={listCardTone(0)}
-            plateTone={listCardTone(0)}
-            leading={
-              <IconBadge
-                icon={Utensils}
-                tone="paper"
-                color={theme.colors.accent.primary}
-                backgroundColor={theme.colors.accent.primary10}
-                radius={theme.borderRadius.control}
-              />
-            }
-          >
-            <View className="px-3 py-1">{renderIngredients(current, disabled)}</View>
-          </PlatedBandCard>
-        ) : (
-          <View className="gap-2">
-            <SectionLabel>{t('food.externalLog.review.foodsLabel')}</SectionLabel>
-            <GenericCard variant="flat">
-              <View className="px-3 py-1">{renderIngredients(current, disabled)}</View>
-            </GenericCard>
-          </View>
-        )}
+        <IngredientReviewCard title={t('food.externalLog.review.foodsLabel')}>
+          {renderIngredients(current, disabled)}
+        </IngredientReviewCard>
 
         {current.unresolvedNames.length > 0 ? (
           <Text style={textStyle(theme.colors.status.warning, theme.typography.fontSize.sm)}>
