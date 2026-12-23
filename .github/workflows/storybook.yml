@@ -1,6 +1,8 @@
 name: Storybook catalogue
 
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - '.rnstorybook/**'
@@ -19,13 +21,15 @@ permissions:
 
 concurrency:
   group: storybook-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   web:
     name: Storybook web smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      STORYBOOK_BASE_PATH: /musclog-app
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -46,3 +50,29 @@ jobs:
           name: storybook-browser
           path: test-results/
           if-no-files-found: ignore
+
+      - name: Upload tested GitHub Pages catalogue
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: storybook-static
+
+  deploy:
+    name: Deploy Storybook to GitHub Pages
+    needs: web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy tested catalogue
+        id: deployment
+        uses: actions/deploy-pages@v4

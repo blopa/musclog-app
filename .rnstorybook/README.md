@@ -29,6 +29,25 @@ native modules. The normal `npm start`, `npm run web` and release commands
 remain unchanged. Do not set `STORYBOOK_ENABLED=true` when publishing a normal
 app build.
 
+## GitHub Pages
+
+The Storybook catalogue workflow tests the project-subpath build on pull
+requests and publishes the tested export from `main` to
+[blopa.github.io/musclog-app/](https://blopa.github.io/musclog-app/). Enable
+**Settings → Pages → Build and deployment → Source: GitHub Actions** once
+before the first deployment; no custom token or branch is required. The
+workflow can also be started manually on `main`. It never deploys preview
+branches or changes the Cloudflare production website.
+
+To reproduce the hosted layout locally:
+
+```sh
+STORYBOOK_BASE_PATH=/musclog-app npm run storybook:export -- --max-workers 1
+STORYBOOK_BASE_PATH=/musclog-app npx playwright test --config playwright.storybook.config.ts
+```
+
+The normal standalone export remains available without the environment variable.
+
 ## Preview and QA
 
 Pick a story in the Storybook navigator. The canvas uses the existing

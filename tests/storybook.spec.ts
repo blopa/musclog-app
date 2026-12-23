@@ -7,7 +7,7 @@ test('desktop catalogue controls update the real device frame and preserve previ
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
+  await page.goto('./');
   const button = page.getByRole('button', { name: 'Save changes', exact: true });
   await expect(button).toBeVisible({ timeout: 60_000 });
   await expect(button.getByText('Save changes')).toHaveCSS(
@@ -90,7 +90,7 @@ test('desktop catalogue controls update the real device frame and preserve previ
   await page.getByText('Actions', { exact: true }).click();
   await expect(page.getByText('onPress', { exact: true })).toBeVisible();
 
-  await page.goto('/?STORYBOOK_STORY_ID=nutrition-review-and-logging--ingredient-review');
+  await page.goto('./?STORYBOOK_STORY_ID=nutrition-review-and-logging--ingredient-review');
   await expect(frame.getByText('Crispy fried chicken breast', { exact: true })).toBeVisible({
     timeout: 60_000,
   });
@@ -110,7 +110,7 @@ test('mobile-width catalogue renders ingredients and live nutrition controls', a
 
   // React Native Storybook supports URL-based story selection. Use the actual
   // exported catalogue (not a separate mock HTML page) in one mobile-width tab.
-  await page.goto('/?STORYBOOK_STORY_ID=nutrition-review-and-logging--ingredient-review');
+  await page.goto('./?STORYBOOK_STORY_ID=nutrition-review-and-logging--ingredient-review');
   await expect(page.getByText('Crispy fried chicken breast', { exact: true })).toBeVisible({
     timeout: 60_000,
   });
@@ -121,7 +121,7 @@ test('mobile-width catalogue renders ingredients and live nutrition controls', a
   ).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('ingredients-plated.png') });
 
-  await page.goto('/?STORYBOOK_STORY_ID=nutrition-review-and-logging--portion-selector');
+  await page.goto('./?STORYBOOK_STORY_ID=nutrition-review-and-logging--portion-selector');
   const portion = page.getByTestId('portion-story');
   await expect(portion.getByText('150 g', { exact: true })).toBeVisible();
   await page.getByLabel('Increase value', { exact: true }).click();
@@ -138,7 +138,7 @@ test('expanded catalogue renders connected modals and real website interactions'
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   const open = async (id: string) => {
-    await page.goto('/?musclogFrame=1&STORYBOOK_STORY_ID=' + id);
+    await page.goto('./?musclogFrame=1&STORYBOOK_STORY_ID=' + id);
     await expect(page.getByTestId('storybook-canvas')).toBeVisible({ timeout: 60_000 });
   };
 
@@ -174,7 +174,7 @@ test('expanded app and website stories expose the shared preview controls', asyn
     'modals-food-and-meal-editing--add-food-item-to-meal-modal',
     'website-public-site--header-example',
   ]) {
-    await page.goto('/?STORYBOOK_STORY_ID=' + id);
+    await page.goto('./?STORYBOOK_STORY_ID=' + id);
     await expect(page.getByTestId('storybook-canvas')).toBeVisible({ timeout: 60_000 });
     const theme = page.locator('select').filter({
       has: page.locator('option[value="kinetic-retro"]'),
@@ -183,4 +183,45 @@ test('expanded app and website stories expose the shared preview controls', asyn
     await expect(page.getByTestId('Plated')).toBeVisible();
     await expect(page.getByTestId('Background')).toBeVisible();
   }
+});
+
+test('website public assets resolve from the catalogue base path', async ({ page, baseURL }) => {
+  const localErrors: string[] = [];
+  const localOrigin = new URL(baseURL!).origin;
+  page.on('response', (response) => {
+    if (new URL(response.url()).origin === localOrigin && response.status() >= 400) {
+      localErrors.push(response.url());
+    }
+  });
+
+  await page.goto(
+    './?musclogFrame=1&STORYBOOK_STORY_ID=website-public-site--website-loggy-lifting'
+  );
+  const loggy = page.locator('.website-loggy-lifting');
+  await expect(loggy).toBeVisible({ timeout: 60_000 });
+  const image = await loggy.evaluate((element) => getComputedStyle(element).backgroundImage);
+  const imageUrl = image.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+  expect(imageUrl).toBeTruthy();
+  const expectedPrefix = new URL('images/loggy/', baseURL).pathname;
+  expect(new URL(imageUrl!, baseURL).pathname.startsWith(expectedPrefix)).toBe(true);
+  expect((await page.request.get(imageUrl!)).ok()).toBe(true);
+  expect(
+    (await page.request.get(new URL('fonts/rubik/Rubik-ExtraBoldItalic.ttf', baseURL).href)).ok()
+  ).toBe(true);
+  const safety = await page.evaluate(async () => {
+    const stylesheet = document.querySelector<HTMLLinkElement>(
+      'link[rel="stylesheet"][href*="/_expo/"]'
+    );
+    if (!stylesheet) {
+      throw new Error('Missing Expo stylesheet');
+    }
+    const assetAllowed = (await fetch(stylesheet.href)).ok;
+    const endpointBlocked = await fetch(new URL('not-an-asset', window.location.href)).then(
+      () => false,
+      () => true
+    );
+    return { assetAllowed, endpointBlocked };
+  });
+  expect(safety).toEqual({ assetAllowed: true, endpointBlocked: true });
+  expect(localErrors).toEqual([]);
 });

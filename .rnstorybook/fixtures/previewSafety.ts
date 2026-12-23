@@ -2,6 +2,7 @@ import { Linking, Platform } from 'react-native';
 import { action } from 'storybook/actions';
 
 import { PREVIEW_STORAGE_KEY } from '@/.rnstorybook/storyFrame';
+import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 // All direct DOM storage used by app/website helpers must be ephemeral too.
 // Preserve only Storybook's own preview-choice key; clear() must never wipe the origin.
@@ -80,7 +81,9 @@ export function installPreviewSafety() {
         const parsed = new URL(url, window.location.href);
         if (
           parsed.origin === window.location.origin &&
-          /^\/(?:assets|_expo)\//.test(parsed.pathname)
+          [withExpoBaseUrl('/assets/'), withExpoBaseUrl('/_expo/')].some((prefix) =>
+            parsed.pathname.startsWith(prefix)
+          )
         ) {
           return request(input, init);
         }
