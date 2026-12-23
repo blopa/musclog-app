@@ -34,6 +34,10 @@ jobs:
     # Xcode comes with the image. macos-26 ships a current Xcode; check the build log for the Xcode it used.
     runs-on: macos-26
     timeout-minutes: 180
+    # setup-asc.sh stores the profile outside the keychain. Keep that mode for every later asc call,
+    # including release-ios.sh's checks and the optional TestFlight upload.
+    env:
+      MUSCLOG_ASC_BYPASS_KEYCHAIN: '1'
     steps:
       - name: Check the run can go ahead
         env:
@@ -93,6 +97,8 @@ jobs:
       # and removed at the end of the run; --bypass-keychain because a runner has no keychain to unlock.
       - name: Sign in to App Store Connect
         env:
+          # setup-asc.sh also runs `eas whoami` as a release prerequisite.
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

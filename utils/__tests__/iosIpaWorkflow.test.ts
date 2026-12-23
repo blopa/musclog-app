@@ -31,6 +31,26 @@ describe('iOS IPA workflow', () => {
     }
   });
 
+  it('passes the existing EAS token to preflight and the build without exporting it to every step', () => {
+    const source = code(read(IPA));
+    const preflight = source.split('- name: Sign in to App Store Connect')[1].split('- name:')[0];
+    const build = source.split('- name: Build the IPA locally with EAS')[1].split('- name:')[0];
+    const jobHeader = source.split('    steps:')[0];
+
+    expect(preflight).toContain('scripts/setup-asc.sh');
+    expect(preflight).toContain('EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}');
+    expect(build).toContain('EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}');
+    expect(jobHeader).not.toContain('secrets.EXPO_TOKEN');
+  });
+
+  it('keeps App Store Connect in bypass-keychain mode across workflow steps', () => {
+    const source = code(read(IPA));
+    const jobHeader = source.split('    steps:')[0];
+
+    expect(jobHeader).toMatch(/MUSCLOG_ASC_BYPASS_KEYCHAIN:\s*'1'/);
+    expect(source).toContain('--bypass-keychain');
+  });
+
   it('builds with the local EAS build, never the cloud one', () => {
     const source = code(read(IPA));
 

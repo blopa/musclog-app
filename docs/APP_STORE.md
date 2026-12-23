@@ -99,6 +99,9 @@ eas-login`; the first build may have to be interactive).
   [`.github/workflows/build-ios-ipa.yml`](../.github/workflows/build-ios-ipa.yml) runs it on a macOS runner (the
   `submit_to` input: `none` or `testflight`; App Review stays a local `submit`). Its secrets: `EXPO_TOKEN`,
   `ASC_API_KEY_P8` (the `.p8` text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `SENTRY_AUTH_TOKEN` for the Sentry upload.
+  The workflow provides `EXPO_TOKEN` to both the setup preflight (`eas whoami`) and the local build; no
+  interactive `eas login` is required. It also sets `MUSCLOG_ASC_BYPASS_KEYCHAIN=1` for the whole job so
+  the stored asc profile remains available in the build and TestFlight steps.
 - **`testflight`** uploads the `.ipa` with `asc builds upload` (EAS's `submit` asks for an Apple login unless EAS
   holds an API key; `--eas-submit` uses it anyway), waits for Apple to process it, then adds the build to the
   group(s). `--group` and `testflightGroup` in `ios/appstore/app.json` take a comma-separated list
