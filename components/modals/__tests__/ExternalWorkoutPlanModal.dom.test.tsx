@@ -11,6 +11,8 @@ import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 jest.mock('lucide-react-native', () => ({
+  AlertCircle: () => null,
+  Check: () => null,
   ChevronRight: () => null,
   Dumbbell: () => null,
   Paperclip: () => null,
@@ -73,6 +75,30 @@ jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
 jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
   EditTemplateExerciseModal: () => null,
 }));
+jest.mock('@/components/modals/ExercisesModal', () => ({
+  __esModule: true,
+  default: ({
+    onSelectExercise,
+  }: {
+    onSelectExercise: (exercise: { id: string; name: string }) => void;
+  }) => (
+    <button onClick={() => onSelectExercise({ id: 'own-row', name: 'My row' })}>Pick My row</button>
+  ),
+}));
+jest.mock('@/components/modals/CreateExerciseModal', () => ({
+  __esModule: true,
+  default: ({
+    initialName,
+    onCreated,
+  }: {
+    initialName: string;
+    onCreated: (exercise: { id: string; name: string }) => void;
+  }) => (
+    <button onClick={() => onCreated({ id: 'new-lift', name: initialName })}>
+      Save {initialName}
+    </button>
+  ),
+}));
 jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
   PlanReviewAddModal: () => null,
 }));
@@ -92,8 +118,8 @@ jest.mock('@/components/ai/AiOutputNotice', () => ({
 jest.mock('@/components/optical/OpticalFoodSharePreview', () => ({
   OpticalFoodSharePreview: () => null,
 }));
-jest.mock('@/components/optical/OpticalMealSharePreview', () => ({
-  OpticalMealSharePreview: () => null,
+jest.mock('@/components/optical/MealShareReview', () => ({
+  MealShareReview: () => null,
 }));
 jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
   OpticalNutritionDaySharePreview: () => null,
@@ -107,8 +133,20 @@ jest.mock('@/components/optical/ShareImportPanel', () => ({
   ),
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  Button: ({
+    label,
+    accessibilityLabel,
+    disabled,
+    onPress,
+  }: {
+    label: string;
+    accessibilityLabel?: string;
+    disabled?: boolean;
+    onPress: () => void;
+  }) => (
+    <button aria-label={accessibilityLabel} disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
@@ -364,6 +402,73 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     await screen.findByText('workouts.externalPlan.linkError');
     expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
     expect(createPlan).not.toHaveBeenCalled();
+  });
+
+  const unknownExercises = JSON.stringify({
+    schema: 'musclog-workout-plan',
+    version: 1,
+    title: 'Push-up plan',
+    workouts: [
+      {
+        name: 'Push day',
+        exercises: [
+          { exerciseSlug: 'Zzz_Unreal_Lift', sets: 4, reps: 6 },
+          { exerciseSlug: 'push-up', sets: 3, reps: 8 },
+          { exerciseSlug: 'Zzz_Other', sets: 2, reps: 10 },
+        ],
+      },
+    ],
+  });
+
+  it('lets unknown exercises be created or chosen, in their place in the workout', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={jest.fn()}
+      />
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workoutImport.review.createCustom: Zzz Unreal Lift',
+      })
+    );
+    fireEvent.click(screen.getByText('Save Zzz Unreal Lift'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'workoutImport.review.chooseExercise: Zzz Other' })
+    );
+    fireEvent.click(screen.getByText('Pick My row'));
+    expect(preparePlan).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'workouts.externalPlan.match.continue' }));
+    await screen.findByRole('button', { name: 'workouts.externalPlan.review.create' });
+
+    expect(preparePlan.mock.calls[0][0].exercises).toEqual([
+      { day: 1, exerciseId: 'new-lift', sets: 4, reps: 6 },
+      { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+      { day: 1, exerciseId: 'own-row', sets: 2, reps: 10 },
+    ]);
+    expect(screen.queryByText('workouts.externalPlan.review.unmatched')).toBeNull();
+  });
+
+  it('leaves out what was not chosen and says so in the review', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={jest.fn()}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workouts.externalPlan.match.continueWithout',
+      })
+    );
+    await screen.findByText('workouts.externalPlan.review.unmatched');
+
+    expect(preparePlan.mock.calls[0][0].exercises).toEqual([
+      { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+    ]);
   });
 
   it('restores the manual assistant handoff when choosing a different file', async () => {

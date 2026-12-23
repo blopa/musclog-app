@@ -638,4 +638,54 @@ describe('importShareEnvelope — nutritionDay', () => {
     expect(groups[2]).not.toBe(groups[0]);
     expect(groups).not.toContain('sender-group');
   });
+
+  it('reuses a local food that the receiver already has when the meal names it', async () => {
+    const { created } = wire();
+    const shared = envelope();
+    shared.records.foods.push({
+      calories: 100,
+      carbs: 2,
+      fat: 3,
+      fiber: 0,
+      id: 'local-food',
+      name: 'Mine',
+      nutrition_basis: 'per_100g',
+      protein: 1,
+    } as (typeof shared.records.foods)[number]);
+    shared.records.meal_foods = [
+      { ...shared.records.meal_foods[0], food_id: 'local-food', id: 'sender-mf-local' },
+    ] as typeof shared.records.meal_foods;
+
+    const result = await importShareEnvelope({ envelope: shared, localFoodIds: ['local-food'] });
+
+    expect(created.foods?.some((record) => record._raw.name === 'Mine')).toBe(false);
+    expect(createdColumn(created.meal_foods, 'food_id', created.meal_foods.length - 1)).toBe(
+      'local-food'
+    );
+    expect(result.reused).toContainEqual({
+      table: 'foods',
+      sourceId: 'local-food',
+      localId: 'local-food',
+    });
+  });
+
+  it('imports a meal food as a new food when the receiver did not pick it', async () => {
+    const { created } = wire();
+    const shared = envelope();
+    shared.records.foods.push({
+      calories: 100,
+      carbs: 2,
+      fat: 3,
+      fiber: 0,
+      id: 'local-food',
+      name: 'Mine',
+      nutrition_basis: 'per_100g',
+      protein: 1,
+    } as (typeof shared.records.foods)[number]);
+
+    const result = await importShareEnvelope({ envelope: shared });
+
+    expect(created.foods?.some((record) => record._raw.name === 'Mine')).toBe(true);
+    expect(result.reused.filter((item) => item.table === 'foods')).toHaveLength(0);
+  });
 });

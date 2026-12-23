@@ -406,6 +406,8 @@ export function OpticalReceiveModal({
         const panel = resolveShareImportPanel({
           envelope,
           localExerciseIds: shared.localExerciseIds,
+          localFoodIds: shared.localFoodIds,
+          onEditMealShare: shared.editMeal,
           onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: setPendingReplace,

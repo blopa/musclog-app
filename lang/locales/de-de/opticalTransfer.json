@@ -69,6 +69,8 @@
       "ingredientGrams": "{{amount}} {{name}}",
       "ingredientServings": "{{amount}} Portionen {{name}}",
       "ingredientPortions": "{{amount}} × {{portion}} {{name}}",
+      "amountServings": "{{amount}} Portionen",
+      "amountPortions": "{{amount}} × {{portion}}",
       "portionWithWeight": "{{name}} · {{amount}} {{unit}}",
       "foodPer100g": "Pro 100 g",
       "foodPerServing": "Pro Portion",

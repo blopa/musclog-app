@@ -69,6 +69,8 @@
       "ingredientGrams": "{{name}} için {{amount}}",
       "ingredientServings": "{{name}} için {{amount}} porsiyon",
       "ingredientPortions": "{{name}} için {{amount}} × {{portion}}",
+      "amountServings": "{{amount}} porsiyon",
+      "amountPortions": "{{amount}} × {{portion}}",
       "portionWithWeight": "{{name}} · {{amount}} {{unit}}",
       "foodPer100g": "100 g başına",
       "foodPerServing": "Porsiyon başına",

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
-import { ExercisesModal } from '@/components/modals/ExercisesModal';
+import ExercisesModal from '@/components/modals/ExercisesModal';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
@@ -34,6 +34,26 @@ export function UnmatchedExercisesStep({
     onChoose(name, { id, name: chosenName ?? readableExerciseName(name) });
     setPanel(null);
   };
+
+  let modal = null;
+  if (panel?.kind === 'choose') {
+    modal = (
+      <ExercisesModal
+        visible
+        onClose={() => setPanel(null)}
+        onSelectExercise={(exercise) => settle(panel.requested, exercise)}
+      />
+    );
+  } else if (panel?.kind === 'create') {
+    modal = (
+      <CreateExerciseModal
+        visible
+        initialName={readableExerciseName(panel.requested)}
+        onClose={() => setPanel(null)}
+        onCreated={(exercise) => settle(panel.requested, exercise)}
+      />
+    );
+  }
 
   return (
     <View className="gap-3">
@@ -96,21 +116,7 @@ export function UnmatchedExercisesStep({
         );
       })}
 
-      {panel?.kind === 'choose' ? (
-        <ExercisesModal
-          visible
-          onClose={() => setPanel(null)}
-          onSelectExercise={(exercise) => settle(panel.requested, exercise)}
-        />
-      ) : null}
-      {panel?.kind === 'create' ? (
-        <CreateExerciseModal
-          visible
-          initialName={readableExerciseName(panel.requested)}
-          onClose={() => setPanel(null)}
-          onCreated={(exercise) => settle(panel.requested, exercise)}
-        />
-      ) : null}
+      {modal}
     </View>
   );
 }

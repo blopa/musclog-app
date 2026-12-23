@@ -121,6 +121,8 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
         const panel = resolveShareImportPanel({
           envelope: shared.envelope ?? screen.envelope,
           localExerciseIds: shared.localExerciseIds,
+          localFoodIds: shared.localFoodIds,
+          onEditMealShare: shared.editMeal,
           onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: ignoreDayReplace,

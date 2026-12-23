@@ -13,7 +13,7 @@ export type IngredientReviewItem = {
   name: string;
   amount: string;
   details?: ReactNode;
-  onChange: () => void;
+  onChange?: () => void;
   changeTestID?: string;
 };
 
@@ -41,18 +41,9 @@ export function IngredientReviewList({
 
   return (
     <View>
-      {items.map((item, index) => (
-        <Pressable
-          key={item.key}
-          accessibilityRole="button"
-          accessibilityLabel={t('food.estimateReview.ingredientDetailsFor', { name: item.name })}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          testID={item.changeTestID}
-          onPress={item.onChange}
-          className="min-h-12 flex-row items-center gap-3 py-3 active:opacity-70"
-          style={index === 0 ? undefined : divider}
-        >
+      {items.map((item, index) => {
+        const style = index === 0 ? undefined : divider;
+        const text = (
           <View className="min-w-0 flex-1 gap-1">
             <Text className="text-sm font-medium text-text-primary">{item.name}</Text>
             <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
@@ -65,13 +56,41 @@ export function IngredientReviewList({
               {item.details}
             </View>
           </View>
-          <ChevronIndicator
-            icon={ChevronRight}
-            size={theme.iconSize.md}
-            color={theme.colors.text.secondary}
-          />
-        </Pressable>
-      ))}
+        );
+
+        if (!item.onChange) {
+          return (
+            <View
+              key={item.key}
+              className="min-h-12 flex-row items-center gap-3 py-3"
+              style={style}
+            >
+              {text}
+            </View>
+          );
+        }
+
+        return (
+          <Pressable
+            key={item.key}
+            accessibilityRole="button"
+            accessibilityLabel={t('food.estimateReview.ingredientDetailsFor', { name: item.name })}
+            accessibilityState={{ disabled }}
+            disabled={disabled}
+            testID={item.changeTestID}
+            onPress={item.onChange}
+            className="min-h-12 flex-row items-center gap-3 py-3 active:opacity-70"
+            style={style}
+          >
+            {text}
+            <ChevronIndicator
+              icon={ChevronRight}
+              size={theme.iconSize.md}
+              color={theme.colors.text.secondary}
+            />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
-import { OpticalMealSharePreview } from '@/components/optical/OpticalMealSharePreview';
+import { MealShareReview } from '@/components/optical/MealShareReview';
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
-import type { ShareEdit } from '@/hooks/useShareEdit';
+import type { MealShareEditHandler, ShareEdit } from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentence';
@@ -19,6 +19,8 @@ export interface ShareImportPanelContext {
   onRequestReplaceDay?: (request: ShareImportRequest) => void;
   onSave: (request: ShareImportRequest) => void;
   localExerciseIds?: string[];
+  localFoodIds?: string[];
+  onEditMealShare?: MealShareEditHandler;
   onEditShare: ShareEdit;
   result?: ShareImportResult;
   t: TFunction;
@@ -31,9 +33,11 @@ export interface ShareImportPanelContent {
   savingMessage: string;
 }
 
+const ignoreEdit = () => undefined;
+
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
-  const { localExerciseIds, onEditShare } = context;
+  const { localExerciseIds, localFoodIds, onEditMealShare, onEditShare } = context;
   const saved = result ? shareSavedSentence({ envelope, formatInteger, result, t }) : undefined;
 
   switch (envelope.kind) {
@@ -58,13 +62,19 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
         actions: (
           <Button
             label={t('opticalTransfer.share.saveToMyMeals')}
-            onPress={() => onSave({ envelope })}
+            onPress={() => onSave({ envelope, localFoodIds })}
             size="sm"
             variant="accent"
             width="full"
           />
         ),
-        preview: <OpticalMealSharePreview summary={envelope.summary} />,
+        preview: (
+          <MealShareReview
+            envelope={envelope}
+            onEdit={onEditMealShare ?? ignoreEdit}
+            readOnly={Boolean(result) || !onEditMealShare}
+          />
+        ),
         saved,
         savingMessage: t('opticalTransfer.share.saving'),
       };

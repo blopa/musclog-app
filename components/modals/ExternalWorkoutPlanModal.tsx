@@ -437,6 +437,7 @@ export function ExternalWorkoutPlanModal({
   const renderMatchFooter = (current: Matching) => {
     const chosenCount = Object.keys(current.choices).length;
     const leftOut = current.requested.length - chosenCount;
+    const nothingToAdd = !current.hasMatches && chosenCount === 0;
 
     return (
       <View className="gap-3">
@@ -449,7 +450,7 @@ export function ExternalWorkoutPlanModal({
           variant="accent"
           width="full"
           loading={isCreating}
-          disabled={!current.hasMatches && chosenCount === 0}
+          disabled={nothingToAdd}
           onPress={() => void continueToReview(current)}
         />
         <Button

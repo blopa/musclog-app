@@ -24,6 +24,8 @@ sources:
   - components/planReview/
   - utils/planReview/share.ts
   - hooks/useShareEdit.ts
+  - utils/share/mealShareReview.ts
+  - components/optical/MealShareReview.tsx
   - components/modals/shareSavedSentence.ts
   - components/optical/ShareImportPanel.tsx
   - components/optical/OpticalQualityControls.tsx
@@ -114,7 +116,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - `send-food`: "Send to another phone" on a food (`food.json`).
 - `send-meal-link`: "Share link" on a meal section or a grouped meal in the food diary, and My Meals' "Share meal as text", whose text now ends with the link (`food.json` keys `actions.shareLink`, `meals.manageMealData.shareMealAsRecipe`).
 - `send-food-link`: "Share link" on a food in the food diary.
-- `receive-share-link`: a tapped `#share=` link opens "Shared with you" on the food screen (`ShareLinkImportModal`) with the same preview and save as a QR share.
+- `receive-share-link`: a tapped `#share=` link opens "Shared with you" on the food screen (`ShareLinkImportModal`) with the same review and save as a QR share.
 - `send-food-day`: "Send day to phone" in the food diary menu, offered only when the day has entries (`food.json`).
 - `optical-send-database`: Optical Transfer → Send from this phone (whole database; passphrase optional or required by settings).
 - `optical-receive`: Optical Transfer → Receive from another phone. Shows a preview and either the save action for the shared item or the choice to replace the whole database.
@@ -132,7 +134,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 ## User journeys
 
 1. Send a meal. Diary or My Meals → the meal's menu → "Send to another phone". A QR stream starts on screen ("Start streaming", "Stop"). Result: the code shows "Ready to send" with the size and an estimate.
-2. Receive a meal. On the other phone open My Meals, tap +, choose "Import from another phone" and point the camera at the sending screen. Result: a preview of the meal. Confirm to save.
+2. Receive a meal. On the other phone open My Meals, tap +, choose "Import from another phone" and point the camera at the sending screen. Result: a review like the AI meal review: the meal name (editable), a summary card with the macros, the ingredient list with grams and energy, and a note when a photo is included. Tap an ingredient to change its amount, replace it with one of your own foods or foods from search, edit its nutrition, or remove it (not the last one); ingredients counted in servings and nested recipes are listed but cannot be changed. Confirm with "Save to my meals".
 3. Send a food day. Diary → selection menu → "Send day to phone". Receive on the other phone and choose Add or Replace (the screen says "Add these entries to this day, or replace whatever is already logged on it").
 4. Replace a day on purpose. Choose Replace and confirm "Everything currently logged on this day will be removed and replaced by what was received." Result: the day is replaced; a success line reads "N entries added, M removed."
 5. Whole-database transfer. Settings → Optical transfer → Send from this phone. Result: frames stream; the other phone's Receive screen reads them.
@@ -154,7 +156,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 ## Verification
 
 - Send: the stream shows "Ready to send" with a size, then frames count up ("N frames shown").
-- Receive a meal or food: the preview lists the items before anything is saved; after confirming, the `foods` and `meals` rows appear (table changes only after the confirm tap).
+- Receive a meal or food: the preview lists the items before anything is saved; after confirming, the `foods` and `meals` rows appear (table changes only after the confirm tap). A meal's edits (amount, replaced food, removed ingredient, new name) change only the received copy: a replaced food is not created (the meal points at the food already on the phone), and removing an ingredient leaves its food out of the import.
 - Day share Add: `nutrition_logs` gains rows on that day; Replace also soft-deletes that day's existing logs (`deleted_at` set).
 - Database transfer and restore: needs two devices and the throwaway demo profile; never use a real backup.
 - Open link: the review opens in the app; nothing is saved before the person confirms.
@@ -177,7 +179,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 ## Gotchas
 
-- Intended: in intuitive eating mode the previews of a received food, meal or day blur their calories and macros.
+- Intended: in intuitive eating mode the previews of a received food, meal or day blur their calories and macros (the meal review's amounts and energy are blurred through `FoodInfoCard` and the ingredient list).
 - Intended: the payload of an open link stays in the `#` fragment, so no server sees it.
 - Intended: a day share never gains a top-level export version; it cannot be mistaken for a database restore.
 - Intended: the database receive is the only destructive receive path; a meal or day share must not reset the phone.
