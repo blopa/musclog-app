@@ -26,6 +26,7 @@ import { useExercisePicker } from '@/components/modals/exercisePicker/useExercis
 import ExercisesComponent from '@/components/modals/ExercisesModal';
 import { ExternalWorkoutPlanModal as ExternalWorkoutPlanComponent } from '@/components/modals/ExternalWorkoutPlanModal';
 import { SwapTemplateExerciseModal as SwapTemplateExerciseComponent } from '@/components/modals/SwapTemplateExerciseModal';
+import { PlanReviewAddModal as PlanReviewAddComponent } from '@/components/planReview/PlanReviewAddModal';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import type { GymSnapshot } from '@/utils/gym';
 import type { TemplateSetDetail } from '@/utils/workout';
@@ -355,6 +356,15 @@ export const SwapTemplateExerciseModal: Story = modalAStory('swap template exerc
     visible
     currentExerciseId="storybook-exercise"
     onSwap={action('Swap exercise')}
+    onClose={onClose}
+  />
+));
+
+export const PlanReviewAddModal: Story = modalAStory('plan review add', (onClose) => (
+  <PlanReviewAddComponent
+    workoutIndex={null}
+    defaultName="Day 1"
+    onAdd={action('Add workout')}
     onClose={onClose}
   />
 ));

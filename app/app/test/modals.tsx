@@ -103,6 +103,7 @@ import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
 import { SwapTemplateExerciseModal } from '@/components/modals/SwapTemplateExerciseModal';
+import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import type { TemplateSetDetail } from '@/utils/workout';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
@@ -361,9 +362,9 @@ export default function ModalsTestScreen() {
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [planReviewFixture, setPlanReviewFixture] = useState<'meals' | 'workouts' | null>(null);
-  const [templateExerciseFixture, setTemplateExerciseFixture] = useState<'edit' | 'swap' | null>(
-    null
-  );
+  const [templateExerciseFixture, setTemplateExerciseFixture] = useState<
+    'edit' | 'swap' | 'add' | null
+  >(null);
   const [templateFixtureSets, setTemplateFixtureSets] = useState<TemplateSetDetail[]>([
     { reps: 10, weight: 40, restTimeAfter: 90, setType: 'warmup' },
     { reps: 8, weight: 60, restTimeAfter: 120 },
@@ -2062,6 +2063,21 @@ export default function ModalsTestScreen() {
             />
           </View>
 
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">
+              Plan Review Add Modal
+            </Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Names a new workout in a plan review and picks its first exercise.
+            </Text>
+            <Button
+              label="Open Plan Review Add Modal"
+              variant="accent"
+              width="full"
+              onPress={() => setTemplateExerciseFixture('add')}
+            />
+          </View>
+
           <View className="h-8" />
         </View>
       </ScrollView>
@@ -2088,6 +2104,14 @@ export default function ModalsTestScreen() {
           visible
           currentExerciseId="fx-Barbell_Bench_Press_-_Medium_Grip"
           onSwap={() => undefined}
+          onClose={() => setTemplateExerciseFixture(null)}
+        />
+      ) : null}
+      {templateExerciseFixture === 'add' ? (
+        <PlanReviewAddModal
+          workoutIndex={null}
+          defaultName="Day 1"
+          onAdd={() => undefined}
           onClose={() => setTemplateExerciseFixture(null)}
         />
       ) : null}

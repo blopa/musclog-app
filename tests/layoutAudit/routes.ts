@@ -280,6 +280,7 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Long Centered Modal',
   'Open Edit Template Exercise Modal',
   'Open Swap Template Exercise Modal',
+  'Open Plan Review Add Modal',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -477,6 +478,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/SwapTemplateExerciseModal.tsx': {
     fixture: 'Open Swap Template Exercise Modal',
   },
+  'components/planReview/PlanReviewAddModal.tsx': { fixture: 'Open Plan Review Add Modal' },
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },
   'components/modals/PlannedMealsModal.tsx': { fixture: 'Open Planned Meals Modal' },
   'components/modals/AdjustBatchPortionSheet.tsx': { fixture: 'Open Adjust Batch Portion Sheet' },

@@ -191,7 +191,7 @@ export function PlanReview({
               <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
             </View>
             <View className="min-w-0 flex-1 gap-1">
-              <Text className="text-base font-bold text-text-primary">
+              <Text className="text-base font-semibold text-text-primary">
                 {workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 })}
               </Text>
               <Text className="text-xs text-text-secondary">
