@@ -1,21 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
+import type { LoggyPoseName } from '@/components/LoggyPose';
 import type { ShareSavedSentence } from '@/components/modals/shareSavedSentence';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
-import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayNumericIntl, parseLocalCalendarDate } from '@/utils/calendarDate';
 import { reviewMealFromShare } from '@/utils/share/mealShareReview';
-import type { MusclogShareEnvelope, WorkoutShareSummary } from '@/utils/share/shareEnvelope';
-import { isPlated } from '@/utils/skin';
+import type {
+  MusclogShareEnvelope,
+  WorkoutShareEnvelope,
+  WorkoutShareSummary,
+} from '@/utils/share/shareEnvelope';
 
 import { mealShareFood } from './mealShareFood';
+import { ShareOutcomeView } from './ShareOutcomeView';
 
 const POSES: Record<MusclogShareEnvelope['kind'], LoggyPoseName> = {
   food: 'eating',
@@ -24,8 +26,6 @@ const POSES: Record<MusclogShareEnvelope['kind'], LoggyPoseName> = {
   workout: 'lifting',
   workoutPlan: 'lifting',
 };
-
-const LOGGY_HEIGHT = { min: 130, max: 220, windowShare: 0.24 };
 
 type ShareSavedViewProps = {
   envelope: MusclogShareEnvelope;
@@ -63,14 +63,12 @@ function SavedWorkoutCard({ summary }: { summary: WorkoutShareSummary }) {
   );
 }
 
-function SavedSummary({ envelope }: { envelope: MusclogShareEnvelope }) {
+type FoodLikeEnvelope = Exclude<MusclogShareEnvelope, WorkoutShareEnvelope>;
+
+function SavedFoodCard({ envelope }: { envelope: FoodLikeEnvelope }) {
   const { i18n, t } = useTranslation();
   const { formatMass } = useFoodMass();
   const { intuitiveEatingMode } = useSettings();
-
-  if (envelope.kind === 'workout' || envelope.kind === 'workoutPlan') {
-    return <SavedWorkoutCard summary={envelope.summary} />;
-  }
 
   const food = () => {
     switch (envelope.kind) {
@@ -110,34 +108,26 @@ function SavedSummary({ envelope }: { envelope: MusclogShareEnvelope }) {
   return <FoodInfoCard food={food()} intuitiveMode={intuitiveEatingMode} showChart={false} />;
 }
 
-export function ShareSavedView({ envelope, sentence }: ShareSavedViewProps) {
-  const { skin } = useTheme();
-  const displayFont = useDisplayFont();
-  const { height } = useWindowDimensions();
-  const loggyHeight = Math.min(
-    LOGGY_HEIGHT.max,
-    Math.max(LOGGY_HEIGHT.min, height * LOGGY_HEIGHT.windowShare)
-  );
+const isWorkoutShare = (envelope: MusclogShareEnvelope): envelope is WorkoutShareEnvelope =>
+  envelope.kind === 'workout' || envelope.kind === 'workoutPlan';
 
+function SavedSummary({ envelope }: { envelope: MusclogShareEnvelope }) {
+  return isWorkoutShare(envelope) ? (
+    <SavedWorkoutCard summary={envelope.summary} />
+  ) : (
+    <SavedFoodCard envelope={envelope} />
+  );
+}
+
+export function ShareSavedView({ envelope, sentence }: ShareSavedViewProps) {
   return (
-    <View className="items-center gap-4">
-      <LoggyPose height={loggyHeight} pose={POSES[envelope.kind]} />
-      <View className="items-center gap-1">
-        <Text
-          accessibilityRole="header"
-          className={`text-center text-3xl text-text-primary ${isPlated(skin) ? '' : 'font-bold'}`}
-          style={displayFont}
-        >
-          {sentence.title}
-        </Text>
-        <Text className="text-center text-base text-text-secondary">{sentence.where}</Text>
-      </View>
+    <ShareOutcomeView message={sentence.where} pose={POSES[envelope.kind]} title={sentence.title}>
       <View className="self-stretch">
         <SavedSummary envelope={envelope} />
       </View>
       {sentence.detail ? (
         <Text className="text-center text-sm text-text-secondary">{sentence.detail}</Text>
       ) : null}
-    </View>
+    </ShareOutcomeView>
   );
 }

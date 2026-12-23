@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { LOGGY_FAILURE_POSE } from '@/components/LoggyPose';
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { Button } from '@/components/theme/Button';
@@ -440,29 +442,36 @@ export function OpticalReceiveModal({
 
       case 'share-unreadable':
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {screen.tooNew
-                ? t('opticalTransfer.receive.tooNew')
-                : t('opticalTransfer.share.unreadable')}
-            </Text>
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(
+                screen.tooNew
+                  ? 'opticalTransfer.receive.tooNew'
+                  : 'opticalTransfer.share.unreadable'
+              )}
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            />
             {scanAgainButton}
           </View>
         );
 
       case 'error':
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {t(
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(
                 screen.checksumFailed
                   ? 'opticalTransfer.receive.checksumFailed'
                   : 'opticalTransfer.receive.failed'
               )}
-            </Text>
-            <Text className="text-center text-xs text-text-tertiary">
-              {t('opticalTransfer.receive.nothingChanged')}
-            </Text>
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            >
+              <Text className="text-center text-xs text-text-tertiary">
+                {t('opticalTransfer.receive.nothingChanged')}
+              </Text>
+            </ShareOutcomeView>
             {scanAgainButton}
           </View>
         );

@@ -696,8 +696,9 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   `components/__tests__/loggyPlacement.test.ts` holds that list: adding a screen to it is a design
   decision, written here first. One screen shows him once, and he arrives with a reason:
   - **Outcomes and one-question steps** that would otherwise be a lone sentence: an import's start,
-    result or failure, a received share once it is saved (`ShareSavedView`: `eating` for a meal or
-    food, `nutrition` for a diary day, `lifting` for a workout or plan), a year with nothing in it, the year story (each pose is that page's joke:
+    result or failure, a received share once it is saved or cannot be read (`ShareOutcomeView`:
+    `eating` for a meal or food, `nutrition` for a diary day, `lifting` for a workout or plan, the
+    failure pose for a damaged link or unreadable code), a year with nothing in it, the year story (each pose is that page's joke:
     the longest run is `running`, the busiest month is `panic`, the personal records get the
     `trophy`, the macro split the `nutrition` board, the favourite meal `eating`, total volume
     `lifting`).
