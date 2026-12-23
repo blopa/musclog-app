@@ -79,6 +79,7 @@ export function SpiderChart({
   const maxRadius = size * 0.34;
 
   const gridColor = theme.colors?.border?.light ?? DEFAULT_GRID_COLOR;
+  const gridLineColor = theme.colors.border.default;
   const mutedColor = theme.colors.text.tertiary;
   const textPrimary = theme.colors.text.primary;
   const dataColorResolved = chartSkin
@@ -160,7 +161,7 @@ export function SpiderChart({
               key={idx}
               points={points}
               fill="none"
-              stroke={gridColor}
+              stroke={gridLineColor}
               strokeWidth={theme.borderWidth.thin}
             />
           ))}
@@ -171,7 +172,7 @@ export function SpiderChart({
               y1={line.y1}
               x2={line.x2}
               y2={line.y2}
-              stroke={gridColor}
+              stroke={gridLineColor}
               strokeWidth={theme.borderWidth.thin}
             />
           ))}
