@@ -131,3 +131,38 @@ test('mobile-width catalogue renders ingredients and live nutrition controls', a
   await page.screenshot({ path: testInfo.outputPath('portion-selector.png') });
   expect(pageErrors).toEqual([]);
 });
+
+test('expanded catalogue renders connected modals and real website interactions', async ({
+  page,
+}, testInfo) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const open = async (id: string) => {
+    await page.goto('/?musclogFrame=1&STORYBOOK_STORY_ID=' + id);
+    await expect(page.getByTestId('storybook-canvas')).toBeVisible({ timeout: 60_000 });
+  };
+
+  await open('modals-food-and-meal-editing--add-food-item-to-meal-modal');
+  await page.getByRole('button', { name: 'Open add meal ingredients' }).click();
+  await expect(page.getByText('Cooked rice', { exact: true })).toBeVisible();
+  await expect(page.getByText('Chicken breast', { exact: true })).toBeVisible();
+
+  await open('modals-nutrition-and-meals--increase-portion');
+  await page.getByRole('button', { name: 'Open increase logged portion' }).click();
+  await expect(page.getByText('Increase portion', { exact: true })).toBeVisible();
+  await expect(page.getByText('New total', { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('increase-portion.png') });
+
+  await open('website-public-site--analytics-consent-banner');
+  const consent = page.getByRole('dialog', { name: 'Cookie consent' });
+  await expect(consent).toBeVisible();
+  await consent.getByRole('button', { name: 'Reject', exact: true }).click();
+  await expect(consent).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset consent' }).click();
+  await expect(consent).toBeVisible();
+
+  await open('website-blog--blog-mermaid-flow');
+  await expect(page.locator('#storybook-blog-mermaid svg')).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: testInfo.outputPath('website-mermaid.png') });
+  expect(pageErrors).toEqual([]);
+});

@@ -164,6 +164,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       'hooks/useFoodPortions.ts': 'foodPortions.ts',
       'hooks/useNeedsSetup.ts': 'needsSetup.ts',
       'lang/lang.ts': 'language.ts',
+      'utils/websiteAnalytics.ts': 'website/analytics.ts',
+      'utils/websiteAnalytics.web.ts': 'website/analytics.ts',
+      'utils/themeMirror.ts': 'website/themeMirror.ts',
+      'components/website/tools/useToolState.ts': 'website/toolState.ts',
+
       'components/CameraView.tsx': 'modalB/cameraView.tsx',
       'components/CameraView.web.tsx': 'modalB/cameraView.tsx',
       'components/MenstrualCycleContext.tsx': 'trainingCycle.tsx',

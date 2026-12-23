@@ -1,0 +1,433 @@
+[
+  {
+    "file": "components/website/AiGatewayLinks.tsx",
+    "export": "AiGatewayLinks",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "AiGatewayLinksExample"
+    ]
+  },
+  {
+    "file": "components/website/alternatives/CompetitorPage.tsx",
+    "export": "CompetitorPage",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "CompetitorPageHevy",
+      "CompetitorPageMyFitnessPal",
+      "CompetitorPageStrong"
+    ]
+  },
+  {
+    "file": "components/website/AnalyticsConsent.tsx",
+    "export": "AnalyticsConsent",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "AnalyticsConsentBanner"
+    ]
+  },
+  {
+    "file": "components/website/BlogCategoriesPage.tsx",
+    "export": "BlogCategoriesPage",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogCategories"
+    ]
+  },
+  {
+    "file": "components/website/BlogListingPage.tsx",
+    "export": "BlogListingPage",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogCategoryListing",
+      "BlogListing",
+      "BlogTagListing"
+    ]
+  },
+  {
+    "file": "components/website/BlogMermaid.tsx",
+    "export": "BlogMermaid",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogMermaidFlow"
+    ]
+  },
+  {
+    "file": "components/website/BlogPostListing.tsx",
+    "export": "BlogPostListing",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogPostList",
+      "BlogPostListEmpty"
+    ]
+  },
+  {
+    "file": "components/website/BlogPostShare.tsx",
+    "export": "BlogPostShare",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogShare"
+    ]
+  },
+  {
+    "file": "components/website/BlogTagChip.tsx",
+    "export": "BlogTagChip",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogTag"
+    ]
+  },
+  {
+    "file": "components/website/BlogTagsPage.tsx",
+    "export": "BlogTagsPage",
+    "storyFile": ".rnstorybook/web-stories/WebsiteBlog.stories.tsx",
+    "stories": [
+      "BlogTags"
+    ]
+  },
+  {
+    "file": "components/website/EnglishOnlyNotice.tsx",
+    "export": "EnglishOnlyNotice",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "EnglishOnlyNoticeExample"
+    ]
+  },
+  {
+    "file": "components/website/LegacyForward.tsx",
+    "export": "LegacyForward",
+    "exception": "navigation-only redirect; deliberately not invoked in Storybook"
+  },
+  {
+    "file": "components/website/repMarker/ChartPanel.tsx",
+    "export": "ChartPanel",
+    "storyFile": ".rnstorybook/web-stories/WebsiteRepMarker.stories.tsx",
+    "stories": [
+      "ChartPanelMarked",
+      "ChartPanelPending",
+      "ChartPanelUnmarked"
+    ]
+  },
+  {
+    "file": "components/website/repMarker/DropZone.tsx",
+    "export": "DropZone",
+    "storyFile": ".rnstorybook/web-stories/WebsiteRepMarker.stories.tsx",
+    "stories": [
+      "DropZoneEmpty",
+      "DropZoneError",
+      "DropZoneLoaded"
+    ]
+  },
+  {
+    "file": "components/website/SiteBackground.tsx",
+    "export": "SiteBackground",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "SiteBackgroundExample"
+    ]
+  },
+  {
+    "file": "components/website/StoreButtons.tsx",
+    "export": "StoreButtons",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "StoreButtonsExample"
+    ]
+  },
+  {
+    "file": "components/website/tools/GymFields.tsx",
+    "export": "GymFields",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "GymFieldsImperial",
+      "GymFieldsMetric"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "ToolPanel",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "PanelExample"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "NumberField",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "NumberFieldInvalid",
+      "NumberFieldValid"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "ChoiceField",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "ChoiceFieldExample"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "UnitsField",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "UnitsFieldExample"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "ResultStat",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "ResultStatEmphasized",
+      "ResultStatNormal"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolFields.tsx",
+    "export": "ToolNotice",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "ToolNoticeInfo",
+      "ToolNoticeWarning"
+    ]
+  },
+  {
+    "file": "components/website/tools/ToolLayout.tsx",
+    "export": "ToolLayout",
+    "storyFile": ".rnstorybook/web-stories/WebsiteTools.stories.tsx",
+    "stories": [
+      "ToolLayoutExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteLanguage.tsx",
+    "export": "WebsiteLanguageInitializer",
+    "exception": "language initializer returning null; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteLoggy.tsx",
+    "export": "WebsiteLoggy",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "WebsiteLoggyLifting",
+      "WebsiteLoggyReading",
+      "WebsiteLoggyShrug",
+      "WebsiteLoggyThinking",
+      "WebsiteLoggyWave"
+    ]
+  },
+  {
+    "file": "components/website/WebsitePreferences.tsx",
+    "export": "WebsitePreferences",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "WebsitePreferencesExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteProviders.tsx",
+    "export": "WebsiteProviders",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "WebsiteProvidersExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "WebsiteSeoForCurrentRoute",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "WebsiteSeo",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "WebsitePageSeo",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "BlogCategorySeo",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "BlogTagSeo",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteSeo.tsx",
+    "export": "BlogPostSeo",
+    "exception": "SEO head metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteShell.tsx",
+    "export": "WebsiteShell",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "WebsiteShellExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "WebsiteOrganizationJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "SoftwareApplicationJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "WebApplicationJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "FaqPageJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "BlogListingJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteStructuredData.tsx",
+    "export": "BlogPostingJsonLd",
+    "exception": "JSON-LD script metadata; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteThemeSync.tsx",
+    "export": "WebsiteThemeSync",
+    "exception": "theme synchronizer returning null; no visible UI"
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "DownloadModal",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "DownloadModalDefault",
+      "DownloadModalOutline",
+      "DownloadModalWhite"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "LanguagePicker",
+    "exception": "native-only compatibility stub returning null; website uses WebsitePreferences"
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "ThemePicker",
+    "exception": "native-only compatibility stub returning null; website uses WebsitePreferences"
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "ThemeOptions",
+    "exception": "native-only compatibility stub returning null; website uses WebsitePreferences"
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "MobileMenu",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "MobileMenuExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "Header",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "HeaderExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "Footer",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "FooterExample"
+    ]
+  },
+  {
+    "file": "components/website/WebsiteWrapper.tsx",
+    "export": "WebsiteWrapper",
+    "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
+    "stories": [
+      "WebsiteWrapperExample"
+    ]
+  },
+  {
+    "file": "components/website/workoutBuilder/ExerciseCard.tsx",
+    "export": "ExerciseCard",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "ExerciseCardImperial",
+      "ExerciseCardMetric"
+    ]
+  },
+  {
+    "file": "components/website/workoutBuilder/ItemControls.tsx",
+    "export": "ItemControls",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "ItemControlsFirst",
+      "ItemControlsLast",
+      "ItemControlsMiddle"
+    ]
+  },
+  {
+    "file": "components/website/workoutBuilder/LibraryPanel.tsx",
+    "export": "LibraryPanel",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "LibraryPanelAvailable",
+      "LibraryPanelEmpty",
+      "LibraryPanelFull"
+    ]
+  },
+  {
+    "file": "components/website/workoutBuilder/NumberInput.tsx",
+    "export": "NumberInput",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "NumberInputDecimal",
+      "NumberInputOptionalWeight",
+      "NumberInputReps"
+    ]
+  },
+  {
+    "file": "components/website/workoutBuilder/WorkoutPanel.tsx",
+    "export": "WorkoutPanel",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "WorkoutPanelEmpty",
+      "WorkoutPanelPopulated"
+    ]
+  },
+  {
+    "file": "components/website/WorkoutBuilderEditor.tsx",
+    "export": "WorkoutBuilderEditor",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "WorkoutBuilderEditorEmpty",
+      "WorkoutBuilderEditorPopulated"
+    ]
+  },
+  {
+    "file": "components/website/WorkoutBuilderHandoff.tsx",
+    "export": "WorkoutBuilderHandoff",
+    "storyFile": ".rnstorybook/web-stories/WebsiteWorkoutBuilder.stories.tsx",
+    "stories": [
+      "WorkoutBuilderHandoffIncomplete",
+      "WorkoutBuilderHandoffReady"
+    ]
+  }
+]

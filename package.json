@@ -154,10 +154,10 @@
     "test:upgrade:web": "node tests/run-tests.js --grep \"SDK 58 compatibility\" --project portrait-6.7",
     "check:unused": "knip --include files,exports --no-exit-code",
     "storybook": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo start --dev-client",
-    "storybook:web": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo start --web",
+    "storybook:web": "node .rnstorybook/prepareWebsiteAssets.cjs && STORYBOOK_INCLUDE_WEBSITE=true STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo start --web",
     "storybook:android": "npm run storybook -- --android",
     "storybook:ios": "npm run storybook -- --ios",
-    "storybook:export": "STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo export --platform web --output-dir storybook-static"
+    "storybook:export": "node .rnstorybook/prepareWebsiteAssets.cjs && STORYBOOK_INCLUDE_WEBSITE=true STORYBOOK_ENABLED=true EXPO_PUBLIC_FOLDER=.rnstorybook/public STORYBOOK_DISABLE_TELEMETRY=true STORYBOOK_SERVER=false expo export --platform web --no-minify --output-dir storybook-static"
   },
   "optionalDependencies": {
     "fontkit": "^2.0.4",

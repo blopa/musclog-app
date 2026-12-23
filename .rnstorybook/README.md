@@ -76,23 +76,26 @@ upgrade, redo the change in both files and run
 `npx patch-package @storybook/react-native-ui`, or drop the patch. Below 1000 px
 and on phones the stock bottom bar and sheet are unchanged.
 
-Initial inventory (all import the real UI implementations):
+## Catalogue coverage
 
-- **Theme/Button:** variants, loading, disabled and long labels.
-- **Theme/Form controls:** text validation, segmented selection, chips, toggle and
-  numeric stepper; writable local state.
-- **Theme/Cards and navigation:** card surfaces, info cards, grouped list rows,
-  icon button, progress indicator and skeleton states.
-- **Training and cycle/Readouts:** workout set history (warmup, current, partial and skipped sets), cycle phase wheel and unknown phase.
-- **Nutrition/Review and logging:** shared ingredient review card/list, long names,
-  empty review, macro summary/chart, the real serving selector (g and oz),
-  food quick actions and their loading state.
+The initial 20 stories are joined by 636 new scenarios, organized in these
+categories:
 
-These are a starting catalogue of reusable components, not every screen or
-feature. Keep adding stories for reusable components and state boundaries as
-they are changed. Do not replace full-app dogfooding with isolated stories:
-database persistence, navigation, Permissions, barcode/camera and health sync
-still require the real app and relevant devices.
+- Theme and skin: 100 scenarios.
+- Cards and nutrition: 138 scenarios.
+- Workouts, progress, cycle and charts: 123 scenarios.
+- App modals: 207 scenarios across two batches.
+- Website components: 68 scenarios (web only).
+
+The scenario count is not a component count: a component can have multiple
+stories for its states. The manifests in `coverage/` document the exports
+and exceptions (for example, provider-only exports and SEO/JSON-LD helpers).
+The website stories run only on web, and the standalone development export
+uses unminified JavaScript for useful error stacks.
+
+These previews do not replace full-app dogfooding: database persistence,
+navigation, permissions, barcode/camera and health sync still require the real
+app and relevant devices.
 
 ## Add a story
 
@@ -108,8 +111,7 @@ production SettingsProvider. Its Metro resolver supplies the explicit
 Opening the actual app database is forbidden in the catalogue bundle: the resolver replaces both platform adapters with an explicitly in-memory Loki adapter and bypasses database boot. A small synthetic profile, workouts, meals and check-in records enable real connected UI previews. Settings, AsyncStorage, secure storage, file APIs, notifications, network, and navigation are isolated or simulated. The catalogue does not load personal records or invoke device authentication, hardware, provider APIs or actual purchase flows. Add only
 the fixture data needed for a story; do not use personal records, real AI
 providers, or network-backed write actions. The preview loads the app's
-English translations from source. Add the relevant translation files when
-adding a story which needs new keys.
+English translations from source. Website stories belong in `.rnstorybook/web-stories/`; their assets are prepared by the web Storybook commands.
 
 Storybook generates `.rnstorybook/storybook.requires.ts` at startup, and this
 file and `storybook-static/` are ignored. The normal Metro path never imports

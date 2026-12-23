@@ -160,3 +160,7 @@ workout-voice-model/.prompts/
 # Generated development-only component catalogue
 .rnstorybook/storybook.requires.ts
 storybook-static/
+
+# Generated website-only catalogue assets
+.rnstorybook/public/images/loggy/
+.rnstorybook/public/fonts/rubik/
