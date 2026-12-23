@@ -31,6 +31,8 @@ import {
 import type { MealShareEnvelope } from '@/utils/share/shareEnvelope';
 import { basisFromTracked } from '@/utils/trackedIngredientDraft';
 
+import { mealShareFood } from './mealShareFood';
+
 type ShareOrigin = { foodId?: string };
 
 const REFUSED_PICKS = {
@@ -64,8 +66,6 @@ export function MealShareReview({ envelope, onEdit, readOnly = false }: MealShar
   const [editingId, setEditingId] = useState<string | null>(null);
   const review = useMemo(() => reviewMealFromShare(envelope), [envelope]);
   const editing = review.rows.find((row) => row.id === editingId);
-  const knownGrams = review.rows.every((row) => row.grams !== undefined);
-  const totalGrams = review.rows.reduce((sum, row) => sum + (row.grams ?? 0), 0);
 
   const amountOf = (row: MealShareReviewRow) => {
     if (row.grams !== undefined) {
@@ -151,19 +151,7 @@ export function MealShareReview({ envelope, onEdit, readOnly = false }: MealShar
       />
 
       <FoodInfoCard
-        food={{
-          name: review.name,
-          category: knownGrams
-            ? t('common.joinDot', {
-                first: t('meals.generateAI.foodCount', { count: review.rows.length }),
-                second: formatMass(totalGrams),
-              })
-            : t('meals.generateAI.foodCount', { count: review.rows.length }),
-          calories: review.totals.calories,
-          protein: review.totals.protein,
-          carbs: review.totals.carbs,
-          fat: review.totals.fat,
-        }}
+        food={mealShareFood(review, t, formatMass)}
         showName={false}
         showChart={false}
         intuitiveMode={intuitiveEatingMode}

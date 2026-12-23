@@ -22,6 +22,8 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
     'the wait while a meal plan from ChatGPT or Claude is checked against food databases, thinking; the review that follows has no Loggy',
   'components/modals/SupporterModal.tsx':
     'the thank-you moment, once a supporter purchase or restore goes through',
+  'components/optical/ShareSavedView.tsx':
+    'what was received is saved, a screen that would otherwise be a lone sentence',
   'components/theme/EmptyStateCard.tsx': 'whole-screen first use only (the `bare` form)',
   'components/weeklyReview/WeeklyReviewWelcome.tsx': 'the one-time introduction',
   'components/whatsNew/WhatsNewHero.tsx':

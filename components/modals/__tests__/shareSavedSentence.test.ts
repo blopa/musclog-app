@@ -75,6 +75,34 @@ describe('shareSavedSentence', () => {
     ).toContain('opticalTransfer.share.savedReusedFoods');
   });
 
+  it.each([
+    ['food', 'opticalTransfer.share.savedInFoods'],
+    ['meal', 'opticalTransfer.share.savedInMeals'],
+    ['workout', 'opticalTransfer.share.savedInWorkouts'],
+    ['workoutPlan', 'opticalTransfer.share.savedInWorkouts'],
+    ['nutritionDay', 'opticalTransfer.share.savedInDiary'],
+  ])('says where a new %s went', (kind, where) => {
+    const sentence = shareSavedSentence({
+      envelope: envelopes[kind],
+      formatInteger,
+      result: result({ kind: kind as ShareImportResult['kind'] }),
+      t,
+    });
+
+    expect(sentence.where).toBe(where);
+  });
+
+  it('says a reused food went into the foods list unchanged', () => {
+    const sentence = shareSavedSentence({
+      envelope: envelopes.food,
+      formatInteger,
+      result: result({ reused: [{ id: 'f1', sourceId: 's1', table: 'foods' }] }),
+      t,
+    });
+
+    expect(sentence.where).toBe('opticalTransfer.share.savedInFoodsUnchanged');
+  });
+
   it('only counts removed entries for a day when the import actually replaced some', () => {
     const added = shareSavedSentence({
       envelope: envelopes.nutritionDay,

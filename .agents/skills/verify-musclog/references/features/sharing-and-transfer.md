@@ -28,6 +28,8 @@ sources:
   - components/optical/MealShareReview.tsx
   - components/modals/shareSavedSentence.ts
   - components/optical/ShareImportPanel.tsx
+  - components/optical/ShareSavedView.tsx
+  - components/optical/mealShareFood.ts
   - components/optical/OpticalQualityControls.tsx
   - components/optical/OpticalScannerCamera.tsx
   - components/optical/OpticalScannerCamera.web.tsx
@@ -120,6 +122,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - `send-food-day`: "Send day to phone" in the food diary menu, offered only when the day has entries (`food.json`).
 - `optical-send-database`: Optical Transfer → Send from this phone (whole database; passphrase optional or required by settings).
 - `optical-receive`: Optical Transfer → Receive from another phone. Shows a preview and either the save action for the shared item or the choice to replace the whole database.
+- `share-saved`: after saving anything received (QR or link), the screen shows Loggy (hidden with "Show Loggy" off), a title ("Meal saved"), where it went ("It's in My meals"), a card of what was saved (name, macros or the workouts with their exercise counts), any extra note (reused foods, entries added or replaced) and Close. A food the phone already had reads "You already had this food".
 - `open-link`: a tap on an `/open#…` link opens the workout or food review in the app.
 
 ## User navigation

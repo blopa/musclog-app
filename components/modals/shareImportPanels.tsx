@@ -5,13 +5,14 @@ import { Text } from 'react-native';
 import { MealShareReview } from '@/components/optical/MealShareReview';
 import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
+import { ShareSavedView } from '@/components/optical/ShareSavedView';
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
 import type { MealShareEditHandler, ShareEdit } from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
-import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentence';
+import { shareSavedSentence } from './shareSavedSentence';
 
 export interface ShareImportPanelContext {
   envelope: MusclogShareEnvelope;
@@ -29,7 +30,7 @@ export interface ShareImportPanelContext {
 export interface ShareImportPanelContent {
   actions: ReactNode;
   preview: ReactNode;
-  saved?: ShareSavedSentence;
+  saved?: ReactNode;
   savingMessage: string;
 }
 
@@ -38,7 +39,12 @@ const ignoreEdit = () => undefined;
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
   const { localExerciseIds, localFoodIds, onEditMealShare, onEditShare } = context;
-  const saved = result ? shareSavedSentence({ envelope, formatInteger, result, t }) : undefined;
+  const saved = result ? (
+    <ShareSavedView
+      envelope={envelope}
+      sentence={shareSavedSentence({ envelope, formatInteger, result, t })}
+    />
+  ) : undefined;
 
   switch (envelope.kind) {
     case 'food':

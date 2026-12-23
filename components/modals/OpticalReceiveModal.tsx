@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
@@ -417,17 +418,23 @@ export function OpticalReceiveModal({
         });
 
         return (
-          <View className="gap-4 px-4 py-6">
-            <ShareImportPanel
-              actions={panel.actions}
-              closeLabel={t('common.close')}
-              isSaving={savingShare}
-              onClose={handleClose}
-              preview={panel.preview}
-              saved={panel.saved}
-              savingMessage={panel.savingMessage}
-            />
-          </View>
+          <KeyboardAwareScrollView
+            bottomOffset={16}
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="gap-4 px-4 py-6">
+              <ShareImportPanel
+                actions={panel.actions}
+                closeLabel={t('common.close')}
+                isSaving={savingShare}
+                onClose={handleClose}
+                preview={panel.preview}
+                saved={panel.saved}
+                savingMessage={panel.savingMessage}
+              />
+            </View>
+          </KeyboardAwareScrollView>
         );
       }
 

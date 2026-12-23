@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { MealShareReview } from '@/components/optical/MealShareReview';
+import { ShareSavedView } from '@/components/optical/ShareSavedView';
 import { resolveShareImportPanel } from '@/components/modals/shareImportPanels';
 import type { MealShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -23,6 +24,9 @@ jest.mock('@/components/theme/Button', () => ({
 }));
 jest.mock('@/components/modals/shareSavedSentence', () => ({
   shareSavedSentence: () => ({ text: 'saved' }),
+}));
+jest.mock('@/components/optical/ShareSavedView', () => ({
+  ShareSavedView: () => null,
 }));
 
 const t = ((key: string) => key) as unknown as Parameters<typeof resolveShareImportPanel>[0]['t'];
@@ -85,7 +89,14 @@ describe('resolveShareImportPanel for a meal share', () => {
     const preview = content.preview as React.ReactElement<{ readOnly: boolean }>;
 
     expect(preview.props.readOnly).toBe(true);
-    expect(content.saved).toEqual({ text: 'saved' });
+    const saved = content.saved as React.ReactElement<{
+      envelope: MealShareEnvelope;
+      sentence: unknown;
+    }>;
+
+    expect(saved.type).toBe(ShareSavedView);
+    expect(saved.props.envelope.kind).toBe('meal');
+    expect(saved.props.sentence).toEqual({ text: 'saved' });
   });
 
   it('is read only when no meal edit handler is supplied', () => {
