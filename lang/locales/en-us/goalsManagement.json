@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Cut",
       "phaseMaintain": "Maintain",
-      "phaseBulk": "Bulk"
+      "phaseBulk": "Bulk",
+      "targetDate": {
+        "notSet": "No specific date",
+        "clear": "Clear date"
+      }
     },
     "goalCreationMethod": {
       "title": "New goal",

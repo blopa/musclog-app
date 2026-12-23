@@ -1022,6 +1022,9 @@
       "servingPer100g": "La valeur nutritionnelle est pour 100 g",
       "servingPerServing": "La valeur nutritionnelle est par portion",
       "servingLocked": "La base de portion et les tailles de portion ne peuvent pas être modifiées après la création d'un aliment."
+    },
+    "portionSizes": {
+      "oz": "Onces"
     }
   }
 }

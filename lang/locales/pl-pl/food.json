@@ -1022,6 +1022,9 @@
       "servingPer100g": "Wartości odżywcze są na 100 g",
       "servingPerServing": "Wartości odżywcze są na porcję",
       "servingLocked": "Podstawy porcji i wielkości porcji nie można zmienić po utworzeniu produktu."
+    },
+    "portionSizes": {
+      "oz": "Uncje"
     }
   }
 }

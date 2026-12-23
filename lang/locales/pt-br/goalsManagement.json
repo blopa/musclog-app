@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Definição",
       "phaseMaintain": "Manutenção",
-      "phaseBulk": "Volume"
+      "phaseBulk": "Volume",
+      "targetDate": {
+        "notSet": "Sem data específica",
+        "clear": "Limpar data"
+      }
     },
     "goalCreationMethod": {
       "title": "Nova Meta",

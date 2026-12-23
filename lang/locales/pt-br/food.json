@@ -1022,6 +1022,9 @@
       "servingPer100g": "A nutrição é por 100 g",
       "servingPerServing": "A nutrição é por porção",
       "servingLocked": "A base da porção e os tamanhos de porção não podem ser alterados depois que um alimento é criado."
+    },
+    "portionSizes": {
+      "oz": "Onças"
     }
   }
 }

@@ -1022,6 +1022,9 @@
       "servingPer100g": "Nährwerte beziehen sich auf 100 g",
       "servingPerServing": "Nährwerte beziehen sich auf eine Portion",
       "servingLocked": "Die Bezugsmenge und die Portionsgrößen können nach dem Erstellen eines Lebensmittels nicht mehr geändert werden."
+    },
+    "portionSizes": {
+      "oz": "Unzen"
     }
   }
 }

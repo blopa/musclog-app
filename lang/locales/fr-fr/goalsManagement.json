@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Sèche",
       "phaseMaintain": "Maintien",
-      "phaseBulk": "Prise de masse"
+      "phaseBulk": "Prise de masse",
+      "targetDate": {
+        "notSet": "Pas de date précise",
+        "clear": "Effacer la date"
+      }
     },
     "goalCreationMethod": {
       "title": "Nouvel objectif",

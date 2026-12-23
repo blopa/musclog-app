@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Сушка",
       "phaseMaintain": "Поддержание",
-      "phaseBulk": "Набор"
+      "phaseBulk": "Набор",
+      "targetDate": {
+        "notSet": "Без конкретной даты",
+        "clear": "Очистить дату"
+      }
     },
     "goalCreationMethod": {
       "title": "Новая цель",

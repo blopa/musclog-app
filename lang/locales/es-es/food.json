@@ -1022,6 +1022,9 @@
       "servingPer100g": "La información nutricional es por 100 g",
       "servingPerServing": "La información nutricional es por porción",
       "servingLocked": "El tipo de porción y los tamaños de porción no se pueden cambiar después de crear un alimento."
+    },
+    "portionSizes": {
+      "oz": "Onzas"
     }
   }
 }

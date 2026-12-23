@@ -1022,6 +1022,9 @@
       "servingPer100g": "Nutrition is per 100 g",
       "servingPerServing": "Nutrition is per serving",
       "servingLocked": "The serving basis and portion sizes can't be changed after a food is created."
+    },
+    "portionSizes": {
+      "oz": "Ounces"
     }
   }
 }

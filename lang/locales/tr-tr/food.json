@@ -1022,6 +1022,9 @@
       "servingPer100g": "Besin değerleri 100 g başınadır",
       "servingPerServing": "Besin değerleri porsiyon başınadır",
       "servingLocked": "Besin oluşturulduktan sonra porsiyon temeli ve porsiyon boyutları değiştirilemez."
+    },
+    "portionSizes": {
+      "oz": "Ons"
     }
   }
 }

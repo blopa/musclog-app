@@ -1022,6 +1022,9 @@
       "servingPer100g": "Voedingswaarden zijn per 100 g",
       "servingPerServing": "Voedingswaarden zijn per portie",
       "servingLocked": "De basis van de portie en de portiegroottes kunnen niet meer worden gewijzigd nadat een voedingsmiddel is gemaakt."
+    },
+    "portionSizes": {
+      "oz": "Ounces"
     }
   }
 }

@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Definición",
       "phaseMaintain": "Mantenimiento",
-      "phaseBulk": "Volumen"
+      "phaseBulk": "Volumen",
+      "targetDate": {
+        "notSet": "Sin fecha específica",
+        "clear": "Borrar fecha"
+      }
     },
     "goalCreationMethod": {
       "title": "Nuevo Objetivo",

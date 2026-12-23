@@ -19,6 +19,8 @@ const TRANSLATION_KEY_PROPERTIES = new Set([
   'errorKey',
   'noneKey',
   'countKey',
+  'clearLabel',
+  'unsetPlaceholder',
 ]);
 
 // Configuration
@@ -27,6 +29,7 @@ const CONFIG = {
   sharedLocaleFiles: [path.join(__dirname, '../lang/locales/untranslated.json')],
   scanPaths: [
     '../app/**/*.tsx',
+    '../app/**/*.ts',
     '../components/**/*.tsx',
     '../utils/**/*.ts',
     '../hooks/**/*.ts',
@@ -38,6 +41,10 @@ const CONFIG = {
     // Label tables (`Record<…, string>` of whole keys) live in constants/ too.
     '../constants/**/*.ts',
     '../context/**/*.tsx',
+    '../context/**/*.ts',
+    '../database/**/*.ts',
+    '../widgets/**/*.tsx',
+    '../widgets/**/*.ts',
     '../data/whatsNew/*.json',
   ],
   ignorePatterns: [
@@ -143,9 +150,10 @@ class TranslationScanner {
     // style entries in CONFIG.ignorePatterns never fire and test files were being scanned. Their
     // `it('...')` descriptions then parse as translation keys via the loose ternary patterns and
     // flood the missing-key report. Re-apply the exclusion on the resolved absolute path.
-    const isTestFile = (filePath) => /(^|[\\/])__tests__[\\/]|\.(test|spec)\.tsx?$/.test(filePath);
+    const isExcludedFile = (filePath) =>
+      /(^|[\\/])(node_modules|__tests__)[\\/]|\.(test|spec)\.tsx?$/.test(filePath);
 
-    return [...new Set(files)].filter((filePath) => !isTestFile(filePath));
+    return [...new Set(files)].filter((filePath) => !isExcludedFile(filePath));
   }
 
   // Extract translation keys from a single file
@@ -210,20 +218,50 @@ class TranslationScanner {
         }
       };
 
-      const literalKey = (node) => {
+      const literalKeys = (node) => {
         if (ts.isStringLiteralLike(node)) {
-          return node.text;
+          return [{ key: node.text, dynamic: false }];
         }
 
         if (ts.isTemplateExpression(node)) {
-          return node.head.text.replace(/\.$/, '');
+          return [{ key: node.head.text.replace(/\.$/, ''), dynamic: true }];
         }
 
-        return undefined;
+        if (ts.isParenthesizedExpression(node)) {
+          return literalKeys(node.expression);
+        }
+
+        if (ts.isConditionalExpression(node)) {
+          return [...literalKeys(node.whenTrue), ...literalKeys(node.whenFalse)];
+        }
+
+        if (
+          ts.isBinaryExpression(node) &&
+          (node.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
+            node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)
+        ) {
+          return [...literalKeys(node.left), ...literalKeys(node.right)];
+        }
+
+        return [];
       };
+
+      const literalKey = (node) => literalKeys(node)[0]?.key;
 
       const ownTranslationBindings = (scopeNode) => {
         const result = new Map();
+        if (ts.isFunctionLike(scopeNode)) {
+          for (const param of scopeNode.parameters) {
+            if (
+              ts.isIdentifier(param.name) &&
+              param.type &&
+              param.type.getText(sourceFile).includes('TFunction')
+            ) {
+              result.set(param.name.text, undefined);
+            }
+          }
+        }
+
         const search = (node) => {
           if (node !== scopeNode && ts.isFunctionLike(node)) {
             return;
@@ -288,15 +326,9 @@ class TranslationScanner {
           const isI18nT =
             ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 't';
           if (isBoundT || isI18nT) {
-            const key = literalKey(node.arguments[0]);
-            if (key) {
-              addKey(
-                isBoundT && bindings.get(node.expression.text)
-                  ? `${bindings.get(node.expression.text)}.${key}`
-                  : key,
-                node.arguments[0],
-                ts.isTemplateExpression(node.arguments[0])
-              );
+            const prefix = isBoundT ? bindings.get(node.expression.text) : undefined;
+            for (const { key, dynamic } of literalKeys(node.arguments[0])) {
+              addKey(prefix ? `${prefix}.${key}` : key, node.arguments[0], dynamic);
             }
           }
         }
@@ -305,9 +337,10 @@ class TranslationScanner {
           ts.isPropertyAssignment(node) &&
           TRANSLATION_KEY_PROPERTIES.has(node.name.getText(sourceFile))
         ) {
-          const key = literalKey(node.initializer);
-          if (key?.includes('.')) {
-            addKey(key, node.initializer);
+          for (const { key, dynamic } of literalKeys(node.initializer)) {
+            if (key.includes('.')) {
+              addKey(key, node.initializer, dynamic);
+            }
           }
         }
 
