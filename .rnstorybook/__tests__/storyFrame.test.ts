@@ -1,5 +1,6 @@
 import {
   DEFAULT_DEVICE_CHOICE,
+  DEFAULT_PREVIEW_CHOICE,
   FIT_DEVICE_ID,
   FRAME_MESSAGE_SOURCE,
   deviceSize,
@@ -10,7 +11,13 @@ import {
   parseChildMessage,
   parseDeviceChoice,
   parseParentMessage,
+  parsePreviewChoice,
+  PREVIEW_ARG,
+  previewArgsFromChoice,
+  previewChoiceFromArgs,
+  samePreviewChoice,
   serializableArgs,
+  withoutPreviewArgs,
 } from '../storyFrame';
 
 const validState = {
@@ -175,6 +182,122 @@ describe('parseDeviceChoice', () => {
     expect(parseDeviceChoice('{"deviceId":"pixel","landscape":"true"}').landscape).toBe(false);
     expect(parseDeviceChoice('{"deviceId":"pixel","landscape":1}').landscape).toBe(false);
     expect(parseDeviceChoice('{"deviceId":"pixel","landscape":true}').landscape).toBe(true);
+  });
+});
+
+describe('previewChoiceFromArgs', () => {
+  it('reads the preview controls out of the story args', () => {
+    expect(
+      previewChoiceFromArgs({
+        [PREVIEW_ARG.theme]: 'kinetic-depth',
+        [PREVIEW_ARG.plated]: false,
+        [PREVIEW_ARG.background]: false,
+        [PREVIEW_ARG.device]: 'pixel',
+        [PREVIEW_ARG.rotate]: true,
+        label: 'Save',
+      })
+    ).toEqual({
+      themeId: 'kinetic-depth',
+      plated: false,
+      background: false,
+      deviceId: 'pixel',
+      landscape: true,
+    });
+  });
+
+  it.each([[undefined], [{}], [{ label: 'Save' }]])(
+    'falls back to the default choice for %j',
+    (args) => {
+      expect(previewChoiceFromArgs(args)).toEqual(DEFAULT_PREVIEW_CHOICE);
+    }
+  );
+
+  it('ignores a value of the wrong type or an unknown device', () => {
+    expect(
+      previewChoiceFromArgs({
+        [PREVIEW_ARG.theme]: 3,
+        [PREVIEW_ARG.plated]: 'yes',
+        [PREVIEW_ARG.background]: null,
+        [PREVIEW_ARG.device]: 'nokia',
+        [PREVIEW_ARG.rotate]: 'true',
+      })
+    ).toEqual(DEFAULT_PREVIEW_CHOICE);
+  });
+
+  it('round-trips through previewArgsFromChoice', () => {
+    const choice = {
+      themeId: 'kinetic-depth',
+      plated: false,
+      background: true,
+      deviceId: 'tablet',
+      landscape: true,
+    };
+
+    expect(previewChoiceFromArgs(previewArgsFromChoice(choice))).toEqual(choice);
+  });
+});
+
+describe('withoutPreviewArgs', () => {
+  it('removes only the preview controls', () => {
+    const args = {
+      ...previewArgsFromChoice(DEFAULT_PREVIEW_CHOICE),
+      label: 'Save',
+      disabled: true,
+    };
+
+    expect(withoutPreviewArgs(args)).toEqual({ label: 'Save', disabled: true });
+  });
+
+  it('returns an empty object without args', () => {
+    expect(withoutPreviewArgs(undefined)).toEqual({});
+  });
+});
+
+describe('samePreviewChoice', () => {
+  it('compares every field', () => {
+    expect(samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE })).toBe(true);
+    expect(
+      samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE, themeId: 'x' })
+    ).toBe(false);
+    expect(
+      samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE, plated: false })
+    ).toBe(false);
+    expect(
+      samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE, background: false })
+    ).toBe(false);
+    expect(
+      samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE, deviceId: 'pixel' })
+    ).toBe(false);
+    expect(
+      samePreviewChoice(DEFAULT_PREVIEW_CHOICE, { ...DEFAULT_PREVIEW_CHOICE, landscape: true })
+    ).toBe(false);
+  });
+});
+
+describe('parsePreviewChoice', () => {
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['empty string', ''],
+    ['invalid JSON', '{not json'],
+    ['a JSON array', '[1,2]'],
+    ['a JSON string', '"iphone"'],
+  ])('returns the default choice for %s', (_label, raw) => {
+    expect(parsePreviewChoice(raw)).toEqual(DEFAULT_PREVIEW_CHOICE);
+  });
+
+  it('keeps a stored choice and repairs the fields that are not valid', () => {
+    expect(
+      parsePreviewChoice(
+        '{"themeId":"kinetic-depth","plated":false,"background":"no","deviceId":"nokia","landscape":true}'
+      )
+    ).toEqual({
+      themeId: 'kinetic-depth',
+      plated: false,
+      background: DEFAULT_PREVIEW_CHOICE.background,
+      deviceId: FIT_DEVICE_ID,
+      landscape: true,
+    });
   });
 });
 

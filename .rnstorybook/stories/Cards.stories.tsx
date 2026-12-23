@@ -17,7 +17,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const CardSurfaces: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 14 }}>
       <GenericCard variant="flat">
         <View className="p-4">
@@ -44,7 +44,7 @@ export const CardSurfaces: Story = {
 };
 
 export const NavigationRows: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 14 }}>
       <ListGroup title="Your settings">
         <ListRow
@@ -67,7 +67,7 @@ export const NavigationRows: Story = {
 };
 
 export const Loading: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 14 }}>
       <ProgressIndicator message="Loading nutrition" />
       <GenericCard>

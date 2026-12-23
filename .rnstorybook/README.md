@@ -32,14 +32,22 @@ app build.
 ## Preview and QA
 
 Pick a story in the Storybook navigator. The canvas uses the existing
-`ThemeScope` and `MemphisBackground`, not a copy of the theme. Tap the theme
-name to advance through every palette, then use the independent Plated and
-Background toggles. Controls can change component props, and Actions records
-the callback spies.
+`ThemeScope` and `MemphisBackground`, not a copy of the theme. The preview
+settings are ordinary Storybook Controls, the same on every story: **Theme**
+(every palette), **Plated** and **Background** (independent toggles), and on
+web **Device** and **Rotate**. They are preview-level `args` and `argTypes`
+(`previewControls.ts`, registered in `preview.tsx`) with capitalised names, so
+they never collide with a component prop, and the decorator removes them from
+the args a story receives. Controls can also change component props, and Actions
+records the callback spies. The choices are remembered: switching to another
+story re-applies the last Theme, Plated, Background and Device, and the web
+catalogue keeps them in `localStorage` (`musclog-storybook-preview`) across
+reloads (`previewChoice.ts`). The Controls panel's reset button returns the
+story to the defaults, which are then remembered too.
 
-**Device picker (web only).** The Device chips under the toggles render the
-story inside an iframe of a phone or tablet size (320×568, 360×800, 390×844,
-412×915, 768×1024), with Rotate for landscape; Fit window is the plain
+**Device (web only).** Device renders the story inside an iframe of a phone or
+tablet size (320×568, 360×800, 390×844, 412×915, 768×1024); Rotate (shown only
+once a device is chosen) swaps to landscape, and Fit window is the plain
 preview. It is an iframe on purpose: `useWindowDimensions`, `useIsCramped` and
 the other window-width checks see the frame's size, which a fixed-width wrapper
 would not give them. The frame loads this same page with
@@ -48,15 +56,11 @@ would not give them. The frame loads this same page with
 sends it the theme, Plated, Background and serialisable control values through
 `postMessage` and receives the Actions back (`storyFrame.ts` is the pure
 protocol, `DeviceFrame.web.tsx` the page side, `frameBridge.web.ts` the frame
-side). Callback args (`fn()`) stay the frame's own. With a device chosen, the
-theme, Plated, Background and Device controls sit in a 240 px column beside the
-frame, so the phone starts at the top of the preview (the frame wraps under the
-controls when the window is too narrow for both); Fit window keeps them above
-the story. The chosen device is kept
-in `localStorage` (`musclog-storybook-device`), and picking another story
-reloads the frame. Native builds have no picker: the device is the frame, so
-use native devices for platform-specific keyboard, font scaling, gestures and
-rendering.
+side). Callback args (`fn()`) stay the frame's own. With a device chosen the
+frame is centred in the preview (it scrolls sideways when the window is
+narrower than the frame); picking another story reloads the frame. Native
+builds have no Device or Rotate control: the device is the frame, so use native
+devices for platform-specific keyboard, font scaling, gestures and rendering.
 
 **Addons panel on the right.** In a window 1000 px wide or more (the library's
 desktop layout) Controls, Actions and Backgrounds sit in a 360 px column on the

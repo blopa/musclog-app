@@ -9,7 +9,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WorkoutSets: Story = {
-  render: () => (
+  render: (_args) => (
     <GenericCard>
       <WorkoutSetTable
         weightUnitSuffix="kg"
@@ -25,7 +25,7 @@ export const WorkoutSets: Story = {
 };
 
 export const CycleTimeline: Story = {
-  render: () => (
+  render: (_args) => (
     <PhaseWheel
       currentPhase="follicular"
       cycleDay={8}
@@ -41,5 +41,5 @@ export const CycleTimeline: Story = {
 };
 
 export const CycleUnknown: Story = {
-  render: () => <PhaseWheel currentPhase={null} cycleDay={1} totalDays={28} segments={null} />,
+  render: (_args) => <PhaseWheel currentPhase={null} cycleDay={1} totalDays={28} segments={null} />,
 };

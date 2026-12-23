@@ -24,7 +24,7 @@ const foods = [
 ];
 
 export const IngredientReview: Story = {
-  render: () => (
+  render: (_args) => (
     <IngredientReviewCard title="What you ate">
       <IngredientReviewList items={foods.map((food) => ({ ...food, onChange: fn() }))} />
     </IngredientReviewCard>
@@ -32,7 +32,7 @@ export const IngredientReview: Story = {
 };
 
 export const NoIngredients: Story = {
-  render: () => (
+  render: (_args) => (
     <IngredientReviewCard title="What you ate">
       <IngredientReviewList items={[]} />
       <Text className="py-2 text-sm text-text-secondary">No ingredients to review.</Text>
@@ -41,7 +41,7 @@ export const NoIngredients: Story = {
 };
 
 export const NutritionSummary: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodInfoCard
       food={{
         name: 'Chicken burger',
@@ -71,10 +71,10 @@ function ServingExample() {
   );
 }
 
-export const PortionSelector: Story = { render: () => <ServingExample /> };
+export const PortionSelector: Story = { render: (_args) => <ServingExample /> };
 
 export const QuickActions: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodQuickActions
       selectedActions={['scan', 'search', 'customMeal']}
       handlers={{ scan: fn(), search: fn(), customMeal: fn() }}
@@ -83,7 +83,7 @@ export const QuickActions: Story = {
   ),
 };
 export const LoadingQuickActions: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodQuickActions
       selectedActions={['scan', 'search', 'customMeal']}
       handlers={{}}
