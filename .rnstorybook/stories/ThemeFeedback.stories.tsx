@@ -98,7 +98,9 @@ export const MacroChart: StoryObj<typeof MacrosPizzaChart> = {
   render: (args) => <MacrosPizzaChart {...args} />,
 };
 export const MacroChartEmpty: Story = {
-  render: (_args) => <MacrosPizzaChart protein={0} carbs={0} fats={0} showInsight={false} size={160} />,
+  render: (_args) => (
+    <MacrosPizzaChart protein={0} carbs={0} fats={0} showInsight={false} size={160} />
+  ),
 };
 
 function PageIndicatorsExample() {

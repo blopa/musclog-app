@@ -412,4 +412,6 @@ function AdditionalInputExamples() {
   );
 }
 
-export const TextInputLeadingAndTrailing: Story = { render: (_args) => <AdditionalInputExamples /> };
+export const TextInputLeadingAndTrailing: Story = {
+  render: (_args) => <AdditionalInputExamples />,
+};

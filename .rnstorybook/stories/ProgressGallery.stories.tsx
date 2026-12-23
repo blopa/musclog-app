@@ -208,7 +208,9 @@ export const MuscleLoadCard: Story = {
   render: (_args) => <MuscleLoad load={load} sets={sets} isLoading={false} />,
 };
 export const NutritionCharts: Story = {
-  render: (_args) => <Nutrition nutritionHistory={nutrients} weightHistory={weight} units="metric" />,
+  render: (_args) => (
+    <Nutrition nutritionHistory={nutrients} weightHistory={weight} units="metric" />
+  ),
 };
 export const ProgressChartSection: Story = {
   render: (_args) => (
@@ -302,7 +304,9 @@ export const VolumeCaloriesChart: Story = {
 };
 export const WeeklyMuscleSetsCard: Story = { render: (_args) => <WeeklySets load={load} /> };
 export const WeightTrendChart: Story = {
-  render: (_args) => <WeightTrend weightHistory={weight} weightTrendHistory={trend} units="metric" />,
+  render: (_args) => (
+    <WeightTrend weightHistory={weight} weightTrendHistory={trend} units="metric" />
+  ),
 };
 export const WorkoutCharts: Story = {
   render: (_args) => (

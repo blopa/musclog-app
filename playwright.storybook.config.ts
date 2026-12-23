@@ -5,6 +5,7 @@ const basePath = process.env.STORYBOOK_BASE_PATH || '';
 if (basePath && !/^\/[\w-]+(?:\/[\w-]+)*$/.test(basePath)) {
   throw new Error('STORYBOOK_BASE_PATH must be an absolute path without a trailing slash');
 }
+
 const origin = 'http://127.0.0.1:4174';
 const baseURL = `${origin}${basePath}/`;
 const server = 'python3 -m http.server 4174 --bind 127.0.0.1';

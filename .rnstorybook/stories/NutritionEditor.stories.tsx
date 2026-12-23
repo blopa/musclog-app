@@ -123,7 +123,9 @@ function AmountExample({
 
 export const FoodAmountMass: Story = { render: (_args) => <AmountExample /> };
 export const FoodAmountVolume: Story = { render: (_args) => <AmountExample volume /> };
-export const FoodAmountServings: Story = { render: (_args) => <AmountExample basis="per_serving" /> };
+export const FoodAmountServings: Story = {
+  render: (_args) => <AmountExample basis="per_serving" />,
+};
 
 function EditorExample({
   section,

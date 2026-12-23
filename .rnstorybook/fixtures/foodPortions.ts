@@ -36,6 +36,7 @@ export const FoodPortionUtils = {
       if (aApp !== bApp) {
         return aApp ? -1 : 1;
       }
+
       return a.name.localeCompare(b.name);
     }),
 };

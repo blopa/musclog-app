@@ -243,7 +243,9 @@ export const CycleTrends: Story = {
   ),
 };
 export const DayLogSummary: Story = {
-  render: (_args) => <LogSummary log={cycleLogs[cycleLogs.length - 3]} onEdit={activity} mood={2} />,
+  render: (_args) => (
+    <LogSummary log={cycleLogs[cycleLogs.length - 3]} onEdit={activity} mood={2} />
+  ),
 };
 export const DayLogSummaryEmpty: Story = {
   render: (_args) => <LogSummary log={undefined} onEdit={activity} />,

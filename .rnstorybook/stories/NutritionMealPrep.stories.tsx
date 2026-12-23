@@ -62,7 +62,9 @@ export const BudgetIntuitive: Story = {
   render: (_args) => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode />,
 };
 export const CookPlans: Story = {
-  render: (_args) => <CooksTab cooks={[previewCook]} onCooked={fn()} onMenu={fn()} onShopping={fn()} />,
+  render: (_args) => (
+    <CooksTab cooks={[previewCook]} onCooked={fn()} onMenu={fn()} onShopping={fn()} />
+  ),
 };
 export const CheckingImportedPlan: Story = {
   render: (_args) => (

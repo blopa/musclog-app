@@ -124,7 +124,9 @@ export const ExerciseThumbnail: Story = { render: (_args) => <Thumbnail exercise
 export const ExerciseActionChips: Story = {
   render: (_args) => <ActionChips warmup="add" canSwap onAction={activity} />,
 };
-export const ExerciseNotes: Story = { render: (_args) => <Notes notes={notes} onPress={activity} /> };
+export const ExerciseNotes: Story = {
+  render: (_args) => <Notes notes={notes} onPress={activity} />,
+};
 // This story is mounted only in the isolated Storybook runtime. Restore the
 // seeded service and ephemeral preference when leaving the story.
 function FirstSessionTipFixture() {

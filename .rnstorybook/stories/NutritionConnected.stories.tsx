@@ -38,7 +38,9 @@ function Photos() {
 }
 
 export const MealPhotoAttachmentsExample: Story = { render: (_args) => <Photos /> };
-export const NamesYouUseExample: Story = { render: (_args) => <NamesYouUse target={target} visible /> };
+export const NamesYouUseExample: Story = {
+  render: (_args) => <NamesYouUse target={target} visible />,
+};
 function NamesEditor() {
   const [visible, setVisible] = useState(true);
   const aliases = useFoodAliases(target, true);

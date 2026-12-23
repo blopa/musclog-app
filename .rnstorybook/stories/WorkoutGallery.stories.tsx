@@ -166,7 +166,9 @@ function Sheet({
   );
 }
 
-export const BlankWorkoutStats: Story = { render: (_args) => <Blank startTime={Date.now() - 620000} /> };
+export const BlankWorkoutStats: Story = {
+  render: (_args) => <Blank startTime={Date.now() - 620000} />,
+};
 export const BodyweightRepCeilingPicker: Story = {
   render: function Render(_args) {
     const [value, setValue] = useState(12);
@@ -181,7 +183,9 @@ export const CreateExerciseButton: Story = {
     <CreateExercise query="Cable reverse fly" exercises={[exercise]} onPress={activity} />
   ),
 };
-export const ExerciseAliasesSection: Story = { render: (_args) => <Aliases exerciseId={exercise.id} /> };
+export const ExerciseAliasesSection: Story = {
+  render: (_args) => <Aliases exerciseId={exercise.id} />,
+};
 export const ExerciseNotesSheet: Story = {
   render: (_args) => (
     <Sheet
