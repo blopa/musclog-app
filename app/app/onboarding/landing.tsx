@@ -24,8 +24,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useHasCamera } from '@/components/CameraView';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { useHasCamera } from '@/components/CameraView';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmationModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';

@@ -1,19 +1,20 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { FilterTabs } from '@/components/FilterTabs';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
+import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
 import type { Units } from '@/constants/settings';
+import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import type Food from '@/database/models/Food';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
@@ -22,7 +23,6 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
 import {
   amountChoicesFor,
   type AmountUnitChoice,

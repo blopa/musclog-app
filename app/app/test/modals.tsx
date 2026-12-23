@@ -54,6 +54,7 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { EditFitnessDetailsModal } from '@/components/modals/EditFitnessDetailsModal';
 import EditPastWorkoutDataModal from '@/components/modals/EditPastWorkoutDataModal';
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
+import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
 import EditWorkoutMetadataModal from '@/components/modals/EditWorkoutMetadataModal';
 import { EndWorkoutModal } from '@/components/modals/EndWorkoutModal';
 import ExercisesModal from '@/components/modals/ExercisesModal';
@@ -93,6 +94,7 @@ import { SelectModal } from '@/components/modals/SelectModal';
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
 import { ShareLinkImportModal } from '@/components/modals/ShareLinkImportModal';
 import { SupporterModal } from '@/components/modals/SupporterModal';
+import { SwapTemplateExerciseModal } from '@/components/modals/SwapTemplateExerciseModal';
 import { ThemePickerModal } from '@/components/modals/ThemePickerModal';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
@@ -101,16 +103,12 @@ import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import ViewExerciseModal from '@/components/modals/ViewExerciseModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
-import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
-import { SwapTemplateExerciseModal } from '@/components/modals/SwapTemplateExerciseModal';
-import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
-import type { TemplateSetDetail } from '@/utils/workout';
-import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { type PrepReservation, TODAY } from '@/components/nutrition/mealPrep/mealPrepUi';
+import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
 import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
 import { Button } from '@/components/theme/Button';
@@ -137,6 +135,8 @@ import {
   type MealShareEnvelope,
   MUSCLOG_SHARE_ENVELOPE_VERSION,
 } from '@/utils/share/shareEnvelope';
+import type { TemplateSetDetail } from '@/utils/workout';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
 const TEST_WORKOUT_METADATA_NOW = Date.now();
 

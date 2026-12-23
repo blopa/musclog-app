@@ -506,6 +506,7 @@ export class FoodService {
         if (isPlausibleGramsPerMl(options?.gramsPerMl)) {
           food.gramsPerMl = options.gramsPerMl;
         }
+
         food.createdAt = now;
         food.updatedAt = now;
       });

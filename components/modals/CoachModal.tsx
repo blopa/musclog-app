@@ -96,6 +96,7 @@ import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isPlated } from '@/utils/skin';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -105,7 +106,6 @@ import { LogMealModal } from './LogMealModal';
 import { MealPlanReviewModal } from './MealPlanReviewModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
-import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { WorkoutPlanReviewModal } from './WorkoutPlanReviewModal';
 
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {

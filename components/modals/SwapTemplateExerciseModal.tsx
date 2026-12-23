@@ -22,10 +22,12 @@ export function SwapTemplateExerciseModal({ visible, onClose, currentExerciseId,
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const handleSwap = () => {
-    if (selectedId) {
-      onSwap(selectedId);
-      onClose();
+    if (!selectedId) {
+      return;
     }
+
+    onSwap(selectedId);
+    onClose();
   };
 
   return (
