@@ -343,8 +343,10 @@ function MealSearchCard({
   return (
     <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]">
       <View
-        className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
+        className="shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{
+          width: theme.size['12'],
+          height: theme.size['12'],
           backgroundColor: theme.colors.background.card,
           borderColor: 'transparent',
         }}

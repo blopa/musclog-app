@@ -181,15 +181,12 @@ export const FoodItemCard = memo(function FoodItemCard({
     );
   }
 
+  const thumbnailSize = variant === 'compact' ? theme.size['10'] : theme.size['12'];
   let thumbnail = null;
   if (!isLoading) {
     thumbnail =
       !image || imageError ? (
-        <MealMacroIcon
-          macros={{ protein, carbs, fat, fiber }}
-          id={id}
-          size={variant === 'compact' ? theme.size['10'] : theme.size['12']}
-        />
+        <MealMacroIcon macros={{ protein, carbs, fat, fiber }} id={id} size={thumbnailSize} />
       ) : (
         <ZoomableThumbnail uri={imageUri} style={{ width: '100%', height: '100%' }}>
           <Image
@@ -214,10 +211,12 @@ export const FoodItemCard = memo(function FoodItemCard({
         className={`flex-row items-center gap-3 px-4 ${variant === 'compact' ? 'py-2' : 'py-3'}`}
       >
         <View
-          className={`flex-shrink-0 overflow-hidden rounded-control ${
-            variant === 'compact' ? 'h-10 w-10' : 'h-12 w-12'
-          }`}
-          style={isLoading ? { backgroundColor: theme.colors.background.ink10 } : undefined}
+          className="flex-shrink-0 overflow-hidden rounded-control"
+          style={{
+            width: thumbnailSize,
+            height: thumbnailSize,
+            ...(isLoading ? { backgroundColor: theme.colors.background.ink10 } : undefined),
+          }}
         >
           {thumbnail}
         </View>

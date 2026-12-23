@@ -148,8 +148,12 @@ export function FoodSearchItemCard({
       onPress={onAddPress}
     >
       <View
-        className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control"
-        style={{ backgroundColor: theme.colors.background.card }}
+        className="shrink-0 items-center justify-center overflow-hidden rounded-control"
+        style={{
+          width: theme.size['12'],
+          height: theme.size['12'],
+          backgroundColor: theme.colors.background.card,
+        }}
       >
         {renderFoodVisual()}
       </View>

@@ -126,15 +126,14 @@ export const MealGroupCard = memo(function MealGroupCard({
     >
       <View className={`flex-row items-center ${isCompact ? 'gap-3 px-4 py-2' : 'gap-4 p-4'}`}>
         <View
-          className={`flex-shrink-0 items-center justify-center overflow-hidden rounded-control ${
-            isCompact ? 'h-10 w-10' : 'h-16 w-16'
-          }`}
+          className="flex-shrink-0 items-center justify-center overflow-hidden rounded-control"
+          style={{ width: tileSize, height: tileSize }}
         >
           {imageUrl && !imageFailed ? (
             <ZoomableThumbnail uri={imageUrl}>
               <Image
                 source={{ uri: imageUrl }}
-                className={isCompact ? 'h-10 w-10' : 'h-16 w-16'}
+                style={{ width: tileSize, height: tileSize }}
                 resizeMode="cover"
                 onError={handleImageError}
               />
