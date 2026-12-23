@@ -2,14 +2,19 @@ import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
+import { FoodShareReview } from '@/components/optical/FoodShareReview';
 import { MealShareReview } from '@/components/optical/MealShareReview';
-import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
-import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
+import { NutritionDayShareReview } from '@/components/optical/NutritionDayShareReview';
 import { ShareSavedView } from '@/components/optical/ShareSavedView';
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
-import type { MealShareEditHandler, ShareEdit } from '@/hooks/useShareEdit';
+import type {
+  DayShareEditHandler,
+  FoodShareEditHandler,
+  MealShareEditHandler,
+  ShareEdit,
+} from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { shareSavedSentence } from './shareSavedSentence';
@@ -22,6 +27,8 @@ export interface ShareImportPanelContext {
   localExerciseIds?: string[];
   localFoodIds?: string[];
   onEditMealShare?: MealShareEditHandler;
+  onEditFoodShare?: FoodShareEditHandler;
+  onEditDayShare?: DayShareEditHandler;
   onEditShare: ShareEdit;
   result?: ShareImportResult;
   t: TFunction;
@@ -39,6 +46,7 @@ const ignoreEdit = () => undefined;
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
   const { localExerciseIds, localFoodIds, onEditMealShare, onEditShare } = context;
+  const { onEditFoodShare, onEditDayShare } = context;
   const saved = result ? (
     <ShareSavedView
       envelope={envelope}
@@ -47,21 +55,35 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
   ) : undefined;
 
   switch (envelope.kind) {
-    case 'food':
+    case 'food': {
+      const usingOwnFood = localFoodIds?.includes(String(envelope.rootId)) ?? false;
+
       return {
         actions: (
           <Button
-            label={t('opticalTransfer.share.saveToMyFoods')}
-            onPress={() => onSave({ envelope })}
+            label={t(
+              usingOwnFood
+                ? 'opticalTransfer.share.keepOwnFood'
+                : 'opticalTransfer.share.saveToMyFoods'
+            )}
+            onPress={() => onSave({ envelope, localFoodIds })}
             size="sm"
             variant="accent"
             width="full"
           />
         ),
-        preview: <OpticalFoodSharePreview summary={envelope.summary} />,
+        preview: (
+          <FoodShareReview
+            envelope={envelope}
+            onEdit={onEditFoodShare ?? ignoreEdit}
+            usingOwnFood={usingOwnFood}
+            readOnly={Boolean(result) || !onEditFoodShare}
+          />
+        ),
         saved,
         savingMessage: t('opticalTransfer.share.savingFood'),
       };
+    }
 
     case 'meal':
       return {
@@ -118,7 +140,7 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
             </Text>
             <Button
               label={t('opticalTransfer.share.dayAdd')}
-              onPress={() => onSave({ dayMode: 'add', envelope })}
+              onPress={() => onSave({ dayMode: 'add', envelope, localFoodIds })}
               size="sm"
               variant="accent"
               width="full"
@@ -126,7 +148,7 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
             {onRequestReplaceDay ? (
               <Button
                 label={t('opticalTransfer.share.dayReplace')}
-                onPress={() => onRequestReplaceDay({ dayMode: 'replace', envelope })}
+                onPress={() => onRequestReplaceDay({ dayMode: 'replace', envelope, localFoodIds })}
                 size="sm"
                 variant="outline"
                 width="full"
@@ -134,7 +156,13 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
             ) : null}
           </>
         ),
-        preview: <OpticalNutritionDaySharePreview summary={envelope.summary} />,
+        preview: (
+          <NutritionDayShareReview
+            envelope={envelope}
+            onEdit={onEditDayShare ?? ignoreEdit}
+            readOnly={Boolean(result) || !onEditDayShare}
+          />
+        ),
         saved,
         savingMessage: t('opticalTransfer.share.savingDay'),
       };

@@ -119,14 +119,14 @@ jest.mock('@/components/theme/FieldError', () => ({ FieldError: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({
   AiOutputNotice: () => <div>AI output notice</div>,
 }));
-jest.mock('@/components/optical/OpticalFoodSharePreview', () => ({
-  OpticalFoodSharePreview: () => null,
+jest.mock('@/components/optical/FoodShareReview', () => ({
+  FoodShareReview: () => null,
 }));
 jest.mock('@/components/optical/MealShareReview', () => ({
   MealShareReview: () => null,
 }));
-jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
-  OpticalNutritionDaySharePreview: () => null,
+jest.mock('@/components/optical/NutritionDayShareReview', () => ({
+  NutritionDayShareReview: () => null,
 }));
 jest.mock('@/components/optical/ShareSavedView', () => ({
   ShareSavedView: () => null,

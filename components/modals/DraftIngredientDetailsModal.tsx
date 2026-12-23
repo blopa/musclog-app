@@ -67,7 +67,25 @@ function MacroCheck({
   );
 }
 
+const WORDING = {
+  ingredient: {
+    titleKey: 'food.estimateReview.ingredientDetails',
+    removeLabelKey: 'food.estimateReview.removeIngredient',
+    removeTitleKey: 'food.estimateReview.removeTitle',
+    lastKey: 'food.estimateReview.lastIngredient',
+  },
+  dayEntry: {
+    titleKey: 'opticalTransfer.share.entryDetails',
+    removeLabelKey: 'opticalTransfer.share.removeEntry',
+    removeTitleKey: 'opticalTransfer.share.removeEntryTitle',
+    lastKey: 'opticalTransfer.share.lastEntry',
+  },
+} as const;
+
+export type DraftIngredientWording = keyof typeof WORDING;
+
 type Props<Origin> = {
+  wording?: DraftIngredientWording;
   initial: IngredientDraft<Origin>;
   onClose: () => void;
   onApply: (draft: IngredientDraft<Origin>) => void;
@@ -99,9 +117,11 @@ export function DraftIngredientDetailsModal<Origin>({
   mealType,
   searchQuery,
   getLocalFoodId,
+  wording = 'ingredient',
 }: Props<Origin>) {
   const { t } = useTranslation();
   const { intuitiveEatingMode } = useSettings();
+  const copy = WORDING[wording];
   const [draft, setDraft] = useState(initial);
   const localFoodId = draft.origin ? (getLocalFoodId?.(draft.origin) ?? null) : null;
   const { value: food } = useKeyedAsync(
@@ -225,11 +245,7 @@ export function DraftIngredientDetailsModal<Origin>({
           disabled={busy || !validAmount}
           onPress={() => setSearching(true)}
         />
-        {!onRemove ? (
-          <Text className="text-xs text-text-secondary">
-            {t('food.estimateReview.lastIngredient')}
-          </Text>
-        ) : null}
+        {!onRemove ? <Text className="text-xs text-text-secondary">{t(copy.lastKey)}</Text> : null}
       </View>
     </View>
   );
@@ -237,7 +253,7 @@ export function DraftIngredientDetailsModal<Origin>({
   return (
     <FullScreenModal
       visible
-      title={t('food.estimateReview.ingredientDetails')}
+      title={t(copy.titleKey)}
       onClose={onClose}
       closable={!busy}
       footer={
@@ -247,7 +263,7 @@ export function DraftIngredientDetailsModal<Origin>({
               variant="roseOutline"
               width="full"
               icon={Trash2}
-              label={t('food.estimateReview.removeIngredient')}
+              label={t(copy.removeLabelKey)}
               onPress={() => setConfirmingRemove(true)}
               disabled={busy || editing || searching || confirmingRemove}
             />
@@ -269,7 +285,7 @@ export function DraftIngredientDetailsModal<Origin>({
           <ConfirmationModal
             visible
             variant="destructive"
-            title={t('food.estimateReview.removeTitle')}
+            title={t(copy.removeTitleKey)}
             message={t('food.estimateReview.removeMessage', { name: draft.name })}
             confirmLabel={t('food.estimateReview.removeConfirm')}
             onClose={() => setConfirmingRemove(false)}

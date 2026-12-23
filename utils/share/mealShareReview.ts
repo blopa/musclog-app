@@ -1,29 +1,28 @@
-import { randomUUID } from 'expo-crypto';
-
-import type { MicrosData } from '@/database/models/Food';
-import type { VolumeEntry } from '@/utils/foodVolume';
-import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import type {
   MealShareEnvelope,
   MealShareIngredient,
   ShareNutrients,
   ShareRow,
 } from '@/utils/share/shareEnvelope';
+import {
+  byId,
+  customFoodCopy,
+  localFoodStub,
+  NO_NUTRIENTS,
+  num,
+  NUTRIENT_KEYS,
+  per100g,
+  readMicros,
+  scaledNutrients,
+  type ShareFoodDraft,
+  type ShareRecords,
+  type ShareReviewRow,
+  text,
+  withoutUnreferencedFoods,
+} from '@/utils/share/shareReviewFoods';
 
-type Records = Record<string, ShareRow[]>;
-
-export interface MealShareReviewRow {
-  id: string;
+export interface MealShareReviewRow extends ShareReviewRow {
   kind: 'food' | 'recipe';
-  name: string;
-  unit: MealShareIngredient['unit'];
-  amount: number;
-  portionName?: string;
-  grams?: number;
-  calories: number;
-  nutritionPer100g?: MealPlanNutritionPer100g;
-  microsPer100g?: MicrosData;
-  editable: boolean;
 }
 
 export interface MealShareReview {
@@ -34,68 +33,17 @@ export interface MealShareReview {
   rows: MealShareReviewRow[];
 }
 
-export type MealShareDraftFood =
-  { kind: 'received' } | { kind: 'local'; foodId: string } | { kind: 'custom' };
-
-export interface MealShareDraft {
-  name: string;
-  grams: number;
-  nutritionPer100g: MealPlanNutritionPer100g;
-  microsPer100g?: MicrosData;
-  volume?: VolumeEntry;
-  food: MealShareDraftFood;
-}
-
 export type MealShareChange =
   | { type: 'rename'; name: string }
   | { type: 'remove'; rowId: string }
-  | { type: 'update'; rowId: string; draft: MealShareDraft };
+  | { type: 'update'; rowId: string; draft: ShareFoodDraft };
 
 export interface MealShareEdit {
   envelope: MealShareEnvelope;
   localFoodIds: string[];
 }
 
-const NUTRIENT_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
-const IDENTITY_COLUMNS = [
-  'barcode',
-  'external_id',
-  'nutriscore',
-  'ecoscore',
-  'nova_group',
-] as const;
 const GRAMS_EPSILON = 1e-6;
-
-const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
-const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
-const byId = (rows: ShareRow[] | undefined) =>
-  new Map((rows ?? []).map((row) => [String(row.id), row]));
-
-function readMicros(value: unknown): MicrosData | undefined {
-  if (typeof value !== 'string' || !value) {
-    return undefined;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(value);
-
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as MicrosData)
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function per100g(food: ShareRow): MealPlanNutritionPer100g {
-  return {
-    calories: num(food.calories),
-    protein: num(food.protein),
-    carbs: num(food.carbs),
-    fat: num(food.fat),
-    fiber: num(food.fiber),
-  };
-}
 
 function nutrientsFor(
   food: ShareRow,
@@ -103,16 +51,7 @@ function nutrientsFor(
   amount: number,
   grams: number | undefined
 ): ShareNutrients {
-  const factor = unit === 'serving' ? amount : (grams ?? 0) / 100;
-  const basis = per100g(food);
-
-  return {
-    calories: basis.calories * factor,
-    protein: basis.protein * factor,
-    carbs: basis.carbs * factor,
-    fat: basis.fat * factor,
-    fiber: basis.fiber * factor,
-  };
+  return scaledNutrients(per100g(food), unit === 'serving' ? amount : (grams ?? 0) / 100);
 }
 
 function foodRowToReview(
@@ -203,50 +142,24 @@ function ingredientLine(row: MealShareReviewRow): MealShareIngredient {
   };
 }
 
-function withoutUnreferencedFoods(records: Records): Records {
-  const referenced = new Set((records.meal_foods ?? []).map((row) => String(row.food_id)));
-  const removed = new Set(
-    (records.foods ?? []).map((food) => String(food.id)).filter((id) => !referenced.has(id))
-  );
-  if (removed.size === 0) {
-    return records;
-  }
-
-  const droppedPortions = new Set(
-    (records.food_portions ?? [])
-      .filter((portion) => portion.owner_type === 'food' && removed.has(String(portion.owner_id)))
-      .map((portion) => String(portion.id))
-  );
-
-  return {
-    ...records,
-    foods: (records.foods ?? []).filter((food) => !removed.has(String(food.id))),
-    food_food_portions: (records.food_food_portions ?? []).filter(
-      (link) =>
-        !removed.has(String(link.food_id)) && !droppedPortions.has(String(link.food_portion_id))
-    ),
-    food_portions: (records.food_portions ?? []).filter(
-      (portion) => !droppedPortions.has(String(portion.id))
-    ),
-    meal_food_portions: (records.meal_food_portions ?? []).filter(
-      (link) => !droppedPortions.has(String(link.food_portion_id))
-    ),
-  };
-}
-
 function rebuiltEnvelope(
   envelope: MealShareEnvelope,
-  records: Records,
+  records: ShareRecords,
   previous: MealShareReview,
   totalsDelta: ShareNutrients,
   name = envelope.summary.name
 ): MealShareEnvelope {
-  const pruned = withoutUnreferencedFoods(records);
+  const pruned = withoutUnreferencedFoods(
+    records,
+    new Set((records.meal_foods ?? []).map((row) => String(row.food_id)))
+  );
+
   const draft: MealShareEnvelope = { ...envelope, records: pruned };
   const { rows } = reviewMealFromShare({
     ...draft,
     summary: { ...envelope.summary, ingredients: [] },
   });
+
   const recipes = previous.rows.filter((row) => row.kind === 'recipe');
   const foodLines = rows.filter((row) => row.kind === 'food').map(ingredientLine);
   const totals = { ...envelope.summary.totals };
@@ -265,8 +178,6 @@ function rebuiltEnvelope(
   };
 }
 
-const NO_DELTA: ShareNutrients = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
-
 function delta(next: ShareNutrients, previous: ShareNutrients): ShareNutrients {
   return {
     calories: next.calories - previous.calories,
@@ -277,29 +188,24 @@ function delta(next: ShareNutrients, previous: ShareNutrients): ShareNutrients {
   };
 }
 
-function rowNutrients(row: MealShareReviewRow, records: Records): ShareNutrients {
+function rowNutrients(row: MealShareReviewRow, records: ShareRecords): ShareNutrients {
   const mealFood = (records.meal_foods ?? []).find((candidate) => String(candidate.id) === row.id);
   const food = mealFood ? byId(records.foods).get(String(mealFood.food_id)) : undefined;
 
-  return food ? nutrientsFor(food, row.unit, row.amount, row.grams) : NO_DELTA;
+  return food ? nutrientsFor(food, row.unit, row.amount, row.grams) : NO_NUTRIENTS;
 }
 
 function updatedFoodRows(
-  records: Records,
+  records: ShareRecords,
   mealFood: ShareRow,
-  draft: MealShareDraft
+  draft: ShareFoodDraft
 ): { foods: ShareRow[]; foodId: string; picked?: string } {
   const foods = records.foods ?? [];
   const current = String(mealFood.food_id);
 
   if (draft.food.kind === 'local') {
     const { foodId } = draft.food;
-    const stub: ShareRow = {
-      id: foodId,
-      name: draft.name,
-      nutrition_basis: 'per_100g',
-      ...draft.nutritionPer100g,
-    };
+    const stub = localFoodStub(foodId, draft.name, draft.nutritionPer100g);
 
     return {
       foods: foods.some((food) => food.id === foodId) ? foods : [...foods, stub],
@@ -309,21 +215,12 @@ function updatedFoodRows(
   }
 
   if (draft.food.kind === 'custom') {
-    const original = foods.find((food) => food.id === current) ?? {};
-    const clone: ShareRow = {
-      ...original,
-      ...draft.nutritionPer100g,
-      id: randomUUID(),
-      name: draft.name,
-      ...(draft.microsPer100g === undefined
-        ? {}
-        : { micros_json: JSON.stringify(draft.microsPer100g) }),
-    };
-    for (const column of IDENTITY_COLUMNS) {
-      delete clone[column];
-    }
+    const copy = customFoodCopy(
+      foods.find((food) => food.id === current),
+      { name: draft.name, nutrients: draft.nutritionPer100g, micros: draft.microsPer100g }
+    );
 
-    return { foods: [...foods, clone], foodId: String(clone.id) };
+    return { foods: [...foods, copy], foodId: String(copy.id) };
   }
 
   return { foods, foodId: current };
@@ -332,7 +229,7 @@ function updatedFoodRows(
 function updateIngredient(
   envelope: MealShareEnvelope,
   rowId: string,
-  draft: MealShareDraft
+  draft: ShareFoodDraft
 ): MealShareEdit {
   const previous = reviewMealFromShare(envelope);
   const row = previous.rows.find((candidate) => candidate.id === rowId);
@@ -365,7 +262,7 @@ function updateIngredient(
     delete next.entered_amount;
   }
 
-  const records: Records = {
+  const records: ShareRecords = {
     ...envelope.records,
     foods,
     meal_foods: mealFoods.map((candidate, position) => (position === index ? next : candidate)),
@@ -377,7 +274,7 @@ function updateIngredient(
   }).rows.find((candidate) => candidate.id === rowId);
   const totalsDelta = after
     ? delta(rowNutrients(after, records), rowNutrients(row, envelope.records))
-    : NO_DELTA;
+    : NO_NUTRIENTS;
 
   return {
     envelope: rebuiltEnvelope(envelope, records, previous, totalsDelta),
@@ -392,7 +289,7 @@ function removeIngredient(envelope: MealShareEnvelope, rowId: string): MealShare
     return { envelope, localFoodIds: [] };
   }
 
-  const records: Records = {
+  const records: ShareRecords = {
     ...envelope.records,
     meal_foods: (envelope.records.meal_foods ?? []).filter(
       (candidate) => String(candidate.id) !== rowId
@@ -401,7 +298,7 @@ function removeIngredient(envelope: MealShareEnvelope, rowId: string): MealShare
   const removed = rowNutrients(row, envelope.records);
 
   return {
-    envelope: rebuiltEnvelope(envelope, records, previous, delta(NO_DELTA, removed)),
+    envelope: rebuiltEnvelope(envelope, records, previous, delta(NO_NUTRIENTS, removed)),
     localFoodIds: [],
   };
 }

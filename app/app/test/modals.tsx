@@ -123,7 +123,7 @@ import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { PremiumFixtureContext } from '@/hooks/usePremium';
 import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
-import { localDayStartMs } from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso, localDayStartMs } from '@/utils/calendarDate';
 import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
@@ -132,9 +132,13 @@ import {
 } from '@/utils/mealPhotoDraft';
 import type { PreparedMealPlan } from '@/utils/nutritionAI';
 import {
+  type FoodShareEnvelope,
   type MealShareEnvelope,
   MUSCLOG_SHARE_ENVELOPE_VERSION,
+  type NutritionDayShareEnvelope,
 } from '@/utils/share/shareEnvelope';
+
+import DayShareFixtureModal from './components/DayShareFixtureModal';
 import type { TemplateSetDetail } from '@/utils/workout';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
@@ -200,6 +204,131 @@ const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
 };
 
 const SHARE_LINK_FIXTURE = { key: 1, text: JSON.stringify(SHARE_LINK_FIXTURE_ENVELOPE) };
+
+const SHARE_FOOD_FIXTURE_ENVELOPE: FoodShareEnvelope = {
+  _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
+  createdAtMs: TEST_WORKOUT_METADATA_NOW,
+  kind: 'food',
+  kindVersion: 1,
+  records: {
+    food_food_portions: [
+      {
+        food_id: 'share-food-skyr',
+        food_portion_id: 'share-portion-cup',
+        id: 'share-skyr-cup',
+        is_default: true,
+      },
+    ],
+    food_portions: [{ gram_weight: 150, id: 'share-portion-cup', name: 'Cup' }],
+    foods: [
+      {
+        brand: 'Arla',
+        calories: 63,
+        carbs: 4,
+        fat: 0.2,
+        fiber: 0,
+        id: 'share-food-skyr',
+        micros_json: JSON.stringify({ sugar: 4, sodium: 0.04 }),
+        name: 'Skyr natural',
+        nutrition_basis: 'per_100g',
+        protein: 11,
+      },
+    ],
+  },
+  rootId: 'share-food-skyr',
+  rootTable: 'foods',
+  summary: {
+    brand: 'Arla',
+    hasImage: false,
+    name: 'Skyr natural',
+    nutrients: { calories: 63, carbs: 4, fat: 0.2, fiber: 0, protein: 11 },
+    nutritionBasis: 'per_100g',
+    portions: [{ gramWeight: 150, isDefault: true, name: 'Cup' }],
+  },
+};
+
+const SHARE_FOOD_FIXTURE = { key: 2, text: JSON.stringify(SHARE_FOOD_FIXTURE_ENVELOPE) };
+
+const SHARE_DAY_FOODS = [
+  { id: 'day-oats', name: 'Rolled oats', per100g: [380, 13, 67, 7, 10] },
+  { id: 'day-milk', name: 'Semi-skimmed milk', per100g: [47, 3.4, 4.8, 1.6, 0] },
+  { id: 'day-rice', name: 'Rice', per100g: [130, 2.7, 28, 0.3, 0.4] },
+  { id: 'day-chicken', name: 'Chicken breast', per100g: [165, 31, 0, 3.6, 0] },
+  { id: 'day-banana', name: 'Banana', per100g: [89, 1.1, 23, 0.3, 2.6] },
+] as const;
+
+const SHARE_DAY_LOGS = [
+  { food: 'day-oats', type: 'breakfast', grams: 60, group: 'day-bowl', meal: 'Oat bowl' },
+  { food: 'day-milk', type: 'breakfast', grams: 200, group: 'day-bowl', meal: 'Oat bowl' },
+  { food: 'day-rice', type: 'lunch', grams: 180 },
+  { food: 'day-chicken', type: 'lunch', grams: 150 },
+  { food: 'day-banana', type: 'snack', grams: 120 },
+] as const;
+
+function shareDayFixture(): NutritionDayShareEnvelope {
+  const noon = new Date(TEST_WORKOUT_METADATA_NOW);
+  noon.setHours(12, 0, 0, 0);
+  const foodById = new Map(
+    SHARE_DAY_FOODS.map((food) => {
+      const [calories, protein, carbs, fat, fiber] = food.per100g;
+
+      return [food.id as string, { ...food, calories, protein, carbs, fat, fiber }];
+    })
+  );
+  const rows = SHARE_DAY_LOGS.map((log, index) => ({
+    log,
+    id: `day-log-${index}`,
+    food: foodById.get(log.food)!,
+  }));
+
+  return {
+    _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
+    createdAtMs: TEST_WORKOUT_METADATA_NOW,
+    kind: 'nutritionDay',
+    kindVersion: 1,
+    records: {
+      foods: [...foodById.values()].map(({ per100g: _, ...food }) => ({
+        ...food,
+        nutrition_basis: 'per_100g',
+      })),
+      nutrition_logs: rows.map(({ log, id, food }) => ({
+        amount: log.grams,
+        date: noon.getTime(),
+        food_id: food.id,
+        id,
+        logged_calories: food.calories,
+        logged_carbs: food.carbs,
+        logged_fat: food.fat,
+        logged_fiber: food.fiber,
+        logged_food_name: food.name,
+        logged_protein: food.protein,
+        snapshot_basis: 'per_100g',
+        type: log.type,
+        ...('group' in log ? { group_id: log.group, logged_meal_name: log.meal } : {}),
+      })),
+    },
+    summary: {
+      dayKey: formatLocalCalendarDayIso(noon),
+      entries: rows.map(({ log, food }) => ({
+        amount: log.grams,
+        calories: (food.calories * log.grams) / 100,
+        mealType: log.type,
+        name: food.name,
+        unit: 'g',
+      })),
+      totals: rows.reduce(
+        (sum, { log, food }) => ({
+          calories: sum.calories + (food.calories * log.grams) / 100,
+          carbs: sum.carbs + (food.carbs * log.grams) / 100,
+          fat: sum.fat + (food.fat * log.grams) / 100,
+          fiber: sum.fiber + (food.fiber * log.grams) / 100,
+          protein: sum.protein + (food.protein * log.grams) / 100,
+        }),
+        { calories: 0, carbs: 0, fat: 0, fiber: 0, protein: 0 }
+      ),
+    },
+  };
+}
 
 const PLANNED_MEALS_FIXTURE: PrepReservation[] = [
   {
@@ -376,6 +505,8 @@ export default function ModalsTestScreen() {
 
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
   const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
+  const [isShareFoodVisible, setIsShareFoodVisible] = useState(false);
+  const [shareDay, setShareDay] = useState<NutritionDayShareEnvelope | null>(null);
   const [isMealPhotoDetailsVisible, setIsMealPhotoDetailsVisible] = useState(false);
   const [mealPhotoDraft, dispatchMealPhotoDraft] = useReducer(mealPhotoDraftReducer, {
     ...EMPTY_MEAL_PHOTO_DRAFT,
@@ -854,6 +985,20 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setIsShareLinkImportVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Shared Food Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setIsShareFoodVisible(true)}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Shared Day Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setShareDay(shareDayFixture())}
             />
           </View>
 
@@ -2280,6 +2425,16 @@ export default function ModalsTestScreen() {
         onClose={() => setIsShareLinkImportVisible(false)}
         incoming={isShareLinkImportVisible ? SHARE_LINK_FIXTURE : null}
       />
+
+      <ShareLinkImportModal
+        visible={isShareFoodVisible}
+        onClose={() => setIsShareFoodVisible(false)}
+        incoming={isShareFoodVisible ? SHARE_FOOD_FIXTURE : null}
+      />
+
+      {shareDay ? (
+        <DayShareFixtureModal envelope={shareDay} onClose={() => setShareDay(null)} />
+      ) : null}
 
       <PremiumFixtureContext.Provider
         value={

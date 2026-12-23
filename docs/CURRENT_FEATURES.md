@@ -433,7 +433,9 @@ The source of truth for user-facing features that ship today, grouped by area.
   Whole-profile transfers remain optionally passphrase-protected and replace only after verification;
   food, meal and day shares preview and save non-destructively into the existing database, matching each
   ingredient and serving size against what the receiving phone already has so a received meal reuses
-  your existing foods and portions rather than duplicating them. Send a food or meal from its ⋮ menu,
+  your existing foods and portions rather than duplicating them. Before saving, a received food, meal or
+  day can be checked and changed: amounts, nutrition, swapping in a food already on the phone, or
+  dropping a line; the sender's data is never touched. Send a food or meal from its ⋮ menu,
   a day from the daily summary's ⋮ menu, and receive from My Meals → +, or receive any payload from
   Settings. A received day lands on the same calendar date it was logged on, with each entry's
   amount, meal and time of day intact, and you choose whether to add it to that day or replace what

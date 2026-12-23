@@ -1,8 +1,8 @@
+import type { ShareFoodDraft } from '@/utils/share/shareReviewFoods';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import {
   editMealShare,
   type MealShareChange,
-  type MealShareDraft,
   reviewMealFromShare,
 } from '@/utils/share/mealShareReview';
 import {
@@ -107,7 +107,7 @@ function mealEnvelope(): MealShareEnvelope {
   };
 }
 
-function oatsDraft(overrides: Partial<MealShareDraft> = {}): MealShareDraft {
+function oatsDraft(overrides: Partial<ShareFoodDraft> = {}): ShareFoodDraft {
   return {
     name: 'Oats',
     grams: 150,
@@ -117,7 +117,7 @@ function oatsDraft(overrides: Partial<MealShareDraft> = {}): MealShareDraft {
   };
 }
 
-function eggDraft(overrides: Partial<MealShareDraft> = {}): MealShareDraft {
+function eggDraft(overrides: Partial<ShareFoodDraft> = {}): ShareFoodDraft {
   return {
     name: 'Egg',
     grams: 100,
@@ -131,7 +131,7 @@ function apply(envelope: MealShareEnvelope, change: MealShareChange) {
   return editMealShare(envelope, change);
 }
 
-function update(envelope: MealShareEnvelope, rowId: string, draft: MealShareDraft) {
+function update(envelope: MealShareEnvelope, rowId: string, draft: ShareFoodDraft) {
   return apply(envelope, { type: 'update', rowId, draft }).envelope;
 }
 

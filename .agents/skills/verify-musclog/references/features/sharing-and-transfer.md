@@ -26,6 +26,12 @@ sources:
   - hooks/useShareEdit.ts
   - utils/share/mealShareReview.ts
   - components/optical/MealShareReview.tsx
+  - utils/share/foodShareReview.ts
+  - utils/share/nutritionDayShareReview.ts
+  - utils/share/shareReviewFoods.ts
+  - components/optical/FoodShareReview.tsx
+  - components/optical/NutritionDayShareReview.tsx
+  - components/optical/shareIngredients.tsx
   - components/modals/shareSavedSentence.ts
   - components/optical/ShareImportPanel.tsx
   - components/optical/ShareSavedView.tsx
@@ -64,6 +70,9 @@ tests:
   - database/share/__tests__/importShareEnvelope.test.ts
   - database/share/__tests__/importShareEnvelope.workout.test.ts
   - database/share/__tests__/buildWorkoutShare.test.ts
+  - utils/share/__tests__/mealShareReview.test.ts
+  - utils/share/__tests__/foodShareReview.test.ts
+  - utils/share/__tests__/nutritionDayShareReview.test.ts
   - utils/planReview/__tests__/share.test.ts
   - utils/__tests__/fileWebThumbnail.test.ts
   - utils/__tests__/parseWorkoutShareFile.test.ts
@@ -140,7 +149,8 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 1. Send a meal. Diary or My Meals → the meal's menu → "Send to another phone". A QR stream starts on screen ("Start streaming", "Stop"). Result: the code shows "Ready to send" with the size and an estimate.
 2. Receive a meal. On the other phone open My Meals, tap +, choose "Import from another phone" and point the camera at the sending screen. Result: a review like the AI meal review: the meal name (editable), a summary card with the macros, the ingredient list with grams and energy, and a note when a photo is included. Tap an ingredient to change its amount, replace it with one of your own foods or foods from search, edit its nutrition, or remove it (not the last one); ingredients counted in servings and nested recipes are listed but cannot be changed. Confirm with "Save to my meals".
-3. Send a food day. Diary → selection menu → "Send day to phone". Receive on the other phone and choose Add or Replace (the screen says "Add these entries to this day, or replace whatever is already logged on it").
+   - Receive a food (QR or link). Result: the food's card (brand, per 100 g or per serving, macros and nutrition details) and its portion sizes. The pencil edits its name and nutrition. "Use a food already on this phone" picks one of your foods (or a search result) instead; the card then reads "Your food", "Use the shared food instead" undoes it, and "Use my food" saves nothing new. Otherwise "Save to my foods".
+3. Send a food day. Diary → selection menu → "Send day to phone". Receive on the other phone: a summary card for the date, then one card per meal type and one per grouped meal, each listing its foods with amount and energy. Tap a food to change its amount, replace it, edit its nutrition or remove it (not the last one); foods counted in servings are listed but cannot be changed. Then choose Add or Replace (the screen says "Add these entries to this day, or replace whatever is already logged on it").
 4. Replace a day on purpose. Choose Replace and confirm "Everything currently logged on this day will be removed and replaced by what was received." Result: the day is replaced; a success line reads "N entries added, M removed."
 5. Whole-database transfer. Settings → Optical transfer → Send from this phone. Result: frames stream; the other phone's Receive screen reads them.
 6. Receive a whole database. Settings → Optical transfer → Receive → "Replace my data", confirm in the shared restore dialog and authenticate (refusing leaves the dialog open). The screen says a copy of this phone's data is saved to Local Backups first. Test this only on the demo profile (see Verification).
@@ -162,6 +172,8 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 - Send: the stream shows "Ready to send" with a size, then frames count up ("N frames shown").
 - Receive a meal or food: the preview lists the items before anything is saved; after confirming, the `foods` and `meals` rows appear (table changes only after the confirm tap). A meal's edits (amount, replaced food, removed ingredient, new name) change only the received copy: a replaced food is not created (the meal points at the food already on the phone), and removing an ingredient leaves its food out of the import.
+- Food and day edits change only the received copy. A replaced food points the import at the food already on the phone; an edited food is saved as a new food without the original's barcode, external id or Nutri-Score, Eco-Score and NOVA values.
+- On web without a camera, `/app/test/modals` has "Open Shared Food Modal" and "Open Shared Day Modal" (development builds only; the day one really writes to the diary).
 - Day share Add: `nutrition_logs` gains rows on that day; Replace also soft-deletes that day's existing logs (`deleted_at` set).
 - Database transfer and restore: needs two devices and the throwaway demo profile; never use a real backup.
 - Open link: the review opens in the app; nothing is saved before the person confirms.
@@ -184,7 +196,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 ## Gotchas
 
-- Intended: in intuitive eating mode the previews of a received food, meal or day blur their calories and macros (the meal review's amounts and energy are blurred through `FoodInfoCard` and the ingredient list).
+- Intended: in intuitive eating mode the previews of a received food, meal or day blur or hide their calories and macros (through `FoodInfoCard`, `FoodNutritionSectionCard` and the ingredient list).
 - Intended: the payload of an open link stays in the `#` fragment, so no server sees it.
 - Intended: a day share never gains a top-level export version; it cannot be mistaken for a database restore.
 - Intended: the database receive is the only destructive receive path; a meal or day share must not reset the phone.
@@ -198,4 +210,4 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 - Source: inspected the optical modals, the share import path, the share-link codec and senders, the workout share sheet, the open-link parser and the bridge page.
 - Tests: share import, column allowlist, open link, share-link codec and refusals, frame probe and Game Boy export tests exist (see Frontmatter `tests`); no test drives the camera, the system share sheet or the receive modal's render.
-- Runtime: web, 2026-12-07, share links only: on the demo profile, "Share link" on the Breakfast section and on a food, and My Meals' "Share meal as text", each handed a message with a `#share=z1.` link to a stubbed `navigator.share` (decoded: no timestamps, no photo, allowlisted columns only); "Shared with you" opened from the `/app/test/modals` fixture and "Save to my meals" added the meal to My meals. Not exercised: a link arriving through `+native-intent` on a phone, the QR paths, the bridge page. Web, 2026-12-10: a saved workout's share sheet sent the message to a stubbed `navigator.share`, copied the JSON and downloaded the file. Web, 2026-12-23, workout share review: a pasted two-record workout share was edited (one exercise removed, one swapped for Leg Press) and saved, reusing the existing Leg Press exercise. It was reached through the ChatGPT/Claude paste step; a `#share=` link and the camera receive were not exercised.
+- Runtime: web, 2026-12-07, share links only: on the demo profile, "Share link" on the Breakfast section and on a food, and My Meals' "Share meal as text", each handed a message with a `#share=z1.` link to a stubbed `navigator.share` (decoded: no timestamps, no photo, allowlisted columns only); "Shared with you" opened from the `/app/test/modals` fixture and "Save to my meals" added the meal to My meals. Not exercised: a link arriving through `+native-intent` on a phone, the QR paths, the bridge page. Web, 2026-12-10: a saved workout's share sheet sent the message to a stubbed `navigator.share`, copied the JSON and downloaded the file. Web, 2026-12-23, workout share review: a pasted two-record workout share was edited (one exercise removed, one swapped for Leg Press) and saved, reusing the existing Leg Press exercise. It was reached through the ChatGPT/Claude paste step; a `#share=` link and the camera receive were not exercised. Web, 2026-12-23, received food and day (the `/app/test/modals` fixtures): the food was renamed, swapped for a food on the phone and confirmed with "Use my food" ("You already had this food"); one day entry was replaced and another removed, then "Add to this day" wrote the four entries with the same figures the review showed. "Replace this day's entries", the camera receive and a real `#share=` link were not exercised.

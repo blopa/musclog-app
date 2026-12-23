@@ -75,10 +75,14 @@ export interface ShareImportResult {
 export type NutritionDayImportMode = 'add' | 'replace';
 
 export type ShareImportRequest =
-  | { envelope: FoodShareEnvelope }
+  | { envelope: FoodShareEnvelope; localFoodIds?: string[] }
   | { envelope: MealShareEnvelope; localFoodIds?: string[] }
   | { envelope: WorkoutShareEnvelope; localExerciseIds?: string[] }
-  | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
+  | {
+      dayMode: NutritionDayImportMode;
+      envelope: NutritionDayShareEnvelope;
+      localFoodIds?: string[];
+    };
 
 export interface ShareDedupeContext {
   reusedLocalId: (table: string, sourceId: string | undefined) => string | undefined;

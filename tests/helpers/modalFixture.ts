@@ -95,4 +95,6 @@ export const MODAL_BUTTON_TEXTS = [
   'Open Third Party Notices Modal',
   'Open Share Link Import Modal',
   'Open Planned Meals Modal',
+  'Open Shared Food Modal',
+  'Open Shared Day Modal',
 ];

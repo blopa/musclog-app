@@ -413,6 +413,8 @@ export function OpticalReceiveModal({
           localExerciseIds: shared.localExerciseIds,
           localFoodIds: shared.localFoodIds,
           onEditMealShare: shared.editMeal,
+          onEditFoodShare: shared.editFood,
+          onEditDayShare: shared.editDay,
           onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: setPendingReplace,

@@ -125,6 +125,8 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
           localExerciseIds: shared.localExerciseIds,
           localFoodIds: shared.localFoodIds,
           onEditMealShare: shared.editMeal,
+          onEditFoodShare: shared.editFood,
+          onEditDayShare: shared.editDay,
           onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: ignoreDayReplace,

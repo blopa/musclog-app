@@ -21,6 +21,9 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatRoundedDecimal: (value: number) => String(value) }),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: { getLiveFoodsByIds: async () => new Map() },
+}));
 jest.mock('@/services/pickedFoodIngredient', () => ({
   ingredientFromPickedFood: (...args: unknown[]) => mockIngredientFromPickedFood(...args),
 }));
@@ -288,9 +291,13 @@ describe('MealShareReview', () => {
     await waitFor(() =>
       expect(mockShow).toHaveBeenCalledWith('error', 'food.estimateReview.replaceFailed')
     );
-    expect(mockHandleError).toHaveBeenCalledWith(expect.any(Error), 'MealShareReview.replace', {
-      showSnackbar: false,
-    });
+    expect(mockHandleError).toHaveBeenCalledWith(
+      expect.any(Error),
+      'ShareIngredientModal.replace',
+      {
+        showSnackbar: false,
+      }
+    );
     expect(mockReplaceResult).toBeNull();
   });
 

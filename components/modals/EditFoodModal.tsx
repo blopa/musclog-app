@@ -250,7 +250,9 @@ function DraftFoodForm({
     Object.values(form.micronutrients).every(
       (value) => value.trim() === '' || nonNegative(value)
     ) &&
-    (isFull || (nutrition.success && isPlausibleMealPlanNutrition(nutrition.data)));
+    (isFull ||
+      servingBasis === 'per_serving' ||
+      (nutrition.success && isPlausibleMealPlanNutrition(nutrition.data)));
   const save = () => {
     if (!valid) {
       return;

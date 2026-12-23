@@ -1,18 +1,24 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
+import { FoodShareReview } from '@/components/optical/FoodShareReview';
 import { MealShareReview } from '@/components/optical/MealShareReview';
+import { NutritionDayShareReview } from '@/components/optical/NutritionDayShareReview';
 import { ShareSavedView } from '@/components/optical/ShareSavedView';
 import { resolveShareImportPanel } from '@/components/modals/shareImportPanels';
-import type { MealShareEnvelope } from '@/utils/share/shareEnvelope';
+import type {
+  FoodShareEnvelope,
+  MealShareEnvelope,
+  NutritionDayShareEnvelope,
+} from '@/utils/share/shareEnvelope';
 
 jest.mock('@/components/optical/MealShareReview', () => ({
   MealShareReview: () => null,
 }));
-jest.mock('@/components/optical/OpticalFoodSharePreview', () => ({
-  OpticalFoodSharePreview: () => null,
+jest.mock('@/components/optical/FoodShareReview', () => ({
+  FoodShareReview: () => null,
 }));
-jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
-  OpticalNutritionDaySharePreview: () => null,
+jest.mock('@/components/optical/NutritionDayShareReview', () => ({
+  NutritionDayShareReview: () => null,
 }));
 jest.mock('@/components/planReview/WorkoutShareReview', () => ({
   WorkoutShareReview: () => null,
@@ -122,7 +128,7 @@ describe('resolveShareImportPanel for a meal share', () => {
     });
   });
 
-  it('still saves a food share with only its envelope', () => {
+  it('saves a food share with its envelope and the local food ids', () => {
     const onSave = jest.fn();
     const envelope = {
       _musclogShare: 1,
@@ -147,6 +153,105 @@ describe('resolveShareImportPanel for a meal share', () => {
     render(<>{content.actions}</>);
     fireEvent.click(screen.getByRole('button', { name: 'opticalTransfer.share.saveToMyFoods' }));
 
-    expect(onSave).toHaveBeenCalledWith({ envelope });
+    expect(onSave).toHaveBeenCalledWith({ envelope, localFoodIds: ['ignored'] });
+  });
+});
+
+function foodEnvelope(): FoodShareEnvelope {
+  return {
+    _musclogShare: 1,
+    kind: 'food',
+    kindVersion: 1,
+    createdAtMs: 1,
+    rootTable: 'foods',
+    rootId: 'food-1',
+    records: { foods: [{ id: 'food-1', name: 'Oats' }] },
+    summary: {
+      name: 'Oats',
+      nutritionBasis: 'per_100g',
+      nutrients: { calories: 380, protein: 13, carbs: 67, fat: 7, fiber: 10 },
+      hasImage: false,
+      portions: [],
+    },
+  };
+}
+
+function dayEnvelope(): NutritionDayShareEnvelope {
+  return {
+    _musclogShare: 1,
+    kind: 'nutritionDay',
+    kindVersion: 1,
+    createdAtMs: 1,
+    records: { nutrition_logs: [{ id: 'log-1', food_id: 'food-1' }] },
+    summary: {
+      dayKey: '2026-12-20',
+      totals: { calories: 380, protein: 13, carbs: 67, fat: 7, fiber: 10 },
+      entries: [],
+    },
+  };
+}
+
+describe('resolveShareImportPanel for a food share', () => {
+  it('labels the button as keeping the own food when it is the share root', () => {
+    const onSave = jest.fn();
+    const envelope = foodEnvelope();
+    const content = resolveShareImportPanel(
+      baseContext({ envelope, onSave, localFoodIds: ['food-1'] })
+    );
+
+    expect(content.preview).toBeDefined();
+    const preview = content.preview as React.ReactElement<{ envelope: FoodShareEnvelope }>;
+    expect(preview.type).toBe(FoodShareReview);
+    expect(preview.props.envelope).toBe(envelope);
+
+    render(<>{content.actions}</>);
+    fireEvent.click(screen.getByRole('button', { name: 'opticalTransfer.share.keepOwnFood' }));
+
+    expect(onSave).toHaveBeenCalledWith({ envelope, localFoodIds: ['food-1'] });
+  });
+
+  it('labels the button as saving to my foods when the root is not a local food', () => {
+    const onSave = jest.fn();
+    const envelope = foodEnvelope();
+    const content = resolveShareImportPanel(
+      baseContext({ envelope, onSave, localFoodIds: ['other-food'] })
+    );
+
+    render(<>{content.actions}</>);
+    fireEvent.click(screen.getByRole('button', { name: 'opticalTransfer.share.saveToMyFoods' }));
+
+    expect(onSave).toHaveBeenCalledWith({ envelope, localFoodIds: ['other-food'] });
+  });
+});
+
+describe('resolveShareImportPanel for a nutrition day share', () => {
+  it('carries the local food ids on both the add and the replace requests', () => {
+    const onSave = jest.fn();
+    const onRequestReplaceDay = jest.fn();
+    const envelope = dayEnvelope();
+    const content = resolveShareImportPanel(
+      baseContext({
+        envelope,
+        onSave,
+        onRequestReplaceDay,
+        onEditDayShare: jest.fn(),
+        localFoodIds: ['food-1'],
+      })
+    );
+    const preview = content.preview as React.ReactElement<{ envelope: NutritionDayShareEnvelope }>;
+
+    expect(preview.type).toBe(NutritionDayShareReview);
+    expect(preview.props.envelope).toBe(envelope);
+
+    render(<>{content.actions}</>);
+    fireEvent.click(screen.getByRole('button', { name: 'opticalTransfer.share.dayAdd' }));
+    expect(onSave).toHaveBeenCalledWith({ dayMode: 'add', envelope, localFoodIds: ['food-1'] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'opticalTransfer.share.dayReplace' }));
+    expect(onRequestReplaceDay).toHaveBeenCalledWith({
+      dayMode: 'replace',
+      envelope,
+      localFoodIds: ['food-1'],
+    });
   });
 });

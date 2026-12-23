@@ -382,6 +382,7 @@ new save or estimate function joins the list, or the test cannot see it.
 | Pick or create an exercise                      | `components/modals/exercisePicker/`                                                                         |
 | Preview something received from another phone   | `components/optical/ShareImportPanel.tsx`                                                                   |
 | Review a meal received from another phone       | `components/optical/MealShareReview.tsx` (edits through `utils/share/mealShareReview.ts`)                   |
+| Review a food or a day received from a phone    | `components/optical/FoodShareReview.tsx`, `components/optical/NutritionDayShareReview.tsx`                  |
 | Hand off to ChatGPT or Claude and read it back  | `hooks/useExternalAssistantImport.ts`, `components/externalAssistant/ExternalAssistantHandoff.tsx`          |
 | Turn on an AI provider                          | `hooks/useAiConsentGate.ts`, `components/modals/AiProviderConsentModal.tsx`                                 |
 | Enter a height or body measurement              | `components/BodyMeasureInput.tsx`                                                                           |
