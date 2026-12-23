@@ -48,15 +48,7 @@
       "savePlan": "Salva piano di allenamento",
       "savedWorkout": "Allenamento salvato",
       "savedPlan": "Piano di allenamento salvato",
-      "saving": "Salvataggio dei dati di allenamento…",
-      "workouts_one": "{{count}} allenamento",
-      "workouts_other": "{{count}} allenamenti",
-      "exercises_one": "{{count}} esercizio",
-      "exercises_other": "{{count}} esercizi",
-      "workouts_few": "{{count}} allenamenti",
-      "workouts_many": "{{count}} allenamenti",
-      "exercises_few": "{{count}} esercizi",
-      "exercises_many": "{{count}} esercizi"
+      "saving": "Salvataggio dei dati di allenamento…"
     },
     "share": {
       "sendMealTitle": "Invia pasto",

@@ -48,15 +48,7 @@
       "savePlan": "Antrenman planını kaydet",
       "savedWorkout": "Antrenman kaydedildi",
       "savedPlan": "Antrenman planı kaydedildi",
-      "saving": "Antrenman verileri kaydediliyor…",
-      "workouts_one": "{{count}} antrenman",
-      "workouts_other": "{{count}} antrenman",
-      "exercises_one": "{{count}} egzersiz",
-      "exercises_other": "{{count}} egzersiz",
-      "workouts_few": "{{count}} antrenman",
-      "workouts_many": "{{count}} antrenman",
-      "exercises_few": "{{count}} egzersiz",
-      "exercises_many": "{{count}} egzersiz"
+      "saving": "Antrenman verileri kaydediliyor…"
     },
     "share": {
       "sendMealTitle": "Öğün gönder",

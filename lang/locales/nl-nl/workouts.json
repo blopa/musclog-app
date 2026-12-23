@@ -218,10 +218,8 @@
       "subtitle": "Selecteer hoe je vandaag je routine wilt samenstellen."
     },
     "createFromTemplate": {
-      "title": "Workouts maken van sjabloon",
       "message": "Dit zal afzonderlijke workout-sjablonen maken voor elke dag in dit programma. Elke workout bevat de oefeningen, sets en herhalingen die voor die dag zijn opgegeven.",
-      "confirm": "Workouts maken",
-      "cancel": "Annuleren"
+      "confirm": "Workouts maken"
     },
     "externalPlan": {
       "title": "Maken met ChatGPT of Claude",

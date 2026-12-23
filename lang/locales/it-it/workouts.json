@@ -218,10 +218,8 @@
       "subtitle": "Scegli come vuoi costruire la tua scheda oggi."
     },
     "createFromTemplate": {
-      "title": "Crea allenamenti da modello",
       "message": "Verranno creati modelli di allenamento separati per ogni giorno di questo programma. Ogni allenamento includerà gli esercizi, le serie e le ripetizioni previsti per quel giorno.",
-      "confirm": "Crea allenamenti",
-      "cancel": "Annulla"
+      "confirm": "Crea allenamenti"
     },
     "externalPlan": {
       "title": "Crea con ChatGPT o Claude",

@@ -206,6 +206,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: program workouts are named by day, not by their program title.
 - Intended: the workout form's rows show a range when sets differ. Rows are keyed per instance, so the same exercise added twice keeps its own sets.
 - Intended: swapping an exercise, in the editor or in a review, sets its loads to zero and clears its progression rule.
+- Intended: every workout-plan review is `components/planReview/PlanReview.tsx`; never build a second one. An edit changes the prepared templates or the received share rows, never the share wire format.
 - Intended: "Add plan" in onboarding saves the bundled program as it is; "Review exercises" beside it is the way to change it first.
 
 

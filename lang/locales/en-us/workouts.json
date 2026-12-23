@@ -218,10 +218,8 @@
       "subtitle": "Select how you want to build your routine today."
     },
     "createFromTemplate": {
-      "title": "Create workouts from template",
       "message": "This will create separate workout templates for each day in this program. Each workout will include the exercises, sets, and reps specified for that day.",
-      "confirm": "Create workouts",
-      "cancel": "Cancel"
+      "confirm": "Create workouts"
     },
     "externalPlan": {
       "title": "Build with ChatGPT or Claude",

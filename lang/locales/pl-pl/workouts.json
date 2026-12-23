@@ -218,10 +218,8 @@
       "subtitle": "Wybierz, jak chcesz dziś zbudować swój plan."
     },
     "createFromTemplate": {
-      "title": "Utwórz treningi z szablonu",
       "message": "Zostaną utworzone osobne szablony treningów dla każdego dnia tego programu. Każdy trening zawiera ćwiczenia, serie i powtórzenia przypisane do tego dnia.",
-      "confirm": "Utwórz treningi",
-      "cancel": "Anuluj"
+      "confirm": "Utwórz treningi"
     },
     "externalPlan": {
       "title": "Zbuduj w ChatGPT lub Claude",

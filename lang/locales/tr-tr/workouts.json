@@ -218,10 +218,8 @@
       "subtitle": "Bugün rutinini nasıl oluşturmak istediğini seç."
     },
     "createFromTemplate": {
-      "title": "Şablondan antrenmanlar oluştur",
       "message": "Bu, programdaki her gün için ayrı antrenman şablonları oluşturacak. Her antrenman, o gün için belirtilen egzersizleri, setleri ve tekrarları içerecek.",
-      "confirm": "Antrenmanları oluştur",
-      "cancel": "İptal"
+      "confirm": "Antrenmanları oluştur"
     },
     "externalPlan": {
       "title": "ChatGPT ya da Claude ile oluştur",

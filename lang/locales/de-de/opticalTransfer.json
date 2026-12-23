@@ -48,15 +48,7 @@
       "savePlan": "Trainingsplan speichern",
       "savedWorkout": "Training gespeichert",
       "savedPlan": "Trainingsplan gespeichert",
-      "saving": "Trainingsdaten werden gespeichert…",
-      "workouts_one": "{{count}} Training",
-      "workouts_other": "{{count}} Trainings",
-      "exercises_one": "{{count}} Übung",
-      "exercises_other": "{{count}} Übungen",
-      "workouts_few": "{{count}} Trainings",
-      "workouts_many": "{{count}} Trainings",
-      "exercises_few": "{{count}} Übungen",
-      "exercises_many": "{{count}} Übungen"
+      "saving": "Trainingsdaten werden gespeichert…"
     },
     "share": {
       "sendMealTitle": "Mahlzeit senden",

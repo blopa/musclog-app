@@ -54,6 +54,8 @@ function SetNumberField({
 
   const shown = String(Math.round(value * 100) / 100).replace('.', separator);
 
+  const isInvalid = draft !== null && parse(draft) === null;
+
   return (
     <View className="min-w-0 flex-1 gap-1">
       <Text
@@ -66,7 +68,7 @@ function SetNumberField({
       <NumericTextField
         accessibilityLabel={label}
         integer={integer}
-        invalid={draft !== null && parse(draft) === null}
+        invalid={isInvalid}
         onBlur={() => setDraft(null)}
         onChangeText={(text) => {
           setDraft(text);

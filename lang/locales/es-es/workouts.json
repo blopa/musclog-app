@@ -218,10 +218,8 @@
       "subtitle": "Selecciona cómo quieres construir tu rutina hoy."
     },
     "createFromTemplate": {
-      "title": "Crear Entrenamientos desde Plantilla",
       "message": "Esto creará plantillas de entrenamiento separadas para cada día de este programa. Cada entrenamiento incluirá los ejercicios, series y repeticiones especificados para ese día.",
-      "confirm": "Crear Entrenamientos",
-      "cancel": "Cancelar"
+      "confirm": "Crear Entrenamientos"
     },
     "externalPlan": {
       "title": "Crear con ChatGPT o Claude",

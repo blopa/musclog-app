@@ -218,10 +218,8 @@
       "subtitle": "Wähle, wie du deine Routine heute aufbauen möchtest."
     },
     "createFromTemplate": {
-      "title": "Trainings aus Vorlage erstellen",
       "message": "Dafür werden eigene Trainingsvorlagen für jeden Tag dieses Programms angelegt. Jedes Training enthält die Übungen, Sätze und Wdh., die für diesen Tag vorgesehen sind.",
-      "confirm": "Trainings erstellen",
-      "cancel": "Abbrechen"
+      "confirm": "Trainings erstellen"
     },
     "externalPlan": {
       "title": "Mit ChatGPT oder Claude erstellen",

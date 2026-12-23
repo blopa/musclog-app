@@ -48,15 +48,7 @@
       "savePlan": "Workoutplan opslaan",
       "savedWorkout": "Workout opgeslagen",
       "savedPlan": "Workoutplan opgeslagen",
-      "saving": "Workoutgegevens opslaan…",
-      "workouts_one": "{{count}} workout",
-      "workouts_other": "{{count}} workouts",
-      "exercises_one": "{{count}} oefening",
-      "exercises_other": "{{count}} oefeningen",
-      "workouts_few": "{{count}} workouts",
-      "workouts_many": "{{count}} workouts",
-      "exercises_few": "{{count}} oefeningen",
-      "exercises_many": "{{count}} oefeningen"
+      "saving": "Workoutgegevens opslaan…"
     },
     "share": {
       "sendMealTitle": "Maaltijd versturen",

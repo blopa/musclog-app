@@ -218,10 +218,8 @@
       "subtitle": "Choisis comment tu veux construire ta routine aujourd’hui."
     },
     "createFromTemplate": {
-      "title": "Créer des séances à partir d’un modèle",
       "message": "Cela créera un modèle de séance distinct pour chaque jour de ce programme. Chaque séance comprendra les exercices, séries et rép. prévus pour ce jour.",
-      "confirm": "Créer les séances",
-      "cancel": "Annuler"
+      "confirm": "Créer les séances"
     },
     "externalPlan": {
       "title": "Créer avec ChatGPT ou Claude",

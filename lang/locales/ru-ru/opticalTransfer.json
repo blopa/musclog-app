@@ -48,15 +48,7 @@
       "savePlan": "Сохранить план тренировок",
       "savedWorkout": "Тренировка сохранена",
       "savedPlan": "План тренировок сохранён",
-      "saving": "Сохранение данных тренировки…",
-      "workouts_one": "{{count}} тренировка",
-      "workouts_few": "{{count}} тренировки",
-      "workouts_many": "{{count}} тренировок",
-      "workouts_other": "{{count}} тренировки",
-      "exercises_one": "{{count}} упражнение",
-      "exercises_few": "{{count}} упражнения",
-      "exercises_many": "{{count}} упражнений",
-      "exercises_other": "{{count}} упражнения"
+      "saving": "Сохранение данных тренировки…"
     },
     "share": {
       "sendMealTitle": "Отправить блюдо",
