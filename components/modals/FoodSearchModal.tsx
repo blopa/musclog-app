@@ -327,7 +327,11 @@ function MealSearchCard({
             index={index}
             imageUrl={photoUrl}
             onImageError={handleImageError}
-            art={photoUrl ? undefined : <MealMacroIcon macros={macros} size={theme.size['10']} />}
+            art={
+              photoUrl ? undefined : (
+                <MealMacroIcon macros={macros} size={theme.size['10']} id={mealData.meal.id} />
+              )
+            }
           />
         }
       >
@@ -354,7 +358,7 @@ function MealSearchCard({
             onError={handleImageError}
           />
         ) : (
-          <MealMacroIcon macros={macros} size={theme.size[12]} />
+          <MealMacroIcon macros={macros} size={theme.size[12]} id={mealData.meal.id} />
         )}
       </View>
 

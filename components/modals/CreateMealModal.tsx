@@ -977,7 +977,7 @@ function CreateMealForm({
                         {(tint) => <BookOpen size={theme.iconSize.lg} color={tint} />}
                       </Sticker>
                     ) : (
-                      <MealMacroIcon macros={item} size={theme.iconSize['5xl']} />
+                      <MealMacroIcon macros={item} size={theme.iconSize['5xl']} id={item.foodId} />
                     )}
                   </View>
                   <Pressable

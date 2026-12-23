@@ -25,6 +25,7 @@ import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
 
 type FoodItemCardProps = {
+  id?: string;
   name: string;
   description?: string;
   calories: number;
@@ -92,6 +93,7 @@ const MacroItem = ({
 };
 
 export const FoodItemCard = memo(function FoodItemCard({
+  id,
   name,
   description,
   calories,
@@ -185,6 +187,7 @@ export const FoodItemCard = memo(function FoodItemCard({
       !image || imageError ? (
         <MealMacroIcon
           macros={{ protein, carbs, fat, fiber }}
+          id={id}
           size={variant === 'compact' ? theme.size['10'] : theme.size['12']}
         />
       ) : (

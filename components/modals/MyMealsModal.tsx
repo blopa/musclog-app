@@ -394,6 +394,7 @@ export default function MyMealsModal({
   const renderMeal = useCallback(
     ({ item: meal, index }: { item: (typeof filteredMeals)[number]; index: number }) => (
       <MealItemCard
+        id={meal.id}
         index={index}
         title={meal.title}
         tags={meal.tags.map((tag) => tag.label)}

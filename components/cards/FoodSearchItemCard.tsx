@@ -61,7 +61,7 @@ export function FoodSearchItemCard({
       );
     }
 
-    return <MealMacroIcon macros={food} size={theme.size['12']} />;
+    return <MealMacroIcon macros={food} size={theme.size['12']} id={food.id} />;
   };
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {
@@ -131,7 +131,7 @@ export function FoodSearchItemCard({
               food.image ? (
                 <Image source={food.image} className="h-full w-full" resizeMode="cover" />
               ) : (
-                <MealMacroIcon macros={food} size={theme.size['10']} />
+                <MealMacroIcon macros={food} size={theme.size['10']} id={food.id} />
               )
             }
           />

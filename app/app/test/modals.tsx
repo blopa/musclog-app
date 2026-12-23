@@ -137,10 +137,10 @@ import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
   type NutritionDayShareEnvelope,
 } from '@/utils/share/shareEnvelope';
-
-import DayShareFixtureModal from './components/DayShareFixtureModal';
 import type { TemplateSetDetail } from '@/utils/workout';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
+
+import DayShareFixtureModal from './components/DayShareFixtureModal';
 
 const TEST_WORKOUT_METADATA_NOW = Date.now();
 

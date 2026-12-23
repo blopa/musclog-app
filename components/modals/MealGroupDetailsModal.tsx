@@ -260,7 +260,11 @@ export function MealGroupDetailsModal({
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
                     {isCramped ? null : (
-                      <MealMacroIcon macros={entry.nutrients} size={theme.size['10']} />
+                      <MealMacroIcon
+                        macros={entry.nutrients}
+                        size={theme.size['10']}
+                        id={entry.log.foodId}
+                      />
                     )}
 
                     <View className="min-w-0 flex-1">

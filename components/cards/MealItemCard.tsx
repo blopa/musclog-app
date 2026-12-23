@@ -23,6 +23,7 @@ const PHOTO_SIZE = 56;
 const MIN_WIDTH_WITH_FAVORITE = 306;
 
 type MealItemCardProps = {
+  id?: string;
   title: string;
   tags: string[];
   calories: number;
@@ -40,6 +41,7 @@ type MealItemCardProps = {
 };
 
 export function MealItemCard({
+  id,
   title,
   tags,
   calories,
@@ -75,7 +77,7 @@ export function MealItemCard({
         onError={handleImageError}
       />
     ) : (
-      <MealMacroIcon macros={macroGrams} size={PHOTO_SIZE} />
+      <MealMacroIcon macros={macroGrams} size={PHOTO_SIZE} id={id} />
     );
   const favoriteLabel = t('common.joinBullet', {
     first: isFavorite

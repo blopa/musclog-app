@@ -17,6 +17,7 @@ import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
 
 type MealGroupCardProps = {
+  id?: string;
   name: string;
   calories: number;
   protein: number;
@@ -77,6 +78,7 @@ const MacroItem = ({
 };
 
 export const MealGroupCard = memo(function MealGroupCard({
+  id,
   name,
   calories,
   protein,
@@ -138,7 +140,7 @@ export const MealGroupCard = memo(function MealGroupCard({
               />
             </ZoomableThumbnail>
           ) : (
-            <MealMacroIcon macros={{ protein, carbs, fat }} size={tileSize} />
+            <MealMacroIcon macros={{ protein, carbs, fat }} size={tileSize} id={id} />
           )}
         </View>
 

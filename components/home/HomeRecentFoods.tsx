@@ -83,6 +83,7 @@ export function HomeRecentFoods({
         {entries.slice(0, 2).map((entry) => (
           <FoodItemCard
             key={entry.log.id}
+            id={entry.log.foodId}
             variant="compact"
             name={entry.displayName}
             calories={entry.nutrients.calories}

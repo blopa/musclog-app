@@ -43,6 +43,7 @@ export function DiaryGroupCard({
 
   return (
     <MealGroupCard
+      id={group.groupId}
       name={group.mealName}
       calories={group.totalNutrients.calories}
       protein={group.totalNutrients.protein}
@@ -82,6 +83,7 @@ export function DiaryFoodCard({
 
   return (
     <FoodItemCard
+      id={entry.log.foodId}
       name={entry.displayName}
       portion={entry.gramWeight}
       calories={entry.nutrients.calories}
