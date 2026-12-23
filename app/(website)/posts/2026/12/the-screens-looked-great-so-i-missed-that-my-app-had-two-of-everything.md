@@ -1,0 +1,150 @@
+---
+title: 'The screens looked great, so I missed that my app had two of everything'
+date: '2026-12-23'
+category: 'engineering'
+description: 'I lean heavily on LLMs to write Musclog. They are very good at making a screen that looks right, and much less likely to reuse the one that already does the job. Here is what had drifted apart, with before and after screenshots, and the rules I added so it happens less.'
+tags: ['Musclog', 'UX', 'AI', 'LLM', 'Design', 'React Native', 'Open Source']
+---
+
+I write a lot of Musclog with LLMs. I am one person, the app does workouts, food, body metrics, cycle tracking and a few other things, and without coding agents it would be a much smaller app.
+
+Musclog is still a "small" app. No team, no design department, one codebase. I assumed that was small enough for things to stay consistent. It was not.
+
+## Every screen looked fine
+
+LLMs are really good at making nice screens. You ask for a way to build a meal, and you get one with a title, a list, an empty state and two buttons at the bottom, all using the colors and components of the app. You open it, you tap around, it works. It looks like it belongs.
+
+What you do not see on that screen is the other screen, somewhere else in the app, that already did the same job, and did it better.
+
+An agent works from the task in front of it and the files it happens to read. If the existing flow is in a file it never opened, or if making it fit needs a new prop and some refactoring, writing a fresh one is the shortest path to "done". The result compiles, the tests pass, and the screenshot looks good. Nothing in that loop asks "does the app already know how to do this?".
+
+And I was mostly reviewing what I could see. A screen that looks good is very easy to approve.
+
+So I went through the app goal by goal instead of screen by screen: build a meal, edit a food, choose an amount, accept a workout plan. This is some of what I found:
+
+- two meal creators
+- three reviews for AI-estimated food, one of them with no portion selector
+- a different food editor depending on where you opened it
+- four ways to accept a workout plan
+- three sets of date range presets
+- three different ranges for body fat
+
+The copies had drifted. A feature or a check existed on one path only, and some fields were collected and never saved.
+
+This is not the first round of this. A couple of weeks ago I [went through every "add" button](/en/blog/2026/12/i-checked-every-add-button-in-musclog), and one of the bugs there had the same cause.
+
+## Two meal creators
+
+Musclog had a "Dynamic meal creator" and a "Create meal" screen. The second one had editable amounts, cups and millilitres, draft autosave and support for intuitive eating. The first one had none of that, and both were in the same menu.
+
+There is only one now. The other one is deleted.
+
+![The old Dynamic meal creator screen, with an empty list and two buttons](/images/blog/2026/12/llm-ux-meal-creator-before.webp 'Before: clean, and missing half of the features.')
+![The Create new meal screen with fields for name, photo and description](/images/blog/2026/12/llm-ux-meal-creator-after.webp 'After: the one meal creator.')
+
+## One food editor
+
+Editing a food from its details screen opened a small popup with its own form code. It had no brand, no photo and no favorite. The real food editor had all of those.
+
+The popup also said "Correct name, barcode or macros if the AI got them wrong", on a banana that no AI had ever touched.
+
+![A popup titled Edit food info with name, barcode, description and macros only](/images/blog/2026/12/llm-ux-food-editor-before.webp 'Before: a second, smaller food editor.')
+![The full food editor with name, barcode, brand, description and photo](/images/blog/2026/12/llm-ux-food-editor-after.webp 'After: the same editor everywhere.')
+
+## One way to choose an amount
+
+There were two components for "how much did you eat". Cups, spoons and millilitres were available in one place and not in the others.
+
+![The ingredient details screen with a serving size in grams and no other units](/images/blog/2026/12/llm-ux-amount-before.webp 'Before: grams only.')
+![The same screen with chips for grams, millilitres, litres, teaspoons, tablespoons and cups](/images/blog/2026/12/llm-ux-amount-after.webp 'After: the same units wherever you log food.')
+
+The fields around the amount had the same problem. Meal type, date and time appeared in a different order depending on the screen, and the meal type was a tall stack of cards in one place and a row of chips in another. Now it is one block, always in the order amount, meal type, date, time.
+
+![The Log portion sheet with date and time above the meal type](/images/blog/2026/12/llm-ux-log-order-before.webp 'Before: date, time, then meal type.')
+![The same sheet with the meal type above date and time](/images/blog/2026/12/llm-ux-log-order-after.webp 'After: the same order as everywhere else.')
+![Quick track meal with the meal type as a tall list of large cards](/images/blog/2026/12/llm-ux-meal-type-before.webp 'Before: a list that takes the whole screen.')
+![Quick track meal with the meal type as a row of chips, then date and time](/images/blog/2026/12/llm-ux-meal-type-after.webp 'After: a row of chips.')
+
+## One review for workout plans
+
+A workout plan can reach you in several ways: a bundled program, the AI coach, a plan you built with ChatGPT or Claude, or one shared from another phone. Each had its own way of saying "do you want this?".
+
+For bundled programs it was a confirm dialog, so you created the workouts blind. A shared workout only told you how many exercises it had.
+
+![A confirm dialog over the program list asking to create workouts from a template](/images/blog/2026/12/llm-ux-bundled-plan-before.webp 'Before: "trust me".')
+![A review screen listing every day and exercise with sets, reps and weight](/images/blog/2026/12/llm-ux-bundled-plan-after.webp 'After: every exercise, editable before anything is saved.')
+![A shared workout preview that says one workout and three exercises](/images/blog/2026/12/llm-ux-shared-plan-before.webp 'Before: three exercises. Which ones?')
+![A shared workout preview listing the three exercises with sets, reps and load](/images/blog/2026/12/llm-ux-shared-plan-after.webp 'After: the same review as the other plans.')
+
+Now there is one review. You can change sets and reps, swap an exercise, remove it, or add another. Even the empty state tells you what to do next, instead of only saying that everything was removed.
+
+![A plan review with a red line saying every exercise was removed and nothing else to do](/images/blog/2026/12/llm-ux-empty-plan-before.webp 'Before: a dead end.')
+![A plan review with an empty state and an Add workout button](/images/blog/2026/12/llm-ux-empty-plan-after.webp 'After: a way to start over.')
+
+## Editing an exercise in a workout
+
+In the workout editor, tapping an exercise only opened the progression method. You could not change the reps or weight of one set from there, or swap the exercise.
+
+![A bottom sheet with a list of progression methods](/images/blog/2026/12/llm-ux-editor-before.webp 'Before: a tap only offered progression.')
+![An Edit exercise screen with reps, weight and rest for a set, plus Add set, Progression and Swap exercise](/images/blog/2026/12/llm-ux-editor-after.webp 'After: the tap opens the exercise.')
+
+The same screen is what the plan review opens, so both get every improvement.
+
+## The ones a screenshot does not show
+
+These are the ones that worry me the most, because the screen looks completely finished.
+
+**Fields that saved nothing.** The Create exercise form let you pick secondary muscles and paste a video URL. Neither was ever saved. The muscles are saved now, and the video field is gone.
+
+![The Create exercise form with secondary muscles selected and a Video URL button](/images/blog/2026/12/llm-ux-exercise-before.webp 'Before: two inputs that went nowhere.')
+![The same form with secondary muscles selected and only an Upload image button](/images/blog/2026/12/llm-ux-exercise-after.webp 'After: what you fill in is what is saved.')
+
+**Different limits on different paths.** Logging body fat by voice accepted 80% and let you save it, while the forms had their own, much narrower range. Target weight had a similar problem. Body limits now live in one place.
+
+![The voice body fat sheet showing 80 percent with an enabled Save button](/images/blog/2026/12/llm-ux-body-fat-before.webp 'Before: 80% was fine by voice.')
+![The same sheet with a red outline, the text Enter 5% to 60% and a disabled Save button](/images/blog/2026/12/llm-ux-body-fat-after.webp 'After: one range for every way in.')
+
+**Inputs and presets that changed per screen.** In imperial units, height was feet and inches in some places and a stepper counting inches in others. The workout history filter offered three date ranges while other screens offered more.
+
+![Height entered as 66.9 inches with a plus and minus stepper](/images/blog/2026/12/llm-ux-height-before.webp 'Before: who knows their height as 66.9 inches?')
+![Height shown as 5 ft 7 in](/images/blog/2026/12/llm-ux-height-after.webp 'After: feet and inches.')
+![A workout filter with three date ranges](/images/blog/2026/12/llm-ux-date-range-before.webp 'Before: this screen had its own list.')
+![The same filter with the shared row of date ranges](/images/blog/2026/12/llm-ux-date-range-after.webp 'After: the same presets as Progress and Body metrics.')
+
+**Two copies of a consent.** The free AI option sends data to Google, so turning it on asks first. Onboarding had its own inline version of that notice, separate from the dialog used in settings. It now opens the same dialog.
+
+![The onboarding AI choice with a long data sharing notice below the options](/images/blog/2026/12/llm-ux-consent-before.webp 'Before: a second copy of the consent.')
+![A dialog titled Share data with Google with Cancel and Agree and enable buttons](/images/blog/2026/12/llm-ux-consent-after.webp 'After: one dialog.')
+
+There were also fixes with no screenshot here. Pasted workout history now goes through the same review as a file import, with Undo. A plan from the coach is saved only after you have reviewed it. And a few components that nothing used any more are deleted.
+
+## What I changed about how I work
+
+The fix for the screens is nice, but it would all drift again if the only thing that changed was the code.
+
+**A rule in `AGENTS.md`.** This is the file the coding agents read before doing anything. It now says, more or less:
+
+> Before building a screen, form, sheet or picker, find the goal in the design document and use that flow. A new way in (AI, voice, camera, file, link, share, onboarding) adapts its data to it. What is missing is added to the flow, never to a copy.
+
+**A table of goals.** The design document has a list of "if you want to do this, use this file": review AI food, choose an amount, edit a food, review a plan, bound a body value and so on. "Please reuse things" is too vague to follow. A file name is not.
+
+**The same idea for the rest.** A form saves every field it shows. Anything you did not type yourself gets an editable review before it is saved, and a confirm dialog is not a review. When a new flow replaces an old one, the old one is deleted.
+
+**The feature map.** Musclog has one page per feature, saying how a person reaches it, which files implement it and how to check that it works. An agent reads it before changing something, and updates it in the same change. A map alone did not stop this, though: it was already in the repository while some of these copies were. It tells an agent what exists, and the rule tells it to use it.
+
+**Tests for the parts I can test.** An instruction is a request. A test is not. For example, one test fails if an AI food review stops using the shared logging screen, or if the order of the fields changes.
+
+I also have [Storybook](/en/blog/2026/12/adding-storybook-to-musclog) now, which helps with seeing what already exists.
+
+## If you build with LLMs too
+
+I am not going to stop using them. But I changed what I check:
+
+- Do not review only the screen you asked for. Open the same goal from every other way in, including the empty and error states.
+- Ask what the app already had that does this.
+- Check that every field on a form reaches the database.
+- Write the "use this one" list down, and turn the important lines into tests.
+
+A good looking screen used to be a sign that someone had spent time on it. That is not true any more, at least not in my app, so I have to look underneath.
+
+Musclog is open source, so if you find a third meal creator hiding somewhere, please [tell me on GitHub](https://github.com/blopa/musclog-app/issues).
