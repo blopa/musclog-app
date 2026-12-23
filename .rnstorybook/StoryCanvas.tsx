@@ -1,17 +1,22 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { colorScheme } from 'nativewind';
-import { type ReactElement, type ReactNode, useEffect } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
+import { CoachPersonaProvider } from '@/context/CoachPersonaContext';
+import { ConfettiInteractionsProvider } from '@/context/ConfettiInteractionsContext';
 import { SnackbarProvider } from '@/context/SnackbarContext';
 import { ThemeScope } from '@/context/ThemeContext';
+import { UnreadChatProvider } from '@/context/UnreadChatContext';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
 
 import { DeviceFrame, SUPPORTS_DEVICE_FRAME } from './DeviceFrame';
 import i18n from './fixtures/language';
+import { CyclePreviewProvider } from './fixtures/trainingCycle';
 import { useFrameState } from './frameBridge';
 import { useRememberedPreviewChoice } from './previewChoice';
 import {
@@ -27,6 +32,15 @@ import {
 function CanvasBody({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const mode = useThemeMode();
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { retry: false, refetchOnWindowFocus: false },
+          mutations: { retry: false },
+        },
+      })
+  );
   useEffect(() => {
     colorScheme.set(mode);
     return () => colorScheme.set('system');
@@ -38,11 +52,23 @@ function CanvasBody({ children }: { children: ReactNode }) {
       style={{ flex: 1, backgroundColor: theme.colors.background.primary }}
     >
       <MemphisBackground repeat />
-      <SnackbarProvider>
-        <ChartTooltipProvider>
-          <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>{children}</ScrollView>
-        </ChartTooltipProvider>
-      </SnackbarProvider>
+      <QueryClientProvider client={queryClient}>
+        <CyclePreviewProvider>
+          <ConfettiInteractionsProvider>
+            <UnreadChatProvider>
+              <CoachPersonaProvider>
+                <SnackbarProvider>
+                  <ChartTooltipProvider>
+                    <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>
+                      {children}
+                    </ScrollView>
+                  </ChartTooltipProvider>
+                </SnackbarProvider>
+              </CoachPersonaProvider>
+            </UnreadChatProvider>
+          </ConfettiInteractionsProvider>
+        </CyclePreviewProvider>
+      </QueryClientProvider>
     </View>
   );
 }

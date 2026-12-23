@@ -66,7 +66,9 @@ export function Link({
   href: unknown;
   asChild?: boolean;
 }) {
-  if (asChild) {return children;}
+  if (asChild) {
+    return children;
+  }
 
   return (
     <Pressable onPress={() => route(href)}>

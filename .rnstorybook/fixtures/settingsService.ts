@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 
-import { type SettingDefinition,SETTINGS } from '@/constants/settingDefinitions';
+import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 
 import { readPreviewSettings, setPreviewSetting, subscribePreviewSettings } from './settings';
 
@@ -45,7 +45,9 @@ const methods = {
   setSettingValues,
   setStringSetting: async (type: string, value: string) => setSettingValues([{ type, value }]),
   resetToDefaults: async (settings: readonly SettingDefinition<never>[]) => {
-    for (const setting of settings) {await set(setting, setting.defaultValue);}
+    for (const setting of settings) {
+      await set(setting, setting.defaultValue);
+    }
   },
   getThemePreference: async () => readPreviewSettings().theme,
   getNavSlot: async (slot: 1 | 2 | 3) => readPreviewSettings()[`navSlot${slot}`],
@@ -59,15 +61,22 @@ const methods = {
 // Unknown named operations are preview no-ops (not forwarded to native or backend).
 export const SettingsService = new Proxy(methods, {
   get(target, property) {
-    if (typeof property !== 'string') {return undefined;}
+    if (typeof property !== 'string') {
+      return undefined;
+    }
 
-    if (property in target) {return Reflect.get(target, property);}
+    if (property in target) {
+      return Reflect.get(target, property);
+    }
 
     const key = property.slice(3).replace(/^./, (c) => c.toLowerCase());
-    if (property.startsWith('get'))
-      {return async () => (readPreviewSettings() as Record<string, unknown>)[key];}
+    if (property.startsWith('get')) {
+      return async () => (readPreviewSettings() as Record<string, unknown>)[key];
+    }
 
-    if (property.startsWith('set')) {return async (value: unknown) => setPreviewSetting(key, value);}
+    if (property.startsWith('set')) {
+      return async (value: unknown) => setPreviewSetting(key, value);
+    }
 
     return async () => undefined;
   },

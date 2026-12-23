@@ -1,13 +1,15 @@
 import { Linking, Platform } from 'react-native';
 import { action } from 'storybook/actions';
 
-import { PREVIEW_STORAGE_KEY } from '../storyFrame';
+import { PREVIEW_STORAGE_KEY } from '@/.rnstorybook/storyFrame';
 
 // All direct DOM storage used by app/website helpers must be ephemeral too.
 // Preserve only Storybook's own preview-choice key; clear() must never wipe the origin.
 function isolateBrowserStorage() {
-  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof Storage === 'undefined')
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof Storage === 'undefined') {
     return;
+  }
+
   const proto = Storage.prototype;
   const originalGet = proto.getItem;
   const originalSet = proto.setItem;
@@ -19,8 +21,10 @@ function isolateBrowserStorage() {
       rows = new Map();
       data.set(storage, rows);
     }
+
     return rows;
   };
+
   const persistent = (storage: Storage, key: string) => {
     try {
       return storage === window.localStorage && key === PREVIEW_STORAGE_KEY;
@@ -28,23 +32,36 @@ function isolateBrowserStorage() {
       return false;
     }
   };
+
   proto.getItem = function (key) {
     return persistent(this, key)
       ? originalGet.call(this, key)
       : (store(this).get(String(key)) ?? null);
   };
+
   proto.setItem = function (key, value) {
-    if (persistent(this, key)) originalSet.call(this, key, value);
-    else store(this).set(String(key), String(value));
+    if (persistent(this, key)) {
+      originalSet.call(this, key, value);
+    } else {
+      store(this).set(String(key), String(value));
+    }
   };
+
   proto.removeItem = function (key) {
-    if (persistent(this, key)) originalRemove.call(this, key);
-    else store(this).delete(String(key));
+    if (persistent(this, key)) {
+      originalRemove.call(this, key);
+    } else {
+      store(this).delete(String(key));
+    }
   };
+
   proto.clear = function () {
     store(this).clear();
-    if (persistent(this, PREVIEW_STORAGE_KEY)) originalRemove.call(this, PREVIEW_STORAGE_KEY);
+    if (persistent(this, PREVIEW_STORAGE_KEY)) {
+      originalRemove.call(this, PREVIEW_STORAGE_KEY);
+    }
   };
+
   proto.key = function (index) {
     return [...store(this).keys()][index] ?? null;
   };

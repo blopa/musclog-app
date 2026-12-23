@@ -1,7 +1,7 @@
-import { type ReactNode,useSyncExternalStore } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 
 import { DEFAULT_CLAUDE_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from '@/constants/ai';
-import { defaultSettings, type SettingName,SETTINGS } from '@/constants/settingDefinitions';
+import { defaultSettings, type SettingName, SETTINGS } from '@/constants/settingDefinitions';
 import { DEFAULT_FOOD_SEARCH_SOURCE } from '@/constants/settings';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
