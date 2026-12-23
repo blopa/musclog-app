@@ -25,7 +25,11 @@ jest.mock('react-i18next', () => ({
       options?.number === undefined ? key : `${key}:${options.number}`,
   }),
 }));
-jest.mock('lucide-react-native', () => ({ __esModule: true, Check: () => null }));
+jest.mock('lucide-react-native', () => ({
+  __esModule: true,
+  Check: () => null,
+  StickyNote: () => null,
+}));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>
@@ -114,12 +118,12 @@ describe('plated set rows', () => {
     expect(screen.getByText('W')).toBeTruthy();
     expect(screen.getByText('20').textContent).toMatch(/20\s*workoutSession\.kg/);
     expect(screen.getByText('workoutSession.partials')).toBeTruthy();
-    const noteSurface = screen
-      .getByText('Back-off set')
-      .closest<HTMLElement>('[style*="background-color"]');
-    expect(noteSurface?.style.backgroundColor).toBe(normalized(retro.skin.tones.yellow!.fill));
-    expect(noteSurface?.contains(screen.getByText('+2'))).toBe(true);
-    expect(noteSurface?.contains(screen.getByText('+1'))).toBe(false);
+    const note = screen.getByTestId('set-note');
+    expect(note.contains(screen.getByText('Back-off set'))).toBe(true);
+    const rowSurface = note.parentElement;
+    expect(rowSurface?.style.backgroundColor).toBe(normalized(retro.skin.tones.yellow!.fill));
+    expect(rowSurface?.contains(screen.getByText('+2'))).toBe(true);
+    expect(rowSurface?.contains(screen.getByText('+1'))).toBe(false);
     expect(screen.getByText('70').getAttribute('style')).toContain('line-through');
     expect(screen.getByText('6').getAttribute('style')).toContain('line-through');
     expect(screen.getByText('+1').getAttribute('style')).toContain('line-through');

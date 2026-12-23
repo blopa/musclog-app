@@ -1,3 +1,4 @@
+import { StickyNote } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, type TextStyle, View, type ViewStyle } from 'react-native';
@@ -7,6 +8,7 @@ import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
 
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
@@ -87,6 +89,32 @@ export function SetTableHeader({ isPreview = false }: { isPreview?: boolean }) {
         reps={label(t('workoutSession.reps'))}
         partials={isPreview ? null : label(t('workoutSession.partials'))}
       />
+    </View>
+  );
+}
+
+type SetNoteProps = {
+  text: string;
+  plated: boolean;
+  ink: string;
+  iconInk: string;
+  wash: string;
+};
+
+function SetNote({ text, plated, ink, iconInk, wash }: SetNoteProps) {
+  const { iconSize } = useTheme();
+  return (
+    <View
+      testID="set-note"
+      className={`flex-row items-start gap-2 rounded-inner px-2 py-1.5 ${plated ? 'mx-2 mb-2' : 'mt-1'}`}
+      style={{ backgroundColor: wash }}
+    >
+      <View className="pt-0.5">
+        <StickyNote size={iconSize.xs} color={iconInk} />
+      </View>
+      <Text className="min-w-0 flex-1 text-sm" style={{ color: ink }}>
+        {text}
+      </Text>
     </View>
   );
 }
@@ -227,17 +255,13 @@ export function SetRow({
         />
       </View>
       {set.setNote ? (
-        <View
-          className={face ? 'mb-2 me-2 ms-12 border-s-2 ps-2' : undefined}
-          style={face ? { borderStartColor: face.inkSoft } : undefined}
-        >
-          <Text
-            className={face ? 'text-sm' : 'px-2 py-1 text-sm text-text-secondary'}
-            style={face ? { color: face.inkSoft } : undefined}
-          >
-            {set.setNote}
-          </Text>
-        </View>
+        <SetNote
+          text={set.setNote}
+          plated={!!face}
+          ink={face?.ink ?? colors.text.secondary}
+          iconInk={face?.inkSoft ?? colors.text.tertiary}
+          wash={face ? addOpacityToHex(face.ink, 0.1) : colors.background.tint}
+        />
       ) : null}
     </View>
   );
