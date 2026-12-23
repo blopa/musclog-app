@@ -10,6 +10,10 @@ import { buildOpenHttpsUrl, parseOpenLink } from '@/utils/openLink';
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>Discard changes</button> : null,
+}));
 jest.mock('lucide-react-native', () => ({
   AlertCircle: () => null,
   Check: () => null,

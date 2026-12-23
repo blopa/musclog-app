@@ -7,6 +7,10 @@ import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 const mockPrepare = jest.fn();
 const mockHandleError = jest.fn();
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>Discard changes</button> : null,
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -49,8 +53,17 @@ jest.mock('@/components/theme/FormFooter', () => ({
   ),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ children, footer }: { children: ReactNode; footer: ReactNode }) => (
+  FullScreenModal: ({
+    children,
+    footer,
+    onClose,
+  }: {
+    children: ReactNode;
+    footer: ReactNode;
+    onClose: () => void;
+  }) => (
     <div>
+      <button onClick={onClose}>Close</button>
       {children}
       {footer}
     </div>
@@ -123,5 +136,18 @@ describe('WorkoutPlanReviewModal', () => {
     fireEvent.click(await screen.findByText(SAVE));
     await waitFor(() => expect(mockHandleError).toHaveBeenCalled());
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks before closing an edited plan, and only then', async () => {
+    mockPrepare.mockResolvedValue(plan);
+    const { onClose } = renderReview();
+    await screen.findByText(SAVE);
+
+    fireEvent.click(screen.getByText('Rebuild'));
+    fireEvent.click(screen.getByText('Close'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Discard changes'));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,6 +5,10 @@ import AiService from '@/services/AiService';
 import { generateWorkoutPlan } from '@/utils/coachFeatures';
 
 const mockShowSnackbar = jest.fn();
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>Discard changes</button> : null,
+}));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));

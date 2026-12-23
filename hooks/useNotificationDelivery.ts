@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NotificationService } from '@/services/NotificationService';
+import { inBackground } from '@/utils/inBackground';
 
 type Delivery = {
   delivery: Awaited<ReturnType<typeof NotificationService.getDeliveryStatus>> | null;
@@ -45,7 +46,7 @@ export function useNotificationDelivery(visible: boolean) {
         await NotificationService.requestPermissions();
       }
 
-      await reload();
+      inBackground(reload(), 'useNotificationDelivery.reload');
     },
     [reload]
   );
