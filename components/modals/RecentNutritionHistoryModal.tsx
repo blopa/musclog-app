@@ -21,9 +21,6 @@ import { FullScreenModal } from './FullScreenModal';
 const RECENT_FOODS_PAGE_SIZE = 50;
 
 type FoodItem = UnifiedFoodResult & {
-  iconName?: string;
-  iconColor?: string;
-  iconBgColor?: string;
   image?: ImageSourcePropType;
   grade?: string;
   gradeColor?: string;
@@ -93,22 +90,11 @@ export function RecentNutritionHistoryModal({
         fiber: food.fiber,
         imageUrl: food.imageUrl,
         source: 'local',
-        iconName: 'utensils-crossed',
-        iconColor: theme.colors.accent.primary,
-        iconBgColor: theme.colors.accent.primary10,
         lastGramWeight: item.lastGramWeight,
         _raw: food,
       } as FoodItem;
     });
-  }, [
-    recentFoodsRaw,
-    t,
-    formatEnergyWithUnit,
-    units,
-    theme.colors.accent.primary,
-    theme.colors.accent.primary10,
-    portion100gName,
-  ]);
+  }, [recentFoodsRaw, t, formatEnergyWithUnit, units, portion100gName]);
 
   const renderRecentFoods = () => {
     if (isLoading) {

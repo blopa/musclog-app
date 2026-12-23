@@ -2,40 +2,17 @@ import * as Localization from 'expo-localization';
 import type { TFunction } from 'i18next';
 import {
   AlertTriangle,
-  Apple,
-  Beef,
   BookOpen,
-  Carrot,
-  Coffee,
-  Cookie,
-  CookingPot,
-  Donut,
-  Egg,
-  Fish,
   Globe,
-  Grape,
   Landmark,
   Lightbulb,
   type LucideIcon,
-  Milk,
-  Pizza,
   Plus,
   QrCode,
-  Salad,
   Search,
-  Soup,
-  Utensils,
   UtensilsCrossed,
-  Wheat,
 } from 'lucide-react-native';
-import {
-  type ComponentProps,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -128,34 +105,7 @@ const CNF_NOTICE_KEYS = {
   failed: 'foodSearch.cnfNotice.failed',
 } as const;
 
-const FOOD_ICONS: LucideIcon[] = [
-  Apple,
-  Beef,
-  Carrot,
-  Coffee,
-  Cookie,
-  CookingPot,
-  Donut,
-  Egg,
-  Fish,
-  Grape,
-  Milk,
-  Pizza,
-  Salad,
-  Soup,
-  Utensils,
-  UtensilsCrossed,
-  Wheat,
-];
-
-function pickRandomFoodIcon(): LucideIcon {
-  return FOOD_ICONS[Math.floor(Math.random() * FOOD_ICONS.length)];
-}
-
 type FoodItem = UnifiedFoodResult & {
-  iconName?: string;
-  iconColor?: string;
-  iconBgColor?: string;
   image?: ImageSourcePropType;
   grade?: string;
   gradeColor?: string;
@@ -460,10 +410,6 @@ export function FoodSearchModal({
 
     return previous?.value ?? '';
   }, seedDeps);
-  const [searchSessionIcon] = useKeyedState<LucideIcon>(
-    (previous) => (previous === undefined || searchQuery ? pickRandomFoodIcon() : previous.value),
-    [searchQuery]
-  );
   const [activeFilter, setActiveFilter] = useKeyedState<string>(
     (previous) => (visible ? initialTab : (previous?.value ?? 'all')),
     seedDeps
@@ -543,22 +489,11 @@ export function FoodSearchModal({
         fiber: food.fiber,
         imageUrl: food.imageUrl,
         source: 'local',
-        iconName: 'utensils-crossed',
-        iconColor: theme.colors.accent.primary,
-        iconBgColor: theme.colors.accent.primary10,
         lastGramWeight: item.lastGramWeight,
         _raw: food,
       } as FoodItem;
     });
-  }, [
-    recentFoodsRaw,
-    t,
-    formatEnergyWithUnit,
-    units,
-    theme.colors.accent.primary,
-    theme.colors.accent.primary10,
-    portion100gName,
-  ]);
+  }, [recentFoodsRaw, t, formatEnergyWithUnit, units, portion100gName]);
 
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
     if (
@@ -705,19 +640,9 @@ export function FoodSearchModal({
         fiber: f.fiber,
         source: 'local',
         imageUrl: f.imageUrl ? f.imageUrl : undefined,
-        iconName: f.imageUrl ? undefined : 'utensils-crossed',
-        iconColor: theme.colors.accent.primary,
-        iconBgColor: theme.colors.accent.primary10,
         _raw: f,
       }) as FoodItem,
-    [
-      t,
-      formatEnergyWithUnit,
-      units,
-      theme.colors.accent.primary,
-      theme.colors.accent.primary10,
-      portion100gName,
-    ]
+    [t, formatEnergyWithUnit, units, portion100gName]
   );
 
   const favoriteFoods = useMemo(
@@ -848,12 +773,7 @@ export function FoodSearchModal({
   ]);
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
-    const foodItem: FoodItem = {
-      ...food,
-      iconName: food.source === 'local' ? 'utensils-crossed' : undefined,
-      iconColor: food.source === 'local' ? theme.colors.accent.primary : undefined,
-      iconBgColor: food.source === 'local' ? theme.colors.accent.primary10 : undefined,
-    };
+    const foodItem: FoodItem = { ...food };
 
     // Always close the history modal before opening food details — if it was open,
     // leaving it visible would stack two native modal windows and block touches.
@@ -1036,34 +956,17 @@ export function FoodSearchModal({
         );
       }
 
-      case 'food': {
-        let food: ComponentProps<typeof FoodSearchItemCard>['food'] = row.food;
-        if (row.decoration === 'local') {
-          food = {
-            ...row.food,
-            iconName: 'utensils-crossed',
-            iconColor: theme.colors.accent.primary,
-            iconBgColor: theme.colors.accent.primary10,
-          };
-        } else if (
-          row.decoration === 'usda' ||
-          row.decoration === 'cnf' ||
-          (row.decoration === 'api' && !row.food.imageUrl)
-        ) {
-          food = { ...row.food, iconComponent: searchSessionIcon };
-        }
-
+      case 'food':
         return (
           <View className="pb-1.5">
             <FoodSearchItemCard
               index={index}
-              food={food}
+              food={row.food}
               onAddPress={() => handleFoodClick(row.food)}
               intuitiveMode={intuitiveEatingMode}
             />
           </View>
         );
-      }
 
       case 'meal':
         return (

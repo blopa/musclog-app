@@ -1,7 +1,6 @@
 import {
   ChevronRight,
   Droplet,
-  EggFried,
   Flame,
   type LucideIcon,
   Plus,
@@ -14,6 +13,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconButton } from '@/components/theme/IconButton';
@@ -260,12 +260,7 @@ export function MealGroupDetailsModal({
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
                     {isCramped ? null : (
-                      <View
-                        className="h-9 w-9 items-center justify-center rounded-control"
-                        style={{ backgroundColor: theme.colors.accent.primary10 }}
-                      >
-                        <EggFried size={18} color={theme.colors.accent.primary} />
-                      </View>
+                      <MealMacroIcon macros={entry.nutrients} size={theme.size['10']} />
                     )}
 
                     <View className="min-w-0 flex-1">

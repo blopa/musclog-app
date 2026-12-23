@@ -24,6 +24,11 @@ jest.mock('react-native-web/dist/cjs/modules/ImageLoader', () => ({
   },
 }));
 
+jest.mock('@/components/nutrition/MealMacroIcon', () => ({
+  MealMacroIcon: ({ macros }: { macros: { carbs: number } }) =>
+    require('react').createElement('span', { 'data-macro-icon': macros.carbs }),
+}));
+
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
@@ -51,7 +56,6 @@ jest.mock('lucide-react-native', () => {
 
   return {
     Plus: icon('plus'),
-    UtensilsCrossed: icon('utensils-crossed'),
   };
 });
 
@@ -94,17 +98,11 @@ describe('FoodSearchItemCard skin', () => {
   it.each([
     ['flat', THEMES['kinetic-depth']],
     ['retro', THEMES['kinetic-retro']],
-  ])('replaces a failed photo with the fallback icon on the %s skin', (_label, theme) => {
+  ])('replaces a failed photo with the macro sticker on the %s skin', (_label, theme) => {
     useThemeMock.mockReturnValue(theme);
     const { container } = render(
       <FoodSearchItemCard
-        food={
-          {
-            ...baseFood,
-            iconName: 'utensils-crossed',
-            imageUrl: 'https://example.com/oats.jpg',
-          } as never
-        }
+        food={{ ...baseFood, imageUrl: 'https://example.com/oats.jpg' } as never}
         onAddPress={jest.fn()}
       />
     );
@@ -115,7 +113,7 @@ describe('FoodSearchItemCard skin', () => {
     act(() => onLoadError());
 
     expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('[data-icon="utensils-crossed"]')).not.toBeNull();
+    expect(container.querySelector('[data-macro-icon="60"]')).not.toBeNull();
   });
 
   it('draws no plate on the flat skin and renders the retro plated row at index 3', () => {

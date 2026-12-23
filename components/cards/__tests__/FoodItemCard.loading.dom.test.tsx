@@ -9,19 +9,19 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US' },
 }));
 jest.mock('lucide-react-native', () => ({
-  Apple: () => null,
   ChevronRight: () => null,
-  Coffee: () => null,
   Droplet: () => null,
-  EggFried: () => null,
   Flame: () => null,
   LucideScale: () => null,
-  Soup: () => null,
-  UtensilsCrossed: () => null,
   Wheat: () => null,
   Zap: () => null,
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('@/components/nutrition/MealMacroIcon', () => ({
+  MealMacroIcon: ({ macros }: { macros: Record<string, number> }) => (
+    <span data-testid="macro-icon">{JSON.stringify(macros)}</span>
+  ),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
@@ -132,5 +132,28 @@ describe('FoodItemCard arrow', () => {
     );
 
     expect(queryByTestId('food-item-chevron')).toBeNull();
+  });
+});
+
+describe('FoodItemCard thumbnail', () => {
+  beforeEach(() => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+  });
+
+  it('draws the macro sticker from all four macros when the food has no photo', () => {
+    const { getByTestId } = render(<FoodItemCard {...baseProps} fiber={8} />);
+
+    expect(JSON.parse(getByTestId('macro-icon').textContent ?? '')).toEqual({
+      protein: 10,
+      carbs: 50,
+      fat: 5,
+      fiber: 8,
+    });
+  });
+
+  it('draws the photo instead of the sticker when the food has one', () => {
+    const { queryByTestId } = render(<FoodItemCard {...baseProps} image={{ uri: 'x' }} />);
+
+    expect(queryByTestId('macro-icon')).toBeNull();
   });
 });

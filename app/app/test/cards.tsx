@@ -339,7 +339,6 @@ export default function CardsTestScreen() {
             protein={8}
             carbs={45}
             fat={12}
-            mealType="breakfast"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -349,7 +348,6 @@ export default function CardsTestScreen() {
             protein={15}
             carbs={12}
             fat={18}
-            mealType="lunch"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -359,7 +357,6 @@ export default function CardsTestScreen() {
             protein={35}
             carbs={0}
             fat={18}
-            mealType="dinner"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -369,7 +366,6 @@ export default function CardsTestScreen() {
             protein={4}
             carbs={20}
             fat={8}
-            mealType="snack"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -379,7 +375,6 @@ export default function CardsTestScreen() {
             protein={25}
             carbs={15}
             fat={3}
-            mealType="other"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -638,8 +633,6 @@ export default function CardsTestScreen() {
               fat: 3.6,
               grade: 'A',
               gradeColor: theme.colors.status.success,
-              iconComponent: UtensilsCrossed,
-              iconColor: theme.colors.accent.primary,
             }}
             onAddPress={() => console.log('Add food')}
           />
@@ -654,7 +647,6 @@ export default function CardsTestScreen() {
                 protein: 5,
                 carbs: 45,
                 fat: 1.8,
-                iconName: 'utensils-crossed',
               }}
               onAddPress={() => console.log('Add food')}
             />

@@ -353,7 +353,6 @@ function Demo({ example }: { example: string }) {
             protein={8}
             carbs={45}
             fat={12}
-            mealType="breakfast"
             onMorePress={fn()}
           />
 
@@ -364,7 +363,6 @@ function Demo({ example }: { example: string }) {
             protein={15}
             carbs={12}
             fat={18}
-            mealType="lunch"
             onMorePress={fn()}
           />
 
@@ -375,7 +373,6 @@ function Demo({ example }: { example: string }) {
             protein={35}
             carbs={0}
             fat={18}
-            mealType="dinner"
             onMorePress={fn()}
           />
 
@@ -386,7 +383,6 @@ function Demo({ example }: { example: string }) {
             protein={4}
             carbs={20}
             fat={8}
-            mealType="snack"
             onMorePress={fn()}
           />
 
@@ -397,7 +393,6 @@ function Demo({ example }: { example: string }) {
             protein={25}
             carbs={15}
             fat={3}
-            mealType="other"
             onMorePress={fn()}
           />
 
@@ -688,8 +683,6 @@ function Demo({ example }: { example: string }) {
               fat: 3.6,
               grade: 'A',
               gradeColor: theme.colors.status.success,
-              iconComponent: UtensilsCrossed,
-              iconColor: theme.colors.accent.primary,
             }}
             onAddPress={fn()}
           />
@@ -705,7 +698,6 @@ function Demo({ example }: { example: string }) {
                 protein: 5,
                 carbs: 45,
                 fat: 1.8,
-                iconName: 'utensils-crossed',
               }}
               onAddPress={fn()}
             />

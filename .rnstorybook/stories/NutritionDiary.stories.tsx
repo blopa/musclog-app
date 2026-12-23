@@ -74,9 +74,7 @@ function DiaryExample({
   const diary = { ...cardProps, ungroupedByType, mealGroupsByType };
   switch (mode) {
     case 'food':
-      return (
-        <DiaryFoodCard {...cardProps} entry={sampleDiaryEntry} mealType="lunch" timeLabel="12:30" />
-      );
+      return <DiaryFoodCard {...cardProps} entry={sampleDiaryEntry} timeLabel="12:30" />;
     case 'group':
       return (
         <DiaryGroupCard {...cardProps} group={sampleMealGroup} mealType="lunch" timeLabel="12:30" />

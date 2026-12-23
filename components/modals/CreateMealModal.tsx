@@ -1,4 +1,4 @@
-import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
+import { BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
@@ -10,6 +10,7 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
@@ -962,28 +963,22 @@ function CreateMealForm({
                   }}
                 >
                   <View style={{ marginRight: theme.spacing.padding.md }}>
-                    <Sticker
-                      size={theme.iconSize['5xl']}
-                      flatInk={
-                        item.kind === 'subrecipe'
-                          ? theme.colors.accent.primary
-                          : theme.colors.text.secondary
-                      }
-                      flatStyle={{
-                        borderRadius: theme.spacing.padding['2half'],
-                        backgroundColor: theme.colors.background.card,
-                        borderWidth: theme.borderWidth.thin,
-                        borderColor: theme.colors.border.light,
-                      }}
-                    >
-                      {(tint) =>
-                        item.kind === 'subrecipe' ? (
-                          <BookOpen size={theme.iconSize.lg} color={tint} />
-                        ) : (
-                          <Apple size={theme.iconSize.lg} color={tint} />
-                        )
-                      }
-                    </Sticker>
+                    {item.kind === 'subrecipe' ? (
+                      <Sticker
+                        size={theme.iconSize['5xl']}
+                        flatInk={theme.colors.accent.primary}
+                        flatStyle={{
+                          borderRadius: theme.spacing.padding['2half'],
+                          backgroundColor: theme.colors.background.card,
+                          borderWidth: theme.borderWidth.thin,
+                          borderColor: theme.colors.border.light,
+                        }}
+                      >
+                        {(tint) => <BookOpen size={theme.iconSize.lg} color={tint} />}
+                      </Sticker>
+                    ) : (
+                      <MealMacroIcon macros={item} size={theme.iconSize['5xl']} />
+                    )}
                   </View>
                   <Pressable
                     accessibilityRole="button"

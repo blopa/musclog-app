@@ -23,7 +23,7 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/OptionsSelector.tsx': [1, BRANCHES],
   'components/cards/AdditionalNutritionCard.tsx': [1, BRANCHES],
   'components/cards/FoodInfoCard.tsx': [1, BRANCHES],
-  'components/cards/FoodSearchItemCard.tsx': [2, BRANCHES],
+  'components/cards/FoodSearchItemCard.tsx': [1, BRANCHES],
   'components/charts/AreaChart.tsx': [1, TOOLTIP],
   'components/charts/BarChart.tsx': [1, TOOLTIP],
   'components/charts/LineChart.tsx': [1, TOOLTIP],

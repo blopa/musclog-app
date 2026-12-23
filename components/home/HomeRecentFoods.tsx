@@ -89,9 +89,9 @@ export function HomeRecentFoods({
             protein={entry.nutrients.protein}
             carbs={entry.nutrients.carbs}
             fat={entry.nutrients.fat}
+            fiber={entry.nutrients.fiber}
             portion={entry.gramWeight}
             image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-            mealType={entry.log.type}
             intuitiveMode={intuitiveMode}
             onPress={() => onSelectEntry(entry)}
           />

@@ -1,7 +1,8 @@
-import { type LucideIcon, Plus, UtensilsCrossed } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -13,10 +14,6 @@ import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 type FoodItem = UnifiedFoodResult & {
-  iconComponent?: LucideIcon;
-  iconName?: string;
-  iconColor?: string;
-  iconBgColor?: string;
   image?: ImageSourcePropType;
   grade?: string;
   gradeColor?: string;
@@ -64,23 +61,7 @@ export function FoodSearchItemCard({
       );
     }
 
-    if (food.iconComponent) {
-      const Icon = food.iconComponent;
-      return (
-        <Icon size={theme.iconSize.lg} color={food.iconColor ?? theme.colors.text.secondary} />
-      );
-    }
-
-    if (food.iconName === 'utensils-crossed') {
-      return (
-        <UtensilsCrossed
-          size={theme.iconSize.lg}
-          color={food.iconColor ?? theme.colors.accent.primary}
-        />
-      );
-    }
-
-    return <View className="h-full w-full opacity-80" />;
+    return <MealMacroIcon macros={food} size={theme.size['12']} />;
   };
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {
@@ -144,13 +125,14 @@ export function FoodSearchItemCard({
         tile={
           <PlatedOptionTile
             index={index}
-            icon={food.iconComponent ?? UtensilsCrossed}
             imageUrl={imageUrl}
             onImageError={handleImageError}
             art={
               food.image ? (
                 <Image source={food.image} className="h-full w-full" resizeMode="cover" />
-              ) : undefined
+              ) : (
+                <MealMacroIcon macros={food} size={theme.size['10']} />
+              )
             }
           />
         }
@@ -166,13 +148,8 @@ export function FoodSearchItemCard({
       onPress={onAddPress}
     >
       <View
-        className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
-        style={{
-          backgroundColor: food.iconBgColor || theme.colors.background.card,
-          borderColor: food.iconColor
-            ? addOpacityToHex(food.iconColor, theme.colors.opacity.subtle)
-            : 'transparent',
-        }}
+        className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control"
+        style={{ backgroundColor: theme.colors.background.card }}
       >
         {renderFoodVisual()}
       </View>
