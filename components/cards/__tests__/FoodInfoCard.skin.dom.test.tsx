@@ -212,7 +212,9 @@ describe('FoodInfoCard skin', () => {
     rerender(<FoodInfoCard food={{ ...food, fiber: -1.5 }} signed showChart={false} />);
     expect(screen.getByText('-1.5g Fiber')).toBeTruthy();
 
-    rerender(<FoodInfoCard food={{ ...food, fiber: 3.4 }} signed intuitiveMode showChart={false} />);
+    rerender(
+      <FoodInfoCard food={{ ...food, fiber: 3.4 }} signed intuitiveMode showChart={false} />
+    );
     expect(screen.getByText('0g Fiber')).toBeTruthy();
 
     rerender(<FoodInfoCard food={{ ...food, fiber: 0.05 }} showChart={false} />);
