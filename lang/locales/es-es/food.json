@@ -759,6 +759,7 @@
       "receiveTitle": "Compartido contigo",
       "reading": "Abriendo el enlace…",
       "damaged": "Este enlace está dañado o incompleto. Pide uno nuevo. No se guardó nada.",
+      "failedTitle": "No se pudo abrir este enlace",
       "tooNew": "Este enlace lo creó una versión más nueva de Musclog. Actualiza la app y vuelve a abrir el enlace.",
       "dayByLink": "Un día del diario de alimentación no se puede abrir desde un enlace. Pide que se envíe con Enviar a otro teléfono."
     },

@@ -759,6 +759,7 @@
       "receiveTitle": "Seninle paylaşıldı",
       "reading": "Bağlantı açılıyor…",
       "damaged": "Bu bağlantı bozuk veya eksik. Yeni bir tane iste. Hiçbir şey kaydedilmedi.",
+      "failedTitle": "Bu bağlantı açılamadı",
       "tooNew": "Bu bağlantı Musclog’un daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelle, sonra bağlantıyı yeniden aç.",
       "dayByLink": "Besin günlüğünün bir günü bağlantıdan açılamaz. Başka bir telefona gönder seçeneğiyle gönderilmesini iste."
     },

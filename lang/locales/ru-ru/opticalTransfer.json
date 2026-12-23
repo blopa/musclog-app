@@ -110,6 +110,7 @@
       "savedDayReplaced": "Добавлено записей: {{added}}, удалено: {{replaced}}."
     },
     "receive": {
+      "failedTitle": "Не удалось это получить",
       "title": "Приём",
       "subtitle": "Наведите на экран другого телефона",
       "percent": "{{percent}} %",

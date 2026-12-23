@@ -759,6 +759,7 @@
       "receiveTitle": "Shared with you",
       "reading": "Opening the link…",
       "damaged": "This link is damaged or incomplete. Ask for a new one. Nothing was saved.",
+      "failedTitle": "Couldn't open this link",
       "tooNew": "This link was made by a newer version of Musclog. Update the app, then open the link again.",
       "dayByLink": "A day of the food diary can't be opened from a link. Ask for it to be sent with Send to another phone."
     },

@@ -759,6 +759,7 @@
       "receiveTitle": "Partagé avec vous",
       "reading": "Ouverture du lien…",
       "damaged": "Ce lien est endommagé ou incomplet. Demandez-en un nouveau. Rien n’a été enregistré.",
+      "failedTitle": "Impossible d’ouvrir ce lien",
       "tooNew": "Ce lien a été créé par une version plus récente de Musclog. Mettez l’app à jour, puis ouvrez à nouveau le lien.",
       "dayByLink": "Un jour du journal alimentaire ne peut pas être ouvert depuis un lien. Demandez qu’il soit envoyé avec Envoyer vers un autre téléphone."
     },

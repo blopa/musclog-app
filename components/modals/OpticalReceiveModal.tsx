@@ -292,10 +292,12 @@ export function OpticalReceiveModal({
         }[screen.reason];
 
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {t(messageKey)}
-            </Text>
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(messageKey)}
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            />
             {scanAgainButton}
           </View>
         );

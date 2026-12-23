@@ -759,6 +759,7 @@
       "receiveTitle": "Udostępnione tobie",
       "reading": "Otwieranie linku…",
       "damaged": "Ten link jest uszkodzony lub niepełny. Poproś o nowy. Nic nie zostało zapisane.",
+      "failedTitle": "Nie udało się otworzyć tego linku",
       "tooNew": "Ten link utworzyła nowsza wersja Musclog. Zaktualizuj aplikację, a potem otwórz link ponownie.",
       "dayByLink": "Dnia z dziennika żywienia nie można otworzyć z linku. Poproś o wysłanie go opcją Wyślij na inny telefon."
     },

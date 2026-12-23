@@ -110,6 +110,7 @@
       "savedDayReplaced": "Dodano wpisy: {{added}}, usunięto: {{replaced}}."
     },
     "receive": {
+      "failedTitle": "Nie udało się tego odebrać",
       "title": "Odbierz",
       "subtitle": "Skieruj na ekran drugiego telefonu",
       "percent": "{{percent}}%",

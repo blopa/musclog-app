@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} items toegevoegd, {{replaced}} verwijderd."
     },
     "receive": {
+      "failedTitle": "Dat kon niet worden ontvangen",
       "title": "Ontvangen",
       "subtitle": "Richt op het scherm van de andere telefoon",
       "percent": "{{percent}}%",

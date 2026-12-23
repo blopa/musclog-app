@@ -759,6 +759,7 @@
       "receiveTitle": "Met je gedeeld",
       "reading": "Link wordt geopend…",
       "damaged": "Deze link is beschadigd of onvolledig. Vraag om een nieuwe. Er is niets opgeslagen.",
+      "failedTitle": "Deze link kon niet worden geopend",
       "tooNew": "Deze link is gemaakt door een nieuwere versie van Musclog. Werk de app bij en open de link opnieuw.",
       "dayByLink": "Een dag uit het voedingsdagboek kan niet via een link worden geopend. Vraag om hem te laten versturen met Naar een andere telefoon sturen."
     },

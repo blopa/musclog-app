@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} Einträge hinzugefügt, {{replaced}} entfernt."
     },
     "receive": {
+      "failedTitle": "Das konnte nicht empfangen werden",
       "title": "Empfangen",
       "subtitle": "Auf den Bildschirm des anderen Handys richten",
       "percent": "{{percent}} %",

@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} voci aggiunte, {{replaced}} rimosse."
     },
     "receive": {
+      "failedTitle": "Non è stato possibile ricevere questo",
       "title": "Ricevi",
       "subtitle": "Punta lo schermo dell'altro telefono",
       "percent": "{{percent}}%",

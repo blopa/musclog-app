@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} kayıt eklendi, {{replaced}} kaldırıldı."
     },
     "receive": {
+      "failedTitle": "Bu alınamadı",
       "title": "Al",
       "subtitle": "Diğer telefonun ekranına doğrult",
       "percent": "%{{percent}}",

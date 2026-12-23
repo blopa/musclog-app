@@ -759,6 +759,7 @@
       "receiveTitle": "Condiviso con te",
       "reading": "Apertura del link…",
       "damaged": "Questo link è danneggiato o incompleto. Chiedine uno nuovo. Non è stato salvato nulla.",
+      "failedTitle": "Impossibile aprire questo link",
       "tooNew": "Questo link è stato creato da una versione più recente di Musclog. Aggiorna l’app, poi apri di nuovo il link.",
       "dayByLink": "Una giornata del diario alimentare non può essere aperta da un link. Chiedi di inviarla con Invia a un altro telefono."
     },

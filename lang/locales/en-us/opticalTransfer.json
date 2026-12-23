@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} entries added, {{replaced}} removed."
     },
     "receive": {
+      "failedTitle": "Couldn't receive that",
       "title": "Receive",
       "subtitle": "Point at the other phone's screen",
       "percent": "{{percent}}%",

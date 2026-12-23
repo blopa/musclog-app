@@ -110,6 +110,7 @@
       "savedDayReplaced": "{{added}} registros adicionados, {{replaced}} removidos."
     },
     "receive": {
+      "failedTitle": "Não foi possível receber isso",
       "title": "Receber",
       "subtitle": "Aponte para a tela do outro celular",
       "percent": "{{percent}}%",
