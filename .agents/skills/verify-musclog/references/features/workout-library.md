@@ -22,6 +22,13 @@ sources:
   - components/workout/WorkoutPlanSection.tsx
   - utils/workoutPlanGrouping.ts
   - components/modals/CreateWorkoutModal.tsx
+  - components/modals/EditTemplateExerciseModal.tsx
+  - components/modals/SwapTemplateExerciseModal.tsx
+  - components/workout/template/TemplateSetCard.tsx
+  - components/planReview/
+  - utils/planReview/
+  - components/workout/WorkoutPlanDraftReview.tsx
+  - components/modals/WorkoutPlanReviewModal.tsx
   - hooks/useWorkoutForm.ts
   - components/modals/CreateWorkoutOptionsModal.tsx
   - components/modals/CreateEditPlanModal.tsx
@@ -64,6 +71,12 @@ tests:
   - components/modals/__tests__/ExternalWorkoutPlanModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
   - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
+  - components/modals/__tests__/WorkoutPlanReviewModal.dom.test.tsx
+  - components/planReview/__tests__/PlanReview.dom.test.tsx
+  - utils/planReview/__tests__/model.test.ts
+  - utils/planReview/__tests__/share.test.ts
+  - utils/planReview/__tests__/templates.test.ts
+  - utils/drafts/__tests__/workoutDraftSchema.test.ts
   - components/cards/__tests__/WorkoutCard.test.ts
   - database/repositories/__tests__/WorkoutTodayRepository.test.ts
   - utils/__tests__/workoutAI.test.ts
@@ -95,8 +108,10 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
+- `template-exercise-editor`: tapping an exercise in the workout form opens "Exercise": reps, load, rest and set type per set, "Add set", removing a set, the progression rule, and "Swap exercise" (which sets the loads back to zero and clears the rule).
+- `plan-review`: every new plan is reviewed with the same list before it is saved (AI generator, coach, ChatGPT or Claude, a bundled program, a shared workout). Tapping an exercise changes its sets and reps, swaps it or removes it; rep ranges, supersets and progression rules are kept.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
-- `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
+- `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; picking one opens the plan review, and its save button turns the program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed. Workout documents marked `source: "musclog"` by the Programs site or the app’s export use a neutral review without AI wording. Untagged or unrecognized sources retain the AI review wording.
 - `assistant-files`: "Assistant can't open web links?" opens "Files for the assistant": "Share exercise list", "Share plan format", "Copy plan format".
 - `share-export`: "Share" on a workout and "Share plan" on a plan open a sheet with "Share via QR", "Send as message", "Copy as JSON" and "Share JSON file"; its footer says what the JSON leaves out.
@@ -126,8 +141,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 1. Start a saved workout. Open Workouts, tap the card's Start button. The session screen opens with the planned sets (see [workout-session](workout-session.md)).
 2. Preview. Tap the card's heading (not its Start button). The preview opens with its exercises; its start action begins the session.
-3. Create from scratch. Header menu → "Create workout" → "Create from empty template" → name the workout → add exercises and sets → save. The workout appears in the list.
-4. Browse a program. Header menu → "Create workout" → "Browse templates" → pick a program. Its preview shows duration, exercises and sets. "Create workouts" (after "Create workouts from template" confirmation) adds one workout per day of the program. Bundled programs create rotating plans and name workouts by day ("Day 1", …).
+3. Create from scratch. Header menu → "Create workout" → "Create from empty template" → name the workout → add exercises → tap one to edit its sets → save. The workout appears in the list.
+4. Browse a program. Header menu → "Create workout" → "Browse templates" → pick a program. Its preview shows duration, exercises and sets. "Create workouts" opens "Review plan" with every day; its "Create workouts" button adds one workout per day of the program. Bundled programs create rotating plans and name workouts by day ("Day 1", …).
 5. Make a weekly plan. "New workout plan" → name → Schedule type "Weekly" → tick workouts → choose weekdays on the plan. The workouts are due on those days.
 6. Switch a plan to rotating. Edit the plan → Schedule type "Rotating". Confirm "Switch and clear days" in the dialog. Weekday assignments are cleared.
 7. Add a workout to a plan. On a card, "Add to plan" → tick the plans in the picker → confirm. Unticking removes it.
@@ -136,7 +151,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 10. Cancel and error paths. Closing a sheet without saving changes nothing. A failed save shows "Failed to save workout plan"; a failed archive shows "Failed to archive workout" and a failed unarchive shows "Failed to unarchive workout".
 11. Empty library. With no workouts the list shows the empty state; "Clear search" clears a search that matched nothing.
 12. Generate with AI (AI configured with a cloud provider). "Generate with AI" → describe preferences → "Generate plan" → review → "Save plan". Nothing is saved before "Save plan". The AI button is absent when no cloud provider is set up.
-13. Build or convert with an assistant. "Create workout" → "Build with ChatGPT or Claude" → "Open ChatGPT" (instructions copied and prefilled) → tap the assistant's link, or "Paste JSON" → review → "Create plan". Nothing is saved before "Create plan". Exercises you created are matched by name; unknown ones are listed and left out.
+13. Build or convert with an assistant. "Create workout" → "Build with ChatGPT or Claude" → "Open ChatGPT" (instructions copied and prefilled) → tap the assistant's link, or "Paste JSON" → review (tap an exercise to change, swap or remove it) → "Create plan". Nothing is saved before "Create plan". Exercises you created are matched by name; unknown ones are listed and left out.
 14. Export. Card menu → "Share" → "Copy as JSON" → "JSON copied". Pasting it into "Paste JSON" on the assistant screen shows the same workout in the review. Plan menu → "Share plan" does the same for a whole plan.
 
 ## Programmatic interaction
@@ -145,7 +160,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `testID`: `workout-today` (the Today card). The rest of the screen has no test ids; locate controls by visible text from `lang/locales/en-us/workouts.json`.
 - Preview deep link: `previewTemplateId` query parameter (see the route above).
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `app/app/test/progression-flow.tsx` drives a workout through a seeded progression flow.
-- Fixtures: `/app/test/modals` has "Open Assistant Files Sheet" and "Open Workout Share Sheet".
+- Fixtures: `/app/test/modals` has "Open Assistant Files Sheet", "Open Workout Share Sheet", "Open Coach Workout Plan Review Modal", "Open Edit Template Exercise Modal" and "Open Swap Template Exercise Modal".
 
 ## Verification
 
@@ -171,6 +186,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Share and export: `components/modals/WorkoutShareSheet.tsx`, `database/services/WorkoutExportService.ts`, `utils/aiWorkoutPlan/templateShare.ts`.
 - Public files for assistants: `utils/aiWorkoutPlan/publicResources.ts`, `scripts/generate-ai-resources.js`, `public/data/exercises/v1.json`, `public/schemas/workout-plan/v1.json`.
 - Bundled programs: `data/workoutTemplatesData.json`, `components/modals/BrowseTemplatesModal.tsx`.
+- Template exercise editor: `components/modals/EditTemplateExerciseModal.tsx`, `components/modals/SwapTemplateExerciseModal.tsx`, `components/workout/template/TemplateSetCard.tsx`.
+- Plan review: `components/planReview/PlanReview.tsx`; edits are applied by `utils/planReview/templates.ts` (prepared templates) and `utils/planReview/share.ts` (received share rows).
 
 ## Gotchas
 
@@ -187,7 +204,9 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: the JSON export has no loads or warm-up sets, and a weekly schedule travels only when the import can rebuild it exactly.
 - Intended: an exercise listed twice in one workout is exported once and counted as left out.
 - Intended: program workouts are named by day, not by their program title.
-- Intended: the workout editor shows one reps, load, rest and set type per exercise (the first set's). Saving keeps each stored set's own values unless that value was changed (`WorkoutTemplateService.saveTemplate`). The same exercise added twice to one workout shares one summary, so the two can overwrite each other on save.
+- Intended: the workout form's rows show a range when sets differ. Rows are keyed per instance, so the same exercise added twice keeps its own sets.
+- Intended: swapping an exercise, in the editor or in a review, sets its loads to zero and clears its progression rule.
+- Intended: "Add plan" in onboarding saves the bundled program as it is; "Review exercises" beside it is the way to change it first.
 
 
 ## Verification status

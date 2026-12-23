@@ -632,6 +632,8 @@ export function FoodAmountInput({
   };
   const boxTextStyle = { ...textStyle, color: infoInk ?? textStyle.color };
   const showRow = volumeUnit !== undefined && (!densityKnown || showDensityRow);
+  const showQuickSizes =
+    !volumeUnit && !isServing && servingMode !== 'portions' && quickSizeTabs.length > 0;
 
   const content = (
     <View
@@ -639,6 +641,7 @@ export function FoodAmountInput({
       style={{
         gap: theme.spacing.gap.md,
         ...(framed ? { padding: theme.spacing.padding.lg } : {}),
+        ...(framed && showQuickSizes ? { paddingBottom: theme.spacing.padding.md } : {}),
       }}
     >
       {showModeSelector ? (
@@ -679,7 +682,7 @@ export function FoodAmountInput({
 
       {stepper}
 
-      {!volumeUnit && !isServing && servingMode !== 'portions' && quickSizeTabs.length > 0 ? (
+      {showQuickSizes ? (
         <FilterTabs
           tabs={quickSizeTabs}
           activeTab={String(value.amount)}

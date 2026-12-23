@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
@@ -97,16 +97,15 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
           className="rounded-card p-3"
           style={{ backgroundColor: theme.colors.background.card }}
         >
-          <Text className="mb-1 text-base font-semibold text-text-primary">
+          <Text className="mb-2 text-base font-semibold text-text-primary">
             {workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 })}
           </Text>
           {workout.exercises.map((exercise, exerciseIndex) => (
-            <SkinPressable
+            <Pressable
               key={`${exercise.exerciseId}-${exerciseIndex}`}
               accessibilityRole="button"
-              className="min-h-11 flex-row items-center gap-2 py-2"
+              className="min-h-12 flex-row items-center gap-3 border-t border-border-light py-3 active:opacity-70"
               disabled={readOnly}
-              nested
               onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
             >
               <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline justify-between gap-x-3">
@@ -124,7 +123,7 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
                   color={theme.colors.text.tertiary}
                 />
               )}
-            </SkinPressable>
+            </Pressable>
           ))}
         </SkinBox>
       ))}

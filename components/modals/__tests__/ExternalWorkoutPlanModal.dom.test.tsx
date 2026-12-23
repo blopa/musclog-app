@@ -75,7 +75,6 @@ jest.mock('@/hooks/useExerciseUserSettings', () => ({
 }));
 jest.mock('@/components/skin/SkinBox', () => ({
   SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SkinPressable: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/theme/FieldError', () => ({ FieldError: () => null }));

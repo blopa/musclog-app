@@ -21,7 +21,9 @@ export function WorkoutShareReview({ envelope, onEdit, readOnly }: Props) {
   return (
     <View className="gap-4">
       <View className="gap-1">
-        <Text className="text-xl font-bold text-text-primary">{envelope.summary.name}</Text>
+        {workouts.length === 1 && workouts[0].name === envelope.summary.name ? null : (
+          <Text className="text-xl font-bold text-text-primary">{envelope.summary.name}</Text>
+        )}
         {envelope.summary.description ? (
           <Text className="text-sm text-text-secondary">{envelope.summary.description}</Text>
         ) : null}
