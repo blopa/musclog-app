@@ -33,7 +33,7 @@ PODS:
   - EXJSONUtils (58.0.1)
   - EXManifests (58.0.1):
     - ExpoModulesCore
-  - Expo (58.1.4):
+  - Expo (58.1.5):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -153,7 +153,7 @@ PODS:
     - ExpoModulesCore
   - ExpoAsset (58.0.21):
     - ExpoModulesCore
-  - ExpoBackgroundTask (58.0.15):
+  - ExpoBackgroundTask (58.0.16):
     - ExpoModulesCore
     - ExpoTaskManager
   - ExpoBlur (58.0.7):
@@ -187,7 +187,7 @@ PODS:
     - ExpoModulesCore
   - ExpoLinearGradient (58.0.4):
     - ExpoModulesCore
-  - ExpoLinking (58.0.17):
+  - ExpoLinking (58.0.18):
     - ExpoModulesCore
   - ExpoLocalAuthentication (58.0.3):
     - ExpoModulesCore
@@ -195,7 +195,7 @@ PODS:
     - ExpoModulesCore
   - ExpoLogBox (58.0.16):
     - React-Core
-  - ExpoModulesCore (58.2.3):
+  - ExpoModulesCore (58.2.4):
     - ExpoModulesJSI
     - hermes-engine
     - RCTRequired
@@ -223,10 +223,10 @@ PODS:
   - ExpoModulesJSI (58.0.24):
     - React-Core
     - ReactCommon
-  - ExpoModulesWorklets (58.2.3):
+  - ExpoModulesWorklets (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
-  - ExpoModulesWorkletsAdapter (58.2.3):
+  - ExpoModulesWorkletsAdapter (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
     - ExpoModulesWorklets
@@ -235,7 +235,7 @@ PODS:
     - ExpoModulesCore
   - ExpoPrint (58.0.9):
     - ExpoModulesCore
-  - ExpoRouter (58.1.1):
+  - ExpoRouter (58.1.2):
     - ExpoModulesCore
     - RNScreens
   - ExpoScreenOrientation (58.0.4):
@@ -264,13 +264,13 @@ PODS:
     - Yoga
   - ExpoSecureStore (58.0.4):
     - ExpoModulesCore
-  - ExpoSharing (58.0.24):
+  - ExpoSharing (58.0.25):
     - ExpoModulesCore
   - ExpoSpeechRecognition (58.2.0):
     - ExpoModulesCore
-  - ExpoSplashScreen (58.0.15):
+  - ExpoSplashScreen (58.0.16):
     - ExpoModulesCore
-  - ExpoSQLite (58.0.19):
+  - ExpoSQLite (58.0.20):
     - ExpoModulesCore
   - ExpoStatusBar (58.0.6):
     - ExpoModulesCore
@@ -278,20 +278,20 @@ PODS:
     - ExpoModulesCore
   - ExpoSystemUI (58.0.7):
     - ExpoModulesCore
-  - ExpoTaskManager (58.0.16):
+  - ExpoTaskManager (58.0.17):
     - ExpoModulesCore
     - UMAppLoader
-  - ExpoUI (58.2.0):
+  - ExpoUI (58.2.1):
     - ExpoModulesCore
     - ExpoModulesWorklets
     - React-RCTFabric
   - ExpoWebBrowser (58.1.0):
     - ExpoModulesCore
-  - ExpoWidgets (58.0.34):
+  - ExpoWidgets (58.0.35):
     - ExpoModulesCore
     - ExpoUI
   - EXStructuredHeaders (58.0.1)
-  - EXUpdates (58.0.24):
+  - EXUpdates (58.0.25):
     - EASClient
     - EXManifests
     - ExpoModulesCore
@@ -3553,14 +3553,14 @@ SPEC CHECKSUMS:
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   EXJSONUtils: d59bf6b18639752631a81818559b2675a46f99e2
   EXManifests: b0b83ad894166f7e080b18814c5e73aed46e366e
-  Expo: 54c4c24f61d55890a2d309c0e613ce807608673e
+  Expo: 8b6c379a3830a5f0c5351470d7561f6a67ecf3a0
   expo-dev-client: ce9f9837b54c4bd13554de27cf4ceb05ad5ede11
   expo-dev-launcher: 887257dba6afe28348b72caafb699a86d9158611
   expo-dev-menu: 00a1108ee5f998295013524ae8d132801433075e
   expo-dev-menu-interface: a0ae020737b9f6de39689628181ffd572881cca9
   ExpoApplication: c83355b2f69f996b5d26b64fef39228e7f1e1208
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
-  ExpoBackgroundTask: 03ba7d8bcbcdd4fe8728aed46571f5c23d9098b0
+  ExpoBackgroundTask: 755b4a32a44c019e3d882d12f662bc88bdd8dc5f
   ExpoBlur: 18a9788c8e88c03c901f595b80710ad402bc7c13
   ExpoClipboard: 244adf0a38b60ec7105e217042dd266a722f5a5e
   ExpoCrypto: 49e5fad004c5aa19f9fda1266315f3a50d6d5a68
@@ -3576,32 +3576,32 @@ SPEC CHECKSUMS:
   ExpoImagePicker: a466134ec92fed0b38bbf9062c7eb5f3c8c49d94
   ExpoKeepAwake: 3dc7cce59bdc13796f772ac54d3af1ca6b6954cd
   ExpoLinearGradient: e81cbb3fa10d99d8fd855bbe78a464ab395a8f44
-  ExpoLinking: 62836d27eef5815b20abaebfa7683b18a32bafd1
+  ExpoLinking: 10bc4c58ca74c1a356172e456b30821238c4849e
   ExpoLocalAuthentication: bed4d1e82a02a372fc7e2d82d9cde527a9a60e95
   ExpoLocalization: ed930f5d68e7b3c2073a04787358839e1a8e1680
   ExpoLogBox: c7e2e4bca00b75284c188d39c6c3b951ea3430c0
-  ExpoModulesCore: 46390068c51512a7491d3b73005fde136129c885
+  ExpoModulesCore: 19fc34b42cdd4bad7375511477b9a58392e5739e
   ExpoModulesJSI: e773ce22fa7cc9fb677dc70a6d31833e8c7f11c6
-  ExpoModulesWorklets: cbf1f681d196eeda8b23f1f3285645433cebfb2f
-  ExpoModulesWorkletsAdapter: c360d4e5d20d1b611b1da241d84d5d827db4627c
+  ExpoModulesWorklets: b642e3cb4ceb059c0b86af5856445b25d0e289df
+  ExpoModulesWorkletsAdapter: a5d7f1b6e9229ac54bbe481c41e93e0cdfb65cbf
   ExpoNotifications: 893ced405549d508c8682ce6175c5d9eaee18e66
   ExpoPrint: def5f756878c6c7d4a9e05b733250145a8353748
-  ExpoRouter: 6aaeaab058f537cb916c80b646c88abec9484bb0
+  ExpoRouter: 6654a0c299f91185e3b986ea3c6541b8f0a1b3bf
   ExpoScreenOrientation: 35a570ce183c24c5253ebd6c3f06bc1c939344ec
   ExpoSecureStore: d2b79661c39643665b44a2fb1369031badb9fccd
-  ExpoSharing: 6a075312411fc3beaeb9a829b29f2656fd764411
+  ExpoSharing: dfafadcb74c9a6e640c1ade1633cdd54d4d188c4
   ExpoSpeechRecognition: fe5034b710eaeec7f856b1b59257b70b3ecf73e3
-  ExpoSplashScreen: 8faa4bb34aa5deee97b024ac1060167cf2b25305
-  ExpoSQLite: ab8bf5403a510847899328c1447da8338a14f838
+  ExpoSplashScreen: e24fefe6038ee8e0211f70ece60a2e12a2e93dff
+  ExpoSQLite: def75ff86e272003fad1ccbd7e954c343d7b67bf
   ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoStoreReview: 70299dc7a36228eb985a8bbd3f65307a8a519c31
   ExpoSystemUI: bfbae2409cccd81019ac00a8f57a8724f0534cfd
-  ExpoTaskManager: c9c0b4491741964579fcfe4b67feb88a0784ee74
-  ExpoUI: dfb807b483408d6a9305c1c172f594818b673a1a
+  ExpoTaskManager: 0e0965a924756a80ee3ccd46ef87a4c806438a92
+  ExpoUI: e4e62d3504075ca0805f55deaf529cd9eb4d4660
   ExpoWebBrowser: f70b404ac8e3a522e0757cb2b64b175e01cc47c5
-  ExpoWidgets: be04e6e8448b94b332dd13135a415c3b39a568f2
+  ExpoWidgets: 05c31a1879f91bfaf79953a20eb9da83d8e42657
   EXStructuredHeaders: d38b81fb2ff838c15bf28135deb247e76293d2b9
-  EXUpdates: db1cb570aa2a73ac5d782756b00fc6269648f49d
+  EXUpdates: d48b80818bc4c7a97ab2fb4f418efc27ba44c2cc
   EXUpdatesInterface: 1c6a522d0eb0485f4de3fa55d0316288763b3f10
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
   FBLazyVector: cda44267cd9e00fbd5ee24a235285661196430b9
