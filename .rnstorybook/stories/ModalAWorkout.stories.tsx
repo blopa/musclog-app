@@ -14,6 +14,7 @@ import CreateWorkoutComponent from '@/components/modals/CreateWorkoutModal';
 import { CreateWorkoutOptionsModal as CreateWorkoutOptionsComponent } from '@/components/modals/CreateWorkoutOptionsModal';
 import { EditGymModal as EditGymComponent } from '@/components/modals/EditGymModal';
 import EditPastWorkoutDataComponent from '@/components/modals/EditPastWorkoutDataModal';
+import { EditTemplateExerciseModal as EditTemplateExerciseComponent } from '@/components/modals/EditTemplateExerciseModal';
 import EditWorkoutMetadataComponent from '@/components/modals/EditWorkoutMetadataModal';
 import { EndWorkoutModal as EndWorkoutComponent } from '@/components/modals/EndWorkoutModal';
 import { ExerciseFactChips as ExerciseFactChipsComponent } from '@/components/modals/ExerciseFactChips';
@@ -24,8 +25,10 @@ import { ExercisePickerCreate as ExercisePickerCreateComponent } from '@/compone
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 import ExercisesComponent from '@/components/modals/ExercisesModal';
 import { ExternalWorkoutPlanModal as ExternalWorkoutPlanComponent } from '@/components/modals/ExternalWorkoutPlanModal';
+import { SwapTemplateExerciseModal as SwapTemplateExerciseComponent } from '@/components/modals/SwapTemplateExerciseModal';
 import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import type { GymSnapshot } from '@/utils/gym';
+import type { TemplateSetDetail } from '@/utils/workout';
 
 import { finishModalA, modalAStory } from './ModalAStorySupport';
 
@@ -322,3 +325,36 @@ export const ExternalWorkoutPlanInstructions: Story = modalAStory(
   'external workout plan',
   (onClose) => <ExternalWorkoutPlanComponent visible onClose={onClose} />
 );
+
+function EditTemplateExerciseExample({ onClose }: { onClose: () => void }) {
+  const [sets, setSets] = useState<TemplateSetDetail[]>([
+    { reps: 10, weight: 40, restTimeAfter: 90, setType: 'warmup' },
+    { reps: 8, weight: 60, restTimeAfter: 120 },
+  ]);
+  return (
+    <EditTemplateExerciseComponent
+      visible
+      exerciseName="Bench Press"
+      metadata={{ exerciseId: 'storybook-exercise', sets, isBodyweight: false }}
+      units="metric"
+      onChangeSets={setSets}
+      onChangeProgression={action('Change progression rule')}
+      onSwap={action('Swap exercise')}
+      onRemove={finishModalA(onClose, 'Remove exercise')}
+      onClose={onClose}
+    />
+  );
+}
+
+export const EditTemplateExerciseModal: Story = modalAStory('edit template exercise', (onClose) => (
+  <EditTemplateExerciseExample onClose={onClose} />
+));
+
+export const SwapTemplateExerciseModal: Story = modalAStory('swap template exercise', (onClose) => (
+  <SwapTemplateExerciseComponent
+    visible
+    currentExerciseId="storybook-exercise"
+    onSwap={action('Swap exercise')}
+    onClose={onClose}
+  />
+));

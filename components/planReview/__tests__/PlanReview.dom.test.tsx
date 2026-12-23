@@ -5,6 +5,7 @@ import type { ReviewWorkout } from '@/utils/planReview/model';
 
 jest.mock('lucide-react-native', () => ({ ChevronRight: () => null }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({

@@ -44,6 +44,9 @@ jest.mock('@/components/workout/ProgressionRuleEditor', () => ({
   ProgressionRuleSheet: () => null,
   progressionRuleSummary: () => '',
 }));
+jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
+  EditTemplateExerciseModal: () => null,
+}));
 jest.mock('@/components/modals/AddExerciseModal', () => ({ AddExerciseModal: () => null }));
 jest.mock('@/components/LoadableContent', () => ({
   LoadableContent: ({

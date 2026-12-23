@@ -101,7 +101,10 @@ import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import ViewExerciseModal from '@/components/modals/ViewExerciseModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
+import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
+import { SwapTemplateExerciseModal } from '@/components/modals/SwapTemplateExerciseModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
+import type { TemplateSetDetail } from '@/utils/workout';
 import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
@@ -358,6 +361,14 @@ export default function ModalsTestScreen() {
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [planReviewFixture, setPlanReviewFixture] = useState<'meals' | 'workouts' | null>(null);
+  const [templateExerciseFixture, setTemplateExerciseFixture] = useState<'edit' | 'swap' | null>(
+    null
+  );
+  const [templateFixtureSets, setTemplateFixtureSets] = useState<TemplateSetDetail[]>([
+    { reps: 10, weight: 40, restTimeAfter: 90, setType: 'warmup' },
+    { reps: 8, weight: 60, restTimeAfter: 120 },
+    { reps: 8, weight: 62.5, restTimeAfter: 120 },
+  ]);
   const [mealPrepFixture, setMealPrepFixture] = useState<
     'planner' | 'adjust' | 'import' | 'planned' | null
   >(null);
@@ -2021,9 +2032,65 @@ export default function ModalsTestScreen() {
             />
           </View>
 
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">
+              Edit Template Exercise Modal
+            </Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Per-set reps, load, rest and set type for one exercise of a workout template.
+            </Text>
+            <Button
+              label="Open Edit Template Exercise Modal"
+              variant="accent"
+              width="full"
+              onPress={() => setTemplateExerciseFixture('edit')}
+            />
+          </View>
+
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">
+              Swap Template Exercise Modal
+            </Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Picks the exercise that replaces one in a workout template.
+            </Text>
+            <Button
+              label="Open Swap Template Exercise Modal"
+              variant="accent"
+              width="full"
+              onPress={() => setTemplateExerciseFixture('swap')}
+            />
+          </View>
+
           <View className="h-8" />
         </View>
       </ScrollView>
+
+      {templateExerciseFixture === 'edit' ? (
+        <EditTemplateExerciseModal
+          visible
+          exerciseName="Bench Press"
+          metadata={{
+            exerciseId: 'fx-Barbell_Bench_Press_-_Medium_Grip',
+            sets: templateFixtureSets,
+            isBodyweight: false,
+          }}
+          units="metric"
+          onChangeSets={setTemplateFixtureSets}
+          onChangeProgression={() => undefined}
+          onSwap={() => undefined}
+          onRemove={() => setTemplateExerciseFixture(null)}
+          onClose={() => setTemplateExerciseFixture(null)}
+        />
+      ) : null}
+      {templateExerciseFixture === 'swap' ? (
+        <SwapTemplateExerciseModal
+          visible
+          currentExerciseId="fx-Barbell_Bench_Press_-_Medium_Grip"
+          onSwap={() => undefined}
+          onClose={() => setTemplateExerciseFixture(null)}
+        />
+      ) : null}
 
       <BasicSettingsModal
         visible={isBasicSettingsVisible}

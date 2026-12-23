@@ -278,6 +278,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Workout Share Sheet',
   'Open Long Confirmation',
   'Open Long Centered Modal',
+  'Open Edit Template Exercise Modal',
+  'Open Swap Template Exercise Modal',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -468,6 +470,12 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/MealPlanReviewModal.tsx': { fixture: 'Open Coach Meal Plan Review Modal' },
   'components/modals/WorkoutPlanReviewModal.tsx': {
     fixture: 'Open Coach Workout Plan Review Modal',
+  },
+  'components/modals/EditTemplateExerciseModal.tsx': {
+    fixture: 'Open Edit Template Exercise Modal',
+  },
+  'components/modals/SwapTemplateExerciseModal.tsx': {
+    fixture: 'Open Swap Template Exercise Modal',
   },
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },
   'components/modals/PlannedMealsModal.tsx': { fixture: 'Open Planned Meals Modal' },

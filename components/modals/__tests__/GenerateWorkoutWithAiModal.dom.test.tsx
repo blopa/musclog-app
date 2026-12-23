@@ -27,6 +27,14 @@ jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' 
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (n: number) => String(n) }),
 }));
+jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
+  EditTemplateExerciseModal: () => null,
+}));
+jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
+jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
+}));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/services/AiService', () => ({
   __esModule: true,
