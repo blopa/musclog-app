@@ -11,6 +11,8 @@ import { EnglishOnlyNotice } from '@/components/website/EnglishOnlyNotice';
 import { SiteBackground } from '@/components/website/SiteBackground';
 import { StoreButtons } from '@/components/website/StoreButtons.web';
 import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
+import type { WebsiteLoggyPose } from '@/components/website/websiteLoggyAssets';
+import websiteLoggyPoses from '@/components/website/websiteLoggyPoses.json';
 import { WebsitePreferences } from '@/components/website/WebsitePreferences';
 import { WebsiteProviders } from '@/components/website/WebsiteProviders';
 import { WebsiteShell } from '@/components/website/WebsiteShell';
@@ -125,25 +127,22 @@ export const StoreButtonsExample: Story = {
   render: (_args) => <StoreButtons />,
 };
 
-export const WebsiteLoggyLifting: Story = {
-  name: 'Loggy / lifting',
-  render: (_args) => <WebsiteLoggy pose="lifting" className="h-48 w-auto" />,
+type WebsiteLoggyArgs = { pose: WebsiteLoggyPose; size: keyof typeof WEBSITE_LOGGY_SIZES };
+
+const WEBSITE_LOGGY_SIZES = {
+  small: 'h-24 w-auto',
+  medium: 'h-48 w-auto',
+  large: 'h-72 w-auto',
 };
-export const WebsiteLoggyReading: Story = {
-  name: 'Loggy / reading',
-  render: (_args) => <WebsiteLoggy pose="reading" className="h-48 w-auto" />,
-};
-export const WebsiteLoggyShrug: Story = {
-  name: 'Loggy / shrug',
-  render: (_args) => <WebsiteLoggy pose="shrug" className="h-48 w-auto" />,
-};
-export const WebsiteLoggyThinking: Story = {
-  name: 'Loggy / thinking',
-  render: (_args) => <WebsiteLoggy pose="thinking" className="h-48 w-auto" />,
-};
-export const WebsiteLoggyWave: Story = {
-  name: 'Loggy / wave',
-  render: (_args) => <WebsiteLoggy pose="wave" className="h-48 w-auto" />,
+
+export const WebsiteLoggyExample: StoryObj<WebsiteLoggyArgs> = {
+  name: 'Loggy',
+  args: { pose: 'wave', size: 'medium' },
+  argTypes: {
+    pose: { control: 'select', options: Object.keys(websiteLoggyPoses) },
+    size: { control: 'select', options: Object.keys(WEBSITE_LOGGY_SIZES) },
+  },
+  render: ({ pose, size }) => <WebsiteLoggy pose={pose} className={WEBSITE_LOGGY_SIZES[size]} />,
 };
 
 export const WebsitePreferencesExample: Story = {

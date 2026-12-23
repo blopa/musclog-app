@@ -163,7 +163,6 @@ const RESTRICTED_PROPERTIES = [
       'components/website/WebsiteWrapper.web.tsx',
       'components/ConfettiOverlay.web.tsx',
       'hooks/useBlogGalleries.ts',
-      'scripts/loggy-gallery/gallery.js',
     ],
   },
 ];

@@ -211,11 +211,7 @@
     "export": "WebsiteLoggy",
     "storyFile": ".rnstorybook/web-stories/WebsiteMarketing.stories.tsx",
     "stories": [
-      "WebsiteLoggyLifting",
-      "WebsiteLoggyReading",
-      "WebsiteLoggyShrug",
-      "WebsiteLoggyThinking",
-      "WebsiteLoggyWave"
+      "WebsiteLoggyExample"
     ]
   },
   {

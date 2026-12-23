@@ -104,7 +104,8 @@ categories:
 - Cards and nutrition: 138 scenarios.
 - Workouts, progress, cycle and charts: 123 scenarios.
 - App modals: 207 scenarios across two batches.
-- Website components: 68 scenarios (web only).
+- Website components: 64 scenarios (web only).
+- Loggy: a Playground (every pose, face and layer as Controls) and a catalogue of poses, themes, faces, parts and the palette; its data is generated (`npm run generate-loggy`, see `docs/LOGGY.md`).
 
 The scenario count is not a component count: a component can have multiple
 stories for its states. The manifests in `coverage/` document the exports

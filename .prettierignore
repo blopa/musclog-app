@@ -32,3 +32,6 @@ vendor/ble-scale-sync/
 # Written by scripts/generate-ai-resources.js; publicResources.test.ts fails on a hand edit
 public/data/exercises/
 public/schemas/
+
+# Written by scripts/generate-loggy-catalogue.js; generateLoggyCatalogue.test.ts fails on a hand edit
+.rnstorybook/loggy/loggyCatalogue.generated.json
