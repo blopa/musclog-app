@@ -132,4 +132,4 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 - Source: read for the modal, intentions registry, persona resolution, reply stream and chat persistence.
 - Tests: reply stream and chat hook unit tests exist; no test drives the chat screen.
-- Runtime: web, 2026-12-23, plan review only: the workout plan review was opened from the `/app/test/modals` fixture and exercises were removed until Save plan was disabled. The chat itself was not exercised.
+- Runtime: web, 2026-12-23, plan review only: in a fresh verify-musclog web export on the demo profile, the Coach workout plan review fixture was opened, all five exercises were removed, the empty UI was checked and "Save plan" was confirmed disabled. A named workout was added with Barbell Bench Press - Medium Grip, then Seated Cable Rows was added with "Add exercise"; "Save plan" became enabled. Screens were captured at 390×844 and 360×640. The chat itself and native platforms were not exercised.

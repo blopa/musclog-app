@@ -341,6 +341,49 @@ or in Spanish):
   it by half of itself), and `LineChart` pads its right and top by the last point's radius so the end dot
   is not cut in half.
 
+## One flow per goal
+
+What a person wants to do has one screen, however they got there. In December 2026 the app had two
+meal creators, three AI food reviews (one with no portion selector), a food editor per screen and
+four ways to accept a workout plan (one a blind confirm dialog, one a preview that only counted
+exercises), plus three sets of date presets and three body fat ranges. The copies had drifted: a
+feature or a check existed on one path only, and some fields were collected and never saved.
+
+- **Start from the goal, not from where the data comes from.** A new way in (AI, voice, camera,
+  file, link, share, import, onboarding) converts its data to what the existing flow takes and opens
+  that flow.
+- **Search first**: the table below, the Feature Map pages and Storybook (`npm run storybook:web`).
+- **Extend, never copy.** What the flow lacks is added to it (a prop, such as `EditFoodModal`'s
+  `mode="draft"`), so every way in gets it.
+- **One owner** for each limit, preset list, option list and field order.
+- **A form saves every field it shows**, with a test that the value reaches the database.
+- **What the person did not type is reviewed and editable before it is saved.** A confirm dialog is
+  not a review.
+- **A replacement deletes the old flow**, with its fixtures, stories, tests and locale keys.
+- **After changing a flow, open it from every way in**, empty and error states included.
+
+| Goal                                            | Use                                                                                                         |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Review AI-estimated food before logging it      | `components/modals/LogMealModal.tsx` (`components/__tests__/aiFoodReviewParity.test.ts`)                    |
+| List AI-estimated foods and open one            | `components/nutrition/IngredientReviewList.tsx`, `components/modals/DraftIngredientDetailsModal.tsx`        |
+| Choose an amount of food                        | `components/nutrition/FoodAmountInput.tsx`                                                                  |
+| Choose meal type, date and time for a log       | `components/nutrition/DiaryLogFields.tsx` (order: amount, meal type, date, time)                            |
+| Offer or add a meal type                        | `components/nutrition/mealTypeOptions.ts`                                                                   |
+| Edit a food's information                       | `components/modals/EditFoodModal.tsx`                                                                       |
+| Build a meal                                    | `components/modals/CreateMealModal.tsx`                                                                     |
+| Review a workout plan before saving it          | `components/planReview/PlanReview.tsx` (`components/modals/WorkoutPlanReviewModal.tsx` for a prepared plan) |
+| Review a meal plan before saving it             | `components/modals/MealPlanReviewModal.tsx`                                                                 |
+| Edit an exercise's sets or progression, swap it | `components/modals/EditTemplateExerciseModal.tsx`                                                           |
+| Pick or create an exercise                      | `components/modals/exercisePicker/`                                                                         |
+| Preview something received from another phone   | `components/optical/ShareImportPanel.tsx`                                                                   |
+| Hand off to ChatGPT or Claude and read it back  | `hooks/useExternalAssistantImport.ts`, `components/externalAssistant/ExternalAssistantHandoff.tsx`          |
+| Turn on an AI provider                          | `hooks/useAiConsentGate.ts`, `components/modals/AiProviderConsentModal.tsx`                                 |
+| Enter a height or body measurement              | `components/BodyMeasureInput.tsx`                                                                           |
+| Bound a body value                              | `utils/bodyLimits.ts`                                                                                       |
+| Choose a history period                         | `utils/historyPeriod.ts`                                                                                    |
+| Confirm a destructive step                      | `components/modals/ConfirmationModal.tsx`                                                                   |
+| Ask before losing typed work                    | `hooks/useDiscardGuard.ts`                                                                                  |
+
 ## Components
 
 ### Buttons
@@ -527,7 +570,9 @@ section on scroll and gives each section above it an inline "Load more from …"
 ### Cards and modals
 
 Cards should have one job: a concise heading, one primary value or action, and supporting detail.
-Avoid stacking several unrelated dashboards into one surface.
+Avoid stacking several unrelated dashboards into one surface. Rows inside a card are plain rows with a
+`border-border-default` divider and their own vertical padding, not outlined boxes inside an outlined
+box.
 
 `components/cards/GenericCard.tsx` has exactly two surface styles, plus one documented brand
 exception — see `components/cards/cardSurface.ts` for the resolver and
