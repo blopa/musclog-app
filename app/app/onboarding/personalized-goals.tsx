@@ -208,7 +208,7 @@ export default function PersonalizedGoalsScreen() {
                       justifyContent: 'center',
                     }}
                   >
-                    {isSelected ? <Check size={12} color={theme.colors.text.primary} /> : null}
+                    {isSelected ? <Check size={12} color={theme.colors.text.onAccent} /> : null}
                   </View>
                 </Pressable>
               );

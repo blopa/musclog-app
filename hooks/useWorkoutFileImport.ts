@@ -3,20 +3,22 @@ import { useTranslation } from 'react-i18next';
 
 import { WorkoutImportService } from '@/database/services/WorkoutImportService';
 import { useSettings } from '@/hooks/useSettings';
+import type { ParsedWorkout } from '@/utils/coachAI';
 import { pickTextFile } from '@/utils/pickTextFile';
 import { getWeightUnit } from '@/utils/units';
 import { proposeExerciseMatches } from '@/utils/workoutImport/exerciseMatch';
 import {
   canSaveImport,
   type ExerciseChoice,
-  IMPORT_SOURCE_NAMES,
   importFlowReducer,
+  importSourceLabel,
   INITIAL_IMPORT_FLOW,
   resolutionsFor,
 } from '@/utils/workoutImport/importFlow';
 import { sessionImportKeys } from '@/utils/workoutImport/importKey';
+import { pastedWorkoutsToImport } from '@/utils/workoutImport/pasted';
 import { parseWorkoutImport } from '@/utils/workoutImport/sessions';
-import type { ImportWeightUnit } from '@/utils/workoutImport/types';
+import type { ImportWeightUnit, WorkoutImportResult } from '@/utils/workoutImport/types';
 
 export const MAX_IMPORT_FILE_BYTES = 30 * 1024 * 1024;
 
@@ -30,13 +32,8 @@ export function useWorkoutFileImport() {
   }, [state]);
   const runRef = useRef(0);
 
-  const analyse = useCallback(async (text: string, assumedWeightUnit: ImportWeightUnit) => {
+  const reviewParsed = useCallback(async (parsed: WorkoutImportResult) => {
     const run = ++runRef.current;
-    const parsed = parseWorkoutImport(text, { assumedWeightUnit, now: new Date() });
-    if (run !== runRef.current) {
-      return;
-    }
-
     if (!parsed.ok) {
       dispatch({ type: 'failed', failure: parsed.failure });
       return;
@@ -53,6 +50,20 @@ export function useWorkoutFileImport() {
       dispatch({ type: 'failed', failure: 'readFailed' });
     }
   }, []);
+
+  const analyse = useCallback(
+    (text: string, assumedWeightUnit: ImportWeightUnit) =>
+      reviewParsed(parseWorkoutImport(text, { assumedWeightUnit, now: new Date() })),
+    [reviewParsed]
+  );
+
+  const importPasted = useCallback(
+    async (workouts: ParsedWorkout[]) => {
+      dispatch({ type: 'textPasted' });
+      await reviewParsed(pastedWorkoutsToImport(workouts, new Date(), units));
+    },
+    [reviewParsed, units]
+  );
 
   const pickFile = useCallback(async () => {
     let picked: Awaited<ReturnType<typeof pickTextFile>>;
@@ -146,9 +157,12 @@ export function useWorkoutFileImport() {
         source: current.source,
         sessions: current.newSessions,
         resolutions: resolutionsFor(current),
-        fallbackWorkoutName: t('workoutImport.fallbackWorkoutName', {
-          source: IMPORT_SOURCE_NAMES[current.source],
-        }),
+        fallbackWorkoutName:
+          current.source === 'pasted'
+            ? t('workoutImport.fallbackPastedWorkoutName')
+            : t('workoutImport.fallbackWorkoutName', {
+                source: importSourceLabel(current.source, t),
+              }),
         onProgress: (done, total) => dispatch({ type: 'saveProgress', progress: { done, total } }),
       });
       dispatch({ type: 'saveSucceeded', summary });
@@ -163,6 +177,7 @@ export function useWorkoutFileImport() {
   return {
     state,
     pickFile,
+    importPasted,
     setAssumedUnit,
     confirmUnit,
     choose,

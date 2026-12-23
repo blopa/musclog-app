@@ -1138,7 +1138,7 @@ export const getParsePastWorkoutsPrompt = async (
   return [
     await getBaseSystemPrompt(language),
     "Parse past workouts from the user's text description. Try to match exercise names to the provided list.",
-    'Report every set weight in kilograms: convert from pounds (lbs) when the text uses them.',
+    'Report every set weight as the number written in the text, never converted, with its unit: kg, lbs, or none when the text gives no unit.',
     `If too long, only parse the first 20 workouts. Available exercises: ${exerciseNames.join(', ')}`,
     sanitizedUserMessage,
   ].join('\n');
@@ -1566,9 +1566,17 @@ export const getParsePastWorkoutsFunctions = ():
                           type: 'object',
                           properties: {
                             reps: { type: 'number' },
-                            weight: { type: 'number', description: 'Weight in kilograms' },
+                            weight: {
+                              type: 'number',
+                              description: 'Weight as written, never converted',
+                            },
+                            weightUnit: {
+                              type: 'string',
+                              enum: ['kg', 'lbs', 'none'],
+                              description: 'Unit the text gives for this weight',
+                            },
                           },
-                          required: ['reps', 'weight'],
+                          required: ['reps', 'weight', 'weightUnit'],
                         },
                       },
                     },

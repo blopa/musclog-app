@@ -37,6 +37,10 @@ describe('training rules shipped values', () => {
     expect(trainingRules.planGeneration).toEqual({ minDescriptionLength: 10 });
   });
 
+  it('pins the new template set defaults', () => {
+    expect(trainingRules.templateSetDefaults).toEqual({ sets: 3, reps: 10, restSeconds: 60 });
+  });
+
   it('pins the load values', () => {
     expect(trainingRules.load.barWeight).toEqual({ metric: 20, imperial: 45 });
     expect(trainingRules.load.weightIncrement).toEqual({ metric: 2.5, imperial: 5 });

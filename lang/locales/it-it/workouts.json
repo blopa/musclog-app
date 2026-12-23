@@ -218,10 +218,8 @@
       "subtitle": "Scegli come vuoi costruire la tua scheda oggi."
     },
     "createFromTemplate": {
-      "title": "Crea allenamenti da modello",
       "message": "Verranno creati modelli di allenamento separati per ogni giorno di questo programma. Ogni allenamento includerà gli esercizi, le serie e le ripetizioni previsti per quel giorno.",
-      "confirm": "Crea allenamenti",
-      "cancel": "Annulla"
+      "confirm": "Crea allenamenti"
     },
     "externalPlan": {
       "title": "Crea con ChatGPT o Claude",
@@ -246,6 +244,14 @@
         "wrongSchema": "Non è un file di piano di Musclog. Controlla di aver scelto il file creato dall'assistente.",
         "invalidPlan": "Questo file non contiene un piano utilizzabile. Chiedi all'assistente di scriverlo di nuovo.",
         "noExercises": "Nessuno degli esercizi di questo file può essere letto. Chiedi all'assistente di scriverlo di nuovo."
+      },
+      "match": {
+        "intro": "Questi esercizi non sono in Musclog. Scegline uno esistente o crealo. Quelli che tralasci non verranno aggiunti al piano.",
+        "continue": "Continua",
+        "continueWithout_one": "Continua senza {{count}} esercizio",
+        "continueWithout_few": "Continua senza {{count}} esercizi",
+        "continueWithout_many": "Continua senza {{count}} esercizi",
+        "continueWithout_other": "Continua senza {{count}} esercizi"
       },
       "review": {
         "intro": "Controlla il piano prima di aggiungerlo. Non si salva nulla finché non lo crei.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} esercizi non sono stati inclusi.",
       "ownExercises": "Gli esercizi che hai creato sono elencati per nome.",
       "nothingToExport": "Non ci sono esercizi da mettere in un file JSON."
+    },
+    "planReview": {
+      "tapHint": "Tocca un esercizio per cambiare serie o ripetizioni, sostituirlo o rimuoverlo.",
+      "remove": "Rimuovi dalla scheda",
+      "emptyTitle": "Il tuo programma è vuoto",
+      "emptyHint": "Aggiungi un allenamento e scegli il primo esercizio per iniziare a ricostruire il programma.",
+      "emptyWorkoutHint": "Aggiungi un esercizio per iniziare questo allenamento.",
+      "addWorkout": "Aggiungi allenamento",
+      "addExercise": "Aggiungi esercizio",
+      "newWorkoutHint": "Scegli un nome e il primo esercizio per l’allenamento. Potrai aggiungere altri esercizi in seguito.",
+      "workoutCount_one": "{{formattedCount}} allenamento",
+      "workoutCount_other": "{{formattedCount}} allenamenti",
+      "exerciseCount_one": "{{formattedCount}} esercizio",
+      "exerciseCount_other": "{{formattedCount}} esercizi",
+      "setCount_one": "{{formattedCount}} serie",
+      "setCount_other": "{{formattedCount}} serie",
+      "workoutCount_few": "{{formattedCount}} allenamenti",
+      "workoutCount_many": "{{formattedCount}} allenamenti",
+      "exerciseCount_few": "{{formattedCount}} esercizi",
+      "exerciseCount_many": "{{formattedCount}} esercizi",
+      "setCount_few": "{{formattedCount}} serie",
+      "setCount_many": "{{formattedCount}} serie"
     }
   }
 }

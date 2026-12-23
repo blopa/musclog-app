@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Download,
   Dumbbell,
+  Languages,
   LayoutGrid,
   type LucideIcon,
   ScanLine,
@@ -23,9 +24,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
-import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
+import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmationModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
 import { LandingSetupFailed } from '@/components/onboarding/LandingSetupFailed';
 import { ScreenLayout } from '@/components/ScreenLayout';
@@ -33,19 +35,20 @@ import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { TextInput } from '@/components/theme/TextInput';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
+import SettingsService from '@/database/services/SettingsService';
 import { verifyDatabaseTables } from '@/database/verify';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { AVAILABLE_LANGUAGES, languageLabels } from '@/lang/lang';
 import { ensureGuestUsername } from '@/services/guestUsername';
 import { setTrackingFocus } from '@/services/trackingFocus';
 import { isProduction, reloadApp } from '@/utils/app';
@@ -298,6 +301,8 @@ export default function LandingScreen() {
 
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [opticalImportVisible, setOpticalImportVisible] = useState(false);
+  const [languageMenuVisible, setLanguageMenuVisible] = useState(false);
+  const [savingLanguage, setSavingLanguage] = useState(false);
   const hasCamera = useHasCamera();
   const [decryptionPhrase, setDecryptionPhrase] = useState('');
   const [loading, setLoading] = useState(false);
@@ -305,6 +310,20 @@ export default function LandingScreen() {
   useKeepScreenAwake('onboarding-import', loading);
   const { showSnackbar } = useSnackbar();
   const { scrollProps, FadeIndicator } = useScrollFade();
+
+  const handleLanguageChange = async (language: string) => {
+    setSavingLanguage(true);
+    try {
+      await SettingsService.setLanguage(language);
+      await i18n.changeLanguage(language);
+    } catch (error) {
+      handleError(error, 'landing.changeLanguage', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
+    } finally {
+      setSavingLanguage(false);
+    }
+  };
 
   useEffect(() => {
     const initializeApp = async () => {
@@ -355,17 +374,19 @@ export default function LandingScreen() {
     try {
       const imported = await importDatabase(decryptionPhrase || undefined);
       if (!imported) {
-        return;
+        return false;
       }
 
       await setOnboardingCompleted(undefined, { markAnnouncementsSeen: false });
       setImportModalVisible(false);
       setDecryptionPhrase('');
-      showSnackbar('success', t('settings.advancedSettings.importSuccessMessage'));
+      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
       router.replace('/app');
+      return true;
     } catch (err) {
       console.error('Import failed:', err);
       showSnackbar('error', t('settings.advancedSettings.importFailedMessage'));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -425,25 +446,34 @@ export default function LandingScreen() {
           >
             <View className="w-full max-w-md grow justify-between self-center px-6">
               <View
-                className="flex-row items-center justify-end gap-2"
+                className="flex-row items-center justify-between gap-2"
                 style={{ minHeight: theme.size['12'] }}
               >
                 <LandingActionKey
-                  icon={Download}
+                  icon={Languages}
                   tone="cyan"
-                  onPress={() => setImportModalVisible(true)}
-                  disabled={isInitializing || setupFailed}
-                  accessibilityLabel={t('onboarding.landing.importData')}
+                  onPress={() => setLanguageMenuVisible(true)}
+                  disabled={isInitializing || setupFailed || savingLanguage}
+                  accessibilityLabel={t('settings.basicSettings.language')}
                 />
-                {hasCamera ? (
+                <View className="flex-row items-center gap-2">
                   <LandingActionKey
-                    icon={ScanLine}
-                    tone="lilac"
-                    onPress={() => setOpticalImportVisible(true)}
+                    icon={Download}
+                    tone="cyan"
+                    onPress={() => setImportModalVisible(true)}
                     disabled={isInitializing || setupFailed}
-                    accessibilityLabel={t('onboarding.landing.importOptically')}
+                    accessibilityLabel={t('onboarding.landing.importData')}
                   />
-                ) : null}
+                  {hasCamera ? (
+                    <LandingActionKey
+                      icon={ScanLine}
+                      tone="lilac"
+                      onPress={() => setOpticalImportVisible(true)}
+                      disabled={isInitializing || setupFailed}
+                      accessibilityLabel={t('onboarding.landing.importOptically')}
+                    />
+                  ) : null}
+                </View>
               </View>
 
               <LandingHero poseHeight={poseHeight} />
@@ -606,59 +636,29 @@ export default function LandingScreen() {
         </View>
       </SafeAreaView>
 
-      <CenteredModal
-        visible={importModalVisible}
-        onClose={() => {
-          if (loading) {
-            return;
-          }
+      <BottomPopUpMenu
+        visible={languageMenuVisible}
+        onClose={() => setLanguageMenuVisible(false)}
+        title={t('settings.basicSettings.language')}
+        items={AVAILABLE_LANGUAGES.map((language) => ({
+          icon: Languages,
+          title: languageLabels[language] ?? language,
+          description: language,
+          selected: language === i18n.language,
+          onPress: () => void handleLanguageChange(language),
+        }))}
+      />
 
-          setImportModalVisible(false);
-          setDecryptionPhrase('');
-        }}
-        title={t('settings.advancedSettings.confirmImport')}
-        subtitle={t('settings.advancedSettings.importConfirmationSubtitle')}
-        footer={
-          <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
-            <Button
-              label={t('common.cancel')}
-              variant="outline"
-              size="sm"
-              width="flex-1"
-              onPress={() => {
-                setImportModalVisible(false);
-                setDecryptionPhrase('');
-              }}
-              disabled={loading}
-            />
-            <Button
-              label={t('common.confirm')}
-              variant="accent"
-              size="sm"
-              width="flex-1"
-              onPress={handleImportConfirm}
-              disabled={loading}
-              loading={loading}
-            />
-          </View>
-        }
-      >
-        <View className="gap-4">
-          <TextInput
-            label={t(
-              'settings.advancedSettings.enterDecryptionPhrase',
-              'Enter Decryption Phrase (Optional)'
-            )}
-            value={decryptionPhrase}
-            onChangeText={setDecryptionPhrase}
-            placeholder={t(
-              'settings.advancedSettings.decryptionPhrasePlaceholder',
-              'Leave empty if no encryption was used'
-            )}
-            secureTextEntry
-          />
-        </View>
-      </CenteredModal>
+      {/* eslint-disable-next-line local/no-sibling-modals -- independent landing actions */}
+      <RestoreConfirmationModal
+        visible={importModalVisible}
+        onClose={() => setImportModalVisible(false)}
+        onConfirm={handleImportConfirm}
+        isLoading={loading}
+        passphrase={decryptionPhrase}
+        onPassphraseChange={setDecryptionPhrase}
+        replacesData={false}
+      />
 
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <OpticalReceiveModal

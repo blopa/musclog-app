@@ -165,9 +165,6 @@
         "delete": "Backup löschen",
         "deleteConfirmTitle": "Backup löschen?",
         "deleteConfirmMessage": "Möchtest du diese Backup-Datei wirklich löschen? Das kann nicht rückgängig gemacht werden.",
-        "restoreConfirmTitle": "Datenbank wiederherstellen?",
-        "restoreConfirmMessage": "Alle aktuellen Daten werden durch die Daten aus diesem Backup ersetzt. Die App wird nach der Wiederherstellung neu geladen.",
-        "restoreSuccess": "Datenbank erfolgreich wiederhergestellt",
         "cycleEncryptionBackup": "Vor der Verschlüsselung der Zyklusdaten"
       },
       "confirmExport": "Export bestätigen",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Authentifiziere dich, um die Verschlüsselungspflicht zu deaktivieren",
       "exportFailedMessage": "Beim Export ist ein Fehler aufgetreten. Bitte versuche es erneut.",
       "importFailedMessage": "Das Backup konnte nicht importiert werden. Prüfe die Verschlüsselungsphrase oder wähle eine gültige Backup-Datei, und versuche es dann erneut.",
-      "importSuccessMessage": "Daten erfolgreich importiert",
       "privacyDiagnostics": "Datenschutz und Diagnose",
       "anonymousBugReport": "Anonymer Fehlerbericht",
       "anonymousBugReportSubtitle": "Hilf, Musclog zu verbessern, indem du Absturzprotokolle sendest",
@@ -334,7 +330,16 @@
         "retry": "Erneut versuchen"
       },
       "storageSubtitle": "Sieh nach, was Musclog auf diesem Gerät speichert, und gib Platz frei",
-      "backupReminder": "Deine Daten existieren nur auf diesem Gerät. Wenn du das Gerät verlierst oder Musclog deinstallierst, sind sie weg. Exportiere ab und zu ein Backup."
+      "backupReminder": "Deine Daten existieren nur auf diesem Gerät. Wenn du das Gerät verlierst oder Musclog deinstallierst, sind sie weg. Exportiere ab und zu ein Backup.",
+      "restoreConfirm": {
+        "title": "Alle Daten auf diesem Handy ersetzen?",
+        "message": "Alles, was gerade in Musclog auf diesem Handy ist, wird gelöscht und durch die Daten aus diesem Backup ersetzt.",
+        "warning": "Von hier aus kann das nicht rückgängig gemacht werden. Vorher wird eine Kopie deiner aktuellen Daten unter Lokale Backups gespeichert.",
+        "confirm": "Meine Daten ersetzen",
+        "confirming": "Wird ersetzt…",
+        "authPrompt": "Ersetzen aller Daten auf diesem Handy bestätigen",
+        "success": "Deine Daten wurden wiederhergestellt."
+      }
     },
     "chatMessages": {
       "title": "Chatnachrichten",
@@ -720,6 +725,8 @@
         "unsupported": "nicht unterstützt"
       },
       "testAlert": "Test-Pausenhinweis senden",
+      "exactAlarmsHint": "Android kann Pausenhinweise verzögern, bis du „Wecker und Erinnerungen“ für Musclog erlaubst.",
+      "allowExactAlarms": "Pausenhinweise pünktlich erlauben",
       "openSystemSettings": "Systemeinstellungen für Benachrichtigungen öffnen",
       "updateInterval": "Trainingsuhr aktualisieren alle",
       "updateIntervalOption": "{{seconds}} s",

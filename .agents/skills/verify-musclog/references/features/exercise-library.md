@@ -54,6 +54,7 @@ tests:
   - utils/__tests__/exerciseSubstitution.test.ts
   - data/__tests__/exerciseCatalogue.test.ts
   - components/modals/__tests__/CreateExerciseModal.dom.test.tsx
+  - database/services/__tests__/ExerciseService.secondaryMuscles.test.ts
   - components/modals/__tests__/AddExerciseModal.test.ts
   - database/models/__tests__/Exercise.test.ts
   - database/services/__tests__/ExerciseDeleteCascade.integration.test.ts
@@ -106,7 +107,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 3. Set a weight unit: open the exercise → "Weight unit" → pick kg, lbs or "Account setting". Weights in its sessions follow that unit.
 4. Note: type in "Note" and press "Save" (the note label is `exercises.viewExercise.preferences.noteLabel`). Saving an empty note clears it.
 5. Restrict: under "Suggestions" choose "Injury", set "Avoid for", or "Never suggest". The exercise then stops appearing in swaps and generated workouts. "Dislike" only ranks it last.
-6. Custom exercise: create one with "Create exercise" (name and primary muscle are required). It appears in search like a built-in.
+6. Custom exercise: create one with "Create exercise" (name and primary muscle are required; optional secondary muscles are saved to `exercise_muscles` with role `secondary`, and an optional image can be uploaded). It appears in search like a built-in.
 7. Create while picking: in a picker, search a name that is not listed → `Create "{name}"` → choose the primary muscle → save. The picker shows it selected (the goal picker moves on to the target).
 8. Pick a frequent exercise: in a picker, tap "Frequent". The list is the exercises you trained most. With no finished workout it shows "The exercises you use most will show up here once you've finished a workout."
 9. Failure: a save that fails shows "Couldn't save that. Please try again." under the restriction or preference section.

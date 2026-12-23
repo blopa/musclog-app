@@ -1,5 +1,4 @@
 import { type Model, Q } from '@nozbe/watermelondb';
-import convert from 'convert';
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import { Dumbbell, type LucideIcon, User } from 'lucide-react-native';
 import type { ComponentType } from 'react';
@@ -23,64 +22,44 @@ import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanReposi
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
 import i18n from '@/lang/lang';
 import { getTheme } from '@/theme';
-import { ageForCalculations } from '@/utils/ageGate';
-import { joinRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
-import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
-import { appExerciseId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
-import {
-  parseProgressionRule,
-  type ProgressionRule,
-  serializeProgressionRule,
-} from '@/utils/progressionRuleSchema';
+import { parseProgressionRule, serializeProgressionRule } from '@/utils/progressionRuleSchema';
 import { trainingRules } from '@/utils/rules/training';
 import { captureMessage } from '@/utils/sentry';
-import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
+import { isBodyweightExercise } from '@/utils/workout';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { withRepair } from './DatabaseRepairService';
 import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { GymService } from './GymService';
-import { UserMetricService } from './UserMetricService';
-import { UserService } from './UserService';
 import { type CreateWorkoutPlanData, WorkoutPlanService } from './WorkoutPlanService';
 import { WorkoutProgressionService } from './WorkoutProgressionService';
+import {
+  calculateSuggestedWeight as calculateSuggestedWeightHelper,
+  type JsonTemplateOptions,
+  loadUserTrainingProfile,
+  type PlannedExercise,
+  type PlanTemplateInput,
+  prepareWorkoutsFromJsonTemplate as prepareWorkoutsFromJsonTemplateHelper,
+  type SaveTemplateData,
+  type TemplateExerciseInput,
+} from './workoutTemplatePreparation';
 
-export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
-  label: string;
+export type {
+  JsonTemplateOptions,
+  PlannedExercise,
+  PlanTemplateInput,
+  SaveTemplateData,
+  TemplateExerciseInput,
+};
+
+export type ExerciseInWorkout = PlannedExercise & {
   description: string;
   icon: LucideIcon | ComponentType<{ size: number; color: string }>;
   iconBgColor: string;
   iconColor: string;
-  groupId?: string;
-  notes?: string;
-  sets: number;
-  reps: number;
-  weight: number;
-  isBodyweight: boolean;
-  restTimeAfter?: number;
-  setType?: string;
-  progression?: ProgressionRule | null;
 };
-
-export interface SaveTemplateData {
-  templateId?: string;
-  name: string;
-  description?: string;
-  workoutInsightsType?: string;
-  type?: string;
-  icon?: string;
-  exercises: ExerciseInWorkout[];
-  selectedDays: number[];
-  planIds?: string[];
-}
-
-export interface PlanTemplateInput {
-  template: SaveTemplateData;
-  weekDays?: number[];
-  position?: number;
-}
 
 async function findTemplateChildren(templateId: string, deletedAt: number | null) {
   const wasDeletedThen = Q.where('deleted_at', Q.eq(deletedAt));
@@ -201,7 +180,8 @@ export class WorkoutTemplateService {
       const equipmentType = exercise.equipmentType?.toLowerCase() || '';
       const bodyweightTranslation = i18n.t('exercises.equipmentTypes.bodyweight').toLowerCase();
       const isBodyweight =
-        equipmentType.includes('bodyweight') || equipmentType.includes(bodyweightTranslation);
+        isBodyweightExercise(exercise.equipmentType) ||
+        equipmentType.includes(bodyweightTranslation);
 
       const Icon = isBodyweight ? User : Dumbbell;
       const iconBgColor = isBodyweight
@@ -225,13 +205,15 @@ export class WorkoutTemplateService {
         iconColor,
         groupId: templateExercise.groupId,
         notes: templateExercise.notes,
-        sets: setsCount || 1,
-        reps: firstSet?.targetReps ?? 0,
-        weight: firstSet?.targetWeight ?? 0,
         isBodyweight,
-        restTimeAfter: firstSet?.restTimeAfter,
-        setType: exerciseSets[0]?.setType ?? 'normal',
         progression: parseProgressionRule(templateExercise.progressionJson),
+        templateExerciseId: templateExercise.id,
+        sets: exerciseSets.map((set) => ({
+          reps: set.targetReps ?? 0,
+          weight: set.targetWeight ?? 0,
+          restTimeAfter: set.restTimeAfter,
+          setType: set.setType,
+        })),
       });
     }
 
@@ -246,7 +228,7 @@ export class WorkoutTemplateService {
 
   private static prepareTemplateExerciseGraph(
     templateId: string,
-    exercises: ExerciseInWorkout[],
+    exercises: TemplateExerciseInput[],
     now: number,
     existingExercises: WorkoutTemplateExercise[] = [],
     existingSets: WorkoutTemplateSet[] = []
@@ -259,7 +241,11 @@ export class WorkoutTemplateService {
 
     exercises.forEach((exercise, exerciseIndex) => {
       const existing = existingExercises.find(
-        (te) => te.exerciseId === exercise.id && !retained.has(te.id)
+        (te) =>
+          !retained.has(te.id) &&
+          (exercise.templateExerciseId
+            ? te.id === exercise.templateExerciseId
+            : te.exerciseId === exercise.id)
       );
       if (existing) {
         retained.add(existing.id);
@@ -298,17 +284,24 @@ export class WorkoutTemplateService {
         .filter((s) => s.templateExerciseId === templateExercise.id)
         .sort((a, b) => a.setOrder - b.setOrder);
 
-      for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
+      exercise.sets.forEach((detail, setIndex) => {
         setOrder++;
         const currentSetOrder = setOrder;
-        const oldSet = oldSets[setNumber - 1];
+        const oldSet = oldSets[setIndex];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
-          ts.targetReps = exercise.reps;
-          ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
-          ts.restTimeAfter = exercise.restTimeAfter ?? 60;
+          ts.targetReps = detail.reps;
+          ts.targetWeight = exercise.isBodyweight ? 0 : detail.weight;
+          if (!oldSet || detail.restTimeAfter !== undefined) {
+            ts.restTimeAfter =
+              detail.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds;
+          }
+
+          if (!oldSet || detail.setType !== undefined) {
+            ts.setType = detail.setType ?? 'normal';
+          }
+
           ts.setOrder = currentSetOrder;
-          ts.setType = exercise.setType ?? 'normal';
           if (!oldSet) {
             ts.createdAt = now;
           }
@@ -319,7 +312,7 @@ export class WorkoutTemplateService {
         records.push(
           oldSet ? oldSet.prepareUpdate(updateSet) : setCollection.prepareCreate(updateSet)
         );
-      }
+      });
     });
 
     const touched = new Set(records.map((record) => record.id));
@@ -410,7 +403,11 @@ export class WorkoutTemplateService {
     const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
     const existingExercises = await database
       .get<WorkoutTemplateExercise>('workout_template_exercises')
-      .query(Q.where('template_id', templateId), Q.where('deleted_at', Q.eq(null)))
+      .query(
+        Q.where('template_id', templateId),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('exercise_order', Q.asc)
+      )
       .fetch();
     const existingExerciseIds = existingExercises.map((te) => te.id);
     const [existingSets, existingSchedules, existingMemberships] = await Promise.all([
@@ -742,39 +739,14 @@ export class WorkoutTemplateService {
     isBodyweight: boolean,
     units: Units
   ): number {
-    if (isBodyweight || loadMultiplier === 0) {
-      return 0;
-    }
-
-    let experienceFactor: number;
-    switch (liftingExperience) {
-      case 'beginner':
-        experienceFactor = 0.4;
-        break;
-      case 'intermediate':
-        experienceFactor = 1.0;
-        break;
-      case 'advanced':
-        experienceFactor = 1.0;
-        break;
-      default:
-        experienceFactor = 1.0;
-    }
-
-    let ageFactor: number;
-    if (age < 35) {
-      ageFactor = 1.0;
-    } else if (age < 50) {
-      ageFactor = 0.95;
-    } else if (age < 65) {
-      ageFactor = 0.9;
-    } else {
-      ageFactor = 0.85;
-    }
-
-    const suggestedWeightKg = userWeightKg * loadMultiplier * experienceFactor * ageFactor;
-
-    return roundWeightForUnits(suggestedWeightKg, units);
+    return calculateSuggestedWeightHelper(
+      userWeightKg,
+      loadMultiplier,
+      liftingExperience,
+      age,
+      isBodyweight,
+      units
+    );
   }
 
   static async getSuggestedWeightAndRepsForExercise(
@@ -803,31 +775,15 @@ export class WorkoutTemplateService {
       handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
     }
 
-    const user = await UserService.getCurrentUser();
-    const weightMetric = await UserMetricService.getLatest('weight');
-
-    let userWeightKg = trainingRules.assumedProfile.bodyWeightKg;
-    if (weightMetric) {
-      const decrypted = await weightMetric.getDecrypted();
-      userWeightKg = decrypted.value;
-      if (decrypted.unit === 'lbs') {
-        userWeightKg = convert(decrypted.value, 'lb').to('kg') as number;
-      }
-    }
-
-    const liftingExperience =
-      user?.liftingExperience || trainingRules.assumedProfile.liftingExperience;
-    const age = user ? user.getAge() : ageForCalculations(undefined);
-    const equipmentType = exercise.equipmentType?.toLowerCase() || '';
-    const isBodyweight =
-      equipmentType.includes('bodyweight') || equipmentType.includes('body weight');
+    const profile = await loadUserTrainingProfile();
+    const isBodyweight = isBodyweightExercise(exercise.equipmentType);
     const loadMultiplier = exercise.loadMultiplier ?? 1.0;
 
     const weightKg = this.calculateSuggestedWeight(
-      userWeightKg,
+      profile.userWeightKg,
       loadMultiplier,
-      liftingExperience,
-      age,
+      profile.liftingExperience,
+      profile.age,
       isBodyweight,
       units
     );
@@ -839,180 +795,24 @@ export class WorkoutTemplateService {
 
   static async createWorkoutsFromJsonTemplate(
     rawTemplate: RawWorkoutTemplate,
-    options: {
-      cycleType?: 'weekly';
-      weekDays?: number[];
-    } = {}
+    options: JsonTemplateOptions = {}
   ): Promise<{ plan: WorkoutPlan | null; templates: WorkoutTemplate[] }> {
-    const theme = await getTheme();
-    if (!Array.isArray(rawTemplate.exercises)) {
-      throw new Error('Template exercises must be an array');
-    }
-
-    const exercises = rawTemplate.exercises.flatMap((entry) => {
-      if (typeof entry !== 'object' || entry === null) {
-        return [];
-      }
-
-      const { day, sets, reps, exerciseSlug } = entry;
-      const exerciseId = entry.exerciseId || (exerciseSlug ? appExerciseId(exerciseSlug) : '');
-
-      return exerciseId &&
-        typeof day === 'number' &&
-        typeof sets === 'number' &&
-        typeof reps === 'number'
-        ? [{ ...entry, exerciseId, day, sets, reps }]
-        : [];
-    });
-
-    if (exercises.length === 0) {
-      throw new Error('Template has no valid exercises');
-    }
-
-    const user = await UserService.getCurrentUser();
-    const weightMetric = await UserMetricService.getLatest('weight');
-
-    let userWeightKg = trainingRules.assumedProfile.bodyWeightKg;
-    if (weightMetric) {
-      const decrypted = await weightMetric.getDecrypted();
-      userWeightKg = decrypted.value;
-      if (decrypted.unit === 'lbs') {
-        userWeightKg = convert(decrypted.value, 'lb').to('kg') as number;
-      }
-    }
-
-    const liftingExperience =
-      user?.liftingExperience || trainingRules.assumedProfile.liftingExperience;
-
-    const age = user ? user.getAge() : ageForCalculations(undefined);
-
-    const allExercises = await database
-      .get<Exercise>('exercises')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.asc))
-      .fetch();
-    const exerciseById = new Map(allExercises.map((exercise) => [exercise.id, exercise]));
-    const unitsFor = await ExerciseUserSettingsService.getWeightUnitsResolver(
-      await GymService.getActiveGym().catch(() => null)
+    const { planData, templates } = await this.prepareWorkoutsFromJsonTemplate(
+      rawTemplate,
+      options
     );
-
-    const exercisesByDay = new Map<number, typeof exercises>();
-    exercises.forEach((exercise) => {
-      const day = exercise.day;
-      if (!exercisesByDay.has(day)) {
-        exercisesByDay.set(day, []);
-      }
-
-      exercisesByDay.get(day)!.push(exercise);
-    });
-
-    const days = Array.from(exercisesByDay.keys()).sort((a, b) => a - b);
-
-    const planTemplates: PlanTemplateInput[] = [];
-
-    for (const day of days) {
-      const dayExercises = exercisesByDay.get(day)!;
-
-      const exerciseMap = new Map<string, (typeof exercises)[0]>();
-      dayExercises.forEach((exercise) => {
-        if (!exerciseMap.has(exercise.exerciseId)) {
-          exerciseMap.set(exercise.exerciseId, exercise);
-        }
-      });
-
-      const exercisesInWorkout: ExerciseInWorkout[] = [];
-      for (const [exerciseId, exerciseData] of exerciseMap) {
-        const dbExercise = exerciseById.get(exerciseId);
-        if (!dbExercise) {
-          console.warn(`Exercise ${exerciseId} not found in database, skipping`);
-          continue;
-        }
-
-        const equipmentType = dbExercise.equipmentType?.toLowerCase() || '';
-        const isBodyweight =
-          equipmentType.includes('bodyweight') || equipmentType.includes('body weight');
-
-        const Icon = isBodyweight ? User : Dumbbell;
-        const iconBgColor = isBodyweight
-          ? theme.colors.background.ink5
-          : theme.colors.accent.primary10;
-        const iconColor = isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary;
-
-        const loadMultiplier = dbExercise.loadMultiplier ?? 1.0;
-        const suggestedWeight = this.calculateSuggestedWeight(
-          userWeightKg,
-          loadMultiplier,
-          liftingExperience,
-          age,
-          isBodyweight,
-          unitsFor(exerciseId)
-        );
-
-        exercisesInWorkout.push({
-          id: exerciseId,
-          label: dbExercise.name ?? '',
-          description: `${exerciseData.sets} sets × ${exerciseData.reps} reps`,
-          icon: Icon,
-          iconBgColor,
-          iconColor,
-          groupId: exerciseData.supersetGroup
-            ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
-            : undefined,
-          notes: joinRepRangeNote(exerciseData.reps, exerciseData.minReps, exerciseData.notes),
-          sets: exerciseData.sets,
-          reps: exerciseData.reps,
-          weight: suggestedWeight,
-          isBodyweight,
-          restTimeAfter: exerciseData.restTimeAfter,
-          progression: parseProgressionRule(JSON.stringify(exerciseData.progression)),
-        });
-      }
-
-      if (exercisesInWorkout.length === 0) {
-        console.warn(`No valid exercises for day ${day}, skipping template creation`);
-        continue;
-      }
-
-      const dayName = rawTemplate.dayNames?.[String(day)];
-      const templateName =
-        dayName ?? i18n.t('workouts.plans.defaultDayName', { day, defaultValue: `Day ${day}` });
-
-      planTemplates.push({
-        template: {
-          name: templateName,
-          description: rawTemplate.description,
-          type: DEFAULT_WORKOUT_TYPE,
-          icon: undefined,
-          exercises: exercisesInWorkout,
-          selectedDays: [],
-        },
-        position: planTemplates.length,
-      });
-    }
-
-    if (planTemplates.length === 0) {
+    if (templates.length === 0) {
       return { plan: null, templates: [] };
     }
 
-    const weekly = options.cycleType === 'weekly' && (options.weekDays?.length ?? 0) > 0;
-    let inputs = planTemplates;
-    if (weekly) {
-      const assigned = distributeWeekDays(planTemplates.length, options.weekDays ?? []);
-      inputs = planTemplates
-        .map((input, index) => ({ ...input, weekDays: assigned[index] }))
-        .filter((input) => input.weekDays.length > 0)
-        .map((input, index) => ({ ...input, position: index }));
-    }
+    return this.createPlanWithTemplates(planData, templates);
+  }
 
-    return this.createPlanWithTemplates(
-      {
-        name: rawTemplate.title,
-        description: rawTemplate.description,
-        difficulty: rawTemplate.difficulty,
-        icon: rawTemplate.icon,
-        cycleType: weekly ? 'weekly' : 'rotating',
-      },
-      inputs
-    );
+  static async prepareWorkoutsFromJsonTemplate(
+    rawTemplate: RawWorkoutTemplate,
+    options: JsonTemplateOptions = {}
+  ): Promise<{ planData: CreateWorkoutPlanData; templates: PlanTemplateInput[] }> {
+    return prepareWorkoutsFromJsonTemplateHelper(rawTemplate, options);
   }
 
   static async archiveTemplate(templateId: string): Promise<void> {

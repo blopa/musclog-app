@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { EditFitnessDetailsBody } from '@/components/EditFitnessDetailsBody';
 import { FormFooter } from '@/components/theme/FormFooter';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import type { FitnessDetails } from '@/types/fitnessDetails';
 import { type BodyMeasure, bodyRangeText, isBodyTextWrong } from '@/utils/bodyLimits';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 export type { FitnessDetails } from '../../types/fitnessDetails';
@@ -16,6 +20,7 @@ const BODY_MEASURES = ['weight', 'height'] as const;
 const BODY_LABEL_KEYS = {
   weight: 'editFitnessDetails.currentWeight',
   height: 'editFitnessDetails.height',
+  bodyFat: 'editFitnessDetails.fatPercentage',
 } as const satisfies Record<BodyMeasure, string>;
 
 type EditFitnessDetailsModalProps = {
@@ -32,9 +37,20 @@ export function EditFitnessDetailsModal({
   initialData,
 }: EditFitnessDetailsModalProps) {
   const { t } = useTranslation();
-  const [currentFormData, setCurrentFormData] = useState<Partial<FitnessDetails> | undefined>(
-    undefined
+  const [formState, setFormState] = useKeyedState<{ data?: Partial<FitnessDetails> }>(
+    () => ({}),
+    [visible]
   );
+  const currentFormData = formState.data;
+  const handleFormChange = useCallback(
+    (data: Partial<FitnessDetails>) => setFormState({ data }),
+    [setFormState]
+  );
+  const isDirty = useFormBaseline(currentFormData ?? null, {
+    ready: currentFormData !== undefined,
+    resetKeys: [visible],
+  });
+  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
   const [submitAttempt, setSubmitAttempt] = useState(0);
 
   const handleSave = (data: FitnessDetails) => {
@@ -73,7 +89,7 @@ export function EditFitnessDetailsModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={discardGuard.requestClose}
       title={t('editFitnessDetails.title')}
       footer={
         <View className="gap-2">
@@ -95,11 +111,12 @@ export function EditFitnessDetailsModal({
       <EditFitnessDetailsBody
         onClose={onClose}
         onSave={handleSave}
-        onFormChange={setCurrentFormData}
+        onFormChange={handleFormChange}
         initialData={initialData}
         submitAttempt={submitAttempt}
         hideSaveButton
       />
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

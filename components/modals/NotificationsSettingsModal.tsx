@@ -13,7 +13,7 @@ import {
   Target,
   Timer,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
+import { useNotificationDelivery } from '@/hooks/useNotificationDelivery';
 import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -76,22 +77,16 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   const { prefs, update, pauseChoice, setPause, weeklyReview, updateWeeklyReview } =
     useNotificationPreferences(visible);
   const [timePicker, setTimePicker] = useState<'start' | 'end' | null>(null);
-  const [delivery, setDelivery] = useState<{ permission: string; pending: number } | null>(null);
+  const { delivery, needsExactAlarms, requestAccess } = useNotificationDelivery(visible);
 
-  const refreshDelivery = useCallback(() => {
-    void NotificationService.getDeliveryStatus().then(setDelivery);
-  }, []);
-
-  useEffect(() => {
-    if (visible) {
-      refreshDelivery();
-    }
-  }, [visible, refreshDelivery]);
-
-  const ensurePermissionsAndEnable = async (value: boolean, handler: (value: boolean) => void) => {
+  const enableAlerts = (
+    value: boolean,
+    handler: (value: boolean) => void,
+    { onTime = false }: { onTime?: boolean } = {}
+  ) => {
     handler(value);
     if (value) {
-      await NotificationService.requestPermissions();
+      inBackground(requestAccess({ onTime }), 'NotificationsSettingsModal.requestAccess');
     }
   };
 
@@ -116,12 +111,8 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   const info = [theme.colors.status.info, theme.colors.status.info20] as const;
   const good = [theme.colors.status.success, theme.colors.status.success20] as const;
 
-  const withPermission = (action: (value: boolean) => void) => (value: boolean) => {
-    action(value);
-    if (value) {
-      void NotificationService.requestPermissions().then(refreshDelivery);
-    }
-  };
+  const withPermission = (action: (value: boolean) => void) => (value: boolean) =>
+    enableAlerts(value, action);
 
   const sessionItems = [
     {
@@ -131,7 +122,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Timer, ...warn),
       value: notificationsRestTimer,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsRestTimer')),
+        enableAlerts(value, handleChange.bind(null, 'notificationsRestTimer'), { onTime: true }),
     },
     {
       key: 'restTimerRepeat',
@@ -148,7 +139,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Activity, ...warn),
       value: notificationsActiveWorkout,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsActiveWorkout')),
+        enableAlerts(value, handleChange.bind(null, 'notificationsActiveWorkout')),
     },
     {
       key: 'unfinishedWorkout',
@@ -165,7 +156,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Clock, ...info),
       value: notificationsWorkoutDuration,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsWorkoutDuration')),
+        enableAlerts(value, handleChange.bind(null, 'notificationsWorkoutDuration')),
     },
   ];
 
@@ -177,7 +168,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Dumbbell, ...info),
       value: notificationsWorkoutReminders,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsWorkoutReminders')),
+        enableAlerts(value, handleChange.bind(null, 'notificationsWorkoutReminders')),
     },
     {
       key: 'goalAtRisk',
@@ -207,10 +198,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
             icon: icon(Apple, ...good),
             value: notificationsNutritionOverview,
             onValueChange: (value: boolean) =>
-              ensurePermissionsAndEnable(
-                value,
-                handleChange.bind(null, 'notificationsNutritionOverview')
-              ),
+              enableAlerts(value, handleChange.bind(null, 'notificationsNutritionOverview')),
           },
         ]
       : []),
@@ -221,7 +209,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Calendar, theme.colors.status.purple, theme.colors.status.purple20),
       value: notificationsMenstrualCycle,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsMenstrualCycle')),
+        enableAlerts(value, handleChange.bind(null, 'notificationsMenstrualCycle')),
     },
   ];
 
@@ -452,6 +440,24 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
                   : undefined
               )}
               <View className="gap-3 px-4">
+                {needsExactAlarms && notificationsRestTimer ? (
+                  <View className="gap-2">
+                    <Text className="text-sm text-text-secondary">
+                      {t('settings.notificationsSettings.exactAlarmsHint')}
+                    </Text>
+                    <Button
+                      label={t('settings.notificationsSettings.allowExactAlarms')}
+                      variant="secondary"
+                      width="full"
+                      onPress={() =>
+                        inBackground(
+                          requestAccess({ onTime: true }),
+                          'NotificationsSettingsModal.requestExactAlarms'
+                        )
+                      }
+                    />
+                  </View>
+                ) : null}
                 <Button
                   label={t('settings.notificationsSettings.testAlert')}
                   variant="secondary"

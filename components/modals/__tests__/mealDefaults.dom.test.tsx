@@ -52,27 +52,17 @@ jest.mock('@/database/services/mealResolution', () => ({
   ZERO_MEAL_NUTRIENTS: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
   resolveMeals: (ids: string[]) => mockResolveMeals(ids),
 }));
-jest.mock('@/hooks/useFoodEditForm', () => {
-  const reset = () => undefined;
-  const form = {
-    editedOverrides: null,
-    editForm: null,
-    reset,
-  };
-  return { useFoodEditForm: () => form };
-});
+jest.mock('@/components/modals/EditFoodModal', () => ({
+  __esModule: true,
+  default: mockNull,
+}));
 jest.mock('@/hooks/useFoodMealTrackingActions', () => ({
   useFoodMealTrackingActions: () => ({}),
-}));
-jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
-  useBarcodeCameraModal: () => ({ openScanner: undefined, scanner: null }),
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
   FoodNotFoundModal: () => <div>food-not-found</div>,
 }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: mockNull }));
-jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: mockNull }));
-jest.mock('@/components/BottomPopUp', () => ({ BottomPopUp: mockNull }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     nutritionalData,
@@ -89,24 +79,16 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/cards/MealNutritionHighlightCard', () => ({}));
 jest.mock('@/components/FilterTabs', () => ({
   FilterTabs: ({ tabs }: { tabs: { id: string; label: string }[] }) => (
     <div>{tabs.map((tab) => tab.label).join(',')}</div>
   ),
 }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: mockNull }));
-jest.mock('@/components/MacroInput', () => ({ MacroInput: mockNull }));
-jest.mock('@/components/MicronutrientsExpandableSection', () => ({
-  micronutrientFormStringsFromMicros: () => ({}),
-  MicronutrientsExpandableSection: mockNull,
-}));
-jest.mock('@/components/ServingSizeSelector', () => ({ ServingSizeSelector: mockNull }));
+jest.mock('@/components/nutrition/FoodAmountInput', () => ({ FoodAmountInput: mockNull }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label }: { label: string }) => <button type="button">{label}</button>,
 }));
-jest.mock('@/components/theme/StepperInput', () => ({ StepperInput: mockNull }));
-jest.mock('@/components/theme/TextInput', () => ({ TextInput: mockNull }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: mockNull }));
 jest.mock('@/components/modals/FullScreenModal', () => ({

@@ -1,0 +1,82 @@
+import type { Meta, StoryObj } from '@storybook/react-native';
+import { CalendarDays, CircleAlert, Dumbbell, Settings, Utensils } from 'lucide-react-native';
+import { Text, View } from 'react-native';
+import { fn } from 'storybook/test';
+
+import { GenericCard } from '@/components/cards/GenericCard';
+import { InfoCard } from '@/components/cards/InfoCard';
+import { IconButton } from '@/components/theme/IconButton';
+import { ListGroup } from '@/components/theme/ListGroup';
+import { ListRow } from '@/components/theme/ListRow';
+import { ProgressBar } from '@/components/theme/ProgressBar';
+import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
+import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
+
+const meta = { title: 'Theme/Cards and navigation' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const CardSurfaces: Story = {
+  render: (_args) => (
+    <View style={{ gap: 14 }}>
+      <GenericCard variant="flat">
+        <View className="p-4">
+          <Text className="text-base font-bold text-text-primary">Today&apos;s progress</Text>
+          <Text className="mb-3 text-sm text-text-secondary">3 out of 5 workouts</Text>
+          <ProgressBar percent={60} animate={false} />
+        </View>
+      </GenericCard>
+      <InfoCard
+        variant="success"
+        icon={Dumbbell}
+        label="Personal record"
+        message="You lifted more than last time."
+        onDismiss={fn()}
+      />
+      <InfoCard
+        variant="warning"
+        icon={CircleAlert}
+        label="Review nutrition"
+        message="Calories and macros may not match the label."
+      />
+    </View>
+  ),
+};
+
+export const NavigationRows: Story = {
+  render: (_args) => (
+    <View style={{ gap: 14 }}>
+      <ListGroup title="Your settings">
+        <ListRow
+          title="Workout schedule"
+          subtitle="Plan your next session"
+          icon={CalendarDays}
+          onPress={fn()}
+        />
+        <ListRow title="Food and nutrition" icon={Utensils} value="Metric" onPress={fn()} />
+        <ListRow
+          title="A very long translated setting title that needs to wrap on small screens"
+          icon={Settings}
+          onPress={fn()}
+        />
+        <ListRow title="Unavailable" disabled icon={Settings} onPress={fn()} />
+      </ListGroup>
+      <IconButton icon={Settings} accessibilityLabel="Settings" onPress={fn()} />
+    </View>
+  ),
+};
+
+export const Loading: Story = {
+  render: (_args) => (
+    <View style={{ gap: 14 }}>
+      <ProgressIndicator message="Loading nutrition" />
+      <GenericCard>
+        <View style={{ padding: 16, gap: 12 }}>
+          <SkeletonLoader width="70%" height={20} />
+          <SkeletonLoader width="100%" height={12} />
+          <SkeletonLoader width="50%" height={12} />
+        </View>
+      </GenericCard>
+    </View>
+  ),
+};

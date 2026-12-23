@@ -1,5 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarHeart, CheckCircle, CircleDot, Plus, Settings } from 'lucide-react-native';
+import {
+  CalendarHeart,
+  CheckCircle,
+  CircleDot,
+  HeartPulse,
+  Plus,
+  Settings,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -33,6 +40,7 @@ import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
+import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
@@ -374,8 +382,10 @@ export default function CycleScreen() {
                         onEdit={(context) => setPanel({ kind: 'context', context })}
                       />
                       <View className="mt-4">
-                        <TextButton
-                          label={t('cycle.settings.changeContext')}
+                        <ListRow
+                          variant="card"
+                          icon={HeartPulse}
+                          title={t('cycle.settings.changeContext')}
                           onPress={() => setPanel({ kind: 'context', context: null })}
                         />
                       </View>

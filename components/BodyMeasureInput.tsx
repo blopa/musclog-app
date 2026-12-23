@@ -24,6 +24,7 @@ type BodyMeasureInputProps = {
   value: string;
   units: Units;
   label: string;
+  hideLabel?: boolean;
   onChange: (value: string) => void;
   submitAttempt?: number;
   zeroIsUnset?: boolean;
@@ -36,6 +37,7 @@ export function BodyMeasureInput({
   value,
   units,
   label,
+  hideLabel = false,
   onChange,
   submitAttempt,
   zeroIsUnset,
@@ -55,6 +57,7 @@ export function BodyMeasureInput({
         <HeightPickerInput
           required={required}
           label={label}
+          hideLabel={hideLabel}
           totalInches={totalInches}
           onPress={() => setIsPickerVisible(true)}
           unset={!value}
@@ -74,7 +77,7 @@ export function BodyMeasureInput({
 
   return (
     <TextInput
-      label={label}
+      label={hideLabel ? '' : label}
       value={value}
       onChangeText={(text) => {
         if (isHeight && hasTooManyDecimals(text)) {

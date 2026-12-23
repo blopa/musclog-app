@@ -6,6 +6,8 @@
       "subtitle": "Aus Strong, Hevy oder FitNotes"
     },
     "fallbackWorkoutName": "{{source}}-Training",
+    "fallbackPastedWorkoutName": "Importiertes Training",
+    "pastedSource": "Eingefügter Text",
     "pick": {
       "supportedApps": "Funktioniert mit CSV-Exporten von Strong, Hevy und FitNotes.",
       "chooseFile": "Datei wählen",
@@ -25,6 +27,7 @@
       "undoMessage": "Die importierten Einheiten werden entfernt. Eigene Übungen, die du angelegt hast, bleiben in deiner Bibliothek.",
       "undoConfirm": "Import rückgängig machen",
       "undoLabel": "Import aus {{source}} rückgängig machen",
+      "undoPastedLabel": "Import des eingefügten Texts rückgängig machen",
       "title": "Bring deine Trainingshistorie mit",
       "safety": "Deine Datei bleibt auf diesem Gerät, und wenn du dieselbe Datei zweimal importierst, wird nichts doppelt angelegt."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} Zeilen konnten nicht gelesen werden",
       "rowsSkipped_many": "{{count}} Zeilen konnten nicht gelesen werden",
       "rowsSkipped_other": "{{count}} Zeilen konnten nicht gelesen werden",
+      "entriesSkipped_one": "{{count}} Eintrag konnte nicht gelesen werden",
+      "entriesSkipped_few": "{{count}} Einträge konnten nicht gelesen werden",
+      "entriesSkipped_many": "{{count}} Einträge konnten nicht gelesen werden",
+      "entriesSkipped_other": "{{count}} Einträge konnten nicht gelesen werden",
       "needsChoice": "Deine Auswahl nötig",
       "matched": "Zugeordnet",
       "setCount_one": "{{count}} Satz",
@@ -92,7 +99,8 @@
       "setsLabel": "Sätze",
       "exercisesLabel": "Neue Übungen",
       "alreadyHereLabel": "Schon vorhanden",
-      "rowsSkippedLabel": "Übersprungene Zeilen"
+      "rowsSkippedLabel": "Übersprungene Zeilen",
+      "entriesSkippedLabel": "Übersprungene Einträge"
     },
     "failure": {
       "title": "Diese Datei konnte nicht importiert werden",
@@ -103,7 +111,15 @@
       "tooLarge": "Diese Datei ist größer als 30 MB.",
       "nothingNew": "Alles in dieser Datei ist bereits in deinem Verlauf.",
       "readFailed": "Diese Datei konnte nicht gelesen werden. Versuche, sie erneut zu exportieren.",
-      "nothingNewTitle": "Nichts Neues zum Importieren"
+      "nothingNewTitle": "Nichts Neues zum Importieren",
+      "pasted": {
+        "title": "Dieser Text konnte nicht importiert werden",
+        "empty": "Es gibt keinen Text zum Importieren.",
+        "noRows": "Aus diesem Text konnte kein Training gelesen werden. Prüfe, ob jedes ein Datum in der Vergangenheit, Übungen und Sätze hat.",
+        "nothingNew": "Alles in diesem Text ist bereits in deinem Verlauf.",
+        "readFailed": "Dieser Text konnte nicht gelesen werden. Versuche es noch einmal.",
+        "retry": "Erneut einfügen"
+      }
     },
     "skipReason": {
       "badDate": "ein Datum, das nicht gelesen werden konnte",

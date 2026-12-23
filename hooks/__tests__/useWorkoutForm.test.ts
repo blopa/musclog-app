@@ -103,6 +103,7 @@ jest.mock('../useTheme', () => ({
 }));
 
 jest.mock('../../utils/workout', () => ({
+  ...jest.requireActual('../../utils/workout'),
   transformExercisesToOptions: jest.fn(),
   transformScheduleDays: jest.fn(),
   createExerciseOption: jest.fn(),
@@ -110,6 +111,8 @@ jest.mock('../../utils/workout', () => ({
   updateMetadataWithGroupIds: jest.fn(),
   exercisesToWorkoutFormat: jest.fn(),
   validateWorkoutTitle: jest.fn(),
+  formatTemplateRowMeta: jest.fn(),
+  isBodyweightExercise: jest.fn(),
 }));
 
 const mockWorkoutTemplateService = WorkoutTemplateService as jest.Mocked<
@@ -155,9 +158,11 @@ describe('hooks/useWorkoutForm', () => {
     mockWorkoutUtils.transformExercisesToOptions.mockReturnValue([mockExerciseOption]);
     mockWorkoutUtils.createExerciseOption.mockReturnValue(mockExerciseOption);
     mockWorkoutUtils.extractExerciseMetadata.mockReturnValue({
-      sets: 3,
-      reps: 10,
-      weight: 0,
+      sets: [
+        { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+        { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+        { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+      ],
       isBodyweight: false,
       groupId: undefined,
     });
@@ -215,9 +220,11 @@ describe('hooks/useWorkoutForm', () => {
           id: 'ex-1',
           label: 'Bench Press',
           description: '3 sets × 10 reps',
-          sets: 3,
-          reps: 10,
-          weight: 0,
+          sets: [
+            { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+            { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+            { reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' },
+          ],
           isBodyweight: false,
           groupId: undefined,
         },
@@ -423,27 +430,27 @@ describe('hooks/useWorkoutForm', () => {
 
       expect(mockDatabase.get).toHaveBeenCalledWith('exercises');
       expect(mockFind).toHaveBeenCalledWith('ex-1');
-      expect(mockWorkoutUtils.createExerciseOption).toHaveBeenCalledWith(expect.any(Object), {
+      const [[, call]] = mockWorkoutUtils.createExerciseOption.mock.calls;
+      expect(call).toEqual({
+        key: expect.any(String),
         exercise: mockExercise,
-        sets: 3,
-        reps: 10,
-        weight: 60,
-        isBodyweight: false,
-        groupId: undefined,
+        metadata: expect.objectContaining({ exerciseId: 'ex-1', isBodyweight: false }),
         units: 'metric',
       });
       expect(result.current.exercises).toHaveLength(1);
-      expect(result.current.exerciseMetadata.has('ex-1')).toBe(true);
-      const metadata = result.current.exerciseMetadata.get('ex-1');
-      expect(metadata).toEqual({
-        sets: 3,
-        reps: 10,
-        weight: 60,
+      const [key] = [...result.current.exerciseMetadata.keys()];
+      expect(key).toBe(call.key);
+      expect(result.current.exerciseMetadata.get(key)).toEqual({
+        exerciseId: 'ex-1',
+        sets: Array.from({ length: 3 }, () => ({
+          reps: 10,
+          weight: 60,
+          restTimeAfter: 60,
+          setType: 'normal',
+        })),
         isBodyweight: false,
-        groupId: undefined,
-        restTimeAfter: 60,
-        setType: 'normal',
         notes: undefined,
+        progression: undefined,
       });
     });
 
@@ -556,7 +563,15 @@ describe('hooks/useWorkoutForm', () => {
         icon: 'dumbbell',
       };
       const existingExercises = [
-        { ...mockExerciseOption, sets: 3, reps: 10, weight: 20, isBodyweight: false },
+        {
+          ...mockExerciseOption,
+          sets: [
+            { reps: 10, weight: 20, restTimeAfter: 60, setType: 'normal' },
+            { reps: 10, weight: 20, restTimeAfter: 60, setType: 'normal' },
+            { reps: 10, weight: 20, restTimeAfter: 60, setType: 'normal' },
+          ],
+          isBodyweight: false,
+        },
       ];
       mockWorkoutTemplateService.getTemplateWithDetails.mockResolvedValue({
         template: existingTemplate,
@@ -791,11 +806,13 @@ describe('hooks/useWorkoutForm', () => {
   });
 
   describe('restoreForm', () => {
-    const exercise = (id: string) => ({
-      id,
-      sets: 3,
-      reps: 10,
-      weight: 40,
+    const exercise = (exerciseId: string) => ({
+      exerciseId,
+      sets: [
+        { reps: 10, weight: 40, restTimeAfter: 60, setType: 'normal' },
+        { reps: 8, weight: 45, restTimeAfter: 90, setType: 'normal' },
+        { reps: 6, weight: 50, restTimeAfter: 120, setType: 'normal' },
+      ],
       isBodyweight: false,
       notes: 'slow',
     });
@@ -825,9 +842,10 @@ describe('hooks/useWorkoutForm', () => {
       expect(result.current.workoutTitle).toBe('Push day');
       expect(result.current.selectedDays).toEqual([1, 3]);
       expect(result.current.selectedPlanIds).toEqual(['plan-live']);
-      expect(result.current.exercises).toEqual([{ ...mockExerciseOption, hasNotes: true }]);
-      expect([...result.current.exerciseMetadata.keys()]).toEqual(['ex-1']);
-      expect(result.current.exerciseMetadata.get('ex-1')).toMatchObject({ weight: 40 });
+      expect(result.current.exercises).toEqual([expect.objectContaining({ label: 'Bench Press' })]);
+      expect([...result.current.exerciseMetadata.values()]).toEqual([
+        expect.objectContaining({ exerciseId: 'ex-1', sets: saved.exercises[1].sets }),
+      ]);
     });
 
     it('does not apply a restore invalidated while loading', async () => {

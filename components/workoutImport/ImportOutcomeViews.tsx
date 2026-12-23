@@ -17,6 +17,13 @@ const FAILURE_TEXT_KEY = {
   nothingNew: 'workoutImport.failure.nothingNew',
 } as const satisfies Record<ImportFailureKind, string>;
 
+const PASTED_FAILURE_TEXT_KEY: Partial<Record<ImportFailureKind, string>> = {
+  empty: 'workoutImport.failure.pasted.empty',
+  noRows: 'workoutImport.failure.pasted.noRows',
+  nothingNew: 'workoutImport.failure.pasted.nothingNew',
+  readFailed: 'workoutImport.failure.pasted.readFailed',
+};
+
 const OUTCOME_POSE_HEIGHT = 220;
 
 export function ImportSavingView({ done, total }: { done: number; total: number }) {
@@ -50,18 +57,26 @@ export function ImportSavingView({ done, total }: { done: number; total: number 
   );
 }
 
-export function ImportFailedView({ failure }: { failure: ImportFailureKind }) {
+type ImportFailedViewProps = {
+  failure: ImportFailureKind;
+  pasted: boolean;
+};
+
+export function ImportFailedView({ failure, pasted }: ImportFailedViewProps) {
   const { t } = useTranslation();
   const nothingNew = failure === 'nothingNew';
+  const failedTitle = pasted
+    ? t('workoutImport.failure.pasted.title')
+    : t('workoutImport.failure.title');
 
   return (
     <View className="items-center gap-3 px-6 py-10">
       <LoggyPose pose={nothingNew ? 'coffee' : LOGGY_FAILURE_POSE} height={OUTCOME_POSE_HEIGHT} />
       <Text className="mt-2 text-center text-2xl font-bold text-text-primary">
-        {t(nothingNew ? 'workoutImport.failure.nothingNewTitle' : 'workoutImport.failure.title')}
+        {nothingNew ? t('workoutImport.failure.nothingNewTitle') : failedTitle}
       </Text>
       <Text className="text-center text-base text-text-secondary">
-        {t(FAILURE_TEXT_KEY[failure])}
+        {t((pasted && PASTED_FAILURE_TEXT_KEY[failure]) || FAILURE_TEXT_KEY[failure])}
       </Text>
     </View>
   );
@@ -70,9 +85,10 @@ export function ImportFailedView({ failure }: { failure: ImportFailureKind }) {
 type ImportSummaryViewProps = {
   summary: ImportSummary;
   skipped: readonly SkippedRow[];
+  pasted: boolean;
 };
 
-export function ImportSummaryView({ summary, skipped }: ImportSummaryViewProps) {
+export function ImportSummaryView({ summary, skipped, pasted }: ImportSummaryViewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
@@ -93,7 +109,15 @@ export function ImportSummaryView({ summary, skipped }: ImportSummaryViewProps) 
       ? [stat('here', summary.sessionsAlreadyHere, t('workoutImport.summary.alreadyHereLabel'))]
       : []),
     ...(skipped.length > 0
-      ? [stat('skipped', skipped.length, t('workoutImport.summary.rowsSkippedLabel'))]
+      ? [
+          stat(
+            'skipped',
+            skipped.length,
+            pasted
+              ? t('workoutImport.summary.entriesSkippedLabel')
+              : t('workoutImport.summary.rowsSkippedLabel')
+          ),
+        ]
       : []),
   ];
 

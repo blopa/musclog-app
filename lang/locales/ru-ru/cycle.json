@@ -271,6 +271,10 @@
       "cycleLength_few": "Цикл {{days}} дн.",
       "cycleLength_many": "Цикл {{days}} дн.",
       "cycleLength_other": "Цикл {{days}} дн.",
+      "periodDays_one": "Месячные {{days}} дн.",
+      "periodDays_few": "Месячные {{days}} дн.",
+      "periodDays_many": "Месячные {{days}} дн.",
+      "periodDays_other": "Месячные {{days}} дн.",
       "notUsed": "Не используется в прогнозах: {{reason}}",
       "reason": {
         "too_short": "интервал очень короткий, возможно ошибка",

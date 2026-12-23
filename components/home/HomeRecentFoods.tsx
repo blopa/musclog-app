@@ -83,15 +83,16 @@ export function HomeRecentFoods({
         {entries.slice(0, 2).map((entry) => (
           <FoodItemCard
             key={entry.log.id}
+            id={entry.log.foodId}
             variant="compact"
             name={entry.displayName}
             calories={entry.nutrients.calories}
             protein={entry.nutrients.protein}
             carbs={entry.nutrients.carbs}
             fat={entry.nutrients.fat}
+            fiber={entry.nutrients.fiber}
             portion={entry.gramWeight}
             image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-            mealType={entry.log.type}
             intuitiveMode={intuitiveMode}
             onPress={() => onSelectEntry(entry)}
           />

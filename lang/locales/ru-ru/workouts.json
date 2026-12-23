@@ -218,10 +218,8 @@
       "subtitle": "Выберите способ создания программы на сегодня."
     },
     "createFromTemplate": {
-      "title": "Создать тренировки из шаблона",
       "message": "Будут созданы отдельные шаблоны тренировок для каждого дня программы. Каждая тренировка будет включать упражнения, подходы и повторения, указанные для этого дня.",
-      "confirm": "Создать тренировки",
-      "cancel": "Отмена"
+      "confirm": "Создать тренировки"
     },
     "externalPlan": {
       "title": "Создать с ChatGPT или Claude",
@@ -246,6 +244,14 @@
         "wrongSchema": "Это не файл плана Musclog. Убедитесь, что выбран файл, созданный ассистентом.",
         "invalidPlan": "В этом файле нет пригодного плана. Попросите ассистента написать его заново.",
         "noExercises": "Ни одно упражнение из этого файла не удалось прочитать. Попросите ассистента написать его заново."
+      },
+      "match": {
+        "intro": "Этих упражнений нет в Musclog. Выберите имеющееся или создайте новое. Пропущенные не попадут в план.",
+        "continue": "Продолжить",
+        "continueWithout_one": "Продолжить без {{count}} упражнения",
+        "continueWithout_few": "Продолжить без {{count}} упражнений",
+        "continueWithout_many": "Продолжить без {{count}} упражнений",
+        "continueWithout_other": "Продолжить без {{count}} упражнений"
       },
       "review": {
         "intro": "Проверьте план перед добавлением. Ничего не сохранится, пока вы его не создадите.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} упражнения не удалось включить.",
       "ownExercises": "Созданные вами упражнения указаны по названию.",
       "nothingToExport": "Нет упражнений для JSON-файла."
+    },
+    "planReview": {
+      "tapHint": "Нажмите на упражнение, чтобы изменить подходы или повторения, заменить или удалить его.",
+      "remove": "Удалить из плана",
+      "emptyTitle": "Ваш план пуст",
+      "emptyHint": "Добавьте тренировку и выберите первое упражнение, чтобы начать восстанавливать план.",
+      "emptyWorkoutHint": "Добавьте упражнение, чтобы начать эту тренировку.",
+      "addWorkout": "Добавить тренировку",
+      "addExercise": "Добавить упражнение",
+      "newWorkoutHint": "Выберите название и первое упражнение для тренировки. Позже можно добавить другие упражнения.",
+      "workoutCount_one": "{{formattedCount}} тренировка",
+      "workoutCount_other": "{{formattedCount}} тренировки",
+      "exerciseCount_one": "{{formattedCount}} упражнение",
+      "exerciseCount_other": "{{formattedCount}} упражнения",
+      "setCount_one": "{{formattedCount}} подход",
+      "setCount_other": "{{formattedCount}} подходы",
+      "workoutCount_few": "{{formattedCount}} тренировки",
+      "workoutCount_many": "{{formattedCount}} тренировок",
+      "exerciseCount_few": "{{formattedCount}} упражнения",
+      "exerciseCount_many": "{{formattedCount}} упражнений",
+      "setCount_few": "{{formattedCount}} подходы",
+      "setCount_many": "{{formattedCount}} подходов"
     }
   }
 }

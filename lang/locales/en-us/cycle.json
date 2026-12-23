@@ -271,6 +271,10 @@
       "cycleLength_few": "{{days}}-day cycle",
       "cycleLength_many": "{{days}}-day cycle",
       "cycleLength_other": "{{days}}-day cycle",
+      "periodDays_one": "{{days}}-day period",
+      "periodDays_few": "{{days}}-day period",
+      "periodDays_many": "{{days}}-day period",
+      "periodDays_other": "{{days}}-day period",
       "notUsed": "Not used for predictions: {{reason}}",
       "reason": {
         "too_short": "the gap was very short, possibly a mislog",

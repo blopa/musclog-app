@@ -34,6 +34,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import i18n from '@/lang/lang';
+import { clampBodyDisplay } from '@/utils/bodyLimits';
 import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
@@ -1084,16 +1085,16 @@ export function NutritionGoalsBody({
               iconSize="sm"
               onIncrement={() => {
                 setTargetWeight(
-                  Math.min(kgToDisplay(200, units), Math.round((targetWeight + 1) * 10) / 10)
+                  clampBodyDisplay('weight', Math.round((targetWeight + 1) * 10) / 10, units)
                 );
               }}
               onDecrement={() => {
                 setTargetWeight(
-                  Math.max(kgToDisplay(30, units), Math.round((targetWeight - 1) * 10) / 10)
+                  clampBodyDisplay('weight', Math.round((targetWeight - 1) * 10) / 10, units)
                 );
               }}
               onChangeValue={(value) => {
-                setTargetWeight(value);
+                setTargetWeight(clampBodyDisplay('weight', Math.round(value * 10) / 10, units));
               }}
             />
           ) : null}
@@ -1120,9 +1121,13 @@ export function NutritionGoalsBody({
               maxFractionDigits={0}
               icon={showIcons ? Percent : undefined}
               iconSize="sm"
-              onIncrement={() => setTargetBodyFat(Math.min(50, targetBodyFat + 1))}
-              onDecrement={() => setTargetBodyFat(Math.max(5, targetBodyFat - 1))}
-              onChangeValue={setTargetBodyFat}
+              onIncrement={() =>
+                setTargetBodyFat(clampBodyDisplay('bodyFat', targetBodyFat + 1, units))
+              }
+              onDecrement={() =>
+                setTargetBodyFat(clampBodyDisplay('bodyFat', targetBodyFat - 1, units))
+              }
+              onChangeValue={(value) => setTargetBodyFat(clampBodyDisplay('bodyFat', value, units))}
             />
           ) : null}
         </View>

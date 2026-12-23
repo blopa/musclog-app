@@ -182,8 +182,5 @@ ios/appstore
 # Sentry issue dumps (scripts/fetch_sentry_issues.py); they can hold user data.
 sentry-issues
 
-# Loggy gallery (local tool, generated)
-assets/avatars/index.html
-
 # The vendored BLE Scale Sync fixtures and golden traces are only read by Jest.
 vendor/ble-scale-sync/tests

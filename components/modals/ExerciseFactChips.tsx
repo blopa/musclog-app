@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { PlatedChip } from '@/components/skin/PlatedChip';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme.color';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ExerciseFact = { caption: string; value: string; tone: ToneName };
@@ -45,10 +46,20 @@ export function ExerciseFactChips({ facts }: ExerciseFactChipsProps) {
                   }
             }
           >
-            <Text className="text-xs font-medium" style={{ color: theme.colors.overlay.ink80 }}>
+            <Text
+              className="text-xs font-medium"
+              style={{
+                color: isLead
+                  ? addOpacityToHex(theme.colors.text.onAccent, 0.8)
+                  : theme.colors.overlay.ink80,
+              }}
+            >
               {fact.caption}
             </Text>
-            <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
+            <Text
+              className="font-bold"
+              style={{ color: isLead ? theme.colors.text.onAccent : theme.colors.text.primary }}
+            >
               {fact.value}
             </Text>
           </View>

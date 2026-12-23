@@ -105,6 +105,7 @@ const nutritionRulesSchema = z.strictObject({
   bodyLimits: z.strictObject({
     heightCm: range(50, 150, 200, 300),
     weightKg: range(10, 60, 150, 500),
+    bodyFatPercent: range(1, 15, 40, 80),
   }),
   scale: z.strictObject({
     weightKg: range(10, 50, 150, 500),

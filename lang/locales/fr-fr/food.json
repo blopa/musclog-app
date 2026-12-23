@@ -446,7 +446,11 @@
       "noFoods": "Aucun aliment disponible",
       "noResults": "Aucun résultat",
       "scannedFoodDetails": "Détails de l'aliment scanné",
-      "barcodeNotFound": "Code-barres introuvable dans la base",
+      "searchOnline": "Chercher dans les bases en ligne",
+      "selected": "Sélectionnés",
+      "searchByName": "Chercher par nom",
+      "searchByNameDesc": "Parcourez vos aliments et les bases en ligne",
+      "lookupFailed": "Impossible de rechercher ce code-barres. Vérifiez votre connexion et réessayez.",
       "loadMore": "Charger plus",
       "loadingMore": "Chargement...",
       "tabFoods": "Aliments",
@@ -755,6 +759,7 @@
       "receiveTitle": "Partagé avec vous",
       "reading": "Ouverture du lien…",
       "damaged": "Ce lien est endommagé ou incomplet. Demandez-en un nouveau. Rien n’a été enregistré.",
+      "failedTitle": "Impossible d’ouvrir ce lien",
       "tooNew": "Ce lien a été créé par une version plus récente de Musclog. Mettez l’app à jour, puis ouvrez à nouveau le lien.",
       "dayByLink": "Un jour du journal alimentaire ne peut pas être ouvert depuis un lien. Demandez qu’il soit envoyé avec Envoyer vers un autre téléphone."
     },
@@ -784,19 +789,6 @@
         "lookup": "Impossible de vérifier ce fichier par rapport à tes aliments. Réessaie."
       },
       "review": {
-        "intro": "Vérifie ce qui a été compris avant la saisie. Rien n'est enregistré tant que tu ne valides pas.",
-        "foodsLabel": "Ce que tu as mangé",
-        "totalLabel": "Total",
-        "foodCount_one": "{{count}} aliment",
-        "foodCount_few": "{{count}} aliments",
-        "foodCount_many": "{{count}} aliments",
-        "foodCount_other": "{{count}} aliments",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Retirer {{name}}",
-        "groupTitle": "Saisir comme un seul repas",
-        "groupSubtitle": "Apparaît comme une seule entrée dans ton journal",
-        "mealNameLabel": "Nom du repas",
-        "mealNamePlaceholder": "Nomme ce repas",
         "unresolved_one": "{{count}} aliment n'a pas pu être identifié et n'a pas de valeurs propres, il sera donc omis : {{names}}",
         "unresolved_few": "{{count}} aliments n'ont pas pu être identifiés et n'ont pas de valeurs propres, ils seront donc omis : {{names}}",
         "unresolved_many": "{{count}} aliments n'ont pas pu être identifiés et n'ont pas de valeurs propres, ils seront donc omis : {{names}}",
@@ -805,11 +797,6 @@
         "skipped_few": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
         "skipped_many": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
         "skipped_other": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
-        "log_one": "Saisir l'aliment",
-        "log_few": "Saisir {{count}} aliments",
-        "log_many": "Saisir {{count}} aliments",
-        "log_other": "Saisir {{count}} aliments",
-        "differentFile": "Utiliser un autre fichier",
         "logError": "Impossible de saisir l'aliment. Réessaie."
       },
       "linkError": "Le lien de ton assistant n'a pas pu être lu. {{reason}} Colle plutôt le bloc JSON de la conversation."
@@ -1035,6 +1022,9 @@
       "servingPer100g": "La valeur nutritionnelle est pour 100 g",
       "servingPerServing": "La valeur nutritionnelle est par portion",
       "servingLocked": "La base de portion et les tailles de portion ne peuvent pas être modifiées après la création d'un aliment."
+    },
+    "portionSizes": {
+      "oz": "Onces"
     }
   }
 }

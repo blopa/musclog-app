@@ -3,7 +3,8 @@ import { Q } from '@nozbe/watermelondb';
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
-import { barcodeLookupCandidates, FoodService } from '@/database/services/FoodService';
+import { barcodeLookupCandidates } from '@/database/barcodeQuery';
+import { FoodService } from '@/database/services/FoodService';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 import i18n from '@/lang/lang';
 
@@ -384,17 +385,24 @@ describe('FoodService', () => {
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
     });
 
-    it('prefers an explicitly supplied externalId over the product id', async () => {
+    it("lets the person's edits win over what the product says", async () => {
       const map = wire();
 
       await FoodService.createFromV3Product(
-        { code: '1', _id: 'off-abc' } as any,
+        { code: '1', brands: 'Acme', image_url: 'https://img', _id: 'off-abc' } as any,
         BASE_MACROS,
         null,
-        'custom-external'
+        { name: ' My oats ', brand: null, barcode: ' 222 ', isFavorite: true }
       );
 
-      expect(map.foods.created[0].externalId).toBe('custom-external');
+      expect(map.foods.created[0]).toMatchObject({
+        name: 'My oats',
+        barcode: '222',
+        externalId: 'off-abc',
+        imageUrl: 'https://img',
+        isFavorite: true,
+      });
+      expect('brand' in map.foods.created[0]).toBe(false);
     });
 
     it('only writes quality badges that the product actually carries', async () => {

@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { LOGGY_FAILURE_POSE } from '@/components/LoggyPose';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
 import { Button } from '@/components/theme/Button';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { localizeFoundationFood } from '@/data/foundationFoodCatalogue';
@@ -14,7 +16,7 @@ import {
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
-import { useTheme } from '@/hooks/useTheme';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { handleError } from '@/utils/handleError';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
 import { readShareLinkPayload } from '@/utils/share/shareLink';
@@ -38,7 +40,6 @@ const ignoreDayReplace = () => undefined;
 
 export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkImportModalProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
 
   const linkKey = incoming?.key;
@@ -51,6 +52,8 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
     () => undefined,
     [linkKey]
   );
+
+  const shared = useShareEdit(screen.kind === 'ready' ? screen.envelope : null);
 
   useEffect(() => {
     if (!incoming) {
@@ -101,9 +104,11 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
       case 'failed':
         return (
           <>
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {t(SHARE_LINK_FAILURE_KEYS[screen.failure])}
-            </Text>
+            <ShareOutcomeView
+              message={t(SHARE_LINK_FAILURE_KEYS[screen.failure])}
+              pose={LOGGY_FAILURE_POSE}
+              title={t('food.shareLink.failedTitle')}
+            />
             <Button
               label={t('common.close')}
               onPress={onClose}
@@ -116,7 +121,13 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
 
       case 'ready': {
         const panel = resolveShareImportPanel({
-          envelope: screen.envelope,
+          envelope: shared.envelope ?? screen.envelope,
+          localExerciseIds: shared.localExerciseIds,
+          localFoodIds: shared.localFoodIds,
+          onEditMealShare: shared.editMeal,
+          onEditFoodShare: shared.editFood,
+          onEditDayShare: shared.editDay,
+          onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: ignoreDayReplace,
           onSave: (request) => void handleSave(request),

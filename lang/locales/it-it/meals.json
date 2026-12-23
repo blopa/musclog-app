@@ -88,24 +88,6 @@
       "regenerate": "Rigenera",
       "saveError": "Impossibile salvare il pasto. Riprova."
     },
-    "dynamicCreator": {
-      "title": "Creatore di pasti dinamico",
-      "saveMealTitle": "Salva pasto",
-      "noIngredients": "Ancora nessun ingrediente.\nTocca \"Aggiungi alimento\" per iniziare a comporre il pasto.",
-      "addFood": "Aggiungi alimento",
-      "finishAndSave": "Termina e salva",
-      "saveButton": "Salva pasto",
-      "totalNutrition": "Valori nutrizionali totali",
-      "ingredientsSummary_one": "{{count}} ingrediente",
-      "ingredientsSummary_other": "{{count}} ingredienti",
-      "mealNameLabel": "Nome del pasto",
-      "mealNamePlaceholder": "es. Bowl dopo l'allenamento",
-      "mealNameRequired": "Inserisci un nome per il pasto",
-      "descriptionLabel": "Descrizione (facoltativa)",
-      "descriptionPlaceholder": "es. Pasto ricco di proteine con pollo e riso",
-      "nutritionBasisLabel": "Base dei valori nutrizionali",
-      "savedSuccess": "Pasto salvato."
-    },
     "prep": {
       "addItem": "Aggiungi alla lista della spesa",
       "allCooks": "Usa tutti i piani di preparazione",

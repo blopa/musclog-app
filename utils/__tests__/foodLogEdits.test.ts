@@ -119,4 +119,45 @@ describe('planFoodLogEdits', () => {
 
     expect(plan).toEqual({ food: {}, snapshot: {} });
   });
+
+  it('writes changed brand, imageUrl, and isFavorite to the food without touching the snapshot', () => {
+    const plan = planFoodLogEdits(
+      { brand: 'Acme', imageUrl: 'file://foods/oats.jpg', isFavorite: true },
+      { ...food, brand: null, imageUrl: null, isFavorite: false },
+      snapshot
+    );
+
+    expect(plan.food).toEqual({
+      brand: 'Acme',
+      imageUrl: 'file://foods/oats.jpg',
+      isFavorite: true,
+    });
+    expect(plan.snapshot).toEqual({});
+  });
+
+  it('clears optional text fields to undefined when overridden with null, and skips already-empty fields', () => {
+    const plan = planFoodLogEdits(
+      { brand: null, barcode: null, description: null, imageUrl: null },
+      { ...food, brand: 'OldBrand', imageUrl: null },
+      snapshot
+    );
+
+    expect(plan.food).toEqual({
+      brand: undefined,
+      barcode: undefined,
+      description: undefined,
+    });
+    expect('imageUrl' in plan.food).toBe(false);
+    expect(plan.snapshot).toEqual({});
+  });
+
+  it('ignores brand, imageUrl, and isFavorite when there is no live food', () => {
+    const plan = planFoodLogEdits(
+      { brand: 'Acme', imageUrl: 'file://foods/oats.jpg', isFavorite: true },
+      null,
+      snapshot
+    );
+
+    expect(plan).toEqual({ food: {}, snapshot: {} });
+  });
 });

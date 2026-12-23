@@ -52,10 +52,16 @@
       "requestProcessingFailed": "I had trouble processing your request. Could you try rephrasing that?"
     },
     "goToSettings": "Go to settings",
+    "plan": {
+      "review": "Review plan",
+      "savedWorkouts": "Saved in My workouts",
+      "savedMeals": "Saved in My meals",
+      "openFailed": "Couldn't open this plan. Please try again.",
+      "saveFailed": "Couldn't save the plan. Please try again."
+    },
     "success": {
-      "workoutPlanGenerated": "I've created {{count}} workouts for you! 💪 {{description}} Check them before you train.",
-      "workoutPlanGeneratedWithName": "I've created {{planName}} with {{count}} workouts for you! 💪 {{description}} Check them before you train.",
-      "mealPlanGenerated": "I've created a 3-day meal plan with {{count}} meals for you! 🥗 {{description}} Check the foods and amounts before you rely on them.",
+      "workoutPlanReady": "I've put together {{planName}} with {{count}} workouts. 💪 {{description}} Tap Review plan to check it and save it if it suits you.",
+      "mealPlanReady": "I've put together a 3-day meal plan with {{count}} meals. 🥗 {{description}} Tap Review plan to check the foods and amounts and save it if it suits you.",
       "trackMealSuccess": "I've tracked {{count}} ingredients for your meal: {{ingredients}}. Total: {{calories}}.",
       "trackMealReady": "I've analyzed {{count}} meal(s): {{meals}} ({{calories}} total). Tap a meal to review and log it."
     },

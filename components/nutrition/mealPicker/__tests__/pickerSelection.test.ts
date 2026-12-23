@@ -1,5 +1,7 @@
 import {
   countSelected,
+  ensureSelected,
+  selectedValues,
   setSelectionValue,
   startingFoodAmount,
   startingRecipeGrams,
@@ -30,6 +32,14 @@ describe('picker selections', () => {
     );
 
     expect(countSelected(toggleSelection(picked, 'a', () => 1))).toBe(1);
+  });
+
+  it('selects an entry without losing a value it already has, and lists the selected values', () => {
+    const picked = ensureSelected({}, 'rice', () => 100);
+    const off = toggleSelection(setSelectionValue(picked, 'rice', 250), 'rice', () => 0);
+
+    expect(selectedValues(off)).toEqual([]);
+    expect(selectedValues(ensureSelected(off, 'rice', () => 100))).toEqual([250]);
   });
 
   it('starts a food at one serving or 100 grams', () => {

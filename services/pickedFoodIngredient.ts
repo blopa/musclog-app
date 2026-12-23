@@ -1,4 +1,4 @@
-import type { default as Food } from '@/database/models/Food';
+import type { default as Food, MicrosData } from '@/database/models/Food';
 import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -9,11 +9,19 @@ import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/exter
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import type { USDAFood } from '@/utils/usdaMapper';
 
+export const REFUSED_PICKS = {
+  perServing: 'food.estimateReview.perServing',
+  noNutrition: 'food.estimateReview.noNutrition',
+  mealUnusable: 'food.estimateReview.mealUnusable',
+} as const;
+
 export type PickedFoodReplacement =
-  | { ok: true; ingredient: TrackMealIngredient }
+  | { ok: true; ingredient: TrackMealIngredient; microsPer100g?: MicrosData }
   | { ok: false; reason: 'perServing' | 'noNutrition' };
 
-async function storedFoodFor(picked: UnifiedFoodResult): Promise<Food | null | 'noNutrition'> {
+export async function savePickedFood(
+  picked: UnifiedFoodResult
+): Promise<Food | null | 'noNutrition'> {
   if (picked.source === 'local' || picked.source === 'foundation') {
     return picked._raw as Food;
   }
@@ -62,7 +70,7 @@ export async function ingredientFromPickedFood(
   ingredient: TrackMealIngredient,
   picked: UnifiedFoodResult
 ): Promise<PickedFoodReplacement> {
-  const food = await storedFoodFor(picked);
+  const food = await savePickedFood(picked);
   if (food === 'noNutrition') {
     return { ok: false, reason: 'noNutrition' };
   }
@@ -78,5 +86,5 @@ export async function ingredientFromPickedFood(
   const [replacement] = await NutritionService.normalizeAiMealIngredients([
     { ...ingredient, foodId: food.id },
   ]);
-  return { ok: true, ingredient: replacement };
+  return { ok: true, ingredient: replacement, microsPer100g: food.micros };
 }

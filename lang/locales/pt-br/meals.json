@@ -88,24 +88,6 @@
       "regenerate": "Gerar novamente",
       "saveError": "Não foi possível salvar a refeição. Tente novamente."
     },
-    "dynamicCreator": {
-      "title": "Criador Dinâmico de Refeições",
-      "saveMealTitle": "Salvar Refeição",
-      "noIngredients": "Nenhum ingrediente ainda.\nToque em \"Adicionar Alimento\" para começar a criar sua refeição.",
-      "addFood": "Adicionar Alimento",
-      "finishAndSave": "Concluir e Salvar",
-      "saveButton": "Salvar Refeição",
-      "totalNutrition": "Nutrição Total",
-      "ingredientsSummary_one": "{{count}} ingrediente",
-      "ingredientsSummary_other": "{{count}} ingredientes",
-      "mealNameLabel": "Nome da Refeição",
-      "mealNamePlaceholder": "ex: Bowl pós-treino",
-      "mealNameRequired": "Por favor, insira um nome para a refeição",
-      "descriptionLabel": "Descrição (opcional)",
-      "descriptionPlaceholder": "ex: Refeição rica em proteína com frango e arroz",
-      "nutritionBasisLabel": "Base Nutricional",
-      "savedSuccess": "Refeição salva."
-    },
     "prep": {
       "addItem": "Adicionar item à lista",
       "allCooks": "Usar todos os preparos planejados",

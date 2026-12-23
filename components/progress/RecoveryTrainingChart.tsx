@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { CartesianChart, Scatter } from 'victory-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { RecoveryTrainingPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { getYAxisLabels } from '@/utils/chartUtils';
 
+import { ChartPeriodToggle, useTimeAggregationOptions } from './ChartPeriodToggle';
 import { ProgressChartSection } from './ProgressChartSection';
 
 interface RecoveryTrainingChartProps {
@@ -20,30 +20,13 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
   const theme = useTheme();
   const { formatDecimal, formatRoundedDecimal } = useFormatAppNumber();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
+  const timeOptions = useTimeAggregationOptions();
   const data = (allData && allData[aggregation]) || [];
 
   if (!data || data.length === 0) {
     return (
       <ProgressChartSection title={t('progress.correlationView.recoveryTraining')}>
-        <View className="mb-4 flex-row flex-wrap items-center gap-2">
-          {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-            <SkinPressable
-              as="touchable"
-              tone={aggregation === agg ? 'primary' : 'neutral'}
-              key={agg}
-              onPress={() => setAggregation(agg)}
-              className={`rounded-control px-3 py-1.5 ${
-                aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-              >
-                {t(`common.time.${agg}`)}
-              </Text>
-            </SkinPressable>
-          ))}
-        </View>
+        <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
         <View className="items-center justify-center py-10">
           <Text className="text-sm text-text-tertiary">{t('progress.noDataAvailable')}</Text>
         </View>
@@ -66,25 +49,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
 
   return (
     <ProgressChartSection title={t('progress.correlationView.recoveryTraining')}>
-      <View className="mb-4 flex-row flex-wrap items-center gap-2">
-        {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <SkinPressable
-            as="touchable"
-            tone={aggregation === agg ? 'primary' : 'neutral'}
-            key={agg}
-            onPress={() => setAggregation(agg)}
-            className={`rounded-control px-3 py-1.5 ${
-              aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-            }`}
-          >
-            <Text
-              className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-            >
-              {t(`common.time.${agg}`)}
-            </Text>
-          </SkinPressable>
-        ))}
-      </View>
+      <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <View style={{ height: 250, position: 'relative' }}>
         <Text className="mb-2 text-center text-xs text-text-tertiary">
           Volume vs Exhaustion (Bubble size = Calories)

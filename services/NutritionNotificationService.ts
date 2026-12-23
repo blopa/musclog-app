@@ -63,7 +63,11 @@ export class NutritionNotificationService {
     await cancelScheduledByType('nutrition-checkin');
 
     const focus = options.focus ?? (await SettingsService.get(SETTINGS.trackingFocus));
-    if (!isNotificationsEnabled || !tracksNutrition(focus)) {
+    if (
+      !isNotificationsEnabled ||
+      !tracksNutrition(focus) ||
+      !(await SettingsService.get(SETTINGS.notificationsWeeklyReview))
+    ) {
       return;
     }
 

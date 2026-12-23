@@ -8,11 +8,13 @@ import type { ReactNode } from 'react';
 
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import type { AppLockScope } from '@/constants/settings';
-import { exportDatabase } from '@/utils/file';
+import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
+import { exportDatabase, importDatabase } from '@/utils/file';
 
 const mockUnlock = jest.fn<Promise<boolean>, []>();
 let mockLockedScopes = new Set<AppLockScope>();
 
+const mockShowSnackbar = jest.fn();
 const mockHandleChange = jest.fn();
 const mockFlushAllPendingChanges = jest.fn(async () => undefined);
 
@@ -31,6 +33,25 @@ jest.mock('expo-local-authentication', () => ({
   authenticateAsync: jest.fn(),
   hasHardwareAsync: jest.fn(),
   isEnrolledAsync: jest.fn(),
+}));
+
+jest.mock('@/context/SnackbarContext', () => ({
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
+}));
+
+jest.mock('@/components/modals/RestoreConfirmationModal', () => ({
+  RestoreConfirmationModal: ({
+    visible,
+    onConfirm,
+  }: {
+    visible: boolean;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <button type="button" data-testid="restore-confirmation" onClick={onConfirm}>
+        restore
+      </button>
+    ) : null,
 }));
 
 jest.mock('lucide-react-native', () => {
@@ -226,6 +247,25 @@ describe('DataSettingsModal', () => {
     mockUnlock.mockResolvedValueOnce(true);
     fireEvent.click(confirmBtn);
     await waitFor(() => expect(exportDatabase).toHaveBeenCalledTimes(1));
+  });
+
+  it('claims a restore only when a file was chosen', async () => {
+    jest.mocked(importDatabase).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    render(<DataSettingsModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('settings.advancedSettings.importFitnessData'));
+    fireEvent.click(screen.getByTestId('restore-confirmation'));
+    await waitFor(() => expect(importDatabase).toHaveBeenCalledTimes(1));
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('restore-confirmation'));
+    await waitFor(() =>
+      expect(mockShowSnackbar).toHaveBeenCalledWith(
+        'success',
+        'settings.advancedSettings.restoreConfirm.success'
+      )
+    );
+    expect(authenticateForDangerousAction).not.toHaveBeenCalled();
   });
 
   it('warns that local photos are excluded from the export', () => {

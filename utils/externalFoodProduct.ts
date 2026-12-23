@@ -2,6 +2,7 @@ import type { MicrosData } from '@/database/models';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import type { ProductState } from '@/types/openFoodFacts';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import { isCnfProduct } from '@/utils/cnf/cnfProduct';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import type { FoodDisplayQuality } from '@/utils/foodDisplayQuality';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
@@ -40,6 +41,25 @@ export type ProductDetailsQueryData =
   | { status: 'success'; source: 'musclog'; product: MusclogProduct }
   | { status: 'failure'; code?: string }
   | null;
+
+export type SuccessExternalProductDetails = Extract<
+  NonNullable<ProductDetailsQueryData>,
+  { status: 'success' }
+>;
+
+export function isSuccessExternalProductDetails(
+  details: ProductDetailsQueryData | null | undefined
+): details is SuccessExternalProductDetails {
+  if (!details) {
+    return false;
+  }
+
+  if ('source' in details && (details.source === 'usda' || details.source === 'musclog')) {
+    return details.status === 'success' && Boolean(details.product);
+  }
+
+  return isSuccessFoodDetailProductState(details);
+}
 
 export function inferBarcodeNutritionSource(
   details: ProductDetailsQueryData | null | undefined,
@@ -144,17 +164,126 @@ function parsePositiveDecimal(raw: string): number | undefined {
   return Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
+export type ExternalProductMeasure = {
+  name: string;
+  gramWeight: number;
+};
+
+type UsdaMeasureLike = {
+  disseminationText?: string;
+  gramWeight?: number;
+};
+
+type UsdaPortionLike = {
+  gramWeight?: number;
+  portionDescription?: string;
+  modifier?: string;
+};
+
+type UsdaMeasuresProductLike = {
+  source?: unknown;
+  foodMeasures?: UsdaMeasureLike[];
+  foodPortions?: UsdaPortionLike[];
+  _raw?: {
+    foodMeasures?: UsdaMeasureLike[];
+    foodPortions?: UsdaPortionLike[];
+  };
+};
+
+export function extractExternalProductMeasures(
+  productDetails: ProductDetailsQueryData | null | undefined,
+  productFromSearch?: unknown
+): ExternalProductMeasure[] | undefined {
+  if (isCnfProduct(productFromSearch)) {
+    return productFromSearch.measures.length > 0 ? productFromSearch.measures : undefined;
+  }
+
+  const result: ExternalProductMeasure[] = [];
+  const pushMeasure = (name: string | undefined, gramWeight: number | undefined) => {
+    if (!name || !gramWeight || gramWeight <= 0) {
+      return;
+    }
+
+    if (!result.some((entry) => entry.gramWeight === gramWeight)) {
+      result.push({ name, gramWeight });
+    }
+  };
+
+  const searchProduct =
+    productFromSearch && typeof productFromSearch === 'object'
+      ? (productFromSearch as UsdaMeasuresProductLike)
+      : null;
+
+  if (searchProduct?.source === 'usda') {
+    const searchMeasures = searchProduct.foodMeasures ?? searchProduct._raw?.foodMeasures ?? [];
+    for (const m of searchMeasures) {
+      pushMeasure(m.disseminationText, m.gramWeight);
+    }
+  }
+
+  const detailProduct =
+    productDetails &&
+    'source' in productDetails &&
+    productDetails.source === 'usda' &&
+    'product' in productDetails &&
+    productDetails.product
+      ? (productDetails.product as UsdaMeasuresProductLike)
+      : null;
+
+  if (detailProduct) {
+    const detailMeasures = detailProduct.foodMeasures ?? detailProduct._raw?.foodMeasures ?? [];
+    for (const m of detailMeasures) {
+      pushMeasure(m.disseminationText, m.gramWeight);
+    }
+
+    const detailPortions = detailProduct.foodPortions ?? [];
+    for (const p of detailPortions) {
+      pushMeasure(p.portionDescription || p.modifier, p.gramWeight);
+    }
+  }
+
+  return result.length > 0 ? result : undefined;
+}
+
+export function hasNoOffNutritionData(product: unknown): boolean {
+  if (!product || typeof product !== 'object') {
+    return false;
+  }
+
+  const candidate = product as {
+    no_nutrition_data?: unknown;
+    nutriments?: Record<string, unknown> | null;
+  };
+
+  return (
+    candidate.no_nutrition_data === 'on' ||
+    candidate.no_nutrition_data === '1' ||
+    !candidate.nutriments ||
+    Object.keys(candidate.nutriments).length === 0
+  );
+}
+
 export function parseServingSizeFromProduct(
-  product: BarcodeSearchProduct | null | undefined
+  product:
+    | BarcodeSearchProduct
+    | OpenFoodFactsNutritionProduct
+    | SuccessExternalProductDetails['product']
+    | USDAFood
+    | MusclogProduct
+    | null
+    | undefined
 ): number | undefined {
   if (!product) {
     return undefined;
   }
 
+  const candidate = product as BarcodeSearchProduct;
   const usdaServingSizeStr =
-    product.servingSize != null ? `${product.servingSize}${product.servingSizeUnit || 'g'}` : null;
+    candidate.servingSize != null
+      ? `${candidate.servingSize}${candidate.servingSizeUnit || 'g'}`
+      : null;
 
-  const servingStr = product.serving_size ?? usdaServingSizeStr;
+  const servingStr = candidate.serving_size ?? usdaServingSizeStr;
 
   if (!servingStr) {
     return undefined;
@@ -326,7 +455,12 @@ export function parsePlainNutrimentsNutritionPer100g(
 
 export function parseProductNutritionPer100g(
   source: ExternalFoodProductSource,
-  product: OpenFoodFactsNutritionProduct | USDAFood | MusclogProduct | CnfProduct
+  product:
+    | OpenFoodFactsNutritionProduct
+    | SuccessExternalProductDetails['product']
+    | USDAFood
+    | MusclogProduct
+    | CnfProduct
 ): ProductNutritionPer100g {
   switch (source) {
     case 'cnf':

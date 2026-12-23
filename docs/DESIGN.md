@@ -333,6 +333,64 @@ or in Spanish):
   `QUICK_ACTION_MIN_WIDTH` (150pt) multiplied by the font scale, and stack full width otherwise, so
   a label never breaks mid-word in a half-width button.
 
+- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`utils/fitText.ts`) are
+  three rung lists over one picker (`pickRung`: the first layout whose room holds the longest word, the
+  last one shrinking the type), and `insetWidth` takes a box's own padding off its measured width.
+  `OptionsSelector` drops its icon-glyph tile when cramped; a photo stays.
+- Web charts shift their edge x labels by `X_AXIS_LABEL_EDGE_MARGIN_WEB` (a margin on a centred item moves
+  it by half of itself), and `LineChart` pads its right and top by the last point's radius so the end dot
+  is not cut in half.
+
+## One flow per goal
+
+What a person wants to do has one screen, however they got there. In December 2026 the app had two
+meal creators, three AI food reviews (one with no portion selector), a food editor per screen and
+four ways to accept a workout plan (one a blind confirm dialog, one a preview that only counted
+exercises), plus three sets of date presets and three body fat ranges. The copies had drifted: a
+feature or a check existed on one path only, and some fields were collected and never saved.
+
+- **Start from the goal, not from where the data comes from.** A new way in (AI, voice, camera,
+  file, link, share, import, onboarding) converts its data to what the existing flow takes and opens
+  that flow.
+- **Search first**: the table below, the Feature Map pages and Storybook (`npm run storybook:web`).
+- **Extend, never copy.** What the flow lacks is added to it (a prop, such as `EditFoodModal`'s
+  `mode="draft"`), so every way in gets it.
+- **One owner** for each limit, preset list, option list and field order.
+- **A form saves every field it shows**, with a test that the value reaches the database.
+- **What the person did not type is reviewed and editable before it is saved.** A confirm dialog is
+  not a review.
+- **A replacement deletes the old flow**, with its fixtures, stories, tests and locale keys.
+- **After changing a flow, open it from every way in**, empty and error states included.
+
+`components/__tests__/sharedReviewGuard.test.ts` enforces the review rule for AI estimates, imports
+and plans: it lists every file that may make or save them, and the review each one opens. A new way in
+adds itself there with its review. Saving without one is a `withoutReview` entry with its reason. A
+new save or estimate function joins the list, or the test cannot see it.
+
+| Goal                                            | Use                                                                                                         |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Review AI-estimated food before logging it      | `components/modals/LogMealModal.tsx` (`components/__tests__/aiFoodReviewParity.test.ts`)                    |
+| List AI-estimated foods and open one            | `components/nutrition/IngredientReviewList.tsx`, `components/modals/DraftIngredientDetailsModal.tsx`        |
+| Choose an amount of food                        | `components/nutrition/FoodAmountInput.tsx`                                                                  |
+| Choose meal type, date and time for a log       | `components/nutrition/DiaryLogFields.tsx` (order: amount, meal type, date, time)                            |
+| Offer or add a meal type                        | `components/nutrition/mealTypeOptions.ts`                                                                   |
+| Edit a food's information                       | `components/modals/EditFoodModal.tsx`                                                                       |
+| Build a meal                                    | `components/modals/CreateMealModal.tsx`                                                                     |
+| Review a workout plan before saving it          | `components/planReview/PlanReview.tsx` (`components/modals/WorkoutPlanReviewModal.tsx` for a prepared plan) |
+| Review a meal plan before saving it             | `components/modals/MealPlanReviewModal.tsx`                                                                 |
+| Edit an exercise's sets or progression, swap it | `components/modals/EditTemplateExerciseModal.tsx`                                                           |
+| Pick or create an exercise                      | `components/modals/exercisePicker/`                                                                         |
+| Preview something received from another phone   | `components/optical/ShareImportPanel.tsx`                                                                   |
+| Review a meal received from another phone       | `components/optical/MealShareReview.tsx` (edits through `utils/share/mealShareReview.ts`)                   |
+| Review a food or a day received from a phone    | `components/optical/FoodShareReview.tsx`, `components/optical/NutritionDayShareReview.tsx`                  |
+| Hand off to ChatGPT or Claude and read it back  | `hooks/useExternalAssistantImport.ts`, `components/externalAssistant/ExternalAssistantHandoff.tsx`          |
+| Turn on an AI provider                          | `hooks/useAiConsentGate.ts`, `components/modals/AiProviderConsentModal.tsx`                                 |
+| Enter a height or body measurement              | `components/BodyMeasureInput.tsx`                                                                           |
+| Bound a body value                              | `utils/bodyLimits.ts`                                                                                       |
+| Choose a history period                         | `utils/historyPeriod.ts`                                                                                    |
+| Confirm a destructive step                      | `components/modals/ConfirmationModal.tsx`                                                                   |
+| Ask before losing typed work                    | `hooks/useDiscardGuard.ts`                                                                                  |
+
 ## Components
 
 ### Buttons
@@ -519,7 +577,9 @@ section on scroll and gives each section above it an inline "Load more from …"
 ### Cards and modals
 
 Cards should have one job: a concise heading, one primary value or action, and supporting detail.
-Avoid stacking several unrelated dashboards into one surface.
+Avoid stacking several unrelated dashboards into one surface. Rows inside a card are plain rows with a
+`border-border-default` divider and their own vertical padding, not outlined boxes inside an outlined
+box.
 
 `components/cards/GenericCard.tsx` has exactly two surface styles, plus one documented brand
 exception — see `components/cards/cardSurface.ts` for the resolver and
@@ -637,7 +697,9 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   `components/__tests__/loggyPlacement.test.ts` holds that list: adding a screen to it is a design
   decision, written here first. One screen shows him once, and he arrives with a reason:
   - **Outcomes and one-question steps** that would otherwise be a lone sentence: an import's start,
-    result or failure, a year with nothing in it, the year story (each pose is that page's joke:
+    result or failure, a received share once it is saved or cannot be read (`ShareOutcomeView`:
+    `eating` for a meal or food, `nutrition` for a diary day, `lifting` for a workout or plan, the
+    failure pose for a damaged link or unreadable code), a year with nothing in it, the year story (each pose is that page's joke:
     the longest run is `running`, the busiest month is `panic`, the personal records get the
     `trophy`, the macro split the `nutrition` board, the favourite meal `eating`, total volume
     `lifting`).

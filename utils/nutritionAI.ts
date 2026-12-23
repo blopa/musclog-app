@@ -1,10 +1,15 @@
-import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { saveGeneratedMeal } from '@/services/generatedMealSaving';
 
-import { aiIngredientMacrosPer100g } from './carbsConvention';
-import type { GenerateMealPlanResponse, MacroEstimate, NutritionEntry } from './coachAI';
+import type {
+  GenerateMealPlanResponse,
+  MacroEstimate,
+  NutritionEntry,
+  TrackMealIngredient,
+} from './coachAI';
 import { roundToDecimalPlaces } from './roundDecimal';
+import { trackedMealTotals } from './trackedMealTotals';
 
 export function normalizeMacrosByGrams(macros: MacroEstimate, grams: number): MacroEstimate {
   if (grams <= 0) {
@@ -63,94 +68,67 @@ export function isValidNutritionEntry(entry: NutritionEntry): boolean {
   );
 }
 
-export async function processMealPlanResponse(response: GenerateMealPlanResponse): Promise<{
-  mealIds: string[];
+export type PreparedMealPlanMeal = {
+  name: string;
   description: string;
-  meals: {
-    id: string;
-    name: string;
-    calories: number;
-    protein: number;
-    carbs: number;
-    fats: number;
-  }[];
-}> {
+  ingredients: TrackMealIngredient[];
+};
+
+export type PreparedMealPlan = {
+  description: string;
+  meals: PreparedMealPlanMeal[];
+};
+
+export type MealPlanMealSummary = {
+  id: string;
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+};
+
+export function summarizeMealPlanMeal(id: string, meal: PreparedMealPlanMeal): MealPlanMealSummary {
+  const totals = trackedMealTotals(meal.ingredients);
+
+  return {
+    id,
+    name: meal.name,
+    calories: Math.round(totals.calories),
+    protein: Math.round(totals.protein),
+    carbs: Math.round(totals.carbs),
+    fats: Math.round(totals.fat),
+  };
+}
+
+export async function prepareMealPlan(
+  response: GenerateMealPlanResponse
+): Promise<PreparedMealPlan> {
+  const meals = await Promise.all(
+    response.meals.map(async (meal) => ({
+      name: `${meal.name} (Day ${meal.day})`,
+      description: meal.description,
+      ingredients: await NutritionService.normalizeAiMealIngredients(meal.ingredients),
+    }))
+  );
+
+  return {
+    description: response.description,
+    meals: meals.filter((meal) => meal.ingredients.length > 0),
+  };
+}
+
+export async function saveMealPlan(plan: PreparedMealPlan): Promise<MealPlanMealSummary[]> {
+  const saved: MealPlanMealSummary[] = [];
   try {
-    const createdMealIds: string[] = [];
-    const mealsData: {
-      id: string;
-      name: string;
-      calories: number;
-      protein: number;
-      carbs: number;
-      fats: number;
-    }[] = [];
-
-    for (const aiMeal of response.meals) {
-      const foodItems = [];
-      let totalCalories = 0;
-      let totalProtein = 0;
-      let totalCarbs = 0;
-      let totalFats = 0;
-
-      const normalizedIngredients = await NutritionService.normalizeAiMealIngredients(
-        aiMeal.ingredients
-      );
-
-      for (const ingredient of normalizedIngredients) {
-        let foodId: string;
-        if (ingredient.foodId) {
-          foodId = ingredient.foodId;
-        } else {
-          const macros = aiIngredientMacrosPer100g(ingredient);
-          const food = await FoodService.createCustomFood(ingredient.name, {
-            calories: roundToDecimalPlaces(macros.calories),
-            protein: roundToDecimalPlaces(macros.protein),
-            carbs: roundToDecimalPlaces(macros.carbs),
-            fat: roundToDecimalPlaces(macros.fat),
-            fiber: roundToDecimalPlaces(macros.fiber),
-          });
-          foodId = food.id;
-        }
-
-        foodItems.push({
-          foodId,
-          amount: ingredient.grams,
-        });
-
-        totalCalories += ingredient.kcal;
-        totalProtein += ingredient.protein;
-        totalCarbs += ingredient.carbs;
-        totalFats += ingredient.fat;
-      }
-
-      const mealName = `${aiMeal.name} (Day ${aiMeal.day})`;
-
-      const meal = await MealService.createMealFromFoods(
-        mealName,
-        foodItems,
-        aiMeal.description,
-        true
-      );
-
-      createdMealIds.push(meal.id);
-      mealsData.push({
-        id: meal.id,
-        name: mealName,
-        calories: Math.round(totalCalories),
-        protein: Math.round(totalProtein),
-        carbs: Math.round(totalCarbs),
-        fats: Math.round(totalFats),
-      });
+    for (const meal of plan.meals) {
+      const { id } = await saveGeneratedMeal(meal);
+      saved.push(summarizeMealPlanMeal(id, meal));
     }
-
-    return {
-      mealIds: createdMealIds,
-      description: response.description,
-      meals: mealsData,
-    };
   } catch (error) {
-    console.error('[nutritionAI] Error processing meal plan:', error);
+    await Promise.allSettled(saved.map(({ id }) => MealService.deleteMeal(id)));
     throw error;
   }
+
+  return saved;
 }

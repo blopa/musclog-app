@@ -26,7 +26,7 @@ type Known = Record<string, [number, string]>;
 
 const PERCENT_HEIGHTS_SIZED_ELSEWHERE: Known = {
   'components/cards/FoodItemCard.tsx': [2, 'photo filling its thumbnail tile'],
-  'components/cards/FoodSearchItemCard.tsx': [4, 'picture filling its fixed tile'],
+  'components/cards/FoodSearchItemCard.tsx': [3, 'picture filling its fixed tile'],
   'components/cards/MealItemCard.tsx': [1, 'photo filling a PHOTO_SIZE box'],
   'components/modals/CoachModal.tsx': [1, 'attached photo filling its 80pt tile'],
   'components/modals/UserMenuModal.tsx': [3, 'avatar filling its fixed circle'],

@@ -26,6 +26,11 @@
     "monthsAgo": "vor {{count}} Monaten",
     "monthsAgo_one": "vor {{count}} Monat",
     "monthsAgo_other": "vor {{count}} Monaten",
+    "yearsAgo": "vor {{count}} Jahren",
+    "yearsAgo_one": "vor {{count}} Jahr",
+    "yearsAgo_few": "vor {{count}} Jahren",
+    "yearsAgo_many": "vor {{count}} Jahren",
+    "yearsAgo_other": "vor {{count}} Jahren",
     "oneMonthFromNow": "in 1 Monat",
     "monthsFromNow": "in {{count}} Monaten",
     "seeAll": "Alle anzeigen",
@@ -58,6 +63,8 @@
     "invalidTimezone": "Gib eine Zeitzonenabweichung wie +00:00, +05:30 oder -04:00 ein.",
     "change": "Ändern",
     "confirm": "Bestätigen",
+    "yes": "Ja",
+    "no": "Nein",
     "decreaseValue": "Wert verringern",
     "delete": "Löschen",
     "error": "Fehler",
@@ -280,6 +287,9 @@
         "app": "Integriert",
         "user": "Eigene"
       }
+    },
+    "historyPeriod": {
+      "all": "Alle"
     }
   }
 }

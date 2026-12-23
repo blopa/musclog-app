@@ -88,24 +88,6 @@
       "regenerate": "Neu erstellen",
       "saveError": "Mahlzeit konnte nicht gespeichert werden. Bitte versuche es noch einmal."
     },
-    "dynamicCreator": {
-      "title": "Mahlzeiten-Baukasten",
-      "saveMealTitle": "Mahlzeit speichern",
-      "noIngredients": "Noch keine Zutaten.\nTippe auf \"Lebensmittel hinzufügen\", um deine Mahlzeit zusammenzustellen.",
-      "addFood": "Lebensmittel hinzufügen",
-      "finishAndSave": "Fertig & speichern",
-      "saveButton": "Mahlzeit speichern",
-      "totalNutrition": "Gesamte Nährwerte",
-      "ingredientsSummary_one": "{{count}} Zutat",
-      "ingredientsSummary_other": "{{count}} Zutaten",
-      "mealNameLabel": "Name der Mahlzeit",
-      "mealNamePlaceholder": "z. B. Bowl nach dem Training",
-      "mealNameRequired": "Bitte gib einen Namen für die Mahlzeit ein",
-      "descriptionLabel": "Beschreibung (optional)",
-      "descriptionPlaceholder": "z. B. Proteinreiche Mahlzeit mit Hähnchen und Reis",
-      "nutritionBasisLabel": "Nährwertbasis",
-      "savedSuccess": "Mahlzeit gespeichert."
-    },
     "prep": {
       "addItem": "Einkaufsartikel hinzufügen",
       "allCooks": "Alle Kochpläne verwenden",

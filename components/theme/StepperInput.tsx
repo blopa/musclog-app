@@ -58,7 +58,7 @@ function StepKey({
       Icon: Minus,
       accessibilityLabel: t('common.decreaseValue'),
       fill: isPortion ? background.brandBlob : background.card,
-      ink: isPortion ? text.alwaysWhite : accent.primary,
+      ink: isPortion ? text.primary : accent.primary,
     },
     increase: {
       Icon: Plus,

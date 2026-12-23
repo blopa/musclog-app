@@ -218,10 +218,8 @@
       "subtitle": "Selecciona cómo quieres construir tu rutina hoy."
     },
     "createFromTemplate": {
-      "title": "Crear Entrenamientos desde Plantilla",
       "message": "Esto creará plantillas de entrenamiento separadas para cada día de este programa. Cada entrenamiento incluirá los ejercicios, series y repeticiones especificados para ese día.",
-      "confirm": "Crear Entrenamientos",
-      "cancel": "Cancelar"
+      "confirm": "Crear Entrenamientos"
     },
     "externalPlan": {
       "title": "Crear con ChatGPT o Claude",
@@ -246,6 +244,14 @@
         "wrongSchema": "Ese no es un archivo de plan de Musclog. Comprueba que elegiste el que creó el asistente.",
         "invalidPlan": "Este archivo no tiene un plan utilizable. Pide al asistente que lo escriba de nuevo.",
         "noExercises": "No se pudo leer ningún ejercicio de este archivo. Pide al asistente que lo escriba de nuevo."
+      },
+      "match": {
+        "intro": "Estos ejercicios no están en Musclog. Elige uno de los tuyos o créalo. Los que dejes sin elegir no se añadirán al plan.",
+        "continue": "Continuar",
+        "continueWithout_one": "Continuar sin {{count}} ejercicio",
+        "continueWithout_few": "Continuar sin {{count}} ejercicios",
+        "continueWithout_many": "Continuar sin {{count}} ejercicios",
+        "continueWithout_other": "Continuar sin {{count}} ejercicios"
       },
       "review": {
         "intro": "Revisa el plan antes de añadirlo. No se guarda nada hasta que lo crees.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} ejercicios no se pudieron incluir.",
       "ownExercises": "Los ejercicios que creaste aparecen por nombre.",
       "nothingToExport": "No hay ejercicios para poner en un archivo JSON."
+    },
+    "planReview": {
+      "tapHint": "Toca un ejercicio para cambiar sus series o repeticiones, sustituirlo o quitarlo.",
+      "remove": "Quitar del plan",
+      "emptyTitle": "Tu plan está vacío",
+      "emptyHint": "Añade un entrenamiento y elige su primer ejercicio para empezar a reconstruir el plan.",
+      "emptyWorkoutHint": "Añade un ejercicio para empezar este entrenamiento.",
+      "addWorkout": "Añadir entrenamiento",
+      "addExercise": "Añadir ejercicio",
+      "newWorkoutHint": "Elige un nombre y el primer ejercicio para tu entrenamiento. Después podrás añadir más ejercicios.",
+      "workoutCount_one": "{{formattedCount}} entrenamiento",
+      "workoutCount_other": "{{formattedCount}} entrenamientos",
+      "exerciseCount_one": "{{formattedCount}} ejercicio",
+      "exerciseCount_other": "{{formattedCount}} ejercicios",
+      "setCount_one": "{{formattedCount}} serie",
+      "setCount_other": "{{formattedCount}} series",
+      "workoutCount_few": "{{formattedCount}} entrenamientos",
+      "workoutCount_many": "{{formattedCount}} entrenamientos",
+      "exerciseCount_few": "{{formattedCount}} ejercicios",
+      "exerciseCount_many": "{{formattedCount}} ejercicios",
+      "setCount_few": "{{formattedCount}} series",
+      "setCount_many": "{{formattedCount}} series"
     }
   }
 }

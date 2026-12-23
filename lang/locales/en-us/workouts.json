@@ -218,10 +218,8 @@
       "subtitle": "Select how you want to build your routine today."
     },
     "createFromTemplate": {
-      "title": "Create workouts from template",
       "message": "This will create separate workout templates for each day in this program. Each workout will include the exercises, sets, and reps specified for that day.",
-      "confirm": "Create workouts",
-      "cancel": "Cancel"
+      "confirm": "Create workouts"
     },
     "externalPlan": {
       "title": "Build with ChatGPT or Claude",
@@ -246,6 +244,14 @@
         "wrongSchema": "That isn't a Musclog plan file. Check that you picked the file the assistant made.",
         "invalidPlan": "This file has no usable plan. Ask the assistant to write it again.",
         "noExercises": "None of the exercises in this file could be read. Ask the assistant to write it again."
+      },
+      "match": {
+        "intro": "These exercises aren't in Musclog. Choose one of yours or create it. Any you leave out won't be added to the plan.",
+        "continue": "Continue",
+        "continueWithout_one": "Continue without {{count}} exercise",
+        "continueWithout_few": "Continue without {{count}} exercises",
+        "continueWithout_many": "Continue without {{count}} exercises",
+        "continueWithout_other": "Continue without {{count}} exercises"
       },
       "review": {
         "intro": "Check the plan before it is added. Nothing is saved until you create it.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} exercises couldn't be included.",
       "ownExercises": "Exercises you created are listed by name.",
       "nothingToExport": "There are no exercises to put in a JSON file."
+    },
+    "planReview": {
+      "tapHint": "Tap an exercise to change its sets or reps, swap it or remove it.",
+      "remove": "Remove from plan",
+      "emptyTitle": "Your plan is empty",
+      "emptyHint": "Add a workout and choose its first exercise to start rebuilding your plan.",
+      "emptyWorkoutHint": "Add an exercise to start this workout.",
+      "addWorkout": "Add workout",
+      "addExercise": "Add exercise",
+      "newWorkoutHint": "Choose a name and the first exercise for your workout. You can add more exercises after this.",
+      "workoutCount_one": "{{formattedCount}} workout",
+      "workoutCount_other": "{{formattedCount}} workouts",
+      "exerciseCount_one": "{{formattedCount}} exercise",
+      "exerciseCount_other": "{{formattedCount}} exercises",
+      "setCount_one": "{{formattedCount}} set",
+      "setCount_other": "{{formattedCount}} sets",
+      "workoutCount_few": "{{formattedCount}} workouts",
+      "workoutCount_many": "{{formattedCount}} workouts",
+      "exerciseCount_few": "{{formattedCount}} exercises",
+      "exerciseCount_many": "{{formattedCount}} exercises",
+      "setCount_few": "{{formattedCount}} sets",
+      "setCount_many": "{{formattedCount}} sets"
     }
   }
 }

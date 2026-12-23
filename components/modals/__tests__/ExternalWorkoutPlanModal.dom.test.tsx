@@ -10,19 +10,34 @@ import { buildOpenHttpsUrl, parseOpenLink } from '@/utils/openLink';
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
-jest.mock('lucide-react-native', () => ({ Paperclip: () => null }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>Discard changes</button> : null,
+}));
+jest.mock('lucide-react-native', () => ({
+  AlertCircle: () => null,
+  Check: () => null,
+  ChevronRight: () => null,
+  Dumbbell: () => null,
+  Paperclip: () => null,
+}));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
 }));
+jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    colors: { text: {}, status: {} },
+    colors: { text: {}, status: {}, background: {}, accent: {} },
+    iconSize: {},
     typography: { fontSize: {}, fontWeight: {} },
   }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
+  useFormatAppNumber: () => ({
+    formatInteger: (value: number) => String(value),
+    formatDecimal: (value: number) => String(value),
+  }),
 }));
 const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
@@ -61,17 +76,60 @@ jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
     handoff: ReturnType<typeof useExternalAssistantImport>;
   }) => <div>{handoff.linkError ?? 'Assistant handoff'}</div>,
 }));
+jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
+  EditTemplateExerciseModal: () => null,
+}));
+jest.mock('@/components/modals/ExercisesModal', () => ({
+  __esModule: true,
+  default: ({
+    onSelectExercise,
+  }: {
+    onSelectExercise: (exercise: { id: string; name: string }) => void;
+  }) => (
+    <button onClick={() => onSelectExercise({ id: 'own-row', name: 'My row' })}>Pick My row</button>
+  ),
+}));
+jest.mock('@/components/modals/CreateExerciseModal', () => ({
+  __esModule: true,
+  default: ({
+    initialName,
+    onCreated,
+  }: {
+    initialName: string;
+    onCreated: (exercise: { id: string; name: string }) => void;
+  }) => (
+    <button onClick={() => onCreated({ id: 'new-lift', name: initialName })}>
+      Save {initialName}
+    </button>
+  ),
+}));
+jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
+  PlanReviewAddModal: () => null,
+}));
+jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
+}));
+jest.mock('@/components/skin/SkinBox', () => ({
+  SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('@/components/theme/FieldError', () => ({ FieldError: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({
   AiOutputNotice: () => <div>AI output notice</div>,
 }));
-jest.mock('@/components/optical/OpticalFoodSharePreview', () => ({
-  OpticalFoodSharePreview: () => null,
+jest.mock('@/components/optical/FoodShareReview', () => ({
+  FoodShareReview: () => null,
 }));
-jest.mock('@/components/optical/OpticalMealSharePreview', () => ({
-  OpticalMealSharePreview: () => null,
+jest.mock('@/components/optical/MealShareReview', () => ({
+  MealShareReview: () => null,
 }));
-jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
-  OpticalNutritionDaySharePreview: () => null,
+jest.mock('@/components/optical/NutritionDayShareReview', () => ({
+  NutritionDayShareReview: () => null,
+}));
+jest.mock('@/components/optical/ShareSavedView', () => ({
+  ShareSavedView: () => null,
 }));
 jest.mock('@/components/optical/ShareImportPanel', () => ({
   ShareImportPanel: ({ actions, preview }: { actions: ReactNode; preview: ReactNode }) => (
@@ -82,8 +140,20 @@ jest.mock('@/components/optical/ShareImportPanel', () => ({
   ),
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  Button: ({
+    label,
+    accessibilityLabel,
+    disabled,
+    onPress,
+  }: {
+    label: string;
+    accessibilityLabel?: string;
+    disabled?: boolean;
+    onPress: () => void;
+  }) => (
+    <button aria-label={accessibilityLabel} disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/theme/SectionLabel', () => ({ SectionLabel: () => null }));
@@ -96,7 +166,13 @@ jest.mock('@/database/services/ExerciseService', () => ({
   ExerciseService: { getAllExercises: jest.fn() },
 }));
 jest.mock('@/database/services/WorkoutTemplateService', () => ({
-  WorkoutTemplateService: { createWorkoutsFromJsonTemplate: jest.fn() },
+  WorkoutTemplateService: {
+    prepareWorkoutsFromJsonTemplate: jest.fn(),
+    createPlanWithTemplates: jest.fn(),
+  },
+}));
+jest.mock('@/database/services/ExerciseSuggestionService', () => ({
+  ExerciseSuggestionService: {},
 }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('@/utils/pickTextFile', () => ({ pickTextFile: jest.fn() }));
@@ -124,6 +200,7 @@ const envelope = {
     description: null,
     workouts: [{ name: 'Push day', exerciseCount: 3 }],
   },
+  records: {},
 } as unknown as WorkoutShareEnvelope;
 
 describe('ExternalWorkoutPlanModal shared workout', () => {
@@ -156,7 +233,7 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
     await act(async () => {});
 
     expect(mockedParse).toHaveBeenCalledTimes(1);
-    expect(mockedImport).toHaveBeenCalledWith({ envelope });
+    expect(mockedImport).toHaveBeenCalledWith({ envelope, localExerciseIds: [] });
     expect(mockShowSnackbar).toHaveBeenCalledWith(
       'success',
       'opticalTransfer.workoutShare.savedWorkout'
@@ -206,7 +283,30 @@ function workoutIncoming(payload: string, key = 1) {
 }
 
 describe('ExternalWorkoutPlanModal incoming workout links', () => {
-  const createPlan = jest.mocked(WorkoutTemplateService.createWorkoutsFromJsonTemplate);
+  const preparePlan = jest.mocked(WorkoutTemplateService.prepareWorkoutsFromJsonTemplate);
+  const createPlan = jest.mocked(WorkoutTemplateService.createPlanWithTemplates);
+  const planData = { name: 'Push-up plan', cycleType: 'weekly' as const };
+  const templates = [
+    {
+      template: {
+        name: 'Push day',
+        exercises: [
+          {
+            id: 'fx-push-up',
+            label: 'Push-up',
+            isBodyweight: true,
+            sets: [
+              { reps: 8, weight: 0 },
+              { reps: 8, weight: 0 },
+              { reps: 8, weight: 0 },
+            ],
+          },
+        ],
+      },
+    },
+  ] as unknown as Awaited<
+    ReturnType<typeof WorkoutTemplateService.prepareWorkoutsFromJsonTemplate>
+  >['templates'];
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -221,6 +321,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       ).parseWorkoutShareFile
     );
     jest.mocked(ExerciseService.getAllExercises).mockResolvedValue([]);
+    preparePlan.mockResolvedValue({ planData, templates });
     createPlan.mockResolvedValue({
       plan: { id: 'qa-plan' },
       templates: [],
@@ -253,7 +354,8 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     fireEvent.click(footer.getByRole('button', { name: 'workouts.externalPlan.review.create' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-    expect(createPlan).toHaveBeenCalledWith(
+    expect(createPlan).toHaveBeenCalledWith(planData, templates);
+    expect(preparePlan).toHaveBeenCalledWith(
       {
         title: 'Push-up plan',
         dayNames: { '1': 'Push day' },
@@ -307,6 +409,121 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     await screen.findByText('workouts.externalPlan.linkError');
     expect(screen.getByRole('heading', { name: 'workouts.externalPlan.title' })).toBeTruthy();
     expect(createPlan).not.toHaveBeenCalled();
+  });
+
+  const unknownExercises = JSON.stringify({
+    schema: 'musclog-workout-plan',
+    version: 1,
+    title: 'Push-up plan',
+    workouts: [
+      {
+        name: 'Push day',
+        exercises: [
+          { exerciseSlug: 'Zzz_Unreal_Lift', sets: 4, reps: 6 },
+          { exerciseSlug: 'push-up', sets: 3, reps: 8 },
+          { exerciseSlug: 'Zzz_Other', sets: 2, reps: 10 },
+        ],
+      },
+    ],
+  });
+
+  it('lets unknown exercises be created or chosen, in their place in the workout', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={jest.fn()}
+      />
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workoutImport.review.createCustom: Zzz Unreal Lift',
+      })
+    );
+    fireEvent.click(screen.getByText('Save Zzz Unreal Lift'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'workoutImport.review.chooseExercise: Zzz Other' })
+    );
+    fireEvent.click(screen.getByText('Pick My row'));
+    expect(preparePlan).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'workouts.externalPlan.match.continue' }));
+    await screen.findByRole('button', { name: 'workouts.externalPlan.review.create' });
+
+    expect(preparePlan.mock.calls[0][0].exercises).toEqual([
+      { day: 1, exerciseId: 'new-lift', sets: 4, reps: 6 },
+      { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+      { day: 1, exerciseId: 'own-row', sets: 2, reps: 10 },
+    ]);
+    expect(screen.queryByText('workouts.externalPlan.review.unmatched')).toBeNull();
+  });
+
+  it('passes newly created exercise ids in skipSuggestedWeightsFor when preparing the plan', async () => {
+    const weighted = (id: string) => ({
+      id,
+      label: id,
+      isBodyweight: false,
+      sets: [{ reps: 6, weight: 0 }],
+    });
+    preparePlan.mockResolvedValue({
+      planData,
+      templates: [
+        { template: { name: 'Push day', exercises: [weighted('new-lift'), weighted('own-row')] } },
+      ] as unknown as typeof templates,
+    });
+    const onClose = jest.fn();
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={onClose}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workoutImport.review.createCustom: Zzz Unreal Lift',
+      })
+    );
+    fireEvent.click(screen.getByText('Save Zzz Unreal Lift'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'workouts.externalPlan.match.continueWithout' })
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'workouts.externalPlan.review.create' })
+    );
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+
+    expect(preparePlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exercises: [
+          { day: 1, exerciseId: 'new-lift', sets: 4, reps: 6 },
+          { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+        ],
+      }),
+      expect.objectContaining({
+        skipSuggestedWeightsFor: new Set(['new-lift']),
+      })
+    );
+  });
+
+  it('leaves out what was not chosen and says so in the review', async () => {
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={jest.fn()}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workouts.externalPlan.match.continueWithout',
+      })
+    );
+    await screen.findByText('workouts.externalPlan.review.unmatched');
+
+    expect(preparePlan.mock.calls[0][0].exercises).toEqual([
+      { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+    ]);
   });
 
   it('restores the manual assistant handoff when choosing a different file', async () => {

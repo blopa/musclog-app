@@ -1,22 +1,14 @@
 import { Q } from '@nozbe/watermelondb';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
-import {
-  type AiProviderKind,
-  DEFAULT_CLAUDE_MODEL,
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENAI_MODEL,
-} from '@/constants/ai';
+import { type AiProviderKind, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from '@/constants/ai';
 import { type HomeActionKey, parseHomeActions } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import {
-  defaultSettings,
   readFoodWeightUnits,
   readSetting,
   readSettings,
-  type SettingName,
   SETTINGS,
-  type SettingValue,
 } from '@/constants/settingDefinitions';
 import {
   ADVANCED_DATA_MANAGEMENT_SETTING_TYPE,
@@ -30,14 +22,12 @@ import {
   CONNECT_HEALTH_DATA_SETTING_TYPE,
   CONVERSATION_CONTEXT,
   DAILY_NUTRITION_INSIGHTS_SETTING_TYPE,
-  DEFAULT_FOOD_SEARCH_SOURCE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   ENABLE_FASTED_DAY_SETTING_TYPE,
   ENABLE_GOOGLE_GEMINI_SETTING_TYPE,
   ENABLE_LOCAL_LLM_SETTING_TYPE,
   ENABLE_OPENAI_SETTING_TYPE,
   FOOD_SEARCH_SOURCE_SETTING_TYPE,
-  type FoodSearchSource,
   GOOGLE_GEMINI_API_KEY_SETTING_TYPE,
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   HOME_ACTIONS_SETTING_TYPE,
@@ -77,7 +67,6 @@ import {
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
   THEME_SETTING_TYPE,
-  type ThemeOption,
   type Units,
   UNITS_SETTING_TYPE,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
@@ -89,6 +78,11 @@ import {
   type WorkoutHistoryDays,
   WRITE_HEALTH_DATA_SETTING_TYPE,
 } from '@/constants/settings';
+import {
+  DEFAULT_SETTINGS_STATE,
+  REGISTERED_SETTINGS,
+  type SettingsState,
+} from '@/context/settingsDefaults';
 import { database } from '@/database';
 import { isDbReady, waitForDbReady } from '@/database/dbReady';
 import Setting from '@/database/models/Setting';
@@ -111,195 +105,13 @@ import { normalizeThemeOption } from '@/utils/themeSelection';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 import { getDefaultUnits, getHeightUnit, getWeightUnit } from '@/utils/units';
 
-const REGISTERED_SETTINGS = [
-  'enableClaude',
-  'useHostedAi',
-  'aiProviderOrder',
-  'aiFallback',
-  'aiImageQuality',
-  'aiMealCameraFlow',
-  'onDeviceEngine',
-  'premiumConsentVersion',
-  'cycleShowPredictions',
-  'cycleShowFertility',
-  'cycleNotificationStyle',
-  'cycleVariabilityHintDismissed',
-  'workoutAutonomy',
-  'thinkingLevel',
-  'autoStartRestTimer',
-  'restGame',
-  'restTimerHaptics',
-  'hapticFeedback',
-  'restAlertSound',
-  'restHapticStrength',
-  'restHeadsUpSeconds',
-  'defaultRestSeconds',
-  'homeHeatmaps',
-  'homeHeatmapLayout',
-  'coachPersona',
-  'showHomeSteps',
-  'foodDiaryCompact',
-  'animatedLoggy',
-  'showLoggy',
-  'themePlated',
-  'themeBackground',
-  'foodDiaryGrouping',
-  'foodQuickActions',
-  'navCenterAction',
-  'voiceAutoSendSeconds',
-  'speechEngine',
-  'speechLocalModel',
-  'energyUnit',
-  'labelEnergyUnit',
-  'sensorAutoConnect',
-  'readHealthBodyMetrics',
-  'writeHealthBodyMetrics',
-  'readHealthNutrition',
-  'writeHealthNutrition',
-  'writeHealthWorkouts',
-  'trackingFocus',
-  'guestUsername',
-] as const satisfies readonly SettingName[];
-
-type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
-
-type SettingsState = RegisteredSettings & {
-  units: Units;
-  theme: ThemeOption;
-  connectHealthData: boolean;
-  readHealthData: boolean;
-  writeHealthData: boolean;
-  anonymousBugReport: boolean;
-  googleGeminiApiKey: string;
-  googleGeminiModel: string;
-  openAiApiKey: string;
-  openAiModel: string;
-  claudeApiKey: string;
-  claudeModel: string;
-  localLlmApiKey: string;
-  localLlmModel: string;
-  localLlmBaseUrl: string;
-  enableGoogleGemini: boolean;
-  enableOpenAi: boolean;
-  enableLocalLlm: boolean;
-  dailyNutritionInsights: boolean;
-  workoutInsights: boolean;
-  notifications: boolean;
-  notificationsWorkoutReminders: boolean;
-  notificationsActiveWorkout: boolean;
-  notificationsNutritionOverview: boolean;
-  notificationsMenstrualCycle: boolean;
-  notificationsRestTimer: boolean;
-  notificationsWorkoutDuration: boolean;
-  useOcrBeforeAi: boolean;
-  useOnDeviceAi: boolean;
-  useMusclogFreeTier: boolean;
-  sendFoundationFoodsToLlm: boolean;
-  navSlot1: NavItemKey;
-  navSlot2: NavItemKey;
-  navSlot3: NavItemKey;
-  foodSearchSource: FoodSearchSource;
-  conversationContext: 'general' | 'exercise' | 'nutrition';
-  chartTooltipPosition: ChartTooltipPosition;
-  language: string;
-  maxAiMemories: number;
-  showDailyMoodPrompt: boolean;
-  showDailyWaterPrompt: boolean;
-  showDailySupplementPrompt: boolean;
-  alwaysAllowFoodEditing: boolean;
-  showFoodWeightUnits: boolean;
-  showWeightPrediction: boolean;
-  requireExportEncryption: boolean;
-  disableMinimumCalories: boolean;
-  useBfForCalculations: boolean;
-  intuitiveEatingMode: boolean;
-  enableFastedDay: boolean;
-  cycleQuickLogRaw: string;
-  appLockScopesRaw: string;
-  includeFiberInCarbs: boolean;
-  progressionMode: ProgressionMode;
-  activeGymId: string;
-  nutritionDisplay: string;
-  advancedDataManagement: boolean;
-  bleGenerateChartPayload: boolean;
-  nutritionLogHistoryDays: NutritionLogHistoryDays;
-  workoutHistoryDays: WorkoutHistoryDays;
-  homeSummaryCard: HomeSummaryCard;
-  homeActionsRaw: string;
-  isLoading: boolean;
-};
-
-type NonPrimitiveFields<T> = {
-  [K in keyof T]-?: T[K] extends boolean | number | string | null ? never : K;
-}[keyof T];
-const _settingsStateIsFlat: NonPrimitiveFields<SettingsState> extends never ? true : never = true;
-void _settingsStateIsFlat;
+const defaultUnits = getDefaultUnits();
 
 const DEFAULT_STATE: SettingsState = {
-  ...defaultSettings(REGISTERED_SETTINGS),
+  ...DEFAULT_SETTINGS_STATE,
   language: DEFAULT_LANG,
-  units: getDefaultUnits(),
-  theme: 'system',
-  connectHealthData: false,
-  readHealthData: false,
-  writeHealthData: false,
-  anonymousBugReport: true,
-  googleGeminiApiKey: '',
-  googleGeminiModel: DEFAULT_GEMINI_MODEL,
-  openAiApiKey: '',
-  openAiModel: DEFAULT_OPENAI_MODEL,
-  claudeApiKey: '',
-  claudeModel: DEFAULT_CLAUDE_MODEL,
-  localLlmApiKey: '',
-  localLlmModel: 'llama3',
-  localLlmBaseUrl: 'http://localhost:11434/v1',
-  enableGoogleGemini: true,
-  enableOpenAi: true,
-  enableLocalLlm: false,
-  dailyNutritionInsights: false,
-  workoutInsights: false,
-  notifications: true,
-  notificationsWorkoutReminders: false,
-  notificationsActiveWorkout: false,
-  notificationsNutritionOverview: false,
-  notificationsMenstrualCycle: false,
-  notificationsRestTimer: false,
-  notificationsWorkoutDuration: false,
-  useOcrBeforeAi: false,
-  useOnDeviceAi: false,
-  useMusclogFreeTier: false,
-  sendFoundationFoodsToLlm: true,
-  navSlot1: FOCUS_PRESETS.both.navSlot1,
-  navSlot2: FOCUS_PRESETS.both.navSlot2,
-  navSlot3: FOCUS_PRESETS.both.navSlot3,
-  foodSearchSource: DEFAULT_FOOD_SEARCH_SOURCE,
-  conversationContext: 'general',
-  chartTooltipPosition: 'right',
-  maxAiMemories: 50,
-  showDailyMoodPrompt: true,
-  showDailyWaterPrompt: true,
-  showDailySupplementPrompt: true,
-  alwaysAllowFoodEditing: false,
-  showFoodWeightUnits: getDefaultUnits() === 'imperial',
-  showWeightPrediction: true,
-  requireExportEncryption: true,
-  disableMinimumCalories: false,
-  useBfForCalculations: false,
-  intuitiveEatingMode: false,
-  enableFastedDay: false,
-  cycleQuickLogRaw: SETTINGS.cycleQuickLog.defaultValue,
-  appLockScopesRaw: '',
-  includeFiberInCarbs: true,
-  progressionMode: 'reps_first',
-  activeGymId: '',
-  nutritionDisplay: '11111',
-  advancedDataManagement: false,
-  bleGenerateChartPayload: false,
-  nutritionLogHistoryDays: 'none',
-  workoutHistoryDays: 'none',
-  homeSummaryCard: 'daily_summary',
-  homeActionsRaw: '',
-  isLoading: true,
+  units: defaultUnits,
+  showFoodWeightUnits: defaultUnits === 'imperial',
 };
 
 function mirroredSettingsOf(state: SettingsState): MirroredSettings {

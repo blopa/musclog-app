@@ -9,7 +9,14 @@ const mockGetLiveFoodsByIds = jest.fn();
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: { getLiveFoodsByIds: (...args: unknown[]) => mockGetLiveFoodsByIds(...args) },
 }));
-jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+jest.mock('@/services/pickedFoodIngredient', () => ({
+  ingredientFromPickedFood: jest.fn(),
+  REFUSED_PICKS: {
+    perServing: 'food.estimateReview.perServing',
+    noNutrition: 'food.estimateReview.noNutrition',
+    mealUnusable: 'food.estimateReview.mealUnusable',
+  },
+}));
 const mockRemember = jest.fn();
 jest.mock('@/database/services/FoodAliasService', () => ({
   FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },
@@ -221,9 +228,41 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/ServingSizeSelector', () => ({
-  ServingSizeSelector: ({ value }: { value: number }) => (
-    <span data-testid="serving-size">{value}</span>
+jest.mock('@/components/nutrition/FoodAmountInput', () => ({
+  FoodAmountInput: ({
+    value,
+    onChange,
+    allowVolume,
+    foodGramsPerMl,
+  }: {
+    value: import('@/utils/foodAmountEntry').FoodAmountValue;
+    onChange: (next: import('@/utils/foodAmountEntry').FoodAmountValue) => void;
+    allowVolume?: boolean;
+    foodGramsPerMl?: number | null;
+  }) => (
+    <div data-testid="food-amount-input" data-allow-volume={String(Boolean(allowVolume))}>
+      <span data-testid="serving-size">{value.amount}</span>
+      <span data-testid="food-amount-unit">{value.enteredUnit ?? 'mass'}</span>
+      <span data-testid="food-amount-entered">{value.enteredAmount ?? ''}</span>
+      <span data-testid="food-amount-density">{value.gramsPerMl ?? ''}</span>
+      <span data-testid="food-amount-food-density">{foodGramsPerMl ?? ''}</span>
+      <button
+        type="button"
+        onClick={() =>
+          onChange({
+            amount: 200,
+            enteredUnit: 'cup',
+            enteredAmount: 1,
+            gramsPerMl: 0.8,
+          })
+        }
+      >
+        set-volume-cup
+      </button>
+      <button type="button" onClick={() => onChange({ amount: 150 })}>
+        set-mass-150
+      </button>
+    </div>
   ),
 }));
 jest.mock('@/components/FilterTabs', () => ({
@@ -523,6 +562,87 @@ describe('LogMealModal', () => {
     fireEvent.click(screen.getByTestId('meal-review-edit-0'));
 
     expect(screen.getByText('last-row')).toBeTruthy();
+  });
+
+  it('persists single-food volume changes through onLogMeal and strips them when switched back to grams', async () => {
+    mockGetLiveFoodsByIds.mockResolvedValue(
+      new Map([['f1', { name: 'Arborio Rice', isAiGenerated: false, gramsPerMl: 0.85 }]])
+    );
+    const onLogMeal = jest.fn();
+    renderModal(
+      [
+        {
+          name: 'Rice',
+          kcal: 100,
+          protein: 2,
+          carbs: 22,
+          fat: 1,
+          fiber: 1,
+          grams: 100,
+          foodId: 'f1',
+        },
+      ],
+      onLogMeal
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('food-amount-food-density').textContent).toBe('0.85')
+    );
+    expect(screen.getByTestId('food-amount-input').getAttribute('data-allow-volume')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'set-volume-cup' }));
+
+    expect(screen.getByTestId('serving-size').textContent).toBe('200');
+    expect(screen.getByTestId('food-amount-unit').textContent).toBe('cup');
+    expect(screen.getByTestId('food-amount-entered').textContent).toBe('1');
+    expect(screen.getByTestId('food-amount-density').textContent).toBe('0.8');
+    expect(screen.getByTestId('card-kcal').textContent).toBe('200');
+
+    fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.logFood' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(onLogMeal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        portionGrams: 200,
+        ingredients: [
+          expect.objectContaining({
+            name: 'Rice',
+            foodId: 'f1',
+            grams: 200,
+            kcal: 200,
+            protein: 4,
+            carbs: 44,
+            fat: 2,
+            fiber: 2,
+            volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 0.8 },
+          }),
+        ],
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'set-mass-150' }));
+    expect(screen.getByTestId('food-amount-unit').textContent).toBe('mass');
+    fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.logFood' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(2));
+    const loggedIngredient = onLogMeal.mock.calls[1][0].ingredients[0];
+    expect(loggedIngredient).toEqual({
+      name: 'Rice',
+      foodId: 'f1',
+      grams: 150,
+      kcal: 150,
+      protein: 3,
+      carbs: 33,
+      fat: 1.5,
+      fiber: 1.5,
+    });
+    expect(loggedIngredient.volume).toBeUndefined();
+  });
+
+  it('disables volume units when logging a multi-food meal', () => {
+    renderModal([rice, oats]);
+
+    expect(screen.getByTestId('food-amount-input').getAttribute('data-allow-volume')).toBe('false');
   });
 
   describe('remembering a changed food', () => {

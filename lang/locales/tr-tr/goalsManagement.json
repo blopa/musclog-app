@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Kesim",
       "phaseMaintain": "Koruma",
-      "phaseBulk": "Kas artırma"
+      "phaseBulk": "Kas artırma",
+      "targetDate": {
+        "notSet": "Belirli bir tarih yok",
+        "clear": "Tarihi temizle"
+      }
     },
     "goalCreationMethod": {
       "title": "Yeni hedef",

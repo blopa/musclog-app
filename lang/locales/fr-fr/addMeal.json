@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Créer un repas",
     "createMealDesc": "Enregistrer un nouveau repas dans Mes repas",
-    "dynamicCreator": "Créateur de repas dynamique",
-    "dynamicCreatorDesc": "Compose un repas pas à pas en scannant ou en cherchant des aliments",
     "generateMealAI": "Générer un repas avec l'IA",
     "generateMealAIDesc": "Laisse l'IA te proposer un repas selon tes préférences",
     "manageCategories": "Gérer les types de repas",

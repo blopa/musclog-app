@@ -1,4 +1,4 @@
-import { Folder, Layers, Plus, ScanLine, Sparkles } from 'lucide-react-native';
+import { Folder, Plus, ScanLine, Sparkles } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
@@ -8,7 +8,6 @@ export type AddMealModalProps = {
   visible: boolean;
   onClose: () => void;
   onCreateMeal?: () => void;
-  onDynamicMealCreator?: () => void;
   onGenerateMealAI?: () => void;
   onManageCategories?: () => void;
   onImportFromPhone?: () => void;
@@ -19,7 +18,6 @@ export function AddMealModal({
   visible,
   onClose,
   onCreateMeal,
-  onDynamicMealCreator,
   onGenerateMealAI,
   onManageCategories,
   onImportFromPhone,
@@ -36,17 +34,6 @@ export function AddMealModal({
       description: t('addMeal.createMealDesc'),
       onPress: () => onCreateMeal?.(),
     },
-    ...(onDynamicMealCreator
-      ? [
-          {
-            icon: Layers,
-            iconColor: theme.colors.text.primary,
-            title: t('addMeal.dynamicCreator'),
-            description: t('addMeal.dynamicCreatorDesc'),
-            onPress: onDynamicMealCreator,
-          },
-        ]
-      : []),
     ...(onImportFromPhone
       ? [
           {

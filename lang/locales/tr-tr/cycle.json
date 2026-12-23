@@ -15,7 +15,7 @@
     "settings": {
       "title": "Döngü ayarları",
       "subtitle": "Döngü yapılandırmanı düzenle",
-      "changeContext": "Yaşam evresini ya da doğum kontrolünü değiştir",
+      "changeContext": "Evre veya doğum kontrolünü değiştir",
       "sectionUsual": "Olağan sürelerin",
       "usualHint": "Kendi geçmişini öğrenecek kadar veri birikene kadar kullanılır.",
       "sectionShown": "Gösterilenler",
@@ -271,6 +271,10 @@
       "cycleLength_few": "{{days}} günlük döngü",
       "cycleLength_many": "{{days}} günlük döngü",
       "cycleLength_other": "{{days}} günlük döngü",
+      "periodDays_one": "{{days}} günlük adet",
+      "periodDays_few": "{{days}} günlük adet",
+      "periodDays_many": "{{days}} günlük adet",
+      "periodDays_other": "{{days}} günlük adet",
       "notUsed": "Tahminlerde kullanılmaz: {{reason}}",
       "reason": {
         "too_short": "aralık çok kısaydı, muhtemelen yanlış kayıt",

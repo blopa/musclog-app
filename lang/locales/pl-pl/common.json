@@ -26,6 +26,11 @@
     "monthsAgo": "{{count}} miesięcy temu",
     "monthsAgo_one": "{{count}} miesiąc temu",
     "monthsAgo_other": "{{count}} miesiąca temu",
+    "yearsAgo": "{{count}} lat temu",
+    "yearsAgo_one": "{{count}} rok temu",
+    "yearsAgo_few": "{{count}} lata temu",
+    "yearsAgo_many": "{{count}} lat temu",
+    "yearsAgo_other": "{{count}} roku temu",
     "oneMonthFromNow": "Za 1 miesiąc",
     "monthsFromNow": "Za {{count}} miesięcy",
     "seeAll": "Zobacz wszystkie",
@@ -58,6 +63,8 @@
     "invalidTimezone": "Wpisz przesunięcie strefy, np. +00:00, +05:30 albo -04:00.",
     "change": "Zmień",
     "confirm": "Potwierdź",
+    "yes": "Tak",
+    "no": "Nie",
     "decreaseValue": "Zmniejsz wartość",
     "delete": "Usuń",
     "error": "Błąd",
@@ -280,6 +287,9 @@
         "app": "Wbudowane",
         "user": "Własne"
       }
+    },
+    "historyPeriod": {
+      "all": "Wszystko"
     }
   }
 }

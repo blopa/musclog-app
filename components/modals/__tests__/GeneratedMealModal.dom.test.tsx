@@ -14,7 +14,14 @@ jest.mock('@/database/services/FoodService', () => ({
 jest.mock('@/database/services/FoodAliasService', () => ({
   FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },
 }));
-jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+jest.mock('@/services/pickedFoodIngredient', () => ({
+  ingredientFromPickedFood: jest.fn(),
+  REFUSED_PICKS: {
+    perServing: 'food.estimateReview.perServing',
+    noNutrition: 'food.estimateReview.noNutrition',
+    mealUnusable: 'food.estimateReview.mealUnusable',
+  },
+}));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: jest.fn() }),
 }));

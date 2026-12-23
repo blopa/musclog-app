@@ -1,0 +1,186 @@
+diff --git a/node_modules/@storybook/react-native-ui/dist/index.js b/node_modules/@storybook/react-native-ui/dist/index.js
+index 1daf7b9..8092ee5 100644
+--- a/node_modules/@storybook/react-native-ui/dist/index.js
++++ b/node_modules/@storybook/react-native-ui/dist/index.js
+@@ -1081,6 +1081,22 @@ const BottomBarToggleIcon = ({ color = "currentColor", width = 14, height = 14,
+ 		})]
+ 	});
+ };
++// src/icon/RightPanelToggleIcon.tsx
++const RightPanelToggleIcon = ({ color = "currentColor", width = 14, height = 14, ...props }) => {
++	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_native_svg.Svg, {
++		width,
++		height,
++		viewBox: "0 0 14 14",
++		fill: "none",
++		...props,
++		children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_native_svg.Path, {
++			fillRule: "evenodd",
++			clipRule: "evenodd",
++			d: "M1 12.5v-11a.5.5 0 01.5-.5h11a.5.5 0 01.5.5v11a.5.5 0 01-.5.5h-11a.5.5 0 01-.5-.5zM2 2v10h6.5V2H2zm7.5 0v10H12V2H9.5z",
++			fill: color
++		})
++	});
++};
+ // src/icon/CloseFullscreenIcon.tsx
+ function CloseFullscreenIcon({ color, width = 14, height = 14, ...props }) {
+ 	const theme = (0, _storybook_react_native_theming.useTheme)();
+@@ -1608,7 +1624,7 @@ const mobileContentStyle = {
+ 	overflow: "hidden"
+ };
+ const placeholderObject = {};
+-const iconFloatRightStyle = { marginLeft: "auto" };
++const desktopAddonsPanelWidth = 360;
+ const navButtonStyle = { flexShrink: 1 };
+ const navButtonHitSlop = {
+ 	bottom: 10,
+@@ -1663,8 +1679,8 @@ const Layout = ({ storyHash, story, storyBackgroundColor, children }) => {
+ 	}), [desktopSidebarOpen, theme.appBorderColor]);
+ 	const desktopScrollViewContentContainerStyle = (0, _storybook_react_native_ui_common.useStyle)(() => ({ paddingBottom: insets.bottom }), [insets.bottom]);
+ 	const desktopAddonsPanelStyle = (0, _storybook_react_native_ui_common.useStyle)(() => ({
+-		height: desktopAddonsPanelOpen ? 300 : void 0,
+-		borderTopWidth: 1,
++		width: desktopAddonsPanelOpen ? desktopAddonsPanelWidth : void 0,
++		borderLeftWidth: 1,
+ 		borderColor: theme.appBorderColor,
+ 		paddingTop: desktopAddonsPanelOpen ? 4 : 0,
+ 		padding: desktopAddonsPanelOpen ? 0 : 10
+@@ -1764,22 +1780,21 @@ const Layout = ({ storyHash, story, storyBackgroundColor, children }) => {
+ 						accessibilityRole: "button",
+ 						accessibilityLabel: uiHidden ? "Exit fullscreen" : "Enter fullscreen",
+ 						children: uiHidden ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CloseFullscreenIcon, { color: theme.color.mediumdark }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FullscreenIcon, { color: theme.color.mediumdark })
+-					}),
+-					isDesktop && hasEnabledPanels ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_native.View, {
+-						style: desktopAddonsPanelStyle,
+-						children: desktopAddonsPanelOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AddonsTabs, {
+-							storyId: story?.id,
+-							parameters: story?.parameters,
+-							onClose: () => setDesktopAddonsPanelOpen(false)
+-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_storybook_react_native_ui_common.IconButton, {
+-							style: iconFloatRightStyle,
+-							onPress: () => setDesktopAddonsPanelOpen(true),
+-							Icon: BottomBarToggleIcon,
+-							accessibilityLabel: "Open addons panel"
+-						})
+-					}) : null
++					})
+ 				]
+ 			}),
++			isDesktop && hasEnabledPanels ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_native.View, {
++				style: desktopAddonsPanelStyle,
++				children: desktopAddonsPanelOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AddonsTabs, {
++					storyId: story?.id,
++					parameters: story?.parameters,
++					onClose: () => setDesktopAddonsPanelOpen(false)
++				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_storybook_react_native_ui_common.IconButton, {
++					onPress: () => setDesktopAddonsPanelOpen(true),
++					Icon: RightPanelToggleIcon,
++					accessibilityLabel: "Open addons panel"
++				})
++			}) : null,
+ 			!uiHidden && !isDesktop ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Container, {
+ 				style: menuContainerStyle,
+ 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Nav, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Button, {
+diff --git a/node_modules/@storybook/react-native-ui/src/Layout.tsx b/node_modules/@storybook/react-native-ui/src/Layout.tsx
+index 03c2b14..c4760f6 100644
+--- a/node_modules/@storybook/react-native-ui/src/Layout.tsx
++++ b/node_modules/@storybook/react-native-ui/src/Layout.tsx
+@@ -29,6 +29,7 @@ import { BottomBarToggleIcon } from './icon/BottomBarToggleIcon';
+ import { CloseFullscreenIcon } from './icon/CloseFullscreenIcon';
+ import { FullscreenIcon } from './icon/FullscreenIcon';
+ import { MenuIcon } from './icon/MenuIcon';
++import { RightPanelToggleIcon } from './icon/RightPanelToggleIcon';
+ import { AddonsTabs, MobileAddonsPanel, MobileAddonsPanelRef } from './MobileAddonsPanel';
+ import { MobileMenuDrawer, MobileMenuDrawerRef } from './MobileMenuDrawer';
+ import { SelectedNodeProvider } from './SelectedNodeProvider';
+@@ -49,7 +50,7 @@ const mobileContentStyle = { flex: 1, overflow: 'hidden' } satisfies ViewStyle;
+ 
+ const placeholderObject = {};
+ 
+-const iconFloatRightStyle = { marginLeft: 'auto' } satisfies ViewStyle;
++const desktopAddonsPanelWidth = 360;
+ 
+ const navButtonStyle = { flexShrink: 1 } satisfies ViewStyle;
+ 
+@@ -156,8 +157,8 @@ export const Layout = ({
+ 
+   const desktopAddonsPanelStyle = useStyle(
+     () => ({
+-      height: desktopAddonsPanelOpen ? 300 : undefined,
+-      borderTopWidth: 1,
++      width: desktopAddonsPanelOpen ? desktopAddonsPanelWidth : undefined,
++      borderLeftWidth: 1,
+       borderColor: theme.appBorderColor,
+       paddingTop: desktopAddonsPanelOpen ? 4 : 0,
+       padding: desktopAddonsPanelOpen ? 0 : 10,
+@@ -297,27 +298,26 @@ export const Layout = ({
+             )}
+           </TouchableOpacity>
+         )}
+-
+-        {isDesktop && hasEnabledPanels ? (
+-          <View style={desktopAddonsPanelStyle}>
+-            {desktopAddonsPanelOpen ? (
+-              <AddonsTabs
+-                storyId={story?.id}
+-                parameters={story?.parameters}
+-                onClose={() => setDesktopAddonsPanelOpen(false)}
+-              />
+-            ) : (
+-              <IconButton
+-                style={iconFloatRightStyle}
+-                onPress={() => setDesktopAddonsPanelOpen(true)}
+-                Icon={BottomBarToggleIcon}
+-                accessibilityLabel="Open addons panel"
+-              />
+-            )}
+-          </View>
+-        ) : null}
+       </View>
+ 
++      {isDesktop && hasEnabledPanels ? (
++        <View style={desktopAddonsPanelStyle}>
++          {desktopAddonsPanelOpen ? (
++            <AddonsTabs
++              storyId={story?.id}
++              parameters={story?.parameters}
++              onClose={() => setDesktopAddonsPanelOpen(false)}
++            />
++          ) : (
++            <IconButton
++              onPress={() => setDesktopAddonsPanelOpen(true)}
++              Icon={RightPanelToggleIcon}
++              accessibilityLabel="Open addons panel"
++            />
++          )}
++        </View>
++      ) : null}
++
+       {!uiHidden && !isDesktop ? (
+         <Container style={menuContainerStyle}>
+           <Nav>
+diff --git a/node_modules/@storybook/react-native-ui/src/icon/RightPanelToggleIcon.tsx b/node_modules/@storybook/react-native-ui/src/icon/RightPanelToggleIcon.tsx
+new file mode 100644
+index 0000000..b84184f
+--- /dev/null
++++ b/node_modules/@storybook/react-native-ui/src/icon/RightPanelToggleIcon.tsx
+@@ -0,0 +1,19 @@
++import { Path, Svg, SvgProps } from 'react-native-svg';
++
++export const RightPanelToggleIcon = ({
++  color = 'currentColor',
++  width = 14,
++  height = 14,
++  ...props
++}: SvgProps) => {
++  return (
++    <Svg width={width} height={height} viewBox="0 0 14 14" fill="none" {...props}>
++      <Path
++        fillRule="evenodd"
++        clipRule="evenodd"
++        d="M1 12.5v-11a.5.5 0 01.5-.5h11a.5.5 0 01.5.5v11a.5.5 0 01-.5.5h-11a.5.5 0 01-.5-.5zM2 2v10h6.5V2H2zm7.5 0v10H12V2H9.5z"
++        fill={color}
++      />
++    </Svg>
++  );
++};

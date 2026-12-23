@@ -26,6 +26,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { clampBodyDisplay, isPlausibleBodyInput } from '@/utils/bodyLimits';
 import { isPlated } from '@/utils/skin';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
@@ -164,7 +165,7 @@ function GoalOptionCard({
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: '#fff',
+                backgroundColor: theme.colors.text.onAccent,
               }}
             />
           </View>
@@ -260,13 +261,13 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
       case 'goal_type':
         return goalType !== null;
       case 'goal_weight':
-        return goalWeightDisplay > 0;
+        return isPlausibleBodyInput('weight', goalWeightDisplay, units);
       case 'target_date':
         return targetDate !== null;
       default:
         return true;
     }
-  }, [currentStep, goalType, goalWeightDisplay, targetDate]);
+  }, [currentStep, goalType, goalWeightDisplay, targetDate, units]);
 
   const calculateEstimatedTargetDate = (weightDisplay: number = goalWeightDisplay): Date | null => {
     if (!goalType || goalType === 'maintain' || !currentWeightKg) {
@@ -491,12 +492,18 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
             label={t('goalsManagement.goalWizard.goalWeight.label')}
             value={goalWeightDisplay}
             onIncrement={() =>
-              setGoalWeightDisplay((v) => Math.min(500, Math.round((v + 0.5) * 10) / 10))
+              setGoalWeightDisplay((v) =>
+                clampBodyDisplay('weight', Math.round((v + 0.5) * 10) / 10, units)
+              )
             }
             onDecrement={() =>
-              setGoalWeightDisplay((v) => Math.max(20, Math.round((v - 0.5) * 10) / 10))
+              setGoalWeightDisplay((v) =>
+                clampBodyDisplay('weight', Math.round((v - 0.5) * 10) / 10, units)
+              )
             }
-            onChangeValue={(v) => setGoalWeightDisplay(Math.max(20, v))}
+            onChangeValue={(v) =>
+              setGoalWeightDisplay(clampBodyDisplay('weight', Math.round(v * 10) / 10, units))
+            }
             unit={weightUnit}
             step={0.5}
             maxFractionDigits={1}

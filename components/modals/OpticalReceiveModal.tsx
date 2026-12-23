@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { LOGGY_FAILURE_POSE } from '@/components/LoggyPose';
 import { OpticalCameraHintCard } from '@/components/optical/OpticalCameraHintCard';
 import { OpticalScannerCamera } from '@/components/optical/OpticalScannerCamera';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import { ShareOutcomeView } from '@/components/optical/ShareOutcomeView';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { Button } from '@/components/theme/Button';
@@ -21,11 +24,11 @@ import {
 } from '@/database/share/importShareEnvelope';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useOpticalReceiver } from '@/hooks/useOpticalReceiver';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { reloadApp } from '@/utils/app';
 import { formatLocalInstantIntl } from '@/utils/calendarDate';
-import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 import { handleError } from '@/utils/handleError';
 import { OPTICAL_PAYLOAD_KIND_SHARE } from '@/utils/optical/container';
 import { parseIncomingShareJson } from '@/utils/share/parseIncomingShare';
@@ -34,6 +37,7 @@ import { MusclogShareError } from '@/utils/share/shareEnvelope';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { type ParsedShare, resolveOpticalReceiveScreen } from './opticalReceiveScreen';
+import { RestoreConfirmationModal } from './RestoreConfirmationModal';
 import { resolveShareImportPanel } from './shareImportPanels';
 import { shareSavedSentence } from './shareSavedSentence';
 
@@ -46,12 +50,10 @@ interface OpticalReceiveModalProps {
 
 interface DestructiveConfirmation {
   confirmLabel: string;
-  isLoading?: boolean;
   message: string;
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  warning?: string;
 }
 
 export function OpticalReceiveModal({
@@ -107,6 +109,7 @@ export function OpticalReceiveModal({
 
   const screen = resolveOpticalReceiveScreen({ accept, errorCode, meta, parsedShare, phase });
 
+  const shared = useShareEdit(screen.kind === 'share' ? screen.envelope : null);
   const isScanning = screen.kind === 'scanning';
 
   const handleTorchAvailabilityChange = useCallback((available: boolean) => {
@@ -135,19 +138,10 @@ export function OpticalReceiveModal({
 
     setRestoring(true);
 
-    const authenticated = await authenticateForDangerousAction(
-      t('opticalTransfer.receive.authPrompt'),
-      'OpticalReceiveModal.handleRestore'
-    );
-    if (!authenticated) {
-      setRestoring(false);
-      return;
-    }
-
     try {
       await restoreDatabase(json);
       setRestored(true);
-      showSnackbar('success', t('opticalTransfer.receive.restored'));
+      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
     } catch (error) {
       handleError(error, 'OpticalReceiveModal.handleRestore', {
         snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
@@ -196,21 +190,6 @@ export function OpticalReceiveModal({
   );
 
   const resolveConfirmation = (): DestructiveConfirmation | undefined => {
-    if (screen.kind === 'database' && confirmVisible) {
-      return {
-        confirmLabel: restoring
-          ? t('opticalTransfer.receive.replacing')
-          : t('opticalTransfer.receive.replace'),
-        isLoading: restoring,
-        message: t('opticalTransfer.receive.confirmMessage'),
-        onClose: () => setConfirmVisible(false),
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onConfirm: handleRestore,
-        title: t('opticalTransfer.receive.confirmTitle'),
-        warning: t('opticalTransfer.receive.confirmWarning'),
-      };
-    }
-
     if (screen.kind === 'share' && pendingReplace) {
       return {
         confirmLabel: t('opticalTransfer.share.dayReplace'),
@@ -313,10 +292,12 @@ export function OpticalReceiveModal({
         }[screen.reason];
 
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {t(messageKey)}
-            </Text>
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(messageKey)}
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            />
             {scanAgainButton}
           </View>
         );
@@ -426,9 +407,15 @@ export function OpticalReceiveModal({
         );
 
       case 'share': {
-        const { envelope } = screen;
+        const envelope = shared.envelope ?? screen.envelope;
         const panel = resolveShareImportPanel({
           envelope,
+          localExerciseIds: shared.localExerciseIds,
+          localFoodIds: shared.localFoodIds,
+          onEditMealShare: shared.editMeal,
+          onEditFoodShare: shared.editFood,
+          onEditDayShare: shared.editDay,
+          onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: setPendingReplace,
           onSave: (request) => void handleSaveShare(request),
@@ -437,45 +424,58 @@ export function OpticalReceiveModal({
         });
 
         return (
-          <View className="gap-4 px-4 py-6">
-            <ShareImportPanel
-              actions={panel.actions}
-              closeLabel={t('common.close')}
-              isSaving={savingShare}
-              onClose={handleClose}
-              preview={panel.preview}
-              saved={panel.saved}
-              savingMessage={panel.savingMessage}
-            />
-          </View>
+          <KeyboardAwareScrollView
+            bottomOffset={16}
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="gap-4 px-4 py-6">
+              <ShareImportPanel
+                actions={panel.actions}
+                closeLabel={t('common.close')}
+                isSaving={savingShare}
+                onClose={handleClose}
+                preview={panel.preview}
+                saved={panel.saved}
+                savingMessage={panel.savingMessage}
+              />
+            </View>
+          </KeyboardAwareScrollView>
         );
       }
 
       case 'share-unreadable':
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {screen.tooNew
-                ? t('opticalTransfer.receive.tooNew')
-                : t('opticalTransfer.share.unreadable')}
-            </Text>
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(
+                screen.tooNew
+                  ? 'opticalTransfer.receive.tooNew'
+                  : 'opticalTransfer.share.unreadable'
+              )}
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            />
             {scanAgainButton}
           </View>
         );
 
       case 'error':
         return (
-          <View className="gap-4 px-4 py-10">
-            <Text className="text-center" style={{ color: theme.colors.status.error }}>
-              {t(
+          <View className="gap-6 px-4 py-6">
+            <ShareOutcomeView
+              message={t(
                 screen.checksumFailed
                   ? 'opticalTransfer.receive.checksumFailed'
                   : 'opticalTransfer.receive.failed'
               )}
-            </Text>
-            <Text className="text-center text-xs text-text-tertiary">
-              {t('opticalTransfer.receive.nothingChanged')}
-            </Text>
+              pose={LOGGY_FAILURE_POSE}
+              title={t('opticalTransfer.receive.failedTitle')}
+            >
+              <Text className="text-center text-xs text-text-tertiary">
+                {t('opticalTransfer.receive.nothingChanged')}
+              </Text>
+            </ShareOutcomeView>
             {scanAgainButton}
           </View>
         );
@@ -498,21 +498,25 @@ export function OpticalReceiveModal({
       <View className="flex-1">
         {renderScreen()}
 
-        {/* ONE destructive confirmation for the whole screen, not one per action. Two of these as
-            siblings is the iOS presenter bug `local/no-sibling-modals` exists to catch (see
-            docs/FIXES.md), and they could never both be up anyway: a restore belongs to the `database`
-            screen and a day replace to the `share` screen. */}
-        <ConfirmationModal
-          confirmLabel={confirmation?.confirmLabel ?? ''}
-          isLoading={confirmation?.isLoading ?? false}
-          message={confirmation?.message ?? ''}
-          onClose={() => confirmation?.onClose()}
-          onConfirm={() => confirmation?.onConfirm()}
-          title={confirmation?.title ?? ''}
-          variant="destructive"
-          visible={confirmation != null}
-          warning={confirmation?.warning}
-        />
+        {screen.kind === 'database' ? (
+          <RestoreConfirmationModal
+            isLoading={restoring}
+            onClose={() => setConfirmVisible(false)}
+            onConfirm={handleRestore}
+            visible={confirmVisible}
+          />
+        ) : (
+          // eslint-disable-next-line local/no-sibling-modals -- the other branch of the ternary, so never mounted together
+          <ConfirmationModal
+            confirmLabel={confirmation?.confirmLabel ?? ''}
+            message={confirmation?.message ?? ''}
+            onClose={() => confirmation?.onClose()}
+            onConfirm={() => confirmation?.onConfirm()}
+            title={confirmation?.title ?? ''}
+            variant="destructive"
+            visible={confirmation != null}
+          />
+        )}
       </View>
     </FullScreenModal>
   );

@@ -1,7 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "project": ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
-  "ignore": [".agents/**", ".claude/**", "services/premium-worker/**"],
+  "ignore": [
+    ".agents/**",
+    ".claude/**",
+    ".rnstorybook/fixtures/**",
+    "gameboy/**",
+    "modules/**",
+    "services/premium-worker/**",
+    "spikes/**",
+    "vendor/**"
+  ],
   "metro": {
     "entry": ["**/*.{ios,android,windows,web,native,default}.{js,jsx,json,ts,tsx}"]
   }

@@ -1,21 +1,24 @@
-import { subMonths, subYears } from 'date-fns';
+import { subYears } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 
 import { ProgressData, ProgressService } from '@/database/services/ProgressService';
-import {
-  localDayClosedRangeMaxMs,
-  localDayKeyPlusCalendarDaysFromNow,
-  localDayStartMs,
-} from '@/utils/calendarDate';
+import { localDayClosedRangeMaxMs, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import {
+  DEFAULT_HISTORY_PERIOD,
+  type HistoryPeriod,
+  historyPeriodRange,
+} from '@/utils/historyPeriod';
 
-export type DateRangePreset = '7d' | '30d' | '90d' | '6m' | '1y' | 'all' | 'custom';
+export type DateRangePreset = HistoryPeriod | 'custom';
 
 export interface UseProgressDataParams {
   initialPreset?: DateRangePreset;
 }
 
-export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams = {}) {
+export function useProgressData({
+  initialPreset = DEFAULT_HISTORY_PERIOD,
+}: UseProgressDataParams = {}) {
   const [preset, setPreset] = useState<DateRangePreset>(initialPreset);
   const [appliedCustomRange, setAppliedCustomRange] = useState<{
     startDate: Date;
@@ -43,31 +46,10 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
         end = localDayClosedRangeMaxMs(appliedCustomRange.endDate);
       } else {
         const today = new Date();
-        end = localDayClosedRangeMaxMs(today);
-
-        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-        switch (preset) {
-          case '7d':
-            start = localDayKeyPlusCalendarDaysFromNow(-7);
-            break;
-          case '30d':
-            start = localDayKeyPlusCalendarDaysFromNow(-30);
-            break;
-          case '90d':
-            start = localDayKeyPlusCalendarDaysFromNow(-90);
-            break;
-          case '6m':
-            start = localDayStartMs(subMonths(today, 6));
-            break;
-          case '1y':
-            start = localDayStartMs(subYears(today, 1));
-            break;
-          case 'all':
-            start = localDayStartMs(subYears(today, 10));
-            break;
-          default:
-            start = localDayKeyPlusCalendarDaysFromNow(-30);
-        }
+        const historyPreset: HistoryPeriod = preset === 'custom' ? DEFAULT_HISTORY_PERIOD : preset;
+        const range = historyPeriodRange(historyPreset, today);
+        start = range ? range.startDate : localDayStartMs(subYears(today, 10));
+        end = range ? range.endDate : localDayClosedRangeMaxMs(today);
       }
 
       const [dailyData, weeklyData, monthlyData] = await Promise.all([

@@ -282,9 +282,6 @@
           }
         }
       },
-      "dataSharingTitle": "Aviso de Compartilhamento de Dados",
-      "dataSharingBody": "Quando você usa um recurso de IA, o que ele precisa (por exemplo seus treinos, refeições, medidas corporais, incluindo os importados do Health Connect ou do Apple Health, ou mensagens do chat) é enviado pela OpenRouter ao nível gratuito do Google AI Studio para escrever a resposta. O Google pode manter o que foi enviado, usá-lo para melhorar seus produtos e fazer com que pessoas o revisem (sem identificadores), então o nível gratuito não é privado: não informe dados pessoais ou sensíveis. O nível gratuito é apenas para adultos: ao concordar, você confirma que tem 18 anos ou mais. Se isso não for bom para você, deixe desligado. Nada é enviado até você usar um recurso de IA, o que inclui os resumos diários se você os ativar. Há um limite diário compartilhado por todos que usam o nível gratuito, então ele pode acabar cedo no dia, e o nível gratuito às vezes pode não estar disponível.",
-      "readPrivacyPolicy": "Leia nossa Política de Privacidade",
       "cta": {
         "premium": "Continuar com o Musclog Iron",
         "free": "Ativar IA grátis",
@@ -395,7 +392,8 @@
       "stepLogBody": "Informe carga e repetições e o cronômetro de descanso inicia sozinho.",
       "stepNextTitle": "Próxima carga sugerida",
       "stepNextBody": "Lembramos seus números e sugerimos a próxima carga.",
-      "planHint": "Toque em \"{{action}}\" para adicionar este plano ao seu perfil, ou em \"{{later}}\" para escolher um treino depois."
+      "planHint": "Toque em \"{{action}}\" para adicionar este plano ao seu perfil, ou em \"{{later}}\" para escolher um treino depois.",
+      "reviewPlan": "Revisar exercícios"
     },
     "coachPersona": {
       "title": "Escolha seu treinador",

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { VoiceNumberSheet } from '@/components/modals/VoiceNumberSheet';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { bodyRangeText, isPlausibleBodyInput } from '@/utils/bodyLimits';
 import type { VoiceAction } from '@/utils/voiceCommand/types';
 
 export type VoiceBodyFat = Extract<VoiceAction, { kind: 'logBodyFat' }>;
@@ -20,7 +21,8 @@ export function VoiceBodyFatSheet({ bodyFat, onClose }: VoiceBodyFatSheetProps) 
       day={bodyFat.day}
       initial={bodyFat.percentage}
       fractionDigits={20}
-      max={100}
+      isAllowed={(value) => isPlausibleBodyInput('bodyFat', value, 'metric')}
+      problemText={bodyRangeText(t, 'bodyFat', 'metric')}
       fieldLabel={t('bodyMetrics.metrics.bodyFat')}
       unitLabel="%"
       savedMessage={t('voiceInput.command.bodyFat.saved')}

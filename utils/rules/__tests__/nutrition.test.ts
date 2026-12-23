@@ -29,6 +29,7 @@ describe('nutrition rules', () => {
     expect(nutritionRules.bodyLimits).toEqual({
       heightCm: { min: 100, max: 250 },
       weightKg: { min: 30, max: 300 },
+      bodyFatPercent: { min: 5, max: 60 },
     });
     expect(nutritionRules.macroSplits).toEqual({
       weight_loss: { carbsPct: 40, proteinPct: 30, fatsPct: 30 },

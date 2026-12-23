@@ -1,5 +1,6 @@
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 
@@ -28,6 +29,7 @@ export function draftFromTracked(
     nutritionPer100g: basisFromTracked(row),
     origin: { foodId: row.foodId, mealId: row.mealId },
     sourceLabel,
+    volume: sanitizeVolumeEntry(row.volume),
   };
 }
 
@@ -49,6 +51,7 @@ export function trackedFromDraft(
     carbs: linked ? nutrients.carbs : digestibleCarbs(nutrients.carbs, nutrients.fiber),
     fat: nutrients.fat,
     fiber: nutrients.fiber,
+    volume: sanitizeVolumeEntry(draft.volume),
     ...(origin?.foodId ? { foodId: origin.foodId } : {}),
     ...(origin?.mealId ? { mealId: origin.mealId } : {}),
     ...(original.item && draft.grams !== original.grams

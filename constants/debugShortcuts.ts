@@ -56,7 +56,6 @@ export const DEBUG_SHORTCUTS: readonly DebugShortcut[] = [
   { name: 'Coach Persona', route: '/app/onboarding/coach-persona', category: 'Onboarding' },
   { name: 'Health Connect', route: '/app/onboarding/health-connect', category: 'Onboarding' },
   { name: 'Test: Buttons', route: '/app/test/buttons', category: 'Test' },
-  { name: 'Test: Cards', route: '/app/test/cards', category: 'Test' },
   { name: 'Test: Empty States', route: '/app/test/empty-states', category: 'Test' },
   { name: 'Test: Inputs', route: '/app/test/inputs', category: 'Test' },
   { name: 'Test: Loggy', route: '/app/test/loggy', category: 'Test' },

@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Crea esercizio",
       "imageSelected": "Immagine selezionata",
-      "videoURLSet": "URL impostato",
       "description": "Aggiungi un nuovo esercizio alla tua libreria",
       "exerciseName": "Nome dell'esercizio",
       "exerciseNamePlaceholder": "es. Distensioni su panca inclinata con manubri",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Questo esercizio non richiede attrezzatura",
       "addVisuals": "Aggiungi immagini",
       "uploadImage": "Carica immagine",
-      "videoURL": "URL del video",
       "createButton": "Crea esercizio",
       "nameRequired": "Il nome dell'esercizio è obbligatorio",
       "primaryMuscleRequired": "Seleziona un gruppo muscolare principale",

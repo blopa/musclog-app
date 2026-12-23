@@ -85,8 +85,13 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   ink. A header's three-dot menu is `HeaderMenuButton` (`components/theme/HeaderMenuButton.tsx`). Don't put a
   `MenuButton` in a screen or modal header.
 - **Build a figure or a row once and let the skin choose only the drawing.** A component that draws both skins
-  computes its labels, values, tones and order one time (`buildProgressInsightGroups`, `SetRow`'s look) and forks
+  computes its labels, values, tones and order one time (`buildProgressInsightGroups`, `SetRow`'s `face`) and forks
   only the surfaces, so a photo, a status colour or a current-item mark cannot exist in one skin and not the other.
+- **A logged set table is `WorkoutSetTable`** (`components/WorkoutHistorySetRow.tsx`), never a header and rows put together by
+  hand. On a plated skin the header is a primary band with ruled columns in the display font, each row is a dark slab (the
+  current set a yellow one) ruled from the one above, the index is a `Sticker` (orange for a warm-up) and a set note sits
+  under the row as a `SetNote` callout (a `StickyNote` icon and the text on a wash of the row's own ink, the same icon the session's
+  exercise notes use); flat themes keep the quiet header and the accent-tinted current row and draw the note on `background.tint`.
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.

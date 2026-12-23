@@ -137,7 +137,7 @@ export function GuidanceSummary({
         testID="guidance-why"
       >
         <GuidanceBadgeLine state={state} rule={rule} />
-        <View className="flex-row items-center">
+        <View className="flex-row items-center gap-1">
           <Text className="text-sm font-semibold text-accent-primary">
             {t('trainingFlow.actions.guidance')}
           </Text>

@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Crea pasto",
     "createMealDesc": "Salva un nuovo pasto in I miei pasti",
-    "dynamicCreator": "Creatore di pasti dinamico",
-    "dynamicCreatorDesc": "Componi un pasto passo dopo passo scansionando o cercando alimenti",
     "generateMealAI": "Genera pasto con l'IA",
     "generateMealAIDesc": "Lascia che l'IA suggerisca un pasto in base alle tue preferenze",
     "manageCategories": "Gestisci tipi di pasto",

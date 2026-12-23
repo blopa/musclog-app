@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Utwórz posiłek",
     "createMealDesc": "Zapisz nowy posiłek w Moje posiłki",
-    "dynamicCreator": "Kreator posiłku krok po kroku",
-    "dynamicCreatorDesc": "Złóż posiłek krok po kroku, skanując lub wyszukując produkty",
     "generateMealAI": "Wygeneruj posiłek z AI",
     "generateMealAIDesc": "Pozwól AI zaproponować posiłek na podstawie twoich preferencji",
     "manageCategories": "Zarządzaj rodzajami posiłków",

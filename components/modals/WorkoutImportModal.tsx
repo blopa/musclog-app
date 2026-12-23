@@ -17,6 +17,7 @@ import { ImportUnitStep } from '@/components/workoutImport/ImportUnitStep';
 import { type ImportBatch, WorkoutImportService } from '@/database/services/WorkoutImportService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useWorkoutFileImport } from '@/hooks/useWorkoutFileImport';
 import { handleError } from '@/utils/handleError';
 import {
@@ -45,7 +46,8 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
   const { units, isAiConfigured } = useSettings();
   const flow = useWorkoutFileImport();
   const { state } = flow;
-  const [panel, setPanel] = useState<Panel>({ kind: 'none' });
+  const pasted = state.source === 'pasted';
+  const [panel, setPanel] = useSubModalState<Panel>(visible, { kind: 'none' });
   const [batches, setBatches] = useState<ImportBatch[]>([]);
 
   useKeepScreenAwake('workout-import', visible && state.step === 'saving');
@@ -84,7 +86,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
     flow.cancel();
     setPanel({ kind: 'none' });
     onClose();
-  }, [flow, onClose, state.step]);
+  }, [flow, onClose, setPanel, state.step]);
 
   const handleSave = useCallback(async () => {
     await flow.save();
@@ -103,7 +105,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
       flow.cancel();
       void loadBatches();
     },
-    [flow, loadBatches]
+    [flow, loadBatches, setPanel]
   );
 
   const handleExercisePicked = useCallback(
@@ -117,12 +119,21 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
       flow.choose(name, choice);
       setPanel({ kind: 'none' });
     },
-    [flow]
+    [flow, setPanel]
   );
 
   const renderPanel = () => {
     if (panel.kind === 'paste') {
-      return <ImportWorkoutsModal visible onClose={() => setPanel({ kind: 'none' })} />;
+      return (
+        <ImportWorkoutsModal
+          visible
+          onClose={() => setPanel({ kind: 'none' })}
+          onParsed={(workouts) => {
+            setPanel({ kind: 'none' });
+            void flow.importPasted(workouts);
+          }}
+        />
+      );
     }
 
     if (panel.kind === 'exercise') {
@@ -164,7 +175,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
           />
         );
       case 'failed':
-        return state.failure ? <ImportFailedView failure={state.failure} /> : null;
+        return state.failure ? <ImportFailedView failure={state.failure} pasted={pasted} /> : null;
       case 'unit':
         return (
           <ImportUnitStep
@@ -183,6 +194,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
             newCount={state.newSessions.length}
             alreadyHereCount={state.alreadyHereCount}
             skipped={state.skipped}
+            pasted={pasted}
             onChoose={(name) => setPanel({ kind: 'exercise', name })}
             onCreate={(name) => flow.choose(name, { kind: 'create' })}
             onSkip={(name) => flow.choose(name, { kind: 'skip' })}
@@ -196,7 +208,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
         ) : null;
       case 'summary':
         return state.summary ? (
-          <ImportSummaryView summary={state.summary} skipped={state.skipped} />
+          <ImportSummaryView summary={state.summary} skipped={state.skipped} pasted={pasted} />
         ) : null;
       default:
         return null;
@@ -245,6 +257,16 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
             width="full"
           />
         </View>
+      );
+    }
+
+    if (state.step === 'failed' && pasted) {
+      return (
+        <Button
+          label={t('workoutImport.failure.pasted.retry')}
+          onPress={() => setPanel({ kind: 'paste' })}
+          width="full"
+        />
       );
     }
 

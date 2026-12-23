@@ -88,24 +88,6 @@
       "regenerate": "Régénérer",
       "saveError": "Impossible d'enregistrer le repas. Veuillez réessayer."
     },
-    "dynamicCreator": {
-      "title": "Créateur de repas dynamique",
-      "saveMealTitle": "Enregistrer le repas",
-      "noIngredients": "Aucun ingrédient pour l'instant.\nAppuie sur « Ajouter un aliment » pour commencer à composer ton repas.",
-      "addFood": "Ajouter un aliment",
-      "finishAndSave": "Terminer et enregistrer",
-      "saveButton": "Enregistrer le repas",
-      "totalNutrition": "Nutrition totale",
-      "ingredientsSummary_one": "{{count}} ingrédient",
-      "ingredientsSummary_other": "{{count}} ingrédients",
-      "mealNameLabel": "Nom du repas",
-      "mealNamePlaceholder": "ex. bol après séance",
-      "mealNameRequired": "Saisis un nom de repas",
-      "descriptionLabel": "Description (facultatif)",
-      "descriptionPlaceholder": "ex. repas riche en protéines avec poulet et riz",
-      "nutritionBasisLabel": "Base nutritionnelle",
-      "savedSuccess": "Repas enregistré."
-    },
     "prep": {
       "addItem": "Ajouter un article à la liste",
       "allCooks": "Utiliser toutes les préparations prévues",

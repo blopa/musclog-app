@@ -28,6 +28,7 @@ import {
   ffmiFromWeightHeightAndBodyFat,
   isValidBodyFat,
 } from '@/utils/nutritionCalculator';
+import { oldestFirst } from '@/utils/oldestFirst';
 import { calculateEmpiricalTDEEWindow, type EmpiricalTDEEWindow } from '@/utils/progress';
 import { prepareProgressWeightHistory } from '@/utils/progressWeightHistory';
 import { TREND_WEIGHT_WARMUP_DAYS } from '@/utils/trendWeight';
@@ -445,7 +446,7 @@ export class ProgressService {
         return { date: utcNormalizedDayKey(m.date, m.timezone), value };
       })
     );
-    return points.sort((a, b) => a.date - b.date);
+    return oldestFirst(points, (point) => point.date);
   }
 
   private static async decryptWeightMetricPointsKg(metrics: UserMetric[]): Promise<MetricPoint[]> {
@@ -1009,16 +1010,12 @@ export class ProgressService {
     const energyMetrics = await UserMetricService.getMetricsHistory('mood', { startDate, endDate });
     const energyPoints = await this.decryptMetricPoints(energyMetrics, false);
 
-    let stepDays = 30;
-    if (aggregation === 'daily') {
-      stepDays = 1;
-    } else if (aggregation === 'weekly') {
-      stepDays = 7;
+    const buckets = new Set<number>();
+    for (let d = startDate; d <= endDate; d = localDayKeyPlusCalendarDays(d, 1)) {
+      buckets.add(this.getStartOfAggregation(utcDayKeyFromLocalDate(new Date(d)), aggregation));
     }
 
-    for (let d = startDate; d <= endDate; d = localDayKeyPlusCalendarDays(d, stepDays)) {
-      const utcDayTs = utcDayKeyFromLocalDate(new Date(d));
-      const dayTs = this.getStartOfAggregation(utcDayTs, aggregation);
+    for (const dayTs of buckets) {
       const dayUtcDate = new Date(dayTs);
       const localDayTs = new Date(
         dayUtcDate.getUTCFullYear(),

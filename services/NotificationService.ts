@@ -195,6 +195,23 @@ export class NotificationService {
     return finalStatus === 'granted';
   }
 
+  static async needsExactAlarmAccess(): Promise<boolean> {
+    if (Platform.OS !== 'android') {
+      return false;
+    }
+
+    return !(await Notifications.getExactAlarmPermissionsAsync()).granted;
+  }
+
+  static async requestRestAlertAccess(): Promise<boolean> {
+    const granted = await NotificationService.requestPermissions();
+    if (granted && (await NotificationService.needsExactAlarmAccess())) {
+      await Notifications.requestExactAlarmPermissionsAsync();
+    }
+
+    return granted;
+  }
+
   static async scheduleNotification(
     title: string,
     body: string,

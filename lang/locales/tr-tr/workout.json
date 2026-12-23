@@ -7,8 +7,7 @@
     "import": {
       "characters": "Karakter",
       "emptyData": "Lütfen antrenman verisini yapıştır ya da gir.",
-      "formatInfo": "Antrenman günlüğünü yapıştır ya da yaz (ör. bir nottan ya da uygulamadan). Yapay zekâ bunu ayrıştırıp seansları oluşturur.",
-      "import": "İçe aktar",
+      "formatInfo": "Antrenman günlüğünü yapıştır ya da yaz (ör. bir nottan ya da uygulamadan). Yapay zekâ onu okur, bir şey kaydedilmeden önce sonucu sen kontrol edersin.",
       "importWorkouts": "Antrenmanları içe aktar",
       "instructions": "Antrenman verini aşağıya yapıştır. Desteklenenler: serbest metin, madde listeleri ya da yapılandırılmış günlükler.",
       "pasteWorkoutDataPlaceholder": "Antrenman verisini buraya yapıştır...",

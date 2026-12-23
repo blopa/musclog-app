@@ -2,19 +2,19 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
-import { FilterTabs } from '@/components/FilterTabs';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
-import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -78,6 +78,7 @@ export function TrackSavedForLaterFoodMealModal({
   const [isSubmitting, setIsSubmitting] = useSubModalState(visible, false);
 
   const isBusy = isLoading || isSubmitting;
+  const { intuitiveEatingMode } = useSettings();
 
   let title = customTitle;
   if (!title) {
@@ -89,14 +90,6 @@ export function TrackSavedForLaterFoodMealModal({
       title = t('food.actions.splitModalTitle');
     }
   }
-
-  const mealTabs: { id: MealType; label: string }[] = [
-    { id: 'breakfast', label: t('food.meals.breakfast') },
-    { id: 'lunch', label: t('food.meals.lunch') },
-    { id: 'dinner', label: t('food.meals.dinner') },
-    { id: 'snack', label: t('food.meals.snacks') },
-    { id: 'other', label: t('food.meals.other') },
-  ];
 
   const handleConfirm = async () => {
     if (isBusy) {
@@ -121,6 +114,60 @@ export function TrackSavedForLaterFoodMealModal({
     isBusy || (mode === 'split' && (splitPercentage < 1 || splitPercentage > 99));
 
   const hasNutrition = calories > 0 || protein > 0 || carbs > 0 || fat > 0;
+
+  const splitAmountControl =
+    mode === 'split' ? (
+      <View className="gap-2">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
+            {t('food.actions.splitPercentage')}
+          </Text>
+          <Text
+            className="font-bold"
+            style={{
+              color: theme.colors.accent.primary,
+              fontSize: theme.typography.fontSize.sm,
+            }}
+          >
+            {splitPercentage}%
+          </Text>
+        </View>
+        <View className="flex-row gap-2">
+          {SPLIT_PRESETS.map((preset) => (
+            <SkinPressable
+              tone={splitPercentage === preset ? 'primary' : 'neutral'}
+              key={preset}
+              className="flex-1 items-center justify-center rounded-control border py-2"
+              style={{
+                borderColor:
+                  splitPercentage === preset
+                    ? theme.colors.accent.primary
+                    : theme.colors.background.ink10,
+                backgroundColor:
+                  splitPercentage === preset
+                    ? theme.colors.accent.primary10
+                    : theme.colors.background.ink5,
+              }}
+              onPress={() => handlePresetPress(preset)}
+            >
+              <Text
+                className="font-semibold"
+                style={{
+                  color:
+                    splitPercentage === preset
+                      ? (primaryInk ?? theme.colors.accent.primary)
+                      : theme.colors.text.secondary,
+                  fontSize: theme.typography.fontSize.sm,
+                }}
+              >
+                {preset}%
+              </Text>
+            </SkinPressable>
+          ))}
+        </View>
+        <Slider value={splitPercentage} min={1} max={99} step={1} onChange={setSplitPercentage} />
+      </View>
+    ) : undefined;
 
   return (
     <FullScreenModal
@@ -171,6 +218,7 @@ export function TrackSavedForLaterFoodMealModal({
             servingSize={1}
             servingBasis="per_serving"
             isLoadingDetails={false}
+            intuitiveMode={intuitiveEatingMode}
           />
         ) : null}
 
@@ -181,87 +229,16 @@ export function TrackSavedForLaterFoodMealModal({
         ) : null}
 
         <View className="mt-6">
-          <DatePickerInput
-            label={t('food.actions.targetDate')}
-            selectedDate={targetDate}
-            onPress={() => setIsDatePickerVisible(true)}
+          <DiaryLogFields
+            amount={splitAmountControl}
+            mealType={targetMealType}
+            onMealTypeChange={setTargetMealType}
+            mealTypeLabel={t('food.actions.targetMealType')}
+            date={targetDate}
+            onPressDate={() => setIsDatePickerVisible(true)}
+            dateLabel={t('food.actions.targetDate')}
+            pickerVariant="compact"
             disabled={isBusy}
-            variant="compact"
-          />
-        </View>
-
-        {mode === 'split' ? (
-          <View className="mt-6 gap-2">
-            <View className="flex-row items-center justify-between">
-              <Text
-                className="text-xs font-semibold"
-                style={{ color: theme.colors.text.secondary }}
-              >
-                {t('food.actions.splitPercentage')}
-              </Text>
-              <Text
-                className="font-bold"
-                style={{
-                  color: theme.colors.accent.primary,
-                  fontSize: theme.typography.fontSize.sm,
-                }}
-              >
-                {splitPercentage}%
-              </Text>
-            </View>
-            <View className="flex-row gap-2">
-              {SPLIT_PRESETS.map((preset) => (
-                <SkinPressable
-                  tone={splitPercentage === preset ? 'primary' : 'neutral'}
-                  key={preset}
-                  className="flex-1 items-center justify-center rounded-control border py-2"
-                  style={{
-                    borderColor:
-                      splitPercentage === preset
-                        ? theme.colors.accent.primary
-                        : theme.colors.background.ink10,
-                    backgroundColor:
-                      splitPercentage === preset
-                        ? theme.colors.accent.primary10
-                        : theme.colors.background.ink5,
-                  }}
-                  onPress={() => handlePresetPress(preset)}
-                >
-                  <Text
-                    className="font-semibold"
-                    style={{
-                      color:
-                        splitPercentage === preset
-                          ? (primaryInk ?? theme.colors.accent.primary)
-                          : theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {preset}%
-                  </Text>
-                </SkinPressable>
-              ))}
-            </View>
-            <Slider
-              value={splitPercentage}
-              min={1}
-              max={99}
-              step={1}
-              onChange={setSplitPercentage}
-            />
-          </View>
-        ) : null}
-
-        <View className="mt-6 gap-2">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
-            {t('food.actions.targetMealType')}
-          </Text>
-          <FilterTabs
-            tabs={mealTabs}
-            activeTab={targetMealType}
-            onTabChange={(tabId) => setTargetMealType(tabId as MealType)}
-            showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
       </View>

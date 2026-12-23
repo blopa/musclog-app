@@ -144,3 +144,32 @@ it('reports malformed release JSON as a scan error', () => {
   expect(scanner.scanErrors).toHaveLength(1);
   log.mockRestore();
 });
+
+it('extracts both branches of conditional t() calls, TFunction parameters, and database files', () => {
+  const keys = scan(
+    `
+      function format(t: TFunction, flag: boolean) {
+        return t(flag ? 'common.yes' : 'common.no');
+      }
+      const config = {
+        clearLabel: 'goalsManagement.manageGoalData.targetDate.clear',
+        unsetPlaceholder: 'goalsManagement.manageGoalData.targetDate.notSet',
+      };
+    `,
+    []
+  );
+
+  expect(keys).toEqual(
+    new Set([
+      'common.yes',
+      'common.no',
+      'goalsManagement.manageGoalData.targetDate.clear',
+      'goalsManagement.manageGoalData.targetDate.notSet',
+    ])
+  );
+
+  const scanner = new TranslationScanner();
+  expect(scanner.findFilesToScan()).toContain(
+    join(__dirname, '../../database/services/WorkoutTemplateService.ts')
+  );
+});

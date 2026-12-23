@@ -7,8 +7,7 @@
     "import": {
       "characters": "Caractères",
       "emptyData": "Colle ou saisis les données de ta séance.",
-      "formatInfo": "Colle ou tape ton carnet d'entraînement (par ex. depuis une note ou une application). L'IA l'analysera et créera les séances.",
-      "import": "Importer",
+      "formatInfo": "Colle ou tape ton carnet d'entraînement (par ex. depuis une note ou une application). L'IA le lit, et tu vérifies le résultat avant tout enregistrement.",
       "importWorkouts": "Importer des séances",
       "instructions": "Colle tes données d'entraînement ci-dessous. Formats acceptés : texte libre, listes à puces ou carnets structurés.",
       "pasteWorkoutDataPlaceholder": "Colle les données d'entraînement ici...",

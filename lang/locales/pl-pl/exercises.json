@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Utwórz ćwiczenie",
       "imageSelected": "Wybrano zdjęcie",
-      "videoURLSet": "Adres ustawiony",
       "description": "Dodaj nowe ćwiczenie do swojej biblioteki",
       "exerciseName": "Nazwa ćwiczenia",
       "exerciseNamePlaceholder": "np. Wyciskanie hantli na skosie dodatnim",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "To ćwiczenie nie wymaga sprzętu",
       "addVisuals": "Dodaj grafiki",
       "uploadImage": "Prześlij zdjęcie",
-      "videoURL": "Adres wideo",
       "createButton": "Utwórz ćwiczenie",
       "nameRequired": "Nazwa ćwiczenia jest wymagana",
       "primaryMuscleRequired": "Wybierz główną grupę mięśni",

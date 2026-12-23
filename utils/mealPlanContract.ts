@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
+
 export const MEAL_PLAN_SCHEMA_ID = 'musclog-meal-plan';
 export const MEAL_PLAN_VERSION = 1;
 export const MEAL_PLAN_MAX_BYTES = 64 * 1024;
@@ -13,7 +15,7 @@ export const MEAL_PLAN_EXAMPLE_PATH = '/schemas/meal-plan/v1.example.json';
 export const MEAL_PLAN_SCHEMA_URL = 'https://musclog.app' + MEAL_PLAN_SCHEMA_PATH;
 export const MEAL_PLAN_EXAMPLE_URL = 'https://musclog.app' + MEAL_PLAN_EXAMPLE_PATH;
 export const MEAL_PLAN_OPEN_KIND = 'meal-plan';
-export const MEAL_PLAN_MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack', 'other'] as const;
+export const MEAL_PLAN_MEAL_TYPES = MEAL_TYPE_ORDER;
 
 const text = (max: number) => z.string().min(1).max(max).regex(/\S/);
 const recipeId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/);

@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Create meal",
     "createMealDesc": "Save a new meal to My meals",
-    "dynamicCreator": "Dynamic meal creator",
-    "dynamicCreatorDesc": "Build a meal step-by-step by scanning or searching foods",
     "generateMealAI": "Generate meal with AI",
     "generateMealAIDesc": "Let AI suggest a meal based on your preferences",
     "manageCategories": "Manage meal types",

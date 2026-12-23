@@ -6,6 +6,8 @@
       "subtitle": "Van Strong, Hevy of FitNotes"
     },
     "fallbackWorkoutName": "{{source}}-training",
+    "fallbackPastedWorkoutName": "Geïmporteerde training",
+    "pastedSource": "Geplakte tekst",
     "pick": {
       "supportedApps": "Werkt met CSV-exports van Strong, Hevy en FitNotes.",
       "chooseFile": "Kies een bestand",
@@ -25,6 +27,7 @@
       "undoMessage": "De geïmporteerde sessies worden verwijderd. Eigen oefeningen die je hebt gemaakt blijven in je bibliotheek.",
       "undoConfirm": "Import ongedaan maken",
       "undoLabel": "Import uit {{source}} ongedaan maken",
+      "undoPastedLabel": "Import van geplakte tekst ongedaan maken",
       "title": "Neem je traininggeschiedenis mee",
       "safety": "Je bestand blijft op dit apparaat, en hetzelfde bestand twee keer importeren dupliceert niets."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} rijen konden niet worden gelezen",
       "rowsSkipped_many": "{{count}} rijen konden niet worden gelezen",
       "rowsSkipped_other": "{{count}} rijen konden niet worden gelezen",
+      "entriesSkipped_one": "{{count}} item kon niet worden gelezen",
+      "entriesSkipped_few": "{{count}} items konden niet worden gelezen",
+      "entriesSkipped_many": "{{count}} items konden niet worden gelezen",
+      "entriesSkipped_other": "{{count}} items konden niet worden gelezen",
       "needsChoice": "Vraagt om jouw keuze",
       "matched": "Gekoppeld",
       "setCount_one": "{{count}} set",
@@ -92,7 +99,8 @@
       "setsLabel": "Sets",
       "exercisesLabel": "Nieuwe oefeningen",
       "alreadyHereLabel": "Al aanwezig",
-      "rowsSkippedLabel": "Rijen overgeslagen"
+      "rowsSkippedLabel": "Rijen overgeslagen",
+      "entriesSkippedLabel": "Items overgeslagen"
     },
     "failure": {
       "title": "Dit bestand kon niet worden geïmporteerd",
@@ -103,7 +111,15 @@
       "tooLarge": "Dit bestand is groter dan 30 MB.",
       "nothingNew": "Alles in dit bestand staat al in je geschiedenis.",
       "readFailed": "Dit bestand kon niet worden gelezen. Probeer het opnieuw te exporteren.",
-      "nothingNewTitle": "Niets nieuws om te importeren"
+      "nothingNewTitle": "Niets nieuws om te importeren",
+      "pasted": {
+        "title": "Deze tekst kon niet worden geïmporteerd",
+        "empty": "Er is geen tekst om te importeren.",
+        "noRows": "Uit deze tekst kon geen training worden gelezen. Controleer of elke training een datum in het verleden, oefeningen en sets heeft.",
+        "nothingNew": "Alles in deze tekst staat al in je geschiedenis.",
+        "readFailed": "Deze tekst kon niet worden gelezen. Probeer het opnieuw.",
+        "retry": "Opnieuw plakken"
+      }
     },
     "skipReason": {
       "badDate": "een datum die niet gelezen kon worden",

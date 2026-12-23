@@ -1,5 +1,5 @@
 import { distanceUnitFactor } from './parseNumber';
-import type { WorkoutImportSource } from './types';
+import type { CsvImportSource } from './types';
 
 export type ColumnMap = Map<string, number>;
 
@@ -48,7 +48,7 @@ export function colOf(map: ColumnMap, names: readonly string[]): number | null {
 
 const WEIGHT_VALUE_COLUMNS = ['weight', 'weight kg', 'weight kgs', 'weight lbs', 'weight lb'];
 
-export function detectSource(header: readonly string[]): WorkoutImportSource | null {
+export function detectSource(header: readonly string[]): CsvImportSource | null {
   const map = buildColumnMap(header);
   const has = (key: string): boolean => map.has(key);
 

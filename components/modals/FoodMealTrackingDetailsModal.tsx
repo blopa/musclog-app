@@ -1,16 +1,4 @@
-import {
-  AlignLeft,
-  BarChart,
-  BookmarkPlus,
-  Cookie,
-  Droplet,
-  Dumbbell,
-  Edit3,
-  Leaf,
-  Pencil,
-  PlusCircle,
-  RefreshCcwDot,
-} from 'lucide-react-native';
+import { BookmarkPlus, PlusCircle, RefreshCcwDot } from 'lucide-react-native';
 import {
   type Dispatch,
   type SetStateAction,
@@ -26,27 +14,15 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { type AiOutputKind } from '@/components/ai/aiOutputNoticeCopy';
-import { BarcodeInput } from '@/components/BarcodeInput';
-import { BottomPopUp } from '@/components/BottomPopUp';
 import {
   type FoodDetailsNutritionSectionMode,
   FoodNutritionSectionCard,
 } from '@/components/cards/FoodNutritionSectionCard';
-import { FilterTabs } from '@/components/FilterTabs';
 import { FoodSourceCredit } from '@/components/FoodSourceCredit';
-import { MacroInput } from '@/components/MacroInput';
-import {
-  micronutrientFormStringsFromMicros,
-  MicronutrientsExpandableSection,
-} from '@/components/MicronutrientsExpandableSection';
-import {
-  type AmountEntry,
-  TrackedAmountInput,
-  type TrackedAmountInputProps,
-} from '@/components/modals/TrackedAmountInput';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
+import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
 import Food from '@/database/models/Food';
@@ -58,19 +34,15 @@ import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFoodEditForm } from '@/hooks/useFoodEditForm';
+import { useEditableProductNutrition } from '@/hooks/useEditableProductNutrition';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import {
-  isMappedNutriments,
-  isSuccessFoodDetailProductState,
-  isSuccessStatus,
-} from '@/types/guards/openFoodFacts';
+import { isSuccessFoodDetailProductState, isSuccessStatus } from '@/types/guards/openFoodFacts';
 import {
   calendarDateFromRecordDay,
   localCalendarDayDate,
@@ -83,37 +55,34 @@ import { defaultMealType } from '@/utils/defaultMealType';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
+  type ExternalFoodProductSource,
+  extractExternalProductMeasures,
   getExternalProductDisplayQuality,
-  getProductBarcodeFromSearchProduct,
+  hasNoOffNutritionData,
   inferBarcodeNutritionSource,
   microsFromNutrition,
   parsePlainNutrimentsNutritionPer100g,
   parseProductNutritionPer100g,
   parseServingSizeFromProduct,
   type ProductNutritionPer100g,
+  resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
-import { parseVolumeUnit } from '@/utils/foodVolume';
-import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
+import type { FoodEditSource } from '@/utils/foodEditForm';
+import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
-import {
-  applyInferredCaloriesFromMacrosIfNeeded,
-  inferCaloriesFromMacrosPer100g,
-  toFiniteMacro,
-} from '@/utils/inferCaloriesFromMacros';
-import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { overrideText, type ProductIdentity, productIdentity } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
-import { mapUSDAFoodToUnified, mapUSDANutritient } from '@/utils/usdaMapper';
 
-import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import EditFoodModal from './EditFoodModal';
 import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
@@ -126,9 +95,7 @@ import {
   readPortionName,
   servingUnitLabelFor,
 } from './mealDetailsLoad';
-import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
-import { useBarcodeCameraModal } from './useBarcodeCameraModal';
 
 function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
@@ -229,8 +196,6 @@ export function FoodMealTrackingDetailsModal({
     () => i18n.resolvedLanguage ?? i18n.language,
     [i18n.resolvedLanguage, i18n.language]
   );
-  const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
-  const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
@@ -414,27 +379,24 @@ export function FoodMealTrackingDetailsModal({
     meal?.resolvedNutritionBasis === 'per_serving' || meal?.resolvedNutritionBasis === 'per_gram';
 
   const volumeFood = mode === 'meal' || resolvedFoodServingMode ? null : (food ?? localFood);
-  const [amountEntry, setAmountEntry] = useKeyedState<AmountEntry>(() => {
-    const volume = sanitizeVolumeEntry({
-      enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
-      enteredAmount: foodLog?.enteredAmount,
-    });
-
-    return volume.enteredUnit ? { mode: 'volume', volume } : { mode: 'portions' };
-  }, [foodLog]);
-  const handleAmountEntryChange = useCallback(
+  const [volumeEntry, setVolumeEntry] = useKeyedState<VolumeEntry>(
+    () =>
+      sanitizeVolumeEntry({
+        enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
+        enteredAmount: foodLog?.enteredAmount,
+      }) ?? {},
+    [foodLog, visible]
+  );
+  const handleAmountChange = useCallback(
     (next: FoodAmountValue) => {
       setServingSize(next.amount);
-      setAmountEntry({
-        mode: 'volume',
-        volume: {
-          enteredUnit: next.enteredUnit,
-          enteredAmount: next.enteredAmount,
-          gramsPerMl: next.gramsPerMl,
-        },
+      setVolumeEntry({
+        enteredUnit: next.enteredUnit,
+        enteredAmount: next.enteredAmount,
+        gramsPerMl: next.gramsPerMl,
       });
     },
-    [setServingSize, setAmountEntry]
+    [setServingSize, setVolumeEntry]
   );
 
   const allowsEditing = alwaysAllowFoodEditing && mode !== 'meal' ? true : canEdit;
@@ -537,32 +499,19 @@ export function FoodMealTrackingDetailsModal({
     onExhausted: enableEditing,
   });
 
-  const hasNoNutrition = useMemo(() => {
-    const isOpenfoodSource =
-      productFromSearch?.source === 'openfood' ||
-      (isSuccessFoodDetailProductState(productDetails) &&
-        (productDetails as any).source !== 'usda' &&
-        (productDetails as any).source !== 'musclog');
+  const effectiveProductDetails = refetchedProductDetails ?? productDetails;
 
-    if (!isOpenfoodSource) {
+  const hasNoNutrition = useMemo(() => {
+    if (inferBarcodeNutritionSource(effectiveProductDetails, productFromSearch) !== 'openfood') {
       return false;
     }
 
-    const product = isSuccessFoodDetailProductState(productDetails)
-      ? productDetails.product
+    const product = isSuccessFoodDetailProductState(effectiveProductDetails)
+      ? effectiveProductDetails.product
       : productFromSearch;
 
-    if (!product) {
-      return false;
-    }
-
-    return (
-      product.no_nutrition_data === 'on' ||
-      product.no_nutrition_data === '1' ||
-      !product.nutriments ||
-      Object.keys(product.nutriments).length === 0
-    );
-  }, [productFromSearch, productDetails]);
+    return hasNoOffNutritionData(product);
+  }, [effectiveProductDetails, productFromSearch]);
 
   const generatePortionName = useCallback(
     (servingSizeGrams: number, unitsParam: Units): string => {
@@ -755,8 +704,6 @@ export function FoodMealTrackingDetailsModal({
       };
     }
 
-    const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-
     if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
       const detailsSource =
         inferBarcodeNutritionSource(effectiveProductDetails, null) ?? 'openfood';
@@ -768,86 +715,11 @@ export function FoodMealTrackingDetailsModal({
     }
 
     if (productFromSearch && productFromSearch.source === 'usda') {
-      const mappedProduct = mapUSDAFoodToUnified(productFromSearch as any);
-      const nutrients = (productFromSearch as any).foodNutrients as any[];
-      // USDA Branded foods report nutrients per serving, not per 100g. Normalize to per-100g
-      // so that the modal's scaleFactor (servingSize / 100) produces correct values.
-      const rawServingSize = (productFromSearch as any).servingSize;
-      const isBranded = (productFromSearch as any).dataType === 'Branded';
-      const normFactor =
-        isBranded && rawServingSize && rawServingSize > 0 ? 100 / rawServingSize : 1;
-
-      return {
-        calories: (mappedProduct.calories ?? 0) * normFactor,
-        protein: (mappedProduct.protein ?? 0) * normFactor,
-        carbs: (mappedProduct.carbs ?? 0) * normFactor,
-        fat: (mappedProduct.fat ?? 0) * normFactor,
-        fiber: (mappedProduct.fiber ?? 0) * normFactor,
-        sugar:
-          (mapUSDANutritient(nutrients, '2000') ??
-            mapUSDANutritient(nutrients, '269') ??
-            mapUSDANutritient(nutrients, 'sugars') ??
-            0) * normFactor,
-        saturatedFat:
-          (mapUSDANutritient(nutrients, '1258') ?? mapUSDANutritient(nutrients, '606') ?? 0) *
-          normFactor,
-        // Sodium is reported in MG by USDA; convert to grams for storage
-        sodium:
-          ((mapUSDANutritient(nutrients, '1093') ?? mapUSDANutritient(nutrients, '307') ?? 0) /
-            1000) *
-          normFactor,
-        alcohol:
-          (mapUSDANutritient(nutrients, '1018') ?? mapUSDANutritient(nutrients, '221') ?? 0) *
-          normFactor,
-        potassium:
-          ((mapUSDANutritient(nutrients, '1092') ?? mapUSDANutritient(nutrients, '306') ?? 0) /
-            1000) *
-          normFactor,
-        magnesium:
-          ((mapUSDANutritient(nutrients, '1090') ?? mapUSDANutritient(nutrients, '304') ?? 0) /
-            1000) *
-          normFactor,
-        zinc:
-          ((mapUSDANutritient(nutrients, '1095') ?? mapUSDANutritient(nutrients, '309') ?? 0) /
-            1000) *
-          normFactor,
-      };
+      return parseProductNutritionPer100g('usda', productFromSearch);
     }
 
     if (productFromSearch && productFromSearch.source === 'openfood') {
-      const mappedProduct = mapOpenFoodFactsProduct(productFromSearch);
-      const nut = mappedProduct.nutriments;
-      let sugar = 0,
-        saturatedFat = 0,
-        sodium = 0,
-        alcohol = 0,
-        potassium = 0,
-        magnesium = 0,
-        zinc = 0;
-      if (isMappedNutriments(nut)) {
-        sugar = nut.macronutrients?.sugars ?? 0;
-        saturatedFat = nut.macronutrients?.saturatedFat ?? 0;
-        sodium = nut.minerals?.sodium ?? nut.other?.salt ?? 0;
-        alcohol = nut.macronutrients?.alcohol ?? 0;
-        potassium = nut.minerals?.potassium ?? 0;
-        magnesium = nut.minerals?.magnesium ?? 0;
-        zinc = nut.minerals?.zinc ?? 0;
-      }
-
-      return {
-        calories: mappedProduct.calories || 0,
-        protein: mappedProduct.protein || 0,
-        carbs: mappedProduct.carbs || 0,
-        fat: mappedProduct.fat || 0,
-        fiber: mappedProduct.fiber || 0,
-        sugar,
-        saturatedFat,
-        sodium,
-        alcohol,
-        potassium,
-        magnesium,
-        zinc,
-      };
+      return parseProductNutritionPer100g('openfood', productFromSearch);
     }
 
     if (productFromSearch) {
@@ -857,23 +729,9 @@ export function FoodMealTrackingDetailsModal({
       }
     }
 
-    return {
-      calories: 0,
-      protein: 0,
-      carbs: 0,
-      fat: 0,
-      fiber: 0,
-      sugar: 0,
-      saturatedFat: 0,
-      sodium: 0,
-      alcohol: 0,
-      potassium: 0,
-      magnesium: 0,
-      zinc: 0,
-    };
+    return { ...EMPTY_PRODUCT_NUTRITION };
   }, [
-    productDetails,
-    refetchedProductDetails,
+    effectiveProductDetails,
     productFromSearch,
     food,
     localFood,
@@ -884,7 +742,6 @@ export function FoodMealTrackingDetailsModal({
   ]);
 
   const rawNutritionalData = getNutritionalData();
-  const baseNutritionalData = applyInferredCaloriesFromMacrosIfNeeded(rawNutritionalData);
 
   const baseMicrosPer100g = useMemo((): MicrosData => {
     if (food || localFood) {
@@ -906,58 +763,23 @@ export function FoodMealTrackingDetailsModal({
     return microsFromNutrition(rawNutritionalData);
   }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
 
-  const inferredCaloriesPer100g = useMemo(() => {
-    return inferCaloriesFromMacrosPer100g(
-      rawNutritionalData.protein,
-      rawNutritionalData.carbs,
-      rawNutritionalData.fat,
-      rawNutritionalData.fiber,
-      rawNutritionalData.alcohol
-    );
-  }, [
-    rawNutritionalData.protein,
-    rawNutritionalData.carbs,
-    rawNutritionalData.fat,
-    rawNutritionalData.fiber,
-    rawNutritionalData.alcohol,
-  ]);
-
+  const [isEditPopUpVisible, setIsEditPopUpVisible] = useSubModalVisibility(visible);
   const {
     editedOverrides,
-    editForm,
-    setEditForm,
-    isEditPopUpVisible,
-    editMicroOpen,
-    setEditMicroOpen,
-    openEditPopUp,
-    closeEditPopUp,
-    saveEditPopUp: handleSaveEditPopUp,
-    acceptInferredCalories: handleAcceptInferredCalories,
-    handleEditFormNumericChange,
-  } = useFoodEditForm({ visible, decimalSeparator, energyUnit, inferredCaloriesPer100g });
-
-  const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) =>
-    setEditForm((prev) => (prev ? { ...prev, barcode: data } : null))
-  );
-
-  const effectiveMicrosPer100g = useMemo(
-    () => ({
-      ...baseMicrosPer100g,
-      ...(editedOverrides?.micros ?? {}),
-    }),
-    [baseMicrosPer100g, editedOverrides?.micros]
-  );
-
-  const showCaloriesTooLowWarning = useMemo(() => {
-    const rawCal = toFiniteMacro(rawNutritionalData.calories);
-    return (
-      mode === 'externalProduct' &&
-      rawCal > 0 &&
-      inferredCaloriesPer100g > 0 &&
-      (rawCal < inferredCaloriesPer100g * 0.7 || rawCal > inferredCaloriesPer100g * 1.3) &&
-      editedOverrides?.calories == null
-    );
-  }, [rawNutritionalData.calories, inferredCaloriesPer100g, mode, editedOverrides]);
+    baseNutritionalData,
+    effectiveMicrosPer100g,
+    nutritionalData,
+    inferredCaloriesPer100g,
+    showCaloriesTooLowWarning,
+    handleAcceptInferredCalories,
+    handleSaveDraft,
+  } = useEditableProductNutrition({
+    visible,
+    rawNutritionalData,
+    baseMicrosPer100g,
+    canShowCalorieWarning: mode === 'externalProduct',
+    onFavoriteChange: setIsFavorite,
+  });
 
   const nutritionQuality = useMemo(() => {
     if (food || localFood) {
@@ -968,52 +790,11 @@ export function FoodMealTrackingDetailsModal({
       return foodRecordDisplayQuality(mapOpenFoodFactsProduct(productFromSearch));
     }
 
-    const effectiveDetails = refetchedProductDetails ?? productDetails;
     return getExternalProductDisplayQuality(
-      inferBarcodeNutritionSource(effectiveDetails, null),
-      effectiveDetails
+      inferBarcodeNutritionSource(effectiveProductDetails, null),
+      effectiveProductDetails
     );
-  }, [food, localFood, productFromSearch, productDetails, refetchedProductDetails]);
-
-  const nutritionalData = useMemo(() => {
-    const macroBase =
-      editedOverrides &&
-      (editedOverrides.calories != null ||
-        editedOverrides.protein != null ||
-        editedOverrides.carbs != null ||
-        editedOverrides.fat != null ||
-        editedOverrides.fiber != null)
-        ? {
-            ...baseNutritionalData,
-            calories: editedOverrides.calories ?? baseNutritionalData.calories,
-            protein: editedOverrides.protein ?? baseNutritionalData.protein,
-            carbs: editedOverrides.carbs ?? baseNutritionalData.carbs,
-            fat: editedOverrides.fat ?? baseNutritionalData.fat,
-            fiber: editedOverrides.fiber ?? baseNutritionalData.fiber,
-          }
-        : baseNutritionalData;
-
-    const pickMicro = (key: 'sugar' | 'saturatedFat' | 'sodium') => {
-      const v = effectiveMicrosPer100g[key];
-      return typeof v === 'number' && Number.isFinite(v) ? v : macroBase[key];
-    };
-
-    const pickMicro2 = (key: 'alcohol' | 'potassium' | 'magnesium' | 'zinc') => {
-      const v = effectiveMicrosPer100g[key];
-      return typeof v === 'number' && Number.isFinite(v) ? v : (macroBase[key] ?? 0);
-    };
-
-    return {
-      ...macroBase,
-      sugar: pickMicro('sugar'),
-      saturatedFat: pickMicro('saturatedFat'),
-      sodium: pickMicro('sodium'),
-      alcohol: pickMicro2('alcohol'),
-      potassium: pickMicro2('potassium'),
-      magnesium: pickMicro2('magnesium'),
-      zinc: pickMicro2('zinc'),
-    };
-  }, [baseNutritionalData, editedOverrides, effectiveMicrosPer100g]);
+  }, [food, localFood, productFromSearch, effectiveProductDetails]);
 
   const hasAllZeroMacros = useMemo(() => {
     if (mode !== 'externalProduct' || refetchedProductDetails) {
@@ -1101,97 +882,39 @@ export function FoodMealTrackingDetailsModal({
     t,
   ]);
 
-  const getProductCategory = useCallback(() => {
+  const { searchIdentity, detailsIdentity } = useMemo(() => {
+    const details = refetchedProductDetails ?? productDetails;
+
+    return {
+      searchIdentity: productFromSearch
+        ? productIdentity(resolveExternalFoodSource(null, productFromSearch), productFromSearch)
+        : undefined,
+      detailsIdentity: isSuccessFoodDetailProductState(details)
+        ? productIdentity(resolveExternalFoodSource(details, null), details.product)
+        : {},
+    };
+  }, [productFromSearch, productDetails, refetchedProductDetails]);
+
+  const productCategory = useMemo(() => {
     if (meal) {
       return meal.description || t('meals.customMeal');
     }
 
-    if (food || localFood) {
-      const foodData = food || localFood;
-      return foodData!.brand || '';
+    const storedFood = food ?? localFood;
+    let identity: ProductIdentity = searchIdentity ?? detailsIdentity;
+    if (storedFood) {
+      identity = { brand: storedFood.brand };
+    } else if (foodLog) {
+      identity = {};
     }
 
-    if (foodLog && !food) {
-      return '';
-    }
+    const brand = overrideText(editedOverrides?.brand, identity.brand);
+    const { category } = identity;
 
-    if (isCnfProduct(productFromSearch)) {
-      return productFromSearch.groupName;
-    }
-
-    if (productFromSearch) {
-      if (productFromSearch.source === 'usda') {
-        const brand = productFromSearch.brandOwner || productFromSearch.brandName;
-        const category = productFromSearch.foodCategory;
-        if (brand && category) {
-          return t('common.joinBullet', { first: brand, second: category });
-        }
-
-        return brand || category || '';
-      }
-
-      const brand = productFromSearch.brands;
-      const categories = productFromSearch.categories;
-      if (brand && categories) {
-        return t('common.joinBullet', { first: brand, second: categories });
-      }
-
-      if (brand) {
-        return brand;
-      }
-
-      if (categories) {
-        return categories;
-      }
-
-      return '';
-    }
-
-    const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-    if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
-      const product = effectiveProductDetails.product;
-      if ((effectiveProductDetails as any).source === 'musclog') {
-        return (product as any).brand || '';
-      }
-
-      if ((effectiveProductDetails as any).source === 'usda') {
-        const usdaBrand = (product as any).brandOwner || (product as any).brandName;
-        const usdaCategory = (product as any).foodCategory;
-        if (usdaBrand && usdaCategory) {
-          return t('common.joinBullet', { first: usdaBrand, second: usdaCategory });
-        }
-
-        return usdaBrand || usdaCategory || '';
-      }
-
-      const product2 = effectiveProductDetails.product;
-      const brand = product2.brands;
-      const categories = product2.categories;
-
-      if (brand && categories) {
-        return t('common.joinBullet', { first: brand, second: categories });
-      }
-
-      if (brand) {
-        return brand;
-      }
-
-      if (categories) {
-        return categories;
-      }
-    }
-
-    return '';
-  }, [
-    productDetails,
-    refetchedProductDetails,
-    productFromSearch,
-    food,
-    localFood,
-    foodLog,
-    meal,
-    t,
-  ]);
+    return brand && category
+      ? t('common.joinBullet', { first: brand, second: category })
+      : brand || category || '';
+  }, [editedOverrides?.brand, searchIdentity, detailsIdentity, food, localFood, foodLog, meal, t]);
 
   useEffect(() => {
     if (hasInitializedServingSizeRef.current) {
@@ -1260,48 +983,10 @@ export function FoodMealTrackingDetailsModal({
     );
   }, [productSearchSource, productSearchServingSize]);
 
-  const parsedProductMeasures = useMemo(() => {
-    if (isCnfProduct(productFromSearch)) {
-      return productFromSearch.measures.length > 0 ? productFromSearch.measures : undefined;
-    }
-
-    const result: { name: string; gramWeight: number }[] = [];
-
-    // foodMeasures from search results (Survey FNDDS foods)
-    if (productFromSearch?.source === 'usda') {
-      const measures: { disseminationText?: string; gramWeight?: number }[] =
-        (productFromSearch as any)._raw?.foodMeasures ?? [];
-      for (const m of measures) {
-        if (m.gramWeight && m.gramWeight > 0 && m.disseminationText) {
-          result.push({ name: m.disseminationText, gramWeight: m.gramWeight });
-        }
-      }
-    }
-
-    // foodPortions from detailed food response (Foundation / Survey FNDDS)
-    const detailProduct =
-      (productDetails as any)?.source === 'usda' ? (productDetails as any).product : null;
-    if (detailProduct?.foodPortions) {
-      const portions: { gramWeight?: number; portionDescription?: string; modifier?: string }[] =
-        detailProduct.foodPortions;
-      for (const p of portions) {
-        if (!p.gramWeight || p.gramWeight <= 0) {
-          continue;
-        }
-
-        const name = p.portionDescription || p.modifier;
-        if (!name) {
-          continue;
-        }
-
-        if (!result.some((r) => r.gramWeight === p.gramWeight)) {
-          result.push({ name, gramWeight: p.gramWeight });
-        }
-      }
-    }
-
-    return result.length > 0 ? result : undefined;
-  }, [productFromSearch, productDetails]);
+  const parsedProductMeasures = useMemo(
+    () => extractExternalProductMeasures(effectiveProductDetails, productFromSearch),
+    [effectiveProductDetails, productFromSearch]
+  );
 
   const mealIsServings = isServingMeal(meal);
   const portionSource = useMemo<PortionSource | null>(() => {
@@ -1328,7 +1013,7 @@ export function FoodMealTrackingDetailsModal({
     if (meal && mealNutrients) {
       return {
         name: foodMealName,
-        category: getProductCategory(),
+        category: productCategory,
         calories: roundToDecimalPlaces(mealNutrients.calories * mealScaleFactor),
         protein: roundToDecimalPlaces(mealNutrients.protein * mealScaleFactor),
         carbs: roundToDecimalPlaces(mealNutrients.carbs * mealScaleFactor),
@@ -1338,33 +1023,35 @@ export function FoodMealTrackingDetailsModal({
 
     const scaleFactor = resolvedFoodServingMode ? servingSize : servingSize / 100;
 
-    const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-    let dataSource: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined;
+    let fallbackSearchHint: { source: string } | null = null;
+    if (initialSource === 'foundation') {
+      fallbackSearchHint = { source: 'usda' };
+    } else if (initialSource && initialSource !== 'local') {
+      fallbackSearchHint = { source: initialSource };
+    }
+
+    const searchSourceHint = productFromSearch ?? fallbackSearchHint;
+
+    let dataSource: ExternalFoodProductSource | 'local' | undefined;
     if (food || localFood) {
       dataSource = 'local';
-    } else if (initialSource === 'ai' || productFromSearch?.source === 'ai') {
+    } else if (initialSource === 'ai') {
       dataSource = 'ai';
-    } else if (isCnfProduct(productFromSearch)) {
-      dataSource = 'cnf';
-    } else if ((effectiveProductDetails as any)?.source === 'musclog') {
-      dataSource = 'musclog';
-    } else if (
-      (effectiveProductDetails as any)?.source === 'usda' ||
-      productFromSearch?.source === 'usda' ||
-      initialSource === 'usda'
-    ) {
-      dataSource = 'usda';
-    } else if (
-      effectiveProductDetails ||
-      productFromSearch?.source === 'openfood' ||
-      initialSource === 'openfood'
-    ) {
-      dataSource = 'openfood';
+    } else if (effectiveProductDetails || searchSourceHint) {
+      dataSource = resolveExternalFoodSource(
+        effectiveProductDetails,
+        searchSourceHint &&
+          typeof searchSourceHint === 'object' &&
+          !('source' in searchSourceHint && searchSourceHint.source) &&
+          (initialSource === 'usda' || initialSource === 'openfood' || initialSource === 'cnf')
+          ? { ...searchSourceHint, source: initialSource }
+          : searchSourceHint
+      );
     }
 
     return {
       name: foodMealName,
-      category: getProductCategory(),
+      category: productCategory,
       calories: roundToDecimalPlaces(nutritionalData.calories * scaleFactor),
       protein: roundToDecimalPlaces(nutritionalData.protein * scaleFactor),
       carbs: roundToDecimalPlaces(nutritionalData.carbs * scaleFactor),
@@ -1378,11 +1065,10 @@ export function FoodMealTrackingDetailsModal({
     food,
     localFood,
     initialSource,
-    productDetails,
-    refetchedProductDetails,
-    productFromSearch?.source,
+    effectiveProductDetails,
+    productFromSearch,
     foodMealName,
-    getProductCategory,
+    productCategory,
     nutritionalData.calories,
     nutritionalData.protein,
     nutritionalData.carbs,
@@ -1393,61 +1079,55 @@ export function FoodMealTrackingDetailsModal({
 
   const scaledFood = getScaledNutrition();
 
-  const mealTabs: { id: MealType; label: string }[] = [
-    { id: 'breakfast', label: t('food.meals.breakfast') },
-    { id: 'lunch', label: t('food.meals.lunch') },
-    { id: 'dinner', label: t('food.meals.dinner') },
-    { id: 'snack', label: t('food.meals.snacks') },
-    { id: 'other', label: t('food.meals.other') },
-  ];
+  const mealTabs = getMealTypeTabs(t);
 
-  const handleOpenEditPopUp = useCallback(() => {
-    const productCode = getProductBarcodeFromSearchProduct(productFromSearch);
+  const editSource = useMemo<FoodEditSource>(() => {
+    const targetFood = food ?? localFood;
 
-    const currentBarcode =
-      editedOverrides?.barcode ??
-      food?.barcode ??
-      localFood?.barcode ??
-      barcode ??
-      productCode ??
-      '';
-
-    const currentDescription =
-      editedOverrides?.description ??
-      food?.description ??
-      (productFromSearch as any)?.ingredients_text ??
-      (productFromSearch as any)?.ingredients ??
-      '';
-
-    openEditPopUp({
+    return {
       name: foodMealName,
-      barcode: currentBarcode,
-      description: currentDescription,
-      calories: formatAppRoundedDecimal(locale, toDisplay(nutritionalData.calories), 2),
-      protein: formatAppRoundedDecimal(locale, nutritionalData.protein, 2),
-      carbs: formatAppRoundedDecimal(locale, nutritionalData.carbs, 2),
-      fat: formatAppRoundedDecimal(locale, nutritionalData.fat, 2),
-      fiber: formatAppRoundedDecimal(locale, nutritionalData.fiber, 2),
-      micronutrients: micronutrientFormStringsFromMicros(effectiveMicrosPer100g, locale),
-    });
+      brand: overrideText(
+        editedOverrides?.brand,
+        targetFood?.brand ?? (searchIdentity ?? detailsIdentity).brand
+      ),
+      description: overrideText(
+        editedOverrides?.description,
+        targetFood?.description ?? searchIdentity?.description ?? detailsIdentity.description
+      ),
+      barcode: overrideText(
+        editedOverrides?.barcode,
+        targetFood?.barcode ?? barcode ?? searchIdentity?.barcode ?? detailsIdentity.barcode
+      ),
+      imageUrl: overrideText(
+        editedOverrides?.imageUrl,
+        targetFood?.imageUrl ?? searchIdentity?.imageUrl ?? detailsIdentity.imageUrl
+      ),
+      isFavorite,
+      calories: nutritionalData.calories,
+      protein: nutritionalData.protein,
+      carbs: nutritionalData.carbs,
+      fat: nutritionalData.fat,
+      fiber: nutritionalData.fiber,
+      micros: effectiveMicrosPer100g,
+    };
   }, [
-    productFromSearch,
-    editedOverrides?.barcode,
-    editedOverrides?.description,
-    food?.barcode,
-    food?.description,
-    localFood?.barcode,
+    food,
+    localFood,
+    searchIdentity,
+    detailsIdentity,
     barcode,
     foodMealName,
-    locale,
-    toDisplay,
+    editedOverrides?.brand,
+    editedOverrides?.description,
+    editedOverrides?.barcode,
+    editedOverrides?.imageUrl,
+    isFavorite,
     nutritionalData.calories,
     nutritionalData.protein,
     nutritionalData.carbs,
     nutritionalData.fat,
     nutritionalData.fiber,
     effectiveMicrosPer100g,
-    openEditPopUp,
   ]);
 
   const actionTarget = useMemo<FoodMealTrackingActionTarget>(() => {
@@ -1502,9 +1182,7 @@ export function FoodMealTrackingDetailsModal({
       mealScaleFactor,
       resolvedFoodServingMode,
       volume:
-        volumeFood && amountEntry.mode === 'volume' && amountEntry.volume.enteredUnit
-          ? amountEntry.volume
-          : undefined,
+        volumeEntry.enteredUnit || volumeEntry.gramsPerMl !== undefined ? volumeEntry : undefined,
     },
     nutrition: {
       nutritionalData,
@@ -1548,31 +1226,64 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
-  const getAmountInput = (): TrackedAmountInputProps => {
+  const renderAmountInput = () => {
     if (mode === 'meal') {
-      const amount = { value: mealAmountGrams, onChange: setMealAmountGrams };
+      if (resolvedMealServingMode) {
+        return (
+          <FoodAmountInput
+            basis="per_serving"
+            value={{ amount: mealAmountGrams }}
+            onChange={(next) => setMealAmountGrams(next.amount)}
+            unitLabel={servingUnitLabel}
+            framed
+            testID="food-details-amount"
+          />
+        );
+      }
 
-      return resolvedMealServingMode
-        ? { ...amount, kind: 'servings', unitLabel: servingUnitLabel }
-        : { ...amount, kind: 'mealGrams', totalGrams: totalMealGrams };
+      return (
+        <FoodAmountInput
+          basis="per_100g"
+          value={{ amount: mealAmountGrams }}
+          onChange={(next) => setMealAmountGrams(next.amount)}
+          allowVolume={false}
+          referenceMealGrams={totalMealGrams}
+          roundGrams
+          framed
+          testID="food-details-amount"
+        />
+      );
     }
 
-    const amount = { value: servingSize, onChange: setServingSize };
     if (resolvedFoodServingMode) {
-      return { ...amount, kind: 'servings', unitLabel: servingUnitLabel };
+      return (
+        <FoodAmountInput
+          basis="per_serving"
+          value={{ amount: servingSize }}
+          onChange={(next) => setServingSize(next.amount)}
+          unitLabel={servingUnitLabel}
+          framed
+          testID="food-details-amount"
+        />
+      );
     }
 
-    return {
-      ...amount,
-      kind: 'foodGrams',
-      food: volumeFood ?? undefined,
-      foodName: foodMealName,
-      amountEntry,
-      onSwitchEntry: setAmountEntry,
-      onVolumeChange: handleAmountEntryChange,
-      productServingSize: parsedProductServingSize,
-      productMeasures: parsedProductMeasures,
-    };
+    return (
+      <FoodAmountInput
+        basis="per_100g"
+        foodName={foodMealName}
+        food={volumeFood ?? undefined}
+        foodGramsPerMl={volumeFood?.gramsPerMl}
+        value={{ amount: servingSize, ...volumeEntry }}
+        onChange={handleAmountChange}
+        productServingSize={parsedProductServingSize}
+        productMeasures={parsedProductMeasures}
+        showUnitSelector
+        allowVolume
+        framed
+        testID="food-details-amount"
+      />
+    );
   };
 
   const getActionLabel = (): string => {
@@ -1641,14 +1352,13 @@ export function FoodMealTrackingDetailsModal({
         }
       >
         <View className="flex-1 px-4 pb-6">
-          {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
           <FoodNutritionSectionCard
             nutritionQuality={nutritionQuality}
             food={scaledFood}
             canEdit={localCanEdit || hasNoNutrition}
             mode={mode}
             showIncompleteWarning={hasNoNutrition}
-            onEditPress={handleOpenEditPopUp}
+            onEditPress={() => setIsEditPopUpVisible(true)}
             nutritionalData={nutritionalData}
             servingSize={servingSize}
             servingBasis={resolvedFoodServingMode ? 'per_serving' : 'per_100g'}
@@ -1678,33 +1388,17 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            <TrackedAmountInput {...getAmountInput()} />
-
-            <View>
-              <Text className="mb-3 text-xs font-semibold text-text-secondary">
-                {t('meals.mealType')}
-              </Text>
-              <FilterTabs
-                tabs={mealTabs}
-                activeTab={selectedMeal}
-                onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
-                showContainer={false}
-                revealActiveTab
-                scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-              />
-            </View>
-
-            <DatePickerInput
-              selectedDate={selectedDate}
-              onPress={() => setIsDatePickerVisible(true)}
-              variant="default"
-            />
-
-            <TimePickerInput
-              selectedTime={selectedTime}
-              onPress={() => setIsTimePickerVisible(true)}
-              variant="default"
+            {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
+            <DiaryLogFields
+              amount={renderAmountInput()}
+              mealType={selectedMeal}
+              onMealTypeChange={setSelectedMeal}
+              date={selectedDate}
+              onPressDate={() => setIsDatePickerVisible(true)}
+              time={selectedTime}
+              onPressTime={() => setIsTimePickerVisible(true)}
               timezoneLabel={formatTimezoneLabel(foodLog?.timezone)}
+              pickerVariant="default"
             />
           </View>
         </View>
@@ -1731,151 +1425,17 @@ export function FoodMealTrackingDetailsModal({
             setIsTimePristine(false);
           }}
         />
-        <BottomPopUp
-          visible={isEditPopUpVisible ? editForm !== null : false}
-          onClose={closeEditPopUp}
-          title={t('food.foodDetails.editFoodInfo')}
-          subtitle={t('food.foodDetails.editFoodInfoSubtitle')}
-          headerIcon={
-            <View
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.status.purple20 }}
-            >
-              <Edit3 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
-          }
-          footer={<FormFooter label={t('common.saveChanges')} onPress={handleSaveEditPopUp} />}
-        >
-          {editForm ? (
-            <View className="gap-5">
-              <TextInput
-                label={t('food.foodDetails.foodName')}
-                value={editForm.name}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, name: text } : null))
-                }
-                placeholder={t('food.foodDetails.foodNamePlaceholder')}
-                icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-              />
-
-              <BarcodeInput
-                label={t('food.foodDetails.barcode')}
-                value={editForm.barcode}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, barcode: text } : null))
-                }
-                placeholder={t('food.foodDetails.barcodePlaceholder')}
-                onScanPress={openScanner}
-              />
-
-              <TextInput
-                label={t('food.foodDetails.description')}
-                value={editForm.description}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, description: text } : null))
-                }
-                placeholder={t('food.foodDetails.descriptionPlaceholder')}
-                icon={<AlignLeft size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-                multiline
-              />
-
-              <View className="flex-row items-center gap-2">
-                <BarChart size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-                <Text className="text-xl font-bold text-text-primary">
-                  {t('food.newCustomFood.macronutrients')}
-                </Text>
-              </View>
-
-              <Text className="text-xs font-semibold text-text-secondary">
-                {t('food.foodDetails.macrosPer100g')}
-              </Text>
-
-              <MacroInput
-                label={t('food.newCustomFood.calories')}
-                value={editForm.calories}
-                onChange={handleEditFormNumericChange('calories')}
-                allowDecimals
-                topRightElement={
-                  <View
-                    className="rounded-full px-2"
-                    style={{
-                      paddingVertical: theme.spacing.padding.xsHalf,
-                      backgroundColor: theme.colors.accent.primary10,
-                    }}
-                  >
-                    <Text className="text-xs font-medium text-accent-primary">{unitLabel}</Text>
-                  </View>
-                }
-                variant="default"
-                size="full"
-              />
-
-              <View className="flex-row flex-wrap gap-4">
-                <MacroInput
-                  label={t('food.newCustomFood.protein')}
-                  value={editForm.protein}
-                  onChange={handleEditFormNumericChange('protein')}
-                  allowDecimals
-                  topRightElement={
-                    <Dumbbell size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
-                  }
-                  variant="success"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.newCustomFood.carbs')}
-                  value={editForm.carbs}
-                  onChange={handleEditFormNumericChange('carbs')}
-                  allowDecimals
-                  topRightElement={
-                    <Cookie size={theme.iconSize.sm} color={theme.colors.status.amber} />
-                  }
-                  variant="warning"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.newCustomFood.fat')}
-                  value={editForm.fat}
-                  onChange={handleEditFormNumericChange('fat')}
-                  allowDecimals
-                  topRightElement={
-                    <Droplet size={theme.iconSize.sm} color={theme.colors.status.errorLight} />
-                  }
-                  variant="error"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.macros.fiber')}
-                  value={editForm.fiber}
-                  onChange={handleEditFormNumericChange('fiber')}
-                  allowDecimals
-                  topRightElement={
-                    <Leaf size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-                  }
-                  variant="success"
-                  size="half"
-                />
-              </View>
-              <MicronutrientsExpandableSection
-                microOpen={editMicroOpen}
-                onToggleMicro={() => setEditMicroOpen((o) => !o)}
-                values={editForm.micronutrients}
-                decimalSeparator={decimalSeparator}
-                onMicronutrientChange={(key, value) =>
-                  setEditForm((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          micronutrients: { ...prev.micronutrients, [key]: value },
-                        }
-                      : null
-                  )
-                }
-              />
-            </View>
-          ) : null}
-          {scanner}
-        </BottomPopUp>
+        {isEditPopUpVisible ? (
+          <EditFoodModal
+            mode="draft"
+            fields="full"
+            visible={isEditPopUpVisible}
+            food={editSource}
+            servingBasis={resolvedFoodServingMode ? 'per_serving' : 'per_100g'}
+            onClose={() => setIsEditPopUpVisible(false)}
+            onSaveDraft={handleSaveDraft}
+          />
+        ) : null}
       </FullScreenModal>
     </>
   );

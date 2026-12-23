@@ -1,0 +1,12 @@
+diff --git a/node_modules/react-native-gesture-handler/src/components/GestureHandlerRootView.android.tsx b/node_modules/react-native-gesture-handler/src/components/GestureHandlerRootView.android.tsx
+index 4871395..d9e2baa 100644
+--- a/node_modules/react-native-gesture-handler/src/components/GestureHandlerRootView.android.tsx
++++ b/node_modules/react-native-gesture-handler/src/components/GestureHandlerRootView.android.tsx
+@@ -3,6 +3,7 @@ import * as React from 'react';
+ import { StyleSheet } from 'react-native';
+ 
+ import GestureHandlerRootViewContext from '../GestureHandlerRootViewContext';
++import '../specs/NativeRNGestureHandlerModule';
+ import type { RootViewNativeProps } from '../specs/RNGestureHandlerRootViewNativeComponent';
+ import GestureHandlerRootViewNativeComponent from '../specs/RNGestureHandlerRootViewNativeComponent';
+ 

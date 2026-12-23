@@ -7,8 +7,7 @@
     "import": {
       "characters": "Tekens",
       "emptyData": "Plak of voer workoutgegevens in.",
-      "formatInfo": "Plak of typ je workoutlogboek (bijv. van een notitie of app). AI zal het parsen en sessies maken.",
-      "import": "Importeren",
+      "formatInfo": "Plak of typ je workoutlogboek (bijv. van een notitie of app). AI leest het en jij controleert het resultaat voordat er iets wordt opgeslagen.",
       "importWorkouts": "Workouts importeren",
       "instructions": "Plak hieronder je workoutgegevens. Ondersteund: vrije tekst, opsommingen of gestructureerde logboeken.",
       "pasteWorkoutDataPlaceholder": "Plak workoutgegevens hier...",

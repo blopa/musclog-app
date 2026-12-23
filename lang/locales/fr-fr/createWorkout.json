@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Saisis un titre de séance"
     },
-    "ruleTapHint": "Touche un exercice pour choisir comment ses charges progressent."
+    "editExercise": {
+      "title": "Modifier l'exercice",
+      "setNumber": "Série {{number}}",
+      "addSet": "Ajouter une série",
+      "removeSet": "Supprimer la série",
+      "swap": "Changer d'exercice",
+      "swapHint": "Les séries, les répétitions et le repos sont conservés. Les charges et la méthode de progression sont effacées.",
+      "tapHint": "Touchez un exercice pour modifier ses séries, le remplacer ou choisir sa progression."
+    }
   }
 }

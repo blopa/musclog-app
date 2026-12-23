@@ -62,7 +62,6 @@ import { AddMealModal } from './AddMealModal';
 import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { CreateMealModal } from './CreateMealModal';
-import DynamicMealCreatorModal from './DynamicMealCreatorModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { GeneratedMealModal } from './GeneratedMealModal';
@@ -112,7 +111,6 @@ export default function MyMealsModal({
   ] satisfies { id: 'all' | 'archived' | MealTagId; label: string }[];
   const [addMealModalVisible, setAddMealModalVisible] = useSubModalVisibility(visible);
   const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
-  const [dynamicMealCreatorVisible, setDynamicMealCreatorVisible] = useSubModalVisibility(visible);
   const [logMealModalVisible, setLogMealModalVisible] = useSubModalVisibility(visible);
   const [selectedMealForLogging, setSelectedMealForLogging] = useSubModalState<Meal | null>(
     visible,
@@ -177,11 +175,6 @@ export default function MyMealsModal({
   const handleCreateMeal = () => {
     setAddMealModalVisible(false);
     setTimeout(() => setCreateMealModalVisible(true), 300);
-  };
-
-  const handleDynamicMealCreator = () => {
-    setAddMealModalVisible(false);
-    setTimeout(() => setDynamicMealCreatorVisible(true), 300);
   };
 
   const handleImportFromPhone = () => {
@@ -401,6 +394,7 @@ export default function MyMealsModal({
   const renderMeal = useCallback(
     ({ item: meal, index }: { item: (typeof filteredMeals)[number]; index: number }) => (
       <MealItemCard
+        id={meal.id}
         index={index}
         title={meal.title}
         tags={meal.tags.map((tag) => tag.label)}
@@ -560,7 +554,6 @@ export default function MyMealsModal({
               visible={addMealModalVisible}
               onClose={() => setAddMealModalVisible(false)}
               onCreateMeal={handleCreateMeal}
-              onDynamicMealCreator={handleDynamicMealCreator}
               onGenerateMealAI={generation.openContext}
               onImportFromPhone={hasCamera ? handleImportFromPhone : undefined}
               isAiEnabled={isAiConfigured}
@@ -641,17 +634,6 @@ export default function MyMealsModal({
               onSave={generation.save}
             />
           ) : null}
-          {dynamicMealCreatorVisible ? (
-            <DynamicMealCreatorModal
-              visible={dynamicMealCreatorVisible}
-              onClose={() => setDynamicMealCreatorVisible(false)}
-              onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
-              onSaved={() => {
-                inBackground(refresh(), 'MyMealsModal.refresh');
-                setDynamicMealCreatorVisible(false);
-              }}
-            />
-          ) : null}
           {createMealModalVisible || !!editMealId ? (
             <CreateMealModal
               visible={createMealModalVisible || !!editMealId}
@@ -665,6 +647,7 @@ export default function MyMealsModal({
               onSave={() => {
                 inBackground(refresh(), 'MyMealsModal.refresh');
               }}
+              onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
             />
           ) : null}
           {menuMealId ? (

@@ -37,6 +37,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { APP_LOCK_SCOPES } from '@/constants/settings';
 import { useAppLock } from '@/context/AppLockContext';
+import { useSnackbar } from '@/context/SnackbarContext';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -68,6 +69,7 @@ import { DisableEncryptionPhrase } from './DisableEncryptionPhrase';
 import { FullScreenModal } from './FullScreenModal';
 import { LocalBackupsModal } from './LocalBackupsModal';
 import { OpticalTransferModal } from './OpticalTransferModal';
+import { RestoreConfirmationModal } from './RestoreConfirmationModal';
 import { StorageUsageModal } from './StorageUsageModal';
 import { WorkoutImportModal } from './WorkoutImportModal';
 
@@ -80,6 +82,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const theme = useTheme();
   const errorInk = useSkinInk('error');
   const { t } = useTranslation();
+  const { showSnackbar } = useSnackbar();
   const { isLocked, unlock } = useAppLock();
   const hasLockedArea = APP_LOCK_SCOPES.some((scope) => isLocked(scope));
 
@@ -177,17 +180,20 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const handleImportConfirm = useCallback(async () => {
     setLoading(true);
     try {
-      await importDatabase(decryptionPhrase || undefined);
-      setImportModalVisible(false);
-      setDecryptionPhrase('');
+      if (await importDatabase(decryptionPhrase || undefined)) {
+        showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
+      }
+
+      return true;
     } catch (err) {
       handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
+      return false;
     } finally {
       setLoading(false);
     }
-  }, [decryptionPhrase, t]);
+  }, [decryptionPhrase, showSnackbar, t]);
 
   const handleClearAppDataConfirm = useCallback(async () => {
     const authenticated = await authenticateForDangerousAction(
@@ -609,53 +615,14 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           />
         </View>
       </CenteredModal>
-      <CenteredModal
+      <RestoreConfirmationModal
         visible={importModalVisible}
-        onClose={() => {
-          if (loading) {
-            return;
-          }
-
-          setImportModalVisible(false);
-          setDecryptionPhrase('');
-        }}
-        title={t('settings.advancedSettings.confirmImport')}
-        subtitle={t('settings.advancedSettings.importConfirmationSubtitle')}
-        footer={
-          <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
-            <Button
-              label={t('common.cancel')}
-              variant="outline"
-              size="sm"
-              width="flex-1"
-              onPress={() => {
-                setImportModalVisible(false);
-                setDecryptionPhrase('');
-              }}
-              disabled={loading}
-            />
-            <Button
-              label={t('common.confirm')}
-              variant="accent"
-              size="sm"
-              width="flex-1"
-              onPress={handleImportConfirm}
-              disabled={loading}
-              loading={loading}
-            />
-          </View>
-        }
-      >
-        <View className="gap-4">
-          <TextInput
-            label={t('settings.advancedSettings.enterDecryptionPhrase')}
-            value={decryptionPhrase}
-            onChangeText={setDecryptionPhrase}
-            placeholder={t('settings.advancedSettings.decryptionPhrasePlaceholder')}
-            secureTextEntry
-          />
-        </View>
-      </CenteredModal>
+        onClose={() => setImportModalVisible(false)}
+        onConfirm={handleImportConfirm}
+        isLoading={loading}
+        passphrase={decryptionPhrase}
+        onPassphraseChange={setDecryptionPhrase}
+      />
       <CenteredModal
         visible={disableEncryptionModalVisible}
         onClose={() => {

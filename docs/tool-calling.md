@@ -123,15 +123,15 @@ After a reply is saved, `services/coachReplyStream.ts` (`persistCoachReply` path
 
 The chat chips and the pending intentions (`CHAT_INTENTIONS` in `constants/chat.ts`, configured in `components/coach/coachIntentions.ts`) each run one request. They are not tool calls: each asks the model for one fixed kind of answer.
 
-| Intention                               | Request                                                  | What comes back                          | What is saved, and when                                                                                         |
-| --------------------------------------- | -------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Create workout (`GENERATE_MY_WORKOUTS`) | `generateWorkoutPlan`, then `processWorkoutPlanResponse` | A plan card listing the workouts created | The plan and its workouts (`WorkoutTemplateService.createPlanWithTemplates`) **when generated, before any tap** |
-| Meal plan (`GENERATE_MEAL_PLAN`)        | `generateMealPlan`, then `processMealPlanResponse`       | A meal-plan card                         | The meals of the plan **when generated, before any tap**                                                        |
-| Track meal (`TRACK_MEAL`)               | `trackMeal`, saved meals and foods first (+ photo)       | A card with the estimated meals          | Nothing until the person taps to log it (`markMealAsTracked` → `logTrackedMeal`)                                |
-| Analyse progress (`ANALYZE_PROGRESS`)   | Streamed reply over the last seven days                  | Text                                     | The reply, its summary and any memory                                                                           |
-| Nutrition check (`NUTRITION_CHECK`)     | Streamed reply over the last seven days                  | Text                                     | The reply, its summary and any memory                                                                           |
+| Intention                               | Request                                            | What comes back                       | What is saved, and when                                                              |
+| --------------------------------------- | -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
+| Create workout (`GENERATE_MY_WORKOUTS`) | `generateWorkoutPlan`, then `prepareWorkoutPlan`   | A plan card with a review button      | The plan and its workouts (`saveWorkoutPlan`), only when the person saves the review |
+| Meal plan (`GENERATE_MEAL_PLAN`)        | `generateMealPlan`, then `prepareMealPlan`         | A meal-plan card with a review button | The meals of the plan (`saveMealPlan`), only when the person saves the review        |
+| Track meal (`TRACK_MEAL`)               | `trackMeal`, saved meals and foods first (+ photo) | A card with the estimated meals       | Nothing until the person taps to log it (`markMealAsTracked` → `logTrackedMeal`)     |
+| Analyse progress (`ANALYZE_PROGRESS`)   | Streamed reply over the last seven days            | Text                                  | The reply, its summary and any memory                                                |
+| Nutrition check (`NUTRITION_CHECK`)     | Streamed reply over the last seven days            | Text                                  | The reply, its summary and any memory                                                |
 
-The plan intentions write on generation, so a plan the person does not keep still exists afterwards. The card lists what was created. This is current behaviour.
+The plan intentions keep the generated plan as a `draft` in the message payload. The review modals save it through `saveSuggestedWorkoutPlan` and `saveSuggestedMealPlan` (`hooks/useChatMessages.ts`).
 
 ### Where the code lives
 

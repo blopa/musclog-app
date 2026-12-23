@@ -10,6 +10,15 @@ export function buildImportKey(
   return `${source}:${hash64Hex(`${canonicalStart(rawStart)}\u001f${name}`)}`;
 }
 
+export function createImportKeyNumbering(): (base: string) => string {
+  const counts = new Map<string, number>();
+  return (base) => {
+    const count = (counts.get(base) ?? 0) + 1;
+    counts.set(base, count);
+    return count === 1 ? base : `${base}-${count}`;
+  };
+}
+
 export const CARDIO_KEY_INFIX = '#cardio';
 
 export function cardioImportKey(sessionKey: string, index: number): string {

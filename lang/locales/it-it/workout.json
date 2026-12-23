@@ -7,8 +7,7 @@
     "import": {
       "characters": "Caratteri",
       "emptyData": "Incolla o inserisci i dati dell'allenamento.",
-      "formatInfo": "Incolla o scrivi il tuo diario di allenamento (ad esempio da una nota o da un'app). L'AI lo leggerà e creerà le sessioni.",
-      "import": "Importa",
+      "formatInfo": "Incolla o scrivi il tuo diario di allenamento (ad esempio da una nota o da un'app). L'AI lo legge e tu controlli il risultato prima che venga salvato qualcosa.",
       "importWorkouts": "Importa allenamenti",
       "instructions": "Incolla qui sotto i dati del tuo allenamento. Formati supportati: testo libero, elenchi puntati o diari strutturati.",
       "pasteWorkoutDataPlaceholder": "Incolla qui i dati dell'allenamento...",

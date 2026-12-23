@@ -17,8 +17,10 @@ import { MealType, SavedForLaterGroup } from '@/database/models';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { blurFilter } from '@/utils/blurFilter';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
@@ -55,6 +57,7 @@ export function SavedForLaterModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const { intuitiveEatingMode } = useSettings();
   const handleGoToDiary = useCallback(() => {
     onClose();
     router.navigate(FOOD_DIARY_ROUTE);
@@ -175,19 +178,33 @@ export function SavedForLaterModal({
                   </Text>
                 ) : null}
                 <View className="mt-2 flex-row flex-wrap gap-x-3 gap-y-1">
-                  <Text className="text-sm font-semibold text-accent-primary">
+                  <Text
+                    className="text-sm font-semibold text-accent-primary"
+                    style={intuitiveEatingMode ? blurFilter(4) : undefined}
+                  >
                     {t('common.amount_kcal', {
-                      amount: formatEnergyWithUnit(item.nutrients.calories),
+                      amount: formatEnergyWithUnit(
+                        intuitiveEatingMode ? 0 : item.nutrients.calories
+                      ),
                     })}
                   </Text>
-                  <Text className="text-xs text-text-secondary">
-                    {Math.round(item.nutrients.protein)}g P
+                  <Text
+                    className="text-xs text-text-secondary"
+                    style={intuitiveEatingMode ? blurFilter(4) : undefined}
+                  >
+                    {intuitiveEatingMode ? 0 : Math.round(item.nutrients.protein)}g P
                   </Text>
-                  <Text className="text-xs text-text-secondary">
-                    {Math.round(item.nutrients.carbs)}g C
+                  <Text
+                    className="text-xs text-text-secondary"
+                    style={intuitiveEatingMode ? blurFilter(4) : undefined}
+                  >
+                    {intuitiveEatingMode ? 0 : Math.round(item.nutrients.carbs)}g C
                   </Text>
-                  <Text className="text-xs text-text-secondary">
-                    {Math.round(item.nutrients.fat)}g F
+                  <Text
+                    className="text-xs text-text-secondary"
+                    style={intuitiveEatingMode ? blurFilter(4) : undefined}
+                  >
+                    {intuitiveEatingMode ? 0 : Math.round(item.nutrients.fat)}g F
                   </Text>
                 </View>
               </View>
@@ -203,7 +220,7 @@ export function SavedForLaterModal({
         </View>
       );
     },
-    [formatEnergyWithUnit, t, setIsMenuVisible]
+    [formatEnergyWithUnit, intuitiveEatingMode, t, setIsMenuVisible]
   );
 
   return (

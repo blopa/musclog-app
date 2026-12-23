@@ -6,6 +6,7 @@ import {
   parseProductNutritionPer100g,
   reviewedMicrosFromNutrition,
 } from '@/utils/externalFoodProduct';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { isRecord } from '@/utils/isRecord';
 import {
   isPlausibleMealPlanNutrition,
@@ -24,6 +25,7 @@ import { mapUSDANutritient } from '@/utils/usdaMapper';
 
 export type MealPlanNutritionStatus = 'provider' | 'provided-fallback' | 'ai-estimate';
 export type ResolvedMealPlanIngredient = MealPlanIngredient & {
+  volume?: VolumeEntry;
   nutritionStatus: MealPlanNutritionStatus;
   microsPer100g?: MicrosData;
   providerName?: string;

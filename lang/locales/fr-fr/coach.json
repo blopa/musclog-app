@@ -52,10 +52,16 @@
       "requestProcessingFailed": "J'ai eu du mal à traiter ta demande. Peux-tu la reformuler ?"
     },
     "goToSettings": "Aller aux réglages",
+    "plan": {
+      "review": "Vérifier le programme",
+      "savedWorkouts": "Enregistré dans Mes séances",
+      "savedMeals": "Enregistré dans Mes repas",
+      "openFailed": "Impossible d'ouvrir ce programme. Réessaie.",
+      "saveFailed": "Impossible d'enregistrer le programme. Réessaie."
+    },
     "success": {
-      "workoutPlanGenerated": "J'ai créé {{count}} séances pour toi ! 💪 {{description}} Vérifie-les avant de t'entraîner.",
-      "workoutPlanGeneratedWithName": "J'ai créé {{planName}} avec {{count}} séances pour toi ! 💪 {{description}} Vérifie-les avant de t'entraîner.",
-      "mealPlanGenerated": "J'ai créé un plan de repas de 3 jours avec {{count}} repas pour toi ! 🥗 {{description}} Vérifie les aliments et les quantités avant de t'y fier.",
+      "workoutPlanReady": "J'ai préparé {{planName}} avec {{count}} séances. 💪 {{description}} Touche Vérifier le programme pour le consulter et l'enregistrer s'il te convient.",
+      "mealPlanReady": "J'ai préparé un plan de repas de 3 jours avec {{count}} repas. 🥗 {{description}} Touche Vérifier le programme pour contrôler les aliments et les quantités et l'enregistrer s'il te convient.",
       "trackMealSuccess": "J'ai enregistré {{count}} ingrédients pour ton repas : {{ingredients}}. Total : {{calories}}.",
       "trackMealReady": "J'ai analysé {{count}} repas : {{meals}} ({{calories}} au total). Touche un repas pour le vérifier et l'enregistrer."
     },

@@ -105,7 +105,7 @@ function FavoriteCard({
                 onError={onError}
               />
             ) : (
-              <MealMacroIcon macros={totalNutrients} size={theme.size[10]} />
+              <MealMacroIcon macros={totalNutrients} size={theme.size[10]} id={meal.id} />
             )}
             <Text className="flex-1 text-sm font-semibold text-text-primary" numberOfLines={2}>
               {name}

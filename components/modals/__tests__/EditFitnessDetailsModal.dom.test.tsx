@@ -17,6 +17,7 @@ const initialData = {
   dob: '',
 };
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
@@ -59,7 +60,33 @@ jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: (
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
 jest.mock('@/components/BirthdayNotes', () => ({ BirthdayNotes: () => null }));
 jest.mock('@/components/theme/SegmentedControl', () => ({ SegmentedControl: () => null }));
-jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
+jest.mock('@/components/theme/StepperInlineInput', () => ({
+  StepperInlineInput: ({
+    label,
+    value,
+    onIncrement,
+    onDecrement,
+    onChangeValue,
+  }: {
+    label: string;
+    value: number;
+    onIncrement: () => void;
+    onDecrement: () => void;
+    onChangeValue?: (value: number) => void;
+  }) => (
+    <div>
+      <span>{label}</span>
+      <span data-testid={`stepper-value-${label}`}>{value}</span>
+      <button onClick={onIncrement}>{`+ ${label}`}</button>
+      <button onClick={onDecrement}>{`- ${label}`}</button>
+      <input
+        aria-label={label}
+        value={String(value)}
+        onChange={(event) => onChangeValue?.(Number(event.target.value))}
+      />
+    </div>
+  ),
+}));
 jest.mock('@/components/EditFitnessGoalsBody', () => ({ EditFitnessGoalsBody: () => null }));
 jest.mock('@/components/theme/TextInput', () => ({
   TextInput: ({
@@ -240,5 +267,49 @@ describe('EditFitnessDetailsModal body limits', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ weight: '', height: '' }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('allows body fat up to 60% and clamps to 5-60%', async () => {
+    await act(async () => {
+      render(
+        <EditFitnessDetailsModal
+          visible
+          onClose={onClose}
+          onSave={onSave}
+          initialData={{ ...initialData, height: '175', fatPercentage: 59.5 }}
+        />
+      );
+    });
+
+    const bfValue = () => screen.getByTestId('stepper-value-editFitnessDetails.fatPercentage');
+    const bfInput = screen.getByLabelText('editFitnessDetails.fatPercentage');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('+ editFitnessDetails.fatPercentage'));
+    });
+    expect(bfValue().textContent).toBe('60');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('+ editFitnessDetails.fatPercentage'));
+    });
+    expect(bfValue().textContent).toBe('60');
+
+    await act(async () => {
+      fireEvent.change(bfInput, { target: { value: '75' } });
+    });
+    expect(bfValue().textContent).toBe('60');
+
+    await act(async () => {
+      fireEvent.change(bfInput, { target: { value: '2' } });
+    });
+    expect(bfValue().textContent).toBe('5');
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('- editFitnessDetails.fatPercentage'));
+    });
+    expect(bfValue().textContent).toBe('5');
+
+    await press(SAVE);
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ fatPercentage: 5 }));
   });
 });

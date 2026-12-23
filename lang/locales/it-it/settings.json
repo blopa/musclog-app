@@ -165,9 +165,6 @@
         "delete": "Elimina backup",
         "deleteConfirmTitle": "Eliminare il backup?",
         "deleteConfirmMessage": "Sei sicuro di voler eliminare questo file di backup? L'operazione non si può annullare.",
-        "restoreConfirmTitle": "Ripristinare il database?",
-        "restoreConfirmMessage": "Tutti i dati attuali verranno sostituiti con quelli di questo backup. Dopo il ripristino l'app si ricaricherà.",
-        "restoreSuccess": "Database ripristinato correttamente",
         "cycleEncryptionBackup": "Prima della crittografia dei dati del ciclo"
       },
       "confirmExport": "Conferma esportazione",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Autenticati per disattivare l'obbligo di crittografia",
       "exportFailedMessage": "Si è verificato un errore durante l'esportazione. Riprova.",
       "importFailedMessage": "Impossibile importare il backup. Controlla la frase di crittografia o scegli un file di backup valido, poi riprova.",
-      "importSuccessMessage": "Dati importati correttamente",
       "privacyDiagnostics": "Privacy e diagnostica",
       "anonymousBugReport": "Segnalazione anonima di errori",
       "anonymousBugReportSubtitle": "Aiuta a migliorare Musclog inviando i log degli arresti anomali",
@@ -334,7 +330,16 @@
         "retry": "Riprova"
       },
       "storageSubtitle": "Scopri cosa conserva Musclog su questo dispositivo e libera spazio",
-      "backupReminder": "I tuoi dati esistono solo su questo dispositivo. Se perdi il dispositivo o disinstalli Musclog, vanno persi. Esporta un backup ogni tanto."
+      "backupReminder": "I tuoi dati esistono solo su questo dispositivo. Se perdi il dispositivo o disinstalli Musclog, vanno persi. Esporta un backup ogni tanto.",
+      "restoreConfirm": {
+        "title": "Sostituire tutti i dati su questo telefono?",
+        "message": "Tutto ciò che è attualmente in Musclog su questo telefono verrà cancellato e sostituito con i dati di questo backup.",
+        "warning": "Da qui non è possibile annullare. Prima viene salvata una copia dei tuoi dati attuali nei Backup locali.",
+        "confirm": "Sostituisci i miei dati",
+        "confirming": "Sostituzione…",
+        "authPrompt": "Conferma la sostituzione di tutti i dati su questo telefono",
+        "success": "I tuoi dati sono stati ripristinati."
+      }
     },
     "chatMessages": {
       "title": "Messaggi della chat",
@@ -720,6 +725,8 @@
         "unsupported": "non supportato"
       },
       "testAlert": "Invia un avviso di recupero di prova",
+      "exactAlarmsHint": "Android può ritardare gli avvisi di recupero finché non consenti Sveglie e promemoria per Musclog.",
+      "allowExactAlarms": "Consenti avvisi di recupero puntuali",
       "openSystemSettings": "Apri le impostazioni di notifica del sistema",
       "updateInterval": "Aggiorna l'orologio dell'allenamento ogni",
       "updateIntervalOption": "{{seconds}} s",

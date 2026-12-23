@@ -1,4 +1,4 @@
-import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
+import { BookOpen, Camera, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
@@ -7,11 +7,11 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
-import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
-import { OptionsSelector } from '@/components/OptionsSelector';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
@@ -49,7 +49,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
-import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
@@ -74,11 +74,11 @@ import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitCo
 
 import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';
 import { ConfirmationModal } from './ConfirmationModal';
-import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 import { IngredientAmountSheet } from './IngredientAmountSheet';
+import { TimePickerModal } from './TimePickerModal';
 
 type CreateMealModalProps = {
   visible: boolean;
@@ -101,7 +101,7 @@ export function CreateMealModal(props: CreateMealModalProps) {
   return <CreateMealForm key={session} {...props} />;
 }
 
-type MealFields = Omit<MealDraft, 'image' | 'ingredients' | 'amount'> & {
+type MealFields = Omit<MealDraft, 'image' | 'ingredients' | 'amount' | 'loggedTimeMs'> & {
   imageUrl: string | undefined;
 };
 
@@ -172,6 +172,7 @@ function CreateMealForm({
   };
 
   const isQuickTrack = mode === 'quickTrack';
+  const isServingBased = nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram';
   const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -198,6 +199,11 @@ function CreateMealForm({
     [quickLogDate]
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedTime, setSelectedTime] = useKeyedState<Date>(
+    (previous) => (previous === undefined || visible ? new Date() : previous.value),
+    [visible]
+  );
+  const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
     (previous) =>
       previous === undefined || visible ? (initialMealType ?? defaultMealType()) : previous.value,
@@ -283,6 +289,7 @@ function CreateMealForm({
       ...form,
       selectedMealType,
       selectedDate: selectedDate.getTime(),
+      selectedTime: isQuickTrack ? selectedTime.getTime() : 0,
       mealAmountGrams: isQuickTrack ? mealAmountGrams : 0,
       ingredientsKey,
     },
@@ -294,7 +301,7 @@ function CreateMealForm({
   const draftEnabled = !meal && !initialName && !initialFoods?.length;
 
   const restoreDraft = async (
-    { image, amount, ingredients: stored, ...fields }: MealDraft,
+    { image, amount, loggedTimeMs, ingredients: stored, ...fields }: MealDraft,
     canApply: () => boolean
   ) => {
     const [foodIds, recipeIds] = await Promise.all([
@@ -320,6 +327,9 @@ function CreateMealForm({
     setForm({ ...fields, imageUrl: fromStoredImage(image) });
     setIngredients(kept);
     setTypedAmount({ key: mealAmountKey(fields.nutritionBasis, referenceGrams), value: amount });
+    if (isQuickTrack && typeof loggedTimeMs === 'number') {
+      setSelectedTime(new Date(loggedTimeMs));
+    }
   };
 
   const { imageUrl: draftImageUrl, ...typedFields } = form;
@@ -334,6 +344,7 @@ function CreateMealForm({
           ...typedFields,
           image: toStoredImage(draftImageUrl),
           amount: mealAmountGrams,
+          ...(isQuickTrack ? { loggedTimeMs: selectedTime.getTime() } : {}),
           ingredients,
         }
       : null,
@@ -356,6 +367,7 @@ function CreateMealForm({
     setForm(mealFields());
     setIngredients([]);
     setTypedAmount(null);
+    setSelectedTime(new Date());
     await deleteUnsavedImage(imageUrl);
   };
 
@@ -501,7 +513,7 @@ function CreateMealForm({
         await syncMealPortion(savedMeal);
       }
 
-      const loggedDateTime = withCurrentTimeOnDay(selectedDate);
+      const loggedDateTime = combineLocalDateAndTime(selectedDate, selectedTime);
       const foodEntries = ingredients
         .filter((ing): ing is FoodIngredient => ing.kind === 'food')
         .map((ing) => ({
@@ -642,8 +654,6 @@ function CreateMealForm({
 
     return t('food.createMeal.title');
   };
-
-  const mealTypeOptions = useMemo(() => getMealTypeOptions(theme, t), [theme, t]);
 
   const handleAddRecipes = async (selectedRecipes: AddedRecipe[]) => {
     try {
@@ -953,28 +963,22 @@ function CreateMealForm({
                   }}
                 >
                   <View style={{ marginRight: theme.spacing.padding.md }}>
-                    <Sticker
-                      size={theme.iconSize['5xl']}
-                      flatInk={
-                        item.kind === 'subrecipe'
-                          ? theme.colors.accent.primary
-                          : theme.colors.text.secondary
-                      }
-                      flatStyle={{
-                        borderRadius: theme.spacing.padding['2half'],
-                        backgroundColor: theme.colors.background.card,
-                        borderWidth: theme.borderWidth.thin,
-                        borderColor: theme.colors.border.light,
-                      }}
-                    >
-                      {(tint) =>
-                        item.kind === 'subrecipe' ? (
-                          <BookOpen size={theme.iconSize.lg} color={tint} />
-                        ) : (
-                          <Apple size={theme.iconSize.lg} color={tint} />
-                        )
-                      }
-                    </Sticker>
+                    {item.kind === 'subrecipe' ? (
+                      <Sticker
+                        size={theme.iconSize['5xl']}
+                        flatInk={theme.colors.accent.primary}
+                        flatStyle={{
+                          borderRadius: theme.spacing.padding['2half'],
+                          backgroundColor: theme.colors.background.card,
+                          borderWidth: theme.borderWidth.thin,
+                          borderColor: theme.colors.border.light,
+                        }}
+                      >
+                        {(tint) => <BookOpen size={theme.iconSize.lg} color={tint} />}
+                      </Sticker>
+                    ) : (
+                      <MealMacroIcon macros={item} size={theme.iconSize['5xl']} id={item.foodId} />
+                    )}
                   </View>
                   <Pressable
                     accessibilityRole="button"
@@ -1107,50 +1111,29 @@ function CreateMealForm({
 
         {isQuickTrack ? (
           <>
-            <View style={{ marginBottom: theme.spacing.margin.xl }}>
-              {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (
-                <StepperInput
-                  label={t('food.foodDetails.servings')}
-                  value={mealAmountGrams}
-                  step={0.5}
-                  maxFractionDigits={2}
-                  onIncrement={() => setMealAmountGrams((prev) => prev + 0.5)}
-                  onDecrement={() => setMealAmountGrams((prev) => Math.max(0.5, prev - 0.5))}
-                  onChangeValue={setMealAmountGrams}
-                  unit={defaultPortionName.trim() || t('food.foodDetails.serving')}
-                />
-              ) : (
-                <ServingSizeSelector
-                  value={mealAmountGrams}
-                  onChange={(v) => setMealAmountGrams(Math.round(v))}
-                  quickSizes={
-                    referenceMealGrams > 0
-                      ? [
-                          { label: '½×', value: Math.round(referenceMealGrams * 0.5) },
-                          { label: '1×', value: referenceMealGrams },
-                          { label: '1½×', value: Math.round(referenceMealGrams * 1.5) },
-                          { label: '2×', value: referenceMealGrams * 2 },
-                        ]
-                      : []
-                  }
-                />
-              )}
-            </View>
             <View className="mb-6">
-              <DatePickerInput
-                label={t('food.quickTrackMeal.date')}
-                selectedDate={selectedDate}
-                onPress={() => setShowDatePicker(true)}
-                variant="default"
-              />
-            </View>
-
-            <View className="mb-6">
-              <OptionsSelector<MealType>
-                title={t('food.quickTrackMeal.mealType')}
-                options={mealTypeOptions}
-                selectedId={selectedMealType}
-                onSelect={setSelectedMealType}
+              <DiaryLogFields
+                amount={
+                  <FoodAmountInput
+                    basis={isServingBased ? 'per_serving' : 'per_100g'}
+                    value={{ amount: mealAmountGrams }}
+                    onChange={(next) => setMealAmountGrams(next.amount)}
+                    unitLabel={defaultPortionName.trim() || t('food.foodDetails.serving')}
+                    allowVolume={false}
+                    referenceMealGrams={isServingBased ? undefined : referenceMealGrams}
+                    roundGrams={!isServingBased}
+                    framed
+                  />
+                }
+                mealType={selectedMealType}
+                onMealTypeChange={setSelectedMealType}
+                mealTypeLabel={t('food.quickTrackMeal.mealType')}
+                date={selectedDate}
+                onPressDate={() => setShowDatePicker(true)}
+                dateLabel={t('food.quickTrackMeal.date')}
+                time={selectedTime}
+                onPressTime={() => setShowTimePicker(true)}
+                pickerVariant="default"
               />
             </View>
 
@@ -1269,6 +1252,18 @@ function CreateMealForm({
             onDateSelect={(date) => {
               setSelectedDate(localCalendarDayDate(date));
               setShowDatePicker(false);
+            }}
+          />
+        ) : null}
+        {isQuickTrack ? (
+          <TimePickerModal
+            visible={showTimePicker}
+            onClose={() => setShowTimePicker(false)}
+            selectedTime={selectedTime}
+            title={t('timePicker.selectTime')}
+            onTimeSelect={(time) => {
+              setSelectedTime(time);
+              setShowTimePicker(false);
             }}
           />
         ) : null}

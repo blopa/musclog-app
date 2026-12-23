@@ -1,4 +1,4 @@
-import { MODAL_BUTTON_TEXTS } from '@/tests/helpers/modalFixture';
+import { MODAL_BUTTON_TEXTS, RETIRED_MODAL_BUTTONS } from '@/tests/helpers/modalFixture';
 
 export interface AuditRoute {
   name: string;
@@ -249,6 +249,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Date (compact)',
   'Time (compact)',
   'Open Meal Photo Details Modal',
+  'Open Coach Meal Plan Review Modal',
+  'Open Coach Workout Plan Review Modal',
   'Open Premium Modal (Loading)',
   'Open Premium Modal (Not Subscribed)',
   'Open Premium Modal (Active)',
@@ -276,9 +278,15 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Workout Share Sheet',
   'Open Long Confirmation',
   'Open Long Centered Modal',
+  'Open Edit Template Exercise Modal',
+  'Open Swap Template Exercise Modal',
+  'Open Plan Review Add Modal',
 ];
 
-export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
+export const MODAL_AUDIT_BUTTONS: string[] = [
+  ...MODAL_BUTTON_TEXTS,
+  ...AUDIT_ONLY_MODAL_BUTTONS,
+].filter((label) => !RETIRED_MODAL_BUTTONS.includes(label));
 
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
@@ -420,9 +428,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/DataLogModal.tsx': { fixture: 'Open Food Data Modal' },
   'components/modals/DataSettingsModal.tsx': { fixture: 'Open Data Settings Modal' },
   'components/modals/DatePickerModal.tsx': { fixture: 'Date (default)' },
-  'components/modals/DynamicMealCreatorModal.tsx': {
-    unaudited: 'not scripted yet: My meals → create with AI',
-  },
   'components/modals/EditFitnessDetailsModal.tsx': { fixture: 'Open Edit Fitness Details Modal' },
   'components/modals/EditGymModal.tsx': {
     unaudited: 'not scripted yet: workout settings → add a gym',
@@ -432,7 +437,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/EditPeriodModal.tsx': { flow: 'cycle (edit period)' },
   'components/modals/EditPersonalInfoModal.tsx': { fixture: 'Open Edit Personal Info Modal' },
-  'components/modals/EditSetDetailsModal.tsx': { fixture: 'Open Edit Set Details Modal' },
   'components/modals/EditWorkoutMetadataModal.tsx': { fixture: 'Open Edit Workout Metadata Modal' },
   'components/modals/EndWorkoutModal.tsx': { flow: 'workout-session (end workout)' },
   'components/modals/ExerciseGoalCreationModal.tsx': {
@@ -464,6 +468,17 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
+  'components/modals/MealPlanReviewModal.tsx': { fixture: 'Open Coach Meal Plan Review Modal' },
+  'components/modals/WorkoutPlanReviewModal.tsx': {
+    fixture: 'Open Coach Workout Plan Review Modal',
+  },
+  'components/modals/EditTemplateExerciseModal.tsx': {
+    fixture: 'Open Edit Template Exercise Modal',
+  },
+  'components/modals/SwapTemplateExerciseModal.tsx': {
+    fixture: 'Open Swap Template Exercise Modal',
+  },
+  'components/planReview/PlanReviewAddModal.tsx': { fixture: 'Open Plan Review Add Modal' },
   'components/modals/MealPrepModal.tsx': { fixture: 'Open Meal Prep Modal' },
   'components/modals/PlannedMealsModal.tsx': { fixture: 'Open Planned Meals Modal' },
   'components/modals/AdjustBatchPortionSheet.tsx': { fixture: 'Open Adjust Batch Portion Sheet' },
@@ -497,7 +512,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/LogCardioModal.tsx': { flow: 'whats-new (cardio log)' },
   'components/modals/IncreasePortionSheet.tsx': { flow: 'diary (increase portion)' },
   'components/modals/LogMealModal.tsx': { fixture: 'Open Log Meal Modal' },
-  'components/modals/LogSetPerformanceModal.tsx': { fixture: 'Open Log Set Performance Modal' },
   'components/modals/ManageSupplementsModal.tsx': {
     unaudited: 'not scripted yet: Advanced settings → supplements',
   },
@@ -512,6 +526,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     fixture: 'Open Notifications Settings Modal',
   },
   'components/modals/NutritionGoalsModal.tsx': { fixture: 'Open Nutrition Goals Modal' },
+  'components/modals/RestoreConfirmationModal.tsx': {
+    unaudited:
+      'not scripted yet: Settings → Backups and data → Import, or a local backup’s Restore',
+  },
   'components/modals/OpticalReceiveModal.tsx': {
     unaudited:
       'not scripted yet: Settings → Backups and data → Optical transfer → receive (needs a camera)',

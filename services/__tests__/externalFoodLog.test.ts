@@ -1,7 +1,6 @@
 const mockGetSendFoundationFoods = jest.fn();
 const mockGetFoundationFoods = jest.fn();
 const mockNormalize = jest.fn();
-const mockLogBatch = jest.fn();
 const mockHandleError = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
@@ -15,7 +14,6 @@ jest.mock('@/database/services/FoodService', () => ({
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
     normalizeAiMealIngredients: (...args: unknown[]) => mockNormalize(...args),
-    logCustomMealsBatch: (...args: unknown[]) => mockLogBatch(...args),
   },
 }));
 jest.mock('@/utils/handleError', () => ({
@@ -23,9 +21,8 @@ jest.mock('@/utils/handleError', () => ({
 }));
 
 import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
-import { toIngredients } from '@/utils/aiFoodLog/logPlan';
 
-import { loadFoodLogInstructions, logExternalFoods, readExternalFoodLog } from '../externalFoodLog';
+import { loadFoodLogInstructions, readExternalFoodLog } from '../externalFoodLog';
 
 const rice = { name: 'White rice', grams: 200, calories: 260, protein: 5, carbs: 56, fat: 0.6 };
 const text = (foods: unknown[], extra: Record<string, unknown> = {}) =>
@@ -38,7 +35,6 @@ beforeEach(() => {
     { id: 'food-1', name: 'Banana, raw' },
     { id: 'food-2', name: 'Egg, whole' },
   ]);
-  mockLogBatch.mockResolvedValue([]);
 });
 
 describe('loadFoodLogInstructions', () => {
@@ -157,74 +153,5 @@ describe('readExternalFoodLog', () => {
     await expect(
       readExternalFoodLog(text([{ name: 'Banana', grams: 118, foodId: 'food-1' }]))
     ).rejects.toThrow('lookup failed');
-  });
-});
-
-describe('logExternalFoods', () => {
-  const date = new Date(2026, 10, 7);
-  const time = new Date(2026, 10, 7, 13, 30);
-  const ingredients = toIngredients([
-    rice,
-    { name: 'Chicken', grams: 150, calories: 248, protein: 46, carbs: 0, fat: 5.4 },
-  ]);
-
-  it('logs several foods the person grouped as one meal, under one group id and name', async () => {
-    await logExternalFoods({
-      ingredients,
-      date,
-      time,
-      mealType: 'lunch',
-      grouping: { group: true, mealName: 'Chicken and rice' },
-    });
-
-    expect(mockLogBatch).toHaveBeenCalledTimes(1);
-    const [batch, loggedDate, mealType, options] = mockLogBatch.mock.calls[0];
-    expect(batch).toEqual([
-      expect.objectContaining({ name: 'White rice', calories: 260, grams: 200 }),
-      expect.objectContaining({ name: 'Chicken', calories: 248, grams: 150 }),
-    ]);
-    expect(loggedDate).toBe(date);
-    expect(mealType).toBe('lunch');
-    expect(options).toEqual({
-      consumedTime: time,
-      groupId: expect.any(String),
-      loggedMealName: 'Chicken and rice',
-    });
-  });
-
-  it('logs loose entries, with no group id, when the switch is off', async () => {
-    await logExternalFoods({
-      ingredients,
-      date,
-      time,
-      mealType: 'dinner',
-      grouping: { group: false, mealName: 'Ignored' },
-    });
-
-    expect(mockLogBatch.mock.calls[0][3]).toEqual({ consumedTime: time });
-  });
-
-  it('never groups a single food, whatever the switch says', async () => {
-    await logExternalFoods({
-      ingredients: ingredients.slice(0, 1),
-      date,
-      time,
-      mealType: 'snack',
-      grouping: { group: true, mealName: 'Just rice' },
-    });
-
-    expect(mockLogBatch.mock.calls[0][3]).toEqual({ consumedTime: time });
-  });
-
-  it('names a grouped meal after its foods when the name was left blank', async () => {
-    await logExternalFoods({
-      ingredients,
-      date,
-      time,
-      mealType: 'lunch',
-      grouping: { group: true, mealName: '' },
-    });
-
-    expect(mockLogBatch.mock.calls[0][3].loggedMealName).toBe('White rice, Chicken');
   });
 });

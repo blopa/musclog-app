@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EditPersonalInfoBody, type PersonalInfo } from '@/components/EditPersonalInfoBody';
 import { FormFooter } from '@/components/theme/FormFooter';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
+import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { useKeyedState } from '@/hooks/useKeyedState';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
+
+type PersonalInfoForm = PersonalInfo & { photoUri?: string };
 
 type EditPersonalInfoModalProps = {
   visible: boolean;
@@ -22,9 +28,20 @@ export function EditPersonalInfoModal({
   hideDob = false,
 }: EditPersonalInfoModalProps) {
   const { t } = useTranslation();
-  const [currentFormData, setCurrentFormData] = useState<
-    (PersonalInfo & { photoUri?: string }) | undefined
-  >(undefined);
+  const [formState, setFormState] = useKeyedState<{ data?: PersonalInfoForm }>(
+    () => ({}),
+    [visible]
+  );
+  const currentFormData = formState.data;
+  const handleFormChange = useCallback(
+    (data: PersonalInfoForm) => setFormState({ data }),
+    [setFormState]
+  );
+  const isDirty = useFormBaseline(currentFormData ?? null, {
+    ready: currentFormData !== undefined,
+    resetKeys: [visible],
+  });
+  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 
   const handleSave = ({
     fullName,
@@ -60,17 +77,18 @@ export function EditPersonalInfoModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={discardGuard.requestClose}
       title={t('editPersonalInfo.title')}
       footer={<FormFooter label={t('editPersonalInfo.saveChanges')} onPress={handleFloatingSave} />}
     >
       <EditPersonalInfoBody
         initialData={initialData}
         onSave={handleSave}
-        onFormChange={setCurrentFormData}
+        onFormChange={handleFormChange}
         hideSaveButton
         hideDob={hideDob}
       />
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

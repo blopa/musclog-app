@@ -5,7 +5,7 @@ import { database } from '@/database';
 import i18n from '@/lang/lang';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { darkTheme as theme } from '@/theme';
-import { localDayKeyPlusCalendarDaysFromNow } from '@/utils/calendarDate';
+import { localDayClosedRangeForLastCalendarDays } from '@/utils/calendarDate';
 import type {
   WorkoutFilters,
   WorkoutHistoryItem,
@@ -233,22 +233,24 @@ describe('normalizeMuscleGroup', () => {
 });
 
 describe('calculateDateRange', () => {
-  it('anchors the 30/90 day windows on local calendar day starts', () => {
-    const before = Date.now();
-    const range30 = calculateDateRange('30');
-    const after = Date.now();
+  it('delegates calendar-day windows through historyPeriodRange', () => {
+    const range7 = calculateDateRange('7D');
+    const range30 = calculateDateRange('30D');
+    const range90 = calculateDateRange('90D');
+    const expected30 = localDayClosedRangeForLastCalendarDays(new Date(), 30);
 
-    expect(range30?.startDate).toBe(localDayKeyPlusCalendarDaysFromNow(-30));
-    expect(range30!.endDate).toBeGreaterThanOrEqual(before);
-    expect(range30!.endDate).toBeLessThanOrEqual(after);
+    expect(range30?.startDate).toBe(expected30.startDate);
+    expect(range7!.startDate).toBeGreaterThan(range30!.startDate);
+    expect(range90!.startDate).toBeLessThan(range30!.startDate);
   });
 
-  it('reaches further back for 90 days than for 30', () => {
-    expect(calculateDateRange('90')!.startDate).toBeLessThan(calculateDateRange('30')!.startDate);
+  it('reaches further back for 6M and 1Y than for 90D', () => {
+    expect(calculateDateRange('6M')!.startDate).toBeLessThan(calculateDateRange('90D')!.startDate);
+    expect(calculateDateRange('1Y')!.startDate).toBeLessThan(calculateDateRange('6M')!.startDate);
   });
 
   it('returns no bounds for the all-time range', () => {
-    expect(calculateDateRange('all')).toBeUndefined();
+    expect(calculateDateRange('ALL')).toBeUndefined();
   });
 });
 

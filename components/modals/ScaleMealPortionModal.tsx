@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
@@ -114,17 +114,28 @@ export function ScaleMealPortionModal({
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
         {previewNutrients ? (
-          <MealNutritionHighlightCard
-            caption={t('food.actions.scaleMealPortionPreview')}
-            calories={previewNutrients.calories}
-            protein={previewNutrients.protein}
-            carbs={previewNutrients.carbs}
-            fat={previewNutrients.fat}
-            fiber={previewNutrients.fiber}
+          <FoodInfoCard
+            food={{
+              name: '',
+              category: t('food.actions.scaleMealPortionPreview'),
+              calories: previewNutrients.calories,
+              protein: previewNutrients.protein,
+              carbs: previewNutrients.carbs,
+              fat: previewNutrients.fat,
+              fiber: previewNutrients.fiber,
+            }}
             intuitiveMode={intuitiveEatingMode}
+            showName={false}
+            showChart={false}
           />
         ) : null}
-        <ServingSizeSelector value={targetGrams} onChange={setTargetGrams} />
+        <FoodAmountInput
+          basis="per_100g"
+          value={{ amount: targetGrams }}
+          onChange={(next) => setTargetGrams(next.amount)}
+          allowVolume={false}
+          framed
+        />
       </View>
       <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />
     </BottomPopUp>

@@ -50,6 +50,7 @@ import {
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { handleError } from '@/utils/handleError';
+import { HISTORY_PERIODS, historyPeriodLabel } from '@/utils/historyPeriod';
 ('use client');
 
 const CYAN = hue('info');
@@ -767,14 +768,14 @@ export default function ProgressWebsitePage() {
   const weightLabel = units === 'imperial' ? 'lb' : 'kg';
   const measurementLabel = units === 'imperial' ? 'in' : 'cm';
 
-  const presetItems = [
-    { id: '7d', label: '7D' },
-    { id: '30d', label: '30D' },
-    { id: '90d', label: '90D' },
-    { id: '6m', label: '6M' },
-    { id: '1y', label: '1Y' },
-    { id: 'all', label: 'All' },
-  ] as const;
+  const presetItems = useMemo(
+    () =>
+      HISTORY_PERIODS.map((period) => ({
+        id: period,
+        label: historyPeriodLabel(period, t),
+      })),
+    [t]
+  );
 
   const weightPoints = useMemo(
     () => (data?.weightHistory ?? []).map((point) => ({ x: point.date, y: point.value })),

@@ -68,7 +68,6 @@ export function TimeGroupedDiary({
                   key={item.entry.log.id}
                   {...cards}
                   entry={item.entry}
-                  mealType={item.mealType}
                   timeLabel={timeLabel}
                 />
               );

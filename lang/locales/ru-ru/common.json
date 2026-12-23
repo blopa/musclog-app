@@ -26,6 +26,11 @@
     "monthsAgo": "{{count}} месяцев назад",
     "monthsAgo_one": "{{count}} месяц назад",
     "monthsAgo_other": "{{count}} месяцев назад",
+    "yearsAgo": "{{count}} лет назад",
+    "yearsAgo_one": "{{count}} год назад",
+    "yearsAgo_few": "{{count}} года назад",
+    "yearsAgo_many": "{{count}} лет назад",
+    "yearsAgo_other": "{{count}} лет назад",
     "oneMonthFromNow": "Через 1 месяц",
     "monthsFromNow": "Через {{count}} месяцев",
     "seeAll": "Смотреть все",
@@ -58,6 +63,8 @@
     "invalidTimezone": "Введите смещение часового пояса, например +00:00, +05:30 или -04:00.",
     "change": "Изменить",
     "confirm": "Подтвердить",
+    "yes": "Да",
+    "no": "Нет",
     "decreaseValue": "Уменьшить значение",
     "delete": "Удалить",
     "error": "Ошибка",
@@ -280,6 +287,9 @@
         "app": "Встроенные",
         "user": "Свои"
       }
+    },
+    "historyPeriod": {
+      "all": "Все"
     }
   }
 }

@@ -7,12 +7,19 @@ import {
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 type ScaledRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
 
 function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
   const grams = item.grams * scale;
+  const entered = sanitizeVolumeEntry(item.volume);
+  const volume = sanitizeVolumeEntry(
+    entered?.enteredAmount === undefined
+      ? entered
+      : { ...entered, enteredAmount: roundToDecimalPlaces(entered.enteredAmount * scale, 6) }
+  );
 
   return {
     name: item.name,
@@ -24,6 +31,7 @@ function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
     fiber: roundToDecimalPlaces((item.fiber ?? 0) * scale, 2),
     grams: grams > 0 ? roundToDecimalPlaces(grams, 1) : 1,
     foodId: item.foodId,
+    volume,
     mealId: item.mealId,
     item: item.item,
   };

@@ -1,4 +1,5 @@
 import type { Theme } from '@/theme';
+import { readableInk } from '@/theme.color';
 import type { PlateSize, ToneName } from '@/utils/skin';
 
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -123,7 +124,10 @@ export function getButtonInk(theme: Theme, variant: ButtonVariant, isDisabled: b
       return theme.colors.text.primary;
     case 'discard':
     case 'rose':
-      return theme.colors.text.alwaysWhite;
+      return readableInk(theme.colors.rose.brand, [
+        theme.colors.text.onAccent,
+        theme.colors.text.alwaysWhite,
+      ]);
     default:
       return theme.colors.text.onAccent;
   }

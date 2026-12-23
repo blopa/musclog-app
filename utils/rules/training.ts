@@ -44,6 +44,11 @@ const trainingRulesSchema = z.strictObject({
     maxFractionOfWorking: z.number().gt(0).max(1),
     restSeconds: z.number().int().min(0).max(600),
   }),
+  templateSetDefaults: z.strictObject({
+    sets: z.number().int().min(1).max(20),
+    reps: z.number().int().min(1).max(200),
+    restSeconds: z.number().int().min(0).max(3600),
+  }),
   rest: z
     .strictObject({
       defaultSeconds: z.number().int().min(1),

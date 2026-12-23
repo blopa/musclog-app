@@ -7,14 +7,15 @@ import { type MealReviewFoodSource, SOURCE_LABELS } from '@/components/modals/Me
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
-import { type FoodAliasPick, FoodAliasService } from '@/database/services/FoodAliasService';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import { savedRow } from '@/services/savedItemMatch';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
@@ -43,12 +44,6 @@ export type MealReviewItem = {
 
 type MealReviewPick = { food: UnifiedFoodResult } | { meal: Meal };
 
-const REFUSED_PICKS = {
-  perServing: 'food.estimateReview.perServing',
-  noNutrition: 'food.estimateReview.noNutrition',
-  mealUnusable: 'food.estimateReview.mealUnusable',
-} as const;
-
 function sourceOf(
   food: TrackMealIngredient,
   stored: StoredFoodSummary | undefined
@@ -69,6 +64,7 @@ function sourceOf(
 }
 
 const NO_FOODS: TrackMealIngredient[] = [];
+const MAX_SINGLE_FOOD_GRAMS = 9999;
 
 type EditTarget = {
   position: number;
@@ -186,6 +182,28 @@ export function useMealReviewFoods({
   const setGrams = useCallback(
     (positions: number[], grams: number) =>
       onEdit({ ingredients: withDishGrams(foods, positions, grams) }),
+    [foods, onEdit]
+  );
+
+  const setSingleFoodAmount = useCallback(
+    (next: FoodAmountValue) => {
+      if (foods.length !== 1) {
+        return;
+      }
+
+      const rawAmount = Number.isFinite(next.amount) ? next.amount : 0;
+      const targetGrams = Math.min(MAX_SINGLE_FOOD_GRAMS, Math.max(0, rawAmount));
+      const scaled = targetGrams > 0 ? withDishGrams(foods, [0], targetGrams) : [...foods];
+      const { amount: _amount, ...typed } = next;
+      const typedVolume = next.enteredUnit === undefined ? undefined : typed;
+
+      onEdit({
+        ingredients: [
+          { ...scaled[0], volume: targetGrams > 0 ? sanitizeVolumeEntry(next) : typedVolume },
+        ],
+        portionGrams: targetGrams > 0 ? undefined : 0,
+      });
+    },
     [foods, onEdit]
   );
 
@@ -351,32 +369,10 @@ export function useMealReviewFoods({
     ]
   );
 
-  const rememberChanged = useCallback(async () => {
-    const picks = dishes.flatMap(({ positions }) =>
-      positions.flatMap((position): FoodAliasPick[] => {
-        const { name, item, foodId, mealId } = foods[position];
-        const said = positions.length === 1 && item ? item.name : name;
-        if (!changedRows.has(position)) {
-          return [];
-        }
-
-        if (mealId) {
-          return [{ name: said, mealId }];
-        }
-
-        return foodId ? [{ name: said, foodId }] : [];
-      })
-    );
-    if (picks.length === 0) {
-      return;
-    }
-
-    try {
-      await FoodAliasService.remember(picks);
-    } catch (error) {
-      handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
-    }
-  }, [changedRows, dishes, foods]);
+  const rememberChanged = useCallback(
+    () => rememberReviewPicks(foods, edit.changedRows),
+    [edit.changedRows, foods]
+  );
 
   return {
     foods,
@@ -392,6 +388,7 @@ export function useMealReviewFoods({
     startEdit,
     details,
     setGrams,
+    setSingleFoodAmount,
     rememberChanged,
   };
 }

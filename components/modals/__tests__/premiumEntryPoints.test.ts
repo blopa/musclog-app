@@ -92,19 +92,19 @@ describe('onboarding AI choice screen', () => {
     );
   });
 
-  it('shows the data-sharing notice only while the free tier is selected', () => {
-    const start = MUSCLOG_API.indexOf("selected === 'free' ? (");
-    const notice = MUSCLOG_API.indexOf("t('onboarding.musclogApi.dataSharingBody')");
-    expect(start).toBeGreaterThan(-1);
-    expect(notice).toBeGreaterThan(start);
-    expect(MUSCLOG_API.split('onboarding.musclogApi.dataSharingBody')).toHaveLength(2);
+  it('gates free-tier activation behind AiProviderConsentModal via useAiConsentGate', () => {
+    expect(MUSCLOG_API).toContain("import { useAiConsentGate } from '@/hooks/useAiConsentGate'");
+    expect(MUSCLOG_API).toContain('const consent = useAiConsentGate();');
+    expect(MUSCLOG_API).toContain('<AiProviderConsentModal');
   });
 
-  it('turns the free tier on only from the free choice', () => {
+  it('turns the free tier on only from the free choice after consent', () => {
     expect(MUSCLOG_API.match(/setUseMusclogFreeTier\(/g)).toHaveLength(1);
     expect(MUSCLOG_API).toContain('setUseMusclogFreeTier(enableFreeTier)');
     expect(MUSCLOG_API.match(/finish\(true\)/g)).toHaveLength(1);
-    expect(MUSCLOG_API).toMatch(/case 'free':\s*inBackground\(\s*finish\(true\),/);
+    expect(MUSCLOG_API).toMatch(
+      /case 'free':\s*inBackground\(\s*consent\.request\('gateway',[\s\S]*?finish\(true\)/
+    );
   });
 
   it('opens PremiumModal as a child', () => {

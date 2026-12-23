@@ -251,6 +251,33 @@ describe('CreateCustomFoodModal initialName', () => {
   });
 });
 
+describe('CreateCustomFoodModal opened from a barcode', () => {
+  it('saves the food with that barcode and hands it back without tracking it', async () => {
+    const onClose = jest.fn();
+    const onFoodCreated = jest.fn();
+    render(
+      <CreateCustomFoodModal
+        visible
+        onClose={onClose}
+        initialBarcode="8710000000001"
+        onFoodCreated={onFoodCreated}
+      />
+    );
+    fireEvent.change(nameField(), { target: { value: 'Zorb bar' } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.newCustomFood.save'));
+    });
+
+    expect(jest.mocked(FoodService.createCustomFood).mock.lastCall?.[6]).toMatchObject({
+      barcode: '8710000000001',
+    });
+    expect(onFoodCreated).toHaveBeenCalledWith({ id: 'created-food-1' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('tracking-details')).toBeNull();
+  });
+});
+
 describe('CreateCustomFoodModal draft', () => {
   const openForm = async (initialName?: string) => {
     const onClose = jest.fn();

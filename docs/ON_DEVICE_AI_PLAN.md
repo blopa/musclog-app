@@ -65,7 +65,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 - Routing is the user-armed intention (`CHAT_INTENTIONS`, `constants/chat.ts:62`: workouts, meal plan, analyze progress, track meal, nutrition check), never chosen by the model.
 - Validation today:
   - `parseStructuredJson` (1610) is `JSON.parse` with no schema check.
-  - Each feature then normalizes its result: `NutritionService.normalizeAiMealIngredients` (`NutritionService.ts:1459`), the suggestible-exercise check in `processWorkoutPlanResponse` (`utils/workoutAI.ts:64`), and `processMealPlanResponse` (`utils/nutritionAI.ts:108`).
+  - Each feature then normalizes its result: `NutritionService.normalizeAiMealIngredients` (`NutritionService.ts:1459`), the suggestible-exercise check in `prepareWorkoutPlan` (`utils/workoutAI.ts`), and `prepareMealPlan` (`utils/nutritionAI.ts`).
 - What writes without a tap:
   - Writes at once: memories (`persistCoachReply`, `services/coachReplyStream.ts:91`), meal plans and workout plans.
   - Waits for confirmation: track meal (`markMealAsTracked`, `useChatMessages.ts:990`).

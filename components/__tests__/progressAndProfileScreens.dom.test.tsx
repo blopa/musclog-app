@@ -268,7 +268,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
         monthly: sampleProgressData,
       },
       isLoading: false,
-      preset: '30d',
+      preset: '30D',
       changePreset: jest.fn(),
       appliedCustomRange: null,
       applyCustomRange: jest.fn(),

@@ -1,4 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
+import { randomUUID } from 'expo-crypto';
 import { type SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,12 +18,16 @@ import { useFormFields } from '@/hooks/useFormFields';
 import type { WorkoutDraft } from '@/utils/drafts/schemas';
 import { handleError } from '@/utils/handleError';
 import { toProgressionRule } from '@/utils/progressionRuleSchema';
+import { trainingRules } from '@/utils/rules/training';
 import {
+  applyExerciseSwap,
   createExerciseOption,
   type ExerciseMetadata,
   exercisesToWorkoutFormat,
   extractExerciseMetadata,
-  formatExerciseListRowMeta,
+  formatTemplateRowMeta,
+  repeatSet,
+  type TemplateSetDetail,
   transformExercisesToOptions,
   transformScheduleDays,
   updateMetadataWithGroupIds,
@@ -134,8 +139,13 @@ export function useWorkoutForm({
       ...fields,
       exercises: options.flatMap(({ id }) => {
         const details = metadata.get(id);
+        if (!details) {
+          return [];
+        }
 
-        return details ? [{ id, ...details }] : [];
+        const { templateExerciseId: _templateExerciseId, ...saved } = details;
+
+        return [saved];
       }),
     };
   }, [form]);
@@ -169,10 +179,13 @@ export function useWorkoutForm({
         sets
       );
 
+      const keyed = exercisesInWorkout.map((exercise) => ({ key: randomUUID(), exercise }));
       setForm((current) => ({
         ...current,
-        exercises: transformExercisesToOptions(exercisesInWorkout, units),
-        metadata: new Map(exercisesInWorkout.map((ex) => [ex.id, extractExerciseMetadata(ex)])),
+        exercises: transformExercisesToOptions(keyed, units),
+        metadata: new Map(
+          keyed.map(({ key, exercise }) => [key, extractExerciseMetadata(exercise)])
+        ),
       }));
     } catch (error) {
       handleError(error, 'useWorkoutForm.loadTemplate', {
@@ -218,32 +231,23 @@ export function useWorkoutForm({
       try {
         const exercise = await database.get<Exercise>('exercises').find(exerciseData.exerciseId);
 
-        const newExercise = createExerciseOption(theme, {
-          exercise,
-          sets: exerciseData.sets,
-          reps: exerciseData.reps,
-          weight: exerciseData.weight,
-          isBodyweight: exerciseData.isBodyweight,
-          groupId: undefined,
-          units,
-        });
-
-        setExerciseMetadata((prev) => {
-          const updated = new Map(prev);
-          updated.set(exerciseData.exerciseId, {
-            sets: exerciseData.sets,
+        const key = randomUUID();
+        const metadata: ExerciseMetadata = {
+          exerciseId: exerciseData.exerciseId,
+          sets: repeatSet(exerciseData.sets, {
             reps: exerciseData.reps,
             weight: exerciseData.weight,
-            isBodyweight: exerciseData.isBodyweight,
-            restTimeAfter: exerciseData.restTimeAfter ?? 60,
-            groupId: undefined,
+            restTimeAfter:
+              exerciseData.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds,
             setType: exerciseData.setType ?? 'normal',
-            notes: exerciseData.notes,
-            progression: exerciseData.progression,
-          });
-          return updated;
-        });
+          }),
+          isBodyweight: exerciseData.isBodyweight,
+          notes: exerciseData.notes,
+          progression: exerciseData.progression,
+        };
+        const newExercise = createExerciseOption(theme, { key, exercise, metadata, units });
 
+        setExerciseMetadata((prev) => new Map(prev).set(key, metadata));
         setExercises((prev) => [...prev, newExercise]);
       } catch (error) {
         handleError(error, 'useWorkoutForm.addExercise', {
@@ -331,50 +335,73 @@ export function useWorkoutForm({
     [setExercises, setExerciseMetadata]
   );
 
-  const handleUpdateExerciseNotes = useCallback(
-    (exerciseId: string, notes: string | undefined) => {
-      setExerciseMetadata((prev) => {
-        const updated = new Map(prev);
-        const existing = updated.get(exerciseId);
-        if (existing) {
-          updated.set(exerciseId, { ...existing, notes });
+  const updateExercise = useCallback(
+    (key: string, patch: Partial<ExerciseMetadata>) => {
+      setForm((current) => {
+        const existing = current.metadata.get(key);
+        if (!existing) {
+          return current;
         }
 
-        return updated;
+        const next = { ...existing, ...patch };
+        const row = formatTemplateRowMeta(next, units);
+
+        return {
+          ...current,
+          metadata: new Map(current.metadata).set(key, next),
+          exercises: current.exercises.map((option) =>
+            option.id === key
+              ? {
+                  ...option,
+                  description: row.description,
+                  trailingHighlight: row.trailingHighlight,
+                  hasNotes: Boolean(next.notes),
+                }
+              : option
+          ),
+        };
       });
+    },
+    [units, setForm]
+  );
 
-      setExercises((prev) =>
-        prev.map((ex) => {
-          if (ex.id === exerciseId) {
-            const meta = exerciseMetadata.get(exerciseId);
-            if (meta) {
-              const row = formatExerciseListRowMeta(
-                meta.sets,
-                meta.reps,
-                meta.weight,
-                meta.isBodyweight,
-                units
-              );
-              return {
-                ...ex,
-                description: row.description,
-                hasNotes: Boolean(notes),
-                trailingHighlight: row.trailingHighlight,
-              };
-            }
+  const updateExerciseSets = useCallback(
+    (key: string, sets: TemplateSetDetail[]) => updateExercise(key, { sets }),
+    [updateExercise]
+  );
 
-            return {
-              ...ex,
-              hasNotes: Boolean(notes),
-              trailingHighlight: undefined,
-            };
+  const swapExercise = useCallback(
+    async (key: string, exerciseId: string) => {
+      try {
+        const exercise = await database.get<Exercise>('exercises').find(exerciseId);
+
+        setForm((current) => {
+          const existing = current.metadata.get(key);
+          if (!existing || existing.exerciseId === exerciseId) {
+            return current;
           }
 
-          return ex;
-        })
-      );
+          const next: ExerciseMetadata = {
+            ...applyExerciseSwap(existing, exercise.equipmentType),
+            exerciseId,
+          };
+          const option = createExerciseOption(theme, { key, exercise, metadata: next, units });
+
+          return {
+            ...current,
+            metadata: new Map(current.metadata).set(key, next),
+            exercises: current.exercises.map((item) =>
+              item.id === key ? { ...option, groupId: item.groupId } : item
+            ),
+          };
+        });
+      } catch (error) {
+        handleError(error, 'useWorkoutForm.swapExercise', {
+          snackbarMessage: t('createWorkout.addExerciseError'),
+        });
+      }
     },
-    [exerciseMetadata, units, setExerciseMetadata, setExercises]
+    [theme, units, t, setForm]
   );
 
   const restoreForm = useCallback(
@@ -383,7 +410,7 @@ export function useWorkoutForm({
         fetchByIds<Exercise>(
           'exercises',
           'id',
-          saved.exercises.map((item) => item.id),
+          saved.exercises.map((item) => item.exerciseId),
           Q.where('deleted_at', Q.eq(null))
         ),
         findLiveIds('workout_plans', saved.planIds),
@@ -393,14 +420,14 @@ export function useWorkoutForm({
       }
 
       const recordsById = new Map(records.map((record) => [record.id, record]));
-      const restored = saved.exercises.flatMap(({ id, progression, ...rest }) => {
-        const exercise = recordsById.get(id);
+      const restored = saved.exercises.flatMap(({ progression, ...rest }) => {
+        const exercise = recordsById.get(rest.exerciseId);
         const metadata: ExerciseMetadata = {
           ...rest,
           progression: toProgressionRule(progression),
         };
 
-        return exercise ? [{ exercise, metadata }] : [];
+        return exercise ? [{ key: randomUUID(), exercise, metadata }] : [];
       });
 
       setForm({
@@ -408,11 +435,10 @@ export function useWorkoutForm({
         insights: parseWorkoutInsightsType(saved.insights),
         type: isWorkoutType(saved.type) ? saved.type : DEFAULT_WORKOUT_TYPE,
         planIds: saved.planIds.filter((id) => planIds.has(id)),
-        exercises: restored.map(({ exercise, metadata }) => ({
-          ...createExerciseOption(theme, { exercise, ...metadata, units }),
-          hasNotes: Boolean(metadata.notes),
-        })),
-        metadata: new Map(restored.map(({ exercise, metadata }) => [exercise.id, metadata])),
+        exercises: restored.map(({ key, exercise, metadata }) =>
+          createExerciseOption(theme, { key, exercise, metadata, units })
+        ),
+        metadata: new Map(restored.map(({ key, metadata }) => [key, metadata])),
       });
     },
     [theme, units, setForm]
@@ -460,7 +486,9 @@ export function useWorkoutForm({
     handleSave,
     handleExerciseOrderChange,
     handleDeleteExercises,
-    handleUpdateExerciseNotes,
+    updateExercise,
+    updateExerciseSets,
+    swapExercise,
     showConfetti,
   };
 }

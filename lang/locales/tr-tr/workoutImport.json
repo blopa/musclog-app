@@ -6,6 +6,8 @@
       "subtitle": "Strong, Hevy ya da FitNotes'tan"
     },
     "fallbackWorkoutName": "{{source}} antrenmanı",
+    "fallbackPastedWorkoutName": "İçe aktarılan antrenman",
+    "pastedSource": "Yapıştırılan metin",
     "pick": {
       "supportedApps": "Strong, Hevy ve FitNotes'un CSV dışa aktarımlarıyla çalışır.",
       "chooseFile": "Bir dosya seç",
@@ -25,6 +27,7 @@
       "undoMessage": "İçe aktarılan seanslar kaldırılır. Oluşturduğun özel egzersizler kitaplığında kalır.",
       "undoConfirm": "İçe aktarmayı geri al",
       "undoLabel": "{{source}} kaynaklı içe aktarmayı geri al",
+      "undoPastedLabel": "Yapıştırılan metnin içe aktarımını geri al",
       "title": "Antrenman geçmişini getir",
       "safety": "Dosyan bu cihazda kalır ve aynı dosyayı iki kez içe aktarmak hiçbir şeyi çoğaltmaz."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} satır okunamadı",
       "rowsSkipped_many": "{{count}} satır okunamadı",
       "rowsSkipped_other": "{{count}} satır okunamadı",
+      "entriesSkipped_one": "{{count}} kayıt okunamadı",
+      "entriesSkipped_few": "{{count}} kayıt okunamadı",
+      "entriesSkipped_many": "{{count}} kayıt okunamadı",
+      "entriesSkipped_other": "{{count}} kayıt okunamadı",
       "needsChoice": "Senin seçimin gerekiyor",
       "matched": "Eşleşti",
       "setCount_one": "{{count}} set",
@@ -92,7 +99,8 @@
       "setsLabel": "Set",
       "exercisesLabel": "Yeni egzersizler",
       "alreadyHereLabel": "Zaten burada",
-      "rowsSkippedLabel": "Atlanan satırlar"
+      "rowsSkippedLabel": "Atlanan satırlar",
+      "entriesSkippedLabel": "Atlanan kayıtlar"
     },
     "failure": {
       "title": "Bu dosya içe aktarılamadı",
@@ -103,7 +111,15 @@
       "tooLarge": "Bu dosya 30 MB'tan büyük.",
       "nothingNew": "Bu dosyadaki her şey zaten geçmişinde.",
       "readFailed": "Bu dosya okunamadı. Dışa aktarmayı tekrar dene.",
-      "nothingNewTitle": "İçe aktarılacak yeni bir şey yok"
+      "nothingNewTitle": "İçe aktarılacak yeni bir şey yok",
+      "pasted": {
+        "title": "Bu metin içe aktarılamadı",
+        "empty": "İçe aktarılacak metin yok.",
+        "noRows": "Bu metinden hiçbir antrenman okunamadı. Her birinin geçmiş bir tarihi, egzersizleri ve setleri olduğunu kontrol et.",
+        "nothingNew": "Bu metindeki her şey zaten geçmişinde.",
+        "readFailed": "Bu metin okunamadı. Tekrar dene.",
+        "retry": "Yeniden yapıştır"
+      }
     },
     "skipReason": {
       "badDate": "okunamayan bir tarih",

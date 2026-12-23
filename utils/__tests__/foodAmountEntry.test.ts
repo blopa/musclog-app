@@ -4,6 +4,7 @@ import {
   densityInUse,
   densityNeedsSaving,
   gramsPerUnit,
+  mealGramsQuickSizes,
   sanitizeVolumeEntry,
   switchToVolume,
   VOLUME_STEP,
@@ -171,13 +172,35 @@ describe('sanitizing an entry', () => {
   });
 
   it('drops an unknown unit, a missing amount and an implausible density', () => {
-    expect(sanitizeVolumeEntry({ enteredUnit: 'pint' as never, enteredAmount: 2 })).toEqual({});
-    expect(sanitizeVolumeEntry({ enteredUnit: 'cup', enteredAmount: 0 })).toEqual({});
-    expect(sanitizeVolumeEntry({ gramsPerMl: 50 })).toEqual({});
-    expect(sanitizeVolumeEntry(null)).toEqual({});
+    expect(sanitizeVolumeEntry({ enteredUnit: 'pint' as never, enteredAmount: 2 })).toBeUndefined();
+    expect(sanitizeVolumeEntry({ enteredUnit: 'cup', enteredAmount: 0 })).toBeUndefined();
+    expect(sanitizeVolumeEntry({ gramsPerMl: 50 })).toBeUndefined();
+    expect(sanitizeVolumeEntry(null)).toBeUndefined();
   });
 
   it('keeps a plausible density', () => {
     expect(sanitizeVolumeEntry({ gramsPerMl: 0.9 })).toEqual({ gramsPerMl: 0.9 });
+  });
+});
+
+describe('mealGramsQuickSizes', () => {
+  it('returns ½× to 2× chips rounded to whole grams for positive totals', () => {
+    expect(mealGramsQuickSizes(250)).toEqual([
+      { label: '½×', value: 125 },
+      { label: '1×', value: 250 },
+      { label: '1½×', value: 375 },
+      { label: '2×', value: 500 },
+    ]);
+    expect(mealGramsQuickSizes(101)).toEqual([
+      { label: '½×', value: 51 },
+      { label: '1×', value: 101 },
+      { label: '1½×', value: 152 },
+      { label: '2×', value: 202 },
+    ]);
+  });
+
+  it('returns an empty list when total grams is not positive', () => {
+    expect(mealGramsQuickSizes(0)).toEqual([]);
+    expect(mealGramsQuickSizes(-10)).toEqual([]);
   });
 });

@@ -13,10 +13,11 @@ const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['components/modals/GeneratedMealModal.tsx', 'kind="mealSave"'],
   ['components/modals/AINutritionTrackingContextModal.tsx', 'kind="estimate"'],
   ['components/modals/AILabelContextModal.tsx', 'kind="import"'],
-  ['components/modals/ExternalFoodLogModal.tsx', 'kind="estimate"'],
   ['components/modals/GenerateWorkoutWithAiModal.tsx', 'kind="plan"'],
-  ['components/modals/ExternalWorkoutPlanModal.tsx', 'kind="plan"'],
+  ['components/workout/WorkoutPlanDraftReview.tsx', 'kind="plan"'],
+  ['components/modals/MealPlanReviewModal.tsx', 'kind="mealSave"'],
   ['components/modals/ImportWorkoutsModal.tsx', 'kind="import"'],
+  ['components/workoutImport/ImportReviewStep.tsx', 'kind="import"'],
   ['components/aiOnboarding/ReviewScaffold.tsx', 'kind="import"'],
   ['components/modals/AIBehaviorSettingsModal.tsx', 'kind="insight"'],
   ['components/modals/AISettingsModal.tsx', 'kind="settings"'],
@@ -37,6 +38,7 @@ const CONSENTS: readonly [file: string, bodyKey: string][] = [
 const CONSENT_SCREENS = [
   'components/modals/AISettingsModal.tsx',
   'app/app/onboarding/ai-provider.tsx',
+  'app/app/onboarding/musclog-api.tsx',
 ];
 
 describe('AI output notice coverage', () => {
@@ -86,10 +88,6 @@ describe('AI output notice coverage', () => {
     expect(read('components/modals/AiProviderConsentModal.tsx').replace(/\s/g, '')).toContain(
       'withAiAccuracyConsent(ownBody,t(AI_ACCURACY_CONSENT_KEY))'
     );
-  });
-
-  it('the onboarding free-tier notice carries the accuracy paragraph', () => {
-    expect(read('app/app/onboarding/musclog-api.tsx')).toContain('t(AI_ACCURACY_CONSENT_KEY)');
   });
 
   it('the coach no longer has its own one-line disclaimer', () => {

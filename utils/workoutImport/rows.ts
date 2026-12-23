@@ -16,7 +16,7 @@ import {
 } from './parseNumber';
 import type { ColumnMap, DistanceColumn, WeightColumns } from './sources';
 import { cellAt, cellAtIndex, colOf, resolveDistanceColumn, resolveWeightColumns } from './sources';
-import type { ImportedSetType, ImportWeightUnit, WorkoutImportSource } from './types';
+import type { CsvImportSource, ImportedSetType, ImportWeightUnit } from './types';
 
 export interface RowDraft {
   line: number;
@@ -41,7 +41,7 @@ export interface RowDraft {
 }
 
 export interface MappingContext {
-  source: WorkoutImportSource;
+  source: CsvImportSource;
   map: ColumnMap;
   assumedWeightUnit: ImportWeightUnit;
   weight: WeightColumns;
@@ -50,7 +50,7 @@ export interface MappingContext {
 }
 
 export function buildMappingContext(
-  source: WorkoutImportSource,
+  source: CsvImportSource,
   map: ColumnMap,
   assumedWeightUnit: ImportWeightUnit
 ): MappingContext {

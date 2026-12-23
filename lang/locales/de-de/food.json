@@ -446,7 +446,11 @@
       "noFoods": "Keine Lebensmittel verfügbar",
       "noResults": "Keine Ergebnisse gefunden",
       "scannedFoodDetails": "Details des gescannten Lebensmittels",
-      "barcodeNotFound": "Barcode nicht in der Datenbank gefunden",
+      "searchOnline": "Online-Datenbanken durchsuchen",
+      "selected": "Ausgewählt",
+      "searchByName": "Nach Name suchen",
+      "searchByNameDesc": "In deinen Lebensmitteln und Online-Datenbanken suchen",
+      "lookupFailed": "Dieser Barcode konnte nicht nachgeschlagen werden. Prüfe deine Verbindung und versuche es erneut.",
       "loadMore": "Mehr laden",
       "loadingMore": "Wird geladen …",
       "tabFoods": "Lebensmittel",
@@ -755,6 +759,7 @@
       "receiveTitle": "Mit dir geteilt",
       "reading": "Link wird geöffnet…",
       "damaged": "Dieser Link ist beschädigt oder unvollständig. Bitte frag nach einem neuen. Es wurde nichts gespeichert.",
+      "failedTitle": "Dieser Link konnte nicht geöffnet werden",
       "tooNew": "Dieser Link stammt von einer neueren Version von Musclog. Aktualisiere die App und öffne den Link dann erneut.",
       "dayByLink": "Ein Tag aus dem Ernährungstagebuch kann nicht über einen Link geöffnet werden. Bitte lass ihn mit „An anderes Handy senden“ schicken."
     },
@@ -784,19 +789,6 @@
         "lookup": "Diese Datei konnte nicht mit deinen Lebensmitteln abgeglichen werden. Versuche es noch einmal."
       },
       "review": {
-        "intro": "Prüfe, was erkannt wurde, bevor es erfasst wird. Gespeichert wird erst, wenn du es erfasst.",
-        "foodsLabel": "Was du gegessen hast",
-        "totalLabel": "Gesamt",
-        "foodCount_one": "{{count}} Lebensmittel",
-        "foodCount_few": "{{count}} Lebensmittel",
-        "foodCount_many": "{{count}} Lebensmittel",
-        "foodCount_other": "{{count}} Lebensmittel",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "{{name}} entfernen",
-        "groupTitle": "Als eine Mahlzeit erfassen",
-        "groupSubtitle": "Erscheint als ein Eintrag in deinem Tagebuch",
-        "mealNameLabel": "Name der Mahlzeit",
-        "mealNamePlaceholder": "Benenne diese Mahlzeit",
         "unresolved_one": "{{count}} Lebensmittel konnte nicht zugeordnet werden und hat keine eigenen Werte, deshalb wird es weggelassen: {{names}}",
         "unresolved_few": "{{count}} Lebensmittel konnten nicht zugeordnet werden und haben keine eigenen Werte, deshalb werden sie weggelassen: {{names}}",
         "unresolved_many": "{{count}} Lebensmittel konnten nicht zugeordnet werden und haben keine eigenen Werte, deshalb werden sie weggelassen: {{names}}",
@@ -805,11 +797,6 @@
         "skipped_few": "{{count}} Lebensmittel in der Datei konnten nicht gelesen werden und wurden weggelassen",
         "skipped_many": "{{count}} Lebensmittel in der Datei konnten nicht gelesen werden und wurden weggelassen",
         "skipped_other": "{{count}} Lebensmittel in der Datei konnten nicht gelesen werden und wurden weggelassen",
-        "log_one": "Lebensmittel erfassen",
-        "log_few": "{{count}} Lebensmittel erfassen",
-        "log_many": "{{count}} Lebensmittel erfassen",
-        "log_other": "{{count}} Lebensmittel erfassen",
-        "differentFile": "Andere Datei verwenden",
         "logError": "Das Lebensmittel konnte nicht erfasst werden. Versuche es noch einmal."
       },
       "linkError": "Der Link von deinem Assistenten konnte nicht gelesen werden. {{reason}} Füge stattdessen den JSON-Block aus dem Chat ein."
@@ -1035,6 +1022,9 @@
       "servingPer100g": "Nährwerte beziehen sich auf 100 g",
       "servingPerServing": "Nährwerte beziehen sich auf eine Portion",
       "servingLocked": "Die Bezugsmenge und die Portionsgrößen können nach dem Erstellen eines Lebensmittels nicht mehr geändert werden."
+    },
+    "portionSizes": {
+      "oz": "Unzen"
     }
   }
 }

@@ -1,0 +1,154 @@
+name: Build iOS IPA
+
+# Manual only: run it from Actions -> "Build iOS IPA" -> Run workflow, on main.
+#
+# This is `eas build --local` on a macOS runner (scripts/release-ios.sh build --local), so the build runs
+# here and does not use EAS build quota. EAS is still used for the signing credentials (remote, the
+# distribution certificate and profile live in EAS), which is why it needs EXPO_TOKEN.
+#
+# It checks the version, the compliance gate and the signature, uploads the .ipa as a run artifact, and
+# with submit_to = testflight sends it to TestFlight through asc (scripts/release-ios.sh testflight
+# --skip-build). It never bumps the version. It never submits to App Review: that stays a local
+# `scripts/release-ios.sh submit`. utils/__tests__/iosIpaWorkflow.test.ts pins these rules.
+on:
+  workflow_dispatch:
+    inputs:
+      submit_to:
+        description: Upload to TestFlight after the build (none = only build the .ipa)
+        type: choice
+        options:
+          - none
+          - testflight
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Production IPA (local)
+    # Xcode comes with the image. macos-26 ships a current Xcode; check the build log for the Xcode it used.
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - name: Check the run can go ahead
+        env:
+          SUBMIT_TO: ${{ inputs.submit_to }}
+          EXPO_TOKEN_SECRET: ${{ secrets.EXPO_TOKEN }}
+          ASC_KEY_SECRET: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID_SECRET: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID_SECRET: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ -z "$EXPO_TOKEN_SECRET" ]; then
+            echo "::error::Add the repository secret EXPO_TOKEN (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+          if [ -z "$ASC_KEY_SECRET" ] || [ -z "$ASC_KEY_ID_SECRET" ] || [ -z "$ASC_ISSUER_ID_SECRET" ]; then
+            echo "::error::Add the repository secrets ASC_API_KEY_P8 (the .p8 file, whole text), ASC_KEY_ID and ASC_ISSUER_ID (App Store Connect -> Users and Access -> Integrations)."
+            exit 1
+          fi
+          if [ "$SUBMIT_TO" = "testflight" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::TestFlight uploads are only made from main."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Match eas.json's build.base.node version so the local build behaves like the EAS cloud build.
+      # utils/__tests__/easNodeVersion.test.ts checks this pin against the other Node pins.
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '26.10.0'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Read the app version
+        id: version
+        run: |
+          version="$(jq -r '.expo.version' app.json)"
+          build="$(jq -r '.expo.ios.buildNumber' app.json)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! [[ "$build" =~ ^[0-9]+$ ]]; then
+            echo "::error::app.json has no usable expo.version ('$version') or expo.ios.buildNumber ('$build')."
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "build=$build"
+            echo "file=musclog-${version}-${build}.ipa"
+          } >> "$GITHUB_OUTPUT"
+          echo "Building ${version} (build ${build})"
+
+      # asc (App Store Connect CLI) is installed and checked by setup-asc.sh. The key is written from a secret
+      # and removed at the end of the run; --bypass-keychain because a runner has no keychain to unlock.
+      - name: Sign in to App Store Connect
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/keys"
+          printf '%s\n' "$ASC_KEY" > "$HOME/keys/musclog-asc-AuthKey.p8"
+          if ! command -v jq >/dev/null 2>&1; then
+            brew install jq
+          fi
+          scripts/setup-asc.sh --key "$HOME/keys/musclog-asc-AuthKey.p8" \
+            --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID" --bypass-keychain
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # check (offline, including the compliance gate) runs first; the build number is checked online before
+      # any upload. The .ipa is written where the next steps expect it.
+      - name: Build the IPA locally with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          IPA: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          scripts/release-ios.sh build --local --ipa-out "$IPA"
+
+      # A development or ad hoc signature is never upload-ready: the production profile's provisioning profile
+      # must not allow debugging (get-task-allow false).
+      - name: Check the IPA is store-signed
+        env:
+          IPA: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          unzip -p "$IPA" 'Payload/*.app/embedded.mobileprovision' > "$work/profile.mobileprovision"
+          security cms -D -i "$work/profile.mobileprovision" > "$work/profile.plist"
+          task_allow="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:get-task-allow' "$work/profile.plist")"
+          if [ "$task_allow" != "false" ]; then
+            echo "::error::$IPA is not a store build (get-task-allow is '$task_allow')."
+            exit 1
+          fi
+          ls -lh "$IPA"
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.version.outputs.file }}
+          path: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload to TestFlight
+        if: inputs.submit_to == 'testflight'
+        env:
+          IPA: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
+        run: scripts/release-ios.sh testflight --skip-build --ipa "$IPA"
+
+      - name: Remove the App Store Connect key
+        if: always()
+        run: rm -rf "$HOME/keys/musclog-asc-AuthKey.p8" "$HOME/.asc"

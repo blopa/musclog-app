@@ -282,9 +282,6 @@
           }
         }
       },
-      "dataSharingTitle": "Melding over Gegevensdeling",
-      "dataSharingBody": "Wanneer je een AI-functie gebruikt, wordt wat die nodig heeft (bijvoorbeeld je workouts, maaltijden en lichaamsmaten, ook die die zijn geïmporteerd uit Health Connect of Apple Health, of chatberichten) via OpenRouter naar de gratis laag van Google AI Studio gestuurd om het antwoord te schrijven. Google mag bewaren wat wordt gestuurd, het gebruiken om zijn producten te verbeteren en het (zonder identificatoren) door mensen laten beoordelen, dus de gratis laag is niet privé: voer geen persoonlijke of gevoelige informatie in. De gratis laag is voor volwassenen: door akkoord te gaan bevestig je dat je 18 of ouder bent. Als dat niet oké voor je is, laat het uit. Er wordt niets verstuurd totdat je een AI-functie gebruikt, wat ook de dagelijkse inzichten omvat als je die aanzet. Er is een dagelijkse limiet die iedereen die de gratis laag gebruikt deelt, dus die kan vroeg op de dag opraken, en de gratis laag kan soms niet beschikbaar zijn.",
-      "readPrivacyPolicy": "Lees ons Privacybeleid",
       "cta": {
         "premium": "Doorgaan met Musclog Iron",
         "free": "Gratis AI aanzetten",
@@ -395,7 +392,8 @@
       "stepLogBody": "Voer gewicht en herhalingen in en de rusttimer start vanzelf.",
       "stepNextTitle": "Volgend gewicht voorgesteld",
       "stepNextBody": "We onthouden je cijfers en stellen je volgende gewicht voor.",
-      "planHint": "Tik op \"{{action}}\" om dit schema aan je profiel toe te voegen, of op \"{{later}}\" om later zelf een training te kiezen."
+      "planHint": "Tik op \"{{action}}\" om dit schema aan je profiel toe te voegen, of op \"{{later}}\" om later zelf een training te kiezen.",
+      "reviewPlan": "Oefeningen bekijken"
     },
     "coachPersona": {
       "title": "Kies je coach",

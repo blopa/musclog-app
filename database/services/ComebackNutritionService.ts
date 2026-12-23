@@ -84,7 +84,7 @@ export class ComebackNutritionService {
       type: 'weight',
       value: weightKg,
       unit: 'kg',
-      date: Date.now(),
+      date: localDayStartMs(new Date()),
       timezone: getCurrentTimezone(),
     });
   }

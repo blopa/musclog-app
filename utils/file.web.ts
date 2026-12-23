@@ -9,6 +9,7 @@ import { downloadTextFile, downloadUrl } from './browserDownload';
 import { timestampSlug } from './timestampSlug';
 
 export { toFileUri } from './fileUri';
+export { deleteFoodImage } from './foodImageFiles';
 
 type ExportDatabaseOptions = {
   includeDeletedRecords?: boolean;
@@ -218,8 +219,6 @@ export async function deleteMealImage(imageUri: string): Promise<void> {}
 export async function saveFoodImage(tempUri: string, existingUri?: string): Promise<string> {
   return tempUri;
 }
-
-export async function deleteFoodImage(imageUri: string): Promise<void> {}
 
 export async function openCropperAsync(options: OpenCropperOptions): Promise<{
   path: string;

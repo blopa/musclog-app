@@ -198,7 +198,7 @@ export function GeneratedMealModal({
     return (
       <View className="gap-6 px-4 py-6">
         <TextInput
-          label={t('meals.dynamicCreator.mealNameLabel')}
+          label={t('food.createMeal.mealName')}
           value={current.name}
           onChangeText={(name) => onChange({ name })}
           editable={!isSaving}

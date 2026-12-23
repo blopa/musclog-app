@@ -1,8 +1,8 @@
 import { parseCsvTable } from './csv';
-import { buildImportKey } from './importKey';
+import { buildImportKey, createImportKeyNumbering } from './importKey';
 import { parseImportDate } from './parseDate';
 import { MAX_IMPORT_SET_SECONDS } from './parseNumber';
-import type { MappingContext, RowDraft } from './rows';
+import type { RowDraft } from './rows';
 import { buildMappingContext, cardioActivityFor, mapRow } from './rows';
 import { buildColumnMap, detectSource } from './sources';
 import type {
@@ -32,6 +32,24 @@ export function parseWorkoutImport(
   }
 }
 
+export function collectWorkoutSessions(
+  source: WorkoutImportSource,
+  drafts: Iterable<RowDraft>,
+  now: Date
+): { sessions: ImportedSession[]; skipped: SkippedRow[] } {
+  const validNow = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+  const collector: Collector = { source, now: validNow, sessions: new Map(), skipped: [] };
+
+  for (const draft of drafts) {
+    collectRow(collector, draft);
+  }
+
+  return {
+    sessions: finishSessions(collector),
+    skipped: collector.skipped,
+  };
+}
+
 function runImport(text: string, options: WorkoutImportOptions): WorkoutImportResult {
   if (typeof text !== 'string') {
     return { ok: false, failure: 'unknownFormat' };
@@ -59,13 +77,11 @@ function runImport(text: string, options: WorkoutImportOptions): WorkoutImportRe
 
   const map = buildColumnMap(header);
   const ctx = buildMappingContext(source, map, options.assumedWeightUnit === 'lbs' ? 'lbs' : 'kg');
-  const now =
-    options.now instanceof Date && !Number.isNaN(options.now.getTime()) ? options.now : new Date();
-  const collector: Collector = { source, now, ctx, sessions: new Map(), skipped: [] };
-
-  for (const record of dataRecords) {
-    collectRow(collector, mapRow(record.cells, record.line, ctx));
-  }
+  const { sessions, skipped } = collectWorkoutSessions(
+    source,
+    dataRecords.map((record) => mapRow(record.cells, record.line, ctx)),
+    options.now
+  );
 
   const weightColumns = ctx.weight;
   const weightUnitStated =
@@ -78,8 +94,8 @@ function runImport(text: string, options: WorkoutImportOptions): WorkoutImportRe
     ok: true,
     source,
     weightUnitStated,
-    sessions: finishSessions(collector),
-    skipped: collector.skipped,
+    sessions,
+    skipped,
   };
 }
 
@@ -107,7 +123,6 @@ interface SessionDraft {
 interface Collector {
   source: WorkoutImportSource;
   now: Date;
-  ctx: MappingContext;
   sessions: Map<string, SessionDraft>;
   skipped: SkippedRow[];
 }
@@ -119,7 +134,11 @@ function collectRow(collector: Collector, draft: RowDraft): void {
 
   const parsed = parseImportDate(draft.startRaw, collector.now);
   if (parsed.kind !== 'ok') {
-    collector.skipped.push({ line: draft.line, reason: parsed.kind });
+    const last = collector.skipped[collector.skipped.length - 1];
+    if (!last || last.line !== draft.line || last.reason !== parsed.kind) {
+      collector.skipped.push({ line: draft.line, reason: parsed.kind });
+    }
+
     return;
   }
 
@@ -270,20 +289,23 @@ function finishSessions(collector: Collector): ImportedSession[] {
     }
   }
 
-  kept.sort(
-    (a, b) =>
-      compareText(a.day, b.day) ||
-      (a.startMinutes ?? -1) - (b.startMinutes ?? -1) ||
-      a.order - b.order
-  );
+  kept.sort((a, b) => compareByStart(a, b) || a.order - b.order);
 
-  const keyCounts = new Map<string, number>();
-  return kept.map((session) => {
-    const base = buildImportKey(collector.source, session.rawStart, session.name);
-    const count = (keyCounts.get(base) ?? 0) + 1;
-    keyCounts.set(base, count);
-    return toImportedSession(session, collector.source, count === 1 ? base : `${base}-${count}`);
-  });
+  const numberKey = createImportKeyNumbering();
+  return kept.map((session) =>
+    toImportedSession(
+      session,
+      collector.source,
+      numberKey(buildImportKey(collector.source, session.rawStart, session.name))
+    )
+  );
+}
+
+export function compareByStart(
+  a: { day: string; startMinutes: number | null },
+  b: { day: string; startMinutes: number | null }
+): number {
+  return compareText(a.day, b.day) || (a.startMinutes ?? -1) - (b.startMinutes ?? -1);
 }
 
 function toImportedSession(
@@ -312,7 +334,7 @@ function toImportedSession(
   };
 }
 
-function joinNotes(notes: Iterable<string | null>): string | null {
+export function joinNotes(notes: Iterable<string | null>): string | null {
   const distinct = new Set<string>();
   for (const note of notes) {
     if (note !== null && note.trim() !== '') {

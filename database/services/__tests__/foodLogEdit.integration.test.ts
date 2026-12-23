@@ -252,3 +252,21 @@ describe('logging an amount typed in a volume unit', () => {
     }
   });
 });
+
+describe('updating an already saved food from a scan', () => {
+  it('stores the source and quality badges with the edit', async () => {
+    const { food } = await loggedCandy();
+
+    await FoodService.updateFood(food.id, {
+      brand: 'Farmhouse',
+      source: 'openfood',
+      displayQuality: { nutriScore: 'b', novaGroup: 3 },
+    });
+
+    const stored = await database.get<Food>('foods').find(food.id);
+    expect(stored.brand).toBe('Farmhouse');
+    expect(stored.source).toBe('openfood');
+    expect(stored.nutriscore).toBe('b');
+    expect(stored.novaGroup).toBe(3);
+  });
+});

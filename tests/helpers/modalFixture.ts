@@ -1,3 +1,8 @@
+export const RETIRED_MODAL_BUTTONS: readonly string[] = [
+  'Open Edit Set Details Modal',
+  'Open Log Set Performance Modal',
+];
+
 export const MODAL_BUTTON_TEXTS = [
   'Open Select Modal (list rows)',
   'Open Add Exercise Modal',
@@ -90,4 +95,6 @@ export const MODAL_BUTTON_TEXTS = [
   'Open Third Party Notices Modal',
   'Open Share Link Import Modal',
   'Open Planned Meals Modal',
+  'Open Shared Food Modal',
+  'Open Shared Day Modal',
 ];

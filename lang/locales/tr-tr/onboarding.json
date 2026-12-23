@@ -314,9 +314,6 @@
           }
         }
       },
-      "dataSharingTitle": "Veri paylaşım bildirimi",
-      "dataSharingBody": "Bir yapay zekâ özelliğini kullandığında, ihtiyaç duyduğu veriler (ör. antrenmanların, öğünlerin, vücut ölçülerin, Health Connect veya Apple Health'ten içe aktarılanlar dahil, ya da sohbet mesajların) yanıtı yazmak için OpenRouter üzerinden Google AI Studio'nun ücretsiz katmanına gönderilir. Google gönderilenleri saklayabilir, ürünlerini geliştirmek için kullanabilir ve insanların (kimlik bilgileri çıkarılmış olarak) incelemesini sağlayabilir; bu yüzden ücretsiz katman gizli değildir: kişisel veya hassas bilgi girme. Ücretsiz katman yalnızca yetişkinler içindir: kabul ederek 18 yaşında veya daha büyük olduğunu onaylarsın. Bu sana uygun değilse kapalı bırak. Bir yapay zekâ özelliğini kullanana kadar hiçbir şey gönderilmez; bu, açarsan günlük özetleri de kapsar. Ücretsiz katmanı kullanan herkesin paylaştığı günlük bir sınır vardır; bu yüzden gün içinde erken bitebilir ve ücretsiz katman bazen kullanılamayabilir.",
-      "readPrivacyPolicy": "Gizlilik Politikamızı oku",
       "cta": {
         "premium": "Musclog Iron ile devam et",
         "free": "Ücretsiz YZ'yi aç",
@@ -395,7 +392,8 @@
       "stepLogBody": "Ağırlığı ve tekrarları gir; dinlenme zamanlayıcısı senin için başlar.",
       "stepNextTitle": "Sonraki yük, önerilen",
       "stepNextBody": "Sayılarını hatırlarız ve bir sonraki yükü öneririz.",
-      "planHint": "Bu planı profiline eklemek için \"{{action}}\", antrenmanı daha sonra kendin seçmek için \"{{later}}\" seçeneğine dokun."
+      "planHint": "Bu planı profiline eklemek için \"{{action}}\", antrenmanı daha sonra kendin seçmek için \"{{later}}\" seçeneğine dokun.",
+      "reviewPlan": "Egzersizleri incele"
     },
     "coachPersona": {
       "title": "Koçunu seç",

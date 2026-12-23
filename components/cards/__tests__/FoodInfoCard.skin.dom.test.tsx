@@ -11,13 +11,35 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 
 jest.mock('@/hooks/useEnergyUnit', () => ({
-  useEnergyUnit: () => ({ formatEnergy: String, unitLabel: 'kcal' }),
+  useEnergyUnit: () => ({
+    formatEnergy: (value: number, options?: Intl.NumberFormatOptions) =>
+      new Intl.NumberFormat('en-US', {
+        maximumFractionDigits: 0,
+        ...options,
+      }).format(value),
+    unitLabel: 'kcal',
+  }),
 }));
 
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
-    formatInteger: String,
-    formatRoundedDecimal: (value: number) => String(value),
+    formatInteger: (value: number, options?: Intl.NumberFormatOptions) =>
+      new Intl.NumberFormat('en-US', {
+        maximumFractionDigits: 0,
+        useGrouping: false,
+        ...options,
+      }).format(value),
+    formatRoundedDecimal: (
+      value: number,
+      fractionDigits: number,
+      options?: Intl.NumberFormatOptions
+    ) =>
+      new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: fractionDigits,
+        useGrouping: false,
+        ...options,
+      }).format(value),
   }),
 }));
 
@@ -129,5 +151,76 @@ describe('FoodInfoCard skin', () => {
 
     expect(screen.queryByText('31g')).toBeNull();
     expect(screen.getAllByText('0g').length).toBeGreaterThan(0);
+  });
+
+  it('signs non-zero calories and macros without signing zero when signed is enabled', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
+    const signedFood = {
+      name: 'Adjustment',
+      category: 'Adding 10 g',
+      calories: 65,
+      protein: -2.5,
+      carbs: 0,
+      fat: 1.2,
+    };
+    const { rerender } = render(
+      <FoodInfoCard food={signedFood} signed showName={false} showChart={false} />
+    );
+
+    expect(screen.getByText('+65')).toBeTruthy();
+    expect(screen.getByText('-2.5g')).toBeTruthy();
+    expect(screen.getByText('0g')).toBeTruthy();
+    expect(screen.getByText('+1.2g')).toBeTruthy();
+
+    rerender(
+      <FoodInfoCard
+        food={{ ...signedFood, calories: -65 }}
+        signed
+        showName={false}
+        showChart={false}
+      />
+    );
+    expect(screen.getByText('-65')).toBeTruthy();
+
+    rerender(
+      <FoodInfoCard
+        food={{ ...signedFood, calories: 0 }}
+        signed
+        showName={false}
+        showChart={false}
+      />
+    );
+    expect(screen.getByText('0')).toBeTruthy();
+
+    rerender(
+      <FoodInfoCard food={signedFood} signed intuitiveMode showName={false} showChart={false} />
+    );
+    expect(screen.getByText('000')).toBeTruthy();
+    expect(screen.getAllByText('0g')).toHaveLength(3);
+    expect(screen.queryByText('+65')).toBeNull();
+  });
+
+  it('renders fiber only when its magnitude exceeds 0.05 and respects signed and intuitiveMode', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
+    const { rerender } = render(<FoodInfoCard food={{ ...food, fiber: 3.4 }} showChart={false} />);
+
+    expect(screen.getByText('3.4g Fiber')).toBeTruthy();
+
+    rerender(<FoodInfoCard food={{ ...food, fiber: 3.4 }} signed showChart={false} />);
+    expect(screen.getByText('+3.4g Fiber')).toBeTruthy();
+
+    rerender(<FoodInfoCard food={{ ...food, fiber: -1.5 }} signed showChart={false} />);
+    expect(screen.getByText('-1.5g Fiber')).toBeTruthy();
+
+    rerender(
+      <FoodInfoCard food={{ ...food, fiber: 3.4 }} signed intuitiveMode showChart={false} />
+    );
+    expect(screen.getByText('0g Fiber')).toBeTruthy();
+
+    rerender(<FoodInfoCard food={{ ...food, fiber: 0.05 }} showChart={false} />);
+    expect(screen.queryByText(/Fiber/)).toBeNull();
+
+    rerender(<FoodInfoCard food={food} showChart={false} />);
+    expect(screen.queryByText(/Fiber/)).toBeNull();
   });
 });

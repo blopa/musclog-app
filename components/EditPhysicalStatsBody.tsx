@@ -9,7 +9,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
-import { parseBodyText } from '@/utils/bodyLimits';
+import { clampBodyDisplay, parseBodyText } from '@/utils/bodyLimits';
 import {
   formatLocalCalendarDayIso,
   getLocalCalendarYear,
@@ -230,9 +230,19 @@ export function EditPhysicalStatsBody({
                   label={t('editFitnessDetails.fatPercentage')}
                   value={fatPercentage}
                   maxFractionDigits={1}
-                  onIncrement={() => setFatPercentage((prev) => Math.min(50, (prev ?? 20) + 0.5))}
-                  onDecrement={() => setFatPercentage((prev) => Math.max(5, (prev ?? 20) - 0.5))}
-                  onChangeValue={(value) => setFatPercentage(Math.min(50, Math.max(5, value)))}
+                  onIncrement={() =>
+                    setFatPercentage((prev) =>
+                      clampBodyDisplay('bodyFat', (prev ?? 20) + 0.5, units)
+                    )
+                  }
+                  onDecrement={() =>
+                    setFatPercentage((prev) =>
+                      clampBodyDisplay('bodyFat', (prev ?? 20) - 0.5, units)
+                    )
+                  }
+                  onChangeValue={(value) =>
+                    setFatPercentage(clampBodyDisplay('bodyFat', value, units))
+                  }
                   unit="%"
                 />
               </View>

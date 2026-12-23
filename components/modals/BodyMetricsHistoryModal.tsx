@@ -32,10 +32,12 @@ import {
   DEFAULT_HISTORY_PERIOD,
   HISTORY_PERIODS,
   type HistoryPeriod,
+  historyPeriodLabel,
   historyPeriodRange,
   isHistoryPeriod,
 } from '@/utils/historyPeriod';
 import { inBackground } from '@/utils/inBackground';
+import { oldestFirst } from '@/utils/oldestFirst';
 import { isPlated } from '@/utils/skin';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
@@ -78,8 +80,6 @@ type LatestEntry = {
   date: number;
 };
 
-const PERIOD_OPTIONS = HISTORY_PERIODS.map((period) => ({ label: period, value: period }));
-
 function PeriodPicker({
   value,
   onChange,
@@ -87,9 +87,16 @@ function PeriodPicker({
   value: HistoryPeriod;
   onChange: (period: HistoryPeriod) => void;
 }) {
+  const { t } = useTranslation();
+  const periodOptions = useMemo(
+    () =>
+      HISTORY_PERIODS.map((period) => ({ label: historyPeriodLabel(period, t), value: period })),
+    [t]
+  );
+
   return (
     <SegmentedControl
-      options={PERIOD_OPTIONS}
+      options={periodOptions}
       value={value}
       onValueChange={(next) => {
         if (isHistoryPeriod(next)) {
@@ -470,9 +477,7 @@ export default function BodyMetricsHistoryModal({
       return [];
     }
 
-    const sortedMetrics = [...allMetricsForChart].sort(
-      (a, b) => a.decrypted.date - b.decrypted.date
-    );
+    const sortedMetrics = oldestFirst(allMetricsForChart, (metric) => metric.decrypted.date);
 
     const normalizedValues = sortedMetrics.map(normalizeChartValue);
     const minValue = Math.min(...normalizedValues);
@@ -546,7 +551,7 @@ export default function BodyMetricsHistoryModal({
       return [];
     }
 
-    const sorted = [...allMetricsForChart].sort((a, b) => a.decrypted.date - b.decrypted.date);
+    const sorted = oldestFirst(allMetricsForChart, (metric) => metric.decrypted.date);
     return getXAxisLabels(
       sorted.map((m) => ({ x: m.decrypted.date })),
       (x) => format(x, 'MMM d', { locale: dateFnsLocale }),

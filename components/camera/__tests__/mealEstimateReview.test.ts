@@ -1,4 +1,7 @@
-import { mealEstimateReview } from '@/components/camera/mealEstimateReview';
+import {
+  mealEstimateReview,
+  mealEstimateReviewFromIngredients,
+} from '@/components/camera/mealEstimateReview';
 import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
 
 const FALLBACK = 'Breakfast';
@@ -76,5 +79,32 @@ describe('mealEstimateReview', () => {
   it('returns null without a result or without ingredients', () => {
     expect(mealEstimateReview(null, { fallback: FALLBACK })).toBeNull();
     expect(mealEstimateReview(resultWith([]), { fallback: FALLBACK })).toBeNull();
+  });
+
+  it('uses fallback when mealName, dishes, and mealType are empty', () => {
+    const review = mealEstimateReviewFromIngredients(
+      [ingredient({ name: 'Oats' }), ingredient({ name: 'Milk', grams: 200 })],
+      { name: '   ', dishes: [], fallback: 'Custom meal' }
+    );
+
+    expect(review?.meal.name).toBe('Custom meal');
+    expect(review?.meal.type).toBe('Custom meal');
+  });
+
+  it('uses fallback in mealEstimateReview when mealName, dishes, and mealType are all empty', () => {
+    const emptyNameResult = {
+      meals: [
+        {
+          mealType: '',
+          mealName: '',
+          ingredients: [ingredient({ name: 'Oats' }), ingredient({ name: 'Milk', grams: 200 })],
+        },
+      ],
+    } as unknown as TrackMealResponse;
+
+    const review = mealEstimateReview(emptyNameResult, { fallback: FALLBACK });
+
+    expect(review?.meal.name).toBe(FALLBACK);
+    expect(review?.meal.type).toBe(FALLBACK);
   });
 });

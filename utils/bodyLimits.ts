@@ -6,7 +6,9 @@ import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
-export type BodyMeasure = 'weight' | 'height';
+export type BodyMeasure = 'weight' | 'height' | 'bodyFat';
+
+const identity = (value: number) => value;
 
 const BODY_MEASURES = {
   weight: {
@@ -18,6 +20,11 @@ const BODY_MEASURES = {
     limits: nutritionRules.bodyLimits.heightCm,
     toMetric: displayToCm,
     toDisplay: cmToDisplay,
+  },
+  bodyFat: {
+    limits: nutritionRules.bodyLimits.bodyFatPercent,
+    toMetric: identity,
+    toDisplay: identity,
   },
 } as const;
 
@@ -66,6 +73,12 @@ export function bodyDisplayRange(measure: BodyMeasure, units: Units): { min: num
   };
 }
 
+export function clampBodyDisplay(measure: BodyMeasure, value: number, units: Units): number {
+  const { min, max } = bodyDisplayRange(measure, units);
+
+  return Math.min(max, Math.max(min, value));
+}
+
 export function bodyRangeText(t: TFunction, measure: BodyMeasure, units: Units): string {
   const { min, max } = bodyDisplayRange(measure, units);
 
@@ -74,6 +87,10 @@ export function bodyRangeText(t: TFunction, measure: BodyMeasure, units: Units):
       return units === 'imperial'
         ? t('common.weightFormatLbs', { value })
         : t('common.weightFormatKg', { value });
+    }
+
+    if (measure === 'bodyFat') {
+      return `${value}%`;
     }
 
     return units === 'imperial'

@@ -30,6 +30,8 @@ export function normalizeExerciseKey(value: string): string {
     .trim();
 }
 
+export const readableExerciseName = (requested: string) => requested.replace(/_+/g, ' ').trim();
+
 const addToIndex = (index: Map<string, Set<string>>, key: string, id: string) => {
   if (key) {
     index.set(key, (index.get(key) ?? new Set<string>()).add(id));
@@ -43,7 +45,8 @@ const ownNameKey = (name: string) => name.trim().toLowerCase();
 export function resolvePlanExercises(
   plan: WorkoutPlanDraft,
   catalogue: readonly CatalogueNames[],
-  ownExercises: readonly OwnExercise[] = []
+  ownExercises: readonly OwnExercise[] = [],
+  chosen: ReadonlyMap<string, string> = new Map()
 ): ResolvedPlan {
   const slugs = new Set<string>();
   const byKey = new Map<string, Set<string>>();
@@ -62,6 +65,11 @@ export function resolvePlanExercises(
   }
 
   const findExerciseId = (requested: string): string | undefined => {
+    const picked = chosen.get(requested);
+    if (picked) {
+      return picked;
+    }
+
     if (slugs.has(requested)) {
       return appExerciseId(requested);
     }

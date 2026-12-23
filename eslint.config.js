@@ -163,7 +163,6 @@ const RESTRICTED_PROPERTIES = [
       'components/website/WebsiteWrapper.web.tsx',
       'components/ConfettiOverlay.web.tsx',
       'hooks/useBlogGalleries.ts',
-      'scripts/loggy-gallery/gallery.js',
     ],
   },
 ];
@@ -220,6 +219,8 @@ module.exports = defineConfig([
       'services/premium-worker/**',
       '.claude/**',
       '.agents/**',
+      '.rnstorybook/storybook.requires.ts',
+      'storybook-static/**',
       'training-data/.venv/**',
       'training-data/output/**',
       'utils/repCountingModel/*.js',

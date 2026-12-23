@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
-import { useTheme } from '@/hooks/useTheme';
 
 interface ShareImportPanelProps {
   actions: ReactNode;
   closeLabel: string;
   onClose: () => void;
   preview: ReactNode;
-  saved?: { detail?: string; title: string };
+  saved?: ReactNode;
   savingMessage: string;
   isSaving: boolean;
 }
@@ -24,20 +23,10 @@ export function ShareImportPanel({
   saved,
   savingMessage,
 }: ShareImportPanelProps) {
-  const theme = useTheme();
-
   if (saved) {
     return (
-      <View className="gap-4">
-        <Text
-          className="text-center text-lg font-semibold"
-          style={{ color: theme.colors.status.success }}
-        >
-          {saved.title}
-        </Text>
-        {saved.detail ? (
-          <Text className="text-center text-sm text-text-secondary">{saved.detail}</Text>
-        ) : null}
+      <View className="gap-6">
+        {saved}
         <Button label={closeLabel} onPress={onClose} size="sm" variant="accent" width="full" />
       </View>
     );

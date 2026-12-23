@@ -17,6 +17,7 @@ sources:
   - components/workout/RestAlertsPrompt.tsx
   - components/workout/WorkoutReminderExplainerSheet.tsx
   - utils/workoutReminderExplainer.ts
+  - hooks/useNotificationDelivery.ts
   - services/NotificationService.ts
   - services/NutritionNotificationService.ts
   - services/CycleNotificationService.ts
@@ -84,7 +85,9 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - `lock-screen`: "Full details" or "Minimal" text on the lock screen.
 - `quiet-hours`: a daily window (default 22:00 to 07:00) that silences planned reminders.
 - `pause`: silence planned reminders for 3 days or 1 week.
-- `delivery`: a status line with the permission and the number of scheduled reminders, a "Send a test rest alert" button and "Open system notification settings".
+- `delivery`: a status line with the permission and the number of scheduled reminders, a "Send a test rest alert" button and "Open system notification settings". It is read again after a permission prompt and on coming back to the app.
+- `on-time-rest-alerts` (Android): without the system "Alarms & reminders" access a rest alert can arrive late. Turning on "Rest timer alerts", or accepting the rest-alert prompt, opens that system screen. While rest alerts are on and access is missing, "Delivery" also shows "Allow on-time rest alerts".
+- `check-in-reminders`: nutrition check-in reminders are sent only while the Weekly Review reminder (`notifications_weekly_review`) is on.
 - `workout-reminder-explainer`: tapping a workout reminder opens a sheet that says why it arrived and offers to change the setting.
 
 ## User navigation

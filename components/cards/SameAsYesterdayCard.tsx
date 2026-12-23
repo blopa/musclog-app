@@ -2,7 +2,7 @@ import { History, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -23,6 +23,7 @@ export function SameAsYesterdayCard({
   onAddAllPress,
 }: SameAsYesterdayCardProps) {
   const theme = useTheme();
+  const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const { intuitiveEatingMode } = useSettings();
@@ -203,7 +204,7 @@ export function SameAsYesterdayCard({
                 backgroundColor: theme.colors.accent.primary,
               }}
             >
-              <Plus size={theme.iconSize.xl} color={theme.colors.background.primary} />
+              <Plus size={theme.iconSize.xl} color={primaryInk} />
             </SkinPressable>
             <Text className="text-xs font-semibold" style={{ color: theme.colors.accent.primary }}>
               {t('foodSearch.addAll')}

@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Droogtrainen",
       "phaseMaintain": "Onderhoud",
-      "phaseBulk": "Bulken"
+      "phaseBulk": "Bulken",
+      "targetDate": {
+        "notSet": "Geen specifieke datum",
+        "clear": "Datum wissen"
+      }
     },
     "goalCreationMethod": {
       "title": "Nieuw doel",

@@ -60,10 +60,10 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## Sub-features
 
 - Metrics row menu: the three-dot shortcut still opens the row’s options; with Plated style on it uses the shared neutral overflow key.
-- `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height). A weight outside 30–300 kg or a height outside 100–250 cm is not saved: the sheet jumps to it and shows the range.
+- `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height). A weight outside 30–300 kg, a body fat outside 5–60 %, or a height outside 100–250 cm (`utils/bodyLimits.ts`) is not saved: the sheet jumps to it and shows the range. In imperial units, height uses `BodyMeasureInput` (feet and inches).
 - `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
 - `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
-- `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries. Both 30D and the 30-day data filter include today and the previous 29 calendar dates. The list groups measurements by the day in the recorded time zone.
+- `charts`: the Body metrics charts with 7D, 30D, 90D, 6M, 1Y and All periods (`utils/historyPeriod.ts`), for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries. Both 30D and the 30-day data filter include today and the previous 29 calendar dates. The list groups measurements by the day in the recorded time zone.
 - `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with query-backed date-range filters (`DataLogFilterSheet`: all time, 7/30/90 days) and `metricType` filtering alongside client-side search over translated metric names.
 - `mood`: the Home mood prompt saves a `mood` metric row.
 - `daily-steps`: a `daily_steps` row per day, written by the platform sync; tapping the steps stat on Home opens the history filtered to that type.
@@ -88,7 +88,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 6. Failed save. If saving fails the sheet stays open and shows a snackbar error (`bodyMetrics.addEntry.errorSaving`).
 7. Mood. In Plated style, only the choices are raised; the current mood is a plain label. On Home answer "How do you feel today?"; the value is saved as a `mood` entry and appears in the mood history.
 8. Steps. On Home tap the steps stat; the history opens with only `daily_steps` rows. Steps come from the health sync, not from manual entry.
-9. Older entries. The chart opens on 30D. If that period has no entries for the chosen metric, the card says "No entries in this period" (`bodyMetrics.emptyPeriod.title`), names the latest entry ("Last entry: {{value}} on {{date}}") and offers "Show all time"; the 30D/3M/6M/1Y/ALL selector stays on the card, so a wider period can be picked instead. With ALL selected and no entries at all, the card reads "No data available".
+9. Older entries. The chart opens on 30D. If that period has no entries for the chosen metric, the card says "No entries in this period" (`bodyMetrics.emptyPeriod.title`), names the latest entry ("Last entry: {{value}} on {{date}}") and offers "Show all time"; the 7D/30D/90D/6M/1Y/All selector stays on the card, so a wider period can be picked instead. With All selected and no entries at all, the card reads "No data available".
 
 ## Programmatic interaction
 
@@ -120,6 +120,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## Gotchas
 
+- Intended: closing "Add entry" after changing a value, the mood, the note or the date asks "Discard your changes?"; an untouched form closes at once.
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
 - Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History treats midnight in the recorded timezone as date-only and shows a time for other entries (`hasTimeOfDay`); if the recorded timezone is unavailable, it uses the device timezone. New manual and voice entries store the offset at midnight on the selected day. For compatibility with older entries, a device-midnight entry whose stamp is at most an hour off the device’s offset on that day also counts as date-only.
 - Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).

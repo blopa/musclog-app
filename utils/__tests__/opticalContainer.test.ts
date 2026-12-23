@@ -183,14 +183,20 @@ describe('container round trip', () => {
 
   it('keeps database containers byte-identical when the payload kind is omitted', async () => {
     const nowMs = 1_754_000_000_000;
-    const implicit = await packOpticalContainer(sampleDump(), { nowMs });
-    const explicit = await packOpticalContainer(sampleDump(), {
-      nowMs,
-      payloadKind: OPTICAL_PAYLOAD_KIND_DATABASE,
-    });
+    // fflate also writes a gzip timestamp using Date.now(); keep the comparison in one instant.
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(nowMs);
+    try {
+      const implicit = await packOpticalContainer(sampleDump(), { nowMs });
+      const explicit = await packOpticalContainer(sampleDump(), {
+        nowMs,
+        payloadKind: OPTICAL_PAYLOAD_KIND_DATABASE,
+      });
 
-    expect(implicit.container).toEqual(explicit.container);
-    expect(implicit.container[54]).toBe(0);
+      expect(implicit.container).toEqual(explicit.container);
+      expect(implicit.container[54]).toBe(0);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('keeps the share export sentinel above every supported database version', () => {

@@ -10,6 +10,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { DateRangePreset } from '@/hooks/useProgressData';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { HISTORY_PERIODS, historyPeriodLabel } from '@/utils/historyPeriod';
 
 interface ProgressDateFilterProps {
   activePreset: DateRangePreset;
@@ -45,12 +46,7 @@ export function ProgressDateFilter({
   );
 
   const presets = [
-    { label: '7D', id: '7d' },
-    { label: '30D', id: '30d' },
-    { label: '90D', id: '90d' },
-    { label: '6M', id: '6m' },
-    { label: '1Y', id: '1y' },
-    { label: 'ALL', id: 'all' },
+    ...HISTORY_PERIODS.map((period) => ({ label: historyPeriodLabel(period, t), id: period })),
     { label: t('progress.custom'), id: 'custom' },
   ];
 

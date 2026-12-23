@@ -277,6 +277,16 @@ describe('agent instruction files stay true to the repository', () => {
     expect(PROJECT_SKILLS.filter((name) => !exists(`.claude/skills/${name}/SKILL.md`))).toEqual([]);
   });
 
+  it('points every shared flow in docs/DESIGN.md at a real file', () => {
+    const section =
+      read('docs/DESIGN.md').split('## One flow per goal')[1]?.split('\n## ')[0] ?? '';
+    const paths = [...section.matchAll(/`((?:components|hooks|utils)\/[^`]+)`/g)].map(
+      (match) => match[1]
+    );
+    expect(paths.length).toBeGreaterThan(0);
+    expect(paths.filter((file) => !exists(file))).toEqual([]);
+  });
+
   it('keeps AGENTS.md small enough to load on every session', () => {
     const agents = read('AGENTS.md');
     expect(Buffer.byteLength(agents)).toBeLessThanOrEqual(AGENTS_MAX_BYTES);

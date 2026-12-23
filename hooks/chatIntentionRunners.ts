@@ -16,8 +16,8 @@ import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
-import { processMealPlanResponse } from '@/utils/nutritionAI';
-import { processWorkoutPlanResponse } from '@/utils/workoutAI';
+import { prepareMealPlan, summarizeMealPlanMeal } from '@/utils/nutritionAI';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
 export type IntentionRun =
   | { ok: true; reply: CoachResponse; payloadJson: string }
@@ -45,22 +45,27 @@ export async function runMealPlanIntention(
     return { ok: false, failure: 'mealPlan' };
   }
 
-  const processed = await processMealPlanResponse(mealPlan);
+  const draft = await prepareMealPlan(mealPlan);
+  if (draft.meals.length === 0) {
+    return { ok: false, failure: 'mealPlan' };
+  }
+
   const payload: MealPlanPayload = {
     type: 'mealPlan',
-    mealIds: processed.mealIds,
-    count: processed.mealIds.length,
-    meals: processed.meals,
+    mealIds: [],
+    count: draft.meals.length,
+    meals: draft.meals.map((meal, index) => summarizeMealPlanMeal(String(index), meal)),
+    draft,
   };
 
   return {
     ok: true,
     reply: {
-      msg4User: t('coach.success.mealPlanGenerated', {
-        count: processed.mealIds.length,
-        description: processed.description,
+      msg4User: t('coach.success.mealPlanReady', {
+        count: draft.meals.length,
+        description: draft.description,
       }),
-      sumMsg: 'Generated meal plan',
+      sumMsg: 'Suggested a meal plan',
     },
     payloadJson: JSON.stringify(payload),
   };
@@ -77,24 +82,28 @@ export async function runWorkoutPlanIntention(
     return { ok: false, failure: 'workoutPlan' };
   }
 
-  const processed = await processWorkoutPlanResponse(workoutPlan);
+  const { planName, description, templates } = await prepareWorkoutPlan(workoutPlan);
+  if (templates.length === 0) {
+    return { ok: false, failure: 'workoutPlan' };
+  }
+
   const payload: WorkoutPlanPayload = {
     type: 'workoutPlan',
-    templateIds: processed.templateIds,
-    count: processed.templateIds.length,
-    planId: processed.planId ?? undefined,
-    planName: processed.planName,
+    templateIds: [],
+    count: templates.length,
+    planName,
+    draft: workoutPlan,
   };
 
   return {
     ok: true,
     reply: {
-      msg4User: t('coach.success.workoutPlanGeneratedWithName', {
-        count: processed.templateIds.length,
-        description: processed.description,
-        planName: processed.planName,
+      msg4User: t('coach.success.workoutPlanReady', {
+        count: templates.length,
+        description,
+        planName,
       }),
-      sumMsg: 'Generated workout plan',
+      sumMsg: 'Suggested a workout plan',
     },
     payloadJson: JSON.stringify(payload),
   };

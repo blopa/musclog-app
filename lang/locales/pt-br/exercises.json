@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Criar exercício",
       "imageSelected": "Imagem selecionada",
-      "videoURLSet": "URL definida",
       "description": "Adicione um novo exercício à sua biblioteca",
       "exerciseName": "Nome do Exercício",
       "exerciseNamePlaceholder": "ex: Supino Inclinado com Halteres",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Este exercício não requer equipamento",
       "addVisuals": "Adicionar Visuais",
       "uploadImage": "Enviar Imagem",
-      "videoURL": "URL do Vídeo",
       "createButton": "Criar Exercício",
       "nameRequired": "O nome do exercício é obrigatório",
       "primaryMuscleRequired": "Por favor, selecione um grupo muscular primário",

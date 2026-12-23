@@ -510,8 +510,8 @@ const MACRO_SPLITS: Record<FitnessGoal, { carbsPct: number; proteinPct: number; 
 
 export const BODY_FAT_UNCERTAINTY = 4;
 
-export const BODY_FAT_MIN = 5;
-export const BODY_FAT_MAX = 60;
+export const BODY_FAT_MIN = nutritionRules.bodyLimits.bodyFatPercent.min;
+export const BODY_FAT_MAX = nutritionRules.bodyLimits.bodyFatPercent.max;
 
 const GLYCOGEN_G_PER_KG_BW = 15;
 const GLYCOGEN_HYDRATION = 3.0;

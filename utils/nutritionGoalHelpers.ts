@@ -1,3 +1,8 @@
+import {
+  bmiFromWeightAndHeightM,
+  ffmiFromWeightHeightAndBodyFat,
+} from '@/utils/nutritionCalculator';
+
 export type DynamicNutritionGoalShape = {
   isDynamic?: boolean | null;
   targetWeight?: number | null;
@@ -18,4 +23,31 @@ export function isDynamicNutritionGoalValid(
   }
 
   return normalizeNutritionGoalTargetWeight(goal.targetWeight) != null && goal.targetDate != null;
+}
+
+export function goalBodyIndexes(
+  goal: {
+    targetWeight?: number | null;
+    targetBodyFat?: number | null;
+    targetBmi?: number | null;
+    targetFfmi?: number | null;
+  },
+  heightCm: number | null | undefined
+): { bmi: number | null; ffmi: number | null } {
+  const weightKg = normalizeNutritionGoalTargetWeight(goal.targetWeight);
+  const bmi = goal.targetBmi ?? null;
+  const ffmi = goal.targetFfmi ?? null;
+  if (weightKg === null || !heightCm) {
+    return { bmi, ffmi };
+  }
+
+  const heightM = heightCm / 100;
+
+  return {
+    bmi: bmi === null ? null : bmiFromWeightAndHeightM(weightKg, heightM),
+    ffmi:
+      ffmi === null || !goal.targetBodyFat
+        ? ffmi
+        : ffmiFromWeightHeightAndBodyFat(weightKg, heightM, goal.targetBodyFat),
+  };
 }

@@ -61,7 +61,8 @@
   },
   "bodyLimits": {
     "heightCm": { "min": 100, "max": 250 },
-    "weightKg": { "min": 30, "max": 300 }
+    "weightKg": { "min": 30, "max": 300 },
+    "bodyFatPercent": { "min": 5, "max": 60 }
   },
   "scale": {
     "weightKg": { "min": 20, "max": 300 },

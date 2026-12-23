@@ -218,10 +218,8 @@
       "subtitle": "Selecteer hoe je vandaag je routine wilt samenstellen."
     },
     "createFromTemplate": {
-      "title": "Workouts maken van sjabloon",
       "message": "Dit zal afzonderlijke workout-sjablonen maken voor elke dag in dit programma. Elke workout bevat de oefeningen, sets en herhalingen die voor die dag zijn opgegeven.",
-      "confirm": "Workouts maken",
-      "cancel": "Annuleren"
+      "confirm": "Workouts maken"
     },
     "externalPlan": {
       "title": "Maken met ChatGPT of Claude",
@@ -246,6 +244,14 @@
         "wrongSchema": "Dit is geen Musclog-planbestand. Controleer of je het bestand van de assistent hebt gekozen.",
         "invalidPlan": "Dit bestand bevat geen bruikbaar plan. Vraag de assistent het opnieuw te schrijven.",
         "noExercises": "Geen enkele oefening in dit bestand kon worden gelezen. Vraag de assistent het opnieuw te schrijven."
+      },
+      "match": {
+        "intro": "Deze oefeningen staan niet in Musclog. Kies er een van jezelf of maak hem aan. Wat je overslaat, komt niet in het plan.",
+        "continue": "Doorgaan",
+        "continueWithout_one": "Doorgaan zonder {{count}} oefening",
+        "continueWithout_few": "Doorgaan zonder {{count}} oefeningen",
+        "continueWithout_many": "Doorgaan zonder {{count}} oefeningen",
+        "continueWithout_other": "Doorgaan zonder {{count}} oefeningen"
       },
       "review": {
         "intro": "Controleer het plan voordat het wordt toegevoegd. Er wordt niets opgeslagen tot je het aanmaakt.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} oefeningen konden niet worden opgenomen.",
       "ownExercises": "Oefeningen die je zelf hebt gemaakt staan op naam in de lijst.",
       "nothingToExport": "Er zijn geen oefeningen om in een JSON-bestand te zetten."
+    },
+    "planReview": {
+      "tapHint": "Tik op een oefening om sets of herhalingen te wijzigen, hem te wisselen of te verwijderen.",
+      "remove": "Uit schema verwijderen",
+      "emptyTitle": "Je schema is leeg",
+      "emptyHint": "Voeg een training toe en kies de eerste oefening om je schema weer op te bouwen.",
+      "emptyWorkoutHint": "Voeg een oefening toe om deze training te starten.",
+      "addWorkout": "Training toevoegen",
+      "addExercise": "Oefening toevoegen",
+      "newWorkoutHint": "Kies een naam en de eerste oefening voor je training. Daarna kun je meer oefeningen toevoegen.",
+      "workoutCount_one": "{{formattedCount}} training",
+      "workoutCount_other": "{{formattedCount}} trainingen",
+      "exerciseCount_one": "{{formattedCount}} oefening",
+      "exerciseCount_other": "{{formattedCount}} oefeningen",
+      "setCount_one": "{{formattedCount}} set",
+      "setCount_other": "{{formattedCount}} sets",
+      "workoutCount_few": "{{formattedCount}} trainingen",
+      "workoutCount_many": "{{formattedCount}} trainingen",
+      "exerciseCount_few": "{{formattedCount}} oefeningen",
+      "exerciseCount_many": "{{formattedCount}} oefeningen",
+      "setCount_few": "{{formattedCount}} sets",
+      "setCount_many": "{{formattedCount}} sets"
     }
   }
 }

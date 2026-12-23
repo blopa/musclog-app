@@ -12,6 +12,7 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
@@ -37,6 +38,7 @@ import {
 } from '@/services/mealPlanReplacement';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   buildMealPlanPrompt,
@@ -48,6 +50,7 @@ import { type MealPlanSummary, summarizeMealPlan } from '@/utils/mealPlanSummary
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -67,7 +70,7 @@ const handoffCopy: ExternalHandoffCopy = {
 };
 
 type PlanOrigin = { ingredient: ResolvedMealPlanIngredient; localFoodId?: string };
-type Review = MealPlanDraft & { startDate: Date };
+type Review = MealPlanDraft & { startDate: Date; loaded: MealPlanDraft; loadedStartDate: Date };
 type Checking = { summary: MealPlanSummary; progress: MealPlanCheckProgress };
 const REFUSED_PICKS = {
   perServing: 'food.estimateReview.perServing',
@@ -144,7 +147,9 @@ export function ExternalMealPlanModal({
         },
       });
       if (!request.signal.aborted) {
-        setReview({ plan, localFoods: new Map(), startDate: localCalendarDayDate(new Date()) });
+        const loaded = { plan, localFoods: new Map() };
+        const startDate = localCalendarDayDate(new Date());
+        setReview({ ...loaded, startDate, loaded, loadedStartDate: startDate });
       }
 
       return null;
@@ -183,6 +188,13 @@ export function ExternalMealPlanModal({
     setReview(null);
     onClose();
   };
+
+  const isDirty =
+    review !== null &&
+    (review.plan !== review.loaded.plan ||
+      review.localFoods !== review.loaded.localFoods ||
+      review.startDate.getTime() !== review.loadedStartDate.getTime());
+  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: close });
 
   const save = async () => {
     if (!review || isChecking || changing || saveRef.current) {
@@ -278,17 +290,23 @@ export function ExternalMealPlanModal({
     original: ResolvedMealPlanIngredient,
     draft: IngredientDraft<PlanOrigin>
   ) => {
-    const ingredient: ResolvedMealPlanIngredient = draft.origin
-      ? { ...draft.origin.ingredient, grams: draft.grams }
-      : {
-          name: draft.name,
-          grams: draft.grams,
-          nutritionPer100g: draft.nutritionPer100g,
-          microsPer100g: draft.microsPer100g,
-          source: 'ai',
-          externalId: null,
-          nutritionStatus: 'ai-estimate',
-        };
+    const volume = sanitizeVolumeEntry(draft.volume);
+    let ingredient: ResolvedMealPlanIngredient;
+    if (draft.origin) {
+      ingredient = { ...draft.origin.ingredient, grams: draft.grams, volume };
+    } else {
+      ingredient = {
+        name: draft.name,
+        grams: draft.grams,
+        nutritionPer100g: draft.nutritionPer100g,
+        microsPer100g: draft.microsPer100g,
+        source: 'ai',
+        externalId: null,
+        nutritionStatus: 'ai-estimate',
+        volume,
+      };
+    }
+
     setChanging(null);
     setReview((latest) =>
       latest?.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index] ===
@@ -322,7 +340,7 @@ export function ExternalMealPlanModal({
     <FullScreenModal
       visible={visible}
       title={t('food.externalMealPlan.title')}
-      onClose={close}
+      onClose={discardGuard.requestClose}
       closable={!isSaving}
       footer={footer}
     >
@@ -404,6 +422,7 @@ export function ExternalMealPlanModal({
               localFoodId: review.localFoods.get(changingIngredient),
             },
             sourceLabel: sourceLabel(changingIngredient, review.localFoods.get(changingIngredient)),
+            volume: sanitizeVolumeEntry(changingIngredient.volume),
           }}
           gramsRange={[0.01, 25000]}
           maxNameLength={120}
@@ -417,6 +436,7 @@ export function ExternalMealPlanModal({
           }
         />
       ) : null}
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

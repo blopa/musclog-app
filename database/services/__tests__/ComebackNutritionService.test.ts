@@ -233,11 +233,22 @@ describe('ComebackNutritionService', () => {
     });
   });
 
-  it('logs a weigh-in in kilograms for today', async () => {
-    await ComebackNutritionService.logTodayWeight(81.5);
+  it('logs a weigh-in in kilograms on today’s calendar day', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 12, 18, 45) });
+    try {
+      await ComebackNutritionService.logTodayWeight(81.5);
+    } finally {
+      jest.useRealTimers();
+    }
 
     expect(UserMetricService.createMetric).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'weight', value: 81.5, unit: 'kg', timezone: 'UTC' })
+      expect.objectContaining({
+        type: 'weight',
+        value: 81.5,
+        unit: 'kg',
+        timezone: 'UTC',
+        date: new Date(2026, 10, 12).getTime(),
+      })
     );
   });
 });

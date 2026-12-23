@@ -15,6 +15,7 @@ import { type Theme } from '@/theme';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
+import { DEFAULT_HISTORY_PERIOD } from '@/utils/historyPeriod';
 import {
   calculateDateRange,
   filterWorkoutsBySearch,
@@ -130,7 +131,7 @@ async function processWorkoutSimple(
 function defaultWorkoutFilters(templateId: string | undefined): WorkoutFilters {
   return {
     workoutType: 'all',
-    dateRange: templateId ? 'all' : '30',
+    dateRange: templateId ? 'ALL' : DEFAULT_HISTORY_PERIOD,
     muscleGroups: [],
     minDuration: 0,
   };
@@ -397,7 +398,7 @@ export function useWorkoutHistory({
   const handleApplyFilters = useCallback((newFilters: Partial<WorkoutFilters>) => {
     setWorkoutFilters((prev) => ({
       workoutType: newFilters.workoutType ?? prev.workoutType ?? 'all',
-      dateRange: newFilters.dateRange ?? prev.dateRange ?? '30',
+      dateRange: newFilters.dateRange ?? prev.dateRange ?? DEFAULT_HISTORY_PERIOD,
       muscleGroups: newFilters.muscleGroups ?? prev.muscleGroups ?? [],
       minDuration: newFilters.minDuration ?? prev.minDuration ?? 0,
     }));

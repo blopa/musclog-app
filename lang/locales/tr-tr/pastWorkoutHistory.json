@@ -39,10 +39,7 @@
         "yoga": "Yoga"
       },
       "dateRange": {
-        "title": "Tarih aralığı",
-        "30days": "Son 30 gün",
-        "90days": "Son 90 gün",
-        "allTime": "Tüm zamanlar"
+        "title": "Tarih aralığı"
       },
       "muscleGroups": {
         "title": "Kas grubu (çoklu seçim)",

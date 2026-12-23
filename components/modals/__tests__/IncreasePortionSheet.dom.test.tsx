@@ -102,32 +102,43 @@ jest.mock('@/components/BottomPopUp', () => {
 
   return { BottomPopUp: MockBottomPopUp };
 });
-jest.mock('@/components/cards/MealNutritionHighlightCard', () => {
+jest.mock('@/components/cards/FoodInfoCard', () => {
   function MockCard({
-    caption,
-    calories,
-    fat,
-    fiber,
+    food,
     signed,
+    intuitiveMode,
+    showName,
+    showChart,
   }: {
-    caption?: string;
-    calories: number;
-    fat: number;
-    fiber?: number;
+    food: {
+      name: string;
+      category: string;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fat: number;
+      fiber?: number;
+    };
     signed?: boolean;
+    intuitiveMode?: boolean;
+    showName?: boolean;
+    showChart?: boolean;
   }) {
     return (
       <div>
-        <span data-testid="caption">{caption}</span>
+        <span data-testid="caption">{food.category}</span>
         <span data-testid="card-signed">{String(signed)}</span>
-        <span data-testid="card-calories">{calories}</span>
-        <span data-testid="card-fat">{fat}</span>
-        <span data-testid="card-fiber">{String(fiber)}</span>
+        <span data-testid="card-calories">{food.calories}</span>
+        <span data-testid="card-fat">{food.fat}</span>
+        <span data-testid="card-fiber">{String(food.fiber)}</span>
+        <span data-testid="card-intuitive">{String(intuitiveMode)}</span>
+        <span data-testid="card-show-name">{String(showName)}</span>
+        <span data-testid="card-show-chart">{String(showChart)}</span>
       </div>
     );
   }
 
-  return { MealNutritionHighlightCard: MockCard };
+  return { FoodInfoCard: MockCard };
 });
 jest.mock('@/components/cards/GenericCard', () => ({
   GenericCard: ({ children }: { children?: React.ReactNode }) => (
@@ -208,6 +219,9 @@ describe('IncreasePortionSheet', () => {
     expect(screen.getByTestId('card-signed').textContent).toBe('true');
     expect(screen.getByTestId('card-calories').textContent).toBe('65');
     expect(screen.getByTestId('card-fiber').textContent).toBe('undefined');
+    expect(screen.getByTestId('card-intuitive').textContent).toBe('false');
+    expect(screen.getByTestId('card-show-name').textContent).toBe('false');
+    expect(screen.getByTestId('card-show-chart').textContent).toBe('false');
     const totals = within(screen.getByTestId('totals'));
     expect(totals.getByText('Now')).toBeTruthy();
     expect(totals.getByText('60 g')).toBeTruthy();
@@ -343,6 +357,7 @@ describe('IncreasePortionSheet', () => {
 
     const totals = within(screen.getByTestId('totals'));
     expect(screen.getByTestId('caption').textContent).toBe('Adding 17 g');
+    expect(screen.getByTestId('card-intuitive').textContent).toBe('true');
     expect(totals.getByText('77 g')).toBeTruthy();
     expect(totals.queryByText('kcal')).toBeNull();
     expect(totals.queryByText('293')).toBeNull();

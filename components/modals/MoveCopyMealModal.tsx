@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FilterTabs } from '@/components/FilterTabs';
+import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
@@ -104,11 +105,7 @@ export function MoveCopyMealModal({
     ...(offersKeep
       ? [{ id: KEEP_MEAL_TYPES, label: t('food.actions.keepMealTypes') } as const]
       : []),
-    { id: 'breakfast', label: t('food.meals.breakfast') },
-    { id: 'lunch', label: t('food.meals.lunch') },
-    { id: 'dinner', label: t('food.meals.dinner') },
-    { id: 'snack', label: t('food.meals.snacks') },
-    { id: 'other', label: t('food.meals.other') },
+    ...getMealTypeTabs(t),
   ];
 
   const handleConfirm = async () => {

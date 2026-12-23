@@ -1,5 +1,7 @@
 import { createdId, isInsideWrite, mockDatabase, wire } from './importShareEnvelopeHarness';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
+import { addReviewExercise } from '@/utils/planReview/model';
+import { editWorkoutShare } from '@/utils/planReview/share';
 import type { ShareRow, WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 import { validateShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -228,5 +230,89 @@ describe('importShareEnvelope — workout plan', () => {
       'invalid workout_template_exercises.exercise_id reference'
     );
     expect(mockDatabase.batch).not.toHaveBeenCalled();
+  });
+});
+
+describe('importShareEnvelope — workout plan with a local exercise picked in review', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (mockDatabase.batch as jest.Mock).mockImplementation(async () => {
+      expect(isInsideWrite()).toBe(true);
+    });
+  });
+
+  it('reuses a listed local exercise instead of creating a new row for it', async () => {
+    const { created } = wire({
+      exercises: [
+        { id: 'fx-Bench', name: 'Bench', source: 'app', deleted_at: null },
+        { id: 'local-dip', name: 'Dip', source: 'user', deleted_at: null },
+      ],
+    });
+    const incoming = workoutPlanEnvelope();
+    incoming.records.exercises[1] = {
+      ...incoming.records.exercises[1],
+      id: 'local-dip',
+      name: 'Dip',
+      source: 'user',
+    };
+    incoming.records.workout_template_exercises[1].exercise_id = 'local-dip';
+    const envelope = validateShareEnvelope(incoming);
+
+    const result = await importShareEnvelope({
+      envelope,
+      localExerciseIds: ['local-dip'],
+    });
+
+    expect(result.reused).toContainEqual({
+      table: 'exercises',
+      sourceId: 'local-dip',
+      localId: 'local-dip',
+    });
+    expect(created.exercises.some((record) => record._raw.name === 'Dip')).toBe(false);
+    expect(created.exercises.some((record) => record._raw.name === 'Missing')).toBe(false);
+    const blocks = created.workout_template_exercises.map((record) => record._raw);
+    expect(blocks[1].exercise_id).toBe('local-dip');
+  });
+
+  it('imports a new workout and reuses the exercise chosen during review', async () => {
+    const { created } = wire({
+      exercises: [{ id: 'local-dip', name: 'Dip', source: 'user', deleted_at: null }],
+    });
+    const { envelope: edited } = editWorkoutShare(
+      workoutPlanEnvelope(),
+      addReviewExercise(
+        { name: 'New day' },
+        {
+          id: 'local-dip',
+          name: 'Dip',
+          equipmentType: 'bodyweight',
+        }
+      )
+    );
+    const envelope = validateShareEnvelope(edited);
+    const result = await importShareEnvelope({ envelope, localExerciseIds: ['local-dip'] });
+
+    const template = created.workout_templates.find(
+      (record) => record._raw.name === 'New day'
+    )._raw;
+    const membership = created.workout_plan_templates.find(
+      (record) => record._raw.template_id === template.id
+    )._raw;
+    expect(membership).toMatchObject({ plan_id: result.rootId, position: 2 });
+    expect(membership.week_days_json).toBeUndefined();
+    const exercise = created.workout_template_exercises.find(
+      (record) => record._raw.template_id === template.id
+    )._raw;
+    expect(exercise.exercise_id).toBe('local-dip');
+    expect(created.exercises.some((record) => record._raw.name === 'Dip')).toBe(false);
+    const sets = created.workout_template_sets
+      .map((record) => record._raw)
+      .filter((row) => row.template_exercise_id === exercise.id);
+    expect(sets).toHaveLength(3);
+    expect(sets.map((row) => [row.target_reps, row.target_weight, row.set_type])).toEqual([
+      [10, 0, 'normal'],
+      [10, 0, 'normal'],
+      [10, 0, 'normal'],
+    ]);
   });
 });

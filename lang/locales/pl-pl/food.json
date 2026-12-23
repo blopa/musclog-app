@@ -446,7 +446,11 @@
       "noFoods": "Brak dostępnych produktów",
       "noResults": "Brak wyników",
       "scannedFoodDetails": "Szczegóły zeskanowanego produktu",
-      "barcodeNotFound": "Nie znaleziono kodu kreskowego w bazie",
+      "searchOnline": "Szukaj w bazach online",
+      "selected": "Wybrane",
+      "searchByName": "Szukaj po nazwie",
+      "searchByNameDesc": "Przeszukaj swoje produkty i bazy online",
+      "lookupFailed": "Nie udało się sprawdzić tego kodu kreskowego. Sprawdź połączenie i spróbuj ponownie.",
       "loadMore": "Wczytaj więcej",
       "loadingMore": "Wczytywanie...",
       "tabFoods": "Produkty",
@@ -755,6 +759,7 @@
       "receiveTitle": "Udostępnione tobie",
       "reading": "Otwieranie linku…",
       "damaged": "Ten link jest uszkodzony lub niepełny. Poproś o nowy. Nic nie zostało zapisane.",
+      "failedTitle": "Nie udało się otworzyć tego linku",
       "tooNew": "Ten link utworzyła nowsza wersja Musclog. Zaktualizuj aplikację, a potem otwórz link ponownie.",
       "dayByLink": "Dnia z dziennika żywienia nie można otworzyć z linku. Poproś o wysłanie go opcją Wyślij na inny telefon."
     },
@@ -784,19 +789,6 @@
         "lookup": "Nie udało się sprawdzić tego pliku z twoimi produktami. Spróbuj ponownie."
       },
       "review": {
-        "intro": "Sprawdź, co zostało odczytane, zanim to zapiszesz. Nic nie zostanie zapisane, dopóki tego nie zatwierdzisz.",
-        "foodsLabel": "Co jadłeś",
-        "totalLabel": "Razem",
-        "foodCount_one": "{{count}} produkt",
-        "foodCount_few": "{{count}} produkty",
-        "foodCount_many": "{{count}} produktów",
-        "foodCount_other": "{{count}} produktu",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Usuń: {{name}}",
-        "groupTitle": "Zapisz jako jeden posiłek",
-        "groupSubtitle": "Pojawi się jako jedna pozycja w dzienniku",
-        "mealNameLabel": "Nazwa posiłku",
-        "mealNamePlaceholder": "Nazwij ten posiłek",
         "unresolved_one": "{{count}} produktu nie udało się dopasować i nie ma własnych wartości, więc zostanie pominięty: {{names}}",
         "unresolved_few": "{{count}} produkty nie udało się dopasować i nie mają własnych wartości, więc zostaną pominięte: {{names}}",
         "unresolved_many": "{{count}} produktów nie udało się dopasować i nie mają własnych wartości, więc zostaną pominięte: {{names}}",
@@ -805,11 +797,6 @@
         "skipped_few": "{{count}} produkty w pliku nie udało się odczytać, więc je pominięto",
         "skipped_many": "{{count}} produktów w pliku nie udało się odczytać, więc je pominięto",
         "skipped_other": "{{count}} produktu w pliku nie udało się odczytać, więc go pominięto",
-        "log_one": "Zapisz produkt",
-        "log_few": "Zapisz {{count}} produkty",
-        "log_many": "Zapisz {{count}} produktów",
-        "log_other": "Zapisz {{count}} produktu",
-        "differentFile": "Użyj innego pliku",
         "logError": "Nie udało się zapisać produktu. Spróbuj ponownie."
       },
       "linkError": "Nie udało się odczytać linku od asystenta. {{reason}} Zamiast tego wklej blok JSON z czatu."
@@ -1035,6 +1022,9 @@
       "servingPer100g": "Wartości odżywcze są na 100 g",
       "servingPerServing": "Wartości odżywcze są na porcję",
       "servingLocked": "Podstawy porcji i wielkości porcji nie można zmienić po utworzeniu produktu."
+    },
+    "portionSizes": {
+      "oz": "Uncje"
     }
   }
 }

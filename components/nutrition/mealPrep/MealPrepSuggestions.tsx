@@ -2,6 +2,7 @@ import { ArrowRightLeft, Box, Lock, LockOpen, Utensils, WandSparkles } from 'luc
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
@@ -12,6 +13,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -43,7 +45,8 @@ type Props = {
 };
 
 type Review =
-  { kind: 'local'; candidate: MealPrepSuggestion } | { kind: 'draft'; draft: MealPrepDraft };
+  | { kind: 'local'; candidate: MealPrepSuggestion }
+  | { kind: 'draft'; draft: MealPrepDraft; generated: MealPrepDraft };
 
 type Status = { matches: MealPrepSuggestion[] } | { error: true };
 type Filters = { preferredIngredients: string[]; excludedIngredients: string[] };
@@ -269,6 +272,13 @@ function SlotSuggestions({
   const saveLock = useRef(false);
   const request = useRef<AbortController | null>(null);
   const unavailable = occupied || noLongerOpen;
+  const draftEdited =
+    review?.kind === 'draft' && (review.draft !== review.generated || portion !== 1);
+  const discardGuard = useDiscardGuard({
+    visible: true,
+    isDirty: draftEdited,
+    onDiscard: () => resetReview(),
+  });
 
   useEffect(() => {
     if (unavailable) {
@@ -331,7 +341,7 @@ function SlotSuggestions({
       }
 
       setPortion(1);
-      setReview({ kind: 'draft', draft });
+      setReview({ kind: 'draft', draft, generated: draft });
     } catch {
       if (!controller.signal.aborted) {
         setError('draft');
@@ -401,7 +411,7 @@ function SlotSuggestions({
     <FullScreenModal
       visible
       title={review ? t('meals.prep.suggestionReview') : t('meals.prep.suggestMeal')}
-      onClose={review ? resetReview : onClose}
+      onClose={review ? discardGuard.requestClose : onClose}
       closable={!writing}
       footer={
         review ? (
@@ -468,7 +478,7 @@ function SlotSuggestions({
                   onChange={(draft) =>
                     setReview((current) =>
                       current?.kind === 'draft' && current.draft === review.draft
-                        ? { kind: 'draft', draft }
+                        ? { kind: 'draft', draft, generated: current.generated }
                         : current
                     )
                   }
@@ -580,6 +590,7 @@ function SlotSuggestions({
           </Text>
         ) : null}
       </View>
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

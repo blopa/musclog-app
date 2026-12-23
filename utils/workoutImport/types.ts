@@ -1,6 +1,7 @@
 import type { CardioActivity } from '@/utils/cardioEnergy';
 
-export type WorkoutImportSource = 'strong' | 'hevy' | 'fitnotes' | 'fitnotes2';
+export type CsvImportSource = 'strong' | 'hevy' | 'fitnotes' | 'fitnotes2';
+export type WorkoutImportSource = CsvImportSource | 'pasted';
 export type ImportWeightUnit = 'kg' | 'lbs';
 export type ImportedSetType = 'normal' | 'warmup' | 'failure' | 'drop_set';
 

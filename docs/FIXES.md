@@ -3,6 +3,26 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Android closed at launch: "Tried to access a non-existent registry" (2026-12-23)
+
+**Symptom:** 2.22.12 crashed on every Android launch (Sentry WORKOUT-NQ, fatal, thrown from
+`RNGestureHandlerRootHelper` when the root view attached).
+
+**Cause:** `react-native-gesture-handler` 3.3.0 passes `globalThis._RNGH_MODULE_ID` to its Android
+`GestureHandlerRootView`. That global is installed when the library's TurboModule is created, and the
+root view's file never loads it: it relied on something else having done so. Native Metro uses
+`inlineRequires` (b075ae55e), which turns the library's imports of the module into requires on first
+use, so at the first render nothing had loaded it, the view got no module id and looked up registry
+`-1`. It was reproduced with a release APK on an emulator.
+
+**Change:** `patches/react-native-gesture-handler+3.3.0.patch` adds a side-effect import of
+`NativeRNGestureHandlerModule` to `GestureHandlerRootView.android.tsx`, which `inlineRequires` leaves
+in place. `utils/__tests__/gestureHandlerRootViewPatch.test.ts` pins it.
+
+**Remove when:** the app is on `react-native-gesture-handler` 3.4.0 or later, whose root view asks
+the module for its id (`getModuleId()`). Expo SDK 58 pins `~3.3.0`, and the upgrade needs a release
+build checked on a device.
+
 ## Cycle dates shifted a day after the device timezone changed while the app was open (2026-12-22)
 
 **Symptom:** QA entered a period, a note and a mood on 29 March in Europe/Amsterdam, switched the

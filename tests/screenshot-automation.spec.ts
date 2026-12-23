@@ -6,7 +6,7 @@ import muscleLoadCopy from '../lang/locales/en-us/muscleLoad.json';
 import settingsCopy from '../lang/locales/en-us/settings.json';
 import strengthLevelsCopy from '../lang/locales/en-us/strengthLevels.json';
 import workoutImportCopy from '../lang/locales/en-us/workoutImport.json';
-import { MODAL_BUTTON_TEXTS } from './helpers/modalFixture';
+import { MODAL_BUTTON_TEXTS, RETIRED_MODAL_BUTTONS } from './helpers/modalFixture';
 import {
   APP_URL,
   appStoreScreenshotDir,
@@ -83,6 +83,9 @@ test.describe('App Store Screenshots', () => {
     const failedModals: string[] = [];
     for (let i = 0; i < modalButtonTexts.length; i++) {
       const text = modalButtonTexts[i];
+      if (RETIRED_MODAL_BUTTONS.includes(text)) {
+        continue;
+      }
       const safeLabel = text.toLowerCase().replace(/[^a-z0-9]/g, '-');
 
       console.log(`[${projectName}] Modal ${i + 1}/${modalButtonTexts.length}: ${text}`);

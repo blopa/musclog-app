@@ -75,8 +75,14 @@ export interface ShareImportResult {
 export type NutritionDayImportMode = 'add' | 'replace';
 
 export type ShareImportRequest =
-  | { envelope: FoodShareEnvelope | MealShareEnvelope | WorkoutShareEnvelope }
-  | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
+  | { envelope: FoodShareEnvelope; localFoodIds?: string[] }
+  | { envelope: MealShareEnvelope; localFoodIds?: string[] }
+  | { envelope: WorkoutShareEnvelope; localExerciseIds?: string[] }
+  | {
+      dayMode: NutritionDayImportMode;
+      envelope: NutritionDayShareEnvelope;
+      localFoodIds?: string[];
+    };
 
 export interface ShareDedupeContext {
   reusedLocalId: (table: string, sourceId: string | undefined) => string | undefined;
@@ -462,6 +468,14 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
     committed = await database.write(async () => {
       const now = Date.now();
       const resolutions = await buildResolutions(spec, records);
+      for (const id of 'localExerciseIds' in request ? (request.localExerciseIds ?? []) : []) {
+        resolutions.exercises = { ...resolutions.exercises, [id]: id };
+      }
+
+      for (const id of 'localFoodIds' in request ? (request.localFoodIds ?? []) : []) {
+        resolutions.foods = { ...resolutions.foods, [id]: id };
+      }
+
       const plan = planShareImport(spec, records, {
         assets: resolvedAssets,
         nowMs: now,

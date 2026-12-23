@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Öğün oluştur",
     "createMealDesc": "Öğünlerim'e yeni bir öğün kaydet",
-    "dynamicCreator": "Dinamik öğün oluşturucu",
-    "dynamicCreatorDesc": "Yiyecekleri tarayarak veya arayarak adım adım bir öğün oluştur",
     "generateMealAI": "Yapay zekayla öğün oluştur",
     "generateMealAIDesc": "Yapay zeka tercihlerine göre bir öğün önersin",
     "manageCategories": "Öğün türlerini yönet",

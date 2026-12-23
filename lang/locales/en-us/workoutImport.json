@@ -6,6 +6,8 @@
       "subtitle": "From Strong, Hevy or FitNotes"
     },
     "fallbackWorkoutName": "{{source}} workout",
+    "fallbackPastedWorkoutName": "Imported workout",
+    "pastedSource": "Pasted text",
     "pick": {
       "supportedApps": "Works with CSV exports from Strong, Hevy and FitNotes.",
       "chooseFile": "Choose a file",
@@ -25,6 +27,7 @@
       "undoMessage": "The imported sessions are removed. Custom exercises you created stay in your library.",
       "undoConfirm": "Undo import",
       "undoLabel": "Undo import from {{source}}",
+      "undoPastedLabel": "Undo import of pasted text",
       "title": "Bring your training history",
       "safety": "Your file stays on this device, and importing the same file twice won't duplicate anything."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} rows couldn't be read",
       "rowsSkipped_many": "{{count}} rows couldn't be read",
       "rowsSkipped_other": "{{count}} rows couldn't be read",
+      "entriesSkipped_one": "{{count}} entry couldn't be read",
+      "entriesSkipped_few": "{{count}} entries couldn't be read",
+      "entriesSkipped_many": "{{count}} entries couldn't be read",
+      "entriesSkipped_other": "{{count}} entries couldn't be read",
       "needsChoice": "Needs your choice",
       "matched": "Matched",
       "setCount_one": "{{count}} set",
@@ -92,7 +99,8 @@
       "setsLabel": "Sets",
       "exercisesLabel": "New exercises",
       "alreadyHereLabel": "Already here",
-      "rowsSkippedLabel": "Rows skipped"
+      "rowsSkippedLabel": "Rows skipped",
+      "entriesSkippedLabel": "Entries skipped"
     },
     "failure": {
       "title": "Couldn't import this file",
@@ -103,7 +111,15 @@
       "tooLarge": "This file is larger than 30 MB.",
       "nothingNew": "Everything in this file is already in your history.",
       "readFailed": "This file couldn't be read. Try exporting it again.",
-      "nothingNewTitle": "Nothing new to import"
+      "nothingNewTitle": "Nothing new to import",
+      "pasted": {
+        "title": "Couldn't import this text",
+        "empty": "There's no text to import.",
+        "noRows": "No workout could be read from this text. Check that each one has a past date, exercises and sets.",
+        "nothingNew": "Everything in this text is already in your history.",
+        "readFailed": "This text couldn't be read. Try again.",
+        "retry": "Paste again"
+      }
     },
     "skipReason": {
       "badDate": "a date that couldn't be read",

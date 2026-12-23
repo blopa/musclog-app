@@ -271,6 +271,10 @@
       "cycleLength_few": "{{days}}-Tage-Zyklus",
       "cycleLength_many": "{{days}}-Tage-Zyklus",
       "cycleLength_other": "{{days}}-Tage-Zyklus",
+      "periodDays_one": "{{days}}-tägige Periode",
+      "periodDays_few": "{{days}}-tägige Periode",
+      "periodDays_many": "{{days}}-tägige Periode",
+      "periodDays_other": "{{days}}-tägige Periode",
       "notUsed": "Nicht für Vorhersagen verwendet: {{reason}}",
       "reason": {
         "too_short": "der Abstand war sehr kurz, möglicherweise eine Fehlerfassung",

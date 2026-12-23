@@ -446,7 +446,11 @@
       "noFoods": "No hay alimentos disponibles",
       "noResults": "No se encontraron resultados",
       "scannedFoodDetails": "Detalles del Alimento Escaneado",
-      "barcodeNotFound": "Código de barras no encontrado en la base de datos",
+      "searchOnline": "Buscar en bases de datos online",
+      "selected": "Seleccionados",
+      "searchByName": "Buscar por nombre",
+      "searchByNameDesc": "Busca en tus alimentos y en bases de datos online",
+      "lookupFailed": "No se pudo consultar este código de barras. Revisa tu conexión e inténtalo de nuevo.",
       "loadMore": "Cargar Más",
       "loadingMore": "Cargando...",
       "tabFoods": "Alimentos",
@@ -755,6 +759,7 @@
       "receiveTitle": "Compartido contigo",
       "reading": "Abriendo el enlace…",
       "damaged": "Este enlace está dañado o incompleto. Pide uno nuevo. No se guardó nada.",
+      "failedTitle": "No se pudo abrir este enlace",
       "tooNew": "Este enlace lo creó una versión más nueva de Musclog. Actualiza la app y vuelve a abrir el enlace.",
       "dayByLink": "Un día del diario de alimentación no se puede abrir desde un enlace. Pide que se envíe con Enviar a otro teléfono."
     },
@@ -784,19 +789,6 @@
         "lookup": "No se pudo comprobar este archivo con tus alimentos. Inténtalo de nuevo."
       },
       "review": {
-        "intro": "Revisa lo que se entendió antes de registrarlo. No se guarda nada hasta que lo registres.",
-        "foodsLabel": "Lo que comiste",
-        "totalLabel": "Total",
-        "foodCount_one": "{{count}} alimento",
-        "foodCount_few": "{{count}} alimentos",
-        "foodCount_many": "{{count}} alimentos",
-        "foodCount_other": "{{count}} alimentos",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Quitar {{name}}",
-        "groupTitle": "Registrar como una sola comida",
-        "groupSubtitle": "Aparece como una única entrada en tu diario",
-        "mealNameLabel": "Nombre de la comida",
-        "mealNamePlaceholder": "Ponle nombre a esta comida",
         "unresolved_one": "{{count}} alimento no se pudo identificar y no trae números propios, así que se dejará fuera: {{names}}",
         "unresolved_few": "{{count}} alimentos no se pudieron identificar y no traen números propios, así que se dejarán fuera: {{names}}",
         "unresolved_many": "{{count}} alimentos no se pudieron identificar y no traen números propios, así que se dejarán fuera: {{names}}",
@@ -805,11 +797,6 @@
         "skipped_few": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
         "skipped_many": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
         "skipped_other": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
-        "log_one": "Registrar alimento",
-        "log_few": "Registrar {{count}} alimentos",
-        "log_many": "Registrar {{count}} alimentos",
-        "log_other": "Registrar {{count}} alimentos",
-        "differentFile": "Usar otro archivo",
         "logError": "No se pudo registrar el alimento. Inténtalo de nuevo."
       },
       "linkError": "No se pudo leer el enlace de tu asistente. {{reason}} Pega en su lugar el bloque JSON del chat."
@@ -1035,6 +1022,9 @@
       "servingPer100g": "La información nutricional es por 100 g",
       "servingPerServing": "La información nutricional es por porción",
       "servingLocked": "El tipo de porción y los tamaños de porción no se pueden cambiar después de crear un alimento."
+    },
+    "portionSizes": {
+      "oz": "Onzas"
     }
   }
 }

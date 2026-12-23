@@ -39,10 +39,7 @@
         "yoga": "Yoga"
       },
       "dateRange": {
-        "title": "Datumbereik",
-        "30days": "Laatste 30 dagen",
-        "90days": "Laatste 90 dagen",
-        "allTime": "Alle tijd"
+        "title": "Datumbereik"
       },
       "muscleGroups": {
         "title": "Spiergroep (meervoudige selectie)",

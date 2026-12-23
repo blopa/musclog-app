@@ -35,7 +35,11 @@
       "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Redukcja",
       "phaseMaintain": "Utrzymanie",
-      "phaseBulk": "Masa"
+      "phaseBulk": "Masa",
+      "targetDate": {
+        "notSet": "Bez konkretnej daty",
+        "clear": "Wyczyść datę"
+      }
     },
     "goalCreationMethod": {
       "title": "Nowy cel",

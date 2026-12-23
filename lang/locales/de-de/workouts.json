@@ -218,10 +218,8 @@
       "subtitle": "Wähle, wie du deine Routine heute aufbauen möchtest."
     },
     "createFromTemplate": {
-      "title": "Trainings aus Vorlage erstellen",
       "message": "Dafür werden eigene Trainingsvorlagen für jeden Tag dieses Programms angelegt. Jedes Training enthält die Übungen, Sätze und Wdh., die für diesen Tag vorgesehen sind.",
-      "confirm": "Trainings erstellen",
-      "cancel": "Abbrechen"
+      "confirm": "Trainings erstellen"
     },
     "externalPlan": {
       "title": "Mit ChatGPT oder Claude erstellen",
@@ -246,6 +244,14 @@
         "wrongSchema": "Das ist keine Musclog-Plandatei. Prüfe, ob du die Datei gewählt hast, die der Assistent erstellt hat.",
         "invalidPlan": "Diese Datei enthält keinen brauchbaren Plan. Bitte den Assistenten, ihn erneut zu schreiben.",
         "noExercises": "Keine der Übungen in dieser Datei konnte gelesen werden. Bitte den Assistenten, sie erneut zu schreiben."
+      },
+      "match": {
+        "intro": "Diese Übungen gibt es in Musclog nicht. Wähle eine vorhandene oder erstelle sie. Ausgelassene Übungen kommen nicht in den Plan.",
+        "continue": "Weiter",
+        "continueWithout_one": "Ohne {{count}} Übung fortfahren",
+        "continueWithout_few": "Ohne {{count}} Übungen fortfahren",
+        "continueWithout_many": "Ohne {{count}} Übungen fortfahren",
+        "continueWithout_other": "Ohne {{count}} Übungen fortfahren"
       },
       "review": {
         "intro": "Prüfe den Plan, bevor er hinzugefügt wird. Gespeichert wird erst, wenn du ihn anlegst.",
@@ -333,6 +339,28 @@
       "skipped_other": "{{count}} Übungen konnten nicht aufgenommen werden.",
       "ownExercises": "Selbst erstellte Übungen werden mit ihrem Namen aufgelistet.",
       "nothingToExport": "Es gibt keine Übungen für eine JSON-Datei."
+    },
+    "planReview": {
+      "tapHint": "Tippe auf eine Übung, um Sätze oder Wiederholungen zu ändern, sie zu tauschen oder zu entfernen.",
+      "remove": "Aus dem Plan entfernen",
+      "emptyTitle": "Dein Plan ist leer",
+      "emptyHint": "Füge ein Training hinzu und wähle die erste Übung, um deinen Plan neu aufzubauen.",
+      "emptyWorkoutHint": "Füge eine Übung hinzu, um dieses Training zu beginnen.",
+      "addWorkout": "Training hinzufügen",
+      "addExercise": "Übung hinzufügen",
+      "newWorkoutHint": "Wähle einen Namen und die erste Übung für dein Training. Danach kannst du weitere Übungen hinzufügen.",
+      "workoutCount_one": "{{formattedCount}} Training",
+      "workoutCount_other": "{{formattedCount}} Trainings",
+      "exerciseCount_one": "{{formattedCount}} Übung",
+      "exerciseCount_other": "{{formattedCount}} Übungen",
+      "setCount_one": "{{formattedCount}} Satz",
+      "setCount_other": "{{formattedCount}} Sätze",
+      "workoutCount_few": "{{formattedCount}} Trainings",
+      "workoutCount_many": "{{formattedCount}} Trainings",
+      "exerciseCount_few": "{{formattedCount}} Übungen",
+      "exerciseCount_many": "{{formattedCount}} Übungen",
+      "setCount_few": "{{formattedCount}} Sätze",
+      "setCount_many": "{{formattedCount}} Sätze"
     }
   }
 }

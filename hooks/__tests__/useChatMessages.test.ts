@@ -50,10 +50,10 @@ jest.mock('@/database/models/ChatMessage', () => ({
   default: class ChatMessage {},
   isImagePayload: () => false,
   isLegacyTrackMealPayload: () => false,
-  isMealPlanPayload: () => false,
+  isMealPlanPayload: (payload: { type?: string }) => payload?.type === 'mealPlan',
   isTrackMealPayload: () => false,
   isWorkoutCompletedPayload: (payload: { type?: string }) => payload?.type === 'workoutCompleted',
-  isWorkoutPlanPayload: () => false,
+  isWorkoutPlanPayload: (payload: { type?: string }) => payload?.type === 'workoutPlan',
 }));
 jest.mock('@/database/services/ChatService', () => ({
   ChatService: {
@@ -102,14 +102,19 @@ jest.mock('@/utils/file', () => ({
   saveBase64ImageToFile: jest.fn().mockResolvedValue('meal.jpg'),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/utils/nutritionAI', () => ({ processMealPlanResponse: jest.fn() }));
+jest.mock('@/utils/nutritionAI', () => ({
+  prepareMealPlan: jest.fn(),
+  saveMealPlan: jest.fn(),
+  summarizeMealPlanMeal: jest.fn(),
+}));
 jest.mock('@/utils/nutritionCalculator', () => ({
   calculateNutritionPlan: jest.fn(),
   eatingPhaseToWeightGoal: jest.fn(),
 }));
 jest.mock('@/utils/workoutAI', () => ({
   buildWorkoutCompletedSummaryForLLM: jest.fn().mockResolvedValue('{"session":"full JSON"}'),
-  processWorkoutPlanResponse: jest.fn(),
+  prepareWorkoutPlan: jest.fn(),
+  saveWorkoutPlan: jest.fn(),
 }));
 
 const mockCancelCoachReply = cancelCoachReply as jest.Mock;
@@ -645,6 +650,64 @@ describe('useChatMessages with the reply service', () => {
 
       expect(mockLogTrackedMeal).toHaveBeenCalledTimes(1);
       expect(ChatService.updateMessagePayload).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('saving a suggested plan', () => {
+    const mealDraft = { description: '', meals: [] };
+    const suggestion = (payload: object) => ({
+      ...record('m1', 'coach', 'Here is a plan'),
+      payloadJson: JSON.stringify(payload),
+    });
+
+    it('saves the reviewed meals and turns the message into a saved plan', async () => {
+      const { ChatService } = jest.requireMock('@/database/services/ChatService');
+      const { saveMealPlan } = jest.requireMock('@/utils/nutritionAI');
+      saveMealPlan.mockResolvedValue([{ id: 'meal-1', name: 'Oats' }]);
+      mockGetMessagesByContext.mockResolvedValue([
+        suggestion({ type: 'mealPlan', mealIds: [], count: 1, draft: mealDraft }),
+      ]);
+      const { result } = await loaded('nutrition');
+      expect(result.current.messages[0].mealPlan?.draft).toEqual(mealDraft);
+
+      await act(async () => {
+        await result.current.saveSuggestedMealPlan('m1', mealDraft);
+      });
+
+      const saved = {
+        type: 'mealPlan',
+        mealIds: ['meal-1'],
+        count: 1,
+        meals: [{ id: 'meal-1', name: 'Oats' }],
+      };
+      expect(saveMealPlan).toHaveBeenCalledWith(mealDraft);
+      expect(ChatService.updateMessagePayload).toHaveBeenCalledWith('m1', JSON.stringify(saved));
+      expect(result.current.messages[0].mealPlan).toEqual(saved);
+    });
+
+    it('keeps the draft when saving fails, so it can be tried again', async () => {
+      const { ChatService } = jest.requireMock('@/database/services/ChatService');
+      const { saveWorkoutPlan } = jest.requireMock('@/utils/workoutAI');
+      ChatService.updateMessagePayload.mockClear();
+      saveWorkoutPlan.mockRejectedValue(new Error('full'));
+      const draft = { planTitle: 'Push' };
+      mockGetMessagesByContext.mockResolvedValue([
+        suggestion({ type: 'workoutPlan', templateIds: [], count: 1, draft }),
+      ]);
+      const { result } = await loaded('exercise');
+
+      await act(async () => {
+        await expect(
+          result.current.saveSuggestedWorkoutPlan('m1', {
+            planName: 'Push',
+            description: '',
+            templates: [],
+          })
+        ).rejects.toThrow('full');
+      });
+
+      expect(ChatService.updateMessagePayload).not.toHaveBeenCalled();
+      expect(result.current.messages[0].workoutPlan?.draft).toEqual(draft);
     });
   });
 });

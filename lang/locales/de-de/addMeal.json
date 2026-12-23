@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Mahlzeit erstellen",
     "createMealDesc": "Eine neue Mahlzeit in Meine Mahlzeiten speichern",
-    "dynamicCreator": "Mahlzeiten-Baukasten",
-    "dynamicCreatorDesc": "Stelle eine Mahlzeit Schritt für Schritt aus Lebensmitteln zusammen, die du scannst oder suchst",
     "generateMealAI": "Mahlzeit mit KI generieren",
     "generateMealAIDesc": "Lass die KI eine Mahlzeit passend zu deinen Vorlieben vorschlagen",
     "manageCategories": "Mahlzeitentypen verwalten",

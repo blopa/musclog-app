@@ -86,12 +86,16 @@ jest.mock('../../database/services/WorkoutAnalytics', () => ({
 jest.mock('../../utils/workoutHistory', () => ({
   calculateDateRange: jest.fn((range: string) => {
     const endDate = Date.now();
-    if (range === '30') {
+    if (range === '30D') {
       const startDate = endDate - 30 * 24 * 60 * 60 * 1000;
       return { startDate, endDate };
     }
-    if (range === '90') {
+    if (range === '90D') {
       const startDate = endDate - 90 * 24 * 60 * 60 * 1000;
+      return { startDate, endDate };
+    }
+    if (range === '1Y') {
+      const startDate = endDate - 365 * 24 * 60 * 60 * 1000;
       return { startDate, endDate };
     }
     return undefined;
@@ -236,7 +240,7 @@ describe('useWorkoutHistory', () => {
         offset: 0,
       });
       expect(WorkoutService.getWorkoutHistory).not.toHaveBeenCalled();
-      expect((result.current as any).filters.dateRange).toBe('all');
+      expect((result.current as any).filters.dateRange).toBe('ALL');
     });
 
     it('pages through the same template, not through all sessions', async () => {
@@ -259,7 +263,7 @@ describe('useWorkoutHistory', () => {
       const { result } = renderHook(() => useWorkoutHistory({ groupByMonth: true }));
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      expect((result.current as any).filters.dateRange).toBe('30');
+      expect((result.current as any).filters.dateRange).toBe('30D');
       expect(WorkoutService.getWorkoutLogsByTemplate).not.toHaveBeenCalled();
     });
   });
@@ -1032,14 +1036,14 @@ describe('useWorkoutHistory', () => {
         act(() => {
           result.current.handleApplyFilters({
             workoutType: 'strength',
-            dateRange: '30',
+            dateRange: '30D',
             minDuration: 30,
           });
         });
 
         await waitFor(() => {
           expect(result.current.filters.workoutType).toBe('strength');
-          expect(result.current.filters.dateRange).toBe('30');
+          expect(result.current.filters.dateRange).toBe('30D');
           expect(result.current.filters.minDuration).toBe(30);
           expect(result.current.filters.muscleGroups).toEqual(initialFilters.muscleGroups);
         });
@@ -1065,7 +1069,7 @@ describe('useWorkoutHistory', () => {
         act(() => {
           result.current.handleApplyFilters({
             workoutType: 'strength',
-            dateRange: '30',
+            dateRange: '30D',
             minDuration: 30,
             muscleGroups: ['chest'],
           });
@@ -1082,7 +1086,7 @@ describe('useWorkoutHistory', () => {
         await waitFor(() => {
           expect(result.current.filters).toEqual({
             workoutType: 'all',
-            dateRange: '30',
+            dateRange: '30D',
             muscleGroups: [],
             minDuration: 0,
           });
@@ -1171,7 +1175,7 @@ describe('useWorkoutHistory', () => {
       }
     });
 
-    it('uses dateRange 90 when filter is set to 90', async () => {
+    it('uses dateRange 90D when filter is set to 90D', async () => {
       const { calculateDateRange } = require('../../utils/workoutHistory');
       const now = Date.now();
       const mockWorkouts = [
@@ -1196,18 +1200,18 @@ describe('useWorkoutHistory', () => {
       if ('sections' in result.current) {
         act(() => {
           result.current.handleApplyFilters({
-            dateRange: '90',
+            dateRange: '90D',
           });
         });
 
         await waitFor(() => {
           expect(result.current.isLoading).toBe(false);
-          expect(calculateDateRange).toHaveBeenCalledWith('90');
+          expect(calculateDateRange).toHaveBeenCalledWith('90D');
         });
       }
     });
 
-    it('uses dateRange custom when filter is set to custom', async () => {
+    it('uses dateRange 1Y when filter is set to 1Y', async () => {
       const { calculateDateRange } = require('../../utils/workoutHistory');
       const now = Date.now();
       const mockWorkouts = [
@@ -1232,13 +1236,13 @@ describe('useWorkoutHistory', () => {
       if ('sections' in result.current) {
         act(() => {
           result.current.handleApplyFilters({
-            dateRange: 'custom',
+            dateRange: '1Y',
           });
         });
 
         await waitFor(() => {
           expect(result.current.isLoading).toBe(false);
-          expect(calculateDateRange).toHaveBeenCalledWith('custom');
+          expect(calculateDateRange).toHaveBeenCalledWith('1Y');
         });
       }
     });
@@ -1559,7 +1563,7 @@ describe('useWorkoutHistory', () => {
           batchSize: 2,
           groupByMonth: true,
           enableReactivity: false,
-          filters: { workoutType: 'strength', dateRange: 'all', muscleGroups: [], minDuration: 0 },
+          filters: { workoutType: 'strength', dateRange: 'ALL', muscleGroups: [], minDuration: 0 },
         })
       );
 
@@ -1593,7 +1597,7 @@ describe('useWorkoutHistory', () => {
           batchSize: 2,
           groupByMonth: true,
           enableReactivity: false,
-          filters: { workoutType: 'all', dateRange: 'all', muscleGroups: [], minDuration: 0 },
+          filters: { workoutType: 'all', dateRange: 'ALL', muscleGroups: [], minDuration: 0 },
         })
       );
 

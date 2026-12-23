@@ -24,6 +24,23 @@ export function setSelectionValue<T>(
   return { ...selections, [id]: { selected: selections[id]?.selected ?? true, value } };
 }
 
+export function ensureSelected<T>(
+  selections: PickerSelections<T>,
+  id: string,
+  initialValue: () => T
+): PickerSelections<T> {
+  return {
+    ...selections,
+    [id]: { selected: true, value: selections[id]?.value ?? initialValue() },
+  };
+}
+
+export function selectedValues<T>(selections: PickerSelections<T>): T[] {
+  return Object.values(selections).flatMap((selection) =>
+    selection.selected ? [selection.value] : []
+  );
+}
+
 export function countSelected(selections: PickerSelections<unknown>): number {
   return Object.values(selections).filter((selection) => selection.selected).length;
 }

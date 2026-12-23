@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { FilterTabs } from '@/components/FilterTabs';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -13,13 +14,10 @@ import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/Op
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
-import {
-  ProgressionRuleSheet,
-  progressionRuleSummary,
-} from '@/components/workout/ProgressionRuleEditor';
+import { progressionRuleSummary } from '@/components/workout/ProgressionRuleEditor';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
-import type { WorkoutType } from '@/constants/workoutTypes';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';
+import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -37,6 +35,7 @@ import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { AddExerciseModal } from './AddExerciseModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
+import { EditTemplateExerciseModal } from './EditTemplateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type CreateWorkoutModalProps = {
@@ -65,7 +64,7 @@ function CreateWorkoutForm({
   const { isAiConfigured } = useSettings();
 
   const [addExerciseVisible, setAddExerciseVisible] = useSubModalVisibility(visible);
-  const [ruleExerciseId, setRuleExerciseId] = useState<string | null>(null);
+  const [editedKey, setEditedKey] = useState<string | null>(null);
   const { formatInteger } = useFormatAppNumber();
 
   const handleSaved = () => {
@@ -90,7 +89,9 @@ function CreateWorkoutForm({
     selectedExercises,
     exercises,
     exerciseMetadata,
-    setExerciseMetadata,
+    updateExercise,
+    updateExerciseSets,
+    swapExercise,
     isEditMode,
     setWorkoutTitle,
     titleError,
@@ -130,13 +131,12 @@ function CreateWorkoutForm({
 
   const handleStartOver = () => {
     draft.startOver();
-    setRuleExerciseId(null);
+    setEditedKey(null);
     resetForm();
   };
 
-  const ruleExercise = ruleExerciseId
-    ? exercises.find((exercise) => exercise.id === ruleExerciseId)
-    : undefined;
+  const editedExercise = exercises.find((exercise) => exercise.id === editedKey);
+  const editedMetadata = editedKey ? exerciseMetadata.get(editedKey) : undefined;
 
   const planAssignment = usePlanAssignment({
     onChange: setSelectedPlanIds,
@@ -312,11 +312,11 @@ function CreateWorkoutForm({
                     onChange={((ids: any) => setSelectedExercises(ids)) as any}
                     onOrderChange={handleExerciseOrderChange as any}
                     onDelete={handleDeleteExercises as any}
-                    onOptionPress={(id) => setRuleExerciseId(String(id))}
+                    onOptionPress={(id) => setEditedKey(String(id))}
                     isEditable={true}
                   />
                   <Text className="mt-2 text-xs text-text-tertiary">
-                    {t('createWorkout.ruleTapHint')}
+                    {t('createWorkout.editExercise.tapHint')}
                   </Text>
                   <View style={{ marginTop: theme.spacing.margin.md }}>
                     <ListAddButton
@@ -331,62 +331,45 @@ function CreateWorkoutForm({
         </View>
 
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
-          <SkinBox
-            style={{
-              marginTop: theme.spacing.gap.base,
-              backgroundColor: theme.colors.background.card,
-              borderRadius: theme.borderRadius.lg,
-              padding: theme.spacing.padding.md,
-              borderWidth: theme.borderWidth.thin,
-              borderColor:
-                focusedField === 'workoutType'
-                  ? theme.colors.accent.primary
-                  : theme.colors.border.light,
-            }}
-          >
-            <Text
+          <SurfaceColorProvider color={theme.colors.background.card}>
+            <SkinBox
               style={{
-                fontSize: theme.typography.fontSize.xs,
-                fontWeight: theme.typography.fontWeight.medium,
-                color: theme.colors.text.secondary,
-                marginBottom: theme.spacing.padding.sm,
+                marginTop: theme.spacing.gap.base,
+                backgroundColor: theme.colors.background.card,
+                borderRadius: theme.borderRadius.lg,
+                padding: theme.spacing.padding.md,
+                borderWidth: theme.borderWidth.thin,
+                borderColor:
+                  focusedField === 'workoutType'
+                    ? theme.colors.accent.primary
+                    : theme.colors.border.light,
               }}
             >
-              {t('createWorkout.workoutType')}
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.gap.sm }}>
-              {WORKOUT_TYPES.filter((t) => t !== 'free').map((type) => {
-                const isSelected = workoutType === type;
-                return (
-                  <SkinPressable
-                    tone={isSelected ? 'primary' : 'neutral'}
-                    key={type}
-                    onPress={() => setWorkoutType(type as WorkoutType)}
-                    style={{
-                      paddingVertical: theme.spacing.padding.sm,
-                      paddingHorizontal: theme.spacing.padding.md,
-                      borderRadius: theme.borderRadius.lg,
-                      backgroundColor: isSelected
-                        ? theme.colors.accent.primary
-                        : theme.colors.background.ink5,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: theme.typography.fontSize.sm,
-                        fontWeight: theme.typography.fontWeight.medium,
-                        color: isSelected
-                          ? (primaryInk ?? theme.colors.text.onAccent)
-                          : theme.colors.text.secondary,
-                      }}
-                    >
-                      {t(`createWorkout.types.${type}`)}
-                    </Text>
-                  </SkinPressable>
-                );
-              })}
-            </View>
-          </SkinBox>
+              <Text
+                style={{
+                  fontSize: theme.typography.fontSize.xs,
+                  fontWeight: theme.typography.fontWeight.medium,
+                  color: theme.colors.text.secondary,
+                  marginBottom: theme.spacing.padding.sm,
+                }}
+              >
+                {t('createWorkout.workoutType')}
+              </Text>
+              <FilterTabs
+                tabs={WORKOUT_TYPES.filter((type) => type !== 'free').map((type) => ({
+                  id: type,
+                  label: t(`createWorkout.types.${type}`),
+                }))}
+                activeTab={workoutType}
+                onTabChange={setWorkoutType}
+                showContainer={false}
+                revealActiveTab
+                platedInactiveOutline
+                inactiveBackgroundColor={theme.colors.background.ink5}
+                scrollViewContentContainerStyle={{}}
+              />
+            </SkinBox>
+          </SurfaceColorProvider>
 
           <SkinBox
             style={{
@@ -622,24 +605,16 @@ function CreateWorkoutForm({
         />
       ) : null}
       {planAssignment.modals}
-      {ruleExercise ? (
-        <ProgressionRuleSheet
-          exerciseName={ruleExercise.label}
-          units={unitsFor(ruleExercise.id)}
-          plannedWeightKg={exerciseMetadata.get(ruleExercise.id)?.weight}
-          value={exerciseMetadata.get(ruleExercise.id)?.progression}
-          onChange={(progression) =>
-            setExerciseMetadata((previous) => {
-              const next = new Map(previous);
-              const existing = next.get(ruleExercise.id);
-              if (existing) {
-                next.set(ruleExercise.id, { ...existing, progression });
-              }
-
-              return next;
-            })
-          }
-          onClose={() => setRuleExerciseId(null)}
+      {editedExercise && editedMetadata ? (
+        <EditTemplateExerciseModal
+          visible
+          exerciseName={editedExercise.label}
+          metadata={editedMetadata}
+          units={unitsFor(editedMetadata.exerciseId)}
+          onChangeSets={(sets) => updateExerciseSets(editedExercise.id, sets)}
+          onChangeProgression={(progression) => updateExercise(editedExercise.id, { progression })}
+          onSwap={(exerciseId) => void swapExercise(editedExercise.id, exerciseId)}
+          onClose={() => setEditedKey(null)}
         />
       ) : null}
       <DiscardChangesModal {...guard.confirmationProps} />

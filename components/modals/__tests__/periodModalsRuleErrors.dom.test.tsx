@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { EditPeriodModal } from '@/components/modals/EditPeriodModal';
@@ -164,6 +164,71 @@ describe('PeriodLogModal', () => {
 });
 
 describe('EditPeriodModal', () => {
+  it('uses the selected dates from the first render and keeps the overlap error across a frame', async () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 11, 23, 12));
+    try {
+      mockCycle.updatePeriod.mockRejectedValue(
+        new PeriodRuleViolation('period_log_overlaps_existing')
+      );
+      const onClose = jest.fn();
+      render(<EditPeriodModal visible period={period} isLatest onClose={onClose} />);
+
+      // Save before the first animation frame. A delayed form reset used to
+      // save today's date instead of the selected period and erase this error.
+      await act(async () => {
+        fireEvent.click(screen.getByText('cycle.periodLog.save'));
+      });
+      expect(screen.getByText('cycle.errors.overlap')).toBeTruthy();
+
+      act(() => jest.advanceTimersByTime(20));
+
+      expect(screen.getByTestId('footer').textContent).toContain('cycle.errors.overlap');
+      expect(mockCycle.updatePeriod).toHaveBeenCalledWith(period.id, {
+        startDate: period.startDate,
+        endDate: period.endDate,
+        endKind: period.endKind,
+      });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(handleError).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('preserves edits on equivalent period props and resets them when reopened', async () => {
+    mockCycle.updatePeriod.mockResolvedValue(undefined);
+    const onClose = jest.fn();
+    const modal = render(<EditPeriodModal visible period={period} isLatest onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('cycle.periodLog.startDateLabel'));
+    fireEvent.click(screen.getByText('pick-another-day'));
+    modal.rerender(<EditPeriodModal visible period={{ ...period }} isLatest onClose={onClose} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('cycle.periodLog.save'));
+    });
+    const editedStart = new Date(2026, 10, 25).getTime();
+    expect(mockCycle.updatePeriod).toHaveBeenLastCalledWith(period.id, {
+      startDate: editedStart,
+      endDate: editedStart,
+      endKind: 'logged',
+    });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+    modal.rerender(<EditPeriodModal visible={false} period={period} isLatest onClose={onClose} />);
+    modal.rerender(<EditPeriodModal visible period={period} isLatest onClose={onClose} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('cycle.periodLog.save'));
+    });
+
+    expect(mockCycle.updatePeriod).toHaveBeenLastCalledWith(period.id, {
+      startDate: period.startDate,
+      endDate: period.endDate,
+      endKind: period.endKind,
+    });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+  });
+
   it('shows an overlap beside the buttons and keeps the sheet open', async () => {
     mockCycle.updatePeriod.mockRejectedValue(
       new PeriodRuleViolation('period_log_overlaps_existing')

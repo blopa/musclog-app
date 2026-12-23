@@ -6,6 +6,8 @@
       "subtitle": "Desde Strong, Hevy o FitNotes"
     },
     "fallbackWorkoutName": "Entrenamiento de {{source}}",
+    "fallbackPastedWorkoutName": "Entrenamiento importado",
+    "pastedSource": "Texto pegado",
     "pick": {
       "supportedApps": "Funciona con exportaciones CSV de Strong, Hevy y FitNotes.",
       "chooseFile": "Elegir un archivo",
@@ -25,6 +27,7 @@
       "undoMessage": "Las sesiones importadas se eliminan. Los ejercicios personalizados que creaste se mantienen en tu biblioteca.",
       "undoConfirm": "Deshacer importación",
       "undoLabel": "Deshacer la importación de {{source}}",
+      "undoPastedLabel": "Deshacer la importación del texto pegado",
       "title": "Trae tu historial de entrenamiento",
       "safety": "Tu archivo se queda en este dispositivo, e importar el mismo archivo dos veces no duplica nada."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} filas no se pudieron leer",
       "rowsSkipped_many": "{{count}} filas no se pudieron leer",
       "rowsSkipped_other": "{{count}} filas no se pudieron leer",
+      "entriesSkipped_one": "{{count}} entrada no se pudo leer",
+      "entriesSkipped_few": "{{count}} entradas no se pudieron leer",
+      "entriesSkipped_many": "{{count}} entradas no se pudieron leer",
+      "entriesSkipped_other": "{{count}} entradas no se pudieron leer",
       "needsChoice": "Necesita tu elección",
       "matched": "Coincidencias",
       "setCount_one": "{{count}} serie",
@@ -92,7 +99,8 @@
       "setsLabel": "Series",
       "exercisesLabel": "Ejercicios nuevos",
       "alreadyHereLabel": "Ya están aquí",
-      "rowsSkippedLabel": "Filas omitidas"
+      "rowsSkippedLabel": "Filas omitidas",
+      "entriesSkippedLabel": "Entradas omitidas"
     },
     "failure": {
       "title": "No se pudo importar este archivo",
@@ -103,7 +111,15 @@
       "tooLarge": "Este archivo pesa más de 30 MB.",
       "nothingNew": "Todo lo de este archivo ya está en tu historial.",
       "readFailed": "No se ha podido leer este archivo. Prueba a exportarlo de nuevo.",
-      "nothingNewTitle": "No hay nada nuevo que importar"
+      "nothingNewTitle": "No hay nada nuevo que importar",
+      "pasted": {
+        "title": "No se pudo importar este texto",
+        "empty": "No hay texto que importar.",
+        "noRows": "No se pudo leer ningún entrenamiento de este texto. Comprueba que cada uno tenga una fecha pasada, ejercicios y series.",
+        "nothingNew": "Todo lo de este texto ya está en tu historial.",
+        "readFailed": "No se pudo leer este texto. Inténtalo de nuevo.",
+        "retry": "Pegar de nuevo"
+      }
     },
     "skipReason": {
       "badDate": "una fecha que no se pudo leer",

@@ -5,6 +5,10 @@ import AiService from '@/services/AiService';
 import { generateWorkoutPlan } from '@/utils/coachFeatures';
 
 const mockShowSnackbar = jest.fn();
+jest.mock('@/components/modals/DiscardChangesModal', () => ({
+  DiscardChangesModal: ({ visible, onConfirm }: { visible: boolean; onConfirm: () => void }) =>
+    visible ? <button onClick={onConfirm}>Discard changes</button> : null,
+}));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
@@ -26,6 +30,18 @@ jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (n: number) => String(n) }),
+}));
+jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
+  EditTemplateExerciseModal: () => null,
+}));
+jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
+  PlanReviewAddModal: () => null,
+}));
+jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
+jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
+jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
 }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/services/AiService', () => ({

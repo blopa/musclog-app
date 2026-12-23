@@ -1,20 +1,23 @@
 import { Paperclip } from 'lucide-react-native';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import {
+  type ChosenExercise,
+  UnmatchedExercisesStep,
+} from '@/components/planReview/UnmatchedExercisesStep';
 import { Button } from '@/components/theme/Button';
-import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TextButton } from '@/components/theme/TextButton';
+import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { getAllLocaleExerciseNamesBySlug, getExerciseCatalogue } from '@/data/exerciseCatalogue';
+import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
@@ -23,22 +26,33 @@ import {
 } from '@/hooks/useExternalAssistantImport';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { useTheme } from '@/hooks/useTheme';
-import { type PlanParseError } from '@/utils/aiWorkoutPlan/contract';
+import { type PlanParseError, type WorkoutPlanDraft } from '@/utils/aiWorkoutPlan/contract';
 import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions';
 import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
-import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/resolveExercises';
+import {
+  type OwnExercise,
+  readableExerciseName,
+  type ResolvedPlan,
+  resolvePlanExercises,
+} from '@/utils/aiWorkoutPlan/resolveExercises';
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
-import { appExerciseId, exerciseSlugFromId } from '@/utils/exerciseImage';
+import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
 import {
   MAX_WORKOUT_SHARE_FILE_BYTES,
   parseWorkoutShareFile,
 } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
+import {
+  type PreparedWorkoutPlan,
+  preparePlanFromJsonTemplate,
+  saveWorkoutPlan,
+} from '@/utils/workoutAI';
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 import { resolveShareImportPanel } from './shareImportPanels';
 import { shareSavedSentence } from './shareSavedSentence';
@@ -77,13 +91,30 @@ type ExternalWorkoutPlanModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
-type Preview = { kind: 'plan'; review: Review } | { kind: 'share'; envelope: WorkoutShareEnvelope };
+type Matching = {
+  draft: WorkoutPlanDraft;
+  ownExercises: OwnExercise[];
+  requested: string[];
+  hasMatches: boolean;
+  skippedExercises: number;
+  choices: Record<string, ChosenExercise>;
+};
+
+type Preview =
+  | { kind: 'match'; matching: Matching }
+  | { kind: 'plan'; review: Review }
+  | { kind: 'share'; envelope: WorkoutShareEnvelope };
 
 type Review = {
-  resolved: ResolvedPlan;
+  plan: PreparedWorkoutPlan;
+  source: ResolvedPlan['plan']['source'];
+  weekDays: number[];
+  unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
-  exerciseNames: ReadonlyMap<string, string>;
+  isEdited: boolean;
 };
+
+type BusyAction = 'matching' | 'creating' | 'importing' | null;
 
 async function loadOwnExercises() {
   try {
@@ -98,24 +129,78 @@ async function loadOwnExercises() {
   }
 }
 
+function resolveDraft(
+  draft: WorkoutPlanDraft,
+  ownExercises: OwnExercise[],
+  choices: Record<string, ChosenExercise> = {}
+) {
+  return resolvePlanExercises(
+    draft,
+    Array.from(getAllLocaleExerciseNamesBySlug(), ([exerciseSlug, names]) => ({
+      exerciseSlug,
+      names,
+    })),
+    ownExercises,
+    new Map(Object.entries(choices).map(([requested, { id }]) => [requested, id]))
+  );
+}
+
 export function ExternalWorkoutPlanModal({
   visible,
   onClose,
   onCreated,
   incoming = null,
 }: ExternalWorkoutPlanModalProps) {
-  const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { formatInteger } = useFormatAppNumber();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
+  const [busyAction, setBusyAction] = useState<BusyAction>(null);
+  const isBusy = busyAction !== null;
   const review = preview?.kind === 'plan' ? preview.review : null;
-  const isMusclogPlan = review?.resolved.plan.source === 'musclog';
-  const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
+  const matching = preview?.kind === 'match' ? preview.matching : null;
+  const isMusclogPlan = review?.source === 'musclog';
+  const shared = useShareEdit(preview?.kind === 'share' ? preview.envelope : null);
+  const sharedEnvelope = shared.envelope;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
+
+  const showReview = async (
+    resolved: ResolvedPlan,
+    skippedExercises: number,
+    createdIds: ReadonlySet<string> = new Set(),
+    hasChoices = false
+  ): Promise<string | null> => {
+    if (resolved.workouts.length === 0) {
+      return t(IMPORT_ERROR_KEYS.noExercises);
+    }
+
+    const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
+    const prepareOptions =
+      createdIds.size > 0 ? { ...options, skipSuggestedWeightsFor: createdIds } : options;
+    let plan: PreparedWorkoutPlan;
+    try {
+      plan = await preparePlanFromJsonTemplate(template, prepareOptions);
+    } catch (error) {
+      handleError(error, 'ExternalWorkoutPlanModal.prepare', { showSnackbar: false });
+      return t(IMPORT_ERROR_KEYS.noExercises);
+    }
+
+    setPreview({
+      kind: 'plan',
+      review: {
+        plan,
+        source: resolved.plan.source,
+        weekDays: resolved.plan.weekDays,
+        unmatched: resolved.unmatched,
+        skippedExercises,
+        isEdited: hasChoices,
+      },
+    });
+
+    return null;
+  };
 
   const accept = async (text: string): Promise<string | null> => {
     try {
@@ -144,32 +229,68 @@ export function ExternalWorkoutPlanModal({
     }
 
     const ownExercises = await loadOwnExercises();
-    const resolved = resolvePlanExercises(
-      result.plan,
-      Array.from(getAllLocaleExerciseNamesBySlug(), ([exerciseSlug, names]) => ({
-        exerciseSlug,
-        names,
-      })),
-      ownExercises
-    );
-    if (resolved.workouts.length === 0) {
-      return t(IMPORT_ERROR_KEYS.noExercises);
+    const resolved = resolveDraft(result.plan, ownExercises);
+    if (resolved.unmatched.length === 0) {
+      return showReview(resolved, result.skippedExercises);
     }
 
     setPreview({
-      kind: 'plan',
-      review: {
-        resolved,
+      kind: 'match',
+      matching: {
+        draft: result.plan,
+        ownExercises,
+        requested: Array.from(new Set(resolved.unmatched.map((item) => item.requested))),
+        hasMatches: resolved.workouts.length > 0,
         skippedExercises: result.skippedExercises,
-        exerciseNames: new Map([
-          ...getExerciseCatalogue(locale).map(
-            (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
-          ),
-          ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
-        ]),
+        choices: {},
       },
     });
+
     return null;
+  };
+
+  const chooseExercise = (requested: string, exercise: ChosenExercise | null) =>
+    setPreview((previous) => {
+      if (previous?.kind !== 'match') {
+        return previous;
+      }
+
+      const choices = { ...previous.matching.choices };
+      if (exercise) {
+        choices[requested] = exercise;
+      } else {
+        delete choices[requested];
+      }
+
+      return { kind: 'match', matching: { ...previous.matching, choices } };
+    });
+
+  const continueToReview = async (current: Matching) => {
+    if (isBusy) {
+      return;
+    }
+
+    setBusyAction('matching');
+    try {
+      const resolved = resolveDraft(current.draft, current.ownExercises, current.choices);
+      const createdIds = new Set(
+        Object.values(current.choices)
+          .filter((choice) => choice.isNew)
+          .map((choice) => choice.id)
+      );
+      const failure = await showReview(
+        resolved,
+        current.skippedExercises,
+        createdIds,
+        Object.keys(current.choices).length > 0
+      );
+
+      if (failure) {
+        showSnackbar('error', failure);
+      }
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handoff = useExternalAssistantImport({
@@ -183,21 +304,14 @@ export function ExternalWorkoutPlanModal({
   });
 
   const create = async () => {
-    if (!review || isCreating) {
+    if (!review || isBusy) {
       return;
     }
 
-    setIsCreating(true);
+    setBusyAction('creating');
     try {
-      const { template, options } = planToRawTemplate(
-        review.resolved.plan,
-        review.resolved.workouts
-      );
-      const created = await WorkoutTemplateService.createWorkoutsFromJsonTemplate(
-        template,
-        options
-      );
-      if (!created.plan) {
+      const created = await saveWorkoutPlan(review.plan);
+      if (!created.planId) {
         showSnackbar('error', t('common.error'));
         return;
       }
@@ -209,18 +323,21 @@ export function ExternalWorkoutPlanModal({
       handleError(error, 'ExternalWorkoutPlanModal.create');
       showSnackbar('error', t('common.error'));
     } finally {
-      setIsCreating(false);
+      setBusyAction(null);
     }
   };
 
   const saveSharedWorkout = async () => {
-    if (!sharedEnvelope || isCreating) {
+    if (!sharedEnvelope || isBusy) {
       return;
     }
 
-    setIsCreating(true);
+    setBusyAction('importing');
     try {
-      const result = await importShareEnvelope({ envelope: sharedEnvelope });
+      const result = await importShareEnvelope({
+        envelope: sharedEnvelope,
+        localExerciseIds: shared.localExerciseIds,
+      });
       const { title } = shareSavedSentence({
         envelope: sharedEnvelope,
         formatInteger,
@@ -236,7 +353,7 @@ export function ExternalWorkoutPlanModal({
         snackbarMessage: t('common.error'),
       });
     } finally {
-      setIsCreating(false);
+      setBusyAction(null);
     }
   };
 
@@ -245,139 +362,112 @@ export function ExternalWorkoutPlanModal({
     return days.map((day) => formatter.format(new Date(2024, 0, 1 + day))).join(', ');
   };
 
-  const textStyle = (color: string, size: number) => ({ color, fontSize: size });
-
   const close = () => {
     setPreview(null);
     handoff.reset();
     onClose();
   };
 
-  const renderReview = (current: Review) => {
-    const { resolved, skippedExercises, exerciseNames } = current;
-    const { plan, workouts, unmatched } = resolved;
-    const unmatchedNames = Array.from(new Set(unmatched.map((item) => item.requested))).join(', ');
+  const guard = useDiscardGuard({
+    visible,
+    isDirty:
+      (preview?.kind === 'plan' && preview.review.isEdited) ||
+      (preview?.kind === 'match' && Object.keys(preview.matching.choices).length > 0) ||
+      (preview?.kind === 'share' && sharedEnvelope !== preview.envelope),
+    onDiscard: close,
+  });
 
-    return (
-      <View className="gap-6 px-4 pt-4">
-        <Text style={textStyle(theme.colors.text.secondary, theme.typography.fontSize.base)}>
-          {t('workouts.externalPlan.review.intro')}
-        </Text>
+  const differentFileButton = (
+    <Button
+      label={t('workouts.externalPlan.review.differentFile')}
+      variant="outline"
+      width="full"
+      disabled={isBusy}
+      onPress={() => setPreview(null)}
+    />
+  );
 
-        {isMusclogPlan ? null : <AiOutputNotice kind="plan" />}
+  const reviewFooter = (primary: ReactNode) => (
+    <View className="gap-3">
+      {primary}
+      {differentFileButton}
+    </View>
+  );
 
-        <View className="gap-1">
-          <Text
-            style={{
-              ...textStyle(theme.colors.text.primary, theme.typography.fontSize.xl),
-              fontWeight: theme.typography.fontWeight.bold,
-            }}
-          >
-            {plan.title}
-          </Text>
-          {plan.description ? (
-            <Text style={textStyle(theme.colors.text.secondary, theme.typography.fontSize.sm)}>
-              {plan.description}
-            </Text>
-          ) : null}
-          <Text style={textStyle(theme.colors.text.tertiary, theme.typography.fontSize.sm)}>
-            {plan.weekDays.length > 0
-              ? t('workouts.externalPlan.review.weeklyOn', { days: weekdayLabels(plan.weekDays) })
-              : t('workouts.externalPlan.review.rotating')}
-          </Text>
-        </View>
+  const renderMatchFooter = (current: Matching) => {
+    const chosenCount = Object.keys(current.choices).length;
+    const leftOut = current.requested.length - chosenCount;
+    const nothingToAdd = !current.hasMatches && chosenCount === 0;
 
-        {workouts.map((workout, index) => (
-          <View key={`${workout.name ?? 'day'}-${index}`} className="gap-2">
-            <SectionLabel>
-              {workout.name ?? t('workouts.plans.defaultDayName', { day: index + 1 })}
-            </SectionLabel>
-            {workout.exercises.map((exercise) => (
-              <View
-                key={exercise.exerciseId}
-                className="flex-row flex-wrap items-baseline justify-between gap-x-3"
-              >
-                <Text
-                  className="min-w-0 grow basis-[160px]"
-                  style={textStyle(theme.colors.text.primary, theme.typography.fontSize.base)}
-                >
-                  {exerciseNames.get(exercise.exerciseId)}
-                </Text>
-                <Text
-                  className="shrink-0 tabular-nums"
-                  style={textStyle(theme.colors.text.secondary, theme.typography.fontSize.sm)}
-                >
-                  {exercise.minReps === undefined
-                    ? t('workouts.externalPlan.review.setsReps', {
-                        sets: formatInteger(exercise.sets),
-                        reps: formatInteger(exercise.reps),
-                      })
-                    : t('workouts.externalPlan.review.setsRepsRange', {
-                        sets: formatInteger(exercise.sets),
-                        min: formatInteger(exercise.minReps),
-                        max: formatInteger(exercise.reps),
-                      })}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ))}
-
-        {unmatched.length > 0 ? (
-          <Text style={textStyle(theme.colors.status.warning, theme.typography.fontSize.sm)}>
-            {t('workouts.externalPlan.review.unmatched', {
-              count: unmatched.length,
-              names: unmatchedNames,
-            })}
-          </Text>
-        ) : null}
-        {skippedExercises > 0 ? (
-          <Text style={textStyle(theme.colors.status.warning, theme.typography.fontSize.sm)}>
-            {t('workouts.externalPlan.review.skipped', { count: skippedExercises })}
-          </Text>
-        ) : null}
-      </View>
+    return reviewFooter(
+      <Button
+        label={
+          leftOut > 0
+            ? t('workouts.externalPlan.match.continueWithout', { count: leftOut })
+            : t('workouts.externalPlan.match.continue')
+        }
+        variant="accent"
+        width="full"
+        loading={busyAction === 'matching'}
+        disabled={isBusy || nothingToAdd}
+        onPress={() => void continueToReview(current)}
+      />
     );
   };
 
   const { isReadingIncoming } = handoff;
+  let footer;
+  if (!isReadingIncoming && matching) {
+    footer = renderMatchFooter(matching);
+  } else if (!isReadingIncoming && review) {
+    footer = reviewFooter(
+      <Button
+        label={t('workouts.externalPlan.review.create')}
+        variant="accent"
+        width="full"
+        loading={busyAction === 'creating'}
+        disabled={isBusy || review.plan.templates.length === 0}
+        onPress={create}
+      />
+    );
+  }
+
   const sharedPanel =
     !isReadingIncoming && sharedEnvelope
       ? resolveShareImportPanel({
           envelope: sharedEnvelope,
           formatInteger,
+          localExerciseIds: shared.localExerciseIds,
+          onEditShare: shared.edit,
           onSave: () => void saveSharedWorkout(),
           t,
         })
       : null;
 
+  const reviewNotices = review
+    ? [
+        review.unmatched.length > 0
+          ? t('workouts.externalPlan.review.unmatched', {
+              count: review.unmatched.length,
+              names: Array.from(
+                new Set(review.unmatched.map((item) => readableExerciseName(item.requested)))
+              ).join(', '),
+            })
+          : null,
+        review.skippedExercises > 0
+          ? t('workouts.externalPlan.review.skipped', { count: review.skippedExercises })
+          : null,
+      ].filter((notice): notice is string => notice !== null)
+    : [];
+
   return (
     <FullScreenModal
       visible={visible}
-      onClose={close}
+      onClose={guard.requestClose}
       title={t(
         isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
       )}
-      footer={
-        !isReadingIncoming && review ? (
-          <View className="gap-3">
-            <Button
-              label={t('workouts.externalPlan.review.create')}
-              variant="accent"
-              width="full"
-              loading={isCreating}
-              onPress={create}
-            />
-            <Button
-              label={t('workouts.externalPlan.review.differentFile')}
-              variant="outline"
-              width="full"
-              disabled={isCreating}
-              onPress={() => setPreview(null)}
-            />
-          </View>
-        ) : undefined
-      }
+      footer={footer}
     >
       {isReadingIncoming ? (
         <Text accessibilityLiveRegion="polite" className="px-4 pt-4 text-base text-text-secondary">
@@ -389,22 +479,48 @@ export function ExternalWorkoutPlanModal({
           <ShareImportPanel
             actions={sharedPanel.actions}
             closeLabel={t('common.close')}
-            isSaving={isCreating}
+            isSaving={busyAction === 'importing'}
             onClose={close}
             preview={sharedPanel.preview}
             savingMessage={sharedPanel.savingMessage}
           />
-          <Button
-            disabled={isCreating}
-            label={t('workouts.externalPlan.review.differentFile')}
-            onPress={() => setPreview(null)}
-            variant="outline"
-            width="full"
+          {differentFileButton}
+        </View>
+      ) : null}
+      {!isReadingIncoming && matching ? (
+        <View className="px-4 py-4">
+          <UnmatchedExercisesStep
+            key={matching.requested.join('|')}
+            requested={matching.requested}
+            choices={matching.choices}
+            onChoose={chooseExercise}
           />
         </View>
       ) : null}
-      {!isReadingIncoming && review ? renderReview(review) : null}
-      {!isReadingIncoming && !review && !sharedPanel ? (
+      {!isReadingIncoming && review ? (
+        <WorkoutPlanDraftReview
+          plan={review.plan}
+          intro={t('workouts.externalPlan.review.intro')}
+          description={review.plan.description || undefined}
+          subtitle={
+            review.weekDays.length > 0
+              ? t('workouts.externalPlan.review.weeklyOn', {
+                  days: weekdayLabels(review.weekDays),
+                })
+              : t('workouts.externalPlan.review.rotating')
+          }
+          notices={reviewNotices}
+          aiGenerated={!isMusclogPlan}
+          onChange={(plan) =>
+            setPreview((previous) =>
+              previous?.kind === 'plan'
+                ? { kind: 'plan', review: { ...previous.review, isEdited: true, plan } }
+                : previous
+            )
+          }
+        />
+      ) : null}
+      {!isReadingIncoming && !review && !matching && !sharedPanel ? (
         <ExternalAssistantHandoff
           copy={HANDOFF_COPY}
           handoff={handoff}
@@ -425,6 +541,7 @@ export function ExternalWorkoutPlanModal({
         placeholder={t('workouts.externalPlan.paste.placeholder')}
       />
       <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

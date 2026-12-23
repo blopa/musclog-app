@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BarLineChart } from '@/components/charts/BarLineChart';
-import { SkinPressable } from '@/components/skin/SkinBox';
 import type { Units } from '@/constants/settings';
 import { CorrelationPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -12,6 +11,7 @@ import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { kgToDisplay } from '@/utils/unitConversion';
 
+import { ChartPeriodToggle, useTimeAggregationOptions } from './ChartPeriodToggle';
 import { ProgressChartSection } from './ProgressChartSection';
 
 interface VolumeCaloriesChartProps {
@@ -24,6 +24,7 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
   const { formatInteger } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
+  const timeOptions = useTimeAggregationOptions();
   const data = (allData && allData[aggregation]) || [];
   const resolvedUnits: Units = units === 'imperial' ? 'imperial' : 'metric';
   const weightLabel = resolvedUnits === 'imperial' ? 'lbs' : 'kg';
@@ -31,25 +32,7 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
   if (!data || data.length === 0) {
     return (
       <ProgressChartSection title={t('progress.correlationView.volumeCalories')}>
-        <View className="mb-4 flex-row flex-wrap items-center gap-2">
-          {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-            <SkinPressable
-              as="touchable"
-              tone={aggregation === agg ? 'primary' : 'neutral'}
-              key={agg}
-              onPress={() => setAggregation(agg)}
-              className={`rounded-control px-3 py-1.5 ${
-                aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-              >
-                {t(`common.time.${agg}`)}
-              </Text>
-            </SkinPressable>
-          ))}
-        </View>
+        <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
         <View className="items-center justify-center py-10">
           <Text className="text-sm text-text-tertiary">{t('progress.noDataAvailable')}</Text>
         </View>
@@ -66,25 +49,7 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
 
   return (
     <ProgressChartSection title={t('progress.correlationView.volumeCalories')}>
-      <View className="mb-4 flex-row flex-wrap items-center gap-2">
-        {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <SkinPressable
-            as="touchable"
-            tone={aggregation === agg ? 'primary' : 'neutral'}
-            key={agg}
-            onPress={() => setAggregation(agg)}
-            className={`rounded-control px-3 py-1.5 ${
-              aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-            }`}
-          >
-            <Text
-              className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-            >
-              {t(`common.time.${agg}`)}
-            </Text>
-          </SkinPressable>
-        ))}
-      </View>
+      <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <BarLineChart
         data={data.map((d, i) => ({
           x: i,

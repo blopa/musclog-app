@@ -1,5 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { MUSCLE_SEED_DATA } from '@/data/muscleSeed';
 import { database } from '@/database/database-instance';
 import { forgetExerciseCatalogueSync } from '@/database/exerciseCatalogueSyncState';
 import { exerciseSearchCondition } from '@/database/exerciseSearchCondition';
@@ -11,6 +12,7 @@ import Exercise, {
   type MuscleGroup,
 } from '@/database/models/Exercise';
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
+import type ExerciseMuscle from '@/database/models/ExerciseMuscle';
 import type WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -22,7 +24,25 @@ import {
   MAX_QUERY_IDS,
 } from '@/database/queryByIds';
 import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
+import { MuscleService } from '@/database/services/MuscleService';
 import i18n from '@/lang/lang';
+
+const SECONDARY_MUSCLE_KEY_MAP: Readonly<Record<string, string>> = {
+  abs: 'rectus_abdominis',
+  triceps: 'triceps',
+  biceps: 'biceps',
+  forearms: 'forearms',
+  traps: 'traps',
+  glutes: 'glutes',
+};
+
+const SEEDED_MUSCLE_NAMES = new Set(MUSCLE_SEED_DATA.map((muscle) => muscle.name));
+
+/** Maps a secondary muscle UI key or seeded muscle name to its canonical seeded muscle name, or `null` if unknown. */
+export function mapSecondaryMuscleName(key: string): string | null {
+  const mapped = SECONDARY_MUSCLE_KEY_MAP[key] ?? key;
+  return SEEDED_MUSCLE_NAMES.has(mapped) ? mapped : null;
+}
 
 export interface ExerciseListFilters {
   muscleGroup?: string;
@@ -134,24 +154,73 @@ export class ExerciseService {
     mechanicType: MechanicType | string,
     loadMultiplier: number = 1.0,
     imageUrl?: string,
-    source: ExerciseSource = 'user'
+    source: ExerciseSource = 'user',
+    secondaryMuscles?: readonly string[]
   ): Promise<Exercise> {
+    const mappedSecondaryNames = secondaryMuscles?.length
+      ? [
+          ...new Set(
+            secondaryMuscles
+              .map(mapSecondaryMuscleName)
+              .filter((muscleName): muscleName is string => muscleName !== null)
+          ),
+        ]
+      : [];
+
+    const muscleNameToId =
+      mappedSecondaryNames.length > 0 ? await MuscleService.seedMuscles() : null;
+    const secondaryMuscleIds = muscleNameToId
+      ? [
+          ...new Set(
+            mappedSecondaryNames
+              .map((muscleName) => muscleNameToId.get(muscleName))
+              .filter((id): id is string => !!id)
+          ),
+        ]
+      : [];
+
+    const populateExercise = (exercise: Exercise, now: number) => {
+      exercise.name = name;
+      exercise.description = description;
+      exercise.imageUrl = imageUrl;
+      exercise.muscleGroup = muscleGroup as MuscleGroup;
+      exercise.equipmentType = equipmentType as EquipmentType;
+      exercise.mechanicType = mechanicType as MechanicType;
+      exercise.source = source;
+      exercise.loadMultiplier = loadMultiplier;
+      exercise.searchText = computeExerciseSearchText(exercise, []);
+      exercise.createdAt = now;
+      exercise.updatedAt = now;
+    };
+
+    if (secondaryMuscleIds.length === 0) {
+      return await database.write(async () => {
+        const now = Date.now();
+
+        return await database.get<Exercise>('exercises').create((exercise) => {
+          populateExercise(exercise, now);
+        });
+      });
+    }
+
     return await database.write(async () => {
       const now = Date.now();
-
-      return await database.get<Exercise>('exercises').create((exercise) => {
-        exercise.name = name;
-        exercise.description = description;
-        exercise.imageUrl = imageUrl;
-        exercise.muscleGroup = muscleGroup as MuscleGroup;
-        exercise.equipmentType = equipmentType as EquipmentType;
-        exercise.mechanicType = mechanicType as MechanicType;
-        exercise.source = source;
-        exercise.loadMultiplier = loadMultiplier;
-        exercise.searchText = computeExerciseSearchText(exercise, []);
-        exercise.createdAt = now;
-        exercise.updatedAt = now;
+      const exerciseRecord = database.get<Exercise>('exercises').prepareCreate((exercise) => {
+        populateExercise(exercise, now);
       });
+      const muscleLinks = secondaryMuscleIds.map((muscleId) =>
+        database.get<ExerciseMuscle>('exercise_muscles').prepareCreate((link) => {
+          link.exerciseId = exerciseRecord.id;
+          link.muscleId = muscleId;
+          link.role = 'secondary';
+          link.createdAt = now;
+          link.updatedAt = now;
+          link.deletedAt = undefined;
+        })
+      );
+
+      await database.batch(exerciseRecord, ...muscleLinks);
+      return exerciseRecord;
     });
   }
 

@@ -22,6 +22,10 @@ npm start
 
 Run on a platform with `npm run android`, `npm run ios` or `npm run web`. AI keys are entered in the app (AI settings), not in `.env`.
 
+## UI component development
+
+Use `npm run storybook:web` to preview real Musclog components in isolation, or `npm run storybook:android` / `npm run storybook:ios` with a development client. See [the Storybook guide](.rnstorybook/README.md) for stories, theme controls and testing.
+
 ## Before opening a pull request
 
 ```bash

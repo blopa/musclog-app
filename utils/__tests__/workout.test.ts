@@ -7,18 +7,23 @@ import type { ExerciseInWorkout } from '@/database/services/WorkoutTemplateServi
 import { darkTheme as theme } from '@/theme';
 import { WEEKDAY_NAMES } from '@/utils/weekdays';
 import {
+  applyExerciseSwap,
   createExerciseOption,
-  type CreateExerciseOptionParams,
   type ExerciseMetadata,
   exercisesToWorkoutFormat,
   extractExerciseMetadata,
   formatExerciseDescription,
+  formatTemplateRowMeta,
+  formatWeightRange,
   getExerciseIconConfig,
   getWeekdayLabels,
   isBodyweightExercise,
+  repeatSet,
   splitDurationLabel,
+  summarizeExerciseSets,
   transformExercisesToOptions,
   transformScheduleDays,
+  type TemplateSetDetail,
   updateMetadataWithGroupIds,
   validateWorkoutTitle,
 } from '@/utils/workout';
@@ -44,9 +49,7 @@ const createMockExerciseInWorkout = (
   iconBgColor: theme.colors.background.ink5,
   iconColor: theme.colors.text.secondary,
   groupId: 'group-1',
-  sets: 3,
-  reps: 10,
-  weight: 0,
+  sets: repeatSet(3, { reps: 10, weight: 0 }),
   isBodyweight: true,
   ...overrides,
 });
@@ -60,6 +63,22 @@ const createMockSelectorOption = (
   icon: User,
   iconBgColor: theme.colors.background.ink5,
   iconColor: theme.colors.text.secondary,
+  groupId: 'group-1',
+  ...overrides,
+});
+
+const setOf = (overrides: Partial<TemplateSetDetail> = {}): TemplateSetDetail => ({
+  reps: 10,
+  weight: 0,
+  restTimeAfter: 60,
+  setType: 'normal',
+  ...overrides,
+});
+
+const createMetadata = (overrides: Partial<ExerciseMetadata> = {}): ExerciseMetadata => ({
+  exerciseId: 'ex-1',
+  sets: [setOf()],
+  isBodyweight: false,
   groupId: 'group-1',
   ...overrides,
 });
@@ -180,578 +199,460 @@ describe('utils/workout', () => {
   });
 
   describe('Exercise Option Creation', () => {
+    const exerciseOf = (overrides: Partial<Exercise> = {}) =>
+      createMockExercise(overrides) as Exercise;
+
     describe('createExerciseOption', () => {
-      it('should create option for bodyweight exercise with equipmentType', () => {
-        const exercise = createMockExercise({ equipmentType: 'bodyweight' }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: false,
-        };
+      it('uses the row key as the option id, not the exercise id', () => {
+        const option = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf(),
+          metadata: createMetadata(),
+        });
 
-        const result = createExerciseOption(theme, params);
-        expect(result.icon).toBe(User);
-        expect(result.id).toBe('ex-1');
-        expect(result.label).toBe('Push Up');
-        expect(result.description).toBe('3 sets × 10 reps');
+        expect(option.id).toBe('row-a');
+        expect(option.label).toBe('Push Up');
       });
 
-      it('should create option for bodyweight exercise with isBodyweight flag', () => {
-        const exercise = createMockExercise({ equipmentType: 'dumbbell' }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: true,
-        };
+      it('keeps two rows of the same exercise apart', () => {
+        const first = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf(),
+          metadata: createMetadata({ sets: [setOf({ reps: 10 })] }),
+        });
+        const second = createExerciseOption(theme, {
+          key: 'row-b',
+          exercise: exerciseOf(),
+          metadata: createMetadata({ sets: [setOf({ reps: 5 }), setOf({ reps: 5 })] }),
+        });
 
-        const result = createExerciseOption(theme, params);
+        expect(first.id).not.toBe(second.id);
+        expect(first.description).toBe('1 sets × 10 reps');
+        expect(second.description).toBe('2 sets × 5 reps');
+      });
+
+      it('uses the bodyweight icon for a bodyweight equipment type', () => {
+        const result = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf({ equipmentType: 'bodyweight' }),
+          metadata: createMetadata(),
+        });
+
         expect(result.icon).toBe(User);
       });
 
-      it('should create option for non-bodyweight exercise', () => {
-        const exercise = createMockExercise({ equipmentType: 'dumbbell' }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 60,
-          isBodyweight: false,
+      it('uses the bodyweight icon when the metadata says bodyweight', () => {
+        const result = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf({ equipmentType: 'dumbbell' }),
+          metadata: createMetadata({ isBodyweight: true }),
+        });
+
+        expect(result.icon).toBe(User);
+      });
+
+      it('shows the load and the unit for a weighted exercise', () => {
+        const result = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf({ equipmentType: 'dumbbell' }),
+          metadata: createMetadata({
+            isBodyweight: false,
+            sets: [setOf({ reps: 10, weight: 60 }), setOf({ reps: 10, weight: 60 })],
+          }),
           units: 'metric',
-        };
+        });
 
-        const result = createExerciseOption(theme, params);
         expect(result.icon).toBe(Dumbbell);
         expect(result.iconBgColor).toBe(theme.colors.accent.primary10);
         expect(result.iconColor).toBe(theme.colors.accent.primary);
-        expect(result.description).toBe('3 sets × 10 reps @');
         expect(result.trailingHighlight).toBe('60kg');
       });
 
-      it('should include groupId when provided', () => {
-        const exercise = createMockExercise() as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: true,
-          groupId: 'group-1',
-        };
-
-        const result = createExerciseOption(theme, params);
-        expect(result.groupId).toBe('group-1');
-      });
-
-      it('should include undefined groupId when not provided', () => {
-        const exercise = createMockExercise() as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: true,
-        };
-
-        const result = createExerciseOption(theme, params);
-        expect(result.groupId).toBeUndefined();
-      });
-
-      it('should include all required fields', () => {
-        const exercise = createMockExercise({
-          name: 'Bench Press',
-          equipmentType: 'barbell',
-        }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 5,
-          reps: 8,
-          weight: 100,
-          isBodyweight: false,
-          groupId: 'group-2',
-        };
-
-        const result = createExerciseOption(theme, params);
-        expect(result).toMatchObject({
-          id: 'ex-1',
-          label: 'Bench Press',
-          description: '5 sets × 8 reps',
-          icon: Dumbbell,
-          iconBgColor: theme.colors.accent.primary10,
-          iconColor: theme.colors.accent.primary,
-          groupId: 'group-2',
+      it('carries groupId and flags notes', () => {
+        const withNotes = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf(),
+          metadata: createMetadata({ groupId: 'group-2', notes: 'Pause at the bottom' }),
         });
+        const withoutNotes = createExerciseOption(theme, {
+          key: 'row-b',
+          exercise: exerciseOf(),
+          metadata: createMetadata({ groupId: undefined }),
+        });
+
+        expect(withNotes.groupId).toBe('group-2');
+        expect(withNotes.hasNotes).toBe(true);
+        expect(withoutNotes.groupId).toBeUndefined();
+        expect(withoutNotes.hasNotes).toBe(false);
       });
 
-      it('should handle empty exercise name', () => {
-        const exercise = createMockExercise({ name: '' }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: true,
-        };
+      it('handles an empty exercise name', () => {
+        const result = createExerciseOption(theme, {
+          key: 'row-a',
+          exercise: exerciseOf({ name: '' }),
+          metadata: createMetadata(),
+        });
 
-        const result = createExerciseOption(theme, params);
         expect(result.label).toBe('');
       });
+    });
+  });
 
-      it('should handle special characters in exercise name', () => {
-        const exercise = createMockExercise({ name: "O'Brien Press" }) as Exercise;
-        const params: CreateExerciseOptionParams = {
-          exercise,
-          sets: 3,
-          reps: 10,
-          weight: 0,
+  describe('formatTemplateRowMeta', () => {
+    it('shows one value when every set matches', () => {
+      const result = formatTemplateRowMeta(
+        {
+          sets: [setOf({ reps: 8, weight: 80 }), setOf({ reps: 8, weight: 80 })],
           isBodyweight: false,
-        };
+        },
+        'metric'
+      );
 
-        const result = createExerciseOption(theme, params);
-        expect(result.label).toBe("O'Brien Press");
+      expect(result.description).toBe('2 sets × 8 reps @');
+      expect(result.trailingHighlight).toBe('80kg');
+    });
+
+    it('shows the rep and load ranges when sets differ', () => {
+      const result = formatTemplateRowMeta(
+        {
+          sets: [
+            setOf({ reps: 10, weight: 60 }),
+            setOf({ reps: 8, weight: 70 }),
+            setOf({ reps: 6, weight: 80 }),
+          ],
+          isBodyweight: false,
+        },
+        'metric'
+      );
+
+      expect(result.description).toBe('3 sets × 6–10 reps @');
+      expect(result.trailingHighlight).toBe('60–80kg');
+    });
+
+    it('leaves zero loads out of the load range', () => {
+      const result = formatTemplateRowMeta(
+        {
+          sets: [setOf({ reps: 10, weight: 0 }), setOf({ reps: 10, weight: 60 })],
+          isBodyweight: false,
+        },
+        'metric'
+      );
+
+      expect(result.trailingHighlight).toBe('60kg');
+    });
+
+    it('shows no load for a bodyweight exercise', () => {
+      const result = formatTemplateRowMeta(
+        { sets: [setOf({ reps: 10, weight: 20 })], isBodyweight: true },
+        'metric'
+      );
+
+      expect(result.trailingHighlight).toBeUndefined();
+    });
+
+    it('shows no load without a unit to show it in', () => {
+      const result = formatTemplateRowMeta(
+        { sets: [setOf({ reps: 10, weight: 60 })], isBodyweight: false },
+        undefined
+      );
+
+      expect(result.trailingHighlight).toBeUndefined();
+    });
+
+    it('converts loads to pounds for an imperial account', () => {
+      const result = formatTemplateRowMeta(
+        { sets: [setOf({ reps: 10, weight: 100 })], isBodyweight: false },
+        'imperial'
+      );
+
+      expect(result.trailingHighlight).toBe('220.5lbs');
+    });
+
+    it('describes a template with no sets without a load', () => {
+      const result = formatTemplateRowMeta({ sets: [], isBodyweight: false }, 'metric');
+
+      expect(result.description).toBeTruthy();
+      expect(result.trailingHighlight).toBeUndefined();
+    });
+
+    it('uses the rep range from notes when all sets match the upper bound', () => {
+      const result = formatTemplateRowMeta(
+        {
+          sets: [setOf({ reps: 12, weight: 60 }), setOf({ reps: 12, weight: 60 })],
+          isBodyweight: false,
+          notes: 'Target 8–12 reps • Pause',
+        },
+        'metric'
+      );
+
+      expect(result.description).toBe('2 sets × 8–12 reps @');
+      expect(result.trailingHighlight).toBe('60kg');
+    });
+  });
+
+  describe('summarizeExerciseSets', () => {
+    it('returns zeros when sets are empty', () => {
+      expect(summarizeExerciseSets([], 'Target 8–12 reps')).toEqual({
+        setCount: 0,
+        minReps: 0,
+        maxReps: 0,
+        minWeightKg: 0,
+        maxWeightKg: 0,
+      });
+    });
+
+    it('reads minReps from notes when the upper bound matches maxReps', () => {
+      expect(
+        summarizeExerciseSets(
+          [setOf({ reps: 12, weight: 0 }), setOf({ reps: 12, weight: 50 })],
+          'Target 8–12 reps'
+        )
+      ).toEqual({
+        setCount: 2,
+        minReps: 8,
+        maxReps: 12,
+        minWeightKg: 50,
+        maxWeightKg: 50,
+      });
+    });
+  });
+
+  describe('formatWeightRange', () => {
+    it('formats a single weight or range rounded to 1 decimal', () => {
+      expect(formatWeightRange(60, 60, 'metric', 'en-US')).toBe('60');
+      expect(formatWeightRange(60, 80, 'metric', 'en-US')).toBe('60–80');
+      expect(formatWeightRange(100, 100, 'imperial', 'en-US')).toBe('220.5');
+    });
+  });
+
+  describe('applyExerciseSwap', () => {
+    it('updates bodyweight flag, zeroes set weights, and clears progression', () => {
+      const current = {
+        exerciseId: 'ex-1',
+        isBodyweight: false,
+        sets: [setOf({ reps: 8, weight: 80 }), setOf({ reps: 6, weight: 85 })],
+        groupId: 'ss-1',
+        progression: { type: 'linear' as const },
+      };
+
+      expect(applyExerciseSwap(current, 'bodyweight')).toEqual({
+        exerciseId: 'ex-1',
+        isBodyweight: true,
+        sets: [setOf({ reps: 8, weight: 0 }), setOf({ reps: 6, weight: 0 })],
+        groupId: 'ss-1',
+        progression: null,
       });
     });
   });
 
   describe('Exercise Metadata Management', () => {
     describe('extractExerciseMetadata', () => {
-      it('should extract all metadata fields', () => {
+      it('keeps the set list as given, including per-set differences', () => {
+        const details = [
+          setOf({ reps: 10, weight: 60, restTimeAfter: 90, setType: 'normal' }),
+          setOf({ reps: 6, weight: 80, restTimeAfter: 120, setType: 'warmup' }),
+        ];
         const exercise = createMockExerciseInWorkout({
-          sets: 4,
-          reps: 12,
-          weight: 50,
-          isBodyweight: false,
+          sets: details,
+          templateExerciseId: 'te-9',
           groupId: 'group-123',
         });
 
         const result = extractExerciseMetadata(exercise);
-        expect(result).toEqual({
-          sets: 4,
-          reps: 12,
-          weight: 50,
-          isBodyweight: false,
-          groupId: 'group-123',
-        });
+
+        expect(result.sets).toEqual(details);
+        expect(result.templateExerciseId).toBe('te-9');
+        expect(result.exerciseId).toBe('ex-1');
+        expect(result.groupId).toBe('group-123');
       });
 
-      it('should handle undefined groupId', () => {
-        const exercise = createMockExerciseInWorkout({ groupId: undefined });
-        const result = extractExerciseMetadata(exercise);
-        expect(result.groupId).toBeUndefined();
-      });
+      it('leaves the template row id unset when the exercise has none', () => {
+        const result = extractExerciseMetadata(
+          createMockExerciseInWorkout({ templateExerciseId: undefined })
+        );
 
-      it('should exclude UI fields', () => {
-        const exercise = createMockExerciseInWorkout();
-        const result = extractExerciseMetadata(exercise);
-        expect(result).not.toHaveProperty('id');
-        expect(result).not.toHaveProperty('label');
-        expect(result).not.toHaveProperty('description');
-        expect(result).not.toHaveProperty('icon');
-        expect(result).not.toHaveProperty('iconBgColor');
-        expect(result).not.toHaveProperty('iconColor');
-      });
-
-      it('should extract zero values correctly', () => {
-        const exercise = createMockExerciseInWorkout({
-          sets: 0,
-          reps: 0,
-          weight: 0,
-        });
-        const result = extractExerciseMetadata(exercise);
-        expect(result.sets).toBe(0);
-        expect(result.reps).toBe(0);
-        expect(result.weight).toBe(0);
+        expect(result.templateExerciseId).toBeUndefined();
       });
     });
 
     describe('updateMetadataWithGroupIds', () => {
-      it('should update existing metadata with new groupId', () => {
+      it('updates the group of an existing row and keeps its sets', () => {
+        const sets = [setOf({ reps: 5, weight: 100 })];
         const currentMetadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 50,
-              isBodyweight: false,
-              groupId: 'group-1',
-            },
-          ],
+          ['row-a', createMetadata({ sets, isBodyweight: false, groupId: 'group-1' })],
         ]);
 
-        const reorderedExercises = [createMockSelectorOption({ id: 'ex-1', groupId: 'group-2' })];
-
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        expect(result.get('ex-1')).toEqual({
-          sets: 3,
-          reps: 10,
-          weight: 50,
-          isBodyweight: false,
-          groupId: 'group-2',
-        });
-      });
-
-      it('should create new metadata for exercise without existing metadata', () => {
-        const currentMetadata = new Map<string, ExerciseMetadata>();
-        const reorderedExercises = [createMockSelectorOption({ id: 'ex-1', groupId: 'group-1' })];
-
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        expect(result.get('ex-1')).toEqual({
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: false,
-          restTimeAfter: 60,
-          groupId: 'group-1',
-          setType: 'normal',
-        });
-      });
-
-      it('should handle multiple exercises', () => {
-        const currentMetadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 50,
-              isBodyweight: false,
-              groupId: 'group-1',
-            },
-          ],
+        const result = updateMetadataWithGroupIds(currentMetadata, [
+          createMockSelectorOption({ id: 'row-a', groupId: 'group-2' }),
         ]);
 
-        const reorderedExercises = [
-          createMockSelectorOption({ id: 'ex-1', groupId: 'group-2' }),
-          createMockSelectorOption({ id: 'ex-2', groupId: 'group-2' }),
-        ];
-
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        expect(result.get('ex-1')?.groupId).toBe('group-2');
-        expect(result.get('ex-2')?.groupId).toBe('group-2');
-        expect(result.get('ex-2')?.sets).toBe(3);
+        expect(result.get('row-a')).toEqual(
+          expect.objectContaining({ groupId: 'group-2', sets, isBodyweight: false })
+        );
       });
 
-      it('should handle empty map', () => {
-        const currentMetadata = new Map<string, ExerciseMetadata>();
-        const reorderedExercises = [
-          createMockSelectorOption({ id: 'ex-1', groupId: 'group-1' }),
-          createMockSelectorOption({ id: 'ex-2', groupId: undefined }),
-        ];
-
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        expect(result.size).toBe(2);
-        expect(result.get('ex-1')?.groupId).toBe('group-1');
-        expect(result.get('ex-2')?.groupId).toBeUndefined();
-      });
-
-      it('should remove groupId when set to undefined', () => {
-        const currentMetadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 50,
-              isBodyweight: false,
-              groupId: 'group-1',
-            },
-          ],
+      it('does not invent metadata for a row it has never seen', () => {
+        const result = updateMetadataWithGroupIds(new Map(), [
+          createMockSelectorOption({ id: 'row-a', groupId: 'group-1' }),
         ]);
 
-        const reorderedExercises = [createMockSelectorOption({ id: 'ex-1', groupId: undefined })];
-
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        expect(result.get('ex-1')?.groupId).toBeUndefined();
-        expect(result.get('ex-1')?.sets).toBe(3);
+        expect(result.size).toBe(0);
       });
 
-      it('should preserve non-groupId fields when updating', () => {
+      it('keeps two rows of one exercise separate', () => {
         const currentMetadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 5,
-              reps: 8,
-              weight: 100,
-              isBodyweight: true,
-              groupId: 'group-1',
-            },
-          ],
+          ['row-a', createMetadata({ sets: [setOf({ reps: 10 })] })],
+          ['row-b', createMetadata({ sets: [setOf({ reps: 3 }), setOf({ reps: 3 })] })],
         ]);
 
-        const reorderedExercises = [createMockSelectorOption({ id: 'ex-1', groupId: 'group-2' })];
+        const result = updateMetadataWithGroupIds(currentMetadata, [
+          createMockSelectorOption({ id: 'row-a', groupId: 'group-1' }),
+          createMockSelectorOption({ id: 'row-b', groupId: 'group-1' }),
+        ]);
 
-        const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
-        const metadata = result.get('ex-1');
-        expect(metadata?.sets).toBe(5);
-        expect(metadata?.reps).toBe(8);
-        expect(metadata?.weight).toBe(100);
-        expect(metadata?.isBodyweight).toBe(true);
-        expect(metadata?.groupId).toBe('group-2');
+        expect(result.get('row-a')?.sets).toHaveLength(1);
+        expect(result.get('row-b')?.sets).toHaveLength(2);
       });
     });
 
     describe('exercisesToWorkoutFormat', () => {
-      it('should convert exercises with complete metadata', () => {
-        const exercises = [createMockSelectorOption({ id: 'ex-1' })];
-        const metadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 4,
-              reps: 12,
-              weight: 50,
-              isBodyweight: false,
-              groupId: 'group-1',
-            },
-          ],
-        ]);
-
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result).toHaveLength(1);
-        expect(result[0]).toMatchObject({
-          id: 'ex-1',
-          label: 'Push Up',
-          description: '3 sets × 10 reps',
-          sets: 4,
-          reps: 12,
-          weight: 50,
-          isBodyweight: false,
-          groupId: 'group-1',
-        });
-      });
-
-      it('should use defaults for missing metadata', () => {
-        const exercises = [createMockSelectorOption({ id: 'ex-1' })];
-        const metadata = new Map<string, ExerciseMetadata>();
-
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result[0]).toMatchObject({
-          sets: 3,
-          reps: 10,
-          weight: 0,
-          isBodyweight: false,
-          groupId: 'group-1',
-        });
-      });
-
-      it('should use SelectorOption groupId when both exist', () => {
-        const exercises = [createMockSelectorOption({ id: 'ex-1', groupId: 'group-option' })];
-        const metadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 0,
-              isBodyweight: false,
-              groupId: 'group-metadata',
-            },
-          ],
-        ]);
-
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result[0].groupId).toBe('group-option');
-      });
-
-      it('should use metadata groupId when SelectorOption groupId is undefined', () => {
-        const exercises = [createMockSelectorOption({ id: 'ex-1', groupId: undefined })];
-        const metadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 0,
-              isBodyweight: false,
-              groupId: 'group-metadata',
-            },
-          ],
-        ]);
-
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result[0].groupId).toBe('group-metadata');
-      });
-
-      it('should return empty array for empty exercises', () => {
-        const exercises: SelectorOption<string>[] = [];
-        const metadata = new Map<string, ExerciseMetadata>();
-
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result).toEqual([]);
-      });
-
-      it('should handle multiple exercises with varying metadata', () => {
-        const exercises = [
-          createMockSelectorOption({ id: 'ex-1' }),
-          createMockSelectorOption({ id: 'ex-2' }),
-          createMockSelectorOption({ id: 'ex-3' }),
+      it('writes the full set list as sets', () => {
+        const sets = [
+          setOf({ reps: 12, weight: 50, restTimeAfter: 60, setType: 'warmup' }),
+          setOf({ reps: 10, weight: 60, restTimeAfter: 120, setType: 'normal' }),
         ];
+        const exercises = [createMockSelectorOption({ id: 'row-a', groupId: 'group-1' })];
         const metadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 0,
-              isBodyweight: true,
-              groupId: 'group-1',
-            },
-          ],
-          [
-            'ex-2',
-            {
-              sets: 5,
-              reps: 8,
-              weight: 100,
-              isBodyweight: false,
-              groupId: undefined,
-            },
-          ],
+          ['row-a', createMetadata({ sets, templateExerciseId: 'te-1' })],
         ]);
 
-        const result = exercisesToWorkoutFormat(exercises, metadata);
-        expect(result).toHaveLength(3);
-        expect(result[0].sets).toBe(3);
-        expect(result[1].sets).toBe(5);
-        expect(result[2].sets).toBe(3);
+        const [result] = exercisesToWorkoutFormat(exercises, metadata);
+
+        expect(result).toMatchObject({
+          id: 'ex-1',
+          templateExerciseId: 'te-1',
+          sets,
+        });
       });
 
-      it('should include all ExerciseInWorkout fields', () => {
-        const exercises = [createMockSelectorOption({ id: 'ex-1' })];
+      it('keeps the same exercise twice as two entries with their own sets', () => {
+        const exercises = [
+          createMockSelectorOption({ id: 'row-a' }),
+          createMockSelectorOption({ id: 'row-b' }),
+        ];
+        const heavy = [setOf({ reps: 3, weight: 140 }), setOf({ reps: 3, weight: 150 })];
+        const light = [setOf({ reps: 15, weight: 60 })];
         const metadata = new Map<string, ExerciseMetadata>([
-          [
-            'ex-1',
-            {
-              sets: 3,
-              reps: 10,
-              weight: 0,
-              isBodyweight: true,
-              groupId: 'group-1',
-            },
-          ],
+          ['row-a', createMetadata({ sets: heavy, templateExerciseId: 'te-heavy' })],
+          ['row-b', createMetadata({ sets: light, templateExerciseId: 'te-light' })],
         ]);
 
         const result = exercisesToWorkoutFormat(exercises, metadata);
-        const exercise = result[0];
-        expect(exercise).toHaveProperty('id');
-        expect(exercise).toHaveProperty('label');
-        expect(exercise).toHaveProperty('description');
-        expect(exercise).toHaveProperty('icon');
-        expect(exercise).toHaveProperty('iconBgColor');
-        expect(exercise).toHaveProperty('iconColor');
-        expect(exercise).toHaveProperty('groupId');
-        expect(exercise).toHaveProperty('sets');
-        expect(exercise).toHaveProperty('reps');
-        expect(exercise).toHaveProperty('weight');
-        expect(exercise).toHaveProperty('isBodyweight');
+
+        expect(result).toHaveLength(2);
+        expect(result.map((entry) => entry.id)).toEqual(['ex-1', 'ex-1']);
+        expect(result[0]).toMatchObject({ templateExerciseId: 'te-heavy', sets: heavy });
+        expect(result[1]).toMatchObject({ templateExerciseId: 'te-light', sets: light });
+      });
+
+      it('takes the option group over the metadata group', () => {
+        const exercises = [createMockSelectorOption({ id: 'row-a', groupId: 'group-option' })];
+        const metadata = new Map<string, ExerciseMetadata>([
+          ['row-a', createMetadata({ groupId: 'group-metadata' })],
+        ]);
+
+        expect(exercisesToWorkoutFormat(exercises, metadata)[0].groupId).toBe('group-option');
+      });
+
+      it('falls back to the metadata group when the option has none', () => {
+        const exercises = [createMockSelectorOption({ id: 'row-a', groupId: undefined })];
+        const metadata = new Map<string, ExerciseMetadata>([
+          ['row-a', createMetadata({ groupId: 'group-metadata' })],
+        ]);
+
+        expect(exercisesToWorkoutFormat(exercises, metadata)[0].groupId).toBe('group-metadata');
+      });
+
+      it('skips a row that has no metadata', () => {
+        const exercises = [createMockSelectorOption({ id: 'row-a' })];
+
+        expect(exercisesToWorkoutFormat(exercises, new Map())).toEqual([]);
       });
     });
   });
 
   describe('Template Data Transformation', () => {
     describe('transformExercisesToOptions', () => {
-      it('should transform all fields correctly', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [
-          createMockExerciseInWorkout({
-            id: 'ex-1',
-            label: 'Bench Press',
-            description: '4 sets × 8 reps',
-            sets: 4,
-            reps: 8,
-            groupId: 'group-1',
-          }),
-        ];
+      it('uses each row key as its option id and builds the row meta from its sets', () => {
+        const [option] = transformExercisesToOptions(
+          [
+            {
+              key: 'row-a',
+              exercise: createMockExerciseInWorkout({
+                label: 'Bench Press',
+                isBodyweight: false,
+                sets: [setOf({ reps: 8, weight: 60 }), setOf({ reps: 6, weight: 70 })],
+                groupId: 'group-1',
+              }),
+            },
+          ],
+          'metric'
+        );
 
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result).toHaveLength(1);
-        expect(result[0]).toMatchObject({
-          id: 'ex-1',
+        expect(option).toMatchObject({
+          id: 'row-a',
           label: 'Bench Press',
-          description: '4 sets × 8 reps',
+          description: '2 sets × 6–8 reps @',
+          trailingHighlight: '60–70kg',
+          groupId: 'group-1',
           icon: User,
           iconBgColor: theme.colors.background.ink5,
           iconColor: theme.colors.text.secondary,
-          groupId: 'group-1',
         });
+      });
+
+      it('gives two rows of one exercise distinct ids', () => {
+        const options = transformExercisesToOptions(
+          [
+            { key: 'row-a', exercise: createMockExerciseInWorkout() },
+            { key: 'row-b', exercise: createMockExerciseInWorkout() },
+          ],
+          'metric'
+        );
+
+        expect(options.map((option) => option.id)).toEqual(['row-a', 'row-b']);
       });
 
       it('flags notes with hasNotes and keeps the description plain text', () => {
         const [withNotes, withoutNotes] = transformExercisesToOptions(
           [
-            createMockExerciseInWorkout({ notes: 'Slow negatives' }),
-            createMockExerciseInWorkout({ notes: undefined }),
+            { key: 'a', exercise: createMockExerciseInWorkout({ notes: 'Slow negatives' }) },
+            { key: 'b', exercise: createMockExerciseInWorkout({ notes: undefined }) },
           ],
           'metric'
         );
+
         expect(withNotes.hasNotes).toBe(true);
         expect(withoutNotes.hasNotes).toBe(false);
         expect(withNotes.description).toBe(withoutNotes.description);
         expect(withNotes.description).not.toMatch(/\p{Extended_Pictographic}/u);
       });
 
-      it('should preserve groupId when present', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [
-          createMockExerciseInWorkout({ groupId: 'group-123' }),
-        ];
-
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result[0].groupId).toBe('group-123');
-      });
-
-      it('should set undefined groupId when not present', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [
-          createMockExerciseInWorkout({ groupId: undefined }),
-        ];
-
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result[0].groupId).toBeUndefined();
-      });
-
       it('should return empty array for empty input', () => {
-        const result = transformExercisesToOptions([], 'metric');
-        expect(result).toEqual([]);
-      });
-
-      it('should handle multiple exercises', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [
-          createMockExerciseInWorkout({ id: 'ex-1', label: 'Exercise 1' }),
-          createMockExerciseInWorkout({ id: 'ex-2', label: 'Exercise 2' }),
-          createMockExerciseInWorkout({ id: 'ex-3', label: 'Exercise 3' }),
-        ];
-
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result).toHaveLength(3);
-        expect(result[0].label).toBe('Exercise 1');
-        expect(result[1].label).toBe('Exercise 2');
-        expect(result[2].label).toBe('Exercise 3');
+        expect(transformExercisesToOptions([], 'metric')).toEqual([]);
       });
 
       it('should exclude metadata fields', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [createMockExerciseInWorkout()];
+        const [option] = transformExercisesToOptions(
+          [{ key: 'a', exercise: createMockExerciseInWorkout() }],
+          'metric'
+        );
 
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result[0]).not.toHaveProperty('sets');
-        expect(result[0]).not.toHaveProperty('reps');
-        expect(result[0]).not.toHaveProperty('weight');
-        expect(result[0]).not.toHaveProperty('isBodyweight');
-      });
-
-      it('should include all UI fields', () => {
-        const exercisesInWorkout: ExerciseInWorkout[] = [createMockExerciseInWorkout()];
-
-        const result = transformExercisesToOptions(exercisesInWorkout, 'metric');
-        expect(result[0]).toHaveProperty('id');
-        expect(result[0]).toHaveProperty('label');
-        expect(result[0]).toHaveProperty('description');
-        expect(result[0]).toHaveProperty('icon');
-        expect(result[0]).toHaveProperty('iconBgColor');
-        expect(result[0]).toHaveProperty('iconColor');
-        expect(result[0]).toHaveProperty('groupId');
+        expect(option).not.toHaveProperty('sets');
+        expect(option).not.toHaveProperty('reps');
+        expect(option).not.toHaveProperty('weight');
+        expect(option).not.toHaveProperty('isBodyweight');
+        expect(option).not.toHaveProperty('setDetails');
       });
     });
 

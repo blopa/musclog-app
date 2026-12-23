@@ -69,7 +69,7 @@ function historyFor(searchQuery: string) {
     loadMore: jest.fn(),
     searchQuery,
     setSearchQuery: jest.fn(),
-    filters: { dateRange: 'all', workoutType: 'all', muscleGroups: [], minDuration: 0 },
+    filters: { dateRange: 'ALL', workoutType: 'all', muscleGroups: [], minDuration: 0 },
     handleApplyFilters: jest.fn(),
     handleClearFilters: jest.fn(),
   };
@@ -127,17 +127,17 @@ describe('PastWorkoutsHistoryModal show all time', () => {
 
   it('widens a limited date range to all time from the empty state', () => {
     const handleApplyFilters = jest.fn();
-    mockUseWorkoutHistory.mockReturnValue(historyWithRange('30', handleApplyFilters));
+    mockUseWorkoutHistory.mockReturnValue(historyWithRange('30D', handleApplyFilters));
     render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
 
     expect(screen.getByText('pastWorkoutHistory.noWorkoutsInRange')).toBeTruthy();
     fireEvent.click(screen.getByText('common.showAllTime'));
 
-    expect(handleApplyFilters).toHaveBeenCalledWith({ dateRange: 'all' });
+    expect(handleApplyFilters).toHaveBeenCalledWith({ dateRange: 'ALL' });
   });
 
   it('is not offered once the range is already all time', () => {
-    mockUseWorkoutHistory.mockReturnValue(historyWithRange('all', jest.fn()));
+    mockUseWorkoutHistory.mockReturnValue(historyWithRange('ALL', jest.fn()));
     render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
 
     expect(screen.queryByText('common.showAllTime')).toBeNull();
@@ -145,7 +145,7 @@ describe('PastWorkoutsHistoryModal show all time', () => {
 
   it('is not offered for a search that found nothing', () => {
     mockUseWorkoutHistory.mockReturnValue({
-      ...historyWithRange('30', jest.fn()),
+      ...historyWithRange('30D', jest.fn()),
       searchQuery: 'Leg day',
     });
     render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} />);
