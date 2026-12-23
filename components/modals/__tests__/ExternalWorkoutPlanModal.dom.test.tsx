@@ -124,6 +124,9 @@ jest.mock('@/components/optical/MealShareReview', () => ({
 jest.mock('@/components/optical/OpticalNutritionDaySharePreview', () => ({
   OpticalNutritionDaySharePreview: () => null,
 }));
+jest.mock('@/components/optical/ShareSavedView', () => ({
+  ShareSavedView: () => null,
+}));
 jest.mock('@/components/optical/ShareImportPanel', () => ({
   ShareImportPanel: ({ actions, preview }: { actions: ReactNode; preview: ReactNode }) => (
     <div>
