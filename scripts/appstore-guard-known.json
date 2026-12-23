@@ -48,6 +48,78 @@
       "file": "ios/",
       "checked": "2026-11-18",
       "reason": "Universal Links are configured: expo.ios.associatedDomains (applinks:musclog.app) in app.json and the com.apple.developer.associated-domains entitlement, with the association file at public/.well-known/apple-app-site-association (served by the Pages workflow). The guard looks for the text 'apple-app-site-association' inside source files, and the file's own JSON does not contain its name. The custom scheme com.werules.logger:// is what the widgets and the open link bridge use, and open links only act after onboarding (app/+native-intent.tsx)."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "sentry-init.ts",
+      "checked": "2026-12-23",
+      "reason": "The localhost checks compare a web hostname to disable production Sentry reporting on local previews. They are never used as a request target; the actual DSN comes from EXPO_PUBLIC_SENTRY_DSN."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "context/settingsDefaults.ts",
+      "checked": "2026-12-23",
+      "reason": "The localhost URL is the optional user-configurable OpenAI-compatible local LLM setting (Ollama), not the hosted app backend. Local LLM is off by default."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "context/SettingsContext.tsx",
+      "checked": "2026-12-23",
+      "reason": "The localhost URL is a fallback for the user-configurable OpenAI-compatible local LLM address. It is not a production server; the local provider is gated by enableLocalLlm."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "components/modals/AISettingsModal.tsx",
+      "checked": "2026-12-23",
+      "reason": "The localhost address is a placeholder/default for a user-entered local LLM endpoint, not a hardcoded release backend. It is used only if the user enables the local provider."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "services/localModels/devWebBridge.ts",
+      "checked": "2026-12-23",
+      "reason": "The localhost endpoint is used by the local web model bridge only when Platform.OS is web, __DEV__ is true, and EXPO_PUBLIC_DEV_LOCAL_MODEL is enabled. It is not a release backend."
+    },
+    {
+      "id": "APPLE-2.1-STAGING-BACKEND",
+      "file": "modules/on-device-ai/ios/OnDeviceAiModule.swift",
+      "checked": "2026-12-23",
+      "reason": "The localhost string strips the host component of file://localhost/ URIs before constructing a local filesystem URL. It never makes a network request."
+    },
+    {
+      "id": "APPLE-5.1.1-NO-ACCOUNT-DELETION",
+      "file": "utils/premium/harnessResult.ts",
+      "checked": "2026-12-23",
+      "reason": "The logIn match is a diagnostic action label in a test harness result type, not an account creation or sign-in API. Only the opt-in premium-harness route can invoke the diagnostic."
+    },
+    {
+      "id": "APPLE-5.1.1-NO-ACCOUNT-DELETION",
+      "file": "services/premium/revenueCat.ts",
+      "checked": "2026-12-23",
+      "reason": "Purchases.logIn switches the RevenueCat anonymous/device-derived rcId for billing identity. Musclog has no app account or signup; Reset Premium forgets the device key and enrollment."
+    },
+    {
+      "id": "APPLE-5.1.1-NO-ACCOUNT-DELETION",
+      "file": "services/premium/premiumService.ts",
+      "checked": "2026-12-23",
+      "reason": "resetPremium calls logInTo(fresh.rcId) after clearing premium local state and rotating the device key. It switches the billing identity rather than creating a user account."
+    },
+    {
+      "id": "APPLE-5.1.1-NO-ACCOUNT-DELETION",
+      "file": "services/premium/revenueCat.web.ts",
+      "checked": "2026-12-23",
+      "reason": "The logInTo exported web stub always rejects; it cannot create a user account or authenticate anyone."
+    },
+    {
+      "id": "RN-OTA-UNDECLARED",
+      "file": "utils/app.ts",
+      "checked": "2026-12-23",
+      "reason": "The expo-updates import only calls reloadAsync when updates are already enabled; reloadAppAsync is preferred. EXUpdatesEnabled is false in the committed iOS Expo.plist, and this code does not fetch or check for OTA updates."
+    },
+    {
+      "id": "RN-OTA-UNDECLARED",
+      "file": "plugins/withGradleJvmArgs.js",
+      "checked": "2026-12-23",
+      "reason": "The expo-updates match is a comment explaining Android Kotlin KSP memory sizing. This config plugin changes JVM arguments, not OTA behavior. EXUpdatesEnabled remains false in the iOS Expo.plist."
     }
   ]
 }

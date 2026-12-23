@@ -150,7 +150,9 @@ as the argument, stdin closed). It fails on a finding at **high or worse** that 
   themselves (ODR, ATT, donation links, geofencing, dynamic code loading, `QUERY_ALL_PACKAGES`, the removed
   age-rating endpoint). The same files also satisfy its "is the fix present?" checks (`StoreKit`,
   `deleteAccount`, …), which hides real findings. The snapshot is what git lists minus the agent folders, docs, model-training folders,
-  dev scripts, the website, tests, mocks, the lockfile and store assets (`EXCLUDED_TOP` / `EXCLUDED_PREFIXES` in
+  dev scripts, the website, tests, root Playwright configurations, Storybook, separate Worker/infrastructure/spikes,
+  mocks, the lockfile and store assets
+  (`EXCLUDED_TOP` / `EXCLUDED_FILES` / `EXCLUDED_PREFIXES` in
   `appstore_guard_gate.py`), plus `public/.well-known` (the Universal Links proof). `--tree` scans the folder as
   it is, like running the guard by hand; `--raw` prints the guard's own report.
 - **Only iOS findings gate.** Ids starting `GOOGLE-`, `ANDROID-` or `WEB-`, and findings in `android/`, are
