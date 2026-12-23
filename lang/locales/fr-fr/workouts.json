@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Touchez un exercice pour modifier les séries ou répétitions, le remplacer ou le retirer.",
       "remove": "Retirer du programme",
-      "empty": "Tous les exercices ont été retirés."
+      "empty": "Tous les exercices ont été retirés.",
+      "emptyTitle": "Votre programme est vide",
+      "emptyHint": "Ajoutez une séance et choisissez son premier exercice pour commencer à reconstruire votre programme.",
+      "emptyWorkoutHint": "Ajoutez un exercice pour commencer cette séance.",
+      "addWorkout": "Ajouter une séance",
+      "addExercise": "Ajouter un exercice",
+      "newWorkoutHint": "Choisissez un nom et le premier exercice de votre séance. Vous pourrez en ajouter d’autres ensuite.",
+      "workoutCount_one": "{{formattedCount}} séance",
+      "workoutCount_other": "{{formattedCount}} séances",
+      "exerciseCount_one": "{{formattedCount}} exercice",
+      "exerciseCount_other": "{{formattedCount}} exercices",
+      "setCount_one": "{{formattedCount}} série",
+      "setCount_other": "{{formattedCount}} séries"
     }
   }
 }

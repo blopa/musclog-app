@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Tik op een oefening om sets of herhalingen te wijzigen, hem te wisselen of te verwijderen.",
       "remove": "Uit schema verwijderen",
-      "empty": "Alle oefeningen zijn verwijderd."
+      "empty": "Alle oefeningen zijn verwijderd.",
+      "emptyTitle": "Je schema is leeg",
+      "emptyHint": "Voeg een training toe en kies de eerste oefening om je schema weer op te bouwen.",
+      "emptyWorkoutHint": "Voeg een oefening toe om deze training te starten.",
+      "addWorkout": "Training toevoegen",
+      "addExercise": "Oefening toevoegen",
+      "newWorkoutHint": "Kies een naam en de eerste oefening voor je training. Daarna kun je meer oefeningen toevoegen.",
+      "workoutCount_one": "{{formattedCount}} training",
+      "workoutCount_other": "{{formattedCount}} trainingen",
+      "exerciseCount_one": "{{formattedCount}} oefening",
+      "exerciseCount_other": "{{formattedCount}} oefeningen",
+      "setCount_one": "{{formattedCount}} set",
+      "setCount_other": "{{formattedCount}} sets"
     }
   }
 }

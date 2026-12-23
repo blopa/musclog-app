@@ -109,7 +109,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
 - `template-exercise-editor`: tapping an exercise in the workout form opens "Exercise": reps, load, rest and set type per set, "Add set", removing a set, the progression rule, and "Swap exercise" (which sets the loads back to zero and clears the rule).
-- `plan-review`: every new plan is reviewed with the same list before it is saved (AI generator, coach, ChatGPT or Claude, a bundled program, a shared workout). Tapping an exercise changes its sets and reps, swaps it or removes it; rep ranges, supersets and progression rules are kept.
+- `plan-review`: every new plan is reviewed before saving (AI generator, coach, ChatGPT or Claude, a bundled program, a shared workout). Tapping an exercise changes its sets and reps, swaps it or removes it; "Add exercise" appends an exercise to a workout. "Add workout" asks for a workout name and its first exercise. An empty plan prompts "Add workout" and cannot be saved until a workout contains an exercise. A newly added weekly workout starts unscheduled and can be scheduled in the plan editor. Rep ranges, supersets and progression rules are kept.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; picking one opens the plan review, and its save button turns the program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed. Workout documents marked `source: "musclog"` by the Programs site or the app’s export use a neutral review without AI wording. Untagged or unrecognized sources retain the AI review wording.
@@ -188,6 +188,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Bundled programs: `data/workoutTemplatesData.json`, `components/modals/BrowseTemplatesModal.tsx`.
 - Template exercise editor: `components/modals/EditTemplateExerciseModal.tsx`, `components/modals/SwapTemplateExerciseModal.tsx`, `components/workout/template/TemplateSetCard.tsx`.
 - Plan review: `components/planReview/PlanReview.tsx`; edits are applied by `utils/planReview/templates.ts` (prepared templates) and `utils/planReview/share.ts` (received share rows).
+- New workout review: `components/planReview/PlanReviewAddModal.tsx`.
 
 ## Gotchas
 
@@ -207,6 +208,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: the workout form's rows show a range when sets differ. Rows are keyed per instance, so the same exercise added twice keeps its own sets.
 - Intended: swapping an exercise, in the editor or in a review, sets its loads to zero and clears its progression rule.
 - Intended: every workout-plan review is `components/planReview/PlanReview.tsx`; never build a second one. An edit changes the prepared templates or the received share rows, never the share wire format.
+- Intended: a new weekly workout has no weekday assignment until it is scheduled in the plan editor.
 - Intended: "Add plan" in onboarding saves the bundled program as it is; "Review exercises" beside it is the way to change it first.
 
 
@@ -214,4 +216,5 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 - Source: read for the screen, the library and plan components, the plan and template services, the AI plan contract, the share and export path and the bundled programs.
 - Tests: service and hook tests exist for plans and templates, and unit tests for the plan contract, the export and the public files; no test drives the screen.
-- Runtime: web, 2026-12-10, assistant and export flows only: on the demo profile, a workout's "Share" sheet copied the JSON, sent the message to a stubbed `navigator.share` and downloaded the file; "Open ChatGPT" opened a prefilled address; "Files for the assistant" downloaded the exercise list and plan format and copied the format; a pasted two-workout weekly plan was reviewed and created, and "Share plan" copied it back unchanged. Not exercised: the rest of the library, Android, iOS.
+- Runtime: web, 2026-12-10, assistant and export flows only: on the demo profile, a workout's "Share" sheet copied the JSON, sent the message to a stubbed `navigator.share` and downloaded the file; "Open ChatGPT" opened a prefilled address; "Files for the assistant" downloaded the exercise list and plan format and copied the format; a pasted two-workout weekly plan was reviewed and created, and "Share plan" copied it back unchanged. Not exercised: the rest of the library, Android, iOS. Web, 2026-12-23, editor and plan review: on the demo profile, per-set reps of 7 and 12 were saved and read back after reopening; an exercise was removed and another changed to 5 reps in the bundled program review, and Day 1 was saved that way; the exercise screen, invalid field and swap screen were rendered, and the editor also at 360×640 in Russian. A swap in the editor was not saved. Native not exercised.
+- Verification: remove all exercises from a plan, use "Add workout" to name a workout and select its first exercise, add another with "Add exercise", then confirm "Save plan" is enabled only once a workout contains an exercise.

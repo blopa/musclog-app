@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Set veya tekrarları değiştirmek, egzersizi değiştirmek ya da kaldırmak için dokunun.",
       "remove": "Plandan kaldır",
-      "empty": "Tüm egzersizler kaldırıldı."
+      "empty": "Tüm egzersizler kaldırıldı.",
+      "emptyTitle": "Planınız boş",
+      "emptyHint": "Planınızı yeniden oluşturmaya başlamak için bir antrenman ekleyip ilk egzersizini seçin.",
+      "emptyWorkoutHint": "Bu antrenmana başlamak için bir egzersiz ekleyin.",
+      "addWorkout": "Antrenman ekle",
+      "addExercise": "Egzersiz ekle",
+      "newWorkoutHint": "Antrenmanınız için bir ad ve ilk egzersizi seçin. Sonra daha fazla egzersiz ekleyebilirsiniz.",
+      "workoutCount_one": "{{formattedCount}} antrenman",
+      "workoutCount_other": "{{formattedCount}} antrenman",
+      "exerciseCount_one": "{{formattedCount}} egzersiz",
+      "exerciseCount_other": "{{formattedCount}} egzersiz",
+      "setCount_one": "{{formattedCount}} set",
+      "setCount_other": "{{formattedCount}} set"
     }
   }
 }

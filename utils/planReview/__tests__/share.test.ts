@@ -2,7 +2,7 @@ import type { WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 import { defaultProgressionRule, serializeProgressionRule } from '@/utils/progressionRuleSchema';
 
 import { swapPatch } from '../model';
-import { editWorkoutShare, reviewWorkoutsFromShare } from '../share';
+import { addWorkoutShare, editWorkoutShare, reviewWorkoutsFromShare } from '../share';
 
 function planEnvelope(): WorkoutShareEnvelope {
   return {
@@ -125,6 +125,69 @@ const setOrdersByTemplate = (envelope: WorkoutShareEnvelope) => {
   }
   return orders;
 };
+
+describe('addWorkoutShare', () => {
+  const localExercise = { id: 'local-dip', name: 'Dip', equipmentType: 'bodyweight' };
+
+  it('adds an exercise to an existing workout without changing the source', () => {
+    const envelope = planEnvelope();
+    const original = JSON.stringify(envelope);
+    const edited = addWorkoutShare(envelope, { workout: 0 }, localExercise);
+
+    expect(JSON.stringify(envelope)).toBe(original);
+    expect(reviewWorkoutsFromShare(edited)[0].exercises.map((item) => item.name)).toEqual([
+      'Bench',
+      'Row',
+      'Dip',
+    ]);
+    expect(edited.summary.workouts[0].exerciseCount).toBe(3);
+    expect(edited.records.schedules).toEqual(envelope.records.schedules);
+    expect(edited.records.exercises).toContainEqual({
+      id: 'local-dip',
+      name: 'Dip',
+      equipment_type: 'bodyweight',
+    });
+    const added = edited.records.workout_template_exercises.find(
+      (row) => row.exercise_id === 'local-dip'
+    );
+    expect(added).toMatchObject({ template_id: 'w1', exercise_order: 2 });
+    const sets = edited.records.workout_template_sets.filter(
+      (row) => row.template_exercise_id === added?.id
+    );
+    expect(sets).toHaveLength(3);
+    expect(sets.map((row) => row.set_order)).toEqual([3, 4, 5]);
+    expect(sets[0]).toMatchObject({ target_reps: 10, target_weight: 0, set_type: 'normal' });
+  });
+
+  it('adds a new unscheduled workout to an emptied plan', () => {
+    let envelope = planEnvelope();
+    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
+    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
+    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
+    const edited = addWorkoutShare(envelope, { name: 'New day' }, localExercise);
+
+    expect(reviewWorkoutsFromShare(edited)).toMatchObject([
+      { name: 'New day', exercises: [{ name: 'Dip' }] },
+    ]);
+    expect(edited.summary.workouts).toEqual([{ name: 'New day', exerciseCount: 1 }]);
+    expect(edited.records.workout_plan_templates[0]).toMatchObject({
+      plan_id: 'plan',
+      position: 0,
+      template_id: edited.records.workout_templates[0].id,
+    });
+    expect(edited.records.schedules).toEqual([]);
+  });
+
+  it('adds to an empty standalone workout and does not create another workout', () => {
+    let envelope = workoutEnvelope();
+    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
+    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
+    const edited = addWorkoutShare(envelope, { workout: 0 }, localExercise);
+    expect(edited.summary.workouts).toEqual([{ name: 'A', exerciseCount: 1 }]);
+    expect(edited.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
+    expect(addWorkoutShare(edited, { name: 'Other' }, localExercise)).toBe(edited);
+  });
+});
 
 describe('reviewWorkoutsFromShare', () => {
   it('orders workouts by their plan position and exercises by their order', () => {

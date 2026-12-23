@@ -3,10 +3,12 @@ import { Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PlanReview } from '@/components/planReview/PlanReview';
-import { FieldError } from '@/components/theme/FieldError';
 import { useTheme } from '@/hooks/useTheme';
-import { countReviewExercises } from '@/utils/planReview/model';
-import { editPlanTemplates, reviewWorkoutsFromTemplates } from '@/utils/planReview/templates';
+import {
+  addPlanExercise,
+  editPlanTemplates,
+  reviewWorkoutsFromTemplates,
+} from '@/utils/planReview/templates';
 import type { PreparedWorkoutPlan } from '@/utils/workoutAI';
 
 type Props = {
@@ -23,21 +25,30 @@ export function WorkoutPlanDraftReview({ plan, onChange, intro, aiGenerated = tr
 
   return (
     <View className="gap-4 px-4 pb-6 pt-4">
-      <Text
-        className="font-bold"
-        style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.lg }}
-      >
-        {plan.planName}
-      </Text>
+      <View className="gap-2">
+        <Text
+          className="font-bold"
+          style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.xl }}
+        >
+          {plan.planName}
+        </Text>
+        {plan.description ? (
+          <Text
+            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
+          >
+            {plan.description}
+          </Text>
+        ) : null}
+      </View>
       <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}>
         {intro ?? t('workouts.aiGeneration.reviewIntro')}
       </Text>
       {aiGenerated ? <AiOutputNotice kind="plan" /> : null}
-      <FieldError
-        message={countReviewExercises(workouts) === 0 ? t('workouts.planReview.empty') : null}
-      />
       <PlanReview
         workouts={workouts}
+        onAdd={(target, exercise) =>
+          onChange({ ...plan, templates: addPlanExercise(plan.templates, target, exercise) })
+        }
         onEdit={(position, patch) =>
           onChange({ ...plan, templates: editPlanTemplates(plan.templates, position, patch) })
         }

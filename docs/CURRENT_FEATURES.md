@@ -27,7 +27,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Log sets, reps, weight, rest times, and RPE for any exercise
 - Workout types: Strength, Cardio, Flexibility, Calisthenics
 - Create and save custom workout templates (e.g., Push Day or Leg Day). Tap an exercise to set reps, load, rest and set type for each set, or to swap it for another
-- Every new workout plan (AI generator, coach, ChatGPT or Claude, built-in program, shared workout) is reviewed the same way before it is saved: tap an exercise to change its sets or reps, swap it or remove it
+- Every new workout plan (AI generator, coach, ChatGPT or Claude, built-in program, shared workout) is reviewed before saving: tap an exercise to change its sets or reps, swap it or remove it; use "Add exercise" to add one to a workout, or "Add workout" to name a workout and choose its first exercise. An empty plan prompts "Add workout" and cannot be saved until a workout contains an exercise
 - Organize workouts into named plans with weekly weekday assignments or ordered rotating cycles; workouts can belong to multiple plans, while standalone routines remain in an Unplanned section
 - Browse a built-in template library, including a five-session cable superset program
 - Browse 873 built-in exercises with localized names and instructions, muscle-group filters, and two-frame technique photos

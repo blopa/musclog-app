@@ -9,7 +9,6 @@ import { ExternalAssistantHandoff } from '@/components/externalAssistant/Externa
 import { PlanReview } from '@/components/planReview/PlanReview';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { Button } from '@/components/theme/Button';
-import { FieldError } from '@/components/theme/FieldError';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
@@ -33,8 +32,11 @@ import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/r
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
-import { countReviewExercises } from '@/utils/planReview/model';
-import { editPlanTemplates, reviewWorkoutsFromTemplates } from '@/utils/planReview/templates';
+import {
+  addPlanExercise,
+  editPlanTemplates,
+  reviewWorkoutsFromTemplates,
+} from '@/utils/planReview/templates';
 import {
   type PreparedWorkoutPlan,
   preparePlanFromJsonTemplate,
@@ -300,18 +302,44 @@ export function ExternalWorkoutPlanModal({
           </Text>
         </View>
 
-        <FieldError
-          message={countReviewExercises(workouts) === 0 ? t('workouts.planReview.empty') : null}
-        />
         <PlanReview
           workouts={workouts}
+          onAdd={(target, exercise) =>
+            setPreview((previous) => {
+              if (!previous || previous.kind !== 'plan') {
+                return previous;
+              }
+
+              const { review: previousReview } = previous;
+              return {
+                kind: 'plan',
+                review: {
+                  ...previousReview,
+                  plan: {
+                    ...previousReview.plan,
+                    templates: addPlanExercise(previousReview.plan.templates, target, exercise),
+                  },
+                },
+              };
+            })
+          }
           onEdit={(position, patch) =>
-            setPreview({
-              kind: 'plan',
-              review: {
-                ...current,
-                plan: { ...plan, templates: editPlanTemplates(plan.templates, position, patch) },
-              },
+            setPreview((previous) => {
+              if (!previous || previous.kind !== 'plan') {
+                return previous;
+              }
+
+              const { review: previousReview } = previous;
+              return {
+                kind: 'plan',
+                review: {
+                  ...previousReview,
+                  plan: {
+                    ...previousReview.plan,
+                    templates: editPlanTemplates(previousReview.plan.templates, position, patch),
+                  },
+                },
+              };
             })
           }
         />
@@ -341,6 +369,7 @@ export function ExternalWorkoutPlanModal({
           formatInteger,
           localExerciseIds: shared.localExerciseIds,
           onEditShare: shared.edit,
+          onAddShare: shared.add,
           onSave: () => void saveSharedWorkout(),
           t,
         })

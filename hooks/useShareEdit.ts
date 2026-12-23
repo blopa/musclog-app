@@ -1,6 +1,7 @@
+import type Exercise from '@/database/models/Exercise';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import type { ReviewPatch, ReviewPosition } from '@/utils/planReview/model';
-import { editWorkoutShare } from '@/utils/planReview/share';
+import type { ReviewAddTarget, ReviewPatch, ReviewPosition } from '@/utils/planReview/model';
+import { addWorkoutShare, editWorkoutShare } from '@/utils/planReview/share';
 import type { MusclogShareEnvelope, ShareRow } from '@/utils/share/shareEnvelope';
 
 export type ShareEdit = (
@@ -8,6 +9,8 @@ export type ShareEdit = (
   patch: ReviewPatch | null,
   replacement?: ShareRow
 ) => void;
+
+export type ShareAdd = (target: ReviewAddTarget, exercise: Exercise) => void;
 
 /** A received share as the person has edited it, ready for the import. */
 export function useShareEdit<Envelope extends MusclogShareEnvelope | null>(received: Envelope) {
@@ -34,5 +37,23 @@ export function useShareEdit<Envelope extends MusclogShareEnvelope | null>(recei
       };
     });
 
-  return { ...state, edit };
+  const add: ShareAdd = (target, exercise) =>
+    setState((current) => {
+      const { envelope } = current;
+      if (envelope?.kind !== 'workout' && envelope?.kind !== 'workoutPlan') {
+        return current;
+      }
+
+      const updated = addWorkoutShare(envelope, target, exercise);
+      if (updated === envelope) {
+        return current;
+      }
+
+      return {
+        envelope: updated as Envelope,
+        localExerciseIds: [...current.localExerciseIds, exercise.id],
+      };
+    });
+
+  return { ...state, edit, add };
 }

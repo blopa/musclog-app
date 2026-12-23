@@ -132,4 +132,4 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 - Source: read for the modal, intentions registry, persona resolution, reply stream and chat persistence.
 - Tests: reply stream and chat hook unit tests exist; no test drives the chat screen.
-- Runtime: not exercised.
+- Runtime: web, 2026-12-23, plan review only: the workout plan review was opened from the `/app/test/modals` fixture and exercises were removed until Save plan was disabled. The chat itself was not exercised.

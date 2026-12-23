@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Tap an exercise to change its sets or reps, swap it or remove it.",
       "remove": "Remove from plan",
-      "empty": "Every exercise was removed."
+      "empty": "Every exercise was removed.",
+      "emptyTitle": "Your plan is empty",
+      "emptyHint": "Add a workout and choose its first exercise to start rebuilding your plan.",
+      "emptyWorkoutHint": "Add an exercise to start this workout.",
+      "addWorkout": "Add workout",
+      "addExercise": "Add exercise",
+      "newWorkoutHint": "Choose a name and the first exercise for your workout. You can add more exercises after this.",
+      "workoutCount_one": "{{formattedCount}} workout",
+      "workoutCount_other": "{{formattedCount}} workouts",
+      "exerciseCount_one": "{{formattedCount}} exercise",
+      "exerciseCount_other": "{{formattedCount}} exercises",
+      "setCount_one": "{{formattedCount}} set",
+      "setCount_other": "{{formattedCount}} sets"
     }
   }
 }

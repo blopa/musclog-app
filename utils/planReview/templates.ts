@@ -1,3 +1,6 @@
+import { Dumbbell } from 'lucide-react-native';
+
+import type Exercise from '@/database/models/Exercise';
 import type {
   ExerciseInWorkout,
   PlanTemplateInput,
@@ -5,7 +8,9 @@ import type {
 import { extractExerciseMetadata } from '@/utils/workout';
 
 import {
+  newReviewExercise,
   patchReviewExercise,
+  type ReviewAddTarget,
   type ReviewExercise,
   type ReviewPatch,
   type ReviewPosition,
@@ -55,7 +60,48 @@ export function reviewWorkoutsFromTemplates(templates: PlanTemplateInput[]): Rev
   }));
 }
 
-/** A `null` patch removes the exercise; a workout left with none is dropped. */
+export function addPlanExercise(
+  templates: PlanTemplateInput[],
+  target: ReviewAddTarget,
+  exercise: Exercise
+): PlanTemplateInput[] {
+  const review = newReviewExercise(exercise);
+  const item: ExerciseInWorkout = {
+    id: exercise.id,
+    label: review.name,
+    description: '',
+    icon: Dumbbell,
+    iconBgColor: '',
+    iconColor: '',
+    sets: review.sets.length,
+    reps: review.sets[0]?.reps ?? 0,
+    weight: review.sets[0]?.weight ?? 0,
+    isBodyweight: review.isBodyweight,
+    restTimeAfter: review.sets[0]?.restTimeAfter,
+    setType: review.sets[0]?.setType,
+    setDetails: review.sets,
+  };
+
+  if ('name' in target) {
+    return [
+      ...templates,
+      {
+        template: { name: target.name, exercises: [item], selectedDays: [] },
+        position: templates.length,
+      },
+    ];
+  }
+
+  return templates.map((input, index) =>
+    index === target.workout
+      ? {
+          ...input,
+          template: { ...input.template, exercises: [...input.template.exercises, item] },
+        }
+      : input
+  );
+}
+
 export function editPlanTemplates(
   templates: PlanTemplateInput[],
   position: ReviewPosition,

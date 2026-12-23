@@ -1,11 +1,14 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Dumbbell } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
+import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
+import { ListAddButton } from '@/components/theme/ListAddButton';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -15,6 +18,7 @@ import { handleError } from '@/utils/handleError';
 import {
   countReviewExercises,
   repRangeOf,
+  type ReviewAddTarget,
   type ReviewExercise,
   type ReviewPatch,
   type ReviewPosition,
@@ -27,18 +31,30 @@ import { isBodyweightExercise } from '@/utils/workout';
 
 type PlanReviewProps = {
   workouts: ReviewWorkout[];
-  /** A `null` patch removes the exercise. `replacement` is set when the patch swaps the exercise. */
   onEdit: (position: ReviewPosition, patch: ReviewPatch | null, replacement?: Exercise) => void;
+  onAdd: (target: ReviewAddTarget, exercise: Exercise) => void;
+  allowAddWorkout?: boolean;
   readOnly?: boolean;
 };
 
-export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewProps) {
+export function PlanReview({
+  workouts,
+  onEdit,
+  onAdd,
+  allowAddWorkout = true,
+  readOnly = false,
+}: PlanReviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { unitsFor } = useExerciseUserSettings();
   const [position, setPosition] = useState<ReviewPosition | null>(null);
+  const [addTarget, setAddTarget] = useState<{ workout: number } | 'new' | null>(null);
   const editing = position ? workouts[position.workout]?.exercises[position.exercise] : undefined;
+  const exerciseCount = countReviewExercises(workouts);
+
+  const countLabel = (key: string, count: number) =>
+    t(key, { count, formattedCount: formatInteger(count) });
 
   const figures = (exercise: ReviewExercise) => {
     const { sets } = exercise;
@@ -89,18 +105,73 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
 
   return (
     <View className="gap-4">
-      {readOnly || countReviewExercises(workouts) === 0 ? null : (
+      {workouts.length === 0 ? (
+        <SkinBox
+          className="items-center gap-3 rounded-card p-6"
+          style={{ backgroundColor: theme.colors.background.card }}
+        >
+          <View
+            className="h-16 w-16 items-center justify-center rounded-full"
+            style={{ backgroundColor: theme.colors.accent.primary10 }}
+          >
+            <Dumbbell size={theme.iconSize.xl} color={theme.colors.accent.primary} />
+          </View>
+          <Text className="text-center text-lg font-bold text-text-primary">
+            {t('workouts.planReview.emptyTitle')}
+          </Text>
+          {!readOnly && allowAddWorkout ? (
+            <>
+              <Text className="text-center text-sm text-text-secondary">
+                {t('workouts.planReview.emptyHint')}
+              </Text>
+              <Button
+                label={t('workouts.planReview.addWorkout')}
+                variant="accent"
+                width="full"
+                onPress={() => setAddTarget('new')}
+              />
+            </>
+          ) : null}
+        </SkinBox>
+      ) : null}
+      {workouts.length > 0 ? (
+        <Text className="text-sm font-semibold text-text-secondary">
+          {t('common.joinDot', {
+            first: countLabel('workouts.planReview.workoutCount', workouts.length),
+            second: countLabel('workouts.planReview.exerciseCount', exerciseCount),
+          })}
+        </Text>
+      ) : null}
+      {readOnly || exerciseCount === 0 ? null : (
         <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
       )}
       {workouts.map((workout, workoutIndex) => (
         <SkinBox
           key={`${workout.name}-${workoutIndex}`}
-          className="rounded-card p-3"
+          className="rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.card }}
         >
-          <Text className="mb-2 text-base font-semibold text-text-primary">
-            {workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 })}
-          </Text>
+          <View className="mb-3 flex-row items-center gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: theme.colors.accent.primary10 }}>
+              <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+            </View>
+            <View className="min-w-0 flex-1 gap-1">
+              <Text className="text-base font-bold text-text-primary">
+                {workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 })}
+              </Text>
+              <Text className="text-xs text-text-secondary">
+                {t('common.joinDot', {
+                  first: countLabel('workouts.planReview.exerciseCount', workout.exercises.length),
+                  second: countLabel('workouts.planReview.setCount', workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)),
+                })}
+              </Text>
+            </View>
+          </View>
+          {workout.exercises.length === 0 && !readOnly ? (
+            <Text className="mb-3 text-sm text-text-secondary">
+              {t('workouts.planReview.emptyWorkoutHint')}
+            </Text>
+          ) : null}
           {workout.exercises.map((exercise, exerciseIndex) => (
             <Pressable
               key={`${exercise.exerciseId}-${exerciseIndex}`}
@@ -126,8 +197,32 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
               )}
             </Pressable>
           ))}
+          {!readOnly ? (
+            <View className="mt-3">
+              <ListAddButton
+                label={t('workouts.planReview.addExercise')}
+                onPress={() => setAddTarget({ workout: workoutIndex })}
+              />
+            </View>
+          ) : null}
         </SkinBox>
       ))}
+
+      {!readOnly && allowAddWorkout && workouts.length > 0 ? (
+        <ListAddButton
+          label={t('workouts.planReview.addWorkout')}
+          onPress={() => setAddTarget('new')}
+        />
+      ) : null}
+
+      {addTarget !== null ? (
+        <PlanReviewAddModal
+          workoutIndex={addTarget === 'new' ? null : addTarget.workout}
+          defaultName={t('workouts.plans.defaultDayName', { day: workouts.length + 1 })}
+          onAdd={onAdd}
+          onClose={() => setAddTarget(null)}
+        />
+      ) : null}
 
       {position && editing ? (
         <EditTemplateExerciseModal

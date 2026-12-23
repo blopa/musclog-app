@@ -8,7 +8,7 @@ import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNut
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
-import type { ShareEdit } from '@/hooks/useShareEdit';
+import type { ShareAdd, ShareEdit } from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentence';
@@ -20,6 +20,7 @@ export interface ShareImportPanelContext {
   onSave: (request: ShareImportRequest) => void;
   localExerciseIds?: string[];
   onEditShare: ShareEdit;
+  onAddShare: ShareAdd;
   result?: ShareImportResult;
   t: TFunction;
 }
@@ -33,7 +34,7 @@ export interface ShareImportPanelContent {
 
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
-  const { localExerciseIds, onEditShare } = context;
+  const { localExerciseIds, onEditShare, onAddShare } = context;
   const saved = result ? shareSavedSentence({ envelope, formatInteger, result, t }) : undefined;
 
   switch (envelope.kind) {
@@ -87,7 +88,12 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
           />
         ),
         preview: (
-          <WorkoutShareReview envelope={envelope} onEdit={onEditShare} readOnly={Boolean(result)} />
+          <WorkoutShareReview
+            envelope={envelope}
+            onEdit={onEditShare}
+            onAdd={onAddShare}
+            readOnly={Boolean(result)}
+          />
         ),
         saved,
         savingMessage: t('opticalTransfer.workoutShare.saving'),

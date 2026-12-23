@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Tippe auf eine Übung, um Sätze oder Wiederholungen zu ändern, sie zu tauschen oder zu entfernen.",
       "remove": "Aus dem Plan entfernen",
-      "empty": "Alle Übungen wurden entfernt."
+      "empty": "Alle Übungen wurden entfernt.",
+      "emptyTitle": "Dein Plan ist leer",
+      "emptyHint": "Füge ein Training hinzu und wähle die erste Übung, um deinen Plan neu aufzubauen.",
+      "emptyWorkoutHint": "Füge eine Übung hinzu, um dieses Training zu beginnen.",
+      "addWorkout": "Training hinzufügen",
+      "addExercise": "Übung hinzufügen",
+      "newWorkoutHint": "Wähle einen Namen und die erste Übung für dein Training. Danach kannst du weitere Übungen hinzufügen.",
+      "workoutCount_one": "{{formattedCount}} Training",
+      "workoutCount_other": "{{formattedCount}} Trainings",
+      "exerciseCount_one": "{{formattedCount}} Übung",
+      "exerciseCount_other": "{{formattedCount}} Übungen",
+      "setCount_one": "{{formattedCount}} Satz",
+      "setCount_other": "{{formattedCount}} Sätze"
     }
   }
 }

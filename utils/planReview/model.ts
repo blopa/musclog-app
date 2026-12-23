@@ -1,6 +1,7 @@
+import type Exercise from '@/database/models/Exercise';
 import { joinRepRangeNote, splitRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
-import type { TemplateSetDetail } from '@/utils/workout';
+import { isBodyweightExercise, type TemplateSetDetail } from '@/utils/workout';
 
 export interface ReviewExercise {
   exerciseId: string;
@@ -24,6 +25,24 @@ export type ReviewPatch = Partial<
 export interface ReviewPosition {
   workout: number;
   exercise: number;
+}
+
+export type ReviewAddTarget = { workout: number } | { name: string };
+
+export function newReviewExercise(
+  exercise: Pick<Exercise, 'id' | 'name' | 'equipmentType'>
+): ReviewExercise {
+  return {
+    exerciseId: exercise.id,
+    name: exercise.name ?? '',
+    isBodyweight: isBodyweightExercise(exercise.equipmentType),
+    sets: Array.from({ length: 3 }, () => ({
+      reps: 10,
+      weight: 0,
+      restTimeAfter: 60,
+      setType: 'normal',
+    })),
+  };
 }
 
 const maxReps = (sets: TemplateSetDetail[]) => Math.max(0, ...sets.map((set) => set.reps));

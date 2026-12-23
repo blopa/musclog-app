@@ -335,7 +335,19 @@
     "planReview": {
       "tapHint": "Tocca un esercizio per cambiare serie o ripetizioni, sostituirlo o rimuoverlo.",
       "remove": "Rimuovi dalla scheda",
-      "empty": "Tutti gli esercizi sono stati rimossi."
+      "empty": "Tutti gli esercizi sono stati rimossi.",
+      "emptyTitle": "Il tuo programma è vuoto",
+      "emptyHint": "Aggiungi un allenamento e scegli il primo esercizio per iniziare a ricostruire il programma.",
+      "emptyWorkoutHint": "Aggiungi un esercizio per iniziare questo allenamento.",
+      "addWorkout": "Aggiungi allenamento",
+      "addExercise": "Aggiungi esercizio",
+      "newWorkoutHint": "Scegli un nome e il primo esercizio per l’allenamento. Potrai aggiungere altri esercizi in seguito.",
+      "workoutCount_one": "{{formattedCount}} allenamento",
+      "workoutCount_other": "{{formattedCount}} allenamenti",
+      "exerciseCount_one": "{{formattedCount}} esercizio",
+      "exerciseCount_other": "{{formattedCount}} esercizi",
+      "setCount_one": "{{formattedCount}} serie",
+      "setCount_other": "{{formattedCount}} serie"
     }
   }
 }

@@ -2,10 +2,11 @@ import type {
   ExerciseInWorkout,
   PlanTemplateInput,
 } from '@/database/services/WorkoutTemplateService';
+import type Exercise from '@/database/models/Exercise';
 import { defaultProgressionRule } from '@/utils/progressionRuleSchema';
 
 import { swapPatch } from '../model';
-import { editPlanTemplates, reviewWorkoutsFromTemplates } from '../templates';
+import { addPlanExercise, editPlanTemplates, reviewWorkoutsFromTemplates } from '../templates';
 
 const exercise = (id: string, overrides: Partial<ExerciseInWorkout> = {}): ExerciseInWorkout => {
   const setDetails = overrides.setDetails ?? [
@@ -63,6 +64,47 @@ const sample = (): PlanTemplateInput[] => [
   workout('Pull', [exercise('fx-Row')], 1),
   workout('Legs', [exercise('fx-Squat')], 2),
 ];
+
+describe('addPlanExercise', () => {
+  const dip = { id: 'fx-Dip', name: 'Dip', equipmentType: 'bodyweight' } as Exercise;
+
+  it('adds an exercise to a workout without changing the existing plan', () => {
+    const templates = sample();
+    const snapshot = JSON.stringify(templates);
+    const edited = addPlanExercise(templates, { workout: 0 }, dip);
+
+    expect(edited[0].template.exercises.map((item) => item.id)).toEqual([
+      'fx-Bench',
+      'fx-Fly',
+      'fx-Dip',
+    ]);
+    expect(reviewWorkoutsFromTemplates(edited)[0].exercises[2]).toMatchObject({
+      name: 'Dip',
+      isBodyweight: true,
+      sets: Array(3).fill({ reps: 10, weight: 0, restTimeAfter: 60, setType: 'normal' }),
+    });
+    expect(JSON.stringify(templates)).toBe(snapshot);
+  });
+
+  it('creates an unscheduled workout with its first exercise after all workouts were removed', () => {
+    const edited = addPlanExercise([], { name: 'New day' }, dip);
+
+    expect(edited).toHaveLength(1);
+    expect(edited[0]).toMatchObject({
+      template: { name: 'New day', selectedDays: [], exercises: [{ id: 'fx-Dip' }] },
+      position: 0,
+    });
+    expect(edited[0].weekDays).toBeUndefined();
+  });
+
+  it('appends a new workout and keeps an invalid workout target unchanged', () => {
+    const templates = sample();
+    const edited = addPlanExercise(templates, { name: 'Extra' }, dip);
+
+    expect(edited[3]).toMatchObject({ template: { name: 'Extra' }, position: 3 });
+    expect(addPlanExercise(templates, { workout: 10 }, dip)).toEqual(templates);
+  });
+});
 
 describe('reviewWorkoutsFromTemplates', () => {
   it('maps every template and exercise, keeping supersets and progression', () => {

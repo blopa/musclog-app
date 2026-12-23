@@ -122,6 +122,7 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
           envelope: shared.envelope ?? screen.envelope,
           localExerciseIds: shared.localExerciseIds,
           onEditShare: shared.edit,
+          onAddShare: shared.add,
           formatInteger,
           onRequestReplaceDay: ignoreDayReplace,
           onSave: (request) => void handleSave(request),
