@@ -53,6 +53,35 @@ describe('saveGeneratedMeal', () => {
     );
   });
 
+  it('forwards enteredUnit, enteredAmount and gramsPerMl for both existing and estimated ingredients', async () => {
+    await saveGeneratedMeal({
+      name: 'Porridge',
+      description: '',
+      ingredients: [
+        { ...known, grams: 240, enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        { ...estimated, grams: 15, enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+      ],
+    });
+
+    expect(mockCreateMeal).toHaveBeenCalledWith(
+      'Porridge',
+      [
+        { foodId: 'f1', amount: 240, enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        {
+          foodId: 'new-food',
+          amount: 15,
+          enteredUnit: 'tbsp',
+          enteredAmount: 1,
+          gramsPerMl: 1.42,
+        },
+      ],
+      '',
+      true,
+      undefined,
+      { imageUrl: undefined }
+    );
+  });
+
   it('removes the copied photo when the meal cannot be written', async () => {
     mockCreateMeal.mockRejectedValue(new Error('full'));
 

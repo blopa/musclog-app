@@ -17,7 +17,6 @@ const GUARDED_FORMS = [
   'components/modals/EditPastWorkoutDataModal.tsx',
   'components/modals/CreateEditPlanModal.tsx',
   'components/modals/RetrospectiveNutritionModal.tsx',
-  'components/modals/DynamicMealCreatorModal.tsx',
   'components/modals/EditPersonalInfoModal.tsx',
   'components/modals/EditFitnessDetailsModal.tsx',
   'components/modals/AddUserMetricEntryModal.tsx',
@@ -59,20 +58,8 @@ describe('forms that ask before discarding typed work', () => {
     expect(text).toContain('.requestClose');
   });
 
-  it.each(GUARDED_FORMS.filter((path) => !path.endsWith('DynamicMealCreatorModal.tsx')))(
-    '%s sends the modal close through the guard',
-    (path) => {
-      expect(source(path)).toMatch(/<FullScreenModal[^>]*onClose=\{\w+\.requestClose\}/);
-    }
-  );
-
-  it('sends the builder close through the guard unless it is backing out of the save step', () => {
-    const text = source('components/modals/DynamicMealCreatorModal.tsx');
-
-    expect(text).toMatch(/<FullScreenModal[^>]*onClose=\{requestBuilderClose\}/);
-    expect(text).toContain(
-      "if (step === 'save') { setStep('builder'); } else { guard.requestClose(); }"
-    );
+  it.each(GUARDED_FORMS)('%s sends the modal close through the guard', (path) => {
+    expect(source(path)).toMatch(/<FullScreenModal[^>]*onClose=\{\w+\.requestClose\}/);
   });
 
   it.each(GUARDED_SHEETS)('%s sends the sheet close through the guard', (path) => {
@@ -93,12 +80,9 @@ describe('forms that ask before discarding typed work', () => {
   );
 
   it('keeps a nested form closing through its closer', () => {
-    for (const path of [
-      'components/modals/CreateMealModal.tsx',
-      'components/modals/DynamicMealCreatorModal.tsx',
-    ]) {
-      expect(source(path)).toContain('onDiscard: nested.closeAfterNested');
-    }
+    expect(source('components/modals/CreateMealModal.tsx')).toContain(
+      'onDiscard: nested.closeAfterNested'
+    );
   });
 
   it('keeps the edit food discard closing through the closer after removing its new photo', () => {

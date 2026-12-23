@@ -18,6 +18,7 @@ import {
   mergeCoachContextSources,
 } from '@/utils/coachContext/contextSources';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import type { CoachDataLabel } from '@/utils/rules/coach';
@@ -782,7 +783,7 @@ export type ParsedWorkout = {
   }[];
 };
 
-export type TrackMealIngredient = {
+export type TrackMealIngredient = VolumeEntry & {
   name: string;
   kcal: number;
   carbs: number;

@@ -4,9 +4,10 @@ import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
-import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { OptionsSelector, type SelectorOption } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -21,7 +22,11 @@ import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
-import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
+import {
+  formatLocalCalendarDayIso,
+  localCalendarDayDate,
+  parseLocalCalendarDate,
+} from '@/utils/calendarDate';
 import { distributeMealPrepBudget } from '@/utils/mealPrepBudgetAllocation';
 import {
   defaultShoppingUnit,
@@ -351,7 +356,7 @@ export function PortionForm({
     reservation?.mealType ?? initialMealType ?? 'lunch'
   );
   const [time, setTime] = useState(() => new Date());
-  const [timeOpen, setTimeOpen] = useState(false);
+  const [activePicker, setActivePicker] = useState<'date' | 'time' | null>(null);
   const [operationId] = useState(randomUUID);
 
   const gramsPerServing = batch?.cookedGrams ? batch.cookedGrams / batch.servings : undefined;
@@ -403,6 +408,85 @@ export function PortionForm({
         ? t('meals.prep.discardPortion')
         : t('meals.prep.logPortion');
   const max = available ?? 100;
+  const amountControls =
+    mode === 'close' ? null : (
+      <View className="gap-5">
+        {gramsPerServing ? (
+          <SegmentedControl
+            variant="pill"
+            value={unit}
+            onValueChange={(value) => setUnit(value as 'servings' | 'grams')}
+            options={[
+              { value: 'servings', label: t('meals.prep.servings') },
+              { value: 'grams', label: t('meals.prep.grams') },
+            ]}
+          />
+        ) : null}
+        {unit === 'grams' && gramsPerServing ? (
+          <QuantityStepper
+            label={t('meals.prep.amountGrams', { unit: mass.unitLabel })}
+            value={Math.round(mass.toDisplay(servings * gramsPerServing) * 10) / 10}
+            step={units === 'imperial' ? 0.5 : 10}
+            min={0.1}
+            max={Math.round(mass.toDisplay(max * gramsPerServing) * 10) / 10}
+            unit={mass.unitLabel}
+            maxFractionDigits={mass.fractionDigits}
+            onChange={(entered) => setServings(mass.fromDisplay(entered) / gramsPerServing)}
+          />
+        ) : (
+          <QuantityStepper
+            label={t('meals.prep.amountServings')}
+            value={round2(servings)}
+            step={0.25}
+            min={0.25}
+            max={max}
+            onChange={setServings}
+          />
+        )}
+        {batch && available !== undefined && available < possible ? (
+          <PrepNote>
+            {t('meals.prep.availableServings', { servings: servingsText(available) })}
+          </PrepNote>
+        ) : null}
+        {batch && fits ? (
+          <PrepNote>
+            {t('meals.prep.portionReturns', {
+              servings: servingsText(Math.max(0, round2(possible - servings))),
+            })}
+          </PrepNote>
+        ) : null}
+        {!fits ? <PrepNote tone="error">{t('meals.prep.tooLarge')}</PrepNote> : null}
+      </View>
+    );
+
+  let activePickerModal: ReactNode = null;
+  if (activePicker === 'date') {
+    activePickerModal = (
+      <DatePickerModal
+        visible
+        selectedDate={parseLocalCalendarDate(date)}
+        maxDate={new Date()}
+        onDateSelect={(picked) => {
+          setDate(formatLocalCalendarDayIso(localCalendarDayDate(picked)));
+          setActivePicker(null);
+        }}
+        onClose={() => setActivePicker(null)}
+      />
+    );
+  } else if (activePicker === 'time') {
+    activePickerModal = (
+      <TimePickerModal
+        visible
+        selectedTime={time}
+        title={t('meals.prep.consumedTime')}
+        onClose={() => setActivePicker(null)}
+        onTimeSelect={(value) => {
+          setTime(value);
+          setActivePicker(null);
+        }}
+      />
+    );
+  }
 
   return (
     <Form
@@ -431,81 +515,30 @@ export function PortionForm({
             <PrepNote>{t('meals.prep.closeReservations')}</PrepNote>
           ) : null}
         </>
-      ) : (
+      ) : null}
+      {mode === 'discard' ? (
         <>
-          {gramsPerServing ? (
-            <SegmentedControl
-              variant="pill"
-              value={unit}
-              onValueChange={(value) => setUnit(value as 'servings' | 'grams')}
-              options={[
-                { value: 'servings', label: t('meals.prep.servings') },
-                { value: 'grams', label: t('meals.prep.grams') },
-              ]}
-            />
-          ) : null}
-          {unit === 'grams' && gramsPerServing ? (
-            <QuantityStepper
-              label={t('meals.prep.amountGrams', { unit: mass.unitLabel })}
-              value={Math.round(mass.toDisplay(servings * gramsPerServing) * 10) / 10}
-              step={units === 'imperial' ? 0.5 : 10}
-              min={0.1}
-              max={Math.round(mass.toDisplay(max * gramsPerServing) * 10) / 10}
-              unit={mass.unitLabel}
-              maxFractionDigits={mass.fractionDigits}
-              onChange={(entered) => setServings(mass.fromDisplay(entered) / gramsPerServing)}
-            />
-          ) : (
-            <QuantityStepper
-              label={t('meals.prep.amountServings')}
-              value={round2(servings)}
-              step={0.25}
-              min={0.25}
-              max={max}
-              onChange={setServings}
-            />
-          )}
-          {batch && available !== undefined && available < possible ? (
-            <PrepNote>
-              {t('meals.prep.availableServings', { servings: servingsText(available) })}
-            </PrepNote>
-          ) : null}
-          {batch && fits ? (
-            <PrepNote>
-              {t('meals.prep.portionReturns', {
-                servings: servingsText(Math.max(0, round2(possible - servings))),
-              })}
-            </PrepNote>
-          ) : null}
-          {!fits ? <PrepNote tone="error">{t('meals.prep.tooLarge')}</PrepNote> : null}
+          {amountControls}
+          <PrepNote>{t('meals.prep.noDiaryChange')}</PrepNote>
         </>
-      )}
+      ) : null}
       {mode === 'log' ? (
         <>
-          <PrepDate
-            label={t('meals.prep.eatenOn')}
-            date={date}
-            onChange={setDate}
-            maxDate={new Date()}
+          <DiaryLogFields
+            amount={amountControls}
+            mealType={mealType}
+            onMealTypeChange={setMealType}
+            mealTypeLabel={t('meals.prep.mealSlot')}
+            date={parseLocalCalendarDate(date)}
+            onPressDate={() => setActivePicker('date')}
+            dateLabel={t('meals.prep.eatenOn')}
+            time={time}
+            onPressTime={() => setActivePicker('time')}
+            pickerVariant="default"
           />
-          <TimePickerInput selectedTime={time} onPress={() => setTimeOpen(true)} />
-          {timeOpen ? (
-            <TimePickerModal
-              visible
-              selectedTime={time}
-              title={t('meals.prep.consumedTime')}
-              onClose={() => setTimeOpen(false)}
-              onTimeSelect={(value) => {
-                setTime(value);
-                setTimeOpen(false);
-              }}
-            />
-          ) : null}
-          <PrepMealTypes value={mealType} onChange={setMealType} />
           <PrepNote>{t('meals.prep.onlyLoggedIntake')}</PrepNote>
+          {activePickerModal}
         </>
-      ) : mode === 'discard' ? (
-        <PrepNote>{t('meals.prep.noDiaryChange')}</PrepNote>
       ) : null}
     </Form>
   );

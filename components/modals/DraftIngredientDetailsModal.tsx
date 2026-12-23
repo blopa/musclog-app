@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { InfoCard } from '@/components/cards/InfoCard';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import type { MicrosData } from '@/database/models/Food';
@@ -18,6 +18,8 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import type { FoodAmountValue } from '@/utils/foodAmountEntry';
+import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import {
   type IngredientDraft,
   mismatchedMacroCalories,
@@ -123,7 +125,20 @@ export function DraftIngredientDetailsModal<Origin>({
   }, []);
   const validAmount =
     Number.isFinite(draft.grams) && draft.grams >= gramsRange[0] && draft.grams <= gramsRange[1];
-  const setGrams = (grams: number) => setDraft((current) => ({ ...current, grams }));
+  const setAmount = (next: FoodAmountValue) =>
+    setDraft((current) => ({
+      ...current,
+      grams: next.amount,
+      enteredUnit: next.enteredUnit,
+      enteredAmount: next.enteredAmount,
+      gramsPerMl: next.gramsPerMl,
+    }));
+  const detachedDensity = (current: IngredientDraft<Origin>) =>
+    current.enteredUnit !== undefined &&
+    current.gramsPerMl === undefined &&
+    isPlausibleGramsPerMl(food?.gramsPerMl)
+      ? { gramsPerMl: food.gramsPerMl }
+      : {};
   const replace = async (
     resolve: () => Promise<IngredientDraft<Origin> | null> | IngredientDraft<Origin> | null
   ) => {
@@ -137,7 +152,8 @@ export function DraftIngredientDetailsModal<Origin>({
     try {
       const result = await resolve();
       if (result && active.current) {
-        setDraft(result);
+        const { enteredUnit: _u, enteredAmount: _a, gramsPerMl: _d, ...clean } = result;
+        setDraft(clean);
       }
     } finally {
       pending.current = false;
@@ -150,6 +166,7 @@ export function DraftIngredientDetailsModal<Origin>({
   const acceptCalories = (calories: number) =>
     setDraft((current) => ({
       ...current,
+      ...detachedDensity(current),
       nutritionPer100g: { ...current.nutritionPer100g, calories },
       origin: null,
       sourceLabel: t('food.estimateReview.estimate'),
@@ -191,12 +208,22 @@ export function DraftIngredientDetailsModal<Origin>({
         }
       />
       <View className="mt-6 gap-4">
-        <ServingSizeSelector
-          value={draft.grams}
-          onChange={setGrams}
-          showUnitSelector
-          massFractionDigits={2}
+        <FoodAmountInput
+          basis="per_100g"
+          foodName={draft.name}
           food={food}
+          foodGramsPerMl={food?.gramsPerMl}
+          value={{
+            amount: draft.grams,
+            enteredUnit: draft.enteredUnit,
+            enteredAmount: draft.enteredAmount,
+            gramsPerMl: draft.gramsPerMl,
+          }}
+          onChange={setAmount}
+          showUnitSelector
+          allowVolume
+          massFractionDigits={2}
+          framed
         />
         {!validAmount ? (
           <Text className="text-sm text-status-error">
@@ -284,6 +311,7 @@ export function DraftIngredientDetailsModal<Origin>({
 
             setDraft((current) => ({
               ...current,
+              ...detachedDensity(current),
               name: updates.name ?? current.name,
               nutritionPer100g: {
                 calories: updates.calories ?? current.nutritionPer100g.calories,

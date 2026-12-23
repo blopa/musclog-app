@@ -4,10 +4,11 @@ import { Text, View } from 'react-native';
 import { fn } from 'storybook/test';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 
 const meta = { title: 'Nutrition/Review and logging' } satisfies Meta;
 export default meta;
@@ -58,14 +59,15 @@ export const NutritionSummary: Story = {
 };
 
 function ServingExample() {
-  const [grams, setGrams] = useState(150);
+  const [amount, setAmount] = useState<FoodAmountValue>({ amount: 150 });
   return (
     <View testID="portion-story">
-      <ServingSizeSelector
-        value={grams}
-        onChange={setGrams}
+      <FoodAmountInput
+        value={amount}
+        onChange={setAmount}
         showUnitSelector
         massFractionDigits={2}
+        framed
       />
     </View>
   );

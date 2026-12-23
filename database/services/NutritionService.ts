@@ -248,6 +248,7 @@ export type TrackedLogFood = {
   fiber?: number;
   grams: number;
   foodId?: string;
+  volume?: VolumeEntry;
 };
 
 export type TrackedLogGroup =
@@ -282,6 +283,7 @@ export class NutritionService {
       fat: Math.max(0, macros.fat),
       fiber: Math.max(0, macros.fiber),
     };
+    const volume = sanitizeVolumeEntry(ingredient.volume);
     const encrypted = await encryptNutritionLogSnapshot({
       loggedFoodName: ingredient.name,
       loggedCalories: per100g.calories,
@@ -304,6 +306,7 @@ export class NutritionService {
       record.fiber = per100g.fiber;
       record.micros = ingredient.microsPer100g ?? { sugar: 0, sodium: 0 };
       record.imageUrl = entry.imageUrl;
+      record.gramsPerMl = volume.gramsPerMl;
       record.isFavorite = false;
       record.createdAt = now;
       record.updatedAt = now;
@@ -315,6 +318,8 @@ export class NutritionService {
       record.timezone = entry.consumed.timezone;
       record.type = entry.mealType;
       record.amount = ingredient.grams;
+      record.enteredUnit = volume.enteredUnit;
+      record.enteredAmount = volume.enteredAmount;
       record.loggedFoodNameRaw = encrypted.loggedFoodName;
       record.loggedCaloriesRaw = encrypted.loggedCalories;
       record.loggedProteinRaw = encrypted.loggedProtein;
@@ -362,7 +367,13 @@ export class NutritionService {
 
         const records: (Food | NutritionLog)[] = [];
         const createdLogs: NutritionLog[] = [];
-        const photographed: { name?: string; imageUrl: string; logs: NutritionLog[] }[] = [];
+        const densityEntries: { foodId: string; gramsPerMl?: number }[] = [];
+        const photographed: {
+          name?: string;
+          imageUrl: string;
+          foods: readonly TrackedLogFood[];
+          logs: NutritionLog[];
+        }[] = [];
         const add = (log: NutritionLog) => {
           createdLogs.push(log);
           records.push(log);
@@ -406,6 +417,11 @@ export class NutritionService {
           for (const ingredient of group.foods) {
             const food = ingredient.foodId ? ownFoods.get(ingredient.foodId) : undefined;
             if (food) {
+              const volume = sanitizeVolumeEntry(ingredient.volume);
+              if (volume.gramsPerMl !== undefined) {
+                densityEntries.push({ foodId: food.id, gramsPerMl: volume.gramsPerMl });
+              }
+
               add(
                 await this.prepareLogCreation(
                   food,
@@ -416,6 +432,7 @@ export class NutritionService {
                     amount: ingredient.grams,
                     groupId: group.groupId,
                     loggedMealName: group.loggedMealName,
+                    volume: ingredient.volume,
                   },
                   now
                 )
@@ -442,12 +459,20 @@ export class NutritionService {
             photographed.push({
               name: group.loggedMealName,
               imageUrl: group.imageUrl,
+              foods: group.foods,
               logs: createdLogs.slice(first),
             });
           }
         }
 
-        await database.batch(...records);
+        const densityUpdates = collapseDensities(densityEntries).flatMap(
+          ({ foodId, gramsPerMl }) => {
+            const update = planFoodDensityUpdate(ownFoods.get(foodId), gramsPerMl, now);
+            return update ? [update] : [];
+          }
+        );
+
+        await database.batch(...records, ...densityUpdates);
 
         return { createdLogs, photographed };
       });
@@ -456,7 +481,17 @@ export class NutritionService {
       for (const meal of written.photographed) {
         await MealService.createMealFromFoods(
           meal.name ?? i18n.t('food.generic'),
-          meal.logs.map((log) => ({ foodId: log.foodId, amount: log.amount })),
+          meal.logs.map((log, index) => {
+            const volume = sanitizeVolumeEntry(meal.foods[index]?.volume);
+            return {
+              foodId: log.foodId,
+              amount: log.amount,
+              ...(volume.enteredUnit && volume.enteredAmount !== undefined
+                ? { enteredUnit: volume.enteredUnit, enteredAmount: volume.enteredAmount }
+                : {}),
+              ...(volume.gramsPerMl !== undefined ? { gramsPerMl: volume.gramsPerMl } : {}),
+            };
+          }),
           undefined,
           true,
           undefined,

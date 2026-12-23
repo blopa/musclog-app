@@ -134,7 +134,6 @@ describe('theme controls', () => {
     'components/modals/BasicSettingsModal.tsx',
     'components/modals/CoachModal.tsx',
     'components/modals/CreateWorkoutModal.tsx',
-    'components/modals/PastWorkoutsHistoryFilterMenu.tsx',
   ])('%s inks its segment icons for the accent fill', (path) => {
     const source = code(path);
     expect(source).toMatch(/icon: \(_selected: boolean, color: string\) =>/);
@@ -213,8 +212,6 @@ describe('form save footers', () => {
     'components/modals/EditFitnessDetailsModal.tsx',
     'components/modals/WorkoutPlanPickerModal.tsx',
     'components/modals/EditWorkoutMetadataModal.tsx',
-    'components/modals/FoodMealTrackingDetailsModal.tsx',
-    'components/modals/ScannedFoodDetailsModal.tsx',
     'components/modals/CreateMealModal.tsx',
   ];
 

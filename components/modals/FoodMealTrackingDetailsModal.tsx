@@ -1,16 +1,4 @@
-import {
-  AlignLeft,
-  BarChart,
-  BookmarkPlus,
-  Cookie,
-  Droplet,
-  Dumbbell,
-  Edit3,
-  Leaf,
-  Pencil,
-  PlusCircle,
-  RefreshCcwDot,
-} from 'lucide-react-native';
+import { BookmarkPlus, PlusCircle, RefreshCcwDot } from 'lucide-react-native';
 import {
   type Dispatch,
   type SetStateAction,
@@ -26,28 +14,15 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { type AiOutputKind } from '@/components/ai/aiOutputNoticeCopy';
-import { BarcodeInput } from '@/components/BarcodeInput';
-import { BottomPopUp } from '@/components/BottomPopUp';
 import {
   type FoodDetailsNutritionSectionMode,
   FoodNutritionSectionCard,
 } from '@/components/cards/FoodNutritionSectionCard';
-import { FilterTabs } from '@/components/FilterTabs';
 import { FoodSourceCredit } from '@/components/FoodSourceCredit';
-import { MacroInput } from '@/components/MacroInput';
-import {
-  micronutrientFormStringsFromMicros,
-  MicronutrientsExpandableSection,
-} from '@/components/MicronutrientsExpandableSection';
-import {
-  type AmountEntry,
-  TrackedAmountInput,
-  type TrackedAmountInputProps,
-} from '@/components/modals/TrackedAmountInput';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
-import { FormFooter } from '@/components/theme/FormFooter';
-import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
 import Food from '@/database/models/Food';
@@ -59,14 +34,14 @@ import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { EditedFoodOverrides } from '@/types/foodEditing';
 import {
   isMappedNutriments,
   isSuccessFoodDetailProductState,
@@ -95,8 +70,8 @@ import {
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
-import { parseVolumeUnit } from '@/utils/foodVolume';
-import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
+import type { FoodEditSource, FoodEditUpdates } from '@/utils/foodEditForm';
+import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
@@ -105,7 +80,6 @@ import {
   inferCaloriesFromMacrosPer100g,
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
-import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
@@ -113,8 +87,8 @@ import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 import { mapUSDAFoodToUnified, mapUSDANutritient } from '@/utils/usdaMapper';
 
-import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import EditFoodModal from './EditFoodModal';
 import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
@@ -127,9 +101,7 @@ import {
   readPortionName,
   servingUnitLabelFor,
 } from './mealDetailsLoad';
-import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
-import { useBarcodeCameraModal } from './useBarcodeCameraModal';
 
 function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
@@ -230,8 +202,6 @@ export function FoodMealTrackingDetailsModal({
     () => i18n.resolvedLanguage ?? i18n.language,
     [i18n.resolvedLanguage, i18n.language]
   );
-  const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
-  const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
@@ -415,27 +385,24 @@ export function FoodMealTrackingDetailsModal({
     meal?.resolvedNutritionBasis === 'per_serving' || meal?.resolvedNutritionBasis === 'per_gram';
 
   const volumeFood = mode === 'meal' || resolvedFoodServingMode ? null : (food ?? localFood);
-  const [amountEntry, setAmountEntry] = useKeyedState<AmountEntry>(() => {
-    const volume = sanitizeVolumeEntry({
-      enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
-      enteredAmount: foodLog?.enteredAmount,
-    });
-
-    return volume.enteredUnit ? { mode: 'volume', volume } : { mode: 'portions' };
-  }, [foodLog]);
-  const handleAmountEntryChange = useCallback(
+  const [volumeEntry, setVolumeEntry] = useKeyedState<VolumeEntry>(
+    () =>
+      sanitizeVolumeEntry({
+        enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
+        enteredAmount: foodLog?.enteredAmount,
+      }),
+    [foodLog, visible]
+  );
+  const handleAmountChange = useCallback(
     (next: FoodAmountValue) => {
       setServingSize(next.amount);
-      setAmountEntry({
-        mode: 'volume',
-        volume: {
-          enteredUnit: next.enteredUnit,
-          enteredAmount: next.enteredAmount,
-          gramsPerMl: next.gramsPerMl,
-        },
+      setVolumeEntry({
+        enteredUnit: next.enteredUnit,
+        enteredAmount: next.enteredAmount,
+        gramsPerMl: next.gramsPerMl,
       });
     },
-    [setServingSize, setAmountEntry]
+    [setServingSize, setVolumeEntry]
   );
 
   const allowsEditing = alwaysAllowFoodEditing && mode !== 'meal' ? true : canEdit;
@@ -923,22 +890,33 @@ export function FoodMealTrackingDetailsModal({
     rawNutritionalData.alcohol,
   ]);
 
-  const {
-    editedOverrides,
-    editForm,
-    setEditForm,
-    isEditPopUpVisible,
-    editMicroOpen,
-    setEditMicroOpen,
-    openEditPopUp,
-    closeEditPopUp,
-    saveEditPopUp: handleSaveEditPopUp,
-    acceptInferredCalories: handleAcceptInferredCalories,
-    handleEditFormNumericChange,
-  } = useFoodEditForm({ visible, decimalSeparator, energyUnit, inferredCaloriesPer100g });
+  const [isEditPopUpVisible, setIsEditPopUpVisible] = useSubModalVisibility(visible);
+  const [editedOverrides, setEditedOverrides] = useSubModalState<EditedFoodOverrides | null>(
+    visible,
+    null
+  );
 
-  const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) =>
-    setEditForm((prev) => (prev ? { ...prev, barcode: data } : null))
+  const handleAcceptInferredCalories = useCallback(() => {
+    setEditedOverrides((prev) => ({
+      ...prev,
+      calories: roundToDecimalPlaces(inferredCaloriesPer100g, 2),
+    }));
+  }, [inferredCaloriesPer100g, setEditedOverrides]);
+
+  const handleSaveDraft = useCallback(
+    (updates: FoodEditUpdates) => {
+      if (Object.keys(updates).length > 0) {
+        setEditedOverrides((prev) => ({
+          ...(prev ?? {}),
+          ...updates,
+        }));
+      }
+
+      if (updates.isFavorite !== undefined) {
+        setIsFavorite(updates.isFavorite);
+      }
+    },
+    [setEditedOverrides, setIsFavorite]
   );
 
   const effectiveMicrosPer100g = useMemo(
@@ -1107,22 +1085,27 @@ export function FoodMealTrackingDetailsModal({
       return meal.description || t('meals.customMeal');
     }
 
+    const hasBrandOverride = editedOverrides?.brand !== undefined;
+    const overrideBrand = editedOverrides?.brand?.trim() ?? '';
+
     if (food || localFood) {
       const foodData = food || localFood;
-      return foodData!.brand || '';
+      return hasBrandOverride ? overrideBrand : foodData!.brand || '';
     }
 
     if (foodLog && !food) {
-      return '';
+      return hasBrandOverride ? overrideBrand : '';
     }
 
     if (isCnfProduct(productFromSearch)) {
-      return productFromSearch.groupName;
+      return hasBrandOverride ? overrideBrand : productFromSearch.groupName;
     }
 
     if (productFromSearch) {
       if (productFromSearch.source === 'usda') {
-        const brand = productFromSearch.brandOwner || productFromSearch.brandName;
+        const brand = hasBrandOverride
+          ? overrideBrand
+          : productFromSearch.brandOwner || productFromSearch.brandName;
         const category = productFromSearch.foodCategory;
         if (brand && category) {
           return t('common.joinBullet', { first: brand, second: category });
@@ -1131,7 +1114,7 @@ export function FoodMealTrackingDetailsModal({
         return brand || category || '';
       }
 
-      const brand = productFromSearch.brands;
+      const brand = hasBrandOverride ? overrideBrand : productFromSearch.brands;
       const categories = productFromSearch.categories;
       if (brand && categories) {
         return t('common.joinBullet', { first: brand, second: categories });
@@ -1152,11 +1135,13 @@ export function FoodMealTrackingDetailsModal({
     if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
       const product = effectiveProductDetails.product;
       if ((effectiveProductDetails as any).source === 'musclog') {
-        return (product as any).brand || '';
+        return hasBrandOverride ? overrideBrand : (product as any).brand || '';
       }
 
       if ((effectiveProductDetails as any).source === 'usda') {
-        const usdaBrand = (product as any).brandOwner || (product as any).brandName;
+        const usdaBrand = hasBrandOverride
+          ? overrideBrand
+          : (product as any).brandOwner || (product as any).brandName;
         const usdaCategory = (product as any).foodCategory;
         if (usdaBrand && usdaCategory) {
           return t('common.joinBullet', { first: usdaBrand, second: usdaCategory });
@@ -1166,7 +1151,7 @@ export function FoodMealTrackingDetailsModal({
       }
 
       const product2 = effectiveProductDetails.product;
-      const brand = product2.brands;
+      const brand = hasBrandOverride ? overrideBrand : product2.brands;
       const categories = product2.categories;
 
       if (brand && categories) {
@@ -1182,8 +1167,9 @@ export function FoodMealTrackingDetailsModal({
       }
     }
 
-    return '';
+    return hasBrandOverride ? overrideBrand : '';
   }, [
+    editedOverrides?.brand,
     productDetails,
     refetchedProductDetails,
     productFromSearch,
@@ -1396,53 +1382,94 @@ export function FoodMealTrackingDetailsModal({
 
   const mealTabs = getMealTypeTabs(t);
 
-  const handleOpenEditPopUp = useCallback(() => {
-    const productCode = getProductBarcodeFromSearchProduct(productFromSearch);
+  const editSource = useMemo<FoodEditSource>(() => {
+    const targetFood = food ?? localFood;
+    const effectiveDetails = refetchedProductDetails ?? productDetails;
+    const detailsProduct = isSuccessFoodDetailProductState(effectiveDetails)
+      ? (effectiveDetails.product as Record<string, any>)
+      : undefined;
 
-    const currentBarcode =
-      editedOverrides?.barcode ??
-      food?.barcode ??
-      localFood?.barcode ??
-      barcode ??
-      productCode ??
-      '';
+    let baseBrand = targetFood?.brand;
+    if (baseBrand === undefined) {
+      if (isCnfProduct(productFromSearch)) {
+        baseBrand = productFromSearch.groupName || undefined;
+      } else if (productFromSearch) {
+        baseBrand =
+          productFromSearch.source === 'usda'
+            ? productFromSearch.brandOwner || productFromSearch.brandName || undefined
+            : productFromSearch.brands || undefined;
+      } else if (detailsProduct) {
+        baseBrand =
+          detailsProduct.brand ??
+          detailsProduct.brandOwner ??
+          detailsProduct.brandName ??
+          detailsProduct.brands ??
+          undefined;
+      }
+    }
 
-    const currentDescription =
-      editedOverrides?.description ??
-      food?.description ??
+    const baseDescription =
+      targetFood?.description ??
+      (isCnfProduct(productFromSearch) ? productFromSearch.comment || undefined : undefined) ??
       (productFromSearch as any)?.ingredients_text ??
       (productFromSearch as any)?.ingredients ??
-      '';
+      detailsProduct?.description ??
+      detailsProduct?.ingredients_text ??
+      detailsProduct?.ingredients ??
+      undefined;
 
-    openEditPopUp({
+    const baseBarcode =
+      targetFood?.barcode ??
+      barcode ??
+      getProductBarcodeFromSearchProduct(productFromSearch) ??
+      getProductBarcodeFromSearchProduct(detailsProduct) ??
+      undefined;
+
+    const baseImageUrl =
+      targetFood?.imageUrl ??
+      (productFromSearch as any)?.image_url ??
+      detailsProduct?.image_url ??
+      undefined;
+
+    const resolveEditText = (
+      override: string | null | undefined,
+      fallback: string | undefined
+    ): string | undefined => (override === undefined ? fallback : (override ?? undefined));
+
+    return {
       name: foodMealName,
-      barcode: currentBarcode,
-      description: currentDescription,
-      calories: formatAppRoundedDecimal(locale, toDisplay(nutritionalData.calories), 2),
-      protein: formatAppRoundedDecimal(locale, nutritionalData.protein, 2),
-      carbs: formatAppRoundedDecimal(locale, nutritionalData.carbs, 2),
-      fat: formatAppRoundedDecimal(locale, nutritionalData.fat, 2),
-      fiber: formatAppRoundedDecimal(locale, nutritionalData.fiber, 2),
-      micronutrients: micronutrientFormStringsFromMicros(effectiveMicrosPer100g, locale),
-    });
+      brand: resolveEditText(editedOverrides?.brand, baseBrand),
+      description: resolveEditText(editedOverrides?.description, baseDescription),
+      barcode: resolveEditText(editedOverrides?.barcode, baseBarcode),
+      imageUrl: resolveEditText(editedOverrides?.imageUrl, baseImageUrl),
+      isFavorite: editedOverrides?.isFavorite ?? isFavorite,
+      calories: nutritionalData.calories,
+      protein: nutritionalData.protein,
+      carbs: nutritionalData.carbs,
+      fat: nutritionalData.fat,
+      fiber: nutritionalData.fiber,
+      micros: effectiveMicrosPer100g,
+    };
   }, [
+    food,
+    localFood,
+    refetchedProductDetails,
+    productDetails,
     productFromSearch,
-    editedOverrides?.barcode,
-    editedOverrides?.description,
-    food?.barcode,
-    food?.description,
-    localFood?.barcode,
     barcode,
     foodMealName,
-    locale,
-    toDisplay,
+    editedOverrides?.brand,
+    editedOverrides?.description,
+    editedOverrides?.barcode,
+    editedOverrides?.imageUrl,
+    editedOverrides?.isFavorite,
+    isFavorite,
     nutritionalData.calories,
     nutritionalData.protein,
     nutritionalData.carbs,
     nutritionalData.fat,
     nutritionalData.fiber,
     effectiveMicrosPer100g,
-    openEditPopUp,
   ]);
 
   const actionTarget = useMemo<FoodMealTrackingActionTarget>(() => {
@@ -1497,9 +1524,7 @@ export function FoodMealTrackingDetailsModal({
       mealScaleFactor,
       resolvedFoodServingMode,
       volume:
-        volumeFood && amountEntry.mode === 'volume' && amountEntry.volume.enteredUnit
-          ? amountEntry.volume
-          : undefined,
+        volumeEntry.enteredUnit || volumeEntry.gramsPerMl !== undefined ? volumeEntry : undefined,
     },
     nutrition: {
       nutritionalData,
@@ -1543,31 +1568,64 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
-  const getAmountInput = (): TrackedAmountInputProps => {
+  const renderAmountInput = () => {
     if (mode === 'meal') {
-      const amount = { value: mealAmountGrams, onChange: setMealAmountGrams };
+      if (resolvedMealServingMode) {
+        return (
+          <FoodAmountInput
+            basis="per_serving"
+            value={{ amount: mealAmountGrams }}
+            onChange={(next) => setMealAmountGrams(next.amount)}
+            unitLabel={servingUnitLabel}
+            framed
+            testID="food-details-amount"
+          />
+        );
+      }
 
-      return resolvedMealServingMode
-        ? { ...amount, kind: 'servings', unitLabel: servingUnitLabel }
-        : { ...amount, kind: 'mealGrams', totalGrams: totalMealGrams };
+      return (
+        <FoodAmountInput
+          basis="per_100g"
+          value={{ amount: mealAmountGrams }}
+          onChange={(next) => setMealAmountGrams(next.amount)}
+          allowVolume={false}
+          referenceMealGrams={totalMealGrams}
+          roundGrams
+          framed
+          testID="food-details-amount"
+        />
+      );
     }
 
-    const amount = { value: servingSize, onChange: setServingSize };
     if (resolvedFoodServingMode) {
-      return { ...amount, kind: 'servings', unitLabel: servingUnitLabel };
+      return (
+        <FoodAmountInput
+          basis="per_serving"
+          value={{ amount: servingSize }}
+          onChange={(next) => setServingSize(next.amount)}
+          unitLabel={servingUnitLabel}
+          framed
+          testID="food-details-amount"
+        />
+      );
     }
 
-    return {
-      ...amount,
-      kind: 'foodGrams',
-      food: volumeFood ?? undefined,
-      foodName: foodMealName,
-      amountEntry,
-      onSwitchEntry: setAmountEntry,
-      onVolumeChange: handleAmountEntryChange,
-      productServingSize: parsedProductServingSize,
-      productMeasures: parsedProductMeasures,
-    };
+    return (
+      <FoodAmountInput
+        basis="per_100g"
+        foodName={foodMealName}
+        food={volumeFood ?? undefined}
+        foodGramsPerMl={volumeFood?.gramsPerMl}
+        value={{ amount: servingSize, ...volumeEntry }}
+        onChange={handleAmountChange}
+        productServingSize={parsedProductServingSize}
+        productMeasures={parsedProductMeasures}
+        showUnitSelector
+        allowVolume
+        framed
+        testID="food-details-amount"
+      />
+    );
   };
 
   const getActionLabel = (): string => {
@@ -1602,7 +1660,13 @@ export function FoodMealTrackingDetailsModal({
             accessibilityRole="button"
             accessibilityState={{ selected: isFavorite }}
             accessibilityLabel={favoriteAccessibilityLabel}
-            onPress={() => setIsFavorite(!isFavorite)}
+            onPress={() => {
+              const next = !isFavorite;
+              setIsFavorite(next);
+              setEditedOverrides((prev) =>
+                prev && 'isFavorite' in prev ? { ...prev, isFavorite: next } : prev
+              );
+            }}
             className="flex-row items-center gap-1"
           >
             <BookmarkPlus
@@ -1642,7 +1706,7 @@ export function FoodMealTrackingDetailsModal({
             canEdit={localCanEdit || hasNoNutrition}
             mode={mode}
             showIncompleteWarning={hasNoNutrition}
-            onEditPress={handleOpenEditPopUp}
+            onEditPress={() => setIsEditPopUpVisible(true)}
             nutritionalData={nutritionalData}
             servingSize={servingSize}
             servingBasis={resolvedFoodServingMode ? 'per_serving' : 'per_100g'}
@@ -1673,33 +1737,16 @@ export function FoodMealTrackingDetailsModal({
 
           <View className="mt-6 gap-6">
             {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
-            <TrackedAmountInput {...getAmountInput()} />
-
-            <View>
-              <Text className="mb-3 text-xs font-semibold text-text-secondary">
-                {t('meals.mealType')}
-              </Text>
-              <FilterTabs
-                tabs={mealTabs}
-                activeTab={selectedMeal}
-                onTabChange={(tabId) => setSelectedMeal(tabId as MealType)}
-                showContainer={false}
-                revealActiveTab
-                scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-              />
-            </View>
-
-            <DatePickerInput
-              selectedDate={selectedDate}
-              onPress={() => setIsDatePickerVisible(true)}
-              variant="default"
-            />
-
-            <TimePickerInput
-              selectedTime={selectedTime}
-              onPress={() => setIsTimePickerVisible(true)}
-              variant="default"
+            <DiaryLogFields
+              amount={renderAmountInput()}
+              mealType={selectedMeal}
+              onMealTypeChange={setSelectedMeal}
+              date={selectedDate}
+              onPressDate={() => setIsDatePickerVisible(true)}
+              time={selectedTime}
+              onPressTime={() => setIsTimePickerVisible(true)}
               timezoneLabel={formatTimezoneLabel(foodLog?.timezone)}
+              pickerVariant="default"
             />
           </View>
         </View>
@@ -1726,151 +1773,17 @@ export function FoodMealTrackingDetailsModal({
             setIsTimePristine(false);
           }}
         />
-        <BottomPopUp
-          visible={isEditPopUpVisible ? editForm !== null : false}
-          onClose={closeEditPopUp}
-          title={t('food.foodDetails.editFoodInfo')}
-          subtitle={t('food.foodDetails.editFoodInfoSubtitle')}
-          headerIcon={
-            <View
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.status.purple20 }}
-            >
-              <Edit3 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
-          }
-          footer={<FormFooter label={t('common.saveChanges')} onPress={handleSaveEditPopUp} />}
-        >
-          {editForm ? (
-            <View className="gap-5">
-              <TextInput
-                label={t('food.foodDetails.foodName')}
-                value={editForm.name}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, name: text } : null))
-                }
-                placeholder={t('food.foodDetails.foodNamePlaceholder')}
-                icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-              />
-
-              <BarcodeInput
-                label={t('food.foodDetails.barcode')}
-                value={editForm.barcode}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, barcode: text } : null))
-                }
-                placeholder={t('food.foodDetails.barcodePlaceholder')}
-                onScanPress={openScanner}
-              />
-
-              <TextInput
-                label={t('food.foodDetails.description')}
-                value={editForm.description}
-                onChangeText={(text) =>
-                  setEditForm((prev) => (prev ? { ...prev, description: text } : null))
-                }
-                placeholder={t('food.foodDetails.descriptionPlaceholder')}
-                icon={<AlignLeft size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-                multiline
-              />
-
-              <View className="flex-row items-center gap-2">
-                <BarChart size={theme.iconSize.lg} color={theme.colors.accent.primary} />
-                <Text className="text-xl font-bold text-text-primary">
-                  {t('food.newCustomFood.macronutrients')}
-                </Text>
-              </View>
-
-              <Text className="text-xs font-semibold text-text-secondary">
-                {t('food.foodDetails.macrosPer100g')}
-              </Text>
-
-              <MacroInput
-                label={t('food.newCustomFood.calories')}
-                value={editForm.calories}
-                onChange={handleEditFormNumericChange('calories')}
-                allowDecimals
-                topRightElement={
-                  <View
-                    className="rounded-full px-2"
-                    style={{
-                      paddingVertical: theme.spacing.padding.xsHalf,
-                      backgroundColor: theme.colors.accent.primary10,
-                    }}
-                  >
-                    <Text className="text-xs font-medium text-accent-primary">{unitLabel}</Text>
-                  </View>
-                }
-                variant="default"
-                size="full"
-              />
-
-              <View className="flex-row flex-wrap gap-4">
-                <MacroInput
-                  label={t('food.newCustomFood.protein')}
-                  value={editForm.protein}
-                  onChange={handleEditFormNumericChange('protein')}
-                  allowDecimals
-                  topRightElement={
-                    <Dumbbell size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
-                  }
-                  variant="success"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.newCustomFood.carbs')}
-                  value={editForm.carbs}
-                  onChange={handleEditFormNumericChange('carbs')}
-                  allowDecimals
-                  topRightElement={
-                    <Cookie size={theme.iconSize.sm} color={theme.colors.status.amber} />
-                  }
-                  variant="warning"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.newCustomFood.fat')}
-                  value={editForm.fat}
-                  onChange={handleEditFormNumericChange('fat')}
-                  allowDecimals
-                  topRightElement={
-                    <Droplet size={theme.iconSize.sm} color={theme.colors.status.errorLight} />
-                  }
-                  variant="error"
-                  size="half"
-                />
-                <MacroInput
-                  label={t('food.macros.fiber')}
-                  value={editForm.fiber}
-                  onChange={handleEditFormNumericChange('fiber')}
-                  allowDecimals
-                  topRightElement={
-                    <Leaf size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-                  }
-                  variant="success"
-                  size="half"
-                />
-              </View>
-              <MicronutrientsExpandableSection
-                microOpen={editMicroOpen}
-                onToggleMicro={() => setEditMicroOpen((o) => !o)}
-                values={editForm.micronutrients}
-                decimalSeparator={decimalSeparator}
-                onMicronutrientChange={(key, value) =>
-                  setEditForm((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          micronutrients: { ...prev.micronutrients, [key]: value },
-                        }
-                      : null
-                  )
-                }
-              />
-            </View>
-          ) : null}
-          {scanner}
-        </BottomPopUp>
+        {isEditPopUpVisible ? (
+          <EditFoodModal
+            mode="draft"
+            fields="full"
+            visible={isEditPopUpVisible}
+            food={editSource}
+            servingBasis={resolvedFoodServingMode ? 'per_serving' : 'per_100g'}
+            onClose={() => setIsEditPopUpVisible(false)}
+            onSaveDraft={handleSaveDraft}
+          />
+        ) : null}
       </FullScreenModal>
     </>
   );

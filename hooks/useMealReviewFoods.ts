@@ -15,6 +15,7 @@ import { rememberReviewPicks } from '@/services/reviewPicks';
 import { savedRow } from '@/services/savedItemMatch';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
@@ -69,6 +70,7 @@ function sourceOf(
 }
 
 const NO_FOODS: TrackMealIngredient[] = [];
+const MAX_SINGLE_FOOD_GRAMS = 9999;
 
 type EditTarget = {
   position: number;
@@ -189,6 +191,44 @@ export function useMealReviewFoods({
     [foods, onEdit]
   );
 
+  const setSingleFoodAmount = useCallback(
+    (next: FoodAmountValue) => {
+      if (foods.length !== 1) {
+        return;
+      }
+
+      const rawAmount = Number.isFinite(next.amount) ? next.amount : 0;
+      const targetGrams = Math.min(MAX_SINGLE_FOOD_GRAMS, Math.max(0, rawAmount));
+      const scaled = targetGrams > 0 ? withDishGrams(foods, [0], targetGrams) : [...foods];
+      const {
+        enteredUnit: _enteredUnit,
+        enteredAmount: _enteredAmount,
+        gramsPerMl: _gramsPerMl,
+        ...cleanRow
+      } = scaled[0];
+
+      let nextRow: TrackMealIngredient;
+      if (targetGrams > 0) {
+        nextRow = { ...cleanRow, ...sanitizeVolumeEntry(next) };
+      } else if (next.enteredUnit !== undefined) {
+        nextRow = {
+          ...cleanRow,
+          enteredUnit: next.enteredUnit,
+          enteredAmount: next.enteredAmount,
+          ...(next.gramsPerMl !== undefined ? { gramsPerMl: next.gramsPerMl } : {}),
+        };
+      } else {
+        nextRow = cleanRow;
+      }
+
+      onEdit({
+        ingredients: [nextRow],
+        portionGrams: targetGrams > 0 ? undefined : 0,
+      });
+    },
+    [foods, onEdit]
+  );
+
   const startEdit = useCallback(
     (position: number, portionGrams?: number) => {
       let rows = foods;
@@ -279,8 +319,14 @@ export function useMealReviewFoods({
           return REFUSED_PICKS.noNutrition;
         }
 
+        const {
+          enteredUnit: _enteredUnit,
+          enteredAmount: _enteredAmount,
+          gramsPerMl: _gramsPerMl,
+          ...baseRow
+        } = editing.row;
         const result = await ingredientFromPickedFood(
-          { ...editing.row, grams: draft.grams, mealId: undefined },
+          { ...baseRow, grams: draft.grams, mealId: undefined },
           pick
         );
         if (!result.ok) {
@@ -370,6 +416,7 @@ export function useMealReviewFoods({
     startEdit,
     details,
     setGrams,
+    setSingleFoodAmount,
     rememberChanged,
   };
 }

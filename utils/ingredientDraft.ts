@@ -1,11 +1,12 @@
 import type { MicrosData } from '@/database/models/Food';
 import type { FoodLogIngredient } from '@/utils/aiFoodLog/logPlan';
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-export type IngredientDraft<Origin> = {
+export type IngredientDraft<Origin> = VolumeEntry & {
   name: string;
   grams: number;
   nutritionPer100g: MealPlanNutritionPer100g;

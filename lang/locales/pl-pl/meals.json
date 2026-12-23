@@ -88,24 +88,6 @@
       "regenerate": "Wygeneruj ponownie",
       "saveError": "Nie udało się zapisać posiłku. Spróbuj ponownie."
     },
-    "dynamicCreator": {
-      "title": "Kreator posiłku",
-      "saveMealTitle": "Zapisz posiłek",
-      "noIngredients": "Brak składników.\nDotknij „Dodaj produkt”, żeby zacząć budować posiłek.",
-      "addFood": "Dodaj produkt",
-      "finishAndSave": "Zakończ i zapisz",
-      "saveButton": "Zapisz posiłek",
-      "totalNutrition": "Łączne wartości odżywcze",
-      "ingredientsSummary_one": "{{count}} składnik",
-      "ingredientsSummary_other": "Składniki: {{count}}",
-      "mealNameLabel": "Nazwa posiłku",
-      "mealNamePlaceholder": "np. miska po treningu",
-      "mealNameRequired": "Podaj nazwę posiłku",
-      "descriptionLabel": "Opis (opcjonalnie)",
-      "descriptionPlaceholder": "np. posiłek bogaty w białko z kurczakiem i ryżem",
-      "nutritionBasisLabel": "Podstawa wartości odżywczych",
-      "savedSuccess": "Zapisano posiłek."
-    },
     "prep": {
       "addItem": "Dodaj pozycję do zakupów",
       "allCooks": "Użyj wszystkich planów gotowania",

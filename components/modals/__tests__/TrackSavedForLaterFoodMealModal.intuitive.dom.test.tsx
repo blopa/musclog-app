@@ -25,7 +25,9 @@ jest.mock('@/utils/flushLoadingPaint', () => ({ flushLoadingPaint: () => Promise
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
+jest.mock('@/components/modals/DatePickerInput', () => ({
+  DatePickerInput: ({ label }: { label?: string }) => <div>{label ?? 'food.foodDetails.date'}</div>,
+}));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
@@ -70,5 +72,25 @@ describe('TrackSavedForLaterFoodMealModal intuitive eating mode', () => {
 
     expect(container.textContent).not.toContain('450');
     expect(container.textContent).not.toContain('31');
+  });
+
+  it('renders split percentage, meal type, and date in canonical order without time', () => {
+    const { container } = render(
+      <TrackSavedForLaterFoodMealModal
+        {...baseProps}
+        mode="split"
+        sourceDate={new Date(2026, 5, 15)}
+      />
+    );
+
+    const text = container.textContent ?? '';
+    const splitPos = text.indexOf('food.actions.splitPercentage');
+    const mealTypePos = text.indexOf('food.actions.targetMealType');
+    const datePos = text.indexOf('food.actions.targetDate');
+
+    expect(splitPos).toBeGreaterThanOrEqual(0);
+    expect(mealTypePos).toBeGreaterThan(splitPos);
+    expect(datePos).toBeGreaterThan(mealTypePos);
+    expect(screen.queryByText('food.foodDetails.time')).toBeNull();
   });
 });

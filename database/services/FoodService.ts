@@ -14,6 +14,7 @@ import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
+import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 
@@ -93,6 +94,50 @@ type Per100gFoodOptions = {
   measures?: readonly { name: string; gramWeight: number }[];
   skipTakenBarcode?: boolean;
 };
+
+export type FoodCreationOverrides = {
+  brand?: string | null;
+  barcode?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  isFavorite?: boolean;
+};
+
+function normalizeOverrideText(
+  value: string | null | undefined,
+  fallback: string | undefined
+): string | undefined {
+  if (value === undefined) {
+    return fallback;
+  }
+
+  const trimmed = value?.trim() ?? '';
+  return trimmed === '' ? undefined : trimmed;
+}
+
+function applyFoodCreationOverrides(
+  details: Per100gFoodDetails,
+  nutrition: Per100gNutrition,
+  overrides?: FoodCreationOverrides
+): { details: Per100gFoodDetails; nutrition: Per100gNutrition } {
+  if (!overrides) {
+    return { details, nutrition };
+  }
+
+  return {
+    details: {
+      ...details,
+      brand: normalizeOverrideText(overrides.brand, details.brand),
+      barcode: normalizeOverrideText(overrides.barcode, details.barcode),
+      description: normalizeOverrideText(overrides.description, details.description),
+      imageUrl: normalizeOverrideText(overrides.imageUrl, details.imageUrl),
+    },
+    nutrition:
+      overrides.isFavorite !== undefined
+        ? { ...nutrition, isFavorite: overrides.isFavorite }
+        : nutrition,
+  };
+}
 
 /**
  * Returns trimmed barcode lookup candidates, normalizing between 12-digit UPC-A
@@ -234,11 +279,11 @@ export class FoodService {
     nutritionData: Per100gNutrition &
       Pick<Per100gFoodDetails, 'nutriscore' | 'ecoscore' | 'novaGroup' | 'labels'>,
     customPortion?: FoodPortion | null,
-    externalId?: string
+    externalId?: string,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
     const { nutriscore, ecoscore, novaGroup, labels } = nutritionData;
-
-    return createPer100gFood(
+    const resolved = applyFoodCreationOverrides(
       {
         source: 'openfood',
         name: getProductName(product),
@@ -253,17 +298,20 @@ export class FoodService {
         labels,
       },
       nutritionData,
-      { portion: customPortion }
+      overrides
     );
+
+    return createPer100gFood(resolved.details, resolved.nutrition, { portion: customPortion });
   }
 
   static async createFromUSDAProduct(
     product: any,
     nutritionData: Per100gNutrition,
     customPortion?: FoodPortion | null,
-    externalId?: string
+    externalId?: string,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    return createPer100gFood(
+    const resolved = applyFoodCreationOverrides(
       {
         source: 'usda',
         name: product.description,
@@ -273,16 +321,19 @@ export class FoodService {
         description: product.ingredients || undefined,
       },
       nutritionData,
-      { portion: customPortion }
+      overrides
     );
+
+    return createPer100gFood(resolved.details, resolved.nutrition, { portion: customPortion });
   }
 
   static async createFromCnfProduct(
     product: CnfProduct,
     nutritionData: Per100gNutrition,
-    customPortion?: FoodPortion | null
+    customPortion?: FoodPortion | null,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    return createPer100gFood(
+    const resolved = applyFoodCreationOverrides(
       {
         source: 'cnf',
         name: product.name,
@@ -291,21 +342,24 @@ export class FoodService {
         description: product.comment || undefined,
       },
       nutritionData,
-      {
-        portion: customPortion,
-        measures: product.measures.filter(
-          (measure) => measure.gramWeight > 0 && measure.gramWeight !== 100
-        ),
-      }
+      overrides
     );
+
+    return createPer100gFood(resolved.details, resolved.nutrition, {
+      portion: customPortion,
+      measures: product.measures.filter(
+        (measure) => measure.gramWeight > 0 && measure.gramWeight !== 100
+      ),
+    });
   }
 
   static async createFromAiLabel(
     product: AiLabelProduct,
     nutritionData: Per100gNutrition,
-    customPortion?: FoodPortion | null
+    customPortion?: FoodPortion | null,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    return createPer100gFood(
+    const resolved = applyFoodCreationOverrides(
       {
         source: 'ai',
         isAiGenerated: true,
@@ -314,18 +368,23 @@ export class FoodService {
         description: product.ingredients_text || undefined,
       },
       nutritionData,
-      { portion: customPortion, skipTakenBarcode: true }
+      overrides
     );
+
+    return createPer100gFood(resolved.details, resolved.nutrition, {
+      portion: customPortion,
+      skipTakenBarcode: true,
+    });
   }
 
   static async createFromMusclogProduct(
     product: MusclogProduct & { name: string; description?: string; [key: string]: any },
     nutritionData: Per100gNutrition,
-    barcode?: string
+    barcode?: string,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
     const { nutriscore, novaGroup, labels } = getMusclogQualityScores(product);
-
-    return createPer100gFood(
+    const resolved = applyFoodCreationOverrides(
       {
         source: 'musclog',
         name: product.name,
@@ -337,8 +396,11 @@ export class FoodService {
         novaGroup,
         labels,
       },
-      nutritionData
+      nutritionData,
+      overrides
     );
+
+    return createPer100gFood(resolved.details, resolved.nutrition);
   }
 
   static async createCustomFood(
@@ -366,6 +428,7 @@ export class FoodService {
       barcode?: string;
       isFavorite?: boolean;
       micros?: MicrosData;
+      gramsPerMl?: number;
     }
   ): Promise<Food> {
     const trimmedName = name.trim();
@@ -436,6 +499,9 @@ export class FoodService {
         food.isFavorite = Boolean(options?.isFavorite);
         food.source = 'user';
         food.nutritionBasis = nutritionBasis;
+        if (isPlausibleGramsPerMl(options?.gramsPerMl)) {
+          food.gramsPerMl = options.gramsPerMl;
+        }
         food.createdAt = now;
         food.updatedAt = now;
       });

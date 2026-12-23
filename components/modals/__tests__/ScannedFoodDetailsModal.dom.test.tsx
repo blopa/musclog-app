@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { ScannedFoodDetailsModal } from '@/components/modals/ScannedFoodDetailsModal';
+import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
+import { FoodService } from '@/database/services/FoodService';
 
 let mockLookup: object = {};
+let mockAlwaysAllowFoodEditing = false;
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -15,43 +18,163 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ intuitiveEatingMode: false, alwaysAllowFoodEditing: false }),
-}));
-jest.mock('@/hooks/useEnergyUnit', () => ({
-  useEnergyUnit: () => ({ energyUnit: 'kcal', unitLabel: 'kcal', toDisplay: (v: number) => v }),
+  useSettings: () => ({
+    intuitiveEatingMode: false,
+    alwaysAllowFoodEditing: mockAlwaysAllowFoodEditing,
+  }),
 }));
 jest.mock('@/hooks/useFoodProductDetails', () => ({ useFoodProductDetails: () => mockLookup }));
 jest.mock('@/hooks/useAlternateBarcodeSource', () => ({
   useAlternateBarcodeSource: () => ({ refetchedProductDetails: null }),
 }));
-jest.mock('@/hooks/useFoodEditForm', () => ({
-  useFoodEditForm: () => ({ editedOverrides: null, editForm: null }),
-}));
 jest.mock('@/database/services/FoodMealTrackingActionService', () => ({
-  FoodMealTrackingActionService: {},
+  FoodMealTrackingActionService: {
+    createFoodFromExternalProduct: jest.fn(),
+  },
 }));
-jest.mock('@/database/services/FoodService', () => ({ FoodService: {} }));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: {
+    getFoodByBarcode: jest.fn(async () => null),
+  },
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/BarcodeInput', () => ({ BarcodeInput: () => null }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
-  FoodNutritionSectionCard: () => null,
+  FoodNutritionSectionCard: ({
+    food,
+    canEdit,
+    onEditPress,
+  }: {
+    food?: { name: string; category: string; carbs: number };
+    canEdit?: boolean;
+    onEditPress?: () => void;
+  }) => (
+    <div>
+      {food ? (
+        <div
+          data-testid="scanned-preview-food"
+          data-carbs={String(food.carbs)}
+          data-category={food.category}
+          data-name={food.name}
+        />
+      ) : null}
+      {canEdit && onEditPress ? (
+        <button onClick={onEditPress} type="button">
+          edit-scanned-food
+        </button>
+      ) : null}
+    </div>
+  ),
 }));
-jest.mock('@/components/ServingSizeSelector', () => ({ ServingSizeSelector: () => null }));
-jest.mock('@/components/MacroInput', () => ({ MacroInput: () => null }));
-jest.mock('@/components/MicronutrientsExpandableSection', () => ({
-  MicronutrientsExpandableSection: () => null,
+jest.mock('@/components/nutrition/FoodAmountInput', () => ({
+  FoodAmountInput: ({
+    value,
+    allowVolume,
+    onChange,
+  }: {
+    value: { amount: number };
+    allowVolume?: boolean;
+    onChange: (next: {
+      amount: number;
+      enteredUnit?: string;
+      enteredAmount?: number;
+      gramsPerMl?: number;
+    }) => void;
+  }) => (
+    <div>
+      <span data-testid="scanned-amount-value">{value.amount}</span>
+      {allowVolume ? (
+        <button
+          data-testid="scanned-pick-volume"
+          onClick={() =>
+            onChange({
+              amount: 240,
+              enteredUnit: 'cup',
+              enteredAmount: 1,
+              gramsPerMl: 1.03,
+            })
+          }
+          type="button"
+        >
+          pick-volume
+        </button>
+      ) : null}
+    </div>
+  ),
+}));
+jest.mock('@/components/modals/EditFoodModal', () => ({
+  __esModule: true,
+  default: ({
+    visible,
+    mode,
+    fields,
+    food,
+    onClose,
+    onSaveDraft,
+  }: {
+    visible: boolean;
+    mode?: string;
+    fields?: string;
+    food: {
+      name: string;
+      brand?: string;
+      imageUrl?: string;
+      isFavorite: boolean;
+      carbs: number;
+    };
+    onClose: () => void;
+    onSaveDraft: (updates: Record<string, unknown>) => void;
+  }) =>
+    visible ? (
+      <div
+        data-brand={food.brand ?? ''}
+        data-carbs={String(food.carbs)}
+        data-favorite={String(food.isFavorite)}
+        data-fields={fields ?? ''}
+        data-image-url={food.imageUrl ?? ''}
+        data-mode={mode ?? ''}
+        data-testid="edit-food-modal"
+      >
+        <button
+          onClick={() => {
+            onSaveDraft({
+              name: 'Edited Yogurt',
+              brand: 'Farmhouse',
+              imageUrl: 'file:///yogurt.jpg',
+              isFavorite: true,
+              carbs: 15,
+            });
+            onClose();
+          }}
+          type="button"
+        >
+          save-scanned-draft
+        </button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: () => null }));
-jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
-  useBarcodeCameraModal: () => ({ openScanner: undefined, scanner: null }),
-}));
 jest.mock('@/components/BottomPopUp', () => ({
-  BottomPopUp: ({ visible, children }: { visible: boolean; children?: React.ReactNode }) =>
-    visible ? <div data-testid="sheet">{children}</div> : null,
+  BottomPopUp: ({
+    visible,
+    children,
+    footer,
+  }: {
+    visible: boolean;
+    children?: React.ReactNode;
+    footer?: React.ReactNode;
+  }) =>
+    visible ? (
+      <div data-testid="sheet">
+        {children}
+        {footer}
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+    <button onClick={onPress} type="button">
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
@@ -110,5 +233,93 @@ describe('ScannedFoodDetailsModal lookup without a product', () => {
     expect(screen.getByText('food.addFoodItemToMeal.lookupFailed')).toBeTruthy();
     fireEvent.click(screen.getByText('common.tryAgain'));
     expect(refetch).toHaveBeenCalled();
+  });
+});
+
+describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockAlwaysAllowFoodEditing = true;
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(null);
+  });
+
+  it('edits brand, imageUrl, isFavorite, and carbs via EditFoodModal and forwards volume in onAddFood', async () => {
+    const createdFood = { id: 'created-1', name: 'Edited Yogurt' };
+    (FoodMealTrackingActionService.createFoodFromExternalProduct as jest.Mock).mockResolvedValue(
+      createdFood
+    );
+    mockLookup = {
+      data: {
+        status: 'success',
+        source: 'openfood',
+        product: {
+          code: '123',
+          product_name: 'Plain Yogurt',
+          brands: 'Dairy Co',
+          image_url: 'https://example.com/yogurt.jpg',
+          nutriments: {
+            'energy-kcal_100g': 60,
+            proteins_100g: 5,
+            carbohydrates_100g: 4,
+            fat_100g: 2,
+          },
+        },
+      },
+      isLoading: false,
+      isError: false,
+    };
+
+    const onAddFood = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <ScannedFoodDetailsModal visible onClose={onClose} barcode="123" onAddFood={onAddFood} />
+    );
+
+    fireEvent.click(screen.getByText('edit-scanned-food'));
+
+    const editor = screen.getByTestId('edit-food-modal');
+    expect(editor.getAttribute('data-mode')).toBe('draft');
+    expect(editor.getAttribute('data-fields')).toBe('full');
+    expect(editor.getAttribute('data-brand')).toBe('Dairy Co');
+    expect(editor.getAttribute('data-image-url')).toBe('https://example.com/yogurt.jpg');
+    expect(editor.getAttribute('data-favorite')).toBe('false');
+    expect(editor.getAttribute('data-carbs')).toBe('4');
+
+    fireEvent.click(screen.getByText('save-scanned-draft'));
+
+    const preview = screen.getByTestId('scanned-preview-food');
+    expect(preview.getAttribute('data-name')).toBe('Edited Yogurt');
+    expect(preview.getAttribute('data-category')).toBe('Farmhouse');
+
+    fireEvent.click(screen.getByTestId('scanned-pick-volume'));
+    fireEvent.click(screen.getByText('food.addFoodItemToMeal.addFoodToMeal'));
+
+    await waitFor(() => {
+      expect(FoodMealTrackingActionService.createFoodFromExternalProduct).toHaveBeenCalledWith(
+        expect.objectContaining({
+          barcode: '123',
+          isFavorite: true,
+          nutrition: expect.objectContaining({
+            nutritionalData: expect.objectContaining({ carbs: 15 }),
+            editedOverrides: {
+              name: 'Edited Yogurt',
+              brand: 'Farmhouse',
+              imageUrl: 'file:///yogurt.jpg',
+              isFavorite: true,
+              carbs: 15,
+            },
+          }),
+        })
+      );
+    });
+
+    expect(onAddFood).toHaveBeenCalledWith({
+      food: createdFood,
+      amount: 240,
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+      gramsPerMl: 1.03,
+    });
+    expect(onClose).toHaveBeenCalled();
   });
 });

@@ -18,6 +18,21 @@ export type AmountUnitChoice = 'mass' | VolumeUnit;
 
 export type FoodAmountValue = VolumeEntry & { amount: number };
 
+export type QuickSize = { label: string; value: number };
+
+export function mealGramsQuickSizes(totalGrams: number): QuickSize[] {
+  if (!(totalGrams > 0)) {
+    return [];
+  }
+
+  return [
+    { label: '½×', value: Math.round(totalGrams * 0.5) },
+    { label: '1×', value: totalGrams },
+    { label: '1½×', value: Math.round(totalGrams * 1.5) },
+    { label: '2×', value: totalGrams * 2 },
+  ];
+}
+
 export const VOLUME_UNIT_LABEL_KEYS = {
   ml: 'food.volume.units.ml',
   l: 'food.volume.units.l',

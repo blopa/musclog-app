@@ -14,7 +14,6 @@ import CreateCustomFoodComponent from '@/components/modals/CreateCustomFoodModal
 import { CreateFoodPortionModal as CreateFoodPortionComponent } from '@/components/modals/CreateFoodPortionModal';
 import { CreateMealModal as CreateMealComponent } from '@/components/modals/CreateMealModal';
 import { DraftIngredientDetailsModal as DraftIngredientDetailsComponent } from '@/components/modals/DraftIngredientDetailsModal';
-import DynamicMealCreatorComponent from '@/components/modals/DynamicMealCreatorModal';
 import EditFoodComponent from '@/components/modals/EditFoodModal';
 import { ExternalFoodLogModal as ExternalFoodLogComponent } from '@/components/modals/ExternalFoodLogModal';
 import { ExternalMealPlanModal as ExternalMealPlanComponent } from '@/components/modals/ExternalMealPlanModal';
@@ -75,7 +74,6 @@ export const AddMealModal: Story = modalAStory('add meal', (onClose) => (
     visible
     onClose={onClose}
     onCreateMeal={finishModalA(onClose, 'Create meal')}
-    onDynamicMealCreator={finishModalA(onClose, 'Dynamic meal')}
     onGenerateMealAI={action('Generate meal')}
     onManageCategories={action('Manage categories')}
     onImportFromPhone={action('Import from phone')}
@@ -220,14 +218,6 @@ export const DraftIngredientDetailsModal: Story = modalAStory(
     />
   )
 );
-
-export const DynamicMealCreatorModal: Story = modalAStory('dynamic meal creator', (onClose) => (
-  <DynamicMealCreatorComponent
-    visible
-    onClose={onClose}
-    onSaved={finishModalA(onClose, 'Save dynamic meal')}
-  />
-));
 
 const draftFood: FoodEditSource = {
   name: ingredient.name,

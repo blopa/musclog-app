@@ -22,7 +22,7 @@ sources:
   - components/nutrition/NamesYouUse.tsx
   - components/modals/CreateFoodPortionModal.tsx
   - components/modals/PortionSizesPickerModal.tsx
-  - components/ServingSizeSelector.tsx
+  - components/nutrition/FoodAmountInput.tsx
   - hooks/useFoodMass.ts
   - components/cards/FoodSearchItemCard.tsx
   - database/services/FoodService.ts
@@ -63,7 +63,7 @@ sources:
   - utils/localFoodPhoto.ts
 tests:
   - database/services/__tests__/FoodAliasService.integration.test.ts
-  - components/__tests__/ServingSizeSelector.dom.test.tsx
+  - components/nutrition/__tests__/FoodAmountInput.dom.test.tsx
   - components/nutrition/__tests__/NamesYouUseSheet.dom.test.tsx
   - hooks/__tests__/useFoodAliases.test.ts
   - utils/__tests__/foodEditForm.test.ts
@@ -122,9 +122,9 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - `cnf-dataset`: the Canadian Nutrient File download, update and removal (`CnfDatasetControls`). Foods carry external id `cnf:<food code>`; a food's details show its household servings (for example "1 medium") and the credit line.
 - `custom-food`: "Create custom food" (`CreateCustomFoodModal`) with name, barcode, macros and portions. Carbs can be typed as total or net, following the fiber setting. Closing it never asks: what was typed is kept as a draft. The next fresh form offers "Resume draft" or "Discard" for up to seven days. Saving clears it. Opened with a carried name it keeps no draft and asks before closing after a change.
 - `portions`: named portion sizes (grams per portion) per food. Managed from Settings → Data → Advanced "Manage portions data" and picked in `PortionSizesPickerModal`.
-- `serving-size`: For foods logged by weight, the amount card starts in the account unit. "Servings" appears when a portion is available. Settings → Tracking preferences → Nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
+- `serving-size`: For foods logged by weight, the unified `FoodAmountInput` starts in the account unit with optional volume units (ml, L, tsp, tbsp, cup, fl oz) and density entry; grams stay canonical. "Servings" appears when a portion is available. Settings → Tracking preferences → Nutrition → "Show grams and ounces" adds both "By grams" and "By oz". It defaults on for imperial and off for metric until changed.
 - `quality-badges`: Nutri-Score, NOVA group and Eco-Score when the source provides them. A food without them shows no badge.
-- `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list) with a stored food, prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft. External LLM review uses the same name and nutrition fields in isolated draft mode, without the catalogue-specific metadata or direct database update.
+- `edit-food`: "Edit food" opens `EditFoodModal` (through `FoodEditHost` from the Food data list, and in full draft mode from `FoodMealTrackingDetailsModal` and `ScannedFoodDetailsModal`) with a food prefilled with its name, brand, barcode, description, photo, favorite, energy, macros, fiber and micronutrients; "Save changes" writes only what changed (`FoodService.updateFood` or `FoodMealTrackingActionService`) and does nothing when nothing changed. The serving basis (per 100 g or per serving) and the portion sizes are shown read-only ("The serving basis and portion sizes can't be changed after a food is created."). Closing after a change asks before discarding; an edit keeps no draft. External LLM and draft ingredient reviews use the same `EditFoodModal` in nutrition-only draft mode, without the catalogue-specific metadata or direct database update.
 - `aliases`: a food you picked for an AI-estimated ingredient is remembered under the ingredient's name (see Gotchas). "Names you use" (`NamesYouUseRow` in Edit food, `NamesYouUseSheet`) lists every name that points to the food, with a remove button per name and an "Add a name" field (up to 10 names per food, 40 characters each, limits in `data/rules/nutrition.json` → `foodAliases`). A name that already points to another food or saved meal asks "{name} already uses {item}. Replace?"; an empty, too long or duplicate name and a full list are reported under the field. A food counted per serving shows its names marked "Not used: this food is counted per serving, not by weight". Changes save at once; typed text asks before the sheet closes.
 - `translate-foods`: Settings → Profile and units → Localization → "Translate foods" renames the built-in foundation foods into the app language.
 
@@ -170,7 +170,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 
 - Search and create: `components/modals/FoodSearchModal.tsx`, `CreateCustomFoodModal.tsx` (create), `EditFoodModal.tsx` (edit; the mapping is `utils/foodEditForm.ts`), both over the shared `FoodIdentityFields` and `FoodNutritionFields`, `components/cards/FoodSearchItemCard.tsx`.
 - Names you use: `components/nutrition/NamesYouUse.tsx` (row plus sheet), `NamesYouUseRow.tsx`, `NamesYouUseSheet.tsx`, `hooks/useFoodAliases.ts`, and `FoodAliasService` (`listFor`, `add`, `remove`; `remember` for review picks). The sheet is a child of `NamesYouUse`, itself inside the edit modal.
-- Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/ServingSizeSelector.tsx`.
+- Portions: `database/services/FoodPortionService.ts`, `components/modals/PortionSizesPickerModal.tsx`, `CreateFoodPortionModal.tsx`, `components/nutrition/FoodAmountInput.tsx`.
 - The food library in Data management uses `getFoodsPaginated` to match stored names and the English and localized foundation catalogue before paging. See [Data management](data-management.md).
 - Data: `database/services/FoodService.ts` (`searchFoodsByTerms`, `createCustomFood`), `FoodAliasService.ts`, `CatalogueTranslationService.ts`, `FoodDensityBackfill.ts`.
 - Built-in foods: `data/foundationFoodCatalogue.ts` (the one reader of localized foundation foods).
@@ -198,5 +198,5 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Verification status
 
 - Source: inspected the search, create and portion modals, the food services and the carbs and badge utilities.
-- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the names section and the edit mode of the create-food form have DOM tests; the search UI has no automated test. ServingSizeSelector.dom.test.tsx covers weight entry, defaults, quick portions and serving counts.
+- Tests: service, utility and data tests exist for aliases, portions, translation, badges, carbs and densities; the names section and the edit mode of the create-food form have DOM tests; the search UI has no automated test. `FoodAmountInput.dom.test.tsx` covers weight entry, volume/density conversion, defaults, quick portions, ½×–2× meal multipliers and serving counts.
 - Runtime: exercised 2026-12-21 on web. In Chromium, searched for Greek Yogurt, switched between grams, ounces and servings, and checked the same weight after switching back.

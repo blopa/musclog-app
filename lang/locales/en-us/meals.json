@@ -88,24 +88,6 @@
       "regenerate": "Regenerate",
       "saveError": "Couldn't save the meal. Please try again."
     },
-    "dynamicCreator": {
-      "title": "Dynamic meal creator",
-      "saveMealTitle": "Save meal",
-      "noIngredients": "No ingredients yet.\nTap \"Add Food\" to start building your meal.",
-      "addFood": "Add food",
-      "finishAndSave": "Finish & save",
-      "saveButton": "Save meal",
-      "totalNutrition": "Total nutrition",
-      "ingredientsSummary_one": "{{count}} ingredient",
-      "ingredientsSummary_other": "{{count}} ingredients",
-      "mealNameLabel": "Meal name",
-      "mealNamePlaceholder": "e.g. Post-workout bowl",
-      "mealNameRequired": "Please enter a meal name",
-      "descriptionLabel": "Description (optional)",
-      "descriptionPlaceholder": "e.g. High protein meal with chicken and rice",
-      "nutritionBasisLabel": "Nutrition basis",
-      "savedSuccess": "Meal saved."
-    },
     "prep": {
       "addItem": "Add shopping item",
       "allCooks": "Use all cook plans",

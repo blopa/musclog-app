@@ -120,13 +120,28 @@ jest.mock('@/components/FilterTabs', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/OptionsSelector', () => ({ OptionsSelector: () => null }));
-jest.mock('@/components/ServingSizeSelector', () => ({ ServingSizeSelector: () => null }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
 jest.mock('@/components/modals/AddFoodItemToMealModal', () => ({
   AddFoodItemToMealModal: () => null,
 }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
+jest.mock('@/components/modals/TimePickerModal', () => ({
+  TimePickerModal: ({
+    visible,
+    onTimeSelect,
+    onClose,
+  }: {
+    visible: boolean;
+    onTimeSelect: (time: Date) => void;
+    onClose: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <button onClick={() => onTimeSelect(new Date(2026, 0, 1, 14, 45, 0))}>pick-14-45</button>
+        <button onClick={onClose}>close-time-picker</button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: () => null }));
 jest.mock('@/components/modals/IngredientAmountSheet', () => ({
   IngredientAmountSheet: () => null,
@@ -743,5 +758,140 @@ describe('CreateMealModal names you use', () => {
 
     expect(screen.queryByText(/^names-row:/)).toBeNull();
     expect(mockUseFoodAliases).not.toHaveBeenCalled();
+  });
+});
+
+describe('CreateMealModal quick track diary fields and time', () => {
+  beforeEach(() => {
+    saveMeal.mockReset();
+    logFoods.mockReset();
+    logFoods.mockResolvedValue([]);
+  });
+
+  it('renders amount, meal type, date, and time in canonical order', async () => {
+    render(
+      <CreateMealModal
+        visible
+        mode="quickTrack"
+        logDate={new Date(2026, 11, 7)}
+        onClose={jest.fn()}
+        initialFoods={[{ food: oatsFood, amount: 50 }]}
+      />
+    );
+    await act(async () => {});
+
+    const text = document.body.textContent ?? '';
+    const amountPos = text.indexOf('food.foodDetails.servingSize');
+    const mealTypePos = text.indexOf('food.quickTrackMeal.mealType');
+    const datePos = text.indexOf('food.quickTrackMeal.date');
+    const timePos = text.indexOf('food.foodDetails.time');
+
+    expect(amountPos).toBeGreaterThanOrEqual(0);
+    expect(mealTypePos).toBeGreaterThan(amountPos);
+    expect(datePos).toBeGreaterThan(mealTypePos);
+    expect(timePos).toBeGreaterThan(datePos);
+  });
+
+  it('passes combined date and selected time to NutritionService.logFoods', async () => {
+    const onClose = jest.fn();
+    render(
+      <CreateMealModal
+        visible
+        mode="quickTrack"
+        logDate={new Date(2026, 11, 7)}
+        onClose={onClose}
+        initialFoods={[{ food: oatsFood, amount: 50 }]}
+      />
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('timePicker.now'));
+    fireEvent.click(screen.getByText('pick-14-45'));
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.quickTrackMeal.trackMeal'));
+    });
+
+    expect(logFoods).toHaveBeenCalledTimes(1);
+    expect(logFoods).toHaveBeenCalledWith([
+      expect.objectContaining({
+        foodId: 'food-oats',
+        date: new Date(2026, 11, 7, 14, 45, 0),
+      }),
+    ]);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('persists and restores loggedTimeMs in the quickMeal draft', async () => {
+    const first = render(
+      <CreateMealModal
+        visible
+        mode="quickTrack"
+        logDate={new Date(2026, 11, 7)}
+        onClose={jest.fn()}
+      />
+    );
+    await act(async () => {});
+
+    fireEvent.click(screen.getByText('timePicker.now'));
+    fireEvent.click(screen.getByText('pick-14-45'));
+    first.unmount();
+
+    const saved = mockDrafts.get('quickMeal') as { loggedTimeMs?: number } | undefined;
+    expect(saved?.loggedTimeMs).toBe(new Date(2026, 0, 1, 14, 45, 0).getTime());
+
+    const restoredTimeMs = new Date(2026, 5, 10, 9, 15, 0).getTime();
+    mockDrafts.set('quickMeal', {
+      mealName: '',
+      mealDescription: '',
+      nutritionBasis: 'per_recipe',
+      recipeServingsCount: 1,
+      defaultPortionName: '',
+      servingGrams: 100,
+      saveToMyMeals: false,
+      isFavorite: false,
+      amount: 50,
+      loggedTimeMs: restoredTimeMs,
+      ingredients: [
+        {
+          kind: 'food',
+          localId: 'food-oats-1',
+          foodId: 'food-oats',
+          name: 'Oats',
+          amount: 50,
+          referenceGrams: 50,
+          isPerServing: false,
+          calories: 50,
+          protein: 2,
+          carbs: 10,
+          fat: 1,
+          fiber: 1.5,
+        },
+      ],
+    });
+
+    render(
+      <CreateMealModal
+        visible
+        mode="quickTrack"
+        logDate={new Date(2026, 11, 7)}
+        onClose={jest.fn()}
+      />
+    );
+    await act(async () => {});
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.quickTrackMeal.trackMeal'));
+    });
+
+    expect(logFoods).toHaveBeenCalledWith([
+      expect.objectContaining({
+        foodId: 'food-oats',
+        date: new Date(2026, 11, 7, 9, 15, 0),
+      }),
+    ]);
   });
 });

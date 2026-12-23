@@ -5,6 +5,8 @@ import EditFoodModal from '@/components/modals/EditFoodModal';
 import type { Food } from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { writeDraft } from '@/utils/drafts/draftStore';
+import { deleteFoodImage, saveFoodImage } from '@/utils/file';
+import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -18,8 +20,9 @@ jest.mock('@/hooks/useTheme', () => {
   });
   return { useTheme: () => anyValue };
 });
+const mockUseSettings = jest.fn(() => ({ units: 'metric', includeFiberInCarbs: false }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ units: 'metric', includeFiberInCarbs: false }),
+  useSettings: () => mockUseSettings(),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({
@@ -49,7 +52,22 @@ jest.mock('@/hooks/useNestedModalGuard', () => ({
   useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
 }));
 jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
-  useBarcodeCameraModal: () => ({ openScanner: jest.fn(), scanner: null }),
+  useBarcodeCameraModal: (visible: boolean, onScanned: (code: string) => void) => {
+    const [open, setOpen] = jest.requireActual('react').useState(false);
+    return {
+      openScanner: visible ? () => setOpen(true) : undefined,
+      scanner: open ? (
+        <button
+          onClick={() => {
+            onScanned('999888777');
+            setOpen(false);
+          }}
+        >
+          mock-barcode-scan
+        </button>
+      ) : null,
+    };
+  },
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -146,16 +164,21 @@ jest.mock('@/components/BarcodeInput', () => ({
     label,
     value,
     onChangeText,
+    onScanPress,
   }: {
     label: string;
     value: string;
     onChangeText: (text: string) => void;
+    onScanPress?: () => void;
   }) => (
-    <input
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChangeText(event.target.value)}
-    />
+    <div>
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChangeText(event.target.value)}
+      />
+      {onScanPress ? <button onClick={onScanPress}>scan-barcode</button> : null}
+    </div>
   ),
 }));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
@@ -257,6 +280,7 @@ describe('EditFoodModal', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseSettings.mockReturnValue({ units: 'metric', includeFiberInCarbs: false });
   });
 
   it('prefills the form and shows the locked serving basis without the serving tabs', async () => {
@@ -345,5 +369,169 @@ describe('EditFoodModal', () => {
     fireEvent.click(screen.getByText('confirm-discard'));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(writeDraft).not.toHaveBeenCalled();
+  });
+
+  describe('mode="draft" fields="full"', () => {
+    it('renders full identity fields, per-serving label, net carbs conversion, and emits full updates on save', async () => {
+      jest.mocked(pickAndCropImageFromGallery).mockResolvedValue('file://tmp/cropped.jpg');
+      jest.mocked(saveFoodImage).mockResolvedValue('file://foods/saved.jpg');
+      const onSaveDraft = jest.fn();
+      const onClose = jest.fn();
+
+      render(
+        <EditFoodModal
+          mode="draft"
+          fields="full"
+          servingBasis="per_serving"
+          food={food}
+          visible
+          onClose={onClose}
+          onSaveDraft={onSaveDraft}
+        />
+      );
+
+      expect(screen.getByText('food.editFood.servingPerServing')).toBeTruthy();
+      expect(screen.getByText('food.newCustomFood.carbsHintNet')).toBeTruthy();
+      expect(brandField().value).toBe('Acme');
+      expect((screen.getByLabelText('food.newCustomFood.carbsNet') as HTMLInputElement).value).toBe(
+        '27.6'
+      );
+
+      fireEvent.change(nameField(), { target: { value: 'Custom Jasmine Rice' } });
+      fireEvent.change(brandField(), { target: { value: 'Royal' } });
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.description'), {
+        target: { value: 'Fragrant white rice' },
+      });
+      fireEvent.click(screen.getByText('scan-barcode'));
+      fireEvent.click(screen.getByText('mock-barcode-scan'));
+      await act(async () => {
+        fireEvent.click(screen.getByLabelText('food.newCustomFood.addPhoto'));
+      });
+      fireEvent.click(screen.getByLabelText('food.newCustomFood.addToFavorites'));
+      // 30 g net carbs + 0.4 g existing fiber -> 30.4 g canonical total carbs
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.carbsNet'), {
+        target: { value: '30' },
+      });
+
+      fireEvent.click(screen.getByText('common.save'));
+
+      expect(onSaveDraft).toHaveBeenCalledWith({
+        name: 'Custom Jasmine Rice',
+        brand: 'Royal',
+        description: 'Fragrant white rice',
+        barcode: '999888777',
+        imageUrl: 'file://foods/saved.jpg',
+        isFavorite: true,
+        carbs: 30.4,
+      });
+      expect(FoodService.updateFood).not.toHaveBeenCalled();
+      expect(FoodService.createCustomFood).not.toHaveBeenCalled();
+      expect(deleteFoodImage).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses total carbs directly when includeFiberInCarbs is true', () => {
+      mockUseSettings.mockReturnValue({ units: 'metric', includeFiberInCarbs: true });
+      const onSaveDraft = jest.fn();
+
+      render(
+        <EditFoodModal
+          mode="draft"
+          fields="full"
+          food={food}
+          visible
+          onClose={jest.fn()}
+          onSaveDraft={onSaveDraft}
+        />
+      );
+
+      expect(screen.getByText('food.newCustomFood.carbsHintTotal')).toBeTruthy();
+      expect(
+        (screen.getByLabelText('food.newCustomFood.carbsTotal') as HTMLInputElement).value
+      ).toBe('28');
+
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.carbsTotal'), {
+        target: { value: '31' },
+      });
+      fireEvent.click(screen.getByText('common.save'));
+
+      expect(onSaveDraft).toHaveBeenCalledWith({ carbs: 31 });
+    });
+
+    it('allows general and per-serving foods without meal-plan bounds errors while rejecting empty/negative values', () => {
+      const oilAndServing = {
+        ...food,
+        calories: 1500,
+        protein: 0,
+        carbs: 0,
+        fat: 150,
+        fiber: 0,
+      };
+      const onSaveDraft = jest.fn();
+
+      render(
+        <EditFoodModal
+          mode="draft"
+          fields="full"
+          servingBasis="per_serving"
+          food={oilAndServing}
+          visible
+          onClose={jest.fn()}
+          onSaveDraft={onSaveDraft}
+        />
+      );
+
+      expect(screen.queryByText('food.estimateReview.invalidNutrition')).toBeNull();
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.calories'), {
+        target: { value: '0' },
+      });
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.fat'), {
+        target: { value: '0' },
+      });
+      expect(screen.queryByText('food.estimateReview.invalidNutrition')).toBeNull();
+
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.calories'), {
+        target: { value: '' },
+      });
+      expect(screen.getByText('food.estimateReview.invalidNutrition')).toBeTruthy();
+      fireEvent.click(screen.getByText('common.save'));
+      expect(onSaveDraft).not.toHaveBeenCalled();
+
+      fireEvent.change(screen.getByLabelText('food.newCustomFood.calories'), {
+        target: { value: '0' },
+      });
+      fireEvent.click(screen.getByText('common.save'));
+      expect(onSaveDraft).toHaveBeenCalledWith({ calories: 0, fat: 0 });
+    });
+
+    it('cleans up the session image on discard without deleting the original image', async () => {
+      jest.mocked(pickAndCropImageFromGallery).mockResolvedValue('file://tmp/new.jpg');
+      jest.mocked(saveFoodImage).mockResolvedValue('file://foods/session-only.jpg');
+      const onClose = jest.fn();
+      const onSaveDraft = jest.fn();
+
+      render(
+        <EditFoodModal
+          mode="draft"
+          fields="full"
+          food={{ ...food, imageUrl: 'file://foods/original.jpg' }}
+          visible
+          onClose={onClose}
+          onSaveDraft={onSaveDraft}
+        />
+      );
+
+      await act(async () => {
+        fireEvent.click(screen.getByLabelText('food.newCustomFood.addPhoto'));
+      });
+      fireEvent.click(screen.getByText('screen-close'));
+      expect(onClose).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByText('confirm-discard'));
+      expect(deleteFoodImage).toHaveBeenCalledTimes(1);
+      expect(deleteFoodImage).toHaveBeenCalledWith('file://foods/session-only.jpg');
+      expect(onSaveDraft).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 });

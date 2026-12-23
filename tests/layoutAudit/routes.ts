@@ -425,9 +425,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/DataLogModal.tsx': { fixture: 'Open Food Data Modal' },
   'components/modals/DataSettingsModal.tsx': { fixture: 'Open Data Settings Modal' },
   'components/modals/DatePickerModal.tsx': { fixture: 'Date (default)' },
-  'components/modals/DynamicMealCreatorModal.tsx': {
-    unaudited: 'not scripted yet: My meals → create with AI',
-  },
   'components/modals/EditFitnessDetailsModal.tsx': { fixture: 'Open Edit Fitness Details Modal' },
   'components/modals/EditGymModal.tsx': {
     unaudited: 'not scripted yet: workout settings → add a gym',

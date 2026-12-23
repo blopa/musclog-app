@@ -88,24 +88,6 @@
       "regenerate": "Yeniden oluştur",
       "saveError": "Öğün kaydedilemedi. Lütfen tekrar dene."
     },
-    "dynamicCreator": {
-      "title": "Dinamik öğün oluşturucu",
-      "saveMealTitle": "Öğünü kaydet",
-      "noIngredients": "Henüz malzeme yok.\nÖğününü oluşturmaya başlamak için \"Besin ekle\"ye dokun.",
-      "addFood": "Besin ekle",
-      "finishAndSave": "Bitir ve kaydet",
-      "saveButton": "Öğünü kaydet",
-      "totalNutrition": "Toplam besin değerleri",
-      "ingredientsSummary_one": "{{count}} malzeme",
-      "ingredientsSummary_other": "{{count}} malzeme",
-      "mealNameLabel": "Öğün adı",
-      "mealNamePlaceholder": "ör. Antrenman sonrası kase",
-      "mealNameRequired": "Lütfen bir öğün adı gir",
-      "descriptionLabel": "Açıklama (isteğe bağlı)",
-      "descriptionPlaceholder": "ör. Tavuk ve pirinçli yüksek proteinli öğün",
-      "nutritionBasisLabel": "Besin değeri temeli",
-      "savedSuccess": "Öğün kaydedildi."
-    },
     "prep": {
       "addItem": "Alışveriş öğesi ekle",
       "allCooks": "Tüm hazırlık planlarını kullan",

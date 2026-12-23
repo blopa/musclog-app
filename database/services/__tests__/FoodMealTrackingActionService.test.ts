@@ -1,6 +1,7 @@
 import { database } from '@/database/database-instance';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import { resolveExternalFoodSource } from '@/utils/externalFoodProduct';
+import { deleteFoodImage } from '@/utils/file';
 import { getProductName } from '@/utils/productName';
 
 import { FoodMealTrackingActionService } from '../FoodMealTrackingActionService';
@@ -12,8 +13,12 @@ jest.mock('@/database/database-instance', () => ({
     write: jest.fn(async (callback: () => unknown) => callback()),
   },
 }));
+jest.mock('@/utils/file', () => ({
+  deleteFoodImage: jest.fn(async () => undefined),
+}));
 jest.mock('../FoodService', () => ({
   FoodService: {
+    getFoodById: jest.fn(),
     getFoodByBarcode: jest.fn(),
     getFoodByExternalId: jest.fn(),
     createFromCnfProduct: jest.fn(),
@@ -495,4 +500,282 @@ describe('FoodMealTrackingActionService existingFood favorites', () => {
     expect(database.write).not.toHaveBeenCalled();
     expect(food.update).not.toHaveBeenCalled();
   });
+});
+
+describe('FoodMealTrackingActionService full food identity and nutrition overrides', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getProductName as jest.Mock).mockReturnValue({ name: 'Fallback Name', found: true });
+    (NutritionService.logFoods as jest.Mock).mockResolvedValue(undefined);
+    (NutritionService.updateNutritionLog as jest.Mock).mockResolvedValue(undefined);
+    (FoodService.getFoodById as jest.Mock).mockResolvedValue(null);
+  });
+
+  it('persists brand, imageUrl, isFavorite, carbs, and cleared null strings on existing foods and deletes replaced local photo', async () => {
+    const food: any = {
+      id: 'existing-full',
+      name: 'Whey',
+      brand: 'OldBrand',
+      barcode: '111222',
+      description: 'Old desc',
+      imageUrl: 'file://foods/old.jpg',
+      calories: 400,
+      carbs: 10,
+      isFavorite: false,
+      update: jest.fn(async (mutator: (record: any) => void) => {
+        mutator(food);
+      }),
+    };
+
+    await FoodMealTrackingActionService.trackFoodOrMeal({
+      target: {
+        kind: 'existingFood',
+        food,
+        localFood: food,
+        productDetails: null,
+        refetchedProductDetails: null,
+      },
+      selection: {
+        selectedDate: new Date(2026, 6, 14),
+        selectedTime: new Date(2026, 6, 14, 12, 30),
+        selectedMeal: 'breakfast',
+        servingSize: 30,
+        isFavorite: false,
+        mealScaleFactor: 1,
+        resolvedFoodServingMode: false,
+      },
+      nutrition: {
+        nutritionalData: { ...cnfNutritionalData, carbs: 14.5 },
+        effectiveMicrosPer100g: {},
+        editedOverrides: {
+          brand: 'NewBrand',
+          barcode: null,
+          description: null,
+          imageUrl: 'file://foods/new.jpg',
+          isFavorite: true,
+          carbs: 14.5,
+        },
+      },
+    });
+
+    expect(food.brand).toBe('NewBrand');
+    expect(food.barcode).toBeUndefined();
+    expect(food.description).toBeUndefined();
+    expect(food.imageUrl).toBe('file://foods/new.jpg');
+    expect(food.isFavorite).toBe(true);
+    expect(food.carbs).toBe(14.5);
+    expect(deleteFoodImage).toHaveBeenCalledTimes(1);
+    expect(deleteFoodImage).toHaveBeenCalledWith('file://foods/old.jpg');
+  });
+
+  it('does not delete a remote image when an existing food photo is replaced', async () => {
+    const food: any = {
+      id: 'existing-remote',
+      name: 'Whey',
+      imageUrl: 'https://cdn.example.com/old.jpg',
+      calories: 400,
+      isFavorite: false,
+      update: jest.fn(async (mutator: (record: any) => void) => {
+        mutator(food);
+      }),
+    };
+
+    await FoodMealTrackingActionService.trackFoodOrMeal({
+      target: {
+        kind: 'existingFood',
+        food,
+        localFood: food,
+        productDetails: null,
+        refetchedProductDetails: null,
+      },
+      selection: {
+        selectedDate: new Date(2026, 6, 14),
+        selectedTime: new Date(2026, 6, 14, 12, 30),
+        selectedMeal: 'breakfast',
+        servingSize: 30,
+        isFavorite: false,
+        mealScaleFactor: 1,
+        resolvedFoodServingMode: false,
+      },
+      nutrition: {
+        nutritionalData: cnfNutritionalData,
+        effectiveMicrosPer100g: {},
+        editedOverrides: { imageUrl: null },
+      },
+    });
+
+    expect(food.imageUrl).toBeUndefined();
+    expect(deleteFoodImage).not.toHaveBeenCalled();
+  });
+
+  it('passes brand, imageUrl, isFavorite, carbs, and cleared nulls through updateFoodLog and deletes replaced local photo', async () => {
+    (FoodService.getFoodById as jest.Mock).mockResolvedValue({
+      id: 'food-log-1',
+      imageUrl: 'file://foods/old-log.jpg',
+      isFavorite: false,
+    });
+
+    await FoodMealTrackingActionService.trackFoodOrMeal({
+      target: {
+        kind: 'foodLog',
+        foodLog: {
+          id: 'log-full',
+          foodId: 'food-log-1',
+          timezone: '+02:00',
+          portionId: null,
+        } as any,
+      },
+      selection: {
+        selectedDate: new Date(2026, 6, 14),
+        selectedTime: new Date(2026, 6, 14, 12, 30),
+        selectedMeal: 'dinner',
+        servingSize: 100,
+        isFavorite: false,
+        mealScaleFactor: 1,
+        resolvedFoodServingMode: false,
+      },
+      nutrition: {
+        nutritionalData: { ...cnfNutritionalData, carbs: 22.5 },
+        effectiveMicrosPer100g: {},
+        editedOverrides: {
+          brand: 'LogBrand',
+          barcode: null,
+          imageUrl: null,
+          isFavorite: true,
+          carbs: 22.5,
+        },
+      },
+    });
+
+    expect(NutritionService.updateNutritionLog).toHaveBeenCalledWith(
+      'log-full',
+      expect.objectContaining({
+        foodEdits: {
+          brand: 'LogBrand',
+          barcode: null,
+          imageUrl: null,
+          isFavorite: true,
+          carbs: 22.5,
+        },
+      })
+    );
+    expect(deleteFoodImage).toHaveBeenCalledWith('file://foods/old-log.jpg');
+  });
+
+  it('forwards selection.isFavorite on foodLog update when editedOverrides is null and favorite changed', async () => {
+    (FoodService.getFoodById as jest.Mock).mockResolvedValue({
+      id: 'food-log-2',
+      isFavorite: false,
+    });
+
+    await FoodMealTrackingActionService.trackFoodOrMeal({
+      target: {
+        kind: 'foodLog',
+        foodLog: {
+          id: 'log-fav',
+          foodId: 'food-log-2',
+          timezone: '+02:00',
+          portionId: null,
+        } as any,
+      },
+      selection: {
+        selectedDate: new Date(2026, 6, 14),
+        selectedTime: new Date(2026, 6, 14, 12, 30),
+        selectedMeal: 'lunch',
+        servingSize: 100,
+        isFavorite: true,
+        mealScaleFactor: 1,
+        resolvedFoodServingMode: false,
+      },
+      nutrition: {
+        nutritionalData: cnfNutritionalData,
+        effectiveMicrosPer100g: {},
+        editedOverrides: null,
+      },
+    });
+
+    expect(NutritionService.updateNutritionLog).toHaveBeenCalledWith(
+      'log-fav',
+      expect.objectContaining({ foodEdits: { isFavorite: true } })
+    );
+  });
+
+  it.each([
+    {
+      source: 'openfood' as const,
+      method: 'createFromV3Product' as const,
+      product: {
+        _id: 'off-1',
+        code: '5900026401650',
+        brands: 'Old',
+        product_name: 'Oats',
+        image_url: 'https://img/old.jpg',
+      },
+      expectedOverridesIndex: 4,
+    },
+    {
+      source: 'usda' as const,
+      method: 'createFromUSDAProduct' as const,
+      product: {
+        fdcId: 123,
+        description: 'Milk',
+        brandOwner: 'Old',
+        gtinUpc: '012345678905',
+      },
+      expectedOverridesIndex: 4,
+    },
+    {
+      source: 'cnf' as const,
+      method: 'createFromCnfProduct' as const,
+      product: cnfAppleProduct,
+      expectedOverridesIndex: 3,
+    },
+    {
+      source: 'musclog' as const,
+      method: 'createFromMusclogProduct' as const,
+      product: { name: 'Kip', brand: 'Old' },
+      expectedOverridesIndex: 3,
+    },
+    {
+      source: 'ai' as const,
+      method: 'createFromAiLabel' as const,
+      product: { product_name: 'Label Bar', code: '999', source: 'ai' },
+      expectedOverridesIndex: 3,
+    },
+  ])(
+    'passes brand, barcode, description, imageUrl, isFavorite, and carbs overrides to FoodService.$method',
+    async ({ source, method, product, expectedOverridesIndex }) => {
+      (resolveExternalFoodSource as jest.Mock).mockReturnValue(source);
+      (FoodService[method] as jest.Mock).mockResolvedValue({ id: `created-${source}` });
+
+      const overrides = {
+        brand: 'EditedBrand',
+        barcode: '777888999',
+        description: 'Edited desc',
+        imageUrl: 'file://foods/edited.jpg',
+        isFavorite: true,
+        carbs: 42.5,
+      };
+
+      const created = await FoodMealTrackingActionService.createFoodFromExternalProduct(
+        externalInput({
+          productFromSearch: product,
+          barcode: '000',
+          isFavorite: false,
+          editedOverrides: overrides,
+        })
+      );
+
+      expect(created).toEqual({ id: `created-${source}` });
+      const call = (FoodService[method] as jest.Mock).mock.calls[0];
+      expect(call[1]).toMatchObject({ carbs: 42.5, isFavorite: true });
+      expect(call[expectedOverridesIndex]).toEqual({
+        brand: 'EditedBrand',
+        barcode: '777888999',
+        description: 'Edited desc',
+        imageUrl: 'file://foods/edited.jpg',
+        isFavorite: true,
+      });
+    }
+  );
 });

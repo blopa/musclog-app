@@ -34,7 +34,8 @@ sources:
   - hooks/boot/useRecentMealTypeWatch.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
-  - components/modals/TrackedAmountInput.tsx
+  - components/nutrition/DiaryLogFields.tsx
+  - components/nutrition/FoodAmountInput.tsx
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
   - components/nutrition/FoodLogDateTime.tsx
@@ -83,8 +84,11 @@ tests:
   - components/modals/__tests__/foodSearchRows.test.ts
   - hooks/__tests__/useFavoriteFoods.test.ts
   - components/modals/__tests__/FoodMealTrackingDetailsModal.dom.test.tsx
+  - components/modals/__tests__/ScannedFoodDetailsModal.dom.test.tsx
   - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
+  - components/nutrition/__tests__/DiaryLogFields.dom.test.tsx
+  - components/nutrition/__tests__/FoodAmountInput.dom.test.tsx
   - components/nutrition/__tests__/foodQuickActions.test.ts
   - components/nutrition/__tests__/FoodQuickActions.dom.test.tsx
   - constants/__tests__/foodQuickActionsSettings.test.ts
@@ -127,12 +131,12 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
 - `favorite-meals` shows active bookmarked meals, sorted by name, between the meal chips and the tracking methods. The row is hidden when empty. It scrolls sideways with part of the next card showing; "See all" stacks the cards and "Show less" restores the row. At large text the cards are always stacked. The Favorites tab in food search still lists individual foods.
-- `quick-track-meal`: builds one meal from ingredients and logs it now; optionally saves it to My Meals.
+- `quick-track-meal`: builds one meal from ingredients and logs it now (using the shared `DiaryLogFields` order: amount, meal type, date and time, with the chosen time persisted in the draft); optionally saves it to My Meals.
 - `track-from-saved`: logs a meal saved earlier under "Saved for later".
 - `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved. The review is the same `LogMealModal` as the AI estimate (journey 11): summary card, the foods, a serving size selector (grams, steppers and portions), meal type, date and time, and a **Log meal** (**Log food** for one food) button. Each food opens the shared Ingredient details modal (edit portion or nutrition, **Replace food**, remove after a confirmation). Two or more foods log as one grouped meal named after the file's `mealName`, else the foods' names; one food is never grouped. Warnings about unmatched or unreadable foods show above the card. Back returns to the paste step with nothing saved.
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
 - `quick-actions`: the three configurable shortcuts in `FoodQuickActions`, defaulting to Scan barcode, Search food and My meals. Settings → Appearance and home → Food diary → Food shortcuts lets each numbered button take any tracking method or My meals; choosing an already assigned action swaps the two positions. The shortcut picker shows a short description for every option, including My meals. A shortcut appears when its method is available. The final What’s New page for 2.22.2 shows a noninteractive preview of the three defaults. More options always opens the tracking methods, and includes My meals when it is displaced from the shortcuts.
-- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the editor. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
+- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the full `EditFoodModal` in draft mode (including brand, barcode, description, photo, favorite, net/total carbs and micronutrients); the same editor is used from `ScannedFoodDetailsModal`. Diary logging controls share `DiaryLogFields` (amount, meal type, date, time) and the unified `FoodAmountInput` (grams/oz, servings, quick portions, ½×–2× meal multipliers, and volume with density for local, scanned, external and draft foods). Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
 
 ## User navigation
 

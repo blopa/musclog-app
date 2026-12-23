@@ -190,9 +190,21 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US' },
   }),
 }));
-jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
+jest.mock('@/components/modals/DatePickerInput', () => ({
+  DatePickerInput: ({ label, onPress }: { label?: string; onPress?: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label ?? 'food.foodDetails.date'}
+    </button>
+  ),
+}));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
-jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: () => null }));
+jest.mock('@/components/modals/TimePickerInput', () => ({
+  TimePickerInput: ({ label, onPress }: { label?: string; onPress?: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label ?? 'food.foodDetails.time'}
+    </button>
+  ),
+}));
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: () => null }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -1114,3 +1126,23 @@ it('requires a draft review and lets unresolved ingredients be matched before sa
   expect(mockSaveDraft).toHaveBeenCalledWith(reviewed, 1);
   expect(mockLogPortion).not.toHaveBeenCalled();
 }, 20000);
+
+it('renders PortionForm log fields in canonical order: amount, meal type, date, time', async () => {
+  let container!: HTMLElement;
+  await act(async () => {
+    ({ container } = render(<MealPrepModal initialTab="batches" onClose={jest.fn()} />));
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.logPortion' }));
+
+  const text = container.textContent ?? '';
+  const amountPos = text.indexOf('meals.prep.amountServings');
+  const mealTypePos = text.indexOf('meals.prep.mealSlot');
+  const datePos = text.indexOf('meals.prep.eatenOn');
+  const timePos = text.indexOf('food.foodDetails.time');
+
+  expect(amountPos).toBeGreaterThanOrEqual(0);
+  expect(mealTypePos).toBeGreaterThan(amountPos);
+  expect(datePos).toBeGreaterThan(mealTypePos);
+  expect(timePos).toBeGreaterThan(datePos);
+});

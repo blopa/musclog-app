@@ -2,8 +2,11 @@ import type { MicrosData } from '@/database/models';
 
 export type EditedFoodOverrides = {
   name?: string;
-  barcode?: string;
-  description?: string;
+  brand?: string | null;
+  barcode?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  isFavorite?: boolean;
   calories?: number;
   protein?: number;
   carbs?: number;

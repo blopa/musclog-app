@@ -66,12 +66,15 @@ jest.mock('@/services/nutritionHealthExport', () => ({
   removeLogsFromHealthPlatform: (...args: unknown[]) => mockRemoveLogs(...args),
 }));
 
-jest.mock('@/database/services/MealService', () => ({ MealService: {} }));
+jest.mock('@/database/services/MealService', () => ({
+  MealService: { createMealFromFoods: jest.fn(async () => ({})) },
+}));
 
 jest.mock('@/database/encryptionHelpers', () => ({
   decryptNumber: jest.fn(),
   encryptNumber: jest.fn(),
   encryptNutritionLogSnapshot: jest.fn(),
+  encryptNutritionLogSnapshotPatch: jest.fn(async (patch: unknown) => patch),
 }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -1321,5 +1324,198 @@ describe('Meal Prep diary linkage', () => {
     ).rejects.toThrow('Meal Prep');
     await expect(NutritionService.ungroupNutritionLogs(logs)).rejects.toThrow('Meal Prep');
     expect(mockDatabase.batch).not.toHaveBeenCalled();
+  });
+});
+
+describe('NutritionService.logTrackedGroups volume persistence', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(encryptNutritionLogSnapshot).mockResolvedValue({
+      loggedFoodName: 'name',
+      loggedCalories: 'cal',
+      loggedProtein: 'pro',
+      loggedCarbs: 'carb',
+      loggedFat: 'fat',
+      loggedFiber: 'fiber',
+      loggedMicrosJson: '{}',
+    });
+  });
+
+  it('persists volume on estimated and existing foods, updates existing food density, and forwards volume to photographed meals', async () => {
+    const existingFood = {
+      id: 'food-milk',
+      name: 'Milk',
+      resolvedNutritionBasis: 'per_100g',
+      calories: 60,
+      protein: 3,
+      carbs: 5,
+      fat: 3,
+      fiber: 0,
+      gramsPerMl: undefined,
+      deletedAt: undefined,
+      prepareUpdate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const draft: Record<string, unknown> = { id: 'food-milk' };
+        cb(draft);
+        return draft;
+      }),
+    };
+
+    const createdFoods: Record<string, unknown>[] = [];
+    const createdLogs: Record<string, unknown>[] = [];
+    const makeCollection = (table: string) => ({
+      query: jest.fn(() => ({
+        fetch: jest.fn().mockResolvedValue(table === 'foods' ? [existingFood] : []),
+      })),
+      prepareCreate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = {
+          id:
+            table === 'foods'
+              ? `est-food-${createdFoods.length + 1}`
+              : `log-${createdLogs.length + 1}`,
+        };
+        cb(record);
+        if (table === 'foods') {
+          createdFoods.push(record);
+        } else {
+          createdLogs.push(record);
+        }
+
+        return record;
+      }),
+    });
+
+    mockDatabase.get.mockImplementation(((table: string) => makeCollection(table)) as any);
+    const { MealService } = require('@/database/services/MealService');
+
+    const logs = await NutritionService.logTrackedGroups(
+      [
+        {
+          kind: 'foods',
+          groupId: 'grp-1',
+          loggedMealName: 'Smoothie',
+          imageUrl: 'file:///smoothie.jpg',
+          foods: [
+            {
+              name: 'Milk',
+              foodId: 'food-milk',
+              grams: 257.5,
+              calories: 155,
+              protein: 8,
+              carbs: 12,
+              fat: 8,
+              volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+            },
+            {
+              name: 'Honey',
+              grams: 21,
+              calories: 64,
+              protein: 0,
+              carbs: 17,
+              fat: 0,
+              volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+            },
+          ],
+        },
+      ],
+      new Date(2026, 6, 14),
+      'breakfast'
+    );
+
+    expect(logs).toHaveLength(2);
+    expect(createdLogs[0]).toMatchObject({
+      foodId: 'food-milk',
+      amount: 257.5,
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+    });
+    expect(createdFoods[0]).toMatchObject({
+      name: 'Honey',
+      gramsPerMl: 1.42,
+    });
+    expect(createdLogs[1]).toMatchObject({
+      amount: 21,
+      enteredUnit: 'tbsp',
+      enteredAmount: 1,
+    });
+    expect(existingFood.prepareUpdate).toHaveBeenCalledTimes(1);
+    const batchArgs = (mockDatabase.batch as jest.Mock).mock.calls[0];
+    expect(batchArgs).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'food-milk', gramsPerMl: 1.03 })])
+    );
+
+    expect(MealService.createMealFromFoods).toHaveBeenCalledWith(
+      'Smoothie',
+      [
+        {
+          foodId: 'food-milk',
+          amount: 257.5,
+          enteredUnit: 'cup',
+          enteredAmount: 1,
+          gramsPerMl: 1.03,
+        },
+        {
+          foodId: 'est-food-1',
+          amount: 21,
+          enteredUnit: 'tbsp',
+          enteredAmount: 1,
+          gramsPerMl: 1.42,
+        },
+      ],
+      undefined,
+      true,
+      undefined,
+      { imageUrl: 'file:///smoothie.jpg' }
+    );
+  });
+
+  it('writes brand, imageUrl and isFavorite from planFoodLogEdits onto the edited food in updateNutritionLog', async () => {
+    const foodLogEdits = require('@/utils/foodLogEdits');
+    const spy = jest.spyOn(foodLogEdits, 'planFoodLogEdits').mockReturnValueOnce({
+      food: { brand: 'Dairy Co', imageUrl: 'file:///milk.jpg', isFavorite: true },
+      snapshot: {},
+    });
+    const log = mockLog({ id: 'log-edit' });
+    capturePreparedUpdate(log);
+    (log as unknown as { getDecryptedSnapshot: jest.Mock }).getDecryptedSnapshot = jest
+      .fn()
+      .mockResolvedValue({
+        loggedFoodName: 'Milk',
+        loggedCalories: 60,
+        loggedProtein: 3,
+        loggedCarbs: 5,
+        loggedFat: 3,
+        loggedFiber: 0,
+      });
+    const food = {
+      id: 'food-log-edit',
+      deletedAt: undefined,
+      prepareUpdate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const draft: Record<string, unknown> = { id: 'food-log-edit' };
+        cb(draft);
+        return draft;
+      }),
+    };
+    mockDatabase.get.mockImplementation(((table: string) => ({
+      find: jest.fn().mockResolvedValue(table === 'foods' ? food : log),
+    })) as any);
+
+    try {
+      await NutritionService.updateNutritionLog(log.id, {
+        foodEdits: { name: 'Milk' },
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(food.prepareUpdate).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        id: 'food-log-edit',
+        brand: 'Dairy Co',
+        imageUrl: 'file:///milk.jpg',
+        isFavorite: true,
+      })
+    );
   });
 });

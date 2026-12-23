@@ -346,10 +346,6 @@ jest.mock('@/components/modals/GeneratedMealModal', () => ({
   ),
 }));
 jest.mock('@/components/modals/CreateMealModal', () => ({ CreateMealModal: () => null }));
-jest.mock('@/components/modals/DynamicMealCreatorModal', () => ({
-  __esModule: true,
-  default: () => null,
-}));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: () => null,
 }));

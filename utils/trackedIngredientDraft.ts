@@ -1,5 +1,6 @@
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 
@@ -28,6 +29,7 @@ export function draftFromTracked(
     nutritionPer100g: basisFromTracked(row),
     origin: { foodId: row.foodId, mealId: row.mealId },
     sourceLabel,
+    ...sanitizeVolumeEntry(row),
   };
 }
 
@@ -36,7 +38,14 @@ export function trackedFromDraft(
   original: TrackMealIngredient
 ): TrackMealIngredient {
   const { origin } = draft;
-  const { foodId: _foodId, mealId: _mealId, ...rest } = original;
+  const {
+    foodId: _foodId,
+    mealId: _mealId,
+    enteredUnit: _enteredUnit,
+    enteredAmount: _enteredAmount,
+    gramsPerMl: _gramsPerMl,
+    ...rest
+  } = original;
   const nutrients = portionNutrition(draft.nutritionPer100g, draft.grams);
   const linked = Boolean(origin?.foodId || origin?.mealId);
 
@@ -49,6 +58,7 @@ export function trackedFromDraft(
     carbs: linked ? nutrients.carbs : digestibleCarbs(nutrients.carbs, nutrients.fiber),
     fat: nutrients.fat,
     fiber: nutrients.fiber,
+    ...sanitizeVolumeEntry(draft),
     ...(origin?.foodId ? { foodId: origin.foodId } : {}),
     ...(origin?.mealId ? { mealId: origin.mealId } : {}),
     ...(original.item && draft.grams !== original.grams

@@ -94,16 +94,38 @@ jest.mock('@/components/modals/ScannedFoodDetailsModal', () => ({
   ScannedFoodDetailsModal: ({
     visible,
     onClose,
+    onAddFood,
     onSearchAgain,
     onCreateCustom,
   }: {
     visible: boolean;
     onClose: () => void;
+    onAddFood?: (food: {
+      food: object;
+      amount: number;
+      enteredUnit?: string;
+      enteredAmount?: number;
+      gramsPerMl?: number;
+    }) => void;
     onSearchAgain: () => void;
     onCreateCustom: () => void;
   }) =>
     visible ? (
       <div>
+        <button
+          onClick={() => {
+            onAddFood?.({
+              food: { id: 'scanned-1', name: 'Oat Milk', resolvedNutritionBasis: 'per_100g' },
+              amount: 240,
+              enteredUnit: 'cup',
+              enteredAmount: 1,
+              gramsPerMl: 1.03,
+            });
+            onClose();
+          }}
+        >
+          add-scanned-volume
+        </button>
         <button
           onClick={() => {
             onSearchAgain();
@@ -280,6 +302,22 @@ describe('AddFoodItemToMealModal', () => {
     add();
     expect(onAddFoods).toHaveBeenCalledWith([
       { food: expect.objectContaining({ id: 'new' }), amount: 100 },
+    ]);
+  });
+
+  it('forwards scanned food volume fields in onAddFoods', async () => {
+    const onAddFoods = renderModal();
+    await press('scan');
+    await press('add-scanned-volume');
+
+    expect(onAddFoods).toHaveBeenCalledWith([
+      {
+        food: expect.objectContaining({ id: 'scanned-1' }),
+        amount: 240,
+        enteredUnit: 'cup',
+        enteredAmount: 1,
+        gramsPerMl: 1.03,
+      },
     ]);
   });
 });

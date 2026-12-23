@@ -207,7 +207,7 @@ export function AddFoodItemToMealModal({
     onClose();
   };
 
-  const handleAddScannedFood = (scanned: { food: Food; amount: number }) => {
+  const handleAddScannedFood = (scanned: AddedFood) => {
     onAddFoods?.([scanned]);
   };
 

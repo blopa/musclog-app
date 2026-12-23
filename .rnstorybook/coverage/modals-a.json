@@ -294,13 +294,6 @@
     "title": "Modals/Food and meal editing"
   },
   {
-    "component": "components/modals/DynamicMealCreatorModal.tsx",
-    "name": "DynamicMealCreatorModal",
-    "storyFile": "ModalAFood.stories.tsx",
-    "exportName": "DynamicMealCreatorModal",
-    "title": "Modals/Food and meal editing"
-  },
-  {
     "component": "components/modals/EditFoodModal.tsx",
     "name": "EditFoodModal",
     "storyFile": "ModalAFood.stories.tsx",

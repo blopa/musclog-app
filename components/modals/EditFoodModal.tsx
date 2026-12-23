@@ -44,7 +44,9 @@ type DraftEditFoodProps = {
   mode: 'draft';
   visible: boolean;
   food: FoodEditSource;
-  maxNameLength: number;
+  fields?: 'nutrition' | 'full';
+  maxNameLength?: number;
+  servingBasis?: 'per_100g' | 'per_serving';
   onClose: () => void;
   onSaveDraft: (updates: FoodEditUpdates) => void;
   renderNutritionNotice?: (
@@ -177,24 +179,50 @@ function EditFoodForm({ visible, food, onClose, onSave }: CatalogueEditFoodProps
   );
 }
 
-/** Same identity/nutrition form, with no catalogue, barcode or image writes. */
+/** Same identity/nutrition form, returning draft updates without writing to the catalogue. */
 function DraftFoodForm({
   visible,
   food,
+  fields = 'nutrition',
   maxNameLength,
+  servingBasis = 'per_100g',
   onClose,
   onSaveDraft,
   renderNutritionNotice,
 }: DraftEditFoodProps) {
   const { t } = useTranslation();
+  const isFull = fields === 'full';
   const nested = useCloseAfterNestedModals(onClose);
   const { options, initial, form, setField, isDirty, toDisplay } = useEditorFields(food);
-  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: nested.closeAfterNested });
+  const originalImage = food.imageUrl ?? '';
+  const image = useFoodImageField({
+    imageUrl: form.imageUrl,
+    setImageUrl: (uri) => setField('imageUrl', uri),
+    originalImage,
+  });
+  const discardGuard = useDiscardGuard({
+    visible,
+    isDirty,
+    onDiscard: () => {
+      if (isFull && image.sessionImage) {
+        void deleteFoodImage(image.sessionImage);
+      }
+
+      nested.closeAfterNested();
+    },
+  });
+  const { openScanner, scanner } = useBarcodeCameraModal(visible, (code) =>
+    setField('barcode', code)
+  );
   const updates = foodEditUpdates(food, initial, form, options);
-  // Only name and nutrition are editable in the draft; the source remains intact until Apply.
-  const next = {
+  const next: FoodEditSource = {
     ...food,
     name: updates.name ?? food.name,
+    brand: 'brand' in updates ? (updates.brand ?? undefined) : food.brand,
+    description: 'description' in updates ? (updates.description ?? undefined) : food.description,
+    barcode: 'barcode' in updates ? (updates.barcode ?? undefined) : food.barcode,
+    imageUrl: 'imageUrl' in updates ? (updates.imageUrl ?? undefined) : food.imageUrl,
+    isFavorite: updates.isFavorite ?? food.isFavorite,
     calories: updates.calories ?? food.calories,
     protein: updates.protein ?? food.protein,
     carbs: updates.carbs ?? food.carbs,
@@ -222,8 +250,7 @@ function DraftFoodForm({
     Object.values(form.micronutrients).every(
       (value) => value.trim() === '' || nonNegative(value)
     ) &&
-    nutrition.success &&
-    isPlausibleMealPlanNutrition(nutrition.data);
+    (isFull || (nutrition.success && isPlausibleMealPlanNutrition(nutrition.data)));
   const save = () => {
     if (!valid) {
       return;
@@ -241,21 +268,35 @@ function DraftFoodForm({
       footer={<FormFooter label={t('common.save')} disabled={!valid} onPress={save} />}
     >
       <View className="gap-6 px-4 pt-6">
-        <FoodNameField
-          form={form}
-          setField={setField}
-          maxLength={Math.max(maxNameLength, food.name.length)}
-        />
+        {isFull ? (
+          <FoodIdentityFields
+            form={form}
+            setField={setField}
+            onScanPress={openScanner}
+            onPickImage={image.pick}
+            onRemoveImage={image.remove}
+          />
+        ) : (
+          <FoodNameField
+            form={form}
+            setField={setField}
+            maxLength={
+              maxNameLength !== undefined ? Math.max(maxNameLength, food.name.length) : undefined
+            }
+          />
+        )}
         <View>
           <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
             {t('food.foodDetails.serving')}
           </Text>
           <Text className="ml-1 text-base text-text-primary">
-            {t('food.editFood.servingPer100g')}
+            {servingBasis === 'per_serving'
+              ? t('food.editFood.servingPerServing')
+              : t('food.editFood.servingPer100g')}
           </Text>
         </View>
         <FoodNutritionFields form={form} setField={setField} />
-        {nutrition.success
+        {(isFull ? valid : nutrition.success)
           ? renderNutritionNotice?.(next, (calories) =>
               setField(
                 'calories',
@@ -275,6 +316,7 @@ function DraftFoodForm({
       <NestedModalScope closer={nested}>
         <DiscardChangesModal {...discardGuard.confirmationProps} />
       </NestedModalScope>
+      {isFull ? scanner : null}
     </FullScreenModal>
   );
 }

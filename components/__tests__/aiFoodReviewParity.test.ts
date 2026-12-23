@@ -11,12 +11,12 @@ const AI_MEAL_REVIEW_SURFACES = [
   'components/modals/ExternalFoodLogModal.tsx',
 ] as const;
 
-const LOGGING_SCREENS: readonly [file: string, amountControl: string][] = [
-  ['components/modals/LogMealModal.tsx', '<ServingSizeSelector'],
-  ['components/modals/FoodMealTrackingDetailsModal.tsx', '<TrackedAmountInput'],
-];
+const LOGGING_SCREENS = [
+  'components/modals/LogMealModal.tsx',
+  'components/modals/FoodMealTrackingDetailsModal.tsx',
+] as const;
 
-const FIELD_ORDER = ['<AiOutputNotice', '<FilterTabs', '<DatePickerInput', '<TimePickerInput'];
+const SHARED_FIELD_ORDER = ['{amount}', '<FilterTabs', '<DatePickerInput', '<TimePickerInput'];
 
 describe('AI food reviews share one logging screen', () => {
   it.each(AI_MEAL_REVIEW_SURFACES)('%s reviews an AI meal estimate in LogMealModal', (file) => {
@@ -27,15 +27,22 @@ describe('AI food reviews share one logging screen', () => {
   });
 
   it.each(LOGGING_SCREENS)(
-    '%s lays out the AI notice, amount, meal type, date and time in the same order',
-    (file, amountControl) => {
+    '%s lays out the AI notice before the shared DiaryLogFields block and uses FoodAmountInput',
+    (file) => {
       const source = read(file);
-      const order = [FIELD_ORDER[0], amountControl, ...FIELD_ORDER.slice(1)].map((marker) =>
-        source.indexOf(marker)
-      );
+      expect(source).toContain('<FoodAmountInput');
+      const order = ['<AiOutputNotice', '<DiaryLogFields'].map((marker) => source.indexOf(marker));
 
       expect(order.every((index) => index >= 0)).toBe(true);
       expect([...order].sort((a, b) => a - b)).toEqual(order);
     }
   );
+
+  it('DiaryLogFields renders amount, meal type, date and time in canonical order', () => {
+    const source = read('components/nutrition/DiaryLogFields.tsx');
+    const order = SHARED_FIELD_ORDER.map((marker) => source.indexOf(marker));
+
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
 });

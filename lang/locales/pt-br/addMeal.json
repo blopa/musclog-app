@@ -2,8 +2,6 @@
   "addMeal": {
     "createMeal": "Criar Refeição",
     "createMealDesc": "Salve uma nova refeição em Minhas Refeições",
-    "dynamicCreator": "Criador Dinâmico de Refeições",
-    "dynamicCreatorDesc": "Crie uma refeição passo a passo escaneando ou pesquisando alimentos",
     "generateMealAI": "Gerar Refeição com IA",
     "generateMealAIDesc": "Deixe a IA sugerir uma refeição baseada nas suas preferências",
     "manageCategories": "Gerenciar tipos de refeição",

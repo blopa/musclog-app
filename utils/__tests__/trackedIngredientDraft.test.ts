@@ -71,6 +71,23 @@ describe('draftFromTracked', () => {
       sourceLabel: 'From your food database',
     });
   });
+
+  it('carries enteredUnit, enteredAmount and gramsPerMl when present', () => {
+    const milk: TrackMealIngredient = {
+      ...rice,
+      name: 'Milk',
+      grams: 250,
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+      gramsPerMl: 1.03,
+    };
+
+    const draft = draftFromTracked(milk, 'Milk', 'From your food database');
+
+    expect(draft.enteredUnit).toBe('cup');
+    expect(draft.enteredAmount).toBe(1);
+    expect(draft.gramsPerMl).toBe(1.03);
+  });
 });
 
 describe('trackedFromDraft', () => {
@@ -166,6 +183,35 @@ describe('trackedFromDraft', () => {
     const draft = { ...draftFromTracked(rice, 'Rice', 'Your food'), grams: 50 };
 
     expect(trackedFromDraft(draft, rice)).not.toHaveProperty('item');
+  });
+
+  it('round-trips enteredUnit, enteredAmount and gramsPerMl and clears stale volume when removed from draft', () => {
+    const milk: TrackMealIngredient = {
+      ...rice,
+      name: 'Milk',
+      grams: 257.5,
+      enteredUnit: 'cup',
+      enteredAmount: 1,
+      gramsPerMl: 1.03,
+    };
+    const draft = draftFromTracked(milk, 'Milk', 'Your food');
+    const kept = trackedFromDraft(draft, milk);
+
+    expect(kept.enteredUnit).toBe('cup');
+    expect(kept.enteredAmount).toBe(1);
+    expect(kept.gramsPerMl).toBe(1.03);
+
+    const switchedToGrams = {
+      ...draft,
+      enteredUnit: undefined,
+      enteredAmount: undefined,
+      gramsPerMl: undefined,
+    };
+    const cleared = trackedFromDraft(switchedToGrams, milk);
+
+    expect(cleared).not.toHaveProperty('enteredUnit');
+    expect(cleared).not.toHaveProperty('enteredAmount');
+    expect(cleared).not.toHaveProperty('gramsPerMl');
   });
 });
 

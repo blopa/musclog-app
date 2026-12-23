@@ -1,36 +1,35 @@
 import { Check, Repeat } from 'lucide-react-native';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
-import { FilterTabs } from '@/components/FilterTabs';
-import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { FoodService } from '@/database/services/FoodService';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { dishGrams } from '@/utils/mealReviewDishes';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
-import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 import { type MealReviewDish, MealReviewDishList } from './MealReviewDishList';
 import { MealReviewFoodList, type MealReviewFoodSource } from './MealReviewFoodList';
-import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
@@ -103,7 +102,6 @@ export function LogMealModal({
   notice,
 }: LogMealModalProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { intuitiveEatingMode } = useSettings();
   const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(() => ({}), [ingredients]);
   const edit = ownerEdit ?? localEdit;
@@ -150,6 +148,7 @@ export function LogMealModal({
     startEdit,
     details,
     setGrams,
+    setSingleFoodAmount,
     rememberChanged,
   } = useMealReviewFoods({
     ingredients,
@@ -186,6 +185,17 @@ export function LogMealModal({
   }));
 
   const singleFood = singleFoodOf(reviewFoods);
+  const singleIngredient = singleFood ? foods[0] : undefined;
+  const singleFoodId =
+    visible && singleIngredient && !singleIngredient.mealId
+      ? (singleIngredient.foodId ?? null)
+      : null;
+  const { value: singleFoodRecord } = useKeyedAsync(
+    singleFoodId,
+    async (id) => (await FoodService.getLiveFoodsByIds([id])).get(id),
+    undefined,
+    { scope: 'LogMealModal.singleFood' }
+  );
   const heading =
     singleFood && singleFood.source !== 'savedMeal'
       ? t('food.estimateReview.logFood')
@@ -225,12 +235,23 @@ export function LogMealModal({
     await flushLoadingPaint();
 
     try {
+      const sanitizedIngredients = foods.some(
+        (row) =>
+          row.enteredUnit !== undefined &&
+          !(typeof row.enteredAmount === 'number' && row.enteredAmount > 0)
+      )
+        ? foods.map((row) => {
+            const { enteredUnit: _u, enteredAmount: _a, gramsPerMl: _d, ...rest } = row;
+            return { ...rest, ...sanitizeVolumeEntry(row) };
+          })
+        : foods;
+
       await onLogMeal({
         date: selectedDate,
         time: selectedTime,
         mealType: selectedMealType,
         portionGrams: hasDishCards ? portionGrams : clampPortionGrams(portionGrams),
-        ingredients: foods,
+        ingredients: sanitizedIngredients,
       });
       await rememberChanged();
       onClose();
@@ -260,9 +281,40 @@ export function LogMealModal({
       icon={Check}
       onPress={handleLogMeal}
       loading={isLogging || isReplacing}
-      disabled={isLogging || isReplacing}
+      disabled={isLogging || isReplacing || (!hasDishCards && portionGrams <= 0)}
     />
   );
+
+  let amountControl: ReactNode;
+  if (!hasDishCards) {
+    amountControl =
+      singleFood && singleIngredient ? (
+        <FoodAmountInput
+          foodName={singleFood.name}
+          basis="per_100g"
+          food={singleFoodRecord}
+          value={{
+            amount: portionGrams,
+            enteredUnit: singleIngredient.enteredUnit,
+            enteredAmount: singleIngredient.enteredAmount,
+            gramsPerMl: singleIngredient.gramsPerMl,
+          }}
+          foodGramsPerMl={singleFoodRecord?.gramsPerMl}
+          onChange={setSingleFoodAmount}
+          showUnitSelector
+          allowVolume
+          framed
+        />
+      ) : (
+        <FoodAmountInput
+          basis="per_100g"
+          value={{ amount: portionGrams }}
+          onChange={(next) => handlePortionGramsChange(next.amount)}
+          allowVolume={false}
+          framed
+        />
+      );
+  }
 
   return (
     <FullScreenModal
@@ -336,37 +388,15 @@ export function LogMealModal({
           />
         ) : null}
 
-        {hasDishCards ? null : (
-          <ServingSizeSelector value={portionGrams} onChange={handlePortionGramsChange} />
-        )}
-
-        <View>
-          <Text
-            className="mb-3 text-xs font-semibold"
-            style={{ color: theme.colors.text.secondary }}
-          >
-            {t('meals.mealType')}
-          </Text>
-          <FilterTabs
-            tabs={getMealTypeTabs(t)}
-            activeTab={selectedMealType}
-            onTabChange={(tabId) => setSelectedMealType(tabId as MealType)}
-            showContainer={false}
-            revealActiveTab
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-          />
-        </View>
-
-        <DatePickerInput
-          selectedDate={selectedDate}
-          onPress={() => setShowDatePicker(true)}
-          variant="default"
-        />
-
-        <TimePickerInput
-          selectedTime={selectedTime}
-          onPress={() => setShowTimePicker(true)}
-          variant="default"
+        <DiaryLogFields
+          amount={amountControl}
+          mealType={selectedMealType}
+          onMealTypeChange={setSelectedMealType}
+          date={selectedDate}
+          onPressDate={() => setShowDatePicker(true)}
+          time={selectedTime}
+          onPressTime={() => setShowTimePicker(true)}
+          pickerVariant="default"
         />
       </View>
 

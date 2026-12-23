@@ -28,13 +28,14 @@ import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { SaveForLaterPortionModal } from '@/components/modals/SaveForLaterPortionModal';
 import { ScaleMealPortionModal } from '@/components/modals/ScaleMealPortionModal';
 import { ScannedFoodDetailsModal } from '@/components/modals/ScannedFoodDetailsModal';
-import { type AmountEntry, TrackedAmountInput } from '@/components/modals/TrackedAmountInput';
 import { TrackSavedForLaterFoodMealModal } from '@/components/modals/TrackSavedForLaterFoodMealModal';
+import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { GeneratedMeal, MealGenerationSession } from '@/hooks/useGenerateMealFromAi';
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 import type { Ingredient } from '@/utils/mealIngredients';
 
 import { DAY, FOOD_ID, ModalPreview } from './ModalPreview';
@@ -562,35 +563,37 @@ export const ScannedFood: Story = {
 };
 
 function TrackedAmounts() {
-  const [servings, setServings] = useState(1.5);
-  const [mealGrams, setMealGrams] = useState(270);
-  const [foodGrams, setFoodGrams] = useState(150);
-  const [entry, setEntry] = useState<AmountEntry>({ mode: 'portions' });
+  const [servings, setServings] = useState<FoodAmountValue>({ amount: 1.5 });
+  const [mealGrams, setMealGrams] = useState<FoodAmountValue>({ amount: 270 });
+  const [foodGrams, setFoodGrams] = useState<FoodAmountValue>({ amount: 150 });
   return (
     <View className="gap-4">
-      <TrackedAmountInput
-        kind="servings"
+      <FoodAmountInput
+        basis="per_serving"
         value={servings}
         onChange={setServings}
         unitLabel="Serving"
+        framed
       />
-      <TrackedAmountInput
-        kind="mealGrams"
+      <FoodAmountInput
+        basis="per_100g"
         value={mealGrams}
         onChange={setMealGrams}
-        totalGrams={270}
+        allowVolume={false}
+        referenceMealGrams={270}
+        roundGrams
+        framed
       />
-      <TrackedAmountInput
-        kind="foodGrams"
+      <FoodAmountInput
+        basis="per_100g"
         value={foodGrams}
         onChange={setFoodGrams}
-        food={undefined}
         foodName="Cooked rice"
-        amountEntry={entry}
-        onSwitchEntry={setEntry}
-        onVolumeChange={fn()}
         productServingSize={100}
         productMeasures={[{ name: 'Bowl', gramWeight: 180 }]}
+        showUnitSelector
+        allowVolume
+        framed
       />
     </View>
   );

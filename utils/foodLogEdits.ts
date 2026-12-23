@@ -4,13 +4,17 @@ import type { EditedFoodOverrides } from '@/types/foodEditing';
 const EDIT_FORM_PRECISION = 0.01;
 
 const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
+const OPTIONAL_FOOD_TEXT_KEYS = ['brand', 'barcode', 'description', 'imageUrl'] as const;
 
 type MacroKey = (typeof MACRO_KEYS)[number];
 
 type FoodEditableFields = {
   name: string;
-  barcode: string;
-  description: string;
+  brand?: string | null;
+  barcode?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  isFavorite?: boolean;
   micros: MicrosData;
 } & Record<MacroKey, number>;
 
@@ -64,16 +68,21 @@ export function planFoodLogEdits(
     }
   }
 
-  if (food && overrides.barcode != null && textChanged(overrides.barcode, food.barcode)) {
-    plan.food.barcode = overrides.barcode;
+  for (const key of OPTIONAL_FOOD_TEXT_KEYS) {
+    if (food && overrides[key] !== undefined) {
+      const next = (overrides[key] ?? '').trim();
+      if (textChanged(next, food[key])) {
+        plan.food[key] = next || undefined;
+      }
+    }
   }
 
   if (
     food &&
-    overrides.description != null &&
-    textChanged(overrides.description, food.description)
+    overrides.isFavorite !== undefined &&
+    overrides.isFavorite !== Boolean(food.isFavorite)
   ) {
-    plan.food.description = overrides.description;
+    plan.food.isFavorite = overrides.isFavorite;
   }
 
   for (const key of MACRO_KEYS) {

@@ -15,8 +15,9 @@ import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { planFoodDensityUpdates } from '@/database/services/foodDensityUpdate';
 import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
 import i18n from '@/lang/lang';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type FoodDensityUpdate } from '@/utils/foodDensity';
-import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
+import { isPlausibleGramsPerMl, type VolumeUnit } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { copyMealImageFile, removeMealImageFile } from '@/utils/mealImageFiles';
 import {
@@ -495,6 +496,9 @@ export class MealService {
       foodId: string;
       amount: number;
       portionId?: string;
+      enteredUnit?: VolumeUnit;
+      enteredAmount?: number;
+      gramsPerMl?: number;
     }[],
     description?: string,
     isAiGenerated = false,
@@ -512,6 +516,23 @@ export class MealService {
       throw new Error('Cannot save meal without any food items');
     }
 
+    const densities: FoodDensityUpdate[] = [];
+    const ingredients: SaveMealFoodIngredient[] = foodItems.map((item) => {
+      const volume = sanitizeVolumeEntry(item);
+      if (volume.gramsPerMl !== undefined) {
+        densities.push({ foodId: item.foodId, gramsPerMl: volume.gramsPerMl });
+      }
+
+      return {
+        kind: 'food',
+        foodId: item.foodId,
+        amount: item.amount,
+        portionId: item.portionId,
+        enteredUnit: volume.enteredUnit,
+        enteredAmount: volume.enteredAmount,
+      };
+    });
+
     return this.saveMeal(
       null,
       {
@@ -526,12 +547,8 @@ export class MealService {
         defaultPortionName: options?.defaultPortionName,
         servingGrams: options?.servingGrams,
       },
-      foodItems.map((item) => ({
-        kind: 'food',
-        foodId: item.foodId,
-        amount: item.amount,
-        portionId: item.portionId,
-      }))
+      ingredients,
+      densities
     );
   }
 

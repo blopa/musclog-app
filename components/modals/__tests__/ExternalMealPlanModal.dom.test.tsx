@@ -131,20 +131,38 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/ServingSizeSelector', () => ({
-  ServingSizeSelector: ({
+jest.mock('@/components/nutrition/FoodAmountInput', () => ({
+  FoodAmountInput: ({
     value,
     onChange,
   }: {
-    value: number;
-    onChange: (value: number) => void;
+    value: import('@/utils/foodAmountEntry').FoodAmountValue;
+    onChange: (value: import('@/utils/foodAmountEntry').FoodAmountValue) => void;
   }) => (
-    <input
-      aria-label="food.foodDetails.portionSize"
-      type="number"
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-    />
+    <div>
+      <input
+        aria-label="food.foodDetails.portionSize"
+        type="number"
+        value={value.amount}
+        onChange={(e) => onChange({ amount: Number(e.target.value) })}
+      />
+      <span data-testid="amount-unit">{value.enteredUnit ?? 'mass'}</span>
+      <span data-testid="amount-entered">{value.enteredAmount ?? ''}</span>
+      <span data-testid="amount-density">{value.gramsPerMl ?? ''}</span>
+      <button
+        type="button"
+        onClick={() =>
+          onChange({
+            amount: 200,
+            enteredUnit: 'cup',
+            enteredAmount: 1,
+            gramsPerMl: 0.8,
+          })
+        }
+      >
+        set-volume-cup
+      </button>
+    </div>
   ),
 }));
 jest.mock('@/database/services/FoodService', () => ({
@@ -153,7 +171,7 @@ jest.mock('@/database/services/FoodService', () => ({
 jest.mock('@/hooks/useFoodImageField', () => ({ useFoodImageField: jest.fn() }));
 jest.mock('@/utils/file', () => ({ deleteFoodImage: jest.fn() }));
 jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
-  useBarcodeCameraModal: jest.fn(),
+  useBarcodeCameraModal: () => ({ openScanner: jest.fn(), scanner: null }),
 }));
 jest.mock('@/components/nutrition/NamesYouUse', () => ({ NamesYouUse: () => null }));
 jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
@@ -1035,4 +1053,70 @@ it('removes just the targeted ingredient without saving anything', async () => {
   expect(
     jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients.map((i) => i.name)
   ).toEqual(['Corn', 'Rice']);
+});
+
+it('forwards volume entry edits from ingredient details into saveExternalMealPlan', async () => {
+  renderIncoming(resolved);
+  await screen.findByText('Weekday meals');
+
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  fireEvent.click(screen.getByRole('button', { name: 'set-volume-cup' }));
+  expect(screen.getByTestId('amount-unit').textContent).toBe('cup');
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+
+  // Reopening details preserves the volume entry
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  expect(screen.getByTestId('amount-unit').textContent).toBe('cup');
+  expect(screen.getByTestId('amount-entered').textContent).toBe('1');
+  expect(screen.getByTestId('amount-density').textContent).toBe('0.8');
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const savedVolumeIngredient =
+    jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
+  expect(savedVolumeIngredient).toMatchObject({
+    grams: 200,
+    enteredUnit: 'cup',
+    enteredAmount: 1,
+    gramsPerMl: 0.8,
+  });
+});
+
+it('strips stale volume entry fields when switching an ingredient back to grams', async () => {
+  renderIncoming({
+    ...resolved,
+    recipes: [
+      {
+        ...resolved.recipes[0],
+        ingredients: [
+          {
+            ...corn,
+            grams: 200,
+            enteredUnit: 'cup',
+            enteredAmount: 1,
+            gramsPerMl: 0.8,
+            nutritionStatus: 'provided-fallback',
+          },
+        ],
+      },
+    ],
+  });
+  await screen.findByText('Weekday meals');
+
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  expect(screen.getByTestId('amount-unit').textContent).toBe('cup');
+  fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
+    target: { value: '150' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const savedMassIngredient =
+    jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
+  expect(savedMassIngredient.grams).toBe(150);
+  expect(savedMassIngredient.enteredUnit).toBeUndefined();
+  expect(savedMassIngredient.enteredAmount).toBeUndefined();
+  expect(savedMassIngredient.gramsPerMl).toBeUndefined();
 });

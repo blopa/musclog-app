@@ -28,7 +28,6 @@ describe('the "more below" scroll cue', () => {
     'CreateEditPlanModal',
     'CreateExerciseModal',
     'CreateWorkoutModal',
-    'DynamicMealCreatorModal',
     'EditFoodModal',
     'GenericEditModal',
     'GoalWizardModal',

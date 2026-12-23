@@ -38,6 +38,7 @@ import {
 } from '@/services/mealPlanReplacement';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   buildMealPlanPrompt,
@@ -289,17 +290,29 @@ export function ExternalMealPlanModal({
     original: ResolvedMealPlanIngredient,
     draft: IngredientDraft<PlanOrigin>
   ) => {
-    const ingredient: ResolvedMealPlanIngredient = draft.origin
-      ? { ...draft.origin.ingredient, grams: draft.grams }
-      : {
-          name: draft.name,
-          grams: draft.grams,
-          nutritionPer100g: draft.nutritionPer100g,
-          microsPer100g: draft.microsPer100g,
-          source: 'ai',
-          externalId: null,
-          nutritionStatus: 'ai-estimate',
-        };
+    const volume = sanitizeVolumeEntry(draft);
+    let ingredient: ResolvedMealPlanIngredient;
+    if (draft.origin) {
+      const {
+        enteredUnit: _enteredUnit,
+        enteredAmount: _enteredAmount,
+        gramsPerMl: _gramsPerMl,
+        ...originIngredient
+      } = draft.origin.ingredient;
+      ingredient = { ...originIngredient, grams: draft.grams, ...volume };
+    } else {
+      ingredient = {
+        name: draft.name,
+        grams: draft.grams,
+        nutritionPer100g: draft.nutritionPer100g,
+        microsPer100g: draft.microsPer100g,
+        source: 'ai',
+        externalId: null,
+        nutritionStatus: 'ai-estimate',
+        ...volume,
+      };
+    }
+
     setChanging(null);
     setReview((latest) =>
       latest?.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index] ===
@@ -415,6 +428,7 @@ export function ExternalMealPlanModal({
               localFoodId: review.localFoods.get(changingIngredient),
             },
             sourceLabel: sourceLabel(changingIngredient, review.localFoods.get(changingIngredient)),
+            ...sanitizeVolumeEntry(changingIngredient),
           }}
           gramsRange={[0.01, 25000]}
           maxNameLength={120}

@@ -883,48 +883,6 @@
     ]
   },
   {
-    "story": "TrackedAmount",
-    "storyFile": "Nutrition.stories.tsx",
-    "path": "components/modals/TrackedAmountInput.tsx",
-    "name": "TrackedAmountInput",
-    "attributes": [
-      "kind",
-      "value",
-      "onChange",
-      "unitLabel"
-    ]
-  },
-  {
-    "story": "TrackedAmount",
-    "storyFile": "Nutrition.stories.tsx",
-    "path": "components/modals/TrackedAmountInput.tsx",
-    "name": "TrackedAmountInput",
-    "attributes": [
-      "kind",
-      "value",
-      "onChange",
-      "totalGrams"
-    ]
-  },
-  {
-    "story": "TrackedAmount",
-    "storyFile": "Nutrition.stories.tsx",
-    "path": "components/modals/TrackedAmountInput.tsx",
-    "name": "TrackedAmountInput",
-    "attributes": [
-      "kind",
-      "value",
-      "onChange",
-      "food",
-      "foodName",
-      "amountEntry",
-      "onSwitchEntry",
-      "onVolumeChange",
-      "productServingSize",
-      "productMeasures"
-    ]
-  },
-  {
     "story": "TrackSavedPortion",
     "storyFile": "Nutrition.stories.tsx",
     "path": "components/modals/TrackSavedForLaterFoodMealModal.tsx",

@@ -6,9 +6,11 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type Meal from '@/database/models/Meal';
 import type MealFood from '@/database/models/MealFood';
+import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import type { ResolvedMealPlan } from '@/services/mealPlanIngredientResolution';
 import { prepareMealPrepImport } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, localCalendarDayPlusDays } from '@/utils/calendarDate';
+import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 
 type Ingredient = ResolvedMealPlan['recipes'][number]['ingredients'][number];
 type Macros = Ingredient['nutritionPer100g'];
@@ -163,10 +165,27 @@ export async function saveExternalMealPlan(
       return defaultPortion;
     };
 
+    const plannedDensityByKey = new Map<string, number>();
+    for (const recipe of plan.recipes) {
+      for (const ingredient of recipe.ingredients) {
+        const vol = sanitizeVolumeEntry(ingredient);
+        if (vol.gramsPerMl !== undefined) {
+          plannedDensityByKey.set(foodKey(ingredient), vol.gramsPerMl);
+        }
+      }
+    }
+
     const seenFoods = new Map<string, Food>();
+    const createdFoods = new Set<Food>();
+    const existingDensityUpdates = new Map<string, { food: Food; gramsPerMl: number }>();
     const getFood = (ingredient: Ingredient) => {
+      const vol = sanitizeVolumeEntry(ingredient);
       const reviewed = reviewedLocalFoods.get(ingredient);
       if (reviewed) {
+        if (vol.gramsPerMl !== undefined) {
+          existingDensityUpdates.set(reviewed.id, { food: reviewed, gramsPerMl: vol.gramsPerMl });
+        }
+
         return reviewed;
       }
 
@@ -175,9 +194,14 @@ export async function saveExternalMealPlan(
         seenFoods.get(key) ??
         (ingredient.externalId == null ? undefined : matchingFood(ingredient, existingFoods));
       if (known) {
+        if (vol.gramsPerMl !== undefined && !createdFoods.has(known)) {
+          existingDensityUpdates.set(known.id, { food: known, gramsPerMl: vol.gramsPerMl });
+        }
+
         return known;
       }
 
+      const gramsPerMl = vol.gramsPerMl ?? plannedDensityByKey.get(key);
       const food = foods.prepareCreate((row) => {
         row.name = ingredient.name;
         row.source = sourceFor(ingredient);
@@ -197,6 +221,10 @@ export async function saveExternalMealPlan(
           row.micros = ingredient.microsPer100g;
         }
 
+        if (gramsPerMl !== undefined) {
+          row.gramsPerMl = gramsPerMl;
+        }
+
         row.nutritionBasis = 'per_100g';
         row.isFavorite = false;
         row.createdAt = now;
@@ -213,6 +241,7 @@ export async function saveExternalMealPlan(
           row.updatedAt = now;
         })
       );
+      createdFoods.add(food);
       seenFoods.set(key, food);
       return food;
     };
@@ -234,17 +263,31 @@ export async function saveExternalMealPlan(
       recipes.set(recipe.id, meal);
       for (const ingredient of recipe.ingredients) {
         const ingredientFood = getFood(ingredient);
+        const vol = sanitizeVolumeEntry(ingredient);
         operations.push(
           mealFoods.prepareCreate((row) => {
             row.mealId = meal.id;
             row.foodId = ingredientFood.id;
             row.amount = ingredient.grams;
-            row.enteredUnit = 'g';
-            row.enteredAmount = ingredient.grams;
+            if (vol.enteredUnit && vol.enteredAmount !== undefined) {
+              row.enteredUnit = vol.enteredUnit;
+              row.enteredAmount = vol.enteredAmount;
+            } else {
+              row.enteredUnit = 'g';
+              row.enteredAmount = ingredient.grams;
+            }
+
             row.createdAt = now;
             row.updatedAt = now;
           })
         );
+      }
+    }
+
+    for (const { food, gramsPerMl } of existingDensityUpdates.values()) {
+      const update = planFoodDensityUpdate(food, gramsPerMl, now);
+      if (update) {
+        operations.push(update);
       }
     }
 

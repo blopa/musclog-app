@@ -184,3 +184,14 @@ describe('mealDraftSchema favourite flag', () => {
     ).toBe(true);
   });
 });
+
+describe('mealDraftSchema loggedTimeMs', () => {
+  it('accepts drafts without loggedTimeMs and preserves a numeric loggedTimeMs', () => {
+    const withoutTime = mealDraftSchema.parse({ ...baseDraft, ingredients: [] });
+    expect(withoutTime.loggedTimeMs).toBeUndefined();
+
+    const loggedTimeMs = new Date(2026, 4, 15, 13, 30, 0).getTime();
+    const withTime = mealDraftSchema.parse({ ...baseDraft, loggedTimeMs, ingredients: [] });
+    expect(withTime.loggedTimeMs).toBe(loggedTimeMs);
+  });
+});

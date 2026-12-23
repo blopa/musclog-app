@@ -20,7 +20,7 @@ import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 
-import { FoodService } from './FoodService';
+import { type FoodCreationOverrides, FoodService } from './FoodService';
 import type { ResolvedMeal } from './mealResolution';
 import { MealService } from './MealService';
 import { NutritionService } from './NutritionService';
@@ -93,8 +93,10 @@ type FoodUpdatePatch = Partial<
   Pick<
     Food,
     | 'name'
+    | 'brand'
     | 'barcode'
     | 'description'
+    | 'imageUrl'
     | 'calories'
     | 'protein'
     | 'carbs'
@@ -112,6 +114,8 @@ type ExternalProductForSave = {
 
 type USDAEditableProduct = {
   description?: string;
+  brandOwner?: string;
+  brandName?: string;
   gtinUpc?: string;
   ingredients?: string;
   [key: string]: unknown;
@@ -119,14 +123,17 @@ type USDAEditableProduct = {
 
 type MusclogEditableProduct = {
   name?: string;
+  brand?: string;
   description?: string;
   [key: string]: unknown;
 };
 
 type OFFEditableProduct = {
   product_name?: string;
+  brands?: string;
   code?: string;
   ingredients_text?: string;
+  image_url?: string;
   [key: string]: unknown;
 };
 
@@ -140,13 +147,18 @@ type USDANutrient = {
 
 const DIRECT_FOOD_OVERRIDE_KEYS = [
   'name',
-  'barcode',
-  'description',
   'calories',
   'protein',
   'carbs',
   'fat',
   'fiber',
+] as const satisfies readonly (keyof EditedFoodOverrides)[];
+
+const NULLABLE_FOOD_TEXT_KEYS = [
+  'brand',
+  'barcode',
+  'description',
+  'imageUrl',
 ] as const satisfies readonly (keyof EditedFoodOverrides)[];
 
 function pickDefined<T extends object, K extends keyof T>(
@@ -161,6 +173,18 @@ function pickDefined<T extends object, K extends keyof T>(
   }
 
   return out;
+}
+
+async function removeReplacedLocalFoodImage(
+  previousImage: string | undefined,
+  nextImage: string | undefined
+): Promise<void> {
+  if (!previousImage || !previousImage.startsWith('file://') || previousImage === nextImage) {
+    return;
+  }
+
+  const { deleteFoodImage } = await import('@/utils/file');
+  await deleteFoodImage(previousImage);
 }
 
 export class FoodMealTrackingActionService {
@@ -251,15 +275,36 @@ export class FoodMealTrackingActionService {
       timezone
     );
 
+    const needsFoodLookup =
+      Boolean(foodLog.foodId) &&
+      typeof FoodService.getFoodById === 'function' &&
+      ((foodEdits != null && 'imageUrl' in foodEdits) || foodEdits?.isFavorite === undefined);
+    const currentFood = needsFoodLookup ? await FoodService.getFoodById(foodLog.foodId) : null;
+    const previousImage =
+      foodEdits != null && 'imageUrl' in foodEdits ? currentFood?.imageUrl : undefined;
+
+    let effectiveFoodEdits: EditedFoodOverrides | null = foodEdits;
+    if (
+      foodEdits?.isFavorite === undefined &&
+      currentFood &&
+      selection.isFavorite !== Boolean(currentFood.isFavorite)
+    ) {
+      effectiveFoodEdits = { ...(foodEdits ?? {}), isFavorite: selection.isFavorite };
+    }
+
     await NutritionService.updateNutritionLog(foodLog.id, {
       amount: selection.servingSize,
       date: dateTimestamp,
       mealType: selection.selectedMeal,
       portionId: selection.resolvedFoodServingMode ? (foodLog.portionId ?? null) : null,
       timezone,
-      foodEdits,
+      foodEdits: effectiveFoodEdits,
       ...(selection.volume ? { volume: selection.volume } : undefined),
     });
+
+    if (effectiveFoodEdits != null && 'imageUrl' in effectiveFoodEdits) {
+      await removeReplacedLocalFoodImage(previousImage, effectiveFoodEdits.imageUrl ?? undefined);
+    }
   }
 
   private static async persistExistingFoodUpdates(
@@ -272,11 +317,17 @@ export class FoodMealTrackingActionService {
       return;
     }
 
+    const previousImage = target.food.imageUrl;
+
     await database.write(async () => {
       await target.food.update((record) => {
         Object.assign(record, patch);
       });
     });
+
+    if ('imageUrl' in patch) {
+      await removeReplacedLocalFoodImage(previousImage, patch.imageUrl);
+    }
   }
 
   private static buildExistingFoodPatch(
@@ -290,6 +341,19 @@ export class FoodMealTrackingActionService {
 
     if (editedOverrides) {
       Object.assign(patch, pickDefined(editedOverrides, DIRECT_FOOD_OVERRIDE_KEYS));
+      for (const key of NULLABLE_FOOD_TEXT_KEYS) {
+        const raw = editedOverrides[key];
+        if (raw === undefined) {
+          continue;
+        }
+
+        const trimmed = raw?.trim() ?? '';
+        const next = trimmed === '' ? undefined : trimmed;
+        if (next !== (foodData[key] ?? undefined)) {
+          patch[key] = next;
+        }
+      }
+
       if (editedOverrides.micros != null) {
         patch.micros = effectiveMicrosPer100g;
       }
@@ -316,8 +380,9 @@ export class FoodMealTrackingActionService {
       patch.calories = nutritionalData.calories;
     }
 
-    if (selection.isFavorite !== Boolean(foodData.isFavorite)) {
-      patch.isFavorite = selection.isFavorite;
+    const targetFavorite = editedOverrides?.isFavorite ?? selection.isFavorite;
+    if (targetFavorite !== Boolean(foodData.isFavorite)) {
+      patch.isFavorite = targetFavorite;
     }
 
     return patch;
@@ -332,23 +397,29 @@ export class FoodMealTrackingActionService {
     }
 
     const { nutrition, isFavorite } = input;
-    const barcodeForSave = nutrition.editedOverrides?.barcode?.trim() || input.barcode || undefined;
+    const effectiveIsFavorite = nutrition.editedOverrides?.isFavorite ?? isFavorite;
+    const barcodeForSave =
+      nutrition.editedOverrides?.barcode !== undefined
+        ? nutrition.editedOverrides.barcode?.trim() || undefined
+        : input.barcode || undefined;
     const productToSave = this.applyEditedOverridesToExternalProduct(
       externalProduct.source,
       externalProduct.product,
       nutrition.editedOverrides,
       barcodeForSave
     );
+    const creationOverrides = this.pickFoodCreationOverrides(nutrition.editedOverrides);
 
     if (externalProduct.source === 'cnf') {
-      return this.saveCnfProduct(productToSave as CnfProduct, input);
+      return this.saveCnfProduct(productToSave as CnfProduct, input, creationOverrides);
     }
 
     if (externalProduct.source === 'ai') {
       return FoodService.createFromAiLabel(
         productToSave as AiLabelProduct,
-        this.buildNutritionPayload(nutrition, isFavorite),
-        input.matchedPortion
+        this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+        input.matchedPortion,
+        ...(creationOverrides ? [creationOverrides] : [])
       );
     }
 
@@ -359,7 +430,7 @@ export class FoodMealTrackingActionService {
         barcodeForSave
       );
       if (existing) {
-        if (isFavorite && !existing.isFavorite) {
+        if (effectiveIsFavorite && !existing.isFavorite) {
           await existing.toggleFavorite();
         }
 
@@ -370,46 +441,58 @@ export class FoodMealTrackingActionService {
     if (externalProduct.source === 'musclog') {
       return FoodService.createFromMusclogProduct(
         productToSave,
-        this.buildNutritionPayload(nutrition, isFavorite),
-        barcodeForSave
+        this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+        barcodeForSave,
+        ...(creationOverrides ? [creationOverrides] : [])
       );
     }
 
     if (externalProduct.source === 'usda') {
-      return FoodService.createFromUSDAProduct(
-        productToSave,
-        {
-          ...this.buildNutritionPayload(nutrition, isFavorite),
-          micros: {
-            ...this.extractUSDARawMicros(productToSave),
-            ...nutrition.effectiveMicrosPer100g,
-          },
-        },
-        input.matchedPortion
-      );
-    }
-
-    return FoodService.createFromV3Product(
-      productToSave,
-      {
-        ...this.buildNutritionPayload(nutrition, isFavorite),
+      const usdaNutrition = {
+        ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
         micros: {
-          ...this.extractOFFRawNutriments(productToSave),
+          ...this.extractUSDARawMicros(productToSave),
           ...nutrition.effectiveMicrosPer100g,
         },
-        nutriscore:
-          this.normalizeGrade(productToSave.nutriscore_grade) ??
-          input.productFromSearch?.nutriscore,
-        ecoscore:
-          this.normalizeGrade(productToSave.ecoscore_grade) ?? input.productFromSearch?.ecoscore,
-        novaGroup:
-          typeof productToSave.nova_group === 'number'
-            ? productToSave.nova_group
-            : input.productFromSearch?.novaGroup,
-        labels: extractLabelsFromOFFProduct(productToSave) ?? input.productFromSearch?.labels,
+      };
+
+      return creationOverrides
+        ? FoodService.createFromUSDAProduct(
+            productToSave,
+            usdaNutrition,
+            input.matchedPortion,
+            undefined,
+            creationOverrides
+          )
+        : FoodService.createFromUSDAProduct(productToSave, usdaNutrition, input.matchedPortion);
+    }
+
+    const v3Nutrition = {
+      ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+      micros: {
+        ...this.extractOFFRawNutriments(productToSave),
+        ...nutrition.effectiveMicrosPer100g,
       },
-      input.matchedPortion
-    );
+      nutriscore:
+        this.normalizeGrade(productToSave.nutriscore_grade) ?? input.productFromSearch?.nutriscore,
+      ecoscore:
+        this.normalizeGrade(productToSave.ecoscore_grade) ?? input.productFromSearch?.ecoscore,
+      novaGroup:
+        typeof productToSave.nova_group === 'number'
+          ? productToSave.nova_group
+          : input.productFromSearch?.novaGroup,
+      labels: extractLabelsFromOFFProduct(productToSave) ?? input.productFromSearch?.labels,
+    };
+
+    return creationOverrides
+      ? FoodService.createFromV3Product(
+          productToSave,
+          v3Nutrition,
+          input.matchedPortion,
+          undefined,
+          creationOverrides
+        )
+      : FoodService.createFromV3Product(productToSave, v3Nutrition, input.matchedPortion);
   }
 
   private static async findExistingExternalFood(
@@ -469,13 +552,15 @@ export class FoodMealTrackingActionService {
 
   private static async saveCnfProduct(
     product: CnfProduct,
-    input: CreateFoodFromExternalProductInput
+    input: CreateFoodFromExternalProductInput,
+    overrides?: FoodCreationOverrides
   ): Promise<Food> {
     const { nutrition, isFavorite } = input;
+    const effectiveIsFavorite = nutrition.editedOverrides?.isFavorite ?? isFavorite;
     if (!nutrition.editedOverrides) {
       const saved = await FoodService.getFoodByExternalId(cnfExternalId(product.foodCode));
       if (saved) {
-        if (isFavorite && !saved.isFavorite) {
+        if (effectiveIsFavorite && !saved.isFavorite) {
           await saved.toggleFavorite();
         }
 
@@ -483,7 +568,8 @@ export class FoodMealTrackingActionService {
       }
     }
 
-    const { calories, protein, carbs, fat, fiber } = nutrition.nutritionalData;
+    const { calories, protein, fat, fiber } = nutrition.nutritionalData;
+    const carbs = nutrition.editedOverrides?.carbs ?? nutrition.nutritionalData.carbs;
     return FoodService.createFromCnfProduct(
       product,
       {
@@ -496,9 +582,10 @@ export class FoodMealTrackingActionService {
           ...cnfMicrosFromNutrition(product.nutrition),
           ...nutrition.editedOverrides?.micros,
         },
-        isFavorite,
+        isFavorite: effectiveIsFavorite,
       },
-      input.matchedPortion
+      input.matchedPortion,
+      ...(overrides ? [overrides] : [])
     );
   }
 
@@ -524,6 +611,48 @@ export class FoodMealTrackingActionService {
     return null;
   }
 
+  private static pickFoodCreationOverrides(
+    editedOverrides: EditedFoodOverrides | null
+  ): FoodCreationOverrides | undefined {
+    if (!editedOverrides) {
+      return undefined;
+    }
+
+    const out: FoodCreationOverrides = {};
+    if (editedOverrides.brand !== undefined) {
+      out.brand = editedOverrides.brand;
+    }
+
+    if (editedOverrides.barcode !== undefined) {
+      out.barcode = editedOverrides.barcode;
+    }
+
+    if (editedOverrides.description !== undefined) {
+      out.description = editedOverrides.description;
+    }
+
+    if (editedOverrides.imageUrl !== undefined) {
+      out.imageUrl = editedOverrides.imageUrl;
+    }
+
+    if (editedOverrides.isFavorite !== undefined) {
+      out.isFavorite = editedOverrides.isFavorite;
+    }
+
+    return Object.keys(out).length > 0 ? out : undefined;
+  }
+
+  private static resolveOptionalTextOverride(
+    override: string | null | undefined,
+    fallback: string | undefined
+  ): string | undefined {
+    if (override === undefined) {
+      return fallback;
+    }
+
+    return override?.trim() || undefined;
+  }
+
   private static applyEditedOverridesToExternalProduct(
     source: ExternalFoodProductSource,
     product: any,
@@ -543,8 +672,16 @@ export class FoodMealTrackingActionService {
         return {
           ...product,
           description: editedOverrides.name?.trim() || usda.description,
-          gtinUpc: editedOverrides.barcode?.trim() || usda.gtinUpc || fallbackBarcode,
-          ingredients: editedOverrides.description?.trim() || usda.ingredients,
+          brandOwner: this.resolveOptionalTextOverride(editedOverrides.brand, usda.brandOwner),
+          brandName: editedOverrides.brand !== undefined ? undefined : usda.brandName,
+          gtinUpc: this.resolveOptionalTextOverride(
+            editedOverrides.barcode,
+            usda.gtinUpc || fallbackBarcode
+          ),
+          ingredients: this.resolveOptionalTextOverride(
+            editedOverrides.description,
+            usda.ingredients
+          ),
         };
       }
 
@@ -553,7 +690,8 @@ export class FoodMealTrackingActionService {
         return {
           ...cnf,
           name: editedOverrides.name?.trim() || cnf.name,
-          comment: editedOverrides.description?.trim() || cnf.comment,
+          groupName: this.resolveOptionalTextOverride(editedOverrides.brand, cnf.groupName) ?? '',
+          comment: this.resolveOptionalTextOverride(editedOverrides.description, cnf.comment) ?? '',
         };
       }
 
@@ -562,7 +700,11 @@ export class FoodMealTrackingActionService {
         return {
           ...product,
           name: editedOverrides.name?.trim() || getProductName(product).name,
-          description: editedOverrides.description?.trim() || musclog.description,
+          brand: this.resolveOptionalTextOverride(editedOverrides.brand, musclog.brand),
+          description: this.resolveOptionalTextOverride(
+            editedOverrides.description,
+            musclog.description
+          ),
         };
       }
 
@@ -573,8 +715,17 @@ export class FoodMealTrackingActionService {
         return {
           ...product,
           product_name: (editedOverrides.name?.trim() || fallbackName).trim() || fallbackName,
-          code: (editedOverrides.barcode?.trim() || off.code || fallbackBarcode) ?? '',
-          ingredients_text: editedOverrides.description?.trim() || off.ingredients_text,
+          brands: this.resolveOptionalTextOverride(editedOverrides.brand, off.brands),
+          code:
+            this.resolveOptionalTextOverride(
+              editedOverrides.barcode,
+              off.code || fallbackBarcode
+            ) ?? '',
+          ingredients_text: this.resolveOptionalTextOverride(
+            editedOverrides.description,
+            off.ingredients_text
+          ),
+          image_url: this.resolveOptionalTextOverride(editedOverrides.imageUrl, off.image_url),
         };
       }
     }
@@ -587,14 +738,14 @@ export class FoodMealTrackingActionService {
     return {
       calories: nutrition.nutritionalData.calories,
       protein: nutrition.nutritionalData.protein,
-      carbs: nutrition.nutritionalData.carbs,
+      carbs: nutrition.editedOverrides?.carbs ?? nutrition.nutritionalData.carbs,
       fat: nutrition.nutritionalData.fat,
       fiber: nutrition.nutritionalData.fiber,
       sugar: nutrition.nutritionalData.sugar,
       saturatedFat: nutrition.nutritionalData.saturatedFat,
       sodium: nutrition.nutritionalData.sodium,
       micros: nutrition.effectiveMicrosPer100g,
-      isFavorite,
+      isFavorite: nutrition.editedOverrides?.isFavorite ?? isFavorite,
     };
   }
 
