@@ -27,11 +27,11 @@ import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
   getExternalProductDisplayQuality,
-  getProductBarcodeFromSearchProduct,
   inferBarcodeNutritionSource,
   microsFromNutrition,
   parseProductNutritionPer100g,
   parseServingSizeFromProduct,
+  resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import type { FoodEditSource, FoodEditUpdates } from '@/utils/foodEditForm';
@@ -42,6 +42,7 @@ import {
   toFiniteMacro,
 } from '@/utils/inferCaloriesFromMacros';
 import { getProductName } from '@/utils/openFoodFactsMapper';
+import { overrideText, productIdentity } from '@/utils/productIdentity';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 import EditFoodModal from './EditFoodModal';
@@ -266,82 +267,30 @@ export function ScannedFoodDetailsModal({
     return t('food.unknownFood');
   }, [editedOverrides, effectiveProductDetails, t]);
 
-  const getCurrentBrand = useCallback(() => {
-    if (editedOverrides?.brand !== undefined) {
-      return editedOverrides.brand?.trim() || '';
-    }
+  const identity = useMemo(
+    () =>
+      effectiveProductDetails && 'product' in effectiveProductDetails
+        ? productIdentity(
+            resolveExternalFoodSource(effectiveProductDetails, null),
+            effectiveProductDetails.product
+          )
+        : {},
+    [effectiveProductDetails]
+  );
 
-    if ((effectiveProductDetails as any)?.source === 'musclog') {
-      return (effectiveProductDetails as any).product?.brand || '';
-    }
-
-    if ((effectiveProductDetails as any)?.source === 'usda') {
-      const product = (effectiveProductDetails as any).product;
-      return product?.brandOwner || product?.brandName || '';
-    }
-
-    if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
-      return effectiveProductDetails.product?.brands || '';
-    }
-
-    return '';
-  }, [editedOverrides, effectiveProductDetails]);
-
-  const getCurrentCategory = useCallback(() => {
-    const hasBrandOverride = editedOverrides?.brand !== undefined;
-    const overrideBrand = editedOverrides?.brand?.trim() ?? '';
-
-    if ((effectiveProductDetails as any)?.source === 'musclog') {
-      return (
-        (hasBrandOverride ? overrideBrand : (effectiveProductDetails as any).product?.brand) ||
-        t('food.generic')
-      );
-    }
-
-    if ((effectiveProductDetails as any)?.source === 'usda') {
-      const product = (effectiveProductDetails as any).product;
-      const brand = hasBrandOverride ? overrideBrand : product?.brandOwner || product?.brandName;
-      const category = product?.foodCategory || product?.dataType;
-      if (brand && category) {
-        return t('common.joinBullet', { first: brand, second: category });
-      }
-
-      return brand || category || t('food.generic');
-    }
-
-    if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
-      const product = effectiveProductDetails.product;
-      const brand = hasBrandOverride ? overrideBrand : product?.brands;
-      const categories = product?.categories;
-      if (brand && categories) {
-        return t('common.joinBullet', { first: brand, second: categories });
-      }
-
-      return brand || categories || t('food.generic');
-    }
-
-    return (hasBrandOverride ? overrideBrand : '') || t('food.generic');
-  }, [editedOverrides, effectiveProductDetails, t]);
-
-  const currentDescription = useMemo(() => {
-    if (editedOverrides?.description !== undefined) {
-      return editedOverrides.description?.trim() ?? '';
-    }
-
-    if ((effectiveProductDetails as any)?.source === 'musclog') {
-      return (effectiveProductDetails as any).product?.description || '';
-    }
-
-    if ((effectiveProductDetails as any)?.source === 'usda') {
-      return (effectiveProductDetails as any).product?.ingredients || '';
-    }
-
-    if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
-      return (effectiveProductDetails.product as any)?.ingredients_text || '';
-    }
-
-    return '';
-  }, [editedOverrides, effectiveProductDetails]);
+  const currentBrand = overrideText(editedOverrides?.brand, identity.brand) ?? '';
+  const currentDescription = overrideText(editedOverrides?.description, identity.description) ?? '';
+  const currentBarcode = overrideText(
+    editedOverrides?.barcode,
+    barcode || identity.barcode || undefined
+  );
+  const currentImageUrl = overrideText(editedOverrides?.imageUrl, identity.imageUrl);
+  const currentIsFavorite = editedOverrides?.isFavorite ?? false;
+  const categoryName = identity.category ?? identity.dataType;
+  const currentCategory =
+    currentBrand && categoryName
+      ? t('common.joinBullet', { first: currentBrand, second: categoryName })
+      : currentBrand || categoryName || t('food.generic');
 
   const parsedProductServingSize = useMemo(() => {
     if (!isScannedProductSuccess) {
@@ -398,7 +347,7 @@ export function ScannedFoodDetailsModal({
   const scaledFood = useMemo(
     () => ({
       name: currentName,
-      category: getCurrentCategory(),
+      category: currentCategory,
       calories: roundToDecimalPlaces(nutritionalData.calories * scaleFactor),
       protein: roundToDecimalPlaces(nutritionalData.protein * scaleFactor),
       carbs: roundToDecimalPlaces(nutritionalData.carbs * scaleFactor),
@@ -407,7 +356,7 @@ export function ScannedFoodDetailsModal({
     }),
     [
       currentName,
-      getCurrentCategory,
+      currentCategory,
       nutritionalData.calories,
       nutritionalData.protein,
       nutritionalData.carbs,
@@ -417,31 +366,10 @@ export function ScannedFoodDetailsModal({
     ]
   );
 
-  const currentBarcode = useMemo(() => {
-    if (editedOverrides?.barcode !== undefined) {
-      return editedOverrides.barcode?.trim() || undefined;
-    }
-
-    const productCode = getProductBarcodeFromSearchProduct(
-      (effectiveProductDetails as any)?.product
-    );
-    return barcode || productCode || undefined;
-  }, [editedOverrides, effectiveProductDetails, barcode]);
-
-  const currentImageUrl = useMemo(() => {
-    if (editedOverrides?.imageUrl !== undefined) {
-      return editedOverrides.imageUrl?.trim() || undefined;
-    }
-
-    return (effectiveProductDetails as any)?.product?.image_url || undefined;
-  }, [editedOverrides, effectiveProductDetails]);
-
-  const currentIsFavorite = editedOverrides?.isFavorite ?? false;
-
   const editSource = useMemo<FoodEditSource>(
     () => ({
       name: currentName,
-      brand: getCurrentBrand() || undefined,
+      brand: currentBrand || undefined,
       description: currentDescription || undefined,
       barcode: currentBarcode,
       imageUrl: currentImageUrl,
@@ -455,7 +383,7 @@ export function ScannedFoodDetailsModal({
     }),
     [
       currentName,
-      getCurrentBrand,
+      currentBrand,
       currentDescription,
       currentBarcode,
       currentImageUrl,
@@ -490,7 +418,7 @@ export function ScannedFoodDetailsModal({
             name: currentName,
             barcode: saveBarcode,
             description: currentDescription,
-            brand: getCurrentBrand(),
+            brand: currentBrand,
             ...(hasImageChange ? { imageUrl: currentImageUrl ?? null } : {}),
             isFavorite: editedOverrides?.isFavorite,
             calories: nutritionalData.calories,
@@ -538,7 +466,7 @@ export function ScannedFoodDetailsModal({
     refetchedProductDetails,
     currentName,
     currentDescription,
-    getCurrentBrand,
+    currentBrand,
     currentImageUrl,
     currentIsFavorite,
     nutritionalData,

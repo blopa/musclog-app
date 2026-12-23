@@ -172,10 +172,10 @@ describe('sanitizing an entry', () => {
   });
 
   it('drops an unknown unit, a missing amount and an implausible density', () => {
-    expect(sanitizeVolumeEntry({ enteredUnit: 'pint' as never, enteredAmount: 2 })).toEqual({});
-    expect(sanitizeVolumeEntry({ enteredUnit: 'cup', enteredAmount: 0 })).toEqual({});
-    expect(sanitizeVolumeEntry({ gramsPerMl: 50 })).toEqual({});
-    expect(sanitizeVolumeEntry(null)).toEqual({});
+    expect(sanitizeVolumeEntry({ enteredUnit: 'pint' as never, enteredAmount: 2 })).toBeUndefined();
+    expect(sanitizeVolumeEntry({ enteredUnit: 'cup', enteredAmount: 0 })).toBeUndefined();
+    expect(sanitizeVolumeEntry({ gramsPerMl: 50 })).toBeUndefined();
+    expect(sanitizeVolumeEntry(null)).toBeUndefined();
   });
 
   it('keeps a plausible density', () => {

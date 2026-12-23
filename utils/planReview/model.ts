@@ -1,9 +1,13 @@
+import { randomUUID } from 'expo-crypto';
+
 import type Exercise from '@/database/models/Exercise';
 import { joinRepRangeNote, splitRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
-import { isBodyweightExercise, type TemplateSetDetail } from '@/utils/workout';
+import { trainingRules } from '@/utils/rules/training';
+import { isBodyweightExercise, repeatSet, type TemplateSetDetail } from '@/utils/workout';
 
 export interface ReviewExercise {
+  id: string;
   exerciseId: string;
   name: string;
   isBodyweight: boolean;
@@ -11,15 +15,20 @@ export interface ReviewExercise {
   groupId?: string;
   notes?: string;
   progression?: ProgressionRule | null;
+  localPick?: { equipmentType?: string };
 }
 
 export interface ReviewWorkout {
+  id: string;
   name: string;
   exercises: ReviewExercise[];
 }
 
 export type ReviewPatch = Partial<
-  Pick<ReviewExercise, 'exerciseId' | 'name' | 'isBodyweight' | 'sets' | 'progression'>
+  Pick<
+    ReviewExercise,
+    'exerciseId' | 'name' | 'isBodyweight' | 'sets' | 'progression' | 'localPick'
+  >
 >;
 
 export interface ReviewPosition {
@@ -29,19 +38,26 @@ export interface ReviewPosition {
 
 export type ReviewAddTarget = { workout: number } | { name: string };
 
-export function newReviewExercise(
-  exercise: Pick<Exercise, 'id' | 'name' | 'equipmentType'>
-): ReviewExercise {
+export type ReviewEdit = (workouts: ReviewWorkout[]) => ReviewWorkout[];
+
+type PickedExercise = Pick<Exercise, 'id' | 'name' | 'equipmentType'>;
+
+function pickedFields({ id, name, equipmentType }: PickedExercise) {
   return {
-    exerciseId: exercise.id,
-    name: exercise.name ?? '',
-    isBodyweight: isBodyweightExercise(exercise.equipmentType),
-    sets: Array.from({ length: 3 }, () => ({
-      reps: 10,
-      weight: 0,
-      restTimeAfter: 60,
-      setType: 'normal',
-    })),
+    exerciseId: id,
+    name: name ?? '',
+    isBodyweight: isBodyweightExercise(equipmentType),
+    localPick: { equipmentType },
+  };
+}
+
+export function newReviewExercise(exercise: PickedExercise): ReviewExercise {
+  const { sets, reps, restSeconds } = trainingRules.templateSetDefaults;
+
+  return {
+    id: randomUUID(),
+    ...pickedFields(exercise),
+    sets: repeatSet(sets, { reps, weight: 0, restTimeAfter: restSeconds, setType: 'normal' }),
   };
 }
 
@@ -70,15 +86,60 @@ export function patchReviewExercise(current: ReviewExercise, patch: ReviewPatch)
   };
 }
 
-export function swapPatch(
-  current: ReviewExercise,
-  replacement: Pick<ReviewExercise, 'exerciseId' | 'name' | 'isBodyweight'>
-): ReviewPatch {
+export function swapPatch(current: ReviewExercise, replacement: PickedExercise): ReviewPatch {
   return {
-    ...replacement,
+    ...pickedFields(replacement),
     sets: current.sets.map((set) => ({ ...set, weight: 0 })),
     progression: null,
   };
+}
+
+function changeExercises(
+  index: number,
+  change: (exercises: ReviewExercise[]) => ReviewExercise[] | null
+): ReviewEdit {
+  return (workouts) => {
+    const workout = workouts[index];
+    const exercises = workout && change(workout.exercises);
+
+    return exercises
+      ? workouts.map((other) => (other === workout ? { ...workout, exercises } : other))
+      : workouts;
+  };
+}
+
+export function editReviewExercise(position: ReviewPosition, patch: ReviewPatch): ReviewEdit {
+  return changeExercises(position.workout, (exercises) =>
+    exercises[position.exercise]
+      ? exercises.map((exercise, index) =>
+          index === position.exercise ? patchReviewExercise(exercise, patch) : exercise
+        )
+      : null
+  );
+}
+
+export function removeReviewExercise(position: ReviewPosition): ReviewEdit {
+  return changeExercises(position.workout, (exercises) =>
+    exercises[position.exercise]
+      ? exercises.filter((_, index) => index !== position.exercise)
+      : null
+  );
+}
+
+export function addReviewExercise(target: ReviewAddTarget, exercise: PickedExercise): ReviewEdit {
+  if ('workout' in target) {
+    return changeExercises(target.workout, (exercises) => [
+      ...exercises,
+      newReviewExercise(exercise),
+    ]);
+  }
+
+  const name = target.name.trim();
+
+  return (workouts) =>
+    name
+      ? [...workouts, { id: randomUUID(), name, exercises: [newReviewExercise(exercise)] }]
+      : workouts;
 }
 
 export const countReviewExercises = (workouts: ReviewWorkout[]) =>

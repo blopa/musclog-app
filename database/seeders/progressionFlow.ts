@@ -1,5 +1,4 @@
 import { Q } from '@nozbe/watermelondb';
-import { Dumbbell } from 'lucide-react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
@@ -19,6 +18,7 @@ import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDa
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
+import { repeatSet } from '@/utils/workout';
 
 export async function seedProgressionFlow(locale = 'en-US', theme: 'light' | 'dark' = 'dark') {
   if (isProduction()) {
@@ -113,16 +113,8 @@ export async function seedProgressionFlow(locale = 'en-US', theme: 'light' | 'da
     exercises: [
       {
         id: ex.id,
-        label: ex.name,
-        description: '3 × 8–12',
-        icon: Dumbbell,
-        iconBgColor: '#ddd',
-        iconColor: '#000',
-        sets: 3,
-        reps: 10,
-        weight: 60,
+        sets: repeatSet(3, { reps: 10, weight: 60, restTimeAfter: 90 }),
         isBodyweight: false,
-        restTimeAfter: 90,
         progression: { type: 'double_progression', repMin: 8, repMax: 12 },
       },
     ],

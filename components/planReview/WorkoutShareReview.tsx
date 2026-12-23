@@ -1,18 +1,17 @@
 import { Text, View } from 'react-native';
 
 import { PlanReview } from '@/components/planReview/PlanReview';
-import type { ShareAdd, ShareEdit } from '@/hooks/useShareEdit';
+import type { ShareEdit } from '@/hooks/useShareEdit';
 import { reviewWorkoutsFromShare } from '@/utils/planReview/share';
 import type { WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 type Props = {
   envelope: WorkoutShareEnvelope;
   onEdit: ShareEdit;
-  onAdd: ShareAdd;
   readOnly?: boolean;
 };
 
-export function WorkoutShareReview({ envelope, onEdit, onAdd, readOnly }: Props) {
+export function WorkoutShareReview({ envelope, onEdit, readOnly }: Props) {
   const workouts = reviewWorkoutsFromShare(envelope);
 
   return (
@@ -28,21 +27,8 @@ export function WorkoutShareReview({ envelope, onEdit, onAdd, readOnly }: Props)
       <PlanReview
         readOnly={readOnly}
         allowAddWorkout={envelope.kind === 'workoutPlan'}
-        onAdd={onAdd}
         workouts={workouts}
-        onEdit={(position, patch, replacement) =>
-          onEdit(
-            position,
-            patch,
-            replacement
-              ? {
-                  id: replacement.id,
-                  name: replacement.name,
-                  equipment_type: replacement.equipmentType,
-                }
-              : undefined
-          )
-        }
+        onChange={onEdit}
       />
     </View>
   );

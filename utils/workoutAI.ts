@@ -1,5 +1,3 @@
-import { Dumbbell } from 'lucide-react-native';
-
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -9,8 +7,8 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import type { CreateWorkoutPlanData } from '@/database/services/WorkoutPlanService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import {
-  type ExerciseInWorkout,
   type JsonTemplateOptions,
+  type PlannedExercise,
   type PlanTemplateInput,
   WorkoutTemplateService,
 } from '@/database/services/WorkoutTemplateService';
@@ -19,7 +17,9 @@ import i18n from '@/lang/lang';
 import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
 import { roundToDecimalPlaces } from './roundDecimal';
+import { trainingRules } from './rules/training';
 import { kgToDisplay } from './unitConversion';
+import { repeatSet } from './workout';
 import { isWorkingSet } from './workoutSetCompletion';
 
 export async function processCalculateVolumeResponse(
@@ -72,7 +72,7 @@ export async function prepareWorkoutPlan(
       await ExerciseSuggestionService.getSuggestibleExercises(allExercises);
 
     for (const plan of response.workoutPlan) {
-      const exercises: ExerciseInWorkout[] = [];
+      const exercises: PlannedExercise[] = [];
       const requestedInWorkout = new Set(
         plan.exercises.map((aiExercise) => String(aiExercise.exerciseId))
       );
@@ -115,16 +115,13 @@ export async function prepareWorkoutPlan(
         exercises.push({
           id: matchedExercise.id,
           label: matchedExercise.name ?? '',
-          description: `${aiExercise.sets}x${aiExercise.reps}`,
-          icon: Dumbbell,
-          iconBgColor: '',
-          iconColor: '',
-          sets: aiExercise.sets,
-          reps: aiExercise.reps,
-          weight,
+          sets: repeatSet(aiExercise.sets, {
+            reps: aiExercise.reps,
+            weight,
+            restTimeAfter: trainingRules.templateSetDefaults.restSeconds,
+            setType: 'normal',
+          }),
           isBodyweight: matchedExercise.equipmentType === 'bodyweight',
-          restTimeAfter: 60,
-          setType: 'normal',
         });
       }
 

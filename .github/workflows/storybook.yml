@@ -14,6 +14,19 @@ on:
       - 'metro.config.js'
       - 'app.config.js'
       - 'tailwind.config.js'
+      - 'components/**'
+      - 'hooks/**'
+      - 'context/**'
+      - 'services/**'
+      - 'database/**'
+      - 'utils/**'
+      - 'constants/**'
+      - 'data/**'
+      - 'lang/**'
+      - 'types/**'
+      - 'theme*.js'
+      - 'theme.ts'
+      - 'global.css'
   workflow_dispatch:
 
 permissions:

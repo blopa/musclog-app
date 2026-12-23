@@ -783,7 +783,8 @@ export type ParsedWorkout = {
   }[];
 };
 
-export type TrackMealIngredient = VolumeEntry & {
+export type TrackMealIngredient = {
+  volume?: VolumeEntry;
   name: string;
   kcal: number;
   carbs: number;

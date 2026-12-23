@@ -1,6 +1,7 @@
 import { createdId, isInsideWrite, mockDatabase, wire } from './importShareEnvelopeHarness';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
-import { addWorkoutShare } from '@/utils/planReview/share';
+import { addReviewExercise } from '@/utils/planReview/model';
+import { editWorkoutShare } from '@/utils/planReview/share';
 import type { ShareRow, WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 import { validateShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -277,14 +278,16 @@ describe('importShareEnvelope — workout plan with a local exercise picked in r
     const { created } = wire({
       exercises: [{ id: 'local-dip', name: 'Dip', source: 'user', deleted_at: null }],
     });
-    const edited = addWorkoutShare(
+    const { envelope: edited } = editWorkoutShare(
       workoutPlanEnvelope(),
-      { name: 'New day' },
-      {
-        id: 'local-dip',
-        name: 'Dip',
-        equipmentType: 'bodyweight',
-      }
+      addReviewExercise(
+        { name: 'New day' },
+        {
+          id: 'local-dip',
+          name: 'Dip',
+          equipmentType: 'bodyweight',
+        }
+      )
     );
     const envelope = validateShareEnvelope(edited);
     const result = await importShareEnvelope({ envelope, localExerciseIds: ['local-dip'] });

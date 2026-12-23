@@ -34,8 +34,12 @@ sources:
   - hooks/boot/useRecentMealTypeWatch.ts
   - components/modals/ScannedFoodDetailsModal.tsx
   - components/modals/FoodMealTrackingDetailsModal.tsx
+  - utils/productIdentity.ts
   - components/nutrition/DiaryLogFields.tsx
   - components/nutrition/FoodAmountInput.tsx
+  - components/nutrition/FoodDensityRow.tsx
+  - components/nutrition/UnitChipRow.tsx
+  - utils/foodQuickSizes.ts
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
   - components/nutrition/FoodLogDateTime.tsx

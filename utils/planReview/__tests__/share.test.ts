@@ -3,8 +3,11 @@ import { defaultProgressionRule, serializeProgressionRule } from '@/utils/progre
 import { planShareImport } from '@/utils/share/shareImportPlan';
 import { WORKOUT_PLAN_SHARE_SPEC } from '@/utils/share/shareKinds';
 
-import { swapPatch } from '../model';
-import { addWorkoutShare, editWorkoutShare, reviewWorkoutsFromShare } from '../share';
+import { addReviewExercise, editReviewExercise, removeReviewExercise, swapPatch } from '../model';
+import { editWorkoutShare, reviewWorkoutsFromShare } from '../share';
+
+const editShare = (envelope: WorkoutShareEnvelope, edit: Parameters<typeof editWorkoutShare>[1]) =>
+  editWorkoutShare(envelope, edit).envelope;
 
 function planEnvelope(): WorkoutShareEnvelope {
   return {
@@ -128,13 +131,13 @@ const setOrdersByTemplate = (envelope: WorkoutShareEnvelope) => {
   return orders;
 };
 
-describe('addWorkoutShare', () => {
+describe('adding to a workout share', () => {
   const localExercise = { id: 'local-dip', name: 'Dip', equipmentType: 'bodyweight' };
 
   it('adds an exercise to an existing workout without changing the source', () => {
     const envelope = planEnvelope();
     const original = JSON.stringify(envelope);
-    const edited = addWorkoutShare(envelope, { workout: 0 }, localExercise);
+    const edited = editShare(envelope, addReviewExercise({ workout: 0 }, localExercise));
 
     expect(JSON.stringify(envelope)).toBe(original);
     expect(reviewWorkoutsFromShare(edited)[0].exercises.map((item) => item.name)).toEqual([
@@ -157,16 +160,16 @@ describe('addWorkoutShare', () => {
       (row) => row.template_exercise_id === added?.id
     );
     expect(sets).toHaveLength(3);
-    expect(sets.map((row) => row.set_order)).toEqual([3, 4, 5]);
+    expect(sets.map((row) => row.set_order)).toEqual([4, 5, 6]);
     expect(sets[0]).toMatchObject({ target_reps: 10, target_weight: 0, set_type: 'normal' });
   });
 
   it('adds a new unscheduled workout to an emptied plan', () => {
     let envelope = planEnvelope();
-    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
-    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
-    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
-    const edited = addWorkoutShare(envelope, { name: 'New day' }, localExercise);
+    envelope = editShare(envelope, removeReviewExercise({ workout: 0, exercise: 0 }));
+    envelope = editShare(envelope, removeReviewExercise({ workout: 0, exercise: 0 }));
+    envelope = editShare(envelope, removeReviewExercise({ workout: 0, exercise: 0 }));
+    const edited = editShare(envelope, addReviewExercise({ name: 'New day' }, localExercise));
 
     expect(reviewWorkoutsFromShare(edited)).toMatchObject([
       { name: 'New day', exercises: [{ name: 'Dip' }] },
@@ -194,25 +197,33 @@ describe('addWorkoutShare', () => {
 
   it('adds to an empty standalone workout and does not create another workout', () => {
     let envelope = workoutEnvelope();
-    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
-    envelope = editWorkoutShare(envelope, { workout: 0, exercise: 0 }, null);
-    const edited = addWorkoutShare(envelope, { workout: 0 }, localExercise);
+    envelope = editShare(envelope, removeReviewExercise({ workout: 0, exercise: 0 }));
+    envelope = editShare(envelope, removeReviewExercise({ workout: 0, exercise: 0 }));
+    const edited = editShare(envelope, addReviewExercise({ workout: 0 }, localExercise));
     expect(edited.summary.workouts).toEqual([{ name: 'A', exerciseCount: 1 }]);
     expect(edited.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
-    expect(addWorkoutShare(edited, { name: 'Other' }, localExercise)).toBe(edited);
+    expect(editWorkoutShare(edited, addReviewExercise({ name: 'Other' }, localExercise))).toEqual({
+      envelope: edited,
+      pickedExerciseIds: [],
+    });
+    expect(
+      editWorkoutShare(edited, addReviewExercise({ name: 'Other' }, localExercise)).envelope
+    ).toBe(edited);
   });
 
   it('preserves catalogue metadata when the chosen exercise is already present', () => {
     const envelope = planEnvelope();
     envelope.records.exercises[0].catalogue_origin_id = 'fx-Bench';
-    const edited = addWorkoutShare(
+    const edited = editShare(
       envelope,
-      { workout: 0 },
-      {
-        id: 'fx-Bench',
-        name: 'Local bench name',
-        equipmentType: 'barbell',
-      }
+      addReviewExercise(
+        { workout: 0 },
+        {
+          id: 'fx-Bench',
+          name: 'Local bench name',
+          equipmentType: 'barbell',
+        }
+      )
     );
     expect(edited.records.exercises.find((row) => row.id === 'fx-Bench')).toMatchObject({
       catalogue_origin_id: 'fx-Bench',
@@ -263,23 +274,28 @@ describe('editWorkoutShare', () => {
     const envelope = planEnvelope();
     const snapshot = JSON.stringify(envelope);
 
-    editWorkoutShare(envelope, { workout: 0, exercise: 0 }, { sets: [{ reps: 5, weight: 0 }] });
-    editWorkoutShare(envelope, { workout: 0, exercise: 1 }, null);
+    editShare(
+      envelope,
+      editReviewExercise({ workout: 0, exercise: 0 }, { sets: [{ reps: 5, weight: 0 }] })
+    );
+    editShare(envelope, removeReviewExercise({ workout: 0, exercise: 1 }));
 
     expect(JSON.stringify(envelope)).toBe(snapshot);
   });
 
   it('replaces the sets of one exercise and renumbers set_order per template', () => {
-    const edited = editWorkoutShare(
+    const edited = editShare(
       planEnvelope(),
-      { workout: 0, exercise: 0 },
-      {
-        sets: [
-          { reps: 10, weight: 45 },
-          { reps: 10, weight: 45 },
-          { reps: 10, weight: 45 },
-        ],
-      }
+      editReviewExercise(
+        { workout: 0, exercise: 0 },
+        {
+          sets: [
+            { reps: 10, weight: 45 },
+            { reps: 10, weight: 45 },
+            { reps: 10, weight: 45 },
+          ],
+        }
+      )
     );
 
     const bench = edited.records.workout_template_exercises.find((row) => row.id === 'te1');
@@ -303,19 +319,21 @@ describe('editWorkoutShare', () => {
     const envelope = planEnvelope();
     envelope.records.workout_template_exercises[0].notes = 'Target 6–8 reps • Pause';
 
-    const edited = editWorkoutShare(
+    const edited = editShare(
       envelope,
-      { workout: 0, exercise: 0 },
-      {
-        sets: [{ reps: 7, weight: 40 }],
-      }
+      editReviewExercise(
+        { workout: 0, exercise: 0 },
+        {
+          sets: [{ reps: 7, weight: 40 }],
+        }
+      )
     );
 
     expect(edited.records.workout_template_exercises[0].notes).toBe('Target 6–7 reps • Pause');
   });
 
   it('removes an exercise and the catalogue rows only it used', () => {
-    const edited = editWorkoutShare(planEnvelope(), { workout: 0, exercise: 1 }, null);
+    const edited = editShare(planEnvelope(), removeReviewExercise({ workout: 0, exercise: 1 }));
 
     expect(edited.records.workout_template_exercises.map((row) => row.id)).toEqual(['te1', 'te3']);
     expect(edited.records.exercises.map((row) => row.id)).toEqual(['fx-Bench']);
@@ -328,7 +346,7 @@ describe('editWorkoutShare', () => {
   });
 
   it('drops an emptied workout with its schedule and plan membership', () => {
-    const edited = editWorkoutShare(planEnvelope(), { workout: 1, exercise: 0 }, null);
+    const edited = editShare(planEnvelope(), removeReviewExercise({ workout: 1, exercise: 0 }));
 
     expect(edited.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
     expect(edited.records.workout_plan_templates.map((row) => row.id)).toEqual(['m1']);
@@ -338,8 +356,8 @@ describe('editWorkoutShare', () => {
   });
 
   it('keeps the root template even when every exercise is removed from it', () => {
-    const edited = editWorkoutShare(workoutEnvelope(), { workout: 0, exercise: 0 }, null);
-    const edited2 = editWorkoutShare(edited, { workout: 0, exercise: 0 }, null);
+    const edited = editShare(workoutEnvelope(), removeReviewExercise({ workout: 0, exercise: 0 }));
+    const edited2 = editShare(edited, removeReviewExercise({ workout: 0, exercise: 0 }));
 
     expect(edited2.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
     expect(edited2.records.workout_template_exercises).toEqual([]);
@@ -348,23 +366,23 @@ describe('editWorkoutShare', () => {
 
   it('swaps an exercise for a local replacement row and zeroes its weights', () => {
     const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[1];
-    const replacement = {
-      id: 'local-dip',
-      name: 'Dip',
-      equipment_type: 'bodyweight',
-      source: 'user',
-    };
 
-    const edited = editWorkoutShare(
+    const edited = editShare(
       planEnvelope(),
-      { workout: 0, exercise: 1 },
-      swapPatch(current, { exerciseId: 'local-dip', name: 'Dip', isBodyweight: true }),
-      replacement
+      editReviewExercise(
+        { workout: 0, exercise: 1 },
+        swapPatch(current, { id: 'local-dip', name: 'Dip', equipmentType: 'bodyweight' })
+      )
     );
 
     expect(edited.records.workout_template_exercises.find((row) => row.id === 'te2')).toMatchObject(
       { exercise_id: 'local-dip' }
     );
+    expect(edited.records.exercises).toContainEqual({
+      id: 'local-dip',
+      name: 'Dip',
+      equipment_type: 'bodyweight',
+    });
     expect(edited.records.exercises.map((row) => row.id)).toEqual(['fx-Bench', 'local-dip']);
     expect(edited.records.exercise_muscles.map((row) => row.id)).toEqual(['em1']);
     const swappedSets = edited.records.workout_template_sets.filter(
@@ -374,12 +392,39 @@ describe('editWorkoutShare', () => {
     expect(edited.records.workout_template_exercises[0].progression_json).toBeDefined();
   });
 
+  it('leaves every other received template-exercise row unchanged when one exercise is edited', () => {
+    const received = planEnvelope().records.workout_template_exercises;
+    const edited = editShare(
+      planEnvelope(),
+      editReviewExercise({ workout: 0, exercise: 1 }, { sets: [{ reps: 5, weight: 25 }] })
+    );
+
+    const bench = edited.records.workout_template_exercises.find((row) => row.id === 'te1');
+    expect(bench).toEqual(received[0]);
+    expect(bench?.progression_json).toBe(received[0].progression_json);
+    expect(edited.records.workout_template_exercises.find((row) => row.id === 'te3')).toEqual(
+      received[2]
+    );
+    expect(JSON.stringify(bench)).toBe(JSON.stringify(received[0]));
+  });
+
+  it('changes only exercise_order on a sibling when an earlier exercise is removed', () => {
+    const received = planEnvelope().records.workout_template_exercises;
+    const edited = editShare(planEnvelope(), removeReviewExercise({ workout: 0, exercise: 0 }));
+
+    const row = edited.records.workout_template_exercises.find((item) => item.id === 'te2');
+    expect(row).toEqual({ ...received[1], exercise_order: 0 });
+    expect(JSON.stringify({ ...row, exercise_order: 1 })).toBe(JSON.stringify(received[1]));
+  });
+
   it('clears the progression rule of a swapped exercise', () => {
     const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[0];
-    const edited = editWorkoutShare(
+    const edited = editShare(
       planEnvelope(),
-      { workout: 0, exercise: 0 },
-      swapPatch(current, { exerciseId: 'fx-Bench', name: 'Bench', isBodyweight: false })
+      editReviewExercise(
+        { workout: 0, exercise: 0 },
+        swapPatch(current, { id: 'fx-Bench', name: 'Bench', equipmentType: 'barbell' })
+      )
     );
 
     expect(edited.records.workout_template_exercises[0].progression_json).toBeUndefined();

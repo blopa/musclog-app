@@ -1449,16 +1449,12 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
         {
           foodId: 'food-milk',
           amount: 257.5,
-          enteredUnit: 'cup',
-          enteredAmount: 1,
-          gramsPerMl: 1.03,
+          volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
         },
         {
           foodId: 'est-food-1',
           amount: 21,
-          enteredUnit: 'tbsp',
-          enteredAmount: 1,
-          gramsPerMl: 1.42,
+          volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
         },
       ],
       undefined,

@@ -24,12 +24,12 @@ import { getProductName } from '@/utils/productName';
 import { mapUSDANutritient } from '@/utils/usdaMapper';
 
 export type MealPlanNutritionStatus = 'provider' | 'provided-fallback' | 'ai-estimate';
-export type ResolvedMealPlanIngredient = MealPlanIngredient &
-  VolumeEntry & {
-    nutritionStatus: MealPlanNutritionStatus;
-    microsPer100g?: MicrosData;
-    providerName?: string;
-  };
+export type ResolvedMealPlanIngredient = MealPlanIngredient & {
+  volume?: VolumeEntry;
+  nutritionStatus: MealPlanNutritionStatus;
+  microsPer100g?: MicrosData;
+  providerName?: string;
+};
 export type ResolvedMealPlan = Omit<MealPlanV1, 'recipes'> & {
   recipes: (Omit<MealPlanV1['recipes'][number], 'ingredients'> & {
     ingredients: ResolvedMealPlanIngredient[];

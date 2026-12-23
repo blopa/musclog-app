@@ -290,16 +290,10 @@ export function ExternalMealPlanModal({
     original: ResolvedMealPlanIngredient,
     draft: IngredientDraft<PlanOrigin>
   ) => {
-    const volume = sanitizeVolumeEntry(draft);
+    const volume = sanitizeVolumeEntry(draft.volume);
     let ingredient: ResolvedMealPlanIngredient;
     if (draft.origin) {
-      const {
-        enteredUnit: _enteredUnit,
-        enteredAmount: _enteredAmount,
-        gramsPerMl: _gramsPerMl,
-        ...originIngredient
-      } = draft.origin.ingredient;
-      ingredient = { ...originIngredient, grams: draft.grams, ...volume };
+      ingredient = { ...draft.origin.ingredient, grams: draft.grams, volume };
     } else {
       ingredient = {
         name: draft.name,
@@ -309,7 +303,7 @@ export function ExternalMealPlanModal({
         source: 'ai',
         externalId: null,
         nutritionStatus: 'ai-estimate',
-        ...volume,
+        volume,
       };
     }
 
@@ -428,7 +422,7 @@ export function ExternalMealPlanModal({
               localFoodId: review.localFoods.get(changingIngredient),
             },
             sourceLabel: sourceLabel(changingIngredient, review.localFoods.get(changingIngredient)),
-            ...sanitizeVolumeEntry(changingIngredient),
+            volume: sanitizeVolumeEntry(changingIngredient.volume),
           }}
           gramsRange={[0.01, 25000]}
           maxNameLength={120}

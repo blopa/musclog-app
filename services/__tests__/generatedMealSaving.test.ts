@@ -58,21 +58,31 @@ describe('saveGeneratedMeal', () => {
       name: 'Porridge',
       description: '',
       ingredients: [
-        { ...known, grams: 240, enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
-        { ...estimated, grams: 15, enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+        {
+          ...known,
+          grams: 240,
+          volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        },
+        {
+          ...estimated,
+          grams: 15,
+          volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+        },
       ],
     });
 
     expect(mockCreateMeal).toHaveBeenCalledWith(
       'Porridge',
       [
-        { foodId: 'f1', amount: 240, enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        {
+          foodId: 'f1',
+          amount: 240,
+          volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+        },
         {
           foodId: 'new-food',
           amount: 15,
-          enteredUnit: 'tbsp',
-          enteredAmount: 1,
-          gramsPerMl: 1.42,
+          volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
         },
       ],
       '',

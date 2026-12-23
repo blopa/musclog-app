@@ -4,20 +4,11 @@ import { MealService } from '@/database/services/MealService';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
-import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 async function mealFoodItem(ingredient: TrackMealIngredient) {
-  const volume = sanitizeVolumeEntry(ingredient);
-  const volumeFields = {
-    ...(volume.enteredUnit && volume.enteredAmount !== undefined
-      ? { enteredUnit: volume.enteredUnit, enteredAmount: volume.enteredAmount }
-      : {}),
-    ...(volume.gramsPerMl !== undefined ? { gramsPerMl: volume.gramsPerMl } : {}),
-  };
-
   if (ingredient.foodId) {
-    return { foodId: ingredient.foodId, amount: ingredient.grams, ...volumeFields };
+    return { foodId: ingredient.foodId, amount: ingredient.grams, volume: ingredient.volume };
   }
 
   const macros = aiIngredientMacrosPer100g(ingredient);
@@ -29,7 +20,7 @@ async function mealFoodItem(ingredient: TrackMealIngredient) {
     fiber: roundToDecimalPlaces(macros.fiber),
   });
 
-  return { foodId: food.id, amount: ingredient.grams, ...volumeFields };
+  return { foodId: food.id, amount: ingredient.grams, volume: ingredient.volume };
 }
 
 export async function saveGeneratedMeal({

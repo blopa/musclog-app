@@ -11,6 +11,7 @@ import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
+import { trainingRules } from '@/utils/rules/training';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import type { TemplateSetDetail } from '@/utils/workout';
@@ -160,7 +161,7 @@ export function TemplateSetCard({
           label={fieldLabel(rest)}
           min={0}
           onChange={(value) => onChange({ restTimeAfter: value })}
-          value={set.restTimeAfter ?? 60}
+          value={set.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds}
         />
       </View>
     </SkinBox>

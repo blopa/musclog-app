@@ -1077,9 +1077,7 @@ it('forwards volume entry edits from ingredient details into saveExternalMealPla
     jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
   expect(savedVolumeIngredient).toMatchObject({
     grams: 200,
-    enteredUnit: 'cup',
-    enteredAmount: 1,
-    gramsPerMl: 0.8,
+    volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 0.8 },
   });
 });
 
@@ -1093,9 +1091,7 @@ it('strips stale volume entry fields when switching an ingredient back to grams'
           {
             ...corn,
             grams: 200,
-            enteredUnit: 'cup',
-            enteredAmount: 1,
-            gramsPerMl: 0.8,
+            volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 0.8 },
             nutritionStatus: 'provided-fallback',
           },
         ],
@@ -1116,7 +1112,5 @@ it('strips stale volume entry fields when switching an ingredient back to grams'
   const savedMassIngredient =
     jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
   expect(savedMassIngredient.grams).toBe(150);
-  expect(savedMassIngredient.enteredUnit).toBeUndefined();
-  expect(savedMassIngredient.enteredAmount).toBeUndefined();
-  expect(savedMassIngredient.gramsPerMl).toBeUndefined();
+  expect(savedMassIngredient.volume).toBeUndefined();
 });

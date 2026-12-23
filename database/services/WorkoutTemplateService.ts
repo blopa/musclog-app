@@ -37,7 +37,7 @@ import { trainingRules } from '@/utils/rules/training';
 import { captureMessage } from '@/utils/sentry';
 import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
-import type { TemplateSetDetail } from '@/utils/workout';
+import { repeatSet, type TemplateSetDetail } from '@/utils/workout';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { withRepair } from './DatabaseRepairService';
@@ -48,23 +48,22 @@ import { UserService } from './UserService';
 import { type CreateWorkoutPlanData, WorkoutPlanService } from './WorkoutPlanService';
 import { WorkoutProgressionService } from './WorkoutProgressionService';
 
-export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
-  label: string;
+export type TemplateExerciseInput = Pick<Exercise, 'id'> & {
+  sets: TemplateSetDetail[];
+  isBodyweight: boolean;
+  groupId?: string;
+  notes?: string;
+  progression?: ProgressionRule | null;
+  templateExerciseId?: string;
+};
+
+export type PlannedExercise = TemplateExerciseInput & { label: string };
+
+export type ExerciseInWorkout = PlannedExercise & {
   description: string;
   icon: LucideIcon | ComponentType<{ size: number; color: string }>;
   iconBgColor: string;
   iconColor: string;
-  groupId?: string;
-  notes?: string;
-  sets: number;
-  reps: number;
-  weight: number;
-  isBodyweight: boolean;
-  restTimeAfter?: number;
-  setType?: string;
-  progression?: ProgressionRule | null;
-  templateExerciseId?: string;
-  setDetails?: TemplateSetDetail[];
 };
 
 export interface SaveTemplateData {
@@ -74,13 +73,13 @@ export interface SaveTemplateData {
   workoutInsightsType?: string;
   type?: string;
   icon?: string;
-  exercises: ExerciseInWorkout[];
+  exercises: TemplateExerciseInput[];
   selectedDays: number[];
   planIds?: string[];
 }
 
 export interface PlanTemplateInput {
-  template: SaveTemplateData;
+  template: Omit<SaveTemplateData, 'exercises'> & { exercises: PlannedExercise[] };
   weekDays?: number[];
   position?: number;
 }
@@ -230,15 +229,10 @@ export class WorkoutTemplateService {
         iconColor,
         groupId: templateExercise.groupId,
         notes: templateExercise.notes,
-        sets: setsCount || 1,
-        reps: firstSet?.targetReps ?? 0,
-        weight: firstSet?.targetWeight ?? 0,
         isBodyweight,
-        restTimeAfter: firstSet?.restTimeAfter,
-        setType: exerciseSets[0]?.setType ?? 'normal',
         progression: parseProgressionRule(templateExercise.progressionJson),
         templateExerciseId: templateExercise.id,
-        setDetails: exerciseSets.map((set) => ({
+        sets: exerciseSets.map((set) => ({
           reps: set.targetReps ?? 0,
           weight: set.targetWeight ?? 0,
           restTimeAfter: set.restTimeAfter,
@@ -258,7 +252,7 @@ export class WorkoutTemplateService {
 
   private static prepareTemplateExerciseGraph(
     templateId: string,
-    exercises: ExerciseInWorkout[],
+    exercises: TemplateExerciseInput[],
     now: number,
     existingExercises: WorkoutTemplateExercise[] = [],
     existingSets: WorkoutTemplateSet[] = []
@@ -313,53 +307,22 @@ export class WorkoutTemplateService {
       const oldSets = existingSets
         .filter((s) => s.templateExerciseId === templateExercise.id)
         .sort((a, b) => a.setOrder - b.setOrder);
-      const summary = oldSets[0];
-      const restSeconds = exercise.restTimeAfter ?? 60;
-      const setType = exercise.setType ?? 'normal';
-      const unchanged = {
-        reps: exercise.reps === (summary?.targetReps ?? 0),
-        weight: exercise.weight === (summary?.targetWeight ?? 0),
-        rest: restSeconds === (summary?.restTimeAfter ?? 60),
-        setType: setType === (summary?.setType ?? 'normal'),
-      };
 
-      for (
-        let setNumber = 1;
-        setNumber <= (exercise.setDetails?.length ?? exercise.sets);
-        setNumber++
-      ) {
+      exercise.sets.forEach((detail, setIndex) => {
         setOrder++;
         const currentSetOrder = setOrder;
-        const oldSet = oldSets[setNumber - 1];
-        const detail = exercise.setDetails?.[setNumber - 1];
+        const oldSet = oldSets[setIndex];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
-          if (detail) {
-            ts.targetReps = detail.reps;
-            ts.targetWeight = exercise.isBodyweight ? 0 : detail.weight;
-            if (!oldSet || detail.restTimeAfter !== undefined) {
-              ts.restTimeAfter = detail.restTimeAfter ?? 60;
-            }
+          ts.targetReps = detail.reps;
+          ts.targetWeight = exercise.isBodyweight ? 0 : detail.weight;
+          if (!oldSet || detail.restTimeAfter !== undefined) {
+            ts.restTimeAfter =
+              detail.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds;
+          }
 
-            if (!oldSet || detail.setType !== undefined) {
-              ts.setType = detail.setType ?? 'normal';
-            }
-          } else {
-            if (!oldSet || !unchanged.reps) {
-              ts.targetReps = exercise.reps;
-            }
-
-            if (!oldSet || !unchanged.weight) {
-              ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
-            }
-
-            if (!oldSet || !unchanged.rest) {
-              ts.restTimeAfter = restSeconds;
-            }
-
-            if (!oldSet || !unchanged.setType) {
-              ts.setType = setType;
-            }
+          if (!oldSet || detail.setType !== undefined) {
+            ts.setType = detail.setType ?? 'normal';
           }
 
           ts.setOrder = currentSetOrder;
@@ -373,7 +336,7 @@ export class WorkoutTemplateService {
         records.push(
           oldSet ? oldSet.prepareUpdate(updateSet) : setCollection.prepareCreate(updateSet)
         );
-      }
+      });
     });
 
     const touched = new Set(records.map((record) => record.id));
@@ -914,7 +877,6 @@ export class WorkoutTemplateService {
     rawTemplate: RawWorkoutTemplate,
     options: JsonTemplateOptions = {}
   ): Promise<{ planData: CreateWorkoutPlanData; templates: PlanTemplateInput[] }> {
-    const theme = await getTheme();
     if (!Array.isArray(rawTemplate.exercises)) {
       throw new Error('Template exercises must be an array');
     }
@@ -989,7 +951,7 @@ export class WorkoutTemplateService {
         }
       });
 
-      const exercisesInWorkout: ExerciseInWorkout[] = [];
+      const exercisesInWorkout: PlannedExercise[] = [];
       for (const [exerciseId, exerciseData] of exerciseMap) {
         const dbExercise = exerciseById.get(exerciseId);
         if (!dbExercise) {
@@ -1000,12 +962,6 @@ export class WorkoutTemplateService {
         const equipmentType = dbExercise.equipmentType?.toLowerCase() || '';
         const isBodyweight =
           equipmentType.includes('bodyweight') || equipmentType.includes('body weight');
-
-        const Icon = isBodyweight ? User : Dumbbell;
-        const iconBgColor = isBodyweight
-          ? theme.colors.background.ink5
-          : theme.colors.accent.primary10;
-        const iconColor = isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary;
 
         const loadMultiplier = dbExercise.loadMultiplier ?? 1.0;
         const suggestedWeight = this.calculateSuggestedWeight(
@@ -1020,19 +976,18 @@ export class WorkoutTemplateService {
         exercisesInWorkout.push({
           id: exerciseId,
           label: dbExercise.name ?? '',
-          description: `${exerciseData.sets} sets × ${exerciseData.reps} reps`,
-          icon: Icon,
-          iconBgColor,
-          iconColor,
           groupId: exerciseData.supersetGroup
             ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
             : undefined,
           notes: joinRepRangeNote(exerciseData.reps, exerciseData.minReps, exerciseData.notes),
-          sets: exerciseData.sets,
-          reps: exerciseData.reps,
-          weight: suggestedWeight,
+          sets: repeatSet(exerciseData.sets, {
+            reps: exerciseData.reps,
+            weight: suggestedWeight,
+            restTimeAfter:
+              exerciseData.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds,
+            setType: 'normal',
+          }),
           isBodyweight,
-          restTimeAfter: exerciseData.restTimeAfter,
           progression: parseProgressionRule(JSON.stringify(exerciseData.progression)),
         });
       }

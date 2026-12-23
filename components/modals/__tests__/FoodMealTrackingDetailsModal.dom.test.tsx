@@ -693,7 +693,6 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
       name: 'Edited Oats',
       brand: 'Edited Brand',
       imageUrl: 'file:///edited.jpg',
-      isFavorite: true,
       carbs: 42,
     });
   });

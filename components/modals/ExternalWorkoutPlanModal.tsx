@@ -32,11 +32,7 @@ import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/r
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
-import {
-  addPlanExercise,
-  editPlanTemplates,
-  reviewWorkoutsFromTemplates,
-} from '@/utils/planReview/templates';
+import { editPlanTemplates, reviewWorkoutsFromTemplates } from '@/utils/planReview/templates';
 import {
   MAX_WORKOUT_SHARE_FILE_BYTES,
   parseWorkoutShareFile,
@@ -304,39 +300,21 @@ export function ExternalWorkoutPlanModal({
 
         <PlanReview
           workouts={workouts}
-          onAdd={(target, exercise) =>
+          onChange={(edit) =>
             setPreview((previous) => {
               if (!previous || previous.kind !== 'plan') {
                 return previous;
               }
 
               const { review: previousReview } = previous;
-              return {
-                kind: 'plan',
-                review: {
-                  ...previousReview,
-                  plan: {
-                    ...previousReview.plan,
-                    templates: addPlanExercise(previousReview.plan.templates, target, exercise),
-                  },
-                },
-              };
-            })
-          }
-          onEdit={(position, patch) =>
-            setPreview((previous) => {
-              if (!previous || previous.kind !== 'plan') {
-                return previous;
-              }
 
-              const { review: previousReview } = previous;
               return {
                 kind: 'plan',
                 review: {
                   ...previousReview,
                   plan: {
                     ...previousReview.plan,
-                    templates: editPlanTemplates(previousReview.plan.templates, position, patch),
+                    templates: editPlanTemplates(previousReview.plan.templates, edit),
                   },
                 },
               };
@@ -369,7 +347,6 @@ export function ExternalWorkoutPlanModal({
           formatInteger,
           localExerciseIds: shared.localExerciseIds,
           onEditShare: shared.edit,
-          onAddShare: shared.add,
           onSave: () => void saveSharedWorkout(),
           t,
         })

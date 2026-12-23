@@ -1,5 +1,6 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
+import { barcodeLookupCandidates } from '@/database/barcodeQuery';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
@@ -7,7 +8,6 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
-import { barcodeLookupCandidates } from '@/database/services/FoodService';
 
 const PRODUCT_SOURCES = ['openfood', 'usda', 'musclog'];
 

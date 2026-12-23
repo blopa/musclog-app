@@ -145,15 +145,19 @@ export function switchToVolume(params: {
   });
 }
 
-export function sanitizeVolumeEntry(entry: VolumeEntry | null | undefined): VolumeEntry {
+export function sanitizeVolumeEntry(
+  entry: VolumeEntry | null | undefined
+): VolumeEntry | undefined {
   const enteredUnit = parseVolumeUnit(entry?.enteredUnit);
   const enteredAmount = entry?.enteredAmount;
   const hasAmount =
     typeof enteredAmount === 'number' && Number.isFinite(enteredAmount) && enteredAmount > 0;
   const gramsPerMl = isPlausibleGramsPerMl(entry?.gramsPerMl) ? entry?.gramsPerMl : undefined;
 
-  return {
+  const volume = {
     ...(enteredUnit && hasAmount ? { enteredUnit, enteredAmount } : {}),
     ...(gramsPerMl !== undefined ? { gramsPerMl } : {}),
   };
+
+  return Object.keys(volume).length > 0 ? volume : undefined;
 }

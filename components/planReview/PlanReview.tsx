@@ -16,31 +16,30 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import {
+  addReviewExercise,
   countReviewExercises,
+  editReviewExercise,
+  removeReviewExercise,
   repRangeOf,
-  type ReviewAddTarget,
+  type ReviewEdit,
   type ReviewExercise,
-  type ReviewPatch,
   type ReviewPosition,
   type ReviewWorkout,
   swapPatch,
 } from '@/utils/planReview/model';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
-import { isBodyweightExercise } from '@/utils/workout';
 
 type PlanReviewProps = {
   workouts: ReviewWorkout[];
-  onEdit: (position: ReviewPosition, patch: ReviewPatch | null, replacement?: Exercise) => void;
-  onAdd: (target: ReviewAddTarget, exercise: Exercise) => void;
+  onChange: (edit: ReviewEdit) => void;
   allowAddWorkout?: boolean;
   readOnly?: boolean;
 };
 
 export function PlanReview({
   workouts,
-  onEdit,
-  onAdd,
+  onChange,
   allowAddWorkout = true,
   readOnly = false,
 }: PlanReviewProps) {
@@ -90,15 +89,7 @@ export function PlanReview({
   const swap = async (at: ReviewPosition, current: ReviewExercise, exerciseId: string) => {
     try {
       const exercise = await database.get<Exercise>('exercises').find(exerciseId);
-      onEdit(
-        at,
-        swapPatch(current, {
-          exerciseId,
-          name: exercise.name ?? '',
-          isBodyweight: isBodyweightExercise(exercise.equipmentType),
-        }),
-        exercise
-      );
+      onChange(editReviewExercise(at, swapPatch(current, exercise)));
     } catch (error) {
       handleError(error, 'PlanReview.swap', {
         snackbarMessage: t('createWorkout.addExerciseError'),
@@ -112,7 +103,7 @@ export function PlanReview({
       <PlanReviewAddModal
         workoutIndex={addTarget === 'new' ? null : addTarget.workout}
         defaultName={t('workouts.plans.defaultDayName', { day: workouts.length + 1 })}
-        onAdd={onAdd}
+        onAdd={(target, exercise) => onChange(addReviewExercise(target, exercise))}
         onClose={() => setAddTarget(null)}
       />
     );
@@ -123,11 +114,13 @@ export function PlanReview({
         exerciseName={editing.name}
         metadata={editing}
         units={unitsFor(editing.exerciseId)}
-        onChangeSets={(sets) => onEdit(position, { sets })}
-        onChangeProgression={(progression) => onEdit(position, { progression })}
+        onChangeSets={(sets) => onChange(editReviewExercise(position, { sets }))}
+        onChangeProgression={(progression) =>
+          onChange(editReviewExercise(position, { progression }))
+        }
         onSwap={(exerciseId) => void swap(position, editing, exerciseId)}
         onRemove={() => {
-          onEdit(position, null);
+          onChange(removeReviewExercise(position));
           setPosition(null);
         }}
         onClose={() => setPosition(null)}
@@ -179,7 +172,7 @@ export function PlanReview({
       )}
       {workouts.map((workout, workoutIndex) => (
         <SkinBox
-          key={`${workout.name}-${workoutIndex}`}
+          key={workout.id}
           className="rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.card }}
         >
@@ -217,7 +210,7 @@ export function PlanReview({
           ) : null}
           {workout.exercises.map((exercise, exerciseIndex) => (
             <Pressable
-              key={`${exercise.exerciseId}-${exerciseIndex}`}
+              key={exercise.id}
               accessibilityRole="button"
               className="min-h-12 flex-row items-center gap-3 border-t border-border-default py-3 active:opacity-70"
               disabled={readOnly}

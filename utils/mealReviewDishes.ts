@@ -62,12 +62,9 @@ export function withDishGrams(
           carbs: row.carbs * ratio,
           fat: row.fat * ratio,
           ...(row.fiber === undefined ? {} : { fiber: row.fiber * ratio }),
-          ...(row.enteredUnit !== undefined &&
-          row.enteredAmount !== undefined &&
-          Number.isFinite(row.enteredAmount) &&
-          row.enteredAmount > 0
-            ? { enteredAmount: row.enteredAmount * ratio }
-            : {}),
+          ...(row.volume?.enteredAmount === undefined
+            ? {}
+            : { volume: { ...row.volume, enteredAmount: row.volume.enteredAmount * ratio } }),
           ...(row.item ? { item: { ...row.item, said: true } } : {}),
         }
       : row

@@ -4,7 +4,7 @@ import type { EditedFoodOverrides } from '@/types/foodEditing';
 const EDIT_FORM_PRECISION = 0.01;
 
 const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
-const OPTIONAL_FOOD_TEXT_KEYS = ['brand', 'barcode', 'description', 'imageUrl'] as const;
+export const OPTIONAL_FOOD_TEXT_KEYS = ['brand', 'barcode', 'description', 'imageUrl'] as const;
 
 type MacroKey = (typeof MACRO_KEYS)[number];
 

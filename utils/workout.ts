@@ -5,12 +5,14 @@ import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/uti
 import type { Units } from '@/constants/settings';
 import Exercise, { type EquipmentType } from '@/database/models/Exercise';
 import Schedule from '@/database/models/Schedule';
-import type { ExerciseInWorkout } from '@/database/services/WorkoutTemplateService';
+import type {
+  ExerciseInWorkout,
+  TemplateExerciseInput,
+} from '@/database/services/WorkoutTemplateService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import { Theme } from '@/theme';
 
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
-import type { ProgressionRule } from './progressionRuleSchema';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnit } from './units';
 import { dayNameToIndex } from './weekdays';
@@ -101,14 +103,10 @@ export interface TemplateSetDetail {
   setType?: string;
 }
 
-export interface ExerciseMetadata {
-  exerciseId: string;
-  templateExerciseId?: string;
-  sets: TemplateSetDetail[];
-  isBodyweight: boolean;
-  groupId?: string;
-  notes?: string;
-  progression?: ProgressionRule | null;
+export type ExerciseMetadata = Omit<TemplateExerciseInput, 'id'> & { exerciseId: string };
+
+export function repeatSet(count: number, set: TemplateSetDetail): TemplateSetDetail[] {
+  return Array.from({ length: count }, () => ({ ...set }));
 }
 
 export interface CreateExerciseOptionParams {
@@ -182,20 +180,11 @@ export function createExerciseOption(
   };
 }
 
-export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMetadata {
-  const sets =
-    exercise.setDetails ??
-    Array.from({ length: exercise.sets }, () => ({
-      reps: exercise.reps,
-      weight: exercise.weight,
-      restTimeAfter: exercise.restTimeAfter,
-      setType: exercise.setType,
-    }));
-
+export function extractExerciseMetadata(exercise: TemplateExerciseInput): ExerciseMetadata {
   return {
     exerciseId: exercise.id,
     templateExerciseId: exercise.templateExerciseId,
-    sets,
+    sets: exercise.sets,
     isBodyweight: exercise.isBodyweight,
     groupId: exercise.groupId,
     notes: exercise.notes,
@@ -229,8 +218,6 @@ export function exercisesToWorkoutFormat(
       return [];
     }
 
-    const first = meta.sets[0];
-
     return [
       {
         id: meta.exerciseId,
@@ -242,13 +229,8 @@ export function exercisesToWorkoutFormat(
         iconColor: option.iconColor,
         groupId: option.groupId || meta.groupId,
         notes: meta.notes,
-        sets: meta.sets.length,
-        reps: first?.reps ?? 0,
-        weight: first?.weight ?? 0,
+        sets: meta.sets,
         isBodyweight: meta.isBodyweight,
-        restTimeAfter: first?.restTimeAfter,
-        setType: first?.setType,
-        setDetails: meta.sets,
         progression: meta.progression,
       },
     ];

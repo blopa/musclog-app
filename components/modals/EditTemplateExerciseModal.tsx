@@ -14,6 +14,7 @@ import {
 import { SET_TYPE_KEYS, TemplateSetCard } from '@/components/workout/template/TemplateSetCard';
 import type { Units } from '@/constants/settings';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
+import { trainingRules } from '@/utils/rules/training';
 import type { ExerciseMetadata, TemplateSetDetail } from '@/utils/workout';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -54,7 +55,11 @@ export function EditTemplateExerciseModal({
     onChangeSets(sets.map((set, i) => (i === index ? { ...set, ...patch } : set)));
 
   const addSet = () => {
-    const last = sets[sets.length - 1] ?? { reps: 10, weight: 0, restTimeAfter: 60 };
+    const last = sets[sets.length - 1] ?? {
+      reps: trainingRules.templateSetDefaults.reps,
+      weight: 0,
+      restTimeAfter: trainingRules.templateSetDefaults.restSeconds,
+    };
     onChangeSets([...sets, { ...last }]);
   };
 

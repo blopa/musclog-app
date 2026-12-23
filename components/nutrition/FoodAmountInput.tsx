@@ -1,20 +1,15 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView as RNScrollView, Text, View } from 'react-native';
-import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
+import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { FilterTabs } from '@/components/FilterTabs';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
-import { Chip } from '@/components/theme/Chip';
-import { NumericTextField } from '@/components/theme/NumericTextField';
+import { FoodDensityRow } from '@/components/nutrition/FoodDensityRow';
+import { UnitChipRow } from '@/components/nutrition/UnitChipRow';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
-import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
 import type { Units } from '@/constants/settings';
-import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import type Food from '@/database/models/Food';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
@@ -22,7 +17,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import {
   amountChoicesFor,
   type AmountUnitChoice,
@@ -31,7 +25,6 @@ import {
   densityNeedsSaving,
   type FoodAmountValue,
   gramsPerUnit,
-  mealGramsQuickSizes,
   type NutritionBasis,
   type QuickSize,
   switchToVolume,
@@ -39,7 +32,7 @@ import {
   VOLUME_UNIT_LABEL_KEYS,
   volumeEntry,
 } from '@/utils/foodAmountEntry';
-import { DENSITY_REFERENCES } from '@/utils/foodDensity';
+import { COMMON_GRAM_WEIGHTS, selectQuickSizes } from '@/utils/foodQuickSizes';
 import { isPlausibleGramsPerMl, type VolumeUnit } from '@/utils/foodVolume';
 import {
   getDecimalSeparator,
@@ -74,97 +67,6 @@ const VOLUME_FRACTION_DIGITS = 2;
 const STEP_GRAMS = 10;
 const STEP_OZ = 0.5;
 const MASS_FRACTION_DIGITS = 1;
-const COMMON_GRAM_WEIGHTS = [25, 50, 100, 200] as const;
-const EDGE_FADE_WIDTH = 40;
-const EDGE_FADE_STOPS = [
-  { alpha: 0, location: 0 },
-  { alpha: 0.35, location: 0.35 },
-  { alpha: 0.75, location: 0.7 },
-  { alpha: 1, location: 1 },
-] as const;
-const UnitScrollView = Platform.OS === 'ios' ? RNScrollView : GHScrollView;
-
-function UnitChipRow({
-  choices,
-  choiceLabels,
-  selected,
-  label,
-  massUnitLabel,
-  gap,
-  verticalPadding,
-  onChoice,
-}: {
-  choices: readonly AmountUnitChoice[];
-  choiceLabels: Record<string, string>;
-  selected: AmountUnitChoice;
-  label: string;
-  massUnitLabel: string;
-  gap: number;
-  verticalPadding: number;
-  onChoice: (choice: AmountUnitChoice) => void;
-}) {
-  const surface = useSurfaceColor();
-  const [viewportWidth, setViewportWidth] = useState(0);
-  const [contentWidth, setContentWidth] = useState(0);
-  const [offsetX, setOffsetX] = useState(0);
-  const hasMoreRight = hidesContentToTheRight(viewportWidth, contentWidth, offsetX);
-  return (
-    <View>
-      <UnitScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
-        onContentSizeChange={(width) => setContentWidth(width)}
-        onScroll={(event) => setOffsetX(event.nativeEvent.contentOffset.x)}
-        scrollEventThrottle={32}
-        contentContainerStyle={{ gap, paddingVertical: verticalPadding }}
-        className="flex-row"
-        accessibilityRole="radiogroup"
-        accessibilityLabel={label}
-        testID="amount-unit-scroll"
-      >
-        {choices.map((choice) => (
-          <Chip
-            key={choice}
-            label={choice === 'mass' ? massUnitLabel : choiceLabels[choice]}
-            selected={choice === selected}
-            onPress={() => onChoice(choice)}
-            testID={`amount-unit-${choice}`}
-          />
-        ))}
-      </UnitScrollView>
-      {hasMoreRight ? (
-        <LinearGradient
-          testID="amount-unit-fade"
-          pointerEvents="none"
-          colors={[
-            addOpacityToHex(surface, EDGE_FADE_STOPS[0].alpha),
-            addOpacityToHex(surface, EDGE_FADE_STOPS[1].alpha),
-            addOpacityToHex(surface, EDGE_FADE_STOPS[2].alpha),
-            addOpacityToHex(surface, EDGE_FADE_STOPS[3].alpha),
-          ]}
-          locations={[
-            EDGE_FADE_STOPS[0].location,
-            EDGE_FADE_STOPS[1].location,
-            EDGE_FADE_STOPS[2].location,
-            EDGE_FADE_STOPS[3].location,
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: EDGE_FADE_WIDTH }}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-function isFarEnough(candidateGrams: number, existingGrams: number[]): boolean {
-  return existingGrams.every((g) => {
-    const diff = Math.abs(candidateGrams - g);
-
-    return diff / Math.max(candidateGrams, g) >= 0.2;
-  });
-}
 
 function hasGramWeight<T extends { gramWeight?: number }>(
   item: T
@@ -194,7 +96,6 @@ export function FoodAmountInput({
   testID,
 }: FoodAmountInputProps) {
   const theme = useTheme();
-  const infoInk = useSkinInk('info');
   const { t, i18n } = useTranslation();
   const { units: preferredUnits, showFoodWeightUnits } = useSettings();
   const [selectedMode, setSelectedMode] = useState<Units | 'portions'>();
@@ -217,7 +118,6 @@ export function FoodAmountInput({
   const densityKnown = isPlausibleGramsPerMl(foodGramsPerMl);
 
   const [showDensityRow, setShowDensityRow] = useState(false);
-  const [showReferences, setShowReferences] = useState(false);
   const [referencePicks, setReferencePicks] = useState(0);
 
   const shouldLoadPortions =
@@ -290,104 +190,29 @@ export function FoodAmountInput({
     [productMeasures, formatQuickSize]
   );
 
-  const effectiveQuickSizes = useMemo(() => {
-    if (isServing) {
-      return [];
-    }
-
-    if (quickSizes !== undefined) {
-      return quickSizes;
-    }
-
-    if (referenceMealGrams !== undefined) {
-      return mealGramsQuickSizes(referenceMealGrams);
-    }
-
-    if (!shouldLoadPortions) {
-      return [];
-    }
-
-    const apiPortions: QuickSize[] = [];
-    if (productServingQuickSize) {
-      apiPortions.push(productServingQuickSize);
-    }
-
-    for (const measure of productMeasureQuickSizes) {
-      if (!apiPortions.some((existing) => existing.value === measure.value)) {
-        apiPortions.push(measure);
-      }
-    }
-
-    const foodDbPortions = databaseQuickSizes;
-    const alreadyShown = [...foodDbPortions, ...apiPortions].filter(
-      (item, index, list) => list.findIndex((other) => other.value === item.value) === index
-    );
-
-    const apiCount = apiPortions.length;
-    let supplement: QuickSize[] = [];
-
-    if (apiCount === 0) {
-      supplement = commonPortionQuickSizes.filter(
-        (candidate) => !alreadyShown.some((shown) => shown.value === candidate.value)
-      );
-    } else if (apiCount <= 2) {
-      const existingGrams = alreadyShown.map((item) => item.value);
-      const picked: QuickSize[] = [];
-      while (picked.length < 2) {
-        const combined = [...existingGrams, ...picked.map((item) => item.value)];
-        const candidates = commonPortionQuickSizes.filter(
-          (candidate) =>
-            !alreadyShown.some((shown) => shown.value === candidate.value) &&
-            !picked.some((item) => item.value === candidate.value) &&
-            isFarEnough(candidate.value, combined)
-        );
-        if (candidates.length === 0) {
-          break;
-        }
-
-        candidates.sort((a, b) => {
-          const distA = Math.min(...existingGrams.map((g) => Math.abs(a.value - g)));
-          const distB = Math.min(...existingGrams.map((g) => Math.abs(b.value - g)));
-
-          return distA - distB;
-        });
-        picked.push(candidates[0]);
-      }
-
-      supplement = picked;
-    } else if (apiCount === 3 && !apiPortions.some((item) => item.value === 100)) {
-      const entry = commonPortionQuickSizes.find((item) => item.value === 100);
-      if (entry && !alreadyShown.some((shown) => shown.value === 100)) {
-        supplement = [entry];
-      }
-    }
-
-    const result: QuickSize[] = foodDbPortions.filter(
-      (item, index, list) => list.findIndex((other) => other.value === item.value) === index
-    );
-    for (const item of apiPortions) {
-      if (!result.some((existing) => existing.value === item.value)) {
-        result.push(item);
-      }
-    }
-
-    for (const item of supplement) {
-      if (!result.some((existing) => existing.value === item.value)) {
-        result.push(item);
-      }
-    }
-
-    return result;
-  }, [
-    isServing,
-    quickSizes,
-    referenceMealGrams,
-    shouldLoadPortions,
-    databaseQuickSizes,
-    productServingQuickSize,
-    productMeasureQuickSizes,
-    commonPortionQuickSizes,
-  ]);
+  const effectiveQuickSizes = useMemo(
+    () =>
+      selectQuickSizes({
+        isServing,
+        quickSizes,
+        referenceMealGrams,
+        shouldLoadPortions,
+        databaseQuickSizes,
+        productServingQuickSize,
+        productMeasureQuickSizes,
+        commonPortionQuickSizes,
+      }),
+    [
+      isServing,
+      quickSizes,
+      referenceMealGrams,
+      shouldLoadPortions,
+      databaseQuickSizes,
+      productServingQuickSize,
+      productMeasureQuickSizes,
+      commonPortionQuickSizes,
+    ]
+  );
 
   const defaultPortionForMode = useMemo(() => {
     if (isServing || !showUnitSelector || !food) {
@@ -459,7 +284,6 @@ export function FoodAmountInput({
 
   const clearVolume = () => {
     setShowDensityRow(false);
-    setShowReferences(false);
     if (volumeUnit !== undefined) {
       emitMass(value.amount);
     }
@@ -517,12 +341,12 @@ export function FoodAmountInput({
   };
 
   const handleReference = (gramsPerMl: number) => {
-    if (volumeUnit) {
-      emitVolume(value.enteredAmount ?? 0, volumeUnit, gramsPerMl);
-      setReferencePicks((count) => count + 1);
+    if (!volumeUnit) {
+      return;
     }
 
-    setShowReferences(false);
+    emitVolume(value.enteredAmount ?? 0, volumeUnit, gramsPerMl);
+    setReferencePicks((count) => count + 1);
   };
 
   const servingCount = useMemo(() => {
@@ -630,7 +454,6 @@ export function FoodAmountInput({
     fontSize: theme.typography.fontSize.sm,
     color: theme.colors.text.secondary,
   };
-  const boxTextStyle = { ...textStyle, color: infoInk ?? textStyle.color };
   const showRow = volumeUnit !== undefined && (!densityKnown || showDensityRow);
   const showQuickSizes =
     !volumeUnit && !isServing && servingMode !== 'portions' && quickSizeTabs.length > 0;
@@ -713,70 +536,16 @@ export function FoodAmountInput({
           </View>
 
           {showRow ? (
-            <SkinBox
-              tone="info"
-              style={{
-                gap: theme.spacing.gap.sm,
-                padding: theme.spacing.padding.md,
-                borderRadius: theme.borderRadius.control,
-                backgroundColor: theme.colors.background.ink5,
-              }}
-            >
-              <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.text.primary }}>
-                {t('food.density.question', {
-                  unit: t(VOLUME_UNIT_LABEL_KEYS[volumeUnit]),
-                  food: effectiveFoodName,
-                })}
-              </Text>
-              <View className="flex-row flex-wrap items-center gap-3">
-                <View className="grow basis-[96px]">
-                  <NumericTextField
-                    value={densityText}
-                    onChangeText={handleDensityText}
-                    accessibilityLabel={t('food.density.inputLabel', {
-                      unit: t(VOLUME_UNIT_LABEL_KEYS[volumeUnit]),
-                      food: effectiveFoodName,
-                      massUnit: mass.unitLabel,
-                    })}
-                    size="cell"
-                    invalid={densityInvalid}
-                    testID="density-input"
-                  />
-                </View>
-                <Text style={boxTextStyle}>{mass.unitLabel}</Text>
-                <Chip
-                  label={t('food.density.like')}
-                  role="button"
-                  selected={showReferences}
-                  onPress={() => setShowReferences((open) => !open)}
-                  testID="density-like"
-                />
-              </View>
-              {densityInvalid ? (
-                <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.status.error }}>
-                  {t('food.density.invalid')}
-                </Text>
-              ) : null}
-              {!densityKnown ? (
-                <Text style={boxTextStyle}>{t('food.density.estimated')}</Text>
-              ) : null}
-              {showReferences ? (
-                <View accessibilityLabel={t('food.density.likeTitle')} className="gap-2">
-                  <Text style={boxTextStyle}>{t('food.density.likeTitle')}</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {DENSITY_REFERENCES.map((reference) => (
-                      <Chip
-                        key={reference.key}
-                        label={t(reference.labelKey)}
-                        role="button"
-                        onPress={() => handleReference(reference.gramsPerMl)}
-                        testID={`density-reference-${reference.key}`}
-                      />
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-            </SkinBox>
+            <FoodDensityRow
+              volumeUnit={volumeUnit}
+              foodName={effectiveFoodName}
+              massUnitLabel={mass.unitLabel}
+              densityKnown={densityKnown}
+              densityText={densityText}
+              densityInvalid={densityInvalid}
+              onDensityText={handleDensityText}
+              onReference={handleReference}
+            />
           ) : null}
         </View>
       ) : null}

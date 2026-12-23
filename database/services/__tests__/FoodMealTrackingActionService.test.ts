@@ -218,7 +218,8 @@ describe('FoodMealTrackingActionService Canadian Nutrient File', () => {
         micros: expect.objectContaining({ transFat: 0 }),
         isFavorite: false,
       },
-      null
+      null,
+      undefined
     );
     const micros = (FoodService.createFromCnfProduct as jest.Mock).mock.calls[0][1].micros;
     expect(micros).not.toHaveProperty('vitaminD');
@@ -236,9 +237,10 @@ describe('FoodMealTrackingActionService Canadian Nutrient File', () => {
 
     expect(FoodService.getFoodByExternalId).not.toHaveBeenCalled();
     expect(FoodService.createFromCnfProduct).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'My apple' }),
+      cnfAppleProduct,
       expect.objectContaining({ micros: expect.objectContaining({ sugar: 5 }) }),
-      null
+      null,
+      expect.objectContaining({ name: 'My apple' })
     );
   });
 });
@@ -711,7 +713,6 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
         product_name: 'Oats',
         image_url: 'https://img/old.jpg',
       },
-      expectedOverridesIndex: 4,
     },
     {
       source: 'usda' as const,
@@ -722,29 +723,25 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
         brandOwner: 'Old',
         gtinUpc: '012345678905',
       },
-      expectedOverridesIndex: 4,
     },
     {
       source: 'cnf' as const,
       method: 'createFromCnfProduct' as const,
       product: cnfAppleProduct,
-      expectedOverridesIndex: 3,
     },
     {
       source: 'musclog' as const,
       method: 'createFromMusclogProduct' as const,
       product: { name: 'Kip', brand: 'Old' },
-      expectedOverridesIndex: 3,
     },
     {
       source: 'ai' as const,
       method: 'createFromAiLabel' as const,
       product: { product_name: 'Label Bar', code: '999', source: 'ai' },
-      expectedOverridesIndex: 3,
     },
   ])(
     'passes brand, barcode, description, imageUrl, isFavorite, and carbs overrides to FoodService.$method',
-    async ({ source, method, product, expectedOverridesIndex }) => {
+    async ({ source, method, product }) => {
       (resolveExternalFoodSource as jest.Mock).mockReturnValue(source);
       (FoodService[method] as jest.Mock).mockResolvedValue({ id: `created-${source}` });
 
@@ -769,12 +766,29 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
       expect(created).toEqual({ id: `created-${source}` });
       const call = (FoodService[method] as jest.Mock).mock.calls[0];
       expect(call[1]).toMatchObject({ carbs: 42.5, isFavorite: true });
-      expect(call[expectedOverridesIndex]).toEqual({
-        brand: 'EditedBrand',
-        barcode: '777888999',
-        description: 'Edited desc',
-        imageUrl: 'file://foods/edited.jpg',
-        isFavorite: true,
+      expect(call[3]).toEqual(overrides);
+    }
+  );
+
+  it.each([
+    { source: 'usda' as const, method: 'createFromUSDAProduct' as const, field: 'gtinUpc' },
+    { source: 'openfood' as const, method: 'createFromV3Product' as const, field: 'code' },
+  ])(
+    'keeps the scanned barcode when an edited $source product carries none',
+    async ({ source, method, field }) => {
+      (resolveExternalFoodSource as jest.Mock).mockReturnValue(source);
+      (FoodService[method] as jest.Mock).mockResolvedValue({ id: 'created' });
+
+      await FoodMealTrackingActionService.createFoodFromExternalProduct(
+        externalInput({
+          productFromSearch: { description: 'Milk' },
+          barcode: '000111',
+          editedOverrides: { name: 'My milk' },
+        })
+      );
+
+      expect((FoodService[method] as jest.Mock).mock.calls[0][0]).toMatchObject({
+        [field]: '000111',
       });
     }
   );

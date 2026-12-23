@@ -112,7 +112,9 @@ describe('prepareWorkoutPlan and saveWorkoutPlan', () => {
     } as any);
 
     expect(prepared.planName).toBe('Push days');
-    expect(prepared.templates[0].template.exercises[0]).toMatchObject({ sets: 3, reps: 8 });
+    const sets = prepared.templates[0].template.exercises[0].sets;
+    expect(sets).toHaveLength(3);
+    expect(sets.every((set) => set.reps === 8 && set.setType === 'normal')).toBe(true);
     expect(mockWorkoutTemplateService.createPlanWithTemplates).not.toHaveBeenCalled();
   });
 
@@ -221,9 +223,12 @@ describe('prepareWorkoutPlan and saveWorkoutPlan', () => {
       plan.workoutPlan[0].exercises[0].oneRepMaxPercentage = 80;
       await planAndSave(plan);
       expect(mockWorkoutAnalytics.getProgressiveOverloadData).toHaveBeenCalledWith('db-bench');
-      expect(
-        mockWorkoutTemplateService.createPlanWithTemplates.mock.calls[0][1][0].template.exercises[0]
-      ).toMatchObject({ id: 'db-bench', weight: 20 });
+      const substituted =
+        mockWorkoutTemplateService.createPlanWithTemplates.mock.calls[0][1][0].template
+          .exercises[0];
+      expect(substituted.id).toBe('db-bench');
+      expect(substituted.sets.length).toBeGreaterThan(0);
+      expect(substituted.sets.map((set) => set.weight)).toEqual(substituted.sets.map(() => 20));
     });
 
     it('swaps an exercise whose equipment the gym does not have', async () => {

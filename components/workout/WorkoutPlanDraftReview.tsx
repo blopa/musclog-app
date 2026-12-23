@@ -4,11 +4,7 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PlanReview } from '@/components/planReview/PlanReview';
 import { useTheme } from '@/hooks/useTheme';
-import {
-  addPlanExercise,
-  editPlanTemplates,
-  reviewWorkoutsFromTemplates,
-} from '@/utils/planReview/templates';
+import { editPlanTemplates, reviewWorkoutsFromTemplates } from '@/utils/planReview/templates';
 import type { PreparedWorkoutPlan } from '@/utils/workoutAI';
 
 type Props = {
@@ -37,11 +33,8 @@ export function WorkoutPlanDraftReview({ plan, onChange, intro, aiGenerated = tr
       {aiGenerated ? <AiOutputNotice kind="plan" /> : null}
       <PlanReview
         workouts={workouts}
-        onAdd={(target, exercise) =>
-          onChange({ ...plan, templates: addPlanExercise(plan.templates, target, exercise) })
-        }
-        onEdit={(position, patch) =>
-          onChange({ ...plan, templates: editPlanTemplates(plan.templates, position, patch) })
+        onChange={(edit) =>
+          onChange({ ...plan, templates: editPlanTemplates(plan.templates, edit) })
         }
       />
     </View>

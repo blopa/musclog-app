@@ -14,13 +14,12 @@ type ScaledRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
 
 function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
   const grams = item.grams * scale;
-  const baseVolume = sanitizeVolumeEntry(item);
-  const volume = sanitizeVolumeEntry({
-    ...baseVolume,
-    ...(baseVolume.enteredUnit && baseVolume.enteredAmount !== undefined
-      ? { enteredAmount: roundToDecimalPlaces(baseVolume.enteredAmount * scale, 6) }
-      : {}),
-  });
+  const entered = sanitizeVolumeEntry(item.volume);
+  const volume = sanitizeVolumeEntry(
+    entered?.enteredAmount === undefined
+      ? entered
+      : { ...entered, enteredAmount: roundToDecimalPlaces(entered.enteredAmount * scale, 6) }
+  );
 
   return {
     name: item.name,
@@ -32,7 +31,7 @@ function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
     fiber: roundToDecimalPlaces((item.fiber ?? 0) * scale, 2),
     grams: grams > 0 ? roundToDecimalPlaces(grams, 1) : 1,
     foodId: item.foodId,
-    ...(Object.keys(volume).length > 0 ? { volume } : {}),
+    volume,
     mealId: item.mealId,
     item: item.item,
   };

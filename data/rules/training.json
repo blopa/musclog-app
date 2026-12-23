@@ -52,6 +52,11 @@
     "maxFractionOfWorking": 0.9,
     "restSeconds": 45
   },
+  "templateSetDefaults": {
+    "sets": 3,
+    "reps": 10,
+    "restSeconds": 60
+  },
   "rest": {
     "defaultSeconds": 90,
     "minSeconds": 15,

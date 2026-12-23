@@ -249,11 +249,12 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
           {
             id: 'fx-push-up',
             label: 'Push-up',
-            description: '',
             isBodyweight: true,
-            sets: 3,
-            reps: 8,
-            weight: 0,
+            sets: [
+              { reps: 8, weight: 0 },
+              { reps: 8, weight: 0 },
+              { reps: 8, weight: 0 },
+            ],
           },
         ],
       },

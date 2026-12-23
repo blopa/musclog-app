@@ -162,9 +162,7 @@ describe('external meal plan confirmation', () => {
     const reviewedIngredient: ResolvedMealPlan['recipes'][number]['ingredients'][number] = {
       name: 'Whole milk',
       grams: 257.5,
-      enteredUnit: 'cup',
-      enteredAmount: 1,
-      gramsPerMl: 1.03,
+      volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
       source: 'ai',
       externalId: null,
       nutritionStatus: 'ai-estimate',
@@ -183,9 +181,7 @@ describe('external meal plan confirmation', () => {
             {
               name: 'Olive oil',
               grams: 13.8,
-              enteredUnit: 'tbsp',
-              enteredAmount: 1,
-              gramsPerMl: 0.92,
+              volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 0.92 },
               source: 'ai',
               externalId: null,
               nutritionStatus: 'ai-estimate',

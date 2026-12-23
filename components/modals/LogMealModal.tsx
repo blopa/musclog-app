@@ -235,23 +235,14 @@ export function LogMealModal({
     await flushLoadingPaint();
 
     try {
-      const sanitizedIngredients = foods.some(
-        (row) =>
-          row.enteredUnit !== undefined &&
-          !(typeof row.enteredAmount === 'number' && row.enteredAmount > 0)
-      )
-        ? foods.map((row) => {
-            const { enteredUnit: _u, enteredAmount: _a, gramsPerMl: _d, ...rest } = row;
-            return { ...rest, ...sanitizeVolumeEntry(row) };
-          })
-        : foods;
-
       await onLogMeal({
         date: selectedDate,
         time: selectedTime,
         mealType: selectedMealType,
         portionGrams: hasDishCards ? portionGrams : clampPortionGrams(portionGrams),
-        ingredients: sanitizedIngredients,
+        ingredients: foods.map((row) =>
+          row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row
+        ),
       });
       await rememberChanged();
       onClose();
@@ -293,12 +284,7 @@ export function LogMealModal({
           foodName={singleFood.name}
           basis="per_100g"
           food={singleFoodRecord}
-          value={{
-            amount: portionGrams,
-            enteredUnit: singleIngredient.enteredUnit,
-            enteredAmount: singleIngredient.enteredAmount,
-            gramsPerMl: singleIngredient.gramsPerMl,
-          }}
+          value={{ amount: portionGrams, ...singleIngredient.volume }}
           foodGramsPerMl={singleFoodRecord?.gramsPerMl}
           onChange={setSingleFoodAmount}
           showUnitSelector

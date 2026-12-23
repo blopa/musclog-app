@@ -2,6 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 import convert from 'convert';
 
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
+import { barcodeCondition, barcodeLookupCandidates } from '@/database/barcodeQuery';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch, splitSafeLikeChunks } from '@/database/likeSearch';
 import Food, { type MicrosData } from '@/database/models/Food';
@@ -23,6 +24,12 @@ import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogPro
 import { getProductName } from '@/utils/openFoodFactsMapper';
 
 import { FoodPortionService } from './FoodPortionService';
+import {
+  createPer100gFood,
+  type FoodCreationOverrides,
+  type Per100gFoodDetails,
+  type Per100gNutrition,
+} from './per100gFood';
 
 const LIKE_WILDCARD_PATTERN = /[\\%_]/;
 
@@ -63,114 +70,6 @@ function matchesSearchTerm(food: Food, term: string, includeDescription: boolean
   return Boolean(includeDescription && food.description?.toLowerCase().includes(needle));
 }
 
-type Per100gNutrition = {
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  fiber?: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
-  micros?: MicrosData;
-  isFavorite?: boolean;
-};
-
-type Per100gFoodDetails = Pick<Food, 'name' | 'source'> &
-  Partial<
-    Pick<
-      Food,
-      | 'brand'
-      | 'barcode'
-      | 'description'
-      | 'externalId'
-      | 'imageUrl'
-      | 'isAiGenerated'
-      | 'nutriscore'
-      | 'ecoscore'
-      | 'novaGroup'
-      | 'labels'
-    >
-  >;
-
-type Per100gFoodOptions = {
-  portion?: FoodPortion | null;
-  measures?: readonly { name: string; gramWeight: number }[];
-  skipTakenBarcode?: boolean;
-};
-
-export type FoodCreationOverrides = {
-  brand?: string | null;
-  barcode?: string | null;
-  description?: string | null;
-  imageUrl?: string | null;
-  isFavorite?: boolean;
-};
-
-function normalizeOverrideText(
-  value: string | null | undefined,
-  fallback: string | undefined
-): string | undefined {
-  if (value === undefined) {
-    return fallback;
-  }
-
-  const trimmed = value?.trim() ?? '';
-  return trimmed === '' ? undefined : trimmed;
-}
-
-function applyFoodCreationOverrides(
-  details: Per100gFoodDetails,
-  nutrition: Per100gNutrition,
-  overrides?: FoodCreationOverrides
-): { details: Per100gFoodDetails; nutrition: Per100gNutrition } {
-  if (!overrides) {
-    return { details, nutrition };
-  }
-
-  return {
-    details: {
-      ...details,
-      brand: normalizeOverrideText(overrides.brand, details.brand),
-      barcode: normalizeOverrideText(overrides.barcode, details.barcode),
-      description: normalizeOverrideText(overrides.description, details.description),
-      imageUrl: normalizeOverrideText(overrides.imageUrl, details.imageUrl),
-    },
-    nutrition:
-      overrides.isFavorite !== undefined
-        ? { ...nutrition, isFavorite: overrides.isFavorite }
-        : nutrition,
-  };
-}
-
-/**
- * Returns trimmed barcode lookup candidates, normalizing between 12-digit UPC-A
- * and leading-zero 13-digit EAN-13 representations.
- */
-export function barcodeLookupCandidates(raw: string): string[] {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return [];
-  }
-
-  const candidates = [trimmed];
-  if (/^\d+$/.test(trimmed)) {
-    if (trimmed.length === 12) {
-      candidates.push(`0${trimmed}`);
-    } else if (trimmed.length === 13 && trimmed.startsWith('0')) {
-      candidates.push(trimmed.slice(1));
-    }
-  }
-
-  return candidates;
-}
-
-function barcodeCondition(candidates: readonly string[]) {
-  return candidates.length === 1
-    ? Q.where('barcode', candidates[0])
-    : Q.where('barcode', Q.oneOf([...candidates]));
-}
-
 function pickBestBarcodeMatch(foods: readonly Food[], exactBarcode: string): Food {
   return [...foods].sort((a, b) => {
     const exactDiff = Number(b.barcode === exactBarcode) - Number(a.barcode === exactBarcode);
@@ -189,111 +88,22 @@ function pickBestBarcodeMatch(foods: readonly Food[], exactBarcode: string): Foo
   })[0];
 }
 
-function withoutEmpty<T extends object>(values: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(values).filter(([, value]) => value !== undefined && value !== null)
-  ) as Partial<T>;
-}
-
-async function createPer100gFood(
-  details: Per100gFoodDetails,
-  nutrition: Per100gNutrition,
-  { portion, measures = [], skipTakenBarcode = false }: Per100gFoodOptions = {}
-): Promise<Food> {
-  const defaultPortion =
-    portion ??
-    (await FoodPortionService.createFoodPortion('100g', 100, 'scale', 'basic', {
-      kind: 'mass',
-      scope: 'global',
-    }));
-
-  return await database.write(async () => {
-    const now = Date.now();
-    const foods = database.get<Food>('foods');
-    const portions = database.get<FoodPortion>('food_portions');
-    const links = database.get<FoodFoodPortion>('food_food_portions');
-    const barcodeCandidates =
-      skipTakenBarcode && details.barcode ? barcodeLookupCandidates(details.barcode) : [];
-    const barcodeIsTaken =
-      barcodeCandidates.length > 0 &&
-      (await foods
-        .query(Q.where('deleted_at', Q.eq(null)), barcodeCondition(barcodeCandidates))
-        .fetchCount()) > 0;
-
-    const food = foods.prepareCreate((record) => {
-      Object.assign(
-        record,
-        withoutEmpty({ ...details, barcode: barcodeIsTaken ? undefined : details.barcode })
-      );
-      record.isAiGenerated = details.isAiGenerated ?? false;
-      record.calories = Math.max(0, nutrition.calories);
-      record.protein = Math.max(0, nutrition.protein);
-      record.carbs = Math.max(0, nutrition.carbs);
-      record.fat = Math.max(0, nutrition.fat);
-      record.fiber = Math.max(0, nutrition.fiber || 0);
-      record.micros = withoutEmpty<MicrosData>({
-        sugar: nutrition.sugar,
-        saturatedFat: nutrition.saturatedFat,
-        sodium: nutrition.sodium,
-        ...nutrition.micros,
-      });
-      record.isFavorite = nutrition.isFavorite ?? false;
-      record.nutritionBasis = 'per_100g';
-      record.createdAt = now;
-      record.updatedAt = now;
-    });
-
-    const link = (portionId: string, isDefault: boolean) =>
-      links.prepareCreate((record) => {
-        record.foodId = food.id;
-        record.foodPortionId = portionId;
-        record.isDefault = isDefault;
-        record.createdAt = now;
-        record.updatedAt = now;
-      });
-
-    const measurePortions = measures.map((measure) =>
-      portions.prepareCreate((record) => {
-        record.name = measure.name;
-        record.gramWeight = measure.gramWeight;
-        record.source = 'custom';
-        record.kind = 'mass';
-        record.scope = 'private';
-        record.ownerType = 'food';
-        record.ownerId = food.id;
-        record.createdAt = now;
-        record.updatedAt = now;
-      })
-    );
-
-    await database.batch(
-      food,
-      link(defaultPortion.id, true),
-      ...measurePortions,
-      ...measurePortions.map((measurePortion) => link(measurePortion.id, false))
-    );
-
-    return food;
-  });
-}
-
 export class FoodService {
   static async createFromV3Product(
     product: ProductV3,
     nutritionData: Per100gNutrition &
       Pick<Per100gFoodDetails, 'nutriscore' | 'ecoscore' | 'novaGroup' | 'labels'>,
     customPortion?: FoodPortion | null,
-    externalId?: string,
     overrides?: FoodCreationOverrides
   ): Promise<Food> {
     const { nutriscore, ecoscore, novaGroup, labels } = nutritionData;
-    const resolved = applyFoodCreationOverrides(
+    return createPer100gFood(
       {
         source: 'openfood',
         name: getProductName(product),
         brand: product.brands,
         barcode: product.code,
-        externalId: externalId ?? product._id,
+        externalId: product._id,
         imageUrl: product.image_url,
         description: (product as any).ingredients_text || undefined,
         nutriscore,
@@ -302,33 +112,28 @@ export class FoodService {
         labels,
       },
       nutritionData,
-      overrides
+      { portion: customPortion, overrides }
     );
-
-    return createPer100gFood(resolved.details, resolved.nutrition, { portion: customPortion });
   }
 
   static async createFromUSDAProduct(
     product: any,
     nutritionData: Per100gNutrition,
     customPortion?: FoodPortion | null,
-    externalId?: string,
     overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    const resolved = applyFoodCreationOverrides(
+    return createPer100gFood(
       {
         source: 'usda',
         name: product.description,
         brand: product.brandOwner || product.brandName,
         barcode: product.gtinUpc || String(product.fdcId),
-        externalId: externalId ?? String(product.fdcId),
+        externalId: String(product.fdcId),
         description: product.ingredients || undefined,
       },
       nutritionData,
-      overrides
+      { portion: customPortion, overrides }
     );
-
-    return createPer100gFood(resolved.details, resolved.nutrition, { portion: customPortion });
   }
 
   static async createFromCnfProduct(
@@ -337,7 +142,7 @@ export class FoodService {
     customPortion?: FoodPortion | null,
     overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    const resolved = applyFoodCreationOverrides(
+    return createPer100gFood(
       {
         source: 'cnf',
         name: product.name,
@@ -346,15 +151,14 @@ export class FoodService {
         description: product.comment || undefined,
       },
       nutritionData,
-      overrides
+      {
+        portion: customPortion,
+        overrides,
+        measures: product.measures.filter(
+          (measure) => measure.gramWeight > 0 && measure.gramWeight !== 100
+        ),
+      }
     );
-
-    return createPer100gFood(resolved.details, resolved.nutrition, {
-      portion: customPortion,
-      measures: product.measures.filter(
-        (measure) => measure.gramWeight > 0 && measure.gramWeight !== 100
-      ),
-    });
   }
 
   static async createFromAiLabel(
@@ -363,7 +167,7 @@ export class FoodService {
     customPortion?: FoodPortion | null,
     overrides?: FoodCreationOverrides
   ): Promise<Food> {
-    const resolved = applyFoodCreationOverrides(
+    return createPer100gFood(
       {
         source: 'ai',
         isAiGenerated: true,
@@ -372,13 +176,8 @@ export class FoodService {
         description: product.ingredients_text || undefined,
       },
       nutritionData,
-      overrides
+      { portion: customPortion, overrides, skipTakenBarcode: true }
     );
-
-    return createPer100gFood(resolved.details, resolved.nutrition, {
-      portion: customPortion,
-      skipTakenBarcode: true,
-    });
   }
 
   static async createFromMusclogProduct(
@@ -388,7 +187,7 @@ export class FoodService {
     overrides?: FoodCreationOverrides
   ): Promise<Food> {
     const { nutriscore, novaGroup, labels } = getMusclogQualityScores(product);
-    const resolved = applyFoodCreationOverrides(
+    return createPer100gFood(
       {
         source: 'musclog',
         name: product.name,
@@ -401,10 +200,8 @@ export class FoodService {
         labels,
       },
       nutritionData,
-      overrides
+      { overrides }
     );
-
-    return createPer100gFood(resolved.details, resolved.nutrition);
   }
 
   static async createCustomFood(

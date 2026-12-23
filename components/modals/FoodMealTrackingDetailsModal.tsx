@@ -60,13 +60,13 @@ import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
   getExternalProductDisplayQuality,
-  getProductBarcodeFromSearchProduct,
   inferBarcodeNutritionSource,
   microsFromNutrition,
   parsePlainNutrimentsNutritionPer100g,
   parseProductNutritionPer100g,
   parseServingSizeFromProduct,
   type ProductNutritionPer100g,
+  resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
@@ -82,6 +82,7 @@ import {
 } from '@/utils/inferCaloriesFromMacros';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { overrideText, type ProductIdentity, productIdentity } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
@@ -390,7 +391,7 @@ export function FoodMealTrackingDetailsModal({
       sanitizeVolumeEntry({
         enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
         enteredAmount: foodLog?.enteredAmount,
-      }),
+      }) ?? {},
     [foodLog, visible]
   );
   const handleAmountChange = useCallback(
@@ -905,15 +906,16 @@ export function FoodMealTrackingDetailsModal({
 
   const handleSaveDraft = useCallback(
     (updates: FoodEditUpdates) => {
-      if (Object.keys(updates).length > 0) {
+      const { isFavorite: favorite, ...foodUpdates } = updates;
+      if (Object.keys(foodUpdates).length > 0) {
         setEditedOverrides((prev) => ({
           ...(prev ?? {}),
-          ...updates,
+          ...foodUpdates,
         }));
       }
 
-      if (updates.isFavorite !== undefined) {
-        setIsFavorite(updates.isFavorite);
+      if (favorite !== undefined) {
+        setIsFavorite(favorite);
       }
     },
     [setEditedOverrides, setIsFavorite]
@@ -1080,105 +1082,39 @@ export function FoodMealTrackingDetailsModal({
     t,
   ]);
 
-  const getProductCategory = useCallback(() => {
+  const { searchIdentity, detailsIdentity } = useMemo(() => {
+    const details = refetchedProductDetails ?? productDetails;
+
+    return {
+      searchIdentity: productFromSearch
+        ? productIdentity(resolveExternalFoodSource(null, productFromSearch), productFromSearch)
+        : undefined,
+      detailsIdentity: isSuccessFoodDetailProductState(details)
+        ? productIdentity(resolveExternalFoodSource(details, null), details.product)
+        : {},
+    };
+  }, [productFromSearch, productDetails, refetchedProductDetails]);
+
+  const productCategory = useMemo(() => {
     if (meal) {
       return meal.description || t('meals.customMeal');
     }
 
-    const hasBrandOverride = editedOverrides?.brand !== undefined;
-    const overrideBrand = editedOverrides?.brand?.trim() ?? '';
-
-    if (food || localFood) {
-      const foodData = food || localFood;
-      return hasBrandOverride ? overrideBrand : foodData!.brand || '';
+    const storedFood = food ?? localFood;
+    let identity: ProductIdentity = searchIdentity ?? detailsIdentity;
+    if (storedFood) {
+      identity = { brand: storedFood.brand };
+    } else if (foodLog) {
+      identity = {};
     }
 
-    if (foodLog && !food) {
-      return hasBrandOverride ? overrideBrand : '';
-    }
+    const brand = overrideText(editedOverrides?.brand, identity.brand);
+    const { category } = identity;
 
-    if (isCnfProduct(productFromSearch)) {
-      return hasBrandOverride ? overrideBrand : productFromSearch.groupName;
-    }
-
-    if (productFromSearch) {
-      if (productFromSearch.source === 'usda') {
-        const brand = hasBrandOverride
-          ? overrideBrand
-          : productFromSearch.brandOwner || productFromSearch.brandName;
-        const category = productFromSearch.foodCategory;
-        if (brand && category) {
-          return t('common.joinBullet', { first: brand, second: category });
-        }
-
-        return brand || category || '';
-      }
-
-      const brand = hasBrandOverride ? overrideBrand : productFromSearch.brands;
-      const categories = productFromSearch.categories;
-      if (brand && categories) {
-        return t('common.joinBullet', { first: brand, second: categories });
-      }
-
-      if (brand) {
-        return brand;
-      }
-
-      if (categories) {
-        return categories;
-      }
-
-      return '';
-    }
-
-    const effectiveProductDetails = refetchedProductDetails ?? productDetails;
-    if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
-      const product = effectiveProductDetails.product;
-      if ((effectiveProductDetails as any).source === 'musclog') {
-        return hasBrandOverride ? overrideBrand : (product as any).brand || '';
-      }
-
-      if ((effectiveProductDetails as any).source === 'usda') {
-        const usdaBrand = hasBrandOverride
-          ? overrideBrand
-          : (product as any).brandOwner || (product as any).brandName;
-        const usdaCategory = (product as any).foodCategory;
-        if (usdaBrand && usdaCategory) {
-          return t('common.joinBullet', { first: usdaBrand, second: usdaCategory });
-        }
-
-        return usdaBrand || usdaCategory || '';
-      }
-
-      const product2 = effectiveProductDetails.product;
-      const brand = hasBrandOverride ? overrideBrand : product2.brands;
-      const categories = product2.categories;
-
-      if (brand && categories) {
-        return t('common.joinBullet', { first: brand, second: categories });
-      }
-
-      if (brand) {
-        return brand;
-      }
-
-      if (categories) {
-        return categories;
-      }
-    }
-
-    return hasBrandOverride ? overrideBrand : '';
-  }, [
-    editedOverrides?.brand,
-    productDetails,
-    refetchedProductDetails,
-    productFromSearch,
-    food,
-    localFood,
-    foodLog,
-    meal,
-    t,
-  ]);
+    return brand && category
+      ? t('common.joinBullet', { first: brand, second: category })
+      : brand || category || '';
+  }, [editedOverrides?.brand, searchIdentity, detailsIdentity, food, localFood, foodLog, meal, t]);
 
   useEffect(() => {
     if (hasInitializedServingSizeRef.current) {
@@ -1315,7 +1251,7 @@ export function FoodMealTrackingDetailsModal({
     if (meal && mealNutrients) {
       return {
         name: foodMealName,
-        category: getProductCategory(),
+        category: productCategory,
         calories: roundToDecimalPlaces(mealNutrients.calories * mealScaleFactor),
         protein: roundToDecimalPlaces(mealNutrients.protein * mealScaleFactor),
         carbs: roundToDecimalPlaces(mealNutrients.carbs * mealScaleFactor),
@@ -1351,7 +1287,7 @@ export function FoodMealTrackingDetailsModal({
 
     return {
       name: foodMealName,
-      category: getProductCategory(),
+      category: productCategory,
       calories: roundToDecimalPlaces(nutritionalData.calories * scaleFactor),
       protein: roundToDecimalPlaces(nutritionalData.protein * scaleFactor),
       carbs: roundToDecimalPlaces(nutritionalData.carbs * scaleFactor),
@@ -1367,9 +1303,9 @@ export function FoodMealTrackingDetailsModal({
     initialSource,
     productDetails,
     refetchedProductDetails,
-    productFromSearch?.source,
+    productFromSearch,
     foodMealName,
-    getProductCategory,
+    productCategory,
     nutritionalData.calories,
     nutritionalData.protein,
     nutritionalData.carbs,
@@ -1384,65 +1320,26 @@ export function FoodMealTrackingDetailsModal({
 
   const editSource = useMemo<FoodEditSource>(() => {
     const targetFood = food ?? localFood;
-    const effectiveDetails = refetchedProductDetails ?? productDetails;
-    const detailsProduct = isSuccessFoodDetailProductState(effectiveDetails)
-      ? (effectiveDetails.product as Record<string, any>)
-      : undefined;
-
-    let baseBrand = targetFood?.brand;
-    if (baseBrand === undefined) {
-      if (isCnfProduct(productFromSearch)) {
-        baseBrand = productFromSearch.groupName || undefined;
-      } else if (productFromSearch) {
-        baseBrand =
-          productFromSearch.source === 'usda'
-            ? productFromSearch.brandOwner || productFromSearch.brandName || undefined
-            : productFromSearch.brands || undefined;
-      } else if (detailsProduct) {
-        baseBrand =
-          detailsProduct.brand ??
-          detailsProduct.brandOwner ??
-          detailsProduct.brandName ??
-          detailsProduct.brands ??
-          undefined;
-      }
-    }
-
-    const baseDescription =
-      targetFood?.description ??
-      (isCnfProduct(productFromSearch) ? productFromSearch.comment || undefined : undefined) ??
-      (productFromSearch as any)?.ingredients_text ??
-      (productFromSearch as any)?.ingredients ??
-      detailsProduct?.description ??
-      detailsProduct?.ingredients_text ??
-      detailsProduct?.ingredients ??
-      undefined;
-
-    const baseBarcode =
-      targetFood?.barcode ??
-      barcode ??
-      getProductBarcodeFromSearchProduct(productFromSearch) ??
-      getProductBarcodeFromSearchProduct(detailsProduct) ??
-      undefined;
-
-    const baseImageUrl =
-      targetFood?.imageUrl ??
-      (productFromSearch as any)?.image_url ??
-      detailsProduct?.image_url ??
-      undefined;
-
-    const resolveEditText = (
-      override: string | null | undefined,
-      fallback: string | undefined
-    ): string | undefined => (override === undefined ? fallback : (override ?? undefined));
 
     return {
       name: foodMealName,
-      brand: resolveEditText(editedOverrides?.brand, baseBrand),
-      description: resolveEditText(editedOverrides?.description, baseDescription),
-      barcode: resolveEditText(editedOverrides?.barcode, baseBarcode),
-      imageUrl: resolveEditText(editedOverrides?.imageUrl, baseImageUrl),
-      isFavorite: editedOverrides?.isFavorite ?? isFavorite,
+      brand: overrideText(
+        editedOverrides?.brand,
+        targetFood?.brand ?? (searchIdentity ?? detailsIdentity).brand
+      ),
+      description: overrideText(
+        editedOverrides?.description,
+        targetFood?.description ?? searchIdentity?.description ?? detailsIdentity.description
+      ),
+      barcode: overrideText(
+        editedOverrides?.barcode,
+        targetFood?.barcode ?? barcode ?? searchIdentity?.barcode ?? detailsIdentity.barcode
+      ),
+      imageUrl: overrideText(
+        editedOverrides?.imageUrl,
+        targetFood?.imageUrl ?? searchIdentity?.imageUrl ?? detailsIdentity.imageUrl
+      ),
+      isFavorite,
       calories: nutritionalData.calories,
       protein: nutritionalData.protein,
       carbs: nutritionalData.carbs,
@@ -1453,16 +1350,14 @@ export function FoodMealTrackingDetailsModal({
   }, [
     food,
     localFood,
-    refetchedProductDetails,
-    productDetails,
-    productFromSearch,
+    searchIdentity,
+    detailsIdentity,
     barcode,
     foodMealName,
     editedOverrides?.brand,
     editedOverrides?.description,
     editedOverrides?.barcode,
     editedOverrides?.imageUrl,
-    editedOverrides?.isFavorite,
     isFavorite,
     nutritionalData.calories,
     nutritionalData.protein,
@@ -1660,13 +1555,7 @@ export function FoodMealTrackingDetailsModal({
             accessibilityRole="button"
             accessibilityState={{ selected: isFavorite }}
             accessibilityLabel={favoriteAccessibilityLabel}
-            onPress={() => {
-              const next = !isFavorite;
-              setIsFavorite(next);
-              setEditedOverrides((prev) =>
-                prev && 'isFavorite' in prev ? { ...prev, isFavorite: next } : prev
-              );
-            }}
+            onPress={() => setIsFavorite(!isFavorite)}
             className="flex-row items-center gap-1"
           >
             <BookmarkPlus

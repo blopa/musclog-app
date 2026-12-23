@@ -18,6 +18,7 @@ import { useFormFields } from '@/hooks/useFormFields';
 import type { WorkoutDraft } from '@/utils/drafts/schemas';
 import { handleError } from '@/utils/handleError';
 import { toProgressionRule } from '@/utils/progressionRuleSchema';
+import { trainingRules } from '@/utils/rules/training';
 import {
   createExerciseOption,
   type ExerciseMetadata,
@@ -25,6 +26,7 @@ import {
   extractExerciseMetadata,
   formatTemplateRowMeta,
   isBodyweightExercise,
+  repeatSet,
   type TemplateSetDetail,
   transformExercisesToOptions,
   transformScheduleDays,
@@ -232,12 +234,13 @@ export function useWorkoutForm({
         const key = randomUUID();
         const metadata: ExerciseMetadata = {
           exerciseId: exerciseData.exerciseId,
-          sets: Array.from({ length: exerciseData.sets }, () => ({
+          sets: repeatSet(exerciseData.sets, {
             reps: exerciseData.reps,
             weight: exerciseData.weight,
-            restTimeAfter: exerciseData.restTimeAfter ?? 60,
+            restTimeAfter:
+              exerciseData.restTimeAfter ?? trainingRules.templateSetDefaults.restSeconds,
             setType: exerciseData.setType ?? 'normal',
-          })),
+          }),
           isBodyweight: exerciseData.isBodyweight,
           notes: exerciseData.notes,
           progression: exerciseData.progression,

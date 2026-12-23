@@ -306,7 +306,7 @@ export class NutritionService {
       record.fiber = per100g.fiber;
       record.micros = ingredient.microsPer100g ?? { sugar: 0, sodium: 0 };
       record.imageUrl = entry.imageUrl;
-      record.gramsPerMl = volume.gramsPerMl;
+      record.gramsPerMl = volume?.gramsPerMl;
       record.isFavorite = false;
       record.createdAt = now;
       record.updatedAt = now;
@@ -318,8 +318,8 @@ export class NutritionService {
       record.timezone = entry.consumed.timezone;
       record.type = entry.mealType;
       record.amount = ingredient.grams;
-      record.enteredUnit = volume.enteredUnit;
-      record.enteredAmount = volume.enteredAmount;
+      record.enteredUnit = volume?.enteredUnit;
+      record.enteredAmount = volume?.enteredAmount;
       record.loggedFoodNameRaw = encrypted.loggedFoodName;
       record.loggedCaloriesRaw = encrypted.loggedCalories;
       record.loggedProteinRaw = encrypted.loggedProtein;
@@ -418,8 +418,8 @@ export class NutritionService {
             const food = ingredient.foodId ? ownFoods.get(ingredient.foodId) : undefined;
             if (food) {
               const volume = sanitizeVolumeEntry(ingredient.volume);
-              if (volume.gramsPerMl !== undefined) {
-                densityEntries.push({ foodId: food.id, gramsPerMl: volume.gramsPerMl });
+              if (volume?.gramsPerMl !== undefined) {
+                densityEntries.push({ foodId: food.id, gramsPerMl: volume?.gramsPerMl });
               }
 
               add(
@@ -481,17 +481,11 @@ export class NutritionService {
       for (const meal of written.photographed) {
         await MealService.createMealFromFoods(
           meal.name ?? i18n.t('food.generic'),
-          meal.logs.map((log, index) => {
-            const volume = sanitizeVolumeEntry(meal.foods[index]?.volume);
-            return {
-              foodId: log.foodId,
-              amount: log.amount,
-              ...(volume.enteredUnit && volume.enteredAmount !== undefined
-                ? { enteredUnit: volume.enteredUnit, enteredAmount: volume.enteredAmount }
-                : {}),
-              ...(volume.gramsPerMl !== undefined ? { gramsPerMl: volume.gramsPerMl } : {}),
-            };
-          }),
+          meal.logs.map((log, index) => ({
+            foodId: log.foodId,
+            amount: log.amount,
+            volume: meal.foods[index]?.volume,
+          })),
           undefined,
           true,
           undefined,
@@ -539,8 +533,8 @@ export class NutritionService {
       record.type = entry.mealType;
       record.amount = entry.amount;
       record.portionId = resolvedPortionId;
-      record.enteredUnit = volume.enteredUnit;
-      record.enteredAmount = volume.enteredAmount;
+      record.enteredUnit = volume?.enteredUnit;
+      record.enteredAmount = volume?.enteredAmount;
       record.loggedFoodNameRaw = encrypted.loggedFoodName;
       record.loggedCaloriesRaw = encrypted.loggedCalories;
       record.loggedProteinRaw = encrypted.loggedProtein;
@@ -586,7 +580,7 @@ export class NutritionService {
         const densityUpdates = collapseDensities(
           entries.map((entry) => ({
             foodId: entry.foodId,
-            gramsPerMl: sanitizeVolumeEntry(entry.volume).gramsPerMl,
+            gramsPerMl: sanitizeVolumeEntry(entry.volume)?.gramsPerMl,
           }))
         ).flatMap(({ foodId, gramsPerMl }) => {
           const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
@@ -863,7 +857,7 @@ export class NutritionService {
 
       const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
       const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
-      const volume = updates.volume ? sanitizeVolumeEntry(updates.volume) : null;
+      const volume = sanitizeVolumeEntry(updates.volume) ?? null;
       const food =
         editedFood ??
         (volume?.gramsPerMl !== undefined
@@ -914,7 +908,7 @@ export class NutritionService {
             ? editedFood.prepareUpdate((record) => {
                 Object.assign(record, edit.foodPatch);
                 if (volume?.gramsPerMl !== undefined) {
-                  record.gramsPerMl = volume.gramsPerMl;
+                  record.gramsPerMl = volume?.gramsPerMl;
                 }
 
                 record.updatedAt = now;

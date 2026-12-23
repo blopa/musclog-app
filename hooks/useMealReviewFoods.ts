@@ -200,29 +200,13 @@ export function useMealReviewFoods({
       const rawAmount = Number.isFinite(next.amount) ? next.amount : 0;
       const targetGrams = Math.min(MAX_SINGLE_FOOD_GRAMS, Math.max(0, rawAmount));
       const scaled = targetGrams > 0 ? withDishGrams(foods, [0], targetGrams) : [...foods];
-      const {
-        enteredUnit: _enteredUnit,
-        enteredAmount: _enteredAmount,
-        gramsPerMl: _gramsPerMl,
-        ...cleanRow
-      } = scaled[0];
-
-      let nextRow: TrackMealIngredient;
-      if (targetGrams > 0) {
-        nextRow = { ...cleanRow, ...sanitizeVolumeEntry(next) };
-      } else if (next.enteredUnit !== undefined) {
-        nextRow = {
-          ...cleanRow,
-          enteredUnit: next.enteredUnit,
-          enteredAmount: next.enteredAmount,
-          ...(next.gramsPerMl !== undefined ? { gramsPerMl: next.gramsPerMl } : {}),
-        };
-      } else {
-        nextRow = cleanRow;
-      }
+      const { amount: _amount, ...typed } = next;
+      const typedVolume = next.enteredUnit === undefined ? undefined : typed;
 
       onEdit({
-        ingredients: [nextRow],
+        ingredients: [
+          { ...scaled[0], volume: targetGrams > 0 ? sanitizeVolumeEntry(next) : typedVolume },
+        ],
         portionGrams: targetGrams > 0 ? undefined : 0,
       });
     },
@@ -319,14 +303,8 @@ export function useMealReviewFoods({
           return REFUSED_PICKS.noNutrition;
         }
 
-        const {
-          enteredUnit: _enteredUnit,
-          enteredAmount: _enteredAmount,
-          gramsPerMl: _gramsPerMl,
-          ...baseRow
-        } = editing.row;
         const result = await ingredientFromPickedFood(
-          { ...baseRow, grams: draft.grams, mealId: undefined },
+          { ...editing.row, grams: draft.grams, mealId: undefined },
           pick
         );
         if (!result.ok) {

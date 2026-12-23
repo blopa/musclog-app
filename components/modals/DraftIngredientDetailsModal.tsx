@@ -125,19 +125,13 @@ export function DraftIngredientDetailsModal<Origin>({
   }, []);
   const validAmount =
     Number.isFinite(draft.grams) && draft.grams >= gramsRange[0] && draft.grams <= gramsRange[1];
-  const setAmount = (next: FoodAmountValue) =>
-    setDraft((current) => ({
-      ...current,
-      grams: next.amount,
-      enteredUnit: next.enteredUnit,
-      enteredAmount: next.enteredAmount,
-      gramsPerMl: next.gramsPerMl,
-    }));
+  const setAmount = ({ amount, ...volume }: FoodAmountValue) =>
+    setDraft((current) => ({ ...current, grams: amount, volume }));
   const detachedDensity = (current: IngredientDraft<Origin>) =>
-    current.enteredUnit !== undefined &&
-    current.gramsPerMl === undefined &&
+    current.volume?.enteredUnit !== undefined &&
+    current.volume.gramsPerMl === undefined &&
     isPlausibleGramsPerMl(food?.gramsPerMl)
-      ? { gramsPerMl: food.gramsPerMl }
+      ? { volume: { ...current.volume, gramsPerMl: food.gramsPerMl } }
       : {};
   const replace = async (
     resolve: () => Promise<IngredientDraft<Origin> | null> | IngredientDraft<Origin> | null
@@ -152,8 +146,7 @@ export function DraftIngredientDetailsModal<Origin>({
     try {
       const result = await resolve();
       if (result && active.current) {
-        const { enteredUnit: _u, enteredAmount: _a, gramsPerMl: _d, ...clean } = result;
-        setDraft(clean);
+        setDraft({ ...result, volume: undefined });
       }
     } finally {
       pending.current = false;
@@ -213,12 +206,7 @@ export function DraftIngredientDetailsModal<Origin>({
           foodName={draft.name}
           food={food}
           foodGramsPerMl={food?.gramsPerMl}
-          value={{
-            amount: draft.grams,
-            enteredUnit: draft.enteredUnit,
-            enteredAmount: draft.enteredAmount,
-            gramsPerMl: draft.gramsPerMl,
-          }}
+          value={{ amount: draft.grams, ...draft.volume }}
           onChange={setAmount}
           showUnitSelector
           allowVolume

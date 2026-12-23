@@ -16,6 +16,7 @@ import {
   getExerciseIconConfig,
   getWeekdayLabels,
   isBodyweightExercise,
+  repeatSet,
   splitDurationLabel,
   transformExercisesToOptions,
   transformScheduleDays,
@@ -45,9 +46,7 @@ const createMockExerciseInWorkout = (
   iconBgColor: theme.colors.background.ink5,
   iconColor: theme.colors.text.secondary,
   groupId: 'group-1',
-  sets: 3,
-  reps: 10,
-  weight: 0,
+  sets: repeatSet(3, { reps: 10, weight: 0 }),
   isBodyweight: true,
   ...overrides,
 });
@@ -376,16 +375,13 @@ describe('utils/workout', () => {
 
   describe('Exercise Metadata Management', () => {
     describe('extractExerciseMetadata', () => {
-      it('uses setDetails as the authority when present', () => {
+      it('keeps the set list as given, including per-set differences', () => {
         const details = [
           setOf({ reps: 10, weight: 60, restTimeAfter: 90, setType: 'normal' }),
           setOf({ reps: 6, weight: 80, restTimeAfter: 120, setType: 'warmup' }),
         ];
         const exercise = createMockExerciseInWorkout({
-          sets: 4,
-          reps: 12,
-          weight: 50,
-          setDetails: details,
+          sets: details,
           templateExerciseId: 'te-9',
           groupId: 'group-123',
         });
@@ -396,22 +392,6 @@ describe('utils/workout', () => {
         expect(result.templateExerciseId).toBe('te-9');
         expect(result.exerciseId).toBe('ex-1');
         expect(result.groupId).toBe('group-123');
-      });
-
-      it('expands the summary into identical sets when setDetails is absent', () => {
-        const exercise = createMockExerciseInWorkout({
-          sets: 4,
-          reps: 12,
-          weight: 50,
-          restTimeAfter: 60,
-          setType: 'normal',
-          setDetails: undefined,
-        });
-
-        const result = extractExerciseMetadata(exercise);
-
-        expect(result.sets).toHaveLength(4);
-        expect(result.sets.every((set) => set.reps === 12 && set.weight === 50)).toBe(true);
       });
 
       it('leaves the template row id unset when the exercise has none', () => {
@@ -464,7 +444,7 @@ describe('utils/workout', () => {
     });
 
     describe('exercisesToWorkoutFormat', () => {
-      it('writes the summary from the first set and the full list as setDetails', () => {
+      it('writes the full set list as sets', () => {
         const sets = [
           setOf({ reps: 12, weight: 50, restTimeAfter: 60, setType: 'warmup' }),
           setOf({ reps: 10, weight: 60, restTimeAfter: 120, setType: 'normal' }),
@@ -479,12 +459,7 @@ describe('utils/workout', () => {
         expect(result).toMatchObject({
           id: 'ex-1',
           templateExerciseId: 'te-1',
-          sets: 2,
-          reps: 12,
-          weight: 50,
-          restTimeAfter: 60,
-          setType: 'warmup',
-          setDetails: sets,
+          sets,
         });
       });
 
@@ -504,8 +479,8 @@ describe('utils/workout', () => {
 
         expect(result).toHaveLength(2);
         expect(result.map((entry) => entry.id)).toEqual(['ex-1', 'ex-1']);
-        expect(result[0]).toMatchObject({ templateExerciseId: 'te-heavy', setDetails: heavy });
-        expect(result[1]).toMatchObject({ templateExerciseId: 'te-light', setDetails: light });
+        expect(result[0]).toMatchObject({ templateExerciseId: 'te-heavy', sets: heavy });
+        expect(result[1]).toMatchObject({ templateExerciseId: 'te-light', sets: light });
       });
 
       it('takes the option group over the metadata group', () => {
@@ -544,7 +519,7 @@ describe('utils/workout', () => {
               exercise: createMockExerciseInWorkout({
                 label: 'Bench Press',
                 isBodyweight: false,
-                setDetails: [setOf({ reps: 8, weight: 60 }), setOf({ reps: 6, weight: 70 })],
+                sets: [setOf({ reps: 8, weight: 60 }), setOf({ reps: 6, weight: 70 })],
                 groupId: 'group-1',
               }),
             },

@@ -17,7 +17,7 @@ import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolut
 import i18n from '@/lang/lang';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type FoodDensityUpdate } from '@/utils/foodDensity';
-import { isPlausibleGramsPerMl, type VolumeUnit } from '@/utils/foodVolume';
+import { isPlausibleGramsPerMl, type VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { copyMealImageFile, removeMealImageFile } from '@/utils/mealImageFiles';
 import {
@@ -496,9 +496,7 @@ export class MealService {
       foodId: string;
       amount: number;
       portionId?: string;
-      enteredUnit?: VolumeUnit;
-      enteredAmount?: number;
-      gramsPerMl?: number;
+      volume?: VolumeEntry;
     }[],
     description?: string,
     isAiGenerated = false,
@@ -518,8 +516,8 @@ export class MealService {
 
     const densities: FoodDensityUpdate[] = [];
     const ingredients: SaveMealFoodIngredient[] = foodItems.map((item) => {
-      const volume = sanitizeVolumeEntry(item);
-      if (volume.gramsPerMl !== undefined) {
+      const volume = sanitizeVolumeEntry(item.volume);
+      if (volume?.gramsPerMl !== undefined) {
         densities.push({ foodId: item.foodId, gramsPerMl: volume.gramsPerMl });
       }
 
@@ -528,8 +526,8 @@ export class MealService {
         foodId: item.foodId,
         amount: item.amount,
         portionId: item.portionId,
-        enteredUnit: volume.enteredUnit,
-        enteredAmount: volume.enteredAmount,
+        enteredUnit: volume?.enteredUnit,
+        enteredAmount: volume?.enteredAmount,
       };
     });
 

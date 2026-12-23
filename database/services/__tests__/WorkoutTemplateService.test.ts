@@ -14,6 +14,7 @@ import {
   SaveTemplateData,
   WorkoutTemplateService,
 } from '@/database/services/WorkoutTemplateService';
+import { repeatSet, type TemplateSetDetail } from '@/utils/workout';
 
 import {
   createMockExercise,
@@ -319,9 +320,9 @@ describe('WorkoutTemplateService', () => {
 
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe('ex-1');
-      expect(result[0].sets).toBe(2);
+      expect(result[0].sets).toHaveLength(2);
       expect(result[1].id).toBe('ex-2');
-      expect(result[1].sets).toBe(1);
+      expect(result[1].sets).toHaveLength(1);
     });
 
     it('should get exercise details from database', async () => {
@@ -512,7 +513,7 @@ describe('WorkoutTemplateService', () => {
         [set1, set2, set3] as any
       );
 
-      expect(result[0].sets).toBe(3);
+      expect(result[0].sets).toHaveLength(3);
     });
 
     it('should generate description correctly', async () => {
@@ -756,9 +757,7 @@ describe('WorkoutTemplateService', () => {
         icon: jest.fn(),
         iconBgColor: '',
         iconColor: '',
-        sets: 3,
-        reps: 10,
-        weight: 100,
+        sets: repeatSet(3, { reps: 10, weight: 100 }),
         isBodyweight: false,
       },
       {
@@ -768,9 +767,7 @@ describe('WorkoutTemplateService', () => {
         icon: jest.fn(),
         iconBgColor: '',
         iconColor: '',
-        sets: 2,
-        reps: 12,
-        weight: 80,
+        sets: repeatSet(2, { reps: 12, weight: 80 }),
         isBodyweight: false,
       },
     ];
@@ -860,13 +857,13 @@ describe('WorkoutTemplateService', () => {
       };
     }
 
-    async function savePyramid(edit: Partial<ExerciseInWorkout>) {
-      const { template, exercise, sets } = storedPyramid();
+    async function savePyramid(sets: TemplateSetDetail[]) {
+      const { template, exercise, sets: storedSets } = storedPyramid();
       const prepared = stubCollections({
         existingTemplate: template,
         rowsByTable: {
           workout_template_exercises: [exercise],
-          workout_template_sets: sets,
+          workout_template_sets: storedSets,
         },
       });
 
@@ -874,20 +871,10 @@ describe('WorkoutTemplateService', () => {
         templateId: 'template-1',
         name: 'Renamed',
         selectedDays: [],
-        exercises: [
-          {
-            ...mockExercises[0],
-            sets: 3,
-            reps: 12,
-            weight: 60,
-            restTimeAfter: 60,
-            setType: 'warmup',
-            ...edit,
-          },
-        ],
+        exercises: [{ ...mockExercises[0], sets }],
       });
 
-      return { sets, added: prepared.sets };
+      return { sets: storedSets, added: prepared.sets };
     }
 
     const targets = (set: any) => [
@@ -897,8 +884,14 @@ describe('WorkoutTemplateService', () => {
       set.setType,
     ];
 
-    it('keeps per-set differences when the exercise was not edited', async () => {
-      const { sets } = await savePyramid({});
+    const pyramidSets: TemplateSetDetail[] = [
+      { reps: 12, weight: 60, restTimeAfter: 60, setType: 'warmup' },
+      { reps: 8, weight: 100, restTimeAfter: 120, setType: 'normal' },
+      { reps: 5, weight: 110, restTimeAfter: 180, setType: 'normal' },
+    ];
+
+    it('keeps per-set differences when the sets are saved as given', async () => {
+      const { sets } = await savePyramid(pyramidSets);
 
       expect(sets.map(targets)).toEqual([
         [12, 60, 60, 'warmup'],
@@ -907,8 +900,8 @@ describe('WorkoutTemplateService', () => {
       ]);
     });
 
-    it('writes only the edited value onto every stored set', async () => {
-      const { sets } = await savePyramid({ restTimeAfter: 90 });
+    it('writes an edited value onto each stored set it belongs to', async () => {
+      const { sets } = await savePyramid(pyramidSets.map((set) => ({ ...set, restTimeAfter: 90 })));
 
       expect(sets.map(targets)).toEqual([
         [12, 60, 90, 'warmup'],
@@ -917,11 +910,17 @@ describe('WorkoutTemplateService', () => {
       ]);
     });
 
-    it('builds an added set from the summary and leaves the stored ones alone', async () => {
-      const { sets, added } = await savePyramid({ sets: 4 });
+    it('builds an added set from its own values and leaves the stored ones alone', async () => {
+      const added: TemplateSetDetail = {
+        reps: 12,
+        weight: 60,
+        restTimeAfter: 60,
+        setType: 'warmup',
+      };
+      const { sets, added: createdSets } = await savePyramid([...pyramidSets, added]);
 
       expect(sets.map(targets)[2]).toEqual([5, 110, 180, 'normal']);
-      expect(added.map(targets)).toEqual([[12, 60, 60, 'warmup']]);
+      expect(createdSets.map(targets)).toEqual([[12, 60, 60, 'warmup']]);
     });
 
     it('commits the whole template in exactly one batch', async () => {
@@ -1272,9 +1271,7 @@ describe('WorkoutTemplateService', () => {
             icon: jest.fn(),
             iconBgColor: '',
             iconColor: '',
-            sets: 3,
-            reps: 10,
-            weight: 0,
+            sets: repeatSet(3, { reps: 10, weight: 0 }),
             isBodyweight: true,
           },
         ],
@@ -1448,8 +1445,7 @@ describe('WorkoutTemplateService', () => {
 
       const row = (overrides: Partial<ExerciseInWorkout> = {}): ExerciseInWorkout => ({
         ...mockExercises[0],
-        sets: 1,
-        setDetails: [detail()],
+        sets: [detail()],
         ...overrides,
       });
 
@@ -1468,8 +1464,7 @@ describe('WorkoutTemplateService', () => {
           ...saveData,
           exercises: [
             row({
-              sets: 3,
-              setDetails: [
+              sets: [
                 detail({ reps: 12, weight: 40, restTimeAfter: 60, setType: 'warmup' }),
                 detail({ reps: 8, weight: 60, restTimeAfter: 120 }),
                 detail({ reps: 5, weight: 70, restTimeAfter: 180 }),
@@ -1493,8 +1488,7 @@ describe('WorkoutTemplateService', () => {
           exercises: [
             row({
               isBodyweight: true,
-              sets: 2,
-              setDetails: [detail({ reps: 15, weight: 20 }), detail({ reps: 12, weight: 25 })],
+              sets: [detail({ reps: 15, weight: 20 }), detail({ reps: 12, weight: 25 })],
             }),
           ],
         });
@@ -1511,13 +1505,11 @@ describe('WorkoutTemplateService', () => {
           exercises: [
             row({
               id: 'ex-1',
-              sets: 2,
-              setDetails: [detail({ reps: 3, weight: 140 }), detail({ reps: 3, weight: 150 })],
+              sets: [detail({ reps: 3, weight: 140 }), detail({ reps: 3, weight: 150 })],
             }),
             row({
               id: 'ex-1',
-              sets: 1,
-              setDetails: [detail({ reps: 15, weight: 60, setType: 'warmup' })],
+              sets: [detail({ reps: 15, weight: 60, setType: 'warmup' })],
             }),
           ],
         });
@@ -1573,8 +1565,8 @@ describe('WorkoutTemplateService', () => {
           ...saveData,
           templateId: 'template-1',
           exercises: [
-            row({ templateExerciseId: 'te-b', sets: 1, setDetails: [detail({ reps: 4 })] }),
-            row({ templateExerciseId: 'te-a', sets: 1, setDetails: [detail({ reps: 9 })] }),
+            row({ templateExerciseId: 'te-b', sets: [detail({ reps: 4 })] }),
+            row({ templateExerciseId: 'te-a', sets: [detail({ reps: 9 })] }),
           ],
         });
 
@@ -1648,8 +1640,7 @@ describe('WorkoutTemplateService', () => {
           exercises: [
             row({
               templateExerciseId: 'te-1',
-              sets: 4,
-              setDetails: [
+              sets: [
                 detail({ reps: 10 }),
                 detail({ reps: 10 }),
                 detail({ reps: 6 }),
@@ -1679,8 +1670,7 @@ describe('WorkoutTemplateService', () => {
           exercises: [
             row({
               templateExerciseId: 'te-1',
-              sets: 1,
-              setDetails: [detail({ reps: 12 })],
+              sets: [detail({ reps: 12 })],
             }),
           ],
         });
@@ -1881,15 +1871,13 @@ describe('WorkoutTemplateService', () => {
                   id: 'fx-Cable_Chest_Press',
                   groupId: 'Test Cable Program-day-1-A',
                   notes: 'Target 4–6 reps • 1–2 RIR',
-                  reps: 6,
-                  restTimeAfter: 45,
+                  sets: Array(4).fill(expect.objectContaining({ reps: 6, restTimeAfter: 45 })),
                 }),
                 expect.objectContaining({
                   id: 'fx-Pullups',
                   groupId: 'Test Cable Program-day-1-A',
                   notes: 'Target 3–6 reps',
-                  reps: 6,
-                  restTimeAfter: 210,
+                  sets: Array(4).fill(expect.objectContaining({ reps: 6, restTimeAfter: 210 })),
                 }),
               ],
             }),
@@ -3657,8 +3645,7 @@ describe('WorkoutTemplateService.convertTemplateExercisesToUI per-set rows', () 
     );
 
     expect(result.templateExerciseId).toBe('te-1');
-    expect(result.sets).toBe(2);
-    expect(result.setDetails).toEqual([
+    expect(result.sets).toEqual([
       { reps: 10, weight: 100, restTimeAfter: 90, setType: 'normal' },
       { reps: 8, weight: 110, restTimeAfter: 120, setType: 'warmup' },
     ]);
@@ -3703,7 +3690,7 @@ describe('WorkoutTemplateService.convertTemplateExercisesToUI per-set rows', () 
 
     expect(result.map((row) => row.id)).toEqual(['ex-1', 'ex-1']);
     expect(result.map((row) => row.templateExerciseId)).toEqual(['te-1', 'te-2']);
-    expect(result[0].setDetails?.map((set) => set.weight)).toEqual([150, 160]);
-    expect(result[1].setDetails).toEqual([expect.objectContaining({ reps: 15, weight: 60 })]);
+    expect(result[0].sets.map((set) => set.weight)).toEqual([150, 160]);
+    expect(result[1].sets).toEqual([expect.objectContaining({ reps: 15, weight: 60 })]);
   });
 });

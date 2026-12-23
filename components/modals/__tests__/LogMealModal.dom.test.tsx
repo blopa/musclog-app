@@ -607,9 +607,7 @@ describe('LogMealModal', () => {
             carbs: 44,
             fat: 2,
             fiber: 2,
-            enteredUnit: 'cup',
-            enteredAmount: 1,
-            gramsPerMl: 0.8,
+            volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 0.8 },
           }),
         ],
       })
@@ -631,9 +629,7 @@ describe('LogMealModal', () => {
       fat: 1.5,
       fiber: 1.5,
     });
-    expect(loggedIngredient.enteredUnit).toBeUndefined();
-    expect(loggedIngredient.enteredAmount).toBeUndefined();
-    expect(loggedIngredient.gramsPerMl).toBeUndefined();
+    expect(loggedIngredient.volume).toBeUndefined();
   });
 
   it('disables volume units when logging a multi-food meal', () => {

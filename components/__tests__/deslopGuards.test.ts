@@ -114,7 +114,7 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/cards/FoodNutritionSectionCard.tsx',
   'components/modals/ExerciseGoalCreationModal.tsx',
   'components/modals/SmartCameraShell.tsx',
-  'components/nutrition/FoodAmountInput.tsx', // Horizontal scroll overflow cue, not decoration.
+  'components/nutrition/UnitChipRow.tsx', // Horizontal scroll overflow cue, not decoration.
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
   'components/theme/Slider.tsx',
@@ -132,7 +132,7 @@ describe('Phase 2: gradients and the indigo leak', () => {
 
   it('only uses the food amount gradient as a non-interactive overflow cue', () => {
     const source = stripComments(
-      readFileSync(join(root, 'components/nutrition/FoodAmountInput.tsx'), 'utf8')
+      readFileSync(join(root, 'components/nutrition/UnitChipRow.tsx'), 'utf8')
     );
     expect(source.match(/<LinearGradient\b/g)).toHaveLength(1);
     expect(source).toMatch(/\{hasMoreRight \? \(\s*<LinearGradient/);

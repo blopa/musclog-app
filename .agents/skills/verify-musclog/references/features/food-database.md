@@ -23,9 +23,14 @@ sources:
   - components/modals/CreateFoodPortionModal.tsx
   - components/modals/PortionSizesPickerModal.tsx
   - components/nutrition/FoodAmountInput.tsx
+  - components/nutrition/FoodDensityRow.tsx
+  - components/nutrition/UnitChipRow.tsx
+  - utils/foodQuickSizes.ts
   - hooks/useFoodMass.ts
   - components/cards/FoodSearchItemCard.tsx
   - database/services/FoodService.ts
+  - database/services/per100gFood.ts
+  - database/barcodeQuery.ts
   - database/services/FoodPortionService.ts
   - database/services/FoodAliasService.ts
   - components/nutrition/NamesYouUseRow.tsx

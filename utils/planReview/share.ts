@@ -1,18 +1,10 @@
 import { randomUUID } from 'expo-crypto';
 
-import type Exercise from '@/database/models/Exercise';
 import { parseProgressionRule, serializeProgressionRule } from '@/utils/progressionRuleSchema';
 import type { ShareRow, WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
+import { isBodyweightExercise } from '@/utils/workout';
 
-import {
-  newReviewExercise,
-  patchReviewExercise,
-  type ReviewAddTarget,
-  type ReviewExercise,
-  type ReviewPatch,
-  type ReviewPosition,
-  type ReviewWorkout,
-} from './model';
+import type { ReviewEdit, ReviewExercise, ReviewWorkout } from './model';
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
 const num = (value: unknown, fallback = 0) => (typeof value === 'number' ? value : fallback);
@@ -20,6 +12,8 @@ const num = (value: unknown, fallback = 0) => (typeof value === 'number' ? value
 function rowsOf(envelope: WorkoutShareEnvelope, table: string): ShareRow[] {
   return envelope.records[table] ?? [];
 }
+
+const rowsById = (rows: ShareRow[]) => new Map(rows.map((row) => [String(row.id), row]));
 
 function orderedTemplates(envelope: WorkoutShareEnvelope): ShareRow[] {
   const templates = rowsOf(envelope, 'workout_templates');
@@ -45,16 +39,15 @@ function setsOf(envelope: WorkoutShareEnvelope, templateExerciseId: unknown): Sh
 function toReviewExercise(
   envelope: WorkoutShareEnvelope,
   row: ShareRow,
-  exercisesById: Map<unknown, ShareRow>
+  exercisesById: Map<string, ShareRow>
 ): ReviewExercise {
-  const exercise = exercisesById.get(row.exercise_id);
+  const exercise = exercisesById.get(String(row.exercise_id));
 
   return {
+    id: String(row.id),
     exerciseId: String(row.exercise_id),
     name: text(exercise?.name) ?? '',
-    isBodyweight: String(exercise?.equipment_type ?? '')
-      .toLowerCase()
-      .includes('bodyweight'),
+    isBodyweight: isBodyweightExercise(text(exercise?.equipment_type)),
     groupId: text(row.group_id),
     notes: text(row.notes),
     progression: parseProgressionRule(text(row.progression_json)),
@@ -68,110 +61,15 @@ function toReviewExercise(
 }
 
 export function reviewWorkoutsFromShare(envelope: WorkoutShareEnvelope): ReviewWorkout[] {
-  const exercisesById = new Map(rowsOf(envelope, 'exercises').map((row) => [row.id, row]));
+  const exercisesById = rowsById(rowsOf(envelope, 'exercises'));
 
   return orderedTemplates(envelope).map((template) => ({
+    id: String(template.id),
     name: text(template.name) ?? '',
     exercises: templateExercisesOf(envelope, template.id).map((row) =>
       toReviewExercise(envelope, row, exercisesById)
     ),
   }));
-}
-
-export function addWorkoutShare(
-  envelope: WorkoutShareEnvelope,
-  target: ReviewAddTarget,
-  exercise: Pick<Exercise, 'id' | 'name' | 'equipmentType'>
-): WorkoutShareEnvelope {
-  const templates = orderedTemplates(envelope);
-  if ('name' in target && (envelope.kind !== 'workoutPlan' || !target.name.trim())) {
-    return envelope;
-  }
-
-  const template =
-    'workout' in target
-      ? templates[target.workout]
-      : { id: randomUUID(), name: target.name.trim() };
-  if (!template || typeof template.id !== 'string') {
-    return envelope;
-  }
-
-  const templateExercises = templateExercisesOf(envelope, template.id);
-  const exerciseId = randomUUID();
-  const templateIds = new Set(templateExercises.map((row) => row.id));
-  const lastSetOrder = Math.max(
-    -1,
-    ...rowsOf(envelope, 'workout_template_sets')
-      .filter((row) => templateIds.has(row.template_exercise_id))
-      .map((row) => num(row.set_order))
-  );
-  const newExercise = newReviewExercise(exercise);
-  const existingExercise = rowsOf(envelope, 'exercises').find((row) => row.id === exercise.id);
-  const records: Record<string, ShareRow[]> = {
-    ...envelope.records,
-    exercises: [
-      ...rowsOf(envelope, 'exercises').filter((row) => row.id !== exercise.id),
-      {
-        ...existingExercise,
-        id: exercise.id,
-        name: exercise.name,
-        equipment_type: exercise.equipmentType,
-      },
-    ],
-    workout_templates:
-      'name' in target
-        ? [...rowsOf(envelope, 'workout_templates'), template]
-        : rowsOf(envelope, 'workout_templates'),
-    workout_template_exercises: [
-      ...rowsOf(envelope, 'workout_template_exercises'),
-      {
-        id: exerciseId,
-        template_id: template.id,
-        exercise_id: exercise.id,
-        exercise_order:
-          Math.max(-1, ...templateExercises.map((row) => num(row.exercise_order))) + 1,
-      },
-    ],
-    workout_template_sets: [
-      ...rowsOf(envelope, 'workout_template_sets'),
-      ...newExercise.sets.map((set, index) =>
-        withoutUndefined({
-          id: randomUUID(),
-          template_exercise_id: exerciseId,
-          target_reps: set.reps,
-          target_weight: set.weight,
-          rest_time_after: set.restTimeAfter,
-          set_type: set.setType,
-          set_order: lastSetOrder + index + 1,
-        })
-      ),
-    ],
-  };
-  if ('name' in target) {
-    const memberships = rowsOf(envelope, 'workout_plan_templates');
-    records.workout_plan_templates = [
-      ...memberships,
-      {
-        id: randomUUID(),
-        plan_id: envelope.rootId,
-        template_id: template.id,
-        position: Math.max(-1, ...memberships.map((row) => num(row.position))) + 1,
-      },
-    ];
-  }
-
-  const updated = { ...envelope, records };
-
-  return {
-    ...updated,
-    summary: {
-      ...envelope.summary,
-      workouts: reviewWorkoutsFromShare(updated).map((workout) => ({
-        name: workout.name,
-        exerciseCount: workout.exercises.length,
-      })),
-    },
-  };
 }
 
 function withoutUndefined(row: ShareRow): ShareRow {
@@ -180,106 +78,96 @@ function withoutUndefined(row: ShareRow): ShareRow {
   ) as ShareRow;
 }
 
-/**
- * Applies a receiver-side edit to the received rows before they are imported; what the sender put on
- * the wire is unchanged. A `null` patch removes the exercise. `replacement` is the local exercise a
- * swap points at, imported as a reference to it rather than as a new row.
- */
-export function editWorkoutShare(
-  envelope: WorkoutShareEnvelope,
-  position: ReviewPosition,
-  patch: ReviewPatch | null,
-  replacement?: ShareRow
-): WorkoutShareEnvelope {
-  const template = orderedTemplates(envelope)[position.workout];
-  const target = template && templateExercisesOf(envelope, template.id)[position.exercise];
-  if (!target) {
-    return envelope;
-  }
+function setRows(envelope: WorkoutShareEnvelope, exercise: ReviewExercise): ShareRow[] {
+  const received = setsOf(envelope, exercise.id);
 
-  const exercisesById = new Map(rowsOf(envelope, 'exercises').map((row) => [row.id, row]));
-  const next = patch
-    ? patchReviewExercise(toReviewExercise(envelope, target, exercisesById), patch)
-    : null;
-
-  const templateExercises = rowsOf(envelope, 'workout_template_exercises').flatMap((row) => {
-    if (row.id !== target.id) {
-      return [row];
-    }
-
-    return next
-      ? [
-          withoutUndefined({
-            ...row,
-            exercise_id: next.exerciseId,
-            notes: next.notes,
-            progression_json: next.progression
-              ? serializeProgressionRule(next.progression)
-              : undefined,
-          }),
-        ]
-      : [];
-  });
-
-  const oldSets = setsOf(envelope, target.id);
-  const newSets: ShareRow[] = (next?.sets ?? []).map((set, index) =>
+  return exercise.sets.map((set, index) =>
     withoutUndefined({
-      ...(oldSets[index] ?? {}),
-      id: text(oldSets[index]?.id) ?? randomUUID(),
-      template_exercise_id: target.id,
+      ...received[index],
+      id: text(received[index]?.id) ?? randomUUID(),
+      template_exercise_id: exercise.id,
       target_reps: set.reps,
       target_weight: set.weight,
       rest_time_after: set.restTimeAfter,
       set_type: set.setType,
     })
   );
-  const allSets: ShareRow[] = [
-    ...rowsOf(envelope, 'workout_template_sets').filter(
-      (row) => row.template_exercise_id !== target.id
-    ),
-    ...newSets.map((row, index) => ({
-      ...row,
-      set_order: num(oldSets[0]?.set_order) + index / 1000,
-    })),
-  ];
+}
 
-  const order = new Map(templateExercises.map((row) => [row.id, num(row.exercise_order)]));
-  const templateOf = new Map(templateExercises.map((row) => [row.id, row.template_id]));
-  const counters = new Map<unknown, number>();
-  const renumbered = allSets
-    .sort(
-      (a, b) =>
-        num(order.get(String(a.template_exercise_id))) -
-          num(order.get(String(b.template_exercise_id))) || num(a.set_order) - num(b.set_order)
-    )
-    .map((row) => {
-      const owner = templateOf.get(String(row.template_exercise_id));
-      const count = (counters.get(owner) ?? 0) + 1;
-      counters.set(owner, count);
+export function editWorkoutShare(
+  envelope: WorkoutShareEnvelope,
+  edit: ReviewEdit
+): { envelope: WorkoutShareEnvelope; pickedExerciseIds: string[] } {
+  const before = reviewWorkoutsFromShare(envelope);
+  const after = edit(before);
+  const addsToSingleWorkout =
+    envelope.kind === 'workout' && after.some((workout) => workout.id !== envelope.rootId);
+  if (after === before || addsToSingleWorkout) {
+    return { envelope, pickedExerciseIds: [] };
+  }
 
-      return { ...row, set_order: count };
-    });
-
-  const rootId = envelope.rootId;
-  const emptied = new Set(
-    rowsOf(envelope, 'workout_templates')
-      .map((row) => row.id)
-      .filter((id) => id !== rootId && !templateExercises.some((row) => row.template_id === id))
+  const untouched = new Set(before.flatMap((workout) => workout.exercises));
+  const workouts = after.filter(
+    (workout) => workout.exercises.length > 0 || workout.id === envelope.rootId
   );
-  const used = new Set(templateExercises.map((row) => row.exercise_id));
-  const exercises = [
-    ...rowsOf(envelope, 'exercises').filter((row) => used.has(row.id)),
-    ...(replacement && used.has(replacement.id) && !exercisesById.has(replacement.id)
-      ? [replacement]
-      : []),
-  ];
+  const receivedTemplates = rowsById(rowsOf(envelope, 'workout_templates'));
+  const receivedRows = rowsById(rowsOf(envelope, 'workout_template_exercises'));
+  const receivedExercises = rowsById(rowsOf(envelope, 'exercises'));
+  const templateExercises: ShareRow[] = [];
+  const sets: ShareRow[] = [];
+  const picked = new Map<string, ShareRow>();
 
+  for (const workout of workouts) {
+    let setOrder = 0;
+    workout.exercises.forEach((exercise, exerciseOrder) => {
+      const received = receivedRows.get(exercise.id);
+      const isUntouched = untouched.has(exercise);
+      templateExercises.push(
+        isUntouched
+          ? { ...received, id: exercise.id, exercise_order: exerciseOrder }
+          : withoutUndefined({
+              ...received,
+              id: exercise.id,
+              template_id: workout.id,
+              exercise_id: exercise.exerciseId,
+              exercise_order: exerciseOrder,
+              notes: exercise.notes,
+              progression_json: exercise.progression
+                ? serializeProgressionRule(exercise.progression)
+                : undefined,
+            })
+      );
+
+      const rows = isUntouched ? setsOf(envelope, exercise.id) : setRows(envelope, exercise);
+      sets.push(...rows.map((row) => ({ ...row, set_order: ++setOrder })));
+
+      if (exercise.localPick && !isUntouched) {
+        picked.set(exercise.exerciseId, {
+          ...receivedExercises.get(exercise.exerciseId),
+          id: exercise.exerciseId,
+          name: exercise.name,
+          equipment_type: exercise.localPick.equipmentType,
+        });
+      }
+    });
+  }
+
+  const used = new Set(templateExercises.map((row) => row.exercise_id));
+  const templates = workouts.map(
+    (workout) => receivedTemplates.get(workout.id) ?? { id: workout.id, name: workout.name }
+  );
+  const kept = new Set(templates.map((row) => row.id));
   const records: Record<string, ShareRow[]> = {
     ...envelope.records,
-    exercises,
+    exercises: [
+      ...rowsOf(envelope, 'exercises').filter(
+        (row) => used.has(row.id) && !picked.has(String(row.id))
+      ),
+      ...picked.values(),
+    ],
+    workout_templates: templates,
     workout_template_exercises: templateExercises,
-    workout_template_sets: renumbered,
-    workout_templates: rowsOf(envelope, 'workout_templates').filter((row) => !emptied.has(row.id)),
+    workout_template_sets: sets,
   };
   for (const table of ['exercise_muscles', 'exercise_aliases']) {
     if (envelope.records[table]) {
@@ -289,21 +177,37 @@ export function editWorkoutShare(
 
   for (const table of ['schedules', 'workout_plan_templates']) {
     if (envelope.records[table]) {
-      records[table] = rowsOf(envelope, table).filter(
-        (row) => !emptied.has(String(row.template_id))
-      );
+      records[table] = rowsOf(envelope, table).filter((row) => kept.has(String(row.template_id)));
     }
   }
 
-  return {
-    ...envelope,
-    records,
-    summary: {
-      ...envelope.summary,
-      workouts: records.workout_templates.map((row) => ({
-        name: text(row.name) ?? '',
-        exerciseCount: templateExercises.filter((item) => item.template_id === row.id).length,
+  const added = templates.filter((row) => !receivedTemplates.has(String(row.id)));
+  if (added.length > 0) {
+    const memberships = records.workout_plan_templates ?? [];
+    const last = Math.max(-1, ...memberships.map((row) => num(row.position)));
+    records.workout_plan_templates = [
+      ...memberships,
+      ...added.map((template, index) => ({
+        id: randomUUID(),
+        plan_id: envelope.rootId,
+        template_id: template.id,
+        position: last + index + 1,
       })),
+    ];
+  }
+
+  return {
+    envelope: {
+      ...envelope,
+      records,
+      summary: {
+        ...envelope.summary,
+        workouts: workouts.map((workout) => ({
+          name: workout.name,
+          exerciseCount: workout.exercises.length,
+        })),
+      },
     },
+    pickedExerciseIds: [...picked.keys()],
   };
 }

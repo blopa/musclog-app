@@ -6,7 +6,8 @@ import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros'
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-export type IngredientDraft<Origin> = VolumeEntry & {
+export type IngredientDraft<Origin> = {
+  volume?: VolumeEntry;
   name: string;
   grams: number;
   nutritionPer100g: MealPlanNutritionPer100g;

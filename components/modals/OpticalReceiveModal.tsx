@@ -407,7 +407,6 @@ export function OpticalReceiveModal({
           envelope,
           localExerciseIds: shared.localExerciseIds,
           onEditShare: shared.edit,
-          onAddShare: shared.add,
           formatInteger,
           onRequestReplaceDay: setPendingReplace,
           onSave: (request) => void handleSaveShare(request),
