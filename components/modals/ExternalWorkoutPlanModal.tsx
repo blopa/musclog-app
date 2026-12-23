@@ -19,6 +19,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
@@ -55,6 +56,7 @@ import {
 } from '@/utils/workoutAI';
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 import { resolveShareImportPanel } from './shareImportPanels';
 import { shareSavedSentence } from './shareSavedSentence';
@@ -113,6 +115,7 @@ type Review = {
   weekDays: number[];
   unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
+  isEdited: boolean;
 };
 
 async function loadOwnExercises() {
@@ -185,7 +188,8 @@ export function ExternalWorkoutPlanModal({
   const showReview = async (
     resolved: ResolvedPlan,
     skippedExercises: number,
-    createdIds: ReadonlySet<string> = new Set()
+    createdIds: ReadonlySet<string> = new Set(),
+    hasChoices = false
   ): Promise<string | null> => {
     if (resolved.workouts.length === 0) {
       return t(IMPORT_ERROR_KEYS.noExercises);
@@ -208,8 +212,10 @@ export function ExternalWorkoutPlanModal({
         weekDays: resolved.plan.weekDays,
         unmatched: resolved.unmatched,
         skippedExercises,
+        isEdited: hasChoices,
       },
     });
+
     return null;
   };
 
@@ -256,6 +262,7 @@ export function ExternalWorkoutPlanModal({
         choices: {},
       },
     });
+
     return null;
   };
 
@@ -284,7 +291,13 @@ export function ExternalWorkoutPlanModal({
           .filter((choice) => choice.isNew)
           .map((choice) => choice.id)
       );
-      const failure = await showReview(resolved, current.skippedExercises, createdIds);
+      const failure = await showReview(
+        resolved,
+        current.skippedExercises,
+        createdIds,
+        Object.keys(current.choices).length > 0
+      );
+
       if (failure) {
         showSnackbar('error', failure);
       }
@@ -370,6 +383,15 @@ export function ExternalWorkoutPlanModal({
     onClose();
   };
 
+  const guard = useDiscardGuard({
+    visible,
+    isDirty:
+      (preview?.kind === 'plan' && preview.review.isEdited) ||
+      (preview?.kind === 'match' && Object.keys(preview.matching.choices).length > 0) ||
+      (preview?.kind === 'share' && sharedEnvelope !== preview.envelope),
+    onDiscard: close,
+  });
+
   const renderReview = (current: Review) => {
     const { plan, weekDays, unmatched, skippedExercises } = current;
     const unmatchedNames = Array.from(
@@ -431,6 +453,7 @@ export function ExternalWorkoutPlanModal({
                 kind: 'plan',
                 review: {
                   ...previousReview,
+                  isEdited: true,
                   plan: {
                     ...previousReview.plan,
                     templates: editPlanTemplates(previousReview.plan.templates, edit),
@@ -528,7 +551,7 @@ export function ExternalWorkoutPlanModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={close}
+      onClose={guard.requestClose}
       title={t(
         isReadingIncoming || isMusclogPlan ? 'workouts.plans.title' : 'workouts.externalPlan.title'
       )}
@@ -590,6 +613,7 @@ export function ExternalWorkoutPlanModal({
         placeholder={t('workouts.externalPlan.paste.placeholder')}
       />
       <AssistantFilesSheet visible={isFilesVisible} onClose={() => setIsFilesVisible(false)} />
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

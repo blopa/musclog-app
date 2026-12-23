@@ -725,6 +725,8 @@
         "unsupported": "no compatible"
       },
       "testAlert": "Enviar alerta de descanso de prueba",
+      "exactAlarmsHint": "Android puede retrasar las alertas de descanso hasta que permitas Alarmas y recordatorios para Musclog.",
+      "allowExactAlarms": "Permitir alertas de descanso puntuales",
       "openSystemSettings": "Abrir ajustes de notificaciones del sistema",
       "updateInterval": "Actualizar el reloj del entrenamiento cada",
       "updateIntervalOption": "{{seconds}} s",

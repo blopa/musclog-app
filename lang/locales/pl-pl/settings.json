@@ -725,6 +725,8 @@
         "unsupported": "nieobsługiwane"
       },
       "testAlert": "Wyślij testowy alert odpoczynku",
+      "exactAlarmsHint": "Android może opóźniać alerty odpoczynku, dopóki nie zezwolisz na Alarmy i przypomnienia dla Musclog.",
+      "allowExactAlarms": "Zezwól na alerty odpoczynku o czasie",
       "openSystemSettings": "Otwórz ustawienia powiadomień systemu",
       "updateInterval": "Aktualizuj zegar treningu co",
       "updateIntervalOption": "{{seconds}} s",

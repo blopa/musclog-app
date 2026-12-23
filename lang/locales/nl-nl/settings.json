@@ -725,6 +725,8 @@
         "unsupported": "niet ondersteund"
       },
       "testAlert": "Testmelding voor rust sturen",
+      "exactAlarmsHint": "Android kan rustmeldingen uitstellen totdat je Wekkers en herinneringen voor Musclog toestaat.",
+      "allowExactAlarms": "Rustmeldingen op tijd toestaan",
       "openSystemSettings": "Systeeminstellingen voor meldingen openen",
       "updateInterval": "Trainingsklok bijwerken elke",
       "updateIntervalOption": "{{seconds}} s",

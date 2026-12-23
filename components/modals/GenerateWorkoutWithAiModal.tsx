@@ -9,6 +9,7 @@ import { FieldError } from '@/components/theme/FieldError';
 import { TextInput } from '@/components/theme/TextInput';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -19,6 +20,7 @@ import { handleError } from '@/utils/handleError';
 import { trainingRules } from '@/utils/rules/training';
 import { type PreparedWorkoutPlan, prepareWorkoutPlan, saveWorkoutPlan } from '@/utils/workoutAI';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const { minDescriptionLength } = trainingRules.planGeneration;
@@ -37,6 +39,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   const [generateError, setGenerateError] = useSubModalState<string | null>(visible, null);
   const [draft, setDraft] = useState<PreparedWorkoutPlan | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isEdited, setIsEdited] = useState(false);
 
   const request = preferences.trim();
   const isRequestTooShort = request.length < minDescriptionLength;
@@ -68,18 +71,25 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
         return;
       }
 
+      setIsEdited(false);
       setDraft(prepared);
     } catch {
       setGenerateError(errorMessage);
     } finally {
       setIsGenerating(false);
     }
-  }, [request, showSnackbar, t]);
+  }, [request, setGenerateError, showSnackbar, t]);
 
   const handleClose = useCallback(() => {
     setDraft(null);
     onClose();
   }, [onClose]);
+
+  const guard = useDiscardGuard({
+    visible,
+    isDirty: draft !== null && isEdited,
+    onDiscard: handleClose,
+  });
 
   const handleSave = useCallback(async () => {
     if (!draft) {
@@ -177,15 +187,24 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   return (
     <FullScreenModal
       visible={visible}
-      onClose={handleClose}
+      onClose={guard.requestClose}
       title={t('workouts.aiGeneration.title')}
       subtitle={t('workouts.aiGeneration.subtitle')}
       closable={!(isGenerating || isSaving)}
       footer={footer}
       scrollable
     >
-      {draft ? <WorkoutPlanDraftReview plan={draft} onChange={setDraft} /> : null}
+      {draft ? (
+        <WorkoutPlanDraftReview
+          plan={draft}
+          onChange={(edited) => {
+            setIsEdited(true);
+            setDraft(edited);
+          }}
+        />
+      ) : null}
       {draft ? null : renderForm()}
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

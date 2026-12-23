@@ -5,12 +5,14 @@ import { ActivityIndicator, View } from 'react-native';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import type { PreparedWorkoutPlan } from '@/utils/workoutAI';
 
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type WorkoutPlanReviewModalProps<Source extends object> = {
@@ -43,6 +45,7 @@ export function WorkoutPlanReviewModal<Source extends object>({
   );
   const [plan, setPlan] = useKeyedState<PreparedWorkoutPlan | null>(() => prepared, [prepared]);
   const usablePlan = plan && plan.templates.length > 0 ? plan : null;
+  const guard = useDiscardGuard({ visible: true, isDirty: plan !== prepared, onDiscard: onClose });
 
   const handleSave = async () => {
     if (!usablePlan) {
@@ -65,7 +68,7 @@ export function WorkoutPlanReviewModal<Source extends object>({
   return (
     <FullScreenModal
       visible
-      onClose={onClose}
+      onClose={guard.requestClose}
       title={t('coach.plan.review')}
       closable={!isSaving}
       footer={
@@ -97,6 +100,7 @@ export function WorkoutPlanReviewModal<Source extends object>({
           <FieldError message={t('coach.plan.openFailed')} />
         </View>
       ) : null}
+      <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );
 }

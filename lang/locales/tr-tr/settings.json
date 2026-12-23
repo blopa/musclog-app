@@ -725,6 +725,8 @@
         "unsupported": "desteklenmiyor"
       },
       "testAlert": "Test dinlenme uyarısı gönder",
+      "exactAlarmsHint": "Android, Musclog için Alarmlar ve hatırlatıcılara izin verene kadar dinlenme uyarılarını geciktirebilir.",
+      "allowExactAlarms": "Dinlenme uyarılarına zamanında izin ver",
       "openSystemSettings": "Sistem bildirim ayarlarını aç",
       "updateInterval": "Antrenman saatini şu sıklıkta güncelle",
       "updateIntervalOption": "{{seconds}} sn",

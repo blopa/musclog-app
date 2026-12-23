@@ -41,8 +41,10 @@ export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean
   const enable = async () => {
     await SettingsService.setNotifications(true);
     await SettingsService.setNotificationsRestTimer(true);
-    await NotificationService.requestPermissions();
+    await NotificationService.requestRestAlertAccess();
   };
+
+  const message = t('notifications.restPrompt.message');
 
   return (
     <ConfirmationModal
@@ -50,7 +52,11 @@ export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean
       onClose={() => setVisible(false)}
       onConfirm={enable}
       title={t('notifications.restPrompt.title')}
-      message={t('notifications.restPrompt.message')}
+      message={
+        Platform.OS === 'android'
+          ? `${message}\n\n${t('settings.notificationsSettings.exactAlarmsHint')}`
+          : message
+      }
       confirmLabel={t('notifications.restPrompt.confirm')}
       cancelLabel={t('notifications.restPrompt.cancel')}
     />

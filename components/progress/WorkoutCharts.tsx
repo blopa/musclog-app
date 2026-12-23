@@ -10,7 +10,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
-import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
+import { MUSCLE_FILTER_LABEL_KEYS, setsByMuscleFilter } from '@/utils/muscleGroupSets';
 
 import { ProgressChartSection } from './ProgressChartSection';
 
@@ -24,6 +24,7 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatInteger } = useFormatAppNumber();
+  const groupedSets = setsByMuscleFilter(muscleGroupSets);
 
   return (
     <View>
@@ -55,22 +56,22 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
         </ProgressChartSection>
       ) : null}
 
-      {muscleGroupSets.length > 0 ? (
+      {groupedSets.length > 0 ? (
         <ProgressChartSection
           title={t('progress.setsPerMuscleGroup')}
           subtitle={t('progress.setsPerMuscleGroupSubtitle')}
         >
           <BarChart
-            data={muscleGroupSets.map((m, i) => ({ x: i, y: m.sets }))}
+            data={groupedSets.map((m, i) => ({ x: i, y: m.sets }))}
             height={200}
             barColor={theme.colors.status.pink}
             xAxisLabels={getXAxisLabels(
-              muscleGroupSets.map((m, i) => ({ x: i })),
-              (x) => t(getMuscleGroupTranslationKey(muscleGroupSets[x].muscleGroup))
+              groupedSets.map((m, i) => ({ x: i })),
+              (x) => t(MUSCLE_FILTER_LABEL_KEYS[groupedSets[x].muscleGroup])
             )}
             tooltipFormatter={(p) => {
               const translatedMuscleGroup = t(
-                getMuscleGroupTranslationKey(muscleGroupSets[p.x].muscleGroup)
+                MUSCLE_FILTER_LABEL_KEYS[groupedSets[p.x].muscleGroup]
               );
               return t('common.labelColonValue', {
                 label: translatedMuscleGroup,

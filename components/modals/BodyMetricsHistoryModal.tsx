@@ -37,6 +37,7 @@ import {
   isHistoryPeriod,
 } from '@/utils/historyPeriod';
 import { inBackground } from '@/utils/inBackground';
+import { oldestFirst } from '@/utils/oldestFirst';
 import { isPlated } from '@/utils/skin';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
@@ -476,9 +477,7 @@ export default function BodyMetricsHistoryModal({
       return [];
     }
 
-    const sortedMetrics = [...allMetricsForChart].sort(
-      (a, b) => a.decrypted.date - b.decrypted.date
-    );
+    const sortedMetrics = oldestFirst(allMetricsForChart, (metric) => metric.decrypted.date);
 
     const normalizedValues = sortedMetrics.map(normalizeChartValue);
     const minValue = Math.min(...normalizedValues);
@@ -552,7 +551,7 @@ export default function BodyMetricsHistoryModal({
       return [];
     }
 
-    const sorted = [...allMetricsForChart].sort((a, b) => a.decrypted.date - b.decrypted.date);
+    const sorted = oldestFirst(allMetricsForChart, (metric) => metric.decrypted.date);
     return getXAxisLabels(
       sorted.map((m) => ({ x: m.decrypted.date })),
       (x) => format(x, 'MMM d', { locale: dateFnsLocale }),

@@ -9,13 +9,15 @@ import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useNutritionGoalHistory } from '@/hooks/useNutritionGoalHistory';
 import { useTheme } from '@/hooks/useTheme';
 import { convertEatingPhaseToUI, type EatingPhaseUI } from '@/types/EatingPhaseUI';
 import { formatDateRangeLabel } from '@/utils/formatDateLabels';
-import { normalizeNutritionGoalTargetWeight } from '@/utils/nutritionGoalHelpers';
+import { goalBodyIndexes, normalizeNutritionGoalTargetWeight } from '@/utils/nutritionGoalHelpers';
 
 interface GoalHistoryItem {
   id: string;
@@ -54,6 +56,8 @@ interface NutritionGoalsTabContentProps {
   refreshRef?: React.MutableRefObject<(() => Promise<void>) | undefined>;
 }
 
+const loadHeightCm = () => UserMetricService.getLatestHeightCm();
+
 export function NutritionGoalsTabContent({
   visible,
   onEditGoal,
@@ -77,6 +81,15 @@ export function NutritionGoalsTabContent({
     }
   }, [refresh, refreshRef]);
 
+  const { value: heightCm } = useKeyedAsync(
+    visible ? (current ?? null) : null,
+    loadHeightCm,
+    null,
+    {
+      scope: 'NutritionGoalsTabContent.height',
+    }
+  );
+
   const currentGoal = useMemo<CurrentGoal | null>(() => {
     if (!current) {
       return null;
@@ -90,14 +103,13 @@ export function NutritionGoalsTabContent({
       fat: resolvedMacros?.fats ?? current.fats,
       targetWeight: normalizeNutritionGoalTargetWeight(current.targetWeight) ?? undefined,
       bodyFat: current.targetBodyFat,
-      bmi: current.targetBmi,
-      ffmi: current.targetFfmi,
+      ...goalBodyIndexes(current, heightCm),
       goalDate: current.targetDate
         ? format(new Date(current.targetDate), 'PP', { locale: dateFnsLocale })
         : undefined,
       isDynamic: current.isDynamic,
     };
-  }, [current, resolvedMacros, dateFnsLocale]);
+  }, [current, resolvedMacros, dateFnsLocale, heightCm]);
 
   const historyWithRaw = useMemo(
     () =>

@@ -241,4 +241,39 @@ describe('ProgressService bug fixes', () => {
     expect(result[1].band).toBe('period');
     expect(result[2].band).toBe('other');
   });
+
+  it('keeps the month that holds the data in the monthly cycle view', async () => {
+    jest.mocked(CycleRepository.cycles).mockReturnValue({
+      fetch: jest.fn().mockResolvedValue([{ id: 'c1', isActive: true }]),
+    } as never);
+    jest.mocked(CycleRepository.periods).mockReturnValue({
+      fetch: jest.fn().mockResolvedValue([]),
+    } as never);
+    jest.mocked(readPeriods).mockResolvedValue([
+      {
+        id: 'p1',
+        cycleId: 'c1',
+        startDate: new Date(2026, 11, 9).getTime(),
+        endDate: new Date(2026, 11, 13).getTime(),
+        endKind: 'logged',
+        timezone: '',
+        excludedFromStats: false,
+        note: '',
+      },
+    ]);
+    jest.mocked(UserMetricService.getMetricsHistory).mockResolvedValue([]);
+
+    const result = await svc.calculateMenstrualPhaseHistory(
+      [],
+      [],
+      new Date(2026, 10, 24).getTime(),
+      new Date(2026, 11, 23, 23, 59).getTime(),
+      'monthly'
+    );
+
+    expect(result.map((point) => point.date)).toEqual([
+      utcDayKeyFromLocalDate(new Date(2026, 10, 1)),
+      utcDayKeyFromLocalDate(new Date(2026, 11, 1)),
+    ]);
+  });
 });

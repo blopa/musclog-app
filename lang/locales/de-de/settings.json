@@ -725,6 +725,8 @@
         "unsupported": "nicht unterstützt"
       },
       "testAlert": "Test-Pausenhinweis senden",
+      "exactAlarmsHint": "Android kann Pausenhinweise verzögern, bis du „Wecker und Erinnerungen“ für Musclog erlaubst.",
+      "allowExactAlarms": "Pausenhinweise pünktlich erlauben",
       "openSystemSettings": "Systemeinstellungen für Benachrichtigungen öffnen",
       "updateInterval": "Trainingsuhr aktualisieren alle",
       "updateIntervalOption": "{{seconds}} s",

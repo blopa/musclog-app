@@ -725,6 +725,8 @@
         "unsupported": "non prise en charge"
       },
       "testAlert": "Envoyer une alerte de repos test",
+      "exactAlarmsHint": "Android peut retarder les alertes de repos tant que vous n'autorisez pas Alarmes et rappels pour Musclog.",
+      "allowExactAlarms": "Autoriser les alertes de repos à l'heure",
       "openSystemSettings": "Ouvrir les réglages de notification du système",
       "updateInterval": "Mettre à jour le chronomètre de séance toutes les",
       "updateIntervalOption": "{{seconds}} s",

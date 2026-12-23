@@ -721,6 +721,8 @@
         "unsupported": "not supported"
       },
       "testAlert": "Send a test rest alert",
+      "exactAlarmsHint": "Android may delay rest alerts until you allow Alarms & reminders for Musclog.",
+      "allowExactAlarms": "Allow on-time rest alerts",
       "openSystemSettings": "Open system notification settings",
       "updateInterval": "Update the workout clock every",
       "updateIntervalOption": "{{seconds}}s",

@@ -215,8 +215,8 @@ export function BarChart({
               style={{
                 position: 'absolute',
                 left: `${label.positionPercent}%`,
-                width: 40,
-                marginLeft: -20,
+                width: 64,
+                marginLeft: -32,
                 alignItems: 'center',
               }}
             >
@@ -226,7 +226,7 @@ export function BarChart({
                   fontWeight: '500',
                   color: theme.colors.text.tertiary,
                   textAlign: 'center',
-                  marginLeft: getXAxisLabelEdgeMargin(label.positionPercent, 20),
+                  transform: [{ translateX: getXAxisLabelEdgeMargin(label.positionPercent, 20) }],
                 }}
                 numberOfLines={1}
               >

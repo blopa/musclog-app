@@ -1,6 +1,7 @@
 import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
+  goalBodyIndexes,
 } from '@/utils/nutritionGoalHelpers';
 
 describe('normalizeNutritionGoalTargetWeight', () => {
@@ -57,5 +58,24 @@ describe('isDynamicNutritionGoalValid', () => {
     expect(isDynamicNutritionGoalValid({ isDynamic: true, targetWeight: 80, targetDate: 0 })).toBe(
       true
     );
+  });
+});
+
+describe('goalBodyIndexes', () => {
+  const goal = { targetWeight: 70, targetBodyFat: 20, targetBmi: 18.6, targetFfmi: 14 };
+
+  it('follows the current height instead of the one the goal was saved with', () => {
+    const indexes = goalBodyIndexes(goal, 170);
+
+    expect(indexes.bmi).toBeCloseTo(24.22, 1);
+    expect(indexes.ffmi).toBeCloseTo(19.38, 0);
+  });
+
+  it('keeps the saved figures without a height, and adds none the goal never had', () => {
+    expect(goalBodyIndexes(goal, null)).toEqual({ bmi: 18.6, ffmi: 14 });
+    expect(goalBodyIndexes({ ...goal, targetBmi: null, targetFfmi: null }, 170)).toEqual({
+      bmi: null,
+      ffmi: null,
+    });
   });
 });

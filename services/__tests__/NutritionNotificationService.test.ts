@@ -335,6 +335,27 @@ describe('NutritionNotificationService', () => {
       weeklySpy.mockRestore();
     });
 
+    it('sends no check-in reminder while the Weekly Review reminder is off', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: false,
+          reviewWeekday: 1,
+          trackingFocus: 'nutrition',
+        })
+      );
+      installTables({
+        workout_logs: [],
+        weekly_reviews: [],
+        nutrition_checkins: [
+          { id: 'c-1', checkinDate: tomorrow.getTime(), nutritionGoalId: 'goal-1' },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleCheckinNotifications({ focus: 'nutrition' });
+
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
     it('reads trackingFocus from settings when options.focus is omitted and skips check-ins on workout focus', async () => {
       mockSettingsService.get.mockImplementation(
         settingsGetMock({
