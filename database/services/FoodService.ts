@@ -14,6 +14,10 @@ import i18n from '@/lang/lang';
 import { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
+import {
+  applyDisplayQualityToFoodRecord,
+  type FoodDisplayQuality,
+} from '@/utils/foodDisplayQuality';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
@@ -792,6 +796,8 @@ export class FoodService {
       fiber?: number;
       micros?: any;
       imageUrl?: string | null;
+      source?: string;
+      displayQuality?: FoodDisplayQuality;
     }
   ): Promise<Food> {
     return await database.write(async () => {
@@ -853,6 +859,12 @@ export class FoodService {
         if ('imageUrl' in updates) {
           record.imageUrl = updates.imageUrl ?? undefined;
         }
+
+        if (updates.source !== undefined) {
+          record.source = updates.source;
+        }
+
+        applyDisplayQualityToFoodRecord(record, updates.displayQuality);
 
         record.updatedAt = Date.now();
       });

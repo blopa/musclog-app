@@ -35,6 +35,7 @@ jest.mock('@/database/services/FoodMealTrackingActionService', () => ({
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
     getFoodByBarcode: jest.fn(async () => null),
+    updateFood: jest.fn(),
   },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -203,6 +204,27 @@ const renderModal = () => {
   return props;
 };
 
+const yogurtLookup = {
+  data: {
+    status: 'success',
+    source: 'openfood',
+    product: {
+      code: '123',
+      product_name: 'Plain Yogurt',
+      brands: 'Dairy Co',
+      image_url: 'https://example.com/yogurt.jpg',
+      nutriments: {
+        'energy-kcal_100g': 60,
+        proteins_100g: 5,
+        carbohydrates_100g: 4,
+        fat_100g: 2,
+      },
+    },
+  },
+  isLoading: false,
+  isError: false,
+};
+
 describe('ScannedFoodDetailsModal lookup without a product', () => {
   it('offers search and create, without the AI scan, when the barcode is unknown', () => {
     mockLookup = { data: { status: 'failure' }, isLoading: false, isError: false };
@@ -248,26 +270,7 @@ describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
     (FoodMealTrackingActionService.createFoodFromExternalProduct as jest.Mock).mockResolvedValue(
       createdFood
     );
-    mockLookup = {
-      data: {
-        status: 'success',
-        source: 'openfood',
-        product: {
-          code: '123',
-          product_name: 'Plain Yogurt',
-          brands: 'Dairy Co',
-          image_url: 'https://example.com/yogurt.jpg',
-          nutriments: {
-            'energy-kcal_100g': 60,
-            proteins_100g: 5,
-            carbohydrates_100g: 4,
-            fat_100g: 2,
-          },
-        },
-      },
-      isLoading: false,
-      isError: false,
-    };
+    mockLookup = yogurtLookup;
 
     const onAddFood = jest.fn();
     const onClose = jest.fn();
@@ -321,5 +324,44 @@ describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
       gramsPerMl: 1.03,
     });
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('saves edits to an already saved barcode through FoodService and still adds it', async () => {
+    const savedFood = {
+      id: 'saved-1',
+      update: jest.fn(async () => {
+        throw new Error('Model.update() can only be called from inside of a Writer.');
+      }),
+    };
+    (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(savedFood);
+    (FoodService.updateFood as jest.Mock).mockResolvedValue(savedFood);
+    mockLookup = yogurtLookup;
+
+    const onAddFood = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <ScannedFoodDetailsModal visible onClose={onClose} barcode="123" onAddFood={onAddFood} />
+    );
+
+    fireEvent.click(screen.getByText('edit-scanned-food'));
+    fireEvent.click(screen.getByText('save-scanned-draft'));
+    fireEvent.click(screen.getByText('food.addFoodItemToMeal.addFoodToMeal'));
+
+    await waitFor(() => {
+      expect(onAddFood).toHaveBeenCalledWith({ food: savedFood, amount: 100 });
+    });
+    expect(FoodService.updateFood).toHaveBeenCalledWith(
+      'saved-1',
+      expect.objectContaining({
+        name: 'Edited Yogurt',
+        brand: 'Farmhouse',
+        barcode: '123',
+        imageUrl: 'file:///yogurt.jpg',
+        isFavorite: true,
+        carbs: 15,
+      })
+    );
+    expect(onClose).toHaveBeenCalled();
+    expect(FoodMealTrackingActionService.createFoodFromExternalProduct).not.toHaveBeenCalled();
   });
 });

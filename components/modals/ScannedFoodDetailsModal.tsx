@@ -34,7 +34,6 @@ import {
   parseServingSizeFromProduct,
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
-import { applyDisplayQualityToFoodRecord } from '@/utils/foodDisplayQuality';
 import type { FoodEditSource, FoodEditUpdates } from '@/utils/foodEditForm';
 import { handleError } from '@/utils/handleError';
 import {
@@ -486,32 +485,22 @@ export function ScannedFoodDetailsModal({
       const existingFood = saveBarcode ? await FoodService.getFoodByBarcode(saveBarcode) : null;
       if (existingFood) {
         if (editedOverrides || refetchedProductDetails) {
-          await existingFood.update((record: any) => {
-            record.name = currentName;
-            record.barcode = saveBarcode;
-            record.description = currentDescription;
-            record.brand = getCurrentBrand();
-            if (editedOverrides?.imageUrl !== undefined) {
-              record.imageUrl = editedOverrides.imageUrl?.trim() || undefined;
-            } else if (currentImageUrl) {
-              record.imageUrl = currentImageUrl;
-            }
-
-            if (editedOverrides?.isFavorite !== undefined) {
-              record.isFavorite = editedOverrides.isFavorite;
-            }
-
-            record.calories = nutritionalData.calories;
-            record.protein = nutritionalData.protein;
-            record.carbs = nutritionalData.carbs;
-            record.fat = nutritionalData.fat;
-            record.fiber = nutritionalData.fiber;
-            record.micros = effectiveMicrosPer100g;
-            if (currentSource) {
-              record.source = currentSource;
-            }
-
-            applyDisplayQualityToFoodRecord(record, nutritionQuality);
+          const hasImageChange = editedOverrides?.imageUrl !== undefined || currentImageUrl;
+          await FoodService.updateFood(existingFood.id, {
+            name: currentName,
+            barcode: saveBarcode,
+            description: currentDescription,
+            brand: getCurrentBrand(),
+            ...(hasImageChange ? { imageUrl: currentImageUrl ?? null } : {}),
+            isFavorite: editedOverrides?.isFavorite,
+            calories: nutritionalData.calories,
+            protein: nutritionalData.protein,
+            carbs: nutritionalData.carbs,
+            fat: nutritionalData.fat,
+            fiber: nutritionalData.fiber,
+            micros: effectiveMicrosPer100g,
+            source: currentSource ?? undefined,
+            displayQuality: nutritionQuality,
           });
         }
 
