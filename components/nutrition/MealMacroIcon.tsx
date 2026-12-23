@@ -1,73 +1,138 @@
-import { UtensilsCrossed } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
-import { type LoggyColors, useLoggyColors } from '@/components/loggy/useLoggyColors';
-import { useTheme } from '@/hooks/useTheme';
 import { type DominantMacro, dominantMacro, type MacroGrams } from '@/utils/dominantMacro';
 
-const INK = '#1b314d';
-const PAPER = '#fcf9f4';
-const CRUST = '#d3966e';
-const CRUMB = '#efd9b4';
-const PROTEIN_HALO = '#ee8074';
-const FAT_HALO = '#f5c84c';
-const HALO_OPACITY = 0.36;
+const INK = '#060605';
+const CREAM = '#FFF2D6';
+const LIME = '#C5F719';
 
-const STROKE = {
-  stroke: INK,
-  strokeWidth: 3.5,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
+type MealIconKind = DominantMacro | 'general';
 
-const MEAL_ICON_ART: Record<DominantMacro, (colors: LoggyColors) => ReactNode> = {
-  protein: () => (
+function Sticker({ d }: { d: string }) {
+  return (
     <>
-      <Circle cx={56} cy={55} r={42} fill={PROTEIN_HALO} fillOpacity={HALO_OPACITY} />
-      <G {...STROKE}>
-        <Path fill={PAPER} d="M43 69 32 80a6 6 0 1 1-8 8 6 6 0 1 1-8-8 6 6 0 0 1 8-5l11-12z" />
-        <Path
-          fill={CRUST}
-          d="M35 65c-7-11-3-24 8-34 12-11 27-11 36-2 10 10 8 25-3 36-10 10-23 13-34 6z"
-        />
-        <Path fill="none" d="M48 42c5-5 11-7 17-6" />
-      </G>
+      <Path fill={INK} stroke={CREAM} strokeWidth={26} strokeLinejoin="round" d={d} />
+      <Path fill={INK} d={d} />
     </>
+  );
+}
+
+const MEAL_ICON_ART: Record<MealIconKind, ReactNode> = {
+  protein: (
+    <G transform="translate(7 11)">
+      <Sticker d="M143 287C139 265 164 254 167 237C173 207 174 178 186 148C209 85 266 45 329 45C397 45 449 103 449 179C449 263 383 328 302 330C270 331 268 328 246 343C228 355 214 360 200 353L180 373C197 412 168 445 131 445C103 445 84 426 84 400C57 395 41 369 51 338C61 305 96 290 126 304Z" />
+      <Path
+        fill="#FFEFCA"
+        d="M159 298L189 332L156 365C176 394 156 424 130 423C109 423 96 403 105 382C80 391 59 369 69 343C78 319 104 314 127 328Z"
+      />
+      <Path
+        fill="#FF9600"
+        d="M170 264C188 246 187 232 193 201C197 178 204 152 215 133C238 92 278 66 325 66C384 66 430 115 430 179C430 224 403 265 369 285C343 301 319 302 288 303C259 304 246 311 226 325C217 332 209 330 202 323C189 310 176 297 168 287C162 279 163 272 170 264Z"
+      />
+      <Path
+        fill="none"
+        stroke={INK}
+        strokeWidth={21}
+        strokeLinecap="round"
+        d="M258 166Q301 138 349 124M259 228Q315 190 371 176"
+      />
+    </G>
   ),
-  carbs: (colors) => (
-    <>
-      <Circle cx={56} cy={55} r={42} fill={colors.body} fillOpacity={HALO_OPACITY} />
-      <G {...STROKE}>
-        <Path
-          fill={CRUST}
-          d="M30 46c-7-3-8-12-2-17 7-6 18-7 30-7s23 1 30 7c6 5 5 14-2 17v31c0 5-4 9-9 9H39c-5 0-9-4-9-9z"
-        />
-        <Path
-          fill={CRUMB}
-          d="M36 42c-6-2-7-7-2-10 5-3 13-4 24-4s19 1 24 4c5 3 4 8-2 10v34c0 2-2 4-4 4H40c-2 0-4-2-4-4z"
-        />
-        <Path fill="none" d="m49 48 4-3m11 16 4-3m-17 12 3-2" />
+  carbs: (
+    <G transform="translate(7 7)">
+      <Sticker d="M196 419C148 433 92 406 67 368C28 306 58 215 123 176C151 159 175 159 187 134C211 83 255 41 319 41C385 41 426 83 426 147C426 177 412 208 394 233C429 244 449 270 449 316C449 392 380 457 280 457C243 457 214 442 196 419Z" />
+      <Path
+        fill="#EDA639"
+        d="M186 402C140 412 72 377 66 311C62 264 96 205 149 181C180 167 190 167 204 136C224 90 266 58 318 58C371 58 408 91 408 147C408 174 394 201 374 228C307 215 207 255 178 319C166 347 173 380 186 402Z"
+      />
+      <Path
+        fill="#BF700A"
+        d="M387 87C400 102 408 123 408 147C408 174 394 201 374 228C358 225 337 225 317 229C337 193 376 186 387 153C394 131 394 107 387 87ZM66 302C75 350 123 369 149 341C160 329 167 324 178 319C166 347 173 380 186 402C140 412 72 377 66 311Z"
+      />
+      <G fill="#743100">
+        <Ellipse cx={323} cy={103} rx={20} ry={12.5} transform="rotate(-14 323 103)" />
+        <Ellipse cx={208} cy={187} rx={22} ry={12} transform="rotate(-26 208 187)" />
+        <Ellipse cx={117} cy={280} rx={18.5} ry={11} transform="rotate(-27 117 280)" />
       </G>
-    </>
+      <Path
+        fill="#CF7D12"
+        d="M189 371C240 425 393 384 433 308C439 364 389 436 285 438C234 439 201 412 189 371Z"
+      />
+      <Path
+        fill="#FFE576"
+        d="M190 331C199 294 264 242 340 240C389 238 428 261 423 294C418 331 345 379 265 381C218 382 182 364 190 331Z"
+      />
+    </G>
   ),
-  fat: (colors) => (
-    <>
-      <Circle cx={56} cy={55} r={42} fill={FAT_HALO} fillOpacity={HALO_OPACITY} />
-      <G {...STROKE}>
-        <Path
-          fill={colors.deep}
-          d="M53 22c12-1 15 13 22 24 7 11 13 19 10 30-3 12-15 17-31 16-16-1-26-8-27-20-1-11 6-20 12-30 6-11 7-19 14-20z"
-        />
-        <Path
-          fill={colors.body}
-          d="M54 29c7-1 10 11 16 21 6 10 11 17 9 25-3 8-12 12-25 11-12-1-20-6-21-15 0-9 6-17 12-27 4-7 5-15 9-15z"
-        />
-        <Circle cx={56} cy={69} r={11} fill={CRUST} />
-      </G>
-    </>
+  fat: (
+    <G transform="translate(7 9)">
+      <Sticker d="M334 37C376 37 410 62 425 103C436 135 435 166 422 202C414 224 413 240 414 269C415 323 400 367 366 404C330 442 287 458 237 458C183 458 135 438 98 392C73 363 62 332 65 294C69 247 97 198 139 168C177 140 188 137 216 103C248 62 289 37 334 37Z" />
+      <Path
+        fill="#1D5604"
+        d="M114 388C149 415 197 424 245 413C317 397 365 342 373 252C376 215 379 201 395 167C405 146 411 127 410 105C422 134 419 162 408 193C400 216 398 237 399 268C401 319 386 361 354 394C323 426 285 442 237 442C189 442 144 423 114 388Z"
+      />
+      <Path
+        fill={LIME}
+        d="M331 58C371 58 398 83 396 119C395 137 388 152 378 173C365 201 364 217 360 254C351 348 292 406 205 406C133 406 83 362 85 298C86 255 112 211 153 181C186 157 199 153 230 114C260 77 295 58 331 58Z"
+      />
+      <Path
+        fill="#BC4B00"
+        stroke={INK}
+        strokeWidth={16}
+        d="M240 180C282 180 311 211 311 253C311 306 264 353 214 353C172 353 141 324 141 284C141 232 189 180 240 180Z"
+      />
+      <Path
+        fill="#FFC289"
+        d="M175 240C185 221 209 204 224 205C240 206 240 224 228 232C213 242 208 246 197 259C183 276 163 266 175 240Z"
+      />
+    </G>
+  ),
+  general: (
+    <G transform="translate(9 9)">
+      <Circle cx={247} cy={247} r={221} fill={CREAM} />
+      <Circle cx={247} cy={247} r={200} fill={LIME} stroke={INK} strokeWidth={16} />
+      <Path
+        fill={INK}
+        d="M95 281C68 275 63 240 84 222C78 198 94 179 109 173C107 152 125 135 146 135C151 115 173 103 193 107C206 88 234 83 254 99C269 88 295 93 306 112C322 111 340 122 342 141C361 141 376 153 380 169C400 169 417 187 414 209C437 221 440 250 424 267C427 296 396 313 373 297C361 304 355 314 351 329C348 341 340 346 330 347C342 364 345 390 317 402C298 410 271 403 247 406C220 409 188 426 148 395L105 361C80 341 75 304 95 281Z"
+      />
+      <Path
+        fill="#FFFAF2"
+        d="M103 225C89 207 108 177 126 181C115 164 136 141 159 150C155 129 179 112 200 124C205 101 238 95 252 118C264 101 291 105 296 128C309 121 326 130 327 144C319 146 314 150 310 155C288 144 261 157 257 182C225 184 208 217 220 245C213 263 184 258 177 243C166 257 143 254 130 260Q132 234 125 245C118 259 111 269 98 267C80 264 82 231 103 225Z"
+      />
+      <Path
+        fill={INK}
+        d="M202 163C197 147 223 130 238 146C241 150 244 157 239 154C227 148 214 151 202 163ZM158 203C154 185 183 172 196 188C199 192 201 197 197 195C185 189 170 193 158 203Z"
+      />
+      <Path
+        fill={LIME}
+        d="M217 265Q224 262 227 256Q239 271 261 268Q271 282 269 300Q241 277 217 265Z"
+      />
+      <Path
+        fill="#BCE91A"
+        d="M272 255Q285 255 294 248Q302 263 306 281Q308 288 319 256Q329 256 336 251L343 259Q331 278 331 289Q348 274 361 268Q363 276 370 283C347 294 344 309 337 326C334 334 325 334 318 329C304 320 283 316 284 307Q287 281 272 255Z"
+      />
+      <Path
+        fill="#389F08"
+        d="M271 195C268 171 296 155 314 173C326 148 366 151 368 183C386 177 408 191 398 215C421 217 428 248 409 261C419 283 395 296 379 281Q367 270 375 255Q347 263 341 233C329 247 305 249 297 230Q287 247 269 245C255 261 227 248 232 222C235 203 251 191 271 195Z"
+      />
+      <Path
+        fill="#FF8600"
+        d="M112 284C132 268 174 259 206 274C235 287 245 302 278 320C302 332 320 340 324 365C328 389 303 392 284 390C244 386 232 394 207 396C179 399 165 387 141 368C123 354 101 343 98 319C95 305 99 294 112 284Z"
+      />
+      <Path
+        fill="#E56800"
+        d="M185 394C208 394 224 365 265 361C290 359 305 363 317 348Q323 356 324 365C328 389 303 392 284 390C244 386 232 394 207 396Q195 397 185 394Z"
+      />
+      <Path
+        fill="none"
+        stroke={INK}
+        strokeWidth={17}
+        strokeLinecap="round"
+        d="M139 320Q164 302 199 291M179 353Q210 331 241 320"
+      />
+    </G>
   ),
 };
 
@@ -77,22 +142,11 @@ type MealMacroIconProps = {
 };
 
 export function MealMacroIcon({ macros, size }: MealMacroIconProps) {
-  const theme = useTheme();
-  const colors = useLoggyColors();
-  const macro = dominantMacro(macros);
-
-  if (macro === null) {
-    return (
-      <View style={{ width: size, height: size }} className="items-center justify-center">
-        <UtensilsCrossed size={theme.iconSize.lg} color={theme.colors.text.secondary} />
-      </View>
-    );
-  }
+  const kind: MealIconKind = dominantMacro(macros) ?? 'general';
 
   return (
-    <Svg {...DECORATIVE_SVG_PROPS} width={size} height={size} viewBox="0 0 112 112">
-      <Rect width={112} height={112} rx={12} fill={PAPER} />
-      {MEAL_ICON_ART[macro](colors)}
+    <Svg {...DECORATIVE_SVG_PROPS} width={size} height={size} viewBox="0 0 512 512">
+      {MEAL_ICON_ART[kind]}
     </Svg>
   );
 }

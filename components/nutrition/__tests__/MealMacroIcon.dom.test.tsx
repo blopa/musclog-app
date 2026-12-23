@@ -3,13 +3,6 @@ import type { ReactNode } from 'react';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 
-jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/components/loggy/useLoggyColors', () => ({
-  useLoggyColors: () => ({ body: '#111111', deep: '#222222', shade: '#333333' }),
-}));
-jest.mock('lucide-react-native', () => ({
-  UtensilsCrossed: () => require('react').createElement('i', { 'data-icon': 'utensils' }),
-}));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>
@@ -20,47 +13,56 @@ jest.mock('react-native-svg', () => {
     __esModule: true,
     default: host('svg'),
     Circle: host('circle'),
+    Ellipse: host('ellipse'),
     G: host('g'),
     Path: host('path'),
-    Rect: host('rect'),
   };
 });
 
+function fillsOf(container: HTMLElement) {
+  return Array.from(container.querySelectorAll('path, circle')).map((node) =>
+    node.getAttribute('fill')
+  );
+}
+
 describe('MealMacroIcon', () => {
-  it('renders the svg for a dominant macro', () => {
+  it('draws the drumstick for a protein-dominant meal', () => {
     const { container } = render(
       <MealMacroIcon macros={{ protein: 30, carbs: 10, fat: 5 }} size={48} />
     );
 
-    expect(container.querySelector('svg[viewBox="0 0 112 112"]')).not.toBeNull();
+    expect(container.querySelector('svg[viewBox="0 0 512 512"]')).not.toBeNull();
+    expect(fillsOf(container)).toContain('#FF9600');
   });
 
-  it('renders the utensils fallback instead of the meal art when there is no macro', () => {
-    const { container } = render(
-      <MealMacroIcon macros={{ protein: 0, carbs: 0, fat: 0 }} size={48} />
-    );
-
-    expect(container.querySelector('svg[viewBox="0 0 112 112"]')).toBeNull();
-    expect(container.querySelector('[data-icon="utensils"]')).not.toBeNull();
-  });
-
-  it('draws the carbs halo in the theme body color', () => {
+  it('draws the potato for a carbs-dominant meal', () => {
     const { container } = render(
       <MealMacroIcon macros={{ carbs: 60, protein: 5, fat: 2 }} size={48} />
     );
 
-    const halo = container.querySelector('circle');
-    expect(halo?.getAttribute('fill-opacity')).toBe('0.36');
-    expect(halo?.getAttribute('fill')).toBe('#111111');
+    expect(fillsOf(container)).toContain('#EDA639');
+    expect(container.querySelectorAll('ellipse')).toHaveLength(3);
   });
 
-  it('draws the fat avocado in the theme deep and body colors', () => {
+  it('draws the avocado for a fat-dominant meal', () => {
     const { container } = render(<MealMacroIcon macros={{ fat: 40 }} size={48} />);
 
-    const fills = Array.from(container.querySelectorAll('path')).map((node) =>
-      node.getAttribute('fill')
+    expect(fillsOf(container)).toContain('#BC4B00');
+  });
+
+  it('draws the general plate when there is no macro', () => {
+    const { container } = render(
+      <MealMacroIcon macros={{ protein: 0, carbs: 0, fat: 0 }} size={48} />
     );
-    expect(fills).toContain('#222222');
-    expect(fills).toContain('#111111');
+
+    expect(container.querySelector('svg[viewBox="0 0 512 512"]')).not.toBeNull();
+    expect(container.querySelectorAll('circle')).toHaveLength(2);
+    expect(fillsOf(container)).toContain('#389F08');
+  });
+
+  it('sizes the svg to the requested size', () => {
+    const { container } = render(<MealMacroIcon macros={{ fat: 40 }} size={64} />);
+
+    expect(container.querySelector('svg')?.getAttribute('width')).toBe('64');
   });
 });

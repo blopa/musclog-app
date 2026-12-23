@@ -220,8 +220,10 @@ export const MealFavorite: Story = { render: (_args) => <FavoriteExample /> };
 export const MacroIcon: Story = {
   render: (_args) => (
     <View className="flex-row gap-8">
-      <MealMacroIcon size={64} macros={{ protein: 38, carbs: 45, fat: 14 }} />
-      <MealMacroIcon size={48} macros={{ protein: 0, carbs: 0, fat: 0 }} />
+      <MealMacroIcon size={64} macros={{ protein: 38, carbs: 5, fat: 4 }} />
+      <MealMacroIcon size={64} macros={{ protein: 4, carbs: 45, fat: 2 }} />
+      <MealMacroIcon size={64} macros={{ protein: 4, carbs: 5, fat: 30 }} />
+      <MealMacroIcon size={64} macros={{ protein: 0, carbs: 0, fat: 0 }} />
     </View>
   ),
 };
