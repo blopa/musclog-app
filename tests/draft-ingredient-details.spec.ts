@@ -87,13 +87,16 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await screenshot(page, testInfo, '01-log-review');
   await chicken.scrollIntoViewIfNeeded();
   await chicken.click();
-  await expect(page.getByText('Ingredient details', { exact: true })).toBeVisible();
-  await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
+  const details = page.getByRole('dialog').filter({
+    has: page.getByText('Ingredient details', { exact: true }),
+  });
+  await expect(details).toBeVisible();
+  await expect(details.getByText("Calories don't match the macros", { exact: true })).toBeVisible();
   await screenshot(page, testInfo, '02-details-warning');
-  await page.getByRole('button', { name: /Update to/ }).click();
-  await expect(page.getByText("Calories don't match the macros", { exact: true })).toBeHidden();
-  await page.getByRole('button', { name: 'Increase value', exact: true }).click();
-  await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
+  await details.getByRole('button', { name: /Update to/ }).click();
+  await expect(details.getByText("Calories don't match the macros", { exact: true })).toBeHidden();
+  await details.getByRole('button', { name: 'Increase value', exact: true }).click();
+  await details.getByRole('button', { name: 'Edit', exact: true }).click();
   await screenshot(page, testInfo, '03-edit');
   await page.getByText('Micronutrients', { exact: true }).click();
   const sugar = page
@@ -104,7 +107,7 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await sugar.scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '03b-micronutrients');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.getByRole('button', { name: 'Replace food', exact: true }).click();
+  await details.getByRole('button', { name: 'Replace food', exact: true }).click();
   await expect(page.getByPlaceholder('Search for food')).toBeVisible();
   await page.getByPlaceholder('Search for food').fill('Chicken Breast');
   await expect(page.getByText(/^All results \([1-9]\d*\)$/)).toBeVisible({ timeout: 30000 });
@@ -114,13 +117,13 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await expect(add).toBeVisible({ timeout: 30000 });
   await screenshot(page, testInfo, '04-replacement-search');
   await add.click({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: 'Apply changes', exact: true })).toBeEnabled();
+  await expect(details.getByRole('button', { name: 'Apply changes', exact: true })).toBeEnabled();
   await screenshot(page, testInfo, '05-replaced-details');
-  const byOz = page.getByText('By oz', { exact: true });
+  const byOz = details.getByText('By oz', { exact: true });
   await expect(byOz).toBeVisible();
   await byOz.click();
   await screenshot(page, testInfo, '05b-portion-oz');
-  await page.getByRole('button', { name: 'Apply changes', exact: true }).click();
+  await details.getByRole('button', { name: 'Apply changes', exact: true }).click();
   await expect(chicken).toContainText('Chicken Breast');
   await expect(chicken).not.toContainText('100 kcal');
 
