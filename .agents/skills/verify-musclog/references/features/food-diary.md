@@ -108,7 +108,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, the Food summary menu offers "Mark as fasting day" at any time. The unsolicited card still waits until 20:00 for today. Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
-- `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed kcal and macros, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
+- `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed calories and macro tiles, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 
 ## User navigation
 
