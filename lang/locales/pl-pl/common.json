@@ -280,6 +280,9 @@
         "app": "Wbudowane",
         "user": "Własne"
       }
+    },
+    "historyPeriod": {
+      "all": "Wszystko"
     }
   }
 }

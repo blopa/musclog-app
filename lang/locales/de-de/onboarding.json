@@ -314,9 +314,6 @@
           }
         }
       },
-      "dataSharingTitle": "Hinweis zur Datenweitergabe",
-      "dataSharingBody": "Wenn du eine KI-Funktion nutzt, wird das, was sie braucht (zum Beispiel deine Trainings, Mahlzeiten und Körpermaße, auch solche, die aus Health Connect oder Apple Health importiert wurden, oder Chatnachrichten), über OpenRouter an den kostenlosen Tarif von Google AI Studio gesendet, um die Antwort zu schreiben. Google darf speichern, was gesendet wird, es zur Verbesserung seiner Produkte nutzen und es (ohne Kennungen) von Menschen prüfen lassen. Der kostenlose Tarif ist deshalb nicht privat: Gib keine persönlichen oder sensiblen Informationen ein. Der kostenlose Tarif ist für Erwachsene: Wenn du zustimmst, bestätigst du, dass du 18 oder älter bist. Wenn das nicht in Ordnung für dich ist, lass es ausgeschaltet. Es wird nichts gesendet, bevor du eine KI-Funktion nutzt, dazu gehören die täglichen Auswertungen, wenn du sie einschaltest. Es gibt ein Tageslimit, das alle Nutzer des kostenlosen Tarifs teilen, daher kann es früh am Tag aufgebraucht sein, und der kostenlose Tarif kann manchmal nicht verfügbar sein.",
-      "readPrivacyPolicy": "Datenschutzerklärung lesen",
       "cta": {
         "premium": "Mit Musclog Iron fortfahren",
         "free": "Kostenlose KI aktivieren",

@@ -39,6 +39,7 @@ const CONSENTS: readonly [file: string, bodyKey: string][] = [
 const CONSENT_SCREENS = [
   'components/modals/AISettingsModal.tsx',
   'app/app/onboarding/ai-provider.tsx',
+  'app/app/onboarding/musclog-api.tsx',
 ];
 
 describe('AI output notice coverage', () => {
@@ -88,10 +89,6 @@ describe('AI output notice coverage', () => {
     expect(read('components/modals/AiProviderConsentModal.tsx').replace(/\s/g, '')).toContain(
       'withAiAccuracyConsent(ownBody,t(AI_ACCURACY_CONSENT_KEY))'
     );
-  });
-
-  it('the onboarding free-tier notice carries the accuracy paragraph', () => {
-    expect(read('app/app/onboarding/musclog-api.tsx')).toContain('t(AI_ACCURACY_CONSENT_KEY)');
   });
 
   it('the coach no longer has its own one-line disclaimer', () => {

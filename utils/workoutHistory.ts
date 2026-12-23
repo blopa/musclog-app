@@ -13,16 +13,13 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import i18n from '@/lang/lang';
 import { type Theme } from '@/theme';
 
-import {
-  formatLocalCalendarMonthKey,
-  formatLocalMonthYearLongFromMonthKey,
-  localDayKeyPlusCalendarDaysFromNow,
-} from './calendarDate';
+import { formatLocalCalendarMonthKey, formatLocalMonthYearLongFromMonthKey } from './calendarDate';
 import { isCardioActivity } from './cardioEnergy';
 import { formatDistance, formatPace } from './cardioFormat';
 import { getDateFnsLocale } from './dateFnsLocale';
 import { formatEnergyAmount } from './energyUnit';
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
+import { type HistoryPeriod, historyPeriodRange } from './historyPeriod';
 import type { Translate } from './translate';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnitI18nKey } from './units';
@@ -32,7 +29,7 @@ export type WorkoutType = 'strength' | 'cardio' | 'hiit' | 'yoga';
 
 export type WorkoutFilters = {
   workoutType?: 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
-  dateRange?: '30' | '90' | 'all';
+  dateRange?: HistoryPeriod;
   muscleGroups: string[];
   minDuration: number;
 };
@@ -211,20 +208,8 @@ export function normalizeMuscleGroup(group: string): string {
   return normalized;
 }
 
-export function calculateDateRange(dateRange: '30' | '90' | 'all'): DateRange | undefined {
-  if (dateRange === '30') {
-    const endDate = Date.now();
-    const startDate = localDayKeyPlusCalendarDaysFromNow(-30);
-    return { startDate, endDate };
-  }
-
-  if (dateRange === '90') {
-    const endDate = Date.now();
-    const startDate = localDayKeyPlusCalendarDaysFromNow(-90);
-    return { startDate, endDate };
-  }
-
-  return undefined;
+export function calculateDateRange(dateRange: HistoryPeriod): DateRange | undefined {
+  return historyPeriodRange(dateRange);
 }
 
 export async function processWorkouts(

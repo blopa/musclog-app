@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
+import { BodyMeasureInput } from '@/components/BodyMeasureInput';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { PagerView, type PagerViewRef } from '@/components/PagerView/PagerView';
@@ -58,6 +59,9 @@ const metricToPageIndex: Record<MetricType, number> = {
   body_fat: 1,
   height: 2,
 };
+
+const toBodyMeasure = (metric: MetricType): BodyMeasure =>
+  metric === 'body_fat' ? 'bodyFat' : metric;
 
 const DEFAULT_WEIGHT_KG = 70;
 const DEFAULT_HEIGHT_CM = 170;
@@ -119,8 +123,12 @@ export default function AddUserMetricEntryModal({
     (previous) => (previous === undefined || visible ? [] : previous.value),
     [visible ? units : null]
   );
-  const [rejected, setRejected] = useKeyedState<readonly BodyMeasure[]>(
+  const [rejected, setRejected] = useKeyedState<readonly MetricType[]>(
     (previous) => (previous === undefined || visible ? [] : previous.value),
+    [visible ? units : null]
+  );
+  const [submitAttempt, setSubmitAttempt] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 0 : previous.value),
     [visible ? units : null]
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
@@ -174,7 +182,7 @@ export default function AddUserMetricEntryModal({
 
   const setMetricValue = (metric: MetricType, value: number) => {
     setTouched((previous) => markTouched(previous, metric));
-    setRejected((previous) => previous.filter((measure) => measure !== metric));
+    setRejected((previous) => previous.filter((item) => item !== metric));
     setters[metric](Math.max(0, roundToDecimalPlaces(value, 1)));
   };
 
@@ -223,12 +231,14 @@ export default function AddUserMetricEntryModal({
   };
 
   const handleSave = async () => {
-    const wrong = (['weight', 'height'] as const).filter(
-      (measure) =>
-        touched.includes(measure) && !isPlausibleBodyInput(measure, values[measure], units)
+    const wrong = (['weight', 'body_fat', 'height'] as const).filter(
+      (metric) =>
+        touched.includes(metric) &&
+        !isPlausibleBodyInput(toBodyMeasure(metric), values[metric], units)
     );
     if (wrong.length > 0) {
       setRejected(wrong);
+      setSubmitAttempt((previous) => previous + 1);
       setSelectedMetric(wrong[0]);
       return;
     }
@@ -273,23 +283,39 @@ export default function AddUserMetricEntryModal({
     return (
       <View className="p-6">
         <View className="mb-6 gap-1.5">
-          <StepperInput
-            label={config.label}
-            value={value}
-            unit={config.unit}
-            step={config.step}
-            variant="portion"
-            onChangeValue={(next) => setMetricValue(metric, next)}
-            onIncrement={() => setMetricValue(metric, value + config.step)}
-            onDecrement={() => setMetricValue(metric, value - config.step)}
-          />
-          <FieldError
-            message={
-              metric !== 'body_fat' && rejected.includes(metric)
-                ? bodyRangeText(t, metric, units)
-                : null
-            }
-          />
+          {metric === 'height' && units === 'imperial' ? (
+            <BodyMeasureInput
+              measure="height"
+              label={config.label}
+              value={String(value)}
+              units="imperial"
+              onChange={(next) => {
+                const parsed = parseFloat(next);
+                if (!Number.isNaN(parsed)) {
+                  setMetricValue('height', parsed);
+                }
+              }}
+              submitAttempt={submitAttempt}
+            />
+          ) : (
+            <>
+              <StepperInput
+                label={config.label}
+                value={value}
+                unit={config.unit}
+                step={config.step}
+                variant="portion"
+                onChangeValue={(next) => setMetricValue(metric, next)}
+                onIncrement={() => setMetricValue(metric, value + config.step)}
+                onDecrement={() => setMetricValue(metric, value - config.step)}
+              />
+              <FieldError
+                message={
+                  rejected.includes(metric) ? bodyRangeText(t, toBodyMeasure(metric), units) : null
+                }
+              />
+            </>
+          )}
         </View>
 
         <View

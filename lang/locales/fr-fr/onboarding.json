@@ -314,9 +314,6 @@
           }
         }
       },
-      "dataSharingTitle": "Avis sur le partage des données",
-      "dataSharingBody": "Quand tu utilises une fonction d'IA, ce dont elle a besoin (par exemple tes séances, tes repas, tes mensurations, y compris ceux importés depuis Health Connect ou Apple Health, ou tes messages de chat) est envoyé via OpenRouter à l'offre gratuite de Google AI Studio pour rédiger la réponse. Google peut conserver ce qui est envoyé, l'utiliser pour améliorer ses produits et le faire relire par des personnes (sans identifiants), donc l'offre gratuite n'est pas privée : n'y saisis aucune information personnelle ou sensible. L'offre gratuite est réservée aux adultes : en acceptant, tu confirmes avoir 18 ans ou plus. Si cela ne te convient pas, laisse-la désactivée. Rien n'est envoyé tant que tu n'utilises pas une fonction d'IA, ce qui inclut les analyses quotidiennes si tu les actives. Il existe une limite quotidienne partagée par tous les utilisateurs de l'offre gratuite, qui peut donc être atteinte tôt dans la journée, et l'offre gratuite peut parfois être indisponible.",
-      "readPrivacyPolicy": "Lire notre Politique de confidentialité",
       "cta": {
         "premium": "Continuer avec Musclog Iron",
         "free": "Activer l'IA gratuite",

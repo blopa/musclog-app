@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { NutritionGoalsBody, type NutritionGoals } from '@/components/NutritionGoalsBody';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { bodyDisplayRange } from '@/utils/bodyLimits';
 import { resolveDynamicGoalPreview } from '@/utils/dynamicNutritionTarget';
 import {
   bmiFromWeightAndHeightM,
@@ -10,6 +11,7 @@ import {
   eatingPhaseToWeightGoal,
   fiberFromCalories,
 } from '@/utils/nutritionCalculator';
+import { displayToKg } from '@/utils/unitConversion';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -21,10 +23,18 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/hooks/useSettings', () => {
-  const value = { units: 'metric', disableMinimumCalories: false, useBfForCalculations: false };
-  return { useSettings: () => value };
-});
+let mockUnits: 'metric' | 'imperial' = 'metric';
+const settingsByUnits = {
+  metric: { units: 'metric' as const, disableMinimumCalories: false, useBfForCalculations: false },
+  imperial: {
+    units: 'imperial' as const,
+    disableMinimumCalories: false,
+    useBfForCalculations: false,
+  },
+};
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => settingsByUnits[mockUnits],
+}));
 jest.mock('@/hooks/useEnergyUnit', () => {
   const value = {
     formatEnergy: (v: number) => String(Math.round(v)),
@@ -102,17 +112,27 @@ jest.mock('@/components/theme/SegmentedControl', () => ({
 jest.mock('@/components/theme/StepperInlineInput', () => ({
   StepperInlineInput: ({
     label,
+    value,
     onIncrement,
     onDecrement,
+    onChangeValue,
   }: {
     label: string;
+    value: number;
     onIncrement: () => void;
     onDecrement: () => void;
+    onChangeValue?: (value: number) => void;
   }) => (
     <div>
       <span>{label}</span>
+      <span data-testid={`stepper-value-${label}`}>{value}</span>
       <button onClick={onIncrement}>{`+ ${label}`}</button>
       <button onClick={onDecrement}>{`- ${label}`}</button>
+      <input
+        aria-label={label}
+        value={String(value)}
+        onChange={(event) => onChangeValue?.(Number(event.target.value))}
+      />
     </div>
   ),
 }));
@@ -162,6 +182,7 @@ function lastGoals(onFormChange: jest.Mock): NutritionGoals {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockUnits = 'metric';
   mockUserState = mockUserRow;
   mockMetrics();
   mockResolveDynamicGoalPreview.mockResolvedValue(null);
@@ -473,5 +494,92 @@ describe('NutritionGoalsBody', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'nutritionGoals.saveGoals' }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ totalCalories: 1900 }));
+  });
+
+  it('clamps target weight to metric bodyDisplayRange (30-300 kg) and target body fat to 5-60%', async () => {
+    expect(bodyDisplayRange('weight', 'metric')).toEqual({ min: 30, max: 300 });
+    expect(bodyDisplayRange('bodyFat', 'metric')).toEqual({ min: 5, max: 60 });
+
+    const onFormChange = jest.fn();
+    render(
+      <NutritionGoalsBody
+        initialGoals={{ ...baseGoals, targetWeight: 299, targetBodyFat: 59 }}
+        onFormChange={onFormChange}
+        showSaveButton={false}
+      />
+    );
+
+    await flushPromises();
+
+    const weightValue = () => screen.getByTestId('stepper-value-nutritionGoals.targetWeight');
+    const weightInput = screen.getByLabelText('nutritionGoals.targetWeight');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('300');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('300');
+    await waitFor(() => expect(lastGoals(onFormChange).targetWeight).toBe(300));
+
+    fireEvent.change(weightInput, { target: { value: '500' } });
+    expect(weightValue().textContent).toBe('300');
+
+    fireEvent.change(weightInput, { target: { value: '10' } });
+    expect(weightValue().textContent).toBe('30');
+    fireEvent.click(screen.getByText('- nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('30');
+    await waitFor(() => expect(lastGoals(onFormChange).targetWeight).toBe(30));
+
+    const bodyFatValue = () => screen.getByTestId('stepper-value-nutritionGoals.targetBodyFat');
+    const bodyFatInput = screen.getByLabelText('nutritionGoals.targetBodyFat');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetBodyFat'));
+    expect(bodyFatValue().textContent).toBe('60');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetBodyFat'));
+    expect(bodyFatValue().textContent).toBe('60');
+    await waitFor(() => expect(lastGoals(onFormChange).targetBodyFat).toBe(60));
+
+    fireEvent.change(bodyFatInput, { target: { value: '80' } });
+    expect(bodyFatValue().textContent).toBe('60');
+
+    fireEvent.change(bodyFatInput, { target: { value: '2' } });
+    expect(bodyFatValue().textContent).toBe('5');
+    fireEvent.click(screen.getByText('- nutritionGoals.targetBodyFat'));
+    expect(bodyFatValue().textContent).toBe('5');
+    await waitFor(() => expect(lastGoals(onFormChange).targetBodyFat).toBe(5));
+  });
+
+  it('clamps target weight to imperial bodyDisplayRange (67-661 lbs)', async () => {
+    mockUnits = 'imperial';
+    expect(bodyDisplayRange('weight', 'imperial')).toEqual({ min: 67, max: 661 });
+
+    const onFormChange = jest.fn();
+    render(
+      <NutritionGoalsBody
+        initialGoals={{ ...baseGoals, targetWeight: displayToKg(660, 'imperial') }}
+        onFormChange={onFormChange}
+        showSaveButton={false}
+      />
+    );
+
+    await flushPromises();
+
+    const weightValue = () => screen.getByTestId('stepper-value-nutritionGoals.targetWeight');
+    const weightInput = screen.getByLabelText('nutritionGoals.targetWeight');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('661');
+    fireEvent.click(screen.getByText('+ nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('661');
+    await waitFor(() =>
+      expect(lastGoals(onFormChange).targetWeight).toBeCloseTo(displayToKg(661, 'imperial'), 4)
+    );
+
+    fireEvent.change(weightInput, { target: { value: '900' } });
+    expect(weightValue().textContent).toBe('661');
+
+    fireEvent.change(weightInput, { target: { value: '20' } });
+    expect(weightValue().textContent).toBe('67');
+    fireEvent.click(screen.getByText('- nutritionGoals.targetWeight'));
+    expect(weightValue().textContent).toBe('67');
+    await waitFor(() =>
+      expect(lastGoals(onFormChange).targetWeight).toBeCloseTo(displayToKg(67, 'imperial'), 4)
+    );
   });
 });

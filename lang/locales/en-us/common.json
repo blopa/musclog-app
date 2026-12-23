@@ -280,6 +280,9 @@
         "app": "Built-in",
         "user": "Custom"
       }
+    },
+    "historyPeriod": {
+      "all": "All"
     }
   }
 }

@@ -110,7 +110,6 @@ export const exerciseDraftSchema = z.object({
   secondaryMuscles: z.array(z.string()),
   isBodyweightOnly: z.boolean(),
   image: z.string().optional(),
-  videoUrl: z.string(),
 });
 
 export type ExerciseDraft = z.infer<typeof exerciseDraftSchema>;

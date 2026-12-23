@@ -7,6 +7,7 @@ import {
   FIELD_CHOICES,
   OPTIONAL_FIELDS,
 } from '@/components/aiOnboarding/fieldChoices';
+import { BodyMeasureInput } from '@/components/BodyMeasureInput';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { Button } from '@/components/theme/Button';
@@ -128,27 +129,42 @@ export function ReviewFieldEditor({
     const unit = unitLabel(field, units);
     body = (
       <View className="gap-3">
-        <TextInput
-          label=""
-          value={text}
-          onChangeText={(value) => {
-            setText(value);
-            setError(null);
-          }}
-          keyboardType={field === 'fullName' ? 'default' : 'numeric'}
-          icon={
-            unit ? (
-              <Text
-                style={{
-                  color: theme.colors.text.tertiary,
-                  fontSize: theme.typography.fontSize.sm,
-                }}
-              >
-                {unit}
-              </Text>
-            ) : undefined
-          }
-        />
+        {field === 'heightCm' ? (
+          <BodyMeasureInput
+            measure="height"
+            label={t('aiOnboarding.fields.height')}
+            hideLabel
+            value={text}
+            units={units}
+            onChange={(value) => {
+              setText(value);
+              setError(null);
+            }}
+            unsetPlaceholder={t('heightPicker.selectHeight')}
+          />
+        ) : (
+          <TextInput
+            label=""
+            value={text}
+            onChangeText={(value) => {
+              setText(value);
+              setError(null);
+            }}
+            keyboardType={field === 'fullName' ? 'default' : 'numeric'}
+            icon={
+              unit ? (
+                <Text
+                  style={{
+                    color: theme.colors.text.tertiary,
+                    fontSize: theme.typography.fontSize.sm,
+                  }}
+                >
+                  {unit}
+                </Text>
+              ) : undefined
+            }
+          />
+        )}
         <Button
           label={t('aiOnboarding.review.save')}
           variant="accent"

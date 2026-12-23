@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Создать упражнение",
       "imageSelected": "Изображение выбрано",
-      "videoURLSet": "URL установлен",
       "description": "Добавить новое упражнение в вашу библиотеку",
       "exerciseName": "Название упражнения",
       "exerciseNamePlaceholder": "например, Жим гантелей на наклонной скамье",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Это упражнение не требует оборудования",
       "addVisuals": "Добавить изображения",
       "uploadImage": "Загрузить изображение",
-      "videoURL": "URL видео",
       "createButton": "Создать упражнение",
       "nameRequired": "Требуется название упражнения",
       "primaryMuscleRequired": "Пожалуйста, выберите основную группу мышц",

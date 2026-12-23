@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Crear ejercicio",
       "imageSelected": "Imagen seleccionada",
-      "videoURLSet": "URL establecida",
       "description": "Añade un nuevo ejercicio a tu biblioteca",
       "exerciseName": "Nombre del Ejercicio",
       "exerciseNamePlaceholder": "ej. Press con Mancuernas Inclinado",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Este ejercicio no requiere equipo",
       "addVisuals": "Añadir Visuales",
       "uploadImage": "Subir Imagen",
-      "videoURL": "URL del Video",
       "createButton": "Crear Ejercicio",
       "nameRequired": "El nombre del ejercicio es obligatorio",
       "primaryMuscleRequired": "Por favor, selecciona un grupo muscular primario",

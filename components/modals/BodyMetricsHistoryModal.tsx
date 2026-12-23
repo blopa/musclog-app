@@ -32,6 +32,7 @@ import {
   DEFAULT_HISTORY_PERIOD,
   HISTORY_PERIODS,
   type HistoryPeriod,
+  historyPeriodLabel,
   historyPeriodRange,
   isHistoryPeriod,
 } from '@/utils/historyPeriod';
@@ -78,8 +79,6 @@ type LatestEntry = {
   date: number;
 };
 
-const PERIOD_OPTIONS = HISTORY_PERIODS.map((period) => ({ label: period, value: period }));
-
 function PeriodPicker({
   value,
   onChange,
@@ -87,9 +86,16 @@ function PeriodPicker({
   value: HistoryPeriod;
   onChange: (period: HistoryPeriod) => void;
 }) {
+  const { t } = useTranslation();
+  const periodOptions = useMemo(
+    () =>
+      HISTORY_PERIODS.map((period) => ({ label: historyPeriodLabel(period, t), value: period })),
+    [t]
+  );
+
   return (
     <SegmentedControl
-      options={PERIOD_OPTIONS}
+      options={periodOptions}
       value={value}
       onValueChange={(next) => {
         if (isHistoryPeriod(next)) {

@@ -111,7 +111,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 
 ## Implementation references
 
-- Form and modals: `components/NutritionGoalsBody.tsx`, `components/modals/NutritionGoalsModal.tsx`, `components/modals/GoalsManagementModal.tsx`, `components/modals/CheckinDetailsModal.tsx`.
+- Form and modals: `components/NutritionGoalsBody.tsx`, `components/modals/NutritionGoalsModal.tsx`, `components/modals/GoalsManagementModal.tsx`, `components/modals/CheckinDetailsModal.tsx`. Target weight (30–300 kg / 67–661 lbs) and target body fat (5–60%) are clamped through `utils/bodyLimits.ts`.
 - Writers: `database/services/NutritionGoalService.ts` (`updateGoal` is the one edit path), `NutritionTargetService.ts` (resolves the target on every consumer), `NutritionCheckinService.ts`.
 - Calculation: `utils/nutritionCalculator.ts` (`getMinCalories`, the formula), `utils/nutritionSafety.ts` (`goalSafetyWarnings`), `utils/dynamicNutritionTarget.ts`.
 - Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`. The formula plan Home, Progress and the goal sheets read is `hooks/useDefaultNutritionGoals.ts`, which reloads when the latest weight, height or body fat changes and reports `needsBodyData` while there is no weight and height.

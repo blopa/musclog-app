@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Créer un exercice",
       "imageSelected": "Image sélectionnée",
-      "videoURLSet": "URL définie",
       "description": "Ajoute un nouvel exercice à ta bibliothèque",
       "exerciseName": "Nom de l'exercice",
       "exerciseNamePlaceholder": "ex. Développé incliné haltères",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Cet exercice ne demande pas de matériel",
       "addVisuals": "Ajouter des visuels",
       "uploadImage": "Importer une image",
-      "videoURL": "URL de la vidéo",
       "createButton": "Créer l'exercice",
       "nameRequired": "Le nom de l'exercice est obligatoire",
       "primaryMuscleRequired": "Choisis un groupe musculaire principal",

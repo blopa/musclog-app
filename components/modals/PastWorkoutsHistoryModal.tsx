@@ -494,7 +494,7 @@ function PastWorkoutsHistoryModal({
             ) : (
               <EmptyState
                 hasSearchQuery={!!searchQuery}
-                isRangeLimited={filters.dateRange !== 'all'}
+                isRangeLimited={filters.dateRange !== 'ALL'}
                 createLabel={
                   canCreateFromSearch
                     ? t('pastWorkoutHistory.createNamed', { name: trimmedSearch })
@@ -503,7 +503,7 @@ function PastWorkoutsHistoryModal({
                 onCreate={
                   canCreateFromSearch ? () => setCreateWorkoutName(trimmedSearch) : undefined
                 }
-                onShowAll={() => handleApplyFilters({ dateRange: 'all' })}
+                onShowAll={() => handleApplyFilters({ dateRange: 'ALL' })}
               />
             )
           }

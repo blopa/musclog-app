@@ -50,12 +50,12 @@ jest.mock('@/components/theme/Button', () => ({
 jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
 
 function Harness() {
-  const [preset, setPreset] = useState<DateRangePreset>('30d');
+  const [preset, setPreset] = useState<DateRangePreset>('30D');
   const [range, setRange] = useState<{ startDate: Date; endDate: Date } | null>(null);
 
   return (
     <div>
-      <button type="button" onClick={() => setPreset('all')}>
+      <button type="button" onClick={() => setPreset('ALL')}>
         show-all-elsewhere
       </button>
       <ProgressDateFilter
@@ -95,7 +95,7 @@ describe('ProgressDateFilter', () => {
     fireEvent.click(tab('show-all-elsewhere'));
 
     expect(tab('progress.custom').getAttribute('aria-pressed')).toBe('false');
-    expect(tab('ALL').getAttribute('aria-pressed')).toBe('true');
+    expect(tab('common.historyPeriod.all').getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByText('progress.startDate')).toBeNull();
   });
 });

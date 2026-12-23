@@ -280,6 +280,9 @@
         "app": "Yerleşik",
         "user": "Özel"
       }
+    },
+    "historyPeriod": {
+      "all": "Tümü"
     }
   }
 }

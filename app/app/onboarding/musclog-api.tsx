@@ -1,12 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AlertTriangle } from 'lucide-react-native';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomButtonWrapper } from '@/components/BottomButtonWrapper';
+import { AiProviderConsentModal } from '@/components/modals/AiProviderConsentModal';
 import { AISettingsModal } from '@/components/modals/AISettingsModal';
 import { BOTTOM_BUTTON_TOP_FADE, SCROLL_CUE_MAX_HEIGHT } from '@/components/modals/footerClearance';
 import { PremiumModal } from '@/components/modals/PremiumModal';
@@ -14,25 +14,19 @@ import { AiChoiceCard } from '@/components/onboarding/AiChoiceCard';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
-import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { usePremium } from '@/hooks/usePremium';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { isCloudAiBlockedForAge } from '@/services/aiAccess';
-import { recordAiConsent } from '@/services/aiConsentRecord';
-import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
-import { AI_ACCURACY_CONSENT_KEY } from '@/utils/aiConsent';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 import { type AiChoice, availableAiChoices, defaultAiChoice } from '@/utils/onboardingAiChoice';
 import { toHref } from '@/utils/onboardingRoutes';
-import { websitePageUrl } from '@/utils/websiteUrl';
 
 type ChoicePoint = { kind: 'plus' | 'minus'; text: string };
 
@@ -51,9 +45,8 @@ const CTA_KEYS: Record<AiChoice, string> = {
 
 export default function MusclogApiScreen() {
   const theme = useTheme();
-  const infoInk = useSkinInk('info');
-  const { t, i18n } = useTranslation();
-  const { showSnackbar } = useSnackbar();
+  const { t } = useTranslation();
+  const consent = useAiConsentGate();
   const router = useRouter();
   const premium = usePremium({ load: true });
   const fixture = useContext(AiChoiceFixtureContext);
@@ -87,15 +80,6 @@ export default function MusclogApiScreen() {
     async (enableFreeTier: boolean) => {
       setIsSaving(true);
       try {
-        if (enableFreeTier) {
-          if (await isCloudAiBlockedForAge()) {
-            showSnackbar('error', t('common.ageGate.cloudAi', { age: MINIMUM_CLOUD_AI_AGE }));
-            return;
-          }
-
-          await recordAiConsent('gateway');
-        }
-
         await SettingsService.setUseMusclogFreeTier(enableFreeTier);
         router.navigate(toHref(resolvedNextRoute));
       } catch (e) {
@@ -106,7 +90,7 @@ export default function MusclogApiScreen() {
         setIsSaving(false);
       }
     },
-    [resolvedNextRoute, router, showSnackbar, t]
+    [resolvedNextRoute, router, t]
   );
 
   useEffect(() => {
@@ -139,7 +123,12 @@ export default function MusclogApiScreen() {
 
         return;
       case 'free':
-        inBackground(finish(true), 'MusclogApiScreen.finish');
+        inBackground(
+          consent.request('gateway', () => {
+            inBackground(finish(true), 'MusclogApiScreen.finish');
+          }),
+          'MusclogApiScreen.requestConsent'
+        );
 
         return;
       default:
@@ -243,61 +232,6 @@ export default function MusclogApiScreen() {
                 );
               })}
             </View>
-
-            {selected === 'free' ? (
-              <SkinBox
-                tone="info"
-                className="rounded-card p-4"
-                style={{
-                  backgroundColor: theme.colors.status.amber10,
-                  borderWidth: 1,
-                  borderColor: theme.colors.status.amber20,
-                }}
-              >
-                <View className="mb-2 flex-row items-center gap-2">
-                  <AlertTriangle size={16} color={infoInk ?? theme.colors.status.amber} />
-                  <Text
-                    className="font-semibold"
-                    style={{
-                      color: infoInk ?? theme.colors.status.amber,
-                      fontSize: theme.typography.fontSize.sm,
-                    }}
-                  >
-                    {t('onboarding.musclogApi.dataSharingTitle')}
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    color: infoInk ?? theme.colors.text.secondary,
-                    fontSize: theme.typography.fontSize.xs,
-                    lineHeight: 18,
-                  }}
-                >
-                  {t('onboarding.musclogApi.dataSharingBody')}
-                </Text>
-                <Text
-                  className="mt-2"
-                  style={{
-                    color: infoInk ?? theme.colors.text.secondary,
-                    fontSize: theme.typography.fontSize.xs,
-                    lineHeight: 18,
-                  }}
-                >
-                  {t(AI_ACCURACY_CONSENT_KEY)}
-                </Text>
-                <Text
-                  accessibilityRole="link"
-                  className="mt-2 font-semibold"
-                  style={{
-                    color: infoInk ?? theme.colors.status.amber,
-                    fontSize: theme.typography.fontSize.xs,
-                  }}
-                  onPress={() => Linking.openURL(websitePageUrl('/privacy', i18n.language))}
-                >
-                  {t('onboarding.musclogApi.readPrivacyPolicy')}
-                </Text>
-              </SkinBox>
-            ) : null}
           </View>
         </ScrollView>
 
@@ -329,6 +263,12 @@ export default function MusclogApiScreen() {
 
         <AISettingsModal visible={aiSettingsOpen} onClose={() => setAiSettingsOpen(false)} />
         <PremiumModal visible={premiumVisible} onClose={() => setPremiumRequested(false)} />
+        {/* eslint-disable-next-line local/no-sibling-modals */}
+        <AiProviderConsentModal
+          provider={consent.provider}
+          onClose={consent.cancel}
+          onConfirm={consent.confirm}
+        />
       </SafeAreaView>
     </ScreenLayout>
   );

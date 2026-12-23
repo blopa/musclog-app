@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Egzersiz oluştur",
       "imageSelected": "Resim seçildi",
-      "videoURLSet": "URL ayarlandı",
       "description": "Kütüphanene yeni bir egzersiz ekle",
       "exerciseName": "Egzersiz adı",
       "exerciseNamePlaceholder": "ör. Eğimli Dambıl Bench Press",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Bu egzersiz ekipman gerektirmez",
       "addVisuals": "Görsel ekle",
       "uploadImage": "Resim yükle",
-      "videoURL": "Video URL'si",
       "createButton": "Egzersiz oluştur",
       "nameRequired": "Egzersiz adı gerekli",
       "primaryMuscleRequired": "Lütfen bir ana kas grubu seç",

@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Create exercise",
       "imageSelected": "Image selected",
-      "videoURLSet": "URL set",
       "description": "Add a new exercise to your library",
       "exerciseName": "Exercise name",
       "exerciseNamePlaceholder": "e.g. Incline Dumbbell Press",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "This exercise doesn't require equipment",
       "addVisuals": "Add visuals",
       "uploadImage": "Upload image",
-      "videoURL": "Video URL",
       "createButton": "Create exercise",
       "nameRequired": "Exercise name is required",
       "primaryMuscleRequired": "Please select a primary muscle group",

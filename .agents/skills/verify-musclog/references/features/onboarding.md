@@ -80,6 +80,8 @@ tests:
   - components/onboarding/__tests__/bodyStatsLimits.dom.test.tsx
   - components/onboarding/__tests__/SetupNudgeCard.dom.test.tsx
   - components/onboarding/__tests__/quickBodyStatsHealth.dom.test.tsx
+  - components/onboarding/__tests__/musclogApiConsent.dom.test.tsx
+  - components/aiOnboarding/__tests__/ReviewFieldEditor.dom.test.tsx
   - utils/__tests__/quickBodyForm.test.ts
 testIds: [onboarding-focus-workout, onboarding-focus-nutrition, onboarding-focus-both, onboarding-skip-setup, onboarding-setup-failed, onboarding-setup-retry, setup-method-personalized, setup-method-quick, setup-method-ai, setup-nudge-finish, setup-nudge-dismiss, quick-health-prefill, quick-more-setup-options, results-health-source, results-edit-body-stats, results-assumed-gender, results-change-gender]
 settings: [tracking_focus, setup_nudges_dismissed, guest_username]
@@ -145,7 +147,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
 4. Restore from a backup. Landing → "Import data" → "Confirm import" (type the passphrase if the backup is encrypted; no replace warning or authentication, since a fresh install has nothing to lose) → "Confirm" → pick the backup. On success the app opens Home with the restored data.
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
-6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI.
+6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI. Choosing the free tier opens the shared consent dialog (`AiProviderConsentModal` via `useAiConsentGate`) on Continue with the 18+ age check, consent record and accuracy notice.
 7. Recovery. A failed import shows an error and should leave the current data in place; the backup is read before any wipe (per AGENTS.md; not run here).
 8. Skip setup. Landing → "Skip setup for now" → Home. The summary card says to add your details and offers "Finish setup"; the Food diary shows what was eaten without targets; Home and Profile show the generated username (for example `StrongLifter4821`). Logging food, workouts and notes works. Suggested workout loads assume the values in `data/rules/training.json` → `assumedProfile` and age 30, and the app does not say so. Logging a weight and a height by hand (Profile → body metrics) is enough for targets, the formula TDEE, calories burned and the workout energy estimate to appear, calculated with the same assumed values.
 

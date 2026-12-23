@@ -266,10 +266,10 @@ function ProgressScreenContent({
           contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
           onScrollBeginDrag={dismissAll}
         >
-          {preset !== 'all' ? (
+          {preset !== 'ALL' ? (
             <ProgressEmptyPeriodNotice
               sections={emptyProgressSections(data)}
-              onShowAll={() => changePreset('all')}
+              onShowAll={() => changePreset('ALL')}
             />
           ) : null}
 

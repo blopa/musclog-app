@@ -37,6 +37,7 @@ sources:
   - components/settings/VoiceToolsSheet.tsx
   - components/settings/VoiceAutoSendPicker.tsx
 tests:
+  - components/modals/__tests__/VoiceBodyFatSheet.dom.test.tsx
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/workout/session/__tests__/WorkoutVoiceControl.dom.test.tsx
   - components/workout/session/__tests__/VoiceLogSetSheet.dom.test.tsx
@@ -113,7 +114,7 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 ## User journeys
 
 1. Dictate a note. Hold the microphone button, say "Note: buy more oats", let go. The "Listening…" overlay shows the words as you speak. The AI picks "Take a note"; the new note form opens with the text. Tap Save note to store it.
-2. Log a weigh-in. Hold, say "I weigh 82.4", let go. The "Log your weight" sheet opens with 82.4 in the field. Change it if needed and confirm. A weight given for tomorrow is refused for these past-only tools. A weight outside 30–300 kg shows the range and cannot be confirmed.
+2. Log a weigh-in. Hold, say "I weigh 82.4", let go. The "Log your weight" sheet opens with 82.4 in the field. Change it if needed and confirm. A weight given for tomorrow is refused for these past-only tools. A weight outside 30–300 kg (or body fat outside 5–60% in `VoiceBodyFatSheet`, both via `utils/bodyLimits.ts`) shows the range and cannot be confirmed.
 3. Lock a long dictation. Hold, swipe up ("Swipe up to lock"), keep talking, then tap "Send what you said" or stop talking and let auto-send act.
 4. Cancel. While holding, swipe down ("Swipe down to cancel") and let go: nothing is recognized or sent.
 5. Recognition failed. Holding with no words shows "No words heard"; a denied microphone shows "Microphone access is off" with "Open settings". The failure sheets are the only feedback; hold again to retry.

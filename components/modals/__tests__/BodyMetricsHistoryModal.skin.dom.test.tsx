@@ -180,7 +180,7 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(currentValue.style.fontStyle).not.toBe('italic');
     expect(currentUnit.style.fontStyle).not.toBe('italic');
 
-    for (const period of ['30D', '3M', '6M', '1Y', 'ALL']) {
+    for (const period of ['7D', '30D', '90D', '6M', '1Y', 'common.historyPeriod.all']) {
       const radio = screen.getByRole('radio', { name: period });
       expect(hasPlatePadding(radio, retro.skin.plateOffset.sm)).toBe(false);
     }
@@ -211,7 +211,7 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(currentValue.style.fontStyle).toBe('italic');
     expect(currentUnit.style.fontStyle).toBe('italic');
 
-    for (const period of ['30D', '3M', '6M', '1Y', 'ALL']) {
+    for (const period of ['7D', '30D', '90D', '6M', '1Y', 'common.historyPeriod.all']) {
       expect(screen.getByRole('radio', { name: period })).toBeTruthy();
     }
 
@@ -227,8 +227,8 @@ describe('BodyMetricsHistoryModal skin', () => {
     expect(hasPlatePadding(filterButton, plateOffset)).toBe(true);
     expect(filterText.style.fontStyle).toBe('italic');
 
-    fireEvent.click(screen.getByRole('radio', { name: '3M' }));
-    expect(hasPlatePadding(screen.getByRole('radio', { name: '3M' }), plateOffset)).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: '90D' }));
+    expect(hasPlatePadding(screen.getByRole('radio', { name: '90D' }), plateOffset)).toBe(true);
     expect(hasPlatePadding(screen.getByRole('radio', { name: '30D' }), plateOffset)).toBe(false);
   });
 });
@@ -256,7 +256,7 @@ describe('BodyMetricsHistoryModal with nothing in the selected period', () => {
   it('keeps every period selectable, ending with all time', async () => {
     render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
 
-    for (const period of ['30D', '3M', '6M', '1Y', 'ALL']) {
+    for (const period of ['7D', '30D', '90D', '6M', '1Y', 'common.historyPeriod.all']) {
       expect(screen.getByRole('radio', { name: period })).toBeTruthy();
     }
 
@@ -290,7 +290,7 @@ describe('BodyMetricsHistoryModal with nothing in the selected period', () => {
     render(<BodyMetricsHistoryModal visible onClose={jest.fn()} />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('radio', { name: 'ALL' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'common.historyPeriod.all' }));
     });
 
     expect(mockedUseUserMetrics.mock.calls.at(-1)?.[0].dateRange).toBeUndefined();

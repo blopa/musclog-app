@@ -20,6 +20,7 @@ const BODY_MEASURES = ['weight', 'height'] as const;
 const BODY_LABEL_KEYS = {
   weight: 'editFitnessDetails.currentWeight',
   height: 'editFitnessDetails.height',
+  bodyFat: 'editFitnessDetails.fatPercentage',
 } as const satisfies Record<BodyMeasure, string>;
 
 type EditFitnessDetailsModalProps = {

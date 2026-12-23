@@ -221,7 +221,7 @@ export const ProgressChartSection: Story = {
 };
 export const ProgressDateFilter: Story = {
   render: function Render(_args) {
-    const [preset, setPreset] = useState<DateRangePreset>('30d');
+    const [preset, setPreset] = useState<DateRangePreset>('30D');
     const [applied, setApplied] = useState<{ startDate: Date; endDate: Date } | null>(null);
     const [weekly, setWeekly] = useState(false);
     const onPreset = fn();

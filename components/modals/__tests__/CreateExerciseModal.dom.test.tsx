@@ -177,6 +177,50 @@ describe('CreateExerciseModal from the session picker', () => {
   });
 });
 
+describe('CreateExerciseModal secondary muscles and visuals', () => {
+  beforeEach(() => {
+    createExercise.mockReset();
+  });
+
+  it('does not render any video URL button or input', () => {
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+
+    expect(screen.queryByText('exercises.createExercise.videoURL')).toBeNull();
+    expect(screen.queryByText('exercises.createExercise.videoURLSet')).toBeNull();
+    expect(screen.queryByLabelText('exercises.createExercise.videoURL')).toBeNull();
+    expect(screen.queryByPlaceholderText('https://youtube.com/...')).toBeNull();
+  });
+
+  it('passes selected secondary muscles to ExerciseService.createExercise', async () => {
+    const saved = { id: 'fx-new', name: 'Dips' };
+    createExercise.mockResolvedValue(saved);
+
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Dips' } });
+    fireEvent.click(screen.getByText('exercises.createExercise.selectPrimaryMuscle'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.primary.chest'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.secondary.triceps'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.secondary.abs'));
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('exercises.createExercise.createButton'));
+    });
+
+    expect(createExercise).toHaveBeenCalledWith(
+      'Dips',
+      '',
+      'chest',
+      'other',
+      'compound',
+      1.0,
+      undefined,
+      'user',
+      ['triceps', 'abs']
+    );
+  });
+});
+
 describe('CreateExerciseModal draft', () => {
   beforeEach(() => {
     createExercise.mockReset();

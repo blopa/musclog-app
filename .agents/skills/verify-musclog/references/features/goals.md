@@ -24,6 +24,7 @@ tests:
   - database/services/__tests__/ExerciseGoalService.test.ts
   - hooks/__tests__/useExerciseGoals.test.ts
   - utils/__tests__/exerciseGoalProjection.test.ts
+  - components/modals/__tests__/GoalWizardModal.limits.dom.test.tsx
 tables: [exercise_goals]
 related: [fresh-start, nutrition-goals, progress-analytics, weekly-review, workout-library, home, food-diary]
 runtime: []

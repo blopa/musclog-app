@@ -1,4 +1,4 @@
-import { Camera, Check, ChevronDown, Dumbbell, Link } from 'lucide-react-native';
+import { Camera, ChevronDown, Dumbbell } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 
@@ -55,7 +55,6 @@ const BLANK_EXERCISE: ExerciseFields = {
   secondaryMuscles: [],
   isBodyweightOnly: false,
   imageUri: undefined,
-  videoUrl: '',
 };
 
 type CreateExerciseModalProps = {
@@ -83,19 +82,11 @@ function CreateExerciseForm({
   const { errors, validate, clearError } = useFieldErrors<'name' | 'primaryMuscle'>(visible);
   const [isPickerVisible, setIsPickerVisible] = useSubModalVisibility(visible);
   const [isCreating, setIsCreating] = useSubModalVisibility(visible);
-  const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
   const [form, setField, setForm] = useFormFields<ExerciseFields>(() => ({
     ...BLANK_EXERCISE,
     name: initialNameProp ?? '',
   }));
-  const {
-    name: exerciseName,
-    primaryMuscle,
-    secondaryMuscles,
-    isBodyweightOnly,
-    imageUri,
-    videoUrl,
-  } = form;
+  const { name: exerciseName, primaryMuscle, secondaryMuscles, isBodyweightOnly, imageUri } = form;
   const isDirty = useFormBaseline(form, { resetKeys: [] });
   const draftEnabled = !initialNameProp;
   const discardGuard = useDiscardGuard({
@@ -121,7 +112,6 @@ function CreateExerciseForm({
   const handleStartOver = async () => {
     draft.startOver();
     setForm(BLANK_EXERCISE);
-    setShowVideoInput(false);
     if (imageUri) {
       await deleteExerciseImage(imageUri);
     }
@@ -156,7 +146,9 @@ function CreateExerciseForm({
         equipmentType,
         'compound',
         1.0,
-        imageUri
+        imageUri,
+        'user',
+        secondaryMuscles
       );
       draft.complete();
       onCreated?.(exercise);
@@ -184,10 +176,6 @@ function CreateExerciseForm({
         snackbarMessage: t('exercises.createExercise.createError'),
       });
     }
-  };
-
-  const handleVideoURL = () => {
-    setShowVideoInput((prev) => !prev);
   };
 
   const toggleSecondaryMuscle = (muscle: string) => {
@@ -332,7 +320,7 @@ function CreateExerciseForm({
           <Text className="text-lg font-semibold text-text-primary">
             {t('exercises.createExercise.addVisuals')}
           </Text>
-          <View className="flex-row gap-4">
+          <View className="flex-row">
             <SkinPressable
               tone={imageUri ? 'primary' : 'neutral'}
               onPress={handleUploadImage}
@@ -366,45 +354,7 @@ function CreateExerciseForm({
                   : t('exercises.createExercise.uploadImage')}
               </Text>
             </SkinPressable>
-            <SkinPressable
-              tone={videoUrl ? 'primary' : 'neutral'}
-              onPress={handleVideoURL}
-              className="flex-1 flex-col items-center justify-center gap-2 rounded-control border-2 border-dashed p-4"
-              style={{
-                borderColor: videoUrl ? theme.colors.accent.primary : theme.colors.background.ink10,
-                backgroundColor: videoUrl
-                  ? theme.colors.accent.primary10
-                  : theme.colors.background.cardElevated,
-              }}
-            >
-              {videoUrl ? (
-                <Check size={theme.iconSize.xl} color={primaryInk ?? theme.colors.accent.primary} />
-              ) : (
-                <Link size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
-              )}
-              <Text
-                className="text-xs font-medium"
-                style={{
-                  color: videoUrl
-                    ? (primaryInk ?? theme.colors.accent.primary)
-                    : theme.colors.text.secondary,
-                }}
-              >
-                {videoUrl
-                  ? t('exercises.createExercise.videoURLSet')
-                  : t('exercises.createExercise.videoURL')}
-              </Text>
-            </SkinPressable>
           </View>
-          {showVideoInput ? (
-            <TextInput
-              label={t('exercises.createExercise.videoURL')}
-              value={videoUrl}
-              onChangeText={(value) => setField('videoUrl', value)}
-              placeholder="https://youtube.com/..."
-              icon={<Link size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-            />
-          ) : null}
         </View>
       </View>
 

@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Übung erstellen",
       "imageSelected": "Bild ausgewählt",
-      "videoURLSet": "URL gesetzt",
       "description": "Füge deiner Bibliothek eine neue Übung hinzu",
       "exerciseName": "Name der Übung",
       "exerciseNamePlaceholder": "z. B. Schrägbankdrücken mit Kurzhanteln",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Diese Übung braucht kein Gerät",
       "addVisuals": "Bilder hinzufügen",
       "uploadImage": "Bild hochladen",
-      "videoURL": "Video-URL",
       "createButton": "Übung erstellen",
       "nameRequired": "Ein Name für die Übung ist erforderlich",
       "primaryMuscleRequired": "Bitte wähle eine Hauptmuskelgruppe",

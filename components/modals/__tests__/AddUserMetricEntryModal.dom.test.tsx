@@ -103,6 +103,37 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));
+jest.mock('@/components/modals/HeightPickerModal', () => ({
+  HeightPickerModal: ({
+    visible,
+    onHeightSelect,
+    onClose,
+  }: {
+    visible: boolean;
+    onHeightSelect: (inches: number) => void;
+    onClose: () => void;
+  }) =>
+    visible ? (
+      <div>
+        <button
+          onClick={() => {
+            onHeightSelect(70);
+            onClose();
+          }}
+        >
+          pick-70-in
+        </button>
+        <button
+          onClick={() => {
+            onHeightSelect(24);
+            onClose();
+          }}
+        >
+          pick-24-in
+        </button>
+      </div>
+    ) : null,
+}));
 
 const SAVE = 'bodyMetrics.addEntry.saveEntry';
 
@@ -242,6 +273,74 @@ describe('AddUserMetricEntryModal', () => {
     await pressSave();
 
     expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses body fat outside 5-60% and saves valid body fat values', async () => {
+    const setBodyFat = (current: string, next: string) => {
+      const open = screen.queryAllByDisplayValue(current);
+      if (open.length === 0) {
+        fireEvent.click(screen.getAllByText(current)[0]);
+      }
+      fireEvent.change(screen.getAllByDisplayValue(current)[0], { target: { value: next } });
+    };
+
+    renderModal();
+
+    setBodyFat('15', '80');
+    await pressSave();
+
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
+    expect(screen.getAllByText('common.bodyRange').length).toBeGreaterThan(0);
+
+    setBodyFat('80', '4');
+    await pressSave();
+
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
+    expect(screen.getAllByText('common.bodyRange').length).toBeGreaterThan(0);
+
+    let current = '4';
+    for (const valid of ['5', '60', '18.5']) {
+      mockCreateMetrics.mockClear();
+      setBodyFat(current, valid);
+      expect(screen.queryAllByText('common.bodyRange')).toHaveLength(0);
+      await pressSave();
+
+      expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+      expect(mockCreateMetrics.mock.calls[0][0]).toEqual([
+        expect.objectContaining({ type: 'body_fat', value: Number(valid), unit: '%' }),
+      ]);
+      current = valid;
+    }
+  });
+
+  it('uses the ft + in picker for height in imperial mode and saves the metric cm value', async () => {
+    mockUnits = 'imperial';
+    renderModal();
+
+    expect(screen.queryByText('66.9')).toBeNull();
+    fireEvent.click(screen.getByText('5 ft 7 in'));
+    fireEvent.click(screen.getByText('pick-70-in'));
+
+    expect(screen.getByText('5 ft 10 in')).toBeTruthy();
+    await pressSave();
+
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+    const [rows] = mockCreateMetrics.mock.calls[0];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ type: 'height', unit: 'cm' });
+    expect(rows[0].value).toBeCloseTo(70 * 2.54, 4);
+  });
+
+  it('refuses an out-of-range imperial height from the picker', async () => {
+    mockUnits = 'imperial';
+    renderModal();
+
+    fireEvent.click(screen.getByText('5 ft 7 in'));
+    fireEvent.click(screen.getByText('pick-24-in'));
+    await pressSave();
+
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
+    expect(screen.getAllByText('common.bodyRange').length).toBeGreaterThan(0);
   });
 
   it('closes after a successful save', async () => {

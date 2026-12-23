@@ -39,10 +39,7 @@
         "yoga": "Yoga"
       },
       "dateRange": {
-        "title": "Intervallo di date",
-        "30days": "Ultimi 30 giorni",
-        "90days": "Ultimi 90 giorni",
-        "allTime": "Tutto il periodo"
+        "title": "Intervallo di date"
       },
       "muscleGroups": {
         "title": "Gruppo muscolare (selezione multipla)",

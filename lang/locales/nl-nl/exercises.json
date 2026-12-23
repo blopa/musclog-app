@@ -72,7 +72,6 @@
     "createExercise": {
       "title": "Oefening maken",
       "imageSelected": "Afbeelding geselecteerd",
-      "videoURLSet": "URL ingesteld",
       "description": "Voeg een nieuwe oefening toe aan je bibliotheek",
       "exerciseName": "Naam oefening",
       "exerciseNamePlaceholder": "bijv. Incline Dumbbell Press",
@@ -84,7 +83,6 @@
       "bodyweightOnlySubtitle": "Voor deze oefening is geen apparatuur nodig",
       "addVisuals": "Beeldmateriaal toevoegen",
       "uploadImage": "Afbeelding uploaden",
-      "videoURL": "Video URL",
       "createButton": "Oefening maken",
       "nameRequired": "Naam oefening is verplicht",
       "primaryMuscleRequired": "Selecteer een primaire spiergroep",

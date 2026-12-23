@@ -1,4 +1,5 @@
 import { subMonths, subYears } from 'date-fns';
+import type { TFunction } from 'i18next';
 
 import {
   localDayClosedRangeForLastCalendarDays,
@@ -6,7 +7,7 @@ import {
   localDayStartMs,
 } from '@/utils/calendarDate';
 
-export const HISTORY_PERIODS = ['30D', '3M', '6M', '1Y', 'ALL'] as const;
+export const HISTORY_PERIODS = ['7D', '30D', '90D', '6M', '1Y', 'ALL'] as const;
 
 export type HistoryPeriod = (typeof HISTORY_PERIODS)[number];
 
@@ -25,10 +26,12 @@ export function historyPeriodRange(
   const endDate = localDayClosedRangeMaxMs(now);
 
   switch (period) {
+    case '7D':
+      return localDayClosedRangeForLastCalendarDays(now, 7);
     case '30D':
       return localDayClosedRangeForLastCalendarDays(now, 30);
-    case '3M':
-      return { startDate: localDayStartMs(subMonths(now, 3)), endDate };
+    case '90D':
+      return localDayClosedRangeForLastCalendarDays(now, 90);
     case '6M':
       return { startDate: localDayStartMs(subMonths(now, 6)), endDate };
     case '1Y':
@@ -36,4 +39,8 @@ export function historyPeriodRange(
     case 'ALL':
       return undefined;
   }
+}
+
+export function historyPeriodLabel(period: HistoryPeriod, t: TFunction): string {
+  return period === 'ALL' ? t('common.historyPeriod.all') : period;
 }

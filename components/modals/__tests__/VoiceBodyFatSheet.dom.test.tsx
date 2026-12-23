@@ -75,7 +75,7 @@ jest.mock('@/components/modals/VoiceDayField', () => ({
 const DAY = new Date(2026, 10, 26);
 
 function bodyFat(overrides: Partial<VoiceBodyFat> = {}): VoiceBodyFat {
-  return { kind: 'logBodyFat', day: DAY, percentage: 80, ...overrides };
+  return { kind: 'logBodyFat', day: DAY, percentage: 18.5, ...overrides };
 }
 
 function renderSheet(value: VoiceBodyFat = bodyFat()) {
@@ -109,13 +109,23 @@ describe('VoiceBodyFatSheet', () => {
     });
   });
 
-  it('accepts localized decimals and validates the percentage range', async () => {
+  it('accepts localized decimals and enforces the 5-60% range', async () => {
     mockLocale = 'de-DE';
     const { onClose } = renderSheet(bodyFat({ percentage: null }));
     const save = screen.getByText('common.save') as HTMLButtonElement;
-    for (const value of ['', '0', '101', 'abc']) {
+    for (const value of ['', 'abc']) {
       fireEvent.change(field(), { target: { value } });
       expect(save.disabled).toBe(true);
+    }
+    for (const value of ['0', '4,9', '60,1', '80', '101']) {
+      fireEvent.change(field(), { target: { value } });
+      expect(save.disabled).toBe(true);
+      expect(screen.getByText('common.bodyRange', { exact: false })).toBeTruthy();
+    }
+    for (const value of ['5', '18,5', '60']) {
+      fireEvent.change(field(), { target: { value } });
+      expect(save.disabled).toBe(false);
+      expect(screen.queryByText('common.bodyRange', { exact: false })).toBeNull();
     }
     fireEvent.change(field(), { target: { value: '18,5' } });
     expect(save.disabled).toBe(false);

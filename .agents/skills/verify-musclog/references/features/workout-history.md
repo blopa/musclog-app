@@ -61,7 +61,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Duplicated workout logs get a default name using the current app language.
 
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
-- `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
+- `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (7D, 30D, 90D, 6M, 1Y, All via `utils/historyPeriod.ts`) and muscle group (multi-select). "Reset" and "Apply filters".
 - `session-detail`: `PastWorkoutDetailModal` shows total time, estimated volume (a sum of estimated one-rep maxes, not tonnage), calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.
 - `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact.
 - `delete`: the session menu (`PastWorkoutBottomMenu`, "Manage this workout") has Delete, which asks "Delete this workout?" first and then removes the session. It is offered wherever the session is opened from the history list or Home; the coach chat and the post-workout summary open the same detail without it.

@@ -1,4 +1,3 @@
-import { Calendar } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
@@ -7,14 +6,18 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { FilterTabs } from '@/components/FilterTabs';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import {
+  DEFAULT_HISTORY_PERIOD,
+  HISTORY_PERIODS,
+  type HistoryPeriod,
+  historyPeriodLabel,
+} from '@/utils/historyPeriod';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
-type DateRange = '30' | '90' | 'all';
 type FilterMuscleGroup = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
 
 type PastWorkoutsHistoryFilterMenuProps = {
@@ -22,14 +25,14 @@ type PastWorkoutsHistoryFilterMenuProps = {
   onClose: () => void;
   onApplyFilters?: (filters: {
     workoutType?: WorkoutType;
-    dateRange?: DateRange;
+    dateRange?: HistoryPeriod;
     muscleGroups: FilterMuscleGroup[];
     minDuration: number;
   }) => void;
   onClearFilters?: () => void;
   initialFilters?: {
     workoutType?: WorkoutType;
-    dateRange?: DateRange;
+    dateRange?: HistoryPeriod;
     muscleGroups?: FilterMuscleGroup[];
     minDuration?: number;
   };
@@ -53,10 +56,10 @@ export function PastWorkoutsHistoryFilterMenu({
         : previous.value,
     filtersKey
   );
-  const [selectedDateRange, setSelectedDateRange] = useKeyedState<DateRange>(
+  const [selectedDateRange, setSelectedDateRange] = useKeyedState<HistoryPeriod>(
     (previous) =>
       previous === undefined || (visible && initialFilters)
-        ? initialFilters?.dateRange || '30'
+        ? initialFilters?.dateRange || DEFAULT_HISTORY_PERIOD
         : previous.value,
     filtersKey
   );
@@ -89,25 +92,13 @@ export function PastWorkoutsHistoryFilterMenu({
     [t]
   );
 
-  const dateRangeOptions = useMemo(
-    () => [
-      {
-        label: t('pastWorkoutHistory.filters.dateRange.30days') || 'Last 30 Days',
-        value: '30',
-      },
-      {
-        label: t('pastWorkoutHistory.filters.dateRange.90days') || 'Last 90 Days',
-        value: '90',
-      },
-      {
-        label: t('pastWorkoutHistory.filters.dateRange.allTime') || 'All time',
-        value: 'all',
-        icon: (_selected: boolean, color: string) => (
-          <Calendar size={theme.iconSize.sm} color={color} />
-        ),
-      },
-    ],
-    [t, theme.iconSize.sm]
+  const dateRangeTabs = useMemo(
+    () =>
+      HISTORY_PERIODS.map((period) => ({
+        id: period,
+        label: historyPeriodLabel(period, t),
+      })),
+    [t]
   );
 
   const muscleGroups = useMemo(
@@ -141,7 +132,7 @@ export function PastWorkoutsHistoryFilterMenu({
 
   const handleReset = () => {
     setSelectedWorkoutType('all');
-    setSelectedDateRange('30');
+    setSelectedDateRange(DEFAULT_HISTORY_PERIOD);
     setSelectedMuscleGroups([]);
     setMinDuration(0);
     onClearFilters?.();
@@ -258,11 +249,12 @@ export function PastWorkoutsHistoryFilterMenu({
           >
             {t('pastWorkoutHistory.filters.dateRange.title') || 'DATE RANGE'}
           </Text>
-          <SegmentedControl
-            options={dateRangeOptions}
-            value={selectedDateRange}
-            onValueChange={(value) => setSelectedDateRange(value as DateRange)}
-            variant="outline"
+          <FilterTabs
+            tabs={dateRangeTabs}
+            activeTab={selectedDateRange}
+            onTabChange={(tabId) => setSelectedDateRange(tabId as HistoryPeriod)}
+            showContainer={false}
+            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 

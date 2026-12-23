@@ -282,9 +282,6 @@
           }
         }
       },
-      "dataSharingTitle": "Aviso de Compartición de Datos",
-      "dataSharingBody": "Cuando usas una función de IA, lo que necesita (por ejemplo tus entrenamientos, comidas, medidas corporales, incluidos los importados de Health Connect o Apple Health, o mensajes de chat) se envía a través de OpenRouter al nivel gratuito de Google AI Studio para redactar la respuesta. Google puede conservar lo enviado, usarlo para mejorar sus productos y hacer que personas lo revisen (sin identificadores), así que el nivel gratuito no es privado: no introduzcas información personal ni sensible. El nivel gratuito es solo para adultos: al aceptar confirmas que tienes 18 años o más. Si no te parece bien, déjalo desactivado. No se envía nada hasta que uses una función de IA, lo que incluye los análisis diarios si los activas. Hay un límite diario que comparten todos los que usan el nivel gratuito, así que puede agotarse pronto en el día, y a veces el nivel gratuito puede no estar disponible.",
-      "readPrivacyPolicy": "Leer nuestra Política de Privacidad",
       "cta": {
         "premium": "Continuar con Musclog Iron",
         "free": "Activar IA gratuita",

@@ -280,6 +280,9 @@
         "app": "Intégré",
         "user": "Personnalisé"
       }
+    },
+    "historyPeriod": {
+      "all": "Tout"
     }
   }
 }

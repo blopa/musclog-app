@@ -20,7 +20,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { commitOnboardingProfile } from '@/services/onboardingAnswersApply';
 import { asBirthday, birthdayPickerDate } from '@/utils/ageGate';
 import type { CompleteOnboardingAnswers } from '@/utils/aiOnboarding/contract';
-import { readBodyText } from '@/utils/bodyLimits';
+import { clampBodyDisplay, readBodyText } from '@/utils/bodyLimits';
 import {
   formatLocalCalendarDayIso,
   localCalendarDayDate,
@@ -325,9 +325,13 @@ export default function PersonalizedBodyStatsScreen() {
                   label={t('onboarding.quickBodyStats.bodyFat')}
                   value={bodyFat.value}
                   maxFractionDigits={1}
-                  onIncrement={() => typeBodyFat(Math.min(50, (bodyFat.value ?? 20) + 0.5))}
-                  onDecrement={() => typeBodyFat(Math.max(5, (bodyFat.value ?? 20) - 0.5))}
-                  onChangeValue={(value) => typeBodyFat(Math.min(50, Math.max(5, value)))}
+                  onIncrement={() =>
+                    typeBodyFat(clampBodyDisplay('bodyFat', (bodyFat.value ?? 20) + 0.5, units))
+                  }
+                  onDecrement={() =>
+                    typeBodyFat(clampBodyDisplay('bodyFat', (bodyFat.value ?? 20) - 0.5, units))
+                  }
+                  onChangeValue={(value) => typeBodyFat(clampBodyDisplay('bodyFat', value, units))}
                   unit="%"
                 />
               </View>

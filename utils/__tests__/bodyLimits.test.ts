@@ -1,6 +1,7 @@
 import {
   bodyDisplayRange,
   bodyRangeText,
+  clampBodyDisplay,
   isBodyTextWrong,
   parseBodyText,
   readBodyText,
@@ -113,5 +114,32 @@ describe('bodyRangeText', () => {
         max: 'common.heightFormatImperial:{"feet":8,"inches":2}',
       })}`
     );
+  });
+
+  it('formats the body fat range as percentages regardless of units', () => {
+    expect(bodyRangeText(fakeT as any, 'bodyFat', 'metric')).toBe(
+      `common.bodyRange:${JSON.stringify({ min: '5%', max: '60%' })}`
+    );
+    expect(bodyRangeText(fakeT as any, 'bodyFat', 'imperial')).toBe(
+      `common.bodyRange:${JSON.stringify({ min: '5%', max: '60%' })}`
+    );
+  });
+});
+
+describe('bodyFat limits and clampBodyDisplay', () => {
+  it('accepts body fat from 5 to 60% inclusive', () => {
+    expect(readBodyText('bodyFat', '4.9', 'metric')).toBeNull();
+    expect(readBodyText('bodyFat', '5', 'metric')).toBe(5);
+    expect(readBodyText('bodyFat', '60', 'imperial')).toBe(60);
+    expect(readBodyText('bodyFat', '60.1', 'imperial')).toBeNull();
+  });
+
+  it('clamps display values to the unit-aware bodyLimits bounds', () => {
+    expect(clampBodyDisplay('weight', 20, 'metric')).toBe(30);
+    expect(clampBodyDisplay('weight', 500, 'metric')).toBe(300);
+    expect(clampBodyDisplay('weight', 20, 'imperial')).toBe(67);
+    expect(clampBodyDisplay('weight', 700, 'imperial')).toBe(661);
+    expect(clampBodyDisplay('bodyFat', 2, 'metric')).toBe(5);
+    expect(clampBodyDisplay('bodyFat', 80, 'metric')).toBe(60);
   });
 });
