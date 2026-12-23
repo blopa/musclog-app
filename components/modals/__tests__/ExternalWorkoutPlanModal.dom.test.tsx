@@ -451,6 +451,46 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.queryByText('workouts.externalPlan.review.unmatched')).toBeNull();
   });
 
+  it('gives a just created exercise no suggested weight, and keeps the others', async () => {
+    const weighted = (id: string) => ({
+      id,
+      label: id,
+      isBodyweight: false,
+      sets: [{ reps: 6, weight: 80 }],
+    });
+    preparePlan.mockResolvedValue({
+      planData,
+      templates: [
+        { template: { name: 'Push day', exercises: [weighted('new-lift'), weighted('own-row')] } },
+      ] as unknown as typeof templates,
+    });
+    const onClose = jest.fn();
+    render(
+      <ExternalWorkoutPlanModal
+        visible
+        incoming={workoutIncoming(unknownExercises)}
+        onClose={onClose}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'workoutImport.review.createCustom: Zzz Unreal Lift',
+      })
+    );
+    fireEvent.click(screen.getByText('Save Zzz Unreal Lift'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'workouts.externalPlan.match.continueWithout' })
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'workouts.externalPlan.review.create' })
+    );
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+
+    const [created, kept] = createPlan.mock.calls[0][1][0].template.exercises;
+    expect(created.sets).toEqual([{ reps: 6, weight: 0 }]);
+    expect(kept.sets).toEqual([{ reps: 6, weight: 80 }]);
+  });
+
   it('leaves out what was not chosen and says so in the review', async () => {
     render(
       <ExternalWorkoutPlanModal

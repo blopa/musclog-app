@@ -144,6 +144,23 @@ function resolveDraft(
   );
 }
 
+function withoutWeights(plan: PreparedWorkoutPlan, exerciseIds: ReadonlySet<string>) {
+  return {
+    ...plan,
+    templates: plan.templates.map((input) => ({
+      ...input,
+      template: {
+        ...input.template,
+        exercises: input.template.exercises.map((exercise) =>
+          exerciseIds.has(exercise.id)
+            ? { ...exercise, sets: exercise.sets.map((set) => ({ ...set, weight: 0 })) }
+            : exercise
+        ),
+      },
+    })),
+  };
+}
+
 export function ExternalWorkoutPlanModal({
   visible,
   onClose,
@@ -167,7 +184,8 @@ export function ExternalWorkoutPlanModal({
 
   const showReview = async (
     resolved: ResolvedPlan,
-    skippedExercises: number
+    skippedExercises: number,
+    createdIds: ReadonlySet<string> = new Set()
   ): Promise<string | null> => {
     if (resolved.workouts.length === 0) {
       return t(IMPORT_ERROR_KEYS.noExercises);
@@ -185,7 +203,7 @@ export function ExternalWorkoutPlanModal({
     setPreview({
       kind: 'plan',
       review: {
-        plan,
+        plan: withoutWeights(plan, createdIds),
         source: resolved.plan.source,
         weekDays: resolved.plan.weekDays,
         unmatched: resolved.unmatched,
@@ -261,7 +279,12 @@ export function ExternalWorkoutPlanModal({
     setIsCreating(true);
     try {
       const resolved = resolveDraft(current.draft, current.ownExercises, current.choices);
-      const failure = await showReview(resolved, current.skippedExercises);
+      const createdIds = new Set(
+        Object.values(current.choices)
+          .filter((choice) => choice.isNew)
+          .map((choice) => choice.id)
+      );
+      const failure = await showReview(resolved, current.skippedExercises, createdIds);
       if (failure) {
         showSnackbar('error', failure);
       }

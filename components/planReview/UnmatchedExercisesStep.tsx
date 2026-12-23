@@ -11,7 +11,7 @@ import { TextButton } from '@/components/theme/TextButton';
 import { useTheme } from '@/hooks/useTheme';
 import { readableExerciseName } from '@/utils/aiWorkoutPlan/resolveExercises';
 
-export type ChosenExercise = { id: string; name: string };
+export type ChosenExercise = { id: string; name: string; isNew: boolean };
 
 type UnmatchedExercisesStepProps = {
   requested: readonly string[];
@@ -30,8 +30,12 @@ export function UnmatchedExercisesStep({
   const theme = useTheme();
   const [panel, setPanel] = useState<Panel | null>(null);
 
-  const settle = (name: string, { id, name: chosenName }: { id: string; name?: string | null }) => {
-    onChoose(name, { id, name: chosenName ?? readableExerciseName(name) });
+  const settle = (
+    name: string,
+    { id, name: chosenName }: { id: string; name?: string | null },
+    isNew: boolean
+  ) => {
+    onChoose(name, { id, name: chosenName ?? readableExerciseName(name), isNew });
     setPanel(null);
   };
 
@@ -41,7 +45,7 @@ export function UnmatchedExercisesStep({
       <ExercisesModal
         visible
         onClose={() => setPanel(null)}
-        onSelectExercise={(exercise) => settle(panel.requested, exercise)}
+        onSelectExercise={(exercise) => settle(panel.requested, exercise, false)}
       />
     );
   } else if (panel?.kind === 'create') {
@@ -50,7 +54,7 @@ export function UnmatchedExercisesStep({
         visible
         initialName={readableExerciseName(panel.requested)}
         onClose={() => setPanel(null)}
-        onCreated={(exercise) => settle(panel.requested, exercise)}
+        onCreated={(exercise) => settle(panel.requested, exercise, true)}
       />
     );
   }
