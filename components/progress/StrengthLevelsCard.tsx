@@ -46,6 +46,8 @@ export function StrengthLevelsCard() {
       }
     : undefined;
 
+  const rowDividerClass = plated ? 'pt-4' : 'border-t border-border-light pt-4';
+
   const content = (
     <View className="gap-4 p-4">
       {!plated ? (
@@ -57,9 +59,7 @@ export function StrengthLevelsCard() {
         rows.map((row, index) => (
           <View
             key={row.exerciseId}
-            className={
-              index > 0 ? (plated ? 'pt-4' : 'border-t border-border-light pt-4') : undefined
-            }
+            className={index > 0 ? rowDividerClass : undefined}
             style={index > 0 ? platedDividerStyle : undefined}
           >
             <StrengthLevelSummary

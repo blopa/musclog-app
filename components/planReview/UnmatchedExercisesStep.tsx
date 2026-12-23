@@ -71,24 +71,29 @@ export function UnmatchedExercisesStep({
             key={name}
             className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
           >
-            <View className="flex-row items-start gap-3">
+            <View className="flex-row items-center gap-3">
               <StatusIcon
                 size={theme.iconSize.md}
                 color={chosen ? theme.colors.accent.primary : theme.colors.status.warning}
               />
               <View className="min-w-0 flex-1">
                 <Text className="text-base font-semibold text-text-primary">{label}</Text>
-                {chosen ? <Text className="text-sm text-text-secondary">{chosen.name}</Text> : null}
+                {chosen && chosen.name !== label ? (
+                  <Text className="text-sm text-text-secondary">{chosen.name}</Text>
+                ) : null}
               </View>
+              {chosen ? (
+                <View className="shrink-0">
+                  <TextButton
+                    label={t('workoutImport.review.reset')}
+                    accessibilityLabel={`${t('workoutImport.review.reset')}: ${label}`}
+                    tone="muted"
+                    onPress={() => onChoose(name, null)}
+                  />
+                </View>
+              ) : null}
             </View>
-            {chosen ? (
-              <TextButton
-                label={t('workoutImport.review.reset')}
-                accessibilityLabel={`${t('workoutImport.review.reset')}: ${label}`}
-                tone="muted"
-                onPress={() => onChoose(name, null)}
-              />
-            ) : (
+            {chosen ? null : (
               <View className="flex-row flex-wrap gap-2">
                 <View className="grow basis-[120px]">
                   <Button
