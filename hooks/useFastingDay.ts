@@ -95,7 +95,10 @@ export function useFastingDay({
   const isTodayEvening = isToday && now.getHours() >= FASTING_DAY_TODAY_MIN_HOUR;
   // The unsolicited card waits until evening, but an explicit menu action can mark today earlier.
   const canMarkFastingDay =
-    enabled && !hasLoggedFoodOnSelectedDay && isSelectedDayFasted === false && (isPastDay || isToday);
+    enabled &&
+    !hasLoggedFoodOnSelectedDay &&
+    isSelectedDayFasted === false &&
+    (isPastDay || isToday);
 
   return {
     confirmVisible,

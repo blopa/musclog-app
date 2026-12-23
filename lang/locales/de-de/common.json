@@ -255,7 +255,7 @@
       },
       "sections": {
         "dateRange": "Zeitraum",
-        "mealType": "Mahlzeit",
+        "mealType": "Mahlzeitentyp",
         "source": "Quelle",
         "muscleGroup": "Muskelgruppe",
         "equipment": "Ausrüstung",

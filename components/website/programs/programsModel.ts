@@ -6,7 +6,7 @@ import {
   type WorkoutTemplateDifficulty,
 } from '@/data/workoutTemplates';
 import workoutTemplatesData from '@/data/workoutTemplatesData.json';
-import { type PlanDocument, PLAN_MAJOR, PLAN_SCHEMA_ID } from '@/utils/aiWorkoutPlan/contract';
+import { PLAN_MAJOR, PLAN_SCHEMA_ID, type PlanDocument } from '@/utils/aiWorkoutPlan/contract';
 import { buildOpenHttpsUrl } from '@/utils/openLink';
 
 export interface ProgramExercise {

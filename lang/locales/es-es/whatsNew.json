@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Planifica tus días",
-              "description": "Asigna un lote cocinado o una receta guardada a un día y una comida. La tarjeta Previsto para hoy de Comida abre las comidas que aún no has registrado, cada una con un botón Registrar ración."
+              "description": "Asigna un lote cocinado o una comida guardada a un día y un tipo de comida. La tarjeta Previsto para hoy de Comida abre las comidas que aún no has registrado, cada una con un botón Registrar ración."
             },
             "batches": {
               "label": "Anota lo que cocinaste",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Sugerir una comida",
-              "description": "Elige un hueco libre y tus raciones cocinadas y recetas guardadas se ordenan en tu teléfono. También puedes pedirle a tu IA una idea nueva y revisarla antes."
+              "description": "Elige un hueco libre y tus raciones cocinadas y comidas guardadas se ordenan en tu teléfono. También puedes pedirle a tu IA una idea nueva y revisarla antes."
             },
             "budgets": {
               "label": "Objetivos por comida",

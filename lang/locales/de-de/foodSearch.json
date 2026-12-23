@@ -45,7 +45,7 @@
     "noFavoriteFoods": "Keine Lieblingslebensmittel",
     "loadFavoritesError": "Favoriten konnten nicht geladen werden",
     "yourFavoriteFoods": "Deine Lieblingslebensmittel",
-    "noMeals": "Noch keine Mahlzeiten. Erstelle eine im Bereich Mahlzeiten.",
+    "noMeals": "Noch keine Mahlzeiten. Erstelle eine unter Meine Mahlzeiten.",
     "sameAsYesterday": "Wie gestern?",
     "yesterdayMealTitle": "Gestern: {{meal}}",
     "addAll": "Alle hinzufügen",

@@ -253,7 +253,7 @@
       "manageFoodDataSubtitle": "Bekijk, bewerk of verwijder je aangepaste voedingsmiddelen",
       "manageNutritionLogsData": "Voedingslogboeken beheren",
       "manageNutritionLogsDataSubtitle": "Bekijk en wijzig je dagelijkse voedingsrecords",
-      "manageMealsData": "Maaltijden beheren",
+      "manageMealsData": "Maaltijdgegevens beheren",
       "manageMealsDataSubtitle": "Organiseer en pas je opgeslagen maaltijden aan",
       "managePortionsData": "Porties beheren",
       "managePortionsDataSubtitle": "Beheer aangepaste portiegroottes voor verschillende voedingsmiddelen",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Verandert alleen hoe het dagboek wordt getoond, niet je maaltijden of voedingsgegevens.",
         "options": {
           "categories": {
-            "label": "Maaltijdcategorieën",
+            "label": "Maaltijdtypes",
             "description": "Ontbijt, lunch, avondeten, snacks en overig."
           },
           "time": {

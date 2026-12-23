@@ -250,11 +250,11 @@
       "enableAdvancedDataManagementConfirmMessage": "Bu yalnızca ileri düzey kullanıcılar içindir. Buradaki verilerle oynamak uygulamanı onarılamayacak şekilde çökertebilir. Yalnızca ne yaptığını biliyorsan kullan.",
       "dataManagement": "Veri yönetimi",
       "manageFoodData": "Besin verilerini yönet",
-      "manageFoodDataSubtitle": "Özel besin kayıtlarını görüntüle, düzenle veya sil",
+      "manageFoodDataSubtitle": "Özel besinlerinizi görüntüleyin, düzenleyin veya silin",
       "manageNutritionLogsData": "Beslenme kayıtlarını yönet",
       "manageNutritionLogsDataSubtitle": "Günlük beslenme kayıtlarını incele ve değiştir",
       "manageMealsData": "Öğün verilerini yönet",
-      "manageMealsDataSubtitle": "Kayıtlı öğün yapılandırmalarını düzenle",
+      "manageMealsDataSubtitle": "Kayıtlı öğünlerinizi düzenleyin",
       "managePortionsData": "Porsiyon verilerini yönet",
       "managePortionsDataSubtitle": "Çeşitli besinler için özel porsiyon boyutlarını düzenle",
       "manageWorkoutsData": "Antrenman verilerini yönet",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Yalnızca günlüğün gösterimini değiştirir, öğünlerini ve beslenme verilerini değil.",
         "options": {
           "categories": {
-            "label": "Öğün kategorileri",
+            "label": "Öğün türleri",
             "description": "Kahvaltı, öğle, akşam, atıştırmalık ve diğer."
           },
           "time": {

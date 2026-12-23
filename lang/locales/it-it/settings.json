@@ -254,7 +254,7 @@
       "manageNutritionLogsData": "Gestisci registrazioni alimentari",
       "manageNutritionLogsDataSubtitle": "Controlla e modifica i tuoi registri alimentari giornalieri",
       "manageMealsData": "Gestisci dati dei pasti",
-      "manageMealsDataSubtitle": "Organizza e modifica le configurazioni dei pasti salvati",
+      "manageMealsDataSubtitle": "Organizza e modifica i tuoi pasti salvati",
       "managePortionsData": "Gestisci dati delle porzioni",
       "managePortionsDataSubtitle": "Gestisci le porzioni personalizzate per i vari alimenti",
       "manageWorkoutsData": "Gestisci dati degli allenamenti",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Cambia solo la visualizzazione del diario, non i tuoi pasti né i dati alimentari.",
         "options": {
           "categories": {
-            "label": "Categorie di pasto",
+            "label": "Tipi di pasto",
             "description": "Colazione, pranzo, cena, spuntini e altro."
           },
           "time": {

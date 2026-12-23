@@ -14,6 +14,12 @@ type Ingredient = ResolvedMealPlan['recipes'][number]['ingredients'][number];
 type Macros = Ingredient['nutritionPer100g'];
 type SourceNote = Record<'provided-fallback' | 'ai-estimate', string>;
 const NUTRIENTS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
+const microKey = (micros: Food['micros']) =>
+  JSON.stringify(
+    Object.entries(micros ?? {})
+      .filter(([, value]) => value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b))
+  );
 
 type SaveMealPlanOptions = {
   requireOpenSlot?: boolean;
@@ -44,6 +50,7 @@ function foodKey(ingredient: Ingredient): string {
     ingredient.nutritionStatus,
     ingredient.name,
     nutrients,
+    microKey(ingredient.microsPer100g),
   ]);
 }
 
@@ -54,7 +61,9 @@ function matchingFood(ingredient: Ingredient, items: Food[]): Food | undefined {
       item.source === sourceFor(ingredient) &&
       item.resolvedNutritionBasis === 'per_100g' &&
       item.isAiGenerated === (ingredient.nutritionStatus !== 'provider') &&
-      NUTRIENTS.every((key) => item[key] === ingredient.nutritionPer100g[key])
+      NUTRIENTS.every((key) => item[key] === ingredient.nutritionPer100g[key]) &&
+      (ingredient.microsPer100g === undefined ||
+        microKey(item.micros) === microKey(ingredient.microsPer100g))
   );
 }
 
@@ -95,7 +104,9 @@ export async function saveExternalMealPlan(
         current.deletedAt ||
         current.name !== ingredient.name ||
         current.resolvedNutritionBasis !== 'per_100g' ||
-        NUTRIENTS.some((key) => current[key] !== ingredient.nutritionPer100g[key])
+        NUTRIENTS.some((key) => current[key] !== ingredient.nutritionPer100g[key]) ||
+        (ingredient.microsPer100g !== undefined &&
+          microKey(current.micros) !== microKey(ingredient.microsPer100g))
       ) {
         throw new Error('A reviewed ingredient has changed');
       }
@@ -182,6 +193,10 @@ export async function saveExternalMealPlan(
         row.carbs = ingredient.nutritionPer100g.carbs;
         row.fat = ingredient.nutritionPer100g.fat;
         row.fiber = ingredient.nutritionPer100g.fiber;
+        if (ingredient.microsPer100g !== undefined) {
+          row.micros = ingredient.microsPer100g;
+        }
+
         row.nutritionBasis = 'per_100g';
         row.isFavorite = false;
         row.createdAt = now;

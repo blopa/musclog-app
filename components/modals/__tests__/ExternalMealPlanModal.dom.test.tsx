@@ -12,6 +12,11 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 jest.mock('lucide-react-native', () => ({
+  AlertCircle: () => null,
+  ArrowLeftRight: () => null,
+  ChevronRight: () => null,
+  Edit3: () => null,
+  Trash2: () => null,
   CalendarCheck: () => null,
   CalendarDays: () => null,
   CircleAlert: () => null,
@@ -74,10 +79,128 @@ jest.mock('@/components/cards/GenericCard', () => ({
   ),
 }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ intuitiveEatingMode: mockIntuitive }),
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitive, includeFiberInCarbs: true }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
-  useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
+  useEnergyUnit: () => ({
+    energyUnit: 'kcal',
+    formatEnergyWithUnit: (kcal: number) => `${kcal} kcal`,
+    toDisplay: (v: number) => v,
+    fromDisplay: (v: number) => v,
+    unitLabel: 'kcal',
+  }),
+}));
+jest.mock('@/hooks/useFoodMass', () => ({
+  useFoodMass: () => ({
+    toDisplay: (v: number) => v,
+    gramsAfterEdit: (_old: number, value: number) => value,
+    stepGrams: () => 5,
+    unitLabel: 'g',
+  }),
+}));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('@/components/cards/InfoCard', () => ({
+  InfoCard: ({ label }: { label: string }) => <div>{label}</div>,
+}));
+jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
+  FoodNutritionSectionCard: ({
+    food,
+    canEdit,
+    onEditPress,
+    servingSize,
+    caloriesTooLowWarning,
+  }: {
+    food: { name: string; category: string; calories: number };
+    canEdit: boolean;
+    onEditPress?: () => void;
+    servingSize: number;
+    caloriesTooLowWarning?: { inferredCalories: number; onAccept: () => void };
+  }) => (
+    <div data-testid="details-card">
+      <span>{food.name}</span>
+      <span>{food.category}</span>
+      <span data-testid="details-kcal">{Math.round(food.calories)}</span>
+      <span data-testid="details-grams">{servingSize}</span>
+      {canEdit && onEditPress ? <button aria-label="common.edit" onClick={onEditPress} /> : null}
+      {caloriesTooLowWarning ? (
+        <button
+          data-testid="details-accept-calories"
+          onClick={caloriesTooLowWarning.onAccept}
+        >{`Update to ${caloriesTooLowWarning.inferredCalories}`}</button>
+      ) : null}
+    </div>
+  ),
+}));
+jest.mock('@/components/ServingSizeSelector', () => ({
+  ServingSizeSelector: ({
+    value,
+    onChange,
+  }: {
+    value: number;
+    onChange: (value: number) => void;
+  }) => (
+    <input
+      aria-label="food.foodDetails.portionSize"
+      type="number"
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
+  ),
+}));
+jest.mock('@/database/services/FoodService', () => ({
+  FoodService: { getLiveFoodsByIds: jest.fn(async () => new Map()) },
+}));
+jest.mock('@/hooks/useFoodImageField', () => ({ useFoodImageField: jest.fn() }));
+jest.mock('@/utils/file', () => ({ deleteFoodImage: jest.fn() }));
+jest.mock('@/components/modals/useBarcodeCameraModal', () => ({
+  useBarcodeCameraModal: jest.fn(),
+}));
+jest.mock('@/components/nutrition/NamesYouUse', () => ({ NamesYouUse: () => null }));
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
+jest.mock('@/hooks/useNestedModalGuard', () => ({
+  NestedModalScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
+}));
+jest.mock('@/components/nutrition/FoodIdentityFields', () => ({
+  FoodNameField: ({
+    form,
+    setField,
+  }: {
+    form: { foodName: string };
+    setField: (key: string, value: string) => void;
+  }) => (
+    <input
+      aria-label="food.newCustomFood.foodName"
+      value={form.foodName}
+      onChange={(e) => setField('foodName', e.target.value)}
+    />
+  ),
+}));
+jest.mock('@/components/nutrition/FoodNutritionFields', () => ({
+  FoodNutritionFields: ({
+    form,
+    setField,
+  }: {
+    form: { calories: string };
+    setField: (key: string, value: string) => void;
+  }) => (
+    <input
+      aria-label="food.newCustomFood.calories"
+      value={form.calories}
+      onChange={(e) => setField('calories', e.target.value)}
+    />
+  ),
+}));
+jest.mock('@/components/theme/TextInput', () => ({
+  TextInput: ({
+    label,
+    value,
+    onChangeText,
+  }: {
+    label: string;
+    value: string;
+    onChangeText: (value: string) => void;
+  }) => <input aria-label={label} value={value} onChange={(e) => onChangeText(e.target.value)} />,
 }));
 const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
@@ -117,6 +240,31 @@ jest.mock('@/components/skin/SkinBox', () => ({
 }));
 jest.mock('@/components/theme/SectionLabel', () => ({
   SectionLabel: ({ children }: { children: string }) => <h2>{children}</h2>,
+}));
+jest.mock('@/components/modals/ConfirmationModal', () => ({
+  ConfirmationModal: ({
+    visible,
+    title,
+    message,
+    confirmLabel,
+    onClose,
+    onConfirm,
+  }: {
+    visible: boolean;
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onClose: () => void;
+    onConfirm: () => void;
+  }) =>
+    visible ? (
+      <div role="alertdialog">
+        <span>{title}</span>
+        <span>{message}</span>
+        <button onClick={onClose}>common.cancel</button>
+        <button onClick={onConfirm}>{confirmLabel}</button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({
@@ -207,7 +355,9 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     onClose,
     children,
     footer,
+    title,
   }: {
+    title: string;
     visible: boolean;
     onClose: () => void;
     children: React.ReactNode;
@@ -215,7 +365,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   }) =>
     visible ? (
       <div>
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>Close {title}</button>
         {children}
         {footer}
       </div>
@@ -311,6 +461,7 @@ const renderIncoming = (plan: ResolvedMealPlan = resolved) => {
 
 const openSearchFor = (testId: string) => {
   fireEvent.click(screen.getByTestId(testId));
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.replaceIngredient' }));
   return screen.getByTestId('food-search');
 };
 
@@ -333,13 +484,15 @@ it('previews file fallback explicitly and writes only after the user saves', asy
     .mocked(pickTextFile)
     .mockResolvedValue({ status: 'picked', text: JSON.stringify(payload), name: 'meal-plan.json' });
   render(<ExternalMealPlanModal visible onClose={close} onCreated={created} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Import file' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Import file' })));
   await screen.findByText('Weekday meals');
   expect(screen.getByText('food.externalMealPlan.providedFallback')).toBeTruthy();
   expect(screen.getByText('food.externalMealPlan.fallbackWarning')).toBeTruthy();
   expect(saveExternalMealPlan).not.toHaveBeenCalled();
 
-  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }))
+  );
   await waitFor(() => expect(created).toHaveBeenCalledTimes(1));
   expect(saveExternalMealPlan).toHaveBeenCalledTimes(1);
   expect(saveExternalMealPlan).toHaveBeenCalledWith(
@@ -474,7 +627,7 @@ it('aborts closed lookups and ignores late responses', async () => {
   );
   await screen.findByText('food.externalMealPlan.checking');
   const signal = jest.mocked(resolveMealPlanIngredients).mock.calls[0][1]?.signal;
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close food.externalMealPlan.title' }));
   expect(signal?.aborted).toBe(true);
   await act(async () => finish(resolved));
   expect(screen.queryByText('Weekday meals')).toBeNull();
@@ -626,7 +779,9 @@ it('replaces an ingredient with an own food and saves the reviewed food with the
 
   const search = openSearchFor('external-plan-change-a-0');
   expect(search.getAttribute('data-query')).toBe('Corn');
-  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' })));
+  expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Brown rice')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
 
   expect(screen.queryByTestId('food-search')).toBeNull();
   const recipes = within(screen.getByTestId('external-plan-recipes'));
@@ -659,7 +814,9 @@ it('drops the fallback warning once the only unverified ingredient is replaced b
   await screen.findByText('food.externalMealPlan.fallbackWarning');
 
   openSearchFor('external-plan-change-a-0');
-  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' })));
+  expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Brown rice')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
 
   expect(screen.queryByText('food.externalMealPlan.fallbackWarning')).toBeNull();
 });
@@ -681,7 +838,9 @@ it('keeps the fallback warning while another unverified ingredient remains', asy
   await screen.findByText('food.externalMealPlan.fallbackWarning');
 
   openSearchFor('external-plan-change-a-0');
-  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' })));
+  expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Brown rice')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
 
   expect(screen.getByText('Brown rice')).not.toBeNull();
   expect(screen.getByText('food.externalMealPlan.fallbackWarning')).not.toBeNull();
@@ -715,7 +874,7 @@ it.each([
   await screen.findByText('Weekday meals');
 
   openSearchFor('external-plan-change-a-0');
-  fireEvent.click(screen.getByRole('button', { name: label }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: label })));
 
   expect(mockShowSnackbar).toHaveBeenCalledWith(level, message);
   expect(screen.queryByTestId('food-search')).toBeNull();
@@ -751,7 +910,9 @@ it('a replacement does not leak into the next import of the same plan', async ()
   await screen.findByText('food.externalMealPlan.fallbackWarning');
 
   openSearchFor('external-plan-change-a-0');
-  fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Pick brown rice' })));
+  expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Brown rice')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
   expect(screen.getByText('Brown rice')).not.toBeNull();
 
   fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.tryAnother' }));
@@ -763,4 +924,115 @@ it('a replacement does not leak into the next import of the same plan', async ()
   expect(recipes.getByText('Corn')).not.toBeNull();
   expect(recipes.queryByText('Brown rice')).toBeNull();
   expect(recipes.queryByText('food.estimateReview.yourFood')).toBeNull();
+});
+
+it('shows the portion in the shared nutrition card and offers the macro-based calories there', async () => {
+  const mismatched: ResolvedMealPlan = {
+    ...resolved,
+    recipes: [
+      {
+        ...resolved.recipes[0],
+        ingredients: [
+          {
+            ...corn,
+            nutritionPer100g: { ...corn.nutritionPer100g, calories: 20 },
+            nutritionStatus: 'ai-estimate',
+          },
+        ],
+      },
+    ],
+  };
+  renderIncoming(mismatched);
+  await screen.findByText('Weekday meals');
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  const card = within(screen.getByTestId('details-card'));
+  expect(card.getByText('Corn')).not.toBeNull();
+  expect(screen.getByTestId('details-kcal').textContent).toBe('20');
+  fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
+    target: { value: '200' },
+  });
+  expect(screen.getByTestId('details-grams').textContent).toBe('200');
+  expect(screen.getByTestId('details-kcal').textContent).toBe('40');
+  fireEvent.click(screen.getByTestId('details-accept-calories'));
+  expect(screen.queryByTestId('details-accept-calories')).toBeNull();
+  expect(Number(screen.getByTestId('details-kcal').textContent)).toBeGreaterThan(150);
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const ingredient = jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
+  expect(ingredient.grams).toBe(200);
+  expect(ingredient.nutritionPer100g.calories).toBeGreaterThan(75);
+});
+
+it('edits portion and nutrients, checks calories and detaches the catalogue identity only on Apply', async () => {
+  renderIncoming(mixedPlan);
+  await screen.findByText('Weekday meals');
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  expect(
+    (screen.getByRole('button', { name: 'food.externalMealPlan.save' }) as HTMLButtonElement)
+      .disabled
+  ).toBe(true);
+  fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
+    target: { value: '125' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'common.edit' }));
+  fireEvent.change(screen.getByLabelText('food.newCustomFood.foodName'), {
+    target: { value: 'Edited corn' },
+  });
+  fireEvent.change(screen.getByLabelText('food.newCustomFood.calories'), {
+    target: { value: '10' },
+  });
+  expect(screen.getAllByText('food.foodDetails.caloriesTooLowTitle').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'food.foodDetails.caloriesTooLowAction' }));
+  fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+  const recipes = within(screen.getByTestId('external-plan-recipes'));
+  expect(recipes.queryByText('Edited corn')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.applyChanges' }));
+  expect(recipes.getByText('Edited corn')).toBeTruthy();
+  expect(recipes.getByText('125 g')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  const ingredient = jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients[0];
+  expect(ingredient).toMatchObject({
+    name: 'Edited corn',
+    grams: 125,
+    source: 'ai',
+    externalId: null,
+    nutritionPer100g: { calories: 93 },
+  });
+});
+
+it('discarding the detail leaves the original and prevents removing the last ingredient', async () => {
+  renderIncoming(resolved);
+  await screen.findByText('Weekday meals');
+  fireEvent.click(screen.getByTestId('external-plan-change-a-0'));
+  expect(screen.queryByRole('button', { name: 'food.estimateReview.removeIngredient' })).toBeNull();
+  fireEvent.change(screen.getByLabelText('food.foodDetails.portionSize'), {
+    target: { value: '150' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Close food.estimateReview.ingredientDetails' })
+  );
+  expect(within(screen.getByTestId('external-plan-recipes')).getByText('100 g')).toBeTruthy();
+});
+
+it('removes just the targeted ingredient without saving anything', async () => {
+  renderIncoming(mixedPlan);
+  await screen.findByText('Weekday meals');
+  fireEvent.click(screen.getByTestId('external-plan-change-a-1'));
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeIngredient' }));
+  expect(screen.getByText('food.estimateReview.removeTitle')).toBeTruthy();
+  expect(within(screen.getByTestId('external-plan-recipes')).getByText('Beans')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+  expect(screen.queryByText('food.estimateReview.removeTitle')).toBeNull();
+  expect(within(screen.getByTestId('external-plan-recipes')).getByText('Beans')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeIngredient' }));
+  fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.removeConfirm' }));
+  expect(within(screen.getByTestId('external-plan-recipes')).queryByText('Beans')).toBeNull();
+  expect(saveExternalMealPlan).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'food.externalMealPlan.save' }));
+  await waitFor(() => expect(saveExternalMealPlan).toHaveBeenCalledTimes(1));
+  expect(
+    jest.mocked(saveExternalMealPlan).mock.calls[0][0].recipes[0].ingredients.map((i) => i.name)
+  ).toEqual(['Corn', 'Rice']);
 });

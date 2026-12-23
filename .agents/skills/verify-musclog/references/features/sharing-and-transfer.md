@@ -107,7 +107,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 - `export-workout-json`: the same sheet's "Copy as JSON" and "Share JSON file" (see [workout-library](workout-library.md)).
 - `send-meal`: "Send to another phone" on a meal (My Meals, copy `addMeal.importFromPhone` on the receiving side).
 - `send-food`: "Send to another phone" on a food (`food.json`).
-- `send-meal-link`: "Share link" on a meal section or a grouped meal in the food diary, and My Meals' "Share as recipe", whose text now ends with the link (`food.json` keys `actions.shareLink`, `meals.manageMealData.shareMealAsRecipe`).
+- `send-meal-link`: "Share link" on a meal section or a grouped meal in the food diary, and My Meals' "Share meal as text", whose text now ends with the link (`food.json` keys `actions.shareLink`, `meals.manageMealData.shareMealAsRecipe`).
 - `send-food-link`: "Share link" on a food in the food diary.
 - `receive-share-link`: a tapped `#share=` link opens "Shared with you" on the food screen (`ShareLinkImportModal`) with the same preview and save as a QR share.
 - `send-food-day`: "Send day to phone" in the food diary menu, offered only when the day has entries (`food.json`).
@@ -119,7 +119,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 - Saved workout or plan: Workouts (`/app/workout/workouts`) → the workout's menu → "Share", or a plan's menu → "Share plan". `WorkoutShareSheet` offers "Share via QR", "Send as message" (system share sheet; the text includes the "Open in Musclog:" line and the link when it fits), "Copy as JSON" and "Share JSON file".
 - Meal and food: the food diary or My Meals → the item menu → "Send to another phone" (`food.json` key `sendToPhone`).
-- Meal and food as a link: the food diary → a food's, a meal section's or a grouped meal's menu → "Share link"; or My Meals → a meal's menu → "Share as recipe". Either hands the text to the system share sheet. Food day: the diary's selection menu → "Send day to phone".
+- Meal and food as a link: the food diary → a food's, a meal section's or a grouped meal's menu → "Share link"; or My Meals → a meal's menu → "Share meal as text". Either hands the text to the system share sheet. Food day: the diary's selection menu → "Send day to phone".
 - Optical Transfer: Settings → Backups and data (`settings.advancedSettings.opticalTransfer`, "Move your data with light") → "Send from this phone" or "Receive from another phone".
 - Routes: the diary is `/app/nutrition/food`; the workouts library is `/app/workout/workouts`. The optical screens are modals; there is no separate route.
 - Leave a modal with its close control or Back.
@@ -184,4 +184,4 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 - Source: inspected the optical modals, the share import path, the share-link codec and senders, the workout share sheet, the open-link parser and the bridge page.
 - Tests: share import, column allowlist, open link, share-link codec and refusals, frame probe and Game Boy export tests exist (see Frontmatter `tests`); no test drives the camera, the system share sheet or the receive modal's render.
-- Runtime: web, 2026-12-07, share links only: on the demo profile, "Share link" on the Breakfast section and on a food, and My Meals' "Share meal as recipe", each handed a message with a `#share=z1.` link to a stubbed `navigator.share` (decoded: no timestamps, no photo, allowlisted columns only); "Shared with you" opened from the `/app/test/modals` fixture and "Save to my meals" added the meal to My meals. Not exercised: a link arriving through `+native-intent` on a phone, the QR paths, the bridge page. Web, 2026-12-10: a saved workout's share sheet sent the message to a stubbed `navigator.share`, copied the JSON and downloaded the file.
+- Runtime: web, 2026-12-07, share links only: on the demo profile, "Share link" on the Breakfast section and on a food, and My Meals' "Share meal as text", each handed a message with a `#share=z1.` link to a stubbed `navigator.share` (decoded: no timestamps, no photo, allowlisted columns only); "Shared with you" opened from the `/app/test/modals` fixture and "Save to my meals" added the meal to My meals. Not exercised: a link arriving through `+native-intent` on a phone, the QR paths, the bridge page. Web, 2026-12-10: a saved workout's share sheet sent the message to a stubbed `navigator.share`, copied the JSON and downloaded the file.

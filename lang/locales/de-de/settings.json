@@ -250,11 +250,11 @@
       "enableAdvancedDataManagementConfirmMessage": "Das ist nur für erfahrene Nutzer gedacht. Wer hier mit den Daten herumspielt, kann die App irreparabel beschädigen. Nutze das nur, wenn du weißt, was du tust.",
       "dataManagement": "Datenverwaltung",
       "manageFoodData": "Lebensmitteldaten verwalten",
-      "manageFoodDataSubtitle": "Eigene Lebensmitteleinträge ansehen, bearbeiten oder löschen",
+      "manageFoodDataSubtitle": "Eigene Lebensmittel ansehen, bearbeiten oder löschen",
       "manageNutritionLogsData": "Ernährungseinträge verwalten",
       "manageNutritionLogsDataSubtitle": "Tägliche Ernährungsaufzeichnungen prüfen und ändern",
       "manageMealsData": "Mahlzeitendaten verwalten",
-      "manageMealsDataSubtitle": "Gespeicherte Mahlzeiten-Konfigurationen ordnen und anpassen",
+      "manageMealsDataSubtitle": "Gespeicherte Mahlzeiten ordnen und anpassen",
       "managePortionsData": "Portionsdaten verwalten",
       "managePortionsDataSubtitle": "Eigene Portionsgrößen für verschiedene Lebensmittel verwalten",
       "manageWorkoutsData": "Trainingsdaten verwalten",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Ändert nur die Anzeige des Tagebuchs, nicht deine Mahlzeiten oder Ernährungsdaten.",
         "options": {
           "categories": {
-            "label": "Mahlzeitenkategorien",
+            "label": "Mahlzeitentypen",
             "description": "Frühstück, Mittagessen, Abendessen, Snacks und Sonstiges."
           },
           "time": {

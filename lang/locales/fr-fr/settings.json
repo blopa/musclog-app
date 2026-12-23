@@ -253,7 +253,7 @@
       "manageFoodDataSubtitle": "Affiche, modifie ou supprime tes aliments personnalisés",
       "manageNutritionLogsData": "Gérer les journaux nutritionnels",
       "manageNutritionLogsDataSubtitle": "Consulte et modifie tes enregistrements alimentaires quotidiens",
-      "manageMealsData": "Gérer les repas",
+      "manageMealsData": "Gérer les données des repas",
       "manageMealsDataSubtitle": "Organise et ajuste tes repas enregistrés",
       "managePortionsData": "Gérer les portions",
       "managePortionsDataSubtitle": "Gère les tailles de portion personnalisées pour différents aliments",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Change seulement l'affichage du journal, pas tes repas ni tes données nutritionnelles.",
         "options": {
           "categories": {
-            "label": "Catégories de repas",
+            "label": "Types de repas",
             "description": "Petit-déjeuner, déjeuner, dîner, en-cas et autres."
           },
           "time": {

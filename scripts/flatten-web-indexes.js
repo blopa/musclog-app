@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* eslint-disable no-undef */
 /**
- * GitHub Pages answers a directory URL (`/blog`) with a 301 to `http://…/blog/` (Cloudflare reaches
- * the origin over http), which contradicts the slash-less https canonical and sitemap. A flat
+ * A static host may answer a directory URL (`/blog`) with a redirect to `/blog/` (GitHub Pages did, with a
+ * 301 to `http://…/blog/`), which contradicts the slash-less https canonical and sitemap. A flat
  * `blog.html` next to `blog/` is served with a 200, so after the static export every
  * `X/index.html` also ships as `X.html`. Never overwrites an existing file.
  */

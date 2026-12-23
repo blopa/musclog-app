@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
+import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
+import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -15,9 +16,9 @@ import {
 
 import {
   type MealReviewFood,
-  MealReviewFoodRow,
   SOURCE_LABELS,
   useReviewDetails,
+  useReviewItems,
 } from './MealReviewFoodList';
 
 export type MealReviewDish = MealReviewFood & {
@@ -29,6 +30,7 @@ export type MealReviewDish = MealReviewFood & {
 type MealReviewDishListProps = {
   dishes: MealReviewDish[];
   onChange: (positions: number[]) => void;
+  onEdit: (position: number) => void;
   onGrams: (positions: number[], grams: number) => void;
   intuitiveMode: boolean;
   disabled: boolean;
@@ -103,6 +105,7 @@ function DishAmount({ grams, accessibilityLabel, disabled, onGrams }: DishAmount
 export function MealReviewDishList({
   dishes,
   onChange,
+  onEdit,
   onGrams,
   intuitiveMode,
   disabled,
@@ -110,57 +113,59 @@ export function MealReviewDishList({
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const joinDetails = useReviewDetails();
+  const toItems = useReviewItems();
 
   return (
     <View className="gap-3">
-      {dishes.map((dish) => (
-        <SkinBox
-          nested
-          key={dish.positions[0]}
-          className="gap-2 rounded-control bg-bg-tint px-3 py-3"
-        >
-          <View className="flex-row flex-wrap items-center gap-x-3">
-            <View className="min-w-0 grow basis-[160px]">
-              <Text className="text-base font-semibold text-text-primary">{dish.name}</Text>
-              <Text className="text-xs text-text-secondary">
-                {joinDetails([
-                  ...(intuitiveMode ? [] : [formatEnergyWithUnit(dish.kcal)]),
-                  ...(dish.source ? [t(SOURCE_LABELS[dish.source].labelKey)] : []),
-                ])}
-              </Text>
-            </View>
-            {dish.canChange ? (
-              <View className="ml-auto shrink-0">
+      {dishes.map((dish) => {
+        const hasSeveralFoods = dish.ingredients.length > 1;
+
+        return (
+          <IngredientReviewCard
+            key={dish.positions[0]}
+            title={hasSeveralFoods ? dish.name : undefined}
+            subtitle={
+              hasSeveralFoods
+                ? joinDetails([
+                    ...(intuitiveMode ? [] : [formatEnergyWithUnit(dish.kcal)]),
+                    ...(dish.source ? [t(SOURCE_LABELS[dish.source].labelKey)] : []),
+                  ])
+                : undefined
+            }
+            trailing={
+              hasSeveralFoods && dish.canChange ? (
                 <TextButton
                   label={t('food.estimateReview.change')}
                   accessibilityLabel={t('food.estimateReview.changeFood', { name: dish.name })}
                   disabled={disabled}
                   onPress={() => onChange(dish.positions)}
                 />
+              ) : undefined
+            }
+          >
+            {hasSeveralFoods ? (
+              <View className="py-2">
+                <DishAmount
+                  grams={dish.grams}
+                  disabled={disabled}
+                  accessibilityLabel={t('food.estimateReview.amountOf', { name: dish.name })}
+                  onGrams={(grams) => onGrams(dish.positions, grams)}
+                />
               </View>
             ) : null}
-          </View>
-          <DishAmount
-            grams={dish.grams}
-            disabled={disabled}
-            accessibilityLabel={t('food.estimateReview.amountOf', { name: dish.name })}
-            onGrams={(grams) => onGrams(dish.positions, grams)}
-          />
-          {dish.ingredients.length > 1 ? (
-            <View className="gap-1 border-t border-border-light pt-2">
-              {dish.ingredients.map((ingredient, index) => (
-                <MealReviewFoodRow
-                  key={`${ingredient.name}-${index}`}
-                  food={ingredient}
-                  intuitiveMode={intuitiveMode}
-                  disabled={disabled}
-                  onChange={() => onChange([dish.positions[index]])}
-                />
-              ))}
-            </View>
-          ) : null}
-        </SkinBox>
-      ))}
+            <IngredientReviewList
+              disabled={disabled}
+              blurAmount={intuitiveMode}
+              items={toItems(
+                dish.ingredients,
+                (index) => onEdit(dish.positions[index]),
+                intuitiveMode,
+                dish.positions
+              )}
+            />
+          </IngredientReviewCard>
+        );
+      })}
     </View>
   );
 }

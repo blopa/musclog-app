@@ -296,15 +296,15 @@
         },
         "photos": {
           "title": "Richt de camera op je maaltijd",
-          "description": "Neem fotobegrip mee in de download, dan kan het model naar een foto van een maaltijd kijken, de gerechten die het ziet benoemen en schatten hoeveel van elk op het bord ligt. Alles op de telefoon, ook offline.",
+          "description": "Neem fotobegrip mee in de download, dan kan het model naar een foto van een maaltijd kijken, de voedingsmiddelen die het ziet benoemen en schatten hoeveel van elk op het bord ligt. Alles op de telefoon, ook offline.",
           "items": {
             "realNumbers": {
               "label": "Eerst je voedingsdata",
-              "description": "Het model wordt niet om calorieën gevraagd. Als een gerecht dat het noemt al in Musclog staat, worden die cijfers gebruikt. Al het andere wordt geschat op basis van de naam, dus controleer die eerst."
+              "description": "Het model wordt niet om calorieën gevraagd. Als een voedingsmiddel dat het noemt al in Musclog staat, worden die cijfers gebruikt. Al het andere wordt geschat op basis van de naam, dus controleer die eerst."
             },
             "review": {
               "label": "Niets wordt opgeslagen voordat je bevestigt",
-              "description": "Elk gerecht en elke hoeveelheid in grammen opent in een controle die je kunt aanpassen voordat het in je dagboek komt."
+              "description": "Elk voedingsmiddel en elke hoeveelheid in grammen opent in een controle die je kunt aanpassen voordat het in je dagboek komt."
             },
             "where": {
               "label": "In de camera en de coach",
@@ -318,7 +318,7 @@
           "items": {
             "check": {
               "label": "Controleer elk resultaat",
-              "description": "Lees elk gerecht en elke hoeveelheid voordat je opslaat, en corrigeer wat fout is. Dat kost seconden en houdt je dagboek eerlijk."
+              "description": "Lees elk voedingsmiddel en elke hoeveelheid voordat je opslaat, en corrigeer wat fout is. Dat kost seconden en houdt je dagboek eerlijk."
             },
             "language": {
               "label": "Het best in het Engels",
@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Plan je dagen",
-              "description": "Zet een gekookte batch of een opgeslagen recept op een dag en maaltijd. Een kaart Vandaag gepland op Voeding opent de maaltijden die je nog niet hebt geregistreerd, elk met een knop Portie registreren."
+              "description": "Zet een gekookte batch of een opgeslagen maaltijd op een dag en maaltijdtype. Een kaart Vandaag gepland op Voeding opent de maaltijden die je nog niet hebt geregistreerd, elk met een knop Portie registreren."
             },
             "batches": {
               "label": "Houd bij wat je hebt gekookt",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Maaltijd voorstellen",
-              "description": "Kies een open moment en je gekookte porties en opgeslagen recepten worden op je telefoon gerangschikt. Je kunt ook je AI om een nieuw idee vragen en het eerst nakijken."
+              "description": "Kies een open moment en je gekookte porties en opgeslagen maaltijden worden op je telefoon gerangschikt. Je kunt ook je AI om een nieuw idee vragen en het eerst nakijken."
             },
             "budgets": {
               "label": "Maaltijddoelen",

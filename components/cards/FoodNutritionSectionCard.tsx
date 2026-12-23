@@ -165,6 +165,7 @@ export function FoodNutritionSectionCard({
     ];
   });
 
+  const showEditButton = canEdit && mode !== 'meal' && onEditPress != null;
   const showAdditionalNutrition = mode !== 'meal' && additionalRows.length > 0;
   const hasQualityData =
     (nutritionQuality != null &&
@@ -221,7 +222,12 @@ export function FoodNutritionSectionCard({
           expandable={false}
           size="sm"
         />
-        <Pressable onPress={onTryAnotherSource} hitSlop={8} className="self-start">
+        <Pressable
+          accessibilityRole="button"
+          onPress={onTryAnotherSource}
+          hitSlop={8}
+          className="self-start"
+        >
           <Text className="text-xs font-semibold" style={{ color: theme.colors.status.warning }}>
             {t('food.foodDetails.tryAnotherSource')}
           </Text>
@@ -237,13 +243,14 @@ export function FoodNutritionSectionCard({
           food={food}
           intuitiveMode={intuitiveMode}
           showName={showName}
+          reserveActionSpace={showEditButton}
           onInfoPress={
             ingredients && ingredients.length > 0
               ? () => setIngredientsModalVisible(true)
               : undefined
           }
         />
-        {canEdit && mode !== 'meal' && onEditPress ? (
+        {showEditButton ? (
           <SkinPressable
             accessibilityRole="button"
             accessibilityLabel={t('common.edit')}
@@ -304,7 +311,12 @@ export function FoodNutritionSectionCard({
             expandable={false}
             size="sm"
           />
-          <Pressable onPress={caloriesTooLowWarning.onAccept} hitSlop={8} className="self-start">
+          <Pressable
+            accessibilityRole="button"
+            onPress={caloriesTooLowWarning.onAccept}
+            hitSlop={8}
+            className="self-start"
+          >
             <Text className="text-xs font-semibold" style={{ color: theme.colors.status.warning }}>
               {t('food.foodDetails.caloriesTooLowAction', {
                 inferred: `${formatRoundedDecimal(toDisplay(caloriesTooLowWarning.inferredCalories), 1)} ${unitLabel}`,

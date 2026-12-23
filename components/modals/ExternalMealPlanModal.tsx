@@ -23,6 +23,7 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import {
   type MealPlanCheckProgress,
+  type ResolvedMealPlanIngredient,
   resolveMealPlanIngredients,
 } from '@/services/mealPlanIngredientResolution';
 import {
@@ -32,9 +33,11 @@ import {
   type MealPlanIngredientTarget,
   mealPlanNeedsNutritionReview,
   type MealPlanReplacementRefusal,
+  removeMealPlanIngredient,
 } from '@/services/mealPlanReplacement';
 import { saveExternalMealPlan } from '@/services/saveExternalMealPlan';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
   buildMealPlanPrompt,
   MAX_MEAL_PLAN_BYTES,
@@ -45,7 +48,7 @@ import { type MealPlanSummary, summarizeMealPlan } from '@/utils/mealPlanSummary
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
-import { FoodSearchModal } from './FoodSearchModal';
+import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 
 const handoffCopy: ExternalHandoffCopy = {
@@ -63,6 +66,7 @@ const handoffCopy: ExternalHandoffCopy = {
   linkError: 'food.externalMealPlan.linkError',
 };
 
+type PlanOrigin = { ingredient: ResolvedMealPlanIngredient; localFoodId?: string };
 type Review = MealPlanDraft & { startDate: Date };
 type Checking = { summary: MealPlanSummary; progress: MealPlanCheckProgress };
 const REFUSED_PICKS = {
@@ -105,6 +109,7 @@ export function ExternalMealPlanModal({
 
     checkRef.current?.abort();
     checkRef.current = null;
+    setChanging(null);
     setReview(null);
     setChecking(null);
     if (!text.trim()) {
@@ -180,7 +185,7 @@ export function ExternalMealPlanModal({
   };
 
   const save = async () => {
-    if (!review || isChecking || saveRef.current) {
+    if (!review || isChecking || changing || saveRef.current) {
       return;
     }
 
@@ -217,36 +222,99 @@ export function ExternalMealPlanModal({
         icon={CalendarCheck}
         onPress={save}
         loading={isSaving}
-        disabled={isSaving}
+        disabled={isSaving || changing !== null}
         variant="accent"
         width="full"
       />
     ) : undefined;
   const pasteSheetVisible = handoff.pasteSheetProps.visible && !isChecking && !review;
   const needsReview = review ? mealPlanNeedsNutritionReview(review) : false;
-  const changingIngredient = changing
-    ? review?.plan.recipes.find(({ id }) => id === changing.recipeId)?.ingredients[changing.index]
+  const changingRecipe = changing
+    ? review?.plan.recipes.find(({ id }) => id === changing.recipeId)
     : undefined;
+  const changingIngredient = changing ? changingRecipe?.ingredients[changing.index] : undefined;
 
-  const replaceIngredient = (picked: UnifiedFoodResult) => {
-    const target = changing;
-    setChanging(null);
-    const current =
-      target && review
-        ? review.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index]
-        : undefined;
-    if (!target || !current) {
-      return;
+  const sourceLabel = (ingredient: ResolvedMealPlanIngredient, localFoodId?: string) => {
+    if (localFoodId) {
+      return t('food.estimateReview.yourFood');
     }
 
-    const replacement = mealPlanIngredientFromPickedFood(current, picked);
+    if (ingredient.nutritionStatus === 'provider') {
+      return t('food.externalMealPlan.verified', {
+        source: ingredient.source === 'off' ? 'Open Food Facts' : 'USDA',
+      });
+    }
+
+    return t(
+      ingredient.nutritionStatus === 'provided-fallback'
+        ? 'food.externalMealPlan.providedFallback'
+        : 'food.externalMealPlan.aiEstimate'
+    );
+  };
+
+  const replaceIngredient = (
+    draft: IngredientDraft<PlanOrigin>,
+    picked: UnifiedFoodResult
+  ): IngredientDraft<PlanOrigin> | null => {
+    const replacement = mealPlanIngredientFromPickedFood(draft, picked);
     if (!replacement.ok) {
       showSnackbar('error', t(REFUSED_PICKS[replacement.reason]));
-      return;
+      return null;
     }
 
+    const { ingredient, localFoodId } = replacement;
+    return {
+      name: ingredient.name,
+      grams: draft.grams,
+      nutritionPer100g: ingredient.nutritionPer100g,
+      microsPer100g: ingredient.microsPer100g,
+      origin: { ingredient, localFoodId },
+      sourceLabel: sourceLabel(ingredient, localFoodId),
+    };
+  };
+
+  const applyIngredient = (
+    target: MealPlanIngredientTarget,
+    original: ResolvedMealPlanIngredient,
+    draft: IngredientDraft<PlanOrigin>
+  ) => {
+    const ingredient: ResolvedMealPlanIngredient = draft.origin
+      ? { ...draft.origin.ingredient, grams: draft.grams }
+      : {
+          name: draft.name,
+          grams: draft.grams,
+          nutritionPer100g: draft.nutritionPer100g,
+          microsPer100g: draft.microsPer100g,
+          source: 'ai',
+          externalId: null,
+          nutritionStatus: 'ai-estimate',
+        };
+    setChanging(null);
     setReview((latest) =>
-      latest ? { ...latest, ...applyMealPlanReplacement(latest, target, replacement) } : null
+      latest?.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index] ===
+      original
+        ? {
+            ...latest,
+            ...applyMealPlanReplacement(latest, target, {
+              ok: true,
+              ingredient,
+              localFoodId: draft.origin?.localFoodId,
+            }),
+          }
+        : latest
+    );
+  };
+
+  const removeIngredient = (
+    target: MealPlanIngredientTarget,
+    original: ResolvedMealPlanIngredient
+  ) => {
+    setChanging(null);
+    setReview((latest) =>
+      latest?.plan.recipes.find(({ id }) => id === target.recipeId)?.ingredients[target.index] ===
+      original
+        ? { ...latest, ...removeMealPlanIngredient(latest, target) }
+        : latest
     );
   };
 
@@ -291,7 +359,7 @@ export function ExternalMealPlanModal({
             plan={review.plan}
             startDate={review.startDate}
             localFoods={review.localFoods}
-            disabled={isSaving}
+            disabled={isSaving || changing !== null}
             onChangeIngredient={setChanging}
           />
           <TextButton
@@ -323,12 +391,30 @@ export function ExternalMealPlanModal({
           setDatePickerOpen(false);
         }}
       />
-      {changingIngredient ? (
-        <FoodSearchModal
-          visible
+      {changing && changingIngredient && review ? (
+        <DraftIngredientDetailsModal
+          getLocalFoodId={(origin) => origin.localFoodId}
+          initial={{
+            name: changingIngredient.name,
+            grams: changingIngredient.grams,
+            nutritionPer100g: changingIngredient.nutritionPer100g,
+            microsPer100g: changingIngredient.microsPer100g,
+            origin: {
+              ingredient: changingIngredient,
+              localFoodId: review.localFoods.get(changingIngredient),
+            },
+            sourceLabel: sourceLabel(changingIngredient, review.localFoods.get(changingIngredient)),
+          }}
+          gramsRange={[0.01, 25000]}
+          maxNameLength={120}
           onClose={() => setChanging(null)}
-          initialQuery={changingIngredient.name}
-          onFoodPicked={replaceIngredient}
+          onReplace={replaceIngredient}
+          onApply={(draft) => applyIngredient(changing, changingIngredient, draft)}
+          onRemove={
+            changingRecipe && changingRecipe.ingredients.length > 1
+              ? () => removeIngredient(changing, changingIngredient)
+              : undefined
+          }
         />
       ) : null}
     </FullScreenModal>

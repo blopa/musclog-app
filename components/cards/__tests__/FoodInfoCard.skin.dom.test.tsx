@@ -22,7 +22,9 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 }));
 
 jest.mock('@/components/theme/MacrosPizzaChart', () => ({
-  MacrosPizzaChart: () => null,
+  MacrosPizzaChart: ({ size }: { size: number }) => (
+    <div data-testid="macro-chart" style={{ width: size, height: size }} />
+  ),
 }));
 
 jest.mock('@/components/decorativeSvgProps', () => ({
@@ -62,6 +64,17 @@ const food = {
 };
 
 describe('FoodInfoCard skin', () => {
+  it('keeps extra bottom padding only when an action button is laid over the card', () => {
+    useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
+    const { rerender } = render(<FoodInfoCard food={food} />);
+    expect(screen.getByTestId('food-info-content').style.paddingBottom).toBe('');
+
+    rerender(<FoodInfoCard food={food} reserveActionSpace />);
+    expect(screen.getByTestId('food-info-content').style.paddingBottom).toBe(
+      `${THEMES['kinetic-depth'].spacing.padding['3xl']}px`
+    );
+  });
+
   it.each([
     ['flat', THEMES['kinetic-depth']],
     ['retro', THEMES['kinetic-retro']],
@@ -74,6 +87,22 @@ describe('FoodInfoCard skin', () => {
     expect(screen.getAllByText('0g')[0]).toBeTruthy();
     expect(screen.getAllByText('4g')[0]).toBeTruthy();
   });
+
+  it.each([THEMES['kinetic-depth'], THEMES['kinetic-retro']])(
+    'keeps the secondary carousel chart compact and leaves room for its legend',
+    (theme) => {
+      useThemeMock.mockReturnValue(theme);
+      render(<FoodInfoCard food={food} />);
+
+      const chart = screen.getByTestId('macro-chart');
+      expect(chart.style.width).toBe(`${theme.size['16']}px`);
+      expect(chart.style.height).toBe(`${theme.size['16']}px`);
+      expect(chart.parentElement?.className).not.toContain('h-24');
+      expect(screen.getAllByText('31g')).toHaveLength(2);
+      expect(screen.getAllByText('0g')).toHaveLength(2);
+      expect(screen.getAllByText('4g')).toHaveLength(2);
+    }
+  );
 
   it('uses readable text and a thin accent on the passive protein readout', () => {
     const theme = THEMES['kinetic-retro'];

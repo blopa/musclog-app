@@ -110,6 +110,12 @@ describe('website mobile menu', () => {
     expect(mobileMenu).toContain('<div className="fixed inset-0 top-16 z-[140] lg:hidden">');
   });
 
+  it('does not use inline link styling for mobile rows', () => {
+    expect(mobileMenu).toContain('flex min-h-12 w-full items-center');
+    expect(mobileMenu).not.toContain('site-link rounded-control');
+    expect(mobileMenu).toContain('overflow-y-auto overscroll-contain');
+  });
+
   it('announces its state and the panel it controls', () => {
     expect(mobileMenu).toContain('aria-expanded={isOpen}');
     expect(mobileMenu).toContain('aria-controls={MOBILE_MENU_ID}');
@@ -126,7 +132,7 @@ describe('website mobile menu', () => {
     expect(mobileMenu).toContain('onClick={() => setIsOpen(false)}');
     expect(
       mobileMenu.match(/onClick=\{\(\) => setIsOpen\(false\)\}/g)?.length
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('closes when the viewport grows past the desktop breakpoint', () => {

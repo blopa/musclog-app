@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Pianifica le tue giornate",
-              "description": "Assegna una preparazione cotta o una ricetta salvata a un giorno e a un pasto. La scheda In programma oggi in Cibo apre i pasti che non hai ancora registrato, ciascuno con un pulsante Registra porzione."
+              "description": "Assegna una preparazione cotta o un pasto salvato a un giorno e a un tipo di pasto. La scheda In programma oggi in Cibo apre i pasti che non hai ancora registrato, ciascuno con un pulsante Registra porzione."
             },
             "batches": {
               "label": "Tieni traccia di ciò che hai cucinato",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Suggerisci un pasto",
-              "description": "Scegli uno slot libero e le tue porzioni cucinate e le ricette salvate vengono ordinate sul telefono. Puoi anche chiedere alla tua IA una nuova idea e controllarla prima."
+              "description": "Scegli uno slot libero e le tue porzioni cucinate e i pasti salvati vengono ordinati sul telefono. Puoi anche chiedere alla tua IA una nuova idea e controllarla prima."
             },
             "budgets": {
               "label": "Obiettivi per pasto",

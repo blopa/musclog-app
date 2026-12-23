@@ -18,6 +18,26 @@ type FoodIdentityFieldsProps = {
   onRemoveImage: () => void;
 };
 
+export function FoodNameField({
+  form,
+  setField,
+  maxLength,
+}: Pick<FoodIdentityFieldsProps, 'form' | 'setField'> & { maxLength?: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <TextInput
+      label={t('food.newCustomFood.foodName')}
+      value={form.foodName}
+      onChangeText={(value) => setField('foodName', value)}
+      placeholder={t('food.newCustomFood.foodNamePlaceholder')}
+      icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
+      required
+      maxLength={maxLength}
+    />
+  );
+}
+
 export function FoodIdentityFields({
   form,
   setField,
@@ -30,14 +50,7 @@ export function FoodIdentityFields({
 
   return (
     <>
-      <TextInput
-        label={t('food.newCustomFood.foodName')}
-        value={form.foodName}
-        onChangeText={(value) => setField('foodName', value)}
-        placeholder={t('food.newCustomFood.foodNamePlaceholder')}
-        icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
-        required
-      />
+      <FoodNameField form={form} setField={setField} />
 
       <BarcodeInput
         label={t('food.newCustomFood.barcode')}

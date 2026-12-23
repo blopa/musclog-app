@@ -30,6 +30,7 @@ type FoodInfoCardProps = {
   intuitiveMode?: boolean;
   showName?: boolean;
   showChart?: boolean;
+  reserveActionSpace?: boolean;
   onInfoPress?: () => void;
 };
 
@@ -116,6 +117,7 @@ export function FoodInfoCard({
   intuitiveMode = false,
   showName = true,
   showChart = true,
+  reserveActionSpace = false,
   onInfoPress,
 }: FoodInfoCardProps) {
   const theme = useTheme();
@@ -163,8 +165,12 @@ export function FoodInfoCard({
 
   return (
     <GenericCard variant="raised">
-      <View className="p-5">
-        <View className="mb-6 flex-row items-start justify-between">
+      <View
+        testID="food-info-content"
+        className="p-5"
+        style={reserveActionSpace ? { paddingBottom: theme.spacing.padding['3xl'] } : undefined}
+      >
+        <View className="mb-4 flex-row items-start justify-between">
           <View className="flex-1 pr-5">
             {showName ? (
               <View className="mb-1 flex-row items-start">
@@ -212,6 +218,7 @@ export function FoodInfoCard({
           <>
             <ScrollView
               ref={scrollViewRef}
+              testID="food-info-macro-carousel"
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
@@ -236,33 +243,33 @@ export function FoodInfoCard({
                 }
               }}
               scrollEventThrottle={16}
-              className="mb-4"
+              className="mb-2"
             >
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
-                <View className="mb-2 flex-row gap-3">{macroTiles}</View>
+                <View className="flex-row gap-3">{macroTiles}</View>
               </View>
 
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
                 <SkinBox
                   nested
-                  className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
+                  className="flex-row items-center gap-2 rounded-control border border-ink/5 bg-ink/5 p-2"
                   style={{ marginLeft: 2 }}
                 >
-                  <View className="h-24 w-24 flex-none">
+                  <View className="flex-none">
                     <MacrosPizzaChart
                       protein={food.protein}
                       carbs={food.carbs}
                       fats={food.fat}
-                      size={theme.size['20']}
+                      size={theme.size['16']}
                       showInsight={false}
                     />
                   </View>
-                  <View className="flex-1 gap-2">
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                  <View className="min-w-0 flex-1 gap-1">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="protein" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.protein')} (
@@ -278,11 +285,11 @@ export function FoodInfoCard({
                         })}
                       </Text>
                     </View>
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="fat" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.fat')} (
@@ -298,11 +305,11 @@ export function FoodInfoCard({
                         })}
                       </Text>
                     </View>
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
+                    <View className="flex-row items-center justify-between gap-1">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
                         <MacroDot macro="carbs" />
                         <Text
-                          className="text-xs text-text-secondary"
+                          className="min-w-0 flex-1 text-xs text-text-secondary"
                           style={intuitiveMode ? blurFilter(4) : undefined}
                         >
                           {t('food.macros.carbs')} (

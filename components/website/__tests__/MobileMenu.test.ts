@@ -4,6 +4,8 @@ import { createElement } from 'react';
 
 import { MobileMenu } from '@/components/website/WebsiteWrapper.web';
 
+jest.mock('expo-router', () => ({ usePathname: () => '/blog/' }));
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -11,6 +13,17 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('lucide-react-native', () => ({
+  ArrowUpRight: () => null,
+  BookOpen: () => null,
+  Calculator: () => null,
+  ChartNoAxesCombined: () => null,
+  ChevronRight: () => null,
+  CircleHelp: () => null,
+  Code: () => null,
+  Columns2: () => null,
+  Gamepad2: () => null,
+  LayoutGrid: () => null,
+  Wrench: () => null,
   Check: () => null,
   Download: () => null,
   Dumbbell: () => null,
@@ -84,6 +97,23 @@ const openPanel = () => {
 };
 
 describe('mobile menu', () => {
+  it('uses full-width touch rows instead of inline site-link styling and marks the active page', () => {
+    openPanel();
+    const nav = screen.getByRole('navigation', { name: 'menu' });
+    const links = Array.from(nav.querySelectorAll('a'));
+    expect(links).toHaveLength(10);
+    for (const link of links) {
+      expect(link.classList.contains('site-link')).toBe(false);
+      expect(link.classList.contains('min-h-12')).toBe(true);
+      expect(link.classList.contains('w-full')).toBe(true);
+    }
+    expect(screen.getByRole('link', { name: 'blog' }).getAttribute('aria-current')).toBe('page');
+    expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1);
+    const preferences = screen.getByRole('button', { name: /preferences.*English/ });
+    expect(preferences.classList.contains('min-h-12')).toBe(true);
+    expect(preferences.classList.contains('site-link')).toBe(false);
+  });
+
   it('does not move focus when rendered', () => {
     render(createElement(MobileMenu));
     expect(document.activeElement).toBe(document.body);

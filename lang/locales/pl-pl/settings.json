@@ -253,8 +253,8 @@
       "manageFoodDataSubtitle": "Przeglądaj, edytuj lub usuwaj własne produkty",
       "manageNutritionLogsData": "Zarządzaj wpisami żywieniowymi",
       "manageNutritionLogsDataSubtitle": "Przeglądaj i zmieniaj dzienne wpisy żywieniowe",
-      "manageMealsData": "Zarządzaj posiłkami",
-      "manageMealsDataSubtitle": "Organizuj i zmieniaj zapisane zestawy posiłków",
+      "manageMealsData": "Zarządzaj danymi posiłków",
+      "manageMealsDataSubtitle": "Organizuj i zmieniaj zapisane posiłki",
       "managePortionsData": "Zarządzaj porcjami",
       "managePortionsDataSubtitle": "Ustaw własne wielkości porcji dla różnych produktów",
       "manageWorkoutsData": "Zarządzaj treningami",
@@ -636,7 +636,7 @@
         "popupSubtitle": "Zmienia tylko sposób wyświetlania dziennika, nie Twoich posiłków ani danych żywieniowych.",
         "options": {
           "categories": {
-            "label": "Kategorie posiłków",
+            "label": "Rodzaje posiłków",
             "description": "Śniadanie, obiad, kolacja, przekąski i inne."
           },
           "time": {

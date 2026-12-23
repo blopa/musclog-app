@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Plan your days",
-              "description": "Put a cooked batch or a saved recipe on a day and meal. A Planned today card on Food opens the meals you have not logged yet, each with a Log portion button."
+              "description": "Put a cooked batch or a saved meal on a day and meal type. A Planned today card on Food opens the meals you have not logged yet, each with a Log portion button."
             },
             "batches": {
               "label": "Track what you cooked",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Suggest a meal",
-              "description": "Pick an open slot and your cooked portions and saved recipes are ranked on your phone. You can also ask your AI for a new idea and review it first."
+              "description": "Pick an open slot and your cooked portions and saved meals are ranked on your phone. You can also ask your AI for a new idea and review it first."
             },
             "budgets": {
               "label": "Meal budgets",

@@ -250,11 +250,11 @@
       "enableAdvancedDataManagementConfirmMessage": "This is only for advanced users. Playing around with the data here can crash your app beyond repair. Only use it if you know what you're doing.",
       "dataManagement": "Data management",
       "manageFoodData": "Manage food data",
-      "manageFoodDataSubtitle": "View, edit, or delete your custom food entries",
+      "manageFoodDataSubtitle": "View, edit, or delete your custom foods",
       "manageNutritionLogsData": "Manage nutrition logs data",
       "manageNutritionLogsDataSubtitle": "Review and modify your daily nutrition records",
-      "manageMealsData": "Manage meals data",
-      "manageMealsDataSubtitle": "Organize and adjust your saved meal configurations",
+      "manageMealsData": "Manage meal data",
+      "manageMealsDataSubtitle": "Organize and adjust your saved meals",
       "managePortionsData": "Manage portions data",
       "managePortionsDataSubtitle": "Handle custom portion sizes for various foods",
       "manageWorkoutsData": "Manage workouts data",
@@ -632,7 +632,7 @@
         "popupSubtitle": "Only changes how the diary is shown, not your meals or nutrition data.",
         "options": {
           "categories": {
-            "label": "Meal categories",
+            "label": "Meal types",
             "description": "Breakfast, lunch, dinner, snacks and other."
           },
           "time": {

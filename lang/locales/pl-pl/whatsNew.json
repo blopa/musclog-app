@@ -545,7 +545,7 @@
           "items": {
             "plan": {
               "label": "Zaplanuj swoje dni",
-              "description": "Przypisz ugotowaną partię lub zapisany przepis do dnia i posiłku. Kafelek Plan na dziś w Jedzeniu otwiera posiłki, których jeszcze nie zapisałeś, każdy z przyciskiem Zapisz porcję."
+              "description": "Przypisz ugotowaną partię lub zapisany posiłek do dnia i rodzaju posiłku. Kafelek Plan na dziś w Jedzeniu otwiera posiłki, których jeszcze nie zapisałeś, każdy z przyciskiem Zapisz porcję."
             },
             "batches": {
               "label": "Śledź, co ugotowano",
@@ -563,7 +563,7 @@
           "items": {
             "suggest": {
               "label": "Zaproponuj posiłek",
-              "description": "Wybierz wolne miejsce, a Twoje ugotowane porcje i zapisane przepisy zostaną uszeregowane na telefonie. Możesz też poprosić AI o nowy pomysł i sprawdzić go przed zapisem."
+              "description": "Wybierz wolne miejsce, a Twoje ugotowane porcje i zapisane posiłki zostaną uszeregowane na telefonie. Możesz też poprosić AI o nowy pomysł i sprawdzić go przed zapisem."
             },
             "budgets": {
               "label": "Cele dla posiłków",

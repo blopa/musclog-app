@@ -5,7 +5,10 @@ import type {
   ResolvedMealPlanIngredient,
 } from '@/services/mealPlanIngredientResolution';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
-import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import {
+  parseProductNutritionPer100g,
+  reviewedMicrosFromNutrition,
+} from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import {
   isPlausibleMealPlanNutrition,
@@ -67,6 +70,7 @@ function fromStoredFood(current: IngredientAmount, food: Food): MealPlanReplacem
       source: 'ai',
       externalId: null,
       nutritionPer100g,
+      microsPer100g: food.micros,
       nutritionStatus: 'ai-estimate',
     },
   };
@@ -99,7 +103,13 @@ function fromProduct(
   }
 
   const name = picked.name.trim().slice(0, MAX_NAME_LENGTH) || current.name;
-  const fields = { name, grams: current.grams, nutritionPer100g, providerName: name };
+  const fields = {
+    name,
+    grams: current.grams,
+    nutritionPer100g,
+    providerName: name,
+    microsPer100g: reviewedMicrosFromNutrition(product),
+  };
   return {
     ok: true,
     ingredient: isOff
@@ -154,6 +164,31 @@ export function applyMealPlanReplacement(
                 position === target.index ? replacement.ingredient : ingredient
               ),
             }
+          : item
+      ),
+    },
+  };
+}
+
+export function removeMealPlanIngredient(
+  draft: MealPlanDraft,
+  target: MealPlanIngredientTarget
+): MealPlanDraft {
+  const recipe = draft.plan.recipes.find(({ id }) => id === target.recipeId);
+  const ingredient = recipe?.ingredients[target.index];
+  if (!recipe || !ingredient || recipe.ingredients.length <= 1) {
+    return draft;
+  }
+
+  const localFoods = new Map(draft.localFoods);
+  localFoods.delete(ingredient);
+  return {
+    localFoods,
+    plan: {
+      ...draft.plan,
+      recipes: draft.plan.recipes.map((item) =>
+        item === recipe
+          ? { ...item, ingredients: item.ingredients.filter((_, index) => index !== target.index) }
           : item
       ),
     },

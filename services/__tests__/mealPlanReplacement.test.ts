@@ -99,7 +99,7 @@ describe('mealPlanIngredientFromPickedFood', () => {
   it.each(['local', 'foundation'] as const)(
     'turns a per-100g %s food into an AI estimate keeping the amount',
     (source) => {
-      const food = storedFood();
+      const food = storedFood({ micros: { sugar: 1.5 } });
       const result = mealPlanIngredientFromPickedFood(ingredient(), localPick(food, source));
       expect(result).toEqual({
         ok: true,
@@ -111,6 +111,7 @@ describe('mealPlanIngredientFromPickedFood', () => {
           externalId: null,
           nutritionStatus: 'ai-estimate',
           nutritionPer100g: nutrition,
+          microsPer100g: { sugar: 1.5 },
         },
       });
     }
