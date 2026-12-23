@@ -35,6 +35,14 @@ interface MuscleSetRowProps {
   theme: Theme;
 }
 
+function statusClassNameFor(status: MuscleLoadEntry['weeklyStatus'], plated: boolean): string {
+  if (status === 'within') {
+    return 'text-xs font-semibold text-accent-primary';
+  }
+
+  return plated ? 'text-xs font-medium text-text-secondary' : 'text-xs text-text-tertiary';
+}
+
 function MuscleSetRow({
   label,
   setsLabel,
@@ -47,12 +55,7 @@ function MuscleSetRow({
   platedSkin,
   theme,
 }: MuscleSetRowProps) {
-  const statusClassName =
-    status === 'within'
-      ? 'text-xs font-semibold text-accent-primary'
-      : platedSkin
-        ? 'text-xs font-medium text-text-secondary'
-        : 'text-xs text-text-tertiary';
+  const statusClassName = statusClassNameFor(status, platedSkin !== null);
 
   return (
     <View className="gap-1.5">

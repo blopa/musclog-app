@@ -36,9 +36,18 @@ jest.mock('@/hooks/useTheme', () => ({
       accent: { primary: '#ff0000' },
     },
     skin: { plateOffset: { md: 0 }, outline: { regular: 1 }, tones: { dark: { outline: '#000' } } },
+    iconSize: { md: 16 },
     themeMode: 'light',
   }),
   useSurfaceColor: () => '#ffffff',
+}));
+jest.mock('@/components/nutrition/IngredientReviewCard', () => ({
+  IngredientReviewCard: ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <section>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  ),
 }));
 jest.mock('@/components/cards/FoodInfoCard', () => ({
   FoodInfoCard: ({ food }: { food: { calories: number } }) => <div>total {food.calories}</div>,
@@ -74,20 +83,27 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
     onApply: (draft: unknown) => void;
     onRemove?: () => void;
     onReplace: (draft: unknown, pick: unknown) => Promise<{ name: string; origin: unknown } | null>;
-  }) => (
-    <div>
-      <button onClick={() => onApply(mockDraft)}>Apply</button>
-      {onRemove ? <button onClick={onRemove}>Remove</button> : null}
-      <button
-        onClick={async () => {
-          mockReplaceResult = await onReplace(mockDraft, { name: 'Oats' });
-        }}
-      >
-        Replace
-      </button>
-      <span>{mockReplaceResult ? `replaced ${mockReplaceResult.name}` : ''}</span>
-    </div>
-  ),
+  }) => {
+    const { useState } = require('react');
+    const [replaced, setReplaced] = useState<string>('');
+
+    return (
+      <div>
+        <button onClick={() => onApply(mockDraft)}>Apply</button>
+        {onRemove ? <button onClick={onRemove}>Remove</button> : null}
+        <button
+          onClick={async () => {
+            const result = await onReplace(mockDraft, { name: 'Oats' });
+            setReplaced(result ? `replaced ${result.name}` : '');
+            mockReplaceResult = result;
+          }}
+        >
+          Replace
+        </button>
+        <span>{replaced}</span>
+      </div>
+    );
+  },
 }));
 
 const food = (id: string, basis: string, values: Record<string, number>) => ({
@@ -134,7 +150,9 @@ function envelope(options: { singleRow?: boolean } = {}): MealShareEnvelope {
       meal_foods: options.singleRow ? [mealFoods[0]] : mealFoods,
       foods: options.singleRow ? [foods[0]] : foods,
       food_portions: [],
-      meal_subrecipes: [{ id: 'ms1', meal_id: 'meal-1', subrecipe_meal_id: 'sub-1', amount_g: 40 }],
+      meal_subrecipes: options.singleRow
+        ? []
+        : [{ id: 'ms1', meal_id: 'meal-1', subrecipe_meal_id: 'sub-1', amount_g: 40 }],
     },
     summary: {
       name: 'Lunch bowl',
@@ -169,9 +187,11 @@ describe('MealShareReview', () => {
     expect(screen.getByText('total 500')).toBeTruthy();
 
     expect(screen.getAllByRole('button')).toHaveLength(2);
-    expect(
-      screen.getByRole('button', { name: 'food.estimateReview.ingredientDetailsFor' })
-    ).toBeTruthy();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('data-testid'))).toEqual([
+      'meal-share-edit-mf1',
+      'meal-share-edit-mf2',
+    ]);
   });
 
   it('turns every row into plain text and disables the name when read only', () => {
