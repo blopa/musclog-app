@@ -140,6 +140,15 @@ describe('theme controls', () => {
     expect(source).toContain('color={color}');
   });
 
+  it('uses label-only filter tabs in the past workout history menu', () => {
+    const source = code('components/modals/PastWorkoutsHistoryFilterMenu.tsx');
+    expect(source).toContain('<FilterTabs');
+    expect(source).toContain('tabs={workoutTypes}');
+    expect(source).toContain('tabs={dateRangeTabs}');
+    expect(source).not.toContain('<SegmentedControl');
+    expect(source).not.toMatch(/\bicon\s*:/);
+  });
+
   it('passes selectedInk to renderSegmentIcon in the plated path', () => {
     const source = code('components/theme/SegmentedControl.tsx');
     const platedSource = source.slice(source.indexOf('function PlatedSegmentedControl'));
