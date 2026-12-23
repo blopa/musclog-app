@@ -1,8 +1,8 @@
+import { Pencil, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
-import { TextButton } from '@/components/theme/TextButton';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import {
   BLEEDING_LABEL_KEYS,
   ENERGY_LEVEL_LABEL_KEYS,
@@ -12,6 +12,7 @@ import {
 import { isMoodValue, MOOD_LABEL_KEYS } from '@/constants/mood';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useTheme } from '@/hooks/useTheme';
 import { cycleSymptomLabel, OBSERVATION_FIELD_LABEL_KEYS } from '@/utils/cycle/preferences';
 import type { CycleDayLogDto, ObservationField } from '@/utils/cycle/types';
 import { celsiusToDisplay, getTemperatureUnitLabel } from '@/utils/unitConversion';
@@ -22,18 +23,26 @@ type DayLogSummaryProps = {
   mood?: number;
 };
 
+type Fact = {
+  key: string;
+  value: string;
+  label?: string;
+};
+
 export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
   const { t } = useTranslation();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { units } = useSettings();
+  const theme = useTheme();
 
-  const lines: string[] = [];
+  const facts: Fact[] = [];
+  const add = (key: string, label: string, value: string) => facts.push({ key, label, value });
   if (isMoodValue(mood)) {
-    lines.push(`${t('cycle.personalize.goals.mood')}: ${t(MOOD_LABEL_KEYS[mood])}`);
+    add('mood', t('cycle.personalize.goals.mood'), t(MOOD_LABEL_KEYS[mood]));
   }
 
   if (log?.bleeding) {
-    lines.push(`${t('cycle.flowIntensity')}: ${t(BLEEDING_LABEL_KEYS[log.bleeding])}`);
+    add('bleeding', t('cycle.flowIntensity'), t(BLEEDING_LABEL_KEYS[log.bleeding]));
   }
 
   if (log && log.symptoms.length > 0) {
@@ -42,18 +51,20 @@ export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
 
       return s.severity ? `${name} (${t(SEVERITY_LABEL_KEYS[s.severity])})` : name;
     });
-    lines.push(`${t('cycle.symptomsTitle')}: ${names.join(', ')}`);
+    add('symptoms', t('cycle.symptomsTitle'), names.join(', '));
   } else if (log?.noSymptoms) {
-    lines.push(t('cycle.daySheet.noSymptomsLogged'));
+    facts.push({ key: 'symptoms', value: t('cycle.daySheet.noSymptomsLogged') });
   }
 
   if (log?.pain != null) {
-    lines.push(`${t('cycle.daySheet.pain')}: ${formatInteger(log.pain)}/10`);
+    add('pain', t('cycle.daySheet.pain'), `${formatInteger(log.pain)}/10`);
   }
 
   if (log?.energy != null) {
-    lines.push(
-      `${t('cycle.daySheet.energy')}: ${t(ENERGY_LEVEL_LABEL_KEYS[log.energy as EnergyLevel])}`
+    add(
+      'energy',
+      t('cycle.daySheet.energy'),
+      t(ENERGY_LEVEL_LABEL_KEYS[log.energy as EnergyLevel])
     );
   }
 
@@ -71,44 +82,58 @@ export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
     }
 
     if (key === 'temperatureC' && typeof value === 'number') {
-      lines.push(
-        `${t(OBSERVATION_FIELD_LABEL_KEYS.temperatureC)}: ${formatDecimal(
-          celsiusToDisplay(value, units),
-          2
-        )} ${getTemperatureUnitLabel(units)}`
+      add(
+        key,
+        t(OBSERVATION_FIELD_LABEL_KEYS.temperatureC),
+        `${formatDecimal(celsiusToDisplay(value, units), 2)} ${getTemperatureUnitLabel(units)}`
       );
     } else if (key === 'custom') {
       for (const [id, v] of Object.entries(value as Record<string, unknown>)) {
-        lines.push(`${log?.observations?.customLabels?.[id] ?? id}: ${display(v)}`);
+        add(`custom-${id}`, log?.observations?.customLabels?.[id] ?? id, display(v));
       }
     } else {
-      lines.push(
-        `${t(OBSERVATION_FIELD_LABEL_KEYS[key as ObservationField] ?? key)}: ${display(value)}`
-      );
+      add(key, t(OBSERVATION_FIELD_LABEL_KEYS[key as ObservationField] ?? key), display(value));
     }
   }
 
-  if (log?.note) {
-    lines.push(log.note);
-  }
+  const note = log?.note;
+  const empty = facts.length === 0 && !note;
+  const action = t(empty ? 'cycle.daySheet.addDetails' : 'cycle.daySheet.edit');
+  const ActionIcon = empty ? Plus : Pencil;
+  const spoken = [
+    action,
+    ...facts.map((fact) => (fact.label ? `${fact.label}: ${fact.value}` : fact.value)),
+    note,
+  ]
+    .filter(Boolean)
+    .join('. ');
 
   return (
-    <SkinBox className="rounded-card border-2 border-ink/5 bg-bg-card p-4">
-      {lines.length === 0 ? (
-        <Text className="text-sm text-text-secondary">{t('cycle.daySheet.nothingLogged')}</Text>
-      ) : (
-        <View className="gap-1">
-          {lines.map((line) => (
-            <Text key={line} className="text-sm text-text-primary">
-              {line}
-            </Text>
-          ))}
-        </View>
-      )}
-      <TextButton
-        label={lines.length === 0 ? t('cycle.daySheet.addDetails') : t('cycle.daySheet.edit')}
-        onPress={onEdit}
-      />
-    </SkinBox>
+    <SkinPressable
+      onPress={onEdit}
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      className="min-h-12 flex-row items-center gap-3 rounded-card border-2 border-ink/5 bg-bg-card px-4 py-3"
+    >
+      <View className="min-w-0 flex-1 gap-1">
+        {empty ? (
+          <Text className="text-sm text-text-secondary">{t('cycle.daySheet.nothingLogged')}</Text>
+        ) : null}
+        {facts.length > 0 ? (
+          <View className="flex-row flex-wrap gap-x-4 gap-y-1">
+            {facts.map((fact) => (
+              <Text key={fact.key} className="shrink text-sm text-text-primary">
+                {fact.label ? (
+                  <Text className="text-text-secondary">{`${fact.label} `}</Text>
+                ) : null}
+                <Text className="font-semibold">{fact.value}</Text>
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        {note ? <Text className="text-sm text-text-secondary">{note}</Text> : null}
+      </View>
+      <ActionIcon size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+    </SkinPressable>
   );
 }

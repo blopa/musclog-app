@@ -15,7 +15,7 @@
     "settings": {
       "title": "Döngü ayarları",
       "subtitle": "Döngü yapılandırmanı düzenle",
-      "changeContext": "Yaşam evresini ya da doğum kontrolünü değiştir",
+      "changeContext": "Evre veya doğum kontrolünü değiştir",
       "sectionUsual": "Olağan sürelerin",
       "usualHint": "Kendi geçmişini öğrenecek kadar veri birikene kadar kullanılır.",
       "sectionShown": "Gösterilenler",
