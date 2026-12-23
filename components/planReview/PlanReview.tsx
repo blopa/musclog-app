@@ -13,6 +13,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import {
+  countReviewExercises,
   repRangeOf,
   type ReviewExercise,
   type ReviewPatch,
@@ -88,7 +89,7 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
 
   return (
     <View className="gap-4">
-      {readOnly ? null : (
+      {readOnly || countReviewExercises(workouts) === 0 ? null : (
         <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
       )}
       {workouts.map((workout, workoutIndex) => (

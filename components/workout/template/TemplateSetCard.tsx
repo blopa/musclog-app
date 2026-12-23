@@ -60,7 +60,6 @@ function SetNumberField({
     <View className="min-w-0 flex-1 gap-1">
       <Text
         className="text-center text-xs"
-        numberOfLines={1}
         style={{ color: theme.colors.text.secondary }}
       >
         {caption}
