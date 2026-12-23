@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} exercises couldn't be included.",
       "ownExercises": "Exercises you created are listed by name.",
       "nothingToExport": "There are no exercises to put in a JSON file."
+    },
+    "planReview": {
+      "tapHint": "Tap an exercise to change its sets or reps, swap it or remove it.",
+      "remove": "Remove from plan",
+      "empty": "Every exercise was removed."
     }
   }
 }

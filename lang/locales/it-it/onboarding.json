@@ -392,7 +392,8 @@
       "stepLogBody": "Inserisci peso e ripetizioni, e il timer di recupero parte per te.",
       "stepNextTitle": "Prossimo carico, suggerito",
       "stepNextBody": "Ricordiamo i tuoi numeri e suggeriamo il prossimo carico.",
-      "planHint": "Tocca \"{{action}}\" per aggiungere questa scheda al tuo profilo, oppure \"{{later}}\" per scegliere un allenamento da solo più tardi."
+      "planHint": "Tocca \"{{action}}\" per aggiungere questa scheda al tuo profilo, oppure \"{{later}}\" per scegliere un allenamento da solo più tardi.",
+      "reviewPlan": "Controlla gli esercizi"
     },
     "coachPersona": {
       "title": "Scegli il tuo coach",

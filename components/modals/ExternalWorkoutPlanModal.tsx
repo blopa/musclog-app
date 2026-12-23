@@ -6,14 +6,14 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
+import { PlanReview } from '@/components/planReview/PlanReview';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
 import { Button } from '@/components/theme/Button';
-import { SectionLabel } from '@/components/theme/SectionLabel';
+import { FieldError } from '@/components/theme/FieldError';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { getAllLocaleExerciseNamesBySlug, getExerciseCatalogue } from '@/data/exerciseCatalogue';
+import { getAllLocaleExerciseNamesBySlug } from '@/data/exerciseCatalogue';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
 import {
   EMPTY_IMPORT_ERROR_KEY,
@@ -30,8 +30,15 @@ import { buildWorkoutPlanInstructions } from '@/utils/aiWorkoutPlan/instructions
 import { parseWorkoutPlanText } from '@/utils/aiWorkoutPlan/parse';
 import { type ResolvedPlan, resolvePlanExercises } from '@/utils/aiWorkoutPlan/resolveExercises';
 import { planToRawTemplate } from '@/utils/aiWorkoutPlan/toTemplate';
-import { appExerciseId, exerciseSlugFromId } from '@/utils/exerciseImage';
+import { exerciseSlugFromId } from '@/utils/exerciseImage';
 import { handleError } from '@/utils/handleError';
+import { countReviewExercises } from '@/utils/planReview/model';
+import { editPlanTemplates, reviewWorkoutsFromTemplates } from '@/utils/planReview/templates';
+import {
+  type PreparedWorkoutPlan,
+  preparePlanFromJsonTemplate,
+  saveWorkoutPlan,
+} from '@/utils/workoutAI';
 import {
   MAX_WORKOUT_SHARE_FILE_BYTES,
   parseWorkoutShareFile,
@@ -80,9 +87,11 @@ type ExternalWorkoutPlanModalProps = {
 type Preview = { kind: 'plan'; review: Review } | { kind: 'share'; envelope: WorkoutShareEnvelope };
 
 type Review = {
-  resolved: ResolvedPlan;
+  plan: PreparedWorkoutPlan;
+  source: ResolvedPlan['plan']['source'];
+  weekDays: number[];
+  unmatched: ResolvedPlan['unmatched'];
   skippedExercises: number;
-  exerciseNames: ReadonlyMap<string, string>;
 };
 
 async function loadOwnExercises() {
@@ -113,7 +122,7 @@ export function ExternalWorkoutPlanModal({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const review = preview?.kind === 'plan' ? preview.review : null;
-  const isMusclogPlan = review?.resolved.plan.source === 'musclog';
+  const isMusclogPlan = review?.source === 'musclog';
   const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
@@ -156,17 +165,23 @@ export function ExternalWorkoutPlanModal({
       return t(IMPORT_ERROR_KEYS.noExercises);
     }
 
+    const { template, options } = planToRawTemplate(resolved.plan, resolved.workouts);
+    let plan: PreparedWorkoutPlan;
+    try {
+      plan = await preparePlanFromJsonTemplate(template, options);
+    } catch (error) {
+      handleError(error, 'ExternalWorkoutPlanModal.prepare', { showSnackbar: false });
+      return t(IMPORT_ERROR_KEYS.noExercises);
+    }
+
     setPreview({
       kind: 'plan',
       review: {
-        resolved,
+        plan,
+        source: resolved.plan.source,
+        weekDays: resolved.plan.weekDays,
+        unmatched: resolved.unmatched,
         skippedExercises: result.skippedExercises,
-        exerciseNames: new Map([
-          ...getExerciseCatalogue(locale).map(
-            (entry) => [appExerciseId(entry.exerciseSlug), entry.name] as const
-          ),
-          ...ownExercises.map((exercise) => [exercise.id, exercise.name] as const),
-        ]),
       },
     });
     return null;
@@ -189,15 +204,8 @@ export function ExternalWorkoutPlanModal({
 
     setIsCreating(true);
     try {
-      const { template, options } = planToRawTemplate(
-        review.resolved.plan,
-        review.resolved.workouts
-      );
-      const created = await WorkoutTemplateService.createWorkoutsFromJsonTemplate(
-        template,
-        options
-      );
-      if (!created.plan) {
+      const created = await saveWorkoutPlan(review.plan);
+      if (!created.planId) {
         showSnackbar('error', t('common.error'));
         return;
       }
@@ -254,9 +262,9 @@ export function ExternalWorkoutPlanModal({
   };
 
   const renderReview = (current: Review) => {
-    const { resolved, skippedExercises, exerciseNames } = current;
-    const { plan, workouts, unmatched } = resolved;
+    const { plan, weekDays, unmatched, skippedExercises } = current;
     const unmatchedNames = Array.from(new Set(unmatched.map((item) => item.requested))).join(', ');
+    const workouts = reviewWorkoutsFromTemplates(plan.templates);
 
     return (
       <View className="gap-6 px-4 pt-4">
@@ -273,7 +281,7 @@ export function ExternalWorkoutPlanModal({
               fontWeight: theme.typography.fontWeight.bold,
             }}
           >
-            {plan.title}
+            {plan.planName}
           </Text>
           {plan.description ? (
             <Text style={textStyle(theme.colors.text.secondary, theme.typography.fontSize.sm)}>
@@ -281,47 +289,27 @@ export function ExternalWorkoutPlanModal({
             </Text>
           ) : null}
           <Text style={textStyle(theme.colors.text.tertiary, theme.typography.fontSize.sm)}>
-            {plan.weekDays.length > 0
-              ? t('workouts.externalPlan.review.weeklyOn', { days: weekdayLabels(plan.weekDays) })
+            {weekDays.length > 0
+              ? t('workouts.externalPlan.review.weeklyOn', { days: weekdayLabels(weekDays) })
               : t('workouts.externalPlan.review.rotating')}
           </Text>
         </View>
 
-        {workouts.map((workout, index) => (
-          <View key={`${workout.name ?? 'day'}-${index}`} className="gap-2">
-            <SectionLabel>
-              {workout.name ?? t('workouts.plans.defaultDayName', { day: index + 1 })}
-            </SectionLabel>
-            {workout.exercises.map((exercise) => (
-              <View
-                key={exercise.exerciseId}
-                className="flex-row flex-wrap items-baseline justify-between gap-x-3"
-              >
-                <Text
-                  className="min-w-0 grow basis-[160px]"
-                  style={textStyle(theme.colors.text.primary, theme.typography.fontSize.base)}
-                >
-                  {exerciseNames.get(exercise.exerciseId)}
-                </Text>
-                <Text
-                  className="shrink-0 tabular-nums"
-                  style={textStyle(theme.colors.text.secondary, theme.typography.fontSize.sm)}
-                >
-                  {exercise.minReps === undefined
-                    ? t('workouts.externalPlan.review.setsReps', {
-                        sets: formatInteger(exercise.sets),
-                        reps: formatInteger(exercise.reps),
-                      })
-                    : t('workouts.externalPlan.review.setsRepsRange', {
-                        sets: formatInteger(exercise.sets),
-                        min: formatInteger(exercise.minReps),
-                        max: formatInteger(exercise.reps),
-                      })}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ))}
+        <FieldError
+          message={countReviewExercises(workouts) === 0 ? t('workouts.planReview.empty') : null}
+        />
+        <PlanReview
+          workouts={workouts}
+          onEdit={(position, patch) =>
+            setPreview({
+              kind: 'plan',
+              review: {
+                ...current,
+                plan: { ...plan, templates: editPlanTemplates(plan.templates, position, patch) },
+              },
+            })
+          }
+        />
 
         {unmatched.length > 0 ? (
           <Text style={textStyle(theme.colors.status.warning, theme.typography.fontSize.sm)}>
@@ -366,6 +354,7 @@ export function ExternalWorkoutPlanModal({
               variant="accent"
               width="full"
               loading={isCreating}
+              disabled={review.plan.templates.length === 0}
               onPress={create}
             />
             <Button

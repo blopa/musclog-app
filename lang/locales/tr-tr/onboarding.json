@@ -392,7 +392,8 @@
       "stepLogBody": "Ağırlığı ve tekrarları gir; dinlenme zamanlayıcısı senin için başlar.",
       "stepNextTitle": "Sonraki yük, önerilen",
       "stepNextBody": "Sayılarını hatırlarız ve bir sonraki yükü öneririz.",
-      "planHint": "Bu planı profiline eklemek için \"{{action}}\", antrenmanı daha sonra kendin seçmek için \"{{later}}\" seçeneğine dokun."
+      "planHint": "Bu planı profiline eklemek için \"{{action}}\", antrenmanı daha sonra kendin seçmek için \"{{later}}\" seçeneğine dokun.",
+      "reviewPlan": "Egzersizleri incele"
     },
     "coachPersona": {
       "title": "Koçunu seç",

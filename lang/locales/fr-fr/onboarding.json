@@ -392,7 +392,8 @@
       "stepLogBody": "Saisis la charge et les répétitions, et le minuteur de repos démarre pour toi.",
       "stepNextTitle": "Prochaine charge, suggérée",
       "stepNextBody": "Nous retenons tes chiffres et suggérons ta prochaine charge.",
-      "planHint": "Touche « {{action}} » pour ajouter ce plan à ton profil, ou « {{later}} » pour choisir une séance toi-même plus tard."
+      "planHint": "Touche « {{action}} » pour ajouter ce plan à ton profil, ou « {{later}} » pour choisir une séance toi-même plus tard.",
+      "reviewPlan": "Vérifier les exercices"
     },
     "coachPersona": {
       "title": "Choisis ton coach",

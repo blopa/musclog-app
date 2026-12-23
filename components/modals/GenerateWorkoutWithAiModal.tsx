@@ -109,7 +109,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
         width="full"
         onPress={handleSave}
         loading={isSaving}
-        disabled={isSaving}
+        disabled={isSaving || draft.templates.length === 0}
       />
       <Button
         label={t('workouts.aiGeneration.discardButton')}
@@ -184,7 +184,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
       footer={footer}
       scrollable
     >
-      {draft ? <WorkoutPlanDraftReview plan={draft} /> : null}
+      {draft ? <WorkoutPlanDraftReview plan={draft} onChange={setDraft} /> : null}
       {draft ? null : renderForm()}
     </FullScreenModal>
   );

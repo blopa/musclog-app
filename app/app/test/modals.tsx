@@ -102,6 +102,7 @@ import ViewExerciseModal from '@/components/modals/ViewExerciseModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
@@ -2146,7 +2147,8 @@ export default function ModalsTestScreen() {
       ) : null}
       {planReviewFixture === 'workouts' ? (
         <WorkoutPlanReviewModal
-          draft={COACH_WORKOUT_PLAN_FIXTURE}
+          source={COACH_WORKOUT_PLAN_FIXTURE}
+          prepare={prepareWorkoutPlan}
           onClose={() => setPlanReviewFixture(null)}
           onSave={async () => undefined}
         />

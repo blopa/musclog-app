@@ -392,7 +392,8 @@
       "stepLogBody": "Wpisz ciężar i powtórzenia, a timer odpoczynku ruszy sam.",
       "stepNextTitle": "Kolejny ciężar, sugerowany",
       "stepNextBody": "Pamiętamy twoje wyniki i sugerujemy kolejny ciężar.",
-      "planHint": "Dotknij „{{action}}”, aby dodać ten plan do profilu, albo „{{later}}”, aby wybrać trening samodzielnie później."
+      "planHint": "Dotknij „{{action}}”, aby dodać ten plan do profilu, albo „{{later}}”, aby wybrać trening samodzielnie później.",
+      "reviewPlan": "Przejrzyj ćwiczenia"
     },
     "coachPersona": {
       "title": "Wybierz swojego trenera",

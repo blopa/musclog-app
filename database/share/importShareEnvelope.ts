@@ -75,7 +75,8 @@ export interface ShareImportResult {
 export type NutritionDayImportMode = 'add' | 'replace';
 
 export type ShareImportRequest =
-  | { envelope: FoodShareEnvelope | MealShareEnvelope | WorkoutShareEnvelope }
+  | { envelope: FoodShareEnvelope | MealShareEnvelope }
+  | { envelope: WorkoutShareEnvelope; localExerciseIds?: string[] }
   | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
 
 export interface ShareDedupeContext {
@@ -462,6 +463,10 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
     committed = await database.write(async () => {
       const now = Date.now();
       const resolutions = await buildResolutions(spec, records);
+      for (const id of 'localExerciseIds' in request ? (request.localExerciseIds ?? []) : []) {
+        resolutions.exercises = { ...resolutions.exercises, [id]: id };
+      }
+
       const plan = planShareImport(spec, records, {
         assets: resolvedAssets,
         nowMs: now,

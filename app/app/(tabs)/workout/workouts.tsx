@@ -33,6 +33,7 @@ import { GenerateWorkoutWithAiModal } from '@/components/modals/GenerateWorkoutW
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
+import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -51,17 +52,19 @@ import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
 import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
+import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { confirmHaptic, warningHaptic } from '@/utils/feedbackHaptics';
-import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import { runWithUndo } from '@/utils/undoSnackbar';
+import { preparePlanFromJsonTemplate, saveWorkoutPlan } from '@/utils/workoutAI';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
 export default function WorkoutsScreen() {
@@ -129,13 +132,13 @@ export default function WorkoutsScreen() {
     'workout',
     showExternalPlan
   );
-  const [isCreateFromTemplateConfirmationVisible, setIsCreateFromTemplateConfirmationVisible] =
-    useState(false);
-  const [isCreatingWorkoutsFromTemplate, setIsCreatingWorkoutsFromTemplate] = useState(false);
   const [selectedRawTemplate, setSelectedRawTemplate] = useState<{
-    templateId: string;
-    title: string;
+    raw: RawWorkoutTemplate;
   } | null>(null);
+  const browseNested = useCloseAfterNestedModals(() => {
+    setSelectedRawTemplate(null);
+    setIsBrowseTemplatesVisible(false);
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
   const [editingPlanId, setEditingPlanId] = useState<string | undefined>();
@@ -479,55 +482,30 @@ export default function WorkoutsScreen() {
               i18n.resolvedLanguage ?? i18n.language
             );
             if (rawTemplate) {
-              setSelectedRawTemplate({ templateId: template.id, title: template.title });
-              setIsCreateFromTemplateConfirmationVisible(true);
+              setSelectedRawTemplate({ raw: rawTemplate });
             } else {
               console.error('Could not find raw template data for:', template.id);
               setIsBrowseTemplatesVisible(false);
             }
           }}
         >
-          <ConfirmationModal
-            visible={isCreateFromTemplateConfirmationVisible ? !!selectedRawTemplate : false}
-            onClose={() => {
-              setIsCreateFromTemplateConfirmationVisible(false);
-              setSelectedRawTemplate(null);
-            }}
-            onConfirm={async () => {
-              if (!selectedRawTemplate) {
-                return;
-              }
-
-              setIsCreatingWorkoutsFromTemplate(true);
-              await flushLoadingPaint();
-
-              try {
-                const rawTemplate = getRawTemplateById(
-                  selectedRawTemplate.templateId,
-                  i18n.resolvedLanguage ?? i18n.language
-                );
-                if (!rawTemplate) {
-                  console.error('Could not find raw template data');
-                  setIsCreatingWorkoutsFromTemplate(false);
-                  return;
-                }
-
-                await WorkoutTemplateService.createWorkoutsFromJsonTemplate(rawTemplate);
-                confirmHaptic();
-                setIsBrowseTemplatesVisible(false);
-              } catch (error) {
-                console.error('Error creating workouts from template:', error);
-                showSnackbar('error', t('common.error'));
-              } finally {
-                setIsCreatingWorkoutsFromTemplate(false);
-              }
-            }}
-            title={t('workouts.createFromTemplate.title')}
-            message={t('workouts.createFromTemplate.message')}
-            confirmLabel={t('workouts.createFromTemplate.confirm')}
-            cancelLabel={t('workouts.createFromTemplate.cancel')}
-            isLoading={isCreatingWorkoutsFromTemplate}
-          />
+          {selectedRawTemplate ? (
+            <NestedModalScope closer={browseNested}>
+              <WorkoutPlanReviewModal
+                source={selectedRawTemplate}
+                prepare={({ raw }) => preparePlanFromJsonTemplate(raw)}
+                intro={t('workouts.createFromTemplate.message')}
+                saveLabel={t('workouts.createFromTemplate.confirm')}
+                aiGenerated={false}
+                onClose={() => setSelectedRawTemplate(null)}
+                onSave={async (plan) => {
+                  await saveWorkoutPlan(plan);
+                  confirmHaptic();
+                  browseNested.closeAfterNested();
+                }}
+              />
+            </NestedModalScope>
+          ) : null}
         </BrowseTemplatesModal>
 
         <BottomPopUpMenu

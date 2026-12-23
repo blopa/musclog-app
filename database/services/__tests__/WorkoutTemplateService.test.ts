@@ -1436,6 +1436,261 @@ describe('WorkoutTemplateService', () => {
       expect(prepared.sets).toHaveLength(5);
       expect(prepared.schedules).toEqual([expect.objectContaining({ dayOfWeek: 'Monday' })]);
     });
+
+    describe('per-set editor rows', () => {
+      const detail = (overrides: Record<string, unknown> = {}) => ({
+        reps: 10,
+        weight: 60,
+        restTimeAfter: 90,
+        setType: 'normal',
+        ...overrides,
+      });
+
+      const row = (overrides: Partial<ExerciseInWorkout> = {}): ExerciseInWorkout => ({
+        ...mockExercises[0],
+        sets: 1,
+        setDetails: [detail()],
+        ...overrides,
+      });
+
+      const writtenSets = (prepared: PreparedRecords) =>
+        prepared.sets.map((set) => ({
+          reps: set.targetReps,
+          weight: set.targetWeight,
+          rest: set.restTimeAfter,
+          setType: set.setType,
+        }));
+
+      it('writes each set from its own reps, load, rest and type', async () => {
+        const prepared = stubCollections();
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          exercises: [
+            row({
+              sets: 3,
+              setDetails: [
+                detail({ reps: 12, weight: 40, restTimeAfter: 60, setType: 'warmup' }),
+                detail({ reps: 8, weight: 60, restTimeAfter: 120 }),
+                detail({ reps: 5, weight: 70, restTimeAfter: 180 }),
+              ],
+            }),
+          ],
+        });
+
+        expect(writtenSets(prepared)).toEqual([
+          { reps: 12, weight: 40, rest: 60, setType: 'warmup' },
+          { reps: 8, weight: 60, rest: 120, setType: 'normal' },
+          { reps: 5, weight: 70, rest: 180, setType: 'normal' },
+        ]);
+      });
+
+      it('stores 0 kg for every set of a bodyweight exercise', async () => {
+        const prepared = stubCollections();
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          exercises: [
+            row({
+              isBodyweight: true,
+              sets: 2,
+              setDetails: [detail({ reps: 15, weight: 20 }), detail({ reps: 12, weight: 25 })],
+            }),
+          ],
+        });
+
+        expect(writtenSets(prepared).map((set) => set.weight)).toEqual([0, 0]);
+        expect(writtenSets(prepared).map((set) => set.reps)).toEqual([15, 12]);
+      });
+
+      it('keeps two rows of the same exercise as two exercises with their own sets', async () => {
+        const prepared = stubCollections();
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          exercises: [
+            row({
+              id: 'ex-1',
+              sets: 2,
+              setDetails: [detail({ reps: 3, weight: 140 }), detail({ reps: 3, weight: 150 })],
+            }),
+            row({
+              id: 'ex-1',
+              sets: 1,
+              setDetails: [detail({ reps: 15, weight: 60, setType: 'warmup' })],
+            }),
+          ],
+        });
+
+        expect(prepared.exercises).toHaveLength(2);
+        expect(prepared.exercises.map((te) => te.exerciseId)).toEqual(['ex-1', 'ex-1']);
+        expect(writtenSets(prepared)).toEqual([
+          { reps: 3, weight: 140, rest: 90, setType: 'normal' },
+          { reps: 3, weight: 150, rest: 90, setType: 'normal' },
+          { reps: 15, weight: 60, rest: 90, setType: 'warmup' },
+        ]);
+      });
+
+      it('matches each row to the stored exercise it came from, by templateExerciseId', async () => {
+        const existingTemplate = pendingAwareRecord(
+          createMockWorkoutTemplate({ id: 'template-1' })
+        );
+        const teA = pendingAwareRecord(
+          createMockWorkoutTemplateExercise({
+            id: 'te-a',
+            exerciseId: 'ex-1',
+            templateId: 'template-1',
+            exerciseOrder: 1,
+          })
+        );
+        const teB = pendingAwareRecord(
+          createMockWorkoutTemplateExercise({
+            id: 'te-b',
+            exerciseId: 'ex-1',
+            templateId: 'template-1',
+            exerciseOrder: 2,
+          })
+        );
+        const setsA = [
+          pendingAwareRecord(
+            createMockWorkoutTemplateSet({ id: 'set-a1', templateExerciseId: 'te-a', setOrder: 1 })
+          ),
+        ];
+        const setsB = [
+          pendingAwareRecord(
+            createMockWorkoutTemplateSet({ id: 'set-b1', templateExerciseId: 'te-b', setOrder: 2 })
+          ),
+        ];
+        const prepared = stubCollections({
+          existingTemplate,
+          rowsByTable: {
+            workout_template_exercises: [teA, teB],
+            workout_template_sets: [...setsA, ...setsB],
+          },
+        });
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          templateId: 'template-1',
+          exercises: [
+            row({ templateExerciseId: 'te-b', sets: 1, setDetails: [detail({ reps: 4 })] }),
+            row({ templateExerciseId: 'te-a', sets: 1, setDetails: [detail({ reps: 9 })] }),
+          ],
+        });
+
+        expect(teB.prepareUpdate).toHaveBeenCalledTimes(1);
+        expect(teA.prepareUpdate).toHaveBeenCalledTimes(1);
+        expect(prepared.exercises).toHaveLength(0);
+        expect(setsB[0].targetReps).toBe(4);
+        expect(setsA[0].targetReps).toBe(9);
+      });
+
+      it('does not let two rows without a stored id claim the same stored exercise', async () => {
+        const existingTemplate = pendingAwareRecord(
+          createMockWorkoutTemplate({ id: 'template-1' })
+        );
+        const stored = pendingAwareRecord(
+          createMockWorkoutTemplateExercise({
+            id: 'te-a',
+            exerciseId: 'ex-1',
+            templateId: 'template-1',
+          })
+        );
+        const prepared = stubCollections({
+          existingTemplate,
+          rowsByTable: { workout_template_exercises: [stored], workout_template_sets: [] },
+        });
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          templateId: 'template-1',
+          exercises: [row({ id: 'ex-1' }), row({ id: 'ex-1' })],
+        });
+
+        expect(stored.prepareUpdate).toHaveBeenCalledTimes(1);
+        expect(prepared.exercises).toHaveLength(1);
+      });
+
+      const storedSetsFor = (count: number) => {
+        const existingTemplate = pendingAwareRecord(
+          createMockWorkoutTemplate({ id: 'template-1' })
+        );
+        const stored = pendingAwareRecord(
+          createMockWorkoutTemplateExercise({
+            id: 'te-1',
+            exerciseId: 'ex-1',
+            templateId: 'template-1',
+          })
+        );
+        const oldSets = Array.from({ length: count }, (_, index) =>
+          pendingAwareRecord(
+            createMockWorkoutTemplateSet({
+              id: `set-${index + 1}`,
+              templateExerciseId: 'te-1',
+              setOrder: index + 1,
+            })
+          )
+        );
+
+        return { existingTemplate, stored, oldSets };
+      };
+
+      it('updates stored sets in place and creates the sets added beyond them', async () => {
+        const { existingTemplate, stored, oldSets } = storedSetsFor(3);
+        const prepared = stubCollections({
+          existingTemplate,
+          rowsByTable: { workout_template_exercises: [stored], workout_template_sets: oldSets },
+        });
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          templateId: 'template-1',
+          exercises: [
+            row({
+              templateExerciseId: 'te-1',
+              sets: 4,
+              setDetails: [
+                detail({ reps: 10 }),
+                detail({ reps: 10 }),
+                detail({ reps: 6 }),
+                detail({ reps: 4 }),
+              ],
+            }),
+          ],
+        });
+
+        expect(oldSets.map((set) => set.targetReps)).toEqual([10, 10, 6]);
+        expect(oldSets.map((set) => set.deletedAt)).toEqual([null, null, null]);
+        expect(writtenSets(prepared)).toEqual([
+          { reps: 4, weight: 60, rest: 90, setType: 'normal' },
+        ]);
+      });
+
+      it('retires the stored sets that the row no longer lists', async () => {
+        const { existingTemplate, stored, oldSets } = storedSetsFor(3);
+        stubCollections({
+          existingTemplate,
+          rowsByTable: { workout_template_exercises: [stored], workout_template_sets: oldSets },
+        });
+
+        await WorkoutTemplateService.saveTemplate({
+          ...saveData,
+          templateId: 'template-1',
+          exercises: [
+            row({
+              templateExerciseId: 'te-1',
+              sets: 1,
+              setDetails: [detail({ reps: 12 })],
+            }),
+          ],
+        });
+
+        expect(oldSets[0].targetReps).toBe(12);
+        expect(oldSets[0].deletedAt).toBeNull();
+        expect(oldSets[1].deletedAt).toEqual(expect.any(Number));
+        expect(oldSets[2].deletedAt).toEqual(expect.any(Number));
+      });
+    });
   });
 
   describe('createPlanWithTemplates', () => {
@@ -3281,5 +3536,101 @@ describe('WorkoutTemplateService delete and restore', () => {
     expect(tables.workout_template_exercises[1].deletedAt).toBe(111);
     expect(tables.workout_template_sets[1].deletedAt).toBe(111);
     expect(tables.schedules[1].deletedAt).toBe(111);
+  });
+});
+
+describe('WorkoutTemplateService.convertTemplateExercisesToUI per-set rows', () => {
+  const exerciseRows = [
+    createMockExercise({ id: 'ex-1', name: 'Bench Press', equipmentType: 'barbell' }),
+  ];
+
+  beforeEach(() => {
+    mockDatabase.get.mockReturnValue({
+      query: jest.fn().mockReturnValue({
+        fetch: jest.fn().mockResolvedValue(exerciseRows),
+        extend: jest.fn().mockReturnThis(),
+      }),
+    } as any);
+  });
+
+  it('returns each stored row with its own sets and template row id', async () => {
+    const templateExercise = createMockWorkoutTemplateExercise({
+      id: 'te-1',
+      exerciseId: 'ex-1',
+      exerciseOrder: 1,
+    });
+    const sets = [
+      createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 10,
+        targetWeight: 100,
+        restTimeAfter: 90,
+        setType: 'normal',
+        setOrder: 1,
+      }),
+      createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 8,
+        targetWeight: 110,
+        restTimeAfter: 120,
+        setType: 'warmup',
+        setOrder: 2,
+      }),
+    ];
+
+    const [result] = await WorkoutTemplateService.convertTemplateExercisesToUI(
+      [templateExercise] as any,
+      sets as any
+    );
+
+    expect(result.templateExerciseId).toBe('te-1');
+    expect(result.sets).toBe(2);
+    expect(result.setDetails).toEqual([
+      { reps: 10, weight: 100, restTimeAfter: 90, setType: 'normal' },
+      { reps: 8, weight: 110, restTimeAfter: 120, setType: 'warmup' },
+    ]);
+  });
+
+  it('keeps the sets of two stored rows of the same exercise apart', async () => {
+    const first = createMockWorkoutTemplateExercise({
+      id: 'te-1',
+      exerciseId: 'ex-1',
+      exerciseOrder: 1,
+    });
+    const second = createMockWorkoutTemplateExercise({
+      id: 'te-2',
+      exerciseId: 'ex-1',
+      exerciseOrder: 2,
+    });
+    const sets = [
+      createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 3,
+        targetWeight: 150,
+        setOrder: 1,
+      }),
+      createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 3,
+        targetWeight: 160,
+        setOrder: 2,
+      }),
+      createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-2',
+        targetReps: 15,
+        targetWeight: 60,
+        setOrder: 3,
+      }),
+    ];
+
+    const result = await WorkoutTemplateService.convertTemplateExercisesToUI(
+      [first, second] as any,
+      sets as any
+    );
+
+    expect(result.map((row) => row.id)).toEqual(['ex-1', 'ex-1']);
+    expect(result.map((row) => row.templateExerciseId)).toEqual(['te-1', 'te-2']);
+    expect(result[0].setDetails?.map((set) => set.weight)).toEqual([150, 160]);
+    expect(result[1].setDetails).toEqual([expect.objectContaining({ reps: 15, weight: 60 })]);
   });
 });

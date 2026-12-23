@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} egzersiz eklenemedi.",
       "ownExercises": "Kendi oluşturduğun egzersizler adlarıyla listelenir.",
       "nothingToExport": "JSON dosyasına koyacak egzersiz yok."
+    },
+    "planReview": {
+      "tapHint": "Set veya tekrarları değiştirmek, egzersizi değiştirmek ya da kaldırmak için dokunun.",
+      "remove": "Plandan kaldır",
+      "empty": "Tüm egzersizler kaldırıldı."
     }
   }
 }

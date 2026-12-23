@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} Übungen konnten nicht aufgenommen werden.",
       "ownExercises": "Selbst erstellte Übungen werden mit ihrem Namen aufgelistet.",
       "nothingToExport": "Es gibt keine Übungen für eine JSON-Datei."
+    },
+    "planReview": {
+      "tapHint": "Tippe auf eine Übung, um Sätze oder Wiederholungen zu ändern, sie zu tauschen oder zu entfernen.",
+      "remove": "Aus dem Plan entfernen",
+      "empty": "Alle Übungen wurden entfernt."
     }
   }
 }

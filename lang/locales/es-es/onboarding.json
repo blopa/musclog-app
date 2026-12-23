@@ -392,7 +392,8 @@
       "stepLogBody": "Introduce peso y repeticiones y el temporizador de descanso arranca solo.",
       "stepNextTitle": "Próxima carga sugerida",
       "stepNextBody": "Recordamos tus marcas y te sugerimos la próxima carga.",
-      "planHint": "Toca \"{{action}}\" para añadir este plan a tu perfil, o \"{{later}}\" para elegir un entrenamiento más tarde."
+      "planHint": "Toca \"{{action}}\" para añadir este plan a tu perfil, o \"{{later}}\" para elegir un entrenamiento más tarde.",
+      "reviewPlan": "Revisar ejercicios"
     },
     "coachPersona": {
       "title": "Elige a tu entrenador",

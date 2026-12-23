@@ -105,6 +105,7 @@ import { LogMealModal } from './LogMealModal';
 import { MealPlanReviewModal } from './MealPlanReviewModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { WorkoutPlanReviewModal } from './WorkoutPlanReviewModal';
 
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {
@@ -1775,7 +1776,8 @@ export function CoachModal({
 
       {planUnderReview?.workoutPlan?.draft ? (
         <WorkoutPlanReviewModal
-          draft={planUnderReview.workoutPlan.draft}
+          source={planUnderReview.workoutPlan.draft}
+          prepare={prepareWorkoutPlan}
           onClose={() => setPlanUnderReview(null)}
           onSave={(plan) => saveSuggestedWorkoutPlan(String(planUnderReview._id), plan)}
         />

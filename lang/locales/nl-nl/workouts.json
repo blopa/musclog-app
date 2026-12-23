@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} oefeningen konden niet worden opgenomen.",
       "ownExercises": "Oefeningen die je zelf hebt gemaakt staan op naam in de lijst.",
       "nothingToExport": "Er zijn geen oefeningen om in een JSON-bestand te zetten."
+    },
+    "planReview": {
+      "tapHint": "Tik op een oefening om sets of herhalingen te wijzigen, hem te wisselen of te verwijderen.",
+      "remove": "Uit schema verwijderen",
+      "empty": "Alle oefeningen zijn verwijderd."
     }
   }
 }

@@ -1,13 +1,16 @@
 import { Dumbbell } from 'lucide-react-native';
 
+import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
+import type { CreateWorkoutPlanData } from '@/database/services/WorkoutPlanService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import {
   type ExerciseInWorkout,
+  type JsonTemplateOptions,
   type PlanTemplateInput,
   WorkoutTemplateService,
 } from '@/database/services/WorkoutTemplateService';
@@ -53,6 +56,8 @@ export type PreparedWorkoutPlan = {
   planName: string;
   description: string;
   templates: PlanTemplateInput[];
+  /** Absent for a generated plan, which is always saved as a weekly plan. */
+  planData?: CreateWorkoutPlanData;
 };
 
 export async function prepareWorkoutPlan(
@@ -166,11 +171,11 @@ export async function saveWorkoutPlan(prepared: PreparedWorkoutPlan): Promise<{
   planId: string | null;
   planName: string;
 }> {
-  const { planName, description, templates } = prepared;
+  const { planName, description, templates, planData } = prepared;
   const created =
     templates.length > 0
       ? await WorkoutTemplateService.createPlanWithTemplates(
-          { name: planName, description, cycleType: 'weekly' },
+          planData ?? { name: planName, description, cycleType: 'weekly' },
           templates
         )
       : null;
@@ -306,4 +311,16 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
     console.error('[workoutAI] Error preparing workout data:', error);
     throw error;
   }
+}
+
+export async function preparePlanFromJsonTemplate(
+  template: RawWorkoutTemplate,
+  options?: JsonTemplateOptions
+): Promise<PreparedWorkoutPlan> {
+  const { planData, templates } = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
+    template,
+    options
+  );
+
+  return { planName: planData.name, description: planData.description ?? '', templates, planData };
 }

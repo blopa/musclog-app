@@ -392,7 +392,8 @@
       "stepLogBody": "Voer gewicht en herhalingen in en de rusttimer start vanzelf.",
       "stepNextTitle": "Volgend gewicht voorgesteld",
       "stepNextBody": "We onthouden je cijfers en stellen je volgende gewicht voor.",
-      "planHint": "Tik op \"{{action}}\" om dit schema aan je profiel toe te voegen, of op \"{{later}}\" om later zelf een training te kiezen."
+      "planHint": "Tik op \"{{action}}\" om dit schema aan je profiel toe te voegen, of op \"{{later}}\" om later zelf een training te kiezen.",
+      "reviewPlan": "Oefeningen bekijken"
     },
     "coachPersona": {
       "title": "Kies je coach",

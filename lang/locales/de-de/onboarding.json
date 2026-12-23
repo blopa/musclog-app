@@ -392,7 +392,8 @@
       "stepLogBody": "Gib Gewicht und Wiederholungen ein, und der Pausentimer startet automatisch.",
       "stepNextTitle": "Nächstes Gewicht, vorgeschlagen",
       "stepNextBody": "Wir merken uns deine Werte und schlagen dein nächstes Gewicht vor.",
-      "planHint": "Tippe auf \"{{action}}\", um diesen Plan zu deinem Profil hinzuzufügen, oder auf \"{{later}}\", um später selbst ein Training auszuwählen."
+      "planHint": "Tippe auf \"{{action}}\", um diesen Plan zu deinem Profil hinzuzufügen, oder auf \"{{later}}\", um später selbst ein Training auszuwählen.",
+      "reviewPlan": "Übungen prüfen"
     },
     "coachPersona": {
       "title": "Wähle deinen Coach",

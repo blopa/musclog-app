@@ -10,9 +10,6 @@ const mockHandleError = jest.fn();
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/utils/workoutAI', () => ({
-  prepareWorkoutPlan: (...args: unknown[]) => mockPrepare(...args),
-}));
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
 }));
@@ -42,7 +39,14 @@ const plan = { planName: 'Push', description: '', templates: [{}] };
 
 const renderReview = (onSave = jest.fn(async () => undefined)) => {
   const onClose = jest.fn();
-  render(<WorkoutPlanReviewModal draft={draft} onClose={onClose} onSave={onSave} />);
+  render(
+    <WorkoutPlanReviewModal
+      source={draft}
+      prepare={mockPrepare}
+      onClose={onClose}
+      onSave={onSave}
+    />
+  );
 
   return { onClose, onSave };
 };

@@ -93,6 +93,15 @@ describe('FoodAmountInput', () => {
     expect(screen.queryByTestId('amount-unit-l')).toBeNull();
   });
 
+  it('shows volume choices in a horizontally scrollable unit row', () => {
+    const view = render(<Harness initial={{ amount: 100 }} />);
+    const scroller = view.container.querySelector('[data-testid="amount-unit-scroll"]');
+    expect(scroller).toBeTruthy();
+    expect(scroller?.getAttribute('role')).toBe('radiogroup');
+    fireEvent.click(screen.getByTestId('amount-unit-cup'));
+    expect(screen.getByTestId('amount-unit-cup').getAttribute('aria-checked')).toBe('true');
+  });
+
   it('shows no unit chips for a per-serving food', () => {
     render(<Harness initial={{ amount: 1 }} basis="per_serving" />);
 

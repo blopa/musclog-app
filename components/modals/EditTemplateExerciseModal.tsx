@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Dumbbell, Flame, Repeat2 } from 'lucide-react-native';
+import { ArrowRightLeft, Dumbbell, Flame, Repeat2, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -25,11 +25,12 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   exerciseName: string;
-  metadata: ExerciseMetadata;
+  metadata: Pick<ExerciseMetadata, 'exerciseId' | 'sets' | 'isBodyweight' | 'progression'>;
   units: Units;
   onChangeSets: (sets: TemplateSetDetail[]) => void;
   onChangeProgression: (progression: ProgressionRule | null) => void;
   onSwap: (exerciseId: string) => void;
+  onRemove?: () => void;
 };
 
 export function EditTemplateExerciseModal({
@@ -41,6 +42,7 @@ export function EditTemplateExerciseModal({
   onChangeSets,
   onChangeProgression,
   onSwap,
+  onRemove,
 }: Props) {
   const { t } = useTranslation();
   const [typeIndex, setTypeIndex] = useState<number | null>(null);
@@ -58,7 +60,7 @@ export function EditTemplateExerciseModal({
 
   return (
     <FullScreenModal
-      footer={<FormFooter label={t('common.done')} onPress={onClose} />}
+      footer={<FormFooter label={t('optionsSelector.done')} onPress={onClose} />}
       onClose={onClose}
       subtitle={exerciseName}
       title={t('createWorkout.editExercise.title')}
@@ -89,6 +91,15 @@ export function EditTemplateExerciseModal({
           variant="outline"
           width="full"
         />
+        {onRemove ? (
+          <Button
+            icon={Trash2}
+            label={t('workouts.planReview.remove')}
+            onPress={onRemove}
+            variant="outline"
+            width="full"
+          />
+        ) : null}
       </View>
       <BottomPopUpMenu
         items={(['normal', 'warmup', 'drop_set'] as const).map((value) => ({

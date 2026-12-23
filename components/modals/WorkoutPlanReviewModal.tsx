@@ -6,27 +6,42 @@ import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { WorkoutPlanDraftReview } from '@/components/workout/WorkoutPlanDraftReview';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
-import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
-import { type PreparedWorkoutPlan, prepareWorkoutPlan } from '@/utils/workoutAI';
+import type { PreparedWorkoutPlan } from '@/utils/workoutAI';
 
 import { FullScreenModal } from './FullScreenModal';
 
-type WorkoutPlanReviewModalProps = {
-  draft: GenerateWorkoutPlanResponse;
+type WorkoutPlanReviewModalProps<Source extends object> = {
+  source: Source;
+  prepare: (source: Source) => Promise<PreparedWorkoutPlan>;
   onClose: () => void;
   onSave: (plan: PreparedWorkoutPlan) => Promise<void>;
+  intro?: string;
+  saveLabel?: string;
+  aiGenerated?: boolean;
 };
 
-export function WorkoutPlanReviewModal({ draft, onClose, onSave }: WorkoutPlanReviewModalProps) {
+export function WorkoutPlanReviewModal<Source extends object>({
+  source,
+  prepare,
+  onClose,
+  onSave,
+  intro,
+  saveLabel,
+  aiGenerated,
+}: WorkoutPlanReviewModalProps<Source>) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [isSaving, setIsSaving] = useState(false);
-  const { value: plan, isLoading } = useKeyedAsync<
-    GenerateWorkoutPlanResponse,
-    PreparedWorkoutPlan | null
-  >(draft, prepareWorkoutPlan, null, { scope: 'WorkoutPlanReviewModal.prepare' });
+  const { value: prepared, isLoading } = useKeyedAsync<Source, PreparedWorkoutPlan | null>(
+    source,
+    prepare,
+    null,
+    { scope: 'WorkoutPlanReviewModal.prepare' }
+  );
+  const [plan, setPlan] = useKeyedState<PreparedWorkoutPlan | null>(() => prepared, [prepared]);
   const usablePlan = plan && plan.templates.length > 0 ? plan : null;
 
   const handleSave = async () => {
@@ -54,11 +69,12 @@ export function WorkoutPlanReviewModal({ draft, onClose, onSave }: WorkoutPlanRe
       title={t('coach.plan.review')}
       closable={!isSaving}
       footer={
-        usablePlan ? (
+        plan && prepared?.templates.length ? (
           <FormFooter
-            label={t('workouts.aiGeneration.saveButton')}
+            label={saveLabel ?? t('workouts.aiGeneration.saveButton')}
             onPress={handleSave}
             loading={isSaving}
+            disabled={!usablePlan}
           />
         ) : undefined
       }
@@ -68,8 +84,15 @@ export function WorkoutPlanReviewModal({ draft, onClose, onSave }: WorkoutPlanRe
           <ActivityIndicator color={theme.colors.accent.primary} />
         </View>
       ) : null}
-      {usablePlan ? <WorkoutPlanDraftReview plan={usablePlan} /> : null}
-      {!isLoading && !usablePlan ? (
+      {plan ? (
+        <WorkoutPlanDraftReview
+          plan={plan}
+          onChange={setPlan}
+          intro={intro}
+          aiGenerated={aiGenerated}
+        />
+      ) : null}
+      {!isLoading && !prepared?.templates.length ? (
         <View className="p-4">
           <FieldError message={t('coach.plan.openFailed')} />
         </View>

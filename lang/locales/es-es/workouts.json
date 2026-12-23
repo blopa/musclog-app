@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} ejercicios no se pudieron incluir.",
       "ownExercises": "Los ejercicios que creaste aparecen por nombre.",
       "nothingToExport": "No hay ejercicios para poner en un archivo JSON."
+    },
+    "planReview": {
+      "tapHint": "Toca un ejercicio para cambiar sus series o repeticiones, sustituirlo o quitarlo.",
+      "remove": "Quitar del plan",
+      "empty": "Se han quitado todos los ejercicios."
     }
   }
 }

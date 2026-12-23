@@ -333,6 +333,11 @@
       "skipped_other": "Nie udało się dołączyć {{count}} ćwiczenia.",
       "ownExercises": "Twoje własne ćwiczenia są wymienione z nazwy.",
       "nothingToExport": "Brak ćwiczeń do zapisania w pliku JSON."
+    },
+    "planReview": {
+      "tapHint": "Dotknij ćwiczenia, aby zmienić serie lub powtórzenia, zamienić je lub usunąć.",
+      "remove": "Usuń z planu",
+      "empty": "Wszystkie ćwiczenia zostały usunięte."
     }
   }
 }

@@ -333,6 +333,11 @@
       "skipped_other": "{{count}} esercizi non sono stati inclusi.",
       "ownExercises": "Gli esercizi che hai creato sono elencati per nome.",
       "nothingToExport": "Non ci sono esercizi da mettere in un file JSON."
+    },
+    "planReview": {
+      "tapHint": "Tocca un esercizio per cambiare serie o ripetizioni, sostituirlo o rimuoverlo.",
+      "remove": "Rimuovi dalla scheda",
+      "empty": "Tutti gli esercizi sono stati rimossi."
     }
   }
 }

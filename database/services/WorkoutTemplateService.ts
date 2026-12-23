@@ -85,6 +85,8 @@ export interface PlanTemplateInput {
   position?: number;
 }
 
+export type JsonTemplateOptions = { cycleType?: 'weekly'; weekDays?: number[] };
+
 async function findTemplateChildren(templateId: string, deletedAt: number | null) {
   const wasDeletedThen = Q.where('deleted_at', Q.eq(deletedAt));
   const [templateExercises, schedules] = await Promise.all([
@@ -895,11 +897,23 @@ export class WorkoutTemplateService {
 
   static async createWorkoutsFromJsonTemplate(
     rawTemplate: RawWorkoutTemplate,
-    options: {
-      cycleType?: 'weekly';
-      weekDays?: number[];
-    } = {}
+    options: JsonTemplateOptions = {}
   ): Promise<{ plan: WorkoutPlan | null; templates: WorkoutTemplate[] }> {
+    const { planData, templates } = await this.prepareWorkoutsFromJsonTemplate(
+      rawTemplate,
+      options
+    );
+    if (templates.length === 0) {
+      return { plan: null, templates: [] };
+    }
+
+    return this.createPlanWithTemplates(planData, templates);
+  }
+
+  static async prepareWorkoutsFromJsonTemplate(
+    rawTemplate: RawWorkoutTemplate,
+    options: JsonTemplateOptions = {}
+  ): Promise<{ planData: CreateWorkoutPlanData; templates: PlanTemplateInput[] }> {
     const theme = await getTheme();
     if (!Array.isArray(rawTemplate.exercises)) {
       throw new Error('Template exercises must be an array');
@@ -1045,10 +1059,6 @@ export class WorkoutTemplateService {
       });
     }
 
-    if (planTemplates.length === 0) {
-      return { plan: null, templates: [] };
-    }
-
     const weekly = options.cycleType === 'weekly' && (options.weekDays?.length ?? 0) > 0;
     let inputs = planTemplates;
     if (weekly) {
@@ -1059,16 +1069,16 @@ export class WorkoutTemplateService {
         .map((input, index) => ({ ...input, position: index }));
     }
 
-    return this.createPlanWithTemplates(
-      {
+    return {
+      planData: {
         name: rawTemplate.title,
         description: rawTemplate.description,
         difficulty: rawTemplate.difficulty,
         icon: rawTemplate.icon,
         cycleType: weekly ? 'weekly' : 'rotating',
       },
-      inputs
-    );
+      templates: inputs,
+    };
   }
 
   static async archiveTemplate(templateId: string): Promise<void> {

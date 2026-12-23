@@ -392,7 +392,8 @@
       "stepLogBody": "Informe carga e repetições e o cronômetro de descanso inicia sozinho.",
       "stepNextTitle": "Próxima carga sugerida",
       "stepNextBody": "Lembramos seus números e sugerimos a próxima carga.",
-      "planHint": "Toque em \"{{action}}\" para adicionar este plano ao seu perfil, ou em \"{{later}}\" para escolher um treino depois."
+      "planHint": "Toque em \"{{action}}\" para adicionar este plano ao seu perfil, ou em \"{{later}}\" para escolher um treino depois.",
+      "reviewPlan": "Revisar exercícios"
     },
     "coachPersona": {
       "title": "Escolha seu treinador",

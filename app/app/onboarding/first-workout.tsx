@@ -9,7 +9,9 @@ import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
+import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
+import { TextButton } from '@/components/theme/TextButton';
 import { QuickTrainingChips } from '@/components/onboarding/QuickTrainingChips';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
@@ -39,6 +41,11 @@ import {
   shortPlanTemplateIndex,
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
+import {
+  type PreparedWorkoutPlan,
+  preparePlanFromJsonTemplate,
+  saveWorkoutPlan,
+} from '@/utils/workoutAI';
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -94,6 +101,7 @@ export default function FirstWorkoutScreen() {
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
+  const [isReviewing, setIsReviewing] = useState(false);
   const completionPromiseRef = useRef<Promise<FinishOnboardingResult> | null>(null);
 
   const completeOnce = useCallback(
@@ -237,6 +245,13 @@ export default function FirstWorkoutScreen() {
     router.replace(toHref(destination));
   };
 
+  const addReviewedPlan = async (plan: PreparedWorkoutPlan) => {
+    await ensureOnboardingFinished();
+    await persistQuickTrainingChoices();
+    await saveWorkoutPlan(plan);
+    await finish('/app/workout/workouts', true);
+  };
+
   const handleAddPlan = async () => {
     if (!template) {
       return;
@@ -374,14 +389,20 @@ export default function FirstWorkoutScreen() {
         ) : null}
 
         {template ? (
-          <PlanPreviewCard
-            title={template.title}
-            description={template.description}
-            dayCount={stats.dayCount}
-            exerciseCount={stats.exerciseCount}
-            minutes={template.duration ? Number(template.duration) : null}
-            days={stats.days}
-          />
+          <View className="items-start gap-2">
+            <PlanPreviewCard
+              title={template.title}
+              description={template.description}
+              dayCount={stats.dayCount}
+              exerciseCount={stats.exerciseCount}
+              minutes={template.duration ? Number(template.duration) : null}
+              days={stats.days}
+            />
+            <TextButton
+              label={t('onboarding.firstWorkout.reviewPlan')}
+              onPress={() => setIsReviewing(true)}
+            />
+          </View>
         ) : (
           <SkinBox
             className="gap-2 p-5"
@@ -474,6 +495,17 @@ export default function FirstWorkoutScreen() {
           </View>
         ) : null}
       </View>
+      {isReviewing && template ? (
+        <WorkoutPlanReviewModal
+          source={template}
+          prepare={preparePlanFromJsonTemplate}
+          saveLabel={t('onboarding.firstWorkout.addPlan')}
+          intro={t('onboarding.firstWorkout.subtitlePlan')}
+          aiGenerated={false}
+          onClose={() => setIsReviewing(false)}
+          onSave={addReviewedPlan}
+        />
+      ) : null}
     </OnboardingScrollScaffold>
   );
 }

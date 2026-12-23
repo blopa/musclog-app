@@ -2,7 +2,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 
-const mockFormSetup: { loadsTemplate: boolean } = { loadsTemplate: false };
+const mockFormSetup: {
+  loadsTemplate: boolean;
+  draftExercises: {
+    exerciseId: string;
+    sets: { reps: number; weight: number }[];
+    isBodyweight: boolean;
+  }[];
+} = { loadsTemplate: false, draftExercises: [] };
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -136,7 +143,7 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
         icon,
         days: selectedDays,
         planIds: selectedPlanIds,
-        exercises: [],
+        exercises: mockFormSetup.draftExercises,
       },
       workoutTitle,
       description,
@@ -240,6 +247,7 @@ describe('CreateWorkoutModal draft', () => {
   beforeEach(() => {
     mockDrafts.clear();
     mockFormSetup.loadsTemplate = false;
+    mockFormSetup.draftExercises = [];
   });
 
   const openForm = async () => {
@@ -317,5 +325,45 @@ describe('CreateWorkoutModal draft', () => {
     });
 
     expect(mockDrafts.has('workout')).toBe(false);
+  });
+});
+
+describe('CreateWorkoutModal per-set draft', () => {
+  beforeEach(() => {
+    mockDrafts.clear();
+    mockFormSetup.loadsTemplate = false;
+  });
+
+  it('keeps two rows of one exercise with their own sets in the draft', async () => {
+    mockFormSetup.draftExercises = [
+      {
+        exerciseId: 'ex-1',
+        isBodyweight: false,
+        sets: [
+          { reps: 3, weight: 140 },
+          { reps: 3, weight: 150 },
+        ],
+      },
+      { exerciseId: 'ex-1', isBodyweight: false, sets: [{ reps: 15, weight: 60 }] },
+    ];
+    const onClose = jest.fn();
+    render(<CreateWorkoutModal visible onClose={onClose} />);
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText(titleLabel), { target: { value: 'Legs' } });
+    fireEvent.click(screen.getByText('modal-close'));
+    await act(async () => {});
+
+    expect(mockDrafts.get('workout')).toMatchObject({
+      exercises: [
+        {
+          exerciseId: 'ex-1',
+          sets: [
+            { reps: 3, weight: 140 },
+            { reps: 3, weight: 150 },
+          ],
+        },
+        { exerciseId: 'ex-1', sets: [{ reps: 15, weight: 60 }] },
+      ],
+    });
   });
 });

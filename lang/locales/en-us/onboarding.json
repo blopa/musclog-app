@@ -392,7 +392,8 @@
       "stepLogBody": "Enter weight and reps, and the rest timer starts for you.",
       "stepNextTitle": "Next load, suggested",
       "stepNextBody": "We remember your numbers and suggest your next load.",
-      "planHint": "Tap \"{{action}}\" to add this plan to your profile, or \"{{later}}\" to pick a workout yourself later."
+      "planHint": "Tap \"{{action}}\" to add this plan to your profile, or \"{{later}}\" to pick a workout yourself later.",
+      "reviewPlan": "Review exercises"
     },
     "coachPersona": {
       "title": "Pick your coach",
