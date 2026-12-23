@@ -45,7 +45,7 @@ const stack = week.map(({ x, y }) => ({
 const describeSets = (n: number) => `${n} sets`;
 
 export const ActivityDayGrid: Story = {
-  render: () => (
+  render: (_args) => (
     <DayGrid
       title="Last 28 days"
       days={days}
@@ -59,7 +59,7 @@ export const ActivityDayGrid: Story = {
 };
 
 export const ActivityHeatmap: Story = {
-  render: () => (
+  render: (_args) => (
     <Heatmap
       title="Workout consistency"
       subtitle="12 weeks of training"
@@ -74,7 +74,7 @@ export const ActivityHeatmap: Story = {
 };
 
 export const ActivityHeatmapStrip: Story = {
-  render: () => (
+  render: (_args) => (
     <HeatmapStrip
       title="Daily activity"
       endDate={today}
@@ -102,7 +102,7 @@ export const ActivityHeatmapStrip: Story = {
 };
 
 export const ActivityRingsChart: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const { colors } = useTheme();
     return (
       <Rings
@@ -120,7 +120,7 @@ export const ActivityRingsChart: Story = {
 };
 
 export const AreaChart: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const { colors } = useTheme();
     return (
       <Area
@@ -137,7 +137,7 @@ export const AreaChart: Story = {
   },
 };
 export const BarChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Bar
       data={week}
       height={220}
@@ -149,10 +149,10 @@ export const BarChart: Story = {
   ),
 };
 export const BarChartEmpty: Story = {
-  render: () => <Bar data={[]} height={160} />,
+  render: (_args) => <Bar data={[]} height={160} />,
 };
 export const BarLineChart: Story = {
-  render: () => (
+  render: (_args) => (
     <BarLine
       title="Steps and heart rate"
       data={week.map(({ x, y }) => ({ x, steps: y * 130, heartRate: 64 + Math.round(y * 0.5) }))}
@@ -162,7 +162,7 @@ export const BarLineChart: Story = {
   ),
 };
 export const CycleTrackingChart: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const { colors } = useTheme();
     return (
       <Cycle
@@ -181,15 +181,15 @@ export const CycleTrackingChart: Story = {
   },
 };
 export const LineChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Line data={samples} height={230} showGridLines interactive showLastPoint lineWidth={3} />
   ),
 };
 export const LineChartSparse: Story = {
-  render: () => <Line data={[{ x: 0, y: 40 }]} height={160} showLastPoint />,
+  render: (_args) => <Line data={[{ x: 0, y: 40 }]} height={160} showLastPoint />,
 };
 export const MultipleLinesChart: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const { colors } = useTheme();
     return (
       <MultipleLines
@@ -207,7 +207,7 @@ export const MultipleLinesChart: Story = {
   },
 };
 export const SpiderChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Spider
       title="Muscle balance"
       axes={['Chest', 'Back', 'Legs', 'Core', 'Arms']}
@@ -218,10 +218,10 @@ export const SpiderChart: Story = {
   ),
 };
 export const StackedBarChart: Story = {
-  render: () => <Stacked data={stack} xAxisLabels={axis} showTotalLabels interactive />,
+  render: (_args) => <Stacked data={stack} xAxisLabels={axis} showTotalLabels interactive />,
 };
 export const StackedBarLineChart: Story = {
-  render: () => (
+  render: (_args) => (
     <StackedLine
       title="Sets and effort"
       barSeriesLabel="Sets"
@@ -233,7 +233,7 @@ export const StackedBarLineChart: Story = {
   ),
 };
 export const TrainingConsistencyChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Consistency
       title="Training consistency"
       subtitle="Last 12 weeks"

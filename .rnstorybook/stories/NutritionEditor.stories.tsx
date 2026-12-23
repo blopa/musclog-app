@@ -31,7 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const CalorieFrame: Story = {
-  render: () => (
+  render: (_args) => (
     <CalorieResultFrame>
       <Text className="text-xl font-semibold text-text-primary">Estimated daily energy</Text>
       <Text className="text-3xl text-text-primary">2200 kcal</Text>
@@ -52,8 +52,8 @@ function ResultSummary({ range = false }: { range?: boolean }) {
   );
 }
 
-export const CalorieSummarySingle: Story = { render: () => <ResultSummary /> };
-export const CalorieSummaryRange: Story = { render: () => <ResultSummary range /> };
+export const CalorieSummarySingle: Story = { render: (_args) => <ResultSummary /> };
+export const CalorieSummaryRange: Story = { render: (_args) => <ResultSummary range /> };
 
 function TargetExample() {
   const [value, setValue] = useState('2200');
@@ -81,8 +81,8 @@ function TargetExample() {
   );
 }
 
-export const CalorieTarget: Story = { render: () => <TargetExample /> };
-export const CopyPreviousDay: Story = { render: () => <CopyDayPromptCard onPress={fn()} /> };
+export const CalorieTarget: Story = { render: (_args) => <TargetExample /> };
+export const CopyPreviousDay: Story = { render: (_args) => <CopyDayPromptCard onPress={fn()} /> };
 function FastingExample({ initial = false }: { initial?: boolean }) {
   const [fasted, setFasted] = useState(initial);
   return (
@@ -94,10 +94,10 @@ function FastingExample({ initial = false }: { initial?: boolean }) {
   );
 }
 
-export const FastingUnmarked: Story = { render: () => <FastingExample /> };
-export const FastingMarked: Story = { render: () => <FastingExample initial /> };
+export const FastingUnmarked: Story = { render: (_args) => <FastingExample /> };
+export const FastingMarked: Story = { render: (_args) => <FastingExample initial /> };
 export const FastingLoading: Story = {
-  render: () => <FastingDayCard isFasted={false} onMark={fn()} onUnmark={fn()} loading />,
+  render: (_args) => <FastingDayCard isFasted={false} onMark={fn()} onUnmark={fn()} loading />,
 };
 function AmountExample({
   basis = 'per_100g',
@@ -121,9 +121,9 @@ function AmountExample({
   );
 }
 
-export const FoodAmountMass: Story = { render: () => <AmountExample /> };
-export const FoodAmountVolume: Story = { render: () => <AmountExample volume /> };
-export const FoodAmountServings: Story = { render: () => <AmountExample basis="per_serving" /> };
+export const FoodAmountMass: Story = { render: (_args) => <AmountExample /> };
+export const FoodAmountVolume: Story = { render: (_args) => <AmountExample volume /> };
+export const FoodAmountServings: Story = { render: (_args) => <AmountExample basis="per_serving" /> };
 
 function EditorExample({
   section,
@@ -187,19 +187,19 @@ function EditorExample({
   }
 }
 
-export const FoodName: Story = { render: () => <EditorExample section="name" /> };
-export const IdentityFields: Story = { render: () => <EditorExample section="identity" /> };
-export const NutritionFields: Story = { render: () => <EditorExample section="nutrition" /> };
-export const ServingProperties: Story = { render: () => <EditorExample section="serving" /> };
+export const FoodName: Story = { render: (_args) => <EditorExample section="name" /> };
+export const IdentityFields: Story = { render: (_args) => <EditorExample section="identity" /> };
+export const NutritionFields: Story = { render: (_args) => <EditorExample section="nutrition" /> };
+export const ServingProperties: Story = { render: (_args) => <EditorExample section="serving" /> };
 export const ServingPropertiesLoading: Story = {
-  render: () => <EditorExample section="servingLoading" />,
+  render: (_args) => <EditorExample section="servingLoading" />,
 };
 
 export const LoggedDateAndTime: Story = {
-  render: () => <FoodLogDateTime dateTime="23 Dec · 12:30 PM" />,
+  render: (_args) => <FoodLogDateTime dateTime="23 Dec · 12:30 PM" />,
 };
 export const SelectionBar: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodSelectionBar
       itemCount={3}
       calories={640}
@@ -214,9 +214,9 @@ function FavoriteExample() {
   return <MealFavoriteToggle value={favorite} onValueChange={setFavorite} />;
 }
 
-export const MealFavorite: Story = { render: () => <FavoriteExample /> };
+export const MealFavorite: Story = { render: (_args) => <FavoriteExample /> };
 export const MacroIcon: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="flex-row gap-8">
       <MealMacroIcon size={64} macros={{ protein: 38, carbs: 45, fat: 14 }} />
       <MealMacroIcon size={48} macros={{ protein: 0, carbs: 0, fat: 0 }} />
@@ -224,7 +224,7 @@ export const MacroIcon: Story = {
   ),
 };
 export const NamesCount: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <NamesYouUseRow count={2} onEdit={fn()} />
       <NamesYouUseRow count={null} onEdit={fn()} />
@@ -232,12 +232,12 @@ export const NamesCount: Story = {
   ),
 };
 export const HistoricalTdeeWindow: Story = {
-  render: () => (
+  render: (_args) => (
     <PastTdeeWindowNote startMs={Date.UTC(2026, 10, 1)} endMs={Date.UTC(2026, 10, 30)} />
   ),
 };
 export const PlatedLogSummary: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedFoodLogSummary
       name="Chicken and rice bowl"
       mealType="Lunch"
@@ -260,10 +260,10 @@ function RecipeAmountExample({ servings = false }: { servings?: boolean }) {
   );
 }
 
-export const RecipeAmountGrams: Story = { render: () => <RecipeAmountExample /> };
-export const RecipeAmountServings: Story = { render: () => <RecipeAmountExample servings /> };
+export const RecipeAmountGrams: Story = { render: (_args) => <RecipeAmountExample /> };
+export const RecipeAmountServings: Story = { render: (_args) => <RecipeAmountExample servings /> };
 export const TargetHeader: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <TargetFieldHeader
         label="Protein target"

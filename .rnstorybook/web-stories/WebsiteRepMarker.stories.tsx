@@ -68,15 +68,15 @@ function ChartExample({ empty = false, pending = false }: { empty?: boolean; pen
 
 export const ChartPanelMarked: Story = {
   name: 'Motion chart / marked reps',
-  render: () => <ChartExample />,
+  render: (_args) => <ChartExample />,
 };
 export const ChartPanelUnmarked: Story = {
   name: 'Motion chart / no rep markers',
-  render: () => <ChartExample empty />,
+  render: (_args) => <ChartExample empty />,
 };
 export const ChartPanelPending: Story = {
   name: 'Motion chart / pending rep',
-  render: () => <ChartExample pending />,
+  render: (_args) => <ChartExample pending />,
 };
 
 function DropExample({ initial, error }: { initial?: string; error?: string }) {
@@ -101,15 +101,15 @@ function DropExample({ initial, error }: { initial?: string; error?: string }) {
 
 export const DropZoneEmpty: Story = {
   name: 'Drop zone / empty',
-  render: () => <DropExample />,
+  render: (_args) => <DropExample />,
 };
 export const DropZoneLoaded: Story = {
   name: 'Drop zone / loaded',
-  render: () => <DropExample initial="sample-workout.json" />,
+  render: (_args) => <DropExample initial="sample-workout.json" />,
 };
 export const DropZoneError: Story = {
   name: 'Drop zone / rejected',
-  render: () => (
+  render: (_args) => (
     <DropExample initial="sample-workout.json" error="JSON does not contain a valid recording." />
   ),
 };

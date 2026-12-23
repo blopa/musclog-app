@@ -98,14 +98,14 @@ function DiaryEntry({ children }: { children: (entry: ResolvedLogEntry) => React
 }
 
 export const EditExistingFood: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="existing food editor">
       {(close) => <FoodEditHost foodId={FOOD_ID} onClose={close} />}
     </ModalPreview>
   ),
 };
 export const FoodLogDetails: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="food log details">
       {(close) => (
         <DiaryEntry>
@@ -123,7 +123,7 @@ export const FoodLogDetails: Story = {
   ),
 };
 export const FoodTrackingDetails: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="food tracking details">
       {(close) => (
         <ModalRecord<Food> table="foods" id={FOOD_ID}>
@@ -146,7 +146,7 @@ export const FoodTrackingDetails: Story = {
   ),
 };
 export const FoodNotFound: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="food not found">
       {(close) => (
         <FoodNotFoundModal
@@ -161,7 +161,7 @@ export const FoodNotFound: Story = {
   ),
 };
 export const FoodNotFoundWithAi: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="food not found with AI">
       {(close) => (
         <FoodNotFoundModal
@@ -177,7 +177,7 @@ export const FoodNotFoundWithAi: Story = {
   ),
 };
 export const FoodSearch: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="local food search">
       {(close) => (
         <FoodSearchModal
@@ -228,14 +228,14 @@ function GeneratedMealExample({ close }: { close: () => void }) {
 }
 
 export const GeneratedMealReview: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="generated meal review">
       {(close) => <GeneratedMealExample close={close} />}
     </ModalPreview>
   ),
 };
 export const GeneratedMealLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal generation loading">
       {(close) => (
         <GeneratedMealModal
@@ -256,7 +256,7 @@ export const GeneratedMealLoading: Story = {
 };
 
 export const IncreasePortion: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="increase logged portion">
       {(close) => (
         <DiaryEntry>
@@ -269,7 +269,7 @@ export const IncreasePortion: Story = {
   ),
 };
 export const IngredientAmount: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="ingredient amount">
       {(close) => (
         <IngredientAmountSheet ingredient={sampleIngredient} onClose={close} onSave={fn(close)} />
@@ -278,7 +278,7 @@ export const IngredientAmount: Story = {
   ),
 };
 export const LogMeal: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="log meal">
       {(close) => (
         <LogMealModal
@@ -295,14 +295,14 @@ export const LogMeal: Story = {
   ),
 };
 export const Supplements: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="manage supplements">
       {(close) => <ManageSupplementsModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const MealGroup: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal group details">
       {(close) => (
         <DiaryEntry>
@@ -322,7 +322,7 @@ export const MealGroup: Story = {
   ),
 };
 export const MealInsights: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal insights">
       {(close) => (
         <MealInsightsModal
@@ -337,7 +337,7 @@ export const MealInsights: Story = {
   ),
 };
 export const MealInsightsLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal insights loading">
       {(close) => (
         <MealInsightsModal visible mealType="lunch" isLoading onClose={close} onSubmit={fn()} />
@@ -346,14 +346,14 @@ export const MealInsightsLoading: Story = {
   ),
 };
 export const MealPrep: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal prep">
       {(close) => <MealPrepModal onClose={close} initialDate={DAY} />}
     </ModalPreview>
   ),
 };
 export const MealReviewFoods: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-3">
       <MealReviewFoodList
         foods={reviewFoods}
@@ -382,9 +382,9 @@ function ReviewDishesExample() {
   );
 }
 
-export const MealReviewDishes: Story = { render: () => <ReviewDishesExample /> };
+export const MealReviewDishes: Story = { render: (_args) => <ReviewDishesExample /> };
 export const MoveMeal: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="move meal">
       {(close) => (
         <MoveCopyMealModal
@@ -401,7 +401,7 @@ export const MoveMeal: Story = {
   ),
 };
 export const CopyMeal: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="copy meal">
       {(close) => (
         <MoveCopyMealModal
@@ -418,14 +418,14 @@ export const CopyMeal: Story = {
   ),
 };
 export const SavedMeals: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="my meals">
       {(close) => <MyMealsModal visible initialMealType="lunch" onClose={close} />}
     </ModalPreview>
   ),
 };
 export const PlannedMeals: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="planned meals">
       {(close) => (
         <PlannedMealsModal
@@ -460,7 +460,7 @@ export const PlannedMeals: Story = {
   ),
 };
 export const PortionSizesPicker: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="portion sizes picker">
       {(close) => (
         <PortionSizesPickerModal
@@ -475,7 +475,7 @@ export const PortionSizesPicker: Story = {
   ),
 };
 export const RecentNutrition: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="recent nutrition history">
       {(close) => (
         <RecentNutritionHistoryModal
@@ -489,7 +489,7 @@ export const RecentNutrition: Story = {
   ),
 };
 export const RetrospectiveNutrition: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="retrospective nutrition">
       {(close) => (
         <RetrospectiveNutritionModal
@@ -503,7 +503,7 @@ export const RetrospectiveNutrition: Story = {
   ),
 };
 export const SavedForLater: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="saved for later">
       {(close) => (
         <SavedForLaterModal
@@ -518,7 +518,7 @@ export const SavedForLater: Story = {
   ),
 };
 export const SavePortionForLater: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="save portion for later">
       {(close) => (
         <SaveForLaterPortionModal
@@ -532,7 +532,7 @@ export const SavePortionForLater: Story = {
   ),
 };
 export const ScaleMealPortion: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="scale meal portion">
       {(close) => (
         <ScaleMealPortionModal
@@ -547,7 +547,7 @@ export const ScaleMealPortion: Story = {
   ),
 };
 export const ScannedFood: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="scanned food details">
       {(close) => (
         <ScannedFoodDetailsModal
@@ -596,9 +596,9 @@ function TrackedAmounts() {
   );
 }
 
-export const TrackedAmount: Story = { render: () => <TrackedAmounts /> };
+export const TrackedAmount: Story = { render: (_args) => <TrackedAmounts /> };
 export const TrackSavedPortion: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="track saved meal portion">
       {(close) => (
         <TrackSavedForLaterFoodMealModal

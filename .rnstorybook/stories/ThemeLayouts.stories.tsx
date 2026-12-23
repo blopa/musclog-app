@@ -50,11 +50,11 @@ function ModalExample({ transparent = false }: { transparent?: boolean }) {
   );
 }
 
-export const FullModal: Story = { render: () => <ModalExample /> };
-export const TransparentModal: Story = { render: () => <ModalExample transparent /> };
+export const FullModal: Story = { render: (_args) => <ModalExample /> };
+export const TransparentModal: Story = { render: (_args) => <ModalExample transparent /> };
 
 export const Header: Story = {
-  render: () => (
+  render: (_args) => (
     <ScreenHeader
       title="Workout history"
       subtitle="Your completed sessions"
@@ -63,7 +63,7 @@ export const Header: Story = {
   ),
 };
 export const HeaderRootTab: Story = {
-  render: () => (
+  render: (_args) => (
     <ScreenHeader
       destination="food"
       title="Food"
@@ -73,7 +73,7 @@ export const HeaderRootTab: Story = {
   ),
 };
 export const HeaderLongTitle: Story = {
-  render: () => (
+  render: (_args) => (
     <ScreenHeader
       title="An unusually long workout description for a narrow screen"
       subtitle="Strength training"
@@ -82,7 +82,7 @@ export const HeaderLongTitle: Story = {
   ),
 };
 export const HeaderCentered: Story = {
-  render: () => (
+  render: (_args) => (
     <ScreenHeader
       title="23 December"
       center={<Text className="text-center font-semibold text-text-primary">23 December</Text>}
@@ -114,10 +114,10 @@ function SkipExitDemo() {
   );
 }
 
-export const SkipExitAnimation: Story = { render: () => <SkipExitDemo /> };
+export const SkipExitAnimation: Story = { render: (_args) => <SkipExitDemo /> };
 
 export const ThemeTransition: Story = {
-  render: () => (
+  render: (_args) => (
     <ThemeTransitionHost>
       <View className="rounded-card bg-bg-card p-4" style={{ minHeight: 140 }}>
         <Text className="text-lg font-semibold text-text-primary">Theme transition host</Text>

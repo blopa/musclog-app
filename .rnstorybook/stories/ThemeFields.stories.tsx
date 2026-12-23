@@ -45,8 +45,8 @@ function AccordionExample({ initialOpen = false }: { initialOpen?: boolean }) {
   );
 }
 
-export const AccordionClosed: Story = { render: () => <AccordionExample /> };
-export const AccordionOpen: Story = { render: () => <AccordionExample initialOpen /> };
+export const AccordionClosed: Story = { render: (_args) => <AccordionExample /> };
+export const AccordionOpen: Story = { render: (_args) => <AccordionExample initialOpen /> };
 
 function CheckExample() {
   const [checked, setChecked] = useState(true);
@@ -77,9 +77,9 @@ function CheckExample() {
   );
 }
 
-export const CheckRadioBoxInteractive: Story = { render: () => <CheckExample /> };
+export const CheckRadioBoxInteractive: Story = { render: (_args) => <CheckExample /> };
 export const CheckIndicators: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
       <CheckBoxIndicator checked />
       <CheckBoxIndicator checked={false} />
@@ -105,7 +105,7 @@ function IconPickerExample() {
   return <IconPicker label="Meal icon" value={icon} onSelect={setIcon} />;
 }
 
-export const SelectIcon: Story = { render: () => <IconPickerExample /> };
+export const SelectIcon: Story = { render: (_args) => <IconPickerExample /> };
 
 function NumericalExample({ compact = false }: { compact?: boolean }) {
   const [value, setValue] = useState(8);
@@ -121,8 +121,8 @@ function NumericalExample({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export const NewNumerical: Story = { render: () => <NumericalExample /> };
-export const NewNumericalCompact: Story = { render: () => <NumericalExample compact /> };
+export const NewNumerical: Story = { render: (_args) => <NumericalExample /> };
+export const NewNumericalCompact: Story = { render: (_args) => <NumericalExample compact /> };
 
 function NumericInputExample() {
   const [value, setValue] = useState('72.5');
@@ -140,7 +140,7 @@ function NumericInputExample() {
   );
 }
 
-export const NumericInputField: Story = { render: () => <NumericInputExample /> };
+export const NumericInputField: Story = { render: (_args) => <NumericInputExample /> };
 
 function NumericTextExample({
   invalid = false,
@@ -174,10 +174,10 @@ function NumericTextExample({
   );
 }
 
-export const NumericTextFieldEditable: Story = { render: () => <NumericTextExample /> };
-export const NumericTextFieldInvalid: Story = { render: () => <NumericTextExample invalid /> };
+export const NumericTextFieldEditable: Story = { render: (_args) => <NumericTextExample /> };
+export const NumericTextFieldInvalid: Story = { render: (_args) => <NumericTextExample invalid /> };
 export const NumericTextFieldReadOnly: Story = {
-  render: () => <NumericTextExample editable={false} />,
+  render: (_args) => <NumericTextExample editable={false} />,
 };
 
 function InlineStepperExample() {
@@ -197,7 +197,7 @@ function InlineStepperExample() {
   );
 }
 
-export const InlineStepper: Story = { render: () => <InlineStepperExample /> };
+export const InlineStepper: Story = { render: (_args) => <InlineStepperExample /> };
 
 function SecretInputExample() {
   const [value, setValue] = useState('example-passcode');
@@ -211,7 +211,7 @@ function SecretInputExample() {
   );
 }
 
-export const SecretField: Story = { render: () => <SecretInputExample /> };
+export const SecretField: Story = { render: (_args) => <SecretInputExample /> };
 
 function SliderExample({ gradient = false }: { gradient?: boolean }) {
   const [value, setValue] = useState(6);
@@ -230,8 +230,8 @@ function SliderExample({ gradient = false }: { gradient?: boolean }) {
   );
 }
 
-export const SliderSolid: Story = { render: () => <SliderExample /> };
-export const SliderGradient: Story = { render: () => <SliderExample gradient /> };
+export const SliderSolid: Story = { render: (_args) => <SliderExample /> };
+export const SliderGradient: Story = { render: (_args) => <SliderExample gradient /> };
 
 function ToggleInputExample() {
   const [notification, setNotification] = useState(true);
@@ -265,7 +265,7 @@ function ToggleInputExample() {
   );
 }
 
-export const ToggleRows: Story = { render: () => <ToggleInputExample /> };
+export const ToggleRows: Story = { render: (_args) => <ToggleInputExample /> };
 
 function WeekdayPickerExample() {
   const [days, setDays] = useState([0, 2, 4]);
@@ -280,7 +280,7 @@ function WeekdayPickerExample() {
   );
 }
 
-export const TrainingDays: Story = { render: () => <WeekdayPickerExample /> };
+export const TrainingDays: Story = { render: (_args) => <WeekdayPickerExample /> };
 
 const options: SelectorOption<string>[] = [
   {
@@ -329,8 +329,8 @@ function OptionsMultiExample({ editable = false }: { editable?: boolean }) {
   );
 }
 
-export const MultiSelect: Story = { render: () => <OptionsMultiExample /> };
-export const MultiSelectEditable: Story = { render: () => <OptionsMultiExample editable /> };
+export const MultiSelect: Story = { render: (_args) => <OptionsMultiExample /> };
+export const MultiSelectEditable: Story = { render: (_args) => <OptionsMultiExample editable /> };
 
 // The top-level selectors are part of the existing in-app input QA screen.
 function SingleSelectorExample() {
@@ -345,7 +345,7 @@ function SingleSelectorExample() {
   );
 }
 
-export const SingleSelect: Story = { render: () => <SingleSelectorExample /> };
+export const SingleSelect: Story = { render: (_args) => <SingleSelectorExample /> };
 
 function MacroFieldsExample() {
   const theme = useTheme();
@@ -385,7 +385,7 @@ function MacroFieldsExample() {
   );
 }
 
-export const MacroFields: Story = { render: () => <MacroFieldsExample /> };
+export const MacroFields: Story = { render: (_args) => <MacroFieldsExample /> };
 
 function AdditionalInputExamples() {
   const [name, setName] = useState('');
@@ -412,4 +412,4 @@ function AdditionalInputExamples() {
   );
 }
 
-export const TextInputLeadingAndTrailing: Story = { render: () => <AdditionalInputExamples /> };
+export const TextInputLeadingAndTrailing: Story = { render: (_args) => <AdditionalInputExamples /> };

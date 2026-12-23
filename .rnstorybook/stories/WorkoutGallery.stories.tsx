@@ -166,24 +166,24 @@ function Sheet({
   );
 }
 
-export const BlankWorkoutStats: Story = { render: () => <Blank startTime={Date.now() - 620000} /> };
+export const BlankWorkoutStats: Story = { render: (_args) => <Blank startTime={Date.now() - 620000} /> };
 export const BodyweightRepCeilingPicker: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState(12);
     return <RepPicker value={value} onChange={setValue} />;
   },
 };
 export const CardioSummaryCard: Story = {
-  render: () => <Cardio activity="run" distance="5.2 km" pace="5:45 /km" />,
+  render: (_args) => <Cardio activity="run" distance="5.2 km" pace="5:45 /km" />,
 };
 export const CreateExerciseButton: Story = {
-  render: () => (
+  render: (_args) => (
     <CreateExercise query="Cable reverse fly" exercises={[exercise]} onPress={activity} />
   ),
 };
-export const ExerciseAliasesSection: Story = { render: () => <Aliases exerciseId={exercise.id} /> };
+export const ExerciseAliasesSection: Story = { render: (_args) => <Aliases exerciseId={exercise.id} /> };
 export const ExerciseNotesSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Exercise notes"
       render={(visible, onClose) => (
@@ -201,13 +201,13 @@ export const ExerciseNotesSheet: Story = {
   ),
 };
 export const ExerciseRestrictionSection: Story = {
-  render: () => <Restrictions exerciseId={exercise.id} />,
+  render: (_args) => <Restrictions exerciseId={exercise.id} />,
 };
 export const ExerciseUserSettingsSection: Story = {
-  render: () => <Settings exerciseId={exercise.id} isBodyweight />,
+  render: (_args) => <Settings exerciseId={exercise.id} isBodyweight />,
 };
 export const PlateCalculatorSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Plate calculator"
       render={(visible, onClose) => (
@@ -217,7 +217,7 @@ export const PlateCalculatorSheet: Story = {
   ),
 };
 export const PlateCalculatorSheetUnevenLoad: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Plate calculator"
       render={(visible, onClose) => (
@@ -227,14 +227,14 @@ export const PlateCalculatorSheetUnevenLoad: Story = {
   ),
 };
 export const PlatedSuccessSticker: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <SuccessSticker />
     </PlatedOnly>
   ),
 };
 export const PlatedExerciseBandCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <ExerciseBand
         exerciseName={exercise.name!}
@@ -248,21 +248,21 @@ export const PlatedExerciseBandCard: Story = {
   ),
 };
 export const PlatedHistoryCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <HistoryCard workout={history} index={0} onPress={activity} />
     </PlatedOnly>
   ),
 };
 export const PlatedHistoryCardSkeleton: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <HistorySkeleton index={1} />
     </PlatedOnly>
   ),
 };
 export const PlatedSessionHero: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <Hero
         eyebrow="Current workout"
@@ -276,14 +276,14 @@ export const PlatedSessionHero: Story = {
   ),
 };
 export const PlatedWorkoutInfo: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <WorkoutInfo title="Push day" typeLabel="Strength" exerciseCount={6} />
     </PlatedOnly>
   ),
 };
 export const PlatedExerciseCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <View className="gap-3">
         {['Bench press', 'Overhead press', 'Cable fly'].map((name, index) => (
@@ -305,7 +305,7 @@ export const PlatedExerciseCard: Story = {
   ),
 };
 export const PlatedWorkoutSummary: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedOnly>
       <Summary
         duration={{ value: '47', suffix: 'min' }}
@@ -321,16 +321,16 @@ export const PlatedWorkoutSummary: Story = {
   ),
 };
 export const ProgressionRuleFields: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState<ProgressionRule | null>(rule);
     return <RuleFields value={value} onChange={setValue} units="metric" plannedWeightKg={60} />;
   },
 };
 export const ProgressionRuleRow: Story = {
-  render: () => <RuleRow value={rule} onPress={activity} />,
+  render: (_args) => <RuleRow value={rule} onPress={activity} />,
 };
 export const ProgressionRuleSheet: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState<ProgressionRule | null>(rule);
     return (
       <Sheet
@@ -352,7 +352,7 @@ export const ProgressionRuleSheet: Story = {
   },
 };
 export const RestAlertsPrompt: Story = {
-  render: () => (
+  render: (_args) => (
     <>
       <AlertsPrompt hasCompletedSet />
       {Platform.OS === 'web' ? (
@@ -364,7 +364,7 @@ export const RestAlertsPrompt: Story = {
   ),
 };
 export const VolumeTrendCard: Story = {
-  render: () => (
+  render: (_args) => (
     <VolumeTrend
       trend={{
         percentage: 18,
@@ -385,7 +385,7 @@ export const VolumeTrendCard: Story = {
   ),
 };
 export const WeightUnitOverridePicker: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState<WeightUnitOverride | null>(null);
     return (
       <UnitPicker
@@ -398,7 +398,7 @@ export const WeightUnitOverridePicker: Story = {
   },
 };
 export const WorkoutLibraryContent: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [open, setOpen] = useState<Record<string, boolean>>({ 'preview-plan': true });
     return (
       <LibraryContent
@@ -423,9 +423,9 @@ export const WorkoutLibraryContent: Story = {
     );
   },
 };
-export const WorkoutLibrarySkeleton: Story = { render: () => <LibrarySkeleton /> };
+export const WorkoutLibrarySkeleton: Story = { render: (_args) => <LibrarySkeleton /> };
 export const WorkoutPlanSection: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [open, setOpen] = useState(true);
     return (
       <PlanSection
@@ -447,10 +447,10 @@ export const WorkoutPlanSection: Story = {
   },
 };
 export const WorkoutRecommendationList: Story = {
-  render: () => <Recommendations recommendations={recommendations} />,
+  render: (_args) => <Recommendations recommendations={recommendations} />,
 };
 export const WorkoutReminderExplainerSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Reminder details"
       render={(visible, onClose) => (
@@ -473,16 +473,16 @@ export const WorkoutReminderExplainerSheet: Story = {
   ),
 };
 export const WorkoutSessionFeedback: Story = {
-  render: () => <Feedback logId={history.id} initiallyOpen />,
+  render: (_args) => <Feedback logId={history.id} initiallyOpen />,
 };
 export const WorkoutSessionInsights: Story = {
-  render: () => <Insights logId={history.id} startedAt={Date.now() - 60 * 60 * 1000} />,
+  render: (_args) => <Insights logId={history.id} startedAt={Date.now() - 60 * 60 * 1000} />,
 };
 export const WorkoutSummaryProgression: Story = {
-  render: () => <Progression logId={history.id} />,
+  render: (_args) => <Progression logId={history.id} />,
 };
 export const WorkoutTodayCard: Story = {
-  render: () => <Today onPreview={activity} onDiscard={activity} onStartEmpty={activity} />,
+  render: (_args) => <Today onPreview={activity} onDiscard={activity} onStartEmpty={activity} />,
 };
 function TodayModalsFixture() {
   const actions = useWorkoutTodayActions({ triggerConfetti: activity });
@@ -506,4 +506,4 @@ function TodayModalsFixture() {
   );
 }
 
-export const WorkoutTodayModals: Story = { render: () => <TodayModalsFixture /> };
+export const WorkoutTodayModals: Story = { render: (_args) => <TodayModalsFixture /> };

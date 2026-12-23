@@ -38,20 +38,20 @@ type Story = StoryObj<typeof meta>;
 
 export const AiGatewayLinksExample: Story = {
   name: 'AI gateway links',
-  render: () => <AiGatewayLinks />,
+  render: (_args) => <AiGatewayLinks />,
 };
 
 export const CompetitorPageStrong: Story = {
   name: 'Competitor page / Strong',
-  render: () => <CompetitorPage id="strong" />,
+  render: (_args) => <CompetitorPage id="strong" />,
 };
 export const CompetitorPageHevy: Story = {
   name: 'Competitor page / Hevy',
-  render: () => <CompetitorPage id="hevy" />,
+  render: (_args) => <CompetitorPage id="hevy" />,
 };
 export const CompetitorPageMyFitnessPal: Story = {
   name: 'Competitor page / MyFitnessPal',
-  render: () => <CompetitorPage id="myFitnessPal" />,
+  render: (_args) => <CompetitorPage id="myFitnessPal" />,
 };
 
 function ConsentExample() {
@@ -72,7 +72,7 @@ function ConsentExample() {
 
 export const AnalyticsConsentBanner: Story = {
   name: 'Analytics consent / resettable banner',
-  render: () => <ConsentExample />,
+  render: (_args) => <ConsentExample />,
 };
 
 function NoticeExample() {
@@ -100,12 +100,12 @@ function NoticeExample() {
 
 export const EnglishOnlyNoticeExample: Story = {
   name: 'English-only notice',
-  render: () => <NoticeExample />,
+  render: (_args) => <NoticeExample />,
 };
 
 export const SiteBackgroundExample: Story = {
   name: 'Website background pattern',
-  render: () => (
+  render: (_args) => (
     <div
       className="relative overflow-hidden rounded-card border border-border-light bg-bg-primary"
       style={{ height: 360 }}
@@ -122,33 +122,33 @@ export const SiteBackgroundExample: Story = {
 
 export const StoreButtonsExample: Story = {
   name: 'Store buttons and QR popover',
-  render: () => <StoreButtons />,
+  render: (_args) => <StoreButtons />,
 };
 
 export const WebsiteLoggyLifting: Story = {
   name: 'Loggy / lifting',
-  render: () => <WebsiteLoggy pose="lifting" className="h-48 w-auto" />,
+  render: (_args) => <WebsiteLoggy pose="lifting" className="h-48 w-auto" />,
 };
 export const WebsiteLoggyReading: Story = {
   name: 'Loggy / reading',
-  render: () => <WebsiteLoggy pose="reading" className="h-48 w-auto" />,
+  render: (_args) => <WebsiteLoggy pose="reading" className="h-48 w-auto" />,
 };
 export const WebsiteLoggyShrug: Story = {
   name: 'Loggy / shrug',
-  render: () => <WebsiteLoggy pose="shrug" className="h-48 w-auto" />,
+  render: (_args) => <WebsiteLoggy pose="shrug" className="h-48 w-auto" />,
 };
 export const WebsiteLoggyThinking: Story = {
   name: 'Loggy / thinking',
-  render: () => <WebsiteLoggy pose="thinking" className="h-48 w-auto" />,
+  render: (_args) => <WebsiteLoggy pose="thinking" className="h-48 w-auto" />,
 };
 export const WebsiteLoggyWave: Story = {
   name: 'Loggy / wave',
-  render: () => <WebsiteLoggy pose="wave" className="h-48 w-auto" />,
+  render: (_args) => <WebsiteLoggy pose="wave" className="h-48 w-auto" />,
 };
 
 export const WebsitePreferencesExample: Story = {
   name: 'Website preferences',
-  render: () => (
+  render: (_args) => (
     <div className="flex justify-end p-4" style={{ minHeight: 450 }}>
       <WebsitePreferences />
     </div>
@@ -157,20 +157,20 @@ export const WebsitePreferencesExample: Story = {
 
 export const DownloadModalDefault: Story = {
   name: 'Download modal / default',
-  render: () => <DownloadModal>Download Musclog</DownloadModal>,
+  render: (_args) => <DownloadModal>Download Musclog</DownloadModal>,
 };
 export const DownloadModalOutline: Story = {
   name: 'Download modal / outline',
-  render: () => <DownloadModal variant="outline">Download Musclog</DownloadModal>,
+  render: (_args) => <DownloadModal variant="outline">Download Musclog</DownloadModal>,
 };
 export const DownloadModalWhite: Story = {
   name: 'Download modal / white',
-  render: () => <DownloadModal variant="white">Download Musclog</DownloadModal>,
+  render: (_args) => <DownloadModal variant="white">Download Musclog</DownloadModal>,
 };
 
 export const MobileMenuExample: Story = {
   name: 'Mobile menu (phone viewport)',
-  render: () => (
+  render: (_args) => (
     <div className="p-4" style={{ minHeight: 300 }}>
       <p className="mb-4 hidden lg:block">
         Select a phone or tablet size in the Device control to see the real mobile menu.
@@ -184,7 +184,7 @@ export const MobileMenuExample: Story = {
 
 export const HeaderExample: Story = {
   name: 'Header (desktop and mobile)',
-  render: () => (
+  render: (_args) => (
     <div style={{ minHeight: 200 }}>
       <Header />
       <p className="px-4 pt-24 text-text-secondary">Page content below the fixed website header.</p>
@@ -194,7 +194,7 @@ export const HeaderExample: Story = {
 
 export const FooterExample: Story = {
   name: 'Footer',
-  render: () => <Footer />,
+  render: (_args) => <Footer />,
 };
 
 function SampleBody() {
@@ -211,7 +211,7 @@ function SampleBody() {
 
 export const WebsiteWrapperExample: Story = {
   name: 'Website wrapper / full page',
-  render: () => (
+  render: (_args) => (
     <WebsiteWrapper>
       <SampleBody />
     </WebsiteWrapper>
@@ -220,7 +220,7 @@ export const WebsiteWrapperExample: Story = {
 
 export const WebsiteProvidersExample: Story = {
   name: 'Website providers / consent within page',
-  render: () => (
+  render: (_args) => (
     <WebsiteProviders>
       <SampleBody />
     </WebsiteProviders>
@@ -228,7 +228,7 @@ export const WebsiteProvidersExample: Story = {
 };
 export const WebsiteShellExample: Story = {
   name: 'Website shell / full page and consent',
-  render: () => (
+  render: (_args) => (
     <WebsiteShell>
       <SampleBody />
     </WebsiteShell>

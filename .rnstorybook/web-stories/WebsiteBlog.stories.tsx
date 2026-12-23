@@ -84,23 +84,23 @@ const tags: BlogTagSummary[] = [
 
 export const BlogCategories: Story = {
   name: 'Categories overview',
-  render: () => <BlogCategoriesPage categories={categories} />,
+  render: (_args) => <BlogCategoriesPage categories={categories} />,
 };
 export const BlogTags: Story = {
   name: 'Tag cloud',
-  render: () => <BlogTagsPage tags={tags} />,
+  render: (_args) => <BlogTagsPage tags={tags} />,
 };
 export const BlogListing: Story = {
   name: 'Listing page / results',
-  render: () => <BlogListingPage {...page} />,
+  render: (_args) => <BlogListingPage {...page} />,
 };
 export const BlogCategoryListing: Story = {
   name: 'Listing page / by category',
-  render: () => <BlogListingPage {...page} category="guides" posts={[posts[1]]} />,
+  render: (_args) => <BlogListingPage {...page} category="guides" posts={[posts[1]]} />,
 };
 export const BlogTagListing: Story = {
   name: 'Listing page / by tag',
-  render: () => (
+  render: (_args) => (
     <BlogListingPage
       {...page}
       currentPage={1}
@@ -113,15 +113,15 @@ export const BlogTagListing: Story = {
 };
 export const BlogPostList: Story = {
   name: 'Post listing / middle page',
-  render: () => <BlogPostListing {...page} />,
+  render: (_args) => <BlogPostListing {...page} />,
 };
 export const BlogPostListEmpty: Story = {
   name: 'Post listing / no posts',
-  render: () => <BlogPostListing currentPage={1} posts={[]} totalPages={1} totalPosts={0} />,
+  render: (_args) => <BlogPostListing currentPage={1} posts={[]} totalPages={1} totalPosts={0} />,
 };
 export const BlogTag: Story = {
   name: 'Tag chip',
-  render: () => (
+  render: (_args) => (
     <div className="flex flex-wrap gap-2">
       {tags.slice(0, 4).map(({ label }) => (
         <BlogTagChip key={label} tag={label} />
@@ -131,7 +131,7 @@ export const BlogTag: Story = {
 };
 export const BlogShare: Story = {
   name: 'Share buttons',
-  render: () => (
+  render: (_args) => (
     <BlogPostShare
       canonicalPath="/blog/2026/10/workout-plans"
       description={posts[0].excerpt}
@@ -141,7 +141,7 @@ export const BlogShare: Story = {
 };
 export const BlogMermaidFlow: Story = {
   name: 'Mermaid diagram / training workflow',
-  render: () => (
+  render: (_args) => (
     <div id="storybook-blog-mermaid" className="blog-prose">
       <pre className="mermaid">
         {

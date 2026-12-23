@@ -166,3 +166,21 @@ test('expanded catalogue renders connected modals and real website interactions'
   await page.screenshot({ path: testInfo.outputPath('website-mermaid.png') });
   expect(pageErrors).toEqual([]);
 });
+
+test('expanded app and website stories expose the shared preview controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const id of [
+    'cards-live-previews--calories-burned',
+    'modals-food-and-meal-editing--add-food-item-to-meal-modal',
+    'website-public-site--header-example',
+  ]) {
+    await page.goto('/?STORYBOOK_STORY_ID=' + id);
+    await expect(page.getByTestId('storybook-canvas')).toBeVisible({ timeout: 60_000 });
+    const theme = page.locator('select').filter({
+      has: page.locator('option[value="kinetic-retro"]'),
+    });
+    await expect(theme).toBeVisible();
+    await expect(page.getByTestId('Plated')).toBeVisible();
+    await expect(page.getByTestId('Background')).toBeVisible();
+  }
+});

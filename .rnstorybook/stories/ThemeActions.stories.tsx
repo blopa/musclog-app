@@ -60,11 +60,11 @@ export const AddListItem: StoryObj<typeof ListAddButton> = {
 };
 
 export const AddListItemDisabled: Story = {
-  render: () => <ListAddButton label="Add another meal" disabled onPress={fn()} />,
+  render: (_args) => <ListAddButton label="Add another meal" disabled onPress={fn()} />,
 };
 
 export const MenuActions: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ flexDirection: 'row', gap: 20, alignItems: 'center' }}>
       <MenuButton size="sm" accessibilityLabel="Small overflow" onPress={fn()} />
       <MenuButton accessibilityLabel="Default overflow" onPress={fn()} />
@@ -89,7 +89,7 @@ function PickerExample() {
   );
 }
 
-export const CalendarPicker: Story = { render: () => <PickerExample /> };
+export const CalendarPicker: Story = { render: (_args) => <PickerExample /> };
 
 function ChevronExamples() {
   const theme = useTheme();
@@ -103,7 +103,7 @@ function ChevronExamples() {
   );
 }
 
-export const Chevrons: Story = { render: () => <ChevronExamples /> };
+export const Chevrons: Story = { render: (_args) => <ChevronExamples /> };
 
 function IconBadges() {
   const theme = useTheme();
@@ -127,7 +127,7 @@ function IconBadges() {
   );
 }
 
-export const BadgeIcons: Story = { render: () => <IconBadges /> };
+export const BadgeIcons: Story = { render: (_args) => <IconBadges /> };
 
 function OverflowKeys() {
   const themeId = useThemeId();
@@ -148,7 +148,7 @@ function OverflowKeys() {
   );
 }
 
-export const PlatedOverflowKey: Story = { render: () => <OverflowKeys /> };
+export const PlatedOverflowKey: Story = { render: (_args) => <OverflowKeys /> };
 
 export const FooterAction: StoryObj<typeof FormFooter> = {
   args: { label: 'Save changes', loading: false, disabled: false, onPress: fn() },
@@ -157,11 +157,11 @@ export const FooterAction: StoryObj<typeof FormFooter> = {
 };
 
 export const FooterLoading: Story = {
-  render: () => <FormFooter label="Saving workout" loading onPress={fn()} />,
+  render: (_args) => <FormFooter label="Saving workout" loading onPress={fn()} />,
 };
 
 export const InlineTextActions: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 8 }}>
       <TextButton
         label="Add another set"
@@ -231,7 +231,7 @@ export const GroupSelectedItems: StoryObj<typeof GroupActionButton> = {
 };
 
 export const UngroupItems: Story = {
-  render: () => <GroupActionButton allSelectedInSameGroup onPress={fn()} />,
+  render: (_args) => <GroupActionButton allSelectedInSameGroup onPress={fn()} />,
 };
 
 export const DeleteSelectedItems: StoryObj<typeof DeleteActionButton> = {
@@ -252,7 +252,7 @@ const buttonVariants = [
 const buttonSizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 
 export const ButtonSizes: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       {buttonSizes.map((size) => (
         <Button
@@ -269,7 +269,7 @@ export const ButtonSizes: Story = {
 };
 
 export const AllButtonVariants: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       {buttonVariants.map((variant) => (
         <Button key={variant} label={variant} variant={variant} width="full" onPress={fn()} />
@@ -279,7 +279,7 @@ export const AllButtonVariants: Story = {
 };
 
 export const AllButtonVariantsWithIcons: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       {buttonVariants.map((variant) => (
         <Button
@@ -297,7 +297,7 @@ export const AllButtonVariantsWithIcons: Story = {
 };
 
 export const AllButtonVariantsDisabled: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       {buttonVariants.map((variant) => (
         <Button
@@ -315,7 +315,7 @@ export const AllButtonVariantsDisabled: Story = {
 };
 
 export const ButtonWidths: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       <Button label="Full width" width="full" onPress={fn()} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -346,4 +346,4 @@ function PressCount() {
   );
 }
 
-export const InteractiveButton: Story = { render: () => <PressCount /> };
+export const InteractiveButton: Story = { render: (_args) => <PressCount /> };

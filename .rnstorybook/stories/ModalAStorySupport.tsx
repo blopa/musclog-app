@@ -28,7 +28,7 @@ function ModalAHost({ label, renderModal }: { label: string; renderModal: ModalR
 }
 
 export function modalAStory(label: string, renderModal: ModalRenderer) {
-  return { render: () => <ModalAHost label={label} renderModal={renderModal} /> };
+  return { render: (_args: Record<string, unknown>) => <ModalAHost label={label} renderModal={renderModal} /> };
 }
 
 export function finishModalA(close: () => void, label: string) {

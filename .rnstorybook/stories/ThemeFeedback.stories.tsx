@@ -35,10 +35,10 @@ function AnimatedExample() {
   );
 }
 
-export const AnimatedEntrance: Story = { render: () => <AnimatedExample /> };
+export const AnimatedEntrance: Story = { render: (_args) => <AnimatedExample /> };
 
 export const EmptyWorkouts: Story = {
-  render: () => (
+  render: (_args) => (
     <EmptyStateCard
       icon={Dumbbell}
       title="No workouts yet"
@@ -50,7 +50,7 @@ export const EmptyWorkouts: Story = {
   ),
 };
 export const EmptyDiary: Story = {
-  render: () => (
+  render: (_args) => (
     <EmptyStateCard
       icon={Utensils}
       title="No food logged"
@@ -61,7 +61,7 @@ export const EmptyDiary: Story = {
   ),
 };
 export const EmptyBare: Story = {
-  render: () => (
+  render: (_args) => (
     <EmptyStateCard
       icon={Dumbbell}
       title="Nothing to show"
@@ -73,7 +73,7 @@ export const EmptyBare: Story = {
   ),
 };
 export const ErrorRetry: Story = {
-  render: () => (
+  render: (_args) => (
     <ErrorStateCard
       icon={WifiOff}
       title="Couldn't load workouts"
@@ -84,7 +84,7 @@ export const ErrorRetry: Story = {
   ),
 };
 export const ErrorWithoutAction: Story = {
-  render: () => (
+  render: (_args) => (
     <ErrorStateCard
       icon={AlertCircle}
       title="Something went wrong"
@@ -98,7 +98,7 @@ export const MacroChart: StoryObj<typeof MacrosPizzaChart> = {
   render: (args) => <MacrosPizzaChart {...args} />,
 };
 export const MacroChartEmpty: Story = {
-  render: () => <MacrosPizzaChart protein={0} carbs={0} fats={0} showInsight={false} size={160} />,
+  render: (_args) => <MacrosPizzaChart protein={0} carbs={0} fats={0} showInsight={false} size={160} />,
 };
 
 function PageIndicatorsExample() {
@@ -120,7 +120,7 @@ function PageIndicatorsExample() {
   );
 }
 
-export const Pagination: Story = { render: () => <PageIndicatorsExample /> };
+export const Pagination: Story = { render: (_args) => <PageIndicatorsExample /> };
 
 export const Quote: StoryObj<typeof QuoteCallout> = {
   args: { text: 'Consistency matters more than perfection. One workout at a time.' },
@@ -128,7 +128,7 @@ export const Quote: StoryObj<typeof QuoteCallout> = {
 };
 
 export const ControlPlaceholder: Story = {
-  render: () => (
+  render: (_args) => (
     <SkeletonControl sizedBy={<Button label="Continue to your workout" width="full" />}>
       <SkeletonLoader height={20} width="65%" />
     </SkeletonControl>
@@ -161,10 +161,10 @@ function CrossfadeDemo() {
   );
 }
 
-export const LoadingCrossfade: Story = { render: () => <CrossfadeDemo /> };
+export const LoadingCrossfade: Story = { render: (_args) => <CrossfadeDemo /> };
 
 export const Tags: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       <SkinTag
         label="New"

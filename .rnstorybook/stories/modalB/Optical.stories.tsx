@@ -79,7 +79,7 @@ const EXAMPLE_SHARE: MealShareEnvelope = {
 const json = JSON.stringify(EXAMPLE_SHARE);
 
 export const OpticalReceive: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="optical receive (synthetic camera boundary)">
       {(close) => (
         <OpticalReceiveModal visible accept="share" onClose={close} onShareImported={fn(close)} />
@@ -88,7 +88,7 @@ export const OpticalReceive: Story = {
   ),
 };
 export const OpticalSend: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="optical send synthetic meal">
       {(close) => (
         <OpticalSendModal
@@ -107,14 +107,14 @@ export const OpticalSend: Story = {
   ),
 };
 export const OpticalTransfer: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="optical transfer">
       {(close) => <OpticalTransferModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const ShareLinkImport: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="import shared meal">
       {(close) => (
         <ShareLinkImportModal visible incoming={{ key: 1, text: json }} onClose={close} />
@@ -123,7 +123,7 @@ export const ShareLinkImport: Story = {
   ),
 };
 export const ShareOpticalSend: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="share food with QR">
       {(close) => (
         <ShareOpticalSendModal

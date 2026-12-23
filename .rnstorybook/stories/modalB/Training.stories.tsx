@@ -81,7 +81,7 @@ const sampleSets: EnrichedWorkoutLogSet[] = [
 ];
 
 export const FilterWorkouts: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="filter workouts">
       {(close) => (
         <FilterWorkoutsModal
@@ -95,10 +95,10 @@ export const FilterWorkouts: Story = {
   ),
 };
 export const FitnessGoals: Story = {
-  render: () => <FitnessGoalsTabContent visible onNewGoal={fn()} />,
+  render: (_args) => <FitnessGoalsTabContent visible onNewGoal={fn()} />,
 };
 export const FreeSessionComplete: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="free-session exercise complete">
       {(close) => (
         <FreeSessionExerciseCompleteModal
@@ -116,35 +116,35 @@ export const FreeSessionComplete: Story = {
   ),
 };
 export const GenerateWorkoutWithAi: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="generate workout with AI">
       {(close) => <GenerateWorkoutWithAiModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const GoalsManagement: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="fitness goals management">
       {(close) => <GoalsManagementModal visible tab="fitness" onClose={close} />}
     </ModalPreview>
   ),
 };
 export const GoalWizard: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="nutrition goal wizard">
       {(close) => <GoalWizardModal visible onClose={close} onComplete={fn(close)} />}
     </ModalPreview>
   ),
 };
 export const ImportWorkouts: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="import workouts Android or file">
       {(close) => <ImportWorkoutsModal visible onClose={close} onWorkoutsImported={fn(close)} />}
     </ModalPreview>
   ),
 };
 export const LogCardio: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="log cardio">
       {(close) => (
         <LogCardioModal
@@ -158,7 +158,7 @@ export const LogCardio: Story = {
   ),
 };
 export const LogSetPerformance: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="log set performance">
       {(close) => (
         <LogSetPerformanceModal
@@ -180,7 +180,7 @@ export const LogSetPerformance: Story = {
   ),
 };
 export const PastWorkoutMenu: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="past workout menu">
       {(close) => (
         <PastWorkoutBottomMenu
@@ -197,7 +197,7 @@ export const PastWorkoutMenu: Story = {
   ),
 };
 export const PastWorkoutDetail: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="past workout detail">
       {(close) => (
         <PastWorkoutDetailModal
@@ -213,7 +213,7 @@ export const PastWorkoutDetail: Story = {
   ),
 };
 export const PastWorkoutsFilter: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout history filters">
       {(close) => (
         <PastWorkoutsHistoryFilterMenu
@@ -227,14 +227,14 @@ export const PastWorkoutsFilter: Story = {
   ),
 };
 export const PastWorkoutsHistory: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="past workouts history">
       {(close) => <PastWorkoutsHistoryModal visible title="Workout history" onClose={close} />}
     </ModalPreview>
   ),
 };
 export const ReplaceExercise: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="replace exercise">
       {(close) => (
         <ReplaceExerciseModal
@@ -248,14 +248,14 @@ export const ReplaceExercise: Story = {
   ),
 };
 export const SessionFeedback: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="session feedback">
       {(close) => <SessionFeedbackModal visible onClose={close} onSubmit={fn(close)} />}
     </ModalPreview>
   ),
 };
 export const SessionFeedbackError: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="session feedback error">
       {(close) => (
         <SessionFeedbackModal
@@ -269,7 +269,7 @@ export const SessionFeedbackError: Story = {
   ),
 };
 export const ViewExercise: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="exercise details">
       {(close) => (
         <ViewExerciseModal
@@ -284,14 +284,14 @@ export const ViewExercise: Story = {
   ),
 };
 export const WorkoutImport: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout file import">
       {(close) => <WorkoutImportModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const WorkoutMuscles: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout muscles">
       {(close) => (
         <WorkoutMusclesModal
@@ -305,7 +305,7 @@ export const WorkoutMuscles: Story = {
   ),
 };
 export const WorkoutOptions: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout options">
       {(close) => (
         <WorkoutOptionsModal
@@ -336,7 +336,7 @@ function PlanPicker({ plan, close }: { plan: WorkoutPlan; close: () => void }) {
 }
 
 export const WorkoutPlanPicker: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout plan picker">
       {(close) => (
         <ModalRecord<WorkoutPlan> table="workout_plans" id={PLAN_ID}>
@@ -347,7 +347,7 @@ export const WorkoutPlanPicker: Story = {
   ),
 };
 export const WorkoutSessionHistory: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout session history">
       {(close) => (
         <ModalRecord<WorkoutLog> table="workout_logs" id={WORKOUT_LOG_ID}>
@@ -371,7 +371,7 @@ export const WorkoutSessionHistory: Story = {
   ),
 };
 export const WorkoutSessionOverview: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout session overview">
       {(close) => (
         <WorkoutSessionOverviewModal
@@ -388,14 +388,14 @@ export const WorkoutSessionOverview: Story = {
   ),
 };
 export const WorkoutSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="workout settings">
       {(close) => <WorkoutSettingsModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const WorkoutShare: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="share workout">
       {(close) => (
         <WorkoutShareSheet

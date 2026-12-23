@@ -1,20 +1,36 @@
 import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { join, relative } from 'path';
 
-const STORIES_DIRECTORY = join(__dirname, '..', 'stories');
-const storyFiles = readdirSync(STORIES_DIRECTORY).filter((name) => name.endsWith('.stories.tsx'));
+const CATALOGUE_DIRECTORY = join(__dirname, '..');
+
+function findStories(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      return findStories(path);
+    }
+    return entry.name.endsWith('.stories.tsx') ? [path] : [];
+  });
+}
+
+const storyFiles = [
+  ...findStories(join(CATALOGUE_DIRECTORY, 'stories')),
+  ...findStories(join(CATALOGUE_DIRECTORY, 'web-stories')),
+  join(CATALOGUE_DIRECTORY, 'stories', 'ModalAStorySupport.tsx'),
+].map((path) => relative(CATALOGUE_DIRECTORY, path).replaceAll('\\', '/'));
 
 describe('story files', () => {
-  it('finds the stories', () => {
-    expect(storyFiles.length).toBeGreaterThan(0);
+  it('finds app, nested modal and website stories', () => {
+    expect(storyFiles.some((path) => path.startsWith('stories/modalB/'))).toBe(true);
+    expect(storyFiles.some((path) => path.startsWith('web-stories/'))).toBe(true);
   });
 
   it.each(storyFiles)(
     '%s declares every render function with an args parameter so the Controls panel shows the preview controls',
     (name) => {
-      const source = readFileSync(join(STORIES_DIRECTORY, name), 'utf8');
-
+      const source = readFileSync(join(CATALOGUE_DIRECTORY, name), 'utf8');
       expect(source).not.toMatch(/render:\s*\(\s*\)\s*=>/);
+      expect(source).not.toMatch(/render:\s*function\s+\w+\(\s*\)/);
     }
   );
 });

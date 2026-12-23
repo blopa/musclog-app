@@ -854,46 +854,46 @@ function Demo({ example }: { example: string }) {
   }
 }
 
-export const WeeklyStreakExample: Story = { render: () => <Demo example="WeeklyStreak" /> };
-export const FeaturedWorkoutExample: Story = { render: () => <Demo example="FeaturedWorkout" /> };
-export const DailySummaryExample: Story = { render: () => <Demo example="DailySummary" /> };
+export const WeeklyStreakExample: Story = { render: (_args) => <Demo example="WeeklyStreak" /> };
+export const FeaturedWorkoutExample: Story = { render: (_args) => <Demo example="FeaturedWorkout" /> };
+export const DailySummaryExample: Story = { render: (_args) => <Demo example="DailySummary" /> };
 export const DailySummaryEmptyStateExample: Story = {
-  render: () => <Demo example="DailySummaryEmptyState" />,
+  render: (_args) => <Demo example="DailySummaryEmptyState" />,
 };
-export const CurrentGoalsExample: Story = { render: () => <Demo example="CurrentGoals" /> };
-export const GoalHistoryExample: Story = { render: () => <Demo example="GoalHistory" /> };
-export const WorkoutStatsExample: Story = { render: () => <Demo example="WorkoutStats" /> };
+export const CurrentGoalsExample: Story = { render: (_args) => <Demo example="CurrentGoals" /> };
+export const GoalHistoryExample: Story = { render: (_args) => <Demo example="GoalHistory" /> };
+export const WorkoutStatsExample: Story = { render: (_args) => <Demo example="WorkoutStats" /> };
 export const CaloriesRemainingExample: Story = {
-  render: () => <Demo example="CaloriesRemaining" />,
+  render: (_args) => <Demo example="CaloriesRemaining" />,
 };
-export const WorkoutCardExample: Story = { render: () => <Demo example="WorkoutCard" /> };
-export const FoodInfoExample: Story = { render: () => <Demo example="FoodInfo" /> };
-export const NotificationsExample: Story = { render: () => <Demo example="Notifications" /> };
-export const MacroCardsExample: Story = { render: () => <Demo example="MacroCards" /> };
-export const UpNextExerciseExample: Story = { render: () => <Demo example="UpNextExercise" /> };
-export const SelectedExerciseExample: Story = { render: () => <Demo example="SelectedExercise" /> };
-export const NewWorkoutCardExample: Story = { render: () => <Demo example="NewWorkoutCard" /> };
-export const FoodItemExample: Story = { render: () => <Demo example="FoodItem" /> };
+export const WorkoutCardExample: Story = { render: (_args) => <Demo example="WorkoutCard" /> };
+export const FoodInfoExample: Story = { render: (_args) => <Demo example="FoodInfo" /> };
+export const NotificationsExample: Story = { render: (_args) => <Demo example="Notifications" /> };
+export const MacroCardsExample: Story = { render: (_args) => <Demo example="MacroCards" /> };
+export const UpNextExerciseExample: Story = { render: (_args) => <Demo example="UpNextExercise" /> };
+export const SelectedExerciseExample: Story = { render: (_args) => <Demo example="SelectedExercise" /> };
+export const NewWorkoutCardExample: Story = { render: (_args) => <Demo example="NewWorkoutCard" /> };
+export const FoodItemExample: Story = { render: (_args) => <Demo example="FoodItem" /> };
 export const WorkoutSummaryStatsExample: Story = {
-  render: () => <Demo example="WorkoutSummaryStats" />,
+  render: (_args) => <Demo example="WorkoutSummaryStats" />,
 };
-export const StatCardExample: Story = { render: () => <Demo example="StatCard" /> };
-export const ChatWorkoutExample: Story = { render: () => <Demo example="ChatWorkout" /> };
+export const StatCardExample: Story = { render: (_args) => <Demo example="StatCard" /> };
+export const ChatWorkoutExample: Story = { render: (_args) => <Demo example="ChatWorkout" /> };
 export const ChatWorkoutCompletedExample: Story = {
-  render: () => <Demo example="ChatWorkoutCompleted" />,
+  render: (_args) => <Demo example="ChatWorkoutCompleted" />,
 };
-export const ChatMealCardExample: Story = { render: () => <Demo example="ChatMealCard" /> };
-export const MealItemExample: Story = { render: () => <Demo example="MealItem" /> };
-export const SettingsExample: Story = { render: () => <Demo example="Settings" /> };
-export const HealthCategoriesExample: Story = { render: () => <Demo example="HealthCategories" /> };
-export const TDEECardExample: Story = { render: () => <Demo example="TDEECard" /> };
-export const InfoCardExample: Story = { render: () => <Demo example="InfoCard" /> };
-export const DateTimeSelectorExample: Story = { render: () => <Demo example="DateTimeSelector" /> };
-export const FoodSearchItemExample: Story = { render: () => <Demo example="FoodSearchItem" /> };
-export const GenericCardExample: Story = { render: () => <Demo example="GenericCard" /> };
+export const ChatMealCardExample: Story = { render: (_args) => <Demo example="ChatMealCard" /> };
+export const MealItemExample: Story = { render: (_args) => <Demo example="MealItem" /> };
+export const SettingsExample: Story = { render: (_args) => <Demo example="Settings" /> };
+export const HealthCategoriesExample: Story = { render: (_args) => <Demo example="HealthCategories" /> };
+export const TDEECardExample: Story = { render: (_args) => <Demo example="TDEECard" /> };
+export const InfoCardExample: Story = { render: (_args) => <Demo example="InfoCard" /> };
+export const DateTimeSelectorExample: Story = { render: (_args) => <Demo example="DateTimeSelector" /> };
+export const FoodSearchItemExample: Story = { render: (_args) => <Demo example="FoodSearchItem" /> };
+export const GenericCardExample: Story = { render: (_args) => <Demo example="GenericCard" /> };
 export const HistoryBodyMetricExample: Story = {
-  render: () => <Demo example="HistoryBodyMetric" />,
+  render: (_args) => <Demo example="HistoryBodyMetric" />,
 };
-export const LegalLinksExample: Story = { render: () => <Demo example="LegalLinks" /> };
-export const MoodSelectorExample: Story = { render: () => <Demo example="MoodSelector" /> };
-export const SameAsYesterdayExample: Story = { render: () => <Demo example="SameAsYesterday" /> };
+export const LegalLinksExample: Story = { render: (_args) => <Demo example="LegalLinks" /> };
+export const MoodSelectorExample: Story = { render: (_args) => <Demo example="MoodSelector" /> };
+export const SameAsYesterdayExample: Story = { render: (_args) => <Demo example="SameAsYesterday" /> };

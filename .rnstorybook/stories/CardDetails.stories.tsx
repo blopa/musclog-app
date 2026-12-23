@@ -31,7 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AdditionalNutrition: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <AdditionalNutritionCard
         title="Micronutrients"
@@ -53,7 +53,7 @@ export const AdditionalNutrition: Story = {
   ),
 };
 export const SelectionIndicator: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="flex-row items-center gap-8">
       <CardSelectionCheck selected={false} />
       <CardSelectionCheck selected />
@@ -61,7 +61,7 @@ export const SelectionIndicator: Story = {
   ),
 };
 export const CardStats: Story = {
-  render: () => {
+  render: (_args) => {
     const stats = [
       { label: 'Protein', value: '53 g' },
       { label: 'Carbs', value: '42 g' },
@@ -76,7 +76,7 @@ export const CardStats: Story = {
   },
 };
 export const Intake: Story = {
-  render: () => (
+  render: (_args) => (
     <DailyIntakeCard
       consumed={1875}
       macros={{ protein: 140, carbs: 200, fats: 58, fiber: 24 }}
@@ -85,7 +85,7 @@ export const Intake: Story = {
   ),
 };
 export const IntakeIntuitive: Story = {
-  render: () => (
+  render: (_args) => (
     <DailyIntakeCard
       consumed={1875}
       macros={{ protein: 140, carbs: 200, fats: 58, fiber: 24 }}
@@ -94,7 +94,7 @@ export const IntakeIntuitive: Story = {
   ),
 };
 export const SummaryLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <DailySummaryCardSkeleton nutritionDisplay="11111" withWeeklyAverages />
       <DailySummaryCardSkeleton nutritionDisplay="10000" />
@@ -102,7 +102,7 @@ export const SummaryLoading: Story = {
   ),
 };
 export const Headline: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <SummaryHeadline value="325" lines={['kcal', 'remaining']} intuitiveMode={false} />
       <SummaryHeadline value="325" lines={['kcal', 'remaining']} intuitiveMode />
@@ -110,7 +110,7 @@ export const Headline: Story = {
   ),
 };
 export const ExerciseGoalHistory: Story = {
-  render: () => (
+  render: (_args) => (
     <ExerciseGoalHistoryCard
       goal={{ ...sampleGoal, effectiveUntil: Date.UTC(2026, 11, 1) } as typeof sampleGoal}
       isLast
@@ -118,7 +118,7 @@ export const ExerciseGoalHistory: Story = {
   ),
 };
 export const FullFoodNutrition: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodNutritionSectionCard
       food={{
         name: 'Chicken and rice bowl',
@@ -141,7 +141,7 @@ export const FullFoodNutrition: Story = {
   ),
 };
 export const FoodNutritionLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodNutritionSectionCard
       food={{
         name: 'Yogurt with berries',
@@ -176,7 +176,7 @@ function IngredientsExample() {
   );
 }
 
-export const IngredientList: Story = { render: () => <IngredientsExample /> };
+export const IngredientList: Story = { render: (_args) => <IngredientsExample /> };
 function MealGroupExample() {
   const [selected, setSelected] = useState(false);
   return (
@@ -195,9 +195,9 @@ function MealGroupExample() {
   );
 }
 
-export const MealGroup: Story = { render: () => <MealGroupExample /> };
+export const MealGroup: Story = { render: (_args) => <MealGroupExample /> };
 export const MealHighlights: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <MealNutritionHighlightCard
         caption="Lunch, one serving"
@@ -221,7 +221,7 @@ export const MealHighlights: Story = {
   ),
 };
 export const NotesGrid: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="flex-row gap-3">
       <NoteCard note={sampleNote} relativeTime="2 hours ago" onPress={fn()} onMenuPress={fn()} />
       <NoteCard note={sampleNote} relativeTime="Yesterday" onPress={fn()} onMenuPress={fn()} />
@@ -229,12 +229,12 @@ export const NotesGrid: Story = {
   ),
 };
 export const NoteList: Story = {
-  render: () => (
+  render: (_args) => (
     <NoteRow note={sampleNote} relativeTime="2 hours ago" onPress={fn()} onMenuPress={fn()} />
   ),
 };
 export const NutritionQuality: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-6">
       <NutritionQualityData
         nutriScore="a"
@@ -247,7 +247,7 @@ export const NutritionQuality: Story = {
   ),
 };
 export const PhysiologicalInsights: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <PhysiologicalInsightsCard type="estrogen" label="Estrogen" value="Rising" trend="up" />
       <PhysiologicalInsightsCard
@@ -266,7 +266,7 @@ export const PhysiologicalInsights: Story = {
   ),
 };
 export const CardSkinVariants: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       {(['flat', 'raised', 'hero'] as const).map((variant) => (
         <SkinCard variant={variant} key={variant} onPress={fn()} isPressable>

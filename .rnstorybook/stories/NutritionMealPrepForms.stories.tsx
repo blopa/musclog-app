@@ -83,10 +83,10 @@ function FormExample({
   }
 }
 
-export const BatchEditor: Story = { render: () => <FormExample kind="batch" /> };
-export const PortionEditor: Story = { render: () => <FormExample kind="portion" /> };
-export const CookPlanEditor: Story = { render: () => <FormExample kind="cook" /> };
-export const ReservationEditor: Story = { render: () => <FormExample kind="reservation" /> };
-export const ShoppingItemEditor: Story = { render: () => <FormExample kind="shopping" /> };
-export const BudgetEditor: Story = { render: () => <FormExample kind="budget" /> };
-export const SuggestionPicker: Story = { render: () => <FormExample kind="suggestions" /> };
+export const BatchEditor: Story = { render: (_args) => <FormExample kind="batch" /> };
+export const PortionEditor: Story = { render: (_args) => <FormExample kind="portion" /> };
+export const CookPlanEditor: Story = { render: (_args) => <FormExample kind="cook" /> };
+export const ReservationEditor: Story = { render: (_args) => <FormExample kind="reservation" /> };
+export const ShoppingItemEditor: Story = { render: (_args) => <FormExample kind="shopping" /> };
+export const BudgetEditor: Story = { render: (_args) => <FormExample kind="budget" /> };
+export const SuggestionPicker: Story = { render: (_args) => <FormExample kind="suggestions" /> };

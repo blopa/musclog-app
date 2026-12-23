@@ -96,14 +96,14 @@ function ToneGrid({ tier }: { tier: 'rect' | 'slab' }) {
 }
 
 export const SurfaceRectTones: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <ToneGrid tier="rect" />
     </PlatedPreview>
   ),
 };
 export const SurfaceSlabTones: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <ToneGrid tier="slab" />
     </PlatedPreview>
@@ -126,7 +126,7 @@ function PaletteExample() {
 }
 
 export const MemphisPalette: Story = {
-  render: () => (
+  render: (_args) => (
     <ThemeScope themeId="kinetic-retro" isPlated fill={false}>
       <PaletteExample />
     </ThemeScope>
@@ -159,7 +159,7 @@ function SurfacePress({ tier }: { tier: 'rect' | 'slab' }) {
 }
 
 export const SurfacePressTravel: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <SurfacePress tier="rect" />
       <SurfacePress tier="slab" />
@@ -190,7 +190,7 @@ function PlateSamples() {
 }
 
 export const SurfacePlatesAndOutlines: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <PlateSamples />
     </PlatedPreview>
@@ -214,7 +214,7 @@ function DecorExample() {
 }
 
 export const DecorationLayer: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <DecorExample />
     </PlatedPreview>
@@ -240,7 +240,7 @@ function FieldSurfaces() {
   );
 }
 
-export const Fields: Story = { render: () => <FieldSurfaces /> };
+export const Fields: Story = { render: (_args) => <FieldSurfaces /> };
 
 function FlexRulesExample() {
   return (
@@ -261,7 +261,7 @@ function FlexRulesExample() {
   );
 }
 
-export const LayoutConformance: Story = { render: () => <FlexRulesExample /> };
+export const LayoutConformance: Story = { render: (_args) => <FlexRulesExample /> };
 
 function MemphisExample() {
   const theme = useTheme();
@@ -296,7 +296,7 @@ function MemphisExample() {
   );
 }
 
-export const BackgroundSurfaces: Story = { render: () => <MemphisExample /> };
+export const BackgroundSurfaces: Story = { render: (_args) => <MemphisExample /> };
 
 function BandCardExample() {
   return (
@@ -318,14 +318,14 @@ function BandCardExample() {
 }
 
 export const BandCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <BandCardExample />
     </PlatedPreview>
   ),
 };
 export const BandCardStruck: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <PlatedBandCard tone="dark" title="Optional cooldown" titleStruck subtitle="Skipped">
         <Text className="p-3 text-text-secondary">Nothing logged.</Text>
@@ -335,7 +335,7 @@ export const BandCardStruck: Story = {
 };
 
 export const ChipTones: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {tones.map((tone, index) => (
@@ -353,11 +353,11 @@ export const ChipTones: Story = {
   ),
 };
 export const HeadingTag: Story = {
-  render: () => <PlatedHeadingTag label="Next up" />,
+  render: (_args) => <PlatedHeadingTag label="Next up" />,
 };
 
 export const KeyButtons: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
         <PlatedKey face={32} tone="primary" accessibilityLabel="Add" onPress={fn()}>
@@ -375,7 +375,7 @@ export const KeyButtons: Story = {
 };
 
 export const ListDividers: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <PlatedList
         header={<Text className="p-3 font-semibold text-text-primary">Meals today</Text>}
@@ -415,14 +415,14 @@ function OptionCardExample() {
 }
 
 export const OptionCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <OptionCardExample />
     </PlatedPreview>
   ),
 };
 export const OptionTiles: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
         {[Dumbbell, Heart, Flame, Zap, Trophy].map((Icon, index) => (
@@ -433,7 +433,7 @@ export const OptionTiles: Story = {
   ),
 };
 export const OptionIndicators: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <PlatedOptionIndicator selected={false} round />
@@ -446,7 +446,7 @@ export const OptionIndicators: Story = {
   ),
 };
 export const ResultRow: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <PlatedResultRow
         index={0}
@@ -461,7 +461,7 @@ export const ResultRow: Story = {
   ),
 };
 export const StatTiles: Story = {
-  render: () => (
+  render: (_args) => (
     <PlatedPreview>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}>
@@ -490,7 +490,7 @@ export const StatTiles: Story = {
 };
 
 export const BoxTones: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       <SkinBox tone="neutral" className="rounded-control bg-bg-card p-4">
         <Text className="text-text-primary">Neutral surface</Text>
@@ -509,7 +509,7 @@ export const BoxTones: Story = {
 };
 
 export const PressableBox: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ gap: 12 }}>
       <SkinPressable
         tone="primary"
@@ -533,7 +533,7 @@ export const PressableBox: Story = {
 };
 
 export const Readout: Story = {
-  render: () => (
+  render: (_args) => (
     <SkinReadout padding={{ paddingHorizontal: 14, paddingVertical: 16 }}>
       <Text className="text-lg font-semibold text-text-primary">1240 kcal</Text>
       <Text className="text-text-secondary">Remaining today</Text>
@@ -542,7 +542,7 @@ export const Readout: Story = {
 };
 
 export const StickerIcons: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
       <Sticker tone="pink" tilt={5}>
         {(ink) => <Heart color={ink} size={22} />}
@@ -561,7 +561,7 @@ export const StickerIcons: Story = {
 };
 
 export const PhotoSticker: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ alignItems: 'flex-start' }}>
       <Sticker tone="cyan" size={70} tilt={-4}>
         {() => <StickerPhoto source={require('../../assets/splash-loggy.png')} />}
@@ -571,7 +571,7 @@ export const PhotoSticker: Story = {
 };
 
 export const TextStickers: Story = {
-  render: () => (
+  render: (_args) => (
     <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
       <StickerText size={32} tone="primary">
         1
@@ -598,4 +598,4 @@ function TypographyExample() {
   );
 }
 
-export const DisplayTypography: Story = { render: () => <TypographyExample /> };
+export const DisplayTypography: Story = { render: (_args) => <TypographyExample /> };

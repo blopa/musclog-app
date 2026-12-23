@@ -45,29 +45,29 @@ function PromptSettings({ children, mood }: { children: ReactNode; mood: boolean
   return ready ? children : null;
 }
 
-export const CaloriesBurned: Story = { render: () => <CaloriesBurnedCard /> };
+export const CaloriesBurned: Story = { render: (_args) => <CaloriesBurnedCard /> };
 export const CurrentExerciseGoal: Story = {
-  render: () => (
+  render: (_args) => (
     <CurrentExerciseGoalCard goal={sampleGoal} onEdit={fn()} onDelete={fn()} onViewDetails={fn()} />
   ),
 };
-export const HelpAndFeedback: Story = { render: () => <HelpAndFeedbackCard /> };
+export const HelpAndFeedback: Story = { render: (_args) => <HelpAndFeedbackCard /> };
 export const MoodPrompt: Story = {
-  render: () => (
+  render: (_args) => (
     <PromptSettings mood>
       <HomeMoodPrompt onVisibilityChange={fn()} />
     </PromptSettings>
   ),
 };
 export const SupplementPrompt: Story = {
-  render: () => (
+  render: (_args) => (
     <PromptSettings mood={false}>
       <HomeSupplementPrompt />
     </PromptSettings>
   ),
 };
 export const WaterPrompt: Story = {
-  render: () => {
+  render: (_args) => {
     const evening = new Date();
     evening.setHours(21, 0, 0, 0);
     return (
@@ -79,4 +79,4 @@ export const WaterPrompt: Story = {
     );
   },
 };
-export const WhatsNew: Story = { render: () => <WhatsNewCard /> };
+export const WhatsNew: Story = { render: (_args) => <WhatsNewCard /> };

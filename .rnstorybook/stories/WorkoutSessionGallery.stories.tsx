@@ -120,11 +120,11 @@ function SessionVoice() {
   );
 }
 
-export const ExerciseThumbnail: Story = { render: () => <Thumbnail exercise={exercise} /> };
+export const ExerciseThumbnail: Story = { render: (_args) => <Thumbnail exercise={exercise} /> };
 export const ExerciseActionChips: Story = {
-  render: () => <ActionChips warmup="add" canSwap onAction={activity} />,
+  render: (_args) => <ActionChips warmup="add" canSwap onAction={activity} />,
 };
-export const ExerciseNotes: Story = { render: () => <Notes notes={notes} onPress={activity} /> };
+export const ExerciseNotes: Story = { render: (_args) => <Notes notes={notes} onPress={activity} /> };
 // This story is mounted only in the isolated Storybook runtime. Restore the
 // seeded service and ephemeral preference when leaving the story.
 function FirstSessionTipFixture() {
@@ -162,9 +162,9 @@ function FirstSessionTipFixture() {
   return ready ? <SessionTip view="guided" /> : null;
 }
 
-export const FirstSessionTip: Story = { render: () => <FirstSessionTipFixture /> };
+export const FirstSessionTip: Story = { render: (_args) => <FirstSessionTipFixture /> };
 export const GuidanceBadgeLine: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-2">
       {(['rule', 'suggested', 'holding', 'learning', 'attention'] as const).map((state) => (
         <BadgeLine key={state} state={state} rule={state === 'rule' ? rule : null} />
@@ -173,12 +173,12 @@ export const GuidanceBadgeLine: Story = {
   ),
 };
 export const GuidanceSummary: Story = {
-  render: () => (
+  render: (_args) => (
     <Guidance state="rule" rule={rule} units="metric" onWhy={activity} onRevert={activity} />
   ),
 };
 export const GuidedExerciseView: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [values, setValues] = useState(defaultDraft);
     return (
       <Guided
@@ -208,7 +208,7 @@ export const GuidedExerciseView: Story = {
   },
 };
 export const GuidedCompleteButton: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [done, setDone] = useState(false);
     return (
       <CompleteButton setId="preview-set" done={done} busy={false} onPress={() => setDone(!done)} />
@@ -274,10 +274,10 @@ function InlineFixture() {
   );
 }
 
-export const InlineExerciseCard: Story = { render: () => <InlineFixture /> };
-export const SetTableHeader: Story = { render: () => <TableHeader weightUnit="kg" /> };
+export const InlineExerciseCard: Story = { render: (_args) => <InlineFixture /> };
+export const SetTableHeader: Story = { render: (_args) => <TableHeader weightUnit="kg" /> };
 export const InlineSetRow: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [values, setValues] = useState(defaultDraft);
     const [row, setRow] = useState(block.rows[1]);
     return (
@@ -315,7 +315,7 @@ export const InlineSetRow: Story = {
   },
 };
 export const ProgressionWhySheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Why these targets?"
       render={(visible, onClose) =>
@@ -341,7 +341,7 @@ export const ProgressionWhySheet: Story = {
     />
   ),
 };
-export const RestGame: Story = { render: () => <Game /> };
+export const RestGame: Story = { render: (_args) => <Game /> };
 function TimerFixture({ work = false }: { work?: boolean }) {
   const [seconds, setSeconds] = useState(90);
   const [remaining, setRemaining] = useState(work ? 0 : 45);
@@ -390,15 +390,15 @@ function TimerFixture({ work = false }: { work?: boolean }) {
   );
 }
 
-export const RestTimerBar: Story = { render: () => <TimerFixture /> };
+export const RestTimerBar: Story = { render: (_args) => <TimerFixture /> };
 export const RirQuickPick: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState('2');
     return <RirPicker value={value} onChange={setValue} />;
   },
 };
 export const SessionTopBar: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [view, setView] = useState<'guided' | 'inline'>('guided');
     return (
       <TopBar
@@ -415,14 +415,14 @@ export const SessionTopBar: Story = {
   },
 };
 export const SessionVoiceRow: Story = {
-  render: () => (
+  render: (_args) => (
     <VoiceRow handedness="right" voice={<SessionVoice />}>
       <Button label="Complete set" onPress={activity} />
     </VoiceRow>
   ),
 };
 export const SetDetailsSheet: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [draft, setDraft] = useState(defaultDraft);
     return (
       <Sheet
@@ -450,7 +450,7 @@ export const SetDetailsSheet: Story = {
   },
 };
 export const VoiceLogSetSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Sheet
       label="Review voice result"
       render={(visible, onClose) => (
@@ -474,8 +474,8 @@ export const VoiceLogSetSheet: Story = {
     />
   ),
 };
-export const WorkoutVoiceControl: Story = { render: () => <SessionVoice /> };
-export const WorkTimerBar: Story = { render: () => <TimerFixture work /> };
+export const WorkoutVoiceControl: Story = { render: (_args) => <SessionVoice /> };
+export const WorkTimerBar: Story = { render: (_args) => <TimerFixture work /> };
 
 function TrainingFixture() {
   const [sets, setSets] = useState(initialSets);
@@ -565,4 +565,4 @@ function TrainingFixture() {
   );
 }
 
-export const WorkoutTrainingView: Story = { render: () => <TrainingFixture /> };
+export const WorkoutTrainingView: Story = { render: (_args) => <TrainingFixture /> };

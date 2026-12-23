@@ -100,7 +100,7 @@ function HistoryFieldExample() {
   );
 }
 
-export const HistoryPickerField: Story = { render: () => <HistoryFieldExample /> };
+export const HistoryPickerField: Story = { render: (_args) => <HistoryFieldExample /> };
 
 function LabelContextExample({ onClose }: { onClose: () => void }) {
   const [unit, setUnit] =

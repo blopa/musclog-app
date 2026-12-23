@@ -100,16 +100,16 @@ function ExerciseExample({ imperial = false }: { imperial?: boolean }) {
 
 export const ExerciseCardMetric: Story = {
   name: 'Exercise card / metric sets',
-  render: () => <ExerciseExample />,
+  render: (_args) => <ExerciseExample />,
 };
 export const ExerciseCardImperial: Story = {
   name: 'Exercise card / imperial',
-  render: () => <ExerciseExample imperial />,
+  render: (_args) => <ExerciseExample imperial />,
 };
 
 export const ItemControlsMiddle: Story = {
   name: 'Item controls / middle item',
-  render: () => (
+  render: (_args) => (
     <ItemControls
       name="Bench Press"
       first={false}
@@ -122,7 +122,7 @@ export const ItemControlsMiddle: Story = {
 };
 export const ItemControlsFirst: Story = {
   name: 'Item controls / first item',
-  render: () => (
+  render: (_args) => (
     <ItemControls
       name="Bench Press"
       first
@@ -134,7 +134,7 @@ export const ItemControlsFirst: Story = {
 };
 export const ItemControlsLast: Story = {
   name: 'Item controls / last item',
-  render: () => (
+  render: (_args) => (
     <ItemControls
       name="Bench Press"
       first={false}
@@ -147,7 +147,7 @@ export const ItemControlsLast: Story = {
 
 export const LibraryPanelAvailable: Story = {
   name: 'Exercise library / selectable',
-  render: () => (
+  render: (_args) => (
     <LibraryPanel
       exercises={catalogue}
       canAdd
@@ -158,7 +158,7 @@ export const LibraryPanelAvailable: Story = {
 };
 export const LibraryPanelFull: Story = {
   name: 'Exercise library / workout limit reached',
-  render: () => (
+  render: (_args) => (
     <LibraryPanel
       exercises={catalogue}
       canAdd={false}
@@ -169,7 +169,7 @@ export const LibraryPanelFull: Story = {
 };
 export const LibraryPanelEmpty: Story = {
   name: 'Exercise library / no matches',
-  render: () => (
+  render: (_args) => (
     <LibraryPanel
       exercises={[]}
       canAdd
@@ -208,15 +208,15 @@ function NumberExample({
 
 export const NumberInputReps: Story = {
   name: 'Number input / reps',
-  render: () => <NumberExample />,
+  render: (_args) => <NumberExample />,
 };
 export const NumberInputOptionalWeight: Story = {
   name: 'Number input / optional weight',
-  render: () => <NumberExample optional decimal />,
+  render: (_args) => <NumberExample optional decimal />,
 };
 export const NumberInputDecimal: Story = {
   name: 'Number input / decimal',
-  render: () => <NumberExample decimal />,
+  render: (_args) => <NumberExample decimal />,
 };
 
 function WorkoutPanelExample({ empty = false }: { empty?: boolean }) {
@@ -245,11 +245,11 @@ function WorkoutPanelExample({ empty = false }: { empty?: boolean }) {
 
 export const WorkoutPanelPopulated: Story = {
   name: 'Workout panel / weekly plan',
-  render: () => <WorkoutPanelExample />,
+  render: (_args) => <WorkoutPanelExample />,
 };
 export const WorkoutPanelEmpty: Story = {
   name: 'Workout panel / empty',
-  render: () => <WorkoutPanelExample empty />,
+  render: (_args) => <WorkoutPanelExample empty />,
 };
 
 function EditorExample({ empty = false }: { empty?: boolean }) {
@@ -270,18 +270,18 @@ function EditorExample({ empty = false }: { empty?: boolean }) {
 
 export const WorkoutBuilderEditorPopulated: Story = {
   name: 'Editor / weekly plan',
-  render: () => <EditorExample />,
+  render: (_args) => <EditorExample />,
 };
 export const WorkoutBuilderEditorEmpty: Story = {
   name: 'Editor / start from scratch',
-  render: () => <EditorExample empty />,
+  render: (_args) => <EditorExample empty />,
 };
 
 export const WorkoutBuilderHandoffReady: Story = {
   name: 'Handoff / complete draft',
-  render: () => <WorkoutBuilderHandoff draft={populatedDraft} />,
+  render: (_args) => <WorkoutBuilderHandoff draft={populatedDraft} />,
 };
 export const WorkoutBuilderHandoffIncomplete: Story = {
   name: 'Handoff / incomplete draft',
-  render: () => <WorkoutBuilderHandoff draft={createWorkoutBuilderDraft()} />,
+  render: (_args) => <WorkoutBuilderHandoff draft={createWorkoutBuilderDraft()} />,
 };

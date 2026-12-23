@@ -97,7 +97,7 @@ function DataFilterButtonExample() {
   );
 }
 
-export const DataLogFilterButton: Story = { render: () => <DataFilterButtonExample /> };
+export const DataLogFilterButton: Story = { render: (_args) => <DataFilterButtonExample /> };
 
 function DataFilterChipsExample() {
   const [filters, setFilters] = useState(selectedFilters);
@@ -112,7 +112,7 @@ function DataFilterChipsExample() {
   );
 }
 
-export const DataLogFilterChips: Story = { render: () => <DataFilterChipsExample /> };
+export const DataLogFilterChips: Story = { render: (_args) => <DataFilterChipsExample /> };
 
 export const DataLogFilterSheet: Story = modalAStory('data record filters', (onClose) => (
   <DataLogFilterSheetComponent
@@ -124,7 +124,7 @@ export const DataLogFilterSheet: Story = modalAStory('data record filters', (onC
 ));
 
 export const DataLogItemCard: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-3">
       <DataLogItemCardComponent
         index={0}
@@ -151,7 +151,7 @@ export const DataLogItemCard: Story = {
 };
 
 export const DataLogItemCardSkeleton: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-3">
       <DataLogItemCardSkeletonComponent />
       <DataLogItemCardSkeletonComponent />

@@ -28,14 +28,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const LocalBackups: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="local backups">
       {(close) => <LocalBackupsModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const MealPhotoCapture: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="meal photo camera (permission denied)">
       {(close) => (
         <MealPhotoCaptureModal onClose={close} onPhoto={fn()} gallerySelectionLimit={3} />
@@ -44,14 +44,14 @@ export const MealPhotoCapture: Story = {
   ),
 };
 export const Notifications: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="notifications">
       {(close) => <NotificationsModal visible onClose={close} onClearAll={fn()} />}
     </ModalPreview>
   ),
 };
 export const NotificationSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="notification settings">
       {(close) => <NotificationsSettingsModal visible onClose={close} />}
     </ModalPreview>
@@ -72,21 +72,21 @@ function PremiumExample({ id, close }: { id: string; close: () => void }) {
 }
 
 export const PremiumNotSubscribed: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="premium plans">
       {(close) => <PremiumExample id="not-subscribed" close={close} />}
     </ModalPreview>
   ),
 };
 export const PremiumActive: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="premium active">
       {(close) => <PremiumExample id="active" close={close} />}
     </ModalPreview>
   ),
 };
 export const PremiumLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="premium loading">
       {(close) => <PremiumExample id="loading" close={close} />}
     </ModalPreview>
@@ -94,7 +94,7 @@ export const PremiumLoading: Story = {
 };
 
 export const SmartCamera: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="smart camera (permission denied)">
       {(close) => (
         <SmartCameraModal
@@ -143,14 +143,14 @@ function CameraShellExample({ close }: { close: () => void }) {
 }
 
 export const CameraShell: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="camera shell (synthetic preview)">
       {(close) => <CameraShellExample close={close} />}
     </ModalPreview>
   ),
 };
 export const CameraShellLoading: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="camera shell processing">
       {(close) => (
         <SmartCameraShell
@@ -172,14 +172,14 @@ export const CameraShellLoading: Story = {
 };
 
 export const SpeechSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="speech recognition settings">
       {(close) => <SpeechRecognitionSettingsModal visible onClose={close} />}
     </ModalPreview>
   ),
 };
 export const StorageUsage: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="storage usage">
       {(close) => <StorageUsageModal visible onClose={close} />}
     </ModalPreview>
@@ -199,21 +199,21 @@ function SupporterExample({ id, close }: { id: string; close: () => void }) {
 }
 
 export const SupporterOffers: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="supporter offers">
       {(close) => <SupporterExample id="ready" close={close} />}
     </ModalPreview>
   ),
 };
 export const SupporterOwned: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="supporter thank-you">
       {(close) => <SupporterExample id="owned" close={close} />}
     </ModalPreview>
   ),
 };
 export const UserMenu: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="user menu">
       {(close) => (
         <UserMenuModal
@@ -231,7 +231,7 @@ export const UserMenu: Story = {
   ),
 };
 export const VisualSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="visual settings">
       {(close) => <VisualSettingsModal visible onClose={close} />}
     </ModalPreview>

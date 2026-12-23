@@ -50,22 +50,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Batches: Story = {
-  render: () => <BatchesTab batches={[previewBatch]} onLog={fn()} onMenu={fn()} />,
+  render: (_args) => <BatchesTab batches={[previewBatch]} onLog={fn()} onMenu={fn()} />,
 };
 export const EmptyBatches: Story = {
-  render: () => <BatchesTab batches={[]} onLog={fn()} onMenu={fn()} />,
+  render: (_args) => <BatchesTab batches={[]} onLog={fn()} onMenu={fn()} />,
 };
 export const Budget: Story = {
-  render: () => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode={false} />,
+  render: (_args) => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode={false} />,
 };
 export const BudgetIntuitive: Story = {
-  render: () => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode />,
+  render: (_args) => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode />,
 };
 export const CookPlans: Story = {
-  render: () => <CooksTab cooks={[previewCook]} onCooked={fn()} onMenu={fn()} onShopping={fn()} />,
+  render: (_args) => <CooksTab cooks={[previewCook]} onCooked={fn()} onMenu={fn()} onShopping={fn()} />,
 };
 export const CheckingImportedPlan: Story = {
-  render: () => (
+  render: (_args) => (
     <ExternalMealPlanChecking
       summary={summarizeMealPlan(previewExternalPlan)}
       progress={{ checked: 1, total: 2 }}
@@ -73,7 +73,7 @@ export const CheckingImportedPlan: Story = {
   ),
 };
 export const ReviewImportedPlan: Story = {
-  render: () => (
+  render: (_args) => (
     <ExternalMealPlanReview
       plan={previewExternalPlan}
       startDate={sampleDate}
@@ -82,7 +82,7 @@ export const ReviewImportedPlan: Story = {
     />
   ),
 };
-export const PlanningEntry: Story = { render: () => <MealPlanningEntry onPress={fn()} /> };
+export const PlanningEntry: Story = { render: (_args) => <MealPlanningEntry onPress={fn()} /> };
 function QuantityExample() {
   const [quantity, setQuantity] = useState(2);
   return (
@@ -98,24 +98,24 @@ function QuantityExample() {
   );
 }
 
-export const Quantity: Story = { render: () => <QuantityExample /> };
+export const Quantity: Story = { render: (_args) => <QuantityExample /> };
 function NoteExample() {
   const [note, setNote] = useState('Keep dressing separate until serving.');
   return <NoteField value={note} onChange={setNote} />;
 }
 
-export const PreparationNote: Story = { render: () => <NoteExample /> };
+export const PreparationNote: Story = { render: (_args) => <NoteExample /> };
 export const Ingredients: Story = {
-  render: () => <IngredientsPreview lines={previewIngredients} factor={1.5} />,
+  render: (_args) => <IngredientsPreview lines={previewIngredients} factor={1.5} />,
 };
 function RecipeFieldExample() {
   const [recipe, setRecipe] = useState(sampleMeal.id);
   return <RecipeField meals={[sampleMeal]} recipeId={recipe} onChange={setRecipe} />;
 }
 
-export const Recipe: Story = { render: () => <RecipeFieldExample /> };
+export const Recipe: Story = { render: (_args) => <RecipeFieldExample /> };
 export const MacroTiles: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <MealPrepMacroTiles values={previewMealNutrients} />
       <MealPrepMacroTiles values={previewMealNutrients} compact />
@@ -124,7 +124,7 @@ export const MacroTiles: Story = {
   ),
 };
 export const NoteVariants: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <PrepNote>Portions are ready to log.</PrepNote>
       <PrepNote tone="warning">Only one serving remains.</PrepNote>
@@ -133,14 +133,14 @@ export const NoteVariants: Story = {
   ),
 };
 export const Section: Story = {
-  render: () => (
+  render: (_args) => (
     <PrepSection title="Upcoming meals" action={{ label: 'Add plan', icon: Plus, onPress: fn() }}>
       <Text className="text-text-primary">Chicken bowl · Lunch</Text>
     </PrepSection>
   ),
 };
 export const EmptyPlan: Story = {
-  render: () => (
+  render: (_args) => (
     <PrepEmpty
       icon={CookingPot}
       title="Nothing cooked yet"
@@ -149,7 +149,7 @@ export const EmptyPlan: Story = {
   ),
 };
 export const PrepCard: Story = {
-  render: () => (
+  render: (_args) => (
     <PrepItemCard
       icon={CookingPot}
       title="Chicken and rice bowl"
@@ -166,21 +166,21 @@ function WeekExample() {
   return <WeekNavigator start={start} onChange={setStart} />;
 }
 
-export const WeekSelection: Story = { render: () => <WeekExample /> };
+export const WeekSelection: Story = { render: (_args) => <WeekExample /> };
 function DateExample() {
   const [date, setDate] = useState(sampleDateIso);
   return <PrepDate label="Preparation date" date={date} onChange={setDate} />;
 }
 
-export const PreparationDate: Story = { render: () => <DateExample /> };
+export const PreparationDate: Story = { render: (_args) => <DateExample /> };
 function MealTypesExample() {
   const [mealType, setMealType] = useState<MealType>('lunch');
   return <PrepMealTypes value={mealType} onChange={setMealType} />;
 }
 
-export const MealSlot: Story = { render: () => <MealTypesExample /> };
+export const MealSlot: Story = { render: (_args) => <MealTypesExample /> };
 export const PlannedMeals: Story = {
-  render: () => <PlannedMealsCard date={sampleDateIso} count={2} onPress={fn()} />,
+  render: (_args) => <PlannedMealsCard date={sampleDateIso} count={2} onPress={fn()} />,
 };
 function PlanExample({ enabled = true }: { enabled?: boolean }) {
   const [start, setStart] = useState(sampleDateIso);
@@ -196,14 +196,14 @@ function PlanExample({ enabled = true }: { enabled?: boolean }) {
   );
 }
 
-export const WeeklyPlan: Story = { render: () => <PlanExample /> };
-export const PausedPlan: Story = { render: () => <PlanExample enabled={false} /> };
+export const WeeklyPlan: Story = { render: (_args) => <PlanExample /> };
+export const PausedPlan: Story = { render: (_args) => <PlanExample enabled={false} /> };
 function TabsExample() {
   const [tab, setTab] = useState<PrepTab>('plan');
   return <PrepNavigation value={tab} onChange={setTab} />;
 }
 
-export const PlannerNavigation: Story = { render: () => <TabsExample /> };
+export const PlannerNavigation: Story = { render: (_args) => <TabsExample /> };
 function ShoppingExample({
   loading = false,
   failed = false,
@@ -236,6 +236,6 @@ function ShoppingExample({
   );
 }
 
-export const ShoppingList: Story = { render: () => <ShoppingExample /> };
-export const ShoppingListLoading: Story = { render: () => <ShoppingExample loading /> };
-export const ShoppingListError: Story = { render: () => <ShoppingExample failed /> };
+export const ShoppingList: Story = { render: (_args) => <ShoppingExample /> };
+export const ShoppingListLoading: Story = { render: (_args) => <ShoppingExample loading /> };
+export const ShoppingListError: Story = { render: (_args) => <ShoppingExample failed /> };

@@ -194,7 +194,7 @@ export const EndWorkoutModal: Story = modalAStory('finish workout', (onClose) =>
 ));
 
 export const ExerciseFactChips: Story = {
-  render: () => (
+  render: (_args) => (
     <ExerciseFactChipsComponent
       facts={[
         { caption: 'Equipment', value: 'Cable', tone: 'primary' },
@@ -263,7 +263,7 @@ function ExerciseBrowseExample() {
   );
 }
 
-export const ExercisePickerBrowse: Story = { render: () => <ExerciseBrowseExample /> };
+export const ExercisePickerBrowse: Story = { render: (_args) => <ExerciseBrowseExample /> };
 
 function ExerciseCreateExample({ onClose }: { onClose: () => void }) {
   const picker = useExercisePicker({ visible: true, listEnabled: false });

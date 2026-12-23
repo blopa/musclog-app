@@ -14,7 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const EmptySearchResults: Story = {
-  render: () => <EmptyResultsState message="No foods match your search." />,
+  render: (_args) => <EmptyResultsState message="No foods match your search." />,
 };
 function SelectableExample() {
   const [selected, setSelected] = useState(false);
@@ -31,7 +31,7 @@ function SelectableExample() {
   );
 }
 
-export const SelectableResult: Story = { render: () => <SelectableExample /> };
+export const SelectableResult: Story = { render: (_args) => <SelectableExample /> };
 function FoodExample({ initial = false }: { initial?: boolean }) {
   const [selected, setSelected] = useState(initial);
   const [amount, setAmount] = useState<FoodAmountValue>({ amount: 150 });
@@ -46,8 +46,8 @@ function FoodExample({ initial = false }: { initial?: boolean }) {
   );
 }
 
-export const FoodResult: Story = { render: () => <FoodExample /> };
-export const FoodResultSelected: Story = { render: () => <FoodExample initial /> };
+export const FoodResult: Story = { render: (_args) => <FoodExample /> };
+export const FoodResultSelected: Story = { render: (_args) => <FoodExample initial /> };
 function RecipeExample({ initial = false }: { initial?: boolean }) {
   const [selected, setSelected] = useState(initial);
   const [grams, setGrams] = useState(200);
@@ -62,5 +62,5 @@ function RecipeExample({ initial = false }: { initial?: boolean }) {
   );
 }
 
-export const RecipeResult: Story = { render: () => <RecipeExample /> };
-export const RecipeResultSelected: Story = { render: () => <RecipeExample initial /> };
+export const RecipeResult: Story = { render: (_args) => <RecipeExample /> };
+export const RecipeResultSelected: Story = { render: (_args) => <RecipeExample initial /> };

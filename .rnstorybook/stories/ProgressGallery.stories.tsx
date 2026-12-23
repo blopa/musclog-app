@@ -102,7 +102,7 @@ const sets: MuscleLoadSetDetail[] = [
 ];
 
 export const AdherenceHistoryChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Adherence
       allData={aggregate<AdherencePoint>((date, i) => ({ date, adherence: i % 6 === 0 ? 0 : 100 }))}
       title="Protein target"
@@ -113,7 +113,7 @@ export const AdherenceHistoryChart: Story = {
   ),
 };
 export const BodyCompProteinChart: Story = {
-  render: () => (
+  render: (_args) => (
     <BodyCompProtein
       allData={aggregate<BodyCompProteinPoint>((date, i) => ({
         date,
@@ -126,7 +126,7 @@ export const BodyCompProteinChart: Story = {
   ),
 };
 export const BodyMetricsCharts: Story = {
-  render: () => (
+  render: (_args) => (
     <BodyMetrics
       weightHistory={weight}
       weightTrendHistory={trend}
@@ -137,7 +137,7 @@ export const BodyMetricsCharts: Story = {
   ),
 };
 export const MacroMuscleChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MacroMuscle
       allData={aggregate<MacroMusclePoint>((date, i) => ({
         date,
@@ -151,7 +151,7 @@ export const MacroMuscleChart: Story = {
   ),
 };
 export const MenstrualPerformanceChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MenstrualPerformance
       allData={aggregate<CycleBandPoint>((date, i) => ({
         date,
@@ -164,7 +164,7 @@ export const MenstrualPerformanceChart: Story = {
   ),
 };
 export const MoodCaloriesChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MoodCalories
       allData={aggregate<MoodCaloriesPoint>((date, i) => ({
         date,
@@ -175,12 +175,12 @@ export const MoodCaloriesChart: Story = {
   ),
 };
 export const MoodHistoryChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MoodHistory allData={aggregate<MoodPoint>((date, i) => ({ date, mood: mood(i) }))} />
   ),
 };
 export const MoodMacrosChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MoodMacros
       allData={aggregate<MoodMacrosPoint>((date, i) => ({
         date,
@@ -193,7 +193,7 @@ export const MoodMacrosChart: Story = {
   ),
 };
 export const MoodVolumeChart: Story = {
-  render: () => (
+  render: (_args) => (
     <MoodVolume
       allData={aggregate<MoodVolumePoint>((date, i) => ({
         date,
@@ -205,20 +205,20 @@ export const MoodVolumeChart: Story = {
   ),
 };
 export const MuscleLoadCard: Story = {
-  render: () => <MuscleLoad load={load} sets={sets} isLoading={false} />,
+  render: (_args) => <MuscleLoad load={load} sets={sets} isLoading={false} />,
 };
 export const NutritionCharts: Story = {
-  render: () => <Nutrition nutritionHistory={nutrients} weightHistory={weight} units="metric" />,
+  render: (_args) => <Nutrition nutritionHistory={nutrients} weightHistory={weight} units="metric" />,
 };
 export const ProgressChartSection: Story = {
-  render: () => (
+  render: (_args) => (
     <Section title="Weekly training volume" subtitle="Tap a point to inspect a session">
       <LineChart data={volume.map((p) => ({ x: p.date, y: p.volume }))} height={180} interactive />
     </Section>
   ),
 };
 export const ProgressDateFilter: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [preset, setPreset] = useState<DateRangePreset>('30d');
     const [applied, setApplied] = useState<{ startDate: Date; endDate: Date } | null>(null);
     const [weekly, setWeekly] = useState(false);
@@ -242,12 +242,12 @@ export const ProgressDateFilter: Story = {
   },
 };
 export const ProgressEmptyPeriodNotice: Story = {
-  render: () => (
+  render: (_args) => (
     <EmptyNotice sections={['bodyMetrics', 'nutrition', 'workouts']} onShowAll={fn()} />
   ),
 };
 export const ProgressInsightsSection: Story = {
-  render: () => (
+  render: (_args) => (
     <Insights
       insights={{
         tdee: 2400,
@@ -276,7 +276,7 @@ export const ProgressInsightsSection: Story = {
   ),
 };
 export const RecoveryTrainingChart: Story = {
-  render: () => (
+  render: (_args) => (
     <Recovery
       allData={aggregate<RecoveryTrainingPoint>((date, i) => ({
         date,
@@ -287,9 +287,9 @@ export const RecoveryTrainingChart: Story = {
     />
   ),
 };
-export const StrengthLevelsCard: Story = { render: () => <Strength /> };
+export const StrengthLevelsCard: Story = { render: (_args) => <Strength /> };
 export const VolumeCaloriesChart: Story = {
-  render: () => (
+  render: (_args) => (
     <VolumeCalories
       allData={aggregate<CorrelationPoint>((date, i) => ({
         date,
@@ -300,12 +300,12 @@ export const VolumeCaloriesChart: Story = {
     />
   ),
 };
-export const WeeklyMuscleSetsCard: Story = { render: () => <WeeklySets load={load} /> };
+export const WeeklyMuscleSetsCard: Story = { render: (_args) => <WeeklySets load={load} /> };
 export const WeightTrendChart: Story = {
-  render: () => <WeightTrend weightHistory={weight} weightTrendHistory={trend} units="metric" />,
+  render: (_args) => <WeightTrend weightHistory={weight} weightTrendHistory={trend} units="metric" />,
 };
 export const WorkoutCharts: Story = {
-  render: () => (
+  render: (_args) => (
     <Workout
       workoutVolumeHistory={volume}
       muscleGroupSets={[
@@ -317,5 +317,5 @@ export const WorkoutCharts: Story = {
   ),
 };
 export const MoodHistoryEmpty: Story = {
-  render: () => <MoodHistory allData={{ daily: [], weekly: [], monthly: [] }} />,
+  render: (_args) => <MoodHistory allData={{ daily: [], weekly: [], monthly: [] }} />,
 };

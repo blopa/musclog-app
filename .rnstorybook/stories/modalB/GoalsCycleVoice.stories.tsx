@@ -22,7 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const NutritionGoals: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="nutrition goals">
       {(close) => (
         <NutritionGoalsModal
@@ -43,7 +43,7 @@ export const NutritionGoals: Story = {
   ),
 };
 export const NutritionGoalsHistory: Story = {
-  render: () => (
+  render: (_args) => (
     <NutritionGoalsTabContent
       visible
       onEditGoal={fn()}
@@ -55,14 +55,14 @@ export const NutritionGoalsHistory: Story = {
   ),
 };
 export const PeriodLog: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="log menstrual period">
       {(close) => <PeriodLogModal visible onClose={close} initialDate={DAY} />}
     </ModalPreview>
   ),
 };
 export const VoiceBodyFat: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice body-fat confirmation">
       {(close) => (
         <VoiceBodyFatSheet
@@ -74,7 +74,7 @@ export const VoiceBodyFat: Story = {
   ),
 };
 export const VoiceCommand: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice command action picker">
       {(close) => (
         <VoiceCommandModal
@@ -96,7 +96,7 @@ export const VoiceCommand: Story = {
   ),
 };
 export const VoiceCommandWorking: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice command working">
       {(close) => (
         <VoiceCommandModal
@@ -114,7 +114,7 @@ export const VoiceCommandWorking: Story = {
   ),
 };
 export const VoiceConfirm: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice confirmation sheet">
       {(close) => (
         <VoiceConfirmSheet
@@ -137,9 +137,9 @@ function DayExample() {
   return <VoiceDayField day={day} onChange={fn(setDay)} />;
 }
 
-export const VoiceDateField: Story = { render: () => <DayExample /> };
+export const VoiceDateField: Story = { render: (_args) => <DayExample /> };
 export const VoiceMeasurement: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice measurement confirmation">
       {(close) => (
         <VoiceMeasurementSheet
@@ -158,7 +158,7 @@ export const VoiceMeasurement: Story = {
   ),
 };
 export const VoiceNumber: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice number input">
       {(close) => (
         <VoiceNumberSheet
@@ -180,7 +180,7 @@ export const VoiceNumber: Story = {
   ),
 };
 export const VoiceTranscript: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice transcript">
       {(close) => (
         <VoiceTranscriptModal
@@ -194,7 +194,7 @@ export const VoiceTranscript: Story = {
   ),
 };
 export const VoiceTranscriptFailure: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice transcript unavailable">
       {(close) => (
         <VoiceTranscriptModal
@@ -208,7 +208,7 @@ export const VoiceTranscriptFailure: Story = {
   ),
 };
 export const VoiceWeight: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="voice weight confirmation">
       {(close) => (
         <VoiceWeightSheet

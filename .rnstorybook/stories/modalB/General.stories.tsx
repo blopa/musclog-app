@@ -28,7 +28,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const FullScreen: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="full-screen modal">
       {(close) => (
         <FullScreenModal
@@ -52,7 +52,7 @@ export const FullScreen: Story = {
 };
 
 export const GenericEdit: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="generic edit">
       {(close) => (
         <GenericEditModal
@@ -84,7 +84,7 @@ export const GenericEdit: Story = {
 };
 
 export const GoalCreationMethod: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="goal creation method">
       {(close) => (
         <GoalCreationMethodModal
@@ -100,7 +100,7 @@ export const GoalCreationMethod: Story = {
 };
 
 export const GoalCreationNeedsBodyData: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="goal creation without body data">
       {(close) => (
         <GoalCreationMethodModal
@@ -149,7 +149,7 @@ function GoalOptionsExample() {
   );
 }
 
-export const GoalOption: Story = { render: () => <GoalOptionsExample /> };
+export const GoalOption: Story = { render: (_args) => <GoalOptionsExample /> };
 
 function HeightPickerExample() {
   const [height, setHeight] = useState(70);
@@ -185,9 +185,9 @@ function HeightPickerExample() {
   );
 }
 
-export const HeightField: Story = { render: () => <HeightPickerExample /> };
+export const HeightField: Story = { render: (_args) => <HeightPickerExample /> };
 export const HeightModal: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="height picker">
       {(close) => (
         <HeightPickerModal
@@ -203,7 +203,7 @@ export const HeightModal: Story = {
 };
 
 export const ScrollBody: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="h-64 rounded-control border border-border-default p-3">
       <ModalScrollBody contentContainerStyle={{ gap: 12 }}>
         {Array.from({ length: 16 }, (_, i) => (
@@ -217,7 +217,7 @@ export const ScrollBody: Story = {
 };
 
 export const PickerSurface: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-4">
       <PickerFieldSurface onPress={fn()} disabled={false} embedded={false} isCompact={false}>
         <View className="flex-row items-center gap-2">
@@ -263,7 +263,7 @@ function SelectionExample({ close }: { close: () => void }) {
 }
 
 export const Selection: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="select modal">
       {(close) => <SelectionExample close={close} />}
     </ModalPreview>
@@ -271,7 +271,7 @@ export const Selection: Story = {
 };
 
 export const ThemePicker: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="theme picker">
       {(close) => (
         <ThemePickerModal
@@ -284,7 +284,7 @@ export const ThemePicker: Story = {
   ),
 };
 export const ThemePreview: Story = {
-  render: () => (
+  render: (_args) => (
     <View className="gap-3">
       <ThemePickerPreview themeId="kinetic-retro" isPlated hasBackground />
       <ThemePickerPreview themeId="kinetic-retro" isPlated={false} hasBackground={false} />
@@ -292,7 +292,7 @@ export const ThemePreview: Story = {
   ),
 };
 export const ThirdPartyNotices: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="third-party notices">
       {(close) => <ThirdPartyNoticesModal visible onClose={close} />}
     </ModalPreview>
@@ -330,9 +330,9 @@ function TimePickerExample() {
   );
 }
 
-export const TimeField: Story = { render: () => <TimePickerExample /> };
+export const TimeField: Story = { render: (_args) => <TimePickerExample /> };
 export const TimeModal: Story = {
-  render: () => (
+  render: (_args) => (
     <ModalPreview label="time picker">
       {(close) => (
         <TimePickerModal

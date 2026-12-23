@@ -83,7 +83,7 @@ function CalendarFixture() {
 }
 
 export const AppointmentSummarySheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Sheet
         label="Open summary"
@@ -93,7 +93,7 @@ export const AppointmentSummarySheet: Story = {
   ),
 };
 export const ContextFields: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [lifeStage, changeStage] = useState<CycleLifeStage>('regular');
     const [method, changeMethod] = useState<ContraceptionMethod>('none');
     return (
@@ -107,34 +107,34 @@ export const ContextFields: Story = {
   },
 };
 export const ContextTimeline: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const { contexts } = useMenstrualCycle();
     return <ContextHistory contexts={contexts} onEdit={activity} />;
   },
 };
 export const CycleCalendar: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <CalendarFixture />
     </Fixture>
   ),
 };
 export const CycleCareCard: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Care day={cycleLogs[cycleLogs.length - 3].date} onAppointment={activity} />
     </Fixture>
   ),
 };
 export const CycleComparison: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Comparison onSelectDay={activity} />
     </Fixture>
   ),
 };
 export const CycleDaySheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Sheet
         label="Open day log"
@@ -150,27 +150,27 @@ export const CycleDaySheet: Story = {
   ),
 };
 export const CycleDiaryPresets: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <DiaryPresets />
     </Fixture>
   ),
 };
 export const CycleGoals: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState<CycleGoal[]>(['timing', 'symptoms']);
     return <Goals value={value} onChange={setValue} />;
   },
 };
 export const CycleHealthSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <HealthSettings />
     </Fixture>
   ),
 };
 export const CycleImportMapping: Story = {
-  render: () => (
+  render: (_args) => (
     <ImportMapping
       text={'date,bleeding,notes\n2026-10-10,medium,Demo\n2026-10-11,light,Feeling better'}
       onPrepared={activity}
@@ -179,14 +179,14 @@ export const CycleImportMapping: Story = {
   ),
 };
 export const CycleInsightsCard: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Insights />
     </Fixture>
   ),
 };
 export const CycleObservationInputs: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const [value, setValue] = useState<ObservationDraft>({
       sleepHours: '7.5',
       temperatureC: '36.7',
@@ -197,35 +197,35 @@ export const CycleObservationInputs: Story = {
   },
 };
 export const CyclePreferences: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Preferences />
     </Fixture>
   ),
 };
 export const CycleReminderSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <ReminderSettings />
     </Fixture>
   ),
 };
 export const CycleSharingSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <SharingSettings />
     </Fixture>
   ),
 };
 export const CycleTrackingModeSettings: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <TrackingSettings onClose={activity} />
     </Fixture>
   ),
 };
 export const CycleTrendChart: Story = {
-  render: () => (
+  render: (_args) => (
     <TrendChart
       label="Pain over time"
       points={Array.from({ length: 12 }, (_, i) => ({
@@ -236,20 +236,20 @@ export const CycleTrendChart: Story = {
   ),
 };
 export const CycleTrends: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Trends onSelectDay={activity} />
     </Fixture>
   ),
 };
 export const DayLogSummary: Story = {
-  render: () => <LogSummary log={cycleLogs[cycleLogs.length - 3]} onEdit={activity} mood={2} />,
+  render: (_args) => <LogSummary log={cycleLogs[cycleLogs.length - 3]} onEdit={activity} mood={2} />,
 };
 export const DayLogSummaryEmpty: Story = {
-  render: () => <LogSummary log={undefined} onEdit={activity} />,
+  render: (_args) => <LogSummary log={undefined} onEdit={activity} />,
 };
 export const PeriodEndChoice: Story = {
-  render: function Render() {
+  render: function Render(_args) {
     const startDate = addCalendarDays(cycleToday, -5);
     const [value, setValue] = useState<EndChoice>({
       kind: 'logged',
@@ -273,31 +273,31 @@ function PeriodHistoryFixture() {
 }
 
 export const PeriodHistoryList: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <PeriodHistoryFixture />
     </Fixture>
   ),
 };
 export const PeriodHistoryListEmpty: Story = {
-  render: () => <History periods={[]} history={[]} onEdit={activity} onLogPast={activity} />,
+  render: (_args) => <History periods={[]} history={[]} onEdit={activity} onLogPast={activity} />,
 };
 export const PinSuggestionCard: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Suggestion />
     </Fixture>
   ),
 };
 export const PredictionCard: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Prediction onOpenDetails={activity} />
     </Fixture>
   ),
 };
 export const PredictionDetailsSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Sheet
         label="Open prediction details"
@@ -307,14 +307,14 @@ export const PredictionDetailsSheet: Story = {
   ),
 };
 export const QuickLogRow: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <QuickLog day={cycleToday} />
     </Fixture>
   ),
 };
 export const ReminderExplainerSheet: Story = {
-  render: () => (
+  render: (_args) => (
     <Fixture>
       <Sheet
         label="Explain reminder"

@@ -15,7 +15,7 @@ type Story = StoryObj;
 const target = { foodId: 'storybook-food-chicken' };
 
 export const FavoriteMealShortcutsExample: Story = {
-  render: () => (
+  render: (_args) => (
     <FavoriteMealShortcuts
       mealType="lunch"
       onClose={fn()}
@@ -37,8 +37,8 @@ function Photos() {
   );
 }
 
-export const MealPhotoAttachmentsExample: Story = { render: () => <Photos /> };
-export const NamesYouUseExample: Story = { render: () => <NamesYouUse target={target} visible /> };
+export const MealPhotoAttachmentsExample: Story = { render: (_args) => <Photos /> };
+export const NamesYouUseExample: Story = { render: (_args) => <NamesYouUse target={target} visible /> };
 function NamesEditor() {
   const [visible, setVisible] = useState(true);
   const aliases = useFoodAliases(target, true);
@@ -55,4 +55,4 @@ function NamesEditor() {
   );
 }
 
-export const NamesYouUseSheetExample: Story = { render: () => <NamesEditor /> };
+export const NamesYouUseSheetExample: Story = { render: (_args) => <NamesEditor /> };

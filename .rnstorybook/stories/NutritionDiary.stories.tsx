@@ -92,11 +92,11 @@ function DiaryExample({
   }
 }
 
-export const DiaryFood: Story = { render: () => <DiaryExample mode="food" /> };
-export const DiaryMealGroup: Story = { render: () => <DiaryExample mode="group" /> };
-export const CategoryGrouping: Story = { render: () => <DiaryExample mode="categories" /> };
-export const TimeGrouping: Story = { render: () => <DiaryExample mode="time" /> };
-export const CompactDiary: Story = { render: () => <DiaryExample mode="list" compact /> };
+export const DiaryFood: Story = { render: (_args) => <DiaryExample mode="food" /> };
+export const DiaryMealGroup: Story = { render: (_args) => <DiaryExample mode="group" /> };
+export const CategoryGrouping: Story = { render: (_args) => <DiaryExample mode="categories" /> };
+export const TimeGrouping: Story = { render: (_args) => <DiaryExample mode="time" /> };
+export const CompactDiary: Story = { render: (_args) => <DiaryExample mode="list" compact /> };
 
 function BulkExample() {
   const [selected, setSelected] = useState(true);
@@ -117,14 +117,14 @@ function BulkExample() {
   );
 }
 
-export const BulkActions: Story = { render: () => <BulkExample /> };
+export const BulkActions: Story = { render: (_args) => <BulkExample /> };
 const quickActions = {
   selectedActions: ['scan', 'search', 'customMeal'] as const,
   handlers: { scan: fn(), search: fn(), customMeal: fn() },
   onMoreOptions: fn(),
 };
 export const DiarySkeleton: Story = {
-  render: () => (
+  render: (_args) => (
     <View testID="diary-skeleton">
       <FoodDiarySkeleton
         nutritionDisplay="11111"
@@ -137,7 +137,7 @@ export const DiarySkeleton: Story = {
   ),
 };
 export const CompactDiarySkeleton: Story = {
-  render: () => (
+  render: (_args) => (
     <FoodDiarySkeleton
       nutritionDisplay="11111"
       compact
@@ -173,7 +173,7 @@ function ActionPanelExample() {
   );
 }
 
-export const CopyFoodPanel: Story = { render: () => <ActionPanelExample /> };
+export const CopyFoodPanel: Story = { render: (_args) => <ActionPanelExample /> };
 
 function AddSheetExample() {
   const [panel, setPanel] = useState<AddFoodSheetState['panel']>(null);
@@ -211,4 +211,4 @@ function AddSheetExample() {
   );
 }
 
-export const AddFoodPanels: Story = { render: () => <AddSheetExample /> };
+export const AddFoodPanels: Story = { render: (_args) => <AddSheetExample /> };

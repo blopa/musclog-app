@@ -102,7 +102,7 @@ app and relevant devices.
 Add a `*.stories.tsx` file in `.rnstorybook/stories/`. Import the component from
 `@/components/...` and declare typed `Meta` and `StoryObj` exports. Use realistic
 synthetic data, `fn()` callbacks, and local React state for controlled inputs.
-Prefer small focused cases over recreating entire screens. Include long text,
+Every custom render function needs an args parameter (even if it is named `_args` and unused), so the shared preview controls appear. Prefer small focused cases over recreating entire screens. Include long text,
 empty/disabled/loading/validation states where appropriate.
 
 The catalogue never runs the Expo Router app initialization or mounts the

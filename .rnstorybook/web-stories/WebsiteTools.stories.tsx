@@ -32,7 +32,7 @@ type Story = StoryObj<typeof meta>;
 
 export const PanelExample: Story = {
   name: 'Tool panel',
-  render: () => (
+  render: (_args) => (
     <ToolPanel title="Warm-up calculator">
       <p>Enter the working weight and review the recommended warm-up sets.</p>
     </ToolPanel>
@@ -59,11 +59,11 @@ function NumberFieldExample({ invalid = false }: { invalid?: boolean }) {
 
 export const NumberFieldValid: Story = {
   name: 'Number field / editable',
-  render: () => <NumberFieldExample />,
+  render: (_args) => <NumberFieldExample />,
 };
 export const NumberFieldInvalid: Story = {
   name: 'Number field / invalid',
-  render: () => <NumberFieldExample invalid />,
+  render: (_args) => <NumberFieldExample invalid />,
 };
 
 function ChoiceExample() {
@@ -87,7 +87,7 @@ function ChoiceExample() {
 
 export const ChoiceFieldExample: Story = {
   name: 'Choice field / selectable options',
-  render: () => <ChoiceExample />,
+  render: (_args) => <ChoiceExample />,
 };
 
 function UnitsExample() {
@@ -105,18 +105,18 @@ function UnitsExample() {
 
 export const UnitsFieldExample: Story = {
   name: 'Units field',
-  render: () => <UnitsExample />,
+  render: (_args) => <UnitsExample />,
 };
 
 export const ResultStatNormal: Story = {
   name: 'Result stat / ordinary',
-  render: () => (
+  render: (_args) => (
     <ResultStat label="Working weight" value="65 kg" note="A starting point for the next set" />
   ),
 };
 export const ResultStatEmphasized: Story = {
   name: 'Result stat / emphasized',
-  render: () => (
+  render: (_args) => (
     <ResultStat
       label="Estimated one-rep max"
       value="104.2 kg"
@@ -128,13 +128,13 @@ export const ResultStatEmphasized: Story = {
 
 export const ToolNoticeInfo: Story = {
   name: 'Notice / information',
-  render: () => (
+  render: (_args) => (
     <ToolNotice>These calculations run in your browser and do not send data anywhere.</ToolNotice>
   ),
 };
 export const ToolNoticeWarning: Story = {
   name: 'Notice / warning',
-  render: () => (
+  render: (_args) => (
     <ToolNotice tone="warning">
       Enter a positive weight and check the number of available plates.
     </ToolNotice>
@@ -148,16 +148,16 @@ function GymExample({ units }: { units: Units }) {
 
 export const GymFieldsMetric: Story = {
   name: 'Gym equipment / metric',
-  render: () => <GymExample units="metric" />,
+  render: (_args) => <GymExample units="metric" />,
 };
 export const GymFieldsImperial: Story = {
   name: 'Gym equipment / imperial',
-  render: () => <GymExample units="imperial" />,
+  render: (_args) => <GymExample units="imperial" />,
 };
 
 export const ToolLayoutExample: Story = {
   name: 'Tool layout / information and result',
-  render: () => (
+  render: (_args) => (
     <ToolLayout
       routeKey="toolOneRepMax"
       title="One-rep max calculator"

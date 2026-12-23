@@ -125,7 +125,7 @@ function DateInputExample() {
   );
 }
 
-export const DatePickerInput: Story = { render: () => <DateInputExample /> };
+export const DatePickerInput: Story = { render: (_args) => <DateInputExample /> };
 
 function DatePickerExample({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState(new Date(2026, 11, 23));
@@ -153,7 +153,7 @@ export const DatePickerModal: Story = modalAStory('date picker', (onClose) => (
 ));
 
 export const DialogSurface: Story = {
-  render: () => (
+  render: (_args) => (
     <DialogSurfaceComponent
       maxWidth={420}
       flatStyle={{ padding: 18 }}
@@ -170,7 +170,7 @@ export const DialogSurface: Story = {
 };
 
 export const DisableEncryptionPhrase: Story = {
-  render: () => <DisableEncryptionPhraseComponent phrase="DISABLE SAMPLE ENCRYPTION" />,
+  render: (_args) => <DisableEncryptionPhraseComponent phrase="DISABLE SAMPLE ENCRYPTION" />,
 };
 
 export const DiscardChangesModal: Story = modalAStory('discard changes', (onClose) => (
