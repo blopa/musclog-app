@@ -62,6 +62,7 @@ The fields around the amount had the same problem. Meal type, date and time appe
 
 ![The Log portion sheet with date and time above the meal type](/images/blog/2026/12/llm-ux-log-order-before.webp 'Before: date, time, then meal type.')
 ![The same sheet with the meal type above date and time](/images/blog/2026/12/llm-ux-log-order-after.webp 'After: the same order as everywhere else.')
+
 ![Quick track meal with the meal type as a tall list of large cards](/images/blog/2026/12/llm-ux-meal-type-before.webp 'Before: a list that takes the whole screen.')
 ![Quick track meal with the meal type as a row of chips, then date and time](/images/blog/2026/12/llm-ux-meal-type-after.webp 'After: a row of chips.')
 
@@ -73,6 +74,7 @@ For bundled programs it was a confirm dialog, so you created the workouts blind.
 
 ![A confirm dialog over the program list asking to create workouts from a template](/images/blog/2026/12/llm-ux-bundled-plan-before.webp 'Before: "trust me".')
 ![A review screen listing every day and exercise with sets, reps and weight](/images/blog/2026/12/llm-ux-bundled-plan-after.webp 'After: every exercise, editable before anything is saved.')
+
 ![A shared workout preview that says one workout and three exercises](/images/blog/2026/12/llm-ux-shared-plan-before.webp 'Before: three exercises. Which ones?')
 ![A shared workout preview listing the three exercises with sets, reps and load](/images/blog/2026/12/llm-ux-shared-plan-after.webp 'After: the same review as the other plans.')
 
@@ -108,6 +110,7 @@ These are the ones that worry me the most, because the screen looks completely f
 
 ![Height entered as 66.9 inches with a plus and minus stepper](/images/blog/2026/12/llm-ux-height-before.webp 'Before: who knows their height as 66.9 inches?')
 ![Height shown as 5 ft 7 in](/images/blog/2026/12/llm-ux-height-after.webp 'After: feet and inches.')
+
 ![A workout filter with three date ranges](/images/blog/2026/12/llm-ux-date-range-before.webp 'Before: this screen had its own list.')
 ![The same filter with the shared row of date ranges](/images/blog/2026/12/llm-ux-date-range-after.webp 'After: the same presets as Progress and Body metrics.')
 
@@ -132,7 +135,7 @@ The fix for the screens is nice, but it would all drift again if the only thing 
 
 **The feature map.** Musclog has one page per feature, saying how a person reaches it, which files implement it and how to check that it works. An agent reads it before changing something, and updates it in the same change. A map alone did not stop this, though: it was already in the repository while some of these copies were. It tells an agent what exists, and the rule tells it to use it.
 
-**Tests for the parts I can test.** An instruction is a request. A test is not. For example, one test fails if an AI food review stops using the shared logging screen, or if the order of the fields changes.
+**Tests for the parts I can test.** An instruction is a request. A test is not. One test lists every file that can create an AI estimate, an import or a plan, together with the review each one opens. A new way in that is not on the list fails the build, so it has to say where the person gets to check the result. Another fails if the logging fields change order. They are not magic: a new save function has to be added to the list, or the test cannot see it.
 
 I also have [Storybook](/en/blog/2026/12/adding-storybook-to-musclog) now, which helps with seeing what already exists.
 
