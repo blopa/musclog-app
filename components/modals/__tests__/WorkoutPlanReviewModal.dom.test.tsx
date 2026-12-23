@@ -14,14 +14,38 @@ jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
 }));
 jest.mock('@/components/workout/WorkoutPlanDraftReview', () => ({
-  WorkoutPlanDraftReview: ({ plan }: { plan: { planName: string } }) => <h3>{plan.planName}</h3>,
+  WorkoutPlanDraftReview: ({
+    plan,
+    onChange,
+  }: {
+    plan: { planName: string; templates: { name?: string }[] };
+    onChange: (value: { planName: string; templates: { name?: string }[] }) => void;
+  }) => (
+    <div>
+      <h3>{plan.planName}</h3>
+      <button onClick={() => onChange({ ...plan, templates: [] })}>Remove all</button>
+      <button onClick={() => onChange({ ...plan, templates: [{ name: 'Rebuilt' }] })}>
+        Rebuild
+      </button>
+    </div>
+  ),
 }));
 jest.mock('@/components/theme/FieldError', () => ({
   FieldError: ({ message }: { message: string }) => <p>{message}</p>,
 }));
 jest.mock('@/components/theme/FormFooter', () => ({
-  FormFooter: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  FormFooter: ({
+    label,
+    onPress,
+    disabled,
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onPress} disabled={disabled}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
@@ -73,6 +97,23 @@ describe('WorkoutPlanReviewModal', () => {
     expect(await screen.findByText('coach.plan.openFailed')).toBeTruthy();
     expect(screen.queryByText(SAVE)).toBeNull();
     expect(screen.queryByText('Push')).toBeNull();
+  });
+
+  it('disables save when emptied and saves the rebuilt plan', async () => {
+    mockPrepare.mockResolvedValue(plan);
+    const { onClose, onSave } = renderReview();
+    const save = (await screen.findByText(SAVE)) as HTMLButtonElement;
+
+    fireEvent.click(screen.getByText('Remove all'));
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Rebuild'));
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSave).toHaveBeenCalledWith({ ...plan, templates: [{ name: 'Rebuilt' }] });
   });
 
   it('stays open when saving fails', async () => {
