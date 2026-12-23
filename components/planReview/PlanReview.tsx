@@ -109,7 +109,7 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
               disabled={readOnly}
               onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
             >
-              <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline justify-between gap-x-3">
+              <View className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-x-3">
                 <Text className="min-w-0 grow basis-[160px] text-sm text-text-primary">
                   {exercise.name}
                 </Text>
