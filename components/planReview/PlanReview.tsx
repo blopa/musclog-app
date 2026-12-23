@@ -104,7 +104,7 @@ export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewPro
             <Pressable
               key={`${exercise.exerciseId}-${exerciseIndex}`}
               accessibilityRole="button"
-              className="min-h-12 flex-row items-center gap-3 border-t border-border-light py-3 active:opacity-70"
+              className="min-h-12 flex-row items-center gap-3 border-t border-border-default py-3 active:opacity-70"
               disabled={readOnly}
               onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
             >
