@@ -1,4 +1,3 @@
-import { createInstance } from 'i18next';
 import { colorScheme } from 'nativewind';
 import { type ReactElement, type ReactNode, useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -6,18 +5,13 @@ import { ScrollView, View } from 'react-native';
 
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
+import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
+import { SnackbarProvider } from '@/context/SnackbarContext';
 import { ThemeScope } from '@/context/ThemeContext';
 import { useTheme, useThemeMode } from '@/hooks/useTheme';
-import common from '@/lang/locales/en-us/common.json';
-import cycle from '@/lang/locales/en-us/cycle.json';
-import food from '@/lang/locales/en-us/food.json';
-import foodSearch from '@/lang/locales/en-us/foodSearch.json';
-import nutrition from '@/lang/locales/en-us/nutrition.json';
-import portionSizes from '@/lang/locales/en-us/portionSizes.json';
-import workoutSession from '@/lang/locales/en-us/workoutSession.json';
-import workoutSummary from '@/lang/locales/en-us/workoutSummary.json';
 
 import { DeviceFrame, SUPPORTS_DEVICE_FRAME } from './DeviceFrame';
+import i18n from './fixtures/language';
 import { useFrameState } from './frameBridge';
 import { useRememberedPreviewChoice } from './previewChoice';
 import {
@@ -30,28 +24,6 @@ import {
   withoutPreviewArgs,
 } from './storyFrame';
 
-const i18n = createInstance();
-void i18n.init({
-  lng: 'en-US',
-  fallbackLng: 'en-US',
-  resources: {
-    'en-US': {
-      translation: {
-        ...common,
-        ...cycle,
-        ...food,
-        ...foodSearch,
-        ...nutrition,
-        ...portionSizes,
-        ...workoutSummary,
-        ...workoutSession,
-      },
-    },
-  },
-  interpolation: { escapeValue: false },
-  initAsync: false,
-});
-
 function CanvasBody({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const mode = useThemeMode();
@@ -61,9 +33,16 @@ function CanvasBody({ children }: { children: ReactNode }) {
   }, [mode]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background.primary }}>
+    <View
+      testID="storybook-canvas"
+      style={{ flex: 1, backgroundColor: theme.colors.background.primary }}
+    >
       <MemphisBackground repeat />
-      <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>{children}</ScrollView>
+      <SnackbarProvider>
+        <ChartTooltipProvider>
+          <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>{children}</ScrollView>
+        </ChartTooltipProvider>
+      </SnackbarProvider>
     </View>
   );
 }

@@ -105,7 +105,7 @@ empty/disabled/loading/validation states where appropriate.
 The catalogue never runs the Expo Router app initialization or mounts the
 production SettingsProvider. Its Metro resolver supplies the explicit
 `.rnstorybook/fixtures/` for settings (including the legacy theme helper), food portions, and diagnostics.
-Opening the actual database is rejected in the catalogue bundle. Add only
+Opening the actual app database is forbidden in the catalogue bundle: the resolver replaces both platform adapters with an explicitly in-memory Loki adapter and bypasses database boot. A small synthetic profile, workouts, meals and check-in records enable real connected UI previews. Settings, AsyncStorage, secure storage, file APIs, notifications, network, and navigation are isolated or simulated. The catalogue does not load personal records or invoke device authentication, hardware, provider APIs or actual purchase flows. Add only
 the fixture data needed for a story; do not use personal records, real AI
 providers, or network-backed write actions. The preview loads the app's
 English translations from source. Add the relevant translation files when

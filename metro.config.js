@@ -72,6 +72,32 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return { filePath: path.join(__dirname, '.rnstorybook/index.tsx'), type: 'sourceFile' };
   }
 
+  if (storybookEnabled) {
+    const previewModules = {
+      'expo-router': 'router.tsx',
+      'expo-router/head': 'routerHead.tsx',
+      '@react-native-async-storage/async-storage': 'memoryStorage.ts',
+      'expo-secure-store': 'memoryStorage.ts',
+      'expo-file-system': 'memoryFiles.ts',
+      'expo-file-system/legacy': 'memoryFiles.ts',
+      'expo-sqlite': 'disabledSqlite.ts',
+      'expo-sharing': 'deviceActions.ts',
+      'expo-clipboard': 'deviceActions.ts',
+      'expo-notifications': 'deviceActions.ts',
+      'expo-image-picker': 'deviceActions.ts',
+      'expo-document-picker': 'deviceActions.ts',
+      'expo-local-authentication': 'deviceActions.ts',
+      'expo-store-review': 'deviceActions.ts',
+      'expo-print': 'deviceActions.ts',
+    };
+    if (Object.hasOwn(previewModules, moduleName)) {
+      return {
+        filePath: path.join(__dirname, '.rnstorybook/fixtures', previewModules[moduleName]),
+        type: 'sourceFile',
+      };
+    }
+  }
+
   if (platform !== 'web' && WEB_ONLY_MODULES.some((pattern) => pattern.test(moduleName))) {
     return {
       filePath: path.resolve(__dirname, 'native-empty-stub.js'),
@@ -136,7 +162,16 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       'hooks/useSettings.ts': 'settings.ts',
       'database/services/SettingsService.ts': 'settingsService.ts',
       'hooks/useFoodPortions.ts': 'foodPortions.ts',
+      'hooks/useNeedsSetup.ts': 'needsSetup.ts',
+      'lang/lang.ts': 'language.ts',
+      'hooks/useNavigationItems.ts': 'navigationItems.ts',
+      'context/AppLockContext.tsx': 'appLock.tsx',
+      'context/SmartCameraContext.tsx': 'smartCamera.tsx',
+      'context/SettingsContext.tsx': 'settings.ts',
+      'database/adapter.ts': 'memoryAdapter.ts',
+      'database/adapter.web.ts': 'memoryAdapter.ts',
       'utils/sentry.ts': 'sentry.ts',
+      'utils/feedbackHaptics.ts': 'feedbackHaptics.ts',
     };
     if (Object.hasOwn(fixtures, relative)) {
       return {
@@ -146,10 +181,10 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
 
     if (
-      relative === 'database/database-instance.ts' ||
+      relative === 'database/dbBootCoordinator.ts' ||
       /^database\/adapter(\.|\/)/.test(relative)
     ) {
-      throw new Error('Storybook stories must not load the Musclog database; use a fixture.');
+      throw new Error('Storybook cannot open a production adapter or run the app database boot.');
     }
   }
 
