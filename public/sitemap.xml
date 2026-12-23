@@ -6204,6 +6204,9 @@
     <loc>https://musclog.app/en/blog/category/engineering/page/2</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/category/engineering/page/3</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/category/guides</loc>
   </url>
   <url>
@@ -6633,6 +6636,9 @@
     <loc>https://musclog.app/en/blog/tag/react-native/page/3</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/react-native/page/4</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/recipes</loc>
   </url>
   <url>
@@ -6745,6 +6751,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/ux/page/2</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/ux/page/3</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/voice</loc>
@@ -7033,6 +7042,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/the-many-ways-i-log-food-in-musclog</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/the-screens-looked-great-so-i-missed-that-my-app-had-two-of-everything</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/12/when-food-data-looks-wrong-and-what-i-do-with-the-numbers</loc>
