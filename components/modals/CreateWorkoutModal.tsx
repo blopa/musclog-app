@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
+import { FilterTabs } from '@/components/FilterTabs';
 import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -15,8 +16,8 @@ import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import { progressionRuleSummary } from '@/components/workout/ProgressionRuleEditor';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
-import type { WorkoutType } from '@/constants/workoutTypes';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';
+import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -330,62 +331,45 @@ function CreateWorkoutForm({
         </View>
 
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
-          <SkinBox
-            style={{
-              marginTop: theme.spacing.gap.base,
-              backgroundColor: theme.colors.background.card,
-              borderRadius: theme.borderRadius.lg,
-              padding: theme.spacing.padding.md,
-              borderWidth: theme.borderWidth.thin,
-              borderColor:
-                focusedField === 'workoutType'
-                  ? theme.colors.accent.primary
-                  : theme.colors.border.light,
-            }}
-          >
-            <Text
+          <SurfaceColorProvider color={theme.colors.background.card}>
+            <SkinBox
               style={{
-                fontSize: theme.typography.fontSize.xs,
-                fontWeight: theme.typography.fontWeight.medium,
-                color: theme.colors.text.secondary,
-                marginBottom: theme.spacing.padding.sm,
+                marginTop: theme.spacing.gap.base,
+                backgroundColor: theme.colors.background.card,
+                borderRadius: theme.borderRadius.lg,
+                padding: theme.spacing.padding.md,
+                borderWidth: theme.borderWidth.thin,
+                borderColor:
+                  focusedField === 'workoutType'
+                    ? theme.colors.accent.primary
+                    : theme.colors.border.light,
               }}
             >
-              {t('createWorkout.workoutType')}
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.gap.sm }}>
-              {WORKOUT_TYPES.filter((t) => t !== 'free').map((type) => {
-                const isSelected = workoutType === type;
-                return (
-                  <SkinPressable
-                    tone={isSelected ? 'primary' : 'neutral'}
-                    key={type}
-                    onPress={() => setWorkoutType(type as WorkoutType)}
-                    style={{
-                      paddingVertical: theme.spacing.padding.sm,
-                      paddingHorizontal: theme.spacing.padding.md,
-                      borderRadius: theme.borderRadius.lg,
-                      backgroundColor: isSelected
-                        ? theme.colors.accent.primary
-                        : theme.colors.background.ink5,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: theme.typography.fontSize.sm,
-                        fontWeight: theme.typography.fontWeight.medium,
-                        color: isSelected
-                          ? (primaryInk ?? theme.colors.text.onAccent)
-                          : theme.colors.text.secondary,
-                      }}
-                    >
-                      {t(`createWorkout.types.${type}`)}
-                    </Text>
-                  </SkinPressable>
-                );
-              })}
-            </View>
-          </SkinBox>
+              <Text
+                style={{
+                  fontSize: theme.typography.fontSize.xs,
+                  fontWeight: theme.typography.fontWeight.medium,
+                  color: theme.colors.text.secondary,
+                  marginBottom: theme.spacing.padding.sm,
+                }}
+              >
+                {t('createWorkout.workoutType')}
+              </Text>
+              <FilterTabs
+                tabs={WORKOUT_TYPES.filter((type) => type !== 'free').map((type) => ({
+                  id: type,
+                  label: t(`createWorkout.types.${type}`),
+                }))}
+                activeTab={workoutType}
+                onTabChange={setWorkoutType}
+                showContainer={false}
+                revealActiveTab
+                platedInactiveOutline
+                inactiveBackgroundColor={theme.colors.background.ink5}
+                scrollViewContentContainerStyle={{}}
+              />
+            </SkinBox>
+          </SurfaceColorProvider>
 
           <SkinBox
             style={{
