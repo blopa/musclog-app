@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { MUSCLE_LABEL_KEYS } from '@/components/progress/muscleLoadCopy';
@@ -16,10 +16,70 @@ import {
   quadHamstringComparison,
   WEEKLY_SETS_RANGE,
 } from '@/utils/muscleLoad';
-import { isPlated, type PlatedSkin } from '@/utils/skin';
+import { isPlated } from '@/utils/skin';
 
 interface WeeklyMuscleSetsCardProps {
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>;
+}
+
+interface WeeklyMuscleSetsLook {
+  plated: boolean;
+  nonWithinStatusClass: string;
+  trackClass: string;
+  trackStyle?: ViewStyle;
+  rangeClass: string;
+  rangeBackground?: string;
+  rangeBorderColor: string;
+  fillClass: string;
+  pairBarClass: string;
+  pairBarBorderStyle?: ViewStyle;
+  readoutBorder: string | null;
+  pairsSectionClass: string;
+  pairsSectionStyle?: ViewStyle;
+}
+
+function resolveWeeklyMuscleSetsLook(theme: Theme): WeeklyMuscleSetsLook {
+  if (isPlated(theme.skin)) {
+    const outline = theme.skin.tones.dark.outline;
+    return {
+      plated: true,
+      nonWithinStatusClass: 'text-xs font-medium text-text-secondary',
+      trackClass: 'relative h-3 overflow-hidden rounded-tag',
+      trackStyle: {
+        backgroundColor: theme.colors.background.primary,
+        borderWidth: 1.5,
+        borderColor: outline,
+      },
+      rangeClass: 'absolute bottom-0 top-0',
+      rangeBackground: theme.colors.background.ink10,
+      rangeBorderColor: outline,
+      fillClass: 'h-full',
+      pairBarClass: 'mt-2 h-2 flex-row overflow-hidden rounded-tag',
+      pairBarBorderStyle: { borderWidth: 1, borderColor: outline },
+      readoutBorder: outline,
+      pairsSectionClass: 'mt-4 gap-2.5 pt-4',
+      pairsSectionStyle: {
+        borderTopWidth: theme.skin.outline.regular,
+        borderTopColor: outline,
+      },
+    };
+  }
+
+  return {
+    plated: false,
+    nonWithinStatusClass: 'text-xs text-text-tertiary',
+    trackClass: 'relative h-2 overflow-hidden rounded-tag bg-ink/5',
+    trackStyle: undefined,
+    rangeClass: 'absolute bottom-0 top-0 bg-ink/15',
+    rangeBackground: undefined,
+    rangeBorderColor: theme.colors.border.default,
+    fillClass: 'h-full rounded-tag',
+    pairBarClass: 'mt-2 h-1.5 flex-row overflow-hidden rounded-tag',
+    pairBarBorderStyle: undefined,
+    readoutBorder: null,
+    pairsSectionClass: 'mt-4 gap-2.5 border-t border-border-light pt-4',
+    pairsSectionStyle: undefined,
+  };
 }
 
 interface MuscleSetRowProps {
@@ -31,16 +91,8 @@ interface MuscleSetRowProps {
   scale: number;
   rangeMinPercent: number;
   rangeMaxPercent: number;
-  platedSkin: PlatedSkin | null;
+  look: WeeklyMuscleSetsLook;
   theme: Theme;
-}
-
-function statusClassNameFor(status: MuscleLoadEntry['weeklyStatus'], plated: boolean): string {
-  if (status === 'within') {
-    return 'text-xs font-semibold text-accent-primary';
-  }
-
-  return plated ? 'text-xs font-medium text-text-secondary' : 'text-xs text-text-tertiary';
 }
 
 function MuscleSetRow({
@@ -52,10 +104,11 @@ function MuscleSetRow({
   scale,
   rangeMinPercent,
   rangeMaxPercent,
-  platedSkin,
+  look,
   theme,
 }: MuscleSetRowProps) {
-  const statusClassName = statusClassNameFor(status, platedSkin !== null);
+  const statusClassName =
+    status === 'within' ? 'text-xs font-semibold text-accent-primary' : look.nonWithinStatusClass;
 
   return (
     <View className="gap-1.5">
@@ -67,35 +120,20 @@ function MuscleSetRow({
         </View>
       </View>
 
-      <View
-        className={
-          platedSkin
-            ? 'relative h-3 overflow-hidden rounded-tag'
-            : 'relative h-2 overflow-hidden rounded-tag bg-ink/5'
-        }
-        style={
-          platedSkin
-            ? {
-                backgroundColor: theme.colors.background.primary,
-                borderWidth: 1.5,
-                borderColor: platedSkin.tones.dark.outline,
-              }
-            : undefined
-        }
-      >
+      <View className={look.trackClass} style={look.trackStyle}>
         <View
-          className={platedSkin ? 'absolute bottom-0 top-0' : 'absolute bottom-0 top-0 bg-ink/15'}
+          className={look.rangeClass}
           style={{
             left: `${rangeMinPercent}%`,
             width: `${rangeMaxPercent - rangeMinPercent}%`,
-            backgroundColor: platedSkin ? theme.colors.background.ink10 : undefined,
+            backgroundColor: look.rangeBackground,
             borderLeftWidth: 1,
             borderRightWidth: 1,
-            borderColor: platedSkin ? platedSkin.tones.dark.outline : theme.colors.border.default,
+            borderColor: look.rangeBorderColor,
           }}
         />
         <View
-          className={platedSkin ? 'h-full' : 'h-full rounded-tag'}
+          className={look.fillClass}
           style={{
             width: `${(weeklySets / scale) * 100}%`,
             backgroundColor: theme.colors.accent.primary,
@@ -112,7 +150,7 @@ interface BalancePairRowProps {
   firstLabel: string;
   secondLabel: string;
   accessibilityLabel: string;
-  platedSkin: PlatedSkin | null;
+  look: WeeklyMuscleSetsLook;
   theme: Theme;
 }
 
@@ -122,7 +160,7 @@ function BalancePairRow({
   firstLabel,
   secondLabel,
   accessibilityLabel,
-  platedSkin,
+  look,
   theme,
 }: BalancePairRowProps) {
   const hasSets = first + second > 0;
@@ -142,16 +180,12 @@ function BalancePairRow({
       </View>
 
       <View
-        className={
-          platedSkin
-            ? 'mt-2 h-2 flex-row overflow-hidden rounded-tag'
-            : 'mt-2 h-1.5 flex-row overflow-hidden rounded-tag'
-        }
+        className={look.pairBarClass}
         style={{
           backgroundColor: hasSets
             ? theme.colors.background.primary
             : theme.colors.background.ink10,
-          ...(platedSkin ? { borderWidth: 1, borderColor: platedSkin.tones.dark.outline } : {}),
+          ...look.pairBarBorderStyle,
           ...(hasBoth ? { gap: 1 } : {}),
         }}
       >
@@ -165,12 +199,12 @@ function BalancePairRow({
     </View>
   );
 
-  if (platedSkin) {
+  if (look.readoutBorder !== null) {
     return (
       <View accessible accessibilityLabel={accessibilityLabel}>
         <SkinReadout
           background={theme.colors.background.primary}
-          border={platedSkin.tones.dark.outline}
+          border={look.readoutBorder}
           accent={hasSets ? theme.colors.accent.primary : undefined}
           padding={{ paddingHorizontal: 12, paddingVertical: 8 }}
         >
@@ -196,7 +230,7 @@ export function WeeklyMuscleSetsCard({ load }: WeeklyMuscleSetsCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
-  const platedSkin = isPlated(theme.skin) ? theme.skin : null;
+  const look = resolveWeeklyMuscleSetsLook(theme);
 
   const rows = useMemo(
     () =>
@@ -232,32 +266,35 @@ export function WeeklyMuscleSetsCard({ load }: WeeklyMuscleSetsCardProps) {
   const setsText = (value: number) =>
     t('muscleLoad.weekly.setCount', { count: value, value: formatDecimal(value, 1) });
 
-  const push = pushPullComparison(load);
-  const quads = quadHamstringComparison(load);
-  const pushLabel = t('muscleLoad.weekly.pushSets', {
-    count: push.first,
-    value: formatDecimal(push.first, 1),
-  });
-  const pullLabel = t('muscleLoad.weekly.pullSets', {
-    count: push.second,
-    value: formatDecimal(push.second, 1),
-  });
-  const quadLabel = t('muscleLoad.weekly.quadSets', {
-    count: quads.first,
-    value: formatDecimal(quads.first, 1),
-  });
-  const hamstringLabel = t('muscleLoad.weekly.hamstringSets', {
-    count: quads.second,
-    value: formatDecimal(quads.second, 1),
-  });
-  const pushPullAccessibility = t('muscleLoad.weekly.pairLine', {
-    first: pushLabel,
-    second: pullLabel,
-  });
-  const quadsHamstringsAccessibility = t('muscleLoad.weekly.pairLine', {
-    first: quadLabel,
-    second: hamstringLabel,
-  });
+  const formatBalancePair = (
+    pair: { first: number; second: number },
+    firstKey: 'muscleLoad.weekly.pushSets' | 'muscleLoad.weekly.quadSets',
+    secondKey: 'muscleLoad.weekly.pullSets' | 'muscleLoad.weekly.hamstringSets'
+  ) => {
+    const firstLabel = t(firstKey, { count: pair.first, value: formatDecimal(pair.first, 1) });
+    const secondLabel = t(secondKey, { count: pair.second, value: formatDecimal(pair.second, 1) });
+    return {
+      first: pair.first,
+      second: pair.second,
+      firstLabel,
+      secondLabel,
+      accessibilityLabel: t('muscleLoad.weekly.pairLine', {
+        first: firstLabel,
+        second: secondLabel,
+      }),
+    };
+  };
+
+  const pushPull = formatBalancePair(
+    pushPullComparison(load),
+    'muscleLoad.weekly.pushSets',
+    'muscleLoad.weekly.pullSets'
+  );
+  const quadHamstring = formatBalancePair(
+    quadHamstringComparison(load),
+    'muscleLoad.weekly.quadSets',
+    'muscleLoad.weekly.hamstringSets'
+  );
 
   const body = (
     <>
@@ -273,43 +310,15 @@ export function WeeklyMuscleSetsCard({ load }: WeeklyMuscleSetsCardProps) {
             scale={scale}
             rangeMinPercent={rangeMinPercent}
             rangeMaxPercent={rangeMaxPercent}
-            platedSkin={platedSkin}
+            look={look}
             theme={theme}
           />
         ))}
       </View>
 
-      <View
-        className={
-          platedSkin ? 'mt-4 gap-2.5 pt-4' : 'mt-4 gap-2.5 border-t border-border-light pt-4'
-        }
-        style={
-          platedSkin
-            ? {
-                borderTopWidth: platedSkin.outline.regular,
-                borderTopColor: platedSkin.tones.dark.outline,
-              }
-            : undefined
-        }
-      >
-        <BalancePairRow
-          first={push.first}
-          second={push.second}
-          firstLabel={pushLabel}
-          secondLabel={pullLabel}
-          accessibilityLabel={pushPullAccessibility}
-          platedSkin={platedSkin}
-          theme={theme}
-        />
-        <BalancePairRow
-          first={quads.first}
-          second={quads.second}
-          firstLabel={quadLabel}
-          secondLabel={hamstringLabel}
-          accessibilityLabel={quadsHamstringsAccessibility}
-          platedSkin={platedSkin}
-          theme={theme}
-        />
+      <View className={look.pairsSectionClass} style={look.pairsSectionStyle}>
+        <BalancePairRow {...pushPull} look={look} theme={theme} />
+        <BalancePairRow {...quadHamstring} look={look} theme={theme} />
       </View>
 
       <Text className="mt-3.5 text-xs leading-relaxed text-text-tertiary">
@@ -318,7 +327,7 @@ export function WeeklyMuscleSetsCard({ load }: WeeklyMuscleSetsCardProps) {
     </>
   );
 
-  if (platedSkin) {
+  if (look.plated) {
     return (
       <PlatedBandCard tone="cyan" title={t('muscleLoad.weekly.title')}>
         <View className="p-4">{body}</View>

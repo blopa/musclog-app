@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { fn } from 'storybook/test';
 
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { OpticalSendModal } from '@/components/modals/OpticalSendModal';
@@ -12,7 +11,7 @@ import {
   MUSCLOG_SHARE_ENVELOPE_VERSION,
 } from '@/utils/share/shareEnvelope';
 
-import { FOOD_ID, ModalPreview } from './ModalPreview';
+import { finishModal, FOOD_ID, modalStory, recordModalAsyncWith } from './ModalStoryHost';
 
 const meta = { title: 'Modals/Optical transfer and sharing' } satisfies Meta;
 export default meta;
@@ -78,60 +77,43 @@ const EXAMPLE_SHARE: MealShareEnvelope = {
 };
 const json = JSON.stringify(EXAMPLE_SHARE);
 
-export const OpticalReceive: Story = {
-  render: (_args) => (
-    <ModalPreview label="optical receive (synthetic camera boundary)">
-      {(close) => (
-        <OpticalReceiveModal visible accept="share" onClose={close} onShareImported={fn(close)} />
-      )}
-    </ModalPreview>
-  ),
-};
-export const OpticalSend: Story = {
-  render: (_args) => (
-    <ModalPreview label="optical send synthetic meal">
-      {(close) => (
-        <OpticalSendModal
-          visible
-          onClose={close}
-          buildPayload={fn(async () => ({ json, payloadKind: OPTICAL_PAYLOAD_KIND_SHARE }))}
-          copy={{
-            title: 'Send synthetic meal',
-            readyTitle: 'Meal ready to send',
-            instructions: 'Show the sample QR to another test device.',
-            buildingStep: 'Preparing example meal',
-          }}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
-export const OpticalTransfer: Story = {
-  render: (_args) => (
-    <ModalPreview label="optical transfer">
-      {(close) => <OpticalTransferModal visible onClose={close} />}
-    </ModalPreview>
-  ),
-};
-export const ShareLinkImport: Story = {
-  render: (_args) => (
-    <ModalPreview label="import shared meal">
-      {(close) => (
-        <ShareLinkImportModal visible incoming={{ key: 1, text: json }} onClose={close} />
-      )}
-    </ModalPreview>
-  ),
-};
-export const ShareOpticalSend: Story = {
-  render: (_args) => (
-    <ModalPreview label="share food with QR">
-      {(close) => (
-        <ShareOpticalSendModal
-          visible
-          target={{ kind: 'food', foodId: FOOD_ID, hasImage: false }}
-          onClose={close}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const OpticalReceive: Story = modalStory(
+  'optical receive (synthetic camera boundary)',
+  (close) => (
+    <OpticalReceiveModal
+      visible
+      accept="share"
+      onClose={close}
+      onShareImported={finishModal(close, 'Import optical share')}
+    />
+  )
+);
+export const OpticalSend: Story = modalStory('optical send synthetic meal', (close) => (
+  <OpticalSendModal
+    visible
+    onClose={close}
+    buildPayload={recordModalAsyncWith('Build optical payload', {
+      json,
+      payloadKind: OPTICAL_PAYLOAD_KIND_SHARE,
+    })}
+    copy={{
+      title: 'Send synthetic meal',
+      readyTitle: 'Meal ready to send',
+      instructions: 'Show the sample QR to another test device.',
+      buildingStep: 'Preparing example meal',
+    }}
+  />
+));
+export const OpticalTransfer: Story = modalStory('optical transfer', (close) => (
+  <OpticalTransferModal visible onClose={close} />
+));
+export const ShareLinkImport: Story = modalStory('import shared meal', (close) => (
+  <ShareLinkImportModal visible incoming={{ key: 1, text: json }} onClose={close} />
+));
+export const ShareOpticalSend: Story = modalStory('share food with QR', (close) => (
+  <ShareOpticalSendModal
+    visible
+    target={{ kind: 'food', foodId: FOOD_ID, hasImage: false }}
+    onClose={close}
+  />
+));

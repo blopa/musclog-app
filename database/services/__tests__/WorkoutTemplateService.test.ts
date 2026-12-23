@@ -2093,6 +2093,118 @@ describe('WorkoutTemplateService', () => {
       ).resolves.toEqual(expect.objectContaining({ templates: [] }));
       expect(mockDatabase.batch).not.toHaveBeenCalled();
     });
+
+    it('skips suggested weights for exercises in skipSuggestedWeightsFor while computing others', async () => {
+      const bench = createMockExercise({
+        id: 'fx-Bench_Press',
+        name: 'Bench Press',
+        equipmentType: 'barbell',
+        loadMultiplier: 1,
+        orderIndex: 0,
+      });
+      const custom = createMockExercise({
+        id: 'custom-1',
+        name: 'Custom Row',
+        equipmentType: 'cable',
+        loadMultiplier: 0.7,
+        orderIndex: 1,
+      });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({ fetch: jest.fn().mockResolvedValue([bench, custom]) }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue({
+        getDecrypted: jest.fn().mockResolvedValue({ value: 220, unit: 'lbs' }),
+      } as any);
+      jest.spyOn(GymService, 'getActiveGym').mockResolvedValue(null);
+      jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+
+      const prepared = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
+        {
+          title: 'Mixed Program',
+          exercises: [
+            { exerciseId: 'fx-Bench_Press', day: 1, sets: 3, reps: 8 },
+            { exerciseId: 'custom-1', day: 1, sets: 3, reps: 10 },
+          ],
+        },
+        { skipSuggestedWeightsFor: new Set(['custom-1']) }
+      );
+
+      const exercises = prepared.templates[0].template.exercises;
+      expect(exercises).toHaveLength(2);
+      expect(exercises[0].sets.every((s) => s.weight > 0)).toBe(true);
+      expect(exercises[1].sets.every((s) => s.weight === 0)).toBe(true);
+    });
+
+    it('runs the four independent profile and exercise DB reads in parallel', async () => {
+      const events: string[] = [];
+      let resolveUser!: (value: any) => void;
+      let resolveWeight!: (value: any) => void;
+      let resolveExercises!: (value: any) => void;
+      let resolveGym!: (value: any) => void;
+
+      jest.spyOn(UserService, 'getCurrentUser').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            events.push('user:start');
+            resolveUser = resolve;
+          })
+      );
+      jest.spyOn(UserMetricService, 'getLatest').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            events.push('weight:start');
+            resolveWeight = resolve;
+          })
+      );
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({
+              fetch: jest.fn(
+                () =>
+                  new Promise((resolve) => {
+                    events.push('exercises:start');
+                    resolveExercises = resolve;
+                  })
+              ),
+            }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(GymService, 'getActiveGym').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            events.push('gym:start');
+            resolveGym = resolve;
+          })
+      );
+
+      const pending = WorkoutTemplateService.prepareWorkoutsFromJsonTemplate({
+        title: 'Parallel Test',
+        exercises: [{ exerciseSlug: 'Bodyweight_Squat', day: 1, sets: 2, reps: 10 }],
+      });
+
+      await Promise.resolve();
+      expect(events).toEqual(['user:start', 'weight:start', 'exercises:start', 'gym:start']);
+
+      resolveUser(null);
+      resolveWeight(null);
+      resolveExercises([
+        createMockExercise({
+          id: 'fx-Bodyweight_Squat',
+          name: 'Bodyweight Squat',
+          equipmentType: 'Body Weight',
+          loadMultiplier: 1,
+          orderIndex: 0,
+        }),
+      ]);
+      resolveGym(null);
+
+      const prepared = await pending;
+      expect(prepared.templates[0].template.exercises[0].isBodyweight).toBe(true);
+      expect(prepared.templates[0].template.exercises[0].sets[0].weight).toBe(0);
+    });
   });
 
   describe('duplicateTemplate', () => {

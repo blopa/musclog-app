@@ -1,7 +1,10 @@
 import {
+  extractExternalProductMeasures,
   getExternalProductDisplayQuality,
   getProductBarcodeFromSearchProduct,
+  hasNoOffNutritionData,
   inferBarcodeNutritionSource,
+  isSuccessExternalProductDetails,
   parseServingSizeFromProduct,
   resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
@@ -193,6 +196,87 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
       expect(parseServingSizeFromProduct({})).toBeUndefined();
       expect(parseServingSizeFromProduct({ serving_size: 'one portion' })).toBeUndefined();
       expect(parseServingSizeFromProduct({ serving_size: '0 g' })).toBeUndefined();
+    });
+  });
+
+  describe('extractExternalProductMeasures', () => {
+    it('returns CNF measures when given a CNF search product', () => {
+      const cnf = {
+        source: 'cnf',
+        foodCode: 100,
+        measures: [{ name: '1 cup', gramWeight: 240 }],
+      };
+
+      expect(extractExternalProductMeasures(null, cnf)).toEqual([
+        { name: '1 cup', gramWeight: 240 },
+      ]);
+      expect(
+        extractExternalProductMeasures(null, { source: 'cnf', foodCode: 101, measures: [] })
+      ).toBeUndefined();
+    });
+
+    it('extracts and deduplicates USDA foodMeasures and foodPortions across search and details', () => {
+      const searchProduct = {
+        source: 'usda',
+        _raw: {
+          foodMeasures: [
+            { disseminationText: '1 cup', gramWeight: 240 },
+            { disseminationText: 'Invalid zero', gramWeight: 0 },
+            { disseminationText: '', gramWeight: 50 },
+          ],
+        },
+      };
+      const details = {
+        status: 'success' as const,
+        source: 'usda' as const,
+        product: {
+          fdcId: 123,
+          description: 'Oats',
+          foodMeasures: [{ disseminationText: '1 cup dup', gramWeight: 240 }],
+          foodPortions: [
+            { portionDescription: '1 cup', gramWeight: 240 },
+            { portionDescription: '1 tbsp', gramWeight: 15 },
+            { modifier: 'serving', gramWeight: 40 },
+            { portionDescription: 'missing weight' },
+          ],
+        },
+      };
+
+      expect(extractExternalProductMeasures(details as any, searchProduct)).toEqual([
+        { name: '1 cup', gramWeight: 240 },
+        { name: '1 tbsp', gramWeight: 15 },
+        { name: 'serving', gramWeight: 40 },
+      ]);
+    });
+
+    it('returns undefined when neither details nor search product carries valid measures', () => {
+      expect(extractExternalProductMeasures(offDetails, null)).toBeUndefined();
+      expect(extractExternalProductMeasures(null, { source: 'openfood' })).toBeUndefined();
+    });
+  });
+
+  describe('hasNoOffNutritionData', () => {
+    it('detects missing or flagged Open Food Facts nutrition data', () => {
+      expect(hasNoOffNutritionData({ no_nutrition_data: 'on', nutriments: { a: 1 } })).toBe(true);
+      expect(hasNoOffNutritionData({ no_nutrition_data: '1', nutriments: { a: 1 } })).toBe(true);
+      expect(hasNoOffNutritionData({})).toBe(true);
+      expect(hasNoOffNutritionData({ nutriments: {} })).toBe(true);
+    });
+
+    it('returns false for non-objects or populated nutriments', () => {
+      expect(hasNoOffNutritionData(null)).toBe(false);
+      expect(hasNoOffNutritionData(undefined)).toBe(false);
+      expect(hasNoOffNutritionData({ nutriments: { 'energy-kcal_100g': 100 } })).toBe(false);
+    });
+  });
+
+  describe('isSuccessExternalProductDetails', () => {
+    it('narrows OFF, USDA, and Musclog success states', () => {
+      expect(isSuccessExternalProductDetails(offDetails)).toBe(true);
+      expect(isSuccessExternalProductDetails(usdaDetails)).toBe(true);
+      expect(isSuccessExternalProductDetails(musclogDetails)).toBe(true);
+      expect(isSuccessExternalProductDetails(null)).toBe(false);
+      expect(isSuccessExternalProductDetails({ status: 'failure' })).toBe(false);
     });
   });
 });

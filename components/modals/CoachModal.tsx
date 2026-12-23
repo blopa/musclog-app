@@ -6,8 +6,6 @@ import {
   Copy,
   Dumbbell,
   Flag,
-  Images,
-  Info,
   Paperclip,
   Send as SendIcon,
   Share2,
@@ -45,13 +43,15 @@ import Animated from 'react-native-reanimated';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { ChatMealCard } from '@/components/cards/ChatMealCard';
-import { ChatWorkoutCard } from '@/components/cards/ChatWorkoutCard';
-import { ChatWorkoutCompletedCard } from '@/components/cards/ChatWorkoutCompletedCard';
-import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
-import { ChatPlanStatus } from '@/components/chat/ChatPlanStatus';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
+import {
+  type CoachMessageActions,
+  CoachMessageBubble,
+  CoachMessageCustomView,
+  CoachMessageImage,
+} from '@/components/coach/CoachMessageBubble';
+import { CoachPlanReviewHost } from '@/components/coach/CoachPlanReviewHost';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
@@ -87,7 +87,6 @@ import { formatTimeInTimezone } from '@/utils/calendarDate';
 import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { type TrackMealIngredient } from '@/utils/coachAI';
 import { type CoachContextReport } from '@/utils/coachContext/contextSources';
-import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { longPressHaptic } from '@/utils/feedbackHaptics';
 import { buildAiReplyReportMailto } from '@/utils/feedbackLinks';
 import { createThumbnail } from '@/utils/file';
@@ -95,18 +94,14 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated } from '@/utils/skin';
-import { prepareWorkoutPlan } from '@/utils/workoutAI';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { LogMealModal } from './LogMealModal';
-import { MealPlanReviewModal } from './MealPlanReviewModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
-import { WorkoutPlanReviewModal } from './WorkoutPlanReviewModal';
 
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {
   return {
@@ -150,263 +145,7 @@ const getConversationContextIcon = (
   }
 };
 
-const renderMessageText = (props: any, theme: Theme) => {
-  const ownInk = isPlated(theme.skin) ? theme.skin.tones.primary.ink : theme.colors.text.onAccent;
-
-  return (
-    <Text
-      style={{
-        fontSize: theme.typography.fontSize.sm,
-        lineHeight: theme.typography.lineHeight.normal * theme.typography.fontSize.sm,
-        color: props.currentMessage?.user._id === 1 ? ownInk : theme.colors.text.primary,
-      }}
-    >
-      {props.currentMessage?.text}
-    </Text>
-  );
-};
-
-const MessageImage = ({ props, theme }: { props: any; theme: Theme }) => {
-  const [hasError, setHasError] = useState(false);
-
-  if (hasError) {
-    return (
-      <View
-        style={{
-          width: 150,
-          height: 100,
-          borderRadius: 8,
-          backgroundColor: theme.colors.background.card,
-          alignItems: 'center',
-          justifyContent: 'center',
-          margin: 3,
-        }}
-      >
-        <Images size={24} color={theme.colors.text.tertiary} />
-      </View>
-    );
-  }
-
-  return (
-    <ZoomableThumbnail uri={props.currentMessage.image}>
-      <Image
-        source={{ uri: props.currentMessage.image }}
-        style={{
-          width: 150,
-          height: 100,
-          borderRadius: 8,
-          margin: 3,
-        }}
-        resizeMode="cover"
-        onError={() => setHasError(true)}
-      />
-    </ZoomableThumbnail>
-  );
-};
-
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
-
-const renderCustomView = (
-  props: BubbleProps<ExtendedIMessage>,
-  onViewWorkoutDetails?: (workoutLogId: string) => void,
-  onViewMealDetails?: (meal: ExtendedIMessage['meal'], mealIndex: number) => void,
-  onSeeAllMeals?: () => void,
-  onViewMuscles?: (workoutLogId: string, workoutName: string) => void,
-  onReviewPlan?: (message: ExtendedIMessage) => void
-) => {
-  const { currentMessage } = props;
-  if (currentMessage?.workoutCompleted) {
-    return (
-      <View className="mt-2 w-full pr-4">
-        <ChatWorkoutCompletedCard
-          {...currentMessage.workoutCompleted}
-          onViewDetails={
-            onViewWorkoutDetails
-              ? () => onViewWorkoutDetails(currentMessage.workoutCompleted!.workoutLogId)
-              : undefined
-          }
-          onViewMuscles={
-            onViewMuscles
-              ? () =>
-                  onViewMuscles(
-                    currentMessage.workoutCompleted!.workoutLogId,
-                    currentMessage.workoutCompleted!.workoutName
-                  )
-              : undefined
-          }
-        />
-      </View>
-    );
-  }
-
-  if (currentMessage?.workout) {
-    return (
-      <View className="mt-2 w-full pr-4">
-        <ChatWorkoutCard
-          title={currentMessage.workout.title}
-          duration={currentMessage.workout.duration}
-          level={currentMessage.workout.level}
-          exerciseCount={currentMessage.workout.exerciseCount}
-          calories={currentMessage.workout.calories}
-          image={FALLBACK_EXERCISE_IMAGE}
-          onStartWorkout={() => {
-            // TODO: Implement workout start functionality from coach modal (one day, maybe)
-          }}
-        />
-      </View>
-    );
-  }
-
-  if (currentMessage?.meal) {
-    return (
-      <View className="mt-2 w-full pr-4">
-        <ChatMealCard
-          meals={currentMessage.meal.meals}
-          onViewDetails={(mealIndex) => onViewMealDetails?.(currentMessage.meal!, mealIndex)}
-        />
-      </View>
-    );
-  }
-
-  if (currentMessage?.workoutPlan) {
-    return (
-      <ChatPlanStatus
-        kind="workoutPlan"
-        isDraft={currentMessage.workoutPlan.draft !== undefined}
-        onReview={() => onReviewPlan?.(currentMessage)}
-      />
-    );
-  }
-
-  if (currentMessage?.mealPlan) {
-    const { draft, meals } = currentMessage.mealPlan;
-    const review = () => onReviewPlan?.(currentMessage);
-
-    return (
-      <>
-        {meals ? (
-          <ChatMealPlanCarousel meals={meals} onSeeAll={draft ? review : onSeeAllMeals} />
-        ) : null}
-        <ChatPlanStatus kind="mealPlan" isDraft={draft !== undefined} onReview={review} />
-      </>
-    );
-  }
-
-  return null;
-};
-
-const renderBubble = (
-  props: BubbleProps<ExtendedIMessage>,
-  theme: Theme,
-  conversationContext: string,
-  locale: string,
-  coachName: string,
-  onViewWorkoutDetails?: (workoutLogId: string) => void,
-  onLongPress?: (message: ExtendedIMessage) => void,
-  onViewMealDetails?: (meal: ExtendedIMessage['meal'], mealIndex: number) => void,
-  onGoToSettings?: () => void,
-  goToSettingsLabel?: string,
-  onSeeAllMeals?: () => void,
-  onViewMuscles?: (workoutLogId: string, workoutName: string) => void,
-  onShowContext?: (report: CoachContextReport) => void,
-  contextLabel?: string,
-  onReviewPlan?: (message: ExtendedIMessage) => void
-) => {
-  const { currentMessage, user } = props;
-  const isUser = user && currentMessage?.user._id === user._id;
-
-  if (isUser) {
-    return (
-      <Pressable
-        className="ml-auto mr-0 max-w-[85%] items-end"
-        onLongPress={() => currentMessage && onLongPress?.(currentMessage)}
-        delayLongPress={350}
-      >
-        {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
-        {!!currentMessage?.text ? (
-          <SkinBox
-            tone="success"
-            className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]"
-          >
-            {renderMessageText(props, theme)}
-          </SkinBox>
-        ) : null}
-        {!!currentMessage?.workout ? renderCustomView(props) : null}
-        {!!currentMessage?.createdAt ? (
-          <Text
-            className="mr-1 mt-1 text-right text-xs"
-            style={{ color: theme.colors.text.tertiary }}
-          >
-            {formatTimeInTimezone(new Date(currentMessage.createdAt).getTime(), undefined, locale)}
-          </Text>
-        ) : null}
-      </Pressable>
-    );
-  } else {
-    return (
-      <Pressable
-        className="ml-0 mr-auto max-w-full items-start"
-        onLongPress={() => currentMessage && onLongPress?.(currentMessage)}
-        delayLongPress={350}
-      >
-        <Text className="mb-1 ml-1 text-xs" style={{ color: theme.colors.text.secondary }}>
-          {coachName}
-        </Text>
-        {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
-        {!!currentMessage?.text && !currentMessage?.workoutCompleted ? (
-          <SkinBox className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
-            {renderMessageText(props, theme)}
-          </SkinBox>
-        ) : null}
-        {currentMessage?.showSettingsButton && onGoToSettings ? (
-          <SkinPressable
-            tone="primary"
-            onPress={onGoToSettings}
-            className="mt-2 rounded-full px-4 py-2 active:opacity-70"
-            style={{ backgroundColor: theme.colors.accent.primary, alignSelf: 'flex-start' }}
-          >
-            <Text
-              style={{
-                color: isPlated(theme.skin)
-                  ? theme.skin.tones.primary.ink
-                  : theme.colors.text.onAccent,
-                fontSize: theme.typography.fontSize.sm,
-                fontWeight: '600',
-              }}
-            >
-              {goToSettingsLabel}
-            </Text>
-          </SkinPressable>
-        ) : null}
-        {currentMessage?.workoutCompleted ||
-        currentMessage?.workout ||
-        currentMessage?.meal ||
-        currentMessage?.workoutPlan ||
-        currentMessage?.mealPlan
-          ? renderCustomView(
-              props,
-              onViewWorkoutDetails,
-              onViewMealDetails,
-              onSeeAllMeals,
-              onViewMuscles,
-              onReviewPlan
-            )
-          : null}
-        {currentMessage?.contextReport && onShowContext ? (
-          <Pressable
-            onPress={() => onShowContext(currentMessage.contextReport as CoachContextReport)}
-            accessibilityRole="button"
-            accessibilityLabel={contextLabel}
-            hitSlop={16}
-            className="ml-1 mt-1"
-          >
-            <Info size={14} color={theme.colors.text.tertiary} />
-          </Pressable>
-        ) : null}
-      </Pressable>
-    );
-  }
-};
 
 const renderAvatar = (props: any, theme: Theme, avatarSource: ImageSourcePropType) => {
   if (props.currentMessage?.user._id === 1) {
@@ -1317,42 +1056,44 @@ export function CoachModal({
     [setIsMenuVisible]
   );
 
-  const gcRenderBubble = useCallback(
-    (props: Parameters<typeof renderBubble>[0]) =>
-      renderBubble(
-        props,
-        theme,
-        conversationContext,
-        locale,
-        persona.name,
-        handleViewWorkoutDetails,
-        handleMessageLongPress,
-        handleViewMealDetails,
-        isCreditsError ? handleGoToSettings : undefined,
-        isCreditsError ? t('coach.goToSettings') : undefined,
-        handleSeeAllMeals,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleViewMuscles,
-        setContextReport,
-        t('coach.contextInfo.button'),
-        setPlanUnderReview
-      ),
+  const messageActions = useMemo<CoachMessageActions>(
+    () => ({
+      onViewWorkoutDetails: handleViewWorkoutDetails,
+      onViewMealDetails: handleViewMealDetails,
+      onSeeAllMeals: handleSeeAllMeals,
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
+      onViewMuscles: handleViewMuscles,
+      onReviewPlan: setPlanUnderReview,
+      onLongPress: handleMessageLongPress,
+      onGoToSettings: isCreditsError ? handleGoToSettings : undefined,
+      onShowContext: setContextReport,
+    }),
     [
-      theme,
-      conversationContext,
       handleViewWorkoutDetails,
-      handleMessageLongPress,
       handleViewMealDetails,
-      isCreditsError,
-      handleGoToSettings,
       handleSeeAllMeals,
       handleViewMuscles,
-      setContextReport,
       setPlanUnderReview,
-      locale,
-      persona.name,
-      t,
+      handleMessageLongPress,
+      isCreditsError,
+      handleGoToSettings,
+      setContextReport,
     ]
+  );
+
+  const gcRenderBubble = useCallback(
+    (props: BubbleProps<ExtendedIMessage>) => (
+      <CoachMessageBubble
+        bubbleProps={props}
+        theme={theme}
+        locale={locale}
+        coachName={persona.name}
+        actions={messageActions}
+        goToSettingsLabel={isCreditsError ? t('coach.goToSettings') : undefined}
+        contextLabel={t('coach.contextInfo.button')}
+      />
+    ),
+    [theme, locale, persona.name, messageActions, isCreditsError, t]
   );
   const gcRenderAvatar = useCallback(
     (props: Parameters<typeof renderAvatar>[0]) => renderAvatar(props, theme, persona.avatarSource),
@@ -1360,23 +1101,10 @@ export function CoachModal({
   );
 
   const gcRenderCustomView = useCallback(
-    (props: Parameters<typeof renderCustomView>[0]) =>
-      renderCustomView(
-        props,
-        handleViewWorkoutDetails,
-        handleViewMealDetails,
-        handleSeeAllMeals,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleViewMuscles,
-        setPlanUnderReview
-      ),
-    [
-      handleViewWorkoutDetails,
-      handleViewMealDetails,
-      handleSeeAllMeals,
-      handleViewMuscles,
-      setPlanUnderReview,
-    ]
+    (props: BubbleProps<ExtendedIMessage>) => (
+      <CoachMessageCustomView bubbleProps={props} actions={messageActions} />
+    ),
+    [messageActions]
   );
 
   const gcRenderInputToolbar = useCallback(
@@ -1447,7 +1175,9 @@ export function CoachModal({
   );
 
   const gcRenderMessageImage = useCallback(
-    (props: any) => <MessageImage props={props} theme={theme} />,
+    (props: { currentMessage?: ExtendedIMessage }) => (
+      <CoachMessageImage uri={props.currentMessage?.image} theme={theme} />
+    ),
     [theme]
   );
 
@@ -1776,22 +1506,12 @@ export function CoachModal({
         />
       ) : null}
 
-      {planUnderReview?.workoutPlan?.draft ? (
-        <WorkoutPlanReviewModal
-          source={planUnderReview.workoutPlan.draft}
-          prepare={prepareWorkoutPlan}
-          onClose={() => setPlanUnderReview(null)}
-          onSave={(plan) => saveSuggestedWorkoutPlan(String(planUnderReview._id), plan)}
-        />
-      ) : null}
-
-      {planUnderReview?.mealPlan?.draft ? (
-        <MealPlanReviewModal
-          draft={planUnderReview.mealPlan.draft}
-          onClose={() => setPlanUnderReview(null)}
-          onSave={(plan) => saveSuggestedMealPlan(String(planUnderReview._id), plan)}
-        />
-      ) : null}
+      <CoachPlanReviewHost
+        planUnderReview={planUnderReview}
+        onClose={() => setPlanUnderReview(null)}
+        onSaveWorkoutPlan={saveSuggestedWorkoutPlan}
+        onSaveMealPlan={saveSuggestedMealPlan}
+      />
     </FullScreenModal>
   );
 }

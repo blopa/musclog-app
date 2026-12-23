@@ -29,18 +29,15 @@ import {
   withoutPreviewArgs,
 } from './storyFrame';
 
-function CanvasBody({ children }: { children: ReactNode }) {
+function CanvasSurface({
+  showBackground,
+  children,
+}: {
+  showBackground: boolean;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const mode = useThemeMode();
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: { retry: false, refetchOnWindowFocus: false },
-          mutations: { retry: false },
-        },
-      })
-  );
   useEffect(() => {
     colorScheme.set(mode);
     return () => colorScheme.set('system');
@@ -51,25 +48,39 @@ function CanvasBody({ children }: { children: ReactNode }) {
       testID="storybook-canvas"
       style={{ flex: 1, backgroundColor: theme.colors.background.primary }}
     >
-      <MemphisBackground repeat />
+      {showBackground ? <MemphisBackground repeat /> : null}
+      <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>{children}</ScrollView>
+    </View>
+  );
+}
+
+function CanvasBody({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { retry: false, refetchOnWindowFocus: false },
+          mutations: { retry: false },
+        },
+      })
+  );
+
+  return (
+    <CanvasSurface showBackground>
       <QueryClientProvider client={queryClient}>
         <CyclePreviewProvider>
           <ConfettiInteractionsProvider>
             <UnreadChatProvider>
               <CoachPersonaProvider>
                 <SnackbarProvider>
-                  <ChartTooltipProvider>
-                    <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1 }}>
-                      {children}
-                    </ScrollView>
-                  </ChartTooltipProvider>
+                  <ChartTooltipProvider>{children}</ChartTooltipProvider>
                 </SnackbarProvider>
               </CoachPersonaProvider>
             </UnreadChatProvider>
           </ConfettiInteractionsProvider>
         </CyclePreviewProvider>
       </QueryClientProvider>
-    </View>
+    </CanvasSurface>
   );
 }
 
@@ -119,10 +130,11 @@ function CatalogueStory({ storyId, args, renderStory }: StoryCanvasProps) {
 
   return (
     <ThemeScope themeId={themeId} isPlated={choice.plated} hasBackground={choice.background}>
-      <CanvasBody>
-        {size ? (
+      {size ? (
+        <CanvasSurface showBackground={false}>
           <ScrollView horizontal contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
             <FrameInTheme
+              key={storyId}
               storyId={storyId}
               width={size.width}
               height={size.height}
@@ -134,10 +146,10 @@ function CatalogueStory({ storyId, args, renderStory }: StoryCanvasProps) {
               }}
             />
           </ScrollView>
-        ) : (
-          renderStory()
-        )}
-      </CanvasBody>
+        </CanvasSurface>
+      ) : (
+        <CanvasBody>{renderStory()}</CanvasBody>
+      )}
     </ThemeScope>
   );
 }
@@ -157,6 +169,7 @@ function FrameInTheme({
 
   return (
     <DeviceFrame
+      key={storyId}
       storyId={storyId}
       width={width}
       height={height}

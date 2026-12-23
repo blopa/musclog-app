@@ -16,7 +16,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useSettings } from '@/hooks/useSettings';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { savePickedFood } from '@/services/pickedFoodIngredient';
+import { REFUSED_PICKS, savePickedFood } from '@/services/pickedFoodIngredient';
 import { FOOD_NAME_MAX } from '@/utils/aiFoodLog/contract';
 import type { FoodEditUpdates } from '@/utils/foodEditForm';
 import { handleError } from '@/utils/handleError';
@@ -103,7 +103,7 @@ export function FoodShareReview({
     try {
       const food = await savePickedFood(pick);
       if (food === 'noNutrition') {
-        showSnackbar('error', t('food.estimateReview.noNutrition'));
+        showSnackbar('error', t(REFUSED_PICKS.noNutrition));
 
         return;
       }

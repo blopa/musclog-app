@@ -14,6 +14,8 @@ import type {
   FoodShareEditHandler,
   MealShareEditHandler,
   ShareEdit,
+  ShareEnvelopeChange,
+  ShareEnvelopeEditHandler,
 } from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -26,10 +28,11 @@ export interface ShareImportPanelContext {
   onSave: (request: ShareImportRequest) => void;
   localExerciseIds?: string[];
   localFoodIds?: string[];
+  onEdit?: ShareEnvelopeEditHandler;
   onEditMealShare?: MealShareEditHandler;
   onEditFoodShare?: FoodShareEditHandler;
   onEditDayShare?: DayShareEditHandler;
-  onEditShare: ShareEdit;
+  onEditShare?: ShareEdit;
   result?: ShareImportResult;
   t: TFunction;
 }
@@ -43,10 +46,23 @@ export interface ShareImportPanelContent {
 
 const ignoreEdit = () => undefined;
 
+function kindEditHandler<K extends ShareEnvelopeChange['kind']>(
+  onEdit: ShareEnvelopeEditHandler | undefined,
+  kind: K,
+  legacy: ((change: Extract<ShareEnvelopeChange, { kind: K }>['change']) => void) | undefined
+) {
+  if (onEdit) {
+    return (change: Extract<ShareEnvelopeChange, { kind: K }>['change']) =>
+      onEdit({ kind, change } as Extract<ShareEnvelopeChange, { kind: K }>);
+  }
+
+  return legacy;
+}
+
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
-  const { localExerciseIds, localFoodIds, onEditMealShare, onEditShare } = context;
-  const { onEditFoodShare, onEditDayShare } = context;
+  const { localExerciseIds, localFoodIds, onEdit } = context;
+  const { onEditMealShare, onEditShare, onEditFoodShare, onEditDayShare } = context;
   const saved = result ? (
     <ShareSavedView
       envelope={envelope}
@@ -57,6 +73,7 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
   switch (envelope.kind) {
     case 'food': {
       const usingOwnFood = localFoodIds?.includes(String(envelope.rootId)) ?? false;
+      const foodEdit = kindEditHandler(onEdit, 'food', onEditFoodShare);
 
       return {
         actions: (
@@ -75,9 +92,9 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
         preview: (
           <FoodShareReview
             envelope={envelope}
-            onEdit={onEditFoodShare ?? ignoreEdit}
+            onEdit={foodEdit ?? ignoreEdit}
             usingOwnFood={usingOwnFood}
-            readOnly={Boolean(result) || !onEditFoodShare}
+            readOnly={Boolean(result) || !foodEdit}
           />
         ),
         saved,
@@ -85,7 +102,9 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
       };
     }
 
-    case 'meal':
+    case 'meal': {
+      const mealEdit = kindEditHandler(onEdit, 'meal', onEditMealShare);
+
       return {
         actions: (
           <Button
@@ -99,16 +118,19 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
         preview: (
           <MealShareReview
             envelope={envelope}
-            onEdit={onEditMealShare ?? ignoreEdit}
-            readOnly={Boolean(result) || !onEditMealShare}
+            onEdit={mealEdit ?? ignoreEdit}
+            readOnly={Boolean(result) || !mealEdit}
           />
         ),
         saved,
         savingMessage: t('opticalTransfer.share.saving'),
       };
+    }
 
     case 'workout':
-    case 'workoutPlan':
+    case 'workoutPlan': {
+      const workoutEdit = kindEditHandler(onEdit, 'workout', onEditShare);
+
       return {
         actions: (
           <Button
@@ -125,13 +147,20 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
           />
         ),
         preview: (
-          <WorkoutShareReview envelope={envelope} onEdit={onEditShare} readOnly={Boolean(result)} />
+          <WorkoutShareReview
+            envelope={envelope}
+            onEdit={workoutEdit ?? ignoreEdit}
+            readOnly={Boolean(result) || !workoutEdit}
+          />
         ),
         saved,
         savingMessage: t('opticalTransfer.workoutShare.saving'),
       };
+    }
 
-    case 'nutritionDay':
+    case 'nutritionDay': {
+      const dayEdit = kindEditHandler(onEdit, 'nutritionDay', onEditDayShare);
+
       return {
         actions: (
           <>
@@ -159,12 +188,13 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
         preview: (
           <NutritionDayShareReview
             envelope={envelope}
-            onEdit={onEditDayShare ?? ignoreEdit}
-            readOnly={Boolean(result) || !onEditDayShare}
+            onEdit={dayEdit ?? ignoreEdit}
+            readOnly={Boolean(result) || !dayEdit}
           />
         ),
         saved,
         savingMessage: t('opticalTransfer.share.savingDay'),
       };
+    }
   }
 }

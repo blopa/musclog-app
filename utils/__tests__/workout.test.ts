@@ -7,17 +7,20 @@ import type { ExerciseInWorkout } from '@/database/services/WorkoutTemplateServi
 import { darkTheme as theme } from '@/theme';
 import { WEEKDAY_NAMES } from '@/utils/weekdays';
 import {
+  applyExerciseSwap,
   createExerciseOption,
   type ExerciseMetadata,
   exercisesToWorkoutFormat,
   extractExerciseMetadata,
   formatExerciseDescription,
   formatTemplateRowMeta,
+  formatWeightRange,
   getExerciseIconConfig,
   getWeekdayLabels,
   isBodyweightExercise,
   repeatSet,
   splitDurationLabel,
+  summarizeExerciseSets,
   transformExercisesToOptions,
   transformScheduleDays,
   type TemplateSetDetail,
@@ -370,6 +373,75 @@ describe('utils/workout', () => {
 
       expect(result.description).toBeTruthy();
       expect(result.trailingHighlight).toBeUndefined();
+    });
+
+    it('uses the rep range from notes when all sets match the upper bound', () => {
+      const result = formatTemplateRowMeta(
+        {
+          sets: [setOf({ reps: 12, weight: 60 }), setOf({ reps: 12, weight: 60 })],
+          isBodyweight: false,
+          notes: 'Target 8–12 reps • Pause',
+        },
+        'metric'
+      );
+
+      expect(result.description).toBe('2 sets × 8–12 reps @');
+      expect(result.trailingHighlight).toBe('60kg');
+    });
+  });
+
+  describe('summarizeExerciseSets', () => {
+    it('returns zeros when sets are empty', () => {
+      expect(summarizeExerciseSets([], 'Target 8–12 reps')).toEqual({
+        setCount: 0,
+        minReps: 0,
+        maxReps: 0,
+        minWeightKg: 0,
+        maxWeightKg: 0,
+      });
+    });
+
+    it('reads minReps from notes when the upper bound matches maxReps', () => {
+      expect(
+        summarizeExerciseSets(
+          [setOf({ reps: 12, weight: 0 }), setOf({ reps: 12, weight: 50 })],
+          'Target 8–12 reps'
+        )
+      ).toEqual({
+        setCount: 2,
+        minReps: 8,
+        maxReps: 12,
+        minWeightKg: 50,
+        maxWeightKg: 50,
+      });
+    });
+  });
+
+  describe('formatWeightRange', () => {
+    it('formats a single weight or range rounded to 1 decimal', () => {
+      expect(formatWeightRange(60, 60, 'metric', 'en-US')).toBe('60');
+      expect(formatWeightRange(60, 80, 'metric', 'en-US')).toBe('60–80');
+      expect(formatWeightRange(100, 100, 'imperial', 'en-US')).toBe('220.5');
+    });
+  });
+
+  describe('applyExerciseSwap', () => {
+    it('updates bodyweight flag, zeroes set weights, and clears progression', () => {
+      const current = {
+        exerciseId: 'ex-1',
+        isBodyweight: false,
+        sets: [setOf({ reps: 8, weight: 80 }), setOf({ reps: 6, weight: 85 })],
+        groupId: 'ss-1',
+        progression: { type: 'linear' as const },
+      };
+
+      expect(applyExerciseSwap(current, 'bodyweight')).toEqual({
+        exerciseId: 'ex-1',
+        isBodyweight: true,
+        sets: [setOf({ reps: 8, weight: 0 }), setOf({ reps: 6, weight: 0 })],
+        groupId: 'ss-1',
+        progression: null,
+      });
     });
   });
 

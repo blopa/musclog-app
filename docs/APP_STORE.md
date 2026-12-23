@@ -4,7 +4,8 @@ The App Store side of [GOOGLE_PLAY.md](GOOGLE_PLAY.md), with the same shape: a s
 with a gate before every upload, and the listing as files. It uses
 [`asc`](https://github.com/rorkai/App-Store-Connect-CLI) (rorkai/App-Store-Connect-CLI, pinned at 6.3.0), a
 command-line client for the App Store Connect API. **It runs on Linux.** Builds stay on EAS (cloud, profile
-`production`), so no Mac and no Xcode are needed; there is no Xcode Cloud.
+`production`), so no Mac and no Xcode are needed; there is no Xcode Cloud. `--local` builds on a macOS machine
+or runner instead, without using the EAS build quota.
 
 **The part you will use most is the listing: `scripts/appstore.sh`** (text, screenshots, category, age rating,
 review contact). Building and uploading the binary is EAS's job (`npm run build-ios` / `eas submit`, as before);
@@ -90,9 +91,14 @@ scripts/release-ios.sh review                         # App Review's state and t
   committed `project.pbxproj`. It deliberately does not run `scripts/prepare-for-eas.js` (which `npm run
 build-ios` does): that script is stale, strips the `ExpoWidgetsTarget` dependency out of the project and makes
   EAS fail with "Cannot read properties of undefined (reading '<id>')". If that error ever shows up, `git status`
-  will show a modified `project.pbxproj`; `git checkout` it. EAS builds iOS locally only on a Mac, so there is
-  no `--local`. It needs EAS credentials set up once (`npm run eas-login`; the first build may have to be
-  interactive).
+  will show a modified `project.pbxproj`; `git checkout` it. It needs EAS credentials set up once (`npm run
+eas-login`; the first build may have to be interactive).
+- **`build --local`** (and `testflight --local`) runs `eas build --platform ios --profile production --local
+--output <ipa>` instead, on a Mac with Xcode: no EAS build quota, same remote credentials (so still
+  `EXPO_TOKEN`). It refuses to run on any other OS. The manual workflow
+  [`.github/workflows/build-ios-ipa.yml`](../.github/workflows/build-ios-ipa.yml) runs it on a macOS runner (the
+  `submit_to` input: `none` or `testflight`; App Review stays a local `submit`). Its secrets: `EXPO_TOKEN`,
+  `ASC_API_KEY_P8` (the `.p8` text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `SENTRY_AUTH_TOKEN` for the Sentry upload.
 - **`testflight`** uploads the `.ipa` with `asc builds upload` (EAS's `submit` asks for an Apple login unless EAS
   holds an API key; `--eas-submit` uses it anyway), waits for Apple to process it, then adds the build to the
   group(s). `--group` and `testflightGroup` in `ios/appstore/app.json` take a comma-separated list

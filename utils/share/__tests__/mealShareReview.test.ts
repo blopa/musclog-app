@@ -345,6 +345,30 @@ describe('editMealShare update custom food', () => {
     expect(food).not.toHaveProperty('external_id');
   });
 
+  it('sets nutrition_basis to per_100g on custom copies even if the original lacked nutrition_basis', () => {
+    const envelope = mealEnvelope();
+    envelope.records.foods = (envelope.records.foods ?? []).map((item) => {
+      if (item.id !== 'food-oats') {
+        return item;
+      }
+
+      const { nutrition_basis: _, ...withoutBasis } = item;
+      return withoutBasis;
+    });
+
+    const updated = update(
+      envelope,
+      'mf-grams',
+      oatsDraft({ name: 'Custom oats', food: { kind: 'custom' } })
+    );
+    const newId = findRow(updated, 'meal_foods', 'mf-grams')?.food_id;
+
+    expect(findRow(updated, 'foods', String(newId))).toMatchObject({
+      name: 'Custom oats',
+      nutrition_basis: 'per_100g',
+    });
+  });
+
   it('removes the original food and its owned portions when nothing else references them', () => {
     const updated = update(mealEnvelope(), 'mf-grams', oatsDraft({ food: { kind: 'custom' } }));
 

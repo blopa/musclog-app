@@ -6,21 +6,26 @@ import type Meal from '@/database/models/Meal';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
+import type { ProductV3 } from '@/types/openFoodFacts';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { combineLocalDateAndTime, instantForDateTimeInTimezone } from '@/utils/calendarDate';
 import { cnfMicrosFromNutrition } from '@/utils/cnf/cnfNutrients';
 import { cnfExternalId, type CnfProduct } from '@/utils/cnf/cnfTypes';
 import {
+  type BarcodeSearchProduct,
   type ExternalFoodProductSource,
   type ProductDetailsQueryData,
   resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
+import { deleteFoodImage, replacedLocalFoodImage } from '@/utils/foodImageFiles';
 import { OPTIONAL_FOOD_TEXT_KEYS } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
+import type { MusclogProduct } from '@/utils/musclogProduct';
 import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
 import { overrideText } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
+import type { USDAFood } from '@/utils/usdaMapper';
 
 import { FoodService } from './FoodService';
 import type { ResolvedMeal } from './mealResolution';
@@ -41,7 +46,7 @@ export type FoodMealTrackingNutritionData = {
 type ExternalProductContext = {
   productDetails: ProductDetailsQueryData | null | undefined;
   refetchedProductDetails: ProductDetailsQueryData | null;
-  productFromSearch?: any;
+  productFromSearch?: unknown;
   barcode?: string | null;
   matchedPortion: FoodPortion | null;
 };
@@ -88,6 +93,8 @@ export type CreateFoodFromExternalProductInput = ExternalProductContext & {
   isFavorite: boolean;
 };
 
+export type ExternalFoodUpdate = Parameters<typeof FoodService.updateFood>[1];
+
 export type FoodMealTrackingActionResult =
   { kind: 'foodLogged' } | { kind: 'foodLogUpdated' } | { kind: 'mealLogged' };
 
@@ -109,10 +116,63 @@ type FoodUpdatePatch = Partial<
   >
 >;
 
-type ExternalProductForSave = {
-  source: ExternalFoodProductSource;
-  product: any;
+type MusclogExternalProduct = MusclogProduct & {
+  name: string;
+  description?: string;
+  [key: string]: unknown;
 };
+
+type ExternalProductForSave =
+  | { source: 'cnf'; product: CnfProduct }
+  | { source: 'ai'; product: AiLabelProduct }
+  | { source: 'musclog'; product: MusclogExternalProduct }
+  | { source: 'usda'; product: USDAFood }
+  | { source: 'openfood'; product: ProductV3 };
+
+type SearchProductQuality = {
+  nutriscore?: string;
+  ecoscore?: string;
+  novaGroup?: number;
+  labels?: Food['labels'];
+};
+
+function searchProductQuality(productFromSearch: unknown): SearchProductQuality {
+  if (!productFromSearch || typeof productFromSearch !== 'object') {
+    return {};
+  }
+
+  const candidate = productFromSearch as {
+    nutriscore?: unknown;
+    ecoscore?: unknown;
+    novaGroup?: unknown;
+    labels?: Food['labels'];
+  };
+
+  return {
+    nutriscore: typeof candidate.nutriscore === 'string' ? candidate.nutriscore : undefined,
+    ecoscore: typeof candidate.ecoscore === 'string' ? candidate.ecoscore : undefined,
+    novaGroup: typeof candidate.novaGroup === 'number' ? candidate.novaGroup : undefined,
+    labels: candidate.labels,
+  };
+}
+
+function toExternalProductForSave(
+  source: ExternalFoodProductSource,
+  product: unknown
+): ExternalProductForSave {
+  switch (source) {
+    case 'cnf':
+      return { source, product: product as CnfProduct };
+    case 'ai':
+      return { source, product: product as AiLabelProduct };
+    case 'musclog':
+      return { source, product: product as MusclogExternalProduct };
+    case 'usda':
+      return { source, product: product as USDAFood };
+    case 'openfood':
+      return { source, product: product as ProductV3 };
+  }
+}
 
 type USDANutrient = {
   nutrientNumber?: string;
@@ -149,12 +209,10 @@ async function removeReplacedLocalFoodImage(
   previousImage: string | undefined,
   nextImage: string | undefined
 ): Promise<void> {
-  if (!previousImage || !previousImage.startsWith('file://') || previousImage === nextImage) {
-    return;
+  const replaced = replacedLocalFoodImage(previousImage, nextImage);
+  if (replaced) {
+    await deleteFoodImage(replaced);
   }
-
-  const { deleteFoodImage } = await import('@/utils/file');
-  await deleteFoodImage(previousImage);
 }
 
 export class FoodMealTrackingActionService {
@@ -245,29 +303,16 @@ export class FoodMealTrackingActionService {
       timezone
     );
 
-    const currentFood = foodLog.foodId ? await FoodService.getFoodById(foodLog.foodId) : null;
-    const previousImage = currentFood?.imageUrl;
-    const isFavoriteToggled =
-      foodEdits?.isFavorite === undefined &&
-      currentFood != null &&
-      selection.isFavorite !== Boolean(currentFood.isFavorite);
-    const effectiveFoodEdits = isFavoriteToggled
-      ? { ...foodEdits, isFavorite: selection.isFavorite }
-      : foodEdits;
-
     await NutritionService.updateNutritionLog(foodLog.id, {
       amount: selection.servingSize,
       date: dateTimestamp,
       mealType: selection.selectedMeal,
       portionId: selection.resolvedFoodServingMode ? (foodLog.portionId ?? null) : null,
       timezone,
-      foodEdits: effectiveFoodEdits,
+      foodEdits,
+      ...(foodEdits?.isFavorite === undefined ? { isFavorite: selection.isFavorite } : undefined),
       ...(selection.volume ? { volume: selection.volume } : undefined),
     });
-
-    if (effectiveFoodEdits != null && 'imageUrl' in effectiveFoodEdits) {
-      await removeReplacedLocalFoodImage(previousImage, effectiveFoodEdits.imageUrl ?? undefined);
-    }
   }
 
   private static async persistExistingFoodUpdates(
@@ -350,6 +395,20 @@ export class FoodMealTrackingActionService {
     return patch;
   }
 
+  static async updateExternalFood(
+    food: Pick<Food, 'id' | 'imageUrl'>,
+    updates: ExternalFoodUpdate
+  ): Promise<Food> {
+    const previousImage = food.imageUrl;
+    const updated = await FoodService.updateFood(food.id, updates);
+
+    if ('imageUrl' in updates) {
+      await removeReplacedLocalFoodImage(previousImage, updates.imageUrl ?? undefined);
+    }
+
+    return updated;
+  }
+
   static async createFoodFromExternalProduct(
     input: CreateFoodFromExternalProductInput
   ): Promise<Food> {
@@ -362,15 +421,15 @@ export class FoodMealTrackingActionService {
     const overrides = nutrition.editedOverrides ?? undefined;
     const effectiveIsFavorite = overrides?.isFavorite ?? isFavorite;
     const barcodeForSave = overrideText(overrides?.barcode, input.barcode || undefined);
-    const productToSave = this.withScannedBarcode(externalProduct, barcodeForSave, !!overrides);
+    const productEntry = this.withScannedBarcode(externalProduct, barcodeForSave, !!overrides);
 
-    if (externalProduct.source === 'cnf') {
-      return this.saveCnfProduct(productToSave as CnfProduct, input);
+    if (productEntry.source === 'cnf') {
+      return this.saveCnfProduct(productEntry.product, input);
     }
 
-    if (externalProduct.source === 'ai') {
+    if (productEntry.source === 'ai') {
       return FoodService.createFromAiLabel(
-        productToSave as AiLabelProduct,
+        productEntry.product,
         this.buildNutritionPayload(nutrition, effectiveIsFavorite),
         input.matchedPortion,
         overrides
@@ -378,11 +437,7 @@ export class FoodMealTrackingActionService {
     }
 
     if (!nutrition.editedOverrides) {
-      const existing = await this.findExistingExternalFood(
-        externalProduct.source,
-        productToSave,
-        barcodeForSave
-      );
+      const existing = await this.findExistingExternalFood(productEntry, barcodeForSave);
       if (existing) {
         if (effectiveIsFavorite && !existing.isFavorite) {
           await existing.toggleFavorite();
@@ -392,65 +447,68 @@ export class FoodMealTrackingActionService {
       }
     }
 
-    if (externalProduct.source === 'musclog') {
-      return FoodService.createFromMusclogProduct(
-        productToSave,
-        this.buildNutritionPayload(nutrition, effectiveIsFavorite),
-        barcodeForSave,
-        overrides
-      );
+    switch (productEntry.source) {
+      case 'musclog':
+        return FoodService.createFromMusclogProduct(
+          productEntry.product,
+          this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+          barcodeForSave,
+          overrides
+        );
+
+      case 'usda': {
+        const usdaNutrition = {
+          ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+          micros: {
+            ...this.extractUSDARawMicros(productEntry.product),
+            ...nutrition.effectiveMicrosPer100g,
+          },
+        };
+
+        return FoodService.createFromUSDAProduct(
+          productEntry.product,
+          usdaNutrition,
+          input.matchedPortion,
+          overrides
+        );
+      }
+
+      case 'openfood': {
+        const searchQuality = searchProductQuality(input.productFromSearch);
+        const v3Nutrition = {
+          ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
+          micros: {
+            ...this.extractOFFRawNutriments(productEntry.product),
+            ...nutrition.effectiveMicrosPer100g,
+          },
+          nutriscore:
+            this.normalizeGrade(productEntry.product.nutriscore_grade) ?? searchQuality.nutriscore,
+          ecoscore:
+            this.normalizeGrade(productEntry.product.ecoscore_grade) ?? searchQuality.ecoscore,
+          novaGroup:
+            typeof productEntry.product.nova_group === 'number'
+              ? productEntry.product.nova_group
+              : searchQuality.novaGroup,
+          labels: extractLabelsFromOFFProduct(productEntry.product) ?? searchQuality.labels,
+        };
+
+        return FoodService.createFromV3Product(
+          productEntry.product,
+          v3Nutrition,
+          input.matchedPortion,
+          overrides
+        );
+      }
     }
-
-    if (externalProduct.source === 'usda') {
-      const usdaNutrition = {
-        ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
-        micros: {
-          ...this.extractUSDARawMicros(productToSave),
-          ...nutrition.effectiveMicrosPer100g,
-        },
-      };
-
-      return FoodService.createFromUSDAProduct(
-        productToSave,
-        usdaNutrition,
-        input.matchedPortion,
-        overrides
-      );
-    }
-
-    const v3Nutrition = {
-      ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
-      micros: {
-        ...this.extractOFFRawNutriments(productToSave),
-        ...nutrition.effectiveMicrosPer100g,
-      },
-      nutriscore:
-        this.normalizeGrade(productToSave.nutriscore_grade) ?? input.productFromSearch?.nutriscore,
-      ecoscore:
-        this.normalizeGrade(productToSave.ecoscore_grade) ?? input.productFromSearch?.ecoscore,
-      novaGroup:
-        typeof productToSave.nova_group === 'number'
-          ? productToSave.nova_group
-          : input.productFromSearch?.novaGroup,
-      labels: extractLabelsFromOFFProduct(productToSave) ?? input.productFromSearch?.labels,
-    };
-
-    return FoodService.createFromV3Product(
-      productToSave,
-      v3Nutrition,
-      input.matchedPortion,
-      overrides
-    );
   }
 
   private static async findExistingExternalFood(
-    source: ExternalFoodProductSource,
-    product: any,
+    entry: ExternalProductForSave,
     barcode?: string
   ): Promise<Food | null> {
-    switch (source) {
+    switch (entry.source) {
       case 'openfood': {
-        const lookupBarcode = product?.code || barcode;
+        const lookupBarcode = entry.product.code || barcode;
         if (lookupBarcode) {
           const byBarcode = await FoodService.getFoodByBarcode(String(lookupBarcode));
           if (byBarcode) {
@@ -458,22 +516,22 @@ export class FoodMealTrackingActionService {
           }
         }
 
-        if (typeof product?._id === 'string' && product._id.length > 0) {
-          return FoodService.getFoodByExternalId(String(product._id));
+        if (typeof entry.product._id === 'string' && entry.product._id.length > 0) {
+          return FoodService.getFoodByExternalId(entry.product._id);
         }
 
         return null;
       }
 
       case 'usda': {
-        if (product?.fdcId != null) {
-          const byExternalId = await FoodService.getFoodByExternalId(String(product.fdcId));
+        if (entry.product.fdcId != null) {
+          const byExternalId = await FoodService.getFoodByExternalId(String(entry.product.fdcId));
           if (byExternalId) {
             return byExternalId;
           }
         }
 
-        const lookupBarcode = product?.gtinUpc || barcode;
+        const lookupBarcode = entry.product.gtinUpc || barcode;
         if (lookupBarcode) {
           return FoodService.getFoodByBarcode(String(lookupBarcode));
         }
@@ -542,40 +600,48 @@ export class FoodMealTrackingActionService {
     const effectiveDetails = context.refetchedProductDetails ?? context.productDetails;
 
     if (isSuccessFoodDetailProductState(effectiveDetails)) {
-      return {
-        source: resolveExternalFoodSource(effectiveDetails, null),
-        product: effectiveDetails.product,
-      };
+      return toExternalProductForSave(
+        resolveExternalFoodSource(effectiveDetails, null),
+        effectiveDetails.product
+      );
     }
 
-    if (context.productFromSearch) {
-      return {
-        source: resolveExternalFoodSource(null, context.productFromSearch),
-        product: context.productFromSearch,
-      };
+    if (context.productFromSearch && typeof context.productFromSearch === 'object') {
+      return toExternalProductForSave(
+        resolveExternalFoodSource(null, context.productFromSearch as BarcodeSearchProduct),
+        context.productFromSearch
+      );
     }
 
     return null;
   }
 
   private static withScannedBarcode(
-    { source, product }: ExternalProductForSave,
+    entry: ExternalProductForSave,
     barcode: string | undefined,
     isEdited: boolean
-  ): any {
+  ): ExternalProductForSave {
     if (!barcode) {
-      return product;
+      return entry;
     }
 
-    if (source === 'usda') {
-      return product.gtinUpc ? product : { ...product, gtinUpc: barcode };
+    switch (entry.source) {
+      case 'usda':
+        return entry.product.gtinUpc
+          ? entry
+          : { source: 'usda', product: { ...entry.product, gtinUpc: barcode } };
+      case 'openfood':
+        return isEdited && !entry.product.code
+          ? { source: 'openfood', product: Object.assign({}, entry.product, { code: barcode }) }
+          : entry;
+      case 'ai':
+        return isEdited && !entry.product.code
+          ? { source: 'ai', product: { ...entry.product, code: barcode } }
+          : entry;
+      case 'cnf':
+      case 'musclog':
+        return entry;
     }
-
-    if (isEdited && (source === 'openfood' || source === 'ai')) {
-      return product.code ? product : { ...product, code: barcode };
-    }
-
-    return product;
   }
 
   private static buildNutritionPayload(

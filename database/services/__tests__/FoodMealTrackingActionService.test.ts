@@ -1,7 +1,7 @@
 import { database } from '@/database/database-instance';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
 import { resolveExternalFoodSource } from '@/utils/externalFoodProduct';
-import { deleteFoodImage } from '@/utils/file';
+import { deleteFoodImage } from '@/utils/foodImageFiles';
 import { getProductName } from '@/utils/productName';
 
 import { FoodMealTrackingActionService } from '../FoodMealTrackingActionService';
@@ -13,7 +13,8 @@ jest.mock('@/database/database-instance', () => ({
     write: jest.fn(async (callback: () => unknown) => callback()),
   },
 }));
-jest.mock('@/utils/file', () => ({
+jest.mock('@/utils/foodImageFiles', () => ({
+  ...jest.requireActual('@/utils/foodImageFiles'),
   deleteFoodImage: jest.fn(async () => undefined),
 }));
 jest.mock('../FoodService', () => ({
@@ -26,6 +27,7 @@ jest.mock('../FoodService', () => ({
     createFromUSDAProduct: jest.fn(),
     createFromMusclogProduct: jest.fn(),
     createFromAiLabel: jest.fn(),
+    updateFood: jest.fn(),
   },
 }));
 jest.mock('../MealService', () => ({ MealService: {} }));
@@ -78,6 +80,7 @@ describe('FoodMealTrackingActionService existing log edits', () => {
       portionId: null,
       timezone: '+02:00',
       foodEdits: null,
+      isFavorite: false,
     });
   });
 
@@ -610,13 +613,7 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
     expect(deleteFoodImage).not.toHaveBeenCalled();
   });
 
-  it('passes brand, imageUrl, isFavorite, carbs, and cleared nulls through updateFoodLog and deletes replaced local photo', async () => {
-    (FoodService.getFoodById as jest.Mock).mockResolvedValue({
-      id: 'food-log-1',
-      imageUrl: 'file://foods/old-log.jpg',
-      isFavorite: false,
-    });
-
+  it('passes brand, imageUrl, isFavorite, carbs, and cleared nulls through updateFoodLog without pre-reading food', async () => {
     await FoodMealTrackingActionService.trackFoodOrMeal({
       target: {
         kind: 'foodLog',
@@ -649,6 +646,7 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
       },
     });
 
+    expect(FoodService.getFoodById).not.toHaveBeenCalled();
     expect(NutritionService.updateNutritionLog).toHaveBeenCalledWith(
       'log-full',
       expect.objectContaining({
@@ -661,15 +659,10 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
         },
       })
     );
-    expect(deleteFoodImage).toHaveBeenCalledWith('file://foods/old-log.jpg');
+    expect(deleteFoodImage).not.toHaveBeenCalled();
   });
 
-  it('forwards selection.isFavorite on foodLog update when editedOverrides is null and favorite changed', async () => {
-    (FoodService.getFoodById as jest.Mock).mockResolvedValue({
-      id: 'food-log-2',
-      isFavorite: false,
-    });
-
+  it('forwards selection.isFavorite on foodLog update when editedOverrides is null without pre-reading food', async () => {
     await FoodMealTrackingActionService.trackFoodOrMeal({
       target: {
         kind: 'foodLog',
@@ -696,10 +689,48 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
       },
     });
 
+    expect(FoodService.getFoodById).not.toHaveBeenCalled();
     expect(NutritionService.updateNutritionLog).toHaveBeenCalledWith(
       'log-fav',
-      expect.objectContaining({ foodEdits: { isFavorite: true } })
+      expect.objectContaining({ foodEdits: null, isFavorite: true })
     );
+  });
+
+  it('updates an existing external food via FoodService.updateFood and deletes replaced local image', async () => {
+    const updated = { id: 'food-ext-1', imageUrl: 'file://foods/new.jpg' };
+    (FoodService.updateFood as jest.Mock).mockResolvedValueOnce(updated);
+
+    const result = await FoodMealTrackingActionService.updateExternalFood(
+      { id: 'food-ext-1', imageUrl: 'file://foods/old.jpg' },
+      { name: 'Updated Whey', imageUrl: 'file://foods/new.jpg' }
+    );
+
+    expect(result).toBe(updated);
+    expect(FoodService.updateFood).toHaveBeenCalledWith('food-ext-1', {
+      name: 'Updated Whey',
+      imageUrl: 'file://foods/new.jpg',
+    });
+    expect(deleteFoodImage).toHaveBeenCalledTimes(1);
+    expect(deleteFoodImage).toHaveBeenCalledWith('file://foods/old.jpg');
+  });
+
+  it('does not delete image in updateExternalFood when imageUrl is unchanged, remote, or omitted', async () => {
+    (FoodService.updateFood as jest.Mock).mockResolvedValue({ id: 'food-ext-2' });
+
+    await FoodMealTrackingActionService.updateExternalFood(
+      { id: 'food-ext-2', imageUrl: 'file://foods/same.jpg' },
+      { imageUrl: 'file://foods/same.jpg' }
+    );
+    await FoodMealTrackingActionService.updateExternalFood(
+      { id: 'food-ext-2', imageUrl: 'https://cdn.example.com/old.jpg' },
+      { imageUrl: null }
+    );
+    await FoodMealTrackingActionService.updateExternalFood(
+      { id: 'food-ext-2', imageUrl: 'file://foods/keep.jpg' },
+      { name: 'Rename only' }
+    );
+
+    expect(deleteFoodImage).not.toHaveBeenCalled();
   });
 
   it.each([

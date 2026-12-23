@@ -8,6 +8,7 @@ import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 let mockUnits: 'metric' | 'imperial' = 'metric';
 let mockShowFoodWeightUnits = true;
 let mockPortions: { name: string; gramWeight: number }[] = [];
+let mockLastPortionParams: { visible?: boolean } | undefined;
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -18,7 +19,11 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: mockUnits, showFoodWeightUnits: mockShowFoodWeightUnits }),
 }));
 jest.mock('@/hooks/useFoodPortions', () => ({
-  useFoodPortions: () => ({ portions: mockPortions, allGlobalPortions: mockPortions }),
+  useFoodPortions: (params?: { visible?: boolean }) => {
+    mockLastPortionParams = params;
+
+    return { portions: mockPortions, allGlobalPortions: mockPortions };
+  },
 }));
 jest.mock('react-i18next', () => {
   const translate = (key: string, options?: Record<string, string>) => {
@@ -73,6 +78,7 @@ describe('FoodAmountInput', () => {
     mockUnits = 'metric';
     mockShowFoodWeightUnits = true;
     mockPortions = [];
+    mockLastPortionParams = undefined;
   });
 
   it('offers mass and the metric volume units for a per-100 g food', () => {
@@ -387,6 +393,26 @@ describe('FoodAmountInput', () => {
       expect(onValue).toHaveBeenLastCalledWith({ amount: 0.01 });
       fireEvent.click(screen.getByRole('radio', { name: 'food.foodDetails.byOz' }));
       expect(onValue).toHaveBeenLastCalledWith({ amount: 0.01 });
+    });
+
+    it('does not load portions solely because framed is true', () => {
+      mockPortions = [{ name: '100 g', gramWeight: 100 }];
+      render(<Harness initial={{ amount: 100 }} allowVolume={false} framed />);
+
+      expect(mockLastPortionParams?.visible).toBe(false);
+      expect(screen.queryByText('100 g')).toBeNull();
+    });
+
+    it('loads portions and shows quick sizes when showQuickSizes is true without framed', () => {
+      mockPortions = [{ name: '100 g', gramWeight: 100 }];
+      const onValue = jest.fn();
+      render(
+        <Harness initial={{ amount: 50 }} onValue={onValue} allowVolume={false} showQuickSizes />
+      );
+
+      expect(mockLastPortionParams?.visible).toBe(true);
+      fireEvent.click(screen.getByText('100 g'));
+      expect(onValue).toHaveBeenLastCalledWith({ amount: 100 });
     });
   });
 });

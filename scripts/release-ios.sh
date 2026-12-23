@@ -2,15 +2,17 @@
 # Build, check and publish the iOS app with EAS + asc. The App Store's counterpart of release-android.sh.
 #
 #   scripts/release-ios.sh check [--online] [--all-platforms]
-#   scripts/release-ios.sh build [--ipa-out FILE]
-#   scripts/release-ios.sh testflight [--group NAME[,NAME...]] [--beta-review] [--ipa FILE] [--skip-build] [--eas-submit] [--dry-run]
+#   scripts/release-ios.sh build [--ipa-out FILE] [--local]
+#   scripts/release-ios.sh testflight [--group NAME[,NAME...]] [--beta-review] [--ipa FILE] [--skip-build] [--eas-submit] [--local] [--dry-run]
 #   scripts/release-ios.sh submit (--latest | --build-id ID) --confirm-not-harness [--version X.Y.Z] [--yes] [--dry-run]
 #   scripts/release-ios.sh status
 #   scripts/release-ios.sh review
 #
 # Design (docs/APP_STORE.md):
-# - Builds run on EAS (cloud, profile `production`, a store-signed .ipa) from this checkout, so this machine
-#   never needs Xcode. EAS builds iOS locally only on a Mac, so there is no --local. Like release-android.sh,
+# - Builds run on EAS's servers by default (cloud, profile `production`, a store-signed .ipa), so this machine
+#   never needs Xcode. `--local` builds on a Mac instead (`eas build --local`, Xcode on that Mac, the EAS build
+#   quota untouched; the build still uses EAS's remote credentials, so it needs EXPO_TOKEN). It refuses to run
+#   anywhere but macOS. .github/workflows/build-ios-ipa.yml runs it on a macOS runner. Like release-android.sh,
 #   nothing here bumps the version: use `npm run bump-app-version`.
 # - `check` runs offline unless --online: version and build number sane, versions in sync across app.json and
 #   the native projects, the compliance gate (appstore-guard.sh) and a signed-in asc profile. --online also asks
@@ -73,9 +75,10 @@ assert_build_number_is_new() {
 }
 
 # --- build -------------------------------------------------------------------------------------------------
-# Builds on EAS and downloads the .ipa. The callers have already run the checks.
+# Builds the .ipa, on EAS's servers or on this Mac with --local, and checks it. The callers have already run the
+# checks. $2 is 1 for a local build.
 do_build() {
-  local out="$1"
+  local out="$1" local_build="${2:-0}"
   mkdir -p "$OUT_DIR"
   need jq "Install jq."
   need unzip "Install unzip."
@@ -83,6 +86,14 @@ do_build() {
   # Deliberately NOT scripts/prepare-for-eas.js (what `npm run build-ios` runs): it is stale. It strips the whole
   # PBXTargetDependency section, which now holds the real ExpoWidgetsTarget dependency, and EAS's project parser
   # then fails with "Cannot read properties of undefined". The committed project.pbxproj is what EAS builds.
+  if [[ "$local_build" -eq 1 ]]; then
+    note "building $(app_version) ($(app_build_number)) locally with EAS profile 'production' (Xcode on this Mac)"
+    npx --no-install eas build --platform ios --profile production --local --non-interactive --output "$out"
+    [[ -s "$out" ]] && unzip -tq "$out" >/dev/null 2>&1 || die "$out is not a valid .ipa."
+    EAS_BUILD_ID=""
+    note "built $out"
+    return 0
+  fi
   note "building $(app_version) ($(app_build_number)) with EAS profile 'production'"
   local json url
   json="$(npx --no-install eas build --platform ios --profile production --non-interactive --wait --json)"
@@ -94,22 +105,28 @@ do_build() {
   note "built $out"
 }
 
+# A local iOS build needs Xcode, so it runs only on macOS.
+require_mac() {
+  [[ "$(uname -s)" == Darwin ]] || die "--local builds iOS with Xcode, which runs only on macOS (this is $(uname -s))."
+}
+
 cmd_build() {
-  local out=""
+  local out="" local_build=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --ipa-out) out="${2:?--ipa-out needs a path}"; shift 2 ;;
-      --local) die "EAS builds iOS locally only on a Mac. Run this on EAS's servers (no --local)." ;;
+      --local) local_build=1; shift ;;
       *) die "build: unknown option $1" ;;
     esac
   done
+  [[ "$local_build" -eq 0 ]] || require_mac
   cmd_check
-  do_build "${out:-$(default_ipa)}"
+  do_build "${out:-$(default_ipa)}" "$local_build"
 }
 
 # --- testflight --------------------------------------------------------------------------------------------
 cmd_testflight() {
-  local group="" ipa="" skip_build=0 eas_submit=0 dry=0 beta_review=0
+  local group="" ipa="" skip_build=0 eas_submit=0 dry=0 beta_review=0 local_build=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --group) group="${2:?--group needs a name}"; shift 2 ;;
@@ -117,10 +134,12 @@ cmd_testflight() {
       --beta-review) beta_review=1; shift ;;
       --skip-build) skip_build=1; shift ;;
       --eas-submit) eas_submit=1; shift ;;
+      --local) local_build=1; shift ;;
       --dry-run) dry=1; shift ;;
       *) die "testflight: unknown option $1" ;;
     esac
   done
+  [[ "$local_build" -eq 0 || "$skip_build" -eq 1 ]] || require_mac
   group="${group:-$(appstore_value testflightGroup)}"
   [[ -n "$group" ]] || die "no TestFlight group: pass --group NAME, or run scripts/setup-asc.sh."
   ipa="${ipa:-$(default_ipa)}"
@@ -130,7 +149,10 @@ cmd_testflight() {
   if [[ "$dry" -eq 1 ]]; then
     cmd_check
     note "dry run, nothing was built, uploaded or changed. It would:"
-    [[ "$skip_build" -eq 1 ]] || echo "  eas build --platform ios --profile production --non-interactive --wait --json   (-> $ipa)"
+    if [[ "$skip_build" -eq 1 ]]; then :
+    elif [[ "$local_build" -eq 1 ]]; then echo "  eas build --platform ios --profile production --local --non-interactive --output $ipa"
+    else echo "  eas build --platform ios --profile production --non-interactive --wait --json   (-> $ipa)"
+    fi
     if [[ "$eas_submit" -eq 1 ]]; then
       echo "  eas submit --platform ios --profile production --id <build id> --non-interactive"
     else
@@ -144,7 +166,7 @@ cmd_testflight() {
   # Everything that can fail cheaply fails before the build, the build number included.
   cmd_check --online
   if [[ "$skip_build" -eq 0 ]]; then
-    do_build "$ipa"
+    do_build "$ipa" "$local_build"
   else
     [[ -s "$ipa" ]] || die "no .ipa at $ipa (run 'build' or pass --ipa)."
   fi

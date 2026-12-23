@@ -282,6 +282,61 @@ describe('prepareWorkoutPlan and saveWorkoutPlan', () => {
       expect(mockWorkoutTemplateService.createPlanWithTemplates).not.toHaveBeenCalled();
     });
   });
+
+  it('preloads progressive overload data in parallel once per unique non-bodyweight exercise', async () => {
+    mockExerciseService.getAllExercises.mockResolvedValue([
+      exercise('bench', 'chest', 'barbell'),
+      exercise('squat', 'legs', 'barbell'),
+      exercise('pushup', 'chest', 'Body Weight'),
+    ]);
+
+    const started: string[] = [];
+    const resolvers = new Map<string, (data: any[]) => void>();
+    mockWorkoutAnalytics.getProgressiveOverloadData.mockImplementation(
+      (id) =>
+        new Promise((resolve) => {
+          started.push(id);
+          resolvers.set(id, resolve);
+        })
+    );
+
+    const pending = prepareWorkoutPlan({
+      planTitle: 'Parallel Overload',
+      description: 'desc',
+      workoutPlan: [
+        {
+          title: 'Day 1',
+          recurringOnWeekDay: 'Monday',
+          exercises: [
+            { exerciseId: 'bench', sets: 3, reps: 8, oneRepMaxPercentage: 75 },
+            { exerciseId: 'pushup', sets: 3, reps: 12, oneRepMaxPercentage: 80 },
+          ],
+        },
+        {
+          title: 'Day 2',
+          recurringOnWeekDay: 'Wednesday',
+          exercises: [
+            { exerciseId: 'bench', sets: 3, reps: 5, oneRepMaxPercentage: 85 },
+            { exerciseId: 'squat', sets: 3, reps: 5, oneRepMaxPercentage: 80 },
+          ],
+        },
+      ],
+    } as any);
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(started).toEqual(['bench', 'squat']);
+    expect(mockWorkoutAnalytics.getProgressiveOverloadData).toHaveBeenCalledTimes(2);
+
+    resolvers.get('bench')!([{ estimated1RM: 100 }]);
+    resolvers.get('squat')!([{ estimated1RM: 150 }]);
+
+    const prepared = await pending;
+    expect(prepared.templates[0].template.exercises[0].sets[0].weight).toBe(75);
+    expect(prepared.templates[0].template.exercises[1].isBodyweight).toBe(true);
+    expect(prepared.templates[0].template.exercises[1].sets[0].weight).toBe(0);
+    expect(prepared.templates[1].template.exercises[0].sets[0].weight).toBe(85);
+    expect(prepared.templates[1].template.exercises[1].sets[0].weight).toBe(120);
+  });
 });
 
 describe('completed workout AI summaries', () => {

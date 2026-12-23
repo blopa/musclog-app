@@ -8,13 +8,12 @@ import {
 import { SOURCE_LABELS } from '@/components/modals/MealReviewFoodList';
 import type { IngredientReviewItem } from '@/components/nutrition/IngredientReviewList';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import { handleError } from '@/utils/handleError';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
@@ -26,11 +25,6 @@ import type {
 import { basisFromTracked } from '@/utils/trackedIngredientDraft';
 
 type ShareOrigin = { foodId?: string };
-
-const REFUSED_PICKS = {
-  perServing: 'food.estimateReview.perServing',
-  noNutrition: 'food.estimateReview.noNutrition',
-} as const;
 
 const draftFood = (origin: ShareOrigin | null): ShareDraftFood => {
   if (origin === null) {
@@ -115,15 +109,12 @@ export function ShareIngredientModal({
         return null;
       }
 
-      const { foodId } = result.ingredient;
-      const food = foodId ? (await FoodService.getLiveFoodsByIds([foodId])).get(foodId) : undefined;
-
       return {
         name: pick.name || result.ingredient.name,
         grams: draft.grams,
         nutritionPer100g: basisFromTracked(result.ingredient),
-        microsPer100g: food?.micros,
-        origin: { foodId },
+        microsPer100g: result.microsPer100g,
+        origin: { foodId: result.ingredient.foodId },
         sourceLabel: t(SOURCE_LABELS.yours.labelKey),
       };
     } catch (error) {

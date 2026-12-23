@@ -1,20 +1,19 @@
-import type { MealType } from '@/database/models/NutritionLog';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
+import { MEAL_TYPE_ORDER, type MealType } from '@/utils/mealTypes';
 import type {
-  MealShareIngredient,
   NutritionDayShareEntry,
   NutritionDayShareEnvelope,
   ShareNutrients,
   ShareRow,
 } from '@/utils/share/shareEnvelope';
 import {
+  applyShareFoodDraft,
   byId,
-  customFoodCopy,
-  localFoodStub,
   NO_NUTRIENTS,
   num,
   NUTRIENT_KEYS,
   readMicros,
+  resolveShareRowAmount,
   scaledNutrients,
   type ShareFoodDraft,
   type ShareRecords,
@@ -53,11 +52,8 @@ export interface DayShareEdit {
   localFoodIds: string[];
 }
 
-const MEAL_ORDER: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
-const GRAMS_EPSILON = 1e-6;
-
 function mealTypeOf(value: unknown): MealType {
-  return MEAL_ORDER.find((type) => type === value) ?? 'other';
+  return MEAL_TYPE_ORDER.find((type) => type === value) ?? 'other';
 }
 
 function loggedBasis(log: ShareRow): ShareNutrients {
@@ -91,25 +87,13 @@ function rowFromLog(
   portions: Map<string, ShareRow>
 ): DayShareReviewRow {
   const food = foods.get(String(log.food_id));
-  const portion = text(log.portion_id) ? portions.get(String(log.portion_id)) : undefined;
-  let unit: MealShareIngredient['unit'] = 'g';
-  if ((log.snapshot_basis ?? food?.nutrition_basis) === 'per_serving') {
-    unit = 'serving';
-  } else if (portion) {
-    unit = 'portion';
-  }
-
-  const amount = num(log.amount);
-  let grams: number | undefined;
-  if (unit === 'g') {
-    grams = amount;
-  } else if (unit === 'portion') {
-    grams = amount * num(portion?.gram_weight);
-  }
-
+  const { scaleFactor, ...amountFields } = resolveShareRowAmount(
+    log,
+    portions,
+    log.snapshot_basis ?? food?.nutrition_basis
+  );
   const basis = loggedBasis(log);
-  const editable = grams !== undefined && grams > 0;
-  const nutrients = scaledNutrients(basis, unit === 'serving' ? amount : (grams ?? 0) / 100);
+  const nutrients = scaledNutrients(basis, scaleFactor);
   const groupId = text(log.group_id);
 
   return {
@@ -118,21 +102,17 @@ function rowFromLog(
     mealType: mealTypeOf(log.type),
     ...(groupId ? { groupId } : {}),
     ...(text(log.logged_meal_name) ? { mealName: text(log.logged_meal_name) } : {}),
-    unit,
-    amount,
-    ...(unit === 'portion' && text(portion?.name) ? { portionName: text(portion?.name) } : {}),
-    ...(grams === undefined ? {} : { grams }),
+    ...amountFields,
     nutrients,
     calories: nutrients.calories,
-    ...(editable
+    ...(amountFields.editable
       ? { nutritionPer100g: basis, microsPer100g: readMicros(log.logged_micros_json) }
       : {}),
-    editable,
   };
 }
 
 function blocksFor(rows: DayShareReviewRow[]): DayShareReviewBlock[] {
-  return MEAL_ORDER.flatMap((mealType) => {
+  return MEAL_TYPE_ORDER.flatMap((mealType) => {
     const blocks = new Map<string, DayShareReviewBlock>();
     for (const row of rows) {
       if (row.mealType !== mealType) {
@@ -249,54 +229,6 @@ function withSnapshot(log: ShareRow, draft: ShareFoodDraft): ShareRow {
   return next;
 }
 
-function updatedLog(
-  records: ShareRecords,
-  log: ShareRow,
-  draft: ShareFoodDraft,
-  previousGrams: number
-): { log: ShareRow; foods: ShareRow[]; picked?: string } {
-  const foods = records.foods ?? [];
-  const received = draft.food.kind === 'received';
-  const keepsAmount = received && Math.abs(previousGrams - draft.grams) < GRAMS_EPSILON;
-  let next: ShareRow = received ? { ...log } : withSnapshot(log, draft);
-  if (!keepsAmount) {
-    next.amount = draft.grams;
-    delete next.portion_id;
-    delete next.entered_unit;
-    delete next.entered_amount;
-  }
-
-  const volume = draft.volume;
-  if (volume?.enteredUnit !== undefined && volume.enteredAmount !== undefined) {
-    next = { ...next, entered_unit: volume.enteredUnit, entered_amount: volume.enteredAmount };
-  }
-
-  if (draft.food.kind === 'local') {
-    const { foodId } = draft.food;
-    next.food_id = foodId;
-
-    return {
-      log: next,
-      foods: foods.some((food) => food.id === foodId)
-        ? foods
-        : [...foods, localFoodStub(foodId, draft.name, draft.nutritionPer100g)],
-      picked: foodId,
-    };
-  }
-
-  if (draft.food.kind === 'custom') {
-    const copy = customFoodCopy(
-      foods.find((food) => food.id === log.food_id),
-      { name: draft.name, nutrients: draft.nutritionPer100g, micros: draft.microsPer100g }
-    );
-    next.food_id = String(copy.id);
-
-    return { log: next, foods: [...foods, { ...copy, nutrition_basis: 'per_100g' }] };
-  }
-
-  return { log: next, foods };
-}
-
 export function editDayShare(
   envelope: NutritionDayShareEnvelope,
   change: DayShareChange
@@ -327,11 +259,16 @@ export function editDayShare(
     return unchanged;
   }
 
-  const { log, foods, picked } = updatedLog(
+  const {
+    row: log,
+    foods,
+    picked,
+  } = applyShareFoodDraft(
     envelope.records,
     logs[index],
     change.draft,
-    row.grams ?? 0
+    row.grams ?? 0,
+    (base, draft) => (draft.food.kind === 'received' ? { ...base } : withSnapshot(base, draft))
   );
 
   return {

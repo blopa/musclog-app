@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { CalendarDays, CheckCircle, Dumbbell, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { fn } from 'storybook/test';
+import { action } from 'storybook/actions';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
@@ -21,100 +21,77 @@ import { TimePickerModal } from '@/components/modals/TimePickerModal';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
-import { DAY, ModalPreview } from './ModalPreview';
+import { DAY, finishModal, finishModalAsync, modalStory } from './ModalStoryHost';
 
 const meta = { title: 'Modals/General and pickers' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const FullScreen: Story = {
-  render: (_args) => (
-    <ModalPreview label="full-screen modal">
-      {(close) => (
-        <FullScreenModal
-          visible
-          onClose={close}
-          title="Workout preferences"
-          subtitle="Review your preferences"
-          footer={<Button label="Done" onPress={close} />}
-        >
-          <View className="gap-3 px-4 py-6">
-            {Array.from({ length: 14 }, (_, index) => (
-              <Text key={index} className="text-text-primary">
-                Preference {index + 1}: review your settings for this workout.
-              </Text>
-            ))}
-          </View>
-        </FullScreenModal>
-      )}
-    </ModalPreview>
-  ),
-};
+export const FullScreen: Story = modalStory('full-screen modal', (close) => (
+  <FullScreenModal
+    visible
+    onClose={close}
+    title="Workout preferences"
+    subtitle="Review your preferences"
+    footer={<Button label="Done" onPress={close} />}
+  >
+    <View className="gap-3 px-4 py-6">
+      {Array.from({ length: 14 }, (_, index) => (
+        <Text key={index} className="text-text-primary">
+          Preference {index + 1}: review your settings for this workout.
+        </Text>
+      ))}
+    </View>
+  </FullScreenModal>
+));
 
-export const GenericEdit: Story = {
-  render: (_args) => (
-    <ModalPreview label="generic edit">
-      {(close) => (
-        <GenericEditModal
-          visible
-          onClose={close}
-          title="Edit preference"
-          fields={[
-            { key: 'name', label: 'Name', type: 'text', required: true },
-            {
-              key: 'category',
-              label: 'Category',
-              type: 'select',
-              options: [
-                { value: 'a', label: 'Option A' },
-                { value: 'b', label: 'Option B' },
-              ],
-            },
-            { key: 'amount', label: 'Amount', type: 'number', required: true },
-            { key: 'active', label: 'Active', type: 'boolean' },
-          ]}
-          initialValues={{ name: 'Training', category: 'a', amount: 100, active: true }}
-          onSave={fn(async () => {
-            close();
-          })}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const GenericEdit: Story = modalStory('generic edit', (close) => (
+  <GenericEditModal
+    visible
+    onClose={close}
+    title="Edit preference"
+    fields={[
+      { key: 'name', label: 'Name', type: 'text', required: true },
+      {
+        key: 'category',
+        label: 'Category',
+        type: 'select',
+        options: [
+          { value: 'a', label: 'Option A' },
+          { value: 'b', label: 'Option B' },
+        ],
+      },
+      { key: 'amount', label: 'Amount', type: 'number', required: true },
+      { key: 'active', label: 'Active', type: 'boolean' },
+    ]}
+    initialValues={{ name: 'Training', category: 'a', amount: 100, active: true }}
+    onSave={finishModalAsync(close, 'Save preference')}
+  />
+));
 
-export const GoalCreationMethod: Story = {
-  render: (_args) => (
-    <ModalPreview label="goal creation method">
-      {(close) => (
-        <GoalCreationMethodModal
-          visible
-          onClose={close}
-          onSelectManual={fn(close)}
-          onSelectGuided={fn(close)}
-          onSelectAutoCalculate={fn(close)}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const GoalCreationMethod: Story = modalStory('goal creation method', (close) => (
+  <GoalCreationMethodModal
+    visible
+    onClose={close}
+    onSelectManual={finishModal(close, 'Select manual goal')}
+    onSelectGuided={finishModal(close, 'Select guided goal')}
+    onSelectAutoCalculate={finishModal(close, 'Select automatic goal')}
+  />
+));
 
-export const GoalCreationNeedsBodyData: Story = {
-  render: (_args) => (
-    <ModalPreview label="goal creation without body data">
-      {(close) => (
-        <GoalCreationMethodModal
-          visible
-          needsBodyData
-          onClose={close}
-          onSelectManual={fn(close)}
-          onSelectGuided={fn(close)}
-          onSelectAutoCalculate={fn(close)}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const GoalCreationNeedsBodyData: Story = modalStory(
+  'goal creation without body data',
+  (close) => (
+    <GoalCreationMethodModal
+      visible
+      needsBodyData
+      onClose={close}
+      onSelectManual={finishModal(close, 'Select manual goal')}
+      onSelectGuided={finishModal(close, 'Select guided goal')}
+      onSelectAutoCalculate={finishModal(close, 'Select automatic goal')}
+    />
+  )
+);
 
 function GoalOptionsExample() {
   const theme = useTheme();
@@ -125,7 +102,10 @@ function GoalOptionsExample() {
         icon={<CheckCircle color={theme.colors.accent.primary} size={24} />}
         title="Guided goal"
         description="Follow a plan based on your current habits."
-        onPress={fn(() => setSelected('guided'))}
+        onPress={() => {
+          action('Select guided goal')();
+          setSelected('guided');
+        }}
         isRecommended
         isSelected={selected === 'guided'}
       />
@@ -133,7 +113,10 @@ function GoalOptionsExample() {
         icon={<Dumbbell color={theme.colors.text.secondary} size={24} />}
         title="Manual goal"
         description="Choose calories and macros yourself."
-        onPress={fn(() => setSelected('manual'))}
+        onPress={() => {
+          action('Select manual goal')();
+          setSelected('manual');
+        }}
         isSelected={selected === 'manual'}
         index={1}
       />
@@ -141,7 +124,7 @@ function GoalOptionsExample() {
         icon={<Plus color={theme.colors.text.secondary} size={24} />}
         title="Automatic"
         description="Add body data to enable this option."
-        onPress={fn()}
+        onPress={action('Select automatic goal')}
         disabled
         index={2}
       />
@@ -168,17 +151,23 @@ function HeightPickerExample() {
         label="Unset height"
         onPress={() => setVisible(true)}
       />
-      <HeightPickerInput totalInches={height} disabled label="Disabled height" onPress={fn()} />
+      <HeightPickerInput
+        totalInches={height}
+        disabled
+        label="Disabled height"
+        onPress={action('Press disabled height')}
+      />
       {visible ? (
         <HeightPickerModal
           visible
           totalInches={height}
           title="Choose height"
           onClose={() => setVisible(false)}
-          onHeightSelect={fn((v: number) => {
+          onHeightSelect={(v: number) => {
+            action('Select height')(v);
             setHeight(v);
             setVisible(false);
-          })}
+          }}
         />
       ) : null}
     </View>
@@ -186,21 +175,15 @@ function HeightPickerExample() {
 }
 
 export const HeightField: Story = { render: (_args) => <HeightPickerExample /> };
-export const HeightModal: Story = {
-  render: (_args) => (
-    <ModalPreview label="height picker">
-      {(close) => (
-        <HeightPickerModal
-          visible
-          totalInches={70}
-          title="Choose height"
-          onClose={close}
-          onHeightSelect={fn(close)}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const HeightModal: Story = modalStory('height picker', (close) => (
+  <HeightPickerModal
+    visible
+    totalInches={70}
+    title="Choose height"
+    onClose={close}
+    onHeightSelect={finishModal(close, 'Select height')}
+  />
+));
 
 export const ScrollBody: Story = {
   render: (_args) => (
@@ -219,22 +202,36 @@ export const ScrollBody: Story = {
 export const PickerSurface: Story = {
   render: (_args) => (
     <View className="gap-4">
-      <PickerFieldSurface onPress={fn()} disabled={false} embedded={false} isCompact={false}>
+      <PickerFieldSurface
+        onPress={action('Press date field')}
+        disabled={false}
+        embedded={false}
+        isCompact={false}
+      >
         <View className="flex-row items-center gap-2">
           <CalendarDays size={20} />
           <Text className="text-text-primary">20 December 2026</Text>
         </View>
       </PickerFieldSurface>
       <PickerFieldSurface
-        onPress={fn()}
+        onPress={action('Press compact date field')}
         disabled={false}
         embedded
         isCompact
-        clear={{ label: 'Clear', accessibilityLabel: 'Clear date', onPress: fn() }}
+        clear={{
+          label: 'Clear',
+          accessibilityLabel: 'Clear date',
+          onPress: action('Clear date field'),
+        }}
       >
         <Text className="text-text-primary">Compact embedded date</Text>
       </PickerFieldSurface>
-      <PickerFieldSurface onPress={fn()} disabled embedded={false} isCompact={false}>
+      <PickerFieldSurface
+        onPress={action('Press disabled field')}
+        disabled
+        embedded={false}
+        isCompact={false}
+      >
         <Text className="text-text-secondary">Disabled</Text>
       </PickerFieldSurface>
     </View>
@@ -254,35 +251,26 @@ function SelectionExample({ close }: { close: () => void }) {
         { value: 'c', label: 'A longer endurance and conditioning goal' },
       ]}
       selectedValue={value}
-      onSelect={fn((v: string) => {
+      onSelect={(v: string) => {
+        action('Select training goal')(v);
         setValue(v);
         close();
-      })}
+      }}
     />
   );
 }
 
-export const Selection: Story = {
-  render: (_args) => (
-    <ModalPreview label="select modal">
-      {(close) => <SelectionExample close={close} />}
-    </ModalPreview>
-  ),
-};
+export const Selection: Story = modalStory('select modal', (close) => (
+  <SelectionExample close={close} />
+));
 
-export const ThemePicker: Story = {
-  render: (_args) => (
-    <ModalPreview label="theme picker">
-      {(close) => (
-        <ThemePickerModal
-          initial={{ preference: 'kinetic-retro', plated: null, background: null }}
-          onClose={close}
-          onApply={fn(async () => close())}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const ThemePicker: Story = modalStory('theme picker', (close) => (
+  <ThemePickerModal
+    initial={{ preference: 'kinetic-retro', plated: null, background: null }}
+    onClose={close}
+    onApply={finishModalAsync(close, 'Apply theme')}
+  />
+));
 export const ThemePreview: Story = {
   render: (_args) => (
     <View className="gap-3">
@@ -291,13 +279,9 @@ export const ThemePreview: Story = {
     </View>
   ),
 };
-export const ThirdPartyNotices: Story = {
-  render: (_args) => (
-    <ModalPreview label="third-party notices">
-      {(close) => <ThirdPartyNoticesModal visible onClose={close} />}
-    </ModalPreview>
-  ),
-};
+export const ThirdPartyNotices: Story = modalStory('third-party notices', (close) => (
+  <ThirdPartyNoticesModal visible onClose={close} />
+));
 
 function TimePickerExample() {
   const [time, setTime] = useState(DAY);
@@ -311,19 +295,25 @@ function TimePickerExample() {
         variant="compact"
         label="Compact"
         showClearButton
-        onClear={fn()}
+        onClear={action('Clear time')}
       />
-      <TimePickerInput selectedTime={time} onPress={fn()} disabled label="Disabled" />
+      <TimePickerInput
+        selectedTime={time}
+        onPress={action('Press disabled time')}
+        disabled
+        label="Disabled"
+      />
       {open ? (
         <TimePickerModal
           visible
           selectedTime={time}
           title="Choose a time"
           onClose={() => setOpen(false)}
-          onTimeSelect={fn((v: Date) => {
+          onTimeSelect={(v: Date) => {
+            action('Select time')(v.toISOString());
             setTime(v);
             setOpen(false);
-          })}
+          }}
         />
       ) : null}
     </View>
@@ -331,18 +321,12 @@ function TimePickerExample() {
 }
 
 export const TimeField: Story = { render: (_args) => <TimePickerExample /> };
-export const TimeModal: Story = {
-  render: (_args) => (
-    <ModalPreview label="time picker">
-      {(close) => (
-        <TimePickerModal
-          visible
-          title="Choose a time"
-          selectedTime={DAY}
-          onClose={close}
-          onTimeSelect={fn(close)}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
+export const TimeModal: Story = modalStory('time picker', (close) => (
+  <TimePickerModal
+    visible
+    title="Choose a time"
+    selectedTime={DAY}
+    onClose={close}
+    onTimeSelect={finishModal(close, 'Select time')}
+  />
+));

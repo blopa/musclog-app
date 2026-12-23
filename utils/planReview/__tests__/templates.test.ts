@@ -5,7 +5,12 @@ import type {
 import type Exercise from '@/database/models/Exercise';
 import { defaultProgressionRule } from '@/utils/progressionRuleSchema';
 
-import { addReviewExercise, editReviewExercise, removeReviewExercise, swapPatch } from '../model';
+import {
+  addReviewExercise,
+  editReviewExercise,
+  removeReviewExercise,
+  swapReviewExercise,
+} from '../model';
 import { editPlanTemplates, reviewWorkoutsFromTemplates } from '../templates';
 
 const exercise = (id: string, overrides: Partial<ExerciseInWorkout> = {}): ExerciseInWorkout =>
@@ -174,12 +179,11 @@ describe('editPlanTemplates', () => {
   });
 
   it('swaps an exercise, zeroes its weights and clears its progression', () => {
-    const current = reviewWorkoutsFromTemplates(sample())[0].exercises[0];
     const edited = editPlanTemplates(
       sample(),
-      editReviewExercise(
+      swapReviewExercise(
         { workout: 0, exercise: 0 },
-        swapPatch(current, { id: 'fx-Dip', name: 'Dip', equipmentType: 'bodyweight' })
+        { id: 'fx-Dip', name: 'Dip', equipmentType: 'bodyweight' }
       )
     );
 

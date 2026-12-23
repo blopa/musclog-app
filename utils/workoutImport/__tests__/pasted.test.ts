@@ -52,12 +52,28 @@ describe('pastedWorkoutsToImport', () => {
     ['imperial', undefined, 102.058],
     ['imperial', 'none', 102.058],
     ['imperial', 'kg', 225],
+    ['imperial', 'kgs', 225],
     ['metric', 'lbs', 102.058],
+    ['metric', 'lb', 102.058],
+    ['metric', 'LB', 102.058],
+    ['metric', 'pounds', 102.058],
   ] as const)('reads a weight on a %s account with unit %s', (units, weightUnit, weightKg) => {
     const result = parse(
       [
         workout({
-          exercises: [{ name: 'Bench Press', sets: [{ reps: 5, weight: 225, weightUnit }] }],
+          exercises: [
+            {
+              name: 'Bench Press',
+              sets: [
+                {
+                  reps: 5,
+                  weight: 225,
+                  weightUnit:
+                    weightUnit as ParsedWorkout['exercises'][number]['sets'][number]['weightUnit'],
+                },
+              ],
+            },
+          ],
         }),
       ],
       units
@@ -72,7 +88,18 @@ describe('pastedWorkoutsToImport', () => {
 
   it('reports bad, missing and future dates and empty workouts instead of dropping them', () => {
     const result = parse([
-      workout({ date: 'yesterday' }),
+      workout({
+        date: 'yesterday',
+        exercises: [
+          {
+            name: 'Bench Press',
+            sets: [
+              { reps: 5, weight: 80 },
+              { reps: 5, weight: 85 },
+            ],
+          },
+        ],
+      }),
       workout({ date: '' }),
       workout({ date: '2026-06-30' }),
       workout({ exercises: [] }),

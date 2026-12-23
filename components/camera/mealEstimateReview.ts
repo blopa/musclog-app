@@ -11,12 +11,16 @@ type Names = {
   fallback: string;
 };
 
-export function mealEstimateReview(
-  result: TrackMealResponse | null,
-  { name, fallback }: Names
+type ReviewFromIngredientsOptions = Names & {
+  dishes?: readonly (string | undefined)[];
+  mealType?: string;
+};
+
+export function mealEstimateReviewFromIngredients(
+  ingredients: readonly TrackMealIngredient[],
+  { name, dishes = [], mealType, fallback }: ReviewFromIngredientsOptions
 ): MealEstimateReview | null {
-  const ingredients = result?.meals.flatMap((meal) => meal.ingredients) ?? [];
-  if (!result || ingredients.length === 0) {
+  if (ingredients.length === 0) {
     return null;
   }
 
@@ -36,14 +40,33 @@ export function mealEstimateReview(
 
     return oneDish && row.item ? { ...row, item: { ...row.item, name: typed } } : row;
   });
-  const dishes = [...new Set(result.meals.flatMap((meal) => meal.mealName || []))].join(', ');
+  const dishNames = [...new Set(dishes.filter((dish): dish is string => Boolean(dish)))].join(', ');
 
   return {
     meal: {
       ...trackedMealTotals(foods),
-      name: single ? foods[0].name : typed || dishes || result.meals[0]?.mealType || fallback,
+      name: single ? foods[0].name : typed || dishNames || mealType || fallback,
       type: fallback,
     },
     ingredients: foods,
   };
+}
+
+export function mealEstimateReview(
+  result: TrackMealResponse | null,
+  { name, fallback }: Names
+): MealEstimateReview | null {
+  if (!result) {
+    return null;
+  }
+
+  return mealEstimateReviewFromIngredients(
+    result.meals.flatMap((meal) => meal.ingredients),
+    {
+      name,
+      dishes: result.meals.map((meal) => meal.mealName),
+      mealType: result.meals[0]?.mealType,
+      fallback,
+    }
+  );
 }

@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import {
   type MealEstimateReview,
-  mealEstimateReview,
+  mealEstimateReviewFromIngredients,
 } from '@/components/camera/mealEstimateReview';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -98,18 +98,12 @@ export function ExternalFoodLogModal({
       }
 
       const foods = toTrackMealIngredients(result.ingredients);
-      const built = mealEstimateReview(
-        {
-          meals: [
-            {
-              mealType: 'snack',
-              mealName: mealNameFromFoods(foods, result.log.mealName),
-              ingredients: foods,
-            },
-          ],
-        },
-        { name: result.log.mealName, fallback: t('meals.customMeal') }
-      );
+      const dishName = mealNameFromFoods(foods, result.log.mealName);
+      const built = mealEstimateReviewFromIngredients(foods, {
+        name: result.log.mealName,
+        dishes: dishName ? [dishName] : [],
+        fallback: t('meals.customMeal'),
+      });
       if (!built) {
         return t(IMPORT_ERROR_KEYS.noFoods);
       }

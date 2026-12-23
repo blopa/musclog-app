@@ -23,6 +23,7 @@ type ReadingOptions = NonNullable<Parameters<typeof readAsStringAsync>[1]>;
 
 export { detectBarcodes };
 export { toFileUri } from './fileUri';
+export { deleteFoodImage } from './foodImageFiles';
 
 type ExportDatabaseOptions = {
   includeDeletedRecords?: boolean;
@@ -192,19 +193,6 @@ export async function deleteExerciseImage(imageUri: string): Promise<void> {
 
 export async function deleteMealImage(imageUri: string): Promise<void> {
   removeMealImageFile(imageUri);
-}
-
-export async function deleteFoodImage(imageUri: string): Promise<void> {
-  try {
-    if (!imageUri.startsWith('file://')) {
-      return;
-    }
-
-    const file = new File(imageUri);
-    if (file.exists) {
-      file.delete();
-    }
-  } catch {}
 }
 
 export async function openCropperAsync(options: OpenCropperOptions) {

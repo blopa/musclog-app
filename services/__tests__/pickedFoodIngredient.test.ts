@@ -5,7 +5,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 
-import { ingredientFromPickedFood } from '../pickedFoodIngredient';
+import { ingredientFromPickedFood, REFUSED_PICKS } from '../pickedFoodIngredient';
 
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
@@ -54,8 +54,12 @@ beforeEach(() => {
 });
 
 describe('ingredientFromPickedFood', () => {
-  it('uses a saved local food without creating anything and keeps name and grams', async () => {
-    const stored = food({ id: 'food-1', resolvedNutritionBasis: 'per_100g' });
+  it('uses a saved local food without creating anything and keeps name, grams, and micros', async () => {
+    const stored = food({
+      id: 'food-1',
+      resolvedNutritionBasis: 'per_100g',
+      micros: { iron: 4, sodium: 12 },
+    });
     const picked = {
       id: 'food-1',
       name: 'Rolled oats',
@@ -70,6 +74,15 @@ describe('ingredientFromPickedFood', () => {
     expect(result).toEqual({
       ok: true,
       ingredient: expect.objectContaining({ foodId: 'food-1', name: 'oats', grams: 80 }),
+      microsPer100g: { iron: 4, sodium: 12 },
+    });
+  });
+
+  it('exports the shared refused-pick error keys', () => {
+    expect(REFUSED_PICKS).toEqual({
+      perServing: 'food.estimateReview.perServing',
+      noNutrition: 'food.estimateReview.noNutrition',
+      mealUnusable: 'food.estimateReview.mealUnusable',
     });
   });
 

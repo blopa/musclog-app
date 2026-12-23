@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import type { MealType } from '@/database/models/NutritionLog';
 import {
   type DocumentParseError,
   type NormalizerError,
@@ -8,6 +7,7 @@ import {
   trimmedText,
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
+import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 
 export const FOOD_LOG_SCHEMA_ID = 'musclog-food-log';
 export const FOOD_LOG_MAJOR = 1;
@@ -21,13 +21,7 @@ export const GRAMS_RANGE = [1, 5000] as const;
 export const CALORIES_MAX = 10000;
 export const MACRO_GRAMS_MAX = 1000;
 
-export const FOOD_LOG_MEAL_TYPES = [
-  'breakfast',
-  'lunch',
-  'dinner',
-  'snack',
-  'other',
-] as const satisfies readonly MealType[];
+export const FOOD_LOG_MEAL_TYPES = MEAL_TYPE_ORDER;
 export type FoodLogMealType = (typeof FOOD_LOG_MEAL_TYPES)[number];
 
 const nameSchema = z.string().min(1).max(FOOD_NAME_MAX);

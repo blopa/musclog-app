@@ -174,7 +174,7 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     nutritionalData,
     ingredients,
   }: {
-    food?: { name: string; category: string; carbs: number };
+    food?: { name: string; category: string; carbs: number; source?: string };
     canEdit?: boolean;
     onEditPress?: () => void;
     nutritionalData: { calories: number };
@@ -183,7 +183,12 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     <div>
       <div>total {nutritionalData.calories}</div>
       {food ? (
-        <div data-testid="preview-food" data-category={food.category} data-name={food.name} />
+        <div
+          data-category={food.category}
+          data-name={food.name}
+          data-source={food.source ?? ''}
+          data-testid="preview-food"
+        />
       ) : null}
       {canEdit && onEditPress ? (
         <button onClick={onEditPress} type="button">
@@ -694,5 +699,39 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
       imageUrl: 'file:///edited.jpg',
       carbs: 42,
     });
+  });
+
+  it('uses canonical per-100g nutrition and source resolution for USDA Branded search results without rescaling by servingSize', async () => {
+    const brandedUsdaProduct = {
+      source: 'usda',
+      fdcId: 8888,
+      dataType: 'Branded',
+      servingSize: 50,
+      servingSizeUnit: 'g',
+      description: 'Branded Granola',
+      foodNutrients: [
+        { nutrientNumber: '1008', value: 400 },
+        { nutrientNumber: '1003', value: 10 },
+        { nutrientNumber: '1005', value: 60 },
+        { nutrientNumber: '1004', value: 12 },
+      ],
+    };
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          productFromSearch={brandedUsdaProduct}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('total 400')).toBeTruthy();
+    });
+
+    const preview = screen.getByTestId('preview-food');
+    expect(preview.getAttribute('data-source')).toBe('usda');
   });
 });

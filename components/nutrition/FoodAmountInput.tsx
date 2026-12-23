@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -6,13 +6,13 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { FilterTabs } from '@/components/FilterTabs';
 import { FoodDensityRow } from '@/components/nutrition/FoodDensityRow';
 import { UnitChipRow } from '@/components/nutrition/UnitChipRow';
+import { type Portion, useFoodQuickSizes } from '@/components/nutrition/useFoodQuickSizes';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
 import type Food from '@/database/models/Food';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
@@ -32,7 +32,6 @@ import {
   VOLUME_UNIT_LABEL_KEYS,
   volumeEntry,
 } from '@/utils/foodAmountEntry';
-import { COMMON_GRAM_WEIGHTS, selectQuickSizes } from '@/utils/foodQuickSizes';
 import { isPlausibleGramsPerMl, type VolumeUnit } from '@/utils/foodVolume';
 import {
   getDecimalSeparator,
@@ -51,6 +50,7 @@ export type FoodAmountInputProps = {
   allowVolume?: boolean;
   unitLabel?: string;
   quickSizes?: QuickSize[];
+  showQuickSizes?: boolean;
   referenceMealGrams?: number;
   productServingSize?: number;
   productMeasures?: { name: string; gramWeight: number }[];
@@ -62,16 +62,157 @@ export type FoodAmountInputProps = {
   testID?: string;
 };
 
+export type ActiveAmountMode =
+  | { kind: 'serving' }
+  | { kind: 'volume'; unit: VolumeUnit }
+  | { kind: 'portion'; portion: Portion }
+  | { kind: 'mass'; units: Units };
+
+type StepperSpec = {
+  label: string;
+  value: number;
+  step: number;
+  maxFractionDigits: number;
+  unit: string;
+  onChangeValue: (next: number) => void;
+  onIncrement: () => void;
+  onDecrement: () => void;
+};
+
 const DENSITY_FRACTION_DIGITS = 1;
 const VOLUME_FRACTION_DIGITS = 2;
 const STEP_GRAMS = 10;
 const STEP_OZ = 0.5;
 const MASS_FRACTION_DIGITS = 1;
 
-function hasGramWeight<T extends { gramWeight?: number }>(
-  item: T
-): item is T & { gramWeight: number } {
-  return item.gramWeight != null && item.gramWeight > 0;
+function resolveActiveMode(params: {
+  isServing: boolean;
+  allowVolume: boolean;
+  enteredUnit: VolumeUnit | undefined;
+  selectedMode: Units | 'portions' | undefined;
+  defaultPortion: Portion | null;
+  activeMassUnits: Units;
+}): ActiveAmountMode {
+  if (params.isServing) {
+    return { kind: 'serving' };
+  }
+
+  if (params.allowVolume && params.enteredUnit) {
+    return { kind: 'volume', unit: params.enteredUnit };
+  }
+
+  if (params.selectedMode === 'portions' && params.defaultPortion) {
+    return { kind: 'portion', portion: params.defaultPortion };
+  }
+
+  return { kind: 'mass', units: params.activeMassUnits };
+}
+
+function segmentedValueForMode(mode: ActiveAmountMode): string {
+  switch (mode.kind) {
+    case 'mass':
+      return mode.units;
+    case 'portion':
+      return 'portions';
+    case 'volume':
+    case 'serving':
+      return '';
+  }
+}
+
+export function resolveStepperSpec(params: {
+  mode: ActiveAmountMode;
+  value: FoodAmountValue;
+  resolvedLabel: string;
+  unitLabel?: string;
+  density: number;
+  mass: ReturnType<typeof useFoodMass>;
+  massFractionDigits: number;
+  onChange: (next: FoodAmountValue) => void;
+  emitMass: (nextGrams: number) => void;
+  emitVolume: (amount: number, unit: VolumeUnit, gramsPerMl: number) => void;
+  t: (key: string) => string;
+}): StepperSpec {
+  const {
+    mode,
+    value,
+    resolvedLabel,
+    unitLabel,
+    density,
+    mass,
+    massFractionDigits,
+    onChange,
+    emitMass,
+    emitVolume,
+    t,
+  } = params;
+
+  switch (mode.kind) {
+    case 'volume': {
+      const entered = value.enteredAmount ?? 0;
+      const step = VOLUME_STEP[mode.unit];
+
+      return {
+        label: resolvedLabel,
+        value: entered,
+        step,
+        maxFractionDigits: VOLUME_FRACTION_DIGITS,
+        unit: t(VOLUME_UNIT_LABEL_KEYS[mode.unit]),
+        onChangeValue: (next) => emitVolume(next, mode.unit, density),
+        onIncrement: () => emitVolume(entered + step, mode.unit, density),
+        onDecrement: () => emitVolume(Math.max(0, entered - step), mode.unit, density),
+      };
+    }
+
+    case 'serving':
+      return {
+        label: resolvedLabel,
+        value: value.amount,
+        step: 0.5,
+        maxFractionDigits: 2,
+        unit: unitLabel || t('food.foodDetails.serving'),
+        onChangeValue: (next) => onChange({ amount: next }),
+        onIncrement: () => onChange({ amount: value.amount + 0.5 }),
+        onDecrement: () => onChange({ amount: Math.max(0.5, value.amount - 0.5) }),
+      };
+
+    case 'portion': {
+      const { portion } = mode;
+      const servingCount =
+        portion.gramWeight > 0 ? Math.round((value.amount / portion.gramWeight) * 100) / 100 : 1;
+
+      return {
+        label: t('food.foodDetails.servings'),
+        value: servingCount,
+        step: 0.5,
+        maxFractionDigits: 2,
+        unit: /^\d/.test(portion.name) ? `× ${portion.name}` : portion.name,
+        onChangeValue: (count) =>
+          count === servingCount
+            ? emitMass(value.amount)
+            : emitMass(portion.gramWeight * Math.max(0.5, count)),
+        onIncrement: () => emitMass(portion.gramWeight * (servingCount + 0.5)),
+        onDecrement: () => emitMass(portion.gramWeight * Math.max(0.5, servingCount - 0.5)),
+      };
+    }
+
+    case 'mass': {
+      const stepAmount = mass.stepGrams(STEP_GRAMS);
+      const stepDisplay = mode.units === 'imperial' ? STEP_OZ : STEP_GRAMS;
+
+      return {
+        label: resolvedLabel,
+        value: mass.toDisplay(value.amount),
+        step: stepDisplay,
+        maxFractionDigits: massFractionDigits,
+        unit: mass.unitLabel,
+        onChangeValue: (next) =>
+          emitMass(mass.gramsAfterEdit(value.amount, next, massFractionDigits)),
+        onIncrement: () => emitMass(value.amount + stepAmount),
+        onDecrement: () => emitMass(Math.max(0, value.amount - stepAmount)),
+      };
+    }
+  }
 }
 
 export function FoodAmountInput({
@@ -85,6 +226,7 @@ export function FoodAmountInput({
   allowVolume = true,
   unitLabel,
   quickSizes,
+  showQuickSizes = false,
   referenceMealGrams,
   productServingSize,
   productMeasures,
@@ -105,13 +247,11 @@ export function FoodAmountInput({
   const activeMassUnits: Units =
     canChooseUnits && selectedMode && selectedMode !== 'portions' ? selectedMode : preferredUnits;
   const mass = useFoodMass(activeMassUnits);
-  const { formatDecimal, formatRoundedDecimal } = useFormatAppNumber();
+  const { formatDecimal } = useFormatAppNumber();
   const decimalSeparator = getDecimalSeparator(i18n.resolvedLanguage ?? i18n.language);
 
   const foodGramsPerMl = foodGramsPerMlProp ?? food?.gramsPerMl;
   const effectiveFoodName = foodName || food?.name || '';
-  const volumeUnit = allowVolume && !isServing ? value.enteredUnit : undefined;
-  const selected: AmountUnitChoice = volumeUnit ?? 'mass';
 
   const density = densityInUse(foodGramsPerMl, value.gramsPerMl);
   const saveDensity = densityNeedsSaving(foodGramsPerMl, density);
@@ -120,122 +260,31 @@ export function FoodAmountInput({
   const [showDensityRow, setShowDensityRow] = useState(false);
   const [referencePicks, setReferencePicks] = useState(0);
 
-  const shouldLoadPortions =
-    !isServing &&
-    quickSizes === undefined &&
-    referenceMealGrams === undefined &&
-    (framed ||
-      showUnitSelector ||
-      Boolean(food) ||
-      productServingSize !== undefined ||
-      (productMeasures?.length ?? 0) > 0);
-
-  const { portions, allGlobalPortions } = useFoodPortions({
-    mode: 'all',
+  const { quickSizes: effectiveQuickSizes, defaultPortion } = useFoodQuickSizes({
+    isServing,
+    showQuickSizes,
+    showUnitSelector,
     food,
-    visible: shouldLoadPortions,
+    quickSizes,
+    referenceMealGrams,
+    productServingSize,
+    productMeasures,
+    mass,
   });
 
-  const formatQuickSize = useCallback(
-    (name: string, gramWeight: number): QuickSize => {
-      const formatted = formatRoundedDecimal(mass.toDisplay(gramWeight), MASS_FRACTION_DIGITS);
-      const chipLabel =
-        name.replace(/\s/g, '') === `${formatted}${mass.unitLabel}`
-          ? mass.formatMass(gramWeight)
-          : t('portionSizes.portionWithValueUnit', {
-              name,
-              value: formatted,
-              unit: mass.unitLabel,
-            });
+  const mode = resolveActiveMode({
+    isServing,
+    allowVolume,
+    enteredUnit: value.enteredUnit,
+    selectedMode,
+    defaultPortion,
+    activeMassUnits,
+  });
+  const activeVolumeUnit = mode.kind === 'volume' ? mode.unit : undefined;
+  const selectedChoice: AmountUnitChoice = mode.kind === 'volume' ? mode.unit : 'mass';
 
-      return { label: chipLabel, value: gramWeight };
-    },
-    [t, formatRoundedDecimal, mass]
-  );
-
-  const databaseQuickSizes = useMemo(
-    () =>
-      portions
-        .filter(hasGramWeight)
-        .map((portion) => formatQuickSize(portion.name, portion.gramWeight)),
-    [portions, formatQuickSize]
-  );
-
-  const commonPortionQuickSizes = useMemo(
-    () =>
-      COMMON_GRAM_WEIGHTS.flatMap((weight) => {
-        const match = allGlobalPortions.find(
-          (portion): portion is typeof portion & { gramWeight: number } =>
-            portion.gramWeight === weight
-        );
-
-        return match ? [formatQuickSize(match.name, match.gramWeight)] : [];
-      }),
-    [allGlobalPortions, formatQuickSize]
-  );
-
-  const productServingQuickSize = useMemo(() => {
-    if (!productServingSize || productServingSize <= 0) {
-      return null;
-    }
-
-    return formatQuickSize(t('food.foodDetails.serving'), productServingSize);
-  }, [productServingSize, formatQuickSize, t]);
-
-  const productMeasureQuickSizes = useMemo(
-    () =>
-      (productMeasures ?? [])
-        .filter((measure) => measure.gramWeight > 0)
-        .map((measure) => formatQuickSize(measure.name, measure.gramWeight)),
-    [productMeasures, formatQuickSize]
-  );
-
-  const effectiveQuickSizes = useMemo(
-    () =>
-      selectQuickSizes({
-        isServing,
-        quickSizes,
-        referenceMealGrams,
-        shouldLoadPortions,
-        databaseQuickSizes,
-        productServingQuickSize,
-        productMeasureQuickSizes,
-        commonPortionQuickSizes,
-      }),
-    [
-      isServing,
-      quickSizes,
-      referenceMealGrams,
-      shouldLoadPortions,
-      databaseQuickSizes,
-      productServingQuickSize,
-      productMeasureQuickSizes,
-      commonPortionQuickSizes,
-    ]
-  );
-
-  const defaultPortionForMode = useMemo(() => {
-    if (isServing || !showUnitSelector || !food) {
-      return null;
-    }
-
-    const first = portions.find(hasGramWeight);
-    if (first) {
-      return { name: first.name, gramWeight: first.gramWeight };
-    }
-
-    const firstQuick = effectiveQuickSizes.find((size) => size.value > 0);
-    if (firstQuick) {
-      return { name: firstQuick.label, gramWeight: firstQuick.value };
-    }
-
-    return null;
-  }, [isServing, showUnitSelector, food, portions, effectiveQuickSizes]);
-
-  const servingMode =
-    selectedMode === 'portions' && defaultPortionForMode ? 'portions' : activeMassUnits;
   const showModeSelector =
-    !isServing && showUnitSelector && (canChooseUnits || defaultPortionForMode !== null);
+    !isServing && showUnitSelector && (canChooseUnits || defaultPortion !== null);
 
   const allChoices = useMemo(
     () => (allowVolume ? amountChoicesFor(basis, preferredUnits) : []),
@@ -253,8 +302,8 @@ export function FoodAmountInput({
     );
 
   const [densityText, setDensityText] = useKeyedState(
-    () => (volumeUnit ? weightOfOneUnit(volumeUnit) : ''),
-    [volumeUnit, referencePicks, activeMassUnits]
+    () => (activeVolumeUnit ? weightOfOneUnit(activeVolumeUnit) : ''),
+    [activeVolumeUnit, referencePicks, activeMassUnits]
   );
 
   function densityFromTyped(text: string, unit: VolumeUnit): number | undefined {
@@ -266,7 +315,7 @@ export function FoodAmountInput({
   }
 
   const densityInvalid =
-    densityText.trim() !== '' && !densityFromTyped(densityText, volumeUnit ?? 'ml');
+    densityText.trim() !== '' && !densityFromTyped(densityText, activeVolumeUnit ?? 'ml');
 
   const emitMass = (nextGrams: number) =>
     onChange({ amount: roundGrams ? Math.round(nextGrams) : nextGrams });
@@ -284,7 +333,7 @@ export function FoodAmountInput({
 
   const clearVolume = () => {
     setShowDensityRow(false);
-    if (volumeUnit !== undefined) {
+    if (activeVolumeUnit !== undefined) {
       emitMass(value.amount);
     }
   };
@@ -295,7 +344,7 @@ export function FoodAmountInput({
   };
 
   const handleChoice = (choice: AmountUnitChoice) => {
-    if (choice === selected) {
+    if (choice === selectedChoice) {
       if (showModeSelector && choice !== 'mass') {
         clearVolume();
       }
@@ -318,7 +367,7 @@ export function FoodAmountInput({
 
     onChange(
       switchToVolume({
-        grams: volumeUnit !== undefined || densityKnown ? value.amount : undefined,
+        grams: activeVolumeUnit !== undefined || densityKnown ? value.amount : undefined,
         unit: choice,
         system: preferredUnits,
         gramsPerMl: density,
@@ -328,135 +377,54 @@ export function FoodAmountInput({
   };
 
   const handleDensityText = (raw: string) => {
-    if (!volumeUnit) {
+    if (!activeVolumeUnit) {
       return;
     }
 
     const text = sanitizeLocalizedDecimalInput(raw, decimalSeparator, DENSITY_FRACTION_DIGITS);
     setDensityText(text);
-    const next = densityFromTyped(text, volumeUnit);
+    const next = densityFromTyped(text, activeVolumeUnit);
     if (next !== undefined) {
-      emitVolume(value.enteredAmount ?? 0, volumeUnit, next);
+      emitVolume(value.enteredAmount ?? 0, activeVolumeUnit, next);
     }
   };
 
   const handleReference = (gramsPerMl: number) => {
-    if (!volumeUnit) {
+    if (!activeVolumeUnit) {
       return;
     }
 
-    emitVolume(value.enteredAmount ?? 0, volumeUnit, gramsPerMl);
+    emitVolume(value.enteredAmount ?? 0, activeVolumeUnit, gramsPerMl);
     setReferencePicks((count) => count + 1);
   };
 
-  const servingCount = useMemo(() => {
-    if (!defaultPortionForMode || defaultPortionForMode.gramWeight <= 0) {
-      return 1;
-    }
-
-    return Math.round((value.amount / defaultPortionForMode.gramWeight) * 100) / 100;
-  }, [value.amount, defaultPortionForMode]);
-
   const quickSizeTabs = useMemo(
-    () =>
-      effectiveQuickSizes
-        .filter(
-          (size, index, list) => list.findIndex((other) => other.value === size.value) === index
-        )
-        .map((size) => ({ id: String(size.value), label: size.label })),
+    () => effectiveQuickSizes.map((size) => ({ id: String(size.value), label: size.label })),
     [effectiveQuickSizes]
   );
 
-  const stepperVariant = framed ? 'portion' : undefined;
   const resolvedLabel =
     label ?? (isServing ? t('food.foodDetails.servings') : t('food.foodDetails.servingSize'));
-  const stepAmount = mass.stepGrams(STEP_GRAMS);
-  const stepDisplay = activeMassUnits === 'imperial' ? STEP_OZ : STEP_GRAMS;
-
-  let stepper: React.ReactNode;
-  if (volumeUnit) {
-    const entered = value.enteredAmount ?? 0;
-    const step = VOLUME_STEP[volumeUnit];
-    stepper = (
-      <StepperInput
-        label={resolvedLabel}
-        value={entered}
-        step={step}
-        maxFractionDigits={VOLUME_FRACTION_DIGITS}
-        onChangeValue={(next) => emitVolume(next, volumeUnit, density)}
-        onIncrement={() => emitVolume(entered + step, volumeUnit, density)}
-        onDecrement={() => emitVolume(Math.max(0, entered - step), volumeUnit, density)}
-        onFocus={onFocus}
-        unit={t(VOLUME_UNIT_LABEL_KEYS[volumeUnit])}
-        variant={stepperVariant}
-      />
-    );
-  } else if (isServing) {
-    stepper = (
-      <StepperInput
-        label={resolvedLabel}
-        value={value.amount}
-        step={0.5}
-        maxFractionDigits={2}
-        onChangeValue={(next) => onChange({ amount: next })}
-        onIncrement={() => onChange({ amount: value.amount + 0.5 })}
-        onDecrement={() => onChange({ amount: Math.max(0.5, value.amount - 0.5) })}
-        onFocus={onFocus}
-        unit={unitLabel || t('food.foodDetails.serving')}
-        variant={stepperVariant}
-      />
-    );
-  } else if (servingMode === 'portions' && defaultPortionForMode) {
-    stepper = (
-      <StepperInput
-        label={t('food.foodDetails.servings')}
-        value={servingCount}
-        step={0.5}
-        maxFractionDigits={2}
-        onIncrement={() => emitMass(defaultPortionForMode.gramWeight * (servingCount + 0.5))}
-        onDecrement={() =>
-          emitMass(defaultPortionForMode.gramWeight * Math.max(0.5, servingCount - 0.5))
-        }
-        onChangeValue={(count) =>
-          count === servingCount
-            ? emitMass(value.amount)
-            : emitMass(defaultPortionForMode.gramWeight * Math.max(0.5, count))
-        }
-        onFocus={onFocus}
-        unit={
-          /^\d/.test(defaultPortionForMode.name)
-            ? `× ${defaultPortionForMode.name}`
-            : defaultPortionForMode.name
-        }
-        variant={stepperVariant}
-      />
-    );
-  } else {
-    stepper = (
-      <StepperInput
-        label={resolvedLabel}
-        value={mass.toDisplay(value.amount)}
-        step={stepDisplay}
-        maxFractionDigits={massFractionDigits}
-        onChangeValue={(next) =>
-          emitMass(mass.gramsAfterEdit(value.amount, next, massFractionDigits))
-        }
-        onIncrement={() => emitMass(value.amount + stepAmount)}
-        onDecrement={() => emitMass(Math.max(0, value.amount - stepAmount))}
-        onFocus={onFocus}
-        unit={mass.unitLabel}
-        variant={stepperVariant}
-      />
-    );
-  }
+  const stepperSpec = resolveStepperSpec({
+    mode,
+    value,
+    resolvedLabel,
+    unitLabel,
+    density,
+    mass,
+    massFractionDigits,
+    onChange,
+    emitMass,
+    emitVolume,
+    t,
+  });
 
   const textStyle = {
     fontSize: theme.typography.fontSize.sm,
     color: theme.colors.text.secondary,
   };
-  const showRow = volumeUnit !== undefined && (!densityKnown || showDensityRow);
-  const showQuickSizes =
-    !volumeUnit && !isServing && servingMode !== 'portions' && quickSizeTabs.length > 0;
+  const showDensityRowNow = activeVolumeUnit !== undefined && (!densityKnown || showDensityRow);
+  const displayQuickSizes = mode.kind === 'mass' && quickSizeTabs.length > 0;
 
   const content = (
     <View
@@ -464,7 +432,7 @@ export function FoodAmountInput({
       style={{
         gap: theme.spacing.gap.md,
         ...(framed ? { padding: theme.spacing.padding.lg } : {}),
-        ...(framed && showQuickSizes ? { paddingBottom: theme.spacing.padding.md } : {}),
+        ...(framed && displayQuickSizes ? { paddingBottom: theme.spacing.padding.md } : {}),
       }}
     >
       {showModeSelector ? (
@@ -477,11 +445,11 @@ export function FoodAmountInput({
             ...(canChooseUnits || preferredUnits === 'imperial'
               ? [{ label: t('food.foodDetails.byOz'), value: 'imperial' }]
               : []),
-            ...(defaultPortionForMode
+            ...(defaultPortion
               ? [{ label: t('food.foodDetails.servings'), value: 'portions' }]
               : []),
           ]}
-          value={volumeUnit ? '' : servingMode}
+          value={segmentedValueForMode(mode)}
           onValueChange={handleModeChange}
         />
       ) : null}
@@ -494,7 +462,7 @@ export function FoodAmountInput({
               .filter((choice) => choice !== 'mass')
               .map((choice) => [choice, t(VOLUME_UNIT_LABEL_KEYS[choice])])
           )}
-          selected={selected}
+          selected={selectedChoice}
           label={t('food.volume.unitPicker')}
           massUnitLabel={mass.unitLabel}
           gap={theme.spacing.gap.sm}
@@ -503,9 +471,20 @@ export function FoodAmountInput({
         />
       ) : null}
 
-      {stepper}
+      <StepperInput
+        label={stepperSpec.label}
+        value={stepperSpec.value}
+        step={stepperSpec.step}
+        maxFractionDigits={stepperSpec.maxFractionDigits}
+        onChangeValue={stepperSpec.onChangeValue}
+        onIncrement={stepperSpec.onIncrement}
+        onDecrement={stepperSpec.onDecrement}
+        onFocus={onFocus}
+        unit={stepperSpec.unit}
+        variant={framed ? 'portion' : undefined}
+      />
 
-      {showQuickSizes ? (
+      {displayQuickSizes ? (
         <FilterTabs
           tabs={quickSizeTabs}
           activeTab={String(value.amount)}
@@ -520,7 +499,7 @@ export function FoodAmountInput({
         />
       ) : null}
 
-      {volumeUnit ? (
+      {activeVolumeUnit ? (
         <View style={{ gap: theme.spacing.gap.sm }}>
           <View className="flex-row flex-wrap items-center gap-x-3">
             <Text style={textStyle} testID="amount-weight-hint">
@@ -535,9 +514,9 @@ export function FoodAmountInput({
             ) : null}
           </View>
 
-          {showRow ? (
+          {showDensityRowNow ? (
             <FoodDensityRow
-              volumeUnit={volumeUnit}
+              volumeUnit={activeVolumeUnit}
               foodName={effectiveFoodName}
               massUnitLabel={mass.unitLabel}
               densityKnown={densityKnown}

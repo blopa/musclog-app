@@ -12,30 +12,30 @@ import { DisableEncryptionPhrase as DisableEncryptionPhraseComponent } from '@/c
 import { DiscardChangesModal as DiscardChangesModalComponent } from '@/components/modals/DiscardChangesModal';
 import { Button } from '@/components/theme/Button';
 
-import { finishModalA, modalAStory } from './ModalAStorySupport';
+import { finishModal, modalStory } from './ModalStoryHost';
 
 const meta = { title: 'Modals/Dialog shells and date fields' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const CenteredModal: Story = modalAStory('centered modal', (onClose) => (
+export const CenteredModal: Story = modalStory('centered modal', (onClose) => (
   <CenteredModalComponent
     visible
     title="Edit your preferences"
     subtitle="Preview a centered dialog"
-    footer={<Button label="Done" onPress={finishModalA(onClose, 'Done')} />}
+    footer={<Button label="Done" onPress={finishModal(onClose, 'Done')} />}
     onClose={onClose}
   >
     <Text className="text-sm text-text-primary">Changes here are sample data only.</Text>
   </CenteredModalComponent>
 ));
 
-export const CenteredModalLong: Story = modalAStory('scrolling centered modal', (onClose) => (
+export const CenteredModalLong: Story = modalStory('scrolling centered modal', (onClose) => (
   <CenteredModalComponent
     visible
     scrollable
     title="Long preferences summary"
-    footer={<Button label="Done" onPress={finishModalA(onClose, 'Done')} />}
+    footer={<Button label="Done" onPress={finishModal(onClose, 'Done')} />}
     onClose={onClose}
   >
     <View className="gap-4">
@@ -49,7 +49,7 @@ export const CenteredModalLong: Story = modalAStory('scrolling centered modal', 
   </CenteredModalComponent>
 ));
 
-export const ConfirmationModal: Story = modalAStory('confirmation', (onClose) => (
+export const ConfirmationModal: Story = modalStory('confirmation', (onClose) => (
   <ConfirmationModalComponent
     visible
     title="Delete sample item?"
@@ -59,11 +59,11 @@ export const ConfirmationModal: Story = modalAStory('confirmation', (onClose) =>
     cancelLabel="Cancel"
     variant="destructive"
     onClose={onClose}
-    onConfirm={finishModalA(onClose, 'Confirm delete')}
+    onConfirm={finishModal(onClose, 'Confirm delete')}
   />
 ));
 
-export const ConfirmationModalPrimary: Story = modalAStory('primary confirmation', (onClose) => (
+export const ConfirmationModalPrimary: Story = modalStory('primary confirmation', (onClose) => (
   <ConfirmationModalComponent
     visible
     title="Save changes?"
@@ -71,11 +71,11 @@ export const ConfirmationModalPrimary: Story = modalAStory('primary confirmation
     confirmLabel="Save"
     variant="primary"
     onClose={onClose}
-    onConfirm={finishModalA(onClose, 'Confirm save')}
+    onConfirm={finishModal(onClose, 'Confirm save')}
   />
 ));
 
-export const ConfirmationModalLoading: Story = modalAStory('confirmation pending', (onClose) => (
+export const ConfirmationModalLoading: Story = modalStory('confirmation pending', (onClose) => (
   <ConfirmationModalComponent
     visible
     title="Saving changes"
@@ -148,7 +148,7 @@ function DatePickerExample({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const DatePickerModal: Story = modalAStory('date picker', (onClose) => (
+export const DatePickerModal: Story = modalStory('date picker', (onClose) => (
   <DatePickerExample onClose={onClose} />
 ));
 
@@ -173,10 +173,10 @@ export const DisableEncryptionPhrase: Story = {
   render: (_args) => <DisableEncryptionPhraseComponent phrase="DISABLE SAMPLE ENCRYPTION" />,
 };
 
-export const DiscardChangesModal: Story = modalAStory('discard changes', (onClose) => (
+export const DiscardChangesModal: Story = modalStory('discard changes', (onClose) => (
   <DiscardChangesModalComponent
     visible
     onClose={onClose}
-    onConfirm={finishModalA(onClose, 'Discard temporary changes')}
+    onConfirm={finishModal(onClose, 'Discard temporary changes')}
   />
 ));

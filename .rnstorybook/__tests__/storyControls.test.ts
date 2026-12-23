@@ -16,12 +16,12 @@ function findStories(directory: string): string[] {
 const storyFiles = [
   ...findStories(join(CATALOGUE_DIRECTORY, 'stories')),
   ...findStories(join(CATALOGUE_DIRECTORY, 'web-stories')),
-  join(CATALOGUE_DIRECTORY, 'stories', 'ModalAStorySupport.tsx'),
+  join(CATALOGUE_DIRECTORY, 'stories', 'modals', 'ModalStoryHost.tsx'),
 ].map((path) => relative(CATALOGUE_DIRECTORY, path).replaceAll('\\', '/'));
 
 describe('story files', () => {
   it('finds app, nested modal and website stories', () => {
-    expect(storyFiles.some((path) => path.startsWith('stories/modalB/'))).toBe(true);
+    expect(storyFiles.some((path) => path.startsWith('stories/modals/'))).toBe(true);
     expect(storyFiles.some((path) => path.startsWith('web-stories/'))).toBe(true);
   });
 

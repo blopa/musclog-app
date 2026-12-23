@@ -15,6 +15,7 @@ import {
   utcNormalizedDayKey,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
+import { deleteFoodImage } from '@/utils/foodImageFiles';
 import { widgetEvents } from '@/utils/widgetEvents';
 import { validateMealPrepDiaryRestore } from '@/services/mealPrepLedger';
 import { isMealPrepGroupId, mealPrepGroupId } from '@/utils/mealPrepGroupId';
@@ -78,6 +79,10 @@ jest.mock('@/database/encryptionHelpers', () => ({
 }));
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/foodImageFiles', () => ({
+  ...jest.requireActual('@/utils/foodImageFiles'),
+  deleteFoodImage: jest.fn(async () => undefined),
+}));
 
 jest.mock('@/database/nutritionDayCoverage', () => ({
   getNutritionDayCoverage: jest.fn(),
@@ -1513,5 +1518,199 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
         isFavorite: true,
       })
     );
+  });
+
+  it('deletes a replaced local food image after database.write commits in updateNutritionLog', async () => {
+    const foodLogEdits = require('@/utils/foodLogEdits');
+    const spy = jest.spyOn(foodLogEdits, 'planFoodLogEdits').mockReturnValueOnce({
+      food: { imageUrl: 'file:///foods/new.jpg' },
+      snapshot: {},
+    });
+    const log = mockLog({ id: 'log-img-replace' });
+    capturePreparedUpdate(log);
+    (log as unknown as { getDecryptedSnapshot: jest.Mock }).getDecryptedSnapshot = jest
+      .fn()
+      .mockResolvedValue({
+        loggedFoodName: 'Milk',
+        loggedCalories: 60,
+        loggedProtein: 3,
+        loggedCarbs: 5,
+        loggedFat: 3,
+        loggedFiber: 0,
+      });
+    const food = {
+      id: 'food-img-replace',
+      imageUrl: 'file:///foods/old.jpg',
+      deletedAt: undefined,
+      prepareUpdate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const draft: Record<string, unknown> = { id: 'food-img-replace' };
+        cb(draft);
+        return draft;
+      }),
+    };
+    mockDatabase.get.mockImplementation(((table: string) => ({
+      find: jest.fn().mockResolvedValue(table === 'foods' ? food : log),
+    })) as any);
+
+    try {
+      await NutritionService.updateNutritionLog(log.id, {
+        foodEdits: { imageUrl: 'file:///foods/new.jpg' },
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(deleteFoodImage).toHaveBeenCalledTimes(1);
+    expect(deleteFoodImage).toHaveBeenCalledWith('file:///foods/old.jpg');
+  });
+
+  it('does not delete image in updateNutritionLog when image is remote or food is missing/deleted', async () => {
+    const foodLogEdits = require('@/utils/foodLogEdits');
+    const spy = jest.spyOn(foodLogEdits, 'planFoodLogEdits').mockReturnValueOnce({
+      food: { imageUrl: 'file:///foods/new.jpg' },
+      snapshot: {},
+    });
+    const log = mockLog({ id: 'log-img-remote' });
+    capturePreparedUpdate(log);
+    (log as unknown as { getDecryptedSnapshot: jest.Mock }).getDecryptedSnapshot = jest
+      .fn()
+      .mockResolvedValue({
+        loggedFoodName: 'Milk',
+        loggedCalories: 60,
+        loggedProtein: 3,
+        loggedCarbs: 5,
+        loggedFat: 3,
+        loggedFiber: 0,
+      });
+    const food = {
+      id: 'food-img-remote',
+      imageUrl: 'https://cdn.example.com/old.jpg',
+      deletedAt: undefined,
+      prepareUpdate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const draft: Record<string, unknown> = { id: 'food-img-remote' };
+        cb(draft);
+        return draft;
+      }),
+    };
+    mockDatabase.get.mockImplementation(((table: string) => ({
+      find: jest.fn().mockResolvedValue(table === 'foods' ? food : log),
+    })) as any);
+
+    try {
+      await NutritionService.updateNutritionLog(log.id, {
+        foodEdits: { imageUrl: 'file:///foods/new.jpg' },
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(deleteFoodImage).not.toHaveBeenCalled();
+  });
+
+  it('updates food.isFavorite inside updateNutritionLog when isFavorite is provided without foodEdits', async () => {
+    const log = mockLog({ id: 'log-fav-toggle' });
+    capturePreparedUpdate(log);
+    const food = {
+      id: 'food-fav-toggle',
+      isFavorite: false,
+      deletedAt: undefined,
+      prepareUpdate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const draft: Record<string, unknown> = { id: 'food-fav-toggle' };
+        cb(draft);
+        return draft;
+      }),
+    };
+    mockDatabase.get.mockImplementation(((table: string) => ({
+      find: jest.fn().mockResolvedValue(table === 'foods' ? food : log),
+    })) as any);
+
+    await NutritionService.updateNutritionLog(log.id, {
+      isFavorite: true,
+    });
+
+    expect(food.prepareUpdate).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        id: 'food-fav-toggle',
+        isFavorite: true,
+      })
+    );
+  });
+
+  it('creates photographed meals in parallel via Promise.allSettled and isolates individual failures', async () => {
+    const createdFoods: Record<string, unknown>[] = [];
+    const createdLogs: Record<string, unknown>[] = [];
+    const makeCollection = (table: string) => ({
+      query: jest.fn(() => ({ fetch: jest.fn().mockResolvedValue([]) })),
+      prepareCreate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = {
+          id:
+            table === 'foods'
+              ? `est-food-${createdFoods.length + 1}`
+              : `log-${createdLogs.length + 1}`,
+        };
+        cb(record);
+        if (table === 'foods') {
+          createdFoods.push(record);
+        } else {
+          createdLogs.push(record);
+        }
+
+        return record;
+      }),
+    });
+    mockDatabase.get.mockImplementation(((table: string) => makeCollection(table)) as any);
+
+    const { MealService } = require('@/database/services/MealService');
+    const { handleError } = require('@/utils/handleError');
+    let rejectFirst!: (reason: Error) => void;
+    let resolveSecond!: (value: unknown) => void;
+    const firstPromise = new Promise((_, reject) => {
+      rejectFirst = reject;
+    });
+    const secondPromise = new Promise((resolve) => {
+      resolveSecond = resolve;
+    });
+    (MealService.createMealFromFoods as jest.Mock)
+      .mockReturnValueOnce(firstPromise)
+      .mockReturnValueOnce(secondPromise);
+
+    const run = NutritionService.logTrackedGroups(
+      [
+        {
+          kind: 'foods',
+          loggedMealName: 'Meal 1',
+          imageUrl: 'file:///m1.jpg',
+          foods: [
+            { name: 'A', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            { name: 'B', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+          ],
+        },
+        {
+          kind: 'foods',
+          loggedMealName: 'Meal 2',
+          imageUrl: 'file:///m2.jpg',
+          foods: [
+            { name: 'C', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            { name: 'D', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+          ],
+        },
+      ],
+      new Date(2026, 6, 14),
+      'lunch'
+    );
+
+    // Both photographed meal creations must start before either settles.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(MealService.createMealFromFoods).toHaveBeenCalledTimes(2);
+
+    const err = new Error('meal 1 failed');
+    rejectFirst(err);
+    resolveSecond({});
+    const logs = await run;
+
+    expect(logs).toHaveLength(4);
+    expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedGroups.createMeal');
   });
 });

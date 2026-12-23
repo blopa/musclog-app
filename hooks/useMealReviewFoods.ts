@@ -10,7 +10,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { rememberReviewPicks } from '@/services/reviewPicks';
 import { savedRow } from '@/services/savedItemMatch';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
@@ -43,12 +43,6 @@ export type MealReviewItem = {
 };
 
 type MealReviewPick = { food: UnifiedFoodResult } | { meal: Meal };
-
-const REFUSED_PICKS = {
-  perServing: 'food.estimateReview.perServing',
-  noNutrition: 'food.estimateReview.noNutrition',
-  mealUnusable: 'food.estimateReview.mealUnusable',
-} as const;
 
 function sourceOf(
   food: TrackMealIngredient,

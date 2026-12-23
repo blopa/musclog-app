@@ -11,6 +11,7 @@ import type {
 } from '@/database/services/WorkoutTemplateService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import { Theme } from '@/theme';
+import { splitRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { kgToDisplay } from './unitConversion';
@@ -116,39 +117,95 @@ export interface CreateExerciseOptionParams {
   units?: Units;
 }
 
-function formatRange(values: number[], format: (value: number) => string): string {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+export interface ExerciseSetSummary {
+  setCount: number;
+  minReps: number;
+  maxReps: number;
+  minWeightKg: number;
+  maxWeightKg: number;
+}
 
-  return min === max ? format(min) : `${format(min)}–${format(max)}`;
+/** Computes set count, rep bounds (respecting any rep-range note), and positive weight bounds. */
+export function summarizeExerciseSets(
+  sets: readonly TemplateSetDetail[],
+  notes?: string
+): ExerciseSetSummary {
+  if (sets.length === 0) {
+    return { setCount: 0, minReps: 0, maxReps: 0, minWeightKg: 0, maxWeightKg: 0 };
+  }
+
+  const reps = sets.map((set) => set.reps);
+  const maxReps = Math.max(...reps);
+  const { minReps: noteMinReps } = splitRepRangeNote(maxReps, notes);
+  const weights = sets.map((set) => set.weight).filter((weight) => weight > 0);
+
+  return {
+    setCount: sets.length,
+    minReps: noteMinReps ?? Math.min(...reps),
+    maxReps,
+    minWeightKg: weights.length > 0 ? Math.min(...weights) : 0,
+    maxWeightKg: weights.length > 0 ? Math.max(...weights) : 0,
+  };
+}
+
+/** Formats a single weight or weight range in display units, rounded to one decimal place. */
+export function formatWeightRange(
+  minWeightKg: number,
+  maxWeightKg: number,
+  units: Units,
+  appNumberLocale: string = i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG,
+  formatDecimal: (value: number, maxFractionDigits: number) => string = (value, max) =>
+    formatAppDecimal(appNumberLocale, value, max)
+): string {
+  const format = (kg: number) => {
+    const rounded = Math.round(kgToDisplay(kg, units) * 10) / 10;
+
+    return formatDecimal(rounded, 1);
+  };
+
+  return minWeightKg === maxWeightKg
+    ? format(minWeightKg)
+    : `${format(minWeightKg)}–${format(maxWeightKg)}`;
+}
+
+/** Applies a movement swap: updates bodyweight flag, zeroes set weights, and clears progression. */
+export function applyExerciseSwap<T extends { sets: TemplateSetDetail[] }>(
+  current: T,
+  equipmentType?: EquipmentType | string
+): T & { isBodyweight: boolean; progression: null } {
+  return {
+    ...current,
+    isBodyweight: isBodyweightExercise(equipmentType),
+    sets: current.sets.map((set) => ({ ...set, weight: 0 })),
+    progression: null,
+  };
 }
 
 export function formatTemplateRowMeta(
-  { sets, isBodyweight }: Pick<ExerciseMetadata, 'sets' | 'isBodyweight'>,
+  { sets, isBodyweight, notes }: Pick<ExerciseMetadata, 'sets' | 'isBodyweight' | 'notes'>,
   units?: Units,
   appNumberLocale: string = i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG
 ): { description: string; trailingHighlight?: string } {
-  if (sets.length === 0) {
+  const summary = summarizeExerciseSets(sets, notes);
+  if (summary.setCount === 0) {
     return {
       description: i18n.t('workouts.browseTemplatesModal.stats.setsQty', { count: 0 }),
     };
   }
 
-  const reps = formatRange(
-    sets.map((set) => set.reps),
-    (value) => formatAppInteger(appNumberLocale, value)
-  );
-  const params = { sets: sets.length, reps };
-  const weights = sets.map((set) => set.weight).filter((weight) => weight > 0);
+  const reps =
+    summary.minReps === summary.maxReps
+      ? formatAppInteger(appNumberLocale, summary.minReps)
+      : `${formatAppInteger(appNumberLocale, summary.minReps)}–${formatAppInteger(appNumberLocale, summary.maxReps)}`;
+  const params = { sets: summary.setCount, reps };
 
-  if (weights.length > 0 && !isBodyweight && units) {
-    const weightText = formatRange(weights, (value) => {
-      const rounded = Math.round(kgToDisplay(value, units) * 10) / 10;
-
-      return rounded % 1 === 0
-        ? formatAppInteger(appNumberLocale, rounded)
-        : formatAppDecimal(appNumberLocale, rounded, 1);
-    });
+  if (summary.maxWeightKg > 0 && !isBodyweight && units) {
+    const weightText = formatWeightRange(
+      summary.minWeightKg,
+      summary.maxWeightKg,
+      units,
+      appNumberLocale
+    );
 
     return {
       description: i18n.t('workouts.addExercise.exerciseDescriptionLead', params),
@@ -165,7 +222,10 @@ export function createExerciseOption(
 ): SelectorOption<string> {
   const isBodyweightType = isBodyweightExercise(exercise.equipmentType) || metadata.isBodyweight;
   const iconConfig = getExerciseIconConfig(theme, isBodyweightType);
-  const row = formatTemplateRowMeta({ sets: metadata.sets, isBodyweight: isBodyweightType }, units);
+  const row = formatTemplateRowMeta(
+    { sets: metadata.sets, isBodyweight: isBodyweightType, notes: metadata.notes },
+    units
+  );
 
   return {
     id: key,

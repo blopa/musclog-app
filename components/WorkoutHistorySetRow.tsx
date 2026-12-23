@@ -8,8 +8,8 @@ import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
-import { isPlated, tiltFor, type ToneName } from '@/utils/skin';
+import { addOpacityToHex, type Theme } from '@/theme';
+import { isPlated, type PlatedSkin, tiltFor, type ToneName } from '@/utils/skin';
 
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
   setNumber: number;
@@ -119,6 +119,93 @@ function SetNote({ text, plated, ink, iconInk, wash }: SetNoteProps) {
   );
 }
 
+type SetRowLook = {
+  plated: boolean;
+  wrapperStyle?: ViewStyle;
+  rowClass: string;
+  rowStyle?: ViewStyle;
+  figureSize: string;
+  valueInk: string;
+  unitInk: string | null;
+  partialsInk: string;
+  partialsWeight: TextStyle['fontWeight'];
+  note: {
+    plated: boolean;
+    ink: string;
+    iconInk: string;
+    wash: string;
+  };
+};
+
+type SetRowFlags = {
+  isCurrent: boolean;
+  isSkipped: boolean;
+  marksPartials: boolean;
+  ruled: boolean;
+};
+
+function platedLook(skin: PlatedSkin, flags: SetRowFlags, theme: Theme): SetRowLook {
+  const { tones, outline } = skin;
+  const face = flags.isCurrent ? tones.yellow : tones.dark;
+
+  return {
+    plated: true,
+    wrapperStyle: {
+      backgroundColor: face.fill,
+      borderTopColor: tones.dark.outline,
+      borderTopWidth: flags.ruled ? outline.regular : 0,
+    },
+    rowClass: 'flex-row items-center py-2',
+    figureSize: 'text-lg',
+    valueInk: flags.isSkipped ? face.inkSoft : face.ink,
+    unitInk: face.inkSoft,
+    partialsInk: flags.marksPartials ? face.ink : face.inkSoft,
+    partialsWeight: flags.marksPartials
+      ? theme.typography.fontWeight.semibold
+      : theme.typography.fontWeight.normal,
+    note: {
+      plated: true,
+      ink: face.ink,
+      iconInk: face.inkSoft,
+      wash: addOpacityToHex(face.ink, 0.1),
+    },
+  };
+}
+
+function flatLook(flags: Omit<SetRowFlags, 'ruled'>, theme: Theme): SetRowLook {
+  const { colors, spacing, borderRadius, borderWidth, typography } = theme;
+  let valueInk = colors.text.secondary;
+  if (flags.isSkipped) {
+    valueInk = colors.text.tertiary;
+  } else if (flags.isCurrent) {
+    valueInk = colors.text.primary;
+  }
+
+  return {
+    plated: false,
+    rowClass: 'flex-row items-center',
+    rowStyle: {
+      paddingVertical: spacing.padding['1half'],
+      borderRadius: borderRadius.sm,
+      backgroundColor: flags.isCurrent ? colors.accent.primary10 : 'transparent',
+      borderWidth: flags.isCurrent ? borderWidth.thin : 0,
+      borderColor: flags.isCurrent ? colors.accent.primary20 : 'transparent',
+      opacity: flags.isSkipped ? 0.7 : 1,
+    },
+    figureSize: 'text-base',
+    valueInk,
+    unitInk: null,
+    partialsInk: flags.marksPartials ? colors.accent.primary : colors.text.tertiary,
+    partialsWeight: flags.marksPartials ? typography.fontWeight.bold : typography.fontWeight.normal,
+    note: {
+      plated: false,
+      ink: colors.text.secondary,
+      iconInk: colors.text.tertiary,
+      wash: colors.background.tint,
+    },
+  };
+}
+
 type SetRowProps = {
   set: SetData;
   isPreview?: boolean;
@@ -133,26 +220,16 @@ export function SetRow({
   ruled = false,
 }: SetRowProps) {
   const theme = useTheme();
-  const { skin } = theme;
-  const tones = isPlated(skin) ? skin.tones : null;
   const isCramped = useIsCramped();
   const isSkipped = set.isSkipped ?? false;
   const isCurrent = !!set.isCurrent && !isSkipped;
   const partials = set.partials ?? 0;
-  const { colors } = theme;
-  const face = isCurrent ? tones?.yellow : tones?.dark;
-  const valueInk = isSkipped
-    ? (face?.inkSoft ?? colors.text.tertiary)
-    : (face?.ink ?? (isCurrent ? colors.text.primary : colors.text.secondary));
   const marksPartials = partials > 0 && !isSkipped;
-  const partialsInk = marksPartials
-    ? (face?.ink ?? colors.accent.primary)
-    : (face?.inkSoft ?? colors.text.tertiary);
-  const partialsEmphasis = tones
-    ? theme.typography.fontWeight.semibold
-    : theme.typography.fontWeight.bold;
+  const { colors, skin } = theme;
+  const look = isPlated(skin)
+    ? platedLook(skin, { isCurrent, isSkipped, marksPartials, ruled }, theme)
+    : flatLook({ isCurrent, isSkipped, marksPartials }, theme);
   const struck: TextStyle = { textDecorationLine: isSkipped ? 'line-through' : 'none' };
-  const figureSize = tones ? 'text-lg' : 'text-base';
   let badgeTone: ToneName = 'paper';
   if (set.isWarmup) {
     badgeTone = 'orange';
@@ -161,34 +238,10 @@ export function SetRow({
   }
 
   return (
-    <View
-      style={
-        face
-          ? {
-              backgroundColor: face.fill,
-              borderTopColor: tones?.dark.outline,
-              borderTopWidth: ruled ? skin.outline.regular : 0,
-            }
-          : undefined
-      }
-    >
-      <View
-        className={tones ? 'flex-row items-center py-2' : 'flex-row items-center py-1.5'}
-        style={
-          tones
-            ? undefined
-            : {
-                paddingVertical: theme.spacing.padding['1half'],
-                borderRadius: theme.borderRadius.sm,
-                backgroundColor: isCurrent ? colors.accent.primary10 : 'transparent',
-                borderWidth: isCurrent ? theme.borderWidth.thin : 0,
-                borderColor: isCurrent ? colors.accent.primary20 : 'transparent',
-                opacity: isSkipped ? 0.7 : 1,
-              }
-        }
-      >
+    <View style={look.wrapperStyle}>
+      <View className={look.rowClass} style={look.rowStyle}>
         <SetColumns
-          plated={!!tones}
+          plated={look.plated}
           index={
             <Sticker
               size={theme.size['6']}
@@ -212,12 +265,12 @@ export function SetRow({
           }
           weight={
             <Text
-              className={`${isCramped ? 'text-sm' : figureSize} text-center font-semibold tabular-nums`}
-              style={[{ color: valueInk }, struck]}
+              className={`${isCramped ? 'text-sm' : look.figureSize} text-center font-semibold tabular-nums`}
+              style={[{ color: look.valueInk }, struck]}
             >
               {set.weight}
-              {tones && weightUnitSuffix ? (
-                <Text className="text-xs font-medium" style={{ color: face?.inkSoft }}>
+              {look.unitInk && weightUnitSuffix ? (
+                <Text className="text-xs font-medium" style={{ color: look.unitInk }}>
                   {'\u202f'}
                   {weightUnitSuffix}
                 </Text>
@@ -228,8 +281,8 @@ export function SetRow({
           }
           reps={
             <Text
-              className={`${figureSize} font-semibold tabular-nums`}
-              style={[{ color: valueInk }, struck]}
+              className={`${look.figureSize} font-semibold tabular-nums`}
+              style={[{ color: look.valueInk }, struck]}
             >
               {set.reps}
             </Text>
@@ -240,10 +293,8 @@ export function SetRow({
                 className="text-sm tabular-nums"
                 style={[
                   {
-                    color: partialsInk,
-                    fontWeight: marksPartials
-                      ? partialsEmphasis
-                      : theme.typography.fontWeight.normal,
+                    color: look.partialsInk,
+                    fontWeight: look.partialsWeight,
                   },
                   struck,
                 ]}
@@ -254,15 +305,7 @@ export function SetRow({
           }
         />
       </View>
-      {set.setNote ? (
-        <SetNote
-          text={set.setNote}
-          plated={!!face}
-          ink={face?.ink ?? colors.text.secondary}
-          iconInk={face?.inkSoft ?? colors.text.tertiary}
-          wash={face ? addOpacityToHex(face.ink, 0.1) : colors.background.tint}
-        />
-      ) : null}
+      {set.setNote ? <SetNote text={set.setNote} {...look.note} /> : null}
     </View>
   );
 }

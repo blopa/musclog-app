@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { AddFoodItemToMealModal } from '@/components/modals/AddFoodItemToMealModal';
 import { FoodService } from '@/database/services/FoodService';
 import { savePickedFood } from '@/services/pickedFoodIngredient';
+import { handleError } from '@/utils/handleError';
 
 const mockShowSnackbar = jest.fn();
 let mockFoods: object[] = [];
@@ -305,12 +306,18 @@ describe('AddFoodItemToMealModal', () => {
     ]);
   });
 
-  it('forwards scanned food volume fields in onAddFoods', async () => {
+  it('selects scanned food with volume fields onto foodSelections and forwards them when added', async () => {
     const onAddFoods = renderModal();
+    fireEvent.click(screen.getByTestId('food-rice'));
     await press('scan');
     await press('add-scanned-volume');
 
+    expect(onAddFoods).not.toHaveBeenCalled();
+
+    add();
+
     expect(onAddFoods).toHaveBeenCalledWith([
+      { food: rice, amount: 100 },
       {
         food: expect.objectContaining({ id: 'scanned-1' }),
         amount: 240,
@@ -319,5 +326,19 @@ describe('AddFoodItemToMealModal', () => {
         gramsPerMl: 1.03,
       },
     ]);
+  });
+
+  it('catches barcode lookup errors and reports them via handleError', async () => {
+    const dbError = new Error('DB read failed');
+    jest.mocked(FoodService.getFoodByBarcode).mockRejectedValueOnce(dbError);
+    renderModal();
+
+    await press('scan');
+
+    expect(handleError).toHaveBeenCalledWith(
+      dbError,
+      'AddFoodItemToMealModal.handleBarcodeScanned'
+    );
+    expect(screen.queryByText('add-scanned-volume')).toBeNull();
   });
 });

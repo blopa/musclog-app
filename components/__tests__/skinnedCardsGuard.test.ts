@@ -34,7 +34,10 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/home/HomeActionsPicker.tsx': [1, BRANCHES],
   'components/localModels/LocalModelCard.tsx': [1, 'a progress bar track'],
   'components/modals/BarcodeTextSearchSheet.tsx': [1, BRANCHES],
-  'components/modals/CoachModal.tsx': [1, 'the placeholder of a picture that failed to load'],
+  'components/coach/CoachMessageBubble.tsx': [
+    1,
+    'the placeholder of a picture that failed to load',
+  ],
   'components/modals/ExerciseGoalCreationModal.tsx': [1, THUMBNAIL],
   'components/modals/ExercisesModal.tsx': [1, THUMBNAIL],
   'components/modals/FoodNotFoundModal.tsx': [2, BRANCHES],

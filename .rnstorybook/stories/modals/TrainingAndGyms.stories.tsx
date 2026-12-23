@@ -31,33 +31,33 @@ import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import type { GymSnapshot } from '@/utils/gym';
 import type { TemplateSetDetail } from '@/utils/workout';
 
-import { finishModalA, modalAStory } from './ModalAStorySupport';
+import { finishModal, modalStory } from './ModalStoryHost';
 
 const meta = { title: 'Modals/Training and gyms' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AddExerciseModal: Story = modalAStory('add exercise', (onClose) => (
+export const AddExerciseModal: Story = modalStory('add exercise', (onClose) => (
   <AddExerciseComponent
     visible
     onClose={onClose}
-    onAddExercise={finishModalA(onClose, 'Add exercise to workout')}
+    onAddExercise={finishModal(onClose, 'Add exercise to workout')}
   />
 ));
 
-export const AddExerciseToSessionModal: Story = modalAStory(
+export const AddExerciseToSessionModal: Story = modalStory(
   'add exercise into session',
   (onClose) => (
     <AddExerciseToSessionComponent
       visible
       workoutLogId="storybook-workout-log"
       onClose={onClose}
-      onAdded={finishModalA(onClose, 'Exercise added to synthetic session')}
+      onAdded={finishModal(onClose, 'Exercise added to synthetic session')}
     />
   )
 );
 
-export const BleDevicePreviewModal: Story = modalAStory('Bluetooth device preview', (onClose) => (
+export const BleDevicePreviewModal: Story = modalStory('Bluetooth device preview', (onClose) => (
   <>
     {Platform.OS === 'web' ? (
       <Text className="text-text-secondary">
@@ -70,40 +70,40 @@ export const BleDevicePreviewModal: Story = modalAStory('Bluetooth device previe
   </>
 ));
 
-export const BleWorkoutDataModal: Story = modalAStory('Bluetooth workout data', (onClose) => (
+export const BleWorkoutDataModal: Story = modalStory('Bluetooth workout data', (onClose) => (
   <BleWorkoutDataComponent visible onClose={onClose} />
 ));
 
-export const BrowseTemplatesModal: Story = modalAStory('browse workout templates', (onClose) => (
+export const BrowseTemplatesModal: Story = modalStory('browse workout templates', (onClose) => (
   <BrowseTemplatesComponent
     visible
     onClose={onClose}
-    onTemplateSelect={finishModalA(onClose, 'Select template')}
+    onTemplateSelect={finishModal(onClose, 'Select template')}
   />
 ));
 
-export const CreateEditPlanModal: Story = modalAStory('create training plan', (onClose) => (
+export const CreateEditPlanModal: Story = modalStory('create training plan', (onClose) => (
   <CreateEditPlanComponent
     visible
     onClose={onClose}
-    onSaved={finishModalA(onClose, 'Save workout plan')}
+    onSaved={finishModal(onClose, 'Save workout plan')}
   />
 ));
 
-export const CreateExerciseModal: Story = modalAStory('create exercise', (onClose) => (
+export const CreateExerciseModal: Story = modalStory('create exercise', (onClose) => (
   <CreateExerciseComponent
     visible
     initialName="Cable shoulder raise"
     onClose={onClose}
-    onCreated={finishModalA(onClose, 'Create sample exercise')}
+    onCreated={finishModal(onClose, 'Create sample exercise')}
   />
 ));
 
-export const CreateWorkoutModal: Story = modalAStory('create workout', (onClose) => (
+export const CreateWorkoutModal: Story = modalStory('create workout', (onClose) => (
   <CreateWorkoutComponent visible initialTitle="Push Day" onClose={onClose} />
 ));
 
-export const CreateWorkoutOptionsModal: Story = modalAStory('create workout options', (onClose) => (
+export const CreateWorkoutOptionsModal: Story = modalStory('create workout options', (onClose) => (
   <CreateWorkoutOptionsComponent
     visible
     isAiEnabled
@@ -130,15 +130,15 @@ const gym: GymSnapshot = {
   weightUnit: 'kg',
 };
 
-export const EditGymModal: Story = modalAStory('edit gym', (onClose) => (
+export const EditGymModal: Story = modalStory('edit gym', (onClose) => (
   <EditGymComponent visible gym={gym} onClose={onClose} />
 ));
 
-export const CreateFirstGym: Story = modalAStory('first gym', (onClose) => (
+export const CreateFirstGym: Story = modalStory('first gym', (onClose) => (
   <EditGymComponent visible gym={null} isFirstGym onClose={onClose} />
 ));
 
-export const EditPastWorkoutDataModal: Story = modalAStory('edit historical sets', (onClose) => (
+export const EditPastWorkoutDataModal: Story = modalStory('edit historical sets', (onClose) => (
   <EditPastWorkoutDataComponent
     visible
     workoutId="storybook-workout-log"
@@ -157,26 +157,26 @@ export const EditPastWorkoutDataModal: Story = modalAStory('edit historical sets
       { id: 'sample-3', weight: 70, reps: 8, partialReps: 0, rest: 120, repsInReserve: 0 },
     ]}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save edited sets')}
+    onSave={finishModal(onClose, 'Save edited sets')}
   />
 ));
 
-export const EditWorkoutMetadataModal: Story = modalAStory('edit workout time', (onClose) => (
+export const EditWorkoutMetadataModal: Story = modalStory('edit workout time', (onClose) => (
   <EditWorkoutMetadataComponent
     visible
     initialStartedAt={Date.now() - 3_600_000}
     initialCompletedAt={Date.now()}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save workout metadata')}
+    onSave={finishModal(onClose, 'Save workout metadata')}
   />
 ));
 
-export const EndWorkoutModal: Story = modalAStory('finish workout', (onClose) => (
+export const EndWorkoutModal: Story = modalStory('finish workout', (onClose) => (
   <EndWorkoutComponent
     visible
     onClose={onClose}
-    onFinishAndSave={finishModalA(onClose, 'Finish and save')}
-    onFinishAndDiscard={finishModalA(onClose, 'Finish and discard')}
+    onFinishAndSave={finishModal(onClose, 'Finish and save')}
+    onFinishAndDiscard={finishModal(onClose, 'Finish and discard')}
   />
 ));
 
@@ -192,11 +192,11 @@ export const ExerciseFactChips: Story = {
   ),
 };
 
-export const ExerciseGoalCreationModal: Story = modalAStory('create exercise goal', (onClose) => (
+export const ExerciseGoalCreationModal: Story = modalStory('create exercise goal', (onClose) => (
   <ExerciseGoalCreationComponent
     visible
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save exercise goal')}
+    onSave={finishModal(onClose, 'Save exercise goal')}
   />
 ));
 
@@ -222,12 +222,12 @@ const exerciseGoal = {
   isActive: true,
 } as ExerciseGoal;
 
-export const ExerciseGoalDetailModal: Story = modalAStory('exercise goal progress', (onClose) => (
+export const ExerciseGoalDetailModal: Story = modalStory('exercise goal progress', (onClose) => (
   <ExerciseGoalDetailComponent
     visible
     goal={exerciseGoal}
     onClose={onClose}
-    onDelete={finishModalA(onClose, 'Delete sample goal')}
+    onDelete={finishModal(onClose, 'Delete sample goal')}
   />
 ));
 
@@ -268,20 +268,20 @@ function ExerciseCreateExample({ onClose }: { onClose: () => void }) {
           }
         },
       }}
-      onCreated={finishModalA(onClose, 'Create exercise from picker')}
+      onCreated={finishModal(onClose, 'Create exercise from picker')}
     />
   );
 }
 
-export const ExercisePickerCreate: Story = modalAStory('create exercise from picker', (onClose) => (
+export const ExercisePickerCreate: Story = modalStory('create exercise from picker', (onClose) => (
   <ExerciseCreateExample onClose={onClose} />
 ));
 
-export const ExercisesModal: Story = modalAStory('exercise library', (onClose) => (
+export const ExercisesModal: Story = modalStory('exercise library', (onClose) => (
   <ExercisesComponent
     visible
     onClose={onClose}
-    onSelectExercise={finishModalA(onClose, 'Select exercise')}
+    onSelectExercise={finishModal(onClose, 'Select exercise')}
   />
 ));
 
@@ -310,19 +310,19 @@ const workoutPlan = {
   }),
 };
 
-export const ExternalWorkoutPlanModal: Story = modalAStory(
+export const ExternalWorkoutPlanModal: Story = modalStory(
   'external workout plan review',
   (onClose) => (
     <ExternalWorkoutPlanComponent
       visible
       incoming={workoutPlan}
       onClose={onClose}
-      onCreated={finishModalA(onClose, 'Create sample workout plan')}
+      onCreated={finishModal(onClose, 'Create sample workout plan')}
     />
   )
 );
 
-export const ExternalWorkoutPlanInstructions: Story = modalAStory(
+export const ExternalWorkoutPlanInstructions: Story = modalStory(
   'external workout plan',
   (onClose) => <ExternalWorkoutPlanComponent visible onClose={onClose} />
 );
@@ -341,17 +341,17 @@ function EditTemplateExerciseExample({ onClose }: { onClose: () => void }) {
       onChangeSets={setSets}
       onChangeProgression={action('Change progression rule')}
       onSwap={action('Swap exercise')}
-      onRemove={finishModalA(onClose, 'Remove exercise')}
+      onRemove={finishModal(onClose, 'Remove exercise')}
       onClose={onClose}
     />
   );
 }
 
-export const EditTemplateExerciseModal: Story = modalAStory('edit template exercise', (onClose) => (
+export const EditTemplateExerciseModal: Story = modalStory('edit template exercise', (onClose) => (
   <EditTemplateExerciseExample onClose={onClose} />
 ));
 
-export const SwapTemplateExerciseModal: Story = modalAStory('swap template exercise', (onClose) => (
+export const SwapTemplateExerciseModal: Story = modalStory('swap template exercise', (onClose) => (
   <SwapTemplateExerciseComponent
     visible
     currentExerciseId="storybook-exercise"
@@ -360,7 +360,7 @@ export const SwapTemplateExerciseModal: Story = modalAStory('swap template exerc
   />
 ));
 
-export const PlanReviewAddModal: Story = modalAStory('plan review add', (onClose) => (
+export const PlanReviewAddModal: Story = modalStory('plan review add', (onClose) => (
   <PlanReviewAddComponent
     workoutIndex={null}
     defaultName="Day 1"

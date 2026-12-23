@@ -15,7 +15,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { rememberReviewPicks } from '@/services/reviewPicks';
+import { rememberReviewPicksBatch } from '@/services/reviewPicks';
 import { handleError } from '@/utils/handleError';
 import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
@@ -136,9 +136,12 @@ export function MealPlanReviewModal({ draft, onClose, onSave }: MealPlanReviewMo
     setIsSaving(true);
     try {
       await onSave({ ...draft, meals });
-      for (const [index, meal] of meals.entries()) {
-        await rememberReviewPicks(meal.ingredients, edits[index]?.changedRows);
-      }
+      await rememberReviewPicksBatch(
+        meals.map((meal, index) => ({
+          foods: meal.ingredients,
+          changedRows: edits[index]?.changedRows,
+        }))
+      );
 
       onClose();
     } catch (error) {

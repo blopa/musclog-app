@@ -4,7 +4,12 @@ import type Exercise from '@/database/models/Exercise';
 import { joinRepRangeNote, splitRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { trainingRules } from '@/utils/rules/training';
-import { isBodyweightExercise, repeatSet, type TemplateSetDetail } from '@/utils/workout';
+import {
+  applyExerciseSwap,
+  isBodyweightExercise,
+  repeatSet,
+  type TemplateSetDetail,
+} from '@/utils/workout';
 
 export interface ReviewExercise {
   id: string;
@@ -15,7 +20,6 @@ export interface ReviewExercise {
   groupId?: string;
   notes?: string;
   progression?: ProgressionRule | null;
-  localPick?: { equipmentType?: string };
 }
 
 export interface ReviewWorkout {
@@ -24,12 +28,7 @@ export interface ReviewWorkout {
   exercises: ReviewExercise[];
 }
 
-export type ReviewPatch = Partial<
-  Pick<
-    ReviewExercise,
-    'exerciseId' | 'name' | 'isBodyweight' | 'sets' | 'progression' | 'localPick'
-  >
->;
+export type ReviewPatch = Partial<Pick<ReviewExercise, 'name' | 'sets' | 'progression'>>;
 
 export interface ReviewPosition {
   workout: number;
@@ -38,26 +37,27 @@ export interface ReviewPosition {
 
 export type ReviewAddTarget = { workout: number } | { name: string };
 
-export type ReviewEdit = (workouts: ReviewWorkout[]) => ReviewWorkout[];
+export type PickedExercise = Pick<Exercise, 'id' | 'name' | 'equipmentType'>;
 
-type PickedExercise = Pick<Exercise, 'id' | 'name' | 'equipmentType'>;
+export type ReviewEdit =
+  | { type: 'patch'; position: ReviewPosition; patch: ReviewPatch }
+  | { type: 'swap'; position: ReviewPosition; exercise: PickedExercise }
+  | { type: 'add'; target: ReviewAddTarget; exercise: PickedExercise }
+  | { type: 'remove'; position: ReviewPosition };
 
-function pickedFields({ id, name, equipmentType }: PickedExercise) {
-  return {
-    exerciseId: id,
-    name: name ?? '',
-    isBodyweight: isBodyweightExercise(equipmentType),
-    localPick: { equipmentType },
-  };
+export function defaultTemplateSets(): TemplateSetDetail[] {
+  const { sets, reps, restSeconds } = trainingRules.templateSetDefaults;
+
+  return repeatSet(sets, { reps, weight: 0, restTimeAfter: restSeconds, setType: 'normal' });
 }
 
 export function newReviewExercise(exercise: PickedExercise): ReviewExercise {
-  const { sets, reps, restSeconds } = trainingRules.templateSetDefaults;
-
   return {
     id: randomUUID(),
-    ...pickedFields(exercise),
-    sets: repeatSet(sets, { reps, weight: 0, restTimeAfter: restSeconds, setType: 'normal' }),
+    exerciseId: exercise.id,
+    name: exercise.name ?? '',
+    isBodyweight: isBodyweightExercise(exercise.equipmentType),
+    sets: defaultTemplateSets(),
   };
 }
 
@@ -86,60 +86,100 @@ export function patchReviewExercise(current: ReviewExercise, patch: ReviewPatch)
   };
 }
 
-export function swapPatch(current: ReviewExercise, replacement: PickedExercise): ReviewPatch {
+export function swapReviewExerciseState(
+  current: ReviewExercise,
+  replacement: PickedExercise
+): ReviewExercise {
   return {
-    ...pickedFields(replacement),
-    sets: current.sets.map((set) => ({ ...set, weight: 0 })),
-    progression: null,
-  };
-}
-
-function changeExercises(
-  index: number,
-  change: (exercises: ReviewExercise[]) => ReviewExercise[] | null
-): ReviewEdit {
-  return (workouts) => {
-    const workout = workouts[index];
-    const exercises = workout && change(workout.exercises);
-
-    return exercises
-      ? workouts.map((other) => (other === workout ? { ...workout, exercises } : other))
-      : workouts;
+    ...applyExerciseSwap(current, replacement.equipmentType),
+    exerciseId: replacement.id,
+    name: replacement.name ?? '',
   };
 }
 
 export function editReviewExercise(position: ReviewPosition, patch: ReviewPatch): ReviewEdit {
-  return changeExercises(position.workout, (exercises) =>
-    exercises[position.exercise]
-      ? exercises.map((exercise, index) =>
-          index === position.exercise ? patchReviewExercise(exercise, patch) : exercise
-        )
-      : null
-  );
+  return { type: 'patch', position, patch };
+}
+
+export function swapReviewExercise(position: ReviewPosition, exercise: PickedExercise): ReviewEdit {
+  return { type: 'swap', position, exercise };
 }
 
 export function removeReviewExercise(position: ReviewPosition): ReviewEdit {
-  return changeExercises(position.workout, (exercises) =>
-    exercises[position.exercise]
-      ? exercises.filter((_, index) => index !== position.exercise)
-      : null
-  );
+  return { type: 'remove', position };
 }
 
 export function addReviewExercise(target: ReviewAddTarget, exercise: PickedExercise): ReviewEdit {
-  if ('workout' in target) {
-    return changeExercises(target.workout, (exercises) => [
-      ...exercises,
-      newReviewExercise(exercise),
-    ]);
+  return { type: 'add', target, exercise };
+}
+
+function replaceExercises(
+  workouts: ReviewWorkout[],
+  workoutIndex: number,
+  exercises: ReviewExercise[]
+): ReviewWorkout[] {
+  return workouts.map((workout, index) =>
+    index === workoutIndex ? { ...workout, exercises } : workout
+  );
+}
+
+/** Applies a structured review edit intent to a review workout list without mutating inputs. */
+export function applyReviewEdit(workouts: ReviewWorkout[], edit: ReviewEdit): ReviewWorkout[] {
+  switch (edit.type) {
+    case 'patch':
+    case 'swap': {
+      const target = workouts[edit.position.workout]?.exercises[edit.position.exercise];
+      if (!target) {
+        return workouts;
+      }
+
+      const updated =
+        edit.type === 'patch'
+          ? patchReviewExercise(target, edit.patch)
+          : swapReviewExerciseState(target, edit.exercise);
+
+      return replaceExercises(
+        workouts,
+        edit.position.workout,
+        workouts[edit.position.workout].exercises.map((exercise, index) =>
+          index === edit.position.exercise ? updated : exercise
+        )
+      );
+    }
+
+    case 'remove': {
+      const workout = workouts[edit.position.workout];
+      if (!workout?.exercises[edit.position.exercise]) {
+        return workouts;
+      }
+
+      return replaceExercises(
+        workouts,
+        edit.position.workout,
+        workout.exercises.filter((_, index) => index !== edit.position.exercise)
+      );
+    }
+
+    case 'add': {
+      if ('workout' in edit.target) {
+        const workout = workouts[edit.target.workout];
+        if (!workout) {
+          return workouts;
+        }
+
+        return replaceExercises(workouts, edit.target.workout, [
+          ...workout.exercises,
+          newReviewExercise(edit.exercise),
+        ]);
+      }
+
+      const name = edit.target.name.trim();
+
+      return name
+        ? [...workouts, { id: randomUUID(), name, exercises: [newReviewExercise(edit.exercise)] }]
+        : workouts;
+    }
   }
-
-  const name = target.name.trim();
-
-  return (workouts) =>
-    name
-      ? [...workouts, { id: randomUUID(), name, exercises: [newReviewExercise(exercise)] }]
-      : workouts;
 }
 
 export const countReviewExercises = (workouts: ReviewWorkout[]) =>

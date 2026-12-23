@@ -20,15 +20,14 @@ import {
   countReviewExercises,
   editReviewExercise,
   removeReviewExercise,
-  repRangeOf,
   type ReviewEdit,
   type ReviewExercise,
   type ReviewPosition,
   type ReviewWorkout,
-  swapPatch,
+  swapReviewExercise,
 } from '@/utils/planReview/model';
-import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
+import { formatWeightRange, summarizeExerciseSets } from '@/utils/workout';
 
 type PlanReviewProps = {
   workouts: ReviewWorkout[];
@@ -55,41 +54,46 @@ export function PlanReview({
   const countOptions = (count: number) => ({ count, formattedCount: formatInteger(count) });
 
   const figures = (exercise: ReviewExercise) => {
-    const { sets } = exercise;
-    if (sets.length === 0) {
+    const summary = summarizeExerciseSets(exercise.sets, exercise.notes);
+    if (summary.setCount === 0) {
       return t('workouts.planReview.setCount', countOptions(0));
     }
 
-    const { minReps } = repRangeOf(exercise);
-    const reps = sets.map((set) => set.reps);
-    const low = minReps ?? Math.min(...reps);
-    const high = Math.max(...reps);
-    const count = formatInteger(sets.length);
+    const count = formatInteger(summary.setCount);
     const figure =
-      low === high
-        ? t('workouts.externalPlan.review.setsReps', { sets: count, reps: formatInteger(high) })
+      summary.minReps === summary.maxReps
+        ? t('workouts.externalPlan.review.setsReps', {
+            sets: count,
+            reps: formatInteger(summary.maxReps),
+          })
         : t('workouts.externalPlan.review.setsRepsRange', {
             sets: count,
-            min: formatInteger(low),
-            max: formatInteger(high),
+            min: formatInteger(summary.minReps),
+            max: formatInteger(summary.maxReps),
           });
-    const weight = Math.max(0, ...sets.map((set) => set.weight));
-    if (weight === 0 || exercise.isBodyweight) {
+    if (summary.maxWeightKg === 0 || exercise.isBodyweight) {
       return figure;
     }
 
     const units = unitsFor(exercise.exerciseId);
+    const weightText = formatWeightRange(
+      summary.minWeightKg,
+      summary.maxWeightKg,
+      units,
+      undefined,
+      formatDecimal
+    );
 
     return t('common.joinDot', {
       first: figure,
-      second: `${formatDecimal(kgToDisplay(weight, units), 1)} ${getWeightUnit(units)}`,
+      second: `${weightText} ${getWeightUnit(units)}`,
     });
   };
 
-  const swap = async (at: ReviewPosition, current: ReviewExercise, exerciseId: string) => {
+  const swap = async (at: ReviewPosition, exerciseId: string) => {
     try {
       const exercise = await database.get<Exercise>('exercises').find(exerciseId);
-      onChange(editReviewExercise(at, swapPatch(current, exercise)));
+      onChange(swapReviewExercise(at, exercise));
     } catch (error) {
       handleError(error, 'PlanReview.swap', {
         snackbarMessage: t('createWorkout.addExerciseError'),
@@ -118,7 +122,7 @@ export function PlanReview({
         onChangeProgression={(progression) =>
           onChange(editReviewExercise(position, { progression }))
         }
-        onSwap={(exerciseId) => void swap(position, editing, exerciseId)}
+        onSwap={(exerciseId) => void swap(position, exerciseId)}
         onRemove={() => {
           onChange(removeReviewExercise(position));
           setPosition(null);

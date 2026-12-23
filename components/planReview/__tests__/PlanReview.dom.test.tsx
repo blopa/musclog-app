@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { PlanReview } from '@/components/planReview/PlanReview';
-import type { ReviewEdit, ReviewWorkout } from '@/utils/planReview/model';
+import { applyReviewEdit, type ReviewEdit, type ReviewWorkout } from '@/utils/planReview/model';
 
 type ReviewChange = (edit: ReviewEdit) => void;
 
@@ -73,7 +73,8 @@ const workouts: ReviewWorkout[] = [
   },
 ];
 
-const appliedTo = (change: Parameters<ReviewChange>[0], reviewed = workouts) => change(reviewed);
+const appliedTo = (change: Parameters<ReviewChange>[0], reviewed = workouts) =>
+  applyReviewEdit(reviewed, change);
 
 describe('PlanReview', () => {
   it('opens the tapped exercise and removes it by position', () => {
@@ -120,5 +121,22 @@ describe('PlanReview', () => {
     render(<PlanReview workouts={emptySets} onChange={jest.fn()} />);
 
     expect(screen.getByText('workouts.planReview.setCount')).toBeTruthy();
+  });
+
+  it('uses rep-range notes when formatting exercise figures', () => {
+    const ranged = [
+      {
+        ...workouts[0],
+        exercises: [
+          {
+            ...workouts[0].exercises[1],
+            notes: 'Target 8–10 reps • Pause',
+          },
+        ],
+      },
+    ];
+    render(<PlanReview workouts={ranged} onChange={jest.fn()} />);
+
+    expect(screen.getByText('workouts.externalPlan.review.setsRepsRange')).toBeTruthy();
   });
 });

@@ -16,7 +16,6 @@ const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['components/modals/GenerateWorkoutWithAiModal.tsx', 'kind="plan"'],
   ['components/workout/WorkoutPlanDraftReview.tsx', 'kind="plan"'],
   ['components/modals/MealPlanReviewModal.tsx', 'kind="mealSave"'],
-  ['components/modals/ExternalWorkoutPlanModal.tsx', 'kind="plan"'],
   ['components/modals/ImportWorkoutsModal.tsx', 'kind="import"'],
   ['components/workoutImport/ImportReviewStep.tsx', 'kind="import"'],
   ['components/aiOnboarding/ReviewScaffold.tsx', 'kind="import"'],

@@ -3,7 +3,12 @@ import { defaultProgressionRule, serializeProgressionRule } from '@/utils/progre
 import { planShareImport } from '@/utils/share/shareImportPlan';
 import { WORKOUT_PLAN_SHARE_SPEC } from '@/utils/share/shareKinds';
 
-import { addReviewExercise, editReviewExercise, removeReviewExercise, swapPatch } from '../model';
+import {
+  addReviewExercise,
+  editReviewExercise,
+  removeReviewExercise,
+  swapReviewExercise,
+} from '../model';
 import { editWorkoutShare, reviewWorkoutsFromShare } from '../share';
 
 const editShare = (envelope: WorkoutShareEnvelope, edit: Parameters<typeof editWorkoutShare>[1]) =>
@@ -365,13 +370,11 @@ describe('editWorkoutShare', () => {
   });
 
   it('swaps an exercise for a local replacement row and zeroes its weights', () => {
-    const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[1];
-
     const edited = editShare(
       planEnvelope(),
-      editReviewExercise(
+      swapReviewExercise(
         { workout: 0, exercise: 1 },
-        swapPatch(current, { id: 'local-dip', name: 'Dip', equipmentType: 'bodyweight' })
+        { id: 'local-dip', name: 'Dip', equipmentType: 'bodyweight' }
       )
     );
 
@@ -418,16 +421,31 @@ describe('editWorkoutShare', () => {
   });
 
   it('clears the progression rule of a swapped exercise', () => {
-    const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[0];
     const edited = editShare(
       planEnvelope(),
-      editReviewExercise(
+      swapReviewExercise(
         { workout: 0, exercise: 0 },
-        swapPatch(current, { id: 'fx-Bench', name: 'Bench', equipmentType: 'barbell' })
+        { id: 'fx-Bench', name: 'Bench', equipmentType: 'barbell' }
       )
     );
 
     expect(edited.records.workout_template_exercises[0].progression_json).toBeUndefined();
     expect(edited.records.workout_template_exercises[0].group_id).toBe('ss');
+  });
+
+  it('keeps an explicit empty name on a picked exercise without stripping empty strings globally', () => {
+    const edited = editShare(
+      planEnvelope(),
+      swapReviewExercise(
+        { workout: 0, exercise: 1 },
+        { id: 'local-unnamed', name: '', equipmentType: 'barbell' }
+      )
+    );
+
+    expect(edited.records.exercises).toContainEqual({
+      id: 'local-unnamed',
+      name: '',
+      equipment_type: 'barbell',
+    });
   });
 });

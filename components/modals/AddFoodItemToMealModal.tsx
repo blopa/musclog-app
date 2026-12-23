@@ -123,13 +123,17 @@ export function AddFoodItemToMealModal({
   };
 
   const handleBarcodeScanned = async (barcode: string) => {
-    const ownFood = await FoodService.getFoodByBarcode(barcode);
-    if (ownFood) {
-      selectFood(ownFood);
-      return;
-    }
+    try {
+      const ownFood = await FoodService.getFoodByBarcode(barcode);
+      if (ownFood) {
+        selectFood(ownFood);
+        return;
+      }
 
-    setFollowUp({ kind: 'scanned', barcode });
+      setFollowUp({ kind: 'scanned', barcode });
+    } catch (error) {
+      handleError(error, 'AddFoodItemToMealModal.handleBarcodeScanned');
+    }
   };
 
   const { openScanner, scanner } = useBarcodeCameraModal(
@@ -207,8 +211,15 @@ export function AddFoodItemToMealModal({
     onClose();
   };
 
-  const handleAddScannedFood = (scanned: AddedFood) => {
-    onAddFoods?.([scanned]);
+  const handleAddScannedFood = ({ food, ...amount }: AddedFood) => {
+    setTab('foods');
+    setFoodSelections((prev) =>
+      setSelectionValue(
+        ensureSelected(prev, food.id, () => ({ food, amount })),
+        food.id,
+        { food, amount }
+      )
+    );
   };
 
   const renderFoodCard = (food: Food) => {

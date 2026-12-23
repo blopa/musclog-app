@@ -7,12 +7,13 @@ import i18n from '@/lang/lang';
 import { formatLocalCalendarDayIso, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { inferCaloriesFromMacrosPer100g } from '@/utils/inferCaloriesFromMacros';
+import { MEAL_TYPE_ORDER, type MealType } from '@/utils/mealTypes';
 
 import type { FoodNutritionBasis, MicrosData } from './Food';
 import Food from './Food';
 import FoodPortion from './FoodPortion';
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
+export { MEAL_TYPE_ORDER, type MealType };
 
 function scaleMicros(micros: MicrosData, scale: number): MicrosData {
   const scaled: MicrosData = {};

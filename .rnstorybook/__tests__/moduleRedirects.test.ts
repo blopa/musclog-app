@@ -3,6 +3,8 @@ import { join, resolve } from 'node:path';
 
 import ts from 'typescript';
 
+import { SettingsService as PreviewSettingsService } from '../fixtures/settingsService';
+
 const ROOT = resolve(__dirname, '../..');
 const FIXTURES = join(ROOT, '.rnstorybook/fixtures');
 
@@ -73,6 +75,37 @@ function namedValueExportsOf(file: string): Set<string> {
   return names;
 }
 
+function publicStaticMethodsOf(file: string, className: string): string[] {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const methods: string[] = [];
+
+  for (const statement of source.statements) {
+    if (!ts.isClassDeclaration(statement) || statement.name?.text !== className) {
+      continue;
+    }
+
+    for (const member of statement.members) {
+      if (!ts.isMethodDeclaration(member) || !ts.isIdentifier(member.name)) {
+        continue;
+      }
+
+      const flags = ts.getCombinedModifierFlags(member);
+      const isStatic = (flags & ts.ModifierFlags.Static) !== 0;
+      const isPrivate = (flags & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) !== 0;
+      if (isStatic && !isPrivate) {
+        methods.push(member.name.text);
+      }
+    }
+  }
+
+  return methods;
+}
+
 describe('storybook module redirects', () => {
   it.each(Object.entries(fixtures))('real module %s exists', (real) => {
     const file = join(ROOT, real);
@@ -99,4 +132,27 @@ describe('storybook module redirects', () => {
       expect({ fake: target, missing }).toEqual({ fake: target, missing: [] });
     }
   );
+});
+
+describe('SettingsService preview fixture', () => {
+  const publicMethods = publicStaticMethodsOf(
+    join(ROOT, 'database/services/SettingsService.ts'),
+    'SettingsService'
+  );
+
+  it('finds the real SettingsService public static methods', () => {
+    expect(publicMethods.length).toBeGreaterThan(20);
+  });
+
+  it.each(publicMethods)('supports SettingsService.%s', (methodName) => {
+    const member = (PreviewSettingsService as Record<string, unknown>)[methodName];
+    expect(typeof member).toBe('function');
+  });
+
+  it('throws loudly on unknown methods and unknown setting getters/setters', () => {
+    const service = PreviewSettingsService as Record<string, unknown>;
+    expect(() => service.nonExistentAction).toThrow(/Unknown SettingsService\.nonExistentAction/);
+    expect(() => service.getDoesNotExist).toThrow(/Unknown SettingsService\.getDoesNotExist/);
+    expect(() => service.setDoesNotExist).toThrow(/Unknown SettingsService\.setDoesNotExist/);
+  });
 });

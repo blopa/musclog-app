@@ -195,7 +195,11 @@ describe('hooks/useWorkoutForm per-set template editing', () => {
       mockDatabase.get.mockReturnValue({
         find: jest.fn((id: string) =>
           Promise.resolve(
-            id === 'ex-2' ? { id: 'ex-2', name: 'Squat', equipmentType: 'barbell' } : mockExercise
+            id === 'ex-2'
+              ? { id: 'ex-2', name: 'Squat', equipmentType: 'barbell' }
+              : id === 'ex-3'
+                ? { id: 'ex-3', name: 'Dip', equipmentType: 'bodyweight' }
+                : mockExercise
           )
         ),
       } as any);
@@ -347,8 +351,13 @@ describe('hooks/useWorkoutForm per-set template editing', () => {
         setOf({ reps: 8, weight: 0, restTimeAfter: 120 }),
         setOf({ reps: 6, weight: 0, restTimeAfter: 150 }),
       ]);
-      expect(mockWorkoutUtils.isBodyweightExercise).toHaveBeenCalledWith('barbell');
       expect(result.current.exercises.find((option) => option.id === key)?.label).toBe('Squat');
+
+      await act(async () => {
+        await result.current.swapExercise(key, 'ex-3');
+      });
+
+      expect(result.current.exerciseMetadata.get(key)?.isBodyweight).toBe(true);
     });
 
     it('swapping a row to the exercise it already has changes nothing', async () => {

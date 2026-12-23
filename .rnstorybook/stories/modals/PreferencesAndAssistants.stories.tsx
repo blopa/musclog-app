@@ -31,17 +31,17 @@ import { EditFitnessDetailsModal as EditFitnessDetailsComponent } from '@/compon
 import { EditPersonalInfoModal as EditPersonalInfoComponent } from '@/components/modals/EditPersonalInfoModal';
 import { TextInput } from '@/components/theme/TextInput';
 
-import { finishModalA, modalAStory } from './ModalAStorySupport';
+import { finishModal, modalStory } from './ModalStoryHost';
 
 const meta = { title: 'Modals/Preferences and assistants' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AdvancedSettingsModal: Story = modalAStory('advanced settings', (onClose) => (
+export const AdvancedSettingsModal: Story = modalStory('advanced settings', (onClose) => (
   <AdvancedSettingsComponent visible onClose={onClose} />
 ));
 
-export const AIBehaviorSettingsModal: Story = modalAStory('AI behavior', (onClose) => (
+export const AIBehaviorSettingsModal: Story = modalStory('AI behavior', (onClose) => (
   <AIBehaviorSettingsComponent visible onClose={onClose} />
 ));
 
@@ -53,7 +53,7 @@ function ContextSheetExample({ onClose }: { onClose: () => void }) {
       title="Meal context"
       applyLabel="Apply details"
       onClose={onClose}
-      onApply={() => finishModalA(onClose, 'Apply context')(note)}
+      onApply={() => finishModal(onClose, 'Apply context')(note)}
     >
       <Text className="text-sm text-text-secondary">Optional context for this estimate.</Text>
       <TextInput label="Context" value={note} onChangeText={setNote} multiline numberOfLines={3} />
@@ -61,15 +61,15 @@ function ContextSheetExample({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const AiContextSheet: Story = modalAStory('AI context sheet', (onClose) => (
+export const AiContextSheet: Story = modalStory('AI context sheet', (onClose) => (
   <ContextSheetExample onClose={onClose} />
 ));
 
-export const AiCustomPromptEditModal: Story = modalAStory('new custom prompt', (onClose) => (
+export const AiCustomPromptEditModal: Story = modalStory('new custom prompt', (onClose) => (
   <AiCustomPromptEditComponent visible onClose={onClose} />
 ));
 
-export const AiCustomPromptsModal: Story = modalAStory('custom prompts', (onClose) => (
+export const AiCustomPromptsModal: Story = modalStory('custom prompts', (onClose) => (
   <AiCustomPromptsComponent visible onClose={onClose} />
 ));
 
@@ -110,30 +110,30 @@ function LabelContextExample({ onClose }: { onClose: () => void }) {
       visible
       initialNote="Nutrition label is per 100 g, not per package."
       onClose={onClose}
-      onApply={finishModalA(onClose, 'Apply label context')}
+      onApply={finishModal(onClose, 'Apply label context')}
       labelEnergy={{ unit, onChange: setUnit }}
     />
   );
 }
 
-export const AILabelContextModal: Story = modalAStory('label context', (onClose) => (
+export const AILabelContextModal: Story = modalStory('label context', (onClose) => (
   <LabelContextExample onClose={onClose} />
 ));
 
-export const AINotConfiguredModal: Story = modalAStory('AI not configured', (onClose) => (
+export const AINotConfiguredModal: Story = modalStory('AI not configured', (onClose) => (
   <AINotConfiguredComponent
     visible
     onClose={onClose}
-    onOpenAISettings={finishModalA(onClose, 'Open AI settings')}
+    onOpenAISettings={finishModal(onClose, 'Open AI settings')}
   />
 ));
 
-export const AINotConfiguredLocal: Story = modalAStory('local model not ready', (onClose) => (
+export const AINotConfiguredLocal: Story = modalStory('local model not ready', (onClose) => (
   <AINotConfiguredComponent
     visible
     variant="localNotReady"
     onClose={onClose}
-    onOpenAISettings={finishModalA(onClose, 'Open AI settings')}
+    onOpenAISettings={finishModal(onClose, 'Open AI settings')}
   />
 ));
 
@@ -148,49 +148,48 @@ function NutritionContextExample({ onClose }: { onClose: () => void }) {
       value={value}
       onChange={setValue}
       onClose={onClose}
-      onApply={finishModalA(onClose, 'Apply nutrition context')}
+      onApply={finishModal(onClose, 'Apply nutrition context')}
     />
   );
 }
 
-export const AINutritionTrackingContextModal: Story = modalAStory(
-  'nutrition context',
-  (onClose) => <NutritionContextExample onClose={onClose} />
-);
+export const AINutritionTrackingContextModal: Story = modalStory('nutrition context', (onClose) => (
+  <NutritionContextExample onClose={onClose} />
+));
 
-export const AiProviderConsentModal: Story = modalAStory('AI provider consent', (onClose) => (
+export const AiProviderConsentModal: Story = modalStory('AI provider consent', (onClose) => (
   <AiProviderConsentComponent
     provider="openai"
     onClose={onClose}
-    onConfirm={finishModalA(onClose, 'Accept provider consent')}
+    onConfirm={finishModal(onClose, 'Accept provider consent')}
   />
 ));
 
-export const AiProviderConsentFreeTier: Story = modalAStory('free tier consent', (onClose) => (
+export const AiProviderConsentFreeTier: Story = modalStory('free tier consent', (onClose) => (
   <AiProviderConsentComponent
     provider="gateway"
     onClose={onClose}
-    onConfirm={finishModalA(onClose, 'Accept free tier terms')}
+    onConfirm={finishModal(onClose, 'Accept free tier terms')}
   />
 ));
 
-export const AISettingsModal: Story = modalAStory('AI settings', (onClose) => (
+export const AISettingsModal: Story = modalStory('AI settings', (onClose) => (
   <AISettingsComponent visible onClose={onClose} />
 ));
 
-export const AppLockSettingsModal: Story = modalAStory('app lock settings', (onClose) => (
+export const AppLockSettingsModal: Story = modalStory('app lock settings', (onClose) => (
   <AppLockSettingsComponent visible onClose={onClose} />
 ));
 
-export const AssistantFilesSheet: Story = modalAStory('assistant files', (onClose) => (
+export const AssistantFilesSheet: Story = modalStory('assistant files', (onClose) => (
   <AssistantFilesComponent visible onClose={onClose} />
 ));
 
-export const BasicSettingsModal: Story = modalAStory('basic settings', (onClose) => (
+export const BasicSettingsModal: Story = modalStory('basic settings', (onClose) => (
   <BasicSettingsComponent visible onClose={onClose} />
 ));
 
-export const CoachModal: Story = modalAStory('coach', (onClose) => (
+export const CoachModal: Story = modalStory('coach', (onClose) => (
   <CoachComponent
     visible
     onClose={onClose}
@@ -199,31 +198,31 @@ export const CoachModal: Story = modalAStory('coach', (onClose) => (
   />
 ));
 
-export const CoachQuickSettingsModal: Story = modalAStory('coach quick settings', (onClose) => (
+export const CoachQuickSettingsModal: Story = modalStory('coach quick settings', (onClose) => (
   <CoachQuickSettingsComponent visible onClose={onClose} />
 ));
 
-export const CustomCoachPersonaModal: Story = modalAStory('custom coach persona', (onClose) => (
+export const CustomCoachPersonaModal: Story = modalStory('custom coach persona', (onClose) => (
   <CustomCoachPersonaComponent visible onClose={onClose} />
 ));
 
-export const CycleContextModal: Story = modalAStory('cycle context', (onClose) => (
+export const CycleContextModal: Story = modalStory('cycle context', (onClose) => (
   <CycleContextComponent visible onClose={onClose} context={null} />
 ));
 
-export const CyclePortabilityModal: Story = modalAStory('cycle portability', (onClose) => (
+export const CyclePortabilityModal: Story = modalStory('cycle portability', (onClose) => (
   <CyclePortabilityComponent visible onClose={onClose} />
 ));
 
-export const CycleSettingsModal: Story = modalAStory('cycle settings', (onClose) => (
+export const CycleSettingsModal: Story = modalStory('cycle settings', (onClose) => (
   <CycleSettingsComponent visible onClose={onClose} />
 ));
 
-export const DataSettingsModal: Story = modalAStory('data settings', (onClose) => (
+export const DataSettingsModal: Story = modalStory('data settings', (onClose) => (
   <DataSettingsComponent visible onClose={onClose} />
 ));
 
-export const EditFitnessDetailsModal: Story = modalAStory('fitness details', (onClose) => (
+export const EditFitnessDetailsModal: Story = modalStory('fitness details', (onClose) => (
   <EditFitnessDetailsComponent
     visible
     initialData={{
@@ -237,11 +236,11 @@ export const EditFitnessDetailsModal: Story = modalAStory('fitness details', (on
       experience: 'intermediate',
     }}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save fitness details')}
+    onSave={finishModal(onClose, 'Save fitness details')}
   />
 ));
 
-export const EditPersonalInfoModal: Story = modalAStory('personal info', (onClose) => (
+export const EditPersonalInfoModal: Story = modalStory('personal info', (onClose) => (
   <EditPersonalInfoComponent
     visible
     initialData={{
@@ -252,6 +251,6 @@ export const EditPersonalInfoModal: Story = modalAStory('personal info', (onClos
       handedness: 'right',
     }}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save personal information')}
+    onSave={finishModal(onClose, 'Save personal information')}
   />
 ));

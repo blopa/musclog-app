@@ -9,7 +9,14 @@ const mockGetLiveFoodsByIds = jest.fn();
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: { getLiveFoodsByIds: (...args: unknown[]) => mockGetLiveFoodsByIds(...args) },
 }));
-jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+jest.mock('@/services/pickedFoodIngredient', () => ({
+  ingredientFromPickedFood: jest.fn(),
+  REFUSED_PICKS: {
+    perServing: 'food.estimateReview.perServing',
+    noNutrition: 'food.estimateReview.noNutrition',
+    mealUnusable: 'food.estimateReview.mealUnusable',
+  },
+}));
 const mockRemember = jest.fn();
 jest.mock('@/database/services/FoodAliasService', () => ({
   FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },

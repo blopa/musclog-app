@@ -20,12 +20,12 @@ import { handleError } from '@/utils/handleError';
 import { toProgressionRule } from '@/utils/progressionRuleSchema';
 import { trainingRules } from '@/utils/rules/training';
 import {
+  applyExerciseSwap,
   createExerciseOption,
   type ExerciseMetadata,
   exercisesToWorkoutFormat,
   extractExerciseMetadata,
   formatTemplateRowMeta,
-  isBodyweightExercise,
   repeatSet,
   type TemplateSetDetail,
   transformExercisesToOptions,
@@ -382,11 +382,8 @@ export function useWorkoutForm({
           }
 
           const next: ExerciseMetadata = {
-            ...existing,
+            ...applyExerciseSwap(existing, exercise.equipmentType),
             exerciseId,
-            isBodyweight: isBodyweightExercise(exercise.equipmentType),
-            sets: existing.sets.map((set) => ({ ...set, weight: 0 })),
-            progression: null,
           };
           const option = createExerciseOption(theme, { key, exercise, metadata: next, units });
 

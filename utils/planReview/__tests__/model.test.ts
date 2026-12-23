@@ -2,14 +2,16 @@ import { defaultProgressionRule } from '@/utils/progressionRuleSchema';
 
 import {
   addReviewExercise,
+  applyReviewEdit,
   countReviewExercises,
   editReviewExercise,
   patchReviewExercise,
   removeReviewExercise,
-  type ReviewExercise,
   repRangeOf,
+  type ReviewExercise,
   type ReviewWorkout,
-  swapPatch,
+  swapReviewExercise,
+  swapReviewExerciseState,
 } from '../model';
 
 const exercise = (overrides: Partial<ReviewExercise> = {}): ReviewExercise => ({
@@ -74,7 +76,7 @@ describe('plan review rep ranges', () => {
   });
 });
 
-describe('swapPatch', () => {
+describe('swapReviewExerciseState', () => {
   it('takes the replacement, zeroes every weight and clears the progression rule', () => {
     const current = exercise({
       sets: [
@@ -84,17 +86,17 @@ describe('swapPatch', () => {
       progression: defaultProgressionRule('double_progression'),
     });
 
-    const patch = swapPatch(current, {
+    const swapped = swapReviewExerciseState(current, {
       id: 'fx-Fly',
       name: 'Cable fly',
       equipmentType: 'cable',
     });
 
-    expect(patch).toEqual({
+    expect(swapped).toEqual({
+      id: 'row-bench',
       exerciseId: 'fx-Fly',
       name: 'Cable fly',
       isBodyweight: false,
-      localPick: { equipmentType: 'cable' },
       sets: [
         { reps: 8, weight: 0, restTimeAfter: 90 },
         { reps: 8, weight: 0 },
@@ -102,12 +104,14 @@ describe('swapPatch', () => {
       progression: null,
     });
   });
-});
 
-describe('swapPatch bodyweight', () => {
   it('marks a bodyweight replacement from its equipment type', () => {
     expect(
-      swapPatch(exercise(), { id: 'fx-Dip', name: 'Dip', equipmentType: 'bodyweight' })
+      swapReviewExerciseState(exercise(), {
+        id: 'fx-Dip',
+        name: 'Dip',
+        equipmentType: 'bodyweight',
+      })
     ).toMatchObject({ exerciseId: 'fx-Dip', isBodyweight: true });
   });
 });
@@ -121,7 +125,10 @@ describe('review edits', () => {
 
   it('edits one exercise by position and keeps the others by identity', () => {
     const before = workouts();
-    const after = editReviewExercise({ workout: 0, exercise: 1 }, { name: 'Incline' })(before);
+    const after = applyReviewEdit(
+      before,
+      editReviewExercise({ workout: 0, exercise: 1 }, { name: 'Incline' })
+    );
 
     expect(after[0].exercises[1].name).toBe('Incline');
     expect(after[0].exercises[0]).toBe(before[0].exercises[0]);
@@ -129,22 +136,43 @@ describe('review edits', () => {
     expect(before[0].exercises[1].name).toBe('Bench press');
   });
 
+  it('swaps one exercise by position', () => {
+    const before = workouts();
+    const after = applyReviewEdit(before, swapReviewExercise({ workout: 0, exercise: 0 }, dip));
+
+    expect(after[0].exercises[0]).toMatchObject({
+      id: 'a',
+      exerciseId: 'fx-Dip',
+      name: 'Dip',
+      isBodyweight: true,
+      progression: null,
+    });
+    expect(after[0].exercises[0].sets.map((set) => set.weight)).toEqual([0, 0]);
+  });
+
   it('returns the same array for an edit at a position that does not exist', () => {
     const before = workouts();
 
-    expect(editReviewExercise({ workout: 0, exercise: 9 }, { name: 'x' })(before)).toBe(before);
-    expect(editReviewExercise({ workout: 9, exercise: 0 }, { name: 'x' })(before)).toBe(before);
-    expect(removeReviewExercise({ workout: 0, exercise: 9 })(before)).toBe(before);
+    expect(
+      applyReviewEdit(before, editReviewExercise({ workout: 0, exercise: 9 }, { name: 'x' }))
+    ).toBe(before);
+    expect(
+      applyReviewEdit(before, editReviewExercise({ workout: 9, exercise: 0 }, { name: 'x' }))
+    ).toBe(before);
+    expect(applyReviewEdit(before, swapReviewExercise({ workout: 0, exercise: 9 }, dip))).toBe(
+      before
+    );
+    expect(applyReviewEdit(before, removeReviewExercise({ workout: 0, exercise: 9 }))).toBe(before);
   });
 
   it('removes one exercise by position', () => {
-    const after = removeReviewExercise({ workout: 0, exercise: 0 })(workouts());
+    const after = applyReviewEdit(workouts(), removeReviewExercise({ workout: 0, exercise: 0 }));
 
     expect(after[0].exercises.map((item) => item.id)).toEqual(['b']);
   });
 
   it('adds an exercise to an existing workout with a fresh id and default sets', () => {
-    const after = addReviewExercise({ workout: 1 }, dip)(workouts());
+    const after = applyReviewEdit(workouts(), addReviewExercise({ workout: 1 }, dip));
 
     expect(after[1].exercises).toHaveLength(2);
     expect(after[1].exercises[1]).toMatchObject({
@@ -157,20 +185,20 @@ describe('review edits', () => {
 
   it('adds a named workout with one exercise and ignores a blank name', () => {
     const before = workouts();
-    const added = addReviewExercise({ name: '  Legs ' }, dip)(before);
+    const added = applyReviewEdit(before, addReviewExercise({ name: '  Legs ' }, dip));
 
     expect(added).toHaveLength(3);
     expect(added[2]).toMatchObject({ name: 'Legs', exercises: [{ exerciseId: 'fx-Dip' }] });
-    expect(addReviewExercise({ name: '   ' }, dip)(before)).toBe(before);
+    expect(applyReviewEdit(before, addReviewExercise({ name: '   ' }, dip))).toBe(before);
   });
 });
 
 describe('countReviewExercises', () => {
   it('counts exercises across every workout', () => {
     const workouts: ReviewWorkout[] = [
-      { name: 'A', exercises: [exercise(), exercise()] },
-      { name: 'B', exercises: [] },
-      { name: 'C', exercises: [exercise()] },
+      { id: '1', name: 'A', exercises: [exercise(), exercise()] },
+      { id: '2', name: 'B', exercises: [] },
+      { id: '3', name: 'C', exercises: [exercise()] },
     ];
 
     expect(countReviewExercises(workouts)).toBe(3);

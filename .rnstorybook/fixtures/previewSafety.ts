@@ -58,9 +58,6 @@ function isolateBrowserStorage() {
 
   proto.clear = function () {
     store(this).clear();
-    if (persistent(this, PREVIEW_STORAGE_KEY)) {
-      originalRemove.call(this, PREVIEW_STORAGE_KEY);
-    }
   };
 
   proto.key = function (index) {

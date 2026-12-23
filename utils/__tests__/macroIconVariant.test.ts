@@ -31,4 +31,17 @@ describe('macroIconVariant', () => {
       expect(count).toBeGreaterThan(60);
     }
   });
+
+  it('respects a custom variant count and guards non-positive counts', () => {
+    for (let index = 0; index < 100; index += 1) {
+      const variant = macroIconVariant(`item-${index}`, 5);
+
+      expect(variant).toBeGreaterThanOrEqual(0);
+      expect(variant).toBeLessThan(5);
+    }
+
+    expect(macroIconVariant('item-1', 1)).toBe(0);
+    expect(macroIconVariant('item-1', 0)).toBe(0);
+    expect(macroIconVariant('item-1', -2)).toBe(0);
+  });
 });

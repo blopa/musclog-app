@@ -153,28 +153,6 @@ export function deviceSize(choice: DeviceChoice): { width: number; height: numbe
     : { width: preset.width, height: preset.height };
 }
 
-export function parseDeviceChoice(raw: string | null | undefined): DeviceChoice {
-  if (!raw) {
-    return DEFAULT_DEVICE_CHOICE;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isPlainObject(parsed)) {
-      return DEFAULT_DEVICE_CHOICE;
-    }
-
-    const deviceId =
-      typeof parsed.deviceId === 'string' && devicePresetById(parsed.deviceId)
-        ? parsed.deviceId
-        : FIT_DEVICE_ID;
-
-    return { deviceId, landscape: parsed.landscape === true };
-  } catch {
-    return DEFAULT_DEVICE_CHOICE;
-  }
-}
-
 type RawPreviewChoice = { [Key in keyof PreviewChoice]?: unknown };
 
 function isKnownDeviceId(deviceId: string): boolean {

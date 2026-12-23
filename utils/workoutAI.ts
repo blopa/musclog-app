@@ -1,17 +1,19 @@
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
+import type Exercise from '@/database/models/Exercise';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
-import type { CreateWorkoutPlanData } from '@/database/services/WorkoutPlanService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import {
   type JsonTemplateOptions,
   type PlannedExercise,
   type PlanTemplateInput,
-  WorkoutTemplateService,
-} from '@/database/services/WorkoutTemplateService';
+  type PreparedWorkoutPlan,
+  preparePlanFromJsonTemplate as preparePlanFromJsonTemplateHelper,
+} from '@/database/services/workoutTemplatePreparation';
+import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import i18n from '@/lang/lang';
 
 import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
@@ -19,8 +21,10 @@ import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
 import { roundToDecimalPlaces } from './roundDecimal';
 import { trainingRules } from './rules/training';
 import { kgToDisplay } from './unitConversion';
-import { repeatSet } from './workout';
+import { isBodyweightExercise, repeatSet } from './workout';
 import { isWorkingSet } from './workoutSetCompletion';
+
+export type { PreparedWorkoutPlan };
 
 export async function processCalculateVolumeResponse(
   response: CalculateVolumeResponse,
@@ -52,27 +56,37 @@ export async function processCalculateVolumeResponse(
   }
 }
 
-export type PreparedWorkoutPlan = {
-  planName: string;
-  description: string;
-  templates: PlanTemplateInput[];
-  /** Absent for a generated plan, which is always saved as a weekly plan. */
-  planData?: CreateWorkoutPlanData;
+const DAY_INDEX_BY_NAME: Record<string, number> = {
+  monday: 0,
+  tuesday: 1,
+  wednesday: 2,
+  thursday: 3,
+  friday: 4,
+  saturday: 5,
+  sunday: 6,
 };
 
 export async function prepareWorkoutPlan(
   response: GenerateWorkoutPlanResponse
 ): Promise<PreparedWorkoutPlan> {
   try {
-    const planTemplates: PlanTemplateInput[] = [];
-
     const allExercises = await ExerciseService.getAllExercises();
     const exercisesById = new Map(allExercises.map((ex) => [ex.id, ex]));
     const { exercises: suggestible, context: suggestionContext } =
       await ExerciseSuggestionService.getSuggestibleExercises(allExercises);
 
+    const overloadExerciseIds = new Set<string>();
+    const resolvedWorkouts: {
+      plan: GenerateWorkoutPlanResponse['workoutPlan'][number];
+      matched: {
+        aiExercise: GenerateWorkoutPlanResponse['workoutPlan'][number]['exercises'][number];
+        matchedExercise: Exercise;
+        isBodyweight: boolean;
+      }[];
+    }[] = [];
+
     for (const plan of response.workoutPlan) {
-      const exercises: PlannedExercise[] = [];
+      const matched: (typeof resolvedWorkouts)[number]['matched'] = [];
       const requestedInWorkout = new Set(
         plan.exercises.map((aiExercise) => String(aiExercise.exerciseId))
       );
@@ -96,52 +110,65 @@ export async function prepareWorkoutPlan(
                 candidate.sameFamily &&
                 !candidate.disliked &&
                 !requestedInWorkout.has(candidate.exercise.id) &&
-                !exercises.some((chosen) => chosen.id === candidate.exercise.id)
+                !matched.some((chosen) => chosen.matchedExercise.id === candidate.exercise.id)
             )?.exercise;
         if (!matchedExercise) {
           console.warn(`[workoutAI] No allowed substitute for restricted exercise: ${exerciseId}`);
           continue;
         }
 
-        let weight = 0;
-        if (aiExercise.oneRepMaxPercentage > 0 && matchedExercise.equipmentType !== 'bodyweight') {
-          const dataPoints = await WorkoutAnalytics.getProgressiveOverloadData(matchedExercise.id);
-          if (dataPoints.length > 0) {
-            const max1RM = Math.max(...dataPoints.map((dp) => dp.estimated1RM));
-            weight = Math.round((max1RM * aiExercise.oneRepMaxPercentage) / 100);
-          }
+        const isBodyweight = isBodyweightExercise(matchedExercise.equipmentType);
+        if (aiExercise.oneRepMaxPercentage > 0 && !isBodyweight) {
+          overloadExerciseIds.add(matchedExercise.id);
         }
 
-        exercises.push({
-          id: matchedExercise.id,
-          label: matchedExercise.name ?? '',
-          sets: repeatSet(aiExercise.sets, {
-            reps: aiExercise.reps,
-            weight,
-            restTimeAfter: trainingRules.templateSetDefaults.restSeconds,
-            setType: 'normal',
-          }),
-          isBodyweight: matchedExercise.equipmentType === 'bodyweight',
-        });
+        matched.push({ aiExercise, matchedExercise, isBodyweight });
       }
 
-      if (exercises.length === 0) {
+      if (matched.length === 0) {
         console.warn(`[workoutAI] No matching exercises for plan: ${plan.title}`);
         continue;
       }
 
-      const dayMap: Record<string, number> = {
-        monday: 0,
-        tuesday: 1,
-        wednesday: 2,
-        thursday: 3,
-        friday: 4,
-        saturday: 5,
-        sunday: 6,
-      };
-      const dayIndex = dayMap[plan.recurringOnWeekDay.toLowerCase()] ?? 0;
+      resolvedWorkouts.push({ plan, matched });
+    }
 
-      planTemplates.push({
+    const overloadEntries = await Promise.all(
+      Array.from(overloadExerciseIds).map(
+        async (id) => [id, await WorkoutAnalytics.getProgressiveOverloadData(id)] as const
+      )
+    );
+    const overloadByExerciseId = new Map(overloadEntries);
+
+    const planTemplates: PlanTemplateInput[] = resolvedWorkouts.map(({ plan, matched }, index) => {
+      const exercises: PlannedExercise[] = matched.map(
+        ({ aiExercise, matchedExercise, isBodyweight }) => {
+          let weight = 0;
+          if (aiExercise.oneRepMaxPercentage > 0 && !isBodyweight) {
+            const dataPoints = overloadByExerciseId.get(matchedExercise.id) ?? [];
+            if (dataPoints.length > 0) {
+              const max1RM = Math.max(...dataPoints.map((dp) => dp.estimated1RM));
+              weight = Math.round((max1RM * aiExercise.oneRepMaxPercentage) / 100);
+            }
+          }
+
+          return {
+            id: matchedExercise.id,
+            label: matchedExercise.name ?? '',
+            sets: repeatSet(aiExercise.sets, {
+              reps: aiExercise.reps,
+              weight,
+              restTimeAfter: trainingRules.templateSetDefaults.restSeconds,
+              setType: 'normal',
+            }),
+            isBodyweight,
+          };
+        }
+      );
+
+      const dayIndex = DAY_INDEX_BY_NAME[plan.recurringOnWeekDay.toLowerCase()] ?? 0;
+
+      return {
         template: {
           name: plan.title,
           description: plan.description,
@@ -149,9 +176,9 @@ export async function prepareWorkoutPlan(
           selectedDays: [],
         },
         weekDays: [dayIndex],
-        position: planTemplates.length,
-      });
-    }
+        position: index,
+      };
+    });
 
     const planName = response.planTitle?.trim() || i18n.t('workouts.plans.defaultAiPlanName');
 
@@ -314,10 +341,7 @@ export async function preparePlanFromJsonTemplate(
   template: RawWorkoutTemplate,
   options?: JsonTemplateOptions
 ): Promise<PreparedWorkoutPlan> {
-  const { planData, templates } = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
-    template,
-    options
+  return preparePlanFromJsonTemplateHelper(template, options, (raw, opts) =>
+    WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(raw, opts)
   );
-
-  return { planName: planData.name, description: planData.description ?? '', templates, planData };
 }

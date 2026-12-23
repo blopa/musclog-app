@@ -2,8 +2,16 @@ import type {
   PlannedExercise,
   PlanTemplateInput,
 } from '@/database/services/WorkoutTemplateService';
+import { applyExerciseSwap, isBodyweightExercise } from '@/utils/workout';
 
-import type { ReviewEdit, ReviewExercise, ReviewWorkout } from './model';
+import {
+  defaultTemplateSets,
+  patchReviewExercise,
+  type PickedExercise,
+  type ReviewEdit,
+  type ReviewExercise,
+  type ReviewWorkout,
+} from './model';
 
 function toReviewExercise(exercise: PlannedExercise, id: string): ReviewExercise {
   const { id: exerciseId, label, sets, isBodyweight, groupId, notes, progression } = exercise;
@@ -27,6 +35,36 @@ function toPlannedExercise(
   };
 }
 
+function newPlannedExercise(exercise: PickedExercise): PlannedExercise {
+  return {
+    id: exercise.id,
+    label: exercise.name ?? '',
+    isBodyweight: isBodyweightExercise(exercise.equipmentType),
+    sets: defaultTemplateSets(),
+  };
+}
+
+function replaceTemplateExercise(
+  templates: PlanTemplateInput[],
+  workoutIndex: number,
+  exerciseIndex: number,
+  nextExercise: PlannedExercise
+): PlanTemplateInput[] {
+  return templates.map((input, wIndex) =>
+    wIndex === workoutIndex
+      ? {
+          ...input,
+          template: {
+            ...input.template,
+            exercises: input.template.exercises.map((exercise, eIndex) =>
+              eIndex === exerciseIndex ? nextExercise : exercise
+            ),
+          },
+        }
+      : input
+  );
+}
+
 export function reviewWorkoutsFromTemplates(templates: PlanTemplateInput[]): ReviewWorkout[] {
   return templates.map(({ template }, workoutIndex) => ({
     id: String(workoutIndex),
@@ -41,41 +79,105 @@ export function editPlanTemplates(
   templates: PlanTemplateInput[],
   edit: ReviewEdit
 ): PlanTemplateInput[] {
-  const before = reviewWorkoutsFromTemplates(templates);
-  const after = edit(before);
-  if (after === before) {
-    return templates;
+  switch (edit.type) {
+    case 'patch': {
+      const target = templates[edit.position.workout]?.template.exercises[edit.position.exercise];
+      if (!target) {
+        return templates;
+      }
+
+      const patched = patchReviewExercise(
+        toReviewExercise(target, `${edit.position.workout}-${edit.position.exercise}`),
+        edit.patch
+      );
+
+      return replaceTemplateExercise(
+        templates,
+        edit.position.workout,
+        edit.position.exercise,
+        toPlannedExercise(patched, target)
+      );
+    }
+
+    case 'swap': {
+      const target = templates[edit.position.workout]?.template.exercises[edit.position.exercise];
+      if (!target) {
+        return templates;
+      }
+
+      const swapped: PlannedExercise = {
+        ...applyExerciseSwap(target, edit.exercise.equipmentType),
+        id: edit.exercise.id,
+        label: edit.exercise.name ?? '',
+      };
+
+      return replaceTemplateExercise(
+        templates,
+        edit.position.workout,
+        edit.position.exercise,
+        swapped
+      );
+    }
+
+    case 'remove': {
+      const workout = templates[edit.position.workout];
+      if (!workout?.template.exercises[edit.position.exercise]) {
+        return templates;
+      }
+
+      const remainingExercises = workout.template.exercises.filter(
+        (_, index) => index !== edit.position.exercise
+      );
+
+      return templates
+        .flatMap((input, index) => {
+          if (index !== edit.position.workout) {
+            return [input];
+          }
+
+          return remainingExercises.length > 0
+            ? [{ ...input, template: { ...input.template, exercises: remainingExercises } }]
+            : [];
+        })
+        .map((input, position) => ({
+          ...input,
+          ...(input.position === undefined ? {} : { position }),
+        }));
+    }
+
+    case 'add': {
+      if ('workout' in edit.target) {
+        const workoutIndex = edit.target.workout;
+        const workout = templates[workoutIndex];
+        if (!workout) {
+          return templates;
+        }
+
+        return templates.map((input, index) =>
+          index === workoutIndex
+            ? {
+                ...input,
+                template: {
+                  ...input.template,
+                  exercises: [...input.template.exercises, newPlannedExercise(edit.exercise)],
+                },
+              }
+            : input
+        );
+      }
+
+      const name = edit.target.name.trim();
+      if (!name) {
+        return templates;
+      }
+
+      return [
+        ...templates,
+        {
+          template: { name, exercises: [newPlannedExercise(edit.exercise)], selectedDays: [] },
+          position: templates.length,
+        },
+      ];
+    }
   }
-
-  const inputs = new Map(before.map((workout, index) => [workout.id, templates[index]]));
-  const sources = new Map(
-    before.flatMap((workout, workoutIndex) =>
-      workout.exercises.map((review, index) => [
-        review.id,
-        { review, exercise: templates[workoutIndex].template.exercises[index] },
-      ])
-    )
-  );
-
-  return after
-    .filter((workout) => workout.exercises.length > 0)
-    .map((workout, position) => {
-      const input = inputs.get(workout.id) ?? {
-        template: { name: workout.name, exercises: [], selectedDays: [] },
-        position,
-      };
-      const exercises = workout.exercises.map((review) => {
-        const source = sources.get(review.id);
-
-        return source?.review === review
-          ? source.exercise
-          : toPlannedExercise(review, source?.exercise);
-      });
-
-      return {
-        ...input,
-        template: { ...input.template, exercises },
-        ...(input.position === undefined ? {} : { position }),
-      };
-    });
 }

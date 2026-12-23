@@ -20,8 +20,14 @@ type Guarded = { kind: 'function' | 'method'; users: Record<string, Use> };
 
 const CAMERA = { review: 'LogMealModal', screen: 'components/modals/SmartCameraModal.tsx' };
 const COACH_FOOD = { review: 'LogMealModal', screen: 'components/modals/CoachModal.tsx' };
-const COACH_PLAN = { review: 'WorkoutPlanReviewModal', screen: 'components/modals/CoachModal.tsx' };
-const COACH_MEALS = { review: 'MealPlanReviewModal', screen: 'components/modals/CoachModal.tsx' };
+const COACH_PLAN = {
+  review: 'WorkoutPlanReviewModal',
+  screen: 'components/coach/CoachPlanReviewHost.tsx',
+};
+const COACH_MEALS = {
+  review: 'MealPlanReviewModal',
+  screen: 'components/coach/CoachPlanReviewHost.tsx',
+};
 const EXTERNAL_FOOD = {
   review: 'LogMealModal',
   screen: 'components/modals/ExternalFoodLogModal.tsx',
@@ -66,7 +72,7 @@ const GUARDED: Record<string, Guarded> = {
         screen: 'app/app/onboarding/first-workout.tsx',
       },
       'components/modals/ExternalWorkoutPlanModal.tsx': {
-        review: 'PlanReview',
+        review: 'WorkoutPlanDraftReview',
         screen: 'components/modals/ExternalWorkoutPlanModal.tsx',
       },
       'components/modals/GenerateWorkoutWithAiModal.tsx': {
@@ -145,7 +151,7 @@ const GUARDED: Record<string, Guarded> = {
     kind: 'function',
     users: {
       'components/modals/ExternalWorkoutPlanModal.tsx': {
-        review: 'PlanReview',
+        review: 'WorkoutPlanDraftReview',
         screen: 'components/modals/ExternalWorkoutPlanModal.tsx',
       },
     },

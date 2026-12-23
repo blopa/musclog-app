@@ -1,5 +1,4 @@
 import {
-  DEFAULT_DEVICE_CHOICE,
   DEFAULT_PREVIEW_CHOICE,
   FIT_DEVICE_ID,
   FRAME_MESSAGE_SOURCE,
@@ -9,7 +8,6 @@ import {
   frameUrl,
   isFrameSearch,
   parseChildMessage,
-  parseDeviceChoice,
   parseParentMessage,
   parsePreviewChoice,
   PREVIEW_ARG,
@@ -148,40 +146,6 @@ describe('device presets', () => {
     expect(devicePresetById('nokia')).toBeUndefined();
     expect(deviceSize({ deviceId: 'nokia', landscape: false })).toBeNull();
     expect(deviceSize({ deviceId: FIT_DEVICE_ID, landscape: false })).toBeNull();
-  });
-});
-
-describe('parseDeviceChoice', () => {
-  it.each([
-    ['null', null],
-    ['undefined', undefined],
-    ['empty string', ''],
-    ['invalid JSON', '{not json'],
-    ['a JSON null', 'null'],
-    ['a JSON string', '"iphone"'],
-    ['a JSON array', '[1,2]'],
-  ])('returns the default choice for %s', (_label, raw) => {
-    expect(parseDeviceChoice(raw)).toEqual(DEFAULT_DEVICE_CHOICE);
-  });
-
-  it('falls back to the fit device for an unknown deviceId while keeping landscape', () => {
-    expect(parseDeviceChoice('{"deviceId":"nokia","landscape":true}')).toEqual({
-      deviceId: FIT_DEVICE_ID,
-      landscape: true,
-    });
-  });
-
-  it('keeps a known deviceId', () => {
-    expect(parseDeviceChoice('{"deviceId":"pixel","landscape":false}')).toEqual({
-      deviceId: 'pixel',
-      landscape: false,
-    });
-  });
-
-  it('reads landscape as true only for the boolean true', () => {
-    expect(parseDeviceChoice('{"deviceId":"pixel","landscape":"true"}').landscape).toBe(false);
-    expect(parseDeviceChoice('{"deviceId":"pixel","landscape":1}').landscape).toBe(false);
-    expect(parseDeviceChoice('{"deviceId":"pixel","landscape":true}').landscape).toBe(true);
   });
 });
 

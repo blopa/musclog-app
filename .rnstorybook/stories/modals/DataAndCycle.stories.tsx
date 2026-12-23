@@ -35,40 +35,40 @@ import { EditPeriodModal as EditPeriodComponent } from '@/components/modals/Edit
 import type { CyclePeriodDto } from '@/utils/cycle/types';
 import { type DataLogFilterState, EMPTY_FILTERS } from '@/utils/dataLogFilters';
 
-import { finishModalA, modalAStory, recordModalAAsync } from './ModalAStorySupport';
+import { finishModal, modalStory, recordModalAsync } from './ModalStoryHost';
 
 const meta = { title: 'Modals/History, records and cycle' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AddUserMetricEntryModal: Story = modalAStory('add body metric', (onClose) => (
+export const AddUserMetricEntryModal: Story = modalStory('add body metric', (onClose) => (
   <AddUserMetricEntryComponent
     visible
     initialDate={new Date()}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save sample metric')}
+    onSave={finishModal(onClose, 'Save sample metric')}
   />
 ));
 
-export const BodyMetricsHistoryFilterMenu: Story = modalAStory('body metrics filter', (onClose) => (
+export const BodyMetricsHistoryFilterMenu: Story = modalStory('body metrics filter', (onClose) => (
   <BodyMetricsHistoryFilterComponent
     visible
     initialFilters={{ sortOrder: 'newestFirst', trend: 'increased' }}
     onClose={onClose}
-    onApplyFilters={finishModalA(onClose, 'Apply metric filters')}
+    onApplyFilters={finishModal(onClose, 'Apply metric filters')}
     onClearFilters={action('Clear metric filters')}
   />
 ));
 
-export const BodyMetricsHistoryModal: Story = modalAStory('body metrics history', (onClose) => (
+export const BodyMetricsHistoryModal: Story = modalStory('body metrics history', (onClose) => (
   <BodyMetricsHistoryComponent visible onClose={onClose} />
 ));
 
-export const CheckinDetailsModal: Story = modalAStory('nutrition check-in', (onClose) => (
+export const CheckinDetailsModal: Story = modalStory('nutrition check-in', (onClose) => (
   <CheckinDetailsComponent visible checkinId="storybook-checkin" onClose={onClose} />
 ));
 
-export const CircadianScienceModal: Story = modalAStory('circadian energy', (onClose) => (
+export const CircadianScienceModal: Story = modalStory('circadian energy', (onClose) => (
   <CircadianScienceComponent visible tdee={2300} onClose={onClose} />
 ));
 
@@ -114,12 +114,12 @@ function DataFilterChipsExample() {
 
 export const DataLogFilterChips: Story = { render: (_args) => <DataFilterChipsExample /> };
 
-export const DataLogFilterSheet: Story = modalAStory('data record filters', (onClose) => (
+export const DataLogFilterSheet: Story = modalStory('data record filters', (onClose) => (
   <DataLogFilterSheetComponent
     visible
     filters={selectedFilters}
     onClose={onClose}
-    onApply={finishModalA(onClose, 'Apply filters')}
+    onApply={finishModal(onClose, 'Apply filters')}
   />
 ));
 
@@ -168,8 +168,8 @@ function DataLogExample({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       variant="foodPortion"
       actions={{
-        remove: recordModalAAsync('Remove sample portion'),
-        duplicate: recordModalAAsync('Duplicate sample portion'),
+        remove: recordModalAsync('Remove sample portion'),
+        duplicate: recordModalAsync('Duplicate sample portion'),
       }}
       searchQuery={search}
       onSearchQueryChange={setSearch}
@@ -200,67 +200,66 @@ function DataLogExample({ onClose }: { onClose: () => void }) {
       isLoading={false}
       isLoadingMore={false}
       hasMore={false}
-      loadMore={recordModalAAsync('Load more portions')}
-      refresh={recordModalAAsync('Refresh portions')}
+      loadMore={recordModalAsync('Load more portions')}
+      refresh={recordModalAsync('Refresh portions')}
     />
   );
 }
 
-export const DataLogModal: Story = modalAStory('portion data records', (onClose) => (
+export const DataLogModal: Story = modalStory('portion data records', (onClose) => (
   <DataLogExample onClose={onClose} />
 ));
 
-export const DataLogEmpty: Story = modalAStory('empty data records', (onClose) => (
+export const DataLogEmpty: Story = modalStory('empty data records', (onClose) => (
   <DataLogComponent
     visible
     onClose={onClose}
     variant="food"
-    actions={{ remove: recordModalAAsync('Remove food') }}
+    actions={{ remove: recordModalAsync('Remove food') }}
     searchQuery=""
     onSearchQueryChange={action('Search')}
     dayGroups={[]}
     isLoading={false}
     isLoadingMore={false}
     hasMore={false}
-    loadMore={recordModalAAsync('Load foods')}
-    refresh={recordModalAAsync('Refresh foods')}
+    loadMore={recordModalAsync('Load foods')}
+    refresh={recordModalAsync('Refresh foods')}
     filtering={{ value: EMPTY_FILTERS.food, onChange: action('Change filters') }}
   />
 ));
 
-export const MealDataModal: Story = modalAStory('meal data records', (onClose) => (
+export const MealDataModal: Story = modalStory('meal data records', (onClose) => (
   <MealDataComponent visible onClose={onClose} />
 ));
-export const NutritionLogModal: Story = modalAStory('nutrition log records', (onClose) => (
+export const NutritionLogModal: Story = modalStory('nutrition log records', (onClose) => (
   <NutritionLogComponent visible onClose={onClose} />
 ));
-export const FoodDataModal: Story = modalAStory('food library records', (onClose) => (
+export const FoodDataModal: Story = modalStory('food library records', (onClose) => (
   <FoodDataComponent visible onClose={onClose} />
 ));
-export const FoodPortionDataModal: Story = modalAStory('food portion records', (onClose) => (
+export const FoodPortionDataModal: Story = modalStory('food portion records', (onClose) => (
   <FoodPortionDataComponent visible onClose={onClose} />
 ));
-export const ExerciseDataModal: Story = modalAStory('exercise records', (onClose) => (
+export const ExerciseDataModal: Story = modalStory('exercise records', (onClose) => (
   <ExerciseDataComponent visible onClose={onClose} />
 ));
-export const WorkoutLogDataModal: Story = modalAStory('workout log records', (onClose) => (
+export const WorkoutLogDataModal: Story = modalStory('workout log records', (onClose) => (
   <WorkoutLogDataComponent visible onClose={onClose} />
 ));
-export const WorkoutTemplateDataModal: Story = modalAStory(
-  'workout template records',
-  (onClose) => <WorkoutTemplateDataComponent visible onClose={onClose} />
-);
-export const ChatMessageDataModal: Story = modalAStory('chat message records', (onClose) => (
+export const WorkoutTemplateDataModal: Story = modalStory('workout template records', (onClose) => (
+  <WorkoutTemplateDataComponent visible onClose={onClose} />
+));
+export const ChatMessageDataModal: Story = modalStory('chat message records', (onClose) => (
   <ChatMessageDataComponent visible onClose={onClose} />
 ));
-export const NutritionGoalDataModal: Story = modalAStory('nutrition goal records', (onClose) => (
+export const NutritionGoalDataModal: Story = modalStory('nutrition goal records', (onClose) => (
   <NutritionGoalDataComponent visible onClose={onClose} />
 ));
-export const NutritionCheckinDataModal: Story = modalAStory(
+export const NutritionCheckinDataModal: Story = modalStory(
   'nutrition check-in records',
   (onClose) => <NutritionCheckinDataComponent visible onClose={onClose} />
 );
-export const UserMetricDataModal: Story = modalAStory('user metric records', (onClose) => (
+export const UserMetricDataModal: Story = modalStory('user metric records', (onClose) => (
   <UserMetricDataComponent visible onClose={onClose} />
 ));
 
@@ -275,6 +274,6 @@ const period: CyclePeriodDto = {
   note: '',
 };
 
-export const EditPeriodModal: Story = modalAStory('edit historical period', (onClose) => (
+export const EditPeriodModal: Story = modalStory('edit historical period', (onClose) => (
   <EditPeriodComponent visible period={period} isLatest onClose={onClose} />
 ));

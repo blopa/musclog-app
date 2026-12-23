@@ -61,6 +61,10 @@ export function DeviceFrame({ storyId, width, height, borderColor, state }: Devi
   }, []);
 
   useEffect(() => {
+    readyRef.current = false;
+  }, [storyId]);
+
+  useEffect(() => {
     sendState();
   }, [stateKey]);
 

@@ -21,11 +21,13 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatRoundedDecimal: (value: number) => String(value) }),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
-jest.mock('@/database/services/FoodService', () => ({
-  FoodService: { getLiveFoodsByIds: async () => new Map() },
-}));
 jest.mock('@/services/pickedFoodIngredient', () => ({
   ingredientFromPickedFood: (...args: unknown[]) => mockIngredientFromPickedFood(...args),
+  REFUSED_PICKS: {
+    perServing: 'food.estimateReview.perServing',
+    noNutrition: 'food.estimateReview.noNutrition',
+    mealUnusable: 'food.estimateReview.mealUnusable',
+  },
 }));
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
@@ -255,6 +257,7 @@ describe('MealShareReview', () => {
         fat: 3,
         fiber: 5,
       },
+      microsPer100g: { iron: 4 },
     });
     render(<MealShareReview envelope={envelope()} onEdit={jest.fn()} />);
 
@@ -263,7 +266,10 @@ describe('MealShareReview', () => {
 
     await waitFor(() => expect(screen.getByText('replaced Oats')).toBeTruthy());
     expect(mockReplaceResult).toEqual(
-      expect.objectContaining({ origin: { foodId: 'local-oats' } })
+      expect.objectContaining({
+        origin: { foodId: 'local-oats' },
+        microsPer100g: { iron: 4 },
+      })
     );
     expect(mockShow).not.toHaveBeenCalled();
   });

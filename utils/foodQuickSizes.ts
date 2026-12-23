@@ -28,6 +28,56 @@ function uniqueByValue(items: QuickSize[]): QuickSize[] {
   );
 }
 
+function nearestDistance(value: number, targets: number[]): number {
+  return targets.reduce((best, target) => Math.min(best, Math.abs(value - target)), Infinity);
+}
+
+function pickFarEnoughSupplements(
+  commonPortionQuickSizes: QuickSize[],
+  existingGrams: number[]
+): QuickSize[] {
+  const ordered = [...commonPortionQuickSizes].sort(
+    (a, b) => nearestDistance(a.value, existingGrams) - nearestDistance(b.value, existingGrams)
+  );
+  const picked: QuickSize[] = [];
+  const combined = [...existingGrams];
+
+  for (const candidate of ordered) {
+    if (picked.length >= 2) {
+      break;
+    }
+
+    if (!combined.includes(candidate.value) && isFarEnough(candidate.value, combined)) {
+      picked.push(candidate);
+      combined.push(candidate.value);
+    }
+  }
+
+  return picked;
+}
+
+function selectSupplement(
+  apiPortions: QuickSize[],
+  existingGrams: number[],
+  commonPortionQuickSizes: QuickSize[]
+): QuickSize[] {
+  if (apiPortions.length === 0) {
+    return commonPortionQuickSizes;
+  }
+
+  if (apiPortions.length <= 2) {
+    return pickFarEnoughSupplements(commonPortionQuickSizes, existingGrams);
+  }
+
+  if (apiPortions.length === 3 && !apiPortions.some((item) => item.value === 100)) {
+    const entry = commonPortionQuickSizes.find((item) => item.value === 100);
+
+    return entry ? [entry] : [];
+  }
+
+  return [];
+}
+
 export function selectQuickSizes(input: QuickSizeInput): QuickSize[] {
   const {
     isServing,
@@ -56,70 +106,14 @@ export function selectQuickSizes(input: QuickSizeInput): QuickSize[] {
     return [];
   }
 
-  const apiPortions: QuickSize[] = [];
-  if (productServingQuickSize) {
-    apiPortions.push(productServingQuickSize);
-  }
+  const apiPortions = uniqueByValue([
+    ...(productServingQuickSize ? [productServingQuickSize] : []),
+    ...productMeasureQuickSizes,
+  ]);
+  const existingGrams = uniqueByValue([...databaseQuickSizes, ...apiPortions]).map(
+    (item) => item.value
+  );
+  const supplement = selectSupplement(apiPortions, existingGrams, commonPortionQuickSizes);
 
-  for (const measure of productMeasureQuickSizes) {
-    if (!apiPortions.some((existing) => existing.value === measure.value)) {
-      apiPortions.push(measure);
-    }
-  }
-
-  const alreadyShown = uniqueByValue([...databaseQuickSizes, ...apiPortions]);
-
-  const apiCount = apiPortions.length;
-  let supplement: QuickSize[] = [];
-
-  if (apiCount === 0) {
-    supplement = commonPortionQuickSizes.filter(
-      (candidate) => !alreadyShown.some((shown) => shown.value === candidate.value)
-    );
-  } else if (apiCount <= 2) {
-    const existingGrams = alreadyShown.map((item) => item.value);
-    const picked: QuickSize[] = [];
-    while (picked.length < 2) {
-      const combined = [...existingGrams, ...picked.map((item) => item.value)];
-      const candidates = commonPortionQuickSizes.filter(
-        (candidate) =>
-          !alreadyShown.some((shown) => shown.value === candidate.value) &&
-          !picked.some((item) => item.value === candidate.value) &&
-          isFarEnough(candidate.value, combined)
-      );
-      if (candidates.length === 0) {
-        break;
-      }
-
-      candidates.sort((a, b) => {
-        const distA = Math.min(...existingGrams.map((g) => Math.abs(a.value - g)));
-        const distB = Math.min(...existingGrams.map((g) => Math.abs(b.value - g)));
-
-        return distA - distB;
-      });
-      picked.push(candidates[0]);
-    }
-
-    supplement = picked;
-  } else if (apiCount === 3 && !apiPortions.some((item) => item.value === 100)) {
-    const entry = commonPortionQuickSizes.find((item) => item.value === 100);
-    if (entry && !alreadyShown.some((shown) => shown.value === 100)) {
-      supplement = [entry];
-    }
-  }
-
-  const result: QuickSize[] = uniqueByValue(databaseQuickSizes);
-  for (const item of apiPortions) {
-    if (!result.some((existing) => existing.value === item.value)) {
-      result.push(item);
-    }
-  }
-
-  for (const item of supplement) {
-    if (!result.some((existing) => existing.value === item.value)) {
-      result.push(item);
-    }
-  }
-
-  return result;
+  return uniqueByValue([...databaseQuickSizes, ...apiPortions, ...supplement]);
 }

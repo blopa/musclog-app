@@ -458,12 +458,12 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     expect(screen.queryByText('workouts.externalPlan.review.unmatched')).toBeNull();
   });
 
-  it('gives a just created exercise no suggested weight, and keeps the others', async () => {
+  it('passes newly created exercise ids in skipSuggestedWeightsFor when preparing the plan', async () => {
     const weighted = (id: string) => ({
       id,
       label: id,
       isBodyweight: false,
-      sets: [{ reps: 6, weight: 80 }],
+      sets: [{ reps: 6, weight: 0 }],
     });
     preparePlan.mockResolvedValue({
       planData,
@@ -493,9 +493,17 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
 
-    const [created, kept] = createPlan.mock.calls[0][1][0].template.exercises;
-    expect(created.sets).toEqual([{ reps: 6, weight: 0 }]);
-    expect(kept.sets).toEqual([{ reps: 6, weight: 80 }]);
+    expect(preparePlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exercises: [
+          { day: 1, exerciseId: 'new-lift', sets: 4, reps: 6 },
+          { day: 1, exerciseId: 'fx-push-up', sets: 3, reps: 8 },
+        ],
+      }),
+      expect.objectContaining({
+        skipSuggestedWeightsFor: new Set(['new-lift']),
+      })
+    );
   });
 
   it('leaves out what was not chosen and says so in the review', async () => {

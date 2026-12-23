@@ -30,12 +30,12 @@ jest.mock('@/hooks/useAlternateBarcodeSource', () => ({
 jest.mock('@/database/services/FoodMealTrackingActionService', () => ({
   FoodMealTrackingActionService: {
     createFoodFromExternalProduct: jest.fn(),
+    updateExternalFood: jest.fn(),
   },
 }));
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
     getFoodByBarcode: jest.fn(async () => null),
-    updateFood: jest.fn(),
   },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -326,15 +326,16 @@ describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('saves edits to an already saved barcode through FoodService and still adds it', async () => {
+  it('saves edits to an already saved barcode through updateExternalFood and still adds it', async () => {
     const savedFood = {
       id: 'saved-1',
+      imageUrl: 'https://example.com/old.jpg',
       update: jest.fn(async () => {
         throw new Error('Model.update() can only be called from inside of a Writer.');
       }),
     };
     (FoodService.getFoodByBarcode as jest.Mock).mockResolvedValue(savedFood);
-    (FoodService.updateFood as jest.Mock).mockResolvedValue(savedFood);
+    (FoodMealTrackingActionService.updateExternalFood as jest.Mock).mockResolvedValue(savedFood);
     mockLookup = yogurtLookup;
 
     const onAddFood = jest.fn();
@@ -350,8 +351,8 @@ describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
     await waitFor(() => {
       expect(onAddFood).toHaveBeenCalledWith({ food: savedFood, amount: 100 });
     });
-    expect(FoodService.updateFood).toHaveBeenCalledWith(
-      'saved-1',
+    expect(FoodMealTrackingActionService.updateExternalFood).toHaveBeenCalledWith(
+      savedFood,
       expect.objectContaining({
         name: 'Edited Yogurt',
         brand: 'Farmhouse',
@@ -363,5 +364,33 @@ describe('ScannedFoodDetailsModal draft edit and volume forwarding', () => {
     );
     expect(onClose).toHaveBeenCalled();
     expect(FoodMealTrackingActionService.createFoodFromExternalProduct).not.toHaveBeenCalled();
+  });
+
+  it('renders USDA barcode results using getProductName and per-100g nutrition without casts', () => {
+    mockLookup = {
+      data: {
+        status: 'success',
+        source: 'usda',
+        product: {
+          fdcId: 999,
+          description: 'USDA Rolled Oats',
+          brandOwner: 'Grain Mill',
+          foodNutrients: [
+            { nutrientNumber: '1008', value: 380 },
+            { nutrientNumber: '1003', value: 13 },
+            { nutrientNumber: '1005', value: 68 },
+            { nutrientNumber: '1004', value: 7 },
+          ],
+        },
+      },
+      isLoading: false,
+      isError: false,
+    };
+
+    render(<ScannedFoodDetailsModal visible onClose={jest.fn()} barcode="123" />);
+
+    const preview = screen.getByTestId('scanned-preview-food');
+    expect(preview.getAttribute('data-name')).toBe('USDA Rolled Oats');
+    expect(preview.getAttribute('data-carbs')).toBe('68');
   });
 });

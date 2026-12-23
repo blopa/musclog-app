@@ -20,22 +20,22 @@ import { ExternalMealPlanModal as ExternalMealPlanComponent } from '@/components
 import type { FoodEditSource } from '@/utils/foodEditForm';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 
-import { finishModalA, finishModalAAsync, modalAStory } from './ModalAStorySupport';
+import { finishModal, finishModalAsync, modalStory } from './ModalStoryHost';
 
 const meta = { title: 'Modals/Food and meal editing' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AddFoodItemToMealModal: Story = modalAStory('add meal ingredients', (onClose) => (
+export const AddFoodItemToMealModal: Story = modalStory('add meal ingredients', (onClose) => (
   <AddFoodItemToMealComponent
     visible
     onClose={onClose}
-    onAddFoods={finishModalA(onClose, 'Add foods')}
-    onAddRecipes={finishModalA(onClose, 'Add recipes')}
+    onAddFoods={finishModal(onClose, 'Add foods')}
+    onAddRecipes={finishModal(onClose, 'Add recipes')}
   />
 ));
 
-export const AddFoodModal: Story = modalAStory('add food', (onClose) => (
+export const AddFoodModal: Story = modalStory('add food', (onClose) => (
   <AddFoodComponent
     visible
     onClose={onClose}
@@ -56,7 +56,7 @@ export const AddFoodModal: Story = modalAStory('add food', (onClose) => (
   />
 ));
 
-export const AddFoodWithoutAI: Story = modalAStory('manual food logging', (onClose) => (
+export const AddFoodWithoutAI: Story = modalStory('manual food logging', (onClose) => (
   <AddFoodComponent
     visible
     onClose={onClose}
@@ -69,26 +69,26 @@ export const AddFoodWithoutAI: Story = modalAStory('manual food logging', (onClo
   />
 ));
 
-export const AddMealModal: Story = modalAStory('add meal', (onClose) => (
+export const AddMealModal: Story = modalStory('add meal', (onClose) => (
   <AddMealComponent
     visible
     onClose={onClose}
-    onCreateMeal={finishModalA(onClose, 'Create meal')}
+    onCreateMeal={finishModal(onClose, 'Create meal')}
     onGenerateMealAI={action('Generate meal')}
     onManageCategories={action('Manage categories')}
     onImportFromPhone={action('Import from phone')}
   />
 ));
 
-export const AdjustBatchPortionSheet: Story = modalAStory('adjust batch serving', (onClose) => (
+export const AdjustBatchPortionSheet: Story = modalStory('adjust batch serving', (onClose) => (
   <AdjustBatchPortionComponent
     initialServings={0.75}
     onClose={onClose}
-    onSave={finishModalAAsync(onClose, 'Save batch amount')}
+    onSave={finishModalAsync(onClose, 'Save batch amount')}
   />
 ));
 
-export const BarcodeCameraModal: Story = modalAStory('camera permission state', (onClose) => (
+export const BarcodeCameraModal: Story = modalStory('camera permission state', (onClose) => (
   <BarcodeCameraComponent
     visible
     onClose={onClose}
@@ -107,74 +107,74 @@ function BarcodeSearchExample({ onClose }: { onClose: () => void }) {
       value={value}
       onChangeText={setValue}
       onClose={onClose}
-      onSubmit={() => finishModalA(onClose, 'Search barcode')(value)}
+      onSubmit={() => finishModal(onClose, 'Search barcode')(value)}
     />
   );
 }
 
-export const BarcodeTextSearchSheet: Story = modalAStory('barcode text search', (onClose) => (
+export const BarcodeTextSearchSheet: Story = modalStory('barcode text search', (onClose) => (
   <BarcodeSearchExample onClose={onClose} />
 ));
 
-export const CombineIntoMealModal: Story = modalAStory('combine ingredients', (onClose) => (
+export const CombineIntoMealModal: Story = modalStory('combine ingredients', (onClose) => (
   <CombineIntoMealComponent
     visible
     initialMealType="lunch"
     itemCount={3}
     onClose={onClose}
-    onConfirm={finishModalAAsync(onClose, 'Combine into meal')}
+    onConfirm={finishModalAsync(onClose, 'Combine into meal')}
   />
 ));
 
-export const CopyDayFromHistoryModal: Story = modalAStory('copy meals from history', (onClose) => (
+export const CopyDayFromHistoryModal: Story = modalStory('copy meals from history', (onClose) => (
   <CopyDayFromHistoryComponent
     visible
     targetDate={new Date()}
     initialSourceDate={new Date(Date.now() - 86400000)}
     targetDayItemCount={2}
     onClose={onClose}
-    onConfirm={finishModalAAsync(onClose, 'Copy selected logs')}
+    onConfirm={finishModalAsync(onClose, 'Copy selected logs')}
   />
 ));
 
-export const CreateCustomFoodModal: Story = modalAStory('create food', (onClose) => (
+export const CreateCustomFoodModal: Story = modalStory('create food', (onClose) => (
   <CreateCustomFoodComponent
     visible
     initialName="Homemade roasted chickpeas"
     initialMealType="snack"
     isAiEnabled={false}
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save custom food')}
+    onSave={finishModal(onClose, 'Save custom food')}
   />
 ));
 
-export const CreateFoodPortionModal: Story = modalAStory('create food portion', (onClose) => (
+export const CreateFoodPortionModal: Story = modalStory('create food portion', (onClose) => (
   <CreateFoodPortionComponent
     visible
     onClose={onClose}
-    onCreatePortion={finishModalA(onClose, 'Save food portion')}
+    onCreatePortion={finishModal(onClose, 'Save food portion')}
   />
 ));
 
-export const CreateMealModal: Story = modalAStory('create recipe', (onClose) => (
+export const CreateMealModal: Story = modalStory('create recipe', (onClose) => (
   <CreateMealComponent
     visible
     initialName="Chicken and rice bowl"
     initialMealType="lunch"
     onClose={onClose}
-    onSave={finishModalA(onClose, 'Save recipe')}
+    onSave={finishModal(onClose, 'Save recipe')}
     onFirstMealCreated={action('First meal created')}
   />
 ));
 
-export const CreateQuickMeal: Story = modalAStory('create quick meal', (onClose) => (
+export const CreateQuickMeal: Story = modalStory('create quick meal', (onClose) => (
   <CreateMealComponent
     visible
     mode="quickTrack"
     initialName="Afternoon snack"
     initialMealType="snack"
     onClose={onClose}
-    onTracked={finishModalA(onClose, 'Track quick meal')}
+    onTracked={finishModal(onClose, 'Track quick meal')}
   />
 ));
 
@@ -187,7 +187,7 @@ const ingredient: IngredientDraft<string> = {
   microsPer100g: { sodium: 0.4, zinc: 2 },
 };
 
-export const DraftIngredientDetailsModal: Story = modalAStory(
+export const DraftIngredientDetailsModal: Story = modalStory(
   'draft ingredient details',
   (onClose) => (
     <DraftIngredientDetailsComponent
@@ -197,8 +197,8 @@ export const DraftIngredientDetailsModal: Story = modalAStory(
       mealType="lunch"
       searchQuery="chicken"
       onClose={onClose}
-      onApply={finishModalA(onClose, 'Apply ingredient changes')}
-      onRemove={finishModalA(onClose, 'Remove ingredient')}
+      onApply={finishModal(onClose, 'Apply ingredient changes')}
+      onRemove={finishModal(onClose, 'Remove ingredient')}
       onReplace={(draft, pick) => {
         action('Replace ingredient')(pick.id, pick.name);
         return {
@@ -234,14 +234,14 @@ const draftFood: FoodEditSource = {
   micros: ingredient.microsPer100g,
 };
 
-export const EditFoodModal: Story = modalAStory('edit draft nutrition', (onClose) => (
+export const EditFoodModal: Story = modalStory('edit draft nutrition', (onClose) => (
   <EditFoodComponent
     mode="draft"
     visible
     food={draftFood}
     maxNameLength={100}
     onClose={onClose}
-    onSaveDraft={finishModalA(onClose, 'Save edited draft nutrition')}
+    onSaveDraft={finishModal(onClose, 'Save edited draft nutrition')}
   />
 ));
 
@@ -276,17 +276,17 @@ const foodLog = {
   }),
 };
 
-export const ExternalFoodLogModal: Story = modalAStory('external food log review', (onClose) => (
+export const ExternalFoodLogModal: Story = modalStory('external food log review', (onClose) => (
   <ExternalFoodLogComponent
     visible
     logDate={new Date()}
     incoming={foodLog}
     onClose={onClose}
-    onLogged={finishModalA(onClose, 'Create sample food log')}
+    onLogged={finishModal(onClose, 'Create sample food log')}
   />
 ));
 
-export const ExternalFoodLogInstructions: Story = modalAStory(
+export const ExternalFoodLogInstructions: Story = modalStory(
   'external food log instructions',
   (onClose) => (
     <ExternalFoodLogComponent
@@ -342,15 +342,15 @@ const mealPlan = {
   }),
 };
 
-export const ExternalMealPlanModal: Story = modalAStory('external meal plan review', (onClose) => (
+export const ExternalMealPlanModal: Story = modalStory('external meal plan review', (onClose) => (
   <ExternalMealPlanComponent
     visible
     incoming={mealPlan}
     onClose={onClose}
-    onCreated={finishModalA(onClose, 'Create sample meal plan')}
+    onCreated={finishModal(onClose, 'Create sample meal plan')}
   />
 ));
 
-export const ExternalMealPlanInstructions: Story = modalAStory('external meal plan', (onClose) => (
+export const ExternalMealPlanInstructions: Story = modalStory('external meal plan', (onClose) => (
   <ExternalMealPlanComponent visible onClose={onClose} />
 ));

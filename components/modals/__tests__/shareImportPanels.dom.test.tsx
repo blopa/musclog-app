@@ -4,11 +4,13 @@ import { FoodShareReview } from '@/components/optical/FoodShareReview';
 import { MealShareReview } from '@/components/optical/MealShareReview';
 import { NutritionDayShareReview } from '@/components/optical/NutritionDayShareReview';
 import { ShareSavedView } from '@/components/optical/ShareSavedView';
+import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { resolveShareImportPanel } from '@/components/modals/shareImportPanels';
 import type {
   FoodShareEnvelope,
   MealShareEnvelope,
   NutritionDayShareEnvelope,
+  WorkoutShareEnvelope,
 } from '@/utils/share/shareEnvelope';
 
 jest.mock('@/components/optical/MealShareReview', () => ({
@@ -252,6 +254,83 @@ describe('resolveShareImportPanel for a nutrition day share', () => {
       dayMode: 'replace',
       envelope,
       localFoodIds: ['food-1'],
+    });
+  });
+});
+
+function workoutEnvelope(): WorkoutShareEnvelope {
+  return {
+    _musclogShare: 1,
+    kind: 'workout',
+    kindVersion: 1,
+    createdAtMs: 1,
+    rootTable: 'workout_templates',
+    rootId: 'wt-1',
+    records: { workout_templates: [{ id: 'wt-1', name: 'Push' }] },
+    summary: { name: 'Push', workouts: [{ name: 'Push', exerciseCount: 1 }] },
+  };
+}
+
+describe('resolveShareImportPanel unified onEdit', () => {
+  it('wraps unified onEdit into discriminated ShareEnvelopeChange payloads for every share kind', () => {
+    const onEdit = jest.fn();
+
+    const mealPreview = resolveShareImportPanel({
+      envelope: mealEnvelope(),
+      formatInteger: String,
+      onSave: jest.fn(),
+      onEdit,
+      t,
+    }).preview as React.ReactElement<{ onEdit: (c: unknown) => void; readOnly: boolean }>;
+    expect(mealPreview.props.readOnly).toBe(false);
+    mealPreview.props.onEdit({ type: 'rename', name: 'Dinner' });
+    expect(onEdit).toHaveBeenLastCalledWith({
+      kind: 'meal',
+      change: { type: 'rename', name: 'Dinner' },
+    });
+
+    const foodPreview = resolveShareImportPanel({
+      envelope: foodEnvelope(),
+      formatInteger: String,
+      onSave: jest.fn(),
+      onEdit,
+      t,
+    }).preview as React.ReactElement<{ onEdit: (c: unknown) => void; readOnly: boolean }>;
+    expect(foodPreview.props.readOnly).toBe(false);
+    foodPreview.props.onEdit({ type: 'useShared' });
+    expect(onEdit).toHaveBeenLastCalledWith({
+      kind: 'food',
+      change: { type: 'useShared' },
+    });
+
+    const dayPreview = resolveShareImportPanel({
+      envelope: dayEnvelope(),
+      formatInteger: String,
+      onSave: jest.fn(),
+      onEdit,
+      t,
+    }).preview as React.ReactElement<{ onEdit: (c: unknown) => void; readOnly: boolean }>;
+    expect(dayPreview.props.readOnly).toBe(false);
+    dayPreview.props.onEdit({ type: 'remove', rowId: 'log-1' });
+    expect(onEdit).toHaveBeenLastCalledWith({
+      kind: 'nutritionDay',
+      change: { type: 'remove', rowId: 'log-1' },
+    });
+
+    const workoutPreview = resolveShareImportPanel({
+      envelope: workoutEnvelope(),
+      formatInteger: String,
+      onSave: jest.fn(),
+      onEdit,
+      t,
+    }).preview as React.ReactElement<{ onEdit: (c: unknown) => void; readOnly: boolean }>;
+    expect(workoutPreview.type).toBe(WorkoutShareReview);
+    expect(workoutPreview.props.readOnly).toBe(false);
+    const reviewEdit = jest.fn();
+    workoutPreview.props.onEdit(reviewEdit);
+    expect(onEdit).toHaveBeenLastCalledWith({
+      kind: 'workout',
+      change: reviewEdit,
     });
   });
 });
