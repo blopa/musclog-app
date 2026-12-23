@@ -362,6 +362,11 @@ feature or a check existed on one path only, and some fields were collected and 
 - **A replacement deletes the old flow**, with its fixtures, stories, tests and locale keys.
 - **After changing a flow, open it from every way in**, empty and error states included.
 
+`components/__tests__/sharedReviewGuard.test.ts` enforces the review rule for AI estimates, imports
+and plans: it lists every file that may make or save them, and the review each one opens. A new way in
+adds itself there with its review. Saving without one is a `withoutReview` entry with its reason. A
+new save or estimate function joins the list, or the test cannot see it.
+
 | Goal                                            | Use                                                                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Review AI-estimated food before logging it      | `components/modals/LogMealModal.tsx` (`components/__tests__/aiFoodReviewParity.test.ts`)                    |
