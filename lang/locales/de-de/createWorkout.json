@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Bitte gib einen Trainingstitel ein"
     },
-    "ruleTapHint": "Tippe auf eine Übung, um festzulegen, wie ihre Gewichte steigen."
+    "editExercise": {
+      "title": "Übung bearbeiten",
+      "setNumber": "Satz {{number}}",
+      "addSet": "Satz hinzufügen",
+      "removeSet": "Satz entfernen",
+      "swap": "Übung tauschen",
+      "swapHint": "Sätze, Wiederholungen und Pause bleiben. Gewichte und Progressionsmethode werden gelöscht.",
+      "tapHint": "Tippe auf eine Übung, um ihre Sätze zu bearbeiten, sie zu tauschen oder die Progression zu wählen."
+    }
   }
 }

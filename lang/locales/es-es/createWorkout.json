@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Por favor, introduce un título para el entrenamiento"
     },
-    "ruleTapHint": "Toca un ejercicio para elegir cómo progresan sus pesos."
+    "editExercise": {
+      "title": "Editar ejercicio",
+      "setNumber": "Serie {{number}}",
+      "addSet": "Añadir serie",
+      "removeSet": "Eliminar serie",
+      "swap": "Cambiar ejercicio",
+      "swapHint": "Se conservan las series, las repeticiones y el descanso. Se borran las cargas y el método de progresión.",
+      "tapHint": "Toca un ejercicio para editar sus series, cambiarlo o elegir cómo progresa."
+    }
   }
 }

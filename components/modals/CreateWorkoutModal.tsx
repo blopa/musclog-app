@@ -13,10 +13,7 @@ import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/Op
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
-import {
-  ProgressionRuleSheet,
-  progressionRuleSummary,
-} from '@/components/workout/ProgressionRuleEditor';
+import { progressionRuleSummary } from '@/components/workout/ProgressionRuleEditor';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';
@@ -37,6 +34,7 @@ import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { AddExerciseModal } from './AddExerciseModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
+import { EditTemplateExerciseModal } from './EditTemplateExerciseModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type CreateWorkoutModalProps = {
@@ -65,7 +63,7 @@ function CreateWorkoutForm({
   const { isAiConfigured } = useSettings();
 
   const [addExerciseVisible, setAddExerciseVisible] = useSubModalVisibility(visible);
-  const [ruleExerciseId, setRuleExerciseId] = useState<string | null>(null);
+  const [editedKey, setEditedKey] = useState<string | null>(null);
   const { formatInteger } = useFormatAppNumber();
 
   const handleSaved = () => {
@@ -90,7 +88,9 @@ function CreateWorkoutForm({
     selectedExercises,
     exercises,
     exerciseMetadata,
-    setExerciseMetadata,
+    updateExercise,
+    updateExerciseSets,
+    swapExercise,
     isEditMode,
     setWorkoutTitle,
     titleError,
@@ -130,13 +130,12 @@ function CreateWorkoutForm({
 
   const handleStartOver = () => {
     draft.startOver();
-    setRuleExerciseId(null);
+    setEditedKey(null);
     resetForm();
   };
 
-  const ruleExercise = ruleExerciseId
-    ? exercises.find((exercise) => exercise.id === ruleExerciseId)
-    : undefined;
+  const editedExercise = exercises.find((exercise) => exercise.id === editedKey);
+  const editedMetadata = editedKey ? exerciseMetadata.get(editedKey) : undefined;
 
   const planAssignment = usePlanAssignment({
     onChange: setSelectedPlanIds,
@@ -312,11 +311,11 @@ function CreateWorkoutForm({
                     onChange={((ids: any) => setSelectedExercises(ids)) as any}
                     onOrderChange={handleExerciseOrderChange as any}
                     onDelete={handleDeleteExercises as any}
-                    onOptionPress={(id) => setRuleExerciseId(String(id))}
+                    onOptionPress={(id) => setEditedKey(String(id))}
                     isEditable={true}
                   />
                   <Text className="mt-2 text-xs text-text-tertiary">
-                    {t('createWorkout.ruleTapHint')}
+                    {t('createWorkout.editExercise.tapHint')}
                   </Text>
                   <View style={{ marginTop: theme.spacing.margin.md }}>
                     <ListAddButton
@@ -622,24 +621,16 @@ function CreateWorkoutForm({
         />
       ) : null}
       {planAssignment.modals}
-      {ruleExercise ? (
-        <ProgressionRuleSheet
-          exerciseName={ruleExercise.label}
-          units={unitsFor(ruleExercise.id)}
-          plannedWeightKg={exerciseMetadata.get(ruleExercise.id)?.weight}
-          value={exerciseMetadata.get(ruleExercise.id)?.progression}
-          onChange={(progression) =>
-            setExerciseMetadata((previous) => {
-              const next = new Map(previous);
-              const existing = next.get(ruleExercise.id);
-              if (existing) {
-                next.set(ruleExercise.id, { ...existing, progression });
-              }
-
-              return next;
-            })
-          }
-          onClose={() => setRuleExerciseId(null)}
+      {editedExercise && editedMetadata ? (
+        <EditTemplateExerciseModal
+          visible
+          exerciseName={editedExercise.label}
+          metadata={editedMetadata}
+          units={unitsFor(editedMetadata.exerciseId)}
+          onChangeSets={(sets) => updateExerciseSets(editedExercise.id, sets)}
+          onChangeProgression={(progression) => updateExercise(editedExercise.id, { progression })}
+          onSwap={(exerciseId) => void swapExercise(editedExercise.id, exerciseId)}
+          onClose={() => setEditedKey(null)}
         />
       ) : null}
       <DiscardChangesModal {...guard.confirmationProps} />

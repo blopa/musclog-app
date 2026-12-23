@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Voer een titel in voor de workout"
     },
-    "ruleTapHint": "Tik op een oefening om te kiezen hoe de gewichten oplopen."
+    "editExercise": {
+      "title": "Oefening bewerken",
+      "setNumber": "Set {{number}}",
+      "addSet": "Set toevoegen",
+      "removeSet": "Set verwijderen",
+      "swap": "Oefening wisselen",
+      "swapHint": "Sets, herhalingen en rust blijven. Gewichten en de progressiemethode worden gewist.",
+      "tapHint": "Tik op een oefening om de sets te bewerken, hem te wisselen of de progressie te kiezen."
+    }
   }
 }

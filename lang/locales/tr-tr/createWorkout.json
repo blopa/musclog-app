@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Lütfen bir antrenman başlığı gir"
     },
-    "ruleTapHint": "Ağırlıklarının nasıl ilerleyeceğini seçmek için bir egzersize dokun."
+    "editExercise": {
+      "title": "Egzersizi düzenle",
+      "setNumber": "{{number}}. set",
+      "addSet": "Set ekle",
+      "removeSet": "Seti kaldır",
+      "swap": "Egzersizi değiştir",
+      "swapHint": "Setler, tekrarlar ve dinlenme kalır. Ağırlıklar ve ilerleme yöntemi temizlenir.",
+      "tapHint": "Setlerini düzenlemek, değiştirmek veya nasıl ilerleyeceğini seçmek için bir egzersize dokunun."
+    }
   }
 }

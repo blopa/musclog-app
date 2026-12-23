@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Please enter a workout title"
     },
-    "ruleTapHint": "Tap an exercise to choose how its weights progress."
+    "editExercise": {
+      "title": "Edit exercise",
+      "setNumber": "Set {{number}}",
+      "addSet": "Add set",
+      "removeSet": "Remove set",
+      "swap": "Swap exercise",
+      "swapHint": "Sets, reps and rest stay. Loads and the progression method are cleared.",
+      "tapHint": "Tap an exercise to edit its sets, swap it or choose how it progresses."
+    }
   }
 }

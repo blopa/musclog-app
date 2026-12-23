@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Wpisz nazwę treningu"
     },
-    "ruleTapHint": "Stuknij ćwiczenie, aby wybrać, jak rosną jego ciężary."
+    "editExercise": {
+      "title": "Edytuj ćwiczenie",
+      "setNumber": "Seria {{number}}",
+      "addSet": "Dodaj serię",
+      "removeSet": "Usuń serię",
+      "swap": "Zamień ćwiczenie",
+      "swapHint": "Serie, powtórzenia i przerwy zostają. Obciążenia i metoda progresji zostaną wyczyszczone.",
+      "tapHint": "Dotknij ćwiczenia, aby edytować serie, zamienić je lub wybrać sposób progresji."
+    }
   }
 }

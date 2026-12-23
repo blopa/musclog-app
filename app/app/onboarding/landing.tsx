@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Download,
   Dumbbell,
+  Languages,
   LayoutGrid,
   type LucideIcon,
   ScanLine,
@@ -24,6 +25,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHasCamera } from '@/components/CameraView';
+import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
 import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmationModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
@@ -39,12 +41,14 @@ import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { seedDevData } from '@/database/seeders/dev';
 import { seedProductionData } from '@/database/seeders/prod';
+import SettingsService from '@/database/services/SettingsService';
 import { verifyDatabaseTables } from '@/database/verify';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
+import { AVAILABLE_LANGUAGES, languageLabels } from '@/lang/lang';
 import { ensureGuestUsername } from '@/services/guestUsername';
 import { setTrackingFocus } from '@/services/trackingFocus';
 import { isProduction, reloadApp } from '@/utils/app';
@@ -297,6 +301,8 @@ export default function LandingScreen() {
 
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [opticalImportVisible, setOpticalImportVisible] = useState(false);
+  const [languageMenuVisible, setLanguageMenuVisible] = useState(false);
+  const [savingLanguage, setSavingLanguage] = useState(false);
   const hasCamera = useHasCamera();
   const [decryptionPhrase, setDecryptionPhrase] = useState('');
   const [loading, setLoading] = useState(false);
@@ -304,6 +310,20 @@ export default function LandingScreen() {
   useKeepScreenAwake('onboarding-import', loading);
   const { showSnackbar } = useSnackbar();
   const { scrollProps, FadeIndicator } = useScrollFade();
+
+  const handleLanguageChange = async (language: string) => {
+    setSavingLanguage(true);
+    try {
+      await SettingsService.setLanguage(language);
+      await i18n.changeLanguage(language);
+    } catch (error) {
+      handleError(error, 'landing.changeLanguage', {
+        snackbarMessage: t('errors.somethingWentWrong'),
+      });
+    } finally {
+      setSavingLanguage(false);
+    }
+  };
 
   useEffect(() => {
     const initializeApp = async () => {
@@ -426,25 +446,34 @@ export default function LandingScreen() {
           >
             <View className="w-full max-w-md grow justify-between self-center px-6">
               <View
-                className="flex-row items-center justify-end gap-2"
+                className="flex-row items-center justify-between gap-2"
                 style={{ minHeight: theme.size['12'] }}
               >
                 <LandingActionKey
-                  icon={Download}
+                  icon={Languages}
                   tone="cyan"
-                  onPress={() => setImportModalVisible(true)}
-                  disabled={isInitializing || setupFailed}
-                  accessibilityLabel={t('onboarding.landing.importData')}
+                  onPress={() => setLanguageMenuVisible(true)}
+                  disabled={isInitializing || setupFailed || savingLanguage}
+                  accessibilityLabel={t('settings.basicSettings.language')}
                 />
-                {hasCamera ? (
+                <View className="flex-row items-center gap-2">
                   <LandingActionKey
-                    icon={ScanLine}
-                    tone="lilac"
-                    onPress={() => setOpticalImportVisible(true)}
+                    icon={Download}
+                    tone="cyan"
+                    onPress={() => setImportModalVisible(true)}
                     disabled={isInitializing || setupFailed}
-                    accessibilityLabel={t('onboarding.landing.importOptically')}
+                    accessibilityLabel={t('onboarding.landing.importData')}
                   />
-                ) : null}
+                  {hasCamera ? (
+                    <LandingActionKey
+                      icon={ScanLine}
+                      tone="lilac"
+                      onPress={() => setOpticalImportVisible(true)}
+                      disabled={isInitializing || setupFailed}
+                      accessibilityLabel={t('onboarding.landing.importOptically')}
+                    />
+                  ) : null}
+                </View>
               </View>
 
               <LandingHero poseHeight={poseHeight} />
@@ -607,6 +636,20 @@ export default function LandingScreen() {
         </View>
       </SafeAreaView>
 
+      <BottomPopUpMenu
+        visible={languageMenuVisible}
+        onClose={() => setLanguageMenuVisible(false)}
+        title={t('settings.basicSettings.language')}
+        items={AVAILABLE_LANGUAGES.map((language) => ({
+          icon: Languages,
+          title: languageLabels[language] ?? language,
+          description: language,
+          selected: language === i18n.language,
+          onPress: () => void handleLanguageChange(language),
+        }))}
+      />
+
+      {/* eslint-disable-next-line local/no-sibling-modals -- independent landing actions */}
       <RestoreConfirmationModal
         visible={importModalVisible}
         onClose={() => setImportModalVisible(false)}

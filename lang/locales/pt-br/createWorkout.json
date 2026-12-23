@@ -45,6 +45,14 @@
     "validation": {
       "titleRequiredMessage": "Por favor, digite um título para o treino"
     },
-    "ruleTapHint": "Toque num exercício para escolher como as cargas progridem."
+    "editExercise": {
+      "title": "Editar exercício",
+      "setNumber": "Série {{number}}",
+      "addSet": "Adicionar série",
+      "removeSet": "Remover série",
+      "swap": "Trocar exercício",
+      "swapHint": "Séries, repetições e descanso são mantidos. Cargas e método de progressão são apagados.",
+      "tapHint": "Toque em um exercício para editar as séries, trocá-lo ou escolher como ele progride."
+    }
   }
 }

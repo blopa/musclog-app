@@ -94,94 +94,110 @@ export function formatExerciseDescription(
   return i18n.t('workouts.addExercise.exerciseDescription', { sets, reps });
 }
 
-export function formatExerciseListRowMeta(
-  sets: number,
-  reps: number,
-  weight?: number,
-  isBodyweight?: boolean,
-  units?: Units,
-  appNumberLocale: string = i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG
-): { description: string; trailingHighlight?: string } {
-  if (weight !== undefined && weight > 0 && !isBodyweight && units) {
-    const displayWeight = kgToDisplay(weight, units);
-    const rounded = displayWeight % 1 === 0 ? displayWeight : Math.round(displayWeight * 10) / 10;
-    const unit = getWeightUnit(units);
-    const weightStr =
-      rounded % 1 === 0
-        ? formatAppInteger(appNumberLocale, Math.round(rounded))
-        : formatAppDecimal(appNumberLocale, rounded, 1);
-
-    return {
-      description: i18n.t('workouts.addExercise.exerciseDescriptionLead', { sets, reps }),
-      trailingHighlight: `${weightStr}${unit}`,
-    };
-  }
-
-  return {
-    description: i18n.t('workouts.addExercise.exerciseDescription', { sets, reps }),
-  };
+export interface TemplateSetDetail {
+  reps: number;
+  weight: number;
+  restTimeAfter?: number;
+  setType?: string;
 }
 
 export interface ExerciseMetadata {
-  sets: number;
-  reps: number;
-  weight: number;
+  exerciseId: string;
+  templateExerciseId?: string;
+  sets: TemplateSetDetail[];
   isBodyweight: boolean;
-  restTimeAfter?: number;
   groupId?: string;
-  setType?: string;
   notes?: string;
   progression?: ProgressionRule | null;
 }
 
 export interface CreateExerciseOptionParams {
+  key: string;
   exercise: Exercise;
-  sets: number;
-  reps: number;
-  weight: number;
-  isBodyweight: boolean;
-  groupId?: string;
+  metadata: ExerciseMetadata;
   units?: Units;
+}
+
+function formatRange(values: number[], format: (value: number) => string): string {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+
+  return min === max ? format(min) : `${format(min)}–${format(max)}`;
+}
+
+export function formatTemplateRowMeta(
+  { sets, isBodyweight }: Pick<ExerciseMetadata, 'sets' | 'isBodyweight'>,
+  units?: Units,
+  appNumberLocale: string = i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG
+): { description: string; trailingHighlight?: string } {
+  if (sets.length === 0) {
+    return {
+      description: i18n.t('workouts.browseTemplatesModal.stats.setsQty', { count: 0 }),
+    };
+  }
+
+  const reps = formatRange(
+    sets.map((set) => set.reps),
+    (value) => formatAppInteger(appNumberLocale, value)
+  );
+  const params = { sets: sets.length, reps };
+  const weights = sets.map((set) => set.weight).filter((weight) => weight > 0);
+
+  if (weights.length > 0 && !isBodyweight && units) {
+    const weightText = formatRange(weights, (value) => {
+      const rounded = Math.round(kgToDisplay(value, units) * 10) / 10;
+
+      return rounded % 1 === 0
+        ? formatAppInteger(appNumberLocale, rounded)
+        : formatAppDecimal(appNumberLocale, rounded, 1);
+    });
+
+    return {
+      description: i18n.t('workouts.addExercise.exerciseDescriptionLead', params),
+      trailingHighlight: `${weightText}${getWeightUnit(units)}`,
+    };
+  }
+
+  return { description: i18n.t('workouts.addExercise.exerciseDescription', params) };
 }
 
 export function createExerciseOption(
   theme: Theme,
-  params: CreateExerciseOptionParams
+  { key, exercise, metadata, units }: CreateExerciseOptionParams
 ): SelectorOption<string> {
-  const { exercise, sets, reps, weight, isBodyweight, groupId, units } = params;
-
-  const isBodyweightType = isBodyweightExercise(exercise.equipmentType) || isBodyweight;
+  const isBodyweightType = isBodyweightExercise(exercise.equipmentType) || metadata.isBodyweight;
   const iconConfig = getExerciseIconConfig(theme, isBodyweightType);
-  const row = formatExerciseListRowMeta(
-    sets,
-    reps,
-    weight,
-    isBodyweightType,
-    units,
-    i18n.resolvedLanguage ?? i18n.language
-  );
+  const row = formatTemplateRowMeta({ sets: metadata.sets, isBodyweight: isBodyweightType }, units);
 
   return {
-    id: exercise.id,
+    id: key,
     label: exercise.name ?? '',
     description: row.description,
     trailingHighlight: row.trailingHighlight,
+    hasNotes: Boolean(metadata.notes),
     icon: iconConfig.icon,
     iconBgColor: iconConfig.iconBgColor,
     iconColor: iconConfig.iconColor,
-    groupId,
+    groupId: metadata.groupId,
   };
 }
 
 export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMetadata {
+  const sets =
+    exercise.setDetails ??
+    Array.from({ length: exercise.sets }, () => ({
+      reps: exercise.reps,
+      weight: exercise.weight,
+      restTimeAfter: exercise.restTimeAfter,
+      setType: exercise.setType,
+    }));
+
   return {
-    sets: exercise.sets,
-    reps: exercise.reps,
-    weight: exercise.weight,
+    exerciseId: exercise.id,
+    templateExerciseId: exercise.templateExerciseId,
+    sets,
     isBodyweight: exercise.isBodyweight,
-    restTimeAfter: exercise.restTimeAfter,
     groupId: exercise.groupId,
-    setType: exercise.setType,
     notes: exercise.notes,
     progression: exercise.progression,
   };
@@ -193,21 +209,10 @@ export function updateMetadataWithGroupIds(
 ): Map<string, ExerciseMetadata> {
   const updated = new Map(currentMetadata);
 
-  reorderedExercises.forEach((ex) => {
-    const existing = updated.get(ex.id);
+  reorderedExercises.forEach((option) => {
+    const existing = updated.get(option.id);
     if (existing) {
-      updated.set(ex.id, { ...existing, groupId: ex.groupId });
-    } else {
-      updated.set(ex.id, {
-        sets: 3,
-        reps: 10,
-        weight: 0,
-        isBodyweight: false,
-        restTimeAfter: 60,
-        groupId: ex.groupId,
-        setType: 'normal',
-        notes: undefined,
-      });
+      updated.set(option.id, { ...existing, groupId: option.groupId });
     }
   });
 
@@ -218,54 +223,56 @@ export function exercisesToWorkoutFormat(
   exercises: SelectorOption<string>[],
   metadata: Map<string, ExerciseMetadata>
 ): ExerciseInWorkout[] {
-  return exercises.map((ex) => {
-    const meta = metadata.get(ex.id) || {
-      sets: 3,
-      reps: 10,
-      weight: 0,
-      isBodyweight: false,
-      restTimeAfter: 60,
-      groupId: undefined,
-      setType: 'normal',
-      notes: undefined,
-    };
+  return exercises.flatMap((option) => {
+    const meta = metadata.get(option.id);
+    if (!meta) {
+      return [];
+    }
 
-    return {
-      id: ex.id,
-      label: ex.label,
-      description: ex.description,
-      icon: ex.icon,
-      iconBgColor: ex.iconBgColor,
-      iconColor: ex.iconColor,
-      groupId: ex.groupId || meta.groupId,
-      notes: meta.notes,
-      sets: meta.sets,
-      reps: meta.reps,
-      weight: meta.weight,
-      isBodyweight: meta.isBodyweight,
-      restTimeAfter: meta.restTimeAfter,
-      setType: meta.setType,
-      progression: meta.progression,
-    };
+    const first = meta.sets[0];
+
+    return [
+      {
+        id: meta.exerciseId,
+        templateExerciseId: meta.templateExerciseId,
+        label: option.label,
+        description: option.description,
+        icon: option.icon,
+        iconBgColor: option.iconBgColor,
+        iconColor: option.iconColor,
+        groupId: option.groupId || meta.groupId,
+        notes: meta.notes,
+        sets: meta.sets.length,
+        reps: first?.reps ?? 0,
+        weight: first?.weight ?? 0,
+        isBodyweight: meta.isBodyweight,
+        restTimeAfter: first?.restTimeAfter,
+        setType: first?.setType,
+        setDetails: meta.sets,
+        progression: meta.progression,
+      },
+    ];
   });
 }
 
 export function transformExercisesToOptions(
-  exercisesInWorkout: ExerciseInWorkout[],
+  exercises: { key: string; exercise: ExerciseInWorkout }[],
   units: Units
 ): SelectorOption<string>[] {
-  return exercisesInWorkout.map((ex) => {
-    const row = formatExerciseListRowMeta(ex.sets, ex.reps, ex.weight, ex.isBodyweight, units);
+  return exercises.map(({ key, exercise }) => {
+    const metadata = extractExerciseMetadata(exercise);
+    const row = formatTemplateRowMeta(metadata, units);
+
     return {
-      id: ex.id,
-      label: ex.label,
+      id: key,
+      label: exercise.label,
       description: row.description,
-      hasNotes: Boolean(ex.notes),
+      hasNotes: Boolean(exercise.notes),
       trailingHighlight: row.trailingHighlight,
-      icon: ex.icon,
-      iconBgColor: ex.iconBgColor,
-      iconColor: ex.iconColor,
-      groupId: ex.groupId,
+      icon: exercise.icon,
+      iconBgColor: exercise.iconBgColor,
+      iconColor: exercise.iconColor,
+      groupId: exercise.groupId,
     };
   });
 }

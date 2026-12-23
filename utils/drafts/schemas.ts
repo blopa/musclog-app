@@ -115,6 +115,41 @@ export const exerciseDraftSchema = z.object({
 
 export type ExerciseDraft = z.infer<typeof exerciseDraftSchema>;
 
+const workoutDraftSetSchema = z.object({
+  reps: z.number(),
+  weight: z.number(),
+  restTimeAfter: z.number().optional(),
+  setType: z.string().optional(),
+});
+
+const workoutDraftExerciseSchema = z.object({
+  exerciseId: z.string(),
+  sets: z.array(workoutDraftSetSchema),
+  isBodyweight: z.boolean(),
+  groupId: z.string().optional(),
+  notes: z.string().optional(),
+  progression: z.unknown().optional(),
+});
+
+const summaryDraftExerciseSchema = z
+  .object({
+    id: z.string(),
+    sets: z.number().int().min(0).max(100),
+    reps: z.number(),
+    weight: z.number(),
+    isBodyweight: z.boolean(),
+    restTimeAfter: z.number().optional(),
+    groupId: z.string().optional(),
+    setType: z.string().optional(),
+    notes: z.string().optional(),
+    progression: z.unknown().optional(),
+  })
+  .transform(({ id, sets, reps, weight, restTimeAfter, setType, ...rest }) => ({
+    ...rest,
+    exerciseId: id,
+    sets: Array.from({ length: sets }, () => ({ reps, weight, restTimeAfter, setType })),
+  }));
+
 export const workoutDraftSchema = z.object({
   title: z.string(),
   description: z.string(),
@@ -123,20 +158,7 @@ export const workoutDraftSchema = z.object({
   icon: z.string().optional(),
   days: z.array(z.number()),
   planIds: z.array(z.string()),
-  exercises: z.array(
-    z.object({
-      id: z.string(),
-      sets: z.number(),
-      reps: z.number(),
-      weight: z.number(),
-      isBodyweight: z.boolean(),
-      restTimeAfter: z.number().optional(),
-      groupId: z.string().optional(),
-      setType: z.string().optional(),
-      notes: z.string().optional(),
-      progression: z.unknown().optional(),
-    })
-  ),
+  exercises: z.array(z.union([workoutDraftExerciseSchema, summaryDraftExerciseSchema])),
 });
 
 export type WorkoutDraft = z.infer<typeof workoutDraftSchema>;

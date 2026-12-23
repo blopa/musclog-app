@@ -37,6 +37,7 @@ import { trainingRules } from '@/utils/rules/training';
 import { captureMessage } from '@/utils/sentry';
 import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
+import type { TemplateSetDetail } from '@/utils/workout';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { withRepair } from './DatabaseRepairService';
@@ -62,6 +63,8 @@ export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
   restTimeAfter?: number;
   setType?: string;
   progression?: ProgressionRule | null;
+  templateExerciseId?: string;
+  setDetails?: TemplateSetDetail[];
 };
 
 export interface SaveTemplateData {
@@ -232,6 +235,13 @@ export class WorkoutTemplateService {
         restTimeAfter: firstSet?.restTimeAfter,
         setType: exerciseSets[0]?.setType ?? 'normal',
         progression: parseProgressionRule(templateExercise.progressionJson),
+        templateExerciseId: templateExercise.id,
+        setDetails: exerciseSets.map((set) => ({
+          reps: set.targetReps ?? 0,
+          weight: set.targetWeight ?? 0,
+          restTimeAfter: set.restTimeAfter,
+          setType: set.setType,
+        })),
       });
     }
 
@@ -259,7 +269,11 @@ export class WorkoutTemplateService {
 
     exercises.forEach((exercise, exerciseIndex) => {
       const existing = existingExercises.find(
-        (te) => te.exerciseId === exercise.id && !retained.has(te.id)
+        (te) =>
+          !retained.has(te.id) &&
+          (exercise.templateExerciseId
+            ? te.id === exercise.templateExerciseId
+            : te.exerciseId === exercise.id)
       );
       if (existing) {
         retained.add(existing.id);
@@ -307,26 +321,43 @@ export class WorkoutTemplateService {
         setType: setType === (summary?.setType ?? 'normal'),
       };
 
-      for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
+      for (
+        let setNumber = 1;
+        setNumber <= (exercise.setDetails?.length ?? exercise.sets);
+        setNumber++
+      ) {
         setOrder++;
         const currentSetOrder = setOrder;
         const oldSet = oldSets[setNumber - 1];
+        const detail = exercise.setDetails?.[setNumber - 1];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
-          if (!oldSet || !unchanged.reps) {
-            ts.targetReps = exercise.reps;
-          }
+          if (detail) {
+            ts.targetReps = detail.reps;
+            ts.targetWeight = exercise.isBodyweight ? 0 : detail.weight;
+            if (!oldSet || detail.restTimeAfter !== undefined) {
+              ts.restTimeAfter = detail.restTimeAfter ?? 60;
+            }
 
-          if (!oldSet || !unchanged.weight) {
-            ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
-          }
+            if (!oldSet || detail.setType !== undefined) {
+              ts.setType = detail.setType ?? 'normal';
+            }
+          } else {
+            if (!oldSet || !unchanged.reps) {
+              ts.targetReps = exercise.reps;
+            }
 
-          if (!oldSet || !unchanged.rest) {
-            ts.restTimeAfter = restSeconds;
-          }
+            if (!oldSet || !unchanged.weight) {
+              ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
+            }
 
-          if (!oldSet || !unchanged.setType) {
-            ts.setType = setType;
+            if (!oldSet || !unchanged.rest) {
+              ts.restTimeAfter = restSeconds;
+            }
+
+            if (!oldSet || !unchanged.setType) {
+              ts.setType = setType;
+            }
           }
 
           ts.setOrder = currentSetOrder;
