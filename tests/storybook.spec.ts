@@ -195,9 +195,9 @@ test('website public assets resolve from the catalogue base path', async ({ page
   });
 
   await page.goto(
-    './?musclogFrame=1&STORYBOOK_STORY_ID=website-public-site--website-loggy-lifting'
+    './?musclogFrame=1&STORYBOOK_STORY_ID=website-public-site--website-loggy-example'
   );
-  const loggy = page.locator('.website-loggy-lifting');
+  const loggy = page.locator('.website-loggy-wave');
   await expect(loggy).toBeVisible({ timeout: 60_000 });
   const image = await loggy.evaluate((element) => getComputedStyle(element).backgroundImage);
   const imageUrl = image.match(/^url\(["']?(.*?)["']?\)$/)?.[1];

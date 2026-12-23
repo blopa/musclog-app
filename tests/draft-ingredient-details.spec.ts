@@ -77,13 +77,13 @@ test('external food log reviews and replaces a draft ingredient', async ({ page 
   await expect(units).toBeChecked();
   await page.waitForTimeout(1000);
   await open(page, 'food', food);
-  const chicken = page.getByTestId('external-log-change-1');
+  const chicken = page.getByTestId('meal-review-edit-1');
   await expect(chicken).toBeVisible({ timeout: 30000 });
   const carousel = page.getByTestId('food-info-macro-carousel');
   await expect(carousel).toBeVisible();
   await carousel.scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '00-summary-card');
-  await page.getByTestId('external-log-change-5').scrollIntoViewIfNeeded();
+  await page.getByTestId('meal-review-edit-5').scrollIntoViewIfNeeded();
   await screenshot(page, testInfo, '01-log-review');
   await chicken.scrollIntoViewIfNeeded();
   await chicken.click();
