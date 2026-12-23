@@ -50,6 +50,7 @@ type FilterTabsProps<Id extends string> = {
   revealActiveTab?: boolean;
   inactiveTextColor?: string;
   inactiveBackgroundColor?: string;
+  platedInactiveOutline?: boolean;
 };
 
 export function FilterTabs<Id extends string = string>({
@@ -63,6 +64,7 @@ export function FilterTabs<Id extends string = string>({
   revealActiveTab = false,
   inactiveTextColor,
   inactiveBackgroundColor,
+  platedInactiveOutline = false,
 }: FilterTabsProps<Id>) {
   const theme = useTheme();
   const surface = useSurfaceColor();
@@ -104,6 +106,7 @@ export function FilterTabs<Id extends string = string>({
               isActive={isActive}
               withCheckmark={withCheckmark}
               inactiveTextColor={inactiveTextColor}
+              inactiveOutline={platedInactiveOutline}
               marginRight={index < tabs.length - 1 ? theme.spacing.gap.sm : 0}
               onPress={() => onTabChange(tab.id)}
               onLayout={
@@ -199,6 +202,7 @@ type PlatedFilterTabProps = {
   isActive: boolean;
   withCheckmark: boolean;
   inactiveTextColor?: string;
+  inactiveOutline: boolean;
   marginRight: number;
   onPress: () => void;
   onLayout?: (event: LayoutChangeEvent) => void;
@@ -209,6 +213,7 @@ function PlatedFilterTab({
   isActive,
   withCheckmark,
   inactiveTextColor,
+  inactiveOutline,
   marginRight,
   onPress,
   onLayout,
@@ -220,6 +225,34 @@ function PlatedFilterTab({
   const ink = skin.tones.primary.ink;
 
   if (!isActive) {
+    if (inactiveOutline) {
+      return (
+        <Pressable
+          hitSlop={4}
+          style={{ marginRight, paddingRight: plateOffset, paddingBottom: plateOffset }}
+          onPress={onPress}
+          onLayout={onLayout}
+          {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+        >
+          <SkinSurface
+            tone="dark"
+            plate="none"
+            tier="rect"
+            radius={theme.borderRadius.control}
+            testID={`filter-tab-${label}-surface`}
+            faceClassName="min-h-9 flex-row items-center px-4"
+          >
+            <Text
+              className="text-sm font-medium"
+              style={{ color: inactiveTextColor ?? skin.tones.dark.ink }}
+            >
+              {label}
+            </Text>
+          </SkinSurface>
+        </Pressable>
+      );
+    }
+
     return (
       <Pressable
         hitSlop={4}
@@ -255,6 +288,7 @@ function PlatedFilterTab({
         tier="rect"
         radius={theme.borderRadius.control}
         press={press.progress}
+        testID={`filter-tab-${label}-surface`}
         faceClassName="min-h-9 flex-row items-center px-4"
       >
         <Text className="text-sm font-medium" style={{ color: ink }}>

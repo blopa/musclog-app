@@ -1,0 +1,292 @@
+import type { WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
+import { defaultProgressionRule, serializeProgressionRule } from '@/utils/progressionRuleSchema';
+
+import { swapPatch } from '../model';
+import { editWorkoutShare, reviewWorkoutsFromShare } from '../share';
+
+function planEnvelope(): WorkoutShareEnvelope {
+  return {
+    _musclogShare: 1,
+    createdAtMs: 1,
+    kind: 'workoutPlan',
+    kindVersion: 1,
+    rootId: 'plan',
+    rootTable: 'workout_plans',
+    summary: {
+      name: 'Plan',
+      workouts: [
+        { name: 'A', exerciseCount: 2 },
+        { name: 'B', exerciseCount: 1 },
+      ],
+    },
+    records: {
+      workout_plans: [{ id: 'plan', name: 'Plan', cycle_type: 'weekly' }],
+      workout_plan_templates: [
+        { id: 'm1', plan_id: 'plan', template_id: 'w1', position: 0, week_days_json: '[1]' },
+        { id: 'm2', plan_id: 'plan', template_id: 'w2', position: 1, week_days_json: '[3]' },
+      ],
+      workout_templates: [
+        { id: 'w1', name: 'A' },
+        { id: 'w2', name: 'B' },
+      ],
+      workout_template_exercises: [
+        {
+          id: 'te1',
+          template_id: 'w1',
+          exercise_id: 'fx-Bench',
+          exercise_order: 0,
+          group_id: 'ss',
+          progression_json: serializeProgressionRule(defaultProgressionRule('double_progression')),
+        },
+        { id: 'te2', template_id: 'w1', exercise_id: 'fx-Row', exercise_order: 1, group_id: 'ss' },
+        { id: 'te3', template_id: 'w2', exercise_id: 'fx-Bench', exercise_order: 0 },
+      ],
+      workout_template_sets: [
+        {
+          id: 's1',
+          template_exercise_id: 'te1',
+          target_reps: 8,
+          target_weight: 40,
+          set_order: 0,
+          set_type: 'normal',
+        },
+        {
+          id: 's2',
+          template_exercise_id: 'te1',
+          target_reps: 8,
+          target_weight: 40,
+          set_order: 1,
+          set_type: 'normal',
+        },
+        {
+          id: 's3',
+          template_exercise_id: 'te2',
+          target_reps: 12,
+          target_weight: 20,
+          set_order: 2,
+          set_type: 'normal',
+        },
+        {
+          id: 's4',
+          template_exercise_id: 'te3',
+          target_reps: 5,
+          target_weight: 60,
+          set_order: 0,
+          set_type: 'normal',
+        },
+      ],
+      schedules: [{ id: 'sch', template_id: 'w2', day_of_week: 'Monday' }],
+      exercises: [
+        { id: 'fx-Bench', name: 'Bench', source: 'app', equipment_type: 'barbell' },
+        { id: 'fx-Row', name: 'Row', source: 'app', equipment_type: 'bodyweight' },
+      ],
+      exercise_muscles: [
+        { id: 'em1', exercise_id: 'fx-Bench', muscle_id: 'chest' },
+        { id: 'em2', exercise_id: 'fx-Row', muscle_id: 'back' },
+      ],
+      exercise_aliases: [{ id: 'ea1', exercise_id: 'fx-Row', name: 'Rowing' }],
+      muscles: [],
+    },
+  } as unknown as WorkoutShareEnvelope;
+}
+
+function workoutEnvelope(): WorkoutShareEnvelope {
+  const envelope = planEnvelope();
+  return {
+    ...envelope,
+    kind: 'workout',
+    rootId: 'w1',
+    rootTable: 'workout_templates',
+    summary: { name: 'A', workouts: [{ name: 'A', exerciseCount: 2 }] },
+    records: {
+      ...envelope.records,
+      workout_plans: [],
+      workout_plan_templates: [],
+      schedules: [],
+      workout_templates: [{ id: 'w1', name: 'A' }],
+      workout_template_exercises: envelope.records.workout_template_exercises.filter(
+        (row) => row.template_id === 'w1'
+      ),
+      workout_template_sets: envelope.records.workout_template_sets.filter(
+        (row) => row.template_exercise_id !== 'te3'
+      ),
+    },
+  } as unknown as WorkoutShareEnvelope;
+}
+
+const setOrdersByTemplate = (envelope: WorkoutShareEnvelope) => {
+  const owner = new Map(
+    envelope.records.workout_template_exercises.map((row) => [row.id, row.template_id])
+  );
+  const orders = new Map<unknown, number[]>();
+  for (const set of envelope.records.workout_template_sets) {
+    const templateId = owner.get(set.template_exercise_id);
+    orders.set(templateId, [...(orders.get(templateId) ?? []), set.set_order as number]);
+  }
+  return orders;
+};
+
+describe('reviewWorkoutsFromShare', () => {
+  it('orders workouts by their plan position and exercises by their order', () => {
+    const envelope = planEnvelope();
+    envelope.records.workout_plan_templates = [
+      { id: 'm1', plan_id: 'plan', template_id: 'w1', position: 1 },
+      { id: 'm2', plan_id: 'plan', template_id: 'w2', position: 0 },
+    ];
+    envelope.records.workout_template_exercises.reverse();
+
+    const workouts = reviewWorkoutsFromShare(envelope);
+
+    expect(workouts.map((workout) => workout.name)).toEqual(['B', 'A']);
+    expect(workouts[1].exercises.map((exercise) => exercise.exerciseId)).toEqual([
+      'fx-Bench',
+      'fx-Row',
+    ]);
+  });
+
+  it('reads names, bodyweight, superset, progression and sets', () => {
+    const [first] = reviewWorkoutsFromShare(planEnvelope());
+
+    expect(first.exercises[0]).toMatchObject({
+      exerciseId: 'fx-Bench',
+      name: 'Bench',
+      isBodyweight: false,
+      groupId: 'ss',
+      progression: defaultProgressionRule('double_progression'),
+      sets: [
+        { reps: 8, weight: 40, restTimeAfter: undefined, setType: 'normal' },
+        { reps: 8, weight: 40, restTimeAfter: undefined, setType: 'normal' },
+      ],
+    });
+    expect(first.exercises[1].isBodyweight).toBe(true);
+  });
+});
+
+describe('editWorkoutShare', () => {
+  it('does not mutate the envelope it received', () => {
+    const envelope = planEnvelope();
+    const snapshot = JSON.stringify(envelope);
+
+    editWorkoutShare(envelope, { workout: 0, exercise: 0 }, { sets: [{ reps: 5, weight: 0 }] });
+    editWorkoutShare(envelope, { workout: 0, exercise: 1 }, null);
+
+    expect(JSON.stringify(envelope)).toBe(snapshot);
+  });
+
+  it('replaces the sets of one exercise and renumbers set_order per template', () => {
+    const edited = editWorkoutShare(
+      planEnvelope(),
+      { workout: 0, exercise: 0 },
+      {
+        sets: [
+          { reps: 10, weight: 45 },
+          { reps: 10, weight: 45 },
+          { reps: 10, weight: 45 },
+        ],
+      }
+    );
+
+    const bench = edited.records.workout_template_exercises.find((row) => row.id === 'te1');
+    expect(bench).toMatchObject({ exercise_id: 'fx-Bench' });
+    expect(bench?.notes).toBeUndefined();
+    const sets = edited.records.workout_template_sets.filter(
+      (row) => row.template_exercise_id === 'te1'
+    );
+    expect(sets.map((row) => [row.target_reps, row.target_weight])).toEqual([
+      [10, 45],
+      [10, 45],
+      [10, 45],
+    ]);
+    const orders = setOrdersByTemplate(edited).get('w1') ?? [];
+    expect([...orders].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6].slice(0, orders.length));
+    expect(new Set(orders).size).toBe(orders.length);
+    expect(orders).toHaveLength(4);
+  });
+
+  it('keeps the rep range note when the top reps change', () => {
+    const envelope = planEnvelope();
+    envelope.records.workout_template_exercises[0].notes = 'Target 6–8 reps • Pause';
+
+    const edited = editWorkoutShare(
+      envelope,
+      { workout: 0, exercise: 0 },
+      {
+        sets: [{ reps: 7, weight: 40 }],
+      }
+    );
+
+    expect(edited.records.workout_template_exercises[0].notes).toBe('Target 6–7 reps • Pause');
+  });
+
+  it('removes an exercise and the catalogue rows only it used', () => {
+    const edited = editWorkoutShare(planEnvelope(), { workout: 0, exercise: 1 }, null);
+
+    expect(edited.records.workout_template_exercises.map((row) => row.id)).toEqual(['te1', 'te3']);
+    expect(edited.records.exercises.map((row) => row.id)).toEqual(['fx-Bench']);
+    expect(edited.records.exercise_muscles.map((row) => row.id)).toEqual(['em1']);
+    expect(edited.records.exercise_aliases).toEqual([]);
+    expect(edited.summary.workouts).toEqual([
+      { name: 'A', exerciseCount: 1 },
+      { name: 'B', exerciseCount: 1 },
+    ]);
+  });
+
+  it('drops an emptied workout with its schedule and plan membership', () => {
+    const edited = editWorkoutShare(planEnvelope(), { workout: 1, exercise: 0 }, null);
+
+    expect(edited.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
+    expect(edited.records.workout_plan_templates.map((row) => row.id)).toEqual(['m1']);
+    expect(edited.records.schedules).toEqual([]);
+    expect(edited.records.workout_template_sets.map((row) => row.id)).toEqual(['s1', 's2', 's3']);
+    expect(edited.summary.workouts).toEqual([{ name: 'A', exerciseCount: 2 }]);
+  });
+
+  it('keeps the root template even when every exercise is removed from it', () => {
+    const edited = editWorkoutShare(workoutEnvelope(), { workout: 0, exercise: 0 }, null);
+    const edited2 = editWorkoutShare(edited, { workout: 0, exercise: 0 }, null);
+
+    expect(edited2.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
+    expect(edited2.records.workout_template_exercises).toEqual([]);
+    expect(edited2.summary.workouts).toEqual([{ name: 'A', exerciseCount: 0 }]);
+  });
+
+  it('swaps an exercise for a local replacement row and zeroes its weights', () => {
+    const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[1];
+    const replacement = {
+      id: 'local-dip',
+      name: 'Dip',
+      equipment_type: 'bodyweight',
+      source: 'user',
+    };
+
+    const edited = editWorkoutShare(
+      planEnvelope(),
+      { workout: 0, exercise: 1 },
+      swapPatch(current, { exerciseId: 'local-dip', name: 'Dip', isBodyweight: true }),
+      replacement
+    );
+
+    expect(edited.records.workout_template_exercises.find((row) => row.id === 'te2')).toMatchObject(
+      { exercise_id: 'local-dip' }
+    );
+    expect(edited.records.exercises.map((row) => row.id)).toEqual(['fx-Bench', 'local-dip']);
+    expect(edited.records.exercise_muscles.map((row) => row.id)).toEqual(['em1']);
+    const swappedSets = edited.records.workout_template_sets.filter(
+      (row) => row.template_exercise_id === 'te2'
+    );
+    expect(swappedSets.map((row) => row.target_weight)).toEqual([0]);
+    expect(edited.records.workout_template_exercises[0].progression_json).toBeDefined();
+  });
+
+  it('clears the progression rule of a swapped exercise', () => {
+    const current = reviewWorkoutsFromShare(planEnvelope())[0].exercises[0];
+    const edited = editWorkoutShare(
+      planEnvelope(),
+      { workout: 0, exercise: 0 },
+      swapPatch(current, { exerciseId: 'fx-Bench', name: 'Bench', isBodyweight: false })
+    );
+
+    expect(edited.records.workout_template_exercises[0].progression_json).toBeUndefined();
+    expect(edited.records.workout_template_exercises[0].group_id).toBe('ss');
+  });
+});

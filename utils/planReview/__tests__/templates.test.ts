@@ -1,0 +1,155 @@
+import type {
+  ExerciseInWorkout,
+  PlanTemplateInput,
+} from '@/database/services/WorkoutTemplateService';
+import { defaultProgressionRule } from '@/utils/progressionRuleSchema';
+
+import { swapPatch } from '../model';
+import { editPlanTemplates, reviewWorkoutsFromTemplates } from '../templates';
+
+const exercise = (id: string, overrides: Partial<ExerciseInWorkout> = {}): ExerciseInWorkout => {
+  const setDetails = overrides.setDetails ?? [
+    { reps: 8, weight: 50 },
+    { reps: 8, weight: 50 },
+  ];
+
+  return {
+    id,
+    label: `Exercise ${id}`,
+    description: '',
+    icon: () => null,
+    iconBgColor: '',
+    iconColor: '',
+    sets: setDetails.length,
+    reps: setDetails[0]?.reps ?? 0,
+    weight: setDetails[0]?.weight ?? 0,
+    isBodyweight: false,
+    setDetails,
+    ...overrides,
+  } as ExerciseInWorkout;
+};
+
+const workout = (
+  name: string,
+  exercises: ExerciseInWorkout[],
+  position?: number
+): PlanTemplateInput => ({
+  template: {
+    name,
+    exercises,
+    selectedDays: [],
+  },
+  weekDays: [1],
+  position,
+});
+
+const sample = (): PlanTemplateInput[] => [
+  workout(
+    'Push',
+    [
+      exercise('fx-Bench', {
+        groupId: 'ss-1',
+        notes: 'Target 8–12 reps • Pause',
+        progression: defaultProgressionRule('double_progression'),
+        setDetails: [
+          { reps: 12, weight: 60 },
+          { reps: 12, weight: 60 },
+        ],
+      }),
+      exercise('fx-Fly', { groupId: 'ss-1' }),
+    ],
+    0
+  ),
+  workout('Pull', [exercise('fx-Row')], 1),
+  workout('Legs', [exercise('fx-Squat')], 2),
+];
+
+describe('reviewWorkoutsFromTemplates', () => {
+  it('maps every template and exercise, keeping supersets and progression', () => {
+    const reviewed = reviewWorkoutsFromTemplates(sample());
+
+    expect(reviewed.map((item) => item.name)).toEqual(['Push', 'Pull', 'Legs']);
+    expect(reviewed[0].exercises[0]).toMatchObject({
+      exerciseId: 'fx-Bench',
+      name: 'Exercise fx-Bench',
+      groupId: 'ss-1',
+      notes: 'Target 8–12 reps • Pause',
+      progression: defaultProgressionRule('double_progression'),
+    });
+    expect(reviewed[0].exercises[0].sets).toEqual([
+      { reps: 12, weight: 60 },
+      { reps: 12, weight: 60 },
+    ]);
+    expect(reviewed[0].exercises[1].groupId).toBe('ss-1');
+  });
+});
+
+describe('editPlanTemplates', () => {
+  it('replaces the sets of one exercise and keeps its range, superset and progression', () => {
+    const edited = editPlanTemplates(
+      sample(),
+      { workout: 0, exercise: 0 },
+      {
+        sets: [{ reps: 10, weight: 62.5 }],
+      }
+    );
+
+    const bench = edited[0].template.exercises[0];
+    expect(bench.setDetails).toEqual([{ reps: 10, weight: 62.5 }]);
+    expect(bench.sets).toBe(1);
+    expect(bench.reps).toBe(10);
+    expect(bench.notes).toBe('Target 8–10 reps • Pause');
+    expect(bench.groupId).toBe('ss-1');
+    expect(bench.progression).toEqual(defaultProgressionRule('double_progression'));
+    expect(edited[0].template.exercises[1].groupId).toBe('ss-1');
+  });
+
+  it('removes one exercise and leaves the rest of its workout in order', () => {
+    const edited = editPlanTemplates(sample(), { workout: 0, exercise: 0 }, null);
+
+    expect(edited[0].template.exercises.map((item) => item.id)).toEqual(['fx-Fly']);
+  });
+
+  it('drops a workout left with no exercises and renumbers the positions', () => {
+    const edited = editPlanTemplates(sample(), { workout: 1, exercise: 0 }, null);
+
+    expect(edited.map((item) => item.template.name)).toEqual(['Push', 'Legs']);
+    expect(edited.map((item) => item.position)).toEqual([0, 1]);
+    expect(edited[1].weekDays).toEqual([1]);
+  });
+
+  it('does not add a position to workouts that never had one', () => {
+    const templates = [workout('A', [exercise('fx-A')]), workout('B', [exercise('fx-B')])];
+    const edited = editPlanTemplates(templates, { workout: 0, exercise: 0 }, null);
+
+    expect(edited).toHaveLength(1);
+    expect(edited[0].position).toBeUndefined();
+  });
+
+  it('swaps an exercise, zeroes its weights and clears its progression', () => {
+    const current = reviewWorkoutsFromTemplates(sample())[0].exercises[0];
+    const edited = editPlanTemplates(
+      sample(),
+      { workout: 0, exercise: 0 },
+      swapPatch(current, { exerciseId: 'fx-Dip', name: 'Dip', isBodyweight: true })
+    );
+
+    const swapped = edited[0].template.exercises[0];
+    expect(swapped.id).toBe('fx-Dip');
+    expect(swapped.label).toBe('Dip');
+    expect(swapped.isBodyweight).toBe(true);
+    expect(swapped.setDetails?.map((set) => set.weight)).toEqual([0, 0]);
+    expect(swapped.progression).toBeNull();
+    expect(swapped.groupId).toBe('ss-1');
+  });
+
+  it('does not mutate the templates it was given', () => {
+    const templates = sample();
+    const snapshot = JSON.stringify(templates);
+
+    editPlanTemplates(templates, { workout: 0, exercise: 0 }, null);
+    editPlanTemplates(templates, { workout: 0, exercise: 1 }, { sets: [{ reps: 5, weight: 0 }] });
+
+    expect(JSON.stringify(templates)).toBe(snapshot);
+  });
+});

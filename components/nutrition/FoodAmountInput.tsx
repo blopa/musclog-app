@@ -686,6 +686,7 @@ export function FoodAmountInput({
           onTabChange={(id) => emitMass(Number(id))}
           showContainer={false}
           inactiveBackgroundColor={theme.colors.background.card}
+          platedInactiveOutline
           scrollViewContentContainerStyle={{
             paddingHorizontal: theme.spacing.padding.zero,
             paddingVertical: theme.spacing.padding.xs,
