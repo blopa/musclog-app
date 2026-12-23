@@ -84,7 +84,7 @@ export function WorkoutPlanReviewModal<Source extends object>({
           <ActivityIndicator color={theme.colors.accent.primary} />
         </View>
       ) : null}
-      {plan ? (
+      {plan && prepared?.templates.length ? (
         <WorkoutPlanDraftReview
           plan={plan}
           onChange={setPlan}

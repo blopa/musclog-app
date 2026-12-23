@@ -72,6 +72,7 @@ describe('WorkoutPlanReviewModal', () => {
 
     expect(await screen.findByText('coach.plan.openFailed')).toBeTruthy();
     expect(screen.queryByText(SAVE)).toBeNull();
+    expect(screen.queryByText('Push')).toBeNull();
   });
 
   it('stays open when saving fails', async () => {
