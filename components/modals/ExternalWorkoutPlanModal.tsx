@@ -6,8 +6,8 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
-import { PlanReview } from '@/components/planReview/PlanReview';
 import { ShareImportPanel } from '@/components/optical/ShareImportPanel';
+import { PlanReview } from '@/components/planReview/PlanReview';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
@@ -38,15 +38,15 @@ import {
   reviewWorkoutsFromTemplates,
 } from '@/utils/planReview/templates';
 import {
-  type PreparedWorkoutPlan,
-  preparePlanFromJsonTemplate,
-  saveWorkoutPlan,
-} from '@/utils/workoutAI';
-import {
   MAX_WORKOUT_SHARE_FILE_BYTES,
   parseWorkoutShareFile,
 } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
+import {
+  type PreparedWorkoutPlan,
+  preparePlanFromJsonTemplate,
+  saveWorkoutPlan,
+} from '@/utils/workoutAI';
 
 import { AssistantFilesSheet } from './AssistantFilesSheet';
 import { FullScreenModal } from './FullScreenModal';

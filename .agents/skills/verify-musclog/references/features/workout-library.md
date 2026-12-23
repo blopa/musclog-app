@@ -73,6 +73,7 @@ tests:
   - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
   - components/modals/__tests__/WorkoutPlanReviewModal.dom.test.tsx
   - components/planReview/__tests__/PlanReview.dom.test.tsx
+  - components/planReview/__tests__/PlanReviewAddModal.dom.test.tsx
   - utils/planReview/__tests__/model.test.ts
   - utils/planReview/__tests__/share.test.ts
   - utils/planReview/__tests__/templates.test.ts

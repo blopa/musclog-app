@@ -5,8 +5,8 @@ import { parseProgressionRule, serializeProgressionRule } from '@/utils/progress
 import type { ShareRow, WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import {
-  patchReviewExercise,
   newReviewExercise,
+  patchReviewExercise,
   type ReviewAddTarget,
   type ReviewExercise,
   type ReviewPatch,
