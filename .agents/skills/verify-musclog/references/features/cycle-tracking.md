@@ -95,7 +95,7 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 - A tapped cycle reminder opens `/app/cycle?reminder=<kind>` and shows a "why did I get this?" sheet.
 - Leave with the header back button or the bottom bar.
 
-- `EditPeriodModal`, opened from the cycle screen, edits a logged period. Removing one shows a deleted notice with Undo for the rest of the session.
+- `EditPeriodModal`, opened from the cycle screen, edits a logged period. Removing one shows a deleted notice with Undo for the rest of the session. The edit form initializes from the stored start and end on the first render (including reopening or switching to a different period), so an immediate Save preserves those dates and the logged/estimated/unknown end choice; initialization never clears a save validation error.
 
 ## User journeys
 
