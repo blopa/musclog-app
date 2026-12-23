@@ -245,6 +245,14 @@
         "invalidPlan": "This file has no usable plan. Ask the assistant to write it again.",
         "noExercises": "None of the exercises in this file could be read. Ask the assistant to write it again."
       },
+      "match": {
+        "intro": "These exercises aren't in Musclog. Choose one of yours or create it. Any you leave out won't be added to the plan.",
+        "continue": "Continue",
+        "continueWithout_one": "Continue without {{count}} exercise",
+        "continueWithout_few": "Continue without {{count}} exercises",
+        "continueWithout_many": "Continue without {{count}} exercises",
+        "continueWithout_other": "Continue without {{count}} exercises"
+      },
       "review": {
         "intro": "Check the plan before it is added. Nothing is saved until you create it.",
         "weeklyOn": "Weekly on {{days}}",

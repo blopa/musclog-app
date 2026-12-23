@@ -245,6 +245,14 @@
         "invalidPlan": "Ce fichier ne contient aucun plan exploitable. Demande à l’assistant de le réécrire.",
         "noExercises": "Aucun des exercices de ce fichier n’a pu être lu. Demande à l’assistant de le réécrire."
       },
+      "match": {
+        "intro": "Ces exercices ne sont pas dans Musclog. Choisissez-en un existant ou créez-le. Ceux que vous laissez de côté ne seront pas ajoutés au programme.",
+        "continue": "Continuer",
+        "continueWithout_one": "Continuer sans {{count}} exercice",
+        "continueWithout_few": "Continuer sans {{count}} exercices",
+        "continueWithout_many": "Continuer sans {{count}} exercices",
+        "continueWithout_other": "Continuer sans {{count}} exercices"
+      },
       "review": {
         "intro": "Vérifie le plan avant son ajout. Rien n’est enregistré tant que tu ne l’as pas créé.",
         "weeklyOn": "Chaque semaine le {{days}}",

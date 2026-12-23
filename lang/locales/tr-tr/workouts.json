@@ -245,6 +245,14 @@
         "invalidPlan": "Bu dosyada kullanılabilir bir plan yok. Asistandan yeniden yazmasını iste.",
         "noExercises": "Bu dosyadaki egzersizlerin hiçbiri okunamadı. Asistandan yeniden yazmasını iste."
       },
+      "match": {
+        "intro": "Bu egzersizler Musclog'da yok. Mevcut birini seçin ya da oluşturun. Boş bıraktıklarınız plana eklenmez.",
+        "continue": "Devam",
+        "continueWithout_one": "{{count}} egzersiz olmadan devam et",
+        "continueWithout_few": "{{count}} egzersiz olmadan devam et",
+        "continueWithout_many": "{{count}} egzersiz olmadan devam et",
+        "continueWithout_other": "{{count}} egzersiz olmadan devam et"
+      },
       "review": {
         "intro": "Plan eklenmeden önce kontrol et. Sen oluşturana kadar hiçbir şey kaydedilmez.",
         "weeklyOn": "Haftalık: {{days}}",

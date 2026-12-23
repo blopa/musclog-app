@@ -245,6 +245,14 @@
         "invalidPlan": "Dit bestand bevat geen bruikbaar plan. Vraag de assistent het opnieuw te schrijven.",
         "noExercises": "Geen enkele oefening in dit bestand kon worden gelezen. Vraag de assistent het opnieuw te schrijven."
       },
+      "match": {
+        "intro": "Deze oefeningen staan niet in Musclog. Kies er een van jezelf of maak hem aan. Wat je overslaat, komt niet in het plan.",
+        "continue": "Doorgaan",
+        "continueWithout_one": "Doorgaan zonder {{count}} oefening",
+        "continueWithout_few": "Doorgaan zonder {{count}} oefeningen",
+        "continueWithout_many": "Doorgaan zonder {{count}} oefeningen",
+        "continueWithout_other": "Doorgaan zonder {{count}} oefeningen"
+      },
       "review": {
         "intro": "Controleer het plan voordat het wordt toegevoegd. Er wordt niets opgeslagen tot je het aanmaakt.",
         "weeklyOn": "Wekelijks op {{days}}",
