@@ -98,22 +98,20 @@ describe('ShareSavedView', () => {
     ['nutritionDay', 'nutrition'],
     ['workoutPlan', 'lifting'],
   ])('gives a %s share the %s pose', (kind, pose) => {
-    const envelope = (
-      kind === 'food'
-        ? foodEnvelope()
-        : kind === 'meal'
-          ? { kind, summary: { name: 'Lunch bowl' } }
-          : kind === 'nutritionDay'
-            ? {
-                kind,
-                summary: {
-                  dayKey: '2026-12-20',
-                  entries: [{}],
-                  totals: { calories: 1, protein: 0, carbs: 0, fat: 0 },
-                },
-              }
-            : { kind, summary: { name: 'Plan', workouts: [] } }
-    ) as unknown as MusclogShareEnvelope;
+    const envelope = (kind === 'food'
+      ? foodEnvelope()
+      : kind === 'meal'
+        ? { kind, summary: { name: 'Lunch bowl' } }
+        : kind === 'nutritionDay'
+          ? {
+              kind,
+              summary: {
+                dayKey: '2026-12-20',
+                entries: [{}],
+                totals: { calories: 1, protein: 0, carbs: 0, fat: 0 },
+              },
+            }
+          : { kind, summary: { name: 'Plan', workouts: [] } }) as unknown as MusclogShareEnvelope;
     render(<ShareSavedView envelope={envelope} sentence={sentence} />);
 
     expect(mockLoggyPose).toHaveBeenCalledWith(expect.objectContaining({ pose }));
@@ -134,7 +132,10 @@ describe('ShareSavedView', () => {
   });
 
   it('shows the meal name, its total and its food count for a saved meal', () => {
-    const envelope = { kind: 'meal', summary: { name: 'Lunch bowl' } } as unknown as MusclogShareEnvelope;
+    const envelope = {
+      kind: 'meal',
+      summary: { name: 'Lunch bowl' },
+    } as unknown as MusclogShareEnvelope;
     render(<ShareSavedView envelope={envelope} sentence={sentence} />);
 
     expect(mockFoodInfoCard).toHaveBeenCalledWith(
