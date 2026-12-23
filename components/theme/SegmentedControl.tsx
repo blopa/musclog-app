@@ -161,7 +161,7 @@ function SegmentBadge({ badge }: { badge: number }) {
         minWidth: theme.size['4'],
       }}
     >
-      <Text className="text-[10px] font-semibold leading-none text-text-always-white">
+      <Text className="text-[10px] font-semibold leading-none text-text-on-accent">
         {badge > 9 ? '9+' : badge}
       </Text>
     </View>

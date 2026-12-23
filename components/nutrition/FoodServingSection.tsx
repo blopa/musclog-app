@@ -136,7 +136,7 @@ export function FoodServingSection({
                       style={{
                         fontSize: theme.typography.fontSize.sm,
                         fontWeight: theme.typography.fontWeight.semibold,
-                        color: theme.colors.text.primary,
+                        color: theme.colors.text.onAccent,
                       }}
                     >
                       {displayWeight != null

@@ -73,8 +73,12 @@ export function WhatsNewHero({
                 className="flex-row items-center gap-3 rounded-card bg-accent-primary/10 p-3"
               >
                 <View
-                  className="items-center justify-center rounded-full bg-accent-primary"
-                  style={{ width: theme.iconSize['2xl'], height: theme.iconSize['2xl'] }}
+                  className="items-center justify-center rounded-full"
+                  style={{
+                    width: theme.iconSize['2xl'],
+                    height: theme.iconSize['2xl'],
+                    backgroundColor: theme.colors.accent.primary,
+                  }}
                 >
                   <Icon size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
                 </View>

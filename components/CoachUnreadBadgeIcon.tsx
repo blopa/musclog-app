@@ -29,7 +29,7 @@ export function CoachUnreadBadgeIcon({ color, size, strokeWidth }: CoachUnreadBa
               : {}),
           }}
         >
-          <Text className="text-[10px] font-bold leading-none text-text-always-white">
+          <Text className="text-[10px] font-bold leading-none text-text-on-accent">
             {unreadChatMessages > 9 ? '9+' : unreadChatMessages}
           </Text>
         </View>

@@ -393,7 +393,7 @@ export function TimePickerModal({
                       >
                         <Text
                           style={{
-                            color: theme.colors.text.alwaysWhite,
+                            color: theme.colors.text.onAccent,
                             fontSize: 15,
                             fontWeight: '700',
                           }}

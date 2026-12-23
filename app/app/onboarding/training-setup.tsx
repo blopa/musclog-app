@@ -266,7 +266,7 @@ export default function TrainingSetupScreen() {
                 justifyContent: 'center',
               }}
             >
-              {isSelected ? <Check size={13} color={theme.colors.text.primary} /> : null}
+              {isSelected ? <Check size={13} color={theme.colors.text.onAccent} /> : null}
             </View>
           </Pressable>
         );

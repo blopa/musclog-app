@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { readableInk } from '@/theme.color';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
   calendarMarkers,
@@ -181,7 +182,12 @@ export function CycleCalendar({
                 <Text
                   className="text-sm font-semibold"
                   style={{
-                    color: filled ? theme.colors.text.alwaysWhite : theme.colors.text.primary,
+                    color: filled
+                      ? readableInk(rose, [
+                          theme.colors.text.onAccent,
+                          theme.colors.text.alwaysWhite,
+                        ])
+                      : theme.colors.text.primary,
                   }}
                 >
                   {formatInteger(date.getDate())}

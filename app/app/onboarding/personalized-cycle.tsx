@@ -197,7 +197,7 @@ export default function PersonalizedCycleScreen() {
                     backgroundColor: isSelected ? theme.colors.accent.primary : 'transparent',
                   }}
                 >
-                  {isSelected ? <Check size={14} color={theme.colors.text.primary} /> : null}
+                  {isSelected ? <Check size={14} color={theme.colors.text.onAccent} /> : null}
                 </View>
               </Pressable>
             );

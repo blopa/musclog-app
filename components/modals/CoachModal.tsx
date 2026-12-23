@@ -367,7 +367,9 @@ const renderBubble = (
           >
             <Text
               style={{
-                color: theme.colors.text.onAccent,
+                color: isPlated(theme.skin)
+                  ? theme.skin.tones.primary.ink
+                  : theme.colors.text.onAccent,
                 fontSize: theme.typography.fontSize.sm,
                 fontWeight: '600',
               }}

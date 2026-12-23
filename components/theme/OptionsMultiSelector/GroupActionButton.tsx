@@ -120,10 +120,10 @@ export const GroupActionButton: FC<GroupActionButtonProps> = ({
             gap: theme.spacing.gap.sm,
           }}
         >
-          <ActionIcon color={theme.colors.text.primary} theme={theme} />
+          <ActionIcon color={theme.colors.text.onAccent} theme={theme} />
           <Text
             style={{
-              color: theme.colors.text.primary,
+              color: theme.colors.text.onAccent,
               fontWeight: theme.typography.fontWeight.bold,
               fontSize: theme.typography.fontSize.sm,
             }}

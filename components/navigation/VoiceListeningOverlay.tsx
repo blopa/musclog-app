@@ -163,7 +163,9 @@ export function VoiceListeningOverlay({
                 progress={drag.up}
                 highlighted={lockHighlighted}
                 tone={lockHighlighted ? 'primary' : 'lilac'}
-                flatIconColor={theme.colors.text.alwaysWhite}
+                flatIconColor={
+                  lockHighlighted ? theme.colors.text.onAccent : theme.colors.text.alwaysWhite
+                }
               />
               <ChevronUp size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
               <OverlayHint text={t('voiceInput.overlay.slideUpToLock')} />
