@@ -5,9 +5,10 @@ import { Text } from 'react-native';
 import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
 import { OpticalMealSharePreview } from '@/components/optical/OpticalMealSharePreview';
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
-import { OpticalWorkoutSharePreview } from '@/components/optical/OpticalWorkoutSharePreview';
+import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
 import type { ShareImportRequest, ShareImportResult } from '@/database/share/importShareEnvelope';
+import type { ShareEdit } from '@/hooks/useShareEdit';
 import type { MusclogShareEnvelope } from '@/utils/share/shareEnvelope';
 
 import { type ShareSavedSentence, shareSavedSentence } from './shareSavedSentence';
@@ -17,6 +18,8 @@ export interface ShareImportPanelContext {
   formatInteger: (value: number) => string;
   onRequestReplaceDay?: (request: ShareImportRequest) => void;
   onSave: (request: ShareImportRequest) => void;
+  localExerciseIds?: string[];
+  onEditShare: ShareEdit;
   result?: ShareImportResult;
   t: TFunction;
 }
@@ -30,6 +33,7 @@ export interface ShareImportPanelContent {
 
 export function resolveShareImportPanel(context: ShareImportPanelContext): ShareImportPanelContent {
   const { envelope, formatInteger, onRequestReplaceDay, onSave, result, t } = context;
+  const { localExerciseIds, onEditShare } = context;
   const saved = result ? shareSavedSentence({ envelope, formatInteger, result, t }) : undefined;
 
   switch (envelope.kind) {
@@ -75,13 +79,16 @@ export function resolveShareImportPanel(context: ShareImportPanelContext): Share
                 ? 'opticalTransfer.workoutShare.saveWorkout'
                 : 'opticalTransfer.workoutShare.savePlan'
             )}
-            onPress={() => onSave({ envelope })}
+            disabled={envelope.summary.workouts.every((workout) => workout.exerciseCount === 0)}
+            onPress={() => onSave({ envelope, localExerciseIds })}
             size="sm"
             variant="accent"
             width="full"
           />
         ),
-        preview: <OpticalWorkoutSharePreview summary={envelope.summary} />,
+        preview: (
+          <WorkoutShareReview envelope={envelope} onEdit={onEditShare} readOnly={Boolean(result)} />
+        ),
         saved,
         savingMessage: t('opticalTransfer.workoutShare.saving'),
       };

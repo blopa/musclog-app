@@ -14,6 +14,7 @@ import {
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
@@ -51,6 +52,8 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
     () => undefined,
     [linkKey]
   );
+
+  const shared = useShareEdit(screen.kind === 'ready' ? screen.envelope : null);
 
   useEffect(() => {
     if (!incoming) {
@@ -116,7 +119,9 @@ export function ShareLinkImportModal({ visible, onClose, incoming }: ShareLinkIm
 
       case 'ready': {
         const panel = resolveShareImportPanel({
-          envelope: screen.envelope,
+          envelope: shared.envelope ?? screen.envelope,
+          localExerciseIds: shared.localExerciseIds,
+          onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: ignoreDayReplace,
           onSave: (request) => void handleSave(request),

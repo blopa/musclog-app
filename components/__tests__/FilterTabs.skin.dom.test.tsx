@@ -40,4 +40,21 @@ describe('FilterTabs skin', () => {
     fireEvent.click(screen.getByText('Push'));
     expect(onTabChange).toHaveBeenCalledWith('push');
   });
+
+  it('can outline inactive tabs on the memphis skin and keeps tab presses', () => {
+    mockedTheme.mockReturnValue(retro);
+    const onTabChange = jest.fn();
+    const { container } = render(
+      <FilterTabs
+        tabs={tabs}
+        activeTab="all"
+        onTabChange={onTabChange}
+        platedInactiveOutline
+      />
+    );
+
+    expect(container.querySelectorAll('[data-testid$="-surface"]')).toHaveLength(2);
+    fireEvent.click(screen.getByText('Push'));
+    expect(onTabChange).toHaveBeenCalledWith('push');
+  });
 });

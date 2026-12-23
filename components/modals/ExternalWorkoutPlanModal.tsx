@@ -23,6 +23,7 @@ import {
 } from '@/hooks/useExternalAssistantImport';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { type PlanParseError } from '@/utils/aiWorkoutPlan/contract';
@@ -123,7 +124,8 @@ export function ExternalWorkoutPlanModal({
   const [isCreating, setIsCreating] = useState(false);
   const review = preview?.kind === 'plan' ? preview.review : null;
   const isMusclogPlan = review?.source === 'musclog';
-  const sharedEnvelope = preview?.kind === 'share' ? preview.envelope : null;
+  const shared = useShareEdit(preview?.kind === 'share' ? preview.envelope : null);
+  const sharedEnvelope = shared.envelope;
   const [isFilesVisible, setIsFilesVisible] = useSubModalVisibility(visible);
 
   const accept = async (text: string): Promise<string | null> => {
@@ -228,7 +230,10 @@ export function ExternalWorkoutPlanModal({
 
     setIsCreating(true);
     try {
-      const result = await importShareEnvelope({ envelope: sharedEnvelope });
+      const result = await importShareEnvelope({
+        envelope: sharedEnvelope,
+        localExerciseIds: shared.localExerciseIds,
+      });
       const { title } = shareSavedSentence({
         envelope: sharedEnvelope,
         formatInteger,
@@ -334,6 +339,8 @@ export function ExternalWorkoutPlanModal({
       ? resolveShareImportPanel({
           envelope: sharedEnvelope,
           formatInteger,
+          localExerciseIds: shared.localExerciseIds,
+          onEditShare: shared.edit,
           onSave: () => void saveSharedWorkout(),
           t,
         })

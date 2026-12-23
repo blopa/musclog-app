@@ -28,9 +28,10 @@ type PlanReviewProps = {
   workouts: ReviewWorkout[];
   /** A `null` patch removes the exercise. `replacement` is set when the patch swaps the exercise. */
   onEdit: (position: ReviewPosition, patch: ReviewPatch | null, replacement?: Exercise) => void;
+  readOnly?: boolean;
 };
 
-export function PlanReview({ workouts, onEdit }: PlanReviewProps) {
+export function PlanReview({ workouts, onEdit, readOnly = false }: PlanReviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
@@ -87,7 +88,9 @@ export function PlanReview({ workouts, onEdit }: PlanReviewProps) {
 
   return (
     <View className="gap-4">
-      <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
+      {readOnly ? null : (
+        <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
+      )}
       {workouts.map((workout, workoutIndex) => (
         <SkinBox
           key={`${workout.name}-${workoutIndex}`}
@@ -102,6 +105,7 @@ export function PlanReview({ workouts, onEdit }: PlanReviewProps) {
               key={`${exercise.exerciseId}-${exerciseIndex}`}
               accessibilityRole="button"
               className="min-h-11 flex-row items-center gap-2 py-2"
+              disabled={readOnly}
               nested
               onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
             >
@@ -113,11 +117,13 @@ export function PlanReview({ workouts, onEdit }: PlanReviewProps) {
                   {figures(exercise)}
                 </Text>
               </View>
-              <ChevronIndicator
-                icon={ChevronRight}
-                size={theme.iconSize.sm}
-                color={theme.colors.text.tertiary}
-              />
+              {readOnly ? null : (
+                <ChevronIndicator
+                  icon={ChevronRight}
+                  size={theme.iconSize.sm}
+                  color={theme.colors.text.tertiary}
+                />
+              )}
             </SkinPressable>
           ))}
         </SkinBox>

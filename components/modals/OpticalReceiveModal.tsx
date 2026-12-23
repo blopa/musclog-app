@@ -22,6 +22,7 @@ import {
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useOpticalReceiver } from '@/hooks/useOpticalReceiver';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useShareEdit } from '@/hooks/useShareEdit';
 import { useTheme } from '@/hooks/useTheme';
 import { reloadApp } from '@/utils/app';
 import { formatLocalInstantIntl } from '@/utils/calendarDate';
@@ -105,6 +106,7 @@ export function OpticalReceiveModal({
 
   const screen = resolveOpticalReceiveScreen({ accept, errorCode, meta, parsedShare, phase });
 
+  const shared = useShareEdit(screen.kind === 'share' ? screen.envelope : null);
   const isScanning = screen.kind === 'scanning';
 
   const handleTorchAvailabilityChange = useCallback((available: boolean) => {
@@ -400,9 +402,11 @@ export function OpticalReceiveModal({
         );
 
       case 'share': {
-        const { envelope } = screen;
+        const envelope = shared.envelope ?? screen.envelope;
         const panel = resolveShareImportPanel({
           envelope,
+          localExerciseIds: shared.localExerciseIds,
+          onEditShare: shared.edit,
           formatInteger,
           onRequestReplaceDay: setPendingReplace,
           onSave: (request) => void handleSaveShare(request),
