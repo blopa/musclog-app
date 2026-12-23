@@ -53,13 +53,12 @@ export function PlanReview({
   const editing = position ? workouts[position.workout]?.exercises[position.exercise] : undefined;
   const exerciseCount = countReviewExercises(workouts);
 
-  const countLabel = (key: string, count: number) =>
-    t(key, { count, formattedCount: formatInteger(count) });
+  const countOptions = (count: number) => ({ count, formattedCount: formatInteger(count) });
 
   const figures = (exercise: ReviewExercise) => {
     const { sets } = exercise;
     if (sets.length === 0) {
-      return countLabel('workouts.planReview.setCount', 0);
+      return t('workouts.planReview.setCount', countOptions(0));
     }
 
     const { minReps } = repRangeOf(exercise);
@@ -170,8 +169,8 @@ export function PlanReview({
       {workouts.length > 0 ? (
         <Text className="text-sm font-semibold text-text-secondary">
           {t('common.joinDot', {
-            first: countLabel('workouts.planReview.workoutCount', workouts.length),
-            second: countLabel('workouts.planReview.exerciseCount', exerciseCount),
+            first: t('workouts.planReview.workoutCount', countOptions(workouts.length)),
+            second: t('workouts.planReview.exerciseCount', countOptions(exerciseCount)),
           })}
         </Text>
       ) : null}
@@ -197,10 +196,15 @@ export function PlanReview({
               </Text>
               <Text className="text-xs text-text-secondary">
                 {t('common.joinDot', {
-                  first: countLabel('workouts.planReview.exerciseCount', workout.exercises.length),
-                  second: countLabel(
+                  first: t(
+                    'workouts.planReview.exerciseCount',
+                    countOptions(workout.exercises.length)
+                  ),
+                  second: t(
                     'workouts.planReview.setCount',
-                    workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+                    countOptions(
+                      workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+                    )
                   ),
                 })}
               </Text>
