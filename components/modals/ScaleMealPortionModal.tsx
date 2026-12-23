@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -59,7 +59,6 @@ export function ScaleMealPortionModal({
       protein: mealNutrients.protein * ratio,
       carbs: mealNutrients.carbs * ratio,
       fat: mealNutrients.fat * ratio,
-      fiber: mealNutrients.fiber * ratio,
     };
   }, [initialTotalGrams, targetGrams, mealNutrients]);
 
@@ -114,14 +113,18 @@ export function ScaleMealPortionModal({
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
         {previewNutrients ? (
-          <MealNutritionHighlightCard
-            caption={t('food.actions.scaleMealPortionPreview')}
-            calories={previewNutrients.calories}
-            protein={previewNutrients.protein}
-            carbs={previewNutrients.carbs}
-            fat={previewNutrients.fat}
-            fiber={previewNutrients.fiber}
+          <FoodInfoCard
+            food={{
+              name: '',
+              category: '',
+              calories: previewNutrients.calories,
+              protein: previewNutrients.protein,
+              carbs: previewNutrients.carbs,
+              fat: previewNutrients.fat,
+            }}
             intuitiveMode={intuitiveEatingMode}
+            showName={false}
+            showChart={false}
           />
         ) : null}
         <FoodAmountInput
