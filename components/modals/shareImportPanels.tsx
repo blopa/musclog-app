@@ -2,8 +2,8 @@ import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
 import { MealShareReview } from '@/components/optical/MealShareReview';
+import { OpticalFoodSharePreview } from '@/components/optical/OpticalFoodSharePreview';
 import { OpticalNutritionDaySharePreview } from '@/components/optical/OpticalNutritionDaySharePreview';
 import { WorkoutShareReview } from '@/components/planReview/WorkoutShareReview';
 import { Button } from '@/components/theme/Button';
