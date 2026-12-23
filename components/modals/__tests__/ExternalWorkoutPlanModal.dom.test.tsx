@@ -22,7 +22,10 @@ jest.mock('@/hooks/useTheme', () => ({
   }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),
+  useFormatAppNumber: () => ({
+    formatInteger: (value: number) => String(value),
+    formatDecimal: (value: number) => String(value),
+  }),
 }));
 const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
@@ -61,6 +64,19 @@ jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
     handoff: ReturnType<typeof useExternalAssistantImport>;
   }) => <div>{handoff.linkError ?? 'Assistant handoff'}</div>,
 }));
+jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
+  EditTemplateExerciseModal: () => null,
+}));
+jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
+}));
+jest.mock('@/components/skin/SkinBox', () => ({
+  SkinBox: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  SkinPressable: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
+jest.mock('@/components/theme/FieldError', () => ({ FieldError: () => null }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({
   AiOutputNotice: () => <div>AI output notice</div>,
 }));
@@ -96,7 +112,13 @@ jest.mock('@/database/services/ExerciseService', () => ({
   ExerciseService: { getAllExercises: jest.fn() },
 }));
 jest.mock('@/database/services/WorkoutTemplateService', () => ({
-  WorkoutTemplateService: { createWorkoutsFromJsonTemplate: jest.fn() },
+  WorkoutTemplateService: {
+    prepareWorkoutsFromJsonTemplate: jest.fn(),
+    createPlanWithTemplates: jest.fn(),
+  },
+}));
+jest.mock('@/database/services/ExerciseSuggestionService', () => ({
+  ExerciseSuggestionService: {},
 }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('@/utils/pickTextFile', () => ({ pickTextFile: jest.fn() }));
@@ -124,6 +146,7 @@ const envelope = {
     description: null,
     workouts: [{ name: 'Push day', exerciseCount: 3 }],
   },
+  records: {},
 } as unknown as WorkoutShareEnvelope;
 
 describe('ExternalWorkoutPlanModal shared workout', () => {
@@ -156,7 +179,7 @@ describe('ExternalWorkoutPlanModal shared workout', () => {
     await act(async () => {});
 
     expect(mockedParse).toHaveBeenCalledTimes(1);
-    expect(mockedImport).toHaveBeenCalledWith({ envelope });
+    expect(mockedImport).toHaveBeenCalledWith({ envelope, localExerciseIds: [] });
     expect(mockShowSnackbar).toHaveBeenCalledWith(
       'success',
       'opticalTransfer.workoutShare.savedWorkout'
@@ -206,7 +229,29 @@ function workoutIncoming(payload: string, key = 1) {
 }
 
 describe('ExternalWorkoutPlanModal incoming workout links', () => {
-  const createPlan = jest.mocked(WorkoutTemplateService.createWorkoutsFromJsonTemplate);
+  const preparePlan = jest.mocked(WorkoutTemplateService.prepareWorkoutsFromJsonTemplate);
+  const createPlan = jest.mocked(WorkoutTemplateService.createPlanWithTemplates);
+  const planData = { name: 'Push-up plan', cycleType: 'weekly' as const };
+  const templates = [
+    {
+      template: {
+        name: 'Push day',
+        exercises: [
+          {
+            id: 'fx-push-up',
+            label: 'Push-up',
+            description: '',
+            isBodyweight: true,
+            sets: 3,
+            reps: 8,
+            weight: 0,
+          },
+        ],
+      },
+    },
+  ] as unknown as Awaited<
+    ReturnType<typeof WorkoutTemplateService.prepareWorkoutsFromJsonTemplate>
+  >['templates'];
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -221,6 +266,7 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
       ).parseWorkoutShareFile
     );
     jest.mocked(ExerciseService.getAllExercises).mockResolvedValue([]);
+    preparePlan.mockResolvedValue({ planData, templates });
     createPlan.mockResolvedValue({
       plan: { id: 'qa-plan' },
       templates: [],
@@ -253,7 +299,8 @@ describe('ExternalWorkoutPlanModal incoming workout links', () => {
     fireEvent.click(footer.getByRole('button', { name: 'workouts.externalPlan.review.create' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-    expect(createPlan).toHaveBeenCalledWith(
+    expect(createPlan).toHaveBeenCalledWith(planData, templates);
+    expect(preparePlan).toHaveBeenCalledWith(
       {
         title: 'Push-up plan',
         dayNames: { '1': 'Push day' },

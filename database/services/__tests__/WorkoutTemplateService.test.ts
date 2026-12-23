@@ -2034,6 +2034,79 @@ describe('WorkoutTemplateService', () => {
     });
   });
 
+  describe('prepareWorkoutsFromJsonTemplate', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('returns the plan data and templates without writing anything', async () => {
+      const squat = createMockExercise({
+        id: 'fx-Bodyweight_Squat',
+        name: 'Bodyweight Squat',
+        equipmentType: 'bodyweight',
+        loadMultiplier: 1,
+        orderIndex: 0,
+      });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({ fetch: jest.fn().mockResolvedValue([squat]) }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue(null);
+      jest.spyOn(WorkoutTemplateService as any, 'calculateSuggestedWeight').mockReturnValue(0);
+      const createPlanWithTemplates = jest.spyOn(WorkoutTemplateService, 'createPlanWithTemplates');
+
+      const prepared = await WorkoutTemplateService.prepareWorkoutsFromJsonTemplate(
+        {
+          title: 'Prepared Program',
+          description: 'Only prepared',
+          dayNames: { '1': 'Day one' },
+          exercises: [{ exerciseSlug: 'Bodyweight_Squat', day: 1, sets: 2, reps: 10 }],
+        },
+        { cycleType: 'weekly', weekDays: [1] }
+      );
+
+      expect(prepared.planData).toEqual(
+        expect.objectContaining({
+          name: 'Prepared Program',
+          description: 'Only prepared',
+          cycleType: 'weekly',
+        })
+      );
+      expect(prepared.templates).toHaveLength(1);
+      expect(prepared.templates[0]).toEqual(
+        expect.objectContaining({
+          weekDays: [1],
+          template: expect.objectContaining({
+            name: 'Day one',
+            exercises: [expect.objectContaining({ id: 'fx-Bodyweight_Squat' })],
+          }),
+        })
+      );
+      expect(createPlanWithTemplates).not.toHaveBeenCalled();
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+
+    it('rejects a template with no usable exercise instead of preparing an empty plan', async () => {
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({ fetch: jest.fn().mockResolvedValue([]) }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue(null);
+
+      await expect(
+        WorkoutTemplateService.prepareWorkoutsFromJsonTemplate({
+          title: 'Empty',
+          exercises: [{ exerciseSlug: 'Missing_Exercise', day: 1, sets: 3, reps: 10 }],
+        })
+      ).resolves.toEqual(expect.objectContaining({ templates: [] }));
+      expect(mockDatabase.batch).not.toHaveBeenCalled();
+    });
+  });
+
   describe('duplicateTemplate', () => {
     afterEach(() => {
       jest.restoreAllMocks();

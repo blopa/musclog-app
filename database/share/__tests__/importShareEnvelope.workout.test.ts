@@ -230,3 +230,45 @@ describe('importShareEnvelope — workout plan', () => {
     expect(mockDatabase.batch).not.toHaveBeenCalled();
   });
 });
+
+describe('importShareEnvelope — workout plan with a local exercise picked in review', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (mockDatabase.batch as jest.Mock).mockImplementation(async () => {
+      expect(isInsideWrite()).toBe(true);
+    });
+  });
+
+  it('reuses a listed local exercise instead of creating a new row for it', async () => {
+    const { created } = wire({
+      exercises: [
+        { id: 'fx-Bench', name: 'Bench', source: 'app', deleted_at: null },
+        { id: 'local-dip', name: 'Dip', source: 'user', deleted_at: null },
+      ],
+    });
+    const incoming = workoutPlanEnvelope();
+    incoming.records.exercises[1] = {
+      ...incoming.records.exercises[1],
+      id: 'local-dip',
+      name: 'Dip',
+      source: 'user',
+    };
+    incoming.records.workout_template_exercises[1].exercise_id = 'local-dip';
+    const envelope = validateShareEnvelope(incoming);
+
+    const result = await importShareEnvelope({
+      envelope,
+      localExerciseIds: ['local-dip'],
+    });
+
+    expect(result.reused).toContainEqual({
+      table: 'exercises',
+      sourceId: 'local-dip',
+      localId: 'local-dip',
+    });
+    expect(created.exercises.some((record) => record._raw.name === 'Dip')).toBe(false);
+    expect(created.exercises.some((record) => record._raw.name === 'Missing')).toBe(false);
+    const blocks = created.workout_template_exercises.map((record) => record._raw);
+    expect(blocks[1].exercise_id).toBe('local-dip');
+  });
+});
