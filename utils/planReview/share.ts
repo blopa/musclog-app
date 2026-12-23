@@ -106,11 +106,17 @@ export function addWorkoutShare(
       .map((row) => num(row.set_order))
   );
   const newExercise = newReviewExercise(exercise);
+  const existingExercise = rowsOf(envelope, 'exercises').find((row) => row.id === exercise.id);
   const records: Record<string, ShareRow[]> = {
     ...envelope.records,
     exercises: [
       ...rowsOf(envelope, 'exercises').filter((row) => row.id !== exercise.id),
-      { id: exercise.id, name: exercise.name, equipment_type: exercise.equipmentType },
+      {
+        ...existingExercise,
+        id: exercise.id,
+        name: exercise.name,
+        equipment_type: exercise.equipmentType,
+      },
     ],
     workout_templates:
       'name' in target

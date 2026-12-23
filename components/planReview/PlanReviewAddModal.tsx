@@ -12,6 +12,8 @@ import { TextInput } from '@/components/theme/TextInput';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { handleError } from '@/utils/handleError';
 import type { ReviewAddTarget } from '@/utils/planReview/model';
 
@@ -26,13 +28,14 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
   const { t } = useTranslation();
   const picker = useExercisePicker({ visible: true });
   const [name, setName] = useState(defaultName);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useSubModalState<string | null>(true, null);
   const [saving, setSaving] = useState(false);
   const isNewWorkout = workoutIndex === null;
+  const nested = useCloseAfterNestedModals(onClose);
   const guard = useDiscardGuard({
     visible: true,
     isDirty: (isNewWorkout && name !== defaultName) || selectedId !== null,
-    onDiscard: onClose,
+    onDiscard: nested.closeAfterNested,
   });
 
   const add = async () => {
@@ -44,7 +47,7 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
     try {
       const exercise = await database.get<Exercise>('exercises').find(selectedId);
       onAdd(isNewWorkout ? { name: name.trim() } : { workout: workoutIndex }, exercise);
-      onClose();
+      nested.closeAfterNested();
     } catch (error) {
       handleError(error, 'PlanReview.add', {
         snackbarMessage: t('createWorkout.addExerciseError'),
@@ -91,8 +94,10 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
           tabsHeading={t('workouts.addExercise.targetMuscle')}
         />
       </View>
-      <ExercisePickerCreate picker={picker} onCreated={(exercise) => setSelectedId(exercise.id)} />
-      <DiscardChangesModal {...guard.confirmationProps} />
+      <NestedModalScope closer={nested}>
+        <ExercisePickerCreate picker={picker} onCreated={(exercise) => setSelectedId(exercise.id)} />
+        <DiscardChangesModal {...guard.confirmationProps} />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

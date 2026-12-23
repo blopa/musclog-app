@@ -58,6 +58,10 @@ export function PlanReview({
 
   const figures = (exercise: ReviewExercise) => {
     const { sets } = exercise;
+    if (sets.length === 0) {
+      return countLabel('workouts.planReview.setCount', 0);
+    }
+
     const { minReps } = repRangeOf(exercise);
     const reps = sets.map((set) => set.reps);
     const low = minReps ?? Math.min(...reps);
@@ -152,7 +156,10 @@ export function PlanReview({
           style={{ backgroundColor: theme.colors.background.card }}
         >
           <View className="mb-3 flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: theme.colors.accent.primary10 }}>
+            <View
+              className="h-10 w-10 items-center justify-center rounded-full"
+              style={{ backgroundColor: theme.colors.accent.primary10 }}
+            >
               <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
             </View>
             <View className="min-w-0 flex-1 gap-1">
@@ -162,7 +169,10 @@ export function PlanReview({
               <Text className="text-xs text-text-secondary">
                 {t('common.joinDot', {
                   first: countLabel('workouts.planReview.exerciseCount', workout.exercises.length),
-                  second: countLabel('workouts.planReview.setCount', workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)),
+                  second: countLabel(
+                    'workouts.planReview.setCount',
+                    workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+                  ),
                 })}
               </Text>
             </View>
@@ -222,9 +232,7 @@ export function PlanReview({
           onAdd={onAdd}
           onClose={() => setAddTarget(null)}
         />
-      ) : null}
-
-      {position && editing ? (
+      ) : position && editing ? (
         <EditTemplateExerciseModal
           visible
           exerciseName={editing.name}

@@ -58,10 +58,7 @@ function SetNumberField({
 
   return (
     <View className="min-w-0 flex-1 gap-1">
-      <Text
-        className="text-center text-xs"
-        style={{ color: theme.colors.text.secondary }}
-      >
+      <Text className="text-center text-xs" style={{ color: theme.colors.text.secondary }}>
         {caption}
       </Text>
       <NumericTextField

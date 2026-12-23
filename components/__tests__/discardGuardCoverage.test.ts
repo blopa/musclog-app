@@ -23,6 +23,7 @@ const GUARDED_FORMS = [
   'components/modals/ExternalMealPlanModal.tsx',
   'components/modals/MealPlanReviewModal.tsx',
   'components/modals/ImportWorkoutsModal.tsx',
+  'components/planReview/PlanReviewAddModal.tsx',
 ];
 
 const GUARDED_FULL_SCREEN_SHEETS = ['components/freshStart/FreshStartSheet.tsx'];

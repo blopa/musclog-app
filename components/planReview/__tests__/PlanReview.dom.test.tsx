@@ -100,4 +100,11 @@ describe('PlanReview', () => {
     fireEvent.click(screen.getByText('workouts.planReview.addExercise'));
     expect(screen.getByText('close picker')).toBeTruthy();
   });
+
+  it('shows zero sets for an imported exercise without set rows', () => {
+    const emptySets = [{ ...workouts[0], exercises: [{ ...workouts[0].exercises[0], sets: [] }] }];
+    render(<PlanReview workouts={emptySets} onEdit={jest.fn()} onAdd={jest.fn()} />);
+
+    expect(screen.getByText('workouts.planReview.setCount')).toBeTruthy();
+  });
 });

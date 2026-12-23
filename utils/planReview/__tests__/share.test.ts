@@ -1,5 +1,7 @@
 import type { WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 import { defaultProgressionRule, serializeProgressionRule } from '@/utils/progressionRuleSchema';
+import { planShareImport } from '@/utils/share/shareImportPlan';
+import { WORKOUT_PLAN_SHARE_SPEC } from '@/utils/share/shareKinds';
 
 import { swapPatch } from '../model';
 import { addWorkoutShare, editWorkoutShare, reviewWorkoutsFromShare } from '../share';
@@ -176,6 +178,18 @@ describe('addWorkoutShare', () => {
       template_id: edited.records.workout_templates[0].id,
     });
     expect(edited.records.schedules).toEqual([]);
+    const planned = planShareImport(WORKOUT_PLAN_SHARE_SPEC, edited.records, {
+      nowMs: 42,
+      rootId: edited.rootId,
+      resolutions: { exercises: { 'local-dip': 'local-dip' } },
+    });
+    const added = planned.creates.find((item) => item.table === 'workout_template_exercises');
+    const membership = planned.creates.find((item) => item.table === 'workout_plan_templates');
+    expect(added?.row.exercise_id).toBe('local-dip');
+    expect(added?.row.template_id).toBe(membership?.row.template_id);
+    expect(planned.creates.filter((item) => item.table === 'workout_template_sets')).toHaveLength(
+      3
+    );
   });
 
   it('adds to an empty standalone workout and does not create another workout', () => {
@@ -186,6 +200,25 @@ describe('addWorkoutShare', () => {
     expect(edited.summary.workouts).toEqual([{ name: 'A', exerciseCount: 1 }]);
     expect(edited.records.workout_templates.map((row) => row.id)).toEqual(['w1']);
     expect(addWorkoutShare(edited, { name: 'Other' }, localExercise)).toBe(edited);
+  });
+
+  it('preserves catalogue metadata when the chosen exercise is already present', () => {
+    const envelope = planEnvelope();
+    envelope.records.exercises[0].catalogue_origin_id = 'fx-Bench';
+    const edited = addWorkoutShare(
+      envelope,
+      { workout: 0 },
+      {
+        id: 'fx-Bench',
+        name: 'Local bench name',
+        equipmentType: 'barbell',
+      }
+    );
+    expect(edited.records.exercises.find((row) => row.id === 'fx-Bench')).toMatchObject({
+      catalogue_origin_id: 'fx-Bench',
+      source: 'app',
+      name: 'Local bench name',
+    });
   });
 });
 

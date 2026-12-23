@@ -3,10 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
 
 const exercise = { id: 'bench', name: 'Bench press' };
-const find = jest.fn(async () => exercise);
+const mockFind = jest.fn(async () => exercise);
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/database/database-instance', () => ({ database: { get: () => ({ find }) } }));
+jest.mock('@/database/database-instance', () => ({
+  database: { get: () => ({ find: mockFind }) },
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
