@@ -12,6 +12,7 @@ import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { UserMetricType } from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -28,6 +29,7 @@ import { buildMetricEntryRows, markTouched, type MetricEntryField } from '@/util
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type MetricType = Extract<UserMetricType, 'weight' | 'body_fat' | 'height'>;
@@ -103,10 +105,12 @@ export default function AddUserMetricEntryModal({
     [visible ? units : null]
   );
   const [latest, setLatest] = useState<LatestReadings>(NO_READINGS);
-  const [mood, setMood] = useState(3);
-  const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(initialDate ?? new Date())
+  const [mood, setMood] = useKeyedState<number>(() => 3, [visible]);
+  const [initialDay] = useKeyedState<Date>(
+    () => localCalendarDayDate(initialDate ?? new Date()),
+    [visible]
   );
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(() => initialDay, [visible]);
   const [note, setNote] = useKeyedState<string>(
     (previous) => (previous === undefined || visible ? '' : previous.value),
     [visible ? units : null]
@@ -122,6 +126,9 @@ export default function AddUserMetricEntryModal({
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const isDirty =
+    touched.length > 0 || note.length > 0 || selectedDate.getTime() !== initialDay.getTime();
+  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: onClose });
 
   const pageIndexToMetric: MetricType[] = ['weight', 'body_fat', 'height'];
 
@@ -320,7 +327,7 @@ export default function AddUserMetricEntryModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={discardGuard.requestClose}
       title={t('bodyMetrics.addEntry.title')}
       footer={
         <FormFooter
@@ -395,6 +402,7 @@ export default function AddUserMetricEntryModal({
         selectedDate={selectedDate}
         onDateSelect={handleDateSelect}
       />
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

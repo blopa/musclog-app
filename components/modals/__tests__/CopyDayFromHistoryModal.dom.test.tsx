@@ -12,6 +12,7 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ locale: 'en-US' }),
 }));

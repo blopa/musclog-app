@@ -52,10 +52,16 @@
       "requestProcessingFailed": "İsteğini işlerken sorun yaşadım. Bunu başka bir şekilde anlatır mısın?"
     },
     "goToSettings": "Ayarlara git",
+    "plan": {
+      "review": "Planı incele",
+      "savedWorkouts": "Antrenmanlarım bölümüne kaydedildi",
+      "savedMeals": "Öğünlerim bölümüne kaydedildi",
+      "openFailed": "Bu plan açılamadı. Lütfen tekrar dene.",
+      "saveFailed": "Plan kaydedilemedi. Lütfen tekrar dene."
+    },
     "success": {
-      "workoutPlanGenerated": "Senin için {{count}} antrenman oluşturdum! 💪 {{description}} Antrenmandan önce kontrol et.",
-      "workoutPlanGeneratedWithName": "Senin için {{count}} antrenmanlık {{planName}} oluşturdum! 💪 {{description}} Antrenmandan önce kontrol et.",
-      "mealPlanGenerated": "Senin için {{count}} öğünlük 3 günlük bir öğün planı oluşturdum! 🥗 {{description}} Yiyecekleri ve miktarları, onlara güvenmeden önce kontrol et.",
+      "workoutPlanReady": "{{count}} antrenmanlık {{planName}} hazır. 💪 {{description}} İncelemek ve sana uygunsa kaydetmek için “Planı incele”ye dokun.",
+      "mealPlanReady": "{{count}} öğünlük 3 günlük öğün planı hazır. 🥗 {{description}} Yiyecekleri ve miktarları incelemek ve sana uygunsa kaydetmek için “Planı incele”ye dokun.",
       "trackMealSuccess": "Öğünün için {{count}} malzeme takip ettim: {{ingredients}}. Toplam: {{calories}}.",
       "trackMealReady": "{{count}} öğünü analiz ettim: {{meals}} (toplam {{calories}}). İncelemek ve kaydetmek için bir öğüne dokun."
     },

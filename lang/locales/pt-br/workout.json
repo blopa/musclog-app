@@ -7,8 +7,7 @@
     "import": {
       "characters": "Caracteres",
       "emptyData": "Por favor, cole ou digite dados de treino.",
-      "formatInfo": "Cole ou digite seu registro de treino (ex: de uma nota ou app). A IA vai analisar e criar sessões.",
-      "import": "Importar",
+      "formatInfo": "Cole ou digite seu registro de treino (ex: de uma nota ou app). A IA lê o texto, e você revisa o resultado antes que algo seja salvo.",
       "importWorkouts": "Importar Treinos",
       "instructions": "Cole seus dados de treino abaixo. Suportado: texto livre, listas com marcadores ou registros estruturados.",
       "pasteWorkoutDataPlaceholder": "Cole dados de treino aqui...",

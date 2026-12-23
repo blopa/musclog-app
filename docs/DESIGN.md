@@ -333,6 +333,14 @@ or in Spanish):
   `QUICK_ACTION_MIN_WIDTH` (150pt) multiplied by the font scale, and stack full width otherwise, so
   a label never breaks mid-word in a half-width button.
 
+- Fitting internals: `layoutToggleRow`, `layoutIconRow` and `layoutActionLabel` (`utils/fitText.ts`) are
+  three rung lists over one picker (`pickRung`: the first layout whose room holds the longest word, the
+  last one shrinking the type), and `insetWidth` takes a box's own padding off its measured width.
+  `OptionsSelector` drops its icon-glyph tile when cramped; a photo stays.
+- Web charts shift their edge x labels by `X_AXIS_LABEL_EDGE_MARGIN_WEB` (a margin on a centred item moves
+  it by half of itself), and `LineChart` pads its right and top by the last point's radius so the end dot
+  is not cut in half.
+
 ## Components
 
 ### Buttons

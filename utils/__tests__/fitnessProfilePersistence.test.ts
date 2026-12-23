@@ -1,3 +1,4 @@
+import { localDayStartMs } from '@/utils/calendarDate';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
@@ -189,7 +190,7 @@ describe('persistFitnessDetails', () => {
     expect(mockUpdateMetric).toHaveBeenCalledWith('metric-1', {
       value: 80,
       unit: 'kg',
-      date: expect.any(Number),
+      date: localDayStartMs(new Date()),
     });
     expect(mockCreateMetric.mock.calls.map(([m]: any[]) => m.type)).toEqual(['height', 'body_fat']);
   });

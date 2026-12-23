@@ -27,6 +27,9 @@ type ConfirmationModalProps = {
   isLoading?: boolean;
   warning?: string | null;
   scrollable?: boolean;
+  children?: ReactNode;
+  closeOnConfirm?: boolean;
+  keyboardInset?: number;
 };
 
 function ScrollableMessage({ children }: { children: ReactNode }) {
@@ -64,6 +67,9 @@ export function ConfirmationModal({
   isLoading = false,
   warning,
   scrollable = false,
+  children,
+  closeOnConfirm = true,
+  keyboardInset = 0,
 }: ConfirmationModalProps) {
   const theme = useTheme();
   const warningInk = useSkinInk('warning');
@@ -82,8 +88,10 @@ export function ConfirmationModal({
     }
 
     await Promise.resolve(onConfirm());
-    onClose();
-  }, [isLoading, onClose, onConfirm, variant]);
+    if (closeOnConfirm) {
+      onClose();
+    }
+  }, [closeOnConfirm, isLoading, onClose, onConfirm, variant]);
 
   const getConfirmButtonVariant = (): 'accent' | 'discard' => {
     return variant === 'destructive' ? 'discard' : 'accent';
@@ -179,17 +187,20 @@ export function ConfirmationModal({
           <>
             <ScrollableMessage>{messageBlock}</ScrollableMessage>
             <View
+              className="gap-6"
               style={{
                 paddingHorizontal: theme.spacing.padding['2xl'],
                 paddingBottom: theme.spacing.padding['2xl'],
               }}
             >
+              {children}
               {buttons}
             </View>
           </>
         ) : (
           <View className="gap-6" style={{ padding: theme.spacing.padding['2xl'] }}>
             {messageBlock}
+            {children}
             {buttons}
           </View>
         )}
@@ -207,12 +218,16 @@ export function ConfirmationModal({
     >
       <Pressable
         className="flex-1 items-center justify-center p-4"
-        style={[{ backgroundColor: backdropColor }, webBackdropStyle]}
+        style={[
+          { backgroundColor: backdropColor },
+          webBackdropStyle,
+          keyboardInset > 0 ? { paddingBottom: keyboardInset + 16 } : null,
+        ]}
         onPress={isLoading ? undefined : onClose}
       >
         <DialogSurface
           maxWidth={modalMaxWidth}
-          maxHeight={scrollable ? windowHeight - 32 : undefined}
+          maxHeight={scrollable ? windowHeight - keyboardInset - 32 : undefined}
           flatStyle={{
             backgroundColor: theme.colors.background.card,
             borderColor: theme.colors.border.accent,

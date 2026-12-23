@@ -1,5 +1,5 @@
-import { PlusCircle, ScanLine } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { Globe, PlusCircle, ScanLine } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -7,7 +7,9 @@ import { EmptyResultsState } from '@/components/nutrition/mealPicker/EmptyResult
 import { FoodResultCard } from '@/components/nutrition/mealPicker/FoodResultCard';
 import {
   countSelected,
+  ensureSelected,
   type PickerSelections,
+  selectedValues,
   setSelectionValue,
   startingFoodAmount,
   startingRecipeGrams,
@@ -20,16 +22,23 @@ import {
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
+import { useSnackbar } from '@/context/SnackbarContext';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
+import { FoodService } from '@/database/services/FoodService';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { useFoods } from '@/hooks/useFoods';
-import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import { savePickedFood } from '@/services/pickedFoodIngredient';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
+import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 
+import CreateCustomFoodModal from './CreateCustomFoodModal';
+import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
 import { ScannedFoodDetailsModal } from './ScannedFoodDetailsModal';
 import { useBarcodeCameraModal } from './useBarcodeCameraModal';
@@ -48,6 +57,13 @@ type AddFoodItemToMealModalProps = {
 
 type PickerTab = 'foods' | 'meals';
 
+type FollowUp =
+  | { kind: 'scanned'; barcode: string }
+  | { kind: 'search'; query: string }
+  | { kind: 'create'; barcode: string };
+
+type FoodSelection = { food: Food; amount: FoodAmountValue };
+
 export function AddFoodItemToMealModal({
   visible,
   onClose,
@@ -59,18 +75,67 @@ export function AddFoodItemToMealModal({
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [tab, setTab] = useState<PickerTab>('foods');
-  const [foodSelections, setFoodSelections] = useState<PickerSelections<FoodAmountValue>>({});
+  const [foodSelections, setFoodSelections] = useState<PickerSelections<FoodSelection>>({});
   const [recipeSelections, setRecipeSelections] = useState<PickerSelections<number>>({});
   const [recipeOptions, setRecipeOptions] = useState<RecipeOption[]>([]);
   const canAddRecipes = onAddRecipes !== undefined;
 
-  const [showScannedFoodDetails, setShowScannedFoodDetails] = useSubModalVisibility(visible);
-  const [scannedBarcode, setScannedBarcode] = useSubModalState<string | null>(visible, null);
+  const [followUp, setFollowUp] = useSubModalState<FollowUp | null>(visible, null);
+  const { showSnackbar } = useSnackbar();
+  const savingPick = useRef(false);
 
-  const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) => {
-    setScannedBarcode(data);
-    setShowScannedFoodDetails(true);
-  });
+  const closeFollowUp = (kind: FollowUp['kind']) =>
+    setFollowUp((current) => (current?.kind === kind ? null : current));
+
+  const selectFood = (food: Food) => {
+    setTab('foods');
+    setFoodSelections((prev) =>
+      ensureSelected(prev, food.id, () => ({ food, amount: startingFoodAmount(food) }))
+    );
+  };
+
+  const handleFoodPicked = async (picked: UnifiedFoodResult) => {
+    if (savingPick.current) {
+      return;
+    }
+
+    savingPick.current = true;
+    try {
+      const food = await savePickedFood(picked);
+      if (food === 'noNutrition') {
+        showSnackbar('error', t('food.estimateReview.noNutrition'));
+        return;
+      }
+
+      if (!food) {
+        throw new Error('Picked food could not be saved');
+      }
+
+      selectFood(food);
+      closeFollowUp('search');
+    } catch (error) {
+      handleError(error, 'AddFoodItemToMealModal.handleFoodPicked', {
+        snackbarMessage: t('food.estimateReview.replaceFailed'),
+      });
+    } finally {
+      savingPick.current = false;
+    }
+  };
+
+  const handleBarcodeScanned = async (barcode: string) => {
+    const ownFood = await FoodService.getFoodByBarcode(barcode);
+    if (ownFood) {
+      selectFood(ownFood);
+      return;
+    }
+
+    setFollowUp({ kind: 'scanned', barcode });
+  };
+
+  const { openScanner, scanner } = useBarcodeCameraModal(
+    visible,
+    (data) => void handleBarcodeScanned(data)
+  );
 
   const { foods, isLoading, isLoadingMore, hasMore, loadMore } = useFoods({
     mode: searchQuery.trim() ? 'search' : 'list',
@@ -124,11 +189,10 @@ export function AddFoodItemToMealModal({
   const selectedCount = countSelected(foodSelections) + countSelected(recipeSelections);
 
   const handleAdd = () => {
-    const foodsToAdd = foods.flatMap((food): AddedFood[] => {
-      const selection = foodSelections[food.id];
-
-      return selection?.selected ? [{ food, ...selection.value }] : [];
-    });
+    const foodsToAdd = selectedValues(foodSelections).map(({ food, amount }): AddedFood => ({
+      food,
+      ...amount,
+    }));
     const recipesToAdd = recipeOptions.flatMap((option): AddedRecipe[] => {
       const selection = recipeSelections[option.meal.id];
 
@@ -147,8 +211,35 @@ export function AddFoodItemToMealModal({
     onAddFoods?.([scanned]);
   };
 
+  const renderFoodCard = (food: Food) => {
+    const selection = foodSelections[food.id];
+    const startingSelection = () => ({ food, amount: startingFoodAmount(food) });
+
+    return (
+      <FoodResultCard
+        key={food.id}
+        food={food}
+        isSelected={!!selection?.selected}
+        value={selection?.value.amount ?? startingFoodAmount(food)}
+        onToggle={() =>
+          setFoodSelections((prev) => toggleSelection(prev, food.id, startingSelection))
+        }
+        onValueChange={(amount) =>
+          setFoodSelections((prev) => setSelectionValue(prev, food.id, { food, amount }))
+        }
+      />
+    );
+  };
+
+  const resultIds = new Set(isLoading ? [] : foods.map((food) => food.id));
+  const selectedOutsideResults = selectedValues(foodSelections).filter(
+    ({ food }) => !resultIds.has(food.id)
+  );
+  const hasNoFoods = !isLoading && foods.length === 0;
+  const isMealsTab = canAddRecipes && tab === 'meals';
+
   let resultsContent;
-  if (canAddRecipes && tab === 'meals') {
+  if (isMealsTab) {
     resultsContent =
       visibleRecipes.length === 0 ? (
         <EmptyResultsState
@@ -218,26 +309,7 @@ export function AddFoodItemToMealModal({
   } else {
     resultsContent = (
       <View className="gap-3">
-        {foods.map((food) => {
-          const selection = foodSelections[food.id];
-
-          return (
-            <FoodResultCard
-              key={food.id}
-              food={food}
-              isSelected={!!selection?.selected}
-              value={selection?.value ?? startingFoodAmount(food)}
-              onToggle={() =>
-                setFoodSelections((prev) =>
-                  toggleSelection(prev, food.id, () => startingFoodAmount(food))
-                )
-              }
-              onValueChange={(next) =>
-                setFoodSelections((prev) => setSelectionValue(prev, food.id, next))
-              }
-            />
-          );
-        })}
+        {foods.map(renderFoodCard)}
         {hasMore ? (
           <View className="py-3">
             <Button
@@ -323,7 +395,7 @@ export function AddFoodItemToMealModal({
               style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.tertiary }}
             >
               {t('food.addFoodItemToMeal.foundItems', {
-                count: canAddRecipes && tab === 'meals' ? visibleRecipes.length : foods.length,
+                count: isMealsTab ? visibleRecipes.length : foods.length,
               })}
             </Text>
           </View>
@@ -341,14 +413,58 @@ export function AddFoodItemToMealModal({
         />
       }
     >
-      <View className="px-4">{resultsContent}</View>
+      <View className="px-4">
+        {!isMealsTab && selectedOutsideResults.length > 0 ? (
+          <View className="mb-6 gap-3">
+            <Text className="px-1 text-xs font-semibold text-text-secondary">
+              {t('food.addFoodItemToMeal.selected')}
+            </Text>
+            {selectedOutsideResults.map(({ food }) => renderFoodCard(food))}
+          </View>
+        ) : null}
+        {resultsContent}
+        {isMealsTab ? null : (
+          <View className="py-3">
+            <Button
+              label={t('food.addFoodItemToMeal.searchOnline')}
+              icon={Globe}
+              size="sm"
+              variant={hasNoFoods ? 'accent' : 'outline'}
+              width="full"
+              onPress={() => setFollowUp({ kind: 'search', query: searchQuery.trim() })}
+            />
+          </View>
+        )}
+      </View>
       {scanner}
       <ScannedFoodDetailsModal
-        visible={showScannedFoodDetails}
-        onClose={() => setShowScannedFoodDetails(false)}
-        barcode={scannedBarcode || ''}
+        visible={followUp?.kind === 'scanned'}
+        onClose={() => closeFollowUp('scanned')}
+        barcode={followUp?.kind === 'scanned' ? followUp.barcode : ''}
         onAddFood={handleAddScannedFood}
+        onSearchAgain={() => setFollowUp({ kind: 'search', query: searchQuery.trim() })}
+        onCreateCustom={() =>
+          setFollowUp((current) =>
+            current?.kind === 'scanned' ? { kind: 'create', barcode: current.barcode } : current
+          )
+        }
       />
+      {followUp?.kind === 'search' ? (
+        <FoodSearchModal
+          visible
+          initialQuery={followUp.query}
+          onClose={() => closeFollowUp('search')}
+          onFoodPicked={(picked) => void handleFoodPicked(picked)}
+        />
+      ) : null}
+      {followUp?.kind === 'create' ? (
+        <CreateCustomFoodModal
+          visible
+          initialBarcode={followUp.barcode}
+          onClose={() => closeFollowUp('create')}
+          onFoodCreated={selectFood}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

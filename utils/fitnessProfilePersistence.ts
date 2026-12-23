@@ -112,20 +112,19 @@ async function upsertTodayMetric(
 ): Promise<void> {
   const dayStart = localDayStartMs(new Date());
   const dayEnd = localDayClosedRangeMaxMs(new Date());
-  const now = Date.now();
   const existing = await UserMetricService.getMetricsHistory(
     type,
     { startDate: dayStart, endDate: dayEnd },
     1
   );
   if (existing.length > 0) {
-    await UserMetricService.updateMetric(existing[0].id, { value, unit, date: now });
+    await UserMetricService.updateMetric(existing[0].id, { value, unit, date: dayStart });
   } else {
     await UserMetricService.createMetric({
       type,
       value,
       unit,
-      date: now,
+      date: dayStart,
       timezone: getCurrentTimezone(),
     });
   }

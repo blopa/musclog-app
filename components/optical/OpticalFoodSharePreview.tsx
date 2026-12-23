@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { blurFilter } from '@/utils/blurFilter';
 import type { FoodShareSummary } from '@/utils/share/shareEnvelope';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
@@ -13,7 +14,7 @@ interface OpticalFoodSharePreviewProps {
 
 export function OpticalFoodSharePreview({ summary }: OpticalFoodSharePreviewProps) {
   const { t } = useTranslation();
-  const { units } = useSettings();
+  const { intuitiveEatingMode, units } = useSettings();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
 
@@ -34,12 +35,15 @@ export function OpticalFoodSharePreview({ summary }: OpticalFoodSharePreviewProp
               : 'opticalTransfer.share.foodPer100g'
           )}
         </Text>
-        <Text className="text-sm font-semibold text-text-primary">
+        <Text
+          className="text-sm font-semibold text-text-primary"
+          style={intuitiveEatingMode ? blurFilter(4) : undefined}
+        >
           {t('food.meals.manageMealData.caloriesMacrosFormat', {
-            calories: formatEnergyWithUnit(summary.nutrients.calories),
-            carbs: formatRoundedDecimal(summary.nutrients.carbs, 1),
-            fat: formatRoundedDecimal(summary.nutrients.fat, 1),
-            protein: formatRoundedDecimal(summary.nutrients.protein, 1),
+            calories: formatEnergyWithUnit(intuitiveEatingMode ? 0 : summary.nutrients.calories),
+            carbs: formatRoundedDecimal(intuitiveEatingMode ? 0 : summary.nutrients.carbs, 1),
+            fat: formatRoundedDecimal(intuitiveEatingMode ? 0 : summary.nutrients.fat, 1),
+            protein: formatRoundedDecimal(intuitiveEatingMode ? 0 : summary.nutrients.protein, 1),
           })}
         </Text>
       </View>

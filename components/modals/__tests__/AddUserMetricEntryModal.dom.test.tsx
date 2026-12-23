@@ -8,6 +8,7 @@ const mockGetLatestWeightKg = jest.fn();
 const mockGetLatestHeightCm = jest.fn();
 const mockGetLatest = jest.fn();
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: mockUnits }),

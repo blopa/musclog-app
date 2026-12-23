@@ -6,6 +6,8 @@
       "subtitle": "Z Strong, Hevy lub FitNotes"
     },
     "fallbackWorkoutName": "Trening {{source}}",
+    "fallbackPastedWorkoutName": "Zaimportowany trening",
+    "pastedSource": "Wklejony tekst",
     "pick": {
       "supportedApps": "Działa z eksportami CSV ze Stronga, Hevy i FitNotes.",
       "chooseFile": "Wybierz plik",
@@ -25,6 +27,7 @@
       "undoMessage": "Zaimportowane sesje zostaną usunięte. Własne ćwiczenia, które utworzyłeś, zostaną w twojej bibliotece.",
       "undoConfirm": "Cofnij import",
       "undoLabel": "Cofnij import z {{source}}",
+      "undoPastedLabel": "Cofnij import wklejonego tekstu",
       "title": "Przenieś historię treningów",
       "safety": "Twój plik zostaje na tym urządzeniu, a import tego samego pliku dwa razy niczego nie zduplikuje."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} wiersze nie zostały odczytane",
       "rowsSkipped_many": "{{count}} wierszy nie zostało odczytanych",
       "rowsSkipped_other": "{{count}} wiersza nie zostało odczytane",
+      "entriesSkipped_one": "{{count}} wpis nie został odczytany",
+      "entriesSkipped_few": "{{count}} wpisy nie zostały odczytane",
+      "entriesSkipped_many": "{{count}} wpisów nie zostało odczytanych",
+      "entriesSkipped_other": "{{count}} wpisu nie zostało odczytane",
       "needsChoice": "Wymaga twojego wyboru",
       "matched": "Dopasowano",
       "setCount_one": "{{count}} seria",
@@ -92,7 +99,8 @@
       "setsLabel": "Serie",
       "exercisesLabel": "Nowe ćwiczenia",
       "alreadyHereLabel": "Już tutaj",
-      "rowsSkippedLabel": "Pominięte wiersze"
+      "rowsSkippedLabel": "Pominięte wiersze",
+      "entriesSkippedLabel": "Pominięte wpisy"
     },
     "failure": {
       "title": "Nie udało się zaimportować tego pliku",
@@ -103,7 +111,15 @@
       "tooLarge": "Ten plik jest większy niż 30 MB.",
       "nothingNew": "Wszystko w tym pliku już jest w twojej historii.",
       "readFailed": "Nie udało się odczytać tego pliku. Spróbuj wyeksportować go ponownie.",
-      "nothingNewTitle": "Nic nowego do zaimportowania"
+      "nothingNewTitle": "Nic nowego do zaimportowania",
+      "pasted": {
+        "title": "Nie udało się zaimportować tego tekstu",
+        "empty": "Brak tekstu do zaimportowania.",
+        "noRows": "Nie udało się odczytać z tego tekstu żadnego treningu. Sprawdź, czy każdy ma datę z przeszłości, ćwiczenia i serie.",
+        "nothingNew": "Wszystko w tym tekście już jest w twojej historii.",
+        "readFailed": "Nie udało się odczytać tego tekstu. Spróbuj ponownie.",
+        "retry": "Wklej ponownie"
+      }
     },
     "skipReason": {
       "badDate": "data, której nie dało się odczytać",

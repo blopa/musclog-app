@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => undefined },

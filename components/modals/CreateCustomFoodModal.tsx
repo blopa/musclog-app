@@ -47,6 +47,8 @@ type NewCustomFoodModalProps = {
   isAiEnabled?: boolean;
   initialMealType?: MealType;
   initialName?: string;
+  initialBarcode?: string;
+  onFoodCreated?: (food: Food) => void;
   logDate?: Date;
 };
 
@@ -64,6 +66,8 @@ function CreateCustomFoodForm({
   isAiEnabled = true,
   initialMealType,
   initialName,
+  initialBarcode,
+  onFoodCreated,
   logDate,
 }: NewCustomFoodModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
@@ -81,6 +85,7 @@ function CreateCustomFoodForm({
   const [form, setField, setForm] = useFormFields<FoodFields>(() => ({
     ...BLANK_FOOD,
     foodName: initialName ?? '',
+    barcode: initialBarcode ?? '',
   }));
   const {
     foodName,
@@ -100,7 +105,7 @@ function CreateCustomFoodForm({
     servingName,
   } = form;
   const isDirty = useFormBaseline(form, { resetKeys: [] });
-  const draftEnabled = !initialName;
+  const draftEnabled = !initialName && !initialBarcode;
   const discardGuard = useDiscardGuard({
     visible,
     isDirty: isDirty && !draftEnabled,
@@ -201,7 +206,7 @@ function CreateCustomFoodForm({
       micronutrients,
     };
 
-    if (trackFoodAfterSave) {
+    if (trackFoodAfterSave || onFoodCreated) {
       setIsSaving(true);
       try {
         const micros = parseMicronutrientFormStringsToPartial(micronutrients, decimalSeparator);
@@ -250,6 +255,12 @@ function CreateCustomFoodForm({
           }
         );
         draft.complete();
+
+        if (onFoodCreated) {
+          onFoodCreated(newFood);
+          nested.closeAfterNested();
+          return;
+        }
 
         setCreatedFood(newFood);
 

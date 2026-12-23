@@ -165,9 +165,6 @@
         "delete": "Yedeği sil",
         "deleteConfirmTitle": "Yedek silinsin mi?",
         "deleteConfirmMessage": "Bu yedek dosyasını silmek istediğinden emin misin? Bu işlem geri alınamaz.",
-        "restoreConfirmTitle": "Veritabanı geri yüklensin mi?",
-        "restoreConfirmMessage": "Bu işlem tüm mevcut verilerin yerine bu yedekteki verileri koyar. Geri yükleme bittikten sonra uygulama yeniden yüklenecek.",
-        "restoreSuccess": "Veritabanı başarıyla geri yüklendi",
         "cycleEncryptionBackup": "Döngü verileri şifrelenmeden önce"
       },
       "confirmExport": "Dışa aktarmayı onayla",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Şifreleme zorunluluğunu kapatmak için kimlik doğrula",
       "exportFailedMessage": "Dışa aktarma sırasında bir hata oluştu. Lütfen tekrar dene.",
       "importFailedMessage": "Yedek içe aktarılamadı. Şifreleme parolasını kontrol et veya geçerli bir yedek dosyası seç, sonra tekrar dene.",
-      "importSuccessMessage": "Veriler başarıyla içe aktarıldı",
       "privacyDiagnostics": "Gizlilik ve tanılama",
       "anonymousBugReport": "Anonim hata raporu",
       "anonymousBugReportSubtitle": "Çökme günlükleri göndererek Musclog'u geliştirmeye yardımcı ol",
@@ -334,7 +330,16 @@
         "retry": "Tekrar dene"
       },
       "storageSubtitle": "Musclog'un bu cihazda neleri sakladığını gör ve yer aç",
-      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Musclog'u kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar."
+      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Musclog'u kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar.",
+      "restoreConfirm": {
+        "title": "Bu telefondaki tüm veriler değiştirilsin mi?",
+        "message": "Bu telefondaki Musclog'da şu an olan her şey silinip bu yedekteki verilerle değiştirilecek.",
+        "warning": "Bu, buradan geri alınamaz. Önce mevcut verilerinin bir kopyası Yerel Yedekler'e kaydedilir.",
+        "confirm": "Verilerimi değiştir",
+        "confirming": "Değiştiriliyor…",
+        "authPrompt": "Bu telefondaki tüm verilerin değiştirilmesini onayla",
+        "success": "Verilerin geri yüklendi."
+      }
     },
     "chatMessages": {
       "title": "Sohbet mesajları",

@@ -7,11 +7,11 @@ import { type MealReviewFoodSource, SOURCE_LABELS } from '@/components/modals/Me
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
-import { type FoodAliasPick, FoodAliasService } from '@/database/services/FoodAliasService';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import { savedRow } from '@/services/savedItemMatch';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -351,32 +351,10 @@ export function useMealReviewFoods({
     ]
   );
 
-  const rememberChanged = useCallback(async () => {
-    const picks = dishes.flatMap(({ positions }) =>
-      positions.flatMap((position): FoodAliasPick[] => {
-        const { name, item, foodId, mealId } = foods[position];
-        const said = positions.length === 1 && item ? item.name : name;
-        if (!changedRows.has(position)) {
-          return [];
-        }
-
-        if (mealId) {
-          return [{ name: said, mealId }];
-        }
-
-        return foodId ? [{ name: said, foodId }] : [];
-      })
-    );
-    if (picks.length === 0) {
-      return;
-    }
-
-    try {
-      await FoodAliasService.remember(picks);
-    } catch (error) {
-      handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
-    }
-  }, [changedRows, dishes, foods]);
+  const rememberChanged = useCallback(
+    () => rememberReviewPicks(foods, edit.changedRows),
+    [edit.changedRows, foods]
+  );
 
   return {
     foods,

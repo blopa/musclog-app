@@ -1,8 +1,13 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-import type { TrackedMeal, TrackMealIngredient } from '@/utils/coachAI';
+import type {
+  GenerateWorkoutPlanResponse,
+  TrackedMeal,
+  TrackMealIngredient,
+} from '@/utils/coachAI';
 import type { CoachContextReport } from '@/utils/coachContext/contextSources';
+import type { MealPlanMealSummary, PreparedMealPlan } from '@/utils/nutritionAI';
 
 export type ChatSender = 'user' | 'coach';
 export type ChatMessageType = 'text';
@@ -29,6 +34,7 @@ export type WorkoutPlanPayload = {
   count: number;
   planId?: string;
   planName?: string;
+  draft?: GenerateWorkoutPlanResponse;
 };
 
 export type TrackMealPayload = {
@@ -41,14 +47,8 @@ export type MealPlanPayload = {
   type: 'mealPlan';
   mealIds: string[];
   count: number;
-  meals?: {
-    id: string;
-    name: string;
-    calories: number;
-    protein: number;
-    carbs: number;
-    fats: number;
-  }[];
+  meals?: MealPlanMealSummary[];
+  draft?: PreparedMealPlan;
 };
 
 export type LegacyTrackMealPayload = {

@@ -13,7 +13,9 @@ export type PickedFoodReplacement =
   | { ok: true; ingredient: TrackMealIngredient }
   | { ok: false; reason: 'perServing' | 'noNutrition' };
 
-async function storedFoodFor(picked: UnifiedFoodResult): Promise<Food | null | 'noNutrition'> {
+export async function savePickedFood(
+  picked: UnifiedFoodResult
+): Promise<Food | null | 'noNutrition'> {
   if (picked.source === 'local' || picked.source === 'foundation') {
     return picked._raw as Food;
   }
@@ -62,7 +64,7 @@ export async function ingredientFromPickedFood(
   ingredient: TrackMealIngredient,
   picked: UnifiedFoodResult
 ): Promise<PickedFoodReplacement> {
-  const food = await storedFoodFor(picked);
+  const food = await savePickedFood(picked);
   if (food === 'noNutrition') {
     return { ok: false, reason: 'noNutrition' };
   }

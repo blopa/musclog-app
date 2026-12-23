@@ -47,3 +47,11 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
     iconColor: theme.colors.text.secondary,
   },
 ];
+
+export const getMealTypeTabs = (t: TFunction): { id: MealType; label: string }[] => [
+  { id: 'breakfast', label: t('food.meals.breakfast') },
+  { id: 'lunch', label: t('food.meals.lunch') },
+  { id: 'dinner', label: t('food.meals.dinner') },
+  { id: 'snack', label: t('food.meals.snacks') },
+  { id: 'other', label: t('food.meals.other') },
+];

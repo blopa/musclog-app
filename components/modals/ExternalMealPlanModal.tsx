@@ -12,6 +12,7 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import {
   EMPTY_IMPORT_ERROR_KEY,
   type ExternalHandoffCopy,
@@ -48,6 +49,7 @@ import { type MealPlanSummary, summarizeMealPlan } from '@/utils/mealPlanSummary
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -67,7 +69,7 @@ const handoffCopy: ExternalHandoffCopy = {
 };
 
 type PlanOrigin = { ingredient: ResolvedMealPlanIngredient; localFoodId?: string };
-type Review = MealPlanDraft & { startDate: Date };
+type Review = MealPlanDraft & { startDate: Date; loaded: MealPlanDraft; loadedStartDate: Date };
 type Checking = { summary: MealPlanSummary; progress: MealPlanCheckProgress };
 const REFUSED_PICKS = {
   perServing: 'food.estimateReview.perServing',
@@ -144,7 +146,9 @@ export function ExternalMealPlanModal({
         },
       });
       if (!request.signal.aborted) {
-        setReview({ plan, localFoods: new Map(), startDate: localCalendarDayDate(new Date()) });
+        const loaded = { plan, localFoods: new Map() };
+        const startDate = localCalendarDayDate(new Date());
+        setReview({ ...loaded, startDate, loaded, loadedStartDate: startDate });
       }
 
       return null;
@@ -183,6 +187,13 @@ export function ExternalMealPlanModal({
     setReview(null);
     onClose();
   };
+
+  const isDirty =
+    review !== null &&
+    (review.plan !== review.loaded.plan ||
+      review.localFoods !== review.loaded.localFoods ||
+      review.startDate.getTime() !== review.loadedStartDate.getTime());
+  const discardGuard = useDiscardGuard({ visible, isDirty, onDiscard: close });
 
   const save = async () => {
     if (!review || isChecking || changing || saveRef.current) {
@@ -322,7 +333,7 @@ export function ExternalMealPlanModal({
     <FullScreenModal
       visible={visible}
       title={t('food.externalMealPlan.title')}
-      onClose={close}
+      onClose={discardGuard.requestClose}
       closable={!isSaving}
       footer={footer}
     >
@@ -417,6 +428,7 @@ export function ExternalMealPlanModal({
           }
         />
       ) : null}
+      <DiscardChangesModal {...discardGuard.confirmationProps} />
     </FullScreenModal>
   );
 }

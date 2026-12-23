@@ -3,6 +3,7 @@ import type ChatMessage from '@/database/models/ChatMessage';
 import { toGiftedMessage } from '@/hooks/useChatMessages';
 
 jest.mock('@/hooks/chatIntentionRunners', () => ({}));
+jest.mock('@/utils/nutritionAI', () => ({}));
 jest.mock('@/services/AiService', () => ({ __esModule: true, default: {} }));
 
 function record(sender: string, payload: unknown): ChatMessage {

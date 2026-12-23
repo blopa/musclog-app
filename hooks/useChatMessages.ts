@@ -26,7 +26,9 @@ import ChatMessage, {
   isTrackMealPayload,
   isWorkoutCompletedPayload,
   isWorkoutPlanPayload,
+  type MealPlanPayload,
   type TrackMealPayload,
+  type WorkoutPlanPayload,
 } from '@/database/models/ChatMessage';
 import { ChatService } from '@/database/services/ChatService';
 import {
@@ -73,8 +75,13 @@ import { HISTORY_WINDOW_TURNS, historyText } from '@/utils/coachHistory';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
+import { type PreparedMealPlan, saveMealPlan } from '@/utils/nutritionAI';
 import { providerPolicyFor } from '@/utils/providerPolicy';
-import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
+import {
+  buildWorkoutCompletedSummaryForLLM,
+  type PreparedWorkoutPlan,
+  saveWorkoutPlan,
+} from '@/utils/workoutAI';
 
 export interface ExtendedIMessage extends IMessage {
   contextReport?: CoachContextReport;
@@ -86,22 +93,8 @@ export interface ExtendedIMessage extends IMessage {
     exerciseCount: number;
     calories: number;
   };
-  workoutPlan?: {
-    templateIds: string[];
-    count: number;
-  };
-  mealPlan?: {
-    mealIds: string[];
-    count: number;
-    meals?: {
-      id: string;
-      name: string;
-      calories: number;
-      protein: number;
-      carbs: number;
-      fats: number;
-    }[];
-  };
+  workoutPlan?: Omit<WorkoutPlanPayload, 'type'>;
+  mealPlan?: Omit<MealPlanPayload, 'type'>;
   workoutCompleted?: {
     workoutLogId: string;
     workoutName: string;
@@ -155,16 +148,9 @@ export function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
           personalRecords: payload.personalRecords,
         };
       } else if (isWorkoutPlanPayload(payload)) {
-        msg.workoutPlan = {
-          templateIds: payload.templateIds,
-          count: payload.count,
-        };
+        msg.workoutPlan = payload;
       } else if (isMealPlanPayload(payload)) {
-        msg.mealPlan = {
-          mealIds: payload.mealIds,
-          count: payload.count,
-          meals: payload.meals,
-        };
+        msg.mealPlan = payload;
       } else if (isImagePayload(payload)) {
         msg.image = payload.image.startsWith('data:')
           ? payload.image
@@ -241,6 +227,8 @@ export type UseChatMessagesResult = {
     mealName?: string,
     consumedTime?: Date
   ) => Promise<void>;
+  saveSuggestedWorkoutPlan: (messageId: string, plan: PreparedWorkoutPlan) => Promise<void>;
+  saveSuggestedMealPlan: (messageId: string, plan: PreparedMealPlan) => Promise<void>;
   setIntention: (intention: ChatIntention) => Promise<void>;
   clearIntention: () => Promise<void>;
   showConfetti: boolean;
@@ -878,6 +866,56 @@ export function useChatMessages(
     [triggerConfetti]
   );
 
+  const markPlanSaved = useCallback(
+    async (messageId: string, payload: MealPlanPayload | WorkoutPlanPayload) => {
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (msg._id !== messageId) {
+            return msg;
+          }
+
+          return payload.type === 'mealPlan'
+            ? { ...msg, mealPlan: payload }
+            : { ...msg, workoutPlan: payload };
+        })
+      );
+
+      try {
+        await ChatService.updateMessagePayload(messageId, JSON.stringify(payload));
+      } catch (error) {
+        handleError(error, 'useChatMessages.markPlanSaved', { showSnackbar: false });
+      }
+    },
+    []
+  );
+
+  const saveSuggestedWorkoutPlan = useCallback(
+    async (messageId: string, plan: PreparedWorkoutPlan) => {
+      const { templateIds, planId, planName } = await saveWorkoutPlan(plan);
+      await markPlanSaved(messageId, {
+        type: 'workoutPlan',
+        templateIds,
+        count: templateIds.length,
+        planId: planId ?? undefined,
+        planName,
+      });
+    },
+    [markPlanSaved]
+  );
+
+  const saveSuggestedMealPlan = useCallback(
+    async (messageId: string, plan: PreparedMealPlan) => {
+      const meals = await saveMealPlan(plan);
+      await markPlanSaved(messageId, {
+        type: 'mealPlan',
+        mealIds: meals.map((meal) => meal.id),
+        count: meals.length,
+        meals,
+      });
+    },
+    [markPlanSaved]
+  );
+
   const replyHere = coachReply?.context === conversationContext ? coachReply : null;
   const streamingMessage: ExtendedIMessage | null = replyHere?.text
     ? {
@@ -927,6 +965,8 @@ export function useChatMessages(
     isCreditsError: ephemeralCreditsError,
     deleteMessage,
     markMealAsTracked,
+    saveSuggestedWorkoutPlan,
+    saveSuggestedMealPlan,
     pendingIntention,
     setIntention: async (intention: ChatIntention) => {
       await AsyncStorage.setItem(CHAT_INTENTION_KEY, intention);

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { MultipleLinesChart } from '@/components/charts/MultipleLinesChart';
-import { SkinPressable } from '@/components/skin/SkinBox';
 import { useAppLock } from '@/context/AppLockContext';
 import { CycleBandPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useTheme } from '@/hooks/useTheme';
@@ -11,6 +10,7 @@ import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { type PeriodBand } from '@/utils/cycle/periodBands';
 
+import { ChartPeriodToggle, useTimeAggregationOptions } from './ChartPeriodToggle';
 import { ProgressChartSection } from './ProgressChartSection';
 
 interface MenstrualPerformanceChartProps {
@@ -21,6 +21,7 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const [aggregation, setAggregation] = useState<TimeAggregation>('daily');
+  const timeOptions = useTimeAggregationOptions();
   const { isLocked } = useAppLock();
   const data = (allData && allData[aggregation]) || [];
   const getBandColor = (band: PeriodBand) => {
@@ -42,25 +43,7 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
   if (!data || data.length === 0) {
     return (
       <ProgressChartSection title={t('progress.correlationView.menstrualPerformance')}>
-        <View className="mb-4 flex-row flex-wrap items-center gap-2">
-          {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-            <SkinPressable
-              as="touchable"
-              tone={aggregation === agg ? 'primary' : 'neutral'}
-              key={agg}
-              onPress={() => setAggregation(agg)}
-              className={`rounded-control px-3 py-1.5 ${
-                aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-              >
-                {t(`common.time.${agg}`)}
-              </Text>
-            </SkinPressable>
-          ))}
-        </View>
+        <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
         <View className="items-center justify-center py-10">
           <Text className="text-sm text-text-tertiary">{t('progress.noDataAvailable')}</Text>
         </View>
@@ -96,25 +79,7 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
 
   return (
     <ProgressChartSection title={t('progress.correlationView.menstrualPerformance')}>
-      <View className="mb-4 flex-row flex-wrap items-center gap-2">
-        {(['daily', 'weekly', 'monthly'] as TimeAggregation[]).map((agg) => (
-          <SkinPressable
-            as="touchable"
-            tone={aggregation === agg ? 'primary' : 'neutral'}
-            key={agg}
-            onPress={() => setAggregation(agg)}
-            className={`rounded-control px-3 py-1.5 ${
-              aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
-            }`}
-          >
-            <Text
-              className={`text-xs font-semibold ${aggregation === agg ? 'text-text-on-accent' : 'text-text-tertiary'}`}
-            >
-              {t(`common.time.${agg}`)}
-            </Text>
-          </SkinPressable>
-        ))}
-      </View>
+      <ChartPeriodToggle options={timeOptions} value={aggregation} onChange={setAggregation} />
       <View>
         <MultipleLinesChart
           data={chartData}

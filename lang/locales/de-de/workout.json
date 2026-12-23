@@ -7,8 +7,7 @@
     "import": {
       "characters": "Zeichen",
       "emptyData": "Bitte füge Trainingsdaten ein oder gib sie ein.",
-      "formatInfo": "Füge dein Trainingsprotokoll ein oder tippe es ab (z. B. aus einer Notiz oder App). Die KI liest es ein und erstellt die Einheiten.",
-      "import": "Importieren",
+      "formatInfo": "Füge dein Trainingsprotokoll ein oder tippe es ab (z. B. aus einer Notiz oder App). Die KI liest es ein, und du prüfst das Ergebnis, bevor etwas gespeichert wird.",
       "importWorkouts": "Trainings importieren",
       "instructions": "Füge deine Trainingsdaten unten ein. Unterstützt: Freitext, Aufzählungen oder strukturierte Protokolle.",
       "pasteWorkoutDataPlaceholder": "Trainingsdaten hier einfügen ...",

@@ -17,6 +17,7 @@ const initialData = {
   dob: '',
 };
 
+jest.mock('@/components/modals/DiscardChangesModal', () => ({ DiscardChangesModal: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({

@@ -16,6 +16,7 @@ sources:
   - components/modals/OpticalTransferModal.tsx
   - components/modals/OpticalSendModal.tsx
   - components/modals/OpticalReceiveModal.tsx
+  - components/modals/RestoreConfirmationModal.tsx
   - components/modals/ShareOpticalSendModal.tsx
   - components/modals/ShareLinkImportModal.tsx
   - components/modals/shareLinkImportState.ts
@@ -131,7 +132,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 3. Send a food day. Diary → selection menu → "Send day to phone". Receive on the other phone and choose Add or Replace (the screen says "Add these entries to this day, or replace whatever is already logged on it").
 4. Replace a day on purpose. Choose Replace and confirm "Everything currently logged on this day will be removed and replaced by what was received." Result: the day is replaced; a success line reads "N entries added, M removed."
 5. Whole-database transfer. Settings → Optical transfer → Send from this phone. Result: frames stream; the other phone's Receive screen reads them.
-6. Receive a whole database. Settings → Optical transfer → Receive → "Replace my data". The screen says a copy of this phone's data is saved to Local Backups first. Test this only on the demo profile (see Verification).
+6. Receive a whole database. Settings → Optical transfer → Receive → "Replace my data", confirm in the shared restore dialog and authenticate (refusing leaves the dialog open). The screen says a copy of this phone's data is saved to Local Backups first. Test this only on the demo profile (see Verification).
 7. Share a meal as a link. Diary → a grouped meal's menu → "Share link". Result: the share sheet opens with the meal's name and energy, "Open it in Musclog:" and an `https://musclog.app/open#share=z1.…` link. A meal too big for a link shows "This is too big to share as a link. Use Send to another phone instead."
 8. Receive a shared link. Tap the link on a phone with the app: the food screen opens "Shared with you" with the preview; nothing is saved until the save tap. A damaged link says "This link is damaged or incomplete", a link from a newer app says to update, a diary day says it can't be opened from a link.
 9. Open a link. Tap a `https://musclog.app/open#workout=…` link on a phone with the app: the app opens on the workout review. A link tagged `source: "musclog"` opens a neutral review, while an untagged link keeps the AI notice. Both require confirmation before saving. Without the app the bridge page counts down and then offers "Open in Musclog".
@@ -171,6 +172,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 ## Gotchas
 
+- Intended: in intuitive eating mode the previews of a received food, meal or day blur their calories and macros.
 - Intended: the payload of an open link stays in the `#` fragment, so no server sees it.
 - Intended: a day share never gains a top-level export version; it cannot be mistaken for a database restore.
 - Intended: the database receive is the only destructive receive path; a meal or day share must not reset the phone.

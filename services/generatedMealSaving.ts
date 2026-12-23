@@ -1,3 +1,4 @@
+import type Meal from '@/database/models/Meal';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
@@ -32,14 +33,14 @@ export async function saveGeneratedMeal({
   description: string;
   ingredients: readonly TrackMealIngredient[];
   photoUri?: string;
-}): Promise<void> {
+}): Promise<Meal> {
   const foodItems = await Promise.all(ingredients.map(mealFoodItem));
   const imageUrl = photoUri
     ? await copyImageToDocumentDirectory(photoUri).catch(() => undefined)
     : undefined;
 
   try {
-    await MealService.createMealFromFoods(name, foodItems, description, true, undefined, {
+    return await MealService.createMealFromFoods(name, foodItems, description, true, undefined, {
       imageUrl,
     });
   } catch (error) {

@@ -21,6 +21,7 @@ sources:
   - components/modals/DataLogFilterChips.tsx
   - components/modals/DataSettingsModal.tsx
   - components/modals/LocalBackupsModal.tsx
+  - components/modals/RestoreConfirmationModal.tsx
   - components/modals/StorageUsageModal.tsx
   - components/modals/WorkoutImportModal.tsx
   - components/modals/ImportWorkoutsModal.tsx
@@ -77,6 +78,7 @@ tests:
   - components/modals/__tests__/DataLogFilterSheet.dom.test.tsx
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
   - components/modals/__tests__/DataSettingsModal.dom.test.tsx
+  - components/modals/__tests__/RestoreConfirmationModal.dom.test.tsx
   - database/__tests__/importDbRestore.test.ts
   - database/__tests__/importDbAsyncStorageOrder.test.ts
 settings: [require_export_encryption, advanced_data_management]
@@ -124,8 +126,8 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 1. Export a backup. Settings → Backups and data → "Export fitness data" → (optional) type a passphrase → "Confirm". Result: a file share sheet or download opens. If the passphrase was left blank, the file is readable by anyone who has it.
 2. Export with the setting on. Turn on "Require export encryption". Export asks for a passphrase and says "An encryption phrase is required." Leave it empty: the confirm button does not proceed.
-3. Restore a backup. "Import fitness data" → choose the file → if encrypted, enter the same passphrase → "Confirm". Result: a copy of the current data is saved first, then the data is replaced and the app reloads. Message on success: "Database restored successfully" (`localBackups.restoreSuccess`).
-4. Restore a safety copy. "Manage local backups" → pick a copy → "Restore database" → confirm "This will replace all current data with the data from this backup."
+3. Restore a backup. "Import fitness data" → "Replace all data on this phone?" warns that everything is erased and a copy is saved to Local Backups first → if the file was encrypted, type the same passphrase → "Replace my data" → authenticate (skipped when the device has no enrolled credential) → choose the file. A refused authentication leaves the dialog open and nothing happens; a failed import leaves it open for another try; cancelling the file picker claims nothing. Success message: "Your data was restored." (`settings.advancedSettings.restoreConfirm.success`); the restore reloads the app itself, so the message may not be seen.
+4. Restore a safety copy. "Manage local backups" → pick a copy → "Restore database" → the same confirmation (without a passphrase field) → "Replace my data" → authenticate.
 5. Import workouts. "Import workouts" → "Choose a file" (or "Paste text instead") → if the file does not say kg or lb, pick one → review the names matched to exercises (unmatched names must be picked, created or skipped) → Import. Result: sessions appear in the workout history, with supported per-set comments retained on their sets; a second import of the same file does not duplicate them, and when part of a mixed strength-and-cardio session was deleted, importing again restores only the missing logs.
 6. Undo an import. Past imports → "Undo" → "Undo this import?" → "Undo import". Result: the imported sessions are removed; custom exercises stay.
 7. Check storage. "Storage" lists the categories with their sizes. "Clear" on a rebuildable cache asks "Clear {{name}}?". Your photos and the database are shown but never offered for clearing.
@@ -153,7 +155,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Implementation references
 
-- Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`, each list's wording in `dataLogModalCopy.ts`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
+- Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`, each list's wording in `dataLogModalCopy.ts`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `RestoreConfirmationModal.tsx` (the one restore confirmation, also used by optical receive and the onboarding landing), `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
 - Each list pairs its own row type with a subtitle formatter. `components/modals/dataLogActions.ts` defines the supported actions and builds deletion warnings from the live counts in `database/services/dataLogDependencies.ts`. The food, portion and exercise dialogs list those counts above "This action cannot be undone"; the food one says how many saved meals lose it.
 - Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useAppendedPages.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `database/likeSearch.ts`.
 - Export and restore: `database/exportDb.ts`, `database/exportDbCore.ts`, `database/importDb.ts`, `database/legacyV1Import.ts`.

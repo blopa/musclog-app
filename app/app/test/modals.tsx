@@ -54,7 +54,6 @@ import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { EditFitnessDetailsModal } from '@/components/modals/EditFitnessDetailsModal';
 import EditPastWorkoutDataModal from '@/components/modals/EditPastWorkoutDataModal';
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
-import { EditSetDetailsModal } from '@/components/modals/EditSetDetailsModal';
 import EditWorkoutMetadataModal from '@/components/modals/EditWorkoutMetadataModal';
 import { EndWorkoutModal } from '@/components/modals/EndWorkoutModal';
 import ExercisesModal from '@/components/modals/ExercisesModal';
@@ -71,7 +70,7 @@ import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { ImportWorkoutsModal } from '@/components/modals/ImportWorkoutsModal';
 import { LogMealModal } from '@/components/modals/LogMealModal';
-import { LogSetPerformanceModal } from '@/components/modals/LogSetPerformanceModal';
+import { MealPlanReviewModal } from '@/components/modals/MealPlanReviewModal';
 import { MealPrepModal } from '@/components/modals/MealPrepModal';
 import { MoveCopyMealModal } from '@/components/modals/MoveCopyMealModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
@@ -102,6 +101,7 @@ import { UserMenuModal } from '@/components/modals/UserMenuModal';
 import ViewExerciseModal from '@/components/modals/ViewExerciseModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
+import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
@@ -121,11 +121,13 @@ import { PremiumFixtureContext } from '@/hooks/usePremium';
 import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { localDayStartMs } from '@/utils/calendarDate';
+import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
   MAX_MEAL_PHOTOS,
   mealPhotoDraftReducer,
 } from '@/utils/mealPhotoDraft';
+import type { PreparedMealPlan } from '@/utils/nutritionAI';
 import {
   type MealShareEnvelope,
   MUSCLOG_SHARE_ENVELOPE_VERSION,
@@ -235,6 +237,67 @@ const MEAL_PHOTO_FIXTURE_URIS = [
   return resolved?.uri ? [resolved.uri] : [];
 });
 
+const COACH_MEAL_PLAN_FIXTURE: PreparedMealPlan = {
+  description: 'High protein, quick to cook',
+  meals: [
+    {
+      name: 'Greek yogurt with berries and oats (Day 1)',
+      description: '',
+      ingredients: [
+        { name: 'Greek yogurt', grams: 200, kcal: 146, protein: 20, carbs: 8, fat: 4 },
+        { name: 'Blueberries', grams: 80, kcal: 46, protein: 1, carbs: 10, fat: 0, fiber: 2 },
+        { name: 'Rolled oats', grams: 40, kcal: 152, protein: 5, carbs: 24, fat: 3, fiber: 4 },
+      ],
+    },
+    {
+      name: 'Chicken rice bowl (Day 1)',
+      description: '',
+      ingredients: [
+        { name: 'Chicken breast', grams: 150, kcal: 248, protein: 46, carbs: 0, fat: 5 },
+        { name: 'Cooked rice', grams: 180, kcal: 234, protein: 5, carbs: 50, fat: 1, fiber: 1 },
+      ],
+    },
+    {
+      name: 'Salmon with potatoes (Day 2)',
+      description: '',
+      ingredients: [
+        { name: 'Salmon', grams: 140, kcal: 291, protein: 29, carbs: 0, fat: 19 },
+        { name: 'Potatoes', grams: 250, kcal: 218, protein: 5, carbs: 43, fat: 0, fiber: 5 },
+      ],
+    },
+  ],
+};
+
+const coachExercise = (freeExerciseDbId: string, sets: number, reps: number) => ({
+  exerciseId: `fx-${freeExerciseDbId}`,
+  sets,
+  reps,
+  oneRepMaxPercentage: 0,
+});
+
+const COACH_WORKOUT_PLAN_FIXTURE: GenerateWorkoutPlanResponse = {
+  planTitle: 'Upper and lower split',
+  description: 'Two days a week',
+  workoutPlan: [
+    {
+      title: 'Upper body',
+      description: '',
+      recurringOnWeekDay: 'monday',
+      exercises: [
+        coachExercise('Barbell_Bench_Press_-_Medium_Grip', 4, 8),
+        coachExercise('Seated_Cable_Rows', 3, 10),
+        coachExercise('Dumbbell_Shoulder_Press', 3, 10),
+      ],
+    },
+    {
+      title: 'Lower body',
+      description: '',
+      recurringOnWeekDay: 'thursday',
+      exercises: [coachExercise('Barbell_Squat', 4, 6), coachExercise('Lying_Leg_Curls', 3, 12)],
+    },
+  ],
+};
+
 export default function ModalsTestScreen() {
   const { cycle } = useMenstrualCycle();
   const { openCamera } = useSmartCamera();
@@ -266,10 +329,6 @@ export default function ModalsTestScreen() {
 
   const [isSessionFeedbackVisible, setIsSessionFeedbackVisible] = useState(false);
 
-  const [isEditSetDetailsVisible, setIsEditSetDetailsVisible] = useState(false);
-
-  const [isLogSetPerformanceVisible, setIsLogSetPerformanceVisible] = useState(false);
-
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
 
   const [isNutritionLogVisible, setIsNutritionLogVisible] = useState(false);
@@ -297,6 +356,7 @@ export default function ModalsTestScreen() {
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
+  const [planReviewFixture, setPlanReviewFixture] = useState<'meals' | 'workouts' | null>(null);
   const [mealPrepFixture, setMealPrepFixture] = useState<
     'planner' | 'adjust' | 'import' | 'planned' | null
   >(null);
@@ -668,36 +728,6 @@ export default function ModalsTestScreen() {
           </View>
 
           <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Edit Set Details Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for editing workout set details (weight, reps, partials).
-            </Text>
-            <Button
-              label="Open Edit Set Details Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsEditSetDetailsVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
-            <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Log Set Performance Modal
-            </Text>
-            <Text className="mb-4 text-sm text-text-secondary">
-              Modal for logging set performance with RPE slider.
-            </Text>
-            <Button
-              label="Open Log Set Performance Modal"
-              variant="accent"
-              width="full"
-              onPress={() => setIsLogSetPerformanceVisible(true)}
-            />
-          </View>
-
-          <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Food Details Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Modal displaying detailed food information.
@@ -776,6 +806,20 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setMealPrepFixture('planned')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Coach Meal Plan Review Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setPlanReviewFixture('meals')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Coach Workout Plan Review Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setPlanReviewFixture('workouts')}
             />
             <View className="h-3" />
             <Button
@@ -2080,36 +2124,6 @@ export default function ModalsTestScreen() {
         }}
       />
 
-      <EditSetDetailsModal
-        visible={isEditSetDetailsVisible}
-        onClose={() => setIsEditSetDetailsVisible(false)}
-        onSave={(data) => {
-          console.log('Set details saved:', data);
-        }}
-        setLabel="Set 2"
-        initialWeight={24}
-        initialReps={10}
-        initialPartials={0}
-        initialRepsInReserve={2}
-      />
-
-      <LogSetPerformanceModal
-        visible={isLogSetPerformanceVisible}
-        onClose={() => setIsLogSetPerformanceVisible(false)}
-        exerciseName="Bench Press"
-        setLabel="Set 2"
-        weight={80}
-        reps={8}
-        partials={0}
-        repsInReserve={2}
-        initialRpe={8}
-        onConfirm={(data) => {
-          console.log('Set logged:', data);
-        }}
-        onEditSetDetails={(data) => {
-          console.log('Set details edited:', data);
-        }}
-      />
       <FoodMealTrackingDetailsModal
         visible={isFoodDetailsVisible}
         onClose={() => setIsFoodDetailsVisible(false)}
@@ -2122,6 +2136,21 @@ export default function ModalsTestScreen() {
       />
 
       <FoodDataModal visible={isFoodDataVisible} onClose={() => setIsFoodDataVisible(false)} />
+
+      {planReviewFixture === 'meals' ? (
+        <MealPlanReviewModal
+          draft={COACH_MEAL_PLAN_FIXTURE}
+          onClose={() => setPlanReviewFixture(null)}
+          onSave={async () => undefined}
+        />
+      ) : null}
+      {planReviewFixture === 'workouts' ? (
+        <WorkoutPlanReviewModal
+          draft={COACH_WORKOUT_PLAN_FIXTURE}
+          onClose={() => setPlanReviewFixture(null)}
+          onSave={async () => undefined}
+        />
+      ) : null}
 
       {mealPrepFixture === 'planner' ? (
         <MealPrepModal onClose={() => setMealPrepFixture(null)} />
@@ -2671,6 +2700,7 @@ export default function ModalsTestScreen() {
       <ImportWorkoutsModal
         visible={isImportWorkoutsVisible}
         onClose={() => setIsImportWorkoutsVisible(false)}
+        onParsed={() => {}}
       />
 
       <RetrospectiveNutritionModal

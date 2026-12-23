@@ -52,10 +52,16 @@
       "requestProcessingFailed": "Nie udało się przetworzyć twojego żądania. Czy możesz przeformułować pytanie?"
     },
     "goToSettings": "Przejdź do ustawień",
+    "plan": {
+      "review": "Sprawdź plan",
+      "savedWorkouts": "Zapisano w „Moje treningi”",
+      "savedMeals": "Zapisano w „Moje posiłki”",
+      "openFailed": "Nie udało się otworzyć tego planu. Spróbuj ponownie.",
+      "saveFailed": "Nie udało się zapisać planu. Spróbuj ponownie."
+    },
     "success": {
-      "workoutPlanGenerated": "Utworzyłem dla Ciebie treningi: {{count}}! 💪 {{description}} Sprawdź je, zanim zaczniesz trenować.",
-      "workoutPlanGeneratedWithName": "Utworzyłem dla Ciebie plan {{planName}} z treningami: {{count}}! 💪 {{description}} Sprawdź je, zanim zaczniesz trenować.",
-      "mealPlanGenerated": "Utworzyłem dla Ciebie 3-dniowy plan posiłków z posiłkami: {{count}}! 🥗 {{description}} Sprawdź produkty i porcje, zanim na nich polegasz.",
+      "workoutPlanReady": "Mam dla Ciebie plan {{planName}}, liczba treningów: {{count}}. 💪 {{description}} Dotknij „Sprawdź plan”, aby go przejrzeć i zapisać, jeśli Ci odpowiada.",
+      "mealPlanReady": "Mam dla Ciebie 3-dniowy plan posiłków, liczba posiłków: {{count}}. 🥗 {{description}} Dotknij „Sprawdź plan”, aby sprawdzić produkty i porcje i zapisać go, jeśli Ci odpowiada.",
       "trackMealSuccess": "Zapisano składniki twojego posiłku: {{count}}. Składniki: {{ingredients}}. Razem: {{calories}}.",
       "trackMealReady": "Przeanalizowano posiłki: {{count}}: {{meals}} (razem {{calories}}). Stuknij posiłek, aby go przejrzeć i zapisać."
     },

@@ -6,6 +6,8 @@
       "subtitle": "Da Strong, Hevy o FitNotes"
     },
     "fallbackWorkoutName": "Allenamento {{source}}",
+    "fallbackPastedWorkoutName": "Allenamento importato",
+    "pastedSource": "Testo incollato",
     "pick": {
       "supportedApps": "Funziona con le esportazioni CSV di Strong, Hevy e FitNotes.",
       "chooseFile": "Scegli un file",
@@ -25,6 +27,7 @@
       "undoMessage": "Le sessioni importate vengono rimosse. Gli esercizi personalizzati che hai creato restano nella tua libreria.",
       "undoConfirm": "Annulla importazione",
       "undoLabel": "Annulla importazione da {{source}}",
+      "undoPastedLabel": "Annulla l'importazione del testo incollato",
       "title": "Porta la tua cronologia di allenamento",
       "safety": "Il tuo file resta su questo dispositivo, e importare lo stesso file due volte non duplica nulla."
     },
@@ -49,6 +52,10 @@
       "rowsSkipped_few": "{{count}} righe non leggibili",
       "rowsSkipped_many": "{{count}} righe non leggibili",
       "rowsSkipped_other": "{{count}} righe non leggibili",
+      "entriesSkipped_one": "{{count}} voce non leggibile",
+      "entriesSkipped_few": "{{count}} voci non leggibili",
+      "entriesSkipped_many": "{{count}} voci non leggibili",
+      "entriesSkipped_other": "{{count}} voci non leggibili",
       "needsChoice": "Richiede la tua scelta",
       "matched": "Abbinato",
       "setCount_one": "{{count}} serie",
@@ -92,7 +99,8 @@
       "setsLabel": "Serie",
       "exercisesLabel": "Nuovi esercizi",
       "alreadyHereLabel": "Già presente",
-      "rowsSkippedLabel": "Righe saltate"
+      "rowsSkippedLabel": "Righe saltate",
+      "entriesSkippedLabel": "Voci saltate"
     },
     "failure": {
       "title": "Impossibile importare questo file",
@@ -103,7 +111,15 @@
       "tooLarge": "Questo file supera i 30 MB.",
       "nothingNew": "Tutto il contenuto di questo file è già nella tua cronologia.",
       "readFailed": "Impossibile leggere questo file. Prova a esportarlo di nuovo.",
-      "nothingNewTitle": "Niente di nuovo da importare"
+      "nothingNewTitle": "Niente di nuovo da importare",
+      "pasted": {
+        "title": "Impossibile importare questo testo",
+        "empty": "Non c'è testo da importare.",
+        "noRows": "Non è stato possibile leggere alcun allenamento da questo testo. Controlla che ognuno abbia una data passata, esercizi e serie.",
+        "nothingNew": "Tutto il contenuto di questo testo è già nella tua cronologia.",
+        "readFailed": "Impossibile leggere questo testo. Riprova.",
+        "retry": "Incolla di nuovo"
+      }
     },
     "skipReason": {
       "badDate": "una data che non è stato possibile leggere",

@@ -30,6 +30,7 @@ import { handleError } from '@/utils/handleError';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
+import { RestoreConfirmationModal } from './RestoreConfirmationModal';
 
 const ShareIcon: ComponentType<{ size: number; color: string }> = (props) => (
   <MaterialIcons name="share" {...props} />
@@ -141,7 +142,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
           ? await convertSqliteBackupToJson(selectedBackup)
           : await readFileAsStringAsync(selectedBackup.uri);
       await restoreDatabase(content);
-      showSnackbar('success', t('settings.advancedSettings.localBackups.restoreSuccess'));
+      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
       setRestoreModalVisible(false);
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
       setTimeout(async () => {
@@ -312,14 +313,10 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         isLoading={isProcessing}
       />
 
-      <ConfirmationModal
+      <RestoreConfirmationModal
         visible={restoreModalVisible}
         onClose={() => setRestoreModalVisible(false)}
         onConfirm={handleConfirmRestore}
-        title={t('settings.advancedSettings.localBackups.restoreConfirmTitle')}
-        message={t('settings.advancedSettings.localBackups.restoreConfirmMessage')}
-        confirmLabel={t('common.confirm')}
-        variant="primary"
         isLoading={isProcessing}
       />
     </FullScreenModal>

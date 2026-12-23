@@ -16,8 +16,8 @@ import {
   MEAL_ESTIMATE_PROGRESS_KEYS,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
-import { processMealPlanResponse } from '@/utils/nutritionAI';
-import { processWorkoutPlanResponse } from '@/utils/workoutAI';
+import { prepareMealPlan } from '@/utils/nutritionAI';
+import { prepareWorkoutPlan } from '@/utils/workoutAI';
 
 jest.mock('@/utils/coachFeatures', () => ({
   generateMealPlan: jest.fn(),
@@ -26,9 +26,12 @@ jest.mock('@/utils/coachFeatures', () => ({
 
 jest.mock('@/utils/coachMealEstimate', () => ({ trackMeal: jest.fn() }));
 
-jest.mock('@/utils/nutritionAI', () => ({ processMealPlanResponse: jest.fn() }));
+jest.mock('@/utils/nutritionAI', () => ({
+  prepareMealPlan: jest.fn(),
+  summarizeMealPlanMeal: (id: string, meal: { name: string }) => ({ id, name: meal.name }),
+}));
 
-jest.mock('@/utils/workoutAI', () => ({ processWorkoutPlanResponse: jest.fn() }));
+jest.mock('@/utils/workoutAI', () => ({ prepareWorkoutPlan: jest.fn() }));
 
 jest.mock('@/utils/file', () => ({ saveBase64ImageToFile: jest.fn() }));
 
@@ -43,8 +46,8 @@ jest.mock('@/services/mealPlanTargets', () => ({ resolveMealPlanMacroTargets: je
 const mockGenerateMealPlan = generateMealPlan as jest.Mock;
 const mockGenerateWorkoutPlan = generateWorkoutPlan as jest.Mock;
 const mockTrackMeal = trackMeal as jest.Mock;
-const mockProcessMealPlan = processMealPlanResponse as jest.Mock;
-const mockProcessWorkoutPlan = processWorkoutPlanResponse as jest.Mock;
+const mockPrepareMealPlan = prepareMealPlan as jest.Mock;
+const mockPrepareWorkoutPlan = prepareWorkoutPlan as jest.Mock;
 const mockSaveImage = saveBase64ImageToFile as jest.Mock;
 const mockNormalize = NutritionService.normalizeAiMealIngredients as jest.Mock;
 const mockResolveTargets = resolveMealPlanMacroTargets as jest.Mock;
@@ -70,106 +73,106 @@ beforeEach(() => {
 });
 
 describe('runMealPlanIntention', () => {
-  it('fails without processing when generation returns nothing', async () => {
+  it('fails without preparing when generation returns nothing', async () => {
     mockGenerateMealPlan.mockResolvedValue(null);
 
     const result = await runMealPlanIntention(aiConfig, conversation, 'nutrition', t);
 
     expect(result).toEqual({ ok: false, failure: 'mealPlan' });
-    expect(mockProcessMealPlan).not.toHaveBeenCalled();
+    expect(mockPrepareMealPlan).not.toHaveBeenCalled();
   });
 
-  it('returns the reply and payload for a generated plan', async () => {
+  it('suggests the plan as an unsaved draft', async () => {
     const plan = { meals: [{ name: 'Oats' }] };
     const targets = { calories: 2400, protein: 160, carbs: 250, fat: 70, fiber: 34 };
     mockGenerateMealPlan.mockResolvedValue(plan);
     mockResolveTargets.mockResolvedValue(targets);
-    mockProcessMealPlan.mockResolvedValue({
-      mealIds: ['m1', 'm2'],
+    const draft = {
       description: 'high protein',
-      meals: [{ id: 'm1', name: 'Oats' }],
-    });
+      meals: [
+        { name: 'Oats (Day 1)', description: '', ingredients: [] },
+        { name: 'Rice (Day 1)', description: '', ingredients: [] },
+      ],
+    };
+    mockPrepareMealPlan.mockResolvedValue(draft);
 
     const result = await runMealPlanIntention(aiConfig, conversation, 'exercise', t);
 
     expect(mockGenerateMealPlan).toHaveBeenCalledWith(aiConfig, conversation, targets, 'exercise');
-    expect(mockProcessMealPlan).toHaveBeenCalledWith(plan);
+    expect(mockPrepareMealPlan).toHaveBeenCalledWith(plan);
     expect(result.ok).toBe(true);
     if (!result.ok) {
       throw new Error('expected success');
     }
     expect(result.reply.msg4User).toBe(
-      `coach.success.mealPlanGenerated:${JSON.stringify({ count: 2, description: 'high protein' })}`
+      `coach.success.mealPlanReady:${JSON.stringify({ count: 2, description: 'high protein' })}`
     );
-    expect(result.reply.sumMsg).toBe('Generated meal plan');
+    expect(result.reply.sumMsg).toBe('Suggested a meal plan');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'mealPlan',
-      mealIds: ['m1', 'm2'],
+      mealIds: [],
       count: 2,
-      meals: [{ id: 'm1', name: 'Oats' }],
+      meals: [
+        { id: '0', name: 'Oats (Day 1)' },
+        { id: '1', name: 'Rice (Day 1)' },
+      ],
+      draft,
     });
+  });
+
+  it('fails when no meal of the plan has a food', async () => {
+    mockGenerateMealPlan.mockResolvedValue({ meals: [] });
+    mockPrepareMealPlan.mockResolvedValue({ description: '', meals: [] });
+
+    const result = await runMealPlanIntention(aiConfig, conversation, 'nutrition', t);
+
+    expect(result).toEqual({ ok: false, failure: 'mealPlan' });
   });
 });
 
 describe('runWorkoutPlanIntention', () => {
-  it('fails without processing when generation returns nothing', async () => {
+  it('fails without preparing when generation returns nothing', async () => {
     mockGenerateWorkoutPlan.mockResolvedValue(null);
 
     const result = await runWorkoutPlanIntention(aiConfig, conversation, 'exercise', t);
 
     expect(result).toEqual({ ok: false, failure: 'workoutPlan' });
-    expect(mockProcessWorkoutPlan).not.toHaveBeenCalled();
+    expect(mockPrepareWorkoutPlan).not.toHaveBeenCalled();
   });
 
-  it('returns the payload for a generated plan', async () => {
+  it('suggests the plan as an unsaved draft', async () => {
     const plan = { workouts: [] };
     mockGenerateWorkoutPlan.mockResolvedValue(plan);
-    mockProcessWorkoutPlan.mockResolvedValue({
-      templateIds: ['t1', 't2', 't3'],
+    mockPrepareWorkoutPlan.mockResolvedValue({
       description: 'three days',
-      planId: 'p1',
       planName: 'Push Pull Legs',
+      templates: [{}, {}, {}],
     });
 
     const result = await runWorkoutPlanIntention(aiConfig, conversation, 'exercise', t);
 
-    expect(mockProcessWorkoutPlan).toHaveBeenCalledWith(plan);
+    expect(mockPrepareWorkoutPlan).toHaveBeenCalledWith(plan);
     expect(result.ok).toBe(true);
     if (!result.ok) {
       throw new Error('expected success');
     }
-    expect(result.reply.sumMsg).toBe('Generated workout plan');
+    expect(result.reply.sumMsg).toBe('Suggested a workout plan');
     expect(JSON.parse(result.payloadJson)).toEqual({
       type: 'workoutPlan',
-      templateIds: ['t1', 't2', 't3'],
+      templateIds: [],
       count: 3,
-      planId: 'p1',
       planName: 'Push Pull Legs',
+      draft: plan,
     });
   });
 
-  it('drops a null planId so the key is absent from the payload', async () => {
+  it('fails when none of the exercises can be used', async () => {
     mockGenerateWorkoutPlan.mockResolvedValue({});
-    mockProcessWorkoutPlan.mockResolvedValue({
-      templateIds: ['t1'],
-      description: 'one day',
-      planId: null,
-      planName: 'Full Body',
-    });
+    mockPrepareWorkoutPlan.mockResolvedValue({ description: '', planName: 'Full', templates: [] });
 
     const result = await runWorkoutPlanIntention(aiConfig, conversation, 'general', t);
 
-    if (!result.ok) {
-      throw new Error('expected success');
-    }
-    const payload = JSON.parse(result.payloadJson);
-    expect(payload).not.toHaveProperty('planId');
-    expect(payload).toEqual({
-      type: 'workoutPlan',
-      templateIds: ['t1'],
-      count: 1,
-      planName: 'Full Body',
-    });
+    expect(result).toEqual({ ok: false, failure: 'workoutPlan' });
   });
 });
 

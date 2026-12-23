@@ -18,6 +18,12 @@ const GUARDED_FORMS = [
   'components/modals/CreateEditPlanModal.tsx',
   'components/modals/RetrospectiveNutritionModal.tsx',
   'components/modals/DynamicMealCreatorModal.tsx',
+  'components/modals/EditPersonalInfoModal.tsx',
+  'components/modals/EditFitnessDetailsModal.tsx',
+  'components/modals/AddUserMetricEntryModal.tsx',
+  'components/modals/ExternalMealPlanModal.tsx',
+  'components/modals/MealPlanReviewModal.tsx',
+  'components/modals/ImportWorkoutsModal.tsx',
 ];
 
 const GUARDED_FULL_SCREEN_SHEETS = ['components/freshStart/FreshStartSheet.tsx'];

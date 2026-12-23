@@ -38,6 +38,8 @@ sources:
   - components/nutrition/AddFoodSheetModals.tsx
   - components/modals/AddMealModal.tsx
   - components/modals/AddFoodItemToMealModal.tsx
+  - components/nutrition/mealPicker/pickerSelection.ts
+  - services/pickedFoodIngredient.ts
   - components/modals/MealGroupDetailsModal.tsx
   - components/modals/CombineIntoMealModal.tsx
   - components/modals/SavedForLaterModal.tsx
@@ -105,6 +107,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - `saved-meals`: "My meals" lists active saved meals with All / High protein / Breakfast / Lunch / Archived filters and a search box; archived meals appear only under the Archived filter and can be archived or unarchived. Tags are derived from macros and meal type.
 - Duplicated meals get a default name in the app language (unless supplied) and copy their favorite state, meal-owned portions and photo file (`utils/mealImageFiles.ts`).
 - `create-meal`: a meal built from foods, with a name, an optional description and a total. Opened as "Create new meal" (`food.createMeal.title`) or "Create meal" (`addMeal.createMeal`). An "Add to favorites" switch (`MealFavoriteToggle`) is on the create and edit form (hidden for an archived meal), on Quick track meal while "Save to My meals" is on, and on the dynamic meal creator's save step; it is saved together with the meal.
+- `meal-foods`: "Add food" in the meal builder and the dynamic meal creator lists the foods on the phone for multi-select. Every selected food is added, also one a later search no longer shows (it moves to a "Selected" group above the results). "Search online databases" under the results (the main action when nothing is found) opens the food search to choose one food: it is saved to your foods and selected, not added yet; a food with no nutrition values is refused. A scanned barcode of a food already on the phone selects that food; otherwise the online sources are asked, and one no source knows opens "Food not found" with "Search by name" (the same search) and "Create custom food" (barcode filled in; saving selects the new food and tracks nothing), without the AI camera. A lookup that fails (no connection) says so and offers "Try again" instead.
 - `names-you-use`: the edit form of a saved meal (also an archived one; not quick track) has a "Names you use" row below the favorite switch. It opens a sheet that lists every name that points to the meal (an estimate that says one of these names uses this meal), each with a remove button, and an "Add a name" field (up to 10 names, 40 characters each). A name that already points to another meal or food asks "{name} already uses {item}. Replace?". An archived meal's names are shown marked "Not used while this meal is archived". The sheet is documented with the food version in [food-database](food-database.md).
 - `log-meal`: logging a saved meal writes its foods to the diary, sharing one group id so the diary shows one card.
 - `meal-group`: a logged meal in the diary. Its details sheet edits the whole group, can scale its total grams ("Adjust meal serving size") and can unpack it into separate foods. Each ingredient row has a + that adds to just that food (Increase portion, see [food-diary](food-diary.md)); the details stay open and their totals update.
@@ -128,7 +131,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## User journeys
 
-1. Build a meal. Food tab → add menu → "Create meal" → pick foods and amounts → fill "Meal name" → "Save meal". The meal appears in My meals.
+1. Build a meal. Food tab → add menu → "Create meal" → "Add food" → pick foods and amounts (or "Search online databases") → "Add {count} Selected Foods" → fill "Meal name" → "Save meal". The meal appears in My meals.
 2. Log a saved meal. My meals → the meal's options menu → "Track" (described as "Log meal") → choose the meal type and date. The diary shows one group card for it.
 3. Adjust a logged meal. Tap the meal group card → "Adjust meal serving size" → enter total grams → save. Each food scales in proportion.
 4. Top up one food. Tap the meal group card → + on an ingredient → type an amount or pick a chip → "Add …". That ingredient and the meal's totals grow; the details stay open, so the next ingredient can be topped up too.
@@ -171,6 +174,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 
 ## Gotchas
 
+- Intended: in intuitive eating mode Saved for later and its "Track this meal" sheet show no calories or macros.
 - Intended: there is no meal-level row. A meal is the set of diary rows that share `group_id`; its portion is the sum of its members.
 - Intended: a single food is never a group. An AI estimate with one food is logged as that food.
 - Intended: `MealService.getMealSuggestions` counts usage by `logged_meal_name`, not by distinct `group_id`, so repeat loggings are counted correctly.

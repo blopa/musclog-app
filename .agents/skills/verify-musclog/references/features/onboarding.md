@@ -44,6 +44,7 @@ sources:
   - utils/applyTrainingSetup.ts
   - utils/healthProfilePrefill.ts
   - utils/quickBodyForm.ts
+  - components/modals/RestoreConfirmationModal.tsx
   - components/onboarding/HealthPrefillCard.tsx
   - components/onboarding/QuickResultsMeta.tsx
   - components/onboarding/MoreSetupOptionsLink.tsx
@@ -142,7 +143,7 @@ On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's o
 1. Quick setup. Landing → pick focus → straight into the first quick screen (`quick-goals` or `quick-body-stats`, 4 steps for both, 2 for workout, 3 for nutrition) → guided steps → `finishOnboarding` → Home (or `first-workout` → Home).
 2. Personalized setup. Landing → pick focus → "More setup options" → `/app/onboarding/setup-method` → "Personalized setup" (11 steps for both, 9 for workout or nutrition) → guided steps → `finishOnboarding` → Home. On a `workout` focus, `first-workout.tsx` calls `finishOnboarding` directly before navigating.
 3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
-4. Restore from a backup. Landing → "Import data", pick the backup (and enter its passphrase if it is encrypted). On success the app opens Home with the restored data.
+4. Restore from a backup. Landing → "Import data" → "Confirm import" (type the passphrase if the backup is encrypted; no replace warning or authentication, since a fresh install has nothing to lose) → "Confirm" → pick the backup. On success the app opens Home with the restored data.
 5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
 6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI.
 7. Recovery. A failed import shows an error and should leave the current data in place; the backup is read before any wipe (per AGENTS.md; not run here).

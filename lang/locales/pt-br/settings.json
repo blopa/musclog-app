@@ -165,9 +165,6 @@
         "delete": "Excluir Backup",
         "deleteConfirmTitle": "Excluir Backup?",
         "deleteConfirmMessage": "Tem certeza de que deseja excluir este arquivo de backup? Esta ação não pode ser desfeita.",
-        "restoreConfirmTitle": "Restaurar Banco de Dados?",
-        "restoreConfirmMessage": "Isso substituirá todos os dados atuais pelos dados deste backup. O aplicativo será recarregado após a restauração.",
-        "restoreSuccess": "Banco de dados restaurado com sucesso",
         "cycleEncryptionBackup": "Antes de criptografar os dados do ciclo"
       },
       "confirmExport": "Confirmar Exportação",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Autentique-se para desativar a exigência de criptografia",
       "exportFailedMessage": "Ocorreu um erro ao exportar. Por favor, tente novamente.",
       "importFailedMessage": "Não foi possível importar o backup. Verifique a frase de criptografia ou escolha um arquivo de backup válido e tente novamente.",
-      "importSuccessMessage": "Dados importados com sucesso",
       "privacyDiagnostics": "Privacidade e diagnósticos",
       "anonymousBugReport": "Relatório Anônimo de Bugs",
       "anonymousBugReportSubtitle": "Ajude a melhorar o Musclog enviando logs de falhas",
@@ -334,7 +330,16 @@
         "retry": "Tentar de novo"
       },
       "storageSubtitle": "Veja o que o Musclog guarda neste aparelho e libere espaço",
-      "backupReminder": "Seus dados existem apenas neste celular. Se você perder o celular ou desinstalar o Musclog, eles são perdidos. Exporte um backup de vez em quando."
+      "backupReminder": "Seus dados existem apenas neste celular. Se você perder o celular ou desinstalar o Musclog, eles são perdidos. Exporte um backup de vez em quando.",
+      "restoreConfirm": {
+        "title": "Substituir todos os dados deste celular?",
+        "message": "Tudo o que está no Musclog neste celular será apagado e substituído pelos dados deste backup.",
+        "warning": "Isso não pode ser desfeito por aqui. Antes, uma cópia dos seus dados atuais é salva em Backups locais.",
+        "confirm": "Substituir meus dados",
+        "confirming": "Substituindo…",
+        "authPrompt": "Confirme a substituição de todos os dados deste celular",
+        "success": "Seus dados foram restaurados."
+      }
     },
     "chatMessages": {
       "title": "Mensagens do Chat",

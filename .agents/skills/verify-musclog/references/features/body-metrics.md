@@ -120,6 +120,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 
 ## Gotchas
 
+- Intended: closing "Add entry" after changing a value, the mood, the note or the date asks "Discard your changes?"; an untouched form closes at once.
 - Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
 - Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History treats midnight in the recorded timezone as date-only and shows a time for other entries (`hasTimeOfDay`); if the recorded timezone is unavailable, it uses the device timezone. New manual and voice entries store the offset at midnight on the selected day. For compatibility with older entries, a device-midnight entry whose stamp is at most an hour off the device’s offset on that day also counts as date-only.
 - Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).

@@ -165,9 +165,6 @@
         "delete": "Back-up verwijderen",
         "deleteConfirmTitle": "Back-up verwijderen?",
         "deleteConfirmMessage": "Weet je zeker dat je dit back-upbestand wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-        "restoreConfirmTitle": "Database herstellen?",
-        "restoreConfirmMessage": "Dit zal alle huidige gegevens vervangen door de gegevens van deze back-up. De app zal herstarten na het herstellen.",
-        "restoreSuccess": "Database succesvol hersteld",
         "cycleEncryptionBackup": "Vóór het versleutelen van cyclusgegevens"
       },
       "confirmExport": "Export bevestigen",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Authenticeer om versleutelingsplicht uit te schakelen",
       "exportFailedMessage": "Er is een fout opgetreden bij het exporteren. Probeer het opnieuw.",
       "importFailedMessage": "De back-up kon niet worden geïmporteerd. Controleer de versleutelingszin of kies een geldig back-upbestand en probeer het opnieuw.",
-      "importSuccessMessage": "Gegevens succesvol geïmporteerd",
       "privacyDiagnostics": "Privacy & diagnostiek",
       "anonymousBugReport": "Anoniem foutrapport",
       "anonymousBugReportSubtitle": "Help Musclog verbeteren door crashlogs te sturen",
@@ -334,7 +330,16 @@
         "retry": "Opnieuw proberen"
       },
       "storageSubtitle": "Bekijk wat Musclog op dit apparaat bewaart en maak ruimte vrij",
-      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Musclog verwijdert, zijn ze weg. Exporteer af en toe een back-up."
+      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Musclog verwijdert, zijn ze weg. Exporteer af en toe een back-up.",
+      "restoreConfirm": {
+        "title": "Alle gegevens op deze telefoon vervangen?",
+        "message": "Alles wat nu in Musclog op deze telefoon staat wordt gewist en vervangen door de gegevens uit deze back-up.",
+        "warning": "Dit kan hier niet ongedaan worden gemaakt. Er wordt eerst een kopie van je huidige gegevens opgeslagen bij Lokale back-ups.",
+        "confirm": "Mijn gegevens vervangen",
+        "confirming": "Bezig met vervangen…",
+        "authPrompt": "Bevestig het vervangen van alle gegevens op deze telefoon",
+        "success": "Je gegevens zijn hersteld."
+      }
     },
     "chatMessages": {
       "title": "Chatberichten",

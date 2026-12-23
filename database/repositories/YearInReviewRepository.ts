@@ -31,7 +31,7 @@ export interface YearInReviewLoadOptions {
 
 const NUTRITION_LOGS_PER_SLICE = 50;
 
-const TIMELESS_IMPORT_SOURCES = new Set(['fitnotes', 'fitnotes2']);
+const TIMELESS_IMPORT_SOURCES = new Set(['fitnotes', 'fitnotes2', 'pasted']);
 
 function yearBounds(year: number): {
   readStart: number;

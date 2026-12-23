@@ -5,8 +5,7 @@ import { LoggyPose } from '@/components/LoggyPose';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import type { ImportBatch } from '@/database/services/WorkoutImportService';
-import { IMPORT_SOURCE_NAMES } from '@/utils/workoutImport/importFlow';
-import type { WorkoutImportSource } from '@/utils/workoutImport/types';
+import { importSourceLabel } from '@/utils/workoutImport/importFlow';
 
 import { formatImportRange } from './importDates';
 
@@ -59,7 +58,7 @@ export function ImportPickStep({ batches, onUndo }: ImportPickStepProps) {
               key={batch.batchId}
               variant="grouped"
               title={t('workoutImport.pick.pastEntry', {
-                source: IMPORT_SOURCE_NAMES[batch.source as WorkoutImportSource] ?? batch.source,
+                source: importSourceLabel(batch.source, t),
                 from: formatImportRange(locale, batch.firstStartedAt),
                 to: formatImportRange(locale, batch.lastStartedAt),
               })}
@@ -67,9 +66,13 @@ export function ImportPickStep({ batches, onUndo }: ImportPickStepProps) {
                 count: batch.sessions,
               })}
               onPress={() => onUndo(batch)}
-              accessibilityLabel={t('workoutImport.pick.undoLabel', {
-                source: IMPORT_SOURCE_NAMES[batch.source as WorkoutImportSource] ?? batch.source,
-              })}
+              accessibilityLabel={
+                batch.source === 'pasted'
+                  ? t('workoutImport.pick.undoPastedLabel')
+                  : t('workoutImport.pick.undoLabel', {
+                      source: importSourceLabel(batch.source, t),
+                    })
+              }
               trailing={
                 <Text className="text-sm font-semibold text-status-error">
                   {t('workoutImport.pick.undo')}

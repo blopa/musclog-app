@@ -13,13 +13,7 @@ import {
 } from '@/database/services/WorkoutTemplateService';
 import i18n from '@/lang/lang';
 
-import { parseLocalCalendarDate } from './calendarDate';
-import type {
-  CalculateVolumeResponse,
-  GenerateWorkoutPlanResponse,
-  ParsedWorkout,
-} from './coachAI';
-import { findExerciseByName } from './exerciseSearch';
+import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
 import { roundToDecimalPlaces } from './roundDecimal';
 import { kgToDisplay } from './unitConversion';
@@ -189,10 +183,6 @@ export async function saveWorkoutPlan(prepared: PreparedWorkoutPlan): Promise<{
   };
 }
 
-export async function processWorkoutPlanResponse(response: GenerateWorkoutPlanResponse) {
-  return saveWorkoutPlan(await prepareWorkoutPlan(response));
-}
-
 export type WorkoutCompletedSummaryFormat = 'linguistic' | 'json';
 
 export async function buildWorkoutCompletedSummaryForLLM(
@@ -314,92 +304,6 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
     return JSON.stringify(workoutData);
   } catch (error) {
     console.error('[workoutAI] Error preparing workout data:', error);
-    throw error;
-  }
-}
-
-function parseImportedWorkoutDate(rawDate: string | undefined): Date | null {
-  const trimmed = rawDate?.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
-    ? parseLocalCalendarDate(trimmed)
-    : new Date(trimmed);
-
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
-
-export async function processParsedWorkouts(
-  workouts: ParsedWorkout[]
-): Promise<{ workoutLogIds: string[]; count: number }> {
-  try {
-    const createdWorkoutIds: string[] = [];
-    const allExercises = await ExerciseService.getAllExercises();
-
-    for (const parsedWorkout of workouts) {
-      const workoutDate = parseImportedWorkoutDate(parsedWorkout.date);
-      const durationMinutes =
-        typeof parsedWorkout.duration === 'number' &&
-        Number.isFinite(parsedWorkout.duration) &&
-        parsedWorkout.duration > 0
-          ? parsedWorkout.duration
-          : 0;
-      const durationMs = Math.round(durationMinutes * 60_000);
-
-      const startedAt = workoutDate?.getTime();
-      const workoutLog = await WorkoutService.startFreeWorkout(
-        parsedWorkout.title || 'Imported Workout',
-        `imported_${Date.now()}`,
-        startedAt
-      );
-
-      const setUpdates = [];
-      let setCount = 0;
-
-      for (const exercise of parsedWorkout.exercises) {
-        const matchedExercise = findExerciseByName(allExercises, exercise.name);
-
-        if (!matchedExercise) {
-          console.warn(`[workoutAI] Exercise not found during import: ${exercise.name}`);
-          continue;
-        }
-
-        for (const set of exercise.sets) {
-          setCount++;
-          setUpdates.push({
-            setId: `new_${setCount}`,
-            exerciseId: matchedExercise.id,
-            reps: set.reps,
-            weight: set.weight,
-            completionStatus: 'performed' as const,
-            isNew: true as const,
-            setOrder: setCount,
-          });
-        }
-      }
-
-      if (setUpdates.length > 0) {
-        await WorkoutService.updateWorkoutSets(workoutLog.id, setUpdates);
-      }
-
-      const completedAt =
-        startedAt !== undefined || durationMs > 0
-          ? (startedAt ?? workoutLog.startedAt) + durationMs
-          : undefined;
-      const result = await WorkoutService.completeWorkout(workoutLog.id, completedAt);
-      if (result.workoutLog) {
-        createdWorkoutIds.push(result.workoutLog.id);
-      }
-    }
-
-    return {
-      workoutLogIds: createdWorkoutIds,
-      count: createdWorkoutIds.length,
-    };
-  } catch (error) {
-    console.error('[workoutAI] Error processing parsed workouts:', error);
     throw error;
   }
 }

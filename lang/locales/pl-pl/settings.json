@@ -165,9 +165,6 @@
         "delete": "Usuń kopię",
         "deleteConfirmTitle": "Usunąć kopię?",
         "deleteConfirmMessage": "Na pewno usunąć ten plik kopii zapasowej? Tej operacji nie można cofnąć.",
-        "restoreConfirmTitle": "Przywrócić bazę danych?",
-        "restoreConfirmMessage": "Wszystkie obecne dane zostaną zastąpione danymi z tej kopii. Po przywróceniu aplikacja uruchomi się ponownie.",
-        "restoreSuccess": "Baza danych została przywrócona",
         "cycleEncryptionBackup": "Przed zaszyfrowaniem danych cyklu"
       },
       "confirmExport": "Potwierdź eksport",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Uwierzytelnij się, aby wyłączyć wymóg szyfrowania",
       "exportFailedMessage": "Wystąpił błąd podczas eksportu. Spróbuj ponownie.",
       "importFailedMessage": "Nie udało się zaimportować kopii zapasowej. Sprawdź frazę szyfrującą lub wybierz prawidłowy plik kopii zapasowej, a następnie spróbuj ponownie.",
-      "importSuccessMessage": "Dane zostały zaimportowane",
       "privacyDiagnostics": "Prywatność i diagnostyka",
       "anonymousBugReport": "Anonimowe zgłoszenia błędów",
       "anonymousBugReportSubtitle": "Pomóż ulepszyć Musclog, wysyłając raporty o awariach",
@@ -334,7 +330,16 @@
         "retry": "Spróbuj ponownie"
       },
       "storageSubtitle": "Zobacz, co Musclog przechowuje na tym urządzeniu, i zwolnij miejsce",
-      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Musclog, znikną. Od czasu do czasu eksportuj kopię zapasową."
+      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Musclog, znikną. Od czasu do czasu eksportuj kopię zapasową.",
+      "restoreConfirm": {
+        "title": "Zastąpić wszystkie dane na tym telefonie?",
+        "message": "Wszystko, co jest teraz w Musclog na tym telefonie, zostanie usunięte i zastąpione danymi z tej kopii zapasowej.",
+        "warning": "Stąd nie da się tego cofnąć. Kopia obecnych danych zostanie najpierw zapisana w Lokalnych kopiach zapasowych.",
+        "confirm": "Zastąp moje dane",
+        "confirming": "Zastępowanie…",
+        "authPrompt": "Potwierdź zastąpienie wszystkich danych na tym telefonie",
+        "success": "Twoje dane zostały przywrócone."
+      }
     },
     "chatMessages": {
       "title": "Wiadomości czatu",

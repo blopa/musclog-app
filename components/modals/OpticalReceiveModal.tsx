@@ -25,7 +25,6 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import { useTheme } from '@/hooks/useTheme';
 import { reloadApp } from '@/utils/app';
 import { formatLocalInstantIntl } from '@/utils/calendarDate';
-import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 import { handleError } from '@/utils/handleError';
 import { OPTICAL_PAYLOAD_KIND_SHARE } from '@/utils/optical/container';
 import { parseIncomingShareJson } from '@/utils/share/parseIncomingShare';
@@ -34,6 +33,7 @@ import { MusclogShareError } from '@/utils/share/shareEnvelope';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { type ParsedShare, resolveOpticalReceiveScreen } from './opticalReceiveScreen';
+import { RestoreConfirmationModal } from './RestoreConfirmationModal';
 import { resolveShareImportPanel } from './shareImportPanels';
 import { shareSavedSentence } from './shareSavedSentence';
 
@@ -46,12 +46,10 @@ interface OpticalReceiveModalProps {
 
 interface DestructiveConfirmation {
   confirmLabel: string;
-  isLoading?: boolean;
   message: string;
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  warning?: string;
 }
 
 export function OpticalReceiveModal({
@@ -135,19 +133,10 @@ export function OpticalReceiveModal({
 
     setRestoring(true);
 
-    const authenticated = await authenticateForDangerousAction(
-      t('opticalTransfer.receive.authPrompt'),
-      'OpticalReceiveModal.handleRestore'
-    );
-    if (!authenticated) {
-      setRestoring(false);
-      return;
-    }
-
     try {
       await restoreDatabase(json);
       setRestored(true);
-      showSnackbar('success', t('opticalTransfer.receive.restored'));
+      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
     } catch (error) {
       handleError(error, 'OpticalReceiveModal.handleRestore', {
         snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
@@ -196,21 +185,6 @@ export function OpticalReceiveModal({
   );
 
   const resolveConfirmation = (): DestructiveConfirmation | undefined => {
-    if (screen.kind === 'database' && confirmVisible) {
-      return {
-        confirmLabel: restoring
-          ? t('opticalTransfer.receive.replacing')
-          : t('opticalTransfer.receive.replace'),
-        isLoading: restoring,
-        message: t('opticalTransfer.receive.confirmMessage'),
-        onClose: () => setConfirmVisible(false),
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onConfirm: handleRestore,
-        title: t('opticalTransfer.receive.confirmTitle'),
-        warning: t('opticalTransfer.receive.confirmWarning'),
-      };
-    }
-
     if (screen.kind === 'share' && pendingReplace) {
       return {
         confirmLabel: t('opticalTransfer.share.dayReplace'),
@@ -498,21 +472,25 @@ export function OpticalReceiveModal({
       <View className="flex-1">
         {renderScreen()}
 
-        {/* ONE destructive confirmation for the whole screen, not one per action. Two of these as
-            siblings is the iOS presenter bug `local/no-sibling-modals` exists to catch (see
-            docs/FIXES.md), and they could never both be up anyway: a restore belongs to the `database`
-            screen and a day replace to the `share` screen. */}
-        <ConfirmationModal
-          confirmLabel={confirmation?.confirmLabel ?? ''}
-          isLoading={confirmation?.isLoading ?? false}
-          message={confirmation?.message ?? ''}
-          onClose={() => confirmation?.onClose()}
-          onConfirm={() => confirmation?.onConfirm()}
-          title={confirmation?.title ?? ''}
-          variant="destructive"
-          visible={confirmation != null}
-          warning={confirmation?.warning}
-        />
+        {screen.kind === 'database' ? (
+          <RestoreConfirmationModal
+            isLoading={restoring}
+            onClose={() => setConfirmVisible(false)}
+            onConfirm={handleRestore}
+            visible={confirmVisible}
+          />
+        ) : (
+          // eslint-disable-next-line local/no-sibling-modals -- the other branch of the ternary, so never mounted together
+          <ConfirmationModal
+            confirmLabel={confirmation?.confirmLabel ?? ''}
+            message={confirmation?.message ?? ''}
+            onClose={() => confirmation?.onClose()}
+            onConfirm={() => confirmation?.onConfirm()}
+            title={confirmation?.title ?? ''}
+            variant="destructive"
+            visible={confirmation != null}
+          />
+        )}
       </View>
     </FullScreenModal>
   );

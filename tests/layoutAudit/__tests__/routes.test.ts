@@ -12,7 +12,7 @@ import {
   ONBOARDING_ROUTES,
   UNAUDITED_ROUTES,
 } from '../routes';
-import { MODAL_BUTTON_TEXTS } from '../../helpers/modalFixture';
+import { MODAL_BUTTON_TEXTS, RETIRED_MODAL_BUTTONS } from '../../helpers/modalFixture';
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const APP_DIR = path.join(ROOT, 'app', 'app');
@@ -151,6 +151,13 @@ describe('modal fixture coverage', () => {
 
   it('lists no button the fixture no longer has', () => {
     expect(MODAL_AUDIT_BUTTONS.filter((label) => !fixtureLabels.includes(label))).toEqual([]);
+  });
+
+  it('keeps retired fixture buttons out of the audit but in the capture order', () => {
+    for (const label of RETIRED_MODAL_BUTTONS) {
+      expect(MODAL_BUTTON_TEXTS).toContain(label);
+      expect(MODAL_AUDIT_BUTTONS).not.toContain(label);
+    }
   });
 
   it('adds only extras the app-store capture does not click', () => {

@@ -165,9 +165,6 @@
         "delete": "Eliminar Copia de Seguridad",
         "deleteConfirmTitle": "¿Eliminar Copia de Seguridad?",
         "deleteConfirmMessage": "¿Estás seguro de que deseas eliminar este archivo de copia de seguridad? Esta acción no se puede deshacer.",
-        "restoreConfirmTitle": "¿Restaurar Base de Datos?",
-        "restoreConfirmMessage": "Esto reemplazará todos los datos actuales con los datos de esta copia de seguridad. La app se recargará después de la restauración.",
-        "restoreSuccess": "Base de datos restaurada con éxito",
         "cycleEncryptionBackup": "Antes de cifrar los datos del ciclo"
       },
       "confirmExport": "Confirmar Exportación",
@@ -195,7 +192,6 @@
       "biometricAuthPrompt": "Autentícate para desactivar el requisito de cifrado",
       "exportFailedMessage": "Ocurrió un error al exportar. Por favor, inténtalo de nuevo.",
       "importFailedMessage": "No se pudo importar la copia de seguridad. Comprueba la frase de cifrado o elige un archivo de copia de seguridad válido e inténtalo de nuevo.",
-      "importSuccessMessage": "Datos importados con éxito",
       "privacyDiagnostics": "Privacidad y diagnósticos",
       "anonymousBugReport": "Informe de Errores Anónimo",
       "anonymousBugReportSubtitle": "Ayuda a mejorar Musclog enviando registros de fallos",
@@ -334,7 +330,16 @@
         "retry": "Reintentar"
       },
       "storageSubtitle": "Mira qué guarda Musclog en este dispositivo y libera espacio",
-      "backupReminder": "Tus datos existen solo en este dispositivo. Si pierdes el dispositivo o desinstalas Musclog, se pierden. Exporta una copia de seguridad de vez en cuando."
+      "backupReminder": "Tus datos existen solo en este dispositivo. Si pierdes el dispositivo o desinstalas Musclog, se pierden. Exporta una copia de seguridad de vez en cuando.",
+      "restoreConfirm": {
+        "title": "¿Reemplazar todos los datos de este móvil?",
+        "message": "Todo lo que hay en Musclog en este móvil se borrará y se reemplazará por los datos de esta copia de seguridad.",
+        "warning": "Esto no se puede deshacer desde aquí. Antes se guarda una copia de tus datos actuales en Copias locales.",
+        "confirm": "Reemplazar mis datos",
+        "confirming": "Reemplazando…",
+        "authPrompt": "Confirma el reemplazo de todos los datos de este móvil",
+        "success": "Tus datos se han restaurado."
+      }
     },
     "chatMessages": {
       "title": "Mensajes del Chat",

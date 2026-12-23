@@ -24,8 +24,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useHasCamera } from '@/components/CameraView';
-import { CenteredModal } from '@/components/modals/CenteredModal';
 import { OpticalReceiveModal } from '@/components/modals/OpticalReceiveModal';
+import { RestoreConfirmationModal } from '@/components/modals/RestoreConfirmationModal';
 import { LandingHero } from '@/components/onboarding/LandingHero';
 import { LandingSetupFailed } from '@/components/onboarding/LandingSetupFailed';
 import { ScreenLayout } from '@/components/ScreenLayout';
@@ -33,7 +33,6 @@ import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
-import { TextInput } from '@/components/theme/TextInput';
 import { CURRENT_ONBOARDING_VERSION } from '@/constants/misc';
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { useConfettiInteractions } from '@/context/ConfettiInteractionsContext';
@@ -355,17 +354,19 @@ export default function LandingScreen() {
     try {
       const imported = await importDatabase(decryptionPhrase || undefined);
       if (!imported) {
-        return;
+        return false;
       }
 
       await setOnboardingCompleted(undefined, { markAnnouncementsSeen: false });
       setImportModalVisible(false);
       setDecryptionPhrase('');
-      showSnackbar('success', t('settings.advancedSettings.importSuccessMessage'));
+      showSnackbar('success', t('settings.advancedSettings.restoreConfirm.success'));
       router.replace('/app');
+      return true;
     } catch (err) {
       console.error('Import failed:', err);
       showSnackbar('error', t('settings.advancedSettings.importFailedMessage'));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -606,59 +607,15 @@ export default function LandingScreen() {
         </View>
       </SafeAreaView>
 
-      <CenteredModal
+      <RestoreConfirmationModal
         visible={importModalVisible}
-        onClose={() => {
-          if (loading) {
-            return;
-          }
-
-          setImportModalVisible(false);
-          setDecryptionPhrase('');
-        }}
-        title={t('settings.advancedSettings.confirmImport')}
-        subtitle={t('settings.advancedSettings.importConfirmationSubtitle')}
-        footer={
-          <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
-            <Button
-              label={t('common.cancel')}
-              variant="outline"
-              size="sm"
-              width="flex-1"
-              onPress={() => {
-                setImportModalVisible(false);
-                setDecryptionPhrase('');
-              }}
-              disabled={loading}
-            />
-            <Button
-              label={t('common.confirm')}
-              variant="accent"
-              size="sm"
-              width="flex-1"
-              onPress={handleImportConfirm}
-              disabled={loading}
-              loading={loading}
-            />
-          </View>
-        }
-      >
-        <View className="gap-4">
-          <TextInput
-            label={t(
-              'settings.advancedSettings.enterDecryptionPhrase',
-              'Enter Decryption Phrase (Optional)'
-            )}
-            value={decryptionPhrase}
-            onChangeText={setDecryptionPhrase}
-            placeholder={t(
-              'settings.advancedSettings.decryptionPhrasePlaceholder',
-              'Leave empty if no encryption was used'
-            )}
-            secureTextEntry
-          />
-        </View>
-      </CenteredModal>
+        onClose={() => setImportModalVisible(false)}
+        onConfirm={handleImportConfirm}
+        isLoading={loading}
+        passphrase={decryptionPhrase}
+        onPassphraseChange={setDecryptionPhrase}
+        replacesData={false}
+      />
 
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <OpticalReceiveModal

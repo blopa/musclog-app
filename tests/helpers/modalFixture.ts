@@ -1,3 +1,8 @@
+export const RETIRED_MODAL_BUTTONS: readonly string[] = [
+  'Open Edit Set Details Modal',
+  'Open Log Set Performance Modal',
+];
+
 export const MODAL_BUTTON_TEXTS = [
   'Open Select Modal (list rows)',
   'Open Add Exercise Modal',

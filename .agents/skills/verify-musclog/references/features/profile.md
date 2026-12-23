@@ -119,6 +119,8 @@ The Profile tab shows who the person is in the app and their current body figure
 
 ## Gotchas
 
+- Intended: closing the personal info or fitness details editor after a change asks "Discard your changes?".
+- Intended: a weight, height or body fat saved from the fitness details belongs to the local calendar day (midnight), like one from "Add entry".
 - Intended: the birthday is optional and never invented. Age is computed only from a real answer; the calorie maths assumes 30 when none is stored (never shown), which is why the Age card is hidden without one.
 - Intended: a birthday implying an age under 16 is stated with notes and can be saved; it is not blocked.
 - Intended: only the Weight card is tappable; other measurements are logged through body metrics.

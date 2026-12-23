@@ -14,7 +14,6 @@ import CreateWorkoutComponent from '@/components/modals/CreateWorkoutModal';
 import { CreateWorkoutOptionsModal as CreateWorkoutOptionsComponent } from '@/components/modals/CreateWorkoutOptionsModal';
 import { EditGymModal as EditGymComponent } from '@/components/modals/EditGymModal';
 import EditPastWorkoutDataComponent from '@/components/modals/EditPastWorkoutDataModal';
-import { EditSetDetailsModal as EditSetDetailsComponent } from '@/components/modals/EditSetDetailsModal';
 import EditWorkoutMetadataComponent from '@/components/modals/EditWorkoutMetadataModal';
 import { EndWorkoutModal as EndWorkoutComponent } from '@/components/modals/EndWorkoutModal';
 import { ExerciseFactChips as ExerciseFactChipsComponent } from '@/components/modals/ExerciseFactChips';
@@ -155,22 +154,6 @@ export const EditPastWorkoutDataModal: Story = modalAStory('edit historical sets
     ]}
     onClose={onClose}
     onSave={finishModalA(onClose, 'Save edited sets')}
-  />
-));
-
-export const EditSetDetailsModal: Story = modalAStory('edit set details', (onClose) => (
-  <EditSetDetailsComponent
-    visible
-    setLabel="Set 2"
-    initialWeight={70}
-    initialReps={10}
-    initialPartials={1}
-    initialRepsInReserve={2}
-    showRir
-    weightStep={2.5}
-    units="metric"
-    onClose={onClose}
-    onSave={finishModalA(onClose, 'Save set')}
   />
 ));
 

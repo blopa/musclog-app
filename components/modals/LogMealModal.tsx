@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
@@ -347,13 +348,7 @@ export function LogMealModal({
             {t('meals.mealType')}
           </Text>
           <FilterTabs
-            tabs={[
-              { id: 'breakfast', label: t('food.meals.breakfast') },
-              { id: 'lunch', label: t('food.meals.lunch') },
-              { id: 'dinner', label: t('food.meals.dinner') },
-              { id: 'snack', label: t('food.meals.snacks') },
-              { id: 'other', label: t('food.meals.other') },
-            ]}
+            tabs={getMealTypeTabs(t)}
             activeTab={selectedMealType}
             onTabChange={(tabId) => setSelectedMealType(tabId as MealType)}
             showContainer={false}

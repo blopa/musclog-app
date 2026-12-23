@@ -7,8 +7,7 @@
     "import": {
       "characters": "Znaki",
       "emptyData": "Wklej lub wpisz dane treningu.",
-      "formatInfo": "Wklej lub wpisz swój dziennik treningów (np. z notatki albo aplikacji). AI go przetworzy i utworzy sesje.",
-      "import": "Importuj",
+      "formatInfo": "Wklej lub wpisz swój dziennik treningów (np. z notatki albo aplikacji). AI go odczyta, a ty sprawdzisz wynik, zanim cokolwiek zostanie zapisane.",
       "importWorkouts": "Importuj treningi",
       "instructions": "Wklej poniżej dane treningu. Obsługiwane: zwykły tekst, listy punktowane lub ustrukturyzowane dzienniki.",
       "pasteWorkoutDataPlaceholder": "Wklej tutaj dane treningu...",

@@ -30,7 +30,6 @@ import eatingPhaseBadge from '@/lang/locales/en-us/eatingPhaseBadge.json';
 import editFitnessDetails from '@/lang/locales/en-us/editFitnessDetails.json';
 import editPersonalInfo from '@/lang/locales/en-us/editPersonalInfo.json';
 import editScreenInfo from '@/lang/locales/en-us/editScreenInfo.json';
-import editSetDetails from '@/lang/locales/en-us/editSetDetails.json';
 import emptyStates from '@/lang/locales/en-us/emptyStates.json';
 import endWorkout from '@/lang/locales/en-us/endWorkout.json';
 import errors from '@/lang/locales/en-us/errors.json';
@@ -48,7 +47,6 @@ import heightPicker from '@/lang/locales/en-us/heightPicker.json';
 import home from '@/lang/locales/en-us/home.json';
 import imageViewer from '@/lang/locales/en-us/imageViewer.json';
 import lock from '@/lang/locales/en-us/lock.json';
-import logSetPerformance from '@/lang/locales/en-us/logSetPerformance.json';
 import meals from '@/lang/locales/en-us/meals.json';
 import muscleLoad from '@/lang/locales/en-us/muscleLoad.json';
 import notes from '@/lang/locales/en-us/notes.json';
@@ -135,7 +133,6 @@ void i18n.init({
         ...editFitnessDetails,
         ...editPersonalInfo,
         ...editScreenInfo,
-        ...editSetDetails,
         ...emptyStates,
         ...endWorkout,
         ...errors,
@@ -153,7 +150,6 @@ void i18n.init({
         ...home,
         ...imageViewer,
         ...lock,
-        ...logSetPerformance,
         ...meals,
         ...muscleLoad,
         ...notes,

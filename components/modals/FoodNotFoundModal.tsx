@@ -18,6 +18,8 @@ type FoodNotFoundModalProps = {
   onSearchAgain?: () => void;
   onCreateCustom?: () => void;
   isAiEnabled?: boolean;
+  searchLabel?: string;
+  searchDescription?: string;
 };
 
 export function FoodNotFoundModal({
@@ -27,6 +29,8 @@ export function FoodNotFoundModal({
   onSearchAgain,
   onCreateCustom,
   isAiEnabled = true,
+  searchLabel,
+  searchDescription,
 }: FoodNotFoundModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -34,6 +38,8 @@ export function FoodNotFoundModal({
   const showIcons = !isCramped;
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
+  const searchTitle = searchLabel ?? t('nutrition.searchAgain');
+  const searchSubtitle = searchDescription ?? t('nutrition.searchAgainDesc');
   const platedOptions = [
     ...(isAiEnabled
       ? [
@@ -50,8 +56,8 @@ export function FoodNotFoundModal({
     {
       key: 'search',
       icon: Search,
-      title: t('nutrition.searchAgain'),
-      description: t('nutrition.searchAgainDesc'),
+      title: searchTitle,
+      description: searchSubtitle,
       action: onSearchAgain,
       featured: false,
     },
@@ -174,10 +180,8 @@ export function FoodNotFoundModal({
               </View>
             ) : null}
             <View className="min-w-0 flex-1">
-              <Text className="text-lg font-semibold text-text-primary">
-                {t('nutrition.searchAgain')}
-              </Text>
-              <Text className="text-xs text-text-secondary">{t('nutrition.searchAgainDesc')}</Text>
+              <Text className="text-lg font-semibold text-text-primary">{searchTitle}</Text>
+              <Text className="text-xs text-text-secondary">{searchSubtitle}</Text>
             </View>
             <ChevronIndicator
               icon={ChevronRight}

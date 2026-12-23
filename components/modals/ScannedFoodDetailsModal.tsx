@@ -64,6 +64,7 @@ import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
 import { getProductName } from '@/utils/openFoodFactsMapper';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
+import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { useBarcodeCameraModal } from './useBarcodeCameraModal';
 
 type ScannedFoodDetailsModalProps = {
@@ -71,6 +72,8 @@ type ScannedFoodDetailsModalProps = {
   onClose: () => void;
   barcode: string;
   onAddFood?: (food: { food: Food; amount: number }) => void;
+  onSearchAgain?: () => void;
+  onCreateCustom?: () => void;
 };
 
 export function ScannedFoodDetailsModal({
@@ -78,6 +81,8 @@ export function ScannedFoodDetailsModal({
   onClose,
   barcode,
   onAddFood,
+  onSearchAgain,
+  onCreateCustom,
 }: ScannedFoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -94,7 +99,7 @@ export function ScannedFoodDetailsModal({
     [alwaysAllowFoodEditing, visible]
   );
 
-  const { data: productData, isLoading } = useFoodProductDetails(barcode);
+  const { data: productData, isLoading, isError, refetch } = useFoodProductDetails(barcode);
 
   const enableEditing = useCallback(() => setLocalCanEdit(true), [setLocalCanEdit]);
 
@@ -531,6 +536,22 @@ export function ScannedFoodDetailsModal({
     return null;
   }
 
+  const didLookupFail = isError && !productData && !refetchedProductDetails;
+
+  if (!isLoading && !didLookupFail && productData && !isScannedProductSuccess) {
+    return (
+      <FoodNotFoundModal
+        visible={visible}
+        onClose={onClose}
+        onSearchAgain={onSearchAgain}
+        onCreateCustom={onCreateCustom}
+        isAiEnabled={false}
+        searchLabel={t('food.addFoodItemToMeal.searchByName')}
+        searchDescription={t('food.addFoodItemToMeal.searchByNameDesc')}
+      />
+    );
+  }
+
   const renderMainContent = () => {
     if (isLoading && !refetchedProductDetails) {
       return (
@@ -552,15 +573,15 @@ export function ScannedFoodDetailsModal({
     if (!isScannedProductSuccess) {
       return (
         <View className="flex-1 items-center justify-center py-8">
-          <Text
-            style={{
-              fontSize: theme.typography.fontSize.base,
-              color: theme.colors.text.secondary,
-              textAlign: 'center',
-            }}
-          >
-            {t('food.addFoodItemToMeal.barcodeNotFound')}
+          <Text className="mb-4 text-center text-base text-text-secondary">
+            {t('food.addFoodItemToMeal.lookupFailed')}
           </Text>
+          <Button
+            label={t('common.tryAgain')}
+            variant="outline"
+            size="sm"
+            onPress={() => void refetch()}
+          />
         </View>
       );
     }

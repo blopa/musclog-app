@@ -3,6 +3,7 @@ import type { ExerciseMatch } from './exerciseMatch';
 import { inferCustomExercise } from './exerciseMatch';
 import { isSessionPresent } from './importKey';
 import type {
+  CsvImportSource,
   ImportedSession,
   ImportFailure,
   ImportSummary,
@@ -68,6 +69,7 @@ export const INITIAL_IMPORT_FLOW: ImportFlowState = {
 
 export type ImportFlowAction =
   | { type: 'fileChosen'; fileName: string; text: string; assumedWeightUnit: ImportWeightUnit }
+  | { type: 'textPasted' }
   | { type: 'failed'; failure: ImportFailureKind }
   | {
       type: 'parsed';
@@ -201,6 +203,8 @@ export function importFlowReducer(
         text: action.text,
         assumedWeightUnit: action.assumedWeightUnit,
       };
+    case 'textPasted':
+      return { ...INITIAL_IMPORT_FLOW, source: 'pasted' };
     case 'failed':
       return { ...state, step: 'failed', failure: action.failure };
     case 'parsed':
@@ -268,12 +272,20 @@ export function importFlowReducer(
   }
 }
 
-export const IMPORT_SOURCE_NAMES: Record<WorkoutImportSource, string> = {
+const IMPORT_SOURCE_NAMES: Record<CsvImportSource, string> = {
   strong: 'Strong',
   hevy: 'Hevy',
   fitnotes: 'FitNotes',
   fitnotes2: 'FitNotes',
 };
+
+export function importSourceLabel(source: string, t: (key: string) => string): string {
+  if (source === 'pasted') {
+    return t('workoutImport.pastedSource');
+  }
+
+  return IMPORT_SOURCE_NAMES[source as CsvImportSource] ?? source;
+}
 
 export interface ReviewSections {
   needsChoice: ExerciseMatch[];

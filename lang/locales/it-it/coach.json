@@ -52,10 +52,16 @@
       "requestProcessingFailed": "Ho avuto problemi a elaborare la tua richiesta. Potresti riformularla?"
     },
     "goToSettings": "Vai alle impostazioni",
+    "plan": {
+      "review": "Controlla il piano",
+      "savedWorkouts": "Salvato in I miei allenamenti",
+      "savedMeals": "Salvato in I miei pasti",
+      "openFailed": "Impossibile aprire questo piano. Riprova.",
+      "saveFailed": "Impossibile salvare il piano. Riprova."
+    },
     "success": {
-      "workoutPlanGenerated": "Ho creato {{count}} allenamenti per te! 💪 {{description}} Controllali prima di allenarti.",
-      "workoutPlanGeneratedWithName": "Ho creato {{planName}} con {{count}} allenamenti per te! 💪 {{description}} Controllali prima di allenarti.",
-      "mealPlanGenerated": "Ho creato un piano pasti di 3 giorni con {{count}} pasti per te! 🥗 {{description}} Controlla gli alimenti e le quantità prima di fidarti.",
+      "workoutPlanReady": "Ho preparato {{planName}} con {{count}} allenamenti. 💪 {{description}} Tocca Controlla il piano per verificarlo e salvarlo se ti va bene.",
+      "mealPlanReady": "Ho preparato un piano pasti di 3 giorni con {{count}} pasti. 🥗 {{description}} Tocca Controlla il piano per verificare alimenti e quantità e salvarlo se ti va bene.",
       "trackMealSuccess": "Ho registrato {{count}} ingredienti per il tuo pasto: {{ingredients}}. Totale: {{calories}}.",
       "trackMealReady": "Ho analizzato {{count}} pasto/i: {{meals}} ({{calories}} in totale). Tocca un pasto per controllarlo e registrarlo."
     },

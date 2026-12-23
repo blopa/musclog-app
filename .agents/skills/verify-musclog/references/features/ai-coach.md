@@ -28,6 +28,9 @@ sources:
   - services/coachPersona.ts
   - database/services/ChatService.ts
   - hooks/chatIntentionRunners.ts
+  - components/chat/ChatPlanStatus.tsx
+  - components/modals/MealPlanReviewModal.tsx
+  - components/modals/WorkoutPlanReviewModal.tsx
   - utils/coachMealItems.ts
 tests:
   - services/__tests__/coachReplyStream.test.ts
@@ -78,7 +81,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 1. Ask a question. Open Coach (bottom bar or account menu). Type in the field "Type a message..." and send. The reply appears and the message is saved in the chat.
 2. Track a meal. Tap the "Track meal" chip (it arms; a banner shows the armed intention), describe the food or attach a photo, send. The coach reuses the saved meals and foods it recognises, estimates the rest and offers to log it; nothing is logged until you confirm the review (see [food-logging](food-logging.md)).
-3. Create a workout or meal plan. Tap "Create workout" or "Meal plan", send the request. Plan generation needs a cloud AI: on-device AI shows a "This feature is not available with AI on your phone" message instead.
+3. Create a workout or meal plan. Tap "Create workout" or "Meal plan", send the request. The reply is a suggestion with a "Review plan" button, and nothing is saved yet. The review lists each workout, or each meal (tap one to open its foods, tap a food to change it); "Save plan" saves it, after which the message says "Saved in My workouts" or "Saved in My meals". Closing keeps the suggestion in the chat; closing after changing a food asks "Discard your changes?". Plan generation needs a cloud AI: on-device AI shows a "This feature is not available with AI on your phone" message instead.
 4. Change persona. Chat options → Quick settings, or AI behavior → coach personality (`CoachPersonaPicker`). Choosing a persona changes wording only.
 5. Custom coach. In the persona picker, "Edit custom coach" (`coach-persona-edit-custom`) opens the name, voice and avatar form. Unsafe text is refused.
 6. No provider. Open Coach with nothing configured: the "AI isn't set up yet" sheet ("Add an API key before you can chat with the coach.") appears with "Open AI settings".
@@ -97,10 +100,11 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - With no provider, Coach shows "AI isn't set up yet"; after a provider is set (use a fake or Jest mock, never a real key), the chat composer appears.
 - A sent message appears as a user bubble; the reply streams in and is saved as a coach message in `chat_messages` (table columns `sender`, `message`, `message_type`, `context`, `payload_json`, `created_at`).
 - Track meal: the database changes only after the person confirms the review (new `nutrition_logs` rows with a shared `group_id` when a meal is grouped). Before confirmation, no `nutrition_logs` row is written.
+- Workout or meal plan: before "Save plan" the coach message's `payload_json` holds a `draft` and empty `templateIds`/`mealIds`, and no `workout_plans`, `workout_templates`, `meals` or `foods` row is written. After it, the ids are filled in and `draft` is gone.
 - Clear history: `chat_messages` rows in that context get `deleted_at` set (soft delete).
 - Reload: the conversation is still listed after restart.
 - Platform difference: the same modal everywhere; on-device AI differs only in what it refuses (plan generation) and its persona (always Loggy).
-- Automated coverage: `coachReplyStream.test.ts` (streaming and saving outside the modal), `useChatMessages.test.ts` (send, intention arming), `CoachContextSheet.dom.test.tsx` (the "What the coach saw" sheet). No automated test drives the modal end to end.
+- Automated coverage: `coachReplyStream.test.ts` (streaming and saving outside the modal), `useChatMessages.test.ts` (send, intention arming, saving a suggested plan), `chatIntentionRunners.test.ts` (a plan is only a draft), `MealPlanReviewModal.dom.test.tsx` and `WorkoutPlanReviewModal.dom.test.tsx` (the reviews), `CoachContextSheet.dom.test.tsx` (the "What the coach saw" sheet). No automated test drives the modal end to end.
 
 ## Implementation references
 
@@ -109,6 +113,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - Reply stream (survives closing the modal): `services/coachReplyStream.ts`; light store for watchers: `services/coachReplyStore.ts`; hook that watches it: `hooks/useChatMessages.ts`.
 - Personas: `constants/coachPersonas.ts` (presets and custom resolution), `services/coachPersona.ts`.
 - Persistence: `database/services/ChatService.ts` over `chat_messages` and `ai_custom_prompts`.
+- Plan suggestions: `hooks/chatIntentionRunners.ts` prepares, `components/modals/{WorkoutPlanReviewModal,MealPlanReviewModal}.tsx` review, `saveSuggestedWorkoutPlan`/`saveSuggestedMealPlan` in `hooks/useChatMessages.ts` save.
 - Unconfigured state: `components/modals/AINotConfiguredModal.tsx`.
 
 ## Gotchas
@@ -116,6 +121,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - Intended: closing the custom coach persona editor after a change asks "Discard your changes?".
 - Intended: the coach can be wrong, so every AI reply surface shows `AiOutputNotice` and the disclaimer sheet.
 - Intended: an armed intention is removed when the chat is sent; plan intentions are refused on on-device AI.
+- Intended: a plan message from an older version has no `draft`, because that version saved the plan at once; it shows as saved.
 - Intended: the coach uses the persona only for wording. Advice and rules do not change with persona.
 - Observed: the bottom-bar label is "Chat" while the account-menu label is "Coach" (copy from `home.json` and `userMenu.json`). Both open the same modal.
 - Observed: a reply that is still being written keeps running after the modal closes and is saved when done (`coachReplyStream.ts`), so reopening the chat can show a finished reply that was not on screen.

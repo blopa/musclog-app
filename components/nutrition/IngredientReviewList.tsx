@@ -17,6 +17,14 @@ export type IngredientReviewItem = {
   changeTestID?: string;
 };
 
+export function useIngredientDivider() {
+  const { colors, skin } = useTheme();
+
+  return isPlated(skin)
+    ? { borderTopWidth: skin.outline.regular, borderTopColor: skin.tones.dark.outline }
+    : { borderTopWidth: 1, borderTopColor: colors.border.light };
+}
+
 /** One full-width target per ingredient, with a non-interactive chevron. */
 export function IngredientReviewList({
   items,
@@ -29,10 +37,7 @@ export function IngredientReviewList({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { skin } = theme;
-  const divider = isPlated(skin)
-    ? { borderTopWidth: skin.outline.regular, borderTopColor: skin.tones.dark.outline }
-    : { borderTopWidth: 1, borderTopColor: theme.colors.border.light };
+  const divider = useIngredientDivider();
 
   return (
     <View>

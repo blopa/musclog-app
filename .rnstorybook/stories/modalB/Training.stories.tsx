@@ -10,7 +10,6 @@ import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { GoalWizardModal } from '@/components/modals/GoalWizardModal';
 import { ImportWorkoutsModal } from '@/components/modals/ImportWorkoutsModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
-import { LogSetPerformanceModal } from '@/components/modals/LogSetPerformanceModal';
 import { PastWorkoutBottomMenu } from '@/components/modals/PastWorkoutBottomMenu';
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import { PastWorkoutsHistoryFilterMenu } from '@/components/modals/PastWorkoutsHistoryFilterMenu';
@@ -139,7 +138,7 @@ export const GoalWizard: Story = {
 export const ImportWorkouts: Story = {
   render: (_args) => (
     <ModalPreview label="import workouts Android or file">
-      {(close) => <ImportWorkoutsModal visible onClose={close} onWorkoutsImported={fn(close)} />}
+      {(close) => <ImportWorkoutsModal visible onClose={close} onParsed={fn(close)} />}
     </ModalPreview>
   ),
 };
@@ -152,28 +151,6 @@ export const LogCardio: Story = {
           initial={{ activity: 'walk', distanceM: 2000, durationS: 1800, endedAt: DAY }}
           onClose={close}
           onLogged={fn(close)}
-        />
-      )}
-    </ModalPreview>
-  ),
-};
-export const LogSetPerformance: Story = {
-  render: (_args) => (
-    <ModalPreview label="log set performance">
-      {(close) => (
-        <LogSetPerformanceModal
-          visible
-          exerciseName="Bench press"
-          setLabel="Set 2"
-          weight={80}
-          reps={8}
-          partials={0}
-          repsInReserve={2}
-          initialRpe={8}
-          units="metric"
-          onClose={close}
-          onConfirm={fn(close)}
-          onEditSetDetails={fn()}
         />
       )}
     </ModalPreview>

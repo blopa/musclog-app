@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
+import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
+
+const mockPrepare = jest.fn();
+const mockHandleError = jest.fn();
+
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/utils/workoutAI', () => ({
+  prepareWorkoutPlan: (...args: unknown[]) => mockPrepare(...args),
+}));
+jest.mock('@/utils/handleError', () => ({
+  handleError: (...args: unknown[]) => mockHandleError(...args),
+}));
+jest.mock('@/components/workout/WorkoutPlanDraftReview', () => ({
+  WorkoutPlanDraftReview: ({ plan }: { plan: { planName: string } }) => <h3>{plan.planName}</h3>,
+}));
+jest.mock('@/components/theme/FieldError', () => ({
+  FieldError: ({ message }: { message: string }) => <p>{message}</p>,
+}));
+jest.mock('@/components/theme/FormFooter', () => ({
+  FormFooter: ({ label, onPress }: { label: string; onPress: () => void }) => (
+    <button onClick={onPress}>{label}</button>
+  ),
+}));
+jest.mock('@/components/modals/FullScreenModal', () => ({
+  FullScreenModal: ({ children, footer }: { children: ReactNode; footer: ReactNode }) => (
+    <div>
+      {children}
+      {footer}
+    </div>
+  ),
+}));
+
+const SAVE = 'workouts.aiGeneration.saveButton';
+const draft = { planTitle: 'Push' } as GenerateWorkoutPlanResponse;
+const plan = { planName: 'Push', description: '', templates: [{}] };
+
+const renderReview = (onSave = jest.fn(async () => undefined)) => {
+  const onClose = jest.fn();
+  render(<WorkoutPlanReviewModal draft={draft} onClose={onClose} onSave={onSave} />);
+
+  return { onClose, onSave };
+};
+
+describe('WorkoutPlanReviewModal', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('shows the plan and saves it only on tap', async () => {
+    mockPrepare.mockResolvedValue(plan);
+    const { onClose, onSave } = renderReview();
+
+    expect(await screen.findByText('Push')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText(SAVE));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onSave).toHaveBeenCalledWith(plan);
+  });
+
+  it('says so and offers no save when none of the exercises can be used any more', async () => {
+    mockPrepare.mockResolvedValue({ ...plan, templates: [] });
+    renderReview();
+
+    expect(await screen.findByText('coach.plan.openFailed')).toBeTruthy();
+    expect(screen.queryByText(SAVE)).toBeNull();
+  });
+
+  it('stays open when saving fails', async () => {
+    mockPrepare.mockResolvedValue(plan);
+    const { onClose } = renderReview(jest.fn(async () => Promise.reject(new Error('full'))));
+
+    fireEvent.click(await screen.findByText(SAVE));
+    await waitFor(() => expect(mockHandleError).toHaveBeenCalled());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

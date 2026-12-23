@@ -44,6 +44,7 @@ import {
   TrackedAmountInput,
   type TrackedAmountInputProps,
 } from '@/components/modals/TrackedAmountInput';
+import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
@@ -1393,13 +1394,7 @@ export function FoodMealTrackingDetailsModal({
 
   const scaledFood = getScaledNutrition();
 
-  const mealTabs: { id: MealType; label: string }[] = [
-    { id: 'breakfast', label: t('food.meals.breakfast') },
-    { id: 'lunch', label: t('food.meals.lunch') },
-    { id: 'dinner', label: t('food.meals.dinner') },
-    { id: 'snack', label: t('food.meals.snacks') },
-    { id: 'other', label: t('food.meals.other') },
-  ];
+  const mealTabs = getMealTypeTabs(t);
 
   const handleOpenEditPopUp = useCallback(() => {
     const productCode = getProductBarcodeFromSearchProduct(productFromSearch);

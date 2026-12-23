@@ -49,6 +49,7 @@ import { ChatMealCard } from '@/components/cards/ChatMealCard';
 import { ChatWorkoutCard } from '@/components/cards/ChatWorkoutCard';
 import { ChatWorkoutCompletedCard } from '@/components/cards/ChatWorkoutCompletedCard';
 import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
+import { ChatPlanStatus } from '@/components/chat/ChatPlanStatus';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
@@ -101,8 +102,10 @@ import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 import { LogMealModal } from './LogMealModal';
+import { MealPlanReviewModal } from './MealPlanReviewModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
+import { WorkoutPlanReviewModal } from './WorkoutPlanReviewModal';
 
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {
   return {
@@ -207,7 +210,8 @@ const renderCustomView = (
   onViewWorkoutDetails?: (workoutLogId: string) => void,
   onViewMealDetails?: (meal: ExtendedIMessage['meal'], mealIndex: number) => void,
   onSeeAllMeals?: () => void,
-  onViewMuscles?: (workoutLogId: string, workoutName: string) => void
+  onViewMuscles?: (workoutLogId: string, workoutName: string) => void,
+  onReviewPlan?: (message: ExtendedIMessage) => void
 ) => {
   const { currentMessage } = props;
   if (currentMessage?.workoutCompleted) {
@@ -263,8 +267,28 @@ const renderCustomView = (
     );
   }
 
-  if (currentMessage?.mealPlan?.meals) {
-    return <ChatMealPlanCarousel meals={currentMessage.mealPlan.meals} onSeeAll={onSeeAllMeals} />;
+  if (currentMessage?.workoutPlan) {
+    return (
+      <ChatPlanStatus
+        kind="workoutPlan"
+        isDraft={currentMessage.workoutPlan.draft !== undefined}
+        onReview={() => onReviewPlan?.(currentMessage)}
+      />
+    );
+  }
+
+  if (currentMessage?.mealPlan) {
+    const { draft, meals } = currentMessage.mealPlan;
+    const review = () => onReviewPlan?.(currentMessage);
+
+    return (
+      <>
+        {meals ? (
+          <ChatMealPlanCarousel meals={meals} onSeeAll={draft ? review : onSeeAllMeals} />
+        ) : null}
+        <ChatPlanStatus kind="mealPlan" isDraft={draft !== undefined} onReview={review} />
+      </>
+    );
   }
 
   return null;
@@ -284,7 +308,8 @@ const renderBubble = (
   onSeeAllMeals?: () => void,
   onViewMuscles?: (workoutLogId: string, workoutName: string) => void,
   onShowContext?: (report: CoachContextReport) => void,
-  contextLabel?: string
+  contextLabel?: string,
+  onReviewPlan?: (message: ExtendedIMessage) => void
 ) => {
   const { currentMessage, user } = props;
   const isUser = user && currentMessage?.user._id === user._id;
@@ -353,13 +378,15 @@ const renderBubble = (
         {currentMessage?.workoutCompleted ||
         currentMessage?.workout ||
         currentMessage?.meal ||
+        currentMessage?.workoutPlan ||
         currentMessage?.mealPlan
           ? renderCustomView(
               props,
               onViewWorkoutDetails,
               onViewMealDetails,
               onSeeAllMeals,
-              onViewMuscles
+              onViewMuscles,
+              onReviewPlan
             )
           : null}
         {currentMessage?.contextReport && onShowContext ? (
@@ -699,6 +726,8 @@ export function CoachModal({
     ephemeralErrorAsMessage,
     isCreditsError,
     markMealAsTracked,
+    saveSuggestedWorkoutPlan,
+    saveSuggestedMealPlan,
     setIntention,
     clearIntention,
     showConfetti,
@@ -710,6 +739,10 @@ export function CoachModal({
   const { shareText } = useNativeShareText();
   const [isOnline, setIsOnline] = useState(false);
   const [prefillText, setPrefillText] = useState<null | string>(initialComposerText ?? null);
+  const [planUnderReview, setPlanUnderReview] = useSubModalState<ExtendedIMessage | null>(
+    visible,
+    null
+  );
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
   const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
   const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
@@ -1298,7 +1331,8 @@ export function CoachModal({
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleViewMuscles,
         setContextReport,
-        t('coach.contextInfo.button')
+        t('coach.contextInfo.button'),
+        setPlanUnderReview
       ),
     [
       theme,
@@ -1311,6 +1345,7 @@ export function CoachModal({
       handleSeeAllMeals,
       handleViewMuscles,
       setContextReport,
+      setPlanUnderReview,
       locale,
       persona.name,
       t,
@@ -1329,9 +1364,16 @@ export function CoachModal({
         handleViewMealDetails,
         handleSeeAllMeals,
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleViewMuscles
+        handleViewMuscles,
+        setPlanUnderReview
       ),
-    [handleViewWorkoutDetails, handleViewMealDetails, handleSeeAllMeals, handleViewMuscles]
+    [
+      handleViewWorkoutDetails,
+      handleViewMealDetails,
+      handleSeeAllMeals,
+      handleViewMuscles,
+      setPlanUnderReview,
+    ]
   );
 
   const gcRenderInputToolbar = useCallback(
@@ -1728,6 +1770,22 @@ export function CoachModal({
             );
             setSelectedMealForTracking(null);
           }}
+        />
+      ) : null}
+
+      {planUnderReview?.workoutPlan?.draft ? (
+        <WorkoutPlanReviewModal
+          draft={planUnderReview.workoutPlan.draft}
+          onClose={() => setPlanUnderReview(null)}
+          onSave={(plan) => saveSuggestedWorkoutPlan(String(planUnderReview._id), plan)}
+        />
+      ) : null}
+
+      {planUnderReview?.mealPlan?.draft ? (
+        <MealPlanReviewModal
+          draft={planUnderReview.mealPlan.draft}
+          onClose={() => setPlanUnderReview(null)}
+          onSave={(plan) => saveSuggestedMealPlan(String(planUnderReview._id), plan)}
         />
       ) : null}
     </FullScreenModal>

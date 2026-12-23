@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Text, View } from 'react-native';
 
+import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -19,6 +20,7 @@ type ImportReviewStepProps = {
   newCount: number;
   alreadyHereCount: number;
   skipped: readonly SkippedRow[];
+  pasted: boolean;
   onChoose: (name: string) => void;
   onCreate: (name: string) => void;
   onSkip: (name: string) => void;
@@ -114,12 +116,15 @@ export function ImportReviewStep(props: ImportReviewStepProps) {
       )}
       {props.skipped.length > 0 ? (
         <Text className="text-sm text-text-secondary">
-          {t('workoutImport.review.rowsSkipped', { count: props.skipped.length })}{' '}
+          {props.pasted
+            ? t('workoutImport.review.entriesSkipped', { count: props.skipped.length })
+            : t('workoutImport.review.rowsSkipped', { count: props.skipped.length })}{' '}
           {t('workoutImport.review.skippedReasons', {
             reasons: skipReasons.map((reason) => t(SKIP_REASON_TEXT_KEY[reason])).join(', '),
           })}
         </Text>
       ) : null}
+      {props.pasted ? <AiOutputNotice kind="import" /> : null}
     </View>
   );
 

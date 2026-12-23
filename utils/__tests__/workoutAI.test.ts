@@ -8,9 +8,8 @@ import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateServi
 import {
   buildWorkoutCompletedSummaryForLLM,
   prepareWorkoutDataForAI,
-  processParsedWorkouts,
   prepareWorkoutPlan,
-  processWorkoutPlanResponse,
+  saveWorkoutPlan,
 } from '@/utils/workoutAI';
 
 jest.mock('lucide-react-native', () => ({ Dumbbell: jest.fn() }));
@@ -74,7 +73,10 @@ const mockWorkoutTemplateService = WorkoutTemplateService as jest.Mocked<
   typeof WorkoutTemplateService
 >;
 
-describe('processWorkoutPlanResponse', () => {
+const planAndSave = async (response: Parameters<typeof prepareWorkoutPlan>[0]) =>
+  saveWorkoutPlan(await prepareWorkoutPlan(response));
+
+describe('prepareWorkoutPlan and saveWorkoutPlan', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     suggestionContext = { restrictions: [], gym: null };
@@ -115,7 +117,7 @@ describe('processWorkoutPlanResponse', () => {
   });
 
   it('creates one weekly plan, keeps weekdays on memberships, and falls back for legacy AI output', async () => {
-    const result = await processWorkoutPlanResponse({
+    const result = await planAndSave({
       description: 'Three focused days',
       workoutPlan: [
         {
@@ -191,7 +193,7 @@ describe('processWorkoutPlanResponse', () => {
     });
 
     it('passes an unrestricted plan through unchanged', async () => {
-      await processWorkoutPlanResponse(planWith('bench', 'squat'));
+      await planAndSave(planWith('bench', 'squat'));
 
       expect(exercisesInCreatedPlan()).toEqual(['bench', 'squat']);
     });
@@ -202,7 +204,7 @@ describe('processWorkoutPlanResponse', () => {
         gym: null,
       };
 
-      await processWorkoutPlanResponse(planWith('bench', 'squat'));
+      await planAndSave(planWith('bench', 'squat'));
 
       expect(exercisesInCreatedPlan()).toEqual(['db-bench', 'squat']);
     });
@@ -217,7 +219,7 @@ describe('processWorkoutPlanResponse', () => {
       );
       const plan = planWith('bench');
       plan.workoutPlan[0].exercises[0].oneRepMaxPercentage = 80;
-      await processWorkoutPlanResponse(plan);
+      await planAndSave(plan);
       expect(mockWorkoutAnalytics.getProgressiveOverloadData).toHaveBeenCalledWith('db-bench');
       expect(
         mockWorkoutTemplateService.createPlanWithTemplates.mock.calls[0][1][0].template.exercises[0]
@@ -230,7 +232,7 @@ describe('processWorkoutPlanResponse', () => {
         gym: { equipment: ['barbell', 'dumbbell'] },
       };
 
-      await processWorkoutPlanResponse(planWith('cable-fly'));
+      await planAndSave(planWith('cable-fly'));
 
       expect(exercisesInCreatedPlan()).toEqual(['bench']);
     });
@@ -244,7 +246,7 @@ describe('processWorkoutPlanResponse', () => {
         gym: null,
       };
 
-      await processWorkoutPlanResponse(planWith('bench', 'cable-fly'));
+      await planAndSave(planWith('bench', 'cable-fly'));
 
       expect(exercisesInCreatedPlan()).toEqual(['cable-fly']);
     });
@@ -258,7 +260,7 @@ describe('processWorkoutPlanResponse', () => {
         gym: null,
       };
 
-      await processWorkoutPlanResponse(planWith('squat', 'bench'));
+      await planAndSave(planWith('squat', 'bench'));
 
       expect(exercisesInCreatedPlan()).toEqual(['db-bench']);
     });
@@ -270,132 +272,10 @@ describe('processWorkoutPlanResponse', () => {
       };
       mockExerciseService.getAllExercises.mockResolvedValue([exercise('squat', 'legs', 'barbell')]);
 
-      await processWorkoutPlanResponse(planWith('squat'));
+      await planAndSave(planWith('squat'));
 
       expect(mockWorkoutTemplateService.createPlanWithTemplates).not.toHaveBeenCalled();
     });
-  });
-});
-
-describe('processParsedWorkouts', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockExerciseService.getAllExercises.mockResolvedValue([
-      { id: 'bench', name: 'Bench Press', equipmentType: 'barbell' } as any,
-    ]);
-    mockWorkoutService.startFreeWorkout.mockResolvedValue({ id: 'imported-workout' } as any);
-    mockWorkoutService.completeWorkout.mockResolvedValue({
-      workoutLog: { id: 'imported-workout' },
-      personalRecords: [],
-    } as any);
-  });
-
-  it('marks imported sets as logged so completion does not discard them', async () => {
-    await processParsedWorkouts([
-      {
-        title: 'Imported Push Day',
-        date: '2026-08-12',
-        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
-      } as any,
-    ]);
-
-    expect(mockWorkoutService.updateWorkoutSets).toHaveBeenCalledWith('imported-workout', [
-      expect.objectContaining({
-        exerciseId: 'bench',
-        reps: 8,
-        weight: 80,
-        completionStatus: 'performed',
-        isNew: true,
-      }),
-    ]);
-    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith(
-      'imported-workout',
-      new Date(2026, 7, 12, 0, 0, 0, 0).getTime()
-    );
-  });
-
-  it('matches a parsed name that differs in case, plural, accents or abbreviation', async () => {
-    mockExerciseService.getAllExercises.mockResolvedValue([
-      { id: 'fly', name: 'Dumbbell Flyes' } as any,
-      { id: 'press', name: 'Barbell Bench Press' } as any,
-    ]);
-
-    await processParsedWorkouts([
-      {
-        title: 'Chest',
-        date: '2026-08-12',
-        exercises: [
-          { name: 'db FLYS', sets: [{ reps: 12, weight: 14 }] },
-          { name: 'barbell bench presses', sets: [{ reps: 5, weight: 100 }] },
-        ],
-      } as any,
-    ]);
-
-    expect(mockWorkoutService.updateWorkoutSets).toHaveBeenCalledWith('imported-workout', [
-      expect.objectContaining({ exerciseId: 'fly', reps: 12 }),
-      expect.objectContaining({ exerciseId: 'press', reps: 5 }),
-    ]);
-  });
-
-  it('skips an ambiguous name instead of logging the set against a guess', async () => {
-    mockExerciseService.getAllExercises.mockResolvedValue([
-      { id: 'db-curl', name: 'Dumbbell Curl' } as any,
-      { id: 'bb-curl', name: 'Barbell Curl' } as any,
-    ]);
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-
-    await processParsedWorkouts([
-      {
-        title: 'Arms',
-        date: '2026-08-12',
-        exercises: [{ name: 'curls', sets: [{ reps: 10, weight: 20 }] }],
-      } as any,
-    ]);
-
-    expect(mockWorkoutService.updateWorkoutSets).not.toHaveBeenCalledWith(
-      'imported-workout',
-      expect.arrayContaining([expect.objectContaining({ exerciseId: expect.any(String) })])
-    );
-    warn.mockRestore();
-  });
-
-  it('starts and completes the workout at the parsed date and duration', async () => {
-    await processParsedWorkouts([
-      {
-        title: 'Imported Push Day',
-        date: '2026-08-12',
-        duration: 45,
-        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
-      } as any,
-    ]);
-
-    const expectedStart = new Date(2026, 7, 12, 0, 0, 0, 0).getTime();
-    expect(mockWorkoutService.startFreeWorkout).toHaveBeenCalledWith(
-      'Imported Push Day',
-      expect.any(String),
-      expectedStart
-    );
-    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith(
-      'imported-workout',
-      expectedStart + 45 * 60_000
-    );
-  });
-
-  it('keeps the live start time and completes now when the date is invalid and duration absent', async () => {
-    await processParsedWorkouts([
-      {
-        title: 'Imported Push Day',
-        date: 'not-a-date',
-        exercises: [{ name: 'Bench Press', sets: [{ reps: 8, weight: 80 }] }],
-      } as any,
-    ]);
-
-    expect(mockWorkoutService.startFreeWorkout).toHaveBeenCalledWith(
-      'Imported Push Day',
-      expect.any(String),
-      undefined
-    );
-    expect(mockWorkoutService.completeWorkout).toHaveBeenCalledWith('imported-workout', undefined);
   });
 });
 
