@@ -60,9 +60,9 @@ export function useWorkoutFileImport() {
   const importPasted = useCallback(
     async (workouts: ParsedWorkout[]) => {
       dispatch({ type: 'textPasted' });
-      await reviewParsed(pastedWorkoutsToImport(workouts, new Date()));
+      await reviewParsed(pastedWorkoutsToImport(workouts, new Date(), units));
     },
-    [reviewParsed]
+    [reviewParsed, units]
   );
 
   const pickFile = useCallback(async () => {

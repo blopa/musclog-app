@@ -1,3 +1,4 @@
+import type { Units } from '@/constants/settings';
 import type { ParsedWorkout } from '@/utils/coachAI';
 
 import { pastedWorkoutsToImport } from '../pasted';
@@ -11,8 +12,8 @@ const workout = (overrides: Partial<ParsedWorkout> = {}): ParsedWorkout => ({
   ...overrides,
 });
 
-const parse = (workouts: ParsedWorkout[]) => {
-  const result = pastedWorkoutsToImport(workouts, NOW);
+const parse = (workouts: ParsedWorkout[], units: Units = 'metric') => {
+  const result = pastedWorkoutsToImport(workouts, NOW, units);
   if (!result.ok) {
     throw new Error(result.failure);
   }
@@ -44,6 +45,25 @@ describe('pastedWorkoutsToImport', () => {
         distanceM: null,
       },
     ]);
+  });
+
+  it.each([
+    ['metric', undefined, 225],
+    ['imperial', undefined, 102.058],
+    ['imperial', 'none', 102.058],
+    ['imperial', 'kg', 225],
+    ['metric', 'lbs', 102.058],
+  ] as const)('reads a weight on a %s account with unit %s', (units, weightUnit, weightKg) => {
+    const result = parse(
+      [
+        workout({
+          exercises: [{ name: 'Bench Press', sets: [{ reps: 5, weight: 225, weightUnit }] }],
+        }),
+      ],
+      units
+    );
+
+    expect(result.sessions[0].exercises[0].sets[0].weightKg).toBeCloseTo(weightKg, 2);
   });
 
   it('keeps a time of day only when the date text has one', () => {
@@ -82,8 +102,11 @@ describe('pastedWorkoutsToImport', () => {
       { line: 1, reason: 'nothingMeasured' },
       { line: 1, reason: 'nothingMeasured' },
     ]);
-    expect(pastedWorkoutsToImport([empty], NOW)).toEqual({ ok: false, failure: 'noRows' });
-    expect(pastedWorkoutsToImport([], NOW)).toEqual({ ok: false, failure: 'empty' });
+    expect(pastedWorkoutsToImport([empty], NOW, 'metric')).toEqual({
+      ok: false,
+      failure: 'noRows',
+    });
+    expect(pastedWorkoutsToImport([], NOW, 'metric')).toEqual({ ok: false, failure: 'empty' });
   });
 
   it('skips sets with impossible numbers', () => {

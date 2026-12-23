@@ -777,6 +777,7 @@ export type ParsedWorkout = {
     sets: {
       reps: number;
       weight: number;
+      weightUnit?: 'kg' | 'lbs' | 'none';
     }[];
   }[];
 };

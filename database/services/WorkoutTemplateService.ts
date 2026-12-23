@@ -297,6 +297,15 @@ export class WorkoutTemplateService {
       const oldSets = existingSets
         .filter((s) => s.templateExerciseId === templateExercise.id)
         .sort((a, b) => a.setOrder - b.setOrder);
+      const summary = oldSets[0];
+      const restSeconds = exercise.restTimeAfter ?? 60;
+      const setType = exercise.setType ?? 'normal';
+      const unchanged = {
+        reps: exercise.reps === (summary?.targetReps ?? 0),
+        weight: exercise.weight === (summary?.targetWeight ?? 0),
+        rest: restSeconds === (summary?.restTimeAfter ?? 60),
+        setType: setType === (summary?.setType ?? 'normal'),
+      };
 
       for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
         setOrder++;
@@ -304,11 +313,23 @@ export class WorkoutTemplateService {
         const oldSet = oldSets[setNumber - 1];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
-          ts.targetReps = exercise.reps;
-          ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
-          ts.restTimeAfter = exercise.restTimeAfter ?? 60;
+          if (!oldSet || !unchanged.reps) {
+            ts.targetReps = exercise.reps;
+          }
+
+          if (!oldSet || !unchanged.weight) {
+            ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
+          }
+
+          if (!oldSet || !unchanged.rest) {
+            ts.restTimeAfter = restSeconds;
+          }
+
+          if (!oldSet || !unchanged.setType) {
+            ts.setType = setType;
+          }
+
           ts.setOrder = currentSetOrder;
-          ts.setType = exercise.setType ?? 'normal';
           if (!oldSet) {
             ts.createdAt = now;
           }
@@ -410,7 +431,11 @@ export class WorkoutTemplateService {
     const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
     const existingExercises = await database
       .get<WorkoutTemplateExercise>('workout_template_exercises')
-      .query(Q.where('template_id', templateId), Q.where('deleted_at', Q.eq(null)))
+      .query(
+        Q.where('template_id', templateId),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('exercise_order', Q.asc)
+      )
       .fetch();
     const existingExerciseIds = existingExercises.map((te) => te.id);
     const [existingSets, existingSchedules, existingMemberships] = await Promise.all([

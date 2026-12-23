@@ -1,4 +1,6 @@
+import type { Units } from '@/constants/settings';
 import type { ParsedWorkout } from '@/utils/coachAI';
+import { displayToKg } from '@/utils/unitConversion';
 
 import { buildImportKey, createImportKeyNumbering } from './importKey';
 import { parseImportDate } from './parseDate';
@@ -20,7 +22,11 @@ import type {
 
 type SessionDraft = Omit<ImportedSession, 'importKey'> & { rawStart: string };
 
-export function pastedWorkoutsToImport(workouts: ParsedWorkout[], now: Date): WorkoutImportResult {
+export function pastedWorkoutsToImport(
+  workouts: ParsedWorkout[],
+  now: Date,
+  units: Units
+): WorkoutImportResult {
   if (workouts.length === 0) {
     return { ok: false, failure: 'empty' };
   }
@@ -29,7 +35,7 @@ export function pastedWorkoutsToImport(workouts: ParsedWorkout[], now: Date): Wo
   const drafts: SessionDraft[] = [];
   workouts.forEach((workout, index) => {
     const line = index + 1;
-    const draft = toDraft(workout, now, (reason) => skipped.push({ line, reason }));
+    const draft = toDraft(workout, now, units, (reason) => skipped.push({ line, reason }));
     if (draft) {
       drafts.push(draft);
     }
@@ -52,6 +58,7 @@ export function pastedWorkoutsToImport(workouts: ParsedWorkout[], now: Date): Wo
 function toDraft(
   workout: ParsedWorkout,
   now: Date,
+  units: Units,
   skip: (reason: SkipReason) => void
 ): SessionDraft | null {
   const rawStart = textOf(workout.date);
@@ -75,7 +82,7 @@ function toDraft(
       continue;
     }
 
-    const sets = readSets(exercise.sets, skip);
+    const sets = readSets(exercise.sets, units, skip);
     if (sets.length === 0) {
       continue;
     }
@@ -114,6 +121,7 @@ function toDraft(
 
 function readSets(
   sets: ParsedWorkout['exercises'][number]['sets'] | undefined,
+  units: Units,
   skip: (reason: SkipReason) => void
 ): ImportedSet[] {
   const listed = Array.isArray(sets) ? sets : [];
@@ -124,7 +132,7 @@ function readSets(
 
   return listed.flatMap((set): ImportedSet[] => {
     const reps = readAmount(set?.reps, MAX_IMPORT_REPS);
-    const weightKg = readAmount(set?.weight, MAX_IMPORT_WEIGHT_KG);
+    const weightKg = readWeightKg(set?.weight, set?.weightUnit, units);
     if (reps === null || weightKg === null) {
       skip('outOfRange');
       return [];
@@ -147,6 +155,17 @@ function readSets(
       },
     ];
   });
+}
+
+function readWeightKg(raw: unknown, unit: unknown, units: Units): number | null {
+  const written = readAmount(raw, Number.MAX_SAFE_INTEGER);
+  if (written === null) {
+    return null;
+  }
+
+  const writtenUnits: Units = unit === 'lbs' ? 'imperial' : unit === 'kg' ? 'metric' : units;
+  const weightKg = displayToKg(written, writtenUnits);
+  return weightKg <= MAX_IMPORT_WEIGHT_KG ? weightKg : null;
 }
 
 function readAmount(raw: unknown, max: number): number | null {

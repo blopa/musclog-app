@@ -830,6 +830,100 @@ describe('WorkoutTemplateService', () => {
       return mockDatabase.batch.mock.calls.flat();
     }
 
+    function storedPyramid() {
+      const stored = (row: any) => ({
+        ...row,
+        prepareUpdate(callback: (record: any) => void) {
+          callback(this);
+          return this;
+        },
+      });
+
+      return {
+        template: stored({ id: 'template-1', type: 'strength' }),
+        exercise: stored({ id: 'te-1', exerciseId: 'ex-1', exerciseOrder: 1 }),
+        sets: [
+          [12, 60, 60, 'warmup'],
+          [8, 100, 120, 'normal'],
+          [5, 110, 180, 'normal'],
+        ].map(([targetReps, targetWeight, restTimeAfter, setType], index) =>
+          stored({
+            id: `set-${index + 1}`,
+            templateExerciseId: 'te-1',
+            targetReps,
+            targetWeight,
+            restTimeAfter,
+            setType,
+            setOrder: index + 1,
+          })
+        ),
+      };
+    }
+
+    async function savePyramid(edit: Partial<ExerciseInWorkout>) {
+      const { template, exercise, sets } = storedPyramid();
+      const prepared = stubCollections({
+        existingTemplate: template,
+        rowsByTable: {
+          workout_template_exercises: [exercise],
+          workout_template_sets: sets,
+        },
+      });
+
+      await WorkoutTemplateService.saveTemplate({
+        templateId: 'template-1',
+        name: 'Renamed',
+        selectedDays: [],
+        exercises: [
+          {
+            ...mockExercises[0],
+            sets: 3,
+            reps: 12,
+            weight: 60,
+            restTimeAfter: 60,
+            setType: 'warmup',
+            ...edit,
+          },
+        ],
+      });
+
+      return { sets, added: prepared.sets };
+    }
+
+    const targets = (set: any) => [
+      set.targetReps,
+      set.targetWeight,
+      set.restTimeAfter,
+      set.setType,
+    ];
+
+    it('keeps per-set differences when the exercise was not edited', async () => {
+      const { sets } = await savePyramid({});
+
+      expect(sets.map(targets)).toEqual([
+        [12, 60, 60, 'warmup'],
+        [8, 100, 120, 'normal'],
+        [5, 110, 180, 'normal'],
+      ]);
+    });
+
+    it('writes only the edited value onto every stored set', async () => {
+      const { sets } = await savePyramid({ restTimeAfter: 90 });
+
+      expect(sets.map(targets)).toEqual([
+        [12, 60, 90, 'warmup'],
+        [8, 100, 90, 'normal'],
+        [5, 110, 90, 'normal'],
+      ]);
+    });
+
+    it('builds an added set from the summary and leaves the stored ones alone', async () => {
+      const { sets, added } = await savePyramid({ sets: 4 });
+
+      expect(sets.map(targets)[2]).toEqual([5, 110, 180, 'normal']);
+      expect(added.map(targets)).toEqual([[12, 60, 60, 'warmup']]);
+    });
+
     it('commits the whole template in exactly one batch', async () => {
       stubCollections();
 

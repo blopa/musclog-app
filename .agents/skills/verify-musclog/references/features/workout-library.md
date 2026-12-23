@@ -187,6 +187,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: the JSON export has no loads or warm-up sets, and a weekly schedule travels only when the import can rebuild it exactly.
 - Intended: an exercise listed twice in one workout is exported once and counted as left out.
 - Intended: program workouts are named by day, not by their program title.
+- Intended: the workout editor shows one reps, load, rest and set type per exercise (the first set's). Saving keeps each stored set's own values unless that value was changed (`WorkoutTemplateService.saveTemplate`). The same exercise added twice to one workout shares one summary, so the two can overwrite each other on save.
+
 
 ## Verification status
 
