@@ -66,6 +66,32 @@ The fields around the amount had the same problem. Meal type, date and time appe
 ![Quick track meal with the meal type as a tall list of large cards](/images/blog/2026/12/llm-ux-meal-type-before.webp 'Before: a list that takes the whole screen.')
 ![Quick track meal with the meal type as a row of chips, then date and time](/images/blog/2026/12/llm-ux-meal-type-after.webp 'After: a row of chips.')
 
+## One review for food that comes from somewhere else
+
+Even after fixing the AI meal flow, I found the same problem with food shared from another phone. An ingredient in a recipe received through a link was not the same kind of row as an ingredient suggested by ChatGPT. It was still the same task: check what came in before adding it to my data.
+
+A received meal now opens with its name, nutrition and ingredients. Tap an ingredient and it opens the same detail editor as the AI meal review, with the amount, nutrition, the option to replace it with a food from search, or remove it. The numbers in the review change with the edits. In the example below, taking the chicken from 120 g to 130 g changes the meal from 393 to 410 kcal; the saved meal shows the new amount, not the one that came in. Receiving a whole diary day uses that same editor too, with the entries grouped by meal. You choose whether to add the day or replace what is already logged for that day; reviewing it does not log anything yet.
+
+![The ingredient details screen opened from a received meal, with chicken breast at 120 g](/images/blog/2026/12/llm-ux-received-ingredient-after.webp 'After: edit a shared ingredient using the existing editor.')
+![The received chicken and rice meal after increasing chicken breast to 130 g, with 410 kcal](/images/blog/2026/12/llm-ux-received-meal-after.webp 'After: the review reflects the edit before saving.')
+![A received diary day with breakfast and lunch grouped beneath the nutrition summary](/images/blog/2026/12/llm-ux-received-day-after.webp 'After: the same review, this time for an entire diary day.')
+![The bottom of the received diary day review showing Add to this day and Replace this day’s entries](/images/blog/2026/12/llm-ux-received-day-actions-after.webp 'After: choose what to do with the reviewed entries.')
+
+A shared individual food also gets a proper nutrition review, with its portion sizes and the option to correct it or use a food from your own library. And instead of a generic success message, saving tells you what was saved and where it went. The review and the result are separate states now, not a few more buttons below the old preview.
+
+![A shared food nutrition review for skyr with the option to update the food](/images/blog/2026/12/llm-ux-received-food-after.webp 'After: review a food before adding it to your library.')
+![The confirmation screen for a saved meal, with Loggy and its nutrition summary](/images/blog/2026/12/llm-ux-share-saved-after.webp 'After: confirmation with what was saved and where to find it.')
+
+## One nutrition card, even when the numbers change
+
+I also had a separate nutrition card for meals. It did the same job as the one for food, except that it could show fiber and signed numbers for a change in portion. Those are features of a nutrition card, not reasons to build another one. The meal-only card is gone; the food card handles those cases now. Resizing a meal shows the new totals, while increasing a portion can show the additional nutrition with a plus sign.
+
+![Scale meal portion sheet showing the recalculated calories and macros above the amount input](/images/blog/2026/12/llm-ux-scale-meal-after.webp 'After: the same nutrition card for changing a meal portion.')
+
+Another little thing I noticed was that some food lists showed a photo, some showed the same cutlery icon over and over, and some were just blank. When a photo is missing, a food or meal now gets a sticker based on which macro contributes the most energy. There are several designs for each macro, and the same item keeps its design. It does not pretend to be a photo of what you ate. It just gives the rows a bit of character and helps them look different from one another.
+
+![Food list with colorful macro-based stickers in place of missing photos](/images/blog/2026/12/llm-ux-food-stickers-after.webp 'After: one fallback for food and meal images.')
+
 ## One review for workout plans
 
 A workout plan can reach you in several ways: a bundled program, the AI coach, a plan you built with ChatGPT or Claude, or one shared from another phone. Each had its own way of saying "do you want this?".
@@ -78,10 +104,12 @@ For bundled programs it was a confirm dialog, so you created the workouts blind.
 ![A shared workout preview that says one workout and three exercises](/images/blog/2026/12/llm-ux-shared-plan-before.webp 'Before: three exercises. Which ones?')
 ![A shared workout preview listing the three exercises with sets, reps and load](/images/blog/2026/12/llm-ux-shared-plan-after.webp 'After: the same review as the other plans.')
 
-Now there is one review. You can change sets and reps, swap an exercise, remove it, or add another. Even the empty state tells you what to do next, instead of only saying that everything was removed.
+Now there is one review. You can change sets and reps, swap an exercise, remove it, or add another. If an exercise name cannot be matched, you can choose one from the library or create it rather than silently dropping it. Even the empty state tells you what to do next, instead of only saying that everything was removed.
 
 ![A plan review with a red line saying every exercise was removed and nothing else to do](/images/blog/2026/12/llm-ux-empty-plan-before.webp 'Before: a dead end.')
 ![A plan review with an empty state and an Add workout button](/images/blog/2026/12/llm-ux-empty-plan-after.webp 'After: a way to start over.')
+
+![Plan import showing the options to choose or create a missing exercise](/images/blog/2026/12/llm-ux-unmatched-plan-after.webp 'After: a missing exercise is a choice, not a dead end.')
 
 ## Editing an exercise in a workout
 
@@ -91,6 +119,14 @@ In the workout editor, tapping an exercise only opened the progression method. Y
 ![An Edit exercise screen with reps, weight and rest for a set, plus Add set, Progression and Swap exercise](/images/blog/2026/12/llm-ux-editor-after.webp 'After: the tap opens the exercise.')
 
 The same screen is what the plan review opens, so both get every improvement.
+
+## Small visual details still count
+
+While going through the flows I kept finding smaller inconsistencies. The Plated theme now uses clearer contrast on colored surfaces, including dates on the cycle calendar, and the grid of the spider chart is easier to distinguish. In cycle tracking, the whole day summary is tappable to add or edit details instead of having to find a small text action. Creating a workout now uses the same filter tabs for workout type as the rest of the app, and the progress readouts use the existing Plated styles.
+
+![The cycle calendar with readable day numbers on the colored period dates](/images/blog/2026/12/llm-ux-cycle-calendar-after.webp 'After: contrast matters on small calendar cells too.')
+![The muscle balance spider chart with a more visible grid](/images/blog/2026/12/llm-ux-spider-chart-after.webp 'After: a chart grid you can actually read.')
+![The workout creation form using a horizontal row of labeled workout type filters](/images/blog/2026/12/llm-ux-workout-type-after.webp 'After: the same selector instead of another custom button group.')
 
 ## The ones a screenshot does not show
 
@@ -137,7 +173,7 @@ The fix for the screens is nice, but it would all drift again if the only thing 
 
 **Tests for the parts I can test.** An instruction is a request. A test is not. One test lists every file that can create an AI estimate, an import or a plan, together with the review each one opens. A new way in that is not on the list fails the build, so it has to say where the person gets to check the result. Another fails if the logging fields change order. They are not magic: a new save function has to be added to the list, or the test cannot see it.
 
-I also have [Storybook](/en/blog/2026/12/adding-storybook-to-musclog) now, which helps with seeing what already exists.
+I also have [Storybook](/en/blog/2026/12/adding-storybook-to-musclog) now, which helps with seeing what already exists. The new review and card screenshots above come from the actual components in Storybook with example data, not a second version of the screens drawn for the post.
 
 ## If you build with LLMs too
 
