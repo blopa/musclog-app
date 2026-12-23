@@ -784,19 +784,6 @@
         "lookup": "Bu dosya besinlerinle karşılaştırılamadı. Tekrar dene."
       },
       "review": {
-        "intro": "Kaydetmeden önce ne anlaşıldığını kontrol et. Kaydedene kadar hiçbir şey kaydedilmez.",
-        "foodsLabel": "Ne yedin",
-        "totalLabel": "Toplam",
-        "foodCount_one": "{{count}} besin",
-        "foodCount_few": "{{count}} besin",
-        "foodCount_many": "{{count}} besin",
-        "foodCount_other": "{{count}} besin",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "{{name}} kaldır",
-        "groupTitle": "Tek öğün olarak kaydet",
-        "groupSubtitle": "Günlüğünde tek bir kayıt olarak görünür",
-        "mealNameLabel": "Öğün adı",
-        "mealNamePlaceholder": "Bu öğüne bir ad ver",
         "unresolved_one": "{{count}} besin eşleştirilemedi ve kendi değerleri yok, bu yüzden atlanacak: {{names}}",
         "unresolved_few": "{{count}} besin eşleştirilemedi ve kendi değerleri yok, bu yüzden atlanacak: {{names}}",
         "unresolved_many": "{{count}} besin eşleştirilemedi ve kendi değerleri yok, bu yüzden atlanacak: {{names}}",
@@ -805,11 +792,6 @@
         "skipped_few": "Dosyadaki {{count}} besin okunamadı ve atlandı",
         "skipped_many": "Dosyadaki {{count}} besin okunamadı ve atlandı",
         "skipped_other": "Dosyadaki {{count}} besin okunamadı ve atlandı",
-        "log_one": "Besini kaydet",
-        "log_few": "{{count}} besini kaydet",
-        "log_many": "{{count}} besini kaydet",
-        "log_other": "{{count}} besini kaydet",
-        "differentFile": "Başka bir dosya kullan",
         "logError": "Besin kaydedilemedi. Tekrar dene."
       },
       "linkError": "Asistanın bağlantısı okunamadı. {{reason}} Bunun yerine sohbetteki JSON bloğunu yapıştır."

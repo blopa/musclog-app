@@ -339,19 +339,6 @@ export function LogMealModal({
           <ServingSizeSelector value={portionGrams} onChange={handlePortionGramsChange} />
         )}
 
-        <DatePickerInput
-          selectedDate={selectedDate}
-          onPress={() => setShowDatePicker(true)}
-          label={t('food.foodDetails.date')}
-          variant="default"
-        />
-
-        <TimePickerInput
-          selectedTime={selectedTime}
-          onPress={() => setShowTimePicker(true)}
-          variant="default"
-        />
-
         <View>
           <Text
             className="mb-3 text-xs font-semibold"
@@ -370,9 +357,22 @@ export function LogMealModal({
             activeTab={selectedMealType}
             onTabChange={(tabId) => setSelectedMealType(tabId as MealType)}
             showContainer={false}
+            revealActiveTab
             scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
+
+        <DatePickerInput
+          selectedDate={selectedDate}
+          onPress={() => setShowDatePicker(true)}
+          variant="default"
+        />
+
+        <TimePickerInput
+          selectedTime={selectedTime}
+          onPress={() => setShowTimePicker(true)}
+          variant="default"
+        />
       </View>
 
       <DatePickerModal

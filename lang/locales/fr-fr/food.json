@@ -784,19 +784,6 @@
         "lookup": "Impossible de vérifier ce fichier par rapport à tes aliments. Réessaie."
       },
       "review": {
-        "intro": "Vérifie ce qui a été compris avant la saisie. Rien n'est enregistré tant que tu ne valides pas.",
-        "foodsLabel": "Ce que tu as mangé",
-        "totalLabel": "Total",
-        "foodCount_one": "{{count}} aliment",
-        "foodCount_few": "{{count}} aliments",
-        "foodCount_many": "{{count}} aliments",
-        "foodCount_other": "{{count}} aliments",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Retirer {{name}}",
-        "groupTitle": "Saisir comme un seul repas",
-        "groupSubtitle": "Apparaît comme une seule entrée dans ton journal",
-        "mealNameLabel": "Nom du repas",
-        "mealNamePlaceholder": "Nomme ce repas",
         "unresolved_one": "{{count}} aliment n'a pas pu être identifié et n'a pas de valeurs propres, il sera donc omis : {{names}}",
         "unresolved_few": "{{count}} aliments n'ont pas pu être identifiés et n'ont pas de valeurs propres, ils seront donc omis : {{names}}",
         "unresolved_many": "{{count}} aliments n'ont pas pu être identifiés et n'ont pas de valeurs propres, ils seront donc omis : {{names}}",
@@ -805,11 +792,6 @@
         "skipped_few": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
         "skipped_many": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
         "skipped_other": "{{count}} aliments du fichier n'ont pas pu être lus et ont été omis",
-        "log_one": "Saisir l'aliment",
-        "log_few": "Saisir {{count}} aliments",
-        "log_many": "Saisir {{count}} aliments",
-        "log_other": "Saisir {{count}} aliments",
-        "differentFile": "Utiliser un autre fichier",
         "logError": "Impossible de saisir l'aliment. Réessaie."
       },
       "linkError": "Le lien de ton assistant n'a pas pu être lu. {{reason}} Colle plutôt le bloc JSON de la conversation."

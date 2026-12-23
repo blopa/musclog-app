@@ -1641,7 +1641,6 @@ export function FoodMealTrackingDetailsModal({
         }
       >
         <View className="flex-1 px-4 pb-6">
-          {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
           <FoodNutritionSectionCard
             nutritionQuality={nutritionQuality}
             food={scaledFood}
@@ -1678,6 +1677,7 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
+            {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
             <TrackedAmountInput {...getAmountInput()} />
 
             <View>

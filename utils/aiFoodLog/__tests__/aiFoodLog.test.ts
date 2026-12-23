@@ -20,14 +20,12 @@ import {
   FOOD_LOG_INSTRUCTIONS_REVISION,
 } from '../instructions';
 import {
-  canGroupFoods,
-  defaultGrouping,
   partitionResolved,
-  resolveGrouping,
-  sumIngredients,
-  toBatchIngredients,
+  mealNameFromFoods,
+  toTrackMealIngredients,
   toIngredients,
 } from '../logPlan';
+import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { parseFoodLogText } from '../parse';
 
 const chicken = {
@@ -377,16 +375,6 @@ describe('planning a log', () => {
     expect(partitionResolved(ownNumbers).usable).toHaveLength(1);
   });
 
-  it('adds the macros up', () => {
-    expect(sumIngredients(toIngredients([chicken, rice]))).toEqual({
-      kcal: 508,
-      protein: 51,
-      carbs: 56,
-      fat: 6,
-      fiber: 0,
-    });
-  });
-
   it('totals carbs the way the diary will show them: net carbs plus fiber, foundation foods as they are', () => {
     const own = toIngredients([{ ...rice, carbs: 50, fiber: 4 }]);
     const matched = toIngredients([
@@ -395,16 +383,18 @@ describe('planning a log', () => {
 
     expect(storedMealCarbs(own[0])).toBe(54);
     expect(storedMealCarbs(matched[0])).toBe(27);
-    expect(sumIngredients([...own, ...matched])).toMatchObject({ carbs: 81, fiber: 7 });
+    expect(trackedMealTotals(toTrackMealIngredients([...own, ...matched]))).toMatchObject({
+      carbs: 81,
+    });
   });
 
-  it('renames energy to calories for the batch writer and carries the foundation id', () => {
+  it('carries the macros and the foundation id into the review ingredients', () => {
     const [banana] = toIngredients([{ name: 'Banana', grams: 118, foodId: 'f1', calories: 105 }]);
 
-    expect(toBatchIngredients([banana])).toEqual([
+    expect(toTrackMealIngredients([banana])).toEqual([
       {
         name: 'Banana',
-        calories: 105,
+        kcal: 105,
         protein: 0,
         carbs: 0,
         fat: 0,
@@ -413,49 +403,27 @@ describe('planning a log', () => {
         foodId: 'f1',
       },
     ]);
-    expect(toBatchIngredients(toIngredients([rice]))[0]).not.toHaveProperty('foodId');
+    expect(toTrackMealIngredients(toIngredients([rice]))[0]).not.toHaveProperty('foodId');
   });
 });
 
-describe('grouping foods into a meal', () => {
-  it('needs at least two foods', () => {
-    expect(canGroupFoods(1)).toBe(false);
-    expect(canGroupFoods(2)).toBe(true);
+describe('naming a meal from its foods', () => {
+  it('keeps the name the assistant gave', () => {
+    expect(mealNameFromFoods([chicken, rice], 'Plate')).toBe('Plate');
   });
 
-  it('starts grouped only when the assistant named the meal and there is more than one food', () => {
-    expect(defaultGrouping(3, 'Chicken bowl')).toEqual({ group: true, mealName: 'Chicken bowl' });
-    expect(defaultGrouping(3)).toEqual({ group: false, mealName: '' });
-    expect(defaultGrouping(1, 'Chicken bowl')).toEqual({ group: false, mealName: 'Chicken bowl' });
-  });
-
-  it('logs loose entries for one food or a switch left off', () => {
-    expect(resolveGrouping([chicken], { group: true, mealName: 'Plate' })).toEqual({
-      grouped: false,
-    });
-    expect(resolveGrouping([chicken, rice], { group: false, mealName: 'Plate' })).toEqual({
-      grouped: false,
-    });
-  });
-
-  it('names a grouped meal with what the person typed, else with its foods', () => {
-    expect(resolveGrouping([chicken, rice], { group: true, mealName: '  Plate  ' })).toEqual({
-      grouped: true,
-      loggedMealName: 'Plate',
-    });
-    expect(resolveGrouping([chicken, rice], { group: true, mealName: '   ' })).toEqual({
-      grouped: true,
-      loggedMealName: 'Grilled chicken breast, White rice',
-    });
+  it('names several foods after themselves, and a single food nothing', () => {
+    expect(mealNameFromFoods([chicken, rice])).toBe('Grilled chicken breast, White rice');
+    expect(mealNameFromFoods([chicken])).toBeUndefined();
   });
 
   it('keeps a name built from many foods within the meal-name limit', () => {
     const foods = Array.from({ length: 12 }, (_, index) => ({
       name: `Ingredient number ${index}`,
     }));
-    const result = resolveGrouping(foods, { group: true, mealName: '' });
+    const name = mealNameFromFoods(foods) ?? '';
 
-    expect(result.grouped && result.loggedMealName.length).toBeLessThanOrEqual(MEAL_NAME_MAX);
-    expect(result.grouped && result.loggedMealName.endsWith('…')).toBe(true);
+    expect(name.length).toBeLessThanOrEqual(MEAL_NAME_MAX);
+    expect(name.endsWith('…')).toBe(true);
   });
 });

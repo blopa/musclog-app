@@ -784,19 +784,6 @@
         "lookup": "Dit bestand kon niet met je voedingsmiddelen worden vergeleken. Probeer het opnieuw."
       },
       "review": {
-        "intro": "Controleer wat er is begrepen voordat het wordt gelogd. Er wordt niets opgeslagen tot je het logt.",
-        "foodsLabel": "Wat je hebt gegeten",
-        "totalLabel": "Totaal",
-        "foodCount_one": "{{count}} voedingsmiddel",
-        "foodCount_few": "{{count}} voedingsmiddelen",
-        "foodCount_many": "{{count}} voedingsmiddelen",
-        "foodCount_other": "{{count}} voedingsmiddelen",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "{{name}} verwijderen",
-        "groupTitle": "Als één maaltijd loggen",
-        "groupSubtitle": "Verschijnt als één item in je dagboek",
-        "mealNameLabel": "Naam van de maaltijd",
-        "mealNamePlaceholder": "Geef deze maaltijd een naam",
         "unresolved_one": "{{count}} voedingsmiddel kon niet worden herkend en heeft geen eigen cijfers, dus het wordt weggelaten: {{names}}",
         "unresolved_few": "{{count}} voedingsmiddelen konden niet worden herkend en hebben geen eigen cijfers, dus ze worden weggelaten: {{names}}",
         "unresolved_many": "{{count}} voedingsmiddelen konden niet worden herkend en hebben geen eigen cijfers, dus ze worden weggelaten: {{names}}",
@@ -805,11 +792,6 @@
         "skipped_few": "{{count}} voedingsmiddelen in het bestand konden niet worden gelezen en zijn weggelaten",
         "skipped_many": "{{count}} voedingsmiddelen in het bestand konden niet worden gelezen en zijn weggelaten",
         "skipped_other": "{{count}} voedingsmiddelen in het bestand konden niet worden gelezen en zijn weggelaten",
-        "log_one": "Voedingsmiddel loggen",
-        "log_few": "{{count}} voedingsmiddelen loggen",
-        "log_many": "{{count}} voedingsmiddelen loggen",
-        "log_other": "{{count}} voedingsmiddelen loggen",
-        "differentFile": "Een ander bestand gebruiken",
         "logError": "Het loggen is mislukt. Probeer het opnieuw."
       },
       "linkError": "De link van je assistent kon niet worden gelezen. {{reason}} Plak in plaats daarvan het JSON-blok uit de chat."

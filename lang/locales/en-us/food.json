@@ -784,19 +784,6 @@
         "lookup": "Couldn't check this file against your foods. Try again."
       },
       "review": {
-        "intro": "Check what was understood before it is logged. Nothing is saved until you log it.",
-        "foodsLabel": "What you ate",
-        "totalLabel": "Total",
-        "foodCount_one": "{{count}} food",
-        "foodCount_few": "{{count}} foods",
-        "foodCount_many": "{{count}} foods",
-        "foodCount_other": "{{count}} foods",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Remove {{name}}",
-        "groupTitle": "Log as one meal",
-        "groupSubtitle": "Shows as a single entry in your diary",
-        "mealNameLabel": "Meal name",
-        "mealNamePlaceholder": "Name this meal",
         "unresolved_one": "{{count}} food couldn't be matched and has no numbers of its own, so it will be left out: {{names}}",
         "unresolved_few": "{{count}} foods couldn't be matched and have no numbers of their own, so they will be left out: {{names}}",
         "unresolved_many": "{{count}} foods couldn't be matched and have no numbers of their own, so they will be left out: {{names}}",
@@ -805,11 +792,6 @@
         "skipped_few": "{{count}} foods in the file couldn't be read and were left out",
         "skipped_many": "{{count}} foods in the file couldn't be read and were left out",
         "skipped_other": "{{count}} foods in the file couldn't be read and were left out",
-        "log_one": "Log food",
-        "log_few": "Log {{count}} foods",
-        "log_many": "Log {{count}} foods",
-        "log_other": "Log {{count}} foods",
-        "differentFile": "Use a different file",
         "logError": "Couldn't log the food. Try again."
       },
       "linkError": "The link from your assistant couldn't be read. {{reason}} Paste the JSON block from the chat instead."

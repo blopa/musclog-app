@@ -784,19 +784,6 @@
         "lookup": "No se pudo comprobar este archivo con tus alimentos. Inténtalo de nuevo."
       },
       "review": {
-        "intro": "Revisa lo que se entendió antes de registrarlo. No se guarda nada hasta que lo registres.",
-        "foodsLabel": "Lo que comiste",
-        "totalLabel": "Total",
-        "foodCount_one": "{{count}} alimento",
-        "foodCount_few": "{{count}} alimentos",
-        "foodCount_many": "{{count}} alimentos",
-        "foodCount_other": "{{count}} alimentos",
-        "item": "{{amount}} · {{kcal}}",
-        "remove": "Quitar {{name}}",
-        "groupTitle": "Registrar como una sola comida",
-        "groupSubtitle": "Aparece como una única entrada en tu diario",
-        "mealNameLabel": "Nombre de la comida",
-        "mealNamePlaceholder": "Ponle nombre a esta comida",
         "unresolved_one": "{{count}} alimento no se pudo identificar y no trae números propios, así que se dejará fuera: {{names}}",
         "unresolved_few": "{{count}} alimentos no se pudieron identificar y no traen números propios, así que se dejarán fuera: {{names}}",
         "unresolved_many": "{{count}} alimentos no se pudieron identificar y no traen números propios, así que se dejarán fuera: {{names}}",
@@ -805,11 +792,6 @@
         "skipped_few": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
         "skipped_many": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
         "skipped_other": "{{count}} alimentos del archivo no se pudieron leer y se dejaron fuera",
-        "log_one": "Registrar alimento",
-        "log_few": "Registrar {{count}} alimentos",
-        "log_many": "Registrar {{count}} alimentos",
-        "log_other": "Registrar {{count}} alimentos",
-        "differentFile": "Usar otro archivo",
         "logError": "No se pudo registrar el alimento. Inténtalo de nuevo."
       },
       "linkError": "No se pudo leer el enlace de tu asistente. {{reason}} Pega en su lugar el bloque JSON del chat."

@@ -1,7 +1,4 @@
-import { randomUUID } from 'expo-crypto';
-
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
-import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -11,11 +8,8 @@ import {
   type FoundationFoodReference,
 } from '@/utils/aiFoodLog/instructions';
 import {
-  type FoodLogGrouping,
   type FoodLogIngredient,
   partitionResolved,
-  resolveGrouping,
-  toBatchIngredients,
   toIngredients,
 } from '@/utils/aiFoodLog/logPlan';
 import { parseFoodLogText } from '@/utils/aiFoodLog/parse';
@@ -72,27 +66,4 @@ export async function readExternalFoodLog(text: string): Promise<ExternalFoodLog
     skippedFoods: parsed.skippedFoods,
     unresolvedNames: unresolved.map((ingredient) => ingredient.name),
   };
-}
-
-export function logExternalFoods({
-  ingredients,
-  date,
-  time,
-  mealType,
-  grouping,
-}: {
-  ingredients: readonly FoodLogIngredient[];
-  date: Date;
-  time: Date;
-  mealType: MealType;
-  grouping: FoodLogGrouping;
-}) {
-  const resolvedGrouping = resolveGrouping(ingredients, grouping);
-
-  return NutritionService.logCustomMealsBatch(toBatchIngredients(ingredients), date, mealType, {
-    consumedTime: time,
-    ...(resolvedGrouping.grouped
-      ? { groupId: randomUUID(), loggedMealName: resolvedGrouping.loggedMealName }
-      : {}),
-  });
 }
