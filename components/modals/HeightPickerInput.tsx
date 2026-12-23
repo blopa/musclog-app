@@ -1,10 +1,13 @@
-import { Edit, Ruler } from 'lucide-react-native';
+import classNames from 'classnames';
+import { Edit } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { SkinPressable } from '@/components/skin/SkinBox';
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { SkinBox } from '@/components/skin/SkinBox';
 import { FieldError } from '@/components/theme/FieldError';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 export type HeightPickerInputProps = {
   totalInches: number;
@@ -44,52 +47,58 @@ export function HeightPickerInput({
   const showUnsetPlaceholder = Boolean(unset && unsetPlaceholder);
   const display = formatImperialHeight(totalInches);
 
+  const plated = isPlated(theme.skin);
+  const content = (
+    <>
+      <View className="min-w-0 flex-1">
+        {showUnsetPlaceholder ? (
+          <Text className="text-text-tertiary">{unsetPlaceholder}</Text>
+        ) : (
+          <Text className="text-text-primary">{display}</Text>
+        )}
+      </View>
+      <View className="shrink-0 pl-2">
+        <Edit size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+      </View>
+    </>
+  );
+
   return (
-    <View className={className}>
+    <View className={classNames('flex-col gap-1.5', className)}>
       {!hideLabel ? (
-        <View className="mb-2 ml-1 flex-row items-center">
+        <View className="flex-row items-center">
           <Text className="text-sm font-medium text-text-secondary">
             {label ?? t('editFitnessDetails.height')}
           </Text>
           {required ? <Text className="ml-1 text-sm font-medium text-status-error">*</Text> : null}
         </View>
       ) : null}
-      <SkinPressable
+      <Pressable
         accessibilityRole="button"
         aria-required={required}
-        className="rounded-control border border-ink/10 bg-bg-card"
         onPress={onPress}
         disabled={disabled}
+        className="active:opacity-70"
       >
-        <View
-          className="flex-row items-center justify-between px-3"
-          style={{ paddingVertical: 11 }}
-        >
-          <View className="min-w-0 flex-1 flex-row items-center gap-2">
-            <View
-              className="h-8 w-8 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.status.indigo20 }}
-            >
-              <Ruler size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-            </View>
-            <View className="min-w-0 flex-1">
-              {showUnsetPlaceholder ? (
-                <Text className="font-medium text-text-tertiary">{unsetPlaceholder}</Text>
-              ) : (
-                <Text className="font-medium text-text-primary">{display}</Text>
-              )}
-            </View>
-          </View>
-          <View className="shrink-0 justify-center pl-2">
-            <Edit size={theme.iconSize.xs} color={theme.colors.text.secondary} />
-          </View>
-        </View>
-      </SkinPressable>
-      {error ? (
-        <View className="mt-1.5">
-          <FieldError message={error} />
-        </View>
-      ) : null}
+        {plated ? (
+          <FieldSurface
+            invalid={Boolean(error)}
+            faceClassName="h-12 w-full flex-row items-center px-4"
+          >
+            {content}
+          </FieldSurface>
+        ) : (
+          <SkinBox
+            className={classNames(
+              'h-12 w-full flex-row items-center rounded-control border bg-bg-card px-4',
+              error ? 'border-status-error' : 'border-ink/10'
+            )}
+          >
+            {content}
+          </SkinBox>
+        )}
+      </Pressable>
+      <FieldError message={error} />
     </View>
   );
 }

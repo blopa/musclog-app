@@ -7,20 +7,18 @@ import { render, screen } from '@testing-library/react';
 import { HeightPickerInput } from '@/components/modals/HeightPickerInput';
 
 jest.mock('@/utils/sentry', () => ({}));
-jest.mock('@/components/skin/SkinBox', () => {
-  const { Pressable } = jest.requireActual('react-native');
-
-  return { SkinPressable: Pressable };
-});
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/components/skin/SkinBox', () => {
+  const { View } = jest.requireActual('react-native');
+
+  return { SkinBox: View };
+});
+jest.mock('@/components/skin/FieldSurface', () => ({ FieldSurface: () => null }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    iconSize: { sm: 16, xs: 12 },
-    colors: {
-      status: { indigo20: '#000' },
-      accent: { primary: '#000' },
-      text: { secondary: '#000' },
-    },
+    skin: { plateOffset: { md: 0 } },
+    iconSize: { sm: 16 },
+    colors: { text: { tertiary: '#000' } },
   }),
 }));
 jest.mock('react-i18next', () => ({

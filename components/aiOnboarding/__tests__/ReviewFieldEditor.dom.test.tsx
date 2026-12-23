@@ -12,9 +12,9 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@/components/skin/SkinBox', () => {
-  const { Pressable } = jest.requireActual('react-native');
+  const { Pressable, View } = jest.requireActual('react-native');
 
-  return { SkinPressable: Pressable };
+  return { SkinBox: View, SkinPressable: Pressable };
 });
 jest.mock('@/components/theme/Button', () => ({
   Button: ({
