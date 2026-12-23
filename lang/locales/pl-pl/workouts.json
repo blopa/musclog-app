@@ -335,7 +335,6 @@
     "planReview": {
       "tapHint": "Dotknij ćwiczenia, aby zmienić serie lub powtórzenia, zamienić je lub usunąć.",
       "remove": "Usuń z planu",
-      "empty": "Wszystkie ćwiczenia zostały usunięte.",
       "emptyTitle": "Twój plan jest pusty",
       "emptyHint": "Dodaj trening i wybierz pierwsze ćwiczenie, aby zacząć odbudowywać plan.",
       "emptyWorkoutHint": "Dodaj ćwiczenie, aby rozpocząć ten trening.",
@@ -347,7 +346,13 @@
       "exerciseCount_one": "{{formattedCount}} ćwiczenie",
       "exerciseCount_other": "{{formattedCount}} ćwiczenia",
       "setCount_one": "{{formattedCount}} seria",
-      "setCount_other": "{{formattedCount}} serie"
+      "setCount_other": "{{formattedCount}} serie",
+      "workoutCount_few": "{{formattedCount}} treningi",
+      "workoutCount_many": "{{formattedCount}} treningów",
+      "exerciseCount_few": "{{formattedCount}} ćwiczenia",
+      "exerciseCount_many": "{{formattedCount}} ćwiczeń",
+      "setCount_few": "{{formattedCount}} serie",
+      "setCount_many": "{{formattedCount}} serii"
     }
   }
 }

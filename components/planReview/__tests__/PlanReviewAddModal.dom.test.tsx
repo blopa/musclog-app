@@ -30,6 +30,10 @@ jest.mock('@/hooks/useDiscardGuard', () => ({
     confirmationProps: { visible: false, onClose: jest.fn(), onConfirm: onDiscard },
   }),
 }));
+jest.mock('@/hooks/useNestedModalGuard', () => ({
+  useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
+  NestedModalScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 jest.mock('@/components/modals/exercisePicker/useExercisePicker', () => ({
   useExercisePicker: () => ({}),
 }));

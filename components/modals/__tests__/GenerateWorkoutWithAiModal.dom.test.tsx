@@ -30,6 +30,10 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
   EditTemplateExerciseModal: () => null,
 }));
+jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
+  PlanReviewAddModal: () => null,
+}));
+jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/database/database-instance', () => ({ database: {} }));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({

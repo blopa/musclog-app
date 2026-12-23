@@ -107,6 +107,35 @@ export function PlanReview({
     }
   };
 
+  let modal = null;
+  if (addTarget !== null) {
+    modal = (
+      <PlanReviewAddModal
+        workoutIndex={addTarget === 'new' ? null : addTarget.workout}
+        defaultName={t('workouts.plans.defaultDayName', { day: workouts.length + 1 })}
+        onAdd={onAdd}
+        onClose={() => setAddTarget(null)}
+      />
+    );
+  } else if (position && editing) {
+    modal = (
+      <EditTemplateExerciseModal
+        visible
+        exerciseName={editing.name}
+        metadata={editing}
+        units={unitsFor(editing.exerciseId)}
+        onChangeSets={(sets) => onEdit(position, { sets })}
+        onChangeProgression={(progression) => onEdit(position, { progression })}
+        onSwap={(exerciseId) => void swap(position, editing, exerciseId)}
+        onRemove={() => {
+          onEdit(position, null);
+          setPosition(null);
+        }}
+        onClose={() => setPosition(null)}
+      />
+    );
+  }
+
   return (
     <View className="gap-4">
       {workouts.length === 0 ? (
@@ -225,29 +254,7 @@ export function PlanReview({
         />
       ) : null}
 
-      {addTarget !== null ? (
-        <PlanReviewAddModal
-          workoutIndex={addTarget === 'new' ? null : addTarget.workout}
-          defaultName={t('workouts.plans.defaultDayName', { day: workouts.length + 1 })}
-          onAdd={onAdd}
-          onClose={() => setAddTarget(null)}
-        />
-      ) : position && editing ? (
-        <EditTemplateExerciseModal
-          visible
-          exerciseName={editing.name}
-          metadata={editing}
-          units={unitsFor(editing.exerciseId)}
-          onChangeSets={(sets) => onEdit(position, { sets })}
-          onChangeProgression={(progression) => onEdit(position, { progression })}
-          onSwap={(exerciseId) => void swap(position, editing, exerciseId)}
-          onRemove={() => {
-            onEdit(position, null);
-            setPosition(null);
-          }}
-          onClose={() => setPosition(null)}
-        />
-      ) : null}
+      {modal}
     </View>
   );
 }

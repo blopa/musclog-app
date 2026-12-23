@@ -335,7 +335,6 @@
     "planReview": {
       "tapHint": "Нажмите на упражнение, чтобы изменить подходы или повторения, заменить или удалить его.",
       "remove": "Удалить из плана",
-      "empty": "Все упражнения удалены.",
       "emptyTitle": "Ваш план пуст",
       "emptyHint": "Добавьте тренировку и выберите первое упражнение, чтобы начать восстанавливать план.",
       "emptyWorkoutHint": "Добавьте упражнение, чтобы начать эту тренировку.",
@@ -347,7 +346,13 @@
       "exerciseCount_one": "{{formattedCount}} упражнение",
       "exerciseCount_other": "{{formattedCount}} упражнения",
       "setCount_one": "{{formattedCount}} подход",
-      "setCount_other": "{{formattedCount}} подходы"
+      "setCount_other": "{{formattedCount}} подходы",
+      "workoutCount_few": "{{formattedCount}} тренировки",
+      "workoutCount_many": "{{formattedCount}} тренировок",
+      "exerciseCount_few": "{{formattedCount}} упражнения",
+      "exerciseCount_many": "{{formattedCount}} упражнений",
+      "setCount_few": "{{formattedCount}} подходы",
+      "setCount_many": "{{formattedCount}} подходов"
     }
   }
 }

@@ -44,13 +44,13 @@ export function useShareEdit<Envelope extends MusclogShareEnvelope | null>(recei
         return current;
       }
 
-      const updated = addWorkoutShare(envelope, target, exercise);
+      const updated = addWorkoutShare(envelope, target, exercise) as Envelope;
       if (updated === envelope) {
         return current;
       }
 
       return {
-        envelope: updated as Envelope,
+        envelope: updated,
         localExerciseIds: [...current.localExerciseIds, exercise.id],
       };
     });

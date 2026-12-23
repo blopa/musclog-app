@@ -10,7 +10,11 @@ import { buildOpenHttpsUrl, parseOpenLink } from '@/utils/openLink';
 import { parseWorkoutShareFile } from '@/utils/share/parseWorkoutShareFile';
 import { MusclogShareError, type WorkoutShareEnvelope } from '@/utils/share/shareEnvelope';
 
-jest.mock('lucide-react-native', () => ({ Paperclip: () => null }));
+jest.mock('lucide-react-native', () => ({
+  ChevronRight: () => null,
+  Dumbbell: () => null,
+  Paperclip: () => null,
+}));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
@@ -18,7 +22,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    colors: { text: {}, status: {}, background: {} },
+    colors: { text: {}, status: {}, background: {}, accent: {} },
     iconSize: {},
     typography: { fontSize: {}, fontWeight: {} },
   }),
@@ -69,6 +73,10 @@ jest.mock('@/components/externalAssistant/ExternalAssistantHandoff', () => ({
 jest.mock('@/components/modals/EditTemplateExerciseModal', () => ({
   EditTemplateExerciseModal: () => null,
 }));
+jest.mock('@/components/planReview/PlanReviewAddModal', () => ({
+  PlanReviewAddModal: () => null,
+}));
+jest.mock('@/components/theme/ListAddButton', () => ({ ListAddButton: () => null }));
 jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({
   useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
