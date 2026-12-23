@@ -18,7 +18,6 @@ import { ExerciseGoalHistoryCard } from '@/components/cards/ExerciseGoalHistoryC
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { IngredientListModal } from '@/components/cards/IngredientListModal';
 import { MealGroupCard } from '@/components/cards/MealGroupCard';
-import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { NoteCard } from '@/components/cards/NoteCard';
 import { NoteRow } from '@/components/cards/NoteRow';
 import { NutritionQualityData } from '@/components/cards/NutritionQualityData';
@@ -196,30 +195,6 @@ function MealGroupExample() {
 }
 
 export const MealGroup: Story = { render: (_args) => <MealGroupExample /> };
-export const MealHighlights: Story = {
-  render: (_args) => (
-    <View className="gap-4">
-      <MealNutritionHighlightCard
-        caption="Lunch, one serving"
-        calories={450}
-        protein={53.4}
-        carbs={42}
-        fat={8}
-        fiber={4}
-        showIngredientsInfo
-        ingredients={sampleIngredients}
-      />
-      <MealNutritionHighlightCard
-        caption="Goal difference"
-        calories={-120}
-        protein={8}
-        carbs={-14}
-        fat={2}
-        signed
-      />
-    </View>
-  ),
-};
 export const NotesGrid: Story = {
   render: (_args) => (
     <View className="flex-row gap-3">

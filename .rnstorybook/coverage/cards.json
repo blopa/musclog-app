@@ -343,16 +343,6 @@
       ]
     },
     {
-      "componentPath": "components/cards/MealNutritionHighlightCard.tsx",
-      "exportName": "MealNutritionHighlightCard",
-      "stories": [
-        {
-          "path": ".rnstorybook/stories/CardDetails.stories.tsx",
-          "storyExport": "MealHighlights"
-        }
-      ]
-    },
-    {
       "componentPath": "components/cards/MoodSelectorCard.tsx",
       "exportName": "MoodSelectorCard",
       "stories": [

@@ -196,7 +196,6 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/cards/MealNutritionHighlightCard', () => ({}));
 jest.mock('@/components/FilterTabs', () => ({ FilterTabs: mockNull }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: mockNull }));
 jest.mock('@/components/theme/Button', () => ({ Button: mockNull }));

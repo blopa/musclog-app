@@ -60,6 +60,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 
 ## Sub-features
 
+- `current-goal-figures`: the current goal card works out target BMI and FFMI from the target weight and the height on record now, so a height change shows there.
 - Retro styling: In both Retro themes the current calorie target uses the italic display face, and goal management uses retro typography for section headings.
 
 - `manual`: you type the calories and macros.

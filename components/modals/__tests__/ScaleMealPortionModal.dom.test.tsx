@@ -59,18 +59,26 @@ jest.mock('@/components/cards/FoodInfoCard', () => ({
     showName,
     showChart,
   }: {
-    food: { calories: number; protein: number; carbs: number; fat: number };
+    food: {
+      category: string;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fat: number;
+      fiber?: number;
+    };
     intuitiveMode: boolean;
     showName: boolean;
     showChart: boolean;
   }) => (
     <div
       data-testid="macro-preview"
+      data-category={food.category}
       data-intuitive={String(intuitiveMode)}
       data-name={String(showName)}
       data-chart={String(showChart)}
     >
-      {food.calories}|{food.protein}|{food.carbs}|{food.fat}
+      {food.calories}|{food.protein}|{food.carbs}|{food.fat}|{food.fiber}
     </div>
   ),
 }));
@@ -83,7 +91,7 @@ function renderModal(initialTotalGrams = 200) {
       onClose={jest.fn()}
       onConfirm={onConfirm}
       initialTotalGrams={initialTotalGrams}
-      mealNutrients={{ calories: 508, protein: 51, carbs: 56, fat: 6, fiber: 0 }}
+      mealNutrients={{ calories: 508, protein: 51, carbs: 56, fat: 6, fiber: 8 }}
     />
   );
   return onConfirm;
@@ -98,11 +106,12 @@ describe('ScaleMealPortionModal', () => {
     const onConfirm = renderModal();
     const preview = screen.getByTestId('macro-preview');
 
-    expect(preview.textContent).toBe('508|51|56|6');
+    expect(preview.textContent).toBe('508|51|56|6|8');
+    expect(preview.dataset.category).toBe('food.actions.scaleMealPortionPreview');
     expect(preview.dataset.name).toBe('false');
     expect(preview.dataset.chart).toBe('false');
     fireEvent.change(screen.getByLabelText('grams'), { target: { value: '100' } });
-    expect(preview.textContent).toBe('254|25.5|28|3');
+    expect(preview.textContent).toBe('254|25.5|28|3|4');
 
     fireEvent.click(screen.getByRole('button', { name: 'common.confirm' }));
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(100));

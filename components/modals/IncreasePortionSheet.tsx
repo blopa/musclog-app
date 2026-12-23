@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import type { MacroTotals, ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -319,14 +319,19 @@ export function IncreasePortionSheet({
         pointerEvents={isSubmitting ? 'none' : 'auto'}
         style={{ opacity: isSubmitting ? 0.65 : 1 }}
       >
-        <MealNutritionHighlightCard
-          caption={t('food.increasePortion.addingCaption', { amount: unit.format(added) })}
+        <FoodInfoCard
+          food={{
+            name: '',
+            category: t('food.increasePortion.addingCaption', { amount: unit.format(added) }),
+            calories: fromEnergyDisplay(gain.energy),
+            protein: gain.protein,
+            carbs: gain.carbs,
+            fat: gain.fat,
+          }}
           signed
-          calories={fromEnergyDisplay(gain.energy)}
-          protein={gain.protein}
-          carbs={gain.carbs}
-          fat={gain.fat}
           intuitiveMode={intuitiveEatingMode}
+          showName={false}
+          showChart={false}
         />
         <StepperInput
           label={t('food.increasePortion.amountLabel')}

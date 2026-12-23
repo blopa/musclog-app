@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import type { MealIngredient } from '@/components/cards/MealNutritionHighlightCard';
+import type { MealIngredient } from '@/components/cards/IngredientListModal';
 import type { Units } from '@/constants/settings';
 import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';

@@ -25,14 +25,18 @@ type FoodInfoCardProps = {
     protein: number;
     carbs: number;
     fat: number;
+    fiber?: number;
     source?: 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf';
   };
   intuitiveMode?: boolean;
   showName?: boolean;
   showChart?: boolean;
+  signed?: boolean;
   reserveActionSpace?: boolean;
   onInfoPress?: () => void;
 };
+
+const SIGNED_NUMBERS: Intl.NumberFormatOptions = { signDisplay: 'exceptZero' };
 
 const getSourceText = (
   source: 'openfood' | 'usda' | 'ai' | 'musclog' | 'cnf',
@@ -117,6 +121,7 @@ export function FoodInfoCard({
   intuitiveMode = false,
   showName = true,
   showChart = true,
+  signed = false,
   reserveActionSpace = false,
   onInfoPress,
 }: FoodInfoCardProps) {
@@ -135,9 +140,10 @@ export function FoodInfoCard({
   const carbsPercent = totalMacros > 0 ? (food.carbs / totalMacros) * 100 : 0;
   const fatPercent = totalMacros > 0 ? (food.fat / totalMacros) * 100 : 0;
   const plated = isPlated(theme.skin);
+  const numberOptions = signed ? SIGNED_NUMBERS : undefined;
   const macroGrams = (value: number) =>
     t('common.weightFormatG', {
-      value: intuitiveMode ? 0 : formatRoundedDecimal(value, 1),
+      value: intuitiveMode ? 0 : formatRoundedDecimal(value, 1, numberOptions),
     });
 
   const macroTiles = (
@@ -188,7 +194,9 @@ export function FoodInfoCard({
                 ) : null}
               </View>
             ) : null}
-            <Text className="text-sm text-text-secondary">{food.category}</Text>
+            {food.category ? (
+              <Text className="text-sm text-text-secondary">{food.category}</Text>
+            ) : null}
             {food.source === 'openfood' ||
             food.source === 'usda' ||
             food.source === 'ai' ||
@@ -207,6 +215,7 @@ export function FoodInfoCard({
               {intuitiveMode
                 ? '000'
                 : formatEnergy(food.calories, {
+                    ...numberOptions,
                     useGrouping: false,
                   })}
             </Text>
@@ -280,9 +289,7 @@ export function FoodInfoCard({
                         className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
-                        {t('common.weightFormatG', {
-                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.protein, 1),
-                        })}
+                        {macroGrams(food.protein)}
                       </Text>
                     </View>
                     <View className="flex-row items-center justify-between gap-1">
@@ -300,9 +307,7 @@ export function FoodInfoCard({
                         className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
-                        {t('common.weightFormatG', {
-                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.fat, 1),
-                        })}
+                        {macroGrams(food.fat)}
                       </Text>
                     </View>
                     <View className="flex-row items-center justify-between gap-1">
@@ -320,9 +325,7 @@ export function FoodInfoCard({
                         className="text-xs font-semibold text-text-primary"
                         style={intuitiveMode ? blurFilter(4) : undefined}
                       >
-                        {t('common.weightFormatG', {
-                          value: intuitiveMode ? 0 : formatRoundedDecimal(food.carbs, 1),
-                        })}
+                        {macroGrams(food.carbs)}
                       </Text>
                     </View>
                   </View>
@@ -352,6 +355,19 @@ export function FoodInfoCard({
         ) : (
           <View className="flex-row gap-3">{macroTiles}</View>
         )}
+
+        {food.fiber != null && Math.abs(food.fiber) > 0.05 ? (
+          <Text
+            className="mt-3 text-center text-xs text-text-secondary"
+            style={intuitiveMode ? blurFilter(4) : undefined}
+          >
+            {t('food.macroValueFormat', {
+              value: intuitiveMode ? '0' : formatRoundedDecimal(food.fiber, 1, numberOptions),
+              unit: t('common.units.g'),
+              label: t('food.macros.fiber'),
+            })}
+          </Text>
+        ) : null}
       </View>
     </GenericCard>
   );

@@ -59,6 +59,7 @@ export function ScaleMealPortionModal({
       protein: mealNutrients.protein * ratio,
       carbs: mealNutrients.carbs * ratio,
       fat: mealNutrients.fat * ratio,
+      fiber: mealNutrients.fiber * ratio,
     };
   }, [initialTotalGrams, targetGrams, mealNutrients]);
 
@@ -116,11 +117,12 @@ export function ScaleMealPortionModal({
           <FoodInfoCard
             food={{
               name: '',
-              category: '',
+              category: t('food.actions.scaleMealPortionPreview'),
               calories: previewNutrients.calories,
               protein: previewNutrients.protein,
               carbs: previewNutrients.carbs,
               fat: previewNutrients.fat,
+              fiber: previewNutrients.fiber,
             }}
             intuitiveMode={intuitiveEatingMode}
             showName={false}
