@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -35,28 +35,24 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { updatePeriod, removePeriod, restorePeriod, config } = useMenstrualCycle();
-  const [startDate, setStartDate] = useState<Date>(() => localCalendarDayDate(new Date()));
-  const [endChoice, setEndChoice] = useState<EndChoice>({ kind: 'unknown', date: null });
+  const periodKey = [visible, period?.id, period?.startDate, period?.endDate, period?.endKind];
+  // Seed the editable dates together with the selected period, not on the
+  // next frame: the user can already save or edit as soon as the sheet opens.
+  const [startDate, setStartDate] = useKeyedState<Date>(
+    () => localCalendarDayDate(period ? new Date(period.startDate) : new Date()),
+    periodKey
+  );
+  const [endChoice, setEndChoice] = useKeyedState<EndChoice>(
+    () => (period ? endChoiceOf(period) : { kind: 'unknown', date: null }),
+    periodKey
+  );
   const [picker, setPicker] = useSubModalState<'start' | 'end' | null>(visible, null);
   const [confirmDelete, setConfirmDelete] = useSubModalVisibility(visible);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useKeyedState<string | null>(
     () => null,
-    [visible, startDate.getTime(), endChoice.kind, endChoice.date]
+    [visible, period?.id, startDate.getTime(), endChoice.kind, endChoice.date]
   );
-
-  useEffect(() => {
-    if (!visible || !period) {
-      return;
-    }
-
-    const frame = requestAnimationFrame(() => {
-      setStartDate(localCalendarDayDate(new Date(period.startDate)));
-      setEndChoice(endChoiceOf(period));
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [visible, period]);
 
   if (!period) {
     return null;
