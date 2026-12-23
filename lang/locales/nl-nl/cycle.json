@@ -271,6 +271,10 @@
       "cycleLength_few": "Cyclus van {{days}} dagen",
       "cycleLength_many": "Cyclus van {{days}} dagen",
       "cycleLength_other": "Cyclus van {{days}} dagen",
+      "periodDays_one": "Menstruatie van {{days}} dag",
+      "periodDays_few": "Menstruatie van {{days}} dagen",
+      "periodDays_many": "Menstruatie van {{days}} dagen",
+      "periodDays_other": "Menstruatie van {{days}} dagen",
       "notUsed": "Niet gebruikt voor voorspellingen: {{reason}}",
       "reason": {
         "too_short": "de tussentijd was erg kort, mogelijk een vergissing",

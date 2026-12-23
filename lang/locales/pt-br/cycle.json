@@ -271,6 +271,10 @@
       "cycleLength_few": "Ciclo de {{days}} dias",
       "cycleLength_many": "Ciclo de {{days}} dias",
       "cycleLength_other": "Ciclo de {{days}} dias",
+      "periodDays_one": "Período de {{days}} dia",
+      "periodDays_few": "Período de {{days}} dias",
+      "periodDays_many": "Período de {{days}} dias",
+      "periodDays_other": "Período de {{days}} dias",
       "notUsed": "Não usado nas previsões: {{reason}}",
       "reason": {
         "too_short": "o intervalo foi muito curto, possivelmente um erro",

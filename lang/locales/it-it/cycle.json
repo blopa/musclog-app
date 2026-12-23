@@ -271,6 +271,10 @@
       "cycleLength_few": "Ciclo di {{days}} giorni",
       "cycleLength_many": "Ciclo di {{days}} giorni",
       "cycleLength_other": "Ciclo di {{days}} giorni",
+      "periodDays_one": "Mestruazioni di {{days}} giorno",
+      "periodDays_few": "Mestruazioni di {{days}} giorni",
+      "periodDays_many": "Mestruazioni di {{days}} giorni",
+      "periodDays_other": "Mestruazioni di {{days}} giorni",
       "notUsed": "Non usato per le previsioni: {{reason}}",
       "reason": {
         "too_short": "l'intervallo era molto breve, forse un errore di registrazione",

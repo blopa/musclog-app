@@ -47,19 +47,35 @@ export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: Perio
             ? `${date(period.startDate)} – ${date(period.endDate)}`
             : date(period.startDate);
 
-        let durationChip: string;
+        let endStateKey: string | null = null;
         if (period.endKind === 'estimated') {
-          durationChip = t('cycle.history.estimatedEnd');
+          endStateKey = 'cycle.history.estimatedEnd';
         } else if (period.endKind === 'unknown') {
-          durationChip = t('cycle.history.unknownEnd');
+          endStateKey = 'cycle.history.unknownEnd';
         } else if (period.endKind === 'open') {
-          durationChip = t('cycle.history.ongoing');
-        } else {
-          durationChip = t('cycle.history.days', {
-            count: entry?.durationDays ?? 0,
-            days: formatInteger(entry?.durationDays ?? 0),
-          });
+          endStateKey = 'cycle.history.ongoing';
         }
+
+        const periodLength =
+          endStateKey == null && entry?.durationDays != null
+            ? t('cycle.history.periodDays', {
+                count: entry.durationDays,
+                days: formatInteger(entry.durationDays),
+              })
+            : null;
+
+        const cycleLength =
+          entry?.lengthDays != null
+            ? t('cycle.history.cycleLength', {
+                count: entry.lengthDays,
+                days: formatInteger(entry.lengthDays),
+              })
+            : null;
+
+        const lengths =
+          periodLength && cycleLength
+            ? t('common.joinDot', { first: periodLength, second: cycleLength })
+            : (periodLength ?? cycleLength);
 
         return (
           <SkinPressable
@@ -71,25 +87,18 @@ export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: Perio
             style={{ opacity: excluded ? 0.7 : 1 }}
           >
             <Text className="text-base font-semibold text-text-primary">{range}</Text>
-            <View className="mt-2 flex-row flex-wrap items-center gap-2">
+            {lengths ? <Text className="mt-1 text-sm text-text-secondary">{lengths}</Text> : null}
+            {endStateKey ? (
               <Text
-                className="rounded-tag px-2 py-0.5 text-xs font-semibold"
+                className="mt-2 self-start rounded-tag px-2 py-0.5 text-xs font-semibold"
                 style={{
                   backgroundColor: theme.colors.rose.brand10,
                   color: theme.colors.rose.brand,
                 }}
               >
-                {durationChip}
+                {t(endStateKey)}
               </Text>
-              {entry?.lengthDays != null ? (
-                <Text className="text-xs text-text-secondary">
-                  {t('cycle.history.cycleLength', {
-                    count: entry.lengthDays,
-                    days: formatInteger(entry.lengthDays),
-                  })}
-                </Text>
-              ) : null}
-            </View>
+            ) : null}
             {excluded && entry?.reason ? (
               <Text className="mt-2 text-xs text-text-tertiary">
                 {t('cycle.history.notUsed', { reason: t(`cycle.history.reason.${entry.reason}`) })}
