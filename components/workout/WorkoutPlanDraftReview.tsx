@@ -25,21 +25,12 @@ export function WorkoutPlanDraftReview({ plan, onChange, intro, aiGenerated = tr
 
   return (
     <View className="gap-4 px-4 pb-6 pt-4">
-      <View className="gap-2">
-        <Text
-          className="font-bold"
-          style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.xl }}
-        >
-          {plan.planName}
-        </Text>
-        {plan.description ? (
-          <Text
-            style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
-          >
-            {plan.description}
-          </Text>
-        ) : null}
-      </View>
+      <Text
+        className="font-bold"
+        style={{ color: theme.colors.text.primary, fontSize: theme.typography.fontSize.xl }}
+      >
+        {plan.planName}
+      </Text>
       <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}>
         {intro ?? t('workouts.aiGeneration.reviewIntro')}
       </Text>
