@@ -1,0 +1,1510 @@
+[
+  {
+    "story": "FullScreen",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/FullScreenModal.tsx",
+    "name": "FullScreenModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "title",
+      "subtitle",
+      "footer"
+    ]
+  },
+  {
+    "story": "GenericEdit",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GenericEditModal.tsx",
+    "name": "GenericEditModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "title",
+      "fields",
+      "initialValues",
+      "onSave"
+    ]
+  },
+  {
+    "story": "GoalCreationMethod",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GoalCreationMethodModal.tsx",
+    "name": "GoalCreationMethodModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onSelectManual",
+      "onSelectGuided",
+      "onSelectAutoCalculate"
+    ]
+  },
+  {
+    "story": "GoalCreationNeedsBodyData",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GoalCreationMethodModal.tsx",
+    "name": "GoalCreationMethodModal",
+    "attributes": [
+      "visible",
+      "needsBodyData",
+      "onClose",
+      "onSelectManual",
+      "onSelectGuided",
+      "onSelectAutoCalculate"
+    ]
+  },
+  {
+    "story": "GoalOption",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GoalOptionItem.tsx",
+    "name": "GoalOptionItem",
+    "attributes": [
+      "icon",
+      "title",
+      "description",
+      "onPress",
+      "isRecommended",
+      "isSelected"
+    ]
+  },
+  {
+    "story": "GoalOption",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GoalOptionItem.tsx",
+    "name": "GoalOptionItem",
+    "attributes": [
+      "icon",
+      "title",
+      "description",
+      "onPress",
+      "isSelected",
+      "index"
+    ]
+  },
+  {
+    "story": "GoalOption",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/GoalOptionItem.tsx",
+    "name": "GoalOptionItem",
+    "attributes": [
+      "icon",
+      "title",
+      "description",
+      "onPress",
+      "disabled",
+      "index"
+    ]
+  },
+  {
+    "story": "HeightField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/HeightPickerInput.tsx",
+    "name": "HeightPickerInput",
+    "attributes": [
+      "totalInches",
+      "label",
+      "onPress",
+      "required"
+    ]
+  },
+  {
+    "story": "HeightField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/HeightPickerInput.tsx",
+    "name": "HeightPickerInput",
+    "attributes": [
+      "totalInches",
+      "unset",
+      "label",
+      "onPress"
+    ]
+  },
+  {
+    "story": "HeightField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/HeightPickerInput.tsx",
+    "name": "HeightPickerInput",
+    "attributes": [
+      "totalInches",
+      "disabled",
+      "label",
+      "onPress"
+    ]
+  },
+  {
+    "story": "HeightField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/HeightPickerModal.tsx",
+    "name": "HeightPickerModal",
+    "attributes": [
+      "visible",
+      "totalInches",
+      "title",
+      "onClose",
+      "onHeightSelect"
+    ]
+  },
+  {
+    "story": "HeightModal",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/HeightPickerModal.tsx",
+    "name": "HeightPickerModal",
+    "attributes": [
+      "visible",
+      "totalInches",
+      "title",
+      "onClose",
+      "onHeightSelect"
+    ]
+  },
+  {
+    "story": "ScrollBody",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/ModalScrollBody.tsx",
+    "name": "ModalScrollBody",
+    "attributes": [
+      "contentContainerStyle"
+    ]
+  },
+  {
+    "story": "PickerSurface",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/PickerFieldSurface.tsx",
+    "name": "PickerFieldSurface",
+    "attributes": [
+      "onPress",
+      "disabled",
+      "embedded",
+      "isCompact"
+    ]
+  },
+  {
+    "story": "PickerSurface",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/PickerFieldSurface.tsx",
+    "name": "PickerFieldSurface",
+    "attributes": [
+      "onPress",
+      "disabled",
+      "embedded",
+      "isCompact",
+      "clear"
+    ]
+  },
+  {
+    "story": "PickerSurface",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/PickerFieldSurface.tsx",
+    "name": "PickerFieldSurface",
+    "attributes": [
+      "onPress",
+      "disabled",
+      "embedded",
+      "isCompact"
+    ]
+  },
+  {
+    "story": "Selection",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/SelectModal.tsx",
+    "name": "SelectModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "title",
+      "options",
+      "selectedValue",
+      "onSelect"
+    ]
+  },
+  {
+    "story": "ThemePicker",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/ThemePickerModal.tsx",
+    "name": "ThemePickerModal",
+    "attributes": [
+      "initial",
+      "onClose",
+      "onApply"
+    ]
+  },
+  {
+    "story": "ThemePreview",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/ThemePickerPreview.tsx",
+    "name": "ThemePickerPreview",
+    "attributes": [
+      "themeId",
+      "isPlated",
+      "hasBackground"
+    ]
+  },
+  {
+    "story": "ThemePreview",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/ThemePickerPreview.tsx",
+    "name": "ThemePickerPreview",
+    "attributes": [
+      "themeId",
+      "isPlated",
+      "hasBackground"
+    ]
+  },
+  {
+    "story": "ThirdPartyNotices",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/ThirdPartyNoticesModal.tsx",
+    "name": "ThirdPartyNoticesModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "TimeField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/TimePickerInput.tsx",
+    "name": "TimePickerInput",
+    "attributes": [
+      "selectedTime",
+      "onPress",
+      "label"
+    ]
+  },
+  {
+    "story": "TimeField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/TimePickerInput.tsx",
+    "name": "TimePickerInput",
+    "attributes": [
+      "selectedTime",
+      "onPress",
+      "variant",
+      "label",
+      "showClearButton",
+      "onClear"
+    ]
+  },
+  {
+    "story": "TimeField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/TimePickerInput.tsx",
+    "name": "TimePickerInput",
+    "attributes": [
+      "selectedTime",
+      "onPress",
+      "disabled",
+      "label"
+    ]
+  },
+  {
+    "story": "TimeField",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/TimePickerModal.tsx",
+    "name": "TimePickerModal",
+    "attributes": [
+      "visible",
+      "selectedTime",
+      "title",
+      "onClose",
+      "onTimeSelect"
+    ]
+  },
+  {
+    "story": "TimeModal",
+    "storyFile": "General.stories.tsx",
+    "path": "components/modals/TimePickerModal.tsx",
+    "name": "TimePickerModal",
+    "attributes": [
+      "visible",
+      "title",
+      "selectedTime",
+      "onClose",
+      "onTimeSelect"
+    ]
+  },
+  {
+    "story": "NutritionGoals",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/NutritionGoalsModal.tsx",
+    "name": "NutritionGoalsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onSave",
+      "initialGoals"
+    ]
+  },
+  {
+    "story": "NutritionGoalsHistory",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/NutritionGoalsTabContent.tsx",
+    "name": "NutritionGoalsTabContent",
+    "attributes": [
+      "visible",
+      "onEditGoal",
+      "onCreateGoal",
+      "onDeleteGoal",
+      "onRegenerateCheckins",
+      "isRegenerating"
+    ]
+  },
+  {
+    "story": "PeriodLog",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/PeriodLogModal.tsx",
+    "name": "PeriodLogModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "initialDate"
+    ]
+  },
+  {
+    "story": "VoiceBodyFat",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceBodyFatSheet.tsx",
+    "name": "VoiceBodyFatSheet",
+    "attributes": [
+      "bodyFat",
+      "onClose"
+    ]
+  },
+  {
+    "story": "VoiceCommand",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceCommandModal.tsx",
+    "name": "VoiceCommandModal",
+    "attributes": [
+      "state",
+      "onCancel",
+      "onAskCoach",
+      "onPickTool",
+      "onLogMeal",
+      "onPickWorkout",
+      "onSaved",
+      "onFlowClose"
+    ]
+  },
+  {
+    "story": "VoiceCommandWorking",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceCommandModal.tsx",
+    "name": "VoiceCommandModal",
+    "attributes": [
+      "state",
+      "onCancel",
+      "onAskCoach",
+      "onPickTool",
+      "onLogMeal",
+      "onPickWorkout",
+      "onSaved",
+      "onFlowClose"
+    ]
+  },
+  {
+    "story": "VoiceConfirm",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceConfirmSheet.tsx",
+    "name": "VoiceConfirmSheet",
+    "attributes": [
+      "kind",
+      "day",
+      "write",
+      "savedMessage",
+      "saveErrorMessage",
+      "errorContext",
+      "onClose"
+    ]
+  },
+  {
+    "story": "VoiceDateField",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceDayField.tsx",
+    "name": "VoiceDayField",
+    "attributes": [
+      "day",
+      "onChange"
+    ]
+  },
+  {
+    "story": "VoiceMeasurement",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceMeasurementSheet.tsx",
+    "name": "VoiceMeasurementSheet",
+    "attributes": [
+      "measurement",
+      "onClose"
+    ]
+  },
+  {
+    "story": "VoiceNumber",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceNumberSheet.tsx",
+    "name": "VoiceNumberSheet",
+    "attributes": [
+      "kind",
+      "day",
+      "initial",
+      "fractionDigits",
+      "max",
+      "fieldLabel",
+      "unitLabel",
+      "savedMessage",
+      "saveErrorMessage",
+      "errorContext",
+      "save",
+      "onClose"
+    ]
+  },
+  {
+    "story": "VoiceTranscript",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceTranscriptModal.tsx",
+    "name": "VoiceTranscriptModal",
+    "attributes": [
+      "outcome",
+      "onClose",
+      "onDownloadLanguage",
+      "onAllowBrowser"
+    ]
+  },
+  {
+    "story": "VoiceTranscriptFailure",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceTranscriptModal.tsx",
+    "name": "VoiceTranscriptModal",
+    "attributes": [
+      "outcome",
+      "onClose",
+      "onDownloadLanguage",
+      "onAllowBrowser"
+    ]
+  },
+  {
+    "story": "VoiceWeight",
+    "storyFile": "GoalsCycleVoice.stories.tsx",
+    "path": "components/modals/VoiceWeightSheet.tsx",
+    "name": "VoiceWeightSheet",
+    "attributes": [
+      "weighIn",
+      "onClose"
+    ]
+  },
+  {
+    "story": "EditExistingFood",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodEditHost.tsx",
+    "name": "FoodEditHost",
+    "attributes": [
+      "foodId",
+      "onClose"
+    ]
+  },
+  {
+    "story": "FoodLogDetails",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodMealDetailsModal.tsx",
+    "name": "FoodMealDetailsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onSaved",
+      "entry"
+    ]
+  },
+  {
+    "story": "FoodTrackingDetails",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodMealTrackingDetailsModal.tsx",
+    "name": "FoodMealTrackingDetailsModal",
+    "attributes": [
+      "visible",
+      "food",
+      "source",
+      "initialMealType",
+      "initialDate",
+      "initialServingSize",
+      "onClose",
+      "onFoodTracked",
+      "onAddFood"
+    ]
+  },
+  {
+    "story": "FoodNotFound",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodNotFoundModal.tsx",
+    "name": "FoodNotFoundModal",
+    "attributes": [
+      "visible",
+      "isAiEnabled",
+      "onClose",
+      "onSearchAgain",
+      "onCreateCustom"
+    ]
+  },
+  {
+    "story": "FoodNotFoundWithAi",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodNotFoundModal.tsx",
+    "name": "FoodNotFoundModal",
+    "attributes": [
+      "visible",
+      "isAiEnabled",
+      "onClose",
+      "onTryAiScan",
+      "onSearchAgain",
+      "onCreateCustom"
+    ]
+  },
+  {
+    "story": "FoodSearch",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/FoodSearchModal.tsx",
+    "name": "FoodSearchModal",
+    "attributes": [
+      "visible",
+      "initialTab",
+      "initialQuery",
+      "mealType",
+      "logDate",
+      "onClose",
+      "onFoodPicked",
+      "onMealPicked",
+      "onCreatePress"
+    ]
+  },
+  {
+    "story": "GeneratedMealReview",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/GeneratedMealModal.tsx",
+    "name": "GeneratedMealModal",
+    "attributes": [
+      "session",
+      "isSaving",
+      "onCancel",
+      "onRegenerate",
+      "onChange",
+      "onSave"
+    ]
+  },
+  {
+    "story": "GeneratedMealLoading",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/GeneratedMealModal.tsx",
+    "name": "GeneratedMealModal",
+    "attributes": [
+      "session",
+      "isSaving",
+      "onCancel",
+      "onRegenerate",
+      "onChange",
+      "onSave"
+    ]
+  },
+  {
+    "story": "IncreasePortion",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/IncreasePortionSheet.tsx",
+    "name": "IncreasePortionSheet",
+    "attributes": [
+      "visible",
+      "entry",
+      "onClose",
+      "onIncreased"
+    ]
+  },
+  {
+    "story": "IngredientAmount",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/IngredientAmountSheet.tsx",
+    "name": "IngredientAmountSheet",
+    "attributes": [
+      "ingredient",
+      "onClose",
+      "onSave"
+    ]
+  },
+  {
+    "story": "LogMeal",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/LogMealModal.tsx",
+    "name": "LogMealModal",
+    "attributes": [
+      "visible",
+      "meal",
+      "ingredients",
+      "initialMealType",
+      "initialDate",
+      "onClose",
+      "onLogMeal"
+    ]
+  },
+  {
+    "story": "Supplements",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/ManageSupplementsModal.tsx",
+    "name": "ManageSupplementsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "MealGroup",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealGroupDetailsModal.tsx",
+    "name": "MealGroupDetailsModal",
+    "attributes": [
+      "visible",
+      "mealName",
+      "entries",
+      "totalNutrients",
+      "onClose",
+      "onSaved"
+    ]
+  },
+  {
+    "story": "MealInsights",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealInsightsModal.tsx",
+    "name": "MealInsightsModal",
+    "attributes": [
+      "visible",
+      "mealType",
+      "isLoading",
+      "onClose",
+      "onSubmit"
+    ]
+  },
+  {
+    "story": "MealInsightsLoading",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealInsightsModal.tsx",
+    "name": "MealInsightsModal",
+    "attributes": [
+      "visible",
+      "mealType",
+      "isLoading",
+      "onClose",
+      "onSubmit"
+    ]
+  },
+  {
+    "story": "MealPrep",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealPrepModal.tsx",
+    "name": "MealPrepModal",
+    "attributes": [
+      "onClose",
+      "initialDate"
+    ]
+  },
+  {
+    "story": "MealReviewFoods",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealReviewFoodList.tsx",
+    "name": "MealReviewFoodList",
+    "attributes": [
+      "foods",
+      "onEdit",
+      "intuitiveMode",
+      "disabled",
+      "showTitle"
+    ]
+  },
+  {
+    "story": "MealReviewFoods",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealReviewFoodList.tsx",
+    "name": "MealReviewFoodList",
+    "attributes": [
+      "foods",
+      "onEdit",
+      "intuitiveMode",
+      "disabled",
+      "showTitle"
+    ]
+  },
+  {
+    "story": "MealReviewDishes",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MealReviewDishList.tsx",
+    "name": "MealReviewDishList",
+    "attributes": [
+      "dishes",
+      "onChange",
+      "onEdit",
+      "onGrams",
+      "intuitiveMode",
+      "disabled"
+    ]
+  },
+  {
+    "story": "MoveMeal",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MoveCopyMealModal.tsx",
+    "name": "MoveCopyMealModal",
+    "attributes": [
+      "visible",
+      "mode",
+      "sourceMealType",
+      "sourceDate",
+      "sourceTime",
+      "onClose",
+      "onConfirm"
+    ]
+  },
+  {
+    "story": "CopyMeal",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MoveCopyMealModal.tsx",
+    "name": "MoveCopyMealModal",
+    "attributes": [
+      "visible",
+      "mode",
+      "sourceMealType",
+      "sourceDate",
+      "sourceTime",
+      "onClose",
+      "onConfirm"
+    ]
+  },
+  {
+    "story": "SavedMeals",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/MyMealsModal.tsx",
+    "name": "MyMealsModal",
+    "attributes": [
+      "visible",
+      "initialMealType",
+      "onClose"
+    ]
+  },
+  {
+    "story": "PlannedMeals",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/PlannedMealsModal.tsx",
+    "name": "PlannedMealsModal",
+    "attributes": [
+      "visible",
+      "date",
+      "meals",
+      "onClose",
+      "onLog",
+      "onOpenPlanner"
+    ]
+  },
+  {
+    "story": "PortionSizesPicker",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/PortionSizesPickerModal.tsx",
+    "name": "PortionSizesPickerModal",
+    "attributes": [
+      "visible",
+      "selectedIds",
+      "onClose",
+      "onConfirm",
+      "ownerType"
+    ]
+  },
+  {
+    "story": "RecentNutrition",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/RecentNutritionHistoryModal.tsx",
+    "name": "RecentNutritionHistoryModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onFoodClick",
+      "portion100gName"
+    ]
+  },
+  {
+    "story": "RetrospectiveNutrition",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/RetrospectiveNutritionModal.tsx",
+    "name": "RetrospectiveNutritionModal",
+    "attributes": [
+      "visible",
+      "targetDate",
+      "onClose",
+      "onNutritionEntered"
+    ]
+  },
+  {
+    "story": "SavedForLater",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/SavedForLaterModal.tsx",
+    "name": "SavedForLaterModal",
+    "attributes": [
+      "visible",
+      "initialMealType",
+      "initialDate",
+      "onClose",
+      "onTracked"
+    ]
+  },
+  {
+    "story": "SavePortionForLater",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/SaveForLaterPortionModal.tsx",
+    "name": "SaveForLaterPortionModal",
+    "attributes": [
+      "visible",
+      "mealType",
+      "onClose",
+      "onConfirm"
+    ]
+  },
+  {
+    "story": "ScaleMealPortion",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/ScaleMealPortionModal.tsx",
+    "name": "ScaleMealPortionModal",
+    "attributes": [
+      "visible",
+      "initialTotalGrams",
+      "mealNutrients",
+      "onClose",
+      "onConfirm"
+    ]
+  },
+  {
+    "story": "ScannedFood",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/ScannedFoodDetailsModal.tsx",
+    "name": "ScannedFoodDetailsModal",
+    "attributes": [
+      "visible",
+      "barcode",
+      "onClose",
+      "onAddFood"
+    ]
+  },
+  {
+    "story": "TrackedAmount",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/TrackedAmountInput.tsx",
+    "name": "TrackedAmountInput",
+    "attributes": [
+      "kind",
+      "value",
+      "onChange",
+      "unitLabel"
+    ]
+  },
+  {
+    "story": "TrackedAmount",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/TrackedAmountInput.tsx",
+    "name": "TrackedAmountInput",
+    "attributes": [
+      "kind",
+      "value",
+      "onChange",
+      "totalGrams"
+    ]
+  },
+  {
+    "story": "TrackedAmount",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/TrackedAmountInput.tsx",
+    "name": "TrackedAmountInput",
+    "attributes": [
+      "kind",
+      "value",
+      "onChange",
+      "food",
+      "foodName",
+      "amountEntry",
+      "onSwitchEntry",
+      "onVolumeChange",
+      "productServingSize",
+      "productMeasures"
+    ]
+  },
+  {
+    "story": "TrackSavedPortion",
+    "storyFile": "Nutrition.stories.tsx",
+    "path": "components/modals/TrackSavedForLaterFoodMealModal.tsx",
+    "name": "TrackSavedForLaterFoodMealModal",
+    "attributes": [
+      "visible",
+      "mode",
+      "sourceMealType",
+      "sourceDate",
+      "mealName",
+      "onClose",
+      "onConfirm"
+    ]
+  },
+  {
+    "story": "OpticalReceive",
+    "storyFile": "Optical.stories.tsx",
+    "path": "components/modals/OpticalReceiveModal.tsx",
+    "name": "OpticalReceiveModal",
+    "attributes": [
+      "visible",
+      "accept",
+      "onClose",
+      "onShareImported"
+    ]
+  },
+  {
+    "story": "OpticalSend",
+    "storyFile": "Optical.stories.tsx",
+    "path": "components/modals/OpticalSendModal.tsx",
+    "name": "OpticalSendModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "buildPayload",
+      "copy"
+    ]
+  },
+  {
+    "story": "OpticalTransfer",
+    "storyFile": "Optical.stories.tsx",
+    "path": "components/modals/OpticalTransferModal.tsx",
+    "name": "OpticalTransferModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "ShareLinkImport",
+    "storyFile": "Optical.stories.tsx",
+    "path": "components/modals/ShareLinkImportModal.tsx",
+    "name": "ShareLinkImportModal",
+    "attributes": [
+      "visible",
+      "incoming",
+      "onClose"
+    ]
+  },
+  {
+    "story": "ShareOpticalSend",
+    "storyFile": "Optical.stories.tsx",
+    "path": "components/modals/ShareOpticalSendModal.tsx",
+    "name": "ShareOpticalSendModal",
+    "attributes": [
+      "visible",
+      "target",
+      "onClose"
+    ]
+  },
+  {
+    "story": "LocalBackups",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/LocalBackupsModal.tsx",
+    "name": "LocalBackupsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "MealPhotoCapture",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/MealPhotoCaptureModal.tsx",
+    "name": "MealPhotoCaptureModal",
+    "attributes": [
+      "onClose",
+      "onPhoto",
+      "gallerySelectionLimit"
+    ]
+  },
+  {
+    "story": "Notifications",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/NotificationsModal.tsx",
+    "name": "NotificationsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onClearAll"
+    ]
+  },
+  {
+    "story": "NotificationSettings",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/NotificationsSettingsModal.tsx",
+    "name": "NotificationsSettingsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "PremiumNotSubscribed",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/PremiumModal.tsx",
+    "name": "PremiumModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "PremiumActive",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/PremiumModal.tsx",
+    "name": "PremiumModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "PremiumLoading",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/PremiumModal.tsx",
+    "name": "PremiumModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "SmartCamera",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SmartCameraModal.tsx",
+    "name": "SmartCameraModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "mode",
+      "isAiEnabled",
+      "isAIVisionEnabled",
+      "permissionGranted",
+      "permissionStatus",
+      "onRequestPermission",
+      "logDate",
+      "mealTypeForLog",
+      "onOpenFoodSearch"
+    ]
+  },
+  {
+    "story": "CameraShell",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SmartCameraShell.tsx",
+    "name": "SmartCameraShell",
+    "attributes": [
+      "visible",
+      "onClose",
+      "permissionGranted",
+      "cameraSlot",
+      "isLoading",
+      "cameraMode",
+      "flashEnabled",
+      "onFlashToggle",
+      "onGalleryPress",
+      "onShutterPress",
+      "onRequestPermission",
+      "isAiEnabled",
+      "isAIVisionEnabled",
+      "showModePicker",
+      "noticeSlot"
+    ]
+  },
+  {
+    "story": "CameraShellLoading",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SmartCameraShell.tsx",
+    "name": "SmartCameraShell",
+    "attributes": [
+      "visible",
+      "onClose",
+      "permissionGranted",
+      "cameraSlot",
+      "isLoading",
+      "cameraMode",
+      "flashEnabled",
+      "onFlashToggle",
+      "onGalleryPress",
+      "onRequestPermission",
+      "onCancelLoading"
+    ]
+  },
+  {
+    "story": "SpeechSettings",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SpeechRecognitionSettingsModal.tsx",
+    "name": "SpeechRecognitionSettingsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "StorageUsage",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/StorageUsageModal.tsx",
+    "name": "StorageUsageModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "SupporterOffers",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SupporterModal.tsx",
+    "name": "SupporterModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "SupporterOwned",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/SupporterModal.tsx",
+    "name": "SupporterModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "UserMenu",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/UserMenuModal.tsx",
+    "name": "UserMenuModal",
+    "attributes": [
+      "visible",
+      "user",
+      "onClose",
+      "onCoachPress",
+      "onProfilePress",
+      "onSettingsPress",
+      "onProgressPress",
+      "onCyclePress"
+    ]
+  },
+  {
+    "story": "VisualSettings",
+    "storyFile": "SettingsAndDevice.stories.tsx",
+    "path": "components/modals/VisualSettingsModal.tsx",
+    "name": "VisualSettingsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "FilterWorkouts",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/FilterWorkoutsModal.tsx",
+    "name": "FilterWorkoutsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onApplyFilters",
+      "onClearFilters"
+    ]
+  },
+  {
+    "story": "FitnessGoals",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/FitnessGoalsTabContent.tsx",
+    "name": "FitnessGoalsTabContent",
+    "attributes": [
+      "visible",
+      "onNewGoal"
+    ]
+  },
+  {
+    "story": "FreeSessionComplete",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/FreeSessionExerciseCompleteModal.tsx",
+    "name": "FreeSessionExerciseCompleteModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "exerciseName",
+      "exerciseId",
+      "sets",
+      "units",
+      "onAddNextExercise",
+      "onFinishWorkout"
+    ]
+  },
+  {
+    "story": "GenerateWorkoutWithAi",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/GenerateWorkoutWithAiModal.tsx",
+    "name": "GenerateWorkoutWithAiModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "GoalsManagement",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/GoalsManagementModal.tsx",
+    "name": "GoalsManagementModal",
+    "attributes": [
+      "visible",
+      "tab",
+      "onClose"
+    ]
+  },
+  {
+    "story": "GoalWizard",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/GoalWizardModal.tsx",
+    "name": "GoalWizardModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onComplete"
+    ]
+  },
+  {
+    "story": "ImportWorkouts",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/ImportWorkoutsModal.tsx",
+    "name": "ImportWorkoutsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onWorkoutsImported"
+    ]
+  },
+  {
+    "story": "LogCardio",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/LogCardioModal.tsx",
+    "name": "LogCardioModal",
+    "attributes": [
+      "visible",
+      "initial",
+      "onClose",
+      "onLogged"
+    ]
+  },
+  {
+    "story": "LogSetPerformance",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/LogSetPerformanceModal.tsx",
+    "name": "LogSetPerformanceModal",
+    "attributes": [
+      "visible",
+      "exerciseName",
+      "setLabel",
+      "weight",
+      "reps",
+      "partials",
+      "repsInReserve",
+      "initialRpe",
+      "units",
+      "onClose",
+      "onConfirm",
+      "onEditSetDetails"
+    ]
+  },
+  {
+    "story": "PastWorkoutMenu",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/PastWorkoutBottomMenu.tsx",
+    "name": "PastWorkoutBottomMenu",
+    "attributes": [
+      "visible",
+      "workoutName",
+      "onClose",
+      "onEdit",
+      "onShare",
+      "onDelete",
+      "onPreview"
+    ]
+  },
+  {
+    "story": "PastWorkoutDetail",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/PastWorkoutDetailModal.tsx",
+    "name": "PastWorkoutDetailModal",
+    "attributes": [
+      "visible",
+      "workoutId",
+      "allowDelete",
+      "onClose",
+      "onDeleted",
+      "onSetsSaved"
+    ]
+  },
+  {
+    "story": "PastWorkoutsFilter",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/PastWorkoutsHistoryFilterMenu.tsx",
+    "name": "PastWorkoutsHistoryFilterMenu",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onApplyFilters",
+      "onClearFilters"
+    ]
+  },
+  {
+    "story": "PastWorkoutsHistory",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/PastWorkoutsHistoryModal.tsx",
+    "name": "PastWorkoutsHistoryModal",
+    "attributes": [
+      "visible",
+      "title",
+      "onClose"
+    ]
+  },
+  {
+    "story": "ReplaceExercise",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/ReplaceExerciseModal.tsx",
+    "name": "ReplaceExerciseModal",
+    "attributes": [
+      "visible",
+      "currentExerciseId",
+      "onClose",
+      "onReplace"
+    ]
+  },
+  {
+    "story": "SessionFeedback",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/SessionFeedbackModal.tsx",
+    "name": "SessionFeedbackModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onSubmit"
+    ]
+  },
+  {
+    "story": "SessionFeedbackError",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/SessionFeedbackModal.tsx",
+    "name": "SessionFeedbackModal",
+    "attributes": [
+      "visible",
+      "error",
+      "onClose",
+      "onSubmit"
+    ]
+  },
+  {
+    "story": "ViewExercise",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/ViewExerciseModal.tsx",
+    "name": "ViewExerciseModal",
+    "attributes": [
+      "visible",
+      "exerciseId",
+      "onClose",
+      "onExerciseUpdated",
+      "onExerciseDeleted"
+    ]
+  },
+  {
+    "story": "WorkoutImport",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutImportModal.tsx",
+    "name": "WorkoutImportModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "WorkoutMuscles",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutMusclesModal.tsx",
+    "name": "WorkoutMusclesModal",
+    "attributes": [
+      "visible",
+      "title",
+      "muscleGroups",
+      "onClose"
+    ]
+  },
+  {
+    "story": "WorkoutOptions",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutOptionsModal.tsx",
+    "name": "WorkoutOptionsModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "onPreviewWorkout",
+      "onWorkoutSettings",
+      "onEndWorkout",
+      "onAddExercise"
+    ]
+  },
+  {
+    "story": "WorkoutPlanPicker",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutPlanPickerModal.tsx",
+    "name": "WorkoutPlanPickerModal",
+    "attributes": [
+      "visible",
+      "plans",
+      "selectedPlanIds",
+      "onChange",
+      "onClose",
+      "onSave",
+      "onCreatePlan"
+    ]
+  },
+  {
+    "story": "WorkoutSessionHistory",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutSessionHistoryModal.tsx",
+    "name": "WorkoutSessionHistoryModal",
+    "attributes": [
+      "visible",
+      "onClose",
+      "workoutLog",
+      "exercises",
+      "sets",
+      "shouldShowTimer"
+    ]
+  },
+  {
+    "story": "WorkoutSessionOverview",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutSessionOverviewModal.tsx",
+    "name": "WorkoutSessionOverviewModal",
+    "attributes": [
+      "visible",
+      "workoutLogId",
+      "onClose",
+      "onResumeSession",
+      "onSelectExercise",
+      "onCancelWorkout",
+      "onFinishWorkout"
+    ]
+  },
+  {
+    "story": "WorkoutSettings",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutSettingsModal.tsx",
+    "name": "WorkoutSettingsModal",
+    "attributes": [
+      "visible",
+      "onClose"
+    ]
+  },
+  {
+    "story": "WorkoutShare",
+    "storyFile": "Training.stories.tsx",
+    "path": "components/modals/WorkoutShareSheet.tsx",
+    "name": "WorkoutShareSheet",
+    "attributes": [
+      "target",
+      "onClose"
+    ]
+  }
+]
