@@ -13,8 +13,9 @@ jest.mock('@/database/models/NutritionGoal', () => ({ __esModule: true, default:
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').fr,
 }));
+const mockTheme = { colors: { status: { purple: 'purple', purple10: 'lightpurple' } } };
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({ colors: { status: { purple: 'purple', purple10: 'lightpurple' } } }),
+  useTheme: () => mockTheme,
 }));
 const mockTranslate = (key: string, values?: Record<string, string>) => {
   const translations: Record<string, string> = {
@@ -29,7 +30,10 @@ const mockTranslate = (key: string, values?: Record<string, string>) => {
     (_, name: string) => values?.[name] ?? ''
   );
 };
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockTranslate }) }));
+jest.mock('react-i18next', () => ({
+  ...jest.requireActual('react-i18next'),
+  useTranslation: () => ({ t: mockTranslate }),
+}));
 
 it('shows resolved weekly targets in the goal list and resolves archived goals at their historical date', async () => {
   const current = {
