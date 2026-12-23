@@ -69,7 +69,6 @@ export function DeviceFrame({ storyId, width, height, borderColor, state }: Devi
       style={{
         width: width + BEZEL_WIDTH * 2,
         height: height + BEZEL_WIDTH * 2,
-        alignSelf: 'center',
         overflow: 'hidden',
         borderRadius: 28,
         borderWidth: BEZEL_WIDTH,

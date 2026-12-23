@@ -100,6 +100,58 @@ function FramedStory({ renderStory }: Pick<StoryCanvasProps, 'renderStory'>) {
   );
 }
 
+const SIDE_CONTROLS_WIDTH = 240;
+
+type CanvasControlsProps = {
+  themeId: ThemeId;
+  onNextTheme: () => void;
+  plated: boolean;
+  onPlatedChange: (value: boolean) => void;
+  background: boolean;
+  onBackgroundChange: (value: boolean) => void;
+};
+
+function CanvasControls({
+  themeId,
+  onNextTheme,
+  plated,
+  onPlatedChange,
+  background,
+  onBackgroundChange,
+}: CanvasControlsProps) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Text className="text-sm font-bold text-text-primary">Story preview</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Next Musclog theme"
+        onPress={onNextTheme}
+      >
+        <Text className="text-sm text-text-primary">{themeId} ›</Text>
+      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text className="text-sm text-text-primary">Plated</Text>
+          <Switch
+            value={plated}
+            onValueChange={onPlatedChange}
+            accessibilityLabel="Preview Plated"
+          />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text className="text-sm text-text-primary">Background</Text>
+          <Switch
+            value={background}
+            onValueChange={onBackgroundChange}
+            accessibilityLabel="Preview background"
+          />
+        </View>
+      </View>
+      {SUPPORTS_DEVICE_FRAME ? <DevicePicker /> : null}
+    </View>
+  );
+}
+
 function CatalogueStory({ storyId, args, renderStory }: StoryCanvasProps) {
   const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [plated, setPlated] = useState(true);
@@ -108,48 +160,37 @@ function CatalogueStory({ storyId, args, renderStory }: StoryCanvasProps) {
   const size = SUPPORTS_DEVICE_FRAME ? deviceSize(choice) : null;
   const currentIndex = THEME_IDS.indexOf(themeId);
   const nextTheme = () => setThemeId(THEME_IDS[(currentIndex + 1) % THEME_IDS.length]);
+  const controls = (
+    <CanvasControls
+      themeId={themeId}
+      onNextTheme={nextTheme}
+      plated={plated}
+      onPlatedChange={setPlated}
+      background={background}
+      onBackgroundChange={setBackground}
+    />
+  );
 
   return (
     <ThemeScope themeId={themeId} isPlated={plated} hasBackground={background}>
       <CanvasBody>
-        <View style={{ gap: 8, marginBottom: 20 }}>
-          <Text className="text-sm font-bold text-text-primary">Story preview</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Next Musclog theme"
-            onPress={nextTheme}
-          >
-            <Text className="text-sm text-text-primary">{themeId} ›</Text>
-          </Pressable>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text className="text-sm text-text-primary">Plated</Text>
-              <Switch
-                value={plated}
-                onValueChange={setPlated}
-                accessibilityLabel="Preview Plated"
-              />
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text className="text-sm text-text-primary">Background</Text>
-              <Switch
-                value={background}
-                onValueChange={setBackground}
-                accessibilityLabel="Preview background"
-              />
-            </View>
-          </View>
-          {SUPPORTS_DEVICE_FRAME ? <DevicePicker /> : null}
-        </View>
         {size ? (
-          <FrameInTheme
-            storyId={storyId}
-            width={size.width}
-            height={size.height}
-            state={{ themeId, plated, background, args: serializableArgs(args) }}
-          />
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}
+          >
+            <View style={{ width: SIDE_CONTROLS_WIDTH }}>{controls}</View>
+            <FrameInTheme
+              storyId={storyId}
+              width={size.width}
+              height={size.height}
+              state={{ themeId, plated, background, args: serializableArgs(args) }}
+            />
+          </View>
         ) : (
-          renderStory()
+          <>
+            <View style={{ marginBottom: 20 }}>{controls}</View>
+            {renderStory()}
+          </>
         )}
       </CanvasBody>
     </ThemeScope>

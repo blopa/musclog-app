@@ -48,7 +48,11 @@ would not give them. The frame loads this same page with
 sends it the theme, Plated, Background and serialisable control values through
 `postMessage` and receives the Actions back (`storyFrame.ts` is the pure
 protocol, `DeviceFrame.web.tsx` the page side, `frameBridge.web.ts` the frame
-side). Callback args (`fn()`) stay the frame's own. The chosen device is kept
+side). Callback args (`fn()`) stay the frame's own. With a device chosen, the
+theme, Plated, Background and Device controls sit in a 240 px column beside the
+frame, so the phone starts at the top of the preview (the frame wraps under the
+controls when the window is too narrow for both); Fit window keeps them above
+the story. The chosen device is kept
 in `localStorage` (`musclog-storybook-device`), and picking another story
 reloads the frame. Native builds have no picker: the device is the frame, so
 use native devices for platform-specific keyboard, font scaling, gestures and
