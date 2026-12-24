@@ -13,6 +13,7 @@ import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TrackingMethodButton } from '@/components/TrackingMethodButton';
+import type { FoodQuickAction } from '@/constants/settings';
 import { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
@@ -29,6 +30,8 @@ type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
   favorites?: FavoriteMealActions;
+  /** Only supplied by Food’s More options button; these shortcuts are already visible. */
+  moreOptionsFor?: readonly FoodQuickAction[];
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;
   onSearchFoodPress?: (mealType: MealType) => void;
@@ -65,6 +68,7 @@ export function AddFoodModal({
   onOpenPlannerPress,
   onMyMealsPress,
   favorites,
+  moreOptionsFor,
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -80,7 +84,7 @@ export function AddFoodModal({
   const lockedTitle = lockedMeal ? LOCKED_MEAL_TITLES[lockedMeal.id] : undefined;
 
   const rows: {
-    key: string;
+    key: FoodQuickAction;
     icon: LucideIcon;
     titleKey: string;
     descriptionKey?: string;
@@ -147,7 +151,11 @@ export function AddFoodModal({
     <BottomPopUpMenu
       visible={visible}
       onClose={onClose}
-      title={t(lockedTitle?.titleKey ?? 'food.addFoodModal.title')}
+      title={t(
+        moreOptionsFor
+          ? 'food.addFoodModal.moreTrackingMethods'
+          : (lockedTitle?.titleKey ?? 'food.addFoodModal.title')
+      )}
       subtitle={
         lockedMeal && !lockedTitle
           ? t('food.meals.addFoodTo', { meal: lockedMeal.label })
@@ -193,7 +201,7 @@ export function AddFoodModal({
             <View className="gap-3">
               <ListGroup>
                 {rows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
-                  onPress ? (
+                  onPress && !moreOptionsFor?.includes(key) ? (
                     <TrackingMethodButton
                       key={key}
                       icon={icon}

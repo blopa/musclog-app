@@ -297,6 +297,7 @@
       "addFoodTo": "Şuraya besin ekle"
     },
     "addFoodModal": {
+      "moreTrackingMethods": "Diğer takip yöntemleri",
       "title": "Ne yedin?",
       "subtitle": "Öğününü kaydetmek için bir yöntem seç",
       "titleForMeal": {

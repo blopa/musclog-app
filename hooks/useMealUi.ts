@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { FoodQuickAction } from '@/constants/settings';
 import type Food from '@/database/models/Food';
 import { type MealType } from '@/database/models/NutritionLog';
 import { closeMenuDialog } from '@/hooks/closeMenuDialog';
@@ -23,6 +24,9 @@ export function useMealUi() {
   const [addFoodModalRestoredMealType, setAddFoodModalRestoredMealType] = useState<MealType | null>(
     null
   );
+  // Undefined means a normal Add food entry; an empty array is still More options.
+  const [addFoodModalMoreOptionsFor, setAddFoodModalMoreOptionsFor] =
+    useState<readonly FoodQuickAction[]>();
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [selectedMealForMenu, setSelectedMealForMenu] = useState<MealType | null>(null);
   const [createMealInitialFoods, setCreateMealInitialFoods] = useState<CreateMealItem[]>([]);
@@ -32,6 +36,7 @@ export function useMealUi() {
   return {
     addFoodModalPreselectedMealType,
     addFoodModalRestoredMealType,
+    addFoodModalMoreOptionsFor,
     selectedMealType,
     selectedMealForMenu,
     createMealInitialFoods,
@@ -47,12 +52,17 @@ export function useMealUi() {
       setDialog('menu');
     },
     handleAddFoodToMeal: (mealType: MealType) => {
+      setAddFoodModalMoreOptionsFor(undefined);
       setAddFoodModalPreselectedMealType(mealType);
       setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType);
       setDialog('addFood');
     },
-    openAddFoodModal: (mealType: MealType | null = null) => {
+    openAddFoodModal: (
+      mealType: MealType | null = null,
+      moreOptionsFor?: readonly FoodQuickAction[]
+    ) => {
+      setAddFoodModalMoreOptionsFor(moreOptionsFor);
       setAddFoodModalPreselectedMealType(mealType);
       setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType ?? undefined);

@@ -297,6 +297,7 @@
       "addFoodTo": "Add food to"
     },
     "addFoodModal": {
+      "moreTrackingMethods": "More tracking methods",
       "title": "What did you eat?",
       "subtitle": "Choose a method to track your meal",
       "titleForMeal": {

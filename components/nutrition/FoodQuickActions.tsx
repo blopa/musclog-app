@@ -17,7 +17,7 @@ export type FoodQuickActionsProps = {
   selectedActions: readonly FoodQuickAction[];
   preview?: false;
   handlers: Partial<Record<FoodQuickAction, () => void>>;
-  onMoreOptions: () => void;
+  onMoreOptions: (visibleActions: readonly FoodQuickAction[]) => void;
   isLoading?: boolean;
 };
 
@@ -101,7 +101,9 @@ export function FoodQuickActions({
                 size="sm"
                 width="full"
                 style={{ flexGrow: 1, justifyContent: 'center' }}
-                onPress={onMoreOptions}
+                onPress={() =>
+                  onMoreOptions(selectedActions.slice(0, 3).filter((action) => handlers?.[action]))
+                }
               />
             )
           : null}

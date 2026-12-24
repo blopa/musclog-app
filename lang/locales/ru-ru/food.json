@@ -297,6 +297,7 @@
       "addFoodTo": "Добавить еду в"
     },
     "addFoodModal": {
+      "moreTrackingMethods": "Другие способы учёта",
       "title": "Что вы съели?",
       "subtitle": "Выберите способ записи приёма пищи",
       "titleForMeal": {

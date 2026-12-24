@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
+import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
+import { FOOD_QUICK_ACTIONS } from '@/constants/settings';
 
 jest.mock('@/components/nutrition/FavoriteMealShortcuts', () => ({
   FavoriteMealShortcuts: () => null,
@@ -240,4 +242,93 @@ it('offers My meals when its shortcut is displaced and keeps the selected meal',
   fireEvent.click(screen.getByText('food.actions.myMeals'));
   expect(open).toHaveBeenCalledWith('lunch');
   expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('filters only visible shortcut methods from More options, not similar but distinct methods', () => {
+  const close = jest.fn();
+  const trackMeal = jest.fn();
+  const props = {
+    visible: true,
+    onClose: close,
+    onSearchFoodPress: jest.fn(),
+    onScanBarcodePress: jest.fn(),
+    onAiCameraPress: jest.fn(),
+    onTrackCustomMealPress: trackMeal,
+    onMyMealsPress: jest.fn(),
+    onQuickTrackMealPress: jest.fn(),
+    onOpenPlannerPress: jest.fn(),
+    onTrackFromPrepPress: jest.fn(),
+    onTrackFromSavedPress: jest.fn(),
+    hasSavedMeals: true,
+    onCreateCustomFoodPress: jest.fn(),
+    onTrackWithExternalAiPress: jest.fn(),
+  };
+  const { rerender } = render(
+    <AddFoodModal {...props} moreOptionsFor={['scan', 'search', 'myMeals']} />
+  );
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.moreTrackingMethods');
+  for (const key of [
+    'food.actions.myMeals',
+    'food.addFoodModal.scanBarcode.title',
+    'food.addFoodModal.searchFood.title',
+  ]) {
+    expect(screen.queryByText(key)).toBeNull();
+  }
+  fireEvent.click(screen.getByText('food.meals.lunch'));
+  fireEvent.click(screen.getByText('food.addFoodModal.trackCustomMeal'));
+  expect(trackMeal).toHaveBeenCalledWith('lunch');
+  expect(close).toHaveBeenCalledTimes(1);
+  rerender(<AddFoodModal {...props} moreOptionsFor={['quick', 'planner', 'external']} />);
+  for (const key of [
+    'food.addFoodModal.quickTrackMeal',
+    'meals.prep.planningTitle',
+    'food.addFoodModal.externalLog.title',
+  ]) {
+    expect(screen.queryByText(key)).toBeNull();
+  }
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
+  expect(screen.getByText('food.actions.myMeals')).toBeTruthy();
+  // Every configurable ID maps to exactly one menu row, regardless of slot order.
+  for (const excluded of FOOD_QUICK_ACTIONS) {
+    rerender(<AddFoodModal {...props} moreOptionsFor={[excluded]} />);
+    for (const method of FOOD_QUICK_ACTIONS) {
+      const row = screen.queryByText(FOOD_QUICK_ACTION_OPTIONS[method].titleKey);
+      if (method === excluded) {
+        expect(row).toBeNull();
+      } else {
+        expect(row).toBeTruthy();
+      }
+    }
+  }
+  rerender(<AddFoodModal {...props} preselectedMealType="dinner" lockMealType />);
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.titleForMeal.dinner');
+  for (const key of [
+    'food.actions.myMeals',
+    'food.addFoodModal.scanBarcode.title',
+    'food.addFoodModal.searchFood.title',
+    'food.addFoodModal.quickTrackMeal',
+    'meals.prep.planningTitle',
+    'food.addFoodModal.externalLog.title',
+  ]) {
+    expect(screen.getByText(key)).toBeTruthy();
+  }
+});
+
+it('keeps feature and hardware gating in More options even when no shortcuts were shown', () => {
+  render(
+    <AddFoodModal
+      visible
+      onClose={jest.fn()}
+      moreOptionsFor={[]}
+      isAiEnabled={false}
+      onAiCameraPress={jest.fn()}
+      onSearchFoodPress={jest.fn()}
+      onTrackFromSavedPress={jest.fn()}
+    />
+  );
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.moreTrackingMethods');
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
+  expect(screen.queryByText('food.addFoodModal.aiCamera.title')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.scanBarcode.title')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.trackFromSaved')).toBeNull();
 });

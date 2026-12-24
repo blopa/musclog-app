@@ -297,6 +297,7 @@
       "addFoodTo": "Aggiungi alimento a"
     },
     "addFoodModal": {
+      "moreTrackingMethods": "Altri metodi di registrazione",
       "title": "Cosa hai mangiato?",
       "subtitle": "Scegli un metodo per registrare il pasto",
       "titleForMeal": {

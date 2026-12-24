@@ -51,6 +51,7 @@ test('renders default actions in order and dispatches each handler', () => {
   expect(search).toHaveBeenCalledTimes(1);
   expect(meals).toHaveBeenCalledTimes(1);
   expect(more).toHaveBeenCalledTimes(1);
+  expect(more).toHaveBeenCalledWith(['scan', 'search', 'myMeals']);
 });
 
 test('uses chosen order and hides actions without an available handler', () => {
@@ -73,6 +74,7 @@ test('uses chosen order and hides actions without an available handler', () => {
   expect(quick).toHaveBeenCalledTimes(1);
   expect(planner).toHaveBeenCalledTimes(1);
   expect(more).toHaveBeenCalledTimes(1);
+  expect(more).toHaveBeenCalledWith(['quick', 'planner']);
 });
 
 test('shows the three shortcut examples with no actionable buttons or More row item', () => {

@@ -297,6 +297,7 @@
       "addFoodTo": "Lebensmittel hinzufügen zu"
     },
     "addFoodModal": {
+      "moreTrackingMethods": "Weitere Erfassungsmethoden",
       "title": "Was hast du gegessen?",
       "subtitle": "Wähle eine Methode, um deine Mahlzeit zu erfassen",
       "titleForMeal": {

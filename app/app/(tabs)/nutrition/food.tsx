@@ -207,6 +207,7 @@ export default function FoodScreen() {
   const {
     addFoodModalPreselectedMealType,
     addFoodModalRestoredMealType,
+    addFoodModalMoreOptionsFor,
     clearMealSelection,
     clearMealType,
     closeAddFoodModal,
@@ -1425,7 +1426,7 @@ export default function FoodScreen() {
         addFoodSheet.rows.hasSavedMeals ? addFoodSheet.rows.onTrackFromSavedPress : undefined
       ),
     },
-    onMoreOptions: () => openAddFoodModal(),
+    onMoreOptions: (visibleActions) => openAddFoodModal(null, visibleActions),
   };
 
   let mergeDuplicatesMealName = '';
@@ -1604,6 +1605,7 @@ export default function FoodScreen() {
         <AddFoodModal
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
+          moreOptionsFor={addFoodModalMoreOptionsFor}
           preselectedMealType={addFoodModalPreselectedMealType ?? addFoodModalRestoredMealType}
           lockMealType={addFoodModalPreselectedMealType !== null}
           {...addFoodSheet.rows}
@@ -1622,14 +1624,10 @@ export default function FoodScreen() {
           onOpenPlannerPress={openPlanner}
           onTrackFromPrepPress={openBatch}
           onTrackCustomMealPress={addFoodSheet.withReturn(openTrackMeal)}
-          onMyMealsPress={
-            selectedQuickActions.includes('myMeals')
-              ? undefined
-              : (mealType) => {
-                  selectMealType(mealType);
-                  screenModals.myMeals.open();
-                }
-          }
+          onMyMealsPress={(mealType) => {
+            selectMealType(mealType);
+            screenModals.myMeals.open();
+          }}
         />
 
         <AddFoodSheetModals

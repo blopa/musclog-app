@@ -141,3 +141,28 @@ describe('reopening the add food sheet', () => {
     expect(result.current.isAddFoodModalVisible).toBe(false);
   });
 });
+
+describe('Add food shortcut context', () => {
+  it('keeps the filtered menu when returning from a method, then restores all methods on a normal open', () => {
+    const { result } = renderHook(() => useMealUi());
+    const shortcuts = ['scan', 'search', 'myMeals'] as const;
+    act(() => result.current.openAddFoodModal(null, shortcuts));
+    expect(result.current.addFoodModalMoreOptionsFor).toEqual(shortcuts);
+    act(() => result.current.closeAddFoodModal());
+    act(() => result.current.reopenAddFoodModal('lunch'));
+    expect(result.current.addFoodModalMoreOptionsFor).toEqual(shortcuts);
+    expect(result.current.addFoodModalRestoredMealType).toBe('lunch');
+    act(() => result.current.closeAddFoodModal());
+    act(() => result.current.openAddFoodModal());
+    expect(result.current.addFoodModalMoreOptionsFor).toBeUndefined();
+  });
+
+  it('restores all methods when adding to an explicit meal after More options', () => {
+    const { result } = renderHook(() => useMealUi());
+    act(() => result.current.openAddFoodModal(null, ['quick', 'planner', 'custom']));
+    act(() => result.current.closeAddFoodModal());
+    act(() => result.current.handleAddFoodToMeal('dinner'));
+    expect(result.current.addFoodModalMoreOptionsFor).toBeUndefined();
+    expect(result.current.addFoodModalPreselectedMealType).toBe('dinner');
+  });
+});
