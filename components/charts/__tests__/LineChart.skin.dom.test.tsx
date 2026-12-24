@@ -31,7 +31,9 @@ describe('LineChart skin', () => {
     );
 
     expect(getByRole('img', { name: 'Trend' })).toBeTruthy();
-    expect(container.querySelector(`[style*="${theme.colors.accent.primary30}"]`)).toBeTruthy();
+    expect(
+      container.querySelector(`[style*="${addOpacityToHex(theme.colors.accent.primary, 0.3)}"]`)
+    ).toBeTruthy();
     expect(container.querySelector(`[style*="${theme.colors.accent.primary}"]`)).toBeTruthy();
   });
 

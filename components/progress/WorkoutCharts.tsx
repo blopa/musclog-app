@@ -8,6 +8,7 @@ import { MuscleGroupSets, WorkoutVolumePoint } from '@/database/services/Progres
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 import { MUSCLE_FILTER_LABEL_KEYS, setsByMuscleFilter } from '@/utils/muscleGroupSets';
@@ -37,7 +38,7 @@ export function WorkoutCharts({ workoutVolumeHistory, muscleGroupSets }: Workout
             data={workoutVolumeHistory.map((p) => ({ x: p.date, y: p.volume }))}
             height={200}
             lineColor={theme.colors.status.purple}
-            areaColor={theme.colors.status.purple10}
+            areaColor={addOpacityToHex(theme.colors.status.purple, 0.1)}
             xDomain={[
               workoutVolumeHistory[0].date,
               workoutVolumeHistory[workoutVolumeHistory.length - 1].date,

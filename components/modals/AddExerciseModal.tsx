@@ -294,7 +294,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           <View
             style={{
               height: theme.spacing.gap['1'],
-              backgroundColor: theme.colors.background.ink5,
+              backgroundColor: theme.colors.background.tint,
               marginVertical: theme.spacing.gap.sm,
             }}
           />
@@ -314,7 +314,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           <View
             style={{
               height: theme.spacing.gap['1'],
-              backgroundColor: theme.colors.background.ink5,
+              backgroundColor: theme.colors.background.tint,
               marginVertical: theme.spacing.gap.sm,
             }}
           />

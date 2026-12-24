@@ -70,7 +70,7 @@ export function WhatsNewHero({
                 tone="info"
                 nested
                 key={item.id}
-                className="flex-row items-center gap-3 rounded-card bg-accent-primary/10 p-3"
+                className="flex-row items-center gap-3 rounded-card bg-tint-primary p-3"
               >
                 <View
                   className="items-center justify-center rounded-full"

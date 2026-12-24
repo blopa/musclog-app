@@ -365,7 +365,7 @@ function CreateWorkoutForm({
                 showContainer={false}
                 revealActiveTab
                 platedInactiveOutline
-                inactiveBackgroundColor={theme.colors.background.ink5}
+                inactiveBackgroundColor={theme.colors.background.tint}
                 scrollViewContentContainerStyle={{}}
               />
             </SkinBox>
@@ -406,7 +406,7 @@ function CreateWorkoutForm({
                   justifyContent: 'center',
                   borderRadius: theme.borderRadius.lg,
                   backgroundColor:
-                    icon === undefined ? theme.colors.accent.primary : theme.colors.background.ink5,
+                    icon === undefined ? theme.colors.accent.primary : theme.colors.background.tint,
                 }}
               >
                 <Text
@@ -437,7 +437,7 @@ function CreateWorkoutForm({
                       borderRadius: theme.borderRadius.lg,
                       backgroundColor: isSelected
                         ? theme.colors.accent.primary
-                        : theme.colors.background.ink5,
+                        : theme.colors.background.tint,
                     }}
                   >
                     <IconComponent

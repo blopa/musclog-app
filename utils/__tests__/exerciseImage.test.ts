@@ -90,14 +90,14 @@ describe('committed exercise image catalogue', () => {
 });
 
 describe('exercise catalogue rendering architecture', () => {
-  it('paginates the management modal instead of directly fetching every exercise', () => {
+  it('virtualizes the management modal instead of querying the database itself', () => {
     const source = readFileSync(
       join(repositoryRoot, 'components', 'modals', 'ExercisesModal.tsx'),
       'utf8'
     );
 
     expect(source).toContain('useExercises({');
-    expect(source).toContain('onPress={loadMore}');
+    expect(source).toContain('<FlatList');
     expect(source).not.toContain("database.get<Exercise>('exercises')");
   });
 

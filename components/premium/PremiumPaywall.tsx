@@ -164,7 +164,7 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
       nested
       className="grow basis-[130px] gap-1 rounded-control p-3"
       style={{
-        backgroundColor: highlighted ? theme.colors.accent.primary10 : theme.colors.background.ink5,
+        backgroundColor: highlighted ? theme.colors.accent.primary10 : theme.colors.background.tint,
         borderWidth: 1,
         borderColor: highlighted ? theme.colors.accent.primary : 'transparent',
       }}

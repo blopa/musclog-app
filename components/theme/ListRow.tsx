@@ -112,7 +112,7 @@ function ListRowBody({
   if (variant === 'card') {
     surface = 'rounded-control border border-border-light bg-bg-card';
   } else if (isGrouped) {
-    surface = picked && !plated ? 'bg-accent-primary/10' : '';
+    surface = picked && !plated ? 'bg-tint-primary' : '';
   }
 
   let choiceBorder = '';

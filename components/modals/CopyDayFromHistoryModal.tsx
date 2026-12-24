@@ -152,7 +152,7 @@ export function CopyDayFromHistoryModal({
           borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink10,
           backgroundColor: isSelected
             ? theme.colors.accent.primary10
-            : theme.colors.background.ink5,
+            : theme.colors.background.tint,
         }}
         onPress={() => chooseSourceDate(localDateFromDayKey(day.dayKey))}
       >

@@ -72,7 +72,7 @@ export function SetTableHeader({ isPreview = false }: { isPreview?: boolean }) {
     <View
       className={band ? 'flex-row' : 'flex-row px-2 py-2'}
       style={{
-        backgroundColor: band?.fill ?? theme.colors.background.ink3,
+        backgroundColor: band?.fill ?? theme.colors.background.tint,
         borderBottomColor: band?.outline ?? theme.colors.border.light,
         borderBottomWidth: band ? skin.outline.strong : theme.borderWidth.thin,
       }}

@@ -111,8 +111,12 @@ A palette is a short list of primaries grouped by role rather than by hue name: 
 text steps, five brand colours and eight status hues, defined once in `theme.registry.js`. Everything
 else (the semantic token tree, Tailwind colours, CSS variables, the runtime theme map and the
 `ThemeId` union) is derived from that catalogue, so adding a theme cannot silently omit one styling
-path. Anything softer than a primary is derived too: `addOpacityToHex` for translucent washes,
-`mixHex` for opaque tinted surfaces. A new hex value in a palette should be rare and deliberate, and
+path. Anything softer than a primary is derived too. **A filled box is opaque**: the accent and
+status tints are `mixHex` blends over the card (`theme.colors.accent.primary10`, the `bg-tint-*`
+classes), never an opacity modifier or an `ink5` wash, because a skin's background art shows through
+anything see-through and the box reads as unfinished (`components/__tests__/opaqueFillsGuard.test.ts`).
+`addOpacityToHex` is for what has to show what is under it: chart areas, camera and photo overlays,
+scrims. A new hex value in a palette should be rare and deliberate, and
 a semantic token exists only while something reads it.
 
 ### Core surfaces

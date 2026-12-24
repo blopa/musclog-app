@@ -377,7 +377,7 @@ export default function ComebackScreen() {
                           tone={current ? 'success' : 'neutral'}
                           nested
                           key={row.week}
-                          className={`rounded-control border p-3 ${current ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'}`}
+                          className={`rounded-control border p-3 ${current ? 'border-accent-primary bg-tint-primary' : 'border-border-light bg-bg-card'}`}
                         >
                           <Text className="text-sm font-semibold text-text-primary">
                             {t('comeback.plan.weekLabel', { week: row.week })}

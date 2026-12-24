@@ -126,7 +126,7 @@ export function FoodIdentityFields({
             accessibilityRole="button"
             accessibilityLabel={t('food.newCustomFood.addPhoto')}
             onPress={onPickImage}
-            className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-ink/5"
+            className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-bg-tint"
           >
             <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
             <Text className="mt-2 text-sm text-text-tertiary">

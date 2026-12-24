@@ -304,7 +304,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
 
         <SkinBox
           className="gap-2 rounded-card p-4"
-          style={{ backgroundColor: theme.colors.background.ink5 }}
+          style={{ backgroundColor: theme.colors.background.tint }}
           testID="cardio-preview"
         >
           <View className="flex-row justify-between">

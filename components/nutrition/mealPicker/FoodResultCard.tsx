@@ -83,7 +83,7 @@ export function FoodResultCard({
           style={{
             backgroundColor: isSelected
               ? theme.colors.accent.primary10
-              : theme.colors.background.ink5,
+              : theme.colors.background.tint,
             paddingHorizontal: theme.spacing.padding.sm,
             paddingVertical: theme.spacing.padding.xs,
             borderRadius: theme.borderRadius.md,

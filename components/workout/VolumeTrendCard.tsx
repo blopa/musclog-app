@@ -7,6 +7,7 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinTag } from '@/components/theme/SkinTag';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { isPlated } from '@/utils/skin';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
@@ -36,7 +37,7 @@ export function VolumeTrendCard({
       chartHeight={100}
       xDomain={[0, Math.max(data.length - 1, 1)]}
       lineColor={theme.colors.accent.primary}
-      areaColor={theme.colors.accent.primary30}
+      areaColor={addOpacityToHex(theme.colors.accent.primary, 0.3)}
       xAxisLabels={labels}
       marginTop={8}
       marginBottom={8}

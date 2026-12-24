@@ -197,7 +197,7 @@ export default function EditWorkoutMetadataModal({
         <View className="gap-6 p-4">
           <SkinBox
             className="items-center justify-center rounded-card p-6"
-            style={{ backgroundColor: theme.colors.background.ink5 }}
+            style={{ backgroundColor: theme.colors.background.tint }}
           >
             <Text className="text-xs font-semibold text-text-tertiary">
               {t('workoutDetail.totalTime')}

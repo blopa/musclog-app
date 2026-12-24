@@ -194,6 +194,9 @@ function checkLegends(themeColors) {
 }
 
 /** Every hue-named leaf of the semantic tree, as `path -> hue word`. */
+// `amber10` is a faint fill of `amber`: the hue is judged on the full-strength token.
+const STRENGTH_KEY = /\d{2}$/;
+
 function hueNamedTokens(themeColors) {
   const found = new Map();
 
@@ -206,7 +209,7 @@ function hueNamedTokens(themeColors) {
 
       if (value && typeof value === 'object' && !Array.isArray(value)) {
         walk(value, here);
-      } else if (typeof value === 'string' && chroma.valid(value)) {
+      } else if (typeof value === 'string' && chroma.valid(value) && !STRENGTH_KEY.test(key)) {
         const word = HUE_WORDS.find((hue) => key.toLowerCase().includes(hue));
         if (word) {
           found.set(here, word);

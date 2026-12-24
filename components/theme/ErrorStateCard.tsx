@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 
 type ErrorStateCardProps = {
   icon: LucideIcon;
@@ -27,11 +28,13 @@ export function ErrorStateCard({
   return (
     <SkinBox
       tone="error"
-      className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-status-error/5 p-6"
+      className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-tint-error p-6"
     >
       <View
         className="h-12 w-12 items-center justify-center rounded-full"
-        style={{ backgroundColor: theme.colors.status.error10 }}
+        style={{
+          backgroundColor: errorInk ? addOpacityToHex(errorInk, 0.1) : theme.colors.status.error10,
+        }}
       >
         <Icon size={theme.iconSize.xl} color={errorInk ?? theme.colors.status.error} />
       </View>

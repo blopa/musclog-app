@@ -360,7 +360,7 @@ export function ExternalMealPlanModal({
             ) : null}
           </View>
           {needsReview ? (
-            <SkinBox tone="warning" className="rounded-control bg-status-warning/10 p-3">
+            <SkinBox tone="warning" className="rounded-control bg-tint-warning p-3">
               <Text className="text-sm text-text-primary">
                 {t('food.externalMealPlan.fallbackWarning')}
               </Text>

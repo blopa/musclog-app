@@ -126,7 +126,7 @@ function ExerciseListItem({
           <View
             className={`rounded-tag px-2 py-0.5 ${
               tag.variant === 'primary'
-                ? 'border border-accent-primary/30 bg-accent-primary/20'
+                ? 'border border-accent-primary/30 bg-tint-primary-strong'
                 : 'border border-border-dark bg-bg-card'
             }`}
           >

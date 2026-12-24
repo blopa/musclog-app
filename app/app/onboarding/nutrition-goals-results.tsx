@@ -33,6 +33,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { finishOnboarding, saveAcceptedNutritionPlan } from '@/services/onboardingCompletion';
 import { changeQuickGender, type QuickSetupData, readQuickSetupData } from '@/services/quickSetup';
+import { addOpacityToHex } from '@/theme';
 import { inBackground } from '@/utils/inBackground';
 import { type NutritionPlan } from '@/utils/nutritionCalculator';
 import {
@@ -784,7 +785,7 @@ export default function NutritionGoalsResults() {
                       chartHeight={72}
                       marginTop={-12}
                       lineColor={theme.colors.accent.primary}
-                      areaColor={theme.colors.accent.primary30}
+                      areaColor={addOpacityToHex(theme.colors.accent.primary, 0.3)}
                       lineWidth={3}
                       showLastPoint={true}
                       lastPointSize={6}

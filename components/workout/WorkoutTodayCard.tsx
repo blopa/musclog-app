@@ -29,7 +29,7 @@ const TODAY_ICON_SIZE = 44;
 function TodaySurface({ children, active }: { children: ReactNode; active?: boolean }) {
   const { skin } = useTheme();
   const className = active
-    ? 'gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-4'
+    ? 'gap-3 rounded-card border border-accent-primary bg-tint-primary p-4'
     : 'gap-3 rounded-card border border-border-light bg-bg-card p-4';
 
   if (!isPlated(skin)) {
@@ -237,7 +237,7 @@ export function WorkoutTodayCard({
             <Sticker
               size={TODAY_ICON_SIZE}
               tilt={-4}
-              flatClassName="h-11 w-11 items-center justify-center rounded-control bg-accent-primary/10"
+              flatClassName="h-11 w-11 items-center justify-center rounded-control bg-tint-primary"
               flatInk={theme.colors.accent.primary}
             >
               {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}
@@ -273,7 +273,7 @@ export function WorkoutTodayCard({
           tone="success"
           nested
           key={`done-${row.template.id}`}
-          className="min-h-12 flex-row items-center gap-2 rounded-control bg-accent-primary/10 px-4"
+          className="min-h-12 flex-row items-center gap-2 rounded-control bg-tint-primary px-4"
         >
           <CheckCircle2
             size={theme.iconSize.md}

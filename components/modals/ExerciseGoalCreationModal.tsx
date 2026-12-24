@@ -484,7 +484,7 @@ export default function ExerciseGoalCreationModal({
           />
 
           {projection?.projectedWeeks ? (
-            <SkinBox tone="info" className="mt-4 rounded-card bg-accent-primary/10 p-4">
+            <SkinBox tone="info" className="mt-4 rounded-card bg-tint-primary p-4">
               <Text className="text-sm font-semibold text-accent-primary">
                 {t('exerciseGoals.creation.projectionPreview', {
                   weeks: Math.ceil(projection.projectedWeeks),

@@ -49,7 +49,7 @@ export function FoodDensityRow({
         gap: theme.spacing.gap.sm,
         padding: theme.spacing.padding.md,
         borderRadius: theme.borderRadius.control,
-        backgroundColor: theme.colors.background.ink5,
+        backgroundColor: theme.colors.background.tint,
       }}
     >
       <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.text.primary }}>

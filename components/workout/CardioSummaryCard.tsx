@@ -25,7 +25,7 @@ export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCar
     <SkinBox
       tone="info"
       className="flex-row items-center gap-4 rounded-card p-4"
-      style={{ backgroundColor: theme.colors.background.ink5 }}
+      style={{ backgroundColor: theme.colors.background.tint }}
       testID="cardio-summary"
     >
       <Sticker

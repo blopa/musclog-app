@@ -145,7 +145,7 @@ function WorkoutHistorySkeleton() {
                     <View
                       key={statIndex}
                       className="flex-1 gap-2 rounded-control p-2"
-                      style={{ backgroundColor: theme.colors.background.ink5 }}
+                      style={{ backgroundColor: theme.colors.background.tint }}
                     >
                       <SkeletonLoader
                         width="60%"
@@ -317,7 +317,7 @@ function WorkoutCard({ workout, opacity, index, onPress }: WorkoutCardPropsWithH
                 key={statIndex}
                 className="grow rounded-control p-2"
                 style={{
-                  backgroundColor: theme.colors.background.ink5,
+                  backgroundColor: theme.colors.background.tint,
                 }}
               >
                 <Text

@@ -1,5 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
+import { mixHex } from '@/theme.color';
 import type { ToneName } from '@/utils/skin';
 
 export const SKIN_BOX_TONES = {
@@ -68,6 +69,8 @@ export function splitSkinStyle(style: ViewStyle | undefined): {
 const CHANNELS = /^\d+ \d+ \d+$/;
 const INK_TOKENS = /^--c-(text|status|accent|ink|border)-/;
 const FILL_TOKENS = /^--c-(bg-|text-on-accent$)/;
+const TINT_TOKENS = /^--c-tint-/;
+const TINT_ON_TONE = 0.1;
 
 function channelsOf(hex: string): number[] {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -90,6 +93,8 @@ export function skinBoxVariables(
     let color: string | null = null;
     if (isAccentSurface && name === '--c-text-on-accent') {
       color = ink;
+    } else if (TINT_TOKENS.test(name)) {
+      color = mixHex(fill, ink, TINT_ON_TONE);
     } else if (FILL_TOKENS.test(name)) {
       color = fill;
     } else if (INK_TOKENS.test(name)) {

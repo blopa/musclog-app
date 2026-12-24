@@ -314,7 +314,7 @@ describe('Phase 5: Home and the hero surfaces', () => {
 
   it('keeps the waiting Weekly Review loud: accent border, tinted fill, icon chip and badge', () => {
     const card = stripComments(readFileSync(join(root, 'components/WeeklyReviewCard.tsx'), 'utf8'));
-    expect(card).toMatch(/border-accent-primary bg-accent-primary\/10/);
+    expect(card).toMatch(/border-accent-primary bg-tint-primary/);
     expect(card).toMatch(/rounded-control \$\{ready \? 'bg-accent-primary'/);
     expect(card).toMatch(/rounded-tag px-2 py-0\.5 \$\{ready \? 'bg-accent-primary'/);
   });

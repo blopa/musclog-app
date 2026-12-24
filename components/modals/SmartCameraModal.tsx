@@ -689,7 +689,7 @@ export default function SmartCameraModal({
 
     if ((cameraMode === 'ai-meal-photo' || isAuto) && meal.error) {
       return (
-        <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
+        <SkinBox tone="error" nested className="rounded-control bg-tint-error p-3">
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"

@@ -46,7 +46,7 @@ const createMockExerciseInWorkout = (
   label: 'Push Up',
   description: '3 sets × 10 reps',
   icon: User,
-  iconBgColor: theme.colors.background.ink5,
+  iconBgColor: theme.colors.background.tint,
   iconColor: theme.colors.text.secondary,
   groupId: 'group-1',
   sets: repeatSet(3, { reps: 10, weight: 0 }),
@@ -61,7 +61,7 @@ const createMockSelectorOption = (
   label: 'Push Up',
   description: '3 sets × 10 reps',
   icon: User,
-  iconBgColor: theme.colors.background.ink5,
+  iconBgColor: theme.colors.background.tint,
   iconColor: theme.colors.text.secondary,
   groupId: 'group-1',
   ...overrides,
@@ -141,7 +141,7 @@ describe('utils/workout', () => {
       it('should return User icon and correct colors for bodyweight exercises', () => {
         const config = getExerciseIconConfig(theme, true);
         expect(config.icon).toBe(User);
-        expect(config.iconBgColor).toBe(theme.colors.background.ink5);
+        expect(config.iconBgColor).toBe(theme.colors.background.tint);
         expect(config.iconColor).toBe(theme.colors.text.secondary);
       });
 
@@ -606,7 +606,7 @@ describe('utils/workout', () => {
           trailingHighlight: '60–70kg',
           groupId: 'group-1',
           icon: User,
-          iconBgColor: theme.colors.background.ink5,
+          iconBgColor: theme.colors.background.tint,
           iconColor: theme.colors.text.secondary,
         });
       });

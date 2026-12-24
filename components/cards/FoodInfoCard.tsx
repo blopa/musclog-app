@@ -84,7 +84,7 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   }
 
   return (
-    <View className="flex-1 overflow-hidden rounded-control border border-ink/5 bg-ink/5 p-3">
+    <View className="flex-1 overflow-hidden rounded-control border border-ink/5 bg-bg-tint p-3">
       <View
         className={`absolute bottom-0 left-0 h-1 w-full opacity-50 ${MACRO_ACCENT_CLASSES[macro]}`}
       />
@@ -261,7 +261,7 @@ export function FoodInfoCard({
               <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
                 <SkinBox
                   nested
-                  className="flex-row items-center gap-2 rounded-control border border-ink/5 bg-ink/5 p-2"
+                  className="flex-row items-center gap-2 rounded-control border border-ink/5 bg-bg-tint p-2"
                   style={{ marginLeft: 2 }}
                 >
                   <View className="flex-none">

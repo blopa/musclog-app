@@ -71,7 +71,7 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
           {headlines.map((headline, index) => (
             <View key={headline.id} className="flex-row items-start gap-3">
               <View
-                className="items-center justify-center rounded-full bg-accent-primary/15"
+                className="items-center justify-center rounded-full bg-tint-primary-strong"
                 style={{ width: theme.iconSize['2xl'], height: theme.iconSize['2xl'] }}
               >
                 <Text className="text-sm font-semibold text-accent-primary">

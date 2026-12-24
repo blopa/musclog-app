@@ -100,7 +100,7 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
         className="gap-2 rounded-control p-3"
         role="status"
         accessibilityLiveRegion="polite"
-        style={{ backgroundColor: theme.colors.background.ink10 }}
+        style={{ backgroundColor: theme.colors.background.tint }}
       >
         <Text
           className="text-center"

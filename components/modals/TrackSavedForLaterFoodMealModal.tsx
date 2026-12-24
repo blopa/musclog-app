@@ -146,7 +146,7 @@ export function TrackSavedForLaterFoodMealModal({
                 backgroundColor:
                   splitPercentage === preset
                     ? theme.colors.accent.primary10
-                    : theme.colors.background.ink5,
+                    : theme.colors.background.tint,
               }}
               onPress={() => handlePresetPress(preset)}
             >

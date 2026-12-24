@@ -282,7 +282,7 @@ export function TimePickerModal({
 
         <SkinBox
           className="w-full max-w-sm rounded-card px-5 py-5"
-          style={{ backgroundColor: theme.colors.background.ink5 }}
+          style={{ backgroundColor: theme.colors.background.tint }}
         >
           <View className="mb-3 flex-row justify-around">
             <Text

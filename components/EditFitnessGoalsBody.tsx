@@ -65,7 +65,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       description: t('editFitnessDetails.activityLevelDescriptions.sedentary'),
       icon: Coffee,
       iconColor: theme.colors.text.tertiary,
-      iconBgColor: theme.colors.background.ink5,
+      iconBgColor: theme.colors.background.tint,
     },
     {
       level: 2,
@@ -154,7 +154,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       label: t('editFitnessDetails.experienceLabels.beginner'),
       description: t('editFitnessDetails.experienceDescriptions.beginner'),
       icon: Dumbbell,
-      iconBgColor: theme.colors.background.ink5,
+      iconBgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.tertiary,
     },
     {

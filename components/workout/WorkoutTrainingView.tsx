@@ -341,10 +341,7 @@ export function WorkoutTrainingView({
   const finishButton = (
     <View className="gap-3 pt-2">
       {allResolved ? (
-        <SkinBox
-          tone="success"
-          className="items-center gap-1 rounded-card bg-accent-primary/10 p-4"
-        >
+        <SkinBox tone="success" className="items-center gap-1 rounded-card bg-tint-primary p-4">
           <Flag size={theme.iconSize.lg} color={successInk ?? theme.colors.accent.primary} />
           <Text className="text-lg font-semibold text-text-primary">
             {t('trainingFlow.allDone')}

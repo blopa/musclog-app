@@ -74,7 +74,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
               <SkinBox
                 tone="success"
                 key={record.exerciseId}
-                className="flex-row items-center gap-3 rounded-card border border-accent-primary bg-accent-primary/10 p-3"
+                className="flex-row items-center gap-3 rounded-card border border-accent-primary bg-tint-primary p-3"
               >
                 <Trophy
                   size={theme.iconSize.lg}

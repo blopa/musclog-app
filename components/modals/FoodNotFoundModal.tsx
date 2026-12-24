@@ -92,7 +92,7 @@ export function FoodNotFoundModal({
             {(ink) => <AlertTriangle size={theme.iconSize.xl} color={ink} />}
           </Sticker>
         ) : (
-          <View className="size-16 items-center justify-center rounded-full bg-status-warning/10">
+          <View className="size-16 items-center justify-center rounded-full bg-tint-warning">
             <AlertTriangle size={theme.iconSize['2xl']} color={theme.colors.status.warning} />
           </View>
         )
@@ -181,7 +181,7 @@ export function FoodNotFoundModal({
             className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
           >
             {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
                 <Search size={theme.iconSize.md} color={theme.colors.accent.primary} />
               </View>
             ) : null}
@@ -204,7 +204,7 @@ export function FoodNotFoundModal({
             className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
           >
             {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
                 <Edit size={theme.iconSize.md} color={theme.colors.accent.primary} />
               </View>
             ) : null}

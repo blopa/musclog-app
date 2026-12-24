@@ -118,7 +118,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                       ? 'h-14 w-14 active:opacity-70'
                       : `h-14 w-14 items-center justify-center rounded-control border ${
                           isSelected
-                            ? 'border-accent-primary bg-accent-primary/10'
+                            ? 'border-accent-primary bg-tint-primary'
                             : 'border-border-default bg-bg-card'
                         } active:opacity-70`
                   }

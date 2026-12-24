@@ -82,7 +82,7 @@ export function CurrentExerciseGoalCard({
 
     if (projection.status === 'achieved') {
       return (
-        <SkinBox tone="success" nested className="rounded-control bg-status-success/10 p-3">
+        <SkinBox tone="success" nested className="rounded-control bg-tint-success p-3">
           <Text
             className="text-center font-bold"
             style={{ color: successInk ?? theme.colors.status.success }}
@@ -103,7 +103,7 @@ export function CurrentExerciseGoalCard({
 
     if (projection.status === 'ready_to_achieve') {
       return (
-        <SkinBox tone="info" nested className="rounded-control bg-accent-primary/10 p-3">
+        <SkinBox tone="info" nested className="rounded-control bg-tint-primary p-3">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: infoInk ?? theme.colors.accent.primary }}
@@ -116,7 +116,7 @@ export function CurrentExerciseGoalCard({
 
     if (projection.status === 'stalling') {
       return (
-        <SkinBox tone="warning" nested className="rounded-control bg-status-warning/10 p-3">
+        <SkinBox tone="warning" nested className="rounded-control bg-tint-warning p-3">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: warningInk ?? theme.colors.status.warning }}
@@ -129,7 +129,7 @@ export function CurrentExerciseGoalCard({
 
     if (projection.status === 'declining') {
       return (
-        <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
+        <SkinBox tone="error" nested className="rounded-control bg-tint-error p-3">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: errorInk ?? theme.colors.status.error }}

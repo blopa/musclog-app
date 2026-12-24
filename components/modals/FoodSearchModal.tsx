@@ -980,7 +980,7 @@ export function FoodSearchModal({
         );
       case 'sourceDivider': {
         const { icon: Icon, color } = sourceDividerStyle[row.source];
-        const line = row.source === 'local' ? 'bg-accent-primary/20' : 'bg-text-tertiary/30';
+        const line = row.source === 'local' ? 'bg-tint-primary-strong' : 'bg-text-tertiary/30';
         return (
           <View className="mb-3 flex-row items-center gap-2 pt-2">
             <View className={`h-0.5 flex-1 ${line}`} />

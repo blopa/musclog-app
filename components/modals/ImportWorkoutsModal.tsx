@@ -144,7 +144,7 @@ export function ImportWorkoutsModal({ visible, onClose, onParsed }: ImportWorkou
             />
           )}
 
-          <SkinBox tone="warning" className="mb-6 rounded-card bg-status-warning/10 p-4">
+          <SkinBox tone="warning" className="mb-6 rounded-card bg-tint-warning p-4">
             <Text className="mb-2 text-xs font-semibold text-status-warning">
               {t('workout.import.supportedFormats')}
             </Text>

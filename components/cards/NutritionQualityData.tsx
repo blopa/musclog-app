@@ -179,7 +179,7 @@ function NovaRow({ group, description }: { group: number; description: string })
         size={40}
         tilt={-2}
         flatClassName="h-10 w-10 items-center justify-center rounded-control"
-        flatStyle={{ backgroundColor: theme.colors.background.ink5 }}
+        flatStyle={{ backgroundColor: theme.colors.background.tint }}
         flatInk={theme.colors.text.secondary}
       >
         {(ink) => <Layers size={18} color={ink} />}
@@ -233,7 +233,7 @@ function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
         size={40}
         tilt={2}
         flatClassName="h-10 w-10 items-center justify-center rounded-control"
-        flatStyle={{ backgroundColor: theme.colors.background.ink5 }}
+        flatStyle={{ backgroundColor: theme.colors.background.tint }}
         flatInk={theme.colors.text.secondary}
       >
         {(ink) => <Tag size={18} color={ink} />}
