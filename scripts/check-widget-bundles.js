@@ -8,6 +8,10 @@ const vm = require('node:vm');
 // Exercise the actual serialized functions against Expo's isolated runtime, not React mocks.
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'musclog-widget-check-'));
 try {
+  // Xcode/EAS may hand ExpoWidgets a symlinked project root (macOS /var -> /private/var).
+  // Pass that spelling to the real bundlers so a registry path-resolution regression fails CI.
+  const linkedProject = path.join(temporary, 'project');
+  fs.symlinkSync(process.cwd(), linkedProject, 'junction');
   for (const platform of ['android', 'ios']) {
     const registryPath = path.join(temporary, `${platform}.json`);
     const runtimePath = path.join(temporary, `${platform}.js`);
@@ -17,7 +21,7 @@ try {
     ]) {
       execFileSync(
         process.execPath,
-        [require.resolve(`expo-widgets/scripts/${script}`), process.cwd(), platform, output],
+        [require.resolve(`expo-widgets/scripts/${script}`), linkedProject, platform, output],
         { stdio: 'inherit' }
       );
     }

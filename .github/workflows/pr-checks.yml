@@ -59,6 +59,10 @@ jobs:
       - name: Check palette
         run: npm run check-palette -- --quiet
 
+      # Build and execute the real widget registries, including symlinked EAS roots.
+      - name: Verify native widget bundles
+        run: npm run check-widget-bundles
+
       # maybe enable these later, but not now
       #      - name: Check release version sync
       #        run: npm run check-version-sync
