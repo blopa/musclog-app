@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { action } from 'storybook/actions';
 
@@ -20,8 +20,8 @@ import { EndWorkoutModal as EndWorkoutComponent } from '@/components/modals/EndW
 import { ExerciseFactChips as ExerciseFactChipsComponent } from '@/components/modals/ExerciseFactChips';
 import ExerciseGoalCreationComponent from '@/components/modals/ExerciseGoalCreationModal';
 import { ExerciseGoalDetailModal as ExerciseGoalDetailComponent } from '@/components/modals/ExerciseGoalDetailModal';
-import { ExercisePickerBrowse as ExercisePickerBrowseComponent } from '@/components/modals/exercisePicker/ExercisePickerBrowse';
 import { ExercisePickerCreate as ExercisePickerCreateComponent } from '@/components/modals/exercisePicker/ExercisePickerCreate';
+import { ExercisePickerList as ExercisePickerListComponent } from '@/components/modals/exercisePicker/ExercisePickerList';
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 import ExercisesComponent from '@/components/modals/ExercisesModal';
 import { ExternalWorkoutPlanModal as ExternalWorkoutPlanComponent } from '@/components/modals/ExternalWorkoutPlanModal';
@@ -234,9 +234,11 @@ export const ExerciseGoalDetailModal: Story = modalStory('exercise goal progress
 function ExerciseBrowseExample() {
   const picker = useExercisePicker({ visible: true });
   const [selectedId, setSelectedId] = useState<string>();
+  const scrollRef = useRef(null);
   return (
-    <View className="gap-3">
-      <ExercisePickerBrowseComponent
+    <View className="flex-1">
+      <ExercisePickerListComponent
+        scroller={{ ref: scrollRef, className: 'flex-1', contentContainerStyle: {} }}
         picker={picker}
         tabsHeading="Browse exercises"
         selectedId={selectedId}
@@ -250,7 +252,7 @@ function ExerciseBrowseExample() {
   );
 }
 
-export const ExercisePickerBrowse: Story = { render: (_args) => <ExerciseBrowseExample /> };
+export const ExercisePickerList: Story = { render: (_args) => <ExerciseBrowseExample /> };
 
 function ExerciseCreateExample({ onClose }: { onClose: () => void }) {
   const picker = useExercisePicker({ visible: true, listEnabled: false });

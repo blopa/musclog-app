@@ -13,11 +13,14 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
     footer,
+    renderScroller,
   }: {
     children: React.ReactNode;
     footer: React.ReactNode;
+    renderScroller?: (scroller: object) => React.ReactNode;
   }) => (
     <div>
+      {renderScroller?.({})}
       {children}
       {footer}
     </div>
@@ -37,9 +40,18 @@ jest.mock('@/hooks/useNestedModalGuard', () => ({
 jest.mock('@/components/modals/exercisePicker/useExercisePicker', () => ({
   useExercisePicker: () => ({}),
 }));
-jest.mock('@/components/modals/exercisePicker/ExercisePickerBrowse', () => ({
-  ExercisePickerBrowse: ({ onSelect }: { onSelect: (id: string) => void }) => (
-    <button onClick={() => onSelect('bench')}>Bench press</button>
+jest.mock('@/components/modals/exercisePicker/ExercisePickerList', () => ({
+  ExercisePickerList: ({
+    intro,
+    onSelect,
+  }: {
+    intro?: React.ReactNode;
+    onSelect: (id: string) => void;
+  }) => (
+    <div>
+      {intro}
+      <button onClick={() => onSelect('bench')}>Bench press</button>
+    </div>
   ),
 }));
 jest.mock('@/components/modals/exercisePicker/ExercisePickerCreate', () => ({

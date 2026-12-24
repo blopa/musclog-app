@@ -544,6 +544,26 @@ describe('virtualized paginated lists', () => {
     expect(source).not.toMatch(/Button[^>]*onPress=\{loadMore\w*\}/);
   });
 
+  it.each([
+    'components/modals/exercisePicker/ExercisePickerList.tsx',
+    'components/modals/ExercisesModal.tsx',
+  ])('%s draws its exercise rows with a FlatList', (file) => {
+    const source = readFileSync(join(root, file), 'utf8');
+    expect(source).toContain('<FlatList');
+    expect(source).not.toMatch(/<(ScrollView|KeyboardAwareScrollView)\b/);
+    expect(source).not.toMatch(/Button[^>]*onPress=\{(picker\.)?loadMore\}/);
+  });
+
+  it('pages the exercise picker and the coach history on scroll', () => {
+    const picker = readFileSync(
+      join(root, 'components/modals/exercisePicker/ExercisePickerList.tsx'),
+      'utf8'
+    );
+    const coach = readFileSync(join(root, 'components/modals/CoachModal.tsx'), 'utf8');
+    expect(picker).toContain('onEndReached=');
+    expect(coach).toContain('isInfiniteScrollEnabled: true');
+  });
+
   it('pages the food search tail on scroll and offers "show more" only above it', () => {
     const rows = readFileSync(join(root, 'components/modals/foodSearchRows.ts'), 'utf8');
     expect(rows).not.toMatch(/from 'react-native'/);

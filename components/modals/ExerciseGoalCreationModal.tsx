@@ -36,8 +36,8 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
-import { ExercisePickerBrowse } from './exercisePicker/ExercisePickerBrowse';
 import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
+import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 import { GoalOptionItem } from './GoalOptionItem';
@@ -418,45 +418,47 @@ export default function ExerciseGoalCreationModal({
     </View>
   );
 
+  const showsExerciseList = step === 'exercise' && !selectedExercise;
+
   const renderExerciseStep = () => {
-    if (selectedExercise) {
-      const rawExercise = picker.exercises.find((e) => e.id === selectedExercise.id);
-      return (
-        <View style={{ gap: 16 }}>
-          <SelectedExerciseCard
-            exerciseName={selectedExercise.name}
-            exerciseCategory={selectedExercise.muscleGroup}
-            exerciseType={
-              rawExercise
-                ? getExerciseType(rawExercise.mechanicType ?? '', rawExercise.equipmentType ?? '')
-                : 'isolation'
-            }
-            onChange={() => setSelectedExercise(null)}
-          />
-          {isLoadingHistory ? (
-            <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-          ) : null}
-          {!isLoadingHistory ? (
-            <SkinBox className="rounded-card bg-bg-tint p-4">
-              {current1RM !== null ? (
-                <Text className="text-sm text-text-primary">
-                  {t('exerciseGoals.creation.currentEstimated1RM', {
-                    value: formatRoundedDecimal(kgToDisplay(current1RM, units), 1),
-                    unit: t(weightUnitKey),
-                  })}
-                </Text>
-              ) : (
-                <Text className="text-sm text-text-secondary">
-                  {t('exerciseGoals.creation.noHistoryForExercise')}
-                </Text>
-              )}
-            </SkinBox>
-          ) : null}
-        </View>
-      );
+    if (!selectedExercise) {
+      return null;
     }
 
-    return <ExercisePickerBrowse picker={picker} onSelect={handleSelectExercise} />;
+    const rawExercise = picker.exercises.find((e) => e.id === selectedExercise.id);
+    return (
+      <View style={{ gap: 16 }}>
+        <SelectedExerciseCard
+          exerciseName={selectedExercise.name}
+          exerciseCategory={selectedExercise.muscleGroup}
+          exerciseType={
+            rawExercise
+              ? getExerciseType(rawExercise.mechanicType ?? '', rawExercise.equipmentType ?? '')
+              : 'isolation'
+          }
+          onChange={() => setSelectedExercise(null)}
+        />
+        {isLoadingHistory ? (
+          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+        ) : null}
+        {!isLoadingHistory ? (
+          <SkinBox className="rounded-card bg-bg-tint p-4">
+            {current1RM !== null ? (
+              <Text className="text-sm text-text-primary">
+                {t('exerciseGoals.creation.currentEstimated1RM', {
+                  value: formatRoundedDecimal(kgToDisplay(current1RM, units), 1),
+                  unit: t(weightUnitKey),
+                })}
+              </Text>
+            ) : (
+              <Text className="text-sm text-text-secondary">
+                {t('exerciseGoals.creation.noHistoryForExercise')}
+              </Text>
+            )}
+          </SkinBox>
+        ) : null}
+      </View>
+    );
   };
 
   const renderTargetStep = () => (
@@ -861,8 +863,20 @@ export default function ExerciseGoalCreationModal({
       onClose={onClose}
       title={t('exerciseGoals.creation.title')}
       footer={footer}
+      renderScroller={
+        showsExerciseList
+          ? (scroller) => (
+              <ExercisePickerList
+                scroller={scroller}
+                picker={picker}
+                onSelect={handleSelectExercise}
+                inset={20}
+              />
+            )
+          : undefined
+      }
     >
-      <View style={{ padding: 20 }}>{renderStepContent()}</View>
+      {showsExerciseList ? null : <View style={{ padding: 20 }}>{renderStepContent()}</View>}
       <DatePickerModal
         visible={datePickerVisible}
         onClose={() => setDatePickerVisible(false)}

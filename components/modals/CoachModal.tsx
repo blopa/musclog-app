@@ -1174,6 +1174,16 @@ export function CoachModal({
     [t, theme, locale]
   );
 
+  const gcRenderLoadEarlier = useCallback(
+    () =>
+      isLoadingMore ? (
+        <View className="mb-4 items-center py-2">
+          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+        </View>
+      ) : null,
+    [isLoadingMore, theme.colors.accent.primary]
+  );
+
   const gcRenderMessageImage = useCallback(
     (props: { currentMessage?: ExtendedIMessage }) => (
       <CoachMessageImage uri={props.currentMessage?.image} theme={theme} />
@@ -1378,29 +1388,18 @@ export function CoachModal({
               renderMessageImage={gcRenderMessageImage}
               scrollToBottomComponent={gcScrollToBottomComponent}
               minInputToolbarHeight={0}
+              loadEarlierMessagesProps={{
+                isAvailable: hasMore,
+                isLoading: isLoadingMore,
+                isInfiniteScrollEnabled: true,
+                onPress: () => inBackground(loadMore(), 'CoachModal.loadMore'),
+              }}
+              renderLoadEarlier={gcRenderLoadEarlier}
               listProps={{
                 contentContainerStyle: {
                   paddingBottom: theme.spacing.padding.base,
                   paddingHorizontal: theme.spacing.padding.base,
                 },
-                ListFooterComponent: hasMore ? (
-                  <Pressable
-                    onPress={loadMore}
-                    disabled={isLoadingMore}
-                    className="mb-4 items-center py-2"
-                  >
-                    {isLoadingMore ? (
-                      <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-                    ) : (
-                      <Text
-                        className="text-sm font-medium"
-                        style={{ color: theme.colors.accent.primary }}
-                      >
-                        {t('replaceExercise.loadMore')}
-                      </Text>
-                    )}
-                  </Pressable>
-                ) : null,
               }}
             />
 

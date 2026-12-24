@@ -68,7 +68,6 @@
       "bodyweight": "Körpergewicht",
       "equipment": "Gerät"
     },
-    "emptyGroupMessage": "Tippe, um {{muscleGroup}}-Übungen anzuzeigen.",
     "createExercise": {
       "title": "Übung erstellen",
       "imageSelected": "Bild ausgewählt",

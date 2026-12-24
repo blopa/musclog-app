@@ -16,8 +16,8 @@ jest.mock('@/components/workout/ProgressionRuleEditor', () => ({
   ProgressionRuleRow: () => null,
   ProgressionRuleSheet: () => null,
 }));
-jest.mock('@/components/modals/exercisePicker/ExercisePickerBrowse', () => ({
-  ExercisePickerBrowse: () => null,
+jest.mock('@/components/modals/exercisePicker/ExercisePickerList', () => ({
+  ExercisePickerList: () => null,
 }));
 jest.mock('@/components/modals/exercisePicker/ExercisePickerCreate', () => ({
   ExercisePickerCreate: () => null,

@@ -168,6 +168,12 @@ export interface GiftedChatProps<TMessage extends IMessage = IMessage> {
   isTyping?: boolean;
   renderLoading?: () => React.ReactNode;
   renderLoadEarlier?: (props: any) => React.ReactNode;
+  loadEarlierMessagesProps?: {
+    isAvailable?: boolean;
+    isLoading?: boolean;
+    isInfiniteScrollEnabled?: boolean;
+    onPress?: () => void;
+  };
   renderAvatar?: (props: any) => React.ReactNode;
   renderBubble?: (props: BubbleProps<TMessage>) => React.ReactNode;
   renderSystemMessage?: (props: any) => React.ReactNode;

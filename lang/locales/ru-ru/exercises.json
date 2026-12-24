@@ -68,7 +68,6 @@
       "bodyweight": "С весом тела",
       "equipment": "С оборудованием"
     },
-    "emptyGroupMessage": "Нажмите для просмотра упражнений на {{muscleGroup}}.",
     "createExercise": {
       "title": "Создать упражнение",
       "imageSelected": "Изображение выбрано",

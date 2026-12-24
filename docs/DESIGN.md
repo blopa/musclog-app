@@ -533,7 +533,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   never from a chip picked without saving, and every method handler receives the chosen meal.
   A method opened from a row returns to the sheet when it is closed without finishing: the hook remembers the chosen meal (the panel openers do it themselves, `withReturn` wraps a screen's own modal: search, create custom food, custom meal), `returnToSheet` reopens the sheet on that meal after `ADD_FOOD_SHEET_REOPEN_MS` (iOS has to finish dismissing the first modal), and `stayClosed` ends the chain once something was logged or a food was created (`onFoodTracked`, `onLogged`, `onTracked`, the create form's `onSave`, `completePanel`). A hand-off to the camera ends the chain too (`stayClosed`); the camera rows do not return yet. The reopened sheet keeps the chip through `preselectedMealType` without locking it (`useMealUi.reopenAddFoodModal` and `addFoodModalRestoredMealType` in the diary, local state on Home), so "never from an unsaved choice" holds for every normal open.
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
-  row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
+  row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerList`,
   `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
   (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. Add exercise, Add exercise to a session and the goal wizard's exercise
   step use it; each keeps its own confirmation (sets and reps, a set count, the next wizard step).
@@ -572,7 +572,9 @@ it.
 Lists whose length is not bounded (histories, search, saved meals) are a `FlatList` or
 `SectionList` that loads the next page from `onEndReached`, never a `ScrollView` with a "Load more"
 button. A list made of several separately paginated sections (food search) pages only its last
-section on scroll and gives each section above it an inline "Load more from …" row.
+section on scroll and gives each section above it an inline "Load more from …" row. A list that is
+the whole body of a `FullScreenModal` is its scroller, passed through `renderScroller` (which keeps
+the footer clearance and the scroll cue), never a `FlatList` inside the modal's own scroll view.
 
 ### Cards and modals
 

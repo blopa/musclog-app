@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { FormFooter } from '@/components/theme/FormFooter';
 
-import { ExercisePickerBrowse } from './exercisePicker/ExercisePickerBrowse';
 import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
+import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -42,18 +42,21 @@ export function SwapTemplateExerciseModal({ visible, onClose, currentExerciseId,
       onClose={onClose}
       title={t('createWorkout.editExercise.swap')}
       visible={visible}
-    >
-      <View className="gap-4 px-4 py-4">
-        <Text className="text-sm text-text-secondary">
-          {t('createWorkout.editExercise.swapHint')}
-        </Text>
-        <ExercisePickerBrowse
+      renderScroller={(scroller) => (
+        <ExercisePickerList
+          scroller={scroller}
           onSelect={setSelectedId}
           picker={picker}
           selectedId={selectedId ?? currentExerciseId}
           tabsHeading={t('workouts.addExercise.targetMuscle')}
+          intro={
+            <Text className="text-sm text-text-secondary">
+              {t('createWorkout.editExercise.swapHint')}
+            </Text>
+          }
         />
-      </View>
+      )}
+    >
       <ExercisePickerCreate picker={picker} onCreated={(exercise) => setSelectedId(exercise.id)} />
     </FullScreenModal>
   );

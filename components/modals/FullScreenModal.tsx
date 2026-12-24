@@ -1,5 +1,12 @@
 import { ReactNode, RefObject, useRef, useState } from 'react';
-import { Platform, type ScrollViewInstance, Text, View } from 'react-native';
+import {
+  Platform,
+  type ScrollViewInstance,
+  type ScrollViewProps,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
@@ -27,6 +34,20 @@ import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 const HEADER_TITLE_BASIS = 140;
 
+export type FullScreenScroller = Pick<
+  ScrollViewProps,
+  | 'onLayout'
+  | 'onScroll'
+  | 'onContentSizeChange'
+  | 'scrollEventThrottle'
+  | 'style'
+  | 'showsVerticalScrollIndicator'
+> & {
+  ref: RefObject<any>;
+  className: string;
+  contentContainerStyle: ViewStyle;
+};
+
 type FullScreenModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -39,6 +60,7 @@ type FullScreenModalProps = {
   footer?: ReactNode;
   children: ReactNode;
   scrollable?: boolean;
+  renderScroller?: (scroller: FullScreenScroller) => ReactNode;
   showHeader?: boolean;
   showBackgroundPattern?: boolean;
   closable?: boolean;
@@ -60,6 +82,7 @@ export function FullScreenModal({
   scrollViewKey,
   children,
   scrollable = true,
+  renderScroller,
   footer,
   showHeader = true,
   showBackgroundPattern = true,
@@ -101,6 +124,48 @@ export function FullScreenModal({
           touchAction: 'pan-y',
         } as any)
       : {};
+
+  const scrollerProps = {
+    ...(showsScrollCue ? scrollHandlers : {}),
+    className: 'flex-1',
+    showsVerticalScrollIndicator: false,
+    style: webScrollViewStyle,
+    contentContainerStyle: {
+      paddingBottom: footer
+        ? footerClearance(footerHeight, theme.spacing.padding['4xl'], theme.spacing.padding.sm)
+        : theme.spacing.padding.lg,
+    },
+  };
+
+  const renderBody = () => {
+    if (!scrollable) {
+      return (
+        <View className="flex-1" pointerEvents="auto">
+          {children}
+        </View>
+      );
+    }
+
+    if (renderScroller) {
+      return (
+        <>
+          {renderScroller({ ...scrollerProps, ref: bodyRef })}
+          {children}
+        </>
+      );
+    }
+
+    return (
+      <KeyboardAwareScrollView
+        key={scrollViewKey}
+        ref={bodyRef}
+        {...scrollerProps}
+        bottomOffset={16}
+      >
+        {children}
+      </KeyboardAwareScrollView>
+    );
+  };
 
   return (
     <Modal
@@ -177,32 +242,7 @@ export function FullScreenModal({
           <View className="flex-1" pointerEvents="box-none">
             {showBackgroundPattern ? <MemphisBackground surface="modal" /> : null}
             {fixedContent}
-            {scrollable ? (
-              <KeyboardAwareScrollView
-                key={scrollViewKey}
-                ref={bodyRef}
-                {...(showsScrollCue ? scrollHandlers : {})}
-                className="flex-1"
-                showsVerticalScrollIndicator={false}
-                style={webScrollViewStyle}
-                contentContainerStyle={{
-                  paddingBottom: footer
-                    ? footerClearance(
-                        footerHeight,
-                        theme.spacing.padding['4xl'],
-                        theme.spacing.padding.sm
-                      )
-                    : theme.spacing.padding.lg,
-                }}
-                bottomOffset={16}
-              >
-                {children}
-              </KeyboardAwareScrollView>
-            ) : (
-              <View className="flex-1" pointerEvents="auto">
-                {children}
-              </View>
-            )}
+            {renderBody()}
 
             {showsScrollCue && FadeIndicator && footer ? (
               <ScrollCueFadeIn

@@ -68,7 +68,6 @@
       "bodyweight": "Peso corporal",
       "equipment": "Equipo"
     },
-    "emptyGroupMessage": "Toca para ver los ejercicios de {{muscleGroup}}.",
     "createExercise": {
       "title": "Crear ejercicio",
       "imageSelected": "Imagen seleccionada",

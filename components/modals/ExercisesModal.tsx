@@ -1,13 +1,11 @@
 import { Activity, ChevronRight, Dumbbell, Footprints, Search } from 'lucide-react-native';
 import { ComponentType, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { FlatList, Image, type ListRenderItem, Pressable, Text, View } from 'react-native';
 
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { SkinBox } from '@/components/skin/SkinBox';
-import { Accordion } from '@/components/theme/Accordion';
-import { Button } from '@/components/theme/Button';
+import { AccordionListHeader, AccordionListItem } from '@/components/theme/Accordion';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { SkinTag } from '@/components/theme/SkinTag';
@@ -22,7 +20,9 @@ import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { isPlated } from '@/utils/skin';
 
 import CreateExerciseModal from './CreateExerciseModal';
+import { buildExerciseGroupRows, type ExerciseGroupRow } from './exerciseGroupRows';
 import { FullScreenModal } from './FullScreenModal';
+import { renderKeyboardAwareListScroll } from './keyboardAwareListScroll';
 import ViewExerciseModal from './ViewExerciseModal';
 
 export type ExerciseData = {
@@ -154,6 +154,10 @@ function ExerciseListItem({
   );
 }
 
+const NO_ROWS: ExerciseGroupRow<ExerciseData>[] = [];
+
+const rowKey = (row: ExerciseGroupRow<ExerciseData>) => row.key;
+
 type ExercisesModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -189,18 +193,15 @@ export default function ExercisesModal({
     full_body: { name: t('exercises.muscleGroups.fullBody'), icon: Activity },
   };
 
+  const searchTerm = searchQuery.trim();
   const {
     exercises: exerciseRecords,
     isLoading,
-    isLoadingMore,
-    hasMore,
-    loadMore,
     refresh,
   } = useExercises({
-    mode: 'list',
-    searchTerm: searchQuery,
-    initialLimit: 40,
-    batchSize: 40,
+    mode: searchTerm ? 'search' : 'list',
+    searchTerm,
+    getAll: true,
     visible,
   });
 
@@ -223,19 +224,10 @@ export default function ExercisesModal({
     }
   };
 
-  const exercisesByGroup = useMemo(() => {
-    const grouped: Record<string, ExerciseData[]> = {};
-    exercises.forEach((exercise) => {
-      const group = exercise.muscleGroup;
-      if (!grouped[group]) {
-        grouped[group] = [];
-      }
-
-      grouped[group].push(exercise);
-    });
-
-    return grouped;
-  }, [exercises]);
+  const rows = useMemo(
+    () => buildExerciseGroupRows(exercises, openAccordions),
+    [exercises, openAccordions]
+  );
 
   const toggleAccordion = (group: string) => {
     setOpenAccordions((prev) => ({
@@ -261,7 +253,100 @@ export default function ExercisesModal({
     void refresh();
   };
 
-  const getExerciseImageUrl = (exercise: ExerciseData) => exercise.imageUrl ?? '';
+  const renderRow: ListRenderItem<ExerciseGroupRow<ExerciseData>> = ({ item }) => {
+    if (item.kind === 'header') {
+      const config = MUSCLE_GROUP_CONFIG[item.group] || {
+        name: item.group.charAt(0).toUpperCase() + item.group.slice(1),
+        icon: Dumbbell,
+      };
+
+      return (
+        <AccordionListHeader
+          title={config.name}
+          count={item.count}
+          icon={config.icon}
+          isOpen={item.isOpen}
+          onToggle={() => toggleAccordion(item.group)}
+        />
+      );
+    }
+
+    return (
+      <AccordionListItem isFirst={item.index === 0} isLast={item.isLast}>
+        <ExerciseListItem
+          index={item.index}
+          name={item.exercise.name}
+          type={item.exercise.type}
+          imageUrl={item.exercise.imageUrl ?? ''}
+          onPress={() => handleExercisePress(item.exercise)}
+          getTypeTagLabel={getExerciseTypeTag}
+        />
+      </AccordionListItem>
+    );
+  };
+
+  const listHeader = (
+    <View className="py-3">
+      <View className="py-3">
+        <TextInput
+          label=""
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={t('exercises.searchPlaceholder')}
+          icon={<Search size={theme.iconSize.md} color={theme.colors.status.brandPale} />}
+        />
+      </View>
+    </View>
+  );
+
+  const renderEmpty = () => {
+    if (isLoading) {
+      return (
+        <View>
+          {[1, 2, 3, 4].map((i) => (
+            <SkinBox
+              key={i}
+              className="mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card"
+            >
+              <View className="flex-row items-center justify-between px-4 py-4">
+                <View className="flex-row items-center gap-3">
+                  <SkeletonLoader
+                    width={theme.size.lg}
+                    height={theme.size.lg}
+                    borderRadius={theme.borderRadius.full}
+                  />
+                  <SkeletonLoader width={theme.size['120']} height={theme.size['5']} />
+                </View>
+                <SkeletonLoader
+                  width={theme.size.lg}
+                  height={theme.size.lg}
+                  borderRadius={theme.borderRadius.full}
+                />
+              </View>
+            </SkinBox>
+          ))}
+        </View>
+      );
+    }
+
+    if (!searchTerm) {
+      return undefined;
+    }
+
+    return (
+      <View className="items-center justify-center py-12">
+        <Text
+          className="text-center"
+          style={{
+            fontSize: theme.typography.fontSize.base,
+            color: theme.colors.text.secondary,
+          }}
+        >
+          {t('workouts.addExercise.noExercisesFound', { query: searchTerm })}
+        </Text>
+      </View>
+    );
+  };
 
   return (
     <FullScreenModal
@@ -270,130 +355,29 @@ export default function ExercisesModal({
       title={t('exercises.title')}
       scrollable={false}
     >
-      <KeyboardAwareScrollView
+      <FlatList
         className="flex-1"
-        showsVerticalScrollIndicator={false}
-        bottomOffset={16}
-      >
-        <View className="px-4 pb-32">
-          <View className="py-3">
-            <View className="py-3">
-              <TextInput
-                label=""
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder={t('exercises.searchPlaceholder')}
-                icon={<Search size={theme.iconSize.md} color={theme.colors.status.brandPale} />}
+        data={isLoading ? NO_ROWS : rows}
+        keyExtractor={rowKey}
+        renderItem={renderRow}
+        renderScrollComponent={renderKeyboardAwareListScroll}
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={renderEmpty()}
+        ListFooterComponent={
+          <View className="pb-32">
+            {isLoading ? null : (
+              <CreateExerciseButton
+                query={searchQuery}
+                exercises={exerciseRecords}
+                onPress={setNewExerciseName}
               />
-            </View>
+            )}
           </View>
-
-          {isLoading ? (
-            <>
-              {[1, 2, 3, 4].map((i) => (
-                <SkinBox
-                  key={i}
-                  className="mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card"
-                >
-                  <View className="flex-row items-center justify-between px-4 py-4">
-                    <View className="flex-row items-center gap-3">
-                      <SkeletonLoader
-                        width={theme.size.lg}
-                        height={theme.size.lg}
-                        borderRadius={theme.borderRadius.full}
-                      />
-                      <SkeletonLoader width={theme.size['120']} height={theme.size['5']} />
-                    </View>
-                    <SkeletonLoader
-                      width={theme.size.lg}
-                      height={theme.size.lg}
-                      borderRadius={theme.borderRadius.full}
-                    />
-                  </View>
-                </SkinBox>
-              ))}
-            </>
-          ) : (
-            Object.keys(exercisesByGroup)
-              .sort()
-              .map((group) => {
-                const config = MUSCLE_GROUP_CONFIG[group] || {
-                  name: group.charAt(0).toUpperCase() + group.slice(1),
-                  icon: Dumbbell,
-                };
-                const groupExercises = exercisesByGroup[group];
-
-                return (
-                  <Accordion
-                    key={group}
-                    title={config.name}
-                    count={groupExercises.length}
-                    icon={config.icon}
-                    isOpen={openAccordions[group] || false}
-                    onToggle={() => toggleAccordion(group)}
-                  >
-                    {groupExercises.length === 0 ? (
-                      <View className="border-t border-border-dark px-4 py-2">
-                        <Text className="text-sm" style={{ color: theme.colors.status.brandPale }}>
-                          {t('exercises.emptyGroupMessage', {
-                            muscleGroup: config.name.toLowerCase(),
-                          })}
-                        </Text>
-                      </View>
-                    ) : (
-                      groupExercises.map((exercise, index) => (
-                        <ExerciseListItem
-                          key={exercise.id}
-                          index={index}
-                          name={exercise.name}
-                          type={exercise.type}
-                          imageUrl={getExerciseImageUrl(exercise)}
-                          onPress={() => handleExercisePress(exercise)}
-                          getTypeTagLabel={getExerciseTypeTag}
-                        />
-                      ))
-                    )}
-                  </Accordion>
-                );
-              })
-          )}
-
-          {!isLoading && exercises.length === 0 && searchQuery.trim() ? (
-            <View className="items-center justify-center py-12">
-              <Text
-                className="text-center"
-                style={{
-                  fontSize: theme.typography.fontSize.base,
-                  color: theme.colors.text.secondary,
-                }}
-              >
-                {t('workouts.addExercise.noExercisesFound', { query: searchQuery.trim() })}
-              </Text>
-            </View>
-          ) : null}
-
-          {hasMore && !isLoading ? (
-            <View className="py-4">
-              <Button
-                label={isLoadingMore ? t('common.loading') : t('common.loadMore')}
-                variant="outline"
-                size="md"
-                width="full"
-                onPress={loadMore}
-                disabled={isLoadingMore}
-                loading={isLoadingMore}
-              />
-            </View>
-          ) : null}
-          {isLoading ? null : (
-            <CreateExerciseButton
-              query={searchQuery}
-              exercises={exerciseRecords}
-              onPress={setNewExerciseName}
-            />
-          )}
-        </View>
-      </KeyboardAwareScrollView>
+        }
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
+      />
 
       <ViewExerciseModal
         visible={viewExerciseId !== null}

@@ -82,7 +82,9 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toContain("scrollCue = 'subtle'");
     expect(modal).toContain("scrollCue === 'full' ? 'full' : 'subtle'");
     expect(modal).toContain("const showsScrollCue = scrollable && scrollCue !== 'none'");
-    expect(modal).toContain('{...(showsScrollCue ? scrollHandlers : {})}');
+    expect(modal).toContain('...(showsScrollCue ? scrollHandlers : {}),');
+    expect(modal).toContain('renderScroller({ ...scrollerProps, ref: bodyRef })');
+    expect(modal).toContain('ref={bodyRef} {...scrollerProps}');
     expect(modal).toContain('topAccessory={showsScrollCue ? FadeIndicator : null}');
     expect(modal).toContain('topAccessoryOverlap={BOTTOM_BUTTON_TOP_FADE}');
     expect(modal).toContain('topAccessoryHeight={showsScrollCue ? SCROLL_CUE_MAX_HEIGHT : 0}');

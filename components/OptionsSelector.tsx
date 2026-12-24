@@ -29,7 +29,7 @@ type OptionsSelectorProps<T extends string | number> = {
   disabled?: boolean;
 };
 
-const OptionItem = memo(
+export const OptionsSelectorItem = memo(
   <T extends string | number>({
     option,
     index,
@@ -228,7 +228,7 @@ export function OptionsSelector<T extends string | number>({
   const optionItems = useMemo(
     () =>
       options.map((option, index) => (
-        <OptionItem
+        <OptionsSelectorItem
           key={option.id}
           option={option}
           index={index}
