@@ -248,3 +248,5 @@ export default class GiftedChat<TMessage extends IMessage = IMessage> extends Re
 }
 
 export { GiftedChat };
+
+export function disableMaintenanceNotice(): void;

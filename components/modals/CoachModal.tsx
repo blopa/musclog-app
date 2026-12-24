@@ -34,6 +34,7 @@ import {
   BubbleProps,
   Composer,
   ComposerProps,
+  disableMaintenanceNotice,
   GiftedChat,
   InputToolbar,
   InputToolbarProps,
@@ -102,6 +103,8 @@ import { FullScreenModal } from './FullScreenModal';
 import { LogMealModal } from './LogMealModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
+
+disableMaintenanceNotice();
 
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {
   return {
