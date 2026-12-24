@@ -444,10 +444,34 @@ appropriate, or both. Pick by what the control is, not by how it looks today:
 | A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                        |
 | A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input     |
 
-A row of chips where only one can be picked stays on one line and scrolls sideways, with a fade where
-more is hidden and the selected chip brought into view: wrap the chips in `ChipScroller`, or use
-`ScrollableChipRow` for a row of tabs. A row where several can be picked wraps, so every choice can be
-compared at once.
+#### Chip rows: scroll or wrap
+
+What the person can pick decides the layout:
+
+| Chips                                                                               | Layout                                                                                   |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Pick one (meal type, unit, rep ceiling, a single filter, "Add food to")             | One line that scrolls sideways: `ChipScroller`, or `ScrollableChipRow` for a row of tabs |
+| Pick several (tags, equipment, symptoms)                                            | Wraps (`flex-row flex-wrap`), each chip `role="checkbox"`                                |
+| Pick one from a short scale where the whole range matters (pain 0–10, the weekdays) | Wraps                                                                                    |
+| Separate controls, each doing its own thing (rest −15 / +15 / Skip)                 | Wraps, `role="button"`                                                                   |
+
+A scrolling row costs one line however long the list or the translation gets, shows that more is
+hidden with a fade at the edge, and brings the selected chip into view (`ChipScroller` does this from
+the `selected` prop, so the chips are its direct children; a fragment or a wrapper component hides
+them from it). Several-pick chips wrap because people compare the options and check what they already
+chose, which a hidden chip defeats. When such a list gets too tall, fold the rarer choices behind a
+"More" control (the cycle day's symptoms) instead of scrolling it.
+
+Grids (the icon picker), one-per-line options that carry an explanation, and `SegmentedControl` are not
+chip rows. The single-choice half follows the applied-filter patterns on phones that
+[Baymard](https://baymard.com/research-articles/how-to-design-applied-filters) describes (a scrolling
+row works when hidden items are signalled); wrapping the several-pick rows is our judgment, not
+something we found tested.
+
+`components/__tests__/chipRowLayoutGuard.test.ts` fails on a new wrapping row of pick-one chips. A row
+that should wrap goes into its list with the reason. It only sees `<Chip>` written inside its row with no
+`button` role, so a chip that picks through a tap, a hand-built pill or a chip rendered by a helper is
+on the reviewer.
 
 **`SegmentedControl`: full width or `pill`, never both on one screen.** (`pill` names the compact form; it is drawn on the control radius like the full-width track, not as a capsule.) The full-width variants
 (`elevated`, `outline`, `gradient` differ only in their track) are for a choice that switches what

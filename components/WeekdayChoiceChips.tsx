@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
-import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 
 export function WeekdayChoiceChips({
@@ -15,7 +15,7 @@ export function WeekdayChoiceChips({
   const { i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   return (
-    <ChipScroller accessibilityRole="radiogroup">
+    <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
       {Array.from({ length: 7 }, (_, offset) => (offset + 1) % 7).map((day) => (
         <Chip
           key={day}
@@ -32,6 +32,6 @@ export function WeekdayChoiceChips({
           )}
         />
       ))}
-    </ChipScroller>
+    </View>
   );
 }

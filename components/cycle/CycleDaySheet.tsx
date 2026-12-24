@@ -333,7 +333,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
             {t('cycle.daySheet.pain')}
           </Text>
           <Text className="text-xs text-text-secondary">{t('cycle.daySheet.painScale')}</Text>
-          <ChipScroller>
+          <View className="flex-row flex-wrap gap-2">
             {PAIN_VALUES.map((value) => (
               <Chip
                 key={value}
@@ -342,7 +342,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                 onPress={() => update({ pain: draft.pain === value ? null : value })}
               />
             ))}
-          </ChipScroller>
+          </View>
         </View>
 
         <View className="gap-2">
