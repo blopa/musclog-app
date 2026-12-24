@@ -176,3 +176,28 @@ describe('NutritionService.getMostEatenFoodsByMealType', () => {
     expect(await NutritionService.getMostEatenFoodsByMealType('snack', 5)).toEqual([]);
   });
 });
+
+describe('NutritionService.getRecentFoodsPage', () => {
+  it('pages through foods newest first without repeating any', async () => {
+    for (const name of ['Oats', 'Egg', 'Rice']) {
+      await eat(await createFood(name), 1);
+    }
+
+    const first = await NutritionService.getRecentFoodsPage(2, 0);
+    const second = await NutritionService.getRecentFoodsPage(2, first.rowCount);
+
+    expect(first.hasMore).toBe(true);
+    expect(second.hasMore).toBe(false);
+    expect([...names(first.items), ...names(second.items)].sort()).toEqual(['Egg', 'Oats', 'Rice']);
+  });
+
+  it('finds older foods behind many repeats of one food', async () => {
+    await eat(await createFood('Oats'), 1);
+    await eat(await createFood('Egg'), 40);
+
+    const results = await NutritionService.getRecentFoodsPage(2, 0);
+
+    expect(names(results.items).sort()).toEqual(['Egg', 'Oats']);
+    expect(results.hasMore).toBe(false);
+  });
+});

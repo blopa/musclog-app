@@ -2,17 +2,19 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { RecentNutritionHistoryModal } from '@/components/modals/RecentNutritionHistoryModal';
-import { useNutritionLogs } from '@/hooks/useNutritionLogs';
+import { NutritionService } from '@/database/services/NutritionService';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
-jest.mock('@/hooks/useNutritionLogs', () => ({ useNutritionLogs: jest.fn() }));
+jest.mock('@/database/services/NutritionService', () => ({
+  NutritionService: { getRecentFoodsPage: jest.fn() },
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
@@ -43,14 +45,14 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-const mockUseNutritionLogs = useNutritionLogs as jest.Mock;
+const getRecentFoodsPage = NutritionService.getRecentFoodsPage as jest.Mock;
 
-function foodsNamed(count: number) {
+function foodsNamed(count: number, first = 0) {
   return Array.from({ length: count }, (_, index) => ({
     lastGramWeight: 100,
     food: {
-      id: `food-${index}`,
-      name: `Food ${index}`,
+      id: `food-${first + index}`,
+      name: `Food ${first + index}`,
       brand: null,
       calories: 100,
       protein: 10,
@@ -62,44 +64,79 @@ function foodsNamed(count: number) {
   }));
 }
 
-function mockRecent(recentFoods: ReturnType<typeof foodsNamed>, isLoading = false) {
-  mockUseNutritionLogs.mockReturnValue({ recentFoods, isLoading, refresh: jest.fn() });
+function page(count: number, hasMore: boolean, first = 0) {
+  return { items: foodsNamed(count, first), rowCount: count, hasMore };
 }
 
-function lastInitialLimit(): number {
-  const calls = mockUseNutritionLogs.mock.calls;
+const loadMoreButton = () => screen.queryByRole('button', { name: 'common.loadMore' });
 
-  return calls[calls.length - 1][0].initialLimit;
+async function openModal() {
+  const element = (visible: boolean) => (
+    <RecentNutritionHistoryModal visible={visible} onClose={jest.fn()} onFoodClick={jest.fn()} />
+  );
+  const view = render(element(true));
+  await act(async () => undefined);
+
+  return { setVisible: (visible: boolean) => view.rerender(element(visible)) };
 }
 
 describe('RecentNutritionHistoryModal load more', () => {
   beforeEach(() => {
-    mockUseNutritionLogs.mockReset();
+    getRecentFoodsPage.mockReset();
   });
 
-  it('starts with 50 foods and shows Load more when the list is full', () => {
-    mockRecent(foodsNamed(50));
+  it('shows Load more only when there are more foods', async () => {
+    getRecentFoodsPage.mockResolvedValue(page(12, false));
 
-    render(<RecentNutritionHistoryModal visible onClose={jest.fn()} onFoodClick={jest.fn()} />);
+    await openModal();
 
-    expect(lastInitialLimit()).toBe(50);
-    expect(screen.getByRole('button', { name: 'common.loadMore' })).toBeTruthy();
+    expect(screen.getByText('Food 11')).toBeTruthy();
+    expect(loadMoreButton()).toBeNull();
   });
 
-  it('hides Load more when fewer foods than the limit are loaded', () => {
-    mockRecent(foodsNamed(12));
+  it('keeps the list on screen and fetches only the next page', async () => {
+    let resolveNext: (value: ReturnType<typeof page>) => void = () => undefined;
+    getRecentFoodsPage.mockResolvedValueOnce(page(50, true)).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveNext = resolve;
+      })
+    );
 
-    render(<RecentNutritionHistoryModal visible onClose={jest.fn()} onFoodClick={jest.fn()} />);
+    await openModal();
+    const firstRow = screen.getByText('Food 0');
+    await act(async () => {
+      fireEvent.click(loadMoreButton()!);
+    });
 
-    expect(screen.queryByRole('button', { name: 'common.loadMore' })).toBeNull();
+    expect(screen.getByText('Food 0')).toBe(firstRow);
+    expect(screen.getByRole('button', { name: 'common.loading' })).toHaveProperty('disabled', true);
+    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(50, 50, undefined, undefined);
+
+    await act(async () => {
+      resolveNext(page(20, false, 50));
+    });
+
+    expect(screen.getByText('Food 0')).toBe(firstRow);
+    expect(screen.getByText('Food 69')).toBeTruthy();
+    expect(getRecentFoodsPage).toHaveBeenCalledTimes(2);
+    expect(loadMoreButton()).toBeNull();
   });
 
-  it('asks the hook for 100 foods after Load more is pressed', () => {
-    mockRecent(foodsNamed(50));
+  it('starts over from the first page when opened again', async () => {
+    getRecentFoodsPage
+      .mockResolvedValueOnce(page(50, true))
+      .mockResolvedValueOnce(page(20, false, 50))
+      .mockResolvedValueOnce(page(50, true));
 
-    render(<RecentNutritionHistoryModal visible onClose={jest.fn()} onFoodClick={jest.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'common.loadMore' }));
+    const { setVisible } = await openModal();
+    await act(async () => {
+      fireEvent.click(loadMoreButton()!);
+    });
+    setVisible(false);
+    setVisible(true);
+    await act(async () => undefined);
 
-    expect(lastInitialLimit()).toBe(100);
+    expect(screen.queryByText('Food 69')).toBeNull();
+    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(50, 0, undefined, undefined);
   });
 });
