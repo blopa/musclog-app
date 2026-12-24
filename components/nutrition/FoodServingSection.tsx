@@ -2,7 +2,7 @@ import { Scale, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
@@ -42,7 +42,7 @@ export function FoodServingSection({
         <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
           {t('food.foodDetails.serving')}
         </Text>
-        <FilterTabs
+        <ScrollableChipRow
           tabs={[
             { id: 'per_100g', label: t('food.portions.100g') },
             {

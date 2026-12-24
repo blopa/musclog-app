@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { FilterTabs } from '@/components/FilterTabs';
-import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models/NutritionLog';
@@ -33,7 +32,6 @@ export function CombineIntoMealModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const trimmedName = mealName.trim();
-  const mealTabs = getMealTypeOptions(theme, t).map(({ id, label }) => ({ id, label }));
 
   const handleConfirm = async () => {
     if (isSubmitting || !trimmedName) {
@@ -93,13 +91,7 @@ export function CombineIntoMealModal({
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
             {t('food.actions.targetMealType')}
           </Text>
-          <FilterTabs
-            tabs={mealTabs}
-            activeTab={mealType}
-            onTabChange={(tabId) => setMealType(tabId as MealType)}
-            showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-          />
+          <MealTypeChipRow value={mealType} onChange={setMealType} />
         </View>
       </View>
       <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />

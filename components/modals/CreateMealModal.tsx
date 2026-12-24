@@ -6,12 +6,12 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { FilterTabs } from '@/components/FilterTabs';
 import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { NamesYouUse } from '@/components/nutrition/NamesYouUse';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
@@ -849,7 +849,7 @@ function CreateMealForm({
           <Text className="text-sm font-medium text-text-secondary">
             {t('food.foodDetails.serving')}
           </Text>
-          <FilterTabs
+          <ScrollableChipRow
             tabs={[
               {
                 id: 'per_recipe',

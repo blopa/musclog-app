@@ -2,10 +2,10 @@ import { Search } from 'lucide-react-native';
 import { type ReactNode, useCallback } from 'react';
 import { ActivityIndicator, FlatList, type ListRenderItem, Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
 import type { FullScreenScroller } from '@/components/modals/FullScreenModal';
 import { renderKeyboardAwareListScroll } from '@/components/modals/keyboardAwareListScroll';
 import { OptionsSelectorItem } from '@/components/OptionsSelector';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { TextInput } from '@/components/theme/TextInput';
 import { CreateExerciseButton } from '@/components/workout/CreateExerciseButton';
 import { useTheme } from '@/hooks/useTheme';
@@ -76,7 +76,7 @@ export function ExercisePickerList({
               {tabsHeading}
             </Text>
           ) : null}
-          <FilterTabs
+          <ScrollableChipRow
             tabs={picker.tabs}
             activeTab={picker.activeTab}
             onTabChange={picker.setActiveTab}

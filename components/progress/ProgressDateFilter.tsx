@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -73,7 +73,7 @@ export function ProgressDateFilter({
 
   return (
     <View className="mb-4 px-4">
-      <FilterTabs
+      <ScrollableChipRow
         tabs={presets}
         activeTab={showCustomUI ? 'custom' : activePreset}
         onTabChange={(id) => {

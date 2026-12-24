@@ -64,7 +64,7 @@ jest.mock('@/components/theme/StepperInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () => null }));
 jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () => null }));

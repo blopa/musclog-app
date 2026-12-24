@@ -32,8 +32,8 @@ import {
   FoodSearchItemCardSkeleton,
 } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
-import { FilterTabs } from '@/components/FilterTabs';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
@@ -167,7 +167,7 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
 
   if (isPlated(theme.skin)) {
     return (
-      <FilterTabs
+      <ScrollableChipRow
         tabs={tabs}
         activeTab={activeTab}
         onTabChange={onTabChange}

@@ -106,7 +106,7 @@ describe('Phase 1: buttons and shape', () => {
 
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
-  'components/FilterTabs.tsx',
+  'components/ScrollableChipRow.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
   'components/cards/ChatWorkoutCard.tsx',

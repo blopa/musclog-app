@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
@@ -229,7 +229,7 @@ export function PastWorkoutsHistoryFilterMenu({
           >
             {t('pastWorkoutHistory.filters.workoutType') || 'WORKOUT TYPE'}
           </Text>
-          <FilterTabs
+          <ScrollableChipRow
             tabs={workoutTypes}
             activeTab={selectedWorkoutType}
             onTabChange={(tabId) => setSelectedWorkoutType(tabId as WorkoutType)}
@@ -249,7 +249,7 @@ export function PastWorkoutsHistoryFilterMenu({
           >
             {t('pastWorkoutHistory.filters.dateRange.title') || 'DATE RANGE'}
           </Text>
-          <FilterTabs
+          <ScrollableChipRow
             tabs={dateRangeTabs}
             activeTab={selectedDateRange}
             onTabChange={(tabId) => setSelectedDateRange(tabId as HistoryPeriod)}

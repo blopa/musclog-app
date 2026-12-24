@@ -67,7 +67,7 @@ layer.**
 - The theme pipeline is `theme.registry.js` (merges each `data/themes/<id>.json` palette) → `theme.tokens.js` (semantic tree, CSS variables) →
   `theme.ts` (`createTheme`, `THEMES`) → `ThemeContext` → `useTheme`. Nothing in it describes geometry.
 - The shared seams carry the volume: `GenericCard` (80 importers), `Button` and `Button.web` (240), `TextInput` (79),
-  `Chip` (48), `FilterTabs`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
+  `Chip` (48), `ScrollableChipRow`, `ActionButton`, `NavigationMenu` and `CenterNavButton`, `BottomPopUp` and the four dialog
   components, `ScreenHeader`, about 24 chart files with `.web` twins.
 - Hand-rolled surfaces exist and must be found in the sweep: 216 `rounded-card`, 391 `rounded-control`, 144
   `bg-bg-card`, 195 files with a raw `Pressable` or `TouchableOpacity`, only 3 `StyleSheet.create`.
@@ -163,7 +163,7 @@ layer.**
 | Seam                  | Files                                                                                           | Phase |
 | --------------------- | ----------------------------------------------------------------------------------------------- | ----- |
 | Buttons               | `Button`, `Button.web`, `buttonMetrics.ts`                                                      | P3    |
-| Chips, tabs, segments | `Chip`, `FilterTabs`, `SegmentedControl`                                                        | P3    |
+| Chips, tabs, segments | `Chip`, `ScrollableChipRow`, `SegmentedControl`                                                 | P3    |
 | Inputs and toggles    | `TextInput`, `NumericTextField`, `ToggleInput`                                                  | P3    |
 | Rows and headers      | `ListRow`, `ScreenHeader`, `SectionLabel`                                                       | P3    |
 | Bottom bar            | `NavigationMenu`, `CenterNavButton` (the camera becomes a coin)                                 | P3    |

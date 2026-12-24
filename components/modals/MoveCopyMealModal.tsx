@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { FilterTabs } from '@/components/FilterTabs';
-import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
@@ -100,13 +99,6 @@ export function MoveCopyMealModal({
       title = t('food.actions.splitModalTitle');
     }
   }
-
-  const mealTabs: { id: MealTypeTarget; label: string }[] = [
-    ...(offersKeep
-      ? [{ id: KEEP_MEAL_TYPES, label: t('food.actions.keepMealTypes') } as const]
-      : []),
-    ...getMealTypeTabs(t),
-  ];
 
   const handleConfirm = async () => {
     if (isBusy) {
@@ -257,12 +249,14 @@ export function MoveCopyMealModal({
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
             {t('food.actions.targetMealType')}
           </Text>
-          <FilterTabs
-            tabs={mealTabs}
-            activeTab={targetMealType}
-            onTabChange={(tabId) => setTargetMealType(tabId as MealTypeTarget)}
-            showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
+          <MealTypeChipRow
+            value={targetMealType}
+            onChange={setTargetMealType}
+            leadingTab={
+              offersKeep
+                ? { id: KEEP_MEAL_TYPES, label: t('food.actions.keepMealTypes') }
+                : undefined
+            }
           />
         </View>
       </View>

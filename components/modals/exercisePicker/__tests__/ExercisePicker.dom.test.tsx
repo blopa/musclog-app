@@ -71,8 +71,8 @@ jest.mock('@/components/OptionsSelector', () => ({
     </button>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     onTabChange,
   }: {

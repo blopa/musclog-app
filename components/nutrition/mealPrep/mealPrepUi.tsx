@@ -6,8 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
-import { Chip } from '@/components/theme/Chip';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { IconButton } from '@/components/theme/IconButton';
@@ -384,22 +384,11 @@ export function PrepMealTypes({
   value: MealType;
   onChange: (value: MealType) => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   return (
     <View className="gap-2">
       <SectionLabel>{t('meals.prep.mealSlot')}</SectionLabel>
-      <View className="flex-row flex-wrap gap-2">
-        {getMealTypeOptions(theme, t).map(({ id, label }) => (
-          <Chip
-            key={id}
-            role="radio"
-            label={label}
-            selected={id === value}
-            onPress={() => onChange(id)}
-          />
-        ))}
-      </View>
+      <MealTypeChipRow value={value} onChange={onChange} />
     </View>
   );
 }

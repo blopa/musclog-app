@@ -20,7 +20,6 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
-import { FilterTabs } from '@/components/FilterTabs';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { MasterLayout } from '@/components/MasterLayout';
 import { BrowseTemplatesModal, getRawTemplateById } from '@/components/modals/BrowseTemplatesModal';
@@ -35,6 +34,7 @@ import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextInput } from '@/components/theme/TextInput';
@@ -299,7 +299,7 @@ export default function WorkoutsScreen() {
                 <WorkoutTodayCard {...todayActions.todayCardProps} />
                 <WeeklyReviewCard compact />
               </View>
-              <FilterTabs
+              <ScrollableChipRow
                 tabs={FILTER_TABS}
                 activeTab={activeFilter}
                 onTabChange={setActiveFilter}

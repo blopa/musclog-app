@@ -19,10 +19,10 @@ import {
 } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { FilterTabs } from '@/components/FilterTabs';
 import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
 import { suggestionsBelongOnTab } from '@/components/modals/replaceSuggestionTab';
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
@@ -444,7 +444,7 @@ export function ReplaceExerciseModal({
               }
             />
 
-            <FilterTabs
+            <ScrollableChipRow
               tabs={tabs}
               activeTab={family}
               onTabChange={(id) => setFamily(id as FamilyTab)}

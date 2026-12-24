@@ -3,12 +3,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { FilterTabs } from '@/components/FilterTabs';
 import { MasterLayout } from '@/components/MasterLayout';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models/NutritionLog';
@@ -182,7 +182,7 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
           <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Meal
           </Text>
-          <FilterTabs
+          <ScrollableChipRow
             tabs={MEAL_TABS}
             activeTab={mealType}
             onTabChange={(id) => setMealType(id as MealType)}

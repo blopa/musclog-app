@@ -265,8 +265,8 @@ jest.mock('@/components/nutrition/FoodAmountInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: () => null,
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: () => null,
 }));
 jest.mock('@/components/modals/DatePickerInput', () => ({
   DatePickerInput: () => null,

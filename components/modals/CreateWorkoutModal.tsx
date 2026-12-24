@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { FilterTabs } from '@/components/FilterTabs';
 import { LoadableContent } from '@/components/LoadableContent';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -355,7 +355,7 @@ function CreateWorkoutForm({
               >
                 {t('createWorkout.workoutType')}
               </Text>
-              <FilterTabs
+              <ScrollableChipRow
                 tabs={WORKOUT_TYPES.filter((type) => type !== 'free').map((type) => ({
                   id: type,
                   label: t(`createWorkout.types.${type}`),

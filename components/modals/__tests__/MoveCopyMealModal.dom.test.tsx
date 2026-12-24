@@ -20,7 +20,7 @@ jest.mock('@/components/skin/SkinBox', () => ({
   ),
   useSkinInk: () => undefined,
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/theme/Slider', () => ({ Slider: () => null }));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({

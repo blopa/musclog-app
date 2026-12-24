@@ -103,8 +103,8 @@ jest.mock('@/components/modals/DiscardChangesModal', () => ({
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: () => null,
 }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     onTabChange,
   }: {

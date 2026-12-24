@@ -9,8 +9,8 @@ import {
 } from '@/components/nutrition/FavoriteMealShortcuts';
 import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
 import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
-import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TrackingMethodButton } from '@/components/TrackingMethodButton';
@@ -194,16 +194,7 @@ export function AddFoodModal({
           {lockedMeal ? null : (
             <View>
               <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
-              <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
-                {mealTypes.map((meal) => (
-                  <Chip
-                    key={meal.id}
-                    label={meal.label}
-                    selected={selectedMeal === meal.id}
-                    onPress={() => setSelectedMeal(meal.id)}
-                  />
-                ))}
-              </View>
+              <MealTypeChipRow value={selectedMeal} onChange={setSelectedMeal} />
             </View>
           )}
 

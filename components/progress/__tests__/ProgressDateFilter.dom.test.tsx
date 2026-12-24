@@ -12,8 +12,8 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/lang/lang', () => ({ language: 'en-US', changeLanguage: jest.fn() }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     activeTab,
     onTabChange,

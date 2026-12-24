@@ -9,7 +9,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { CardStatRow } from '@/components/cards/CardStatRow';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { Sticker } from '@/components/skin/Sticker';
 import { TextInput } from '@/components/theme/TextInput';
@@ -311,7 +311,7 @@ export function BrowseTemplatesModal({
             />
           </View>
 
-          <FilterTabs
+          <ScrollableChipRow
             tabs={[
               { id: 'all', label: t('workouts.browseTemplatesModal.tabs.all') },
               { id: 'beginner', label: t('workouts.browseTemplatesModal.tabs.beginner') },

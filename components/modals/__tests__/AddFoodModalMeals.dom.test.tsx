@@ -12,6 +12,31 @@ beforeEach(() => {
   mockFoodQuickActions = 'scan,search,myMeals';
 });
 
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
+    tabs,
+    activeTab,
+    onTabChange,
+  }: {
+    tabs: { id: string; label: string }[];
+    activeTab: string;
+    onTabChange: (id: string) => void;
+  }) => (
+    <div>
+      {tabs.map((tab) => (
+        <button
+          type="button"
+          key={tab.id}
+          role="radio"
+          aria-checked={activeTab === tab.id}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
     <button type="button" data-testid="highlighted-food-method" onClick={onPress}>
@@ -53,21 +78,6 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
         {children}
       </div>
     ) : null,
-}));
-jest.mock('@/components/theme/Chip', () => ({
-  Chip: ({
-    label,
-    selected,
-    onPress,
-  }: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-  }) => (
-    <button type="button" aria-checked={selected} role="radio" onClick={onPress}>
-      {label}
-    </button>
-  ),
 }));
 jest.mock('@/components/theme/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

@@ -79,7 +79,7 @@ jest.mock('react-native-keyboard-controller', () => ({
 jest.mock('@/components/OptionsSelector', () => ({
   OptionsSelectorItem: ({ option }: { option: { label: string } }) => <span>{option.label}</span>,
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 
 describe('AddExerciseToSessionModal', () => {
   it('lists exercises whose muscle group has no tab under All', () => {

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -18,11 +18,11 @@ const tabs = [
   { id: 'push', label: 'Push' },
 ];
 
-describe('FilterTabs skin', () => {
+describe('ScrollableChipRow skin', () => {
   it('renders plain tabs with no svg on the flat skin', () => {
     mockedTheme.mockReturnValue(depth);
     const { container } = render(
-      <FilterTabs tabs={tabs} activeTab="all" onTabChange={jest.fn()} />
+      <ScrollableChipRow tabs={tabs} activeTab="all" onTabChange={jest.fn()} />
     );
 
     expect(container.querySelector('svg')).toBeNull();
@@ -33,7 +33,7 @@ describe('FilterTabs skin', () => {
   it('plates the active tab on the memphis skin and keeps tab presses', () => {
     mockedTheme.mockReturnValue(retro);
     const onTabChange = jest.fn();
-    render(<FilterTabs tabs={tabs} activeTab="all" onTabChange={onTabChange} />);
+    render(<ScrollableChipRow tabs={tabs} activeTab="all" onTabChange={onTabChange} />);
 
     const active = screen.getByText('All').closest('div');
     expect(active).not.toBeNull();
@@ -45,12 +45,40 @@ describe('FilterTabs skin', () => {
     mockedTheme.mockReturnValue(retro);
     const onTabChange = jest.fn();
     const { container } = render(
-      <FilterTabs tabs={tabs} activeTab="all" onTabChange={onTabChange} platedInactiveOutline />
+      <ScrollableChipRow
+        tabs={tabs}
+        activeTab="all"
+        onTabChange={onTabChange}
+        platedInactiveOutline
+      />
     );
 
-    expect(container.querySelectorAll('[data-testid="filter-tab-All-surface"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-testid="filter-tab-Push-surface"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="chip-row-All-surface"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-testid="chip-row-Push-surface"]')).toHaveLength(1);
     fireEvent.click(screen.getByText('Push'));
+    expect(onTabChange).toHaveBeenCalledWith('push');
+  });
+
+  it.each([
+    ['flat', depth, false],
+    ['plated', retro, false],
+    ['plated outlined', retro, true],
+  ])('exposes the choices as radios on the %s skin', (_name, theme, platedInactiveOutline) => {
+    mockedTheme.mockReturnValue(theme);
+    const onTabChange = jest.fn();
+    render(
+      <ScrollableChipRow
+        tabs={tabs}
+        activeTab="all"
+        onTabChange={onTabChange}
+        platedInactiveOutline={platedInactiveOutline}
+        role="radio"
+      />
+    );
+
+    expect(screen.getByRole('radio', { name: 'All' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Push' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('radio', { name: 'Push' }));
     expect(onTabChange).toHaveBeenCalledWith('push');
   });
 });

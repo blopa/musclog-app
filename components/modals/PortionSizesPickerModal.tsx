@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
@@ -44,7 +44,7 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
 
   if (isPlated(theme.skin)) {
     return (
-      <FilterTabs
+      <ScrollableChipRow
         tabs={tabs}
         activeTab={activeTab}
         onTabChange={onTabChange}

@@ -30,7 +30,7 @@ jest.mock('@/database/services/FoodPortionService', () => ({
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
 jest.mock('@/components/modals/CreateFoodPortionModal', () => ({

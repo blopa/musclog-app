@@ -109,8 +109,8 @@ jest.mock('@/hooks/useShareLink', () => ({
 jest.mock('@/components/CameraView', () => ({ useHasCamera: () => false }));
 jest.mock('@/services/AiService', () => ({ __esModule: true, default: {} }));
 
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     activeTab,
     onTabChange,
