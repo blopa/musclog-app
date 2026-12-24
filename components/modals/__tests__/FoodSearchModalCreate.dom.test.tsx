@@ -104,7 +104,10 @@ jest.mock('@/database/services/NutritionService', () => ({
   },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/cards/FoodSearchItemCard', () => ({ FoodSearchItemCard: () => null }));
+jest.mock('@/components/cards/FoodSearchItemCard', () => ({
+  FoodSearchItemCard: () => null,
+  FoodSearchItemCardSkeleton: () => <div>CARD_SKELETON</div>,
+}));
 jest.mock('@/components/cards/SameAsYesterdayCard', () => ({
   SameAsYesterdayCard: ({ title }: { title?: string }) => <div>{title ?? 'SAME_AS_YESTERDAY'}</div>,
 }));

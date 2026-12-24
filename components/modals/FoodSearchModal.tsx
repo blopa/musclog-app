@@ -27,7 +27,10 @@ import {
   View,
 } from 'react-native';
 
-import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
+import {
+  FoodSearchItemCard,
+  FoodSearchItemCardSkeleton,
+} from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
@@ -38,6 +41,8 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
+import { SKELETON_HIDDEN_PROPS } from '@/components/theme/SkeletonLoader';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
@@ -88,6 +93,8 @@ import {
 } from './foodSearchRows';
 import { FullScreenModal } from './FullScreenModal';
 import { RecentNutritionHistoryModal } from './RecentNutritionHistoryModal';
+
+const RECENT_FOODS_LIMIT = 5;
 
 function productFromSearchFor(food: UnifiedFoodResult): unknown {
   if (food.source === 'cnf') {
@@ -234,6 +241,25 @@ function SectionHeader({ title, icon: Icon, rightAction }: SectionHeaderProps) {
           <Text className="text-xs font-semibold text-accent-primary">{rightAction.label}</Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+function BrowseSkeleton() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  return (
+    <View {...SKELETON_HIDDEN_PROPS} style={{ padding: theme.spacing.padding.base }}>
+      <SectionHeader
+        title={t('foodSearch.recentHistory')}
+        rightAction={{ label: t('foodSearch.viewAll'), onPress: () => {} }}
+      />
+      {Array.from({ length: RECENT_FOODS_LIMIT }, (_, index) => (
+        <View key={index} className="pb-1.5">
+          <FoodSearchItemCardSkeleton index={index} />
+        </View>
+      ))}
     </View>
   );
 }
@@ -457,11 +483,11 @@ export function FoodSearchModal({
     };
   }, [visible]);
 
-  const { recentFoods: recentFoodsRaw } = useNutritionLogs({
+  const { recentFoods: recentFoodsRaw, isLoading: isLoadingRecent } = useNutritionLogs({
     mode: 'recent',
     mealType,
     visible,
-    initialLimit: 5,
+    initialLimit: RECENT_FOODS_LIMIT,
     enableReactivity: true,
   });
 
@@ -666,6 +692,13 @@ export function FoodSearchModal({
     [suggestedRecords, toLocalFoodItem]
   );
   const suggestedTitle = suggestedTitleKey ? t(suggestedTitleKey) : '';
+
+  const isBrowseLoading = isLoadingRecent || isLoadingYesterday || isLoadingSuggested;
+  const [hasLoadedBrowse] = useKeyedState<boolean>(
+    (previous) => visible && (previous?.value === true || !isBrowseLoading),
+    [visible, isBrowseLoading]
+  );
+  const showBrowseSkeleton = visible && !hasLoadedBrowse && !searchQuery && activeTab === 'all';
 
   const handleMealSelect = (meal: Meal) => {
     if (onMealPicked) {
@@ -1205,20 +1238,22 @@ export function FoodSearchModal({
             <UnderlineTabs tabs={FILTER_TABS} activeTab={activeTab} onTabChange={setActiveFilter} />
           </View>
 
-          <FlatList
-            data={rows}
-            keyExtractor={(row) => row.key}
-            renderItem={renderRow}
-            onEndReached={handleEndReached}
-            onEndReachedThreshold={0.5}
-            keyboardShouldPersistTaps="handled"
-            className="flex-1"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              padding: theme.spacing.padding.base,
-              paddingBottom: theme.spacing.padding['80'],
-            }}
-          />
+          <SkeletonCrossfade isLoading={showBrowseSkeleton} skeleton={<BrowseSkeleton />} fill>
+            <FlatList
+              data={rows}
+              keyExtractor={(row) => row.key}
+              renderItem={renderRow}
+              onEndReached={handleEndReached}
+              onEndReachedThreshold={0.5}
+              keyboardShouldPersistTaps="handled"
+              className="flex-1"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                padding: theme.spacing.padding.base,
+                paddingBottom: theme.spacing.padding['80'],
+              }}
+            />
+          </SkeletonCrossfade>
         </View>
 
         <NestedModalScope closer={nested}>
