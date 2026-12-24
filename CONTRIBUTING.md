@@ -24,7 +24,7 @@ Run on a platform with `npm run android`, `npm run ios` or `npm run web`. AI key
 
 ## UI component development
 
-Use `npm run storybook:web` to preview real Musclog components in isolation, or `npm run storybook:android` / `npm run storybook:ios` with a development client. See [the Storybook guide](.rnstorybook/README.md) for stories, theme controls and testing.
+[Browse the live Musclog Storybook](https://blopa.github.io/musclog-app/) to explore the component catalogue without a local setup. Use `npm run storybook:web` to preview real Musclog components in isolation, or `npm run storybook:android` / `npm run storybook:ios` with a development client. See [the Storybook guide](.rnstorybook/README.md) for stories, theme controls and testing.
 
 ## Before opening a pull request
 
