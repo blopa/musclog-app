@@ -24,7 +24,6 @@ export function useMealUi() {
   const [addFoodModalRestoredMealType, setAddFoodModalRestoredMealType] = useState<MealType | null>(
     null
   );
-  // Undefined means a normal Add food entry; an empty array is still More options.
   const [addFoodModalMoreOptionsFor, setAddFoodModalMoreOptionsFor] =
     useState<readonly FoodQuickAction[]>();
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);

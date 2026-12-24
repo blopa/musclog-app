@@ -154,8 +154,6 @@
       "appName": "Musclog",
       "tagline": "Ücretsiz, %100 senin",
       "description": "Antrenmanlarını ve beslenmeni takip et. Hesap gerekmez. Her özellik ücretsiz, opsiyonel Musclog Iron paketi hariç.",
-      "storedLocally": "Kayıtların cihazında saklanır",
-      "crashReports": "Anonim çökme raporları açık. Bunları {{settings}} → {{section}} ekranından kapatabilirsin.",
       "viewTerms": "Koşulları gör",
       "preparingApp": "Uygulama senin için hazırlanıyor...",
       "setupFailed": "Kurulum tamamlanamadı. Musclog'u yeniden yükleyin ve tekrar deneyin.",

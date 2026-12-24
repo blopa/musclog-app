@@ -798,20 +798,15 @@ describe('FoodMealTrackingDetailsModal not-found actions', () => {
   };
 
   it.each([
-    ['not-found-ai', 'onReadLabel'],
-    ['not-found-search', 'onSearchByName'],
-    ['not-found-create', 'onCreateFood'],
+    ['not-found-ai', 'onTryAiScan'],
+    ['not-found-search', 'onSearchAgain'],
+    ['not-found-create', 'onCreateCustom'],
   ] as const)('runs the %s action and then closes', async (buttonText, handlerName) => {
     const onClose = jest.fn();
     const handler = jest.fn();
     await renderNotFound({
       onClose,
-      notFoundActions: {
-        onReadLabel: handler,
-        onSearchByName: handler,
-        onCreateFood: handler,
-        [handlerName]: handler,
-      },
+      notFoundOptions: { [handlerName]: handler },
     });
 
     fireEvent.click(screen.getByText(buttonText));
@@ -820,17 +815,17 @@ describe('FoodMealTrackingDetailsModal not-found actions', () => {
     expect(handler.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
   });
 
-  it('hides the label scan when notFoundActions has no onReadLabel', async () => {
+  it('hides the label scan when the caller has no reader for it', async () => {
     await renderNotFound({
       onClose: jest.fn(),
-      notFoundActions: { onSearchByName: jest.fn(), onCreateFood: jest.fn() },
+      notFoundOptions: { onTryAiScan: undefined },
     });
 
     expect(screen.queryByText('not-found-ai')).toBeNull();
   });
 
   it.each(['not-found-search', 'not-found-create'])(
-    'only closes when %s is tapped and notFoundActions is not given',
+    'only closes when %s is tapped and no options are given',
     async (buttonText) => {
       const onClose = jest.fn();
       await renderNotFound({ onClose });

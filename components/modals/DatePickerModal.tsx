@@ -125,7 +125,7 @@ export function DatePickerModal({
 
   const dayMarkStyle = (status: DatePickerDayStatus): ViewStyle =>
     status === 'tracked'
-      ? { backgroundColor: theme.colors.accent.primary10 }
+      ? { backgroundColor: theme.colors.tint.primary10 }
       : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.colors.accent.primary };
 
   const statusLabels: Record<DatePickerDayStatus, string> = {
@@ -515,7 +515,7 @@ export function DatePickerModal({
                               : theme.colors.background.ink10,
                           backgroundColor:
                             selectedMonthIndex === index
-                              ? theme.colors.accent.primary10
+                              ? theme.colors.tint.primary10
                               : theme.colors.background.tint,
                           minWidth: '30%',
                           maxWidth: '30%',

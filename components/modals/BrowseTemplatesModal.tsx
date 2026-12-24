@@ -137,21 +137,21 @@ export function BrowseTemplatesModal({
     switch (difficulty) {
       case 'beginner':
         return {
-          bg: theme.colors.accent.primary10,
+          bg: theme.colors.tint.primary10,
           text: theme.colors.accent.primary,
-          border: theme.colors.accent.primary20,
+          border: theme.colors.tint.primary20,
         };
       case 'intermediate':
         return {
-          bg: theme.colors.status.amber10,
+          bg: theme.colors.tint.amber10,
           text: theme.colors.status.amber,
           border: addOpacityToHex(theme.colors.status.amber, 0.2),
         };
       case 'advanced':
         return {
-          bg: theme.colors.status.error10,
+          bg: theme.colors.tint.error10,
           text: theme.colors.status.error,
-          border: theme.colors.status.error20,
+          border: theme.colors.tint.error20,
         };
       default:
         return {
@@ -225,7 +225,7 @@ export function BrowseTemplatesModal({
           <View className="mb-4 flex-row items-start justify-between">
             <View
               className="h-12 w-12 items-center justify-center overflow-hidden rounded-full"
-              style={{ backgroundColor: theme.colors.accent.primary10 }}
+              style={{ backgroundColor: theme.colors.tint.primary10 }}
             >
               <MaterialIcons name={template.icon} size={24} color={theme.colors.accent.primary} />
             </View>

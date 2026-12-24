@@ -27,7 +27,7 @@ const NO_CODES: ImageCodes = { productBarcode: null, qrTexts: [] };
 
 type Overrides = {
   codes?: ImageCodes | (() => Promise<ImageCodes>);
-  text?: { text: string; failed?: boolean } | (() => Promise<{ text: string; failed?: boolean }>);
+  text?: { text: string } | (() => Promise<{ text: string }>);
   canReadLabel?: boolean;
   canReadMeal?: boolean;
   signal?: AbortSignal;
@@ -137,12 +137,6 @@ describe('routeFoodPhoto', () => {
     const { route } = run({ text: { text } });
 
     await expect(route).resolves.toEqual({ kind: 'choose', reason: { kind: 'unsure' }, text });
-  });
-
-  it('chooses ocrFailed when the reader reports failure', async () => {
-    const { route } = run({ text: { text: '', failed: true } });
-
-    await expect(route).resolves.toEqual({ kind: 'choose', reason: { kind: 'ocrFailed' } });
   });
 
   it('chooses ocrFailed and reports the error when the reader throws', async () => {

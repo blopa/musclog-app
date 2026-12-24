@@ -9,9 +9,8 @@ import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicato
 import type { PermissionResponse } from '@/components/CameraView';
 import { SmartCameraBottomActions, SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { SMALL_SCREEN_HEIGHT, SmartCameraFrame } from '@/components/SmartCameraFrame';
-import { SmartCameraModePicker } from '@/components/SmartCameraModePicker';
 import { Button } from '@/components/theme/Button';
-import type { CameraMode, CameraSelection } from '@/constants/camera';
+import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
@@ -63,12 +62,8 @@ type SmartCameraShellProps = {
   bottomRightControl?: ReactNode;
   noticeSlot?: ReactNode;
   topCenterSlot?: ReactNode;
-  showModePicker?: boolean;
-  modeButton?: ReactNode;
+  renderModePicker?: (disabled: boolean) => ReactNode;
   galleryWithoutCamera?: boolean;
-  isAiEnabled?: boolean;
-  isAIVisionEnabled?: boolean;
-  onModeChange?: (mode: CameraMode) => void;
 };
 
 function SmartCameraShellBody({
@@ -89,12 +84,8 @@ function SmartCameraShellBody({
   bottomRightControl,
   noticeSlot,
   topCenterSlot,
-  showModePicker = false,
-  modeButton,
+  renderModePicker,
   galleryWithoutCamera = false,
-  isAiEnabled = false,
-  isAIVisionEnabled = false,
-  onModeChange,
 }: SmartCameraShellProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -278,16 +269,7 @@ function SmartCameraShellBody({
         >
           {noticeSlot ? <View className="mb-4">{noticeSlot}</View> : null}
 
-          {showModePicker && modeButton ? modeButton : null}
-          {showModePicker && !modeButton && cameraMode !== 'auto' && isAiEnabled && onModeChange ? (
-            <SmartCameraModePicker
-              cameraMode={cameraMode}
-              disabled={controlsLocked}
-              isAIVisionEnabled={isAIVisionEnabled}
-              isSmallScreen={isSmallScreen}
-              onModeChange={onModeChange}
-            />
-          ) : null}
+          {renderModePicker?.(controlsLocked)}
 
           <SmartCameraBottomActions
             onGalleryPress={() => runExclusive(onGalleryPress)}

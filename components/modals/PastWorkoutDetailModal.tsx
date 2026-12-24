@@ -220,7 +220,7 @@ function SetRow({ set, columns }: SetRowProps) {
         marginVertical: theme.spacing.gap.xs,
       }
     : {
-        backgroundColor: highlighted ? theme.colors.accent.primary5 : 'transparent',
+        backgroundColor: highlighted ? theme.colors.tint.primary5 : 'transparent',
         borderBottomColor: theme.colors.background.ink5,
       };
 

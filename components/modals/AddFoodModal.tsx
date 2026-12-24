@@ -32,7 +32,6 @@ type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
   favorites?: FavoriteMealActions;
-  /** Only supplied by Food’s More options button; these shortcuts are already visible. */
   moreOptionsFor?: readonly FoodQuickAction[];
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;

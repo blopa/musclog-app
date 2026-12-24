@@ -270,7 +270,7 @@ export default function CycleScreen() {
                           <SkinBox
                             tone="error"
                             className="flex-row items-center gap-3 rounded-card px-4 py-3"
-                            style={{ backgroundColor: theme.colors.rose.brand10 }}
+                            style={{ backgroundColor: theme.colors.tint.rose10 }}
                           >
                             <CircleDot size={16} color={errorInk ?? theme.colors.rose.brand} />
                             <Text

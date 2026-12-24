@@ -111,9 +111,7 @@ export function AiChoiceCard({
         <View
           className="gap-3 rounded-card p-4"
           style={{
-            backgroundColor: selected
-              ? theme.colors.accent.primary10
-              : theme.colors.background.card,
+            backgroundColor: selected ? theme.colors.tint.primary10 : theme.colors.background.card,
             borderWidth: 2,
             borderColor: selected ? theme.colors.accent.primary : theme.colors.border.light,
             opacity: pressed ? 0.85 : 1,
@@ -134,7 +132,7 @@ export function AiChoiceCard({
                 {badge ? (
                   <View
                     className="rounded-tag px-2 py-0.5"
-                    style={{ backgroundColor: theme.colors.accent.primary20 }}
+                    style={{ backgroundColor: theme.colors.tint.primary20 }}
                   >
                     <Text
                       className="font-semibold"

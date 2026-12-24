@@ -26,8 +26,9 @@ export EXPO_PUBLIC_DEV_LOCAL_MODEL=1
 export EXPO_PUBLIC_DEV_LOCAL_MODEL_URL="$LOCAL_MODEL_URL"
 export EXPO_PUBLIC_DEV_VOICE_ROUTER_URL="$VOICE_ROUTER_URL"
 
+WEB_SCRIPT="${MUSCLOG_WEB_SCRIPT:-web}"
 if [[ $# -gt 0 ]]; then
-  npm run web -- "$@"
+  npm run "$WEB_SCRIPT" -- "$@"
 else
-  npm run web
+  npm run "$WEB_SCRIPT"
 fi

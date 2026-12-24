@@ -12,13 +12,13 @@ type Request = { mealType?: MealType };
 
 type Page = Awaited<ReturnType<typeof NutritionService.getRecentFoodsPage>>;
 
-const NO_PAGE: Page = { items: [], rowCount: 0, hasMore: false };
+const NO_PAGE: Page = { foodIds: [], items: [], hasMore: false };
 
-function readPage({ mealType }: Request, offset: number): Promise<Page> {
-  return NutritionService.getRecentFoodsPage(PAGE_SIZE, offset, undefined, mealType);
+function readPage({ mealType }: Request, excludedFoodIds: string[] = []): Promise<Page> {
+  return NutritionService.getRecentFoodsPage(PAGE_SIZE, excludedFoodIds, undefined, mealType);
 }
 
-const readFirstPage = (request: Request) => readPage(request, 0);
+const readFirstPage = (request: Request) => readPage(request);
 
 export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   const [request] = useKeyedState<Request | null>(
@@ -27,12 +27,21 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   );
   const first = useKeyedAsync(request, readFirstPage, NO_PAGE, { scope: 'useRecentFoodHistory' });
   const fetchPage = useCallback(
-    async (offset: number) => (request ? readPage(request, offset) : NO_PAGE),
-    [request]
+    async (_offset: number, loaded: readonly Page[]) => {
+      const page = request
+        ? await readPage(
+            request,
+            [first.value, ...loaded].flatMap(({ foodIds }) => foodIds)
+          )
+        : NO_PAGE;
+
+      return { items: [page], rowCount: page.foodIds.length, hasMore: page.hasMore };
+    },
+    [request, first.value]
   );
   const more = useAppendedPages({
     anchor: request,
-    rowsBefore: first.value.rowCount,
+    rowsBefore: first.value.foodIds.length,
     hasMoreAfterAnchor: first.value.hasMore,
     enabled: !first.isLoading,
     scope: 'useRecentFoodHistory.loadMore',
@@ -41,12 +50,8 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   });
 
   const entries = useMemo(
-    () => [
-      ...new Map(
-        [...first.value.items, ...more.items].map((entry) => [entry.food.id, entry])
-      ).values(),
-    ],
-    [first.value.items, more.items]
+    () => [first.value, ...more.items].flatMap(({ items }) => items),
+    [first.value, more.items]
   );
 
   return {

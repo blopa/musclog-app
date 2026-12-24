@@ -39,7 +39,7 @@ export function WorkoutPlanPickerModal({
         label: plan.name,
         description: t(`workouts.plans.cycleType.${plan.cycleType}`),
         icon: getWorkoutIcon(plan.icon),
-        iconBgColor: theme.colors.accent.primary10,
+        iconBgColor: theme.colors.tint.primary10,
         iconColor: theme.colors.accent.primary,
       })),
     [plans, t, theme]

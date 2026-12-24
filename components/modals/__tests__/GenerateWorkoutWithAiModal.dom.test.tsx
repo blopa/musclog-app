@@ -18,7 +18,8 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     colors: {
-      accent: { primary: '#000', primary10: '#111' },
+      accent: { primary: '#000' },
+      tint: { primary10: '#111' },
       text: { primary: '#fff', secondary: '#888' },
       status: { error: '#f00' },
     },

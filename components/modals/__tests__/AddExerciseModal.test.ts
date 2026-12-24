@@ -4,6 +4,9 @@ import {
 } from '@/components/modals/AddExerciseModal';
 import { parseLocalizedDecimalString } from '@/utils/localizedDecimalInput';
 
+jest.mock('@/components/modals/exercisePicker/ExercisePickerSelection', () => ({
+  ExercisePickerSelection: () => null,
+}));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
 jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCard: () => null }));
 jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: () => null, SkinPressable: () => null }));

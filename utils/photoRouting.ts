@@ -30,7 +30,7 @@ export type PhotoRoutingInput = PhotoRoutingAbilities & {
   uri: string;
   signal: AbortSignal;
   detectCodes: (uri: string) => Promise<ImageCodes>;
-  readText: (uri: string) => Promise<{ text: string; failed?: boolean }>;
+  readText: (uri: string) => Promise<{ text: string }>;
   onStageError: (error: unknown, stage: 'codes' | 'text') => void;
 };
 
@@ -89,10 +89,6 @@ export async function routeFoodPhoto({
     const read = await untilAborted(readText(uri), signal);
     if (read === ABORTED) {
       return { kind: 'cancelled' };
-    }
-
-    if (read.failed) {
-      return { kind: 'choose', reason: { kind: 'ocrFailed' } };
     }
 
     text = read.text;

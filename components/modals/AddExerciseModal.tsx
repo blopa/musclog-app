@@ -27,6 +27,7 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
 import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
+import { ExercisePickerSelection } from './exercisePicker/ExercisePickerSelection';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -145,7 +146,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               label: t('workouts.addExercise.setType.warmup'),
               icon: Flame,
               iconColor: theme.colors.status.purple,
-              iconBgColor: theme.colors.status.purple20,
+              iconBgColor: theme.colors.tint.purple20,
             };
           case 'drop_set':
             return {
@@ -153,7 +154,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               label: t('workouts.addExercise.setType.drop_set'),
               icon: Repeat2,
               iconColor: theme.colors.accent.primary,
-              iconBgColor: theme.colors.accent.primary10,
+              iconBgColor: theme.colors.tint.primary10,
             };
           case 'normal':
           default:
@@ -162,16 +163,16 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               label: t('workouts.addExercise.setType.normal'),
               icon: Dumbbell,
               iconColor: theme.colors.accent.primary,
-              iconBgColor: theme.colors.accent.primary10,
+              iconBgColor: theme.colors.tint.primary10,
             };
         }
       }),
     [
       t,
       theme.colors.accent.primary,
-      theme.colors.accent.primary10,
+      theme.colors.tint.primary10,
       theme.colors.status.purple,
-      theme.colors.status.purple20,
+      theme.colors.tint.purple20,
     ]
   );
 
@@ -392,30 +393,31 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       visible={visible}
       onClose={onClose}
       title={t('workouts.addExercise.title')}
-      renderScroller={(scroller) => (
-        <ExercisePickerList
-          scroller={scroller}
-          picker={picker}
-          selectedId={selectedExerciseId ?? undefined}
-          onSelect={handleSelectExercise}
-          tabsHeading={t('workouts.addExercise.targetMuscle')}
-          selection={
-            selectedExercise ? (
-              <View className="mb-6">
-                <SelectedExerciseCard
-                  exerciseName={selectedExercise.label}
-                  exerciseCategory={selectedExercise.category}
-                  exerciseType={
-                    selectedExercise.type.charAt(0).toUpperCase() + selectedExercise.type.slice(1)
-                  }
-                  onChange={handleChangeExercise}
-                />
-              </View>
-            ) : null
-          }
-          outro={selectedExercise ? form : null}
-        />
-      )}
+      renderScroller={(scroller) =>
+        selectedExercise ? (
+          <ExercisePickerSelection scroller={scroller}>
+            <View className="mb-6">
+              <SelectedExerciseCard
+                exerciseName={selectedExercise.label}
+                exerciseCategory={selectedExercise.category}
+                exerciseType={
+                  selectedExercise.type.charAt(0).toUpperCase() + selectedExercise.type.slice(1)
+                }
+                onChange={handleChangeExercise}
+              />
+            </View>
+            <View className="pb-6">{form}</View>
+          </ExercisePickerSelection>
+        ) : (
+          <ExercisePickerList
+            scroller={scroller}
+            picker={picker}
+            selectedId={selectedExerciseId ?? undefined}
+            onSelect={handleSelectExercise}
+            tabsHeading={t('workouts.addExercise.targetMuscle')}
+          />
+        )
+      }
       footer={
         <Button
           label={t('workouts.addExercise.addToWorkout')}

@@ -110,7 +110,7 @@ export function FoodServingSection({
                       height: 44,
                       flexShrink: 0,
                       borderRadius: theme.borderRadius.md,
-                      backgroundColor: theme.colors.accent.primary10,
+                      backgroundColor: theme.colors.tint.primary10,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}

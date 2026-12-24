@@ -128,7 +128,7 @@ function SetCard({
               </Text>
               {item.isPR ? (
                 <View
-                  style={{ backgroundColor: theme.colors.accent.primary10 }}
+                  style={{ backgroundColor: theme.colors.tint.primary10 }}
                   className="flex-row items-center rounded-tag px-2 py-0.5"
                 >
                   <Text

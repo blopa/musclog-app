@@ -121,9 +121,9 @@ const getConversationContextBackgroundColor = (
     case 'general':
       return 'transparent';
     case 'exercise':
-      return theme.colors.status.info20;
+      return theme.colors.tint.info20;
     case 'nutrition':
-      return theme.colors.accent.primary20;
+      return theme.colors.tint.primary20;
     default:
       return theme.colors.background.primary;
   }
@@ -385,7 +385,7 @@ const renderInputToolbar = (
           <View
             className="flex-row items-center gap-1.5 rounded-tag px-3 py-1"
             style={{
-              backgroundColor: theme.colors.accent.primary20,
+              backgroundColor: theme.colors.tint.primary20,
               alignSelf: 'flex-start',
             }}
           >
@@ -1038,7 +1038,7 @@ export function CoachModal({
                 borderColor: isArmed ? theme.colors.accent.primary : theme.colors.border.light,
                 borderWidth: isArmed ? 2 : 1,
                 backgroundColor: isArmed
-                  ? theme.colors.accent.primary10
+                  ? theme.colors.tint.primary10
                   : theme.colors.background.card,
               }}
             >

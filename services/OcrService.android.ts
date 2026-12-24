@@ -11,8 +11,6 @@ import {
   recognizeText as mlkitRecognizeText,
 } from 'rn-mlkit-ocr';
 
-import { handleError } from '@/utils/handleError';
-
 import type { OcrResult } from './OcrService';
 
 export async function initializeOcr(_language?: string): Promise<void> {
@@ -22,22 +20,17 @@ export async function initializeOcr(_language?: string): Promise<void> {
 export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
   const startTime = Date.now();
 
-  try {
-    const result = await mlkitRecognizeText(imageUri);
-    return {
-      text: result.text,
-      blocks: result.blocks.map((b) => ({
-        text: b.text,
-        frame: b.frame,
-        lines: b.lines,
-      })),
-      processingTimeMs: Date.now() - startTime,
-    };
-  } catch (error) {
-    handleError(error, 'OcrService.android.recognizeTextAndroid');
-    console.error('[OCR] rn-mlkit-ocr recognition failed:', error);
-    return { text: '', blocks: [], processingTimeMs: Date.now() - startTime, failed: true };
-  }
+  const result = await mlkitRecognizeText(imageUri);
+
+  return {
+    text: result.text,
+    blocks: result.blocks.map((b) => ({
+      text: b.text,
+      frame: b.frame,
+      lines: b.lines,
+    })),
+    processingTimeMs: Date.now() - startTime,
+  };
 }
 
 export async function getAvailableLanguages(): Promise<string[]> {

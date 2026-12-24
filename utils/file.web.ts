@@ -4,7 +4,6 @@ import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
 import { getWebBackupContent } from '@/database/preMigrationBackup';
 
-import { detectBarcodes } from './barcodeScanner.web';
 import { downloadTextFile, downloadUrl } from './browserDownload';
 import { timestampSlug } from './timestampSlug';
 
@@ -170,8 +169,6 @@ export async function createThumbnail(
 
   return { uri, base64: dataUrl.split(',')[1], width: resizedWidth, height };
 }
-
-export { detectBarcodes };
 
 export async function saveExerciseImage(tempUri: string, existingUri?: string): Promise<string> {
   return tempUri;

@@ -167,7 +167,7 @@ export function StepperInlineInput({
         {Icon ? (
           <View
             className={`${iconSize === 'sm' ? 'h-8 w-8' : 'h-10 w-10'} flex-shrink-0 items-center justify-center rounded-control`}
-            style={{ backgroundColor: theme.colors.accent.primary20 }}
+            style={{ backgroundColor: theme.colors.tint.primary20 }}
           >
             <Icon
               size={iconSize === 'sm' ? theme.iconSize.sm : theme.iconSize.md}
@@ -199,8 +199,8 @@ export function StepperInlineInput({
             plated
               ? undefined
               : {
-                  backgroundColor: theme.colors.accent.primary10,
-                  borderColor: theme.colors.accent.primary20,
+                  backgroundColor: theme.colors.tint.primary10,
+                  borderColor: theme.colors.tint.primary20,
                 }
           }
           onPress={() => {
@@ -285,8 +285,8 @@ export function StepperInlineInput({
             plated
               ? undefined
               : {
-                  backgroundColor: theme.colors.accent.primary10,
-                  borderColor: theme.colors.accent.primary20,
+                  backgroundColor: theme.colors.tint.primary10,
+                  borderColor: theme.colors.tint.primary20,
                 }
           }
           onPress={() => {

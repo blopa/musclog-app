@@ -84,7 +84,7 @@ export function useExercisePicker({ visible, listEnabled = visible }: UseExercis
             t
           ),
           icon: isBodyweight ? User : Dumbbell,
-          iconBgColor: isBodyweight ? theme.colors.background.tint : theme.colors.accent.primary10,
+          iconBgColor: isBodyweight ? theme.colors.background.tint : theme.colors.tint.primary10,
           iconColor: isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary,
           imageUrl: exercise.imageUrl,
           category: exercise.muscleGroup ?? '',

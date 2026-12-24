@@ -38,7 +38,7 @@ export function getAvatarColor(theme: Theme, avatarColor?: AvatarColor | null) {
 
 export function getAvatarBackgroundColor(theme: Theme, avatarColor?: AvatarColor | null) {
   if (!avatarColor) {
-    return theme.colors.accent.primary20;
+    return theme.colors.tint.primary20;
   }
 
   const bgColorMap = {
@@ -52,5 +52,5 @@ export function getAvatarBackgroundColor(theme: Theme, avatarColor?: AvatarColor
     indigo: theme.colors.avatarBg.indigo,
   };
 
-  return bgColorMap[avatarColor] || theme.colors.accent.primary20;
+  return bgColorMap[avatarColor] || theme.colors.tint.primary20;
 }

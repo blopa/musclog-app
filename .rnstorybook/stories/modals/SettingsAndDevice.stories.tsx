@@ -104,9 +104,6 @@ function CameraShellExample({ close }: { close: () => void }) {
       onGalleryPress={action('Pick from gallery')}
       onShutterPress={action('Capture shutter')}
       onRequestPermission={action('Request camera permission')}
-      isAiEnabled
-      isAIVisionEnabled
-      showModePicker={false}
       noticeSlot={
         <View className="rounded-control bg-bg-card p-2">
           <Text className="text-text-primary">Synthetic camera preview</Text>

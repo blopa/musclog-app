@@ -171,7 +171,7 @@ export function AINotConfiguredModal({
                 height: 110,
                 borderRadius: 55,
                 overflow: 'hidden',
-                backgroundColor: theme.colors.accent.primary10,
+                backgroundColor: theme.colors.tint.primary10,
                 borderWidth: theme.borderWidth.thin,
                 borderColor: theme.colors.border.light,
               }}
@@ -211,7 +211,7 @@ export function AINotConfiguredModal({
               tilt={-4}
               flatStyle={{
                 borderRadius: theme.borderRadius['card'],
-                backgroundColor: theme.colors.accent.primary10,
+                backgroundColor: theme.colors.tint.primary10,
               }}
               flatInk={theme.colors.accent.primary}
             >
@@ -242,7 +242,7 @@ export function AINotConfiguredModal({
               tilt={4}
               flatStyle={{
                 borderRadius: theme.borderRadius['card'],
-                backgroundColor: theme.colors.status.purple13,
+                backgroundColor: theme.colors.tint.purple13,
               }}
               flatInk={theme.colors.status.purple}
             >

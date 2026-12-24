@@ -571,7 +571,7 @@ export function WorkoutSessionHistoryModal({
               <SkinBox
                 nested
                 className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.status.info20 }}
+                style={{ backgroundColor: theme.colors.tint.info20 }}
               >
                 <Weight size={theme.iconSize.md} color={theme.colors.status.info} />
                 <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>

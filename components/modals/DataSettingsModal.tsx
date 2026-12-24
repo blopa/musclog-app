@@ -378,7 +378,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                       width: theme.size['10'],
                       height: theme.size['10'],
                       borderRadius: theme.borderRadius.sm,
-                      backgroundColor: theme.colors.status.error20,
+                      backgroundColor: theme.colors.tint.error20,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -419,7 +419,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                       width: theme.size['10'],
                       height: theme.size['10'],
                       borderRadius: theme.borderRadius.sm,
-                      backgroundColor: theme.colors.status.error20,
+                      backgroundColor: theme.colors.tint.error20,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -668,7 +668,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               flexDirection: 'row',
               alignItems: 'flex-start',
               gap: theme.spacing.gap.sm,
-              backgroundColor: theme.colors.status.error10,
+              backgroundColor: theme.colors.tint.error10,
               padding: theme.spacing.padding.md,
               borderRadius: theme.borderRadius.md,
             }}

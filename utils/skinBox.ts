@@ -71,6 +71,7 @@ const INK_TOKENS = /^--c-(text|status|accent|ink|border)-/;
 const FILL_TOKENS = /^--c-(bg-|text-on-accent$)/;
 const TINT_TOKENS = /^--c-tint-/;
 const TINT_ON_TONE = 0.1;
+const STRONG_TINT_ON_TONE = 0.2;
 
 function channelsOf(hex: string): number[] {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -94,7 +95,7 @@ export function skinBoxVariables(
     if (isAccentSurface && name === '--c-text-on-accent') {
       color = ink;
     } else if (TINT_TOKENS.test(name)) {
-      color = mixHex(fill, ink, TINT_ON_TONE);
+      color = mixHex(fill, ink, name.endsWith('-strong') ? STRONG_TINT_ON_TONE : TINT_ON_TONE);
     } else if (FILL_TOKENS.test(name)) {
       color = fill;
     } else if (INK_TOKENS.test(name)) {

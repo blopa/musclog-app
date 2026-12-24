@@ -148,7 +148,7 @@ describe('utils/workout', () => {
       it('should return Dumbbell icon and correct colors for non-bodyweight exercises', () => {
         const config = getExerciseIconConfig(theme, false);
         expect(config.icon).toBe(Dumbbell);
-        expect(config.iconBgColor).toBe(theme.colors.accent.primary10);
+        expect(config.iconBgColor).toBe(theme.colors.tint.primary10);
         expect(config.iconColor).toBe(theme.colors.accent.primary);
       });
 
@@ -263,7 +263,7 @@ describe('utils/workout', () => {
         });
 
         expect(result.icon).toBe(Dumbbell);
-        expect(result.iconBgColor).toBe(theme.colors.accent.primary10);
+        expect(result.iconBgColor).toBe(theme.colors.tint.primary10);
         expect(result.iconColor).toBe(theme.colors.accent.primary);
         expect(result.trailingHighlight).toBe('60kg');
       });

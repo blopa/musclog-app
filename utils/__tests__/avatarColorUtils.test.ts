@@ -47,13 +47,13 @@ describe('avatarColorUtils', () => {
     });
 
     it('falls back to the 20%-opacity accent when no avatar colour is set', () => {
-      expect(getAvatarBackgroundColor(theme, undefined)).toBe(themeColors.accent.primary20);
-      expect(getAvatarBackgroundColor(theme, null)).toBe(themeColors.accent.primary20);
+      expect(getAvatarBackgroundColor(theme, undefined)).toBe(themeColors.tint.primary20);
+      expect(getAvatarBackgroundColor(theme, null)).toBe(themeColors.tint.primary20);
     });
 
     it('falls back to the 20%-opacity accent for an unknown colour name', () => {
       expect(getAvatarBackgroundColor(theme, 'chartreuse' as AvatarColor)).toBe(
-        themeColors.accent.primary20
+        themeColors.tint.primary20
       );
     });
 
@@ -72,7 +72,8 @@ describe('avatarColorUtils', () => {
   it('reads colours from the theme it is given, not from a module-level import', () => {
     const customTheme = {
       colors: {
-        accent: { primary: '#fallback', primary20: '#fallback20' },
+        accent: { primary: '#fallback' },
+        tint: { primary20: '#fallback20' },
         avatar: { ...themeColors.avatar, blue: '#custom' },
         avatarBg: { ...themeColors.avatarBg, blue: '#custombg' },
       },

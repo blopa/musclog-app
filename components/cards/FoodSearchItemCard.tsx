@@ -88,10 +88,10 @@ export function FoodSearchItemCard({
             style={{
               backgroundColor: food.gradeColor
                 ? addOpacityToHex(food.gradeColor, theme.colors.opacity.veryLight)
-                : theme.colors.accent.primary5,
+                : theme.colors.tint.primary5,
               borderColor: food.gradeColor
                 ? addOpacityToHex(food.gradeColor, theme.colors.opacity.subtle)
-                : theme.colors.accent.primary20,
+                : theme.colors.tint.primary20,
             }}
           >
             <Text

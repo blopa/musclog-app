@@ -158,7 +158,7 @@ export function WeeklyStreakCard({
               className={`min-w-0 flex-1 flex-row flex-wrap content-center items-center gap-x-1 ${streakTone ? 'py-0.5' : 'rounded-inner px-2.5 py-1'}`}
               style={{
                 minHeight: 30,
-                backgroundColor: streakTone ? undefined : theme.colors.accent.primary20,
+                backgroundColor: streakTone ? undefined : theme.colors.tint.primary20,
               }}
             >
               <Text
@@ -213,7 +213,7 @@ export function WeeklyStreakCard({
                         className="flex-1"
                         style={{
                           backgroundColor: filled
-                            ? theme.colors.accent.primary30
+                            ? theme.colors.tint.primary30
                             : theme.colors.background.ink10,
                           height: theme.borderWidth.thin,
                         }}

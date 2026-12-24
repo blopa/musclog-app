@@ -73,7 +73,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       description: t('editFitnessDetails.activityLevelDescriptions.light'),
       icon: Move,
       iconColor: theme.colors.status.info,
-      iconBgColor: theme.colors.status.info10,
+      iconBgColor: theme.colors.tint.info10,
     },
     {
       level: 3,
@@ -81,7 +81,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       description: t('editFitnessDetails.activityLevelDescriptions.moderate'),
       icon: Activity,
       iconColor: theme.colors.accent.primary,
-      iconBgColor: theme.colors.accent.primary10,
+      iconBgColor: theme.colors.tint.primary10,
     },
     {
       level: 4,
@@ -89,7 +89,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       description: t('editFitnessDetails.activityLevelDescriptions.active'),
       icon: Zap,
       iconColor: theme.colors.status.warning,
-      iconBgColor: theme.colors.status.warning10,
+      iconBgColor: theme.colors.tint.warning10,
     },
     {
       level: 5,
@@ -97,7 +97,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       description: t('editFitnessDetails.activityLevelDescriptions.superActive'),
       icon: Flame,
       iconColor: theme.colors.rose.brand,
-      iconBgColor: theme.colors.rose.brand10,
+      iconBgColor: theme.colors.tint.rose10,
     },
   ];
 
@@ -162,7 +162,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       label: t('editFitnessDetails.experienceLabels.intermediate'),
       description: t('editFitnessDetails.experienceDescriptions.intermediate'),
       icon: Trophy,
-      iconBgColor: theme.colors.accent.primary10,
+      iconBgColor: theme.colors.tint.primary10,
       iconColor: theme.colors.accent.primary,
     },
     {
@@ -170,7 +170,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
       label: t('editFitnessDetails.experienceLabels.advanced'),
       description: t('editFitnessDetails.experienceDescriptions.advanced'),
       icon: Medal,
-      iconBgColor: theme.colors.rose.brand10,
+      iconBgColor: theme.colors.tint.rose10,
       iconColor: theme.colors.rose.brand,
     },
   ];

@@ -223,7 +223,7 @@ export function MoveCopyMealModal({
                         : theme.colors.background.ink10,
                     backgroundColor:
                       splitPercentage === preset
-                        ? theme.colors.accent.primary10
+                        ? theme.colors.tint.primary10
                         : theme.colors.background.tint,
                   }}
                   onPress={() => handlePresetPress(preset)}

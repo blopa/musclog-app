@@ -697,7 +697,7 @@ export default function ViewExerciseModal({
               </Text>
               <View
                 className="rounded-tag px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.accent.primary20 }}
+                style={{ backgroundColor: theme.colors.tint.primary20 }}
               >
                 <Text
                   className="text-xs font-semibold"

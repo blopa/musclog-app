@@ -281,7 +281,7 @@ function CreateExerciseForm({
                     className="rounded-full border px-4 py-2"
                     style={{
                       backgroundColor: isSelected
-                        ? theme.colors.accent.primary20
+                        ? theme.colors.tint.primary20
                         : theme.colors.background.tint,
                       borderColor: isSelected ? theme.colors.accent.primary + '80' : 'transparent',
                     }}
@@ -328,7 +328,7 @@ function CreateExerciseForm({
               style={{
                 borderColor: imageUri ? theme.colors.accent.primary : theme.colors.background.ink10,
                 backgroundColor: imageUri
-                  ? theme.colors.accent.primary10
+                  ? theme.colors.tint.primary10
                   : theme.colors.background.cardElevated,
                 overflow: 'hidden',
               }}

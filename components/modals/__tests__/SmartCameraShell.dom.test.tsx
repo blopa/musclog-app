@@ -42,12 +42,6 @@ jest.mock('@/components/SmartCameraFrame', () => ({
   SMALL_SCREEN_HEIGHT: 0,
   SmartCameraFrame: () => null,
 }));
-jest.mock('@/components/SmartCameraModePicker', () => ({
-  SmartCameraModePicker: () => {
-    const { createElement } = jest.requireActual<typeof import('react')>('react');
-    return createElement('div', null, 'classic-mode-picker');
-  },
-}));
 jest.mock('@/components/CameraProcessingIndicator', () => ({
   CameraProcessingIndicator: () => null,
 }));
@@ -140,33 +134,29 @@ describe('SmartCameraShell mode picker', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the supplied mode button in place of the classic picker', () => {
+  it('shows the supplied mode picker and tells it the controls are free', () => {
+    const renderModePicker = jest.fn(() => <div>mode-picker</div>);
+
     render(
-      <SmartCameraShell
-        {...baseProps}
-        permissionGranted
-        showModePicker
-        isAiEnabled
-        onModeChange={jest.fn()}
-        modeButton={<div>custom-mode-button</div>}
-      />
+      <SmartCameraShell {...baseProps} permissionGranted renderModePicker={renderModePicker} />
     );
 
-    expect(screen.getByText('custom-mode-button')).toBeTruthy();
-    expect(screen.queryByText('classic-mode-picker')).toBeNull();
+    expect(screen.getByText('mode-picker')).toBeTruthy();
+    expect(renderModePicker).toHaveBeenLastCalledWith(false);
   });
 
-  it('shows the classic picker when no mode button is supplied', () => {
+  it('locks the mode picker while the camera is loading', () => {
+    const renderModePicker = jest.fn(() => null);
+
     render(
       <SmartCameraShell
         {...baseProps}
+        isLoading
         permissionGranted
-        showModePicker
-        isAiEnabled
-        onModeChange={jest.fn()}
+        renderModePicker={renderModePicker}
       />
     );
 
-    expect(screen.getByText('classic-mode-picker')).toBeTruthy();
+    expect(renderModePicker).toHaveBeenLastCalledWith(true);
   });
 });

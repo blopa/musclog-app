@@ -19,7 +19,7 @@ function RestGameHighscoreSummary() {
       <View className="flex-row items-center gap-3 p-4">
         <View
           className="h-10 w-10 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.colors.accent.primary20 }}
+          style={{ backgroundColor: theme.colors.tint.primary20 }}
         >
           <Trophy size={theme.iconSize.md} color={theme.colors.accent.primary} />
         </View>

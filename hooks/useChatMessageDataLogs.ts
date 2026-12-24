@@ -143,11 +143,11 @@ export function useChatMessageDataLogs({
   const dateFnsLocale = useDateFnsLocale();
 
   const userColor = useMemo(
-    () => ({ color: theme.colors.accent.primary, bg: theme.colors.accent.primary10 }),
+    () => ({ color: theme.colors.accent.primary, bg: theme.colors.tint.primary10 }),
     [theme]
   );
   const coachColor = useMemo(
-    () => ({ color: theme.colors.status.info, bg: theme.colors.status.info10 }),
+    () => ({ color: theme.colors.status.info, bg: theme.colors.tint.info10 }),
     [theme]
   );
 

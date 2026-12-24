@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LabelPhotoOptions } from '@/components/camera/useLabelScanSession';
-import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { recognizeText } from '@/services/OcrService';
 import { detectImageCodes } from '@/utils/barcodeScanner';
 import { handleError } from '@/utils/handleError';
@@ -12,15 +12,34 @@ import {
   routeFoodPhoto,
 } from '@/utils/photoRouting';
 
-export type PhotoChoice = { uri: string; reason: PhotoChoiceReason; text?: string };
+export type PhotoChoice = {
+  uri: string;
+  reason: PhotoChoiceReason;
+  text?: string;
+  isMealGuess: boolean;
+  fromReview: boolean;
+};
+
+type PhotoFlow =
+  | { kind: 'idle' }
+  | { kind: 'checking' }
+  | { kind: 'readingLabel' }
+  | { kind: 'mealGuess'; uri: string }
+  | ({ kind: 'choosing' } & PhotoChoice);
+
+const IDLE: PhotoFlow = { kind: 'idle' };
+
+const asChoosing = (
+  choice: Pick<PhotoChoice, 'uri' | 'reason'> & Partial<PhotoChoice>
+): PhotoFlow => ({ kind: 'choosing', isMealGuess: false, fromReview: false, ...choice });
 
 type UsePhotoRoutingOptions = PhotoRoutingAbilities & {
   visible: boolean;
-  onBarcode: (barcode: string) => void;
+  onBarcode: (barcode: string, photoUri: string) => void;
   onOptical: () => void;
   onLabel: (uri: string, options: LabelPhotoOptions) => Promise<void>;
   onMeal: (uri: string, options: { onFailure: (message: string) => void }) => Promise<void>;
-  onLeaveMeal: () => void;
+  onLeaveMeal: (choice: PhotoChoice | null) => void;
 };
 
 export function usePhotoRouting({
@@ -36,41 +55,40 @@ export function usePhotoRouting({
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const abortRef = useRef<AbortController | null>(null);
-  const barcodePhotoRef = useRef<{ barcode: string; uri: string } | null>(null);
-  const [isChecking, setIsChecking] = useSubModalVisibility(visible);
-  const [isReadingLabel, setIsReadingLabel] = useSubModalVisibility(visible);
-  const [choice, setChoice] = useSubModalState<PhotoChoice | null>(visible, null);
-  const [mealPhoto, setMealPhoto] = useSubModalState<string | null>(visible, null);
+  const [flow, setFlow] = useSubModalState<PhotoFlow>(visible, IDLE);
+  const choice = flow.kind === 'choosing' ? flow : null;
 
   useEffect(() => (visible ? () => abortRef.current?.abort() : undefined), [visible]);
 
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 
   const readLabel = async (uri: string, text?: string) => {
-    setIsReadingLabel(true);
+    setFlow({ kind: 'readingLabel' });
     try {
       await onLabel(uri, {
         text,
-        onFailure: (message) => setChoice({ uri, text, reason: { kind: 'failed', message } }),
+        onFailure: (message) =>
+          setFlow(asChoosing({ uri, text, reason: { kind: 'failed', message } })),
       });
     } finally {
-      setIsReadingLabel(false);
+      setFlow((current) => (current.kind === 'readingLabel' ? IDLE : current));
     }
   };
 
-  const readMeal = (uri: string) =>
-    onMeal(uri, {
-      onFailure: (message) => setChoice({ uri, reason: { kind: 'failed', message } }),
+  const readMeal = (uri: string, isMealGuess: boolean) => {
+    setFlow(isMealGuess ? { kind: 'mealGuess', uri } : IDLE);
+
+    return onMeal(uri, {
+      onFailure: (message) =>
+        setFlow(asChoosing({ uri, isMealGuess, reason: { kind: 'failed', message } })),
     });
+  };
 
   const route = async (uri: string) => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    barcodePhotoRef.current = null;
-    setChoice(null);
-    setMealPhoto(null);
-    setIsChecking(true);
+    setFlow({ kind: 'checking' });
 
     let result;
     try {
@@ -87,7 +105,7 @@ export function usePhotoRouting({
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
-        setIsChecking(false);
+        setFlow((current) => (current.kind === 'checking' ? IDLE : current));
       }
     }
 
@@ -97,8 +115,7 @@ export function usePhotoRouting({
 
     switch (result.kind) {
       case 'barcode':
-        barcodePhotoRef.current = { barcode: result.barcode, uri };
-        onBarcode(result.barcode);
+        onBarcode(result.barcode, uri);
         break;
       case 'optical':
         onOptical();
@@ -107,11 +124,10 @@ export function usePhotoRouting({
         await readLabel(uri, result.text);
         break;
       case 'meal':
-        setMealPhoto(uri);
-        await readMeal(uri);
+        await readMeal(uri, true);
         break;
       case 'choose':
-        setChoice({ uri, reason: result.reason, text: result.text });
+        setFlow(asChoosing({ uri, reason: result.reason, text: result.text }));
         break;
       case 'cancelled':
         break;
@@ -119,9 +135,8 @@ export function usePhotoRouting({
   };
 
   const leave = () => {
-    setChoice(null);
-    setMealPhoto(null);
-    onLeaveMeal();
+    setFlow(IDLE);
+    onLeaveMeal(choice);
   };
 
   const chooseLabel = () => {
@@ -134,47 +149,46 @@ export function usePhotoRouting({
   };
 
   const chooseMeal = () => {
-    if (!choice) {
-      return;
-    }
-
-    setChoice(null);
-    void readMeal(choice.uri);
-  };
-
-  const openChange = () => {
-    if (mealPhoto) {
-      setChoice({ uri: mealPhoto, reason: { kind: 'change' } });
+    if (choice) {
+      void readMeal(choice.uri, choice.isMealGuess);
     }
   };
 
-  const closeChoice = () => setChoice(null);
+  const openChange = ({ fromReview = false } = {}) => {
+    if (flow.kind === 'mealGuess') {
+      setFlow(
+        asChoosing({ uri: flow.uri, reason: { kind: 'change' }, isMealGuess: true, fromReview })
+      );
+    }
+  };
 
-  const barcodePhotoFor = (barcode: string | null) =>
-    barcode !== null && barcodePhotoRef.current?.barcode === barcode
-      ? barcodePhotoRef.current.uri
-      : null;
+  const closeChoice = () =>
+    setFlow((current) => {
+      if (current.kind !== 'choosing') {
+        return current;
+      }
+
+      return current.isMealGuess ? { kind: 'mealGuess', uri: current.uri } : IDLE;
+    });
 
   const reset = () => {
     abortRef.current?.abort();
-    setChoice(null);
-    setMealPhoto(null);
+    setFlow(IDLE);
   };
 
   return {
     route,
     cancel,
     reset,
-    isChecking,
-    isReadingLabel,
+    isChecking: flow.kind === 'checking',
+    isReadingLabel: flow.kind === 'readingLabel',
     choice,
     closeChoice,
     leave,
     chooseLabel,
     chooseMeal,
-    hasMealGuess: mealPhoto !== null,
+    hasMealGuess: flow.kind === 'mealGuess' || (choice?.isMealGuess ?? false),
     openChange,
     readLabelFrom: readLabel,
-    barcodePhotoFor,
   };
 }

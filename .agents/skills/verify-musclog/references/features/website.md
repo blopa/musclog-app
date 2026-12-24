@@ -104,7 +104,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 - Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`). Home is `/en`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` and `/tools/workout-builder` are English only (`locales: "en"`).
 - The `/premium` page is unlisted and `noindex` until launch (`robots` in `websiteRoutes.json`).
 - Analytics only run after the visitor accepts the cookie banner (`AnalyticsConsent`).
-- Dev server: `npm run web:site` (website only, `/app` routes absent) or `npm run web` (app and website together). For app routes always use `npm run web:app:fast` instead (one up-front bundle; the lazy `web` and `web:app` servers ran out of heap).
+- Dev server: `npm run web:site` or `web:site:fast` (one up-front bundle; static rendering stays on, since SPA mode breaks the blog's loaders) (website only, `/app` routes absent) or `npm run web` (app and website together). For app routes always use `npm run web:app:fast` instead (one up-front bundle; the lazy `web` and `web:app` servers ran out of heap).
 
 ## Sub-features
 

@@ -10,7 +10,7 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').fr,
 }));
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({ colors: { status: { info: 'blue', info10: 'lightblue' } } }),
+  useTheme: () => ({ colors: { status: { info: 'blue' }, tint: { info10: 'lightblue' } } }),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

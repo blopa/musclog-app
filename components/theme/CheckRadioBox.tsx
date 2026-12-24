@@ -72,7 +72,7 @@ export function CheckBoxIndicator({
         accentFlat
           ? {
               borderColor: checked ? theme.colors.accent.primary : theme.colors.background.ink20,
-              backgroundColor: checked ? theme.colors.accent.primary10 : 'transparent',
+              backgroundColor: checked ? theme.colors.tint.primary10 : 'transparent',
             }
           : undefined
       }

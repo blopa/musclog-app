@@ -112,7 +112,7 @@ text steps, five brand colours and eight status hues, defined once in `theme.reg
 else (the semantic token tree, Tailwind colours, CSS variables, the runtime theme map and the
 `ThemeId` union) is derived from that catalogue, so adding a theme cannot silently omit one styling
 path. Anything softer than a primary is derived too. **A filled box is opaque**: the accent and
-status tints are `mixHex` blends over the card (`theme.colors.accent.primary10`, the `bg-tint-*`
+status tints are `mixHex` blends over the card (`theme.colors.tint.primary10`, the `bg-tint-*`
 classes), never an opacity modifier or an `ink5` wash, because a skin's background art shows through
 anything see-through and the box reads as unfinished (`components/__tests__/opaqueFillsGuard.test.ts`).
 `addOpacityToHex` is for what has to show what is under it: chart areas, camera and photo overlays,
@@ -603,7 +603,7 @@ exception — see `components/cards/cardSurface.ts` for the resolver and
 **Gradients carry meaning or they go.** A `LinearGradient` is allowed for a photo or camera scrim,
 a fade to the surface behind it (sticky footers, collapsed previews, filter rows) and the slider
 track. Cards (`hero` included), buttons, washes, icon tiles, chat bubbles, progress fills and summary
-panels are flat: the token they imitated (`accent.primary`, `accent.primary10`, `background.card`).
+panels are flat: the token they imitated (`accent.primary`, `tint.primary10`, `background.card`).
 `components/__tests__/deslopGuards.test.ts` holds the file allowlist,
 so a new gradient fails CI until it is added there with a reason.
 

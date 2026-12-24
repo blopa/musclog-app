@@ -11,7 +11,7 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
     label: t('food.meals.breakfast'),
     description: t('food.meals.descriptions.breakfast'),
     icon: Coffee,
-    iconBgColor: theme.colors.status.warning10,
+    iconBgColor: theme.colors.tint.warning10,
     iconColor: theme.colors.status.warning,
   },
   {
@@ -19,7 +19,7 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
     label: t('food.meals.lunch'),
     description: t('food.meals.descriptions.lunch'),
     icon: Utensils,
-    iconBgColor: theme.colors.status.info10,
+    iconBgColor: theme.colors.tint.info10,
     iconColor: theme.colors.status.info,
   },
   {
@@ -27,7 +27,7 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
     label: t('food.meals.dinner'),
     description: t('food.meals.descriptions.dinner'),
     icon: Moon,
-    iconBgColor: theme.colors.status.purple10,
+    iconBgColor: theme.colors.tint.purple10,
     iconColor: theme.colors.status.purple,
   },
   {
@@ -35,7 +35,7 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
     label: t('food.meals.snacks'),
     description: t('food.meals.descriptions.snack'),
     icon: Apple,
-    iconBgColor: theme.colors.status.success20,
+    iconBgColor: theme.colors.tint.success20,
     iconColor: theme.colors.status.success,
   },
   {

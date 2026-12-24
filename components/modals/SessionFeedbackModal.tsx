@@ -144,7 +144,7 @@ export function SessionFeedbackModal({
       size={40}
       tilt={-4}
       flatClassName="h-10 w-10 items-center justify-center rounded-full"
-      flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+      flatStyle={{ backgroundColor: theme.colors.tint.primary10 }}
       flatInk={theme.colors.accent.primary}
     >
       {(ink) => <ThumbsUp size={theme.iconSize.md} color={ink} />}

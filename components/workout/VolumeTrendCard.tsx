@@ -65,7 +65,7 @@ export function VolumeTrendCard({
           <Text className="text-sm font-semibold text-text-primary">{title}</Text>
           <View
             className="rounded-tag px-2 py-0.5"
-            style={{ backgroundColor: theme.colors.accent.primary10 }}
+            style={{ backgroundColor: theme.colors.tint.primary10 }}
           >
             <Text className="text-xs font-semibold text-accent-primary">{change}</Text>
           </View>

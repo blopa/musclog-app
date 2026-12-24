@@ -24,6 +24,17 @@ type FoodNotFoundModalProps = {
   aiScanDescription?: string;
 };
 
+export type FoodNotFoundOptions = Pick<
+  FoodNotFoundModalProps,
+  | 'onTryAiScan'
+  | 'aiScanLabel'
+  | 'aiScanDescription'
+  | 'onSearchAgain'
+  | 'searchLabel'
+  | 'searchDescription'
+  | 'onCreateCustom'
+>;
+
 export function FoodNotFoundModal({
   visible,
   onClose,

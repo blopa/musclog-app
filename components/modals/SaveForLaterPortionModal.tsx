@@ -121,7 +121,7 @@ export function SaveForLaterPortionModal({
                     : theme.colors.background.ink10,
                 backgroundColor:
                   percentage === preset
-                    ? theme.colors.accent.primary10
+                    ? theme.colors.tint.primary10
                     : theme.colors.background.tint,
               }}
               onPress={() => setPercentage(preset)}

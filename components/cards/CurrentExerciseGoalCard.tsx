@@ -233,7 +233,7 @@ export function CurrentExerciseGoalCard({
               size={40}
               tilt={-3}
               flatClassName="rounded-control p-2"
-              flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+              flatStyle={{ backgroundColor: theme.colors.tint.primary10 }}
               flatInk={theme.colors.accent.primary}
             >
               {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}
@@ -319,7 +319,7 @@ export function CurrentExerciseGoalCard({
               size={40}
               tilt={3}
               flatClassName="rounded-control p-2"
-              flatStyle={{ backgroundColor: theme.colors.accent.primary10 }}
+              flatStyle={{ backgroundColor: theme.colors.tint.primary10 }}
               flatInk={theme.colors.accent.primary}
             >
               {(ink) => <Dumbbell size={theme.iconSize.md} color={ink} />}

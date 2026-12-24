@@ -91,8 +91,10 @@ jest.mock('../../../theme', () => {
       background: {
         white5: 'rgba(255, 255, 255, 0.05)',
       },
-      accent: {
+      tint: {
         primary10: 'rgba(34, 197, 94, 0.1)',
+      },
+      accent: {
         primary: '#22c55e',
       },
       text: {

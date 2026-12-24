@@ -28,7 +28,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    colors: { text: {}, status: {}, background: {}, accent: {} },
+    colors: { text: {}, status: {}, background: {}, accent: {}, tint: {} },
     iconSize: {},
     typography: { fontSize: {}, fontWeight: {} },
   }),

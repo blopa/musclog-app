@@ -86,7 +86,7 @@ export function useWorkoutLogDataLogs({
   const context = useMemo<WorkoutLogDataContext>(
     () => ({
       t,
-      iconColors: { color: theme.colors.accent.primary, bg: theme.colors.accent.primary10 },
+      iconColors: { color: theme.colors.accent.primary, bg: theme.colors.tint.primary10 },
     }),
     [theme, t]
   );

@@ -31,11 +31,6 @@ export function LandingHero({ poseHeight }: LandingHeroProps) {
   const platedSkin = isPlated(theme.skin) ? theme.skin : null;
   const { t } = useTranslation();
 
-  const crashReportsNotice = t('onboarding.landing.crashReports', {
-    settings: t('settings.title'),
-    section: t('settings.appBehaviorSettings.title'),
-  });
-
   const renderMascot = () => {
     if (poseHeight < LANDING_POSE_MIN_HEIGHT) {
       return null;

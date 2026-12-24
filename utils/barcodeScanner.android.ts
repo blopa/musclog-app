@@ -31,12 +31,5 @@ export async function detectImageCodes(imageUri: string): Promise<ImageCodes> {
 }
 
 export async function detectBarcodes(imageUri: string): Promise<string | null> {
-  const barcodes = await RNDetectBarcodes(imageUri, [
-    BarcodeFormat.EAN_13,
-    BarcodeFormat.EAN_8,
-    BarcodeFormat.UPC_A,
-    BarcodeFormat.UPC_E,
-  ]);
-
-  return barcodes.length > 0 ? barcodes[0].rawValue : null;
+  return (await detectImageCodes(imageUri)).productBarcode;
 }

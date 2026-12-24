@@ -196,11 +196,11 @@ export function BodyMetricsHistoryFilterMenu({
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
                   style={{
                     backgroundColor: isSelected
-                      ? theme.colors.accent.primary10
+                      ? theme.colors.tint.primary10
                       : theme.colors.background.card,
                     borderWidth: theme.borderWidth.thin,
                     borderColor: isSelected
-                      ? theme.colors.accent.primary30
+                      ? theme.colors.tint.primary30
                       : theme.colors.border.light,
                   }}
                 >

@@ -48,7 +48,6 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/onboarding/MacroResults.tsx': [1, BRANCHES],
   'components/nutrition/CalorieTargetCard.tsx': [1, BRANCHES],
   'components/progress/WeeklyMuscleSetsCard.tsx': [1, BRANCHES],
-  'components/theme/Accordion.tsx': [1, BRANCHES],
   'components/theme/Chip.tsx': [1, BRANCHES],
   'components/theme/IconPicker.tsx': [2, BRANCHES],
   'components/theme/ListGroup.tsx': [1, BRANCHES],

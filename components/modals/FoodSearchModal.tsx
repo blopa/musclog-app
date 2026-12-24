@@ -1023,7 +1023,7 @@ export function FoodSearchModal({
           <View
             className="mb-4 overflow-hidden rounded-control border"
             style={{
-              backgroundColor: theme.colors.status.error10,
+              backgroundColor: theme.colors.tint.error10,
               borderColor: theme.colors.status.error + '33',
             }}
           >
@@ -1212,7 +1212,7 @@ export function FoodSearchModal({
                   style={{
                     backgroundColor: theme.colors.background.card,
                     borderColor: searchQuery
-                      ? theme.colors.accent.primary30
+                      ? theme.colors.tint.primary30
                       : theme.colors.border.light,
                   }}
                   autoFocus

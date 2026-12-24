@@ -167,7 +167,6 @@ export function BarcodeCameraModal({
         onGalleryPress={pickFromGallery}
         bottomRightControl={bottomRightControl}
         noticeSlot={opticalOffer.notice}
-        showModePicker={false}
       >
         <NestedModalScope closer={nested}>
           {opticalOffer.receiver}

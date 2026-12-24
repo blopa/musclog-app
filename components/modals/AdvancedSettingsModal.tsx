@@ -75,7 +75,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.purple20,
+            backgroundColor: theme.colors.tint.purple20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -99,7 +99,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -120,7 +120,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.info10,
+            backgroundColor: theme.colors.tint.info10,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -141,7 +141,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -165,7 +165,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.amber20,
+            backgroundColor: theme.colors.tint.amber20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -186,7 +186,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.info10,
+            backgroundColor: theme.colors.tint.info10,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -207,7 +207,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -231,7 +231,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -271,7 +271,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -292,7 +292,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -313,7 +313,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.warning10,
+            backgroundColor: theme.colors.tint.warning10,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -334,7 +334,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -355,7 +355,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.amber20,
+            backgroundColor: theme.colors.tint.amber20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -376,7 +376,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.accent.primary20,
+            backgroundColor: theme.colors.tint.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -436,7 +436,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
                       width: theme.size['10'],
                       height: theme.size['10'],
                       borderRadius: theme.borderRadius.sm,
-                      backgroundColor: theme.colors.accent.primary20,
+                      backgroundColor: theme.colors.tint.primary20,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}

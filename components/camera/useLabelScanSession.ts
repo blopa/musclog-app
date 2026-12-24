@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
@@ -35,13 +35,6 @@ export function useLabelScanSession({
   const [note, setNote] = useSubModalState(visible, '');
   const ocrLanguage = i18n.resolvedLanguage ?? i18n.language;
   const { run } = ai;
-  const expectedBarcodeRef = useRef<string | null>(null);
-
-  const expectBarcode = useCallback((barcode: string | null) => {
-    expectedBarcodeRef.current = barcode;
-  }, []);
-  const getExpectedBarcode = useCallback(() => expectedBarcodeRef.current ?? undefined, []);
-
   const setEnergyUnit = useCallback((unit: LabelEnergyUnitChoice) => {
     inBackground(
       SettingsService.set(SETTINGS.labelEnergyUnit, unit),
@@ -88,9 +81,7 @@ export function useLabelScanSession({
             return failed;
           }
 
-          const barcode = expectedBarcodeRef.current;
-          expectedBarcodeRef.current = null;
-          onProduct(barcode ? { ...product, code: barcode } : product);
+          onProduct(product);
 
           return null;
         },
@@ -100,8 +91,6 @@ export function useLabelScanSession({
 
   return {
     takePhoto,
-    expectBarcode,
-    getExpectedBarcode,
     note,
     setNote,
     energy: { unit: labelEnergyUnit, onChange: setEnergyUnit },

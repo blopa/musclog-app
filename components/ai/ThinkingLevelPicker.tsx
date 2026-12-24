@@ -145,7 +145,7 @@ export function ThinkingLevelPicker({
           <IconBadge
             icon={Cpu}
             color={theme.colors.status.indigo}
-            backgroundColor={theme.colors.status.indigo10}
+            backgroundColor={theme.colors.tint.indigo10}
             tone="lilac"
           />
         }

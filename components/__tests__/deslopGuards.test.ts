@@ -355,7 +355,7 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
     const source = stripComments(
       readFileSync(join(root, 'components/theme/EmptyStateCard.tsx'), 'utf8')
     );
-    expect(source).not.toMatch(/\bh-40\b|\bw-40\b|accent\.primary10/);
+    expect(source).not.toMatch(/\bh-40\b|\bw-40\b|tint\.primary10/);
     expect(source).toMatch(/buttonVariant = 'secondary'/);
   });
 });

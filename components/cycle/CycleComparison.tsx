@@ -127,7 +127,7 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
                       style={{
                         backgroundColor:
                           cell.value != null && cell.value > 0
-                            ? theme.colors.accent.primary20
+                            ? theme.colors.tint.primary20
                             : theme.colors.background.card,
                       }}
                     >

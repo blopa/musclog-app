@@ -163,12 +163,12 @@ export function useFoodPortionDataLogs({
   const iconColors = useMemo(
     () => ({
       scale: { color: theme.colors.text.secondary, bg: theme.colors.status.neutralWash },
-      egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
+      egg: { color: theme.colors.status.indigo, bg: theme.colors.tint.indigo10 },
       'local-cafe': { color: theme.colors.text.tertiary, bg: theme.colors.status.neutralWash },
-      'water-drop': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
+      'water-drop': { color: theme.colors.status.info, bg: theme.colors.tint.info10 },
       restaurant: {
         color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
+        bg: theme.colors.tint.brandBright10,
       },
     }),
     [theme]

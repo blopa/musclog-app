@@ -156,7 +156,7 @@ export function useNutritionCheckinDataLogs({
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const iconColors = useMemo(
-    () => ({ color: theme.colors.status.info, bg: theme.colors.status.info10 }),
+    () => ({ color: theme.colors.status.info, bg: theme.colors.tint.info10 }),
     [theme]
   );
   const [dayGroups, setDayGroups] = useState<NutritionCheckinDayGroup[]>([]);

@@ -111,7 +111,7 @@ function GoalOptionCard({
           borderRadius: 16,
           borderWidth: selected ? 2 : 1,
           borderColor: selected ? theme.colors.accent.primary : theme.colors.border.light,
-          backgroundColor: selected ? theme.colors.accent.primary10 : theme.colors.background.card,
+          backgroundColor: selected ? theme.colors.tint.primary10 : theme.colors.background.card,
           padding: 16,
           flexDirection: 'row',
           alignItems: 'center',
@@ -122,9 +122,7 @@ function GoalOptionCard({
           style={{
             borderRadius: 12,
             padding: 10,
-            backgroundColor: selected
-              ? theme.colors.accent.primary20
-              : theme.colors.background.card,
+            backgroundColor: selected ? theme.colors.tint.primary20 : theme.colors.background.card,
           }}
         >
           {icon}
@@ -528,7 +526,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
             style={{
               borderRadius: 8,
               padding: 6,
-              backgroundColor: theme.colors.accent.primary20,
+              backgroundColor: theme.colors.tint.primary20,
               marginTop: 1,
             }}
           >

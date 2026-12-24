@@ -2,7 +2,6 @@ import { action } from 'storybook/actions';
 
 // The catalogue never opens operating-system file dialogs or reads/writes personal files.
 export { toFileUri } from '@/utils/fileUri';
-export const detectBarcodes = async () => [];
 export const downloadFile = async () => {
   action('Download file (preview only)')();
 };

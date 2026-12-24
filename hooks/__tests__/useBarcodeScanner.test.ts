@@ -4,7 +4,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 
-import { detectBarcodes } from '@/utils/file';
+import { detectBarcodes } from '@/utils/barcodeScanner';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { base44Encode } from '@/utils/optical/base44';
 import { type FrameHeader, packFrame } from '@/utils/optical/frameProtocol';
@@ -20,7 +20,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/utils/file', () => ({ detectBarcodes: jest.fn() }));
+jest.mock('@/utils/barcodeScanner', () => ({ detectBarcodes: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 
 const BLOCK_LEN = 8;
@@ -210,6 +210,22 @@ describe('useBarcodeScanner lookUpBarcode', () => {
     expect(hook.result.current.isSearchingBarcode).toBe(true);
     expect(hook.result.current.detectedBarcode).toBe('5901234123457');
     expect(hook.result.current.isSearchingBarcodeRef.current).toBe(true);
+  });
+});
+
+describe('useBarcodeScanner processBarcodeImage', () => {
+  it('looks up a barcode found in a photo through onLookUp', async () => {
+    jest.mocked(detectBarcodes).mockResolvedValueOnce('5901234123457');
+    const onLookUp = jest.fn();
+    const onClose = jest.fn();
+    const hook = renderHook(() => useBarcodeScanner({ onClose, onLookUp, visible: true }));
+
+    await act(async () => {
+      await hook.result.current.processBarcodeImage('file:///photo.jpg');
+    });
+
+    expect(onLookUp).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.detectedBarcode).toBe('5901234123457');
   });
 });
 

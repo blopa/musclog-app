@@ -685,7 +685,7 @@ export function ReservationForm({
       servings: servingsText(item.unassigned),
     }),
     icon: Box,
-    iconBgColor: theme.colors.accent.primary10,
+    iconBgColor: theme.colors.tint.primary10,
     iconColor: theme.colors.accent.primary,
   }));
 

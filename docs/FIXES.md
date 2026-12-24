@@ -2165,8 +2165,8 @@ a downgrade below 0.2.7 fails the suite rather than silently reintroducing the c
 
 ## Invisible alpha-tinted backgrounds
 
-`theme.tokens.js` gives JavaScript 10%-opacity colours such as `accent.primary10` and
-`status.warning10`, but the Tailwind palette only contains the base colours. A class spelled
+`theme.tokens.js` gives JavaScript tinted colours such as `tint.primary10` and
+`tint.warning10`, but the Tailwind palette only contains the base colours. A class spelled
 `bg-accent-primary10` compiles to nothing: no build error, no type error, a transparent
 background. About thirty such classes shipped (done set rows, guidance badges, the ready Weekly
 Review card, goal and cycle modals). Use a `bg-tint-*` class (`docs/DESIGN.md` → Color).

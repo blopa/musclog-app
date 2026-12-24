@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { type MealReview, useMealPhotoEstimate } from '@/components/camera/useMealPhotoEstimate';
 import type { LogMealData, MealReviewEdit } from '@/components/modals/LogMealModal';
-import type { CameraSelection } from '@/constants/camera';
 import { findLiveIds } from '@/database/findLiveIds';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
@@ -41,17 +40,16 @@ const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
 
 export function useMealCameraSession({
   visible,
-  cameraMode,
+  isMealPhotoMode,
   ai,
 }: {
   visible: boolean;
-  cameraMode: CameraSelection;
+  isMealPhotoMode: boolean;
   ai: CameraAiProcessing;
 }) {
   const { t } = useTranslation();
   const { aiMealCameraFlow, aiProvider } = useSettings();
   const detailed = aiMealCameraFlow === 'detailed';
-  const isMealPhotoMode = cameraMode === 'ai-meal-photo' || cameraMode === 'auto';
 
   const estimate = useMealPhotoEstimate(ai);
   const photoLimit = useMealPhotoLimit(visible && detailed, aiProvider);

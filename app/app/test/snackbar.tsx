@@ -74,7 +74,7 @@ export default function SnackbarTestScreen() {
                 <View
                   className="h-12 w-12 flex-shrink-0 items-center justify-center rounded-full"
                   style={{
-                    backgroundColor: theme.colors.status.success20,
+                    backgroundColor: theme.colors.tint.success20,
                   }}
                 >
                   <CheckCircle size={theme.iconSize.xl} color={theme.colors.status.success} />
@@ -99,7 +99,7 @@ export default function SnackbarTestScreen() {
                 <View
                   className="h-12 w-12 flex-shrink-0 items-center justify-center rounded-full"
                   style={{
-                    backgroundColor: theme.colors.status.error20,
+                    backgroundColor: theme.colors.tint.error20,
                   }}
                 >
                   <AlertTriangle size={theme.iconSize.xl} color={theme.colors.status.error} />
@@ -124,7 +124,7 @@ export default function SnackbarTestScreen() {
                 <View
                   className="h-12 w-12 flex-shrink-0 items-center justify-center rounded-full"
                   style={{
-                    backgroundColor: theme.colors.status.success20,
+                    backgroundColor: theme.colors.tint.success20,
                   }}
                 >
                   <CheckCircle size={theme.iconSize.xl} color={theme.colors.status.success} />

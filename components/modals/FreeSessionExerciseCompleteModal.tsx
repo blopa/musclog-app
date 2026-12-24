@@ -97,7 +97,7 @@ export function FreeSessionExerciseCompleteModal({
 
   const emerald = theme.colors.accent.primary;
   const indigo = theme.colors.status.indigo;
-  const emerald20 = theme.colors.accent.primary20;
+  const emerald20 = theme.colors.tint.primary20;
   const borderDark = theme.colors.border.dark;
   const textMuted = theme.colors.text.tertiary;
 

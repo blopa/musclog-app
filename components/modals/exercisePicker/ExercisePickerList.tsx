@@ -20,12 +20,8 @@ type ExercisePickerListProps = {
   onSelect: (id: string) => void;
   tabsHeading?: string;
   intro?: ReactNode;
-  selection?: ReactNode;
-  outro?: ReactNode;
   inset?: number;
 };
-
-const NO_OPTIONS: ExercisePickerOption[] = [];
 
 const optionKey = (option: ExercisePickerOption) => option.id;
 
@@ -36,12 +32,9 @@ export function ExercisePickerList({
   onSelect,
   tabsHeading,
   intro,
-  selection,
-  outro,
   inset,
 }: ExercisePickerListProps) {
   const theme = useTheme();
-  const isChoosing = !selection;
 
   const renderItem = useCallback<ListRenderItem<ExercisePickerOption>>(
     ({ item, index }) => (
@@ -61,7 +54,7 @@ export function ExercisePickerList({
   );
 
   const handleEndReached = () => {
-    if (isChoosing && picker.hasMore) {
+    if (picker.hasMore) {
       inBackground(Promise.resolve(picker.loadMore()), 'ExercisePickerList.loadMore');
     }
   };
@@ -69,39 +62,37 @@ export function ExercisePickerList({
   const listHeader = (
     <View className="gap-4">
       {intro}
-      {selection ?? (
-        <View className="mb-6 gap-6">
-          <View>
-            {tabsHeading ? (
-              <Text
-                className="mb-4"
-                style={{
-                  fontSize: theme.typography.fontSize.xs,
-                  fontWeight: theme.typography.fontWeight.bold,
-                  color: theme.colors.text.secondary,
-                }}
-              >
-                {tabsHeading}
-              </Text>
-            ) : null}
-            <FilterTabs
-              tabs={picker.tabs}
-              activeTab={picker.activeTab}
-              onTabChange={picker.setActiveTab}
-              showContainer={false}
-              withCheckmark={true}
-              scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
-            />
-          </View>
-          <TextInput
-            label=""
-            value={picker.searchQuery}
-            onChangeText={picker.setSearchQuery}
-            placeholder={picker.placeholderText}
-            icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
+      <View className="mb-6 gap-6">
+        <View>
+          {tabsHeading ? (
+            <Text
+              className="mb-4"
+              style={{
+                fontSize: theme.typography.fontSize.xs,
+                fontWeight: theme.typography.fontWeight.bold,
+                color: theme.colors.text.secondary,
+              }}
+            >
+              {tabsHeading}
+            </Text>
+          ) : null}
+          <FilterTabs
+            tabs={picker.tabs}
+            activeTab={picker.activeTab}
+            onTabChange={picker.setActiveTab}
+            showContainer={false}
+            withCheckmark={true}
+            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
-      )}
+        <TextInput
+          label=""
+          value={picker.searchQuery}
+          onChangeText={picker.setSearchQuery}
+          placeholder={picker.placeholderText}
+          icon={<Search size={theme.iconSize.lg} color={theme.colors.text.tertiary} />}
+        />
+      </View>
     </View>
   );
 
@@ -125,33 +116,30 @@ export function ExercisePickerList({
 
   const listFooter = (
     <View className="pb-6">
-      {isChoosing ? (
-        <View className="mt-3 gap-3">
-          {picker.isLoadingMore ? (
-            <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-          ) : null}
-          <CreateExerciseButton
-            query={picker.searchQuery}
-            exercises={picker.exercises}
-            onPress={picker.setNewName}
-          />
-        </View>
-      ) : null}
-      {outro}
+      <View className="mt-3 gap-3">
+        {picker.isLoadingMore ? (
+          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+        ) : null}
+        <CreateExerciseButton
+          query={picker.searchQuery}
+          exercises={picker.exercises}
+          onPress={picker.setNewName}
+        />
+      </View>
     </View>
   );
 
   return (
     <FlatList
       {...scroller}
-      data={isChoosing ? picker.options : NO_OPTIONS}
+      data={picker.options}
       extraData={selectedId}
       keyExtractor={optionKey}
       renderItem={renderItem}
       renderScrollComponent={renderKeyboardAwareListScroll}
       ItemSeparatorComponent={renderSeparator}
       ListHeaderComponent={listHeader}
-      ListEmptyComponent={isChoosing ? emptyState : undefined}
+      ListEmptyComponent={emptyState}
       ListFooterComponent={listFooter}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.5}

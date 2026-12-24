@@ -148,7 +148,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
           tone="warning"
           nested
           className="my-3 gap-2 rounded-control p-3"
-          style={{ backgroundColor: theme.colors.status.warning10 }}
+          style={{ backgroundColor: theme.colors.tint.warning10 }}
         >
           <Text className="text-sm text-text-primary">
             {t('cycle.prediction.variableHint', {

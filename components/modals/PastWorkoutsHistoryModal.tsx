@@ -287,7 +287,7 @@ function WorkoutCard({ workout, opacity, index, onPress }: WorkoutCardPropsWithH
               <View
                 className="shrink-0 flex-row items-center gap-1 rounded-tag px-2 py-0.5"
                 style={{
-                  backgroundColor: theme.colors.status.brandBright10,
+                  backgroundColor: theme.colors.tint.brandBright10,
                 }}
               >
                 <Trophy size={theme.iconSize.xs} color={theme.colors.status.brandBright} />

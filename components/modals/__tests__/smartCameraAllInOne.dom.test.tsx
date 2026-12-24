@@ -18,8 +18,9 @@ const mockTakeMealPhoto = jest.fn();
 const mockDiscardDraft = jest.fn();
 const mockReopenReview = jest.fn();
 const mockStartOverReview = jest.fn();
-const mockExpectBarcode = jest.fn();
+let mockOnProduct: (product: { name: string; code?: string }) => void;
 let mockName: string;
+let mockMealMode: boolean | undefined;
 let mockDetailed: boolean;
 let mockReviews: boolean;
 let mockCapture: () => Promise<void>;
@@ -46,12 +47,12 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
 jest.mock('@/utils/barcodeScanner', () => ({
+  detectBarcodes: jest.fn(),
   detectImageCodes: (uri: string) => mockDetectImageCodes(uri),
 }));
 jest.mock('@/services/OcrService', () => ({
   recognizeText: (uri: string) => mockRecognizeText(uri),
 }));
-jest.mock('@/utils/file', () => ({ detectBarcodes: jest.fn() }));
 jest.mock('@/utils/feedbackHaptics', () => ({ mediumImpactHaptic: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
@@ -66,19 +67,18 @@ jest.mock('@/components/camera/useCameraAiProcessing', () => ({
   useCameraAiProcessing: () => ({ processing: false, isBusy: () => false, cancel: jest.fn() }),
 }));
 jest.mock('@/components/camera/useLabelScanSession', () => ({
-  useLabelScanSession: () => ({
-    takePhoto: mockReadLabel,
-    expectBarcode: mockExpectBarcode,
-    getExpectedBarcode: () => mockExpectBarcode.mock.calls.at(-1)?.[0] ?? undefined,
-    energy: { unit: '', onChange: jest.fn() },
-    note: '',
-  }),
+  useLabelScanSession: ({ onProduct }: { onProduct: typeof mockOnProduct }) => {
+    mockOnProduct = onProduct;
+
+    return { takePhoto: mockReadLabel, energy: { unit: '', onChange: jest.fn() }, note: '' };
+  },
 }));
 jest.mock('@/components/camera/useMealCameraSession', () => {
   const { useState } = jest.requireActual('react');
 
   return {
-    useMealCameraSession: () => {
+    useMealCameraSession: ({ isMealPhotoMode }: { isMealPhotoMode: boolean }) => {
+      mockMealMode = isMealPhotoMode;
       const [review, setReview] = useState(null);
       const [hidden, setHidden] = useState(false);
 
@@ -143,6 +143,7 @@ jest.mock('@/components/DraftRestoredNotice', () => ({
   DraftOffer: mockNull,
   DraftRestoredNotice: mockNull,
 }));
+jest.mock('@/components/SmartCameraModePicker', () => ({ SmartCameraModePicker: mockNull }));
 jest.mock('@/components/CameraView', () => ({
   CameraView: ({ onBarcodeScanned }: { onBarcodeScanned?: typeof mockLiveScan }) => {
     mockLiveScan = onBarcodeScanned;
@@ -202,7 +203,7 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
   SmartCameraShell: (props: {
     cameraSlot: ReactNode;
     noticeSlot: ReactNode;
-    modeButton?: ReactNode;
+    renderModePicker?: (disabled: boolean) => ReactNode;
     children: ReactNode;
     galleryWithoutCamera?: boolean;
     bottomRightControl?: ReactNode;
@@ -212,7 +213,7 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
     <div data-gallery-without-camera={String(props.galleryWithoutCamera)}>
       {props.cameraSlot}
       {props.noticeSlot}
-      {props.modeButton}
+      {props.renderModePicker?.(false)}
       {props.bottomRightControl}
       {props.onShutterPress ? (
         <button data-testid="shutter" onClick={props.onShutterPress} />
@@ -225,12 +226,22 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: (props: {
     barcode: string | null;
-    notFoundActions?: { onReadLabel?: () => void; onCreateFood: () => void };
+    productFromSearch?: { code?: string };
+    notFoundOptions?: { onTryAiScan?: () => void; onCreateCustom: () => void };
+    onClose: () => void;
   }) => (
     <div data-testid="food-details">
       <span data-testid="details-barcode">{props.barcode}</span>
-      <button data-testid="not-found-label" onClick={props.notFoundActions?.onReadLabel} />
-      <button data-testid="not-found-create" onClick={props.notFoundActions?.onCreateFood} />
+      <span data-testid="label-code">{props.productFromSearch?.code}</span>
+      <button data-testid="close-details" onClick={props.onClose} />
+      <button
+        data-testid="not-found-label"
+        onClick={() => {
+          props.notFoundOptions?.onTryAiScan?.();
+          props.onClose();
+        }}
+      />
+      <button data-testid="not-found-create" onClick={props.notFoundOptions?.onCreateCustom} />
     </div>
   ),
 }));
@@ -286,6 +297,24 @@ describe('all-in-one camera', () => {
     mockName = '';
     mockDetailed = false;
     mockReviews = false;
+  });
+
+  it.each<[string, CameraSelection, boolean, boolean]>([
+    ['Auto with photo AI', 'auto', true, true],
+    ['Auto without photo AI', 'auto', false, false],
+    ['the meal mode', 'ai-meal-photo', true, true],
+    ['barcode scanning', 'barcode-scan', true, false],
+  ])('tells the meal session whether %s reads meals', (_, mode, isAIVisionEnabled, expected) => {
+    render(
+      <SmartCameraModal
+        {...shared}
+        mode={mode}
+        isAIVisionEnabled={isAIVisionEnabled}
+        permissionGranted={true}
+      />
+    );
+
+    expect(mockMealMode).toBe(expected);
   });
 
   it('opens the product for a barcode in the photo without reading its text', async () => {
@@ -479,14 +508,17 @@ describe('all-in-one camera', () => {
     expect(mockDiscardDraft).not.toHaveBeenCalled();
   });
 
-  it('gives the barcode that was not found to the label reading', async () => {
+  const readProduct = (code?: string) => act(() => mockOnProduct({ name: 'Muesli', code }));
+
+  it('gives the barcode that was not found to the product read from the label', async () => {
     mockDetectImageCodes.mockResolvedValue({ productBarcode: BARCODE, qrTexts: [] });
     openCamera();
     await press('gallery');
 
     await press('not-found-label');
+    readProduct('0000000000000');
 
-    expect(mockExpectBarcode).toHaveBeenLastCalledWith(BARCODE);
+    expect(screen.getByTestId('label-code').textContent).toBe(BARCODE);
   });
 
   it('keeps the barcode when the label is photographed after switching modes', async () => {
@@ -494,8 +526,33 @@ describe('all-in-one camera', () => {
     liveScan(BARCODE);
 
     await press('not-found-label');
+    readProduct();
 
-    expect(mockExpectBarcode).toHaveBeenLastCalledWith(BARCODE);
+    expect(screen.getByTestId('label-code').textContent).toBe(BARCODE);
+  });
+
+  it('gives the barcode to one product only', async () => {
+    openCamera('barcode-scan', false);
+    liveScan(BARCODE);
+    await press('not-found-label');
+    readProduct();
+
+    await press('close-details');
+    readProduct();
+
+    expect(screen.getByTestId('label-code').textContent).toBe('');
+  });
+
+  it('forgets the barcode when another mode is picked', async () => {
+    openCamera();
+    liveScan(BARCODE);
+    await press('not-found-label');
+
+    await press('camera-mode-button');
+    await press('pick-meal-mode');
+    readProduct();
+
+    expect(screen.getByTestId('label-code').textContent).toBe('');
   });
 
   it('keeps the barcode for a food created after the label could not be read', async () => {

@@ -83,7 +83,7 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { DatePickerModal } from './DatePickerModal';
 import EditFoodModal from './EditFoodModal';
-import { FoodNotFoundModal } from './FoodNotFoundModal';
+import { FoodNotFoundModal, type FoodNotFoundOptions } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
@@ -121,11 +121,7 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
-  notFoundActions?: {
-    onReadLabel?: () => void;
-    onSearchByName: () => void;
-    onCreateFood: () => void;
-  };
+  notFoundOptions?: FoodNotFoundOptions;
 };
 
 function findLocalFoodForSearchProduct(
@@ -193,7 +189,7 @@ export function FoodMealTrackingDetailsModal({
   isAiEnabled = true,
   canEdit = false,
   aiOutputKind,
-  notFoundActions,
+  notFoundOptions,
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -1220,22 +1216,19 @@ export function FoodMealTrackingDetailsModal({
   }
 
   if (isFoodNotFoundModalVisible) {
+    const notFound: FoodNotFoundOptions = {
+      onTryAiScan: handleFoodNotFoundClose,
+      onSearchAgain: handleFoodNotFoundClose,
+      onCreateCustom: handleFoodNotFoundClose,
+      ...notFoundOptions,
+    };
+
     return (
       <FoodNotFoundModal
         visible={isFoodNotFoundModalVisible}
         onClose={handleFoodNotFoundClose}
-        onTryAiScan={notFoundActions ? notFoundActions.onReadLabel : handleFoodNotFoundClose}
-        aiScanLabel={notFoundActions ? t('nutrition.readLabel') : undefined}
-        aiScanDescription={notFoundActions ? t('nutrition.readLabelDesc') : undefined}
-        isAiEnabled={
-          notFoundActions ? isAiEnabled && Boolean(notFoundActions.onReadLabel) : isAiEnabled
-        }
-        onSearchAgain={notFoundActions ? notFoundActions.onSearchByName : handleFoodNotFoundClose}
-        searchLabel={notFoundActions ? t('food.addFoodItemToMeal.searchByName') : undefined}
-        searchDescription={
-          notFoundActions ? t('food.addFoodItemToMeal.searchByNameDesc') : undefined
-        }
-        onCreateCustom={notFoundActions ? notFoundActions.onCreateFood : handleFoodNotFoundClose}
+        {...notFound}
+        isAiEnabled={Boolean(isAiEnabled && notFound.onTryAiScan)}
       />
     );
   }

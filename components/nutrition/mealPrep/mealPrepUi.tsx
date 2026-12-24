@@ -201,7 +201,7 @@ export function PrepEmpty({
           icon={Icon}
           tone="primary"
           color={theme.colors.accent.primary}
-          backgroundColor={theme.colors.accent.primary10}
+          backgroundColor={theme.colors.tint.primary10}
           size={theme.size['12']}
           radius={theme.borderRadius.control}
         />
@@ -256,7 +256,7 @@ export function PrepItemCard({
             tone={tone}
             size={theme.size['10']}
             color={iconColor ?? theme.colors.accent.primary}
-            backgroundColor={iconBackground ?? theme.colors.accent.primary10}
+            backgroundColor={iconBackground ?? theme.colors.tint.primary10}
             radius={theme.borderRadius.control}
           />
           <View className="min-w-0 flex-1">

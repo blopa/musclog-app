@@ -24,26 +24,26 @@ function getPhaseColors(phase: EatingPhaseUI, theme: ReturnType<typeof useTheme>
   switch (phase) {
     case 'cutting':
       return {
-        backgroundColor: theme.colors.status.amber10,
-        borderColor: theme.colors.status.amber10,
+        backgroundColor: theme.colors.tint.amber10,
+        borderColor: theme.colors.tint.amber10,
         textColor: theme.colors.status.amber,
       };
     case 'maintenance':
       return {
-        backgroundColor: theme.colors.status.indigo10,
-        borderColor: theme.colors.status.indigo20,
+        backgroundColor: theme.colors.tint.indigo10,
+        borderColor: theme.colors.tint.indigo20,
         textColor: theme.colors.status.indigoLight,
       };
     case 'bulking':
       return {
-        backgroundColor: theme.colors.status.indigo10,
-        borderColor: theme.colors.status.indigo20,
+        backgroundColor: theme.colors.tint.indigo10,
+        borderColor: theme.colors.tint.indigo20,
         textColor: theme.colors.status.indigoLight,
       };
     default:
       return {
-        backgroundColor: theme.colors.accent.primary10,
-        borderColor: theme.colors.accent.primary20,
+        backgroundColor: theme.colors.tint.primary10,
+        borderColor: theme.colors.tint.primary20,
         textColor: theme.colors.accent.primary,
       };
   }

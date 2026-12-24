@@ -338,7 +338,7 @@ export function CycleReminderSettings() {
         tone={blocked ? 'warning' : 'neutral'}
         className="gap-3 rounded-card p-4"
         style={{
-          backgroundColor: blocked ? theme.colors.status.warning10 : theme.colors.background.tint,
+          backgroundColor: blocked ? theme.colors.tint.warning10 : theme.colors.background.tint,
         }}
       >
         <View className="flex-row items-center gap-3">

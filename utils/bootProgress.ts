@@ -66,7 +66,6 @@ export function startBootProgress(weights: number[]): void {
     return;
   }
 
-  // This timer controls the splash UI only. Database boot never awaits it.
   revealTimer = setTimeout(() => {
     revealTimer = undefined;
     if (state.active) {

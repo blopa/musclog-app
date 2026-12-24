@@ -107,9 +107,9 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       <Icon size={theme.iconSize.xl} color={tint} />
     </View>
   );
-  const warn = [theme.colors.status.warning, theme.colors.status.warning10] as const;
-  const info = [theme.colors.status.info, theme.colors.status.info20] as const;
-  const good = [theme.colors.status.success, theme.colors.status.success20] as const;
+  const warn = [theme.colors.status.warning, theme.colors.tint.warning10] as const;
+  const info = [theme.colors.status.info, theme.colors.tint.info20] as const;
+  const good = [theme.colors.status.success, theme.colors.tint.success20] as const;
 
   const withPermission = (action: (value: boolean) => void) => (value: boolean) =>
     enableAlerts(value, action);
@@ -206,7 +206,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       key: 'menstrualCycle',
       label: t('settings.notificationsSettings.menstrualCycle'),
       subtitle: t('settings.notificationsSettings.menstrualCycleSubtitle'),
-      icon: icon(Calendar, theme.colors.status.purple, theme.colors.status.purple20),
+      icon: icon(Calendar, theme.colors.status.purple, theme.colors.tint.purple20),
       value: notificationsMenstrualCycle,
       onValueChange: (value: boolean) =>
         enableAlerts(value, handleChange.bind(null, 'notificationsMenstrualCycle')),
@@ -218,7 +218,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       key: 'quietHours',
       label: t('settings.notificationsSettings.quietHours'),
       subtitle: t('settings.notificationsSettings.quietHoursSubtitle'),
-      icon: icon(MoonStar, theme.colors.status.purple, theme.colors.status.purple20),
+      icon: icon(MoonStar, theme.colors.status.purple, theme.colors.tint.purple20),
       value: prefs.quietHoursEnabled,
       onValueChange: (value: boolean) => void update({ quietHoursEnabled: value }),
     },
@@ -245,7 +245,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: (
         <View
           className="h-10 w-10 items-center justify-center rounded-control"
-          style={{ backgroundColor: theme.colors.accent.primary20 }}
+          style={{ backgroundColor: theme.colors.tint.primary20 }}
         >
           <Bell size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>

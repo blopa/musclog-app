@@ -7,6 +7,8 @@ jest.mock('@/utils/widgetEvents', () => ({
 }));
 import '@/database/services/__tests__/cycleTestSetup';
 
+import type { Model } from '@nozbe/watermelondb';
+import Query from '@nozbe/watermelondb/Query';
 import { addDays } from 'date-fns';
 
 import { database } from '@/database/database-instance';
@@ -183,8 +185,8 @@ describe('NutritionService.getRecentFoodsPage', () => {
       await eat(await createFood(name), 1);
     }
 
-    const first = await NutritionService.getRecentFoodsPage(2, 0);
-    const second = await NutritionService.getRecentFoodsPage(2, first.rowCount);
+    const first = await NutritionService.getRecentFoodsPage(2);
+    const second = await NutritionService.getRecentFoodsPage(2, first.foodIds);
 
     expect(first.hasMore).toBe(true);
     expect(second.hasMore).toBe(false);
@@ -195,9 +197,40 @@ describe('NutritionService.getRecentFoodsPage', () => {
     await eat(await createFood('Oats'), 1);
     await eat(await createFood('Egg'), 40);
 
-    const results = await NutritionService.getRecentFoodsPage(2, 0);
+    const results = await NutritionService.getRecentFoodsPage(2);
 
     expect(names(results.items).sort()).toEqual(['Egg', 'Oats']);
     expect(results.hasMore).toBe(false);
+  });
+
+  it('does not read the whole history of a food it already has', async () => {
+    await eat(await createFood('Oats'), 1);
+    await eat(await createFood('Egg'), 100);
+    const fetch = jest.spyOn(Query.prototype, 'fetch');
+
+    await NutritionService.getRecentFoodsPage(2);
+
+    const read = await Promise.all(
+      fetch.mock.contexts.map((query, index) =>
+        (query as Query<Model>).collection.table === 'nutrition_logs'
+          ? fetch.mock.results[index].value
+          : []
+      )
+    );
+    fetch.mockRestore();
+
+    expect(read.flat().length).toBeLessThanOrEqual(16);
+  });
+
+  it('does not offer a deleted food again on the next page', async () => {
+    const [oats, egg] = [await createFood('Oats'), await createFood('Egg')];
+    await eat(oats, 1);
+    await eat(egg, 1);
+    await egg.markAsDeleted();
+
+    const first = await NutritionService.getRecentFoodsPage(2);
+
+    expect(names(first.items)).toEqual(['Oats']);
+    expect(first.foodIds.sort()).toEqual([egg.id, oats.id].sort());
   });
 });

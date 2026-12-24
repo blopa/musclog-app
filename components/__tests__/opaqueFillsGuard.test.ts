@@ -21,6 +21,16 @@ const INK_WASHES: Record<string, [number, string]> = {
   'components/theme/ListAddButton.tsx': [1, PRESS],
 };
 
+const INLINE_ALPHA_FILL = /backgroundColor\b[^,;}]*?addOpacityToHex\(/g;
+const ALPHA_FILLS: Record<string, [number, string]> = {
+  'components/cards/FoodSearchItemCard.tsx': [1, 'grade colour comes from data, on an opaque card'],
+  'components/navigation/CenterNavButton.tsx': [1, 'round button floating over the screen'],
+  'components/workout/session/WorkoutVoiceControl.tsx': [
+    1,
+    'round button floating over the screen',
+  ],
+};
+
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
@@ -60,22 +70,14 @@ function counted(match: (line: string) => number) {
 describe('a filled box is never see-through', () => {
   it('draws every theme tint as an opaque colour', () => {
     const translucent = Object.entries(themeColorsById).flatMap(([themeId, colors]) => {
-      const { accent, status, rose, background, avatarBg } = colors;
-      const tints = {
-        ...Object.fromEntries(
-          [5, 10, 20, 30].map((step) => [
-            `accent.primary${step}`,
-            accent[`primary${step}` as keyof typeof accent],
-          ])
-        ),
-        ...Object.fromEntries(
-          Object.entries(status)
-            .filter(([name]) => /(10|13|20)$/.test(name) || name === 'neutralWash')
-            .map(([name, value]) => [`status.${name}`, value])
-        ),
-        'rose.brand10': rose.brand10,
+      const { tint, status, background, avatarBg } = colors;
+      const tints: Record<string, string> = {
+        ...Object.fromEntries(Object.entries(tint).map(([name, value]) => [`tint.${name}`, value])),
+        ...(status.neutralWash ? { 'status.neutralWash': status.neutralWash } : {}),
         'background.raised50': background.raised50,
-        ...avatarBg,
+        ...Object.fromEntries(
+          Object.entries(avatarBg).map(([name, value]) => [`avatarBg.${name}`, value])
+        ),
       };
 
       return Object.entries(tints)
@@ -90,6 +92,16 @@ describe('a filled box is never see-through', () => {
     const offenders = counted((line) => line.match(TINT_CLASS)?.length ?? 0).filter(
       ([file, count]) => count !== THIN_LINES[file]?.[0]
     );
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('fills no box with an inline see-through colour', () => {
+    const offenders = files
+      .map(
+        ({ file, lines }) => [file, lines.join('\n').match(INLINE_ALPHA_FILL)?.length ?? 0] as const
+      )
+      .filter(([file, count]) => count !== (ALPHA_FILLS[file]?.[0] ?? 0));
 
     expect(offenders).toEqual([]);
   });

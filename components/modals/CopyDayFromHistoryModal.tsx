@@ -150,9 +150,7 @@ export function CopyDayFromHistoryModal({
         className="flex-row items-center justify-between rounded-control border px-4 py-3"
         style={{
           borderColor: isSelected ? theme.colors.accent.primary : theme.colors.background.ink10,
-          backgroundColor: isSelected
-            ? theme.colors.accent.primary10
-            : theme.colors.background.tint,
+          backgroundColor: isSelected ? theme.colors.tint.primary10 : theme.colors.background.tint,
         }}
         onPress={() => chooseSourceDate(localDateFromDayKey(day.dayKey))}
       >
@@ -344,7 +342,7 @@ export function CopyDayFromHistoryModal({
           <SkinBox
             tone="warning"
             className="flex-row items-center gap-3 rounded-control px-4 py-3"
-            style={{ backgroundColor: theme.colors.status.info10 }}
+            style={{ backgroundColor: theme.colors.tint.info10 }}
           >
             <CalendarDays size={theme.iconSize.sm} color={warningInk ?? theme.colors.status.info} />
             <Text

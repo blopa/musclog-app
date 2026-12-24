@@ -63,7 +63,7 @@ export function ChatWorkoutCompletedCard({
           </View>
           <View
             className="rounded-control p-2"
-            style={{ backgroundColor: theme.colors.status.indigo10 }}
+            style={{ backgroundColor: theme.colors.tint.indigo10 }}
           >
             <ScrollText size={20} color={theme.colors.status.indigo} />
           </View>
@@ -122,7 +122,7 @@ export function ChatWorkoutCompletedCard({
               onPress={onViewMuscles}
               className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
               style={{
-                backgroundColor: theme.colors.accent.primary10,
+                backgroundColor: theme.colors.tint.primary10,
                 borderWidth: theme.borderWidth.thin,
                 borderColor: theme.colors.accent.primary + '33',
               }}

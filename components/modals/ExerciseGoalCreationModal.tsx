@@ -572,7 +572,7 @@ export default function ExerciseGoalCreationModal({
           <View
             style={{
               alignSelf: 'flex-start',
-              backgroundColor: theme.colors.accent.primary20,
+              backgroundColor: theme.colors.tint.primary20,
               paddingHorizontal: 12,
               paddingVertical: 4,
               borderRadius: 999,
@@ -722,7 +722,7 @@ export default function ExerciseGoalCreationModal({
                 height: 32,
                 width: 32,
                 borderRadius: 999,
-                backgroundColor: theme.colors.accent.primary10,
+                backgroundColor: theme.colors.tint.primary10,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -765,7 +765,7 @@ export default function ExerciseGoalCreationModal({
                 height: 32,
                 width: 32,
                 borderRadius: 999,
-                backgroundColor: theme.colors.accent.primary10,
+                backgroundColor: theme.colors.tint.primary10,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -791,7 +791,7 @@ export default function ExerciseGoalCreationModal({
         <View
           style={{
             borderRadius: 20,
-            backgroundColor: theme.colors.accent.primary10,
+            backgroundColor: theme.colors.tint.primary10,
             padding: 16,
           }}
         >

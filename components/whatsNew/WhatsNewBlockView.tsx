@@ -214,7 +214,7 @@ function ChoiceBlock({ block, choices, description, disabled }: ChoiceBlockProps
             description: option.descriptionKey ? t(option.descriptionKey) : '',
             icon: whatsNewIcons[option.icon ?? 'settings'],
             iconColor: theme.colors.accent.primary,
-            iconBgColor: theme.colors.accent.primary20,
+            iconBgColor: theme.colors.tint.primary20,
           }))}
         />
       </>

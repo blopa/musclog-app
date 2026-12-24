@@ -177,7 +177,7 @@ function CreateWorkoutForm({
                 width: theme.size['300'],
                 height: theme.size['300'],
                 borderRadius: theme.borderRadius['150'],
-                backgroundColor: theme.colors.accent.primary20,
+                backgroundColor: theme.colors.tint.primary20,
                 opacity: theme.colors.opacity.subtle,
               }}
             />
@@ -189,7 +189,7 @@ function CreateWorkoutForm({
                 width: theme.size['250'],
                 height: theme.size['250'],
                 borderRadius: theme.borderRadius['125'],
-                backgroundColor: theme.colors.status.indigo10,
+                backgroundColor: theme.colors.tint.indigo10,
                 opacity: theme.colors.opacity.subtle,
               }}
             />
