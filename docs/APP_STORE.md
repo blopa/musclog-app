@@ -99,6 +99,9 @@ eas-login`; the first build may have to be interactive).
   [`.github/workflows/build-ios-ipa.yml`](../.github/workflows/build-ios-ipa.yml) runs it on a macOS runner (the
   `submit_to` input: `none` or `testflight`; App Review stays a local `submit`). Its secrets: `EXPO_TOKEN`,
   `ASC_API_KEY_P8` (the `.p8` text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `SENTRY_AUTH_TOKEN` for the Sentry upload.
+  The workflow provides `EXPO_TOKEN` to both the setup preflight (`eas whoami`) and the local build; no
+  interactive `eas login` is required. It also sets `MUSCLOG_ASC_BYPASS_KEYCHAIN=1` for the whole job so
+  the stored asc profile remains available in the build and TestFlight steps.
 - **`testflight`** uploads the `.ipa` with `asc builds upload` (EAS's `submit` asks for an Apple login unless EAS
   holds an API key; `--eas-submit` uses it anyway), waits for Apple to process it, then adds the build to the
   group(s). `--group` and `testflightGroup` in `ios/appstore/app.json` take a comma-separated list
@@ -147,7 +150,9 @@ as the argument, stdin closed). It fails on a finding at **high or worse** that 
   themselves (ODR, ATT, donation links, geofencing, dynamic code loading, `QUERY_ALL_PACKAGES`, the removed
   age-rating endpoint). The same files also satisfy its "is the fix present?" checks (`StoreKit`,
   `deleteAccount`, …), which hides real findings. The snapshot is what git lists minus the agent folders, docs, model-training folders,
-  dev scripts, the website, tests, mocks, the lockfile and store assets (`EXCLUDED_TOP` / `EXCLUDED_PREFIXES` in
+  dev scripts, the website, tests, root Playwright configurations, Storybook, separate Worker/infrastructure/spikes,
+  mocks, the lockfile and store assets
+  (`EXCLUDED_TOP` / `EXCLUDED_FILES` / `EXCLUDED_PREFIXES` in
   `appstore_guard_gate.py`), plus `public/.well-known` (the Universal Links proof). `--tree` scans the folder as
   it is, like running the guard by hand; `--raw` prints the guard's own report.
 - **Only iOS findings gate.** Ids starting `GOOGLE-`, `ANDROID-` or `WEB-`, and findings in `android/`, are

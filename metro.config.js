@@ -1,10 +1,13 @@
 const path = require('path');
-const { previewModules, fixtures } = require('./.rnstorybook/moduleRedirects.js');
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
 const config = getSentryExpoConfig(__dirname);
 const storybookEnabled = process.env.STORYBOOK_ENABLED === 'true';
+// The EAS archive excludes the catalogue entirely. Load its redirects only for local Storybook.
+const { previewModules, fixtures } = storybookEnabled
+  ? require('./.rnstorybook/moduleRedirects.js')
+  : { previewModules: {}, fixtures: {} };
 
 config.resolver.assetExts = [...(config.resolver.assetExts ?? []), 'wasm'];
 

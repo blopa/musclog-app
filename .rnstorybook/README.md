@@ -23,7 +23,7 @@ npm run storybook:export
 ```
 
 The browser catalogue opens in the Expo web server. The export can be served
-from `storybook-static/` with any static HTTP server. The Storybook commands use a separate public-assets directory (`.rnstorybook/public/`) so the catalogue does not copy the full production website. The native commands use
+from `storybook-static/` with any static HTTP server. The catalogue source, output, Storybook-only dependency patch and Playwright runner config are excluded from EAS archives via `.easignore`. Native development clients can still connect to a local Storybook Metro session. The Storybook commands use a separate public-assets directory (`.rnstorybook/public/`) so the catalogue does not copy the full production website. The native commands use
 a Musclog development client; they do not require Expo Go to support Musclog's
 native modules. The normal `npm start`, `npm run web` and release commands
 remain unchanged. Do not set `STORYBOOK_ENABLED=true` when publishing a normal

@@ -12,7 +12,7 @@ take its hook mode). By default it scans a SNAPSHOT of the app's own sources, no
 has no exclude option and greps every .json/.md-adjacent file under the root, including the vendored skill's
 own rule files (their regexes then "match" themselves: ODR, ATT, donation links, geofencing, dynamic code
 loading, QUERY_ALL_PACKAGES and the removed age-rating endpoint were all that). The snapshot is the files
-git lists (tracked and untracked-but-not-ignored) minus EXCLUDED_TOP and EXCLUDED_PREFIXES (agent folders, docs, dev scripts, the
+git lists (tracked and untracked-but-not-ignored) minus EXCLUDED_TOP, EXCLUDED_FILES and EXCLUDED_PREFIXES (agent folders, docs, dev scripts, the
 website, store assets, mocks, the lockfile). --tree scans the project folder as it is, which is what running the guard by hand does.
 
 The guard checks Apple, Google Play and web at once. For an App Store release the gate counts only the
@@ -58,14 +58,31 @@ EXCLUDED_TOP = {
     "layout-audit-report": "generated",
     "public": "the website's static files",
     "tests": "Playwright suites",
+    ".rnstorybook": "development-only component catalogue and its fixtures",
+    "storybook-static": "generated development-only catalogue export",
+    "spikes": "standalone feasibility projects, excluded from EAS uploads",
+    "infra": "separate deployment infrastructure, excluded from EAS uploads",
     "coach-context-model": "model training and evaluation sentences, never in the app",
     "tiny-decision-model": "model training and evaluation sentences, never in the app",
+}
+# Exact root-level Playwright runner configs are development tooling, like tests/. Exclude them before
+# scanning (the vendor reports only the first matching file, so a known-finding exemption could mask
+# a real production URL). Identically named files under application directories are still scanned.
+EXCLUDED_FILES = {
+    "cors-server.js",  # local browser development proxy, not a mobile backend
+    "playwright.config.ts",
+    "playwright.ingredient-review.config.ts",
+    "playwright.layout.android.config.ts",
+    "playwright.layout.config.ts",
+    "playwright.progression.config.ts",
+    "playwright.storybook.config.ts",
 }
 # Path prefixes (relative to the project) left out as well: the public website is not part of any store
 # submission (the guard's WEB-* checks are about it), and these are test doubles, lint rules and the lockfile
 # (whose dependency names are matched as if they were calls).
 EXCLUDED_PREFIXES = (
     "app/(website)/", "components/website/", "lang/locales/", "__mocks__/", "eslint-rules/", "package-lock.json",
+    "services/premium-worker/",  # independent Cloudflare Worker, excluded from EAS uploads
 )
 # ... except what the guard looks for as proof: the Universal Links / App Links association files.
 KEPT_PREFIXES = ("public/.well-known/",)
@@ -98,7 +115,7 @@ def snapshot(project: Path, dest: Path) -> int:
         src = project / rel
         posix = rel.as_posix()
         kept = posix.startswith(KEPT_PREFIXES)
-        if not kept and (rel.parts[0] in EXCLUDED_TOP or posix.startswith(EXCLUDED_PREFIXES)):
+        if not kept and (rel.parts[0] in EXCLUDED_TOP or posix in EXCLUDED_FILES or posix.startswith(EXCLUDED_PREFIXES)):
             continue
         if not src.is_file():
             continue

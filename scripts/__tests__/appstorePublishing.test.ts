@@ -117,6 +117,63 @@ describe('appstore_guard_gate.py', () => {
     reason: 'checked against the code',
   });
 
+  it('excludes only test-only Storybook and root Playwright inputs from the release snapshot', () => {
+    const project = tmp();
+    const dest = tmp();
+    expect(run('git', ['init', '-q', project]).code).toBe(0);
+    const testOnly = [
+      '.rnstorybook/main.ts',
+      '.rnstorybook/stories/Food.stories.tsx',
+      'storybook-static/index.html',
+      'playwright.config.ts',
+      'playwright.storybook.config.ts',
+      'playwright.ingredient-review.config.ts',
+      'services/premium-worker/wrangler.toml',
+      'spikes/local-app/app.ts',
+      'infra/dev.json',
+      'cors-server.js',
+    ];
+    const appSources = ['app/app/backend.ts', 'utils/playwright.storybook.config.ts'];
+    for (const file of [...testOnly, ...appSources]) {
+      const target = path.join(project, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, 'const endpoint = "http://127.0.0.1:4174";');
+    }
+    const result = run('python3', [
+      '-I',
+      '-c',
+      'import pathlib, runpy, sys; runpy.run_path(sys.argv[1])["snapshot"](pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))',
+      path.join(SCRIPTS, 'appstore_guard_gate.py'),
+      project,
+      dest,
+    ]);
+    expect(result.code).toBe(0);
+    for (const file of testOnly) {
+      expect(fs.existsSync(path.join(dest, file))).toBe(false);
+    }
+    for (const file of appSources) {
+      expect(fs.existsSync(path.join(dest, file))).toBe(true);
+    }
+  });
+
+  it('the real release guard still blocks a localhost backend in application code', () => {
+    const project = tmp();
+    expect(run('git', ['init', '-q', project]).code).toBe(0);
+    fs.mkdirSync(path.join(project, 'ios'));
+    fs.writeFileSync(path.join(project, 'ios/Podfile'), '# iOS fixture');
+    fs.mkdirSync(path.join(project, 'app'));
+    const localhost = 'export const endpoint = "http://127.0.0.1:4174";';
+    fs.writeFileSync(path.join(project, 'playwright.storybook.config.ts'), localhost);
+    fs.writeFileSync(path.join(project, 'app/backend.ts'), localhost);
+
+    const result = run('bash', [path.join(SCRIPTS, 'appstore-guard.sh'), '--project', project]);
+
+    expect(result.code).toBe(1);
+    expect(result.out).toMatch(/APPLE-2\.1-STAGING-BACKEND[^\n]*<- BLOCKS/);
+    expect(result.out).toContain('file: app/backend.ts:1');
+    expect(result.out).not.toContain('file: playwright.storybook.config.ts');
+  });
+
   it('fails on a high finding that is not known', () => {
     const r = gate(
       REPORT([finding('HIGH', 'APPLE-X', 'a.ts:1'), finding('HIGH', 'APPLE-Y', 'b.ts:2')]),

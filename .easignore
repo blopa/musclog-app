@@ -160,9 +160,15 @@ infra
 __mocks__
 tests
 playwright.config.ts
+/playwright.*.config.ts
 jest.config.js
 jest.setup.js
 jest.setup.jsdom.js
+
+# Storybook is local/website development only. Metro loads its config only when enabled.
+/.rnstorybook/
+/storybook-static/
+/patches/@storybook+*.patch
 
 # Exercise images (~64 MB) are fetched from GitHub raw content at runtime
 # (see utils/exerciseImage.ts). The fallback image lives at
