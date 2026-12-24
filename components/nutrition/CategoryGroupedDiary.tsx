@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { MealSection } from '@/components/MealSection';
 import { Chip } from '@/components/theme/Chip';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -78,7 +79,7 @@ export function CategoryGroupedDiary({
       {compact ? (
         <View className="mt-4 gap-2">
           <Text className="px-1 text-sm text-text-secondary">{t('food.diary.addFoodTo')}</Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {MEAL_TYPES.map(({ type, titleKey }) => (
               <Chip
                 key={type}
@@ -89,7 +90,7 @@ export function CategoryGroupedDiary({
                 onPress={() => callbacks.onAddFood(type)}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       ) : null}
     </>

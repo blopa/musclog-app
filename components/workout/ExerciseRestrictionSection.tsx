@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 import {
   INJURY_EXPIRY_LABEL_KEYS,
@@ -75,7 +76,7 @@ export function ExerciseRestrictionSection({ exerciseId }: ExerciseRestrictionSe
       </Text>
       <GenericCard variant="flat">
         <View className="gap-4 p-4">
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {CHOICES.map((option) =>
               chip(
                 choice === option,
@@ -84,14 +85,14 @@ export function ExerciseRestrictionSection({ exerciseId }: ExerciseRestrictionSe
                 option
               )
             )}
-          </View>
+          </ChipScroller>
 
           {choice === 'injury' ? (
             <View className="gap-2">
               <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
                 {t('exercises.viewExercise.restriction.expiryLabel')}
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <ChipScroller>
                 {INJURY_EXPIRY_OPTIONS.map((option) =>
                   chip(
                     expiry === option,
@@ -103,7 +104,7 @@ export function ExerciseRestrictionSection({ exerciseId }: ExerciseRestrictionSe
                     option
                   )
                 )}
-              </View>
+              </ChipScroller>
             </View>
           ) : null}
 

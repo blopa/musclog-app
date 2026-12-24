@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { MealContextFields } from '@/components/camera/MealContextFields';
 import { MealPhotoStrip } from '@/components/camera/MealPhotoStrip';
+import { ChipScroller } from '@/components/ChipScroller';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -146,7 +147,7 @@ export function MealPhotoDetailsModal({
               <>
                 <View style={{ gap: theme.spacing.gap.sm }}>
                   <FieldLabel>{t('food.mealPhotos.originLabel')}</FieldLabel>
-                  <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
+                  <ChipScroller accessibilityRole="radiogroup">
                     {MEAL_ORIGINS.map((origin) => (
                       <Chip
                         key={origin}
@@ -156,12 +157,12 @@ export function MealPhotoDetailsModal({
                         onPress={() => dispatch({ type: 'toggleOrigin', value: origin })}
                       />
                     ))}
-                  </View>
+                  </ChipScroller>
                 </View>
 
                 <View style={{ gap: theme.spacing.gap.sm }}>
                   <FieldLabel>{t('food.mealPhotos.addedFatLabel')}</FieldLabel>
-                  <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
+                  <ChipScroller accessibilityRole="radiogroup">
                     {ADDED_FAT_LEVELS.map((level) => (
                       <Chip
                         key={level}
@@ -171,7 +172,7 @@ export function MealPhotoDetailsModal({
                         onPress={() => dispatch({ type: 'toggleAddedFat', value: level })}
                       />
                     ))}
-                  </View>
+                  </ChipScroller>
                 </View>
               </>
             }

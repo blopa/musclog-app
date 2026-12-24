@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { CycleTrendChart } from '@/components/cycle/CycleTrendChart';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
@@ -86,7 +87,7 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
     <SkinBox className="gap-4 rounded-card bg-bg-tint p-4">
       <Text className="text-lg font-semibold text-text-primary">{t('cycle.complete.trends')}</Text>
       <Text className="text-sm text-text-secondary">{t('cycle.complete.trendsHint')}</Text>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {[30, 90, 365].map((n) => (
           <Chip
             key={n}
@@ -95,7 +96,7 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
             onPress={() => setDays(n)}
           />
         ))}
-      </View>
+      </ChipScroller>
       <Text className="text-sm text-text-primary">
         {t('cycle.complete.summary', {
           logged: formatInteger(summary.loggedDays),
@@ -132,13 +133,16 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
           })}
         </Text>
       ))}
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {options.map((key) => (
-          <View key={key} className="max-w-full">
-            <Chip label={label(key)} selected={key === metric} onPress={() => setMetric(key)} />
-          </View>
+          <Chip
+            key={key}
+            label={label(key)}
+            selected={key === metric}
+            onPress={() => setMetric(key)}
+          />
         ))}
-      </View>
+      </ChipScroller>
       <CycleTrendChart points={points} label={label(metric)} />
       <Text className="text-xs text-text-secondary">{t('cycle.complete.loggedOnly')}</Text>
       {points.length ? (

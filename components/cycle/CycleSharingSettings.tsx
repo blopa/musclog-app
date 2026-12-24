@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -45,7 +46,7 @@ export function CycleSharingSettings() {
           />
         ))}
       </View>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {[30, 90, 365].map((n) => (
           <Chip
             key={n}
@@ -55,7 +56,7 @@ export function CycleSharingSettings() {
             onPress={() => setDays(n)}
           />
         ))}
-      </View>
+      </ChipScroller>
       <Button
         label={t('cycle.complete.shareSelected')}
         disabled={!fields.length || busy || isLoading || error}

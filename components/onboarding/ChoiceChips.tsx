@@ -1,5 +1,4 @@
-import { View } from 'react-native';
-
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 
 type ChoiceChipsProps<T extends string> = {
@@ -16,7 +15,7 @@ export function ChoiceChips<T extends string>({
   testIDPrefix,
 }: ChoiceChipsProps<T>) {
   return (
-    <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+    <ChipScroller accessibilityRole="radiogroup">
       {options.map((option) => (
         <Chip
           key={option.value}
@@ -26,6 +25,6 @@ export function ChoiceChips<T extends string>({
           testID={testIDPrefix ? `${testIDPrefix}-${option.value}` : undefined}
         />
       ))}
-    </View>
+    </ChipScroller>
   );
 }

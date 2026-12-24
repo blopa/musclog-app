@@ -4,6 +4,7 @@ import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
@@ -824,11 +825,7 @@ export function ShoppingItemForm({
       />
       <View className="gap-2">
         <SectionLabel>{t('meals.prep.itemUnit')}</SectionLabel>
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('meals.prep.itemUnit')}
-          className="flex-row flex-wrap gap-2"
-        >
+        <ChipScroller accessibilityRole="radiogroup" accessibilityLabel={t('meals.prep.itemUnit')}>
           {unitChoices.map((choice) => (
             <Chip
               key={choice}
@@ -838,7 +835,7 @@ export function ShoppingItemForm({
               testID={`shopping-unit-${choice}`}
             />
           ))}
-        </View>
+        </ChipScroller>
       </View>
       {item?.manual ? (
         <TextButton

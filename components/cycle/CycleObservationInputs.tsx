@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
 import { useSettings } from '@/hooks/useSettings';
@@ -52,7 +53,7 @@ export function CycleObservationInputs({
       return (
         <View key={key} className="gap-2">
           <Text className="text-sm font-semibold text-text-primary">{label}</Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {[0, 1, 2, 3].map((n) => (
               <Chip
                 key={n}
@@ -63,7 +64,7 @@ export function CycleObservationInputs({
                 }
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       );
     }
@@ -72,7 +73,7 @@ export function CycleObservationInputs({
       return (
         <View key={key} className="gap-2">
           <Text className="text-sm font-semibold text-text-primary">{label}</Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {['negative', 'positive', 'unclear'].map((choice) => (
               <Chip
                 key={choice}
@@ -81,7 +82,7 @@ export function CycleObservationInputs({
                 onPress={() => onChange({ ...value, [key]: value[key] === choice ? '' : choice })}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       );
     }
@@ -90,7 +91,7 @@ export function CycleObservationInputs({
       return (
         <View key={key} className="gap-2">
           <Text className="text-sm font-semibold text-text-primary">{label}</Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {[true, false].map((choice) => (
               <Chip
                 key={String(choice)}
@@ -99,7 +100,7 @@ export function CycleObservationInputs({
                 onPress={() => onChange({ ...value, [key]: value[key] === choice ? '' : choice })}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       );
     }
@@ -122,7 +123,7 @@ export function CycleObservationInputs({
           <Text className="text-sm font-semibold text-text-primary">
             {t('cycle.daySheet.pill.label')}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {(['taken', 'skipped'] as const).map((choice) => (
               <Chip
                 key={choice}
@@ -131,7 +132,7 @@ export function CycleObservationInputs({
                 onPress={() => onChange({ ...value, pill: value.pill === choice ? '' : choice })}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       ) : null}
       {fields.map(renderInput)}

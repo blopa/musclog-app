@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { CycleDiaryPresets } from '@/components/cycle/CycleDiaryPresets';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
 import { Button } from '@/components/theme/Button';
@@ -143,7 +144,7 @@ export function CyclePreferences() {
         value={fieldName}
         onChangeText={setFieldName}
       />
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {(['text', 'number', 'toggle', 'rating'] as const).map((value) => (
           <Chip
             key={value}
@@ -152,7 +153,7 @@ export function CyclePreferences() {
             onPress={() => setKind(value)}
           />
         ))}
-      </View>
+      </ChipScroller>
       {kind === 'rating' ? (
         <View className="flex-row gap-3">
           <TextInput

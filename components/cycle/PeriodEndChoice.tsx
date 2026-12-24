@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -44,7 +45,7 @@ export function PeriodEndChoice({
   return (
     <View className="gap-3">
       <Text className="text-sm font-semibold text-text-primary">{t('cycle.end.title')}</Text>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {choices.map((choice) => (
           <Chip
             key={choice.kind}
@@ -53,7 +54,7 @@ export function PeriodEndChoice({
             onPress={() => onChange({ kind: choice.kind, date: value.date })}
           />
         ))}
-      </View>
+      </ChipScroller>
       {value.kind === 'logged' ? (
         <DatePickerInput
           label={t('cycle.periodLog.endDateLabel')}

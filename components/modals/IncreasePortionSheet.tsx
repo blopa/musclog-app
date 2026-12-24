@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ChipScroller } from '@/components/ChipScroller';
 import type { MacroTotals, ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -346,7 +347,7 @@ export function IncreasePortionSheet({
           onDecrement={() => setAmount(added - unit.step)}
           onChangeValue={(typed) => setAmount(unit.fromDisplay(typed))}
         />
-        <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.sm }}>
+        <ChipScroller>
           {[...quickChips, ...portionChips].map((chip) => (
             <Chip
               key={chip.key}
@@ -355,7 +356,7 @@ export function IncreasePortionSheet({
               onPress={() => setAmount(chip.amount)}
             />
           ))}
-        </View>
+        </ChipScroller>
         <PortionTotalsTable columns={totalsColumns} rows={totalsRows} />
       </View>
       <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />

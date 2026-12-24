@@ -444,6 +444,11 @@ appropriate, or both. Pick by what the control is, not by how it looks today:
 | A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                        |
 | A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input     |
 
+A row of chips where only one can be picked stays on one line and scrolls sideways, with a fade where
+more is hidden and the selected chip brought into view: wrap the chips in `ChipScroller`, or use
+`ScrollableChipRow` for a row of tabs. A row where several can be picked wraps, so every choice can be
+compared at once.
+
 **`SegmentedControl`: full width or `pill`, never both on one screen.** (`pill` names the compact form; it is drawn on the control radius like the full-width track, not as a capsule.) The full-width variants
 (`elevated`, `outline`, `gradient` differ only in their track) are for a choice that switches what
 a screen shows or is the main field of a form or sheet. `pill` is for a choice that sits inline

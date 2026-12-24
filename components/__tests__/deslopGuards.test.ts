@@ -106,6 +106,7 @@ describe('Phase 1: buttons and shape', () => {
 
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
+  'components/ChipScroller.tsx',
   'components/ScrollableChipRow.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
@@ -114,7 +115,6 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/cards/FoodNutritionSectionCard.tsx',
   'components/modals/ExerciseGoalCreationModal.tsx',
   'components/modals/SmartCameraShell.tsx',
-  'components/nutrition/UnitChipRow.tsx', // Horizontal scroll overflow cue, not decoration.
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
   'components/theme/Slider.tsx',
@@ -130,15 +130,13 @@ describe('Phase 2: gradients and the indigo leak', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('only uses the food amount gradient as a non-interactive overflow cue', () => {
-    const source = stripComments(
-      readFileSync(join(root, 'components/nutrition/UnitChipRow.tsx'), 'utf8')
-    );
+  it('only uses the chip scroller gradient as a non-interactive overflow cue', () => {
+    const source = stripComments(readFileSync(join(root, 'components/ChipScroller.tsx'), 'utf8'));
     expect(source.match(/<LinearGradient\b/g)).toHaveLength(1);
-    expect(source).toMatch(/\{hasMoreRight \? \(\s*<LinearGradient/);
+    expect(source).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<LinearGradient/);
     const start = source.indexOf('<LinearGradient');
     const fade = source.slice(start, source.indexOf('/>', start));
-    expect(fade).toContain('testID="amount-unit-fade"');
+    expect(fade).toContain('testID={fadeTestID}');
     expect(fade).toContain('pointerEvents="none"');
     expect(fade).toContain('addOpacityToHex(surface,');
   });

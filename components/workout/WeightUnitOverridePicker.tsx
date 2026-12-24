@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
@@ -38,7 +39,7 @@ export function WeightUnitOverridePicker({
       <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
         {label}
       </Text>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller accessibilityRole="radiogroup">
         {UNIT_CHOICES.map((unit) => {
           const selected = value === unit;
           return (
@@ -51,7 +52,7 @@ export function WeightUnitOverridePicker({
             />
           );
         })}
-      </View>
+      </ChipScroller>
     </View>
   );
 }

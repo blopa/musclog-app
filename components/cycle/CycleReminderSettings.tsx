@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
@@ -387,7 +388,7 @@ export function CycleReminderSettings() {
             />
           </>
         ) : (
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {PAUSES.map((p) => (
               <Chip
                 key={p.labelKey}
@@ -398,7 +399,7 @@ export function CycleReminderSettings() {
                 }
               />
             ))}
-          </View>
+          </ChipScroller>
         )}
         <Text className="text-xs text-text-secondary">{t('cycle.reminders.pause.hint')}</Text>
       </View>
@@ -478,7 +479,7 @@ export function CycleReminderSettings() {
               selectedTime={atTime(pill.hour, pill.minute)}
               onPress={() => setPicker('pillTime')}
             />
-            <View className="flex-row flex-wrap gap-2">
+            <ChipScroller>
               {PILL_PATTERNS.map((pattern) => (
                 <Chip
                   key={pattern.labelKey}
@@ -495,7 +496,7 @@ export function CycleReminderSettings() {
                   }
                 />
               ))}
-            </View>
+            </ChipScroller>
             {pill.breakDays > 0 ? (
               <DatePickerInput
                 label={t('cycle.reminders.pill.packStart')}
@@ -530,7 +531,7 @@ export function CycleReminderSettings() {
           {t('cycle.reminders.style.title')}
         </Text>
         <Text className="text-xs text-text-secondary">{t('cycle.reminders.style.hint')}</Text>
-        <View className="flex-row flex-wrap gap-2">
+        <ChipScroller>
           {CYCLE_NOTIFICATION_STYLES.map((style) => (
             <Chip
               key={style}
@@ -539,7 +540,7 @@ export function CycleReminderSettings() {
               onPress={() => setStyle(style)}
             />
           ))}
-        </View>
+        </ChipScroller>
         <Text className="text-xs font-semibold text-text-tertiary">
           {t('cycle.reminders.preview')}
         </Text>
