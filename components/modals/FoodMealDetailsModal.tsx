@@ -256,6 +256,7 @@ export function FoodMealDetailsModal({
             labels: food?.labels,
           }}
           protein={nutrients.protein}
+          useQualityAccordion={false}
         />
       </View>
 
