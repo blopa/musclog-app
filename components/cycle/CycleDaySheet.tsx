@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
+import { ChipScroller } from '@/components/ChipScroller';
 import { CycleObservationInputs } from '@/components/cycle/CycleObservationInputs';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -248,7 +249,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                 : 'cycle.flowIntensity'
             )}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {BLEEDING_LEVELS.map((level) => (
               <Chip
                 key={level}
@@ -257,7 +258,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                 onPress={() => update({ bleeding: draft.bleeding === level ? null : level })}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
 
         <View className="gap-2">
@@ -306,7 +307,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                     <Text className="text-sm font-semibold text-text-primary">
                       {labelFor(symptom.key, option?.key ?? '')}
                     </Text>
-                    <View className="flex-row flex-wrap gap-2">
+                    <ChipScroller>
                       {SEVERITIES.map((severity) => (
                         <Chip
                           key={severity}
@@ -319,7 +320,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                           }
                         />
                       ))}
-                    </View>
+                    </ChipScroller>
                   </View>
                 );
               })}
@@ -348,7 +349,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
           <Text className="text-base font-semibold text-text-primary">
             {t('cycle.daySheet.energy')}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {ENERGY_VALUES.map((value) => (
               <Chip
                 key={value}
@@ -357,7 +358,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
                 onPress={() => update({ energy: draft.energy === value ? null : value })}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
 
         <View className="gap-2">

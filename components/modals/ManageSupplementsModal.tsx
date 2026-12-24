@@ -186,7 +186,7 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                           tilt={-4}
                           flatStyle={{
                             borderRadius: theme.borderRadius['2xl'],
-                            backgroundColor: theme.colors.accent.primary20,
+                            backgroundColor: theme.colors.tint.primary20,
                           }}
                           flatInk={theme.colors.accent.primary}
                         >

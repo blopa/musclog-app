@@ -39,7 +39,7 @@ export function SelectedExerciseCard({
       <View className="flex-row items-center gap-4 p-4">
         <View
           className="h-12 w-12 shrink-0 items-center justify-center rounded-control"
-          style={{ backgroundColor: theme.colors.accent.primary20 }}
+          style={{ backgroundColor: theme.colors.tint.primary20 }}
         >
           <MaterialIcons
             name="fitness-center"

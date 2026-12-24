@@ -110,7 +110,7 @@ export function PremiumBenefitList() {
         <View key={id} className="flex-row items-start gap-4">
           <View
             className="h-11 w-11 shrink-0 items-center justify-center rounded-control"
-            style={{ backgroundColor: theme.colors.accent.primary10 }}
+            style={{ backgroundColor: theme.colors.tint.primary10 }}
           >
             <Icon size={22} color={theme.colors.accent.primary} />
           </View>
@@ -164,7 +164,7 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
       nested
       className="grow basis-[130px] gap-1 rounded-control p-3"
       style={{
-        backgroundColor: highlighted ? theme.colors.accent.primary10 : theme.colors.background.ink5,
+        backgroundColor: highlighted ? theme.colors.tint.primary10 : theme.colors.background.tint,
         borderWidth: 1,
         borderColor: highlighted ? theme.colors.accent.primary : 'transparent',
       }}

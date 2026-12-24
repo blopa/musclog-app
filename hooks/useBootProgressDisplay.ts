@@ -1,29 +1,17 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 
-import {
-  type BootProgressSnapshot,
-  getBootProgressSnapshot,
-  subscribeBootProgress,
-} from '@/utils/bootProgress';
+import { getBootProgressSnapshot, subscribeBootProgress } from '@/utils/bootProgress';
 
 const TRICKLE_INTERVAL_MS = 100;
 const TRICKLE_EASING = 0.05;
 const TRICKLE_MIN_STEP = 0.0004;
 
-function useBootProgressSnapshot(): BootProgressSnapshot {
-  const [snapshot, setSnapshot] = useState(getBootProgressSnapshot);
-
-  useEffect(() => {
-    return subscribeBootProgress(() => {
-      setSnapshot(getBootProgressSnapshot());
-    });
-  }, []);
-
-  return snapshot;
-}
-
-export function useBootProgressDisplay(): { active: boolean; ratio: number } {
-  const progress = useBootProgressSnapshot();
+export function useBootProgressDisplay(): { visible: boolean; ratio: number } {
+  const progress = useSyncExternalStore(
+    subscribeBootProgress,
+    getBootProgressSnapshot,
+    getBootProgressSnapshot
+  );
   const [displayed, setDisplayed] = useState(0);
 
   const tick = useEffectEvent(() => {
@@ -50,5 +38,5 @@ export function useBootProgressDisplay(): { active: boolean; ratio: number } {
     return () => clearInterval(id);
   }, []);
 
-  return { active: progress.active, ratio: displayed };
+  return { visible: progress.visible, ratio: displayed };
 }

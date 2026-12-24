@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en-US' } }),
 }));
@@ -41,7 +41,7 @@ const mockYesterday = {
 jest.mock('@/hooks/useYesterdayMealData', () => ({
   useYesterdayMealData: () => mockYesterday,
 }));
-const mockRecent = { recentFoods: [] };
+const mockRecent = { recentFoods: [], isLoading: false };
 jest.mock('@/hooks/useNutritionLogs', () => ({
   useNutritionLogs: () => mockRecent,
 }));
@@ -111,7 +111,10 @@ jest.mock('@/database/services/NutritionService', () => ({
   },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-jest.mock('@/components/cards/FoodSearchItemCard', () => ({ FoodSearchItemCard: () => null }));
+jest.mock('@/components/cards/FoodSearchItemCard', () => ({
+  FoodSearchItemCard: () => null,
+  FoodSearchItemCardSkeleton: () => <div>CARD_SKELETON</div>,
+}));
 jest.mock('@/components/cards/SameAsYesterdayCard', () => ({
   SameAsYesterdayCard: ({ title }: { title?: string }) => <div>{title ?? 'SAME_AS_YESTERDAY'}</div>,
 }));
@@ -152,9 +155,12 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 
 const baseProps = { visible: true, onClose: jest.fn(), mealType: 'breakfast' as const };
 
+const browseToLoad = () => waitFor(() => expect(screen.queryByText('CARD_SKELETON')).toBeNull());
+
 describe('FoodSearchModal pick mode', () => {
-  it('hides the meals tab, the create-food button and the yesterday card and retitles the modal', () => {
+  it('hides the meals tab, the create-food button and the yesterday card and retitles the modal', async () => {
     render(<FoodSearchModal {...baseProps} onFoodPicked={jest.fn()} onCreatePress={undefined} />);
+    await browseToLoad();
 
     expect(screen.queryByText('foodSearch.createFood')).toBeNull();
     expect(screen.queryByText('SAME_AS_YESTERDAY')).toBeNull();
@@ -190,5 +196,28 @@ describe('FoodSearchModal pick mode', () => {
     expect(onMealPicked).toHaveBeenCalledWith(meal);
     expect(screen.queryByText('MEAL_OR_FOOD_DETAILS')).toBeNull();
     mockMeals.meals = [];
+  });
+});
+
+describe('FoodSearchModal first load', () => {
+  afterEach(() => {
+    mockRecent.isLoading = false;
+  });
+
+  it('covers the list until it has loaded and never again for a background reload', async () => {
+    mockRecent.isLoading = true;
+    const { rerender } = render(<FoodSearchModal {...baseProps} />);
+    expect(screen.getAllByText('CARD_SKELETON')).toHaveLength(5);
+    expect(screen.queryByText('foodSearch.noRecentFoods')).toBeNull();
+
+    mockRecent.isLoading = false;
+    rerender(<FoodSearchModal {...baseProps} />);
+    await browseToLoad();
+    expect(screen.getByText('foodSearch.noRecentFoods')).toBeTruthy();
+
+    mockRecent.isLoading = true;
+    rerender(<FoodSearchModal {...baseProps} />);
+    expect(screen.queryByText('CARD_SKELETON')).toBeNull();
+    expect(screen.getByText('foodSearch.noRecentFoods')).toBeTruthy();
   });
 });

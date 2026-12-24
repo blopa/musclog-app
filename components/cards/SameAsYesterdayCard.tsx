@@ -42,7 +42,7 @@ export function SameAsYesterdayCard({
         variant="flat"
         containerStyle={{
           borderWidth: theme.borderWidth.thin,
-          borderColor: theme.colors.accent.primary30,
+          borderColor: theme.colors.tint.primary30,
           overflow: 'hidden',
         }}
       >
@@ -158,7 +158,7 @@ export function SameAsYesterdayCard({
                         width: 6,
                         height: 6,
                         borderRadius: theme.borderRadius.full,
-                        backgroundColor: theme.colors.accent.primary30,
+                        backgroundColor: theme.colors.tint.primary30,
                         flexShrink: 0,
                       }}
                     />

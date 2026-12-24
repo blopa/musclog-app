@@ -297,6 +297,8 @@
       "addFoodTo": "Lebensmittel hinzufügen zu"
     },
     "addFoodModal": {
+      "otherTrackingMethods": "Weitere Methoden",
+      "moreTrackingMethods": "Weitere Erfassungsmethoden",
       "title": "Was hast du gegessen?",
       "subtitle": "Wähle eine Methode, um deine Mahlzeit zu erfassen",
       "titleForMeal": {
@@ -486,7 +488,35 @@
         "recipeHint": "Eine Mahlzeit wird nach Gewicht hinzugefügt. Ihre Nährwerte folgen der Mahlzeit, wann immer du sie bearbeitest."
       }
     },
+    "photoChoice": {
+      "title": "Was ist auf diesem Foto?",
+      "subtitleUnsure": "Wir konnten es nicht erkennen. Wähle, was es ist.",
+      "subtitleNoAi": "Kein Barcode gefunden. Wähle, was als Nächstes passieren soll.",
+      "subtitleOcrFailed": "Wir konnten den Text auf diesem Foto nicht lesen.",
+      "subtitleChange": "Wähle, was es wirklich ist.",
+      "label": "Nährwertetikett",
+      "labelDescription": "Werte vom Etikett ablesen",
+      "meal": "Mahlzeit",
+      "mealDescription": "Das Essen auf dem Foto schätzen",
+      "barcode": "Barcode eingeben",
+      "barcodeDescription": "Die Zahl unter den Strichen eingeben",
+      "search": "Lebensmittel suchen",
+      "searchDescription": "Nach Namen finden",
+      "create": "Lebensmittel anlegen",
+      "createDescription": "Werte selbst eingeben",
+      "retake": "Anderes Foto versuchen",
+      "aiOff": "Etiketten und Mahlzeiten lesen braucht KI.",
+      "mealOff": "Eine Mahlzeit lesen braucht eine KI, die Fotos sehen kann.",
+      "openAiSettings": "KI-Einstellungen öffnen",
+      "readAsMeal": "Als Mahlzeit gelesen",
+      "change": "Ändern"
+    },
     "aiCamera": {
+      "autoTitle": "Alles scannen",
+      "autoInstruction": "Ein Barcode, ein Nährwertetikett oder eine Mahlzeit",
+      "autoHint": "Barcodes werden automatisch erkannt",
+      "modeMenuTitle": "Kameramodus",
+      "modeButtonLabel": "Kameramodus: {{mode}}",
       "labelEnergyUnit": "Energie auf dem Etikett: {{unit}}",
       "requestingPermission": "Kamerazugriff wird angefragt …",
       "permissionRequired": "Für diese Funktion brauchen wir Zugriff auf die Kamera",
@@ -502,9 +532,16 @@
       "barcodeAutoInstruction": "Richte den Barcode in den Rahmen aus",
       "barcodeHint": "Wird automatisch erkannt",
       "modes": {
+        "auto": "Automatisch",
         "mealPhoto": "KI-Mahlzeit",
         "labelScan": "KI-Etikett",
         "barcodeScan": "Barcode"
+      },
+      "modeDescriptions": {
+        "auto": "Erkennt, was auf dem Foto ist",
+        "barcode": "Einen Produkt-Barcode scannen",
+        "label": "Ein Nährwertetikett lesen",
+        "meal": "Eine Mahlzeit anhand von Fotos schätzen"
       },
       "closeScanner": "Scanner schließen",
       "galleryError": "Bild konnte nicht aus der Galerie geladen werden",

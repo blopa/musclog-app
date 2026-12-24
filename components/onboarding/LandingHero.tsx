@@ -1,4 +1,3 @@
-import { Lock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -30,11 +29,6 @@ export function LandingHero({ poseHeight }: LandingHeroProps) {
   const displayFont = useDisplayFont();
   const platedSkin = isPlated(theme.skin) ? theme.skin : null;
   const { t } = useTranslation();
-
-  const crashReportsNotice = t('onboarding.landing.crashReports', {
-    settings: t('settings.title'),
-    section: t('settings.appBehaviorSettings.title'),
-  });
 
   const renderMascot = () => {
     if (poseHeight < LANDING_POSE_MIN_HEIGHT) {
@@ -131,75 +125,6 @@ export function LandingHero({ poseHeight }: LandingHeroProps) {
         >
           {t('onboarding.landing.description')}
         </Text>
-
-        {platedSkin ? (
-          <SkinSurface
-            tone="paper"
-            plate="sm"
-            outline="regular"
-            tier="rect"
-            radius={theme.borderRadius.control}
-            style={{
-              marginTop: theme.spacing.margin.sm,
-              maxWidth: theme.maxWidth.md,
-              width: '100%',
-            }}
-            faceStyle={{
-              alignItems: 'center',
-              gap: theme.spacing.gap.xs,
-              paddingHorizontal: theme.spacing.padding.md,
-              paddingVertical: theme.spacing.padding.sm,
-            }}
-          >
-            <View className="flex-row items-center gap-2">
-              <Lock size={14} color={platedSkin.tones.paper.ink} />
-              <Text
-                className="font-semibold"
-                style={{
-                  color: platedSkin.tones.paper.ink,
-                  fontSize: theme.typography.fontSize.xs,
-                }}
-              >
-                {t('onboarding.landing.storedLocally')}
-              </Text>
-            </View>
-
-            <Text
-              className="text-center"
-              style={{
-                color: platedSkin.tones.paper.inkSoft,
-                fontSize: theme.typography.fontSize.xs,
-              }}
-            >
-              {crashReportsNotice}
-            </Text>
-          </SkinSurface>
-        ) : (
-          <>
-            <View className="mt-3 flex-row items-center gap-2">
-              <Lock size={14} color={theme.colors.text.secondary} />
-              <Text
-                style={{
-                  color: theme.colors.text.secondary,
-                  fontSize: theme.typography.fontSize.xs,
-                }}
-              >
-                {t('onboarding.landing.storedLocally')}
-              </Text>
-            </View>
-
-            <Text
-              className="text-center"
-              style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.xs,
-                maxWidth: theme.maxWidth.md,
-              }}
-            >
-              {crashReportsNotice}
-            </Text>
-          </>
-        )}
       </View>
     </View>
   );

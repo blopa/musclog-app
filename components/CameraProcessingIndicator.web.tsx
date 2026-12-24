@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
+import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 
 export const CameraProcessingIndicator = ({
   cameraMode = null,
 }: {
-  cameraMode?: 'ai-meal-photo' | 'ai-label-scan' | 'barcode-scan' | null;
+  cameraMode?: CameraSelection | null;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -20,6 +21,8 @@ export const CameraProcessingIndicator = ({
         return t('camera.processing.aiAnalyzingFood');
       case 'ai-meal-photo':
         return t('camera.processing.aiAnalyzingMeal');
+      case 'auto':
+        return t('camera.processing.checkingPhoto');
       default:
         return t('camera.processing.analyzingImage');
     }

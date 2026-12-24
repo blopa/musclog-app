@@ -200,7 +200,7 @@ function BurnedFigures({ tdee, historicalWindow, isLoading }: BurnedFiguresProps
 
         <View
           className="mt-4 overflow-hidden rounded-full"
-          style={{ height: 4, backgroundColor: theme.colors.background.ink5 }}
+          style={{ height: 4, backgroundColor: theme.colors.background.ink10 }}
         >
           <View
             className="h-full rounded-full"

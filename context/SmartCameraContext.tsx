@@ -36,10 +36,10 @@ type SmartCameraContextType = {
 const SmartCameraContext = createContext<SmartCameraContextType | undefined>(undefined);
 
 export function SmartCameraProvider({ children }: { children: ReactNode }) {
-  const { isAiConfigured, isAiMealPhotoEnabled, useOcrBeforeAi } = useSettings();
+  const { isAiConfigured, isAiMealPhotoEnabled, useOcrBeforeAi, allInOneCamera } = useSettings();
   const hasCamera = useHasCamera();
   const [isVisible, setIsVisible] = useState(false);
-  const [cameraMode, setCameraMode] = useState<CameraMode>('barcode-scan');
+  const [requestedMode, setRequestedMode] = useState<CameraMode | undefined>(undefined);
   const [hideCameraModePicker, setHideCameraModePicker] = useState(false);
   const [logDate, setLogDate] = useState<Date | undefined>(undefined);
   const [mealTypeForLog, setMealTypeForLog] = useState<MealType | undefined>(undefined);
@@ -67,7 +67,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setCameraMode(options?.mode ?? 'barcode-scan');
+      setRequestedMode(options?.mode);
       setHideCameraModePicker(options?.hideCameraModePicker ?? false);
       setLogDate(options?.logDate);
       setMealTypeForLog(options?.mealType);
@@ -117,7 +117,8 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
         <SmartCameraModal
           visible={isVisible}
           onClose={handleCameraModalClose}
-          mode={cameraMode}
+          mode={requestedMode ?? (allInOneCamera ? 'auto' : 'barcode-scan')}
+          isAllInOne={allInOneCamera}
           hideCameraModePicker={hideCameraModePicker}
           isAiEnabled={isAiConfigured}
           isAIVisionEnabled={isAiMealPhotoEnabled}

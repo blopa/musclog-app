@@ -122,7 +122,7 @@ export function InlineSetRow({
 
   let surface = 'border-transparent';
   if (done) {
-    surface = 'border-transparent bg-accent-primary/10';
+    surface = 'border-transparent bg-tint-primary';
   } else if (isCurrent) {
     surface = 'border-accent-primary bg-bg-primary';
   }

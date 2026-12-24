@@ -82,7 +82,7 @@ function DayHeading({ date, index, beside }: { date: string; index: number; besi
           icon={CalendarDays}
           tone={listCardTone(index)}
           color={theme.colors.accent.primary}
-          backgroundColor={theme.colors.accent.primary10}
+          backgroundColor={theme.colors.tint.primary10}
           size={theme.size['8']}
           radius={theme.borderRadius.control}
         />
@@ -209,7 +209,7 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
             icon={Utensils}
             tone="paper"
             color={theme.colors.accent.primary}
-            backgroundColor={theme.colors.accent.primary10}
+            backgroundColor={theme.colors.tint.primary10}
             radius={theme.borderRadius.control}
           />
         }
@@ -227,7 +227,7 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
             icon={Utensils}
             tone="cyan"
             color={theme.colors.accent.primary}
-            backgroundColor={theme.colors.accent.primary10}
+            backgroundColor={theme.colors.tint.primary10}
           />
           <View className="min-w-0 flex-1">
             <Text

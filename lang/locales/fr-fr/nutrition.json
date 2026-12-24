@@ -30,6 +30,8 @@
     "searchAgain": "Rechercher à nouveau",
     "searchAgainDesc": "Essaie un autre terme de recherche",
     "tryAICamera": "Essayer la caméra IA",
+    "readLabel": "Lire l'étiquette",
+    "readLabelDesc": "Obtenir les valeurs de l'étiquette nutritionnelle",
     "tryAICameraDesc": "Scanne ton repas pour une identification instantanée",
     "checkin": {
       "title": "Bilan hebdomadaire",

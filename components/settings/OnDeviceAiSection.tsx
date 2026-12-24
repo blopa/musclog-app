@@ -92,7 +92,7 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
               <IconBadge
                 icon={Cpu}
                 color={theme.colors.status.success}
-                backgroundColor={theme.colors.status.success20}
+                backgroundColor={theme.colors.tint.success20}
               />
             ),
           },

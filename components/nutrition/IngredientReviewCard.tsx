@@ -38,7 +38,7 @@ export function IngredientReviewCard({
             icon={Utensils}
             tone="paper"
             color={theme.colors.accent.primary}
-            backgroundColor={theme.colors.accent.primary10}
+            backgroundColor={theme.colors.tint.primary10}
             radius={theme.borderRadius.control}
           />
         }

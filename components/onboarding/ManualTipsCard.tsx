@@ -40,7 +40,7 @@ export function ManualTipsCard() {
       <View className="flex-row items-start gap-3">
         <View
           className="mt-0.5 rounded-full p-1.5"
-          style={{ backgroundColor: theme.colors.accent.primary10 }}
+          style={{ backgroundColor: theme.colors.tint.primary10 }}
         >
           <MaterialIcons name="lightbulb-outline" size={18} color={theme.colors.accent.primary} />
         </View>

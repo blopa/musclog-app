@@ -83,7 +83,7 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { DatePickerModal } from './DatePickerModal';
 import EditFoodModal from './EditFoodModal';
-import { FoodNotFoundModal } from './FoodNotFoundModal';
+import { FoodNotFoundModal, type FoodNotFoundOptions } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
@@ -121,6 +121,7 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
+  notFoundOptions?: FoodNotFoundOptions;
 };
 
 function findLocalFoodForSearchProduct(
@@ -188,6 +189,7 @@ export function FoodMealTrackingDetailsModal({
   isAiEnabled = true,
   canEdit = false,
   aiOutputKind,
+  notFoundOptions,
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -1214,14 +1216,19 @@ export function FoodMealTrackingDetailsModal({
   }
 
   if (isFoodNotFoundModalVisible) {
+    const notFound: FoodNotFoundOptions = {
+      onTryAiScan: handleFoodNotFoundClose,
+      onSearchAgain: handleFoodNotFoundClose,
+      onCreateCustom: handleFoodNotFoundClose,
+      ...notFoundOptions,
+    };
+
     return (
       <FoodNotFoundModal
         visible={isFoodNotFoundModalVisible}
         onClose={handleFoodNotFoundClose}
-        onTryAiScan={handleFoodNotFoundClose}
-        onSearchAgain={handleFoodNotFoundClose}
-        onCreateCustom={handleFoodNotFoundClose}
-        isAiEnabled={isAiEnabled}
+        {...notFound}
+        isAiEnabled={Boolean(isAiEnabled && notFound.onTryAiScan)}
       />
     );
   }

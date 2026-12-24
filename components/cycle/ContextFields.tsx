@@ -190,8 +190,8 @@ export function ContextFields({
 
   const stageColors = (stage: CycleLifeStage) =>
     stage === 'regular'
-      ? { color: theme.colors.status.success, bg: theme.colors.status.success20 }
-      : { color: theme.colors.accent.primary, bg: theme.colors.accent.primary10 };
+      ? { color: theme.colors.status.success, bg: theme.colors.tint.success20 }
+      : { color: theme.colors.accent.primary, bg: theme.colors.tint.primary10 };
 
   const stageItems: BottomPopUpMenuItem[] = LIFE_STAGE_ORDER.map((stage) => ({
     title: t(LIFE_STAGE[stage].title),

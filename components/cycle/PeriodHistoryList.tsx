@@ -92,7 +92,7 @@ export function PeriodHistoryList({ periods, history, onEdit, onLogPast }: Perio
               <Text
                 className="mt-2 self-start rounded-tag px-2 py-0.5 text-xs font-semibold"
                 style={{
-                  backgroundColor: theme.colors.rose.brand10,
+                  backgroundColor: theme.colors.tint.rose10,
                   color: theme.colors.rose.brand,
                 }}
               >

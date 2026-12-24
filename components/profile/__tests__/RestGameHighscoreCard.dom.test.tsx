@@ -18,7 +18,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
-    colors: { accent: { primary: '#000', primary20: '#111' } },
+    colors: { accent: { primary: '#000' }, tint: { primary20: '#111' } },
     iconSize: { md: 20 },
   }),
 }));

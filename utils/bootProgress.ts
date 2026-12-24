@@ -2,6 +2,7 @@ import { createListeners } from '@/utils/createListeners';
 
 export type BootProgressSnapshot = {
   active: boolean;
+  visible: boolean;
   completed: number;
   total: number;
   target: number;
@@ -12,21 +13,37 @@ type BootProgressState = BootProgressSnapshot & {
   stepIndex: number;
 };
 
-const EMPTY_BOOT_PROGRESS: BootProgressState = {
+const REVEAL_DELAY_MS = 200;
+
+const EMPTY_BOOT_SNAPSHOT: BootProgressSnapshot = {
   active: false,
+  visible: false,
   completed: 0,
   total: 0,
   target: 0,
+};
+
+const EMPTY_BOOT_PROGRESS: BootProgressState = {
+  ...EMPTY_BOOT_SNAPSHOT,
   stepWeights: [],
   stepIndex: 0,
 };
 
 let state = EMPTY_BOOT_PROGRESS;
+let snapshot = EMPTY_BOOT_SNAPSHOT;
+let revealTimer: ReturnType<typeof setTimeout> | undefined;
 const { subscribe, notify: emit } = createListeners();
 
 function setBootProgress(next: BootProgressState) {
   state = next;
+  const { active, visible, completed, total, target } = next;
+  snapshot = { active, visible, completed, total, target };
   emit();
+}
+
+function cancelReveal() {
+  clearTimeout(revealTimer);
+  revealTimer = undefined;
 }
 
 function ceilingFor(
@@ -40,6 +57,7 @@ function ceilingFor(
 }
 
 export function startBootProgress(weights: number[]): void {
+  cancelReveal();
   const stepWeights = weights.filter((weight) => Number.isFinite(weight) && weight > 0);
   const total = stepWeights.reduce((sum, weight) => sum + weight, 0);
 
@@ -48,8 +66,16 @@ export function startBootProgress(weights: number[]): void {
     return;
   }
 
+  revealTimer = setTimeout(() => {
+    revealTimer = undefined;
+    if (state.active) {
+      setBootProgress({ ...state, visible: true });
+    }
+  }, REVEAL_DELAY_MS);
+
   setBootProgress({
     active: true,
+    visible: false,
     completed: 0,
     total,
     target: ceilingFor(0, 0, total, stepWeights),
@@ -75,6 +101,7 @@ export function advanceBootProgressStep(): void {
 }
 
 export function finishBootProgress(): void {
+  cancelReveal();
   if (!state.active) {
     return;
   }
@@ -88,8 +115,7 @@ export function finishBootProgress(): void {
 }
 
 export function getBootProgressSnapshot(): BootProgressSnapshot {
-  const { active, completed, total, target } = state;
-  return { active, completed, total, target };
+  return snapshot;
 }
 
 export const subscribeBootProgress = subscribe;

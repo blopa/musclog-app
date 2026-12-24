@@ -59,7 +59,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
       <View className="min-w-0 flex-1 flex-row items-center gap-3">
         <View
           className="h-10 w-10 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.colors.accent.primary10 }}
+          style={{ backgroundColor: theme.colors.tint.primary10 }}
         >
           <MaterialIcons
             name={selectedIcon as any}
@@ -118,7 +118,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                       ? 'h-14 w-14 active:opacity-70'
                       : `h-14 w-14 items-center justify-center rounded-control border ${
                           isSelected
-                            ? 'border-accent-primary bg-accent-primary/10'
+                            ? 'border-accent-primary bg-tint-primary'
                             : 'border-border-default bg-bg-card'
                         } active:opacity-70`
                   }
@@ -130,7 +130,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                             ? theme.colors.accent.primary
                             : theme.colors.border.default,
                           backgroundColor: isSelected
-                            ? theme.colors.accent.primary10
+                            ? theme.colors.tint.primary10
                             : theme.colors.background.card,
                         }
                   }

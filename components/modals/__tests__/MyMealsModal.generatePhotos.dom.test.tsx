@@ -147,8 +147,8 @@ jest.mock('@/components/nutrition/MealPhotoAttachments', () => ({
   ),
 }));
 
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     activeTab,
     onTabChange,

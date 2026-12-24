@@ -201,7 +201,11 @@ export function useHomeModals({
   return {
     open: {
       addFood: openAddFood,
-      myMeals: () => runWhenUnlocked('nutrition', () => setIsMyMealsVisible(true)),
+      myMeals: (mealType?: MealType) =>
+        runWhenUnlocked('nutrition', () => {
+          setSelectedMealType(mealType);
+          setIsMyMealsVisible(true);
+        }),
       logCardio: () => runWhenUnlocked('workout', () => setIsLogCardioVisible(true)),
       dailySummaryMenu: () =>
         runWhenUnlocked('nutrition', () => setIsDailySummaryMenuVisible(true)),
@@ -315,6 +319,7 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
           modals.openFoodSearch(mealType, 'all')
         )}
         onCreateCustomFoodPress={addFoodSheet.withReturn(modals.openCreateCustomFood)}
+        onMyMealsPress={modals.open.myMeals}
         onTrackCustomMealPress={addFoodSheet.withReturn((mealType) =>
           modals.openFoodSearch(mealType, 'meals')
         )}
@@ -372,6 +377,7 @@ export function HomeModals({ controller: modals }: { controller: HomeModalsContr
       <MyMealsModal
         visible={shown('nutrition', modals.isMyMealsVisible)}
         onClose={modals.closeMyMeals}
+        initialMealType={modals.selectedMealType}
       />
 
       <DailySummaryBottomMenu

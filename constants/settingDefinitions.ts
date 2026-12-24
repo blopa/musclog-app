@@ -16,6 +16,7 @@ import {
   AI_MEAL_CAMERA_FLOW_SETTING_TYPE,
   AI_PROVIDER_ORDER_SETTING_TYPE,
   type AiMealCameraFlow,
+  ALL_IN_ONE_CAMERA_SETTING_TYPE,
   ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE,
   ANIMATED_LOGGY_SETTING_TYPE,
   APP_LOCK_SCOPES_SETTING_TYPE,
@@ -332,6 +333,7 @@ export const SETTINGS = {
     parseLabelEnergyUnitChoice
   ),
   foodDiaryCompact: booleanSetting(FOOD_DIARY_COMPACT_SETTING_TYPE, false),
+  allInOneCamera: booleanSetting(ALL_IN_ONE_CAMERA_SETTING_TYPE, false),
   animatedLoggy: booleanSetting(ANIMATED_LOGGY_SETTING_TYPE, true),
   showLoggy: booleanSetting(SHOW_LOGGY_SETTING_TYPE, true),
   hapticFeedback: booleanSetting(HAPTIC_FEEDBACK_SETTING_TYPE, true),

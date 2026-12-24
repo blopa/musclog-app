@@ -113,7 +113,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         <IconBadge
           icon={Apple}
           color={theme.colors.accent.primary}
-          backgroundColor={theme.colors.accent.primary20}
+          backgroundColor={theme.colors.tint.primary20}
         />
       ),
     },
@@ -127,7 +127,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
         <IconBadge
           icon={Dumbbell}
           color={theme.colors.status.warning}
-          backgroundColor={theme.colors.status.warning10}
+          backgroundColor={theme.colors.tint.warning10}
           tone="orange"
         />
       ),
@@ -271,7 +271,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                   <IconBadge
                     icon={Mic}
                     color={theme.colors.accent.primary}
-                    backgroundColor={theme.colors.accent.primary20}
+                    backgroundColor={theme.colors.tint.primary20}
                   />
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-medium text-text-primary">
@@ -313,7 +313,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                       <IconBadge
                         icon={Mic}
                         color={theme.colors.accent.primary}
-                        backgroundColor={theme.colors.accent.primary20}
+                        backgroundColor={theme.colors.tint.primary20}
                       />
                       <View className="min-w-0 flex-1">
                         <Text className="text-sm font-medium text-text-primary">
@@ -356,7 +356,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 <IconBadge
                   icon={Settings2}
                   color={theme.colors.accent.primary}
-                  backgroundColor={theme.colors.accent.primary20}
+                  backgroundColor={theme.colors.tint.primary20}
                 />
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-medium text-text-primary">

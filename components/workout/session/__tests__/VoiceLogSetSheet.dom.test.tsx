@@ -38,6 +38,9 @@ jest.mock('@/components/BottomPopUp', () => ({
     </div>
   ),
 }));
+jest.mock('@/components/ChipScroller', () => ({
+  ChipScroller: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({
     label,

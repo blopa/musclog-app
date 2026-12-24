@@ -7,6 +7,7 @@ import { MetricPoint } from '@/database/services/ProgressService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels, getYAxisLabels } from '@/utils/chartUtils';
 
@@ -51,7 +52,7 @@ export function BodyMetricsCharts({
             data={fatHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.status.error}
-            areaColor={theme.colors.status.error10}
+            areaColor={addOpacityToHex(theme.colors.status.error, 0.1)}
             xDomain={[fatHistory[0].date, fatHistory[fatHistory.length - 1].date]}
             yDomain={[
               Math.min(...fatHistory.map((p) => p.value)) * 0.9,
@@ -79,7 +80,7 @@ export function BodyMetricsCharts({
             data={ffmiHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
             lineColor={theme.colors.accent.primary}
-            areaColor={theme.colors.accent.primary10}
+            areaColor={addOpacityToHex(theme.colors.accent.primary, 0.1)}
             xDomain={[ffmiHistory[0].date, ffmiHistory[ffmiHistory.length - 1].date]}
             yDomain={[
               Math.min(...ffmiHistory.map((p) => p.value)) * 0.95,

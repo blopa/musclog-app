@@ -153,7 +153,7 @@ export const MealGroupCard = memo(function MealGroupCard({
             </Text>
             <View
               className="rounded-tag px-2 py-0.5"
-              style={{ backgroundColor: theme.colors.status.indigo10 }}
+              style={{ backgroundColor: theme.colors.tint.indigo10 }}
             >
               <Text className="text-xs font-semibold" style={{ color: theme.colors.status.indigo }}>
                 {t('food.mealGroup.badge')}

@@ -28,7 +28,7 @@ jest.mock('@/hooks/useTheme', () => ({
 }));
 
 const makeTheme = (name: string) => ({
-  colors: { accent: { primary: `accent-${name}`, primary10: `accent-${name}-10` } },
+  colors: { accent: { primary: `accent-${name}` }, tint: { primary10: `accent-${name}-10` } },
 });
 
 const DAY_AT = new Date(2026, 5, 10).getTime();

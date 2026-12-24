@@ -20,6 +20,7 @@ import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated } from '@/utils/skin';
 
 const EDGE_FADE_WIDTH = 40;
@@ -34,13 +35,13 @@ const EDGE_FADE_STOPS = [
 // iOS: RNGH ScrollView fights SwipeToReturnWrapper's pan gesture; RN's native UIScrollView is covered by Gesture.Native() and wins correctly.
 const ScrollView = Platform.OS === 'ios' ? RNScrollView : GHScrollView;
 
-type FilterTab<Id extends string> = {
+type ChipRowOption<Id extends string> = {
   id: Id;
   label: string;
 };
 
-type FilterTabsProps<Id extends string> = {
-  tabs: FilterTab<Id>[];
+type ScrollableChipRowProps<Id extends string> = {
+  tabs: ChipRowOption<Id>[];
   activeTab: Id;
   onTabChange: (tabId: Id) => void;
   containerClassName?: string;
@@ -51,9 +52,18 @@ type FilterTabsProps<Id extends string> = {
   inactiveTextColor?: string;
   inactiveBackgroundColor?: string;
   platedInactiveOutline?: boolean;
+  role?: 'radio';
 };
 
-export function FilterTabs<Id extends string = string>({
+function radioProps(checked: boolean) {
+  return {
+    accessibilityRole: 'radio' as const,
+    accessibilityState: { checked, selected: checked },
+    'aria-checked': checked,
+  };
+}
+
+export function ScrollableChipRow<Id extends string = string>({
   tabs,
   activeTab,
   onTabChange,
@@ -65,7 +75,8 @@ export function FilterTabs<Id extends string = string>({
   inactiveTextColor,
   inactiveBackgroundColor,
   platedInactiveOutline = false,
-}: FilterTabsProps<Id>) {
+  role,
+}: ScrollableChipRowProps<Id>) {
   const theme = useTheme();
   const surface = useSurfaceColor();
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -94,13 +105,22 @@ export function FilterTabs<Id extends string = string>({
         scrollViewContentContainerStyle || { paddingHorizontal: theme.spacing.padding.xl }
       }
       className="flex-row"
+      accessibilityRole={role ? 'radiogroup' : undefined}
     >
       {tabs.map((tab, index) => {
         const isActive = activeTab === tab.id;
+        const choiceProps = role ? radioProps(isActive) : undefined;
+        const select = () => {
+          if (role) {
+            selectionHaptic();
+          }
+
+          onTabChange(tab.id);
+        };
 
         if (isPlated(theme.skin)) {
           return (
-            <PlatedFilterTab
+            <PlatedChipRowOption
               key={tab.id}
               label={tab.label}
               isActive={isActive}
@@ -108,7 +128,8 @@ export function FilterTabs<Id extends string = string>({
               inactiveTextColor={inactiveTextColor}
               inactiveOutline={platedInactiveOutline}
               marginRight={index < tabs.length - 1 ? theme.spacing.gap.sm : 0}
-              onPress={() => onTabChange(tab.id)}
+              choiceProps={choiceProps}
+              onPress={select}
               onLayout={
                 revealActiveTab && isActive
                   ? ({ nativeEvent: { layout } }) => setActiveTabEnd(layout.x + layout.width)
@@ -131,12 +152,13 @@ export function FilterTabs<Id extends string = string>({
                 ? undefined
                 : { backgroundColor: inactiveBackgroundColor }),
             }}
-            onPress={() => onTabChange(tab.id)}
+            onPress={select}
             onLayout={
               revealActiveTab && isActive
                 ? ({ nativeEvent: { layout } }) => setActiveTabEnd(layout.x + layout.width)
                 : undefined
             }
+            {...choiceProps}
             {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
           >
             <Text
@@ -197,27 +219,29 @@ export function FilterTabs<Id extends string = string>({
   return <View className={containerClassName || 'mb-4'}>{content}</View>;
 }
 
-type PlatedFilterTabProps = {
+type PlatedChipRowOptionProps = {
   label: string;
   isActive: boolean;
   withCheckmark: boolean;
   inactiveTextColor?: string;
   inactiveOutline: boolean;
   marginRight: number;
+  choiceProps?: ReturnType<typeof radioProps>;
   onPress: () => void;
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-function PlatedFilterTab({
+function PlatedChipRowOption({
   label,
   isActive,
   withCheckmark,
   inactiveTextColor,
   inactiveOutline,
   marginRight,
+  choiceProps,
   onPress,
   onLayout,
-}: PlatedFilterTabProps) {
+}: PlatedChipRowOptionProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const press = usePressTravel();
@@ -232,6 +256,7 @@ function PlatedFilterTab({
           style={{ marginRight, paddingRight: plateOffset, paddingBottom: plateOffset }}
           onPress={onPress}
           onLayout={onLayout}
+          {...choiceProps}
           {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
         >
           <SkinSurface
@@ -239,7 +264,7 @@ function PlatedFilterTab({
             plate="none"
             tier="rect"
             radius={theme.borderRadius.control}
-            testID={`filter-tab-${label}-surface`}
+            testID={`chip-row-${label}-surface`}
             faceClassName="min-h-9 flex-row items-center px-4"
           >
             <Text
@@ -260,6 +285,7 @@ function PlatedFilterTab({
         style={{ marginRight, paddingRight: plateOffset + 16, paddingBottom: plateOffset }}
         onPress={onPress}
         onLayout={onLayout}
+        {...choiceProps}
         {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
       >
         <Text
@@ -280,6 +306,7 @@ function PlatedFilterTab({
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       onLayout={onLayout}
+      {...choiceProps}
       {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
     >
       <SkinSurface
@@ -288,7 +315,7 @@ function PlatedFilterTab({
         tier="rect"
         radius={theme.borderRadius.control}
         press={press.progress}
-        testID={`filter-tab-${label}-surface`}
+        testID={`chip-row-${label}-surface`}
         faceClassName="min-h-9 flex-row items-center px-4"
       >
         <Text className="text-sm font-medium" style={{ color: ink }}>

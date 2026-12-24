@@ -29,6 +29,8 @@ sources:
   - app/_layout.tsx
   - components/SplashLoading.native.tsx
   - components/BootProgressBar.tsx
+  - hooks/useBootProgressDisplay.ts
+  - utils/bootProgress.ts
   - app/+native-intent.tsx
   - modules/modal-orphan/
 tests:
@@ -41,6 +43,8 @@ tests:
   - utils/__tests__/tabKeepAlive.test.ts
   - components/navigation/__tests__/TabKeepAlive.dom.test.tsx
   - components/__tests__/splashLoading.test.ts
+  - components/__tests__/BootProgressBar.dom.test.tsx
+  - components/__tests__/AppDbReadyGate.dom.test.tsx
 settings: [nav_slot_1, nav_slot_2, nav_slot_3, nav_center_action]
 related: [tracking-focus, home, notes, settings, cycle-tracking, ai-coach, voice-commands, weekly-review, workout-library, food-diary]
 runtime: [web, android]
@@ -62,7 +66,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Sub-features
 
-- `launch`: the native launch image hands off to an animated Loggy loading screen. The artwork stays still with system reduced motion enabled.
+- `launch`: the native launch image hands off to an animated Loggy loading screen. The artwork stays still with system reduced motion enabled. The migration warning, progress bar and percentage appear only after boot progress has been active for 200 ms. Completion immediately hides them; this presentation timer never delays navigation.
 - `bottom-bar`: Home, the center button and up to three configurable slots. In Retro Dark a label too long for its slot shrinks instead of being cut.
 - `center-button`: `auto` (default, focus- and capability-aware), `camera`, or `voice`, set in Settings. In Retro Dark, holding the camera shows a paper title slab and outlined swipe targets.
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
@@ -100,6 +104,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Verification
 
 - Cold start on Android and iOS: confirm the launch image fades into Loggy flexing in place above the fixed Musclog wordmark, with no position jump.
+- A quick boot under 200 ms never draws the migration warning or percentage; a slow boot draws both after 200 ms, even if the loading screen remounts. The ready screen opens immediately on completion in either case.
 - Tapping a bar destination shows that screen and no second copy of the tab stack (switching ten times does not grow the screen count).
 - On a phone, tap Home, a shortcut and the center button and check for subtle feedback, including when Home is already selected.
 - Settings → Navigation bar: a changed slot appears in the bar after returning to Home.
@@ -133,5 +138,5 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 ## Verification status
 
 - Source: read for the bar, the destinations table, the tab layout and the account menu.
-- Tests: reducer and availability tests exist; no test drives the bar on a device. The splash test compares the native and app loading artwork settings.
+- Tests: reducer and availability tests exist; no test drives the bar on a device. The splash test compares the native and app loading artwork settings. Boot progress and database-gate DOM tests exercise the 200 ms reveal, cancellation, remounting and immediate navigation with controlled timing.
 - Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. On 2026-12-12, a separate Android development build on a phone showed matching artwork positions in the native and app loading frames. The release handoff and a full flex loop were not observed. Not exercised: shortcut customisation, the center button (`auto` / focus resolution), focus-seeded nav slots, the Coach sheet with no AI, notification taps, native navigation or iOS.

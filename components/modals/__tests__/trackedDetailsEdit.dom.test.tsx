@@ -159,7 +159,9 @@ jest.mock('@/components/modals/ScaleMealPortionModal', () => ({
 }));
 jest.mock('@/components/theme/Button', () => ({ Button: mockButton }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
-  FoodNutritionSectionCard: mockNull,
+  FoodNutritionSectionCard: ({ useQualityAccordion }: { useQualityAccordion?: boolean }) => (
+    <span>{`accordion:${useQualityAccordion}`}</span>
+  ),
 }));
 jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: mockGenericCard }));
 
@@ -230,6 +232,19 @@ describe('FoodMealDetailsModal edit', () => {
     expect(screen.queryByText('log:log-food')).toBeNull();
     fireEvent.click(screen.getByText('food.actions.edit'));
     expect(screen.getByText('log:log-food')).toBeTruthy();
+  });
+
+  it('shows the nutrition details without a show-more step', () => {
+    render(
+      <FoodMealDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        entry={makeFoodEntry()}
+      />
+    );
+
+    expect(screen.getByText('accordion:false')).toBeTruthy();
   });
 
   it('closes the edit sheet without saving or closing the modal', () => {

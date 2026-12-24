@@ -73,7 +73,7 @@ export function AiOcrAndFoundationToggles({
               <IconBadge
                 icon={ScanText}
                 color={theme.colors.status.success}
-                backgroundColor={theme.colors.status.success20}
+                backgroundColor={theme.colors.tint.success20}
               />
             ),
           },
@@ -91,7 +91,7 @@ export function AiOcrAndFoundationToggles({
         <IconBadge
           icon={Apple}
           color={theme.colors.accent.primary}
-          backgroundColor={theme.colors.accent.primary20}
+          backgroundColor={theme.colors.tint.primary20}
         />
       ),
     },

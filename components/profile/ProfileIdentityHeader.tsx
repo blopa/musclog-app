@@ -61,7 +61,7 @@ export function ProfileIdentityHeader({
                   className="h-24 w-24 overflow-hidden rounded-full border-2"
                   style={{
                     borderColor: avatar?.color ?? theme.colors.accent.primary,
-                    backgroundColor: avatar?.backgroundColor ?? theme.colors.accent.primary20,
+                    backgroundColor: avatar?.backgroundColor ?? theme.colors.tint.primary20,
                   }}
                 >
                   {IconComponent ? (

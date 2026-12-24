@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Caméra tout-en-un",
+      "allInOneCameraSubtitle": "Pointez un aliment, une étiquette ou un code-barre : la caméra détermine ce que c'est",
       "title": "Sauvegardes et données",
       "subtitle": "Export des données, intégrations, cache",
       "dataPortability": "Portabilité des données",

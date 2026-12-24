@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { ChipScroller } from '@/components/ChipScroller';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -179,13 +180,7 @@ export function BodyMetricsHistoryFilterMenu({
           >
             {t('bodyMetrics.history.filters.trend.title')}
           </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.gap.sm,
-            }}
-          >
+          <ChipScroller>
             {trendOptions.map((option) => {
               const isSelected = trend === option.id;
               return (
@@ -196,11 +191,11 @@ export function BodyMetricsHistoryFilterMenu({
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
                   style={{
                     backgroundColor: isSelected
-                      ? theme.colors.accent.primary10
+                      ? theme.colors.tint.primary10
                       : theme.colors.background.card,
                     borderWidth: theme.borderWidth.thin,
                     borderColor: isSelected
-                      ? theme.colors.accent.primary30
+                      ? theme.colors.tint.primary30
                       : theme.colors.border.light,
                   }}
                 >
@@ -220,7 +215,7 @@ export function BodyMetricsHistoryFilterMenu({
                 </SkinPressable>
               );
             })}
-          </View>
+          </ChipScroller>
         </View>
       </View>
     </BottomPopUp>

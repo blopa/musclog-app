@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ foodQuickActions: 'scan,search,myMeals' }),
+}));
 jest.mock('@/components/nutrition/FavoriteMealShortcuts', () => ({
   FavoriteMealShortcuts: () => null,
 }));
@@ -19,7 +22,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
   BottomPopUpMenu: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
-jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

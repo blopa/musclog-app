@@ -297,6 +297,8 @@
       "addFoodTo": "Eten toevoegen aan"
     },
     "addFoodModal": {
+      "otherTrackingMethods": "Andere methoden",
+      "moreTrackingMethods": "Meer registratiemethoden",
       "title": "Wat heb je gegeten?",
       "subtitle": "Kies een methode om je maaltijd bij te houden",
       "titleForMeal": {
@@ -486,7 +488,35 @@
         "recipeHint": "Een maaltijd wordt toegevoegd op gewicht. De voedingswaarden volgen de maaltijd telkens wanneer je hem bewerkt."
       }
     },
+    "photoChoice": {
+      "title": "Wat staat er op deze foto?",
+      "subtitleUnsure": "We konden het niet zien. Kies wat het is.",
+      "subtitleNoAi": "Geen barcode gevonden. Kies wat je nu wilt doen.",
+      "subtitleOcrFailed": "We konden de tekst op deze foto niet lezen.",
+      "subtitleChange": "Kies wat het echt is.",
+      "label": "Voedingsetiket",
+      "labelDescription": "Lees de waarden van het etiket",
+      "meal": "Maaltijd",
+      "mealDescription": "Schat het eten op de foto",
+      "barcode": "Typ de barcode",
+      "barcodeDescription": "Voer het getal onder de streepjes in",
+      "search": "Voeding zoeken",
+      "searchDescription": "Zoek op naam",
+      "create": "Voeding maken",
+      "createDescription": "Voer de waarden zelf in",
+      "retake": "Probeer een andere foto",
+      "aiOff": "Etiketten en maaltijden lezen heeft AI nodig.",
+      "mealOff": "Een maaltijd lezen heeft een AI nodig die foto's kan zien.",
+      "openAiSettings": "AI-instellingen openen",
+      "readAsMeal": "Gelezen als maaltijd",
+      "change": "Wijzigen"
+    },
     "aiCamera": {
+      "autoTitle": "Scan alles",
+      "autoInstruction": "Een barcode, een voedingsetiket of een maaltijd",
+      "autoHint": "Barcodes worden automatisch herkend",
+      "modeMenuTitle": "Cameramodus",
+      "modeButtonLabel": "Cameramodus: {{mode}}",
       "labelEnergyUnit": "Energie op het etiket: {{unit}}",
       "requestingPermission": "Cameratoegang aanvragen...",
       "permissionRequired": "Cameratoegang is vereist om deze functie te gebruiken",
@@ -502,9 +532,16 @@
       "barcodeAutoInstruction": "Lijn de barcode uit binnen het kader",
       "barcodeHint": "Automatisch gedetecteerd",
       "modes": {
+        "auto": "Auto",
         "mealPhoto": "AI Maaltijd",
         "labelScan": "AI Etiket",
         "barcodeScan": "Barcode"
+      },
+      "modeDescriptions": {
+        "auto": "Bepaalt wat er op de foto staat",
+        "barcode": "Scan de barcode van een product",
+        "label": "Lees een voedingsetiket",
+        "meal": "Schat een maaltijd op basis van foto's"
       },
       "closeScanner": "Scanner sluiten",
       "galleryError": "Kon afbeelding niet laden uit galerij",

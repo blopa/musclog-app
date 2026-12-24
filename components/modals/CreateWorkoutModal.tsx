@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { FilterTabs } from '@/components/FilterTabs';
 import { LoadableContent } from '@/components/LoadableContent';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -177,7 +177,7 @@ function CreateWorkoutForm({
                 width: theme.size['300'],
                 height: theme.size['300'],
                 borderRadius: theme.borderRadius['150'],
-                backgroundColor: theme.colors.accent.primary20,
+                backgroundColor: theme.colors.tint.primary20,
                 opacity: theme.colors.opacity.subtle,
               }}
             />
@@ -189,7 +189,7 @@ function CreateWorkoutForm({
                 width: theme.size['250'],
                 height: theme.size['250'],
                 borderRadius: theme.borderRadius['125'],
-                backgroundColor: theme.colors.status.indigo10,
+                backgroundColor: theme.colors.tint.indigo10,
                 opacity: theme.colors.opacity.subtle,
               }}
             />
@@ -355,7 +355,7 @@ function CreateWorkoutForm({
               >
                 {t('createWorkout.workoutType')}
               </Text>
-              <FilterTabs
+              <ScrollableChipRow
                 tabs={WORKOUT_TYPES.filter((type) => type !== 'free').map((type) => ({
                   id: type,
                   label: t(`createWorkout.types.${type}`),
@@ -365,7 +365,7 @@ function CreateWorkoutForm({
                 showContainer={false}
                 revealActiveTab
                 platedInactiveOutline
-                inactiveBackgroundColor={theme.colors.background.ink5}
+                inactiveBackgroundColor={theme.colors.background.tint}
                 scrollViewContentContainerStyle={{}}
               />
             </SkinBox>
@@ -406,7 +406,7 @@ function CreateWorkoutForm({
                   justifyContent: 'center',
                   borderRadius: theme.borderRadius.lg,
                   backgroundColor:
-                    icon === undefined ? theme.colors.accent.primary : theme.colors.background.ink5,
+                    icon === undefined ? theme.colors.accent.primary : theme.colors.background.tint,
                 }}
               >
                 <Text
@@ -437,7 +437,7 @@ function CreateWorkoutForm({
                       borderRadius: theme.borderRadius.lg,
                       backgroundColor: isSelected
                         ? theme.colors.accent.primary
-                        : theme.colors.background.ink5,
+                        : theme.colors.background.tint,
                     }}
                   >
                     <IconComponent

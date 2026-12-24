@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { StepperInput } from '@/components/theme/StepperInput';
@@ -207,7 +207,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
           >
             {t('cardio.activity')}
           </Text>
-          <FilterTabs
+          <ScrollableChipRow
             tabs={[
               { id: 'walk', label: t('cardio.walk') },
               { id: 'run', label: t('cardio.run') },
@@ -304,7 +304,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
 
         <SkinBox
           className="gap-2 rounded-card p-4"
-          style={{ backgroundColor: theme.colors.background.ink5 }}
+          style={{ backgroundColor: theme.colors.background.tint }}
           testID="cardio-preview"
         >
           <View className="flex-row justify-between">

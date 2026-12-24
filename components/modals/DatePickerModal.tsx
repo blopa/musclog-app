@@ -125,7 +125,7 @@ export function DatePickerModal({
 
   const dayMarkStyle = (status: DatePickerDayStatus): ViewStyle =>
     status === 'tracked'
-      ? { backgroundColor: theme.colors.accent.primary10 }
+      ? { backgroundColor: theme.colors.tint.primary10 }
       : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.colors.accent.primary };
 
   const statusLabels: Record<DatePickerDayStatus, string> = {
@@ -505,7 +505,7 @@ export function DatePickerModal({
                         key={index}
                         className={`flex-1 rounded-control border px-3 py-2 ${
                           selectedMonthIndex === index
-                            ? 'border-accent-primary bg-accent-primary/10'
+                            ? 'border-accent-primary bg-tint-primary'
                             : ''
                         }`}
                         style={{
@@ -515,8 +515,8 @@ export function DatePickerModal({
                               : theme.colors.background.ink10,
                           backgroundColor:
                             selectedMonthIndex === index
-                              ? theme.colors.accent.primary10
-                              : theme.colors.background.ink5,
+                              ? theme.colors.tint.primary10
+                              : theme.colors.background.tint,
                           minWidth: '30%',
                           maxWidth: '30%',
                         }}
@@ -544,7 +544,7 @@ export function DatePickerModal({
                     className="max-h-48 rounded-control border"
                     style={{
                       borderColor: theme.colors.background.ink10,
-                      backgroundColor: theme.colors.background.ink5,
+                      backgroundColor: theme.colors.background.tint,
                     }}
                     showsVerticalScrollIndicator={false}
                   >
@@ -552,7 +552,7 @@ export function DatePickerModal({
                       <Pressable
                         key={year}
                         className={`border-b px-4 py-3 ${
-                          selectedYear === year ? 'bg-accent-primary/10' : ''
+                          selectedYear === year ? 'bg-tint-primary' : ''
                         }`}
                         style={{
                           borderBottomColor: theme.colors.background.ink5,

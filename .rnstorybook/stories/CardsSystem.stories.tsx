@@ -26,7 +26,7 @@ function NotificationsPreview() {
       <NotificationCard
         type="ai-insight"
         icon={<Sparkles size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
-        iconBg={theme.colors.accent.primary10}
+        iconBg={theme.colors.tint.primary10}
         title="AI Workout Suggestion"
         description="Based on your progress, we recommend adding 2 more sets to your bench press."
         time="2 hours ago"
@@ -35,7 +35,7 @@ function NotificationsPreview() {
       <NotificationCard
         type="workout-reminder"
         icon={<Bell size={theme.iconSize.xl} color={theme.colors.status.info} />}
-        iconBg={theme.colors.status.info10}
+        iconBg={theme.colors.tint.info10}
         title="Workout Reminder"
         description="Don't forget your Push Day workout scheduled for today at 6:00 PM"
         time="5 hours ago"
@@ -45,7 +45,7 @@ function NotificationsPreview() {
       <NotificationCard
         type="workout-completed"
         icon={<Trophy size={theme.iconSize.xl} color={theme.colors.status.warning} />}
-        iconBg={theme.colors.status.warning10}
+        iconBg={theme.colors.tint.warning10}
         title="Workout Completed!"
         description="Great job completing your Leg Day workout. You hit 3 personal records!"
         time="Yesterday"

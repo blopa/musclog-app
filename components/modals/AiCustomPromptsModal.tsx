@@ -101,7 +101,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                         onPress={() => setPromptToDelete(prompt)}
                         className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-tint"
                       >
-                        <Trash2 size={theme.iconSize.sm} color={theme.colors.status.error20} />
+                        <Trash2 size={theme.iconSize.sm} color={theme.colors.tint.error20} />
                       </Pressable>
                     </View>
                   </View>
@@ -109,7 +109,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                   <View className="mt-1 flex-row items-center gap-2">
                     <View
                       style={{
-                        backgroundColor: theme.colors.accent.primary20,
+                        backgroundColor: theme.colors.tint.primary20,
                         borderRadius: theme.borderRadius.sm,
                         paddingHorizontal: theme.spacing.padding.sm,
                         paddingVertical: 2,

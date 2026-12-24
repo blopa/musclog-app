@@ -8,6 +8,7 @@ import {
   OPTIONAL_FIELDS,
 } from '@/components/aiOnboarding/fieldChoices';
 import { BodyMeasureInput } from '@/components/BodyMeasureInput';
+import { ChipScroller } from '@/components/ChipScroller';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { Button } from '@/components/theme/Button';
@@ -110,7 +111,7 @@ export function ReviewFieldEditor({
   let body: ReactNode = null;
   if (choices) {
     body = (
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {choices.map((choice) => (
           <Chip
             key={String(choice.value)}
@@ -123,7 +124,7 @@ export function ReviewFieldEditor({
             }}
           />
         ))}
-      </View>
+      </ChipScroller>
     );
   } else if (isTextField(field)) {
     const unit = unitLabel(field, units);

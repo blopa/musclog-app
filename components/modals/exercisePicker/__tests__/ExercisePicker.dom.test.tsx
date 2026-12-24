@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { ExercisePickerBrowse } from '@/components/modals/exercisePicker/ExercisePickerBrowse';
 import { ExercisePickerCreate } from '@/components/modals/exercisePicker/ExercisePickerCreate';
+import { ExercisePickerList } from '@/components/modals/exercisePicker/ExercisePickerList';
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 
 const mockUseExercises = jest.fn();
@@ -55,25 +55,24 @@ jest.mock('@/components/theme/TextInput', () => ({
     <input aria-label="search" value={value} onChange={(e) => onChangeText(e.target.value)} />
   ),
 }));
+jest.mock('react-native-keyboard-controller', () => ({
+  KeyboardAwareScrollView: require('react-native').ScrollView,
+}));
 jest.mock('@/components/OptionsSelector', () => ({
-  OptionsSelector: ({
-    options,
+  OptionsSelectorItem: ({
+    option,
     onSelect,
   }: {
-    options: { id: string; label: string }[];
+    option: { id: string; label: string };
     onSelect: (id: string) => void;
   }) => (
-    <div>
-      {options.map((option) => (
-        <button key={option.id} type="button" onClick={() => onSelect(option.id)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <button type="button" onClick={() => onSelect(option.id)}>
+      {option.label}
+    </button>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({
-  FilterTabs: ({
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
     tabs,
     onTabChange,
   }: {
@@ -130,7 +129,11 @@ function Harness({ onSelect }: { onSelect: (id: string) => void }) {
 
   return (
     <>
-      <ExercisePickerBrowse picker={picker} onSelect={onSelect} />
+      <ExercisePickerList
+        scroller={{ ref: { current: null }, className: 'flex-1', contentContainerStyle: {} }}
+        picker={picker}
+        onSelect={onSelect}
+      />
       <ExercisePickerCreate picker={picker} onCreated={(exercise) => onSelect(exercise.id)} />
     </>
   );

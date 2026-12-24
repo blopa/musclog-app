@@ -106,7 +106,8 @@ describe('Phase 1: buttons and shape', () => {
 
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
-  'components/FilterTabs.tsx',
+  'components/ChipScroller.tsx',
+  'components/ScrollableChipRow.tsx',
   'components/SmartCameraFrame.tsx',
   'components/charts/ActivityHeatmap.tsx',
   'components/cards/ChatWorkoutCard.tsx',
@@ -114,7 +115,6 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/cards/FoodNutritionSectionCard.tsx',
   'components/modals/ExerciseGoalCreationModal.tsx',
   'components/modals/SmartCameraShell.tsx',
-  'components/nutrition/UnitChipRow.tsx', // Horizontal scroll overflow cue, not decoration.
   'components/nutrition/FoodQuickActions.tsx',
   'components/modals/ViewExerciseModal.tsx',
   'components/theme/Slider.tsx',
@@ -130,15 +130,13 @@ describe('Phase 2: gradients and the indigo leak', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('only uses the food amount gradient as a non-interactive overflow cue', () => {
-    const source = stripComments(
-      readFileSync(join(root, 'components/nutrition/UnitChipRow.tsx'), 'utf8')
-    );
+  it('only uses the chip scroller gradient as a non-interactive overflow cue', () => {
+    const source = stripComments(readFileSync(join(root, 'components/ChipScroller.tsx'), 'utf8'));
     expect(source.match(/<LinearGradient\b/g)).toHaveLength(1);
-    expect(source).toMatch(/\{hasMoreRight \? \(\s*<LinearGradient/);
+    expect(source).toMatch(/\{hidesContentToTheRight\([^)]*\) \? \(\s*<LinearGradient/);
     const start = source.indexOf('<LinearGradient');
     const fade = source.slice(start, source.indexOf('/>', start));
-    expect(fade).toContain('testID="amount-unit-fade"');
+    expect(fade).toContain('testID={fadeTestID}');
     expect(fade).toContain('pointerEvents="none"');
     expect(fade).toContain('addOpacityToHex(surface,');
   });
@@ -314,7 +312,7 @@ describe('Phase 5: Home and the hero surfaces', () => {
 
   it('keeps the waiting Weekly Review loud: accent border, tinted fill, icon chip and badge', () => {
     const card = stripComments(readFileSync(join(root, 'components/WeeklyReviewCard.tsx'), 'utf8'));
-    expect(card).toMatch(/border-accent-primary bg-accent-primary\/10/);
+    expect(card).toMatch(/border-accent-primary bg-tint-primary/);
     expect(card).toMatch(/rounded-control \$\{ready \? 'bg-accent-primary'/);
     expect(card).toMatch(/rounded-tag px-2 py-0\.5 \$\{ready \? 'bg-accent-primary'/);
   });
@@ -355,7 +353,7 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
     const source = stripComments(
       readFileSync(join(root, 'components/theme/EmptyStateCard.tsx'), 'utf8')
     );
-    expect(source).not.toMatch(/\bh-40\b|\bw-40\b|accent\.primary10/);
+    expect(source).not.toMatch(/\bh-40\b|\bw-40\b|tint\.primary10/);
     expect(source).toMatch(/buttonVariant = 'secondary'/);
   });
 });
@@ -371,6 +369,8 @@ const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/onboarding/musclog-api.tsx',
   'components/SmartCameraModePicker.tsx',
+  'components/camera/CameraModeButton.tsx',
+  'components/camera/PhotoChoiceSheet.tsx',
   'components/modals/AINotConfiguredModal.tsx',
   'components/modals/AiContextSheet.tsx',
   'components/modals/AddFoodModal.tsx',
@@ -540,6 +540,26 @@ describe('virtualized paginated lists', () => {
     expect(source).toContain('onEndReached=');
     expect(source.match(/<ScrollView\b(?![^>]*\bhorizontal\b)/g)).toBeNull();
     expect(source).not.toMatch(/Button[^>]*onPress=\{loadMore\w*\}/);
+  });
+
+  it.each([
+    'components/modals/exercisePicker/ExercisePickerList.tsx',
+    'components/modals/ExercisesModal.tsx',
+  ])('%s draws its exercise rows with a FlatList', (file) => {
+    const source = readFileSync(join(root, file), 'utf8');
+    expect(source).toContain('<FlatList');
+    expect(source).not.toMatch(/<(ScrollView|KeyboardAwareScrollView)\b/);
+    expect(source).not.toMatch(/Button[^>]*onPress=\{(picker\.)?loadMore\}/);
+  });
+
+  it('pages the exercise picker and the coach history on scroll', () => {
+    const picker = readFileSync(
+      join(root, 'components/modals/exercisePicker/ExercisePickerList.tsx'),
+      'utf8'
+    );
+    const coach = readFileSync(join(root, 'components/modals/CoachModal.tsx'), 'utf8');
+    expect(picker).toContain('onEndReached=');
+    expect(coach).toContain('isInfiniteScrollEnabled: true');
   });
 
   it('pages the food search tail on scroll and offers "show more" only above it', () => {

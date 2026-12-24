@@ -56,6 +56,27 @@ export const AddFoodModal: Story = modalStory('add food', (onClose) => (
   />
 ));
 
+export const AddFoodMoreOptions: Story = modalStory('more food tracking methods', (onClose) => (
+  <AddFoodComponent
+    visible
+    onClose={onClose}
+    moreOptionsFor={['scan', 'search', 'myMeals']}
+    isAiEnabled
+    hasSavedMeals
+    onAiCameraPress={action('Open sample AI camera')}
+    onScanBarcodePress={action('Open sample barcode scanner')}
+    onSearchFoodPress={action('Search foods')}
+    onCreateCustomFoodPress={action('Create food')}
+    onTrackCustomMealPress={action('Track custom meal')}
+    onQuickTrackMealPress={action('Quick meal')}
+    onTrackWithExternalAiPress={action('External AI handoff')}
+    onTrackFromSavedPress={action('Saved foods')}
+    onTrackFromPrepPress={action('Meal prep')}
+    onOpenPlannerPress={action('Open planner')}
+    onMyMealsPress={action('My meals')}
+  />
+));
+
 export const AddFoodWithoutAI: Story = modalStory('manual food logging', (onClose) => (
   <AddFoodComponent
     visible

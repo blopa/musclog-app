@@ -13,7 +13,9 @@ jest.mock('@/database/models/NutritionGoal', () => ({ __esModule: true, default:
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').fr,
 }));
-const mockTheme = { colors: { status: { purple: 'purple', purple10: 'lightpurple' } } };
+const mockTheme = {
+  colors: { status: { purple: 'purple' }, tint: { purple10: 'lightpurple' } },
+};
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => mockTheme,
 }));

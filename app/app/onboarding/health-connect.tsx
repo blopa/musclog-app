@@ -145,28 +145,28 @@ export default function HealthConnectScreen() {
               <HealthCategoryCard
                 icon={UtensilsCrossed}
                 label={t('onboarding.healthConnect.categories.nutrition')}
-                backgroundColor={theme.colors.status.indigo10}
+                backgroundColor={theme.colors.tint.indigo10}
                 iconColor={theme.colors.status.indigoLight}
               />
 
               <HealthCategoryCard
                 icon={Scale}
                 label={t('onboarding.healthConnect.categories.weight')}
-                backgroundColor={theme.colors.accent.primary20}
+                backgroundColor={theme.colors.tint.primary20}
                 iconColor={theme.colors.status.brandBright}
               />
 
               <HealthCategoryCard
                 icon={Moon}
                 label={t('onboarding.healthConnect.categories.sleep')}
-                backgroundColor={theme.colors.accent.primary10}
+                backgroundColor={theme.colors.tint.primary10}
                 iconColor={theme.colors.accent.primary}
               />
 
               <HealthCategoryCard
                 icon={Dumbbell}
                 label={t('onboarding.healthConnect.categories.bodyComposition')}
-                backgroundColor={theme.colors.status.purple10}
+                backgroundColor={theme.colors.tint.purple10}
                 iconColor={theme.colors.status.purple}
               />
             </View>
@@ -176,7 +176,7 @@ export default function HealthConnectScreen() {
               <SkinBox
                 tone="error"
                 className="mb-4 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.status.error10 }}
+                style={{ backgroundColor: theme.colors.tint.error10 }}
               >
                 <Text
                   style={{

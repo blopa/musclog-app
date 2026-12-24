@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
 
-import type { CameraMode } from '@/constants/camera';
 import { findLiveIds } from '@/database/findLiveIds';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
@@ -66,15 +65,15 @@ const ai = {
   isBusy: () => false,
 } as unknown as CameraAiProcessing;
 
-const render = (cameraMode: CameraMode = 'ai-meal-photo') =>
-  renderHook(({ visible }) => useMealCameraSession({ visible, cameraMode, ai }), {
+const render = (isMealPhotoMode = true) =>
+  renderHook(({ visible }) => useMealCameraSession({ visible, isMealPhotoMode, ai }), {
     initialProps: { visible: true },
   });
 
 const keptReview = { ...review, photoUri: 'file:///drafts/mealEstimate/crop.jpg', edit: {} };
 
-async function reopen(cameraMode?: CameraMode) {
-  const hook = render(cameraMode);
+async function reopen(isMealPhotoMode?: boolean) {
+  const hook = render(isMealPhotoMode);
   await act(async () => {});
 
   return hook;
@@ -152,7 +151,7 @@ describe('the detailed flow', () => {
     await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
     hook.unmount();
 
-    const next = await reopen('barcode-scan');
+    const next = await reopen(false);
 
     expect(next.result.current.draft.photos).toEqual([]);
     expect(next.result.current.draftOffer).toBeNull();
@@ -163,16 +162,14 @@ describe('the detailed flow', () => {
     await act(async () => previous.result.current.takePhoto('file:///a.jpg'));
     previous.unmount();
     const next = renderHook(
-      ({ cameraMode }) => useMealCameraSession({ visible: true, cameraMode, ai }),
+      ({ isMealPhotoMode }) => useMealCameraSession({ visible: true, isMealPhotoMode, ai }),
       {
-        initialProps: { cameraMode: 'barcode-scan' as CameraMode },
+        initialProps: { isMealPhotoMode: false },
       }
     );
     await act(async () => {});
     expect(next.result.current.draftOffer).toBeNull();
-    await act(async () => next.rerender({ cameraMode: 'ai-label-scan' }));
-    expect(next.result.current.draftOffer).toBeNull();
-    await act(async () => next.rerender({ cameraMode: 'ai-meal-photo' }));
+    await act(async () => next.rerender({ isMealPhotoMode: true }));
     expect(next.result.current.draft.photos).toEqual([]);
     expect(next.result.current.draftOffer).not.toBeNull();
     await act(async () => next.result.current.draftOffer?.resume());
@@ -282,5 +279,71 @@ describe('an estimate waiting for review', () => {
     await act(async () => hook.result.current.logReview(when));
 
     expect(mockDrafts.has('mealEstimate')).toBe(false);
+  });
+});
+
+describe('meal photos taken by the auto camera', () => {
+  it('collects photos in the detailed flow like the meal mode', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+
+    expect(hook.result.current.collectsPhotos).toBe(true);
+    expect(mockEstimate).not.toHaveBeenCalled();
+    expect(hook.result.current.isSheetVisible).toBe(true);
+    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/auto.jpg']);
+  });
+
+  it('offers the kept photos when the camera opens again and brings them back on resume', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+    await act(async () => hook.rerender({ visible: false }));
+    hook.unmount();
+
+    const next = await reopen();
+
+    expect(next.result.current.draft.photos).toEqual([]);
+    expect(next.result.current.draftOffer).not.toBeNull();
+    expect(next.result.current.draftOffer?.availableAt).toBe(123);
+    await act(async () => next.result.current.draftOffer?.resume());
+    expect(next.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/auto.jpg']);
+    expect(next.result.current.photoDraftRestored).toBe(true);
+    expect(next.result.current.isSheetVisible).toBe(true);
+  });
+
+  it('removes the offer when the saved photos are discarded and does not offer them again', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+    await act(async () => hook.rerender({ visible: false }));
+    hook.unmount();
+
+    const next = await reopen();
+    expect(next.result.current.draftOffer).not.toBeNull();
+    await act(async () => next.result.current.draftOffer?.discard());
+
+    expect(next.result.current.draftOffer).toBeNull();
+    expect(mockDrafts.has('cameraMeal')).toBe(false);
+    next.unmount();
+
+    const later = await reopen();
+
+    expect(later.result.current.draftOffer).toBeNull();
+    expect(later.result.current.draft.photos).toEqual([]);
+  });
+});
+
+describe('failures in the quick flow', () => {
+  it('reports an estimate failure to the onFailure callback', async () => {
+    const onFailure = jest.fn();
+    mockEstimate.mockImplementation(async ({ onError }) => onError('no meal found'));
+    const hook = render();
+
+    await act(async () => hook.result.current.takePhoto(review.photoUri, { onFailure }));
+
+    expect(mockEstimate).toHaveBeenCalledWith(expect.objectContaining({ onError: onFailure }));
+    expect(onFailure).toHaveBeenCalledWith('no meal found');
+    expect(hook.result.current.error).toBeNull();
   });
 });

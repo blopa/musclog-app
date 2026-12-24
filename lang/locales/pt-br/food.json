@@ -297,6 +297,8 @@
       "addFoodTo": "Adicionar alimento a"
     },
     "addFoodModal": {
+      "otherTrackingMethods": "Outros métodos",
+      "moreTrackingMethods": "Mais formas de registrar",
       "title": "O que você comeu?",
       "subtitle": "Escolha um método para registrar sua refeição",
       "titleForMeal": {
@@ -486,7 +488,35 @@
         "recipeHint": "Uma refeição é adicionada por peso. A nutrição acompanha a refeição sempre que você a editar."
       }
     },
+    "photoChoice": {
+      "title": "O que há nesta foto?",
+      "subtitleUnsure": "Não conseguimos identificar. Escolha o que é.",
+      "subtitleNoAi": "Nenhum código de barras encontrado. Escolha o que fazer em seguida.",
+      "subtitleOcrFailed": "Não conseguimos ler o texto desta foto.",
+      "subtitleChange": "Escolha o que realmente é.",
+      "label": "Rótulo nutricional",
+      "labelDescription": "Ler os valores do rótulo",
+      "meal": "Refeição",
+      "mealDescription": "Estimar o alimento da foto",
+      "barcode": "Digitar o código de barras",
+      "barcodeDescription": "Digite o número abaixo das barras",
+      "search": "Buscar alimento",
+      "searchDescription": "Encontre pelo nome",
+      "create": "Criar alimento",
+      "createDescription": "Digite os valores você mesmo",
+      "retake": "Tentar outra foto",
+      "aiOff": "Ler rótulos e refeições precisa de IA.",
+      "mealOff": "Ler uma refeição precisa de uma IA que consiga ver fotos.",
+      "openAiSettings": "Abrir configurações de IA",
+      "readAsMeal": "Lido como refeição",
+      "change": "Trocar"
+    },
     "aiCamera": {
+      "autoTitle": "Escaneie qualquer coisa",
+      "autoInstruction": "Um código de barras, um rótulo nutricional ou uma refeição",
+      "autoHint": "Códigos de barras são detectados automaticamente",
+      "modeMenuTitle": "Modo da câmera",
+      "modeButtonLabel": "Modo da câmera: {{mode}}",
       "labelEnergyUnit": "Energia no rótulo: {{unit}}",
       "requestingPermission": "Solicitando permissão da câmera...",
       "permissionRequired": "A permissão da câmera é necessária para usar este recurso",
@@ -502,9 +532,16 @@
       "barcodeAutoInstruction": "Alinhe o código de barras dentro da moldura",
       "barcodeHint": "Detectado automaticamente",
       "modes": {
+        "auto": "Automático",
         "mealPhoto": "IA Refeição",
         "labelScan": "IA Rótulo",
         "barcodeScan": "Código de Barras"
+      },
+      "modeDescriptions": {
+        "auto": "Descobre o que há na foto",
+        "barcode": "Escaneia o código de barras de um produto",
+        "label": "Lê um rótulo nutricional",
+        "meal": "Estima uma refeição a partir de fotos"
       },
       "closeScanner": "Fechar Scanner",
       "galleryError": "Não foi possível carregar imagem da galeria",

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { Switch } from '@/components/theme/Switch';
@@ -46,7 +47,7 @@ export function CycleImportMapping({
           onChangeText={(value) => setMapping({ ...mapping, [key]: value })}
         />
       ))}
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {(['iso', 'dmy', 'mdy'] as const).map((order) => (
           <Chip
             key={order}
@@ -55,7 +56,7 @@ export function CycleImportMapping({
             onPress={() => setMapping({ ...mapping, dateOrder: order })}
           />
         ))}
-      </View>
+      </ChipScroller>
       <View className="flex-row items-center justify-between">
         <Text className="flex-1 text-sm text-text-primary">
           {t('cycle.complete.importPeriods')}

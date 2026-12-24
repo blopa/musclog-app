@@ -322,7 +322,7 @@ export default function AddUserMetricEntryModal({
           className="mb-6"
           style={{
             height: theme.borderWidth.thin,
-            backgroundColor: theme.colors.background.ink5,
+            backgroundColor: theme.colors.background.tint,
           }}
         />
 

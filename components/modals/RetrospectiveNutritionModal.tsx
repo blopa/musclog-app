@@ -148,7 +148,7 @@ export function RetrospectiveNutritionModal({
             />
           )}
 
-          <SkinBox tone="info" className="mb-6 rounded-card bg-status-info/10 p-4">
+          <SkinBox tone="info" className="mb-6 rounded-card bg-tint-info p-4">
             <Text className="mb-2 text-xs font-semibold text-status-info">
               {t('nutrition.example')}
             </Text>

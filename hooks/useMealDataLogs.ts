@@ -201,12 +201,12 @@ export function useMealDataLogs({
     () => ({
       restaurant: {
         color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
+        bg: theme.colors.tint.brandBright10,
       },
-      'local-dining': { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-      fastfood: { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
-      'lunch-dining': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
-      'dinner-dining': { color: theme.colors.status.purple, bg: theme.colors.status.purple10 },
+      'local-dining': { color: theme.colors.status.indigo, bg: theme.colors.tint.indigo10 },
+      fastfood: { color: theme.colors.status.warning, bg: theme.colors.tint.warning10 },
+      'lunch-dining': { color: theme.colors.status.info, bg: theme.colors.tint.info10 },
+      'dinner-dining': { color: theme.colors.status.purple, bg: theme.colors.tint.purple10 },
     }),
     [theme]
   );

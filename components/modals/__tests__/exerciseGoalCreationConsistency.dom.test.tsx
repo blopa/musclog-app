@@ -67,8 +67,8 @@ jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCa
 jest.mock('@/components/modals/exercisePicker/useExercisePicker', () => ({
   useExercisePicker: () => ({ exercises: [] }),
 }));
-jest.mock('@/components/modals/exercisePicker/ExercisePickerBrowse', () => ({
-  ExercisePickerBrowse: () => 'exercise-picker-browse',
+jest.mock('@/components/modals/exercisePicker/ExercisePickerList', () => ({
+  ExercisePickerList: () => 'exercise-picker-list',
 }));
 jest.mock('@/components/modals/exercisePicker/ExercisePickerCreate', () => ({
   ExercisePickerCreate: () => null,
@@ -78,13 +78,16 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     visible,
     children,
     footer,
+    renderScroller,
   }: {
+    renderScroller?: (scroller: object) => React.ReactNode;
     visible: boolean;
     children: React.ReactNode;
     footer: React.ReactNode;
   }) =>
     visible ? (
       <div>
+        {renderScroller?.({})}
         {children}
         {footer}
       </div>
@@ -106,7 +109,7 @@ describe('ExerciseGoalCreationModal consistency goals', () => {
 
     fireEvent.click(screen.getByText(CONSISTENCY_TITLE));
 
-    expect(screen.queryByText('exercise-picker-browse')).toBeNull();
+    expect(screen.queryByText('exercise-picker-list')).toBeNull();
     expect(screen.getByText('exerciseGoals.creation.sessionsPerWeek')).toBeTruthy();
   });
 
@@ -131,7 +134,7 @@ describe('ExerciseGoalCreationModal consistency goals', () => {
     fireEvent.click(screen.getByText(CONSISTENCY_TITLE));
     fireEvent.click(screen.getByText('common.back'));
 
-    expect(screen.queryByText('exercise-picker-browse')).toBeNull();
+    expect(screen.queryByText('exercise-picker-list')).toBeNull();
     expect(screen.getByText(ONE_REP_MAX_TITLE)).toBeTruthy();
   });
 
@@ -140,6 +143,6 @@ describe('ExerciseGoalCreationModal consistency goals', () => {
 
     fireEvent.click(screen.getByText(ONE_REP_MAX_TITLE));
 
-    expect(screen.getByText('exercise-picker-browse')).toBeTruthy();
+    expect(screen.getByText('exercise-picker-list')).toBeTruthy();
   });
 });

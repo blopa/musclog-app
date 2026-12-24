@@ -19,10 +19,11 @@ import {
 } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { FilterTabs } from '@/components/FilterTabs';
+import { ChipScroller } from '@/components/ChipScroller';
 import CreateExerciseModal from '@/components/modals/CreateExerciseModal';
 import { suggestionsBelongOnTab } from '@/components/modals/replaceSuggestionTab';
 import { OptionsSelector, SelectorOption } from '@/components/OptionsSelector';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { TextInput } from '@/components/theme/TextInput';
@@ -444,7 +445,7 @@ export function ReplaceExerciseModal({
               }
             />
 
-            <FilterTabs
+            <ScrollableChipRow
               tabs={tabs}
               activeTab={family}
               onTabChange={(id) => setFamily(id as FamilyTab)}
@@ -559,7 +560,7 @@ export function ReplaceExerciseModal({
                   ]}
                 />
                 {rememberChoice && impliedKind === 'injury' ? (
-                  <View className="flex-row flex-wrap gap-2">
+                  <ChipScroller>
                     {INJURY_EXPIRY_OPTIONS.map((option) => {
                       const selected = injuryExpiry === option;
                       return (
@@ -571,7 +572,7 @@ export function ReplaceExerciseModal({
                         />
                       );
                     })}
-                  </View>
+                  </ChipScroller>
                 ) : null}
               </View>
             ) : null}

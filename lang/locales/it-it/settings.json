@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Fotocamera tuttofare",
+      "allInOneCameraSubtitle": "Inquadra cibo, un'etichetta o un codice a barre e la fotocamera capisce cos'è",
       "title": "Backup e dati",
       "subtitle": "Esportazione dati, integrazioni, cache",
       "dataPortability": "Trasferimento dei dati",

@@ -13,7 +13,7 @@ export function SupporterBadge() {
       accessible
       accessibilityLabel={t('supporter.badge.accessibility')}
       className="flex-row items-center gap-1.5 rounded-full py-1 pl-1 pr-3"
-      style={{ backgroundColor: theme.colors.background.ink10 }}
+      style={{ backgroundColor: theme.colors.background.tint }}
     >
       <SupporterMark size={20} />
       <Text

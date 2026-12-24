@@ -1,6 +1,6 @@
 import Quagga from '@ericblade/quagga2';
 
-import { detectBarcodes } from '../file.web';
+import { detectBarcodes } from '../barcodeScanner.web';
 
 jest.mock('@ericblade/quagga2', () => ({
   __esModule: true,

@@ -5,6 +5,12 @@ import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native'
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
+import { SkinBox } from '@/components/skin/SkinBox';
+import {
+  SKELETON_HIDDEN_PROPS,
+  SkeletonLoader,
+  useSkeletonMask,
+} from '@/components/theme/SkeletonLoader';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
@@ -82,10 +88,10 @@ export function FoodSearchItemCard({
             style={{
               backgroundColor: food.gradeColor
                 ? addOpacityToHex(food.gradeColor, theme.colors.opacity.veryLight)
-                : theme.colors.accent.primary5,
+                : theme.colors.tint.primary5,
               borderColor: food.gradeColor
                 ? addOpacityToHex(food.gradeColor, theme.colors.opacity.subtle)
-                : theme.colors.accent.primary20,
+                : theme.colors.tint.primary20,
             }}
           >
             <Text
@@ -173,5 +179,50 @@ export function FoodSearchItemCard({
         <Plus size={theme.iconSize.lg} color={theme.colors.accent.primary} />
       </Pressable>
     </Pressable>
+  );
+}
+
+export function FoodSearchItemCardSkeleton({ index }: { index: number }) {
+  const theme = useTheme();
+  const color = theme.colors.background.ink10;
+  const mask = useSkeletonMask(true, color);
+
+  const details = (
+    <>
+      {mask(<Text className="font-semibold"> </Text>, 'w-3/5')}
+      {mask(<Text className="text-sm"> </Text>, 'w-4/5')}
+      {mask(<Text className="mt-0.5 text-xs"> </Text>, 'w-2/5')}
+    </>
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <View {...SKELETON_HIDDEN_PROPS}>
+        <PlatedResultRow index={index} tile={<PlatedOptionTile index={index} art={<View />} />}>
+          {details}
+        </PlatedResultRow>
+      </View>
+    );
+  }
+
+  return (
+    <SkinBox
+      {...SKELETON_HIDDEN_PROPS}
+      className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3"
+    >
+      <SkeletonLoader
+        width={theme.size['12']}
+        height={theme.size['12']}
+        borderRadius={theme.borderRadius.md}
+        color={color}
+      />
+      <View className="min-w-0 flex-1">{details}</View>
+      <SkeletonLoader
+        width={theme.size['44']}
+        height={theme.size['44']}
+        borderRadius={theme.borderRadius.full}
+        color={color}
+      />
+    </SkinBox>
   );
 }

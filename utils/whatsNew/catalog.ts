@@ -86,6 +86,7 @@ export const WHATS_NEW_SETTINGS = [
   'trackingFocus',
   'themePlated',
   'themeBackground',
+  'allInOneCamera',
 ] as const;
 export type WhatsNewSetting = (typeof WHATS_NEW_SETTINGS)[number];
 
@@ -104,6 +105,7 @@ export const WHATS_NEW_SETTING_CATALOG = {
   trackingFocus: { kind: 'enum', values: ['both', 'workout', 'nutrition'] },
   themePlated: { kind: 'boolean' },
   themeBackground: { kind: 'boolean' },
+  allInOneCamera: { kind: 'boolean' },
 } as const satisfies Record<WhatsNewSetting, SettingSpec>;
 
 export type WhatsNewSettingValues = {

@@ -14,6 +14,11 @@ import { readFileAsStringAsync } from '@/utils/file';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 
+export type LabelPhotoOptions = {
+  text?: string;
+  onFailure?: (message: string) => void;
+};
+
 export function useLabelScanSession({
   visible,
   ai,
@@ -30,7 +35,6 @@ export function useLabelScanSession({
   const [note, setNote] = useSubModalState(visible, '');
   const ocrLanguage = i18n.resolvedLanguage ?? i18n.language;
   const { run } = ai;
-
   const setEnergyUnit = useCallback((unit: LabelEnergyUnitChoice) => {
     inBackground(
       SettingsService.set(SETTINGS.labelEnergyUnit, unit),
@@ -39,18 +43,18 @@ export function useLabelScanSession({
   }, []);
 
   const takePhoto = useCallback(
-    (uri: string) =>
+    (uri: string, { text: readText, onFailure }: LabelPhotoOptions = {}) =>
       run({
         timerName: 'SmartCamera.aiPhoto',
         logLabel: 'Error processing AI photo',
-        onError: (message) => showSnackbar('error', message),
+        onError: onFailure ?? ((message) => showSnackbar('error', message)),
         task: async ({ signal, config }) => {
           const failed = t('food.aiCamera.aiAnalysisFailed');
           const hint = { energyUnit: labelEnergyUnit, note };
           let product: AiLabelProduct | null;
 
           if (prefersText || config.provider === 'on-device') {
-            const { text } = await recognizeText(uri, ocrLanguage);
+            const text = readText ?? (await recognizeText(uri, ocrLanguage)).text;
             if (signal.aborted) {
               return null;
             }

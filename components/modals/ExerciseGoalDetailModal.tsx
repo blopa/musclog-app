@@ -12,6 +12,7 @@ import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import {
   getPaddedYDomain,
   getTimeSeriesXDomain,
@@ -91,7 +92,7 @@ export function ExerciseGoalDetailModal({
   const renderProjectionStatus = () => {
     if (projection?.status === 'achieved') {
       return (
-        <SkinBox tone="success" className="rounded-card bg-status-success/10 p-4">
+        <SkinBox tone="success" className="rounded-card bg-tint-success p-4">
           <Text
             className="text-center font-bold"
             style={{ color: successInk ?? theme.colors.status.success }}
@@ -112,7 +113,7 @@ export function ExerciseGoalDetailModal({
 
     if (projection?.status === 'ready_to_achieve') {
       return (
-        <SkinBox tone="info" className="rounded-card bg-accent-primary/10 p-4">
+        <SkinBox tone="info" className="rounded-card bg-tint-primary p-4">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: infoInk ?? theme.colors.accent.primary }}
@@ -125,7 +126,7 @@ export function ExerciseGoalDetailModal({
 
     if (projection?.status === 'stalling') {
       return (
-        <SkinBox tone="warning" className="rounded-card bg-status-warning/10 p-4">
+        <SkinBox tone="warning" className="rounded-card bg-tint-warning p-4">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: warningInk ?? theme.colors.status.warning }}
@@ -138,7 +139,7 @@ export function ExerciseGoalDetailModal({
 
     if (projection?.status === 'declining') {
       return (
-        <SkinBox tone="error" className="rounded-card bg-status-error/10 p-4">
+        <SkinBox tone="error" className="rounded-card bg-tint-error p-4">
           <Text
             className="text-center text-sm font-medium"
             style={{ color: errorInk ?? theme.colors.status.error }}
@@ -167,7 +168,7 @@ export function ExerciseGoalDetailModal({
 
     if (projection?.projectedWeeks && projection?.projectedDate) {
       return (
-        <SkinBox tone="info" className="rounded-card bg-accent-primary/10 p-4">
+        <SkinBox tone="info" className="rounded-card bg-tint-primary p-4">
           <Text className="text-sm font-semibold text-accent-primary">
             {t('exerciseGoals.card.projectedDate', {
               weeks: Math.ceil(projection.projectedWeeks),
@@ -193,7 +194,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.card.target')}
@@ -206,7 +207,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.card.currentEstimate')}
@@ -221,7 +222,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.detail.progress')}
@@ -234,7 +235,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.detail.baseline')}
@@ -279,7 +280,7 @@ export function ExerciseGoalDetailModal({
                 yDomain={yDomain}
                 xAxisLabels={xAxisLabels}
                 lineColor={theme.colors.accent.primary}
-                areaColor={theme.colors.accent.primary30}
+                areaColor={addOpacityToHex(theme.colors.accent.primary, 0.3)}
                 marginTop={8}
                 marginBottom={8}
                 tooltipFormatter={(point) =>
@@ -343,7 +344,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.creation.sessionsPerWeek')}
@@ -356,7 +357,7 @@ export function ExerciseGoalDetailModal({
               <SkinBox
                 nested
                 className="min-w-[45%] flex-1 rounded-control p-3"
-                style={{ backgroundColor: theme.colors.background.ink5 }}
+                style={{ backgroundColor: theme.colors.background.tint }}
               >
                 <Text className="text-xs font-semibold text-text-tertiary">
                   {t('exerciseGoals.card.sessionsThisWeek', {

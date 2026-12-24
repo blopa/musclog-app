@@ -184,9 +184,7 @@ export class WorkoutTemplateService {
         equipmentType.includes(bodyweightTranslation);
 
       const Icon = isBodyweight ? User : Dumbbell;
-      const iconBgColor = isBodyweight
-        ? theme.colors.background.ink5
-        : theme.colors.accent.primary10;
+      const iconBgColor = isBodyweight ? theme.colors.background.ink5 : theme.colors.tint.primary10;
       const iconColor = isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary;
 
       const description = firstSet

@@ -51,6 +51,7 @@ test('renders default actions in order and dispatches each handler', () => {
   expect(search).toHaveBeenCalledTimes(1);
   expect(meals).toHaveBeenCalledTimes(1);
   expect(more).toHaveBeenCalledTimes(1);
+  expect(more).toHaveBeenCalledWith(['scan', 'search', 'myMeals']);
 });
 
 test('uses chosen order and hides actions without an available handler', () => {
@@ -73,6 +74,7 @@ test('uses chosen order and hides actions without an available handler', () => {
   expect(quick).toHaveBeenCalledTimes(1);
   expect(planner).toHaveBeenCalledTimes(1);
   expect(more).toHaveBeenCalledTimes(1);
+  expect(more).toHaveBeenCalledWith(['quick', 'planner']);
 });
 
 test('shows the three shortcut examples with no actionable buttons or More row item', () => {
@@ -83,4 +85,26 @@ test('shows the three shortcut examples with no actionable buttons or More row i
   expect(screen.getByText('food.actions.myMeals')).not.toBeNull();
   expect(screen.queryByText('food.actions.moreFoodOptions')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('renders interactive configured buttons without a More option inside the full tracking sheet', () => {
+  const scan = jest.fn();
+  const search = jest.fn();
+  const myMeals = jest.fn();
+  render(
+    <FoodQuickActions
+      selectedActions={['scan', 'search', 'myMeals']}
+      handlers={{ scan, search, myMeals }}
+    />
+  );
+  expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'food.actions.scanBarcode',
+    'food.actions.searchFood',
+    'food.actions.myMeals',
+  ]);
+  screen.getAllByRole('button').forEach((button) => fireEvent.click(button));
+  expect(scan).toHaveBeenCalledTimes(1);
+  expect(search).toHaveBeenCalledTimes(1);
+  expect(myMeals).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('food.actions.moreFoodOptions')).toBeNull();
 });

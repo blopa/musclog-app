@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
@@ -81,7 +82,7 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
         ]}
       />
       <TextInput label={t('cycle.comparison.filter')} value={query} onChangeText={setQuery} />
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {metrics
           .filter((key) => label(key).toLocaleLowerCase().includes(query.toLocaleLowerCase()))
           .map((key) => (
@@ -92,7 +93,7 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
               onPress={() => setMetric(key)}
             />
           ))}
-      </View>
+      </ChipScroller>
       <Text className="text-sm font-semibold text-text-primary">{label(metric)}</Text>
       <Text className="text-xs text-text-secondary">{t(legendKey)}</Text>
       {error ? (
@@ -127,7 +128,7 @@ export function CycleComparison({ onSelectDay }: { onSelectDay: (date: number) =
                       style={{
                         backgroundColor:
                           cell.value != null && cell.value > 0
-                            ? theme.colors.accent.primary20
+                            ? theme.colors.tint.primary20
                             : theme.colors.background.card,
                       }}
                     >

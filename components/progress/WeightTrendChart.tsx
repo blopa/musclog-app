@@ -7,6 +7,7 @@ import type { MetricPoint } from '@/database/services/ProgressService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels, getYAxisLabels } from '@/utils/chartUtils';
 import { averagePointsByDay } from '@/utils/trendWeight';
@@ -87,7 +88,7 @@ export function WeightTrendChart({
           scatterRadius={3.5}
           height={200}
           lineColor={theme.colors.status.info}
-          areaColor={theme.colors.status.info10}
+          areaColor={addOpacityToHex(theme.colors.status.info, 0.1)}
           showLastPoint={false}
           xDomain={[
             weightTrendHistory[0].date,

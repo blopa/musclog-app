@@ -68,7 +68,8 @@ jest.mock('@/hooks/useTheme', () => ({
     typography: { fontSize: { xs: 12, sm: 14 } },
     colors: {
       accent: { primary: '#000' },
-      status: { error: '#f00', error10: '#fdd', error20: '#fcc' },
+      status: { error: '#f00' },
+      tint: { error10: '#fdd', error20: '#fcc' },
       text: { tertiary: '#888' },
     },
   }),

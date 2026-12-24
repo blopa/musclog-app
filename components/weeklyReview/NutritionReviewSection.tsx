@@ -162,7 +162,7 @@ export function NutritionReviewSection({
     <SkinBox
       tone="info"
       nested
-      className="flex-row items-start gap-3 rounded-control bg-accent-primary/10 p-3"
+      className="flex-row items-start gap-3 rounded-control bg-tint-primary p-3"
     >
       <CalendarCheck size={theme.iconSize.md} color={infoInk ?? theme.colors.accent.primary} />
       <View className="min-w-0 flex-1 gap-0.5">
@@ -405,7 +405,7 @@ export function NutritionReviewSection({
         <SkinBox
           tone="error"
           nested
-          className="gap-1 rounded-control bg-status-error/10 p-3"
+          className="gap-1 rounded-control bg-tint-error p-3"
           testID="review-below-floor"
         >
           <Text className="text-sm font-semibold text-text-primary">
@@ -423,7 +423,7 @@ export function NutritionReviewSection({
         <SkinBox
           tone="warning"
           nested
-          className="gap-1 rounded-control bg-status-warning/10 p-3"
+          className="gap-1 rounded-control bg-tint-warning p-3"
           testID="review-large-change"
         >
           <Text className="text-sm font-semibold text-text-primary">

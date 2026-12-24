@@ -6,6 +6,7 @@ import { LineChart } from '@/components/charts/LineChart';
 import { MoodPoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import { addOpacityToHex } from '@/theme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 
@@ -69,7 +70,7 @@ export function MoodHistoryChart({ allData }: MoodHistoryChartProps) {
         yDomain={[0, 4]}
         xDomain={[data[0].date, data[data.length - 1].date]}
         lineColor={theme.colors.status.indigo}
-        areaColor={theme.colors.status.indigo10}
+        areaColor={addOpacityToHex(theme.colors.status.indigo, 0.1)}
         xAxisLabels={xAxisLabels}
         yAxisLabels={yAxisLabels}
         interactive

@@ -13,15 +13,15 @@ export function useFoodIconColors(): FoodIconColors {
     () => ({
       restaurant: {
         color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
+        bg: theme.colors.tint.brandBright10,
       },
-      egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-      'local-pizza': { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
+      egg: { color: theme.colors.status.indigo, bg: theme.colors.tint.indigo10 },
+      'local-pizza': { color: theme.colors.status.warning, bg: theme.colors.tint.warning10 },
       'fitness-center': {
         color: theme.colors.status.brandBright,
-        bg: theme.colors.status.brandBright10,
+        bg: theme.colors.tint.brandBright10,
       },
-      'restaurant-menu': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
+      'restaurant-menu': { color: theme.colors.status.info, bg: theme.colors.tint.info10 },
     }),
     [theme]
   );

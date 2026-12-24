@@ -10,9 +10,9 @@ const BOTTOM_INSET = initialWindowMetrics?.insets.bottom ?? 0;
 export function BootProgressBar({ palette }: { palette?: ReturnType<typeof useBootColors> }) {
   const bootColors = useBootColors();
   const colors = palette ?? bootColors;
-  const { active, ratio: rawRatio } = useBootProgressDisplay();
+  const { visible, ratio: rawRatio } = useBootProgressDisplay();
 
-  if (!active) {
+  if (!visible) {
     return null;
   }
 

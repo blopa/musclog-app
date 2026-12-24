@@ -62,7 +62,7 @@ export function ReviewSectionHeader({
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
       <Sticker
         size={theme.size['10']}
-        flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+        flatClassName="h-10 w-10 items-center justify-center rounded-control bg-tint-primary"
         flatInk={theme.colors.accent.primary}
       >
         {(ink) => <Icon size={theme.iconSize.md} color={ink} />}
@@ -432,9 +432,7 @@ function GoalVerdictRow({
           </Text>
         ) : null}
       </View>
-      <View
-        className={`rounded-tag px-2.5 py-1 ${good ? 'bg-status-success/15' : 'bg-status-warning/15'}`}
-      >
+      <View className={`rounded-tag px-2.5 py-1 ${good ? 'bg-tint-success' : 'bg-tint-warning'}`}>
         <Text
           className={`text-xs font-semibold ${good ? 'text-status-success' : 'text-status-warning'}`}
         >

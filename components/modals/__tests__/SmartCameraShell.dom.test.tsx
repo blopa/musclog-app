@@ -12,14 +12,19 @@ jest.mock('@/hooks/useTheme', () => ({
       background: { scrim90: '#000' },
       text: { alwaysWhite: '#fff' },
       gradients: { cameraOverlay: ['#000', '#000', '#000'] },
-      overlay: { scrim90: '#000' },
+      overlay: { scrim90: '#000', alwaysWhite70: '#fff' },
     },
+    iconSize: { md: 24 },
   }),
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => {
+  Button: ({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) => {
     const { createElement } = jest.requireActual<typeof import('react')>('react');
-    return createElement('button', { type: 'button', onClick: onPress }, label);
+    return createElement(
+      'button',
+      { type: 'button', onClick: onPress, 'data-testid': testID },
+      label
+    );
   },
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
@@ -37,7 +42,6 @@ jest.mock('@/components/SmartCameraFrame', () => ({
   SMALL_SCREEN_HEIGHT: 0,
   SmartCameraFrame: () => null,
 }));
-jest.mock('@/components/SmartCameraModePicker', () => ({ SmartCameraModePicker: () => null }));
 jest.mock('@/components/CameraProcessingIndicator', () => ({
   CameraProcessingIndicator: () => null,
 }));
@@ -78,5 +82,81 @@ describe('SmartCameraShell permission gate', () => {
     expect(screen.queryByText('food.aiCamera.grantPermission')).toBeNull();
     fireEvent.click(screen.getByText('common.close'));
     expect(baseProps.onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SmartCameraShell without camera permission', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('offers the gallery and shows the children and notice when galleryWithoutCamera is set', () => {
+    const onGalleryPress = jest.fn();
+    render(
+      <SmartCameraShell
+        {...baseProps}
+        permissionGranted={false}
+        permissionStatus="denied"
+        galleryWithoutCamera
+        onGalleryPress={onGalleryPress}
+        noticeSlot={<div>notice-here</div>}
+      >
+        <div>children-here</div>
+      </SmartCameraShell>
+    );
+
+    fireEvent.click(screen.getByTestId('camera-gallery-without-permission'));
+    expect(onGalleryPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('children-here')).toBeTruthy();
+    expect(screen.getByText('notice-here')).toBeTruthy();
+  });
+
+  it('shows no gallery button and no children without galleryWithoutCamera', () => {
+    render(
+      <SmartCameraShell
+        {...baseProps}
+        permissionGranted={false}
+        permissionStatus="denied"
+        noticeSlot={<div>notice-here</div>}
+      >
+        <div>children-here</div>
+      </SmartCameraShell>
+    );
+
+    expect(screen.queryByTestId('camera-gallery-without-permission')).toBeNull();
+    expect(screen.queryByText('children-here')).toBeNull();
+    expect(screen.queryByText('notice-here')).toBeNull();
+  });
+});
+
+describe('SmartCameraShell mode picker', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('shows the supplied mode picker and tells it the controls are free', () => {
+    const renderModePicker = jest.fn(() => <div>mode-picker</div>);
+
+    render(
+      <SmartCameraShell {...baseProps} permissionGranted renderModePicker={renderModePicker} />
+    );
+
+    expect(screen.getByText('mode-picker')).toBeTruthy();
+    expect(renderModePicker).toHaveBeenLastCalledWith(false);
+  });
+
+  it('locks the mode picker while the camera is loading', () => {
+    const renderModePicker = jest.fn(() => null);
+
+    render(
+      <SmartCameraShell
+        {...baseProps}
+        isLoading
+        permissionGranted
+        renderModePicker={renderModePicker}
+      />
+    );
+
+    expect(renderModePicker).toHaveBeenLastCalledWith(true);
   });
 });

@@ -51,7 +51,7 @@ export default function InputsTestScreen() {
       label: 'Option One',
       description: 'Single select first option',
       icon: User,
-      iconBgColor: theme.colors.accent.primary10,
+      iconBgColor: theme.colors.tint.primary10,
       iconColor: theme.colors.accent.primary,
     },
     {
@@ -59,7 +59,7 @@ export default function InputsTestScreen() {
       label: 'Option Two',
       description: 'Single select second option',
       icon: Search,
-      iconBgColor: theme.colors.status.purple13,
+      iconBgColor: theme.colors.tint.purple13,
       iconColor: theme.colors.status.purple,
     },
   ];
@@ -70,7 +70,7 @@ export default function InputsTestScreen() {
       label: 'Apple',
       description: 'Select apples',
       icon: Search,
-      iconBgColor: theme.colors.status.purple13,
+      iconBgColor: theme.colors.tint.purple13,
       iconColor: theme.colors.status.purple,
     },
     {
@@ -78,7 +78,7 @@ export default function InputsTestScreen() {
       label: 'Banana',
       description: 'Select bananas',
       icon: User,
-      iconBgColor: theme.colors.accent.primary10,
+      iconBgColor: theme.colors.tint.primary10,
       iconColor: theme.colors.accent.primary,
     },
     {
@@ -86,7 +86,7 @@ export default function InputsTestScreen() {
       label: 'Cherry',
       description: 'Select cherries',
       icon: Calendar,
-      iconBgColor: theme.colors.status.purple13,
+      iconBgColor: theme.colors.tint.purple13,
       iconColor: theme.colors.status.purple,
     },
   ];

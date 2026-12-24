@@ -9,15 +9,7 @@ const localeNames = fs
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-describe('landing crash report notice', () => {
-  it('names the Settings screen from the live labels, not from fixed text', () => {
-    const landing = read('components/onboarding/LandingHero.tsx');
-
-    expect(landing).toContain("t('onboarding.landing.crashReports', {");
-    expect(landing).toContain("settings: t('settings.title')");
-    expect(landing).toContain("section: t('settings.appBehaviorSettings.title')");
-  });
-
+describe('crash report switch in the privacy policy', () => {
   it('points at the Settings screen that really holds the switch', () => {
     const settings = read('app/app/(tabs)/settings.tsx');
     const modal = read('components/modals/AdvancedSettingsModal.tsx');
@@ -28,15 +20,6 @@ describe('landing crash report notice', () => {
     expect(settings).toMatch(/<AdvancedSettingsModal\s+visible=\{isAppBehaviorSettingsVisible\}/);
     expect(modal).toContain("t('settings.advancedSettings.anonymousBugReport')");
     expect(modal).toContain("t('settings.advancedSettings.privacyDiagnostics')");
-  });
-
-  it.each(localeNames)('%s keeps both placeholders, in order, around the arrow', (locale) => {
-    const { onboarding } = JSON.parse(read(`lang/locales/${locale}/onboarding.json`));
-    const text: string = onboarding.landing.crashReports;
-
-    expect(text.match(/\{\{settings\}\}/g)).toHaveLength(1);
-    expect(text.match(/\{\{section\}\}/g)).toHaveLength(1);
-    expect(text).toContain('{{settings}}\u00a0→ {{section}}');
   });
 
   it.each(localeNames)(

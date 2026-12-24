@@ -20,7 +20,8 @@
   <a href="https://play.google.com/store/apps/details?id=com.werules.logger"><b>Google Play</b></a> ·
   <a href="https://testflight.apple.com/join/mq3QMSHU"><b>iOS (TestFlight)</b></a> ·
   <a href="https://musclog.app/app"><b>Web demo</b></a> ·
-  <a href="https://musclog.app"><b>Website</b></a>
+  <a href="https://musclog.app"><b>Website</b></a> ·
+  <a href="https://blopa.github.io/musclog-app/"><b>Storybook</b></a>
 </p>
 
 <p align="center">
@@ -256,6 +257,10 @@ npm run ios       # iOS simulator (macOS only)
 npm run web       # App and website with static rendering
 npm run web:app:fast  # App only, with one upfront browser bundle for faster navigation
 ```
+
+### UI component catalogue
+
+[Open the live Musclog Storybook](https://blopa.github.io/musclog-app/) to explore real components, themes, and device sizes with synthetic data, without installing anything. For local development, run `npm run storybook:web`; see the [Storybook guide](.rnstorybook/README.md) for native previews, controls, and adding stories.
 
 ### Environment Variables
 

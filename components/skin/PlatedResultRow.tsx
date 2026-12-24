@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
+import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
 const ADD_KEY_SIZE = 36;
@@ -14,8 +15,21 @@ type PlatedResultRowProps = {
   tile: ReactNode;
   children: ReactNode;
   onPress?: () => void;
-  onAddPress: () => void;
+  onAddPress?: () => void;
 };
+
+function PlatedAddKeyPlaceholder() {
+  const theme = useTheme();
+
+  return (
+    <SkeletonLoader
+      width={ADD_KEY_SIZE}
+      height={ADD_KEY_SIZE}
+      borderRadius={theme.borderRadius.inner}
+      color={theme.colors.background.ink10}
+    />
+  );
+}
 
 function PlatedAddKey({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
@@ -48,7 +62,7 @@ export function PlatedResultRow({
         <>
           {tile}
           <View className="min-w-0 flex-1">{children}</View>
-          <PlatedAddKey onPress={onAddPress} />
+          {onAddPress ? <PlatedAddKey onPress={onAddPress} /> : <PlatedAddKeyPlaceholder />}
         </>
       )}
     </PlatedOptionCard>

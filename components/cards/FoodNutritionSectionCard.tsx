@@ -284,7 +284,7 @@ export function FoodNutritionSectionCard({
           className="mt-3 flex-row items-center gap-2 rounded-control border px-3 py-2"
           style={{
             borderColor: theme.colors.status.warning50,
-            backgroundColor: theme.colors.status.warning10,
+            backgroundColor: theme.colors.tint.warning10,
           }}
         >
           <AlertTriangle

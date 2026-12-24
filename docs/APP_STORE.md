@@ -96,8 +96,11 @@ eas-login`; the first build may have to be interactive).
 - **`build --local`** (and `testflight --local`) runs `eas build --platform ios --profile production --local
 --output <ipa>` instead, on a Mac with Xcode: no EAS build quota, same remote credentials (so still
   `EXPO_TOKEN`). It refuses to run on any other OS. The manual workflow
-  [`.github/workflows/build-ios-ipa.yml`](../.github/workflows/build-ios-ipa.yml) runs it on a macOS runner (the
-  `submit_to` input: `none` or `testflight`; App Review stays a local `submit`). Its secrets: `EXPO_TOKEN`,
+  [`.github/workflows/build-ios-ipa.yml`](../.github/workflows/build-ios-ipa.yml) runs it on the standard
+  `xcode-27` macOS runner, checking the active iOS SDK and the compiled IPA (`DTSDKName`) for SDK 27 or later
+  before upload. Apple requires this starting April 2027. This does not raise the app's minimum deployment
+  target; the committed Expo SDK 58 project already uses the required scene lifecycle. The `submit_to` input
+  is `none` or `testflight`; App Review stays a local `submit`. Its secrets: `EXPO_TOKEN`,
   `ASC_API_KEY_P8` (the `.p8` text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `SENTRY_AUTH_TOKEN` for the Sentry upload.
   The workflow provides `EXPO_TOKEN` to both the setup preflight (`eas whoami`) and the local build; no
   interactive `eas login` is required. It also sets `MUSCLOG_ASC_BYPASS_KEYCHAIN=1` for the whole job so

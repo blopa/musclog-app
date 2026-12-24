@@ -29,7 +29,6 @@ jest.mock('expo-image-manipulator', () => ({}));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
 jest.mock('../../database/exportDb', () => ({ dumpDatabase: jest.fn() }));
 jest.mock('../../database/importDb', () => ({ restoreDatabase: jest.fn() }));
-jest.mock('../barcodeScanner', () => ({ detectBarcodes: jest.fn() }));
 
 const mockOpenCropper = ExpoImageCropTool.openCropperAsync as jest.Mock;
 

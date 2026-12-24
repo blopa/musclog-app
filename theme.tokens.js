@@ -35,7 +35,7 @@ function createColors(palette) {
     surfaceBaseAlpha95: addOpacityToHex(palette.surfaceBase, 0.95),
 
     // --- Surface washes ---
-    surfaceRaisedAlpha49: addOpacityToHex(palette.surfaceRaised, 0.49),
+    surfaceRaisedTint49: mixHex(palette.surfaceCard, palette.surfaceRaised, 0.49),
     borderHairlineSoft: addOpacityToHex(palette.borderHairline, alphas.borderLight),
 
     // --- Opaque tinted surfaces, blended rather than added to the palette ---
@@ -95,7 +95,7 @@ function createColors(palette) {
     textPrimaryAlpha80: addOpacityToHex(palette.textPrimary, 0.8),
     // Border alphas are tuned per theme (see `alphas`) so the composite lands at
     // the same visual weight on a near-black card and a near-white one.
-    textTertiaryFill: addOpacityToHex(palette.textTertiary, alphas.hairlineFill),
+    textTertiaryFill: mixHex(palette.surfaceCard, palette.textTertiary, alphas.hairlineFill),
     textTertiarySoft: addOpacityToHex(palette.textTertiary, alphas.borderSubtle),
     textTertiaryBorder: addOpacityToHex(palette.textTertiary, alphas.borderDefault),
 
@@ -105,36 +105,34 @@ function createColors(palette) {
     alwaysWhiteAlpha70: 'rgba(255, 255, 255, 0.7)',
     alwaysWhiteAlpha90: 'rgba(255, 255, 255, 0.9)',
 
-    // --- Brand with opacity ---
-    brandPrimaryAlpha05: addOpacityToHex(palette.brandPrimary, 0.05),
-    brandPrimaryAlpha10: addOpacityToHex(palette.brandPrimary, 0.1),
-    brandPrimaryAlpha20: addOpacityToHex(palette.brandPrimary, 0.2),
-    brandPrimaryAlpha30: addOpacityToHex(palette.brandPrimary, 0.3),
+    brandPrimaryTint05: mixHex(palette.surfaceCard, palette.brandPrimary, 0.05),
+    brandPrimaryTint10: mixHex(palette.surfaceCard, palette.brandPrimary, 0.1),
+    brandPrimaryTint20: mixHex(palette.surfaceCard, palette.brandPrimary, 0.2),
+    brandPrimaryTint30: mixHex(palette.surfaceCard, palette.brandPrimary, 0.3),
     brandPrimaryAlpha40: addOpacityToHex(palette.brandPrimary, 0.4),
     brandPrimaryAlpha50: addOpacityToHex(palette.brandPrimary, 0.5),
-    brandBrightAlpha10: addOpacityToHex(palette.brandBright, 0.1),
-    brandDeepAlpha20: addOpacityToHex(palette.brandDeep, 0.2),
+    brandBrightTint10: mixHex(palette.surfaceCard, palette.brandBright, 0.1),
+    brandDeepTint20: mixHex(palette.surfaceCard, palette.brandDeep, 0.2),
     brandSurfaceAlpha30: addOpacityToHex(palette.brandSurface, 0.3),
 
-    // --- Status with opacity ---
-    statusErrorAlpha10: addOpacityToHex(palette.statusError, 0.1),
-    statusErrorAlpha20: addOpacityToHex(palette.statusError, 0.2),
+    statusErrorTint10: mixHex(palette.surfaceCard, palette.statusError, 0.1),
+    statusErrorTint20: mixHex(palette.surfaceCard, palette.statusError, 0.2),
     statusErrorAlpha50: addOpacityToHex(palette.statusError, 0.5),
-    statusRoseAlpha10: addOpacityToHex(palette.statusRose, 0.1),
-    statusWarningAlpha10: addOpacityToHex(palette.statusWarning, 0.1),
-    statusWarningAlpha20: addOpacityToHex(palette.statusWarning, 0.2),
+    statusRoseTint10: mixHex(palette.surfaceCard, palette.statusRose, 0.1),
+    statusWarningTint10: mixHex(palette.surfaceCard, palette.statusWarning, 0.1),
+    statusWarningTint20: mixHex(palette.surfaceCard, palette.statusWarning, 0.2),
     statusWarningAlpha50: addOpacityToHex(palette.statusWarning, 0.5),
-    statusAmberAlpha10: addOpacityToHex(palette.statusAmber, 0.1),
-    statusAmberAlpha20: addOpacityToHex(palette.statusAmber, 0.2),
-    statusInfoAlpha10: addOpacityToHex(palette.statusInfo, 0.1),
-    statusInfoAlpha20: addOpacityToHex(palette.statusInfo, 0.2),
+    statusAmberTint10: mixHex(palette.surfaceCard, palette.statusAmber, 0.1),
+    statusAmberTint20: mixHex(palette.surfaceCard, palette.statusAmber, 0.2),
+    statusInfoTint10: mixHex(palette.surfaceCard, palette.statusInfo, 0.1),
+    statusInfoTint20: mixHex(palette.surfaceCard, palette.statusInfo, 0.2),
     statusInfoAlpha50: addOpacityToHex(palette.statusInfo, 0.5),
-    statusIndigoAlpha10: addOpacityToHex(palette.statusIndigo, 0.1),
-    statusIndigoAlpha20: addOpacityToHex(palette.statusIndigo, 0.2),
-    statusPurpleAlpha10: addOpacityToHex(palette.statusPurple, 0.1),
-    statusPurpleAlpha13: addOpacityToHex(palette.statusPurple, 0.13),
-    statusPurpleAlpha20: addOpacityToHex(palette.statusPurple, 0.2),
-    statusPinkAlpha20: addOpacityToHex(palette.statusPink, 0.2),
+    statusIndigoTint10: mixHex(palette.surfaceCard, palette.statusIndigo, 0.1),
+    statusIndigoTint20: mixHex(palette.surfaceCard, palette.statusIndigo, 0.2),
+    statusPurpleTint10: mixHex(palette.surfaceCard, palette.statusPurple, 0.1),
+    statusPurpleTint13: mixHex(palette.surfaceCard, palette.statusPurple, 0.13),
+    statusPurpleTint20: mixHex(palette.surfaceCard, palette.statusPurple, 0.2),
+    statusPinkTint20: mixHex(palette.surfaceCard, palette.statusPink, 0.2),
   };
 }
 
@@ -152,7 +150,7 @@ function createThemeColors(colors) {
       imageLight: colors.surfaceAccent, // Image placeholder background
       notificationCard: colors.surfaceNotification, // Notification card gradient start
       hairline: colors.borderHairline, // Hairline-weight fill
-      raised50: colors.surfaceRaisedAlpha49, // Raised fill at 50%
+      raised50: colors.surfaceRaisedTint49, // Raised fill at 50%
       alwaysWhite: colors.alwaysWhite, // Fixed-white fill: slider/switch thumbs, icon wells
       purpleBlob: colors.surfacePurpleTint, // Purple blob background
       brandBlob: colors.surfaceBrandTint, // Brand blob background
@@ -221,13 +219,30 @@ function createThemeColors(colors) {
     accent: {
       primary: colors.brandPrimary, // Primary green
       tertiary: colors.brandDeep, // Tertiary green (teal)
-      // Accent colors with opacity
-      primary10: colors.brandPrimaryAlpha10, // Primary with 10% opacity
-      primary30: colors.brandPrimaryAlpha30, // Primary with 30% opacity
-      primary20: colors.brandPrimaryAlpha20, // Primary with 20% opacity
       primary40: colors.brandPrimaryAlpha40, // Primary with 40% opacity
       primary50: colors.brandPrimaryAlpha50, // Primary with 50% opacity
-      primary5: colors.brandPrimaryAlpha05, // Primary with 5% opacity
+    },
+
+    tint: {
+      primary5: colors.brandPrimaryTint05,
+      primary10: colors.brandPrimaryTint10,
+      primary20: colors.brandPrimaryTint20,
+      primary30: colors.brandPrimaryTint30,
+      success20: colors.brandPrimaryTint20,
+      error10: colors.statusErrorTint10,
+      error20: colors.statusErrorTint20,
+      info10: colors.statusInfoTint10,
+      info20: colors.statusInfoTint20,
+      purple10: colors.statusPurpleTint10,
+      purple13: colors.statusPurpleTint13,
+      purple20: colors.statusPurpleTint20,
+      amber10: colors.statusAmberTint10,
+      amber20: colors.statusAmberTint20,
+      warning10: colors.statusWarningTint10,
+      brandBright10: colors.brandBrightTint10,
+      indigo10: colors.statusIndigoTint10,
+      indigo20: colors.statusIndigoTint20,
+      rose10: colors.statusRoseTint10,
     },
 
     // Border colors
@@ -254,24 +269,9 @@ function createThemeColors(colors) {
       indigoLight: colors.statusIndigoLight, // Indigo, lighter — used for label text
       brandBright: colors.brandBright, // Brand, bright
       brandPale: colors.brandPale, // Brand, pale — readable on every dark surface
-      // Status colors with opacity
-      success20: colors.brandPrimaryAlpha20, // Success with 20% opacity
-      error10: colors.statusErrorAlpha10, // Error with 10% opacity
-      error20: colors.statusErrorAlpha20, // Error with 20% opacity
       error50: colors.statusErrorAlpha50, // Error with 50% opacity
-      info20: colors.statusInfoAlpha20, // Info with 20% opacity
-      info10: colors.statusInfoAlpha10, // Info with 10% opacity
       info50: colors.statusInfoAlpha50, // Info with 50% opacity
       warning50: colors.statusWarningAlpha50, // Warning with 50% opacity
-      purple20: colors.statusPurpleAlpha20, // Purple with 20% opacity
-      purple13: colors.statusPurpleAlpha13, // Purple with 13% opacity
-      purple10: colors.statusPurpleAlpha10, // Purple with 10% opacity
-      amber10: colors.statusAmberAlpha10, // Amber with 10% opacity
-      amber20: colors.statusAmberAlpha20, // Amber with 20% opacity
-      warning10: colors.statusWarningAlpha10, // Warning with 10% opacity
-      brandBright10: colors.brandBrightAlpha10, // Brand bright with 10% opacity
-      indigo10: colors.statusIndigoAlpha10, // Indigo with 10% opacity
-      indigo20: colors.statusIndigoAlpha20, // Indigo with 20% opacity
       errorShade: colors.statusErrorShade, // Darker outline on the solid error fill
       brandSurface: colors.brandSurface, // Brand surface
       pink: colors.statusPink, // Pink
@@ -284,8 +284,6 @@ function createThemeColors(colors) {
     // Rose colors (for red button variant)
     rose: {
       brand: colors.statusRose, // Rose
-      // Rose colors with opacity
-      brand10: colors.statusRoseAlpha10, // Rose-brand with 10% opacity
     },
 
     // Macro colors
@@ -322,14 +320,14 @@ function createThemeColors(colors) {
 
     // Avatar background colors (with opacity)
     avatarBg: {
-      emerald: colors.brandPrimaryAlpha20, // primary/20
-      blue: colors.statusInfoAlpha20, // info/20
-      purple: colors.statusPurpleAlpha20, // purple/20
-      pink: colors.statusPinkAlpha20, // pink/20
-      orange: colors.statusWarningAlpha20, // orange/20
-      teal: colors.brandDeepAlpha20, // teal/20
-      yellow: colors.statusAmberAlpha20, // amber/20
-      indigo: colors.statusIndigoAlpha20, // indigo/20
+      emerald: colors.brandPrimaryTint20, // primary/20
+      blue: colors.statusInfoTint20, // info/20
+      purple: colors.statusPurpleTint20, // purple/20
+      pink: colors.statusPinkTint20, // pink/20
+      orange: colors.statusWarningTint20, // orange/20
+      teal: colors.brandDeepTint20, // teal/20
+      yellow: colors.statusAmberTint20, // amber/20
+      indigo: colors.statusIndigoTint20, // indigo/20
     },
 
     // Overlay and opacity colors
@@ -468,6 +466,15 @@ const TAILWIND_TOKEN_MAP = {
     light: (t) => t.border.light,
     dark: (t) => t.border.dark,
     accent: (t) => t.border.accent,
+  },
+  tint: {
+    primary: (t) => t.tint.primary10,
+    'primary-strong': (t) => t.tint.primary20,
+    success: (t) => t.tint.primary10,
+    warning: (t) => t.tint.warning10,
+    error: (t) => t.tint.error10,
+    'error-strong': (t) => t.tint.error20,
+    info: (t) => t.tint.info10,
   },
 };
 

@@ -1,4 +1,4 @@
-// The theme exposes 10%-opacity colours to JavaScript as tokens such as `accent.primary10`
+// The theme exposes 10%-opacity colours to JavaScript as tokens such as `tint.primary10`
 // (`theme.tokens.js`), but the Tailwind palette only has the base colour. A class spelled
 // `bg-accent-primary10` therefore compiles to NOTHING — no warning, no type error, just a
 // transparent background. The weekly-review and workout-session screens shipped 30 of them

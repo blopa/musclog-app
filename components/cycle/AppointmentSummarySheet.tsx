@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { ChipScroller } from '@/components/ChipScroller';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
@@ -66,7 +67,7 @@ export function AppointmentSummarySheet({
     >
       <View className="gap-3 pb-2">
         <Text className="text-sm text-text-secondary">{t('cycle.settings.summaryHint')}</Text>
-        <View className="flex-row flex-wrap gap-2">
+        <ChipScroller>
           {RANGES.map((range) => (
             <Chip
               key={range}
@@ -75,7 +76,7 @@ export function AppointmentSummarySheet({
               onPress={() => setMonths(range)}
             />
           ))}
-        </View>
+        </ChipScroller>
       </View>
     </BottomPopUp>
   );

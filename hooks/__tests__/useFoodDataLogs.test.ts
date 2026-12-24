@@ -8,12 +8,14 @@ const mockTheme = (brand: string) => ({
   colors: {
     status: {
       brandBright: brand,
-      brandBright10: `${brand}10`,
       indigo: 'indigo',
-      indigo10: 'indigo10',
       warning: 'warning',
-      warning10: 'warning10',
       info: 'info',
+    },
+    tint: {
+      brandBright10: `${brand}10`,
+      indigo10: 'indigo10',
+      warning10: 'warning10',
       info10: 'info10',
     },
   },

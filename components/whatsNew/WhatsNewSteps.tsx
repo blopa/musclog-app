@@ -50,7 +50,7 @@ export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type:
                 <View className="items-center" style={{ width: TRACK_WIDTH }}>
                   <View
                     className={`items-center justify-center rounded-full ${
-                      item.highlight ? 'bg-accent-primary' : 'bg-accent-primary/15'
+                      item.highlight ? 'bg-accent-primary' : 'bg-tint-primary-strong'
                     }`}
                     style={{ width: size, height: size }}
                   >

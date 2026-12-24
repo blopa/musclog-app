@@ -68,7 +68,6 @@
       "bodyweight": "Bodyweight",
       "equipment": "Equipment"
     },
-    "emptyGroupMessage": "Tap to view {{muscleGroup}} exercises.",
     "createExercise": {
       "title": "Create exercise",
       "imageSelected": "Image selected",

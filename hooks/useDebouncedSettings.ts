@@ -63,6 +63,7 @@ const DEBOUNCED_SETTINGS = {
   workoutHistoryDays: SettingsService.setWorkoutHistoryDays,
   aiImageQuality: SETTINGS.aiImageQuality,
   aiMealCameraFlow: SETTINGS.aiMealCameraFlow,
+  allInOneCamera: SETTINGS.allInOneCamera,
 } satisfies {
   [K in keyof SettingsContextType]?:
     SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);

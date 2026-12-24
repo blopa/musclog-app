@@ -179,8 +179,6 @@
       },
       "importData": "Gegevens importeren",
       "importOptically": "Gegevens importeren vanaf een andere telefoon",
-      "storedLocally": "Je gegevens worden op je apparaat opgeslagen",
-      "crashReports": "Anonieme crashrapporten staan aan. Je kunt ze uitzetten bij {{settings}} → {{section}}.",
       "personalizedSetup": "Gepersonaliseerde Installatie",
       "quickSetup": "Snelle Installatie",
       "quickSetupSubtitle": "Basisinstallatie, u kunt later aanpassen",

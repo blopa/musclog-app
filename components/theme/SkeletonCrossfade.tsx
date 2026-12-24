@@ -10,9 +10,15 @@ type SkeletonCrossfadeProps = {
   isLoading: boolean;
   skeleton: ReactNode;
   children: ReactNode;
+  fill?: boolean;
 };
 
-export function SkeletonCrossfade({ isLoading, skeleton, children }: SkeletonCrossfadeProps) {
+export function SkeletonCrossfade({
+  isLoading,
+  skeleton,
+  children,
+  fill = false,
+}: SkeletonCrossfadeProps) {
   const [handingOff, setHandingOff] = useKeyedState<boolean>(
     (previous) => previous !== undefined && previous.deps[0] === true && !isLoading,
     [isLoading]
@@ -37,8 +43,8 @@ export function SkeletonCrossfade({ isLoading, skeleton, children }: SkeletonCro
   }, [isLoading, handingOff, progress, setHandingOff]);
 
   return (
-    <View>
-      {isLoading ? null : <View>{children}</View>}
+    <View className={fill ? 'flex-1 overflow-hidden' : undefined}>
+      {isLoading ? null : <View className={fill ? 'flex-1' : undefined}>{children}</View>}
 
       {isLoading || handingOff ? (
         <Animated.View

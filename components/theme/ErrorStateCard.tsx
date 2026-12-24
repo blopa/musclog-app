@@ -27,12 +27,9 @@ export function ErrorStateCard({
   return (
     <SkinBox
       tone="error"
-      className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-status-error/5 p-6"
+      className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-tint-error p-6"
     >
-      <View
-        className="h-12 w-12 items-center justify-center rounded-full"
-        style={{ backgroundColor: theme.colors.status.error10 }}
-      >
+      <View className="h-12 w-12 items-center justify-center rounded-full bg-tint-error-strong">
         <Icon size={theme.iconSize.xl} color={errorInk ?? theme.colors.status.error} />
       </View>
 

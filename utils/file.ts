@@ -16,12 +16,10 @@ import * as Sharing from 'expo-sharing';
 import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
 
-import { detectBarcodes } from './barcodeScanner';
 import { copyMealImageFile, removeMealImageFile } from './mealImageFiles';
 import { timestampSlug } from './timestampSlug';
 type ReadingOptions = NonNullable<Parameters<typeof readAsStringAsync>[1]>;
 
-export { detectBarcodes };
 export { toFileUri } from './fileUri';
 export { deleteFoodImage } from './foodImageFiles';
 

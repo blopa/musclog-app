@@ -147,7 +147,7 @@ export function useWorkoutTemplateDataLogs({
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const iconColor = useMemo(
-    () => ({ color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 }),
+    () => ({ color: theme.colors.status.indigo, bg: theme.colors.tint.indigo10 }),
     [theme]
   );
   const [dayGroups, setDayGroups] = useState<WorkoutTemplateDataDayGroup[]>([]);

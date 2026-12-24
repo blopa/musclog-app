@@ -35,6 +35,9 @@ jest.mock('@/hooks/useNestedModalGuard', () => ({
   NestedModalScope: ({ children }: { children: ReactNode }) => <>{children}</>,
   useCloseAfterNestedModals: (onClose: () => void) => ({ closeAfterNested: onClose }),
 }));
+jest.mock('@/components/ChipScroller', () => ({
+  ChipScroller: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: ({
     children,

@@ -36,13 +36,13 @@ import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { EditPeriodModal } from '@/components/modals/EditPeriodModal';
 import { PeriodLogModal } from '@/components/modals/PeriodLogModal';
 import { PhaseWheel } from '@/components/PhaseWheel';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListRow } from '@/components/theme/ListRow';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
 import { CYCLE_PHASE_LABEL_KEYS, type PeriodLogMode } from '@/constants/cycle';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -270,7 +270,7 @@ export default function CycleScreen() {
                           <SkinBox
                             tone="error"
                             className="flex-row items-center gap-3 rounded-card px-4 py-3"
-                            style={{ backgroundColor: theme.colors.rose.brand10 }}
+                            style={{ backgroundColor: theme.colors.tint.rose10 }}
                           >
                             <CircleDot size={16} color={errorInk ?? theme.colors.rose.brand} />
                             <Text
@@ -344,15 +344,19 @@ export default function CycleScreen() {
                   </View>
 
                   <View className="mb-4">
-                    <SegmentedControl
-                      options={[
-                        { label: t('cycle.history.tabCalendar'), value: 'calendar' },
-                        { label: t('cycle.history.tabHistory'), value: 'history' },
-                        { label: t('cycle.comparison.tab'), value: 'comparison' },
-                        { label: t('cycle.complete.trends'), value: 'trends' },
+                    <ScrollableChipRow<HistoryTab>
+                      tabs={[
+                        { id: 'calendar', label: t('cycle.history.tabCalendar') },
+                        { id: 'history', label: t('cycle.history.tabHistory') },
+                        { id: 'comparison', label: t('cycle.comparison.tab') },
+                        { id: 'trends', label: t('cycle.complete.trends') },
                       ]}
-                      value={tab}
-                      onValueChange={(value) => setTab(value as HistoryTab)}
+                      activeTab={tab}
+                      onTabChange={setTab}
+                      role="radio"
+                      showContainer={false}
+                      revealActiveTab
+                      scrollViewContentContainerStyle={{}}
                     />
                   </View>
 

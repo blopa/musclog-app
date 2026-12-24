@@ -2,6 +2,7 @@
   "camera": {
     "title": "Aparat",
     "processing": {
+      "checkingPhoto": "Sprawdzanie zdjęcia...",
       "aiAnalyzingMeal": "AI analizuje twój posiłek...",
       "aiAnalyzingFood": "AI analizuje twoje jedzenie...",
       "processingNutrients": "Przetwarzanie składników odżywczych",

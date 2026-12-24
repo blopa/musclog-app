@@ -72,7 +72,7 @@ export function WeeklyReviewWelcome({
             <View key={key} className="flex-row items-start gap-3">
               <Sticker
                 size={theme.size['10']}
-                flatClassName="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10"
+                flatClassName="h-10 w-10 items-center justify-center rounded-control bg-tint-primary"
                 flatInk={theme.colors.accent.primary}
               >
                 {(ink) => <Icon size={theme.iconSize.md} color={ink} />}

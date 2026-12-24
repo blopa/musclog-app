@@ -69,7 +69,7 @@ function FlatChip({
   let textClass: string;
   if (isOutline) {
     surface = selected
-      ? 'border-accent-primary bg-accent-primary/20'
+      ? 'border-accent-primary bg-tint-primary-strong'
       : 'border-border-light bg-bg-card';
     ink = selected ? theme.colors.accent.primary : theme.colors.text.primary;
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';

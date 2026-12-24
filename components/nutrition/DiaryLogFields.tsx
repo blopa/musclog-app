@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
-import { getMealTypeTabs } from '@/components/nutrition/mealTypeOptions';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import type { MealType } from '@/database/models';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -47,7 +45,6 @@ export function DiaryLogFields({
 }: DiaryLogFieldsProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const mealTabs = useMemo(() => getMealTypeTabs(t), [t]);
 
   return (
     <View
@@ -61,17 +58,13 @@ export function DiaryLogFields({
         <Text className="mb-3 text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
           {mealTypeLabel ?? t('meals.mealType')}
         </Text>
-        <FilterTabs
-          tabs={mealTabs}
-          activeTab={mealType}
-          onTabChange={(tabId) => {
+        <MealTypeChipRow
+          value={mealType}
+          onChange={(next) => {
             if (!disabled) {
-              onMealTypeChange(tabId as MealType);
+              onMealTypeChange(next);
             }
           }}
-          showContainer={false}
-          revealActiveTab
-          scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
         />
       </View>
 

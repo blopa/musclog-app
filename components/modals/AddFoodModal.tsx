@@ -8,13 +8,16 @@ import {
   FavoriteMealShortcuts,
 } from '@/components/nutrition/FavoriteMealShortcuts';
 import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
+import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
-import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TrackingMethodButton } from '@/components/TrackingMethodButton';
+import { type FoodQuickAction, parseFoodQuickActions } from '@/constants/settings';
 import { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { defaultMealType } from '@/utils/defaultMealType';
 
@@ -29,6 +32,7 @@ type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
   favorites?: FavoriteMealActions;
+  moreOptionsFor?: readonly FoodQuickAction[];
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;
   onSearchFoodPress?: (mealType: MealType) => void;
@@ -65,9 +69,11 @@ export function AddFoodModal({
   onOpenPlannerPress,
   onMyMealsPress,
   favorites,
+  moreOptionsFor,
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { foodQuickActions } = useSettings();
 
   const [selectedMeal, setSelectedMeal] = useKeyedState<MealType>(
     () => preselectedMealType ?? defaultMealType(),
@@ -80,7 +86,7 @@ export function AddFoodModal({
   const lockedTitle = lockedMeal ? LOCKED_MEAL_TITLES[lockedMeal.id] : undefined;
 
   const rows: {
-    key: string;
+    key: FoodQuickAction;
     icon: LucideIcon;
     titleKey: string;
     descriptionKey?: string;
@@ -143,11 +149,35 @@ export function AddFoodModal({
     },
   ];
 
+  const availableRows = rows.filter((row) => row.onPress !== undefined);
+  const highlightedActions = moreOptionsFor
+    ? []
+    : parseFoodQuickActions(foodQuickActions).filter((action) =>
+        availableRows.some((row) => row.key === action)
+      );
+  const excludedActions = moreOptionsFor ?? highlightedActions;
+  const remainingRows = availableRows.filter((row) => !excludedActions.includes(row.key));
+  const pressMethod = (onPress: (mealType: MealType) => void) => () => {
+    onPress(selectedMeal);
+    onClose();
+  };
+
+  const highlightedHandlers: Partial<Record<FoodQuickAction, () => void>> = {};
+  for (const { key, onPress } of availableRows) {
+    if (onPress && highlightedActions.includes(key)) {
+      highlightedHandlers[key] = pressMethod(onPress);
+    }
+  }
+
   return (
     <BottomPopUpMenu
       visible={visible}
       onClose={onClose}
-      title={t(lockedTitle?.titleKey ?? 'food.addFoodModal.title')}
+      title={t(
+        moreOptionsFor
+          ? 'food.addFoodModal.moreTrackingMethods'
+          : (lockedTitle?.titleKey ?? 'food.addFoodModal.title')
+      )}
       subtitle={
         lockedMeal && !lockedTitle
           ? t('food.meals.addFoodTo', { meal: lockedMeal.label })
@@ -164,16 +194,7 @@ export function AddFoodModal({
           {lockedMeal ? null : (
             <View>
               <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
-              <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
-                {mealTypes.map((meal) => (
-                  <Chip
-                    key={meal.id}
-                    label={meal.label}
-                    selected={selectedMeal === meal.id}
-                    onPress={() => setSelectedMeal(meal.id)}
-                  />
-                ))}
-              </View>
+              <MealTypeChipRow value={selectedMeal} onChange={setSelectedMeal} />
             </View>
           )}
 
@@ -188,27 +209,40 @@ export function AddFoodModal({
             />
           ) : null}
 
-          <View>
-            <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
-            <View className="gap-3">
+          {highlightedActions.length > 0 ? (
+            <View>
+              <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
+              <FoodQuickActions
+                selectedActions={highlightedActions}
+                handlers={highlightedHandlers}
+              />
+            </View>
+          ) : null}
+
+          {remainingRows.length > 0 ? (
+            <View>
+              <SectionLabel className="mb-3">
+                {t(
+                  highlightedActions.length > 0
+                    ? 'food.addFoodModal.otherTrackingMethods'
+                    : 'food.addFoodModal.trackingMethod'
+                )}
+              </SectionLabel>
               <ListGroup>
-                {rows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
+                {remainingRows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
                   onPress ? (
                     <TrackingMethodButton
                       key={key}
                       icon={icon}
                       title={t(titleKey)}
                       description={descriptionKey ? t(descriptionKey) : ''}
-                      onPress={() => {
-                        onPress(selectedMeal);
-                        onClose();
-                      }}
+                      onPress={pressMethod(onPress)}
                     />
                   ) : null
                 )}
               </ListGroup>
             </View>
-          </View>
+          ) : null}
         </View>
       </ScrollView>
     </BottomPopUpMenu>

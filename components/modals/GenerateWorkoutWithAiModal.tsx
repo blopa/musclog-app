@@ -161,7 +161,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
             borderRadius: 48,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: theme.colors.accent.primary10,
+            backgroundColor: theme.colors.tint.primary10,
           }}
         >
           <Sparkles size={theme.iconSize['4xl']} color={theme.colors.accent.primary} />

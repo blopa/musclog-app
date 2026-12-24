@@ -145,11 +145,11 @@ export function GenericEditModal({
   ): BottomPopUpMenuItem[] => {
     return options.map((option, index) => {
       const colorSchemes = [
-        { bg: theme.colors.accent.primary10, color: theme.colors.accent.primary },
-        { bg: theme.colors.status.info10, color: theme.colors.status.info },
-        { bg: theme.colors.status.success20, color: theme.colors.status.success },
-        { bg: theme.colors.status.warning10, color: theme.colors.status.warning },
-        { bg: theme.colors.status.purple10, color: theme.colors.status.purple },
+        { bg: theme.colors.tint.primary10, color: theme.colors.accent.primary },
+        { bg: theme.colors.tint.info10, color: theme.colors.status.info },
+        { bg: theme.colors.tint.success20, color: theme.colors.status.success },
+        { bg: theme.colors.tint.warning10, color: theme.colors.status.warning },
+        { bg: theme.colors.tint.purple10, color: theme.colors.status.purple },
       ];
       const colorScheme = colorSchemes[index % colorSchemes.length];
 

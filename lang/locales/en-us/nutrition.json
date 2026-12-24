@@ -30,6 +30,8 @@
     "searchAgain": "Search again",
     "searchAgainDesc": "Try a different search term",
     "tryAICamera": "Try AI camera",
+    "readLabel": "Read the label",
+    "readLabelDesc": "Get the values from the nutrition label",
     "tryAICameraDesc": "Scan your meal for instant identification",
     "checkin": {
       "title": "Weekly check-in",

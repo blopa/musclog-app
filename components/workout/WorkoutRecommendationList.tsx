@@ -97,7 +97,7 @@ function RecommendationRow({ row, index }: { row: TemplateRecommendation; index:
         {row.sets.map((set) => (
           <View
             key={set.id}
-            className={`rounded-control px-2.5 py-1.5 ${changed.has(set.id) ? 'bg-accent-primary/10' : 'bg-bg-tint'}`}
+            className={`rounded-control px-2.5 py-1.5 ${changed.has(set.id) ? 'bg-tint-primary' : 'bg-bg-tint'}`}
           >
             <Text
               className={`text-sm font-semibold ${changed.has(set.id) ? 'text-accent-primary' : 'text-text-primary'}`}

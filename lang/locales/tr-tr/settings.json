@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Hepsi bir arada kamera",
+      "allInOneCameraSubtitle": "Yiyeceğe, bir etikete ya da bir barkoda doğrultun; kamera ne olduğunu anlar",
       "title": "Yedekler ve veriler",
       "subtitle": "Veri dışa aktarma, entegrasyonlar, önbellek",
       "dataPortability": "Veri taşınabilirliği",

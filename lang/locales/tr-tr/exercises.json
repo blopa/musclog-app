@@ -68,7 +68,6 @@
       "bodyweight": "Vücut ağırlığı",
       "equipment": "Ekipman"
     },
-    "emptyGroupMessage": "{{muscleGroup}} egzersizlerini görmek için dokun.",
     "createExercise": {
       "title": "Egzersiz oluştur",
       "imageSelected": "Resim seçildi",

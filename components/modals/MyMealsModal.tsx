@@ -20,9 +20,9 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { FilterTabs } from '@/components/FilterTabs';
 import { MealPhotoAttachments } from '@/components/nutrition/MealPhotoAttachments';
 import { MealPlanningEntry } from '@/components/nutrition/mealPrep/MealPlanningEntry';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -502,7 +502,7 @@ export default function MyMealsModal({
         </View>
 
         <View className="mb-6">
-          <FilterTabs
+          <ScrollableChipRow
             tabs={FILTER_TABS}
             activeTab={activeFilter}
             onTabChange={setActiveFilter}

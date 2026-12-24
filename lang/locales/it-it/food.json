@@ -297,6 +297,8 @@
       "addFoodTo": "Aggiungi alimento a"
     },
     "addFoodModal": {
+      "otherTrackingMethods": "Altri metodi",
+      "moreTrackingMethods": "Altri metodi di registrazione",
       "title": "Cosa hai mangiato?",
       "subtitle": "Scegli un metodo per registrare il pasto",
       "titleForMeal": {
@@ -486,7 +488,35 @@
         "recipeHint": "Un pasto si aggiunge per peso. I suoi valori nutrizionali seguono il pasto ogni volta che lo modifichi."
       }
     },
+    "photoChoice": {
+      "title": "Cosa c'è in questa foto?",
+      "subtitleUnsure": "Non siamo riusciti a capirlo. Scegli cos'è.",
+      "subtitleNoAi": "Nessun codice a barre trovato. Scegli cosa fare.",
+      "subtitleOcrFailed": "Non siamo riusciti a leggere il testo di questa foto.",
+      "subtitleChange": "Scegli cos'è davvero.",
+      "label": "Etichetta nutrizionale",
+      "labelDescription": "Leggi i valori dall'etichetta",
+      "meal": "Pasto",
+      "mealDescription": "Stima il cibo nella foto",
+      "barcode": "Digita il codice a barre",
+      "barcodeDescription": "Inserisci il numero sotto le barre",
+      "search": "Cerca alimento",
+      "searchDescription": "Trovalo per nome",
+      "create": "Crea alimento",
+      "createDescription": "Inserisci tu i valori",
+      "retake": "Prova un'altra foto",
+      "aiOff": "Leggere etichette e pasti richiede l'IA.",
+      "mealOff": "Leggere un pasto richiede un'IA che possa vedere le foto.",
+      "openAiSettings": "Apri impostazioni IA",
+      "readAsMeal": "Letto come pasto",
+      "change": "Cambia"
+    },
     "aiCamera": {
+      "autoTitle": "Scansiona qualsiasi cosa",
+      "autoInstruction": "Un codice a barre, un'etichetta nutrizionale o un pasto",
+      "autoHint": "I codici a barre vengono rilevati automaticamente",
+      "modeMenuTitle": "Modalità fotocamera",
+      "modeButtonLabel": "Modalità fotocamera: {{mode}}",
       "labelEnergyUnit": "Energia sull'etichetta: {{unit}}",
       "requestingPermission": "Richiesta del permesso per la fotocamera...",
       "permissionRequired": "Per usare questa funzione serve il permesso per la fotocamera",
@@ -502,9 +532,16 @@
       "barcodeAutoInstruction": "Allinea il codice a barre nel riquadro",
       "barcodeHint": "Rilevato automaticamente",
       "modes": {
+        "auto": "Automatica",
         "mealPhoto": "Pasto IA",
         "labelScan": "Etichetta IA",
         "barcodeScan": "Codice a barre"
+      },
+      "modeDescriptions": {
+        "auto": "Riconosce cosa c'è nella foto",
+        "barcode": "Scansiona il codice a barre di un prodotto",
+        "label": "Leggi un'etichetta nutrizionale",
+        "meal": "Stima un pasto dalle foto"
       },
       "closeScanner": "Chiudi lo scanner",
       "galleryError": "Impossibile caricare l'immagine dalla galleria",

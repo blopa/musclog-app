@@ -1,11 +1,11 @@
 ---
 id: smart-camera
 title: Smart camera
-summary: One camera sheet for barcodes, nutrition labels and AI meal photos, with up to five photos per meal and a gallery pick.
+summary: One camera sheet for barcodes, nutrition labels and AI meal photos, with an opt-in Auto mode that tells them apart, and a gallery pick.
 area: food
 platforms: [android, ios, web]
 status: shipped
-keywords: [camera, barcode, scan, meal photo, ai photo, label scan, gallery]
+keywords: [camera, barcode, scan, meal photo, ai photo, label scan, gallery, auto, all-in-one]
 gates: [isAiConfigured, hasCamera]
 sources:
   - components/modals/AINutritionTrackingContextModal.tsx
@@ -41,7 +41,24 @@ sources:
   - database/findLiveIds.ts
   - hooks/useBarcodeScanner.ts
   - utils/coachMealPhotoOnDevice.ts
+  - utils/photoRouting.ts
+  - utils/nutritionLabelText.ts
+  - data/nutritionLabelTerms.json
+  - utils/barcodeScanner.ts
+  - utils/barcodeScanner.web.ts
+  - utils/barcodeScanner.android.ts
+  - utils/barcodeScanner.ios.ts
+  - components/camera/CameraModeButton.tsx
+  - components/camera/PhotoChoiceSheet.tsx
+  - components/camera/ReadAsMealNotice.tsx
+  - components/camera/usePhotoRouting.ts
 tests:
+  - utils/__tests__/photoRouting.test.ts
+  - utils/__tests__/nutritionLabelText.test.ts
+  - components/camera/__tests__/PhotoChoiceSheet.dom.test.tsx
+  - components/camera/__tests__/CameraModeButton.dom.test.tsx
+  - components/camera/__tests__/usePhotoRouting.dom.test.tsx
+  - components/modals/__tests__/smartCameraAllInOne.dom.test.tsx
   - components/camera/__tests__/MealPhotoDetailsModal.dom.test.tsx
   - components/camera/__tests__/useMealCameraSession.dom.test.tsx
   - components/camera/__tests__/useMealPhotoEstimate.dom.test.tsx
@@ -64,17 +81,17 @@ tests:
   - hooks/__tests__/useFormDraft.test.ts
   - utils/drafts/__tests__/draftStore.test.ts
   - hooks/__tests__/useBarcodeScanner.test.ts
-settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit]
-testIds: [camera-cancel-processing]
+settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit, all_in_one_camera]
+testIds: [camera-cancel-processing, camera-mode-button, camera-gallery-without-permission, read-as-meal-change, photo-choice-label, photo-choice-meal, photo-choice-barcode, photo-choice-search, photo-choice-create, photo-choice-retake]
 related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]
-runtime: []
+runtime: [web]
 ---
 
 # Smart camera
 
 ## Overview
 
-A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review.
+A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review. With "All-in-one camera" on (off by default), the sheet opens in a fourth mode, "Auto", which works out on the phone whether a photo is a barcode, a nutrition label or a meal.
 
 ## Availability
 
@@ -83,6 +100,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - "AI label" appears only when AI is configured (`isAiConfigured`); "AI meal" also needs a provider that can read photos (`isAiMealPhotoEnabled`). Without AI only "Barcode" is offered.
 - The AI meal estimate needs a provider that can read photos. Apple's on-device model cannot analyse meal photos, so the AI meal mode is simply not offered with it (the copy `food.aiCamera.onDeviceNotSupported` exists but no source reads it, so the person gets no explanation).
 - Gallery pick needs no camera and no media permission (the system picker).
+- All-in-one camera is off by default. It is turned on in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
 - Experimental or gated: none beyond the above.
 
 ## Sub-features
@@ -95,7 +113,12 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - `ai-meal-photo` in `quick` flow: shutter, estimate, review (the `ai_meal_camera_flow` setting value `quick`).
 - `ai-meal-photo` in `detailed` flow (default): photos collect in a draft; "Your meal" sheet with photo strip, optional name, note, origin, added fat and tags; then one "Estimate". Before the estimate, byte-identical photos are sent only once; the draft strip and its photo limit still count each attachment.
 - `gallery`: "Choose from gallery" adds a photo (up to the slots left in a meal draft).
-- `widget-open-camera`: the home screen widget opens barcode scan with the text search sheet.
+- `auto`: title "Scan anything". Live product barcodes are detected. Musclog transfer codes are watched in Barcode and Auto the whole time the camera is live, also with a meal draft open or a capture running, when product barcodes pause. A photo or gallery image (one at a time) is cropped, then checked in this order: an open meal draft takes it; a product barcode opens the product; a Musclog transfer code opens the receive offer (other QR codes are ignored); without AI the choice sheet opens; otherwise the text is read on the device and a clear nutrition label goes to the label reader, a photo with hardly any text goes to the meal flow (detailed or quick), and anything in between, or a failed text read, opens the choice sheet.
+- `mode-button`: with the setting on, one "Auto ▾" style button (testID `camera-mode-button`) replaces the mode picker and opens a "Camera mode" menu. "AI label" and "AI meal" appear only when available.
+- `photo-choice`: the "What's in this photo?" sheet acts on the same photo: Nutrition label, Meal, Type the barcode, Search food, Create food, Try another photo. It also opens after a failed label or meal reading, with the reason. When a kind of reading is unavailable it says why and links to AI settings.
+- `read-as-meal`: after Auto read a photo as a meal, a "Read as a meal" notice with "Change" (`read-as-meal-change`) reopens the choice sheet, on the camera, in the "Your meal" sheet and, in the quick flow, on the meal review. From the review, picking "Meal" or closing the sheet brings the same review back with no second estimate; picking anything else drops it. Picking anything but "Meal" also drops the meal draft, typed name, note and tags included.
+- `not-found-actions` (both cameras): a scanned barcode with no product offers "Read the label" (in Auto it reads the same photo if there is one), "Search by name" and "Create food" (the barcode is filled in). The food made from "Read the label", or from "Create food" on the choice sheet when that reading fails, keeps the scanned barcode.
+- `widget-open-camera`: the home screen widget opens Auto when All-in-one camera is on, otherwise barcode scan with the text search sheet.
 - `processing`: progress text while analysing ("AI is analyzing your meal...") and a cancel control (`camera-cancel-processing`).
 
 ## User navigation
@@ -103,13 +126,14 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Entry 1: Food diary → "Add food to <meal>" → "AI camera" (AI configured) or "Scan barcode" (camera present). See [food-logging](food-logging.md).
 - Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
 - Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
-- Entry 4: home screen widget (Android and iOS) with `open-camera`: opens barcode scan on Home (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
+- Entry 4: home screen widget (Android and iOS) with `open-camera`: opens Auto on Home when All-in-one camera is on, otherwise barcode scan (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
 - Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open. In AI meal mode, the "Resume draft" or "Discard" offer sits between close and flash. The compact pill has extra left padding for the resume label while retaining the discard button’s padding.
 - Titles per mode: "Snap your meal" (hint "Macros estimated by AI"), "Scan a label", "Scan a barcode" (hint "Detected automatically"). Sheet title "Camera".
 - Leave: the close control. Closing the camera keeps the meal draft, photos included; only on the web, where photos cannot be kept, does closing with a draft open reopen the draft sheet instead, unless an estimate is running.
 - Permission: "Camera permission is required to use this feature" with "Grant permission".
 
-- The camera offers the context button in every AI non-barcode mode (meal and label) while no photo draft exists. In meal mode it opens `AINutritionTrackingContextModal` ("Add context for AI": description and quick tags), which My meals opens too; in label mode it opens `AILabelContextModal`.
+- The camera offers the context button in AI meal and AI label mode while no photo draft exists, and in Auto with the quick meal flow (beside the text search button). In meal mode it opens `AINutritionTrackingContextModal` ("Add context for AI": description and quick tags), which My meals opens too; in label mode it opens `AILabelContextModal`.
+- With All-in-one camera on, the centre button, the home screen widget and a voice command that names no mode open Auto. Buttons that name a mode ("Scan barcode", "AI camera", Home's scan and AI photo actions) keep that mode. Without camera permission, "Choose from gallery" stays available.
 
 ## User journeys
 
@@ -121,11 +145,16 @@ A full-screen camera sheet the person opens to put food into the diary without t
 6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
+9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
+10. Label from gallery. With All-in-one on, the camera sheet → "Choose from gallery" → pick a photo of a nutrition label. Expected: the label review opens, not the meal flow; nothing is logged until the review is confirmed.
+11. Meal then Change. With All-in-one on, pick a meal photo from the gallery. Expected: it is read as a meal and the "Read as a meal" notice shows; "Change" opens the "What's in this photo?" sheet.
+12. Barcode with no product. Scan a barcode that has no product. Expected: "Read the label", "Search by name" and "Create food" are offered, with the barcode filled in where it applies.
+13. Camera permission denied. Deny camera permission in Auto. Expected: "Choose from gallery" still works.
 
 ## Programmatic interaction
 
 - No route of its own: the sheet is a modal over Home or the Food diary. Open the Food tab (`/app/nutrition/food`) and use "Add food to …" → "AI camera".
-- testIDs: only `camera-cancel-processing` (the processing cancel control in `SmartCameraShell.tsx`). Shutter, mode buttons and photo tiles have none; use accessible text such as "Choose from gallery", "Add a photo", "Estimate", "Discard".
+- testIDs: `camera-cancel-processing` (the processing cancel control in `SmartCameraShell.tsx`), and with All-in-one camera on `camera-mode-button`, `camera-gallery-without-permission`, `read-as-meal-change` and the photo-choice rows `photo-choice-label`, `photo-choice-meal`, `photo-choice-barcode`, `photo-choice-search`, `photo-choice-create`, `photo-choice-retake`. Shutter and photo tiles have none; use accessible text such as "Choose from gallery", "Add a photo", "Estimate", "Discard".
 - The web camera needs the browser's camera permission; the modal fixtures at `/app/test/modals` are the source of the layout-audit and store captures for modal screens.
 - Stored result: the logged meal's `nutrition_logs` rows, with `group_id` for a multi-food meal; no table changes until the review is confirmed.
 
@@ -137,7 +166,8 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). The energy is read from the label's own text, in kcal or kJ, and shown in the person's Energy unit: on "Auto" a label printing both gives its kcal figure and a kJ-only label is converted; with "kcal" or "kJ" picked that figure is the one asked for, and a label that only prints the other one is still read in the unit it prints. A barcode whose digits are printed on the label is saved with the food unless another of the person's foods already has it; without one, or with a check digit that does not match, the food has no barcode.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.
 - Web: the shutter returns the current preview frame; scanning works only where the browser grants the camera.
-- Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), and the error boundary (`CameraErrorBoundary.dom.test.tsx`).
+- Auto: nothing is logged before the existing review is confirmed. Product rules for the label verdict are in `data/rules/nutrition.json` key `photoRouting`.
+- Covered by tests: the draft reducer and photo sheet (`MealPhotoDetailsModal.dom.test.tsx`, `useMealCameraSession.dom.test.tsx`), the estimate hooks, the review rules (`mealEstimateReview.test.ts`), meal logging through the camera (`smartCameraMealLogging.test.ts`), keep-awake (`cameraKeepAwake.dom.test.tsx`), camera call-to-action guards (`cameraCallToActionGuards.test.ts`), shutter and warm-up (`cameraShutter.test.ts`, `cameraWarmUp.test.ts`), the error boundary (`CameraErrorBoundary.dom.test.tsx`), and the All-in-one additions: the routing rules (`photoRouting.test.ts`), the label text rules (`nutritionLabelText.test.ts`), the choice sheet (`PhotoChoiceSheet.dom.test.tsx`), the mode button (`CameraModeButton.dom.test.tsx`), the routing hook (`usePhotoRouting.dom.test.tsx`) and the sheet in Auto (`smartCameraAllInOne.dom.test.tsx`).
 
 ## Implementation references
 
@@ -147,6 +177,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - AI meal photo flow: `components/camera/useMealCameraSession.ts`, `components/camera/MealPhotoDetailsModal.tsx`, `components/camera/useMealPhotoEstimate.ts`, `components/camera/MealDraftButton.tsx`, `components/camera/mealEstimateReview.ts`.
 - Label scan: `components/camera/useLabelScanSession.ts` (OCR or photo), the energy text is read by `utils/labelEnergy.ts`, the reply becomes the reviewed product in `utils/aiLabelProduct.ts`, and `FoodService.createFromAiLabel` saves it as an AI food.
 - Gallery: `utils/galleryImagePicker.ts`.
+- Auto: `components/camera/usePhotoRouting.ts` (the order of checks), `utils/photoRouting.ts` (the verdict), `utils/nutritionLabelText.ts` with `data/nutritionLabelTerms.json` (text read on the device), `components/camera/PhotoChoiceSheet.tsx`, `components/camera/CameraModeButton.tsx`, `components/camera/ReadAsMealNotice.tsx`, and `utils/barcodeScanner*.ts` (per-platform barcode reading).
 - Widget entry: `app/+native-intent.tsx`; the drain is in `app/app/(tabs)/index.tsx`.
 
 ## Gotchas
@@ -158,12 +189,16 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Intended: the Apple on-device model cannot read meal photos, so the AI meal mode is not offered with it.
 - Observed: `food.aiCamera.onDeviceNotSupported` ("configure OpenAI or Gemini") is never read, so an Apple on-device user sees the AI meal entry disappear without an explanation.
 - Intended: the camera never logs anything by itself; every estimate ends in a review.
-- Observed: the widget's `open-camera` always opens barcode scan with text search; I found no widget action that opens an AI mode.
+- Observed: with All-in-one camera off, the widget's `open-camera` opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
 - Intended: the model only copies the energy text; code decides the unit (`docs/RESEARCH.md` → Reading a label's energy).
+- Intended: a barcode in the photo wins over label text and over a meal.
+- Intended: Auto never treats a barcode with no product as a meal.
+- Observed: on Android, text recognition cannot read Cyrillic, so a Russian label may not be recognised as one; a blurry label may be read as a meal ("Change" recovers).
+- Observed: on web the first text read downloads a language file.
 
 ## Verification status
 
 - Source: inspected the camera components, the sheet and its modes, the meal photo draft and the widget entry.
-- Tests: draft, estimate, review, keep-awake, call-to-action and shutter rules are unit or DOM tested; no test drives the camera hardware.
-- Runtime: not exercised.
+- Tests: draft, estimate, review, keep-awake, call-to-action and shutter rules are unit or DOM tested, and so are the All-in-one routing, label text, choice sheet and mode button; no test drives the camera hardware.
+- Runtime: exercised on web, 2026-12-24, All-in-one on, with a stand-in camera feed and stand-in AI and product replies: live barcode, transfer code, gallery barcode, label and meal photos, "Change", the mode button, denied permission with a gallery pick, and Russian at 360×640. Not exercised on a phone.

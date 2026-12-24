@@ -87,7 +87,7 @@ export function GoalOptionItem({
           borderRadius: 16,
           borderWidth: isActive ? 1.5 : 1,
           borderColor: isActive ? theme.colors.accent.primary : theme.colors.border.light,
-          backgroundColor: isActive ? theme.colors.accent.primary10 : theme.colors.background.card,
+          backgroundColor: isActive ? theme.colors.tint.primary10 : theme.colors.background.card,
           padding: 20,
         }}
       >
@@ -97,7 +97,7 @@ export function GoalOptionItem({
               borderRadius: 12,
               padding: 12,
               backgroundColor: isActive
-                ? theme.colors.accent.primary20
+                ? theme.colors.tint.primary20
                 : theme.colors.background.card,
             }}
           >

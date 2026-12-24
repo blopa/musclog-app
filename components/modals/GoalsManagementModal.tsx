@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { FilterTabs } from '@/components/FilterTabs';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import NutritionGoal from '@/database/models/NutritionGoal';
@@ -353,7 +353,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       showConfetti={showConfetti}
     >
       {isPlated(theme.skin) ? (
-        <FilterTabs
+        <ScrollableChipRow
           tabs={[
             { id: 'nutrition', label: t('goalsManagement.nutritionAndBodyTab') },
             { id: 'fitness', label: t('goalsManagement.fitnessAndExerciseTab') },

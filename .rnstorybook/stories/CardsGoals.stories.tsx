@@ -49,25 +49,25 @@ function HealthCategoriesPreview() {
       <HealthCategoryCard
         icon={UtensilsCrossed}
         label="Nutrition"
-        backgroundColor={theme.colors.status.indigo10}
+        backgroundColor={theme.colors.tint.indigo10}
         iconColor={theme.colors.status.indigoLight}
       />
       <HealthCategoryCard
         icon={Scale}
         label="Weight"
-        backgroundColor={theme.colors.accent.primary20}
+        backgroundColor={theme.colors.tint.primary20}
         iconColor={theme.colors.status.brandBright}
       />
       <HealthCategoryCard
         icon={Moon}
         label="Sleep"
-        backgroundColor={theme.colors.accent.primary10}
+        backgroundColor={theme.colors.tint.primary10}
         iconColor={theme.colors.accent.primary}
       />
       <HealthCategoryCard
         icon={Heart}
         label="Vitals"
-        backgroundColor={theme.colors.status.purple10}
+        backgroundColor={theme.colors.tint.purple10}
         iconColor={theme.colors.status.purple}
       />
     </View>
@@ -88,7 +88,7 @@ function HistoryBodyMetricPreview() {
           note: 'Morning weight',
           icon: Scale,
           iconColor: theme.colors.status.info,
-          iconBg: theme.colors.status.info10,
+          iconBg: theme.colors.tint.info10,
         }}
       />
       <HistoryBodyMetricCard
@@ -101,7 +101,7 @@ function HistoryBodyMetricPreview() {
           note: 'Body fat percentage',
           icon: Activity,
           iconColor: theme.colors.status.warning,
-          iconBg: theme.colors.status.warning10,
+          iconBg: theme.colors.tint.warning10,
         }}
       />
     </View>

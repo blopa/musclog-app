@@ -579,6 +579,30 @@
           "title": "Dostosuj skróty żywieniowe",
           "description": "Wybierz trzy przyciski ekranu Jedzenie w Ustawienia → Wygląd i ekran główny → Dziennik posiłków. Wybierz dowolną metodę z Więcej opcji i ustaw przyciski w wybranej kolejności."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Jeden aparat, by wszystkimi rządzić",
+          "description": "Skieruj go na kod kreskowy, etykietę z wartościami odżywczymi albo posiłek, a Musclog rozpozna, co to jest.",
+          "toggle": {
+            "title": "Włącz aparat uniwersalny",
+            "description": "Jest wyłączony, dopóki go nie włączysz. Możesz to zmienić później w Ustawieniach, w sekcji Preferencje śledzenia."
+          },
+          "items": {
+            "barcode": {
+              "label": "Kody kreskowe skanują się od razu",
+              "description": "Pokaż kod kreskowy produktu w kadrze. Nie musisz naciskać migawki."
+            },
+            "photo": {
+              "label": "Jedna migawka do etykiet i posiłków",
+              "description": "Zrób zdjęcie albo wybierz je z galerii. Po skonfigurowaniu AI etykiety są odczytywane, a posiłki szacowane."
+            },
+            "ask": {
+              "label": "Ostatnie słowo należy do ciebie",
+              "description": "Jeśli nie jest pewien, zapyta. Przycisk trybu nad migawką przełącza na jeden tryb."
+            }
+          }
+        }
       }
     }
   }

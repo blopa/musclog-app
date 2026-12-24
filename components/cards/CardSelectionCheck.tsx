@@ -11,7 +11,7 @@ export function CardSelectionCheck({ selected }: { selected: boolean }) {
       className="h-6 w-6 flex-shrink-0 items-center justify-center rounded-inner border"
       style={{
         borderColor: selected ? theme.colors.accent.primary : theme.colors.background.ink20,
-        backgroundColor: selected ? theme.colors.accent.primary10 : 'transparent',
+        backgroundColor: selected ? theme.colors.tint.primary10 : 'transparent',
       }}
     >
       {selected ? <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} /> : null}

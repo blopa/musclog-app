@@ -76,7 +76,7 @@ export function FoodNutritionFields({ form, setField }: FoodNutritionFieldsProps
             className="rounded-full px-2"
             style={{
               paddingVertical: theme.spacing.padding.xsHalf,
-              backgroundColor: theme.colors.accent.primary10,
+              backgroundColor: theme.colors.tint.primary10,
             }}
           >
             <Text className="text-xs font-medium text-accent-primary">{unitLabel}</Text>

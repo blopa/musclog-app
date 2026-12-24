@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScanLine, Sparkles } from 'lucide-react-native';
+import { Images, ScanLine, Sparkles } from 'lucide-react-native';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -9,18 +9,22 @@ import { CameraProcessingIndicator } from '@/components/CameraProcessingIndicato
 import type { PermissionResponse } from '@/components/CameraView';
 import { SmartCameraBottomActions, SmartCameraTopActions } from '@/components/SmartCameraActions';
 import { SMALL_SCREEN_HEIGHT, SmartCameraFrame } from '@/components/SmartCameraFrame';
-import { SmartCameraModePicker } from '@/components/SmartCameraModePicker';
 import { Button } from '@/components/theme/Button';
-import type { CameraMode } from '@/constants/camera';
+import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
 import { FullScreenModal } from './FullScreenModal';
 
 const CAMERA_MODE_COPY: Record<
-  CameraMode,
+  CameraSelection,
   { titleKey: string; subtitleKey: string; hintKey: string }
 > = {
+  auto: {
+    titleKey: 'food.aiCamera.autoTitle',
+    subtitleKey: 'food.aiCamera.autoInstruction',
+    hintKey: 'food.aiCamera.autoHint',
+  },
   'ai-label-scan': {
     titleKey: 'food.aiCamera.labelTitle',
     subtitleKey: 'food.aiCamera.labelInstruction',
@@ -49,7 +53,8 @@ type SmartCameraShellProps = {
   isLoading: boolean;
   onCancelLoading?: () => void;
   processingStatus?: MealEstimateProgressLine | null;
-  cameraMode: CameraMode;
+  processingMode?: CameraSelection;
+  cameraMode: CameraSelection;
   flashEnabled: boolean;
   onFlashToggle: () => void;
   onGalleryPress: () => void | Promise<void>;
@@ -57,10 +62,8 @@ type SmartCameraShellProps = {
   bottomRightControl?: ReactNode;
   noticeSlot?: ReactNode;
   topCenterSlot?: ReactNode;
-  showModePicker?: boolean;
-  isAiEnabled?: boolean;
-  isAIVisionEnabled?: boolean;
-  onModeChange?: (mode: CameraMode) => void;
+  renderModePicker?: (disabled: boolean) => ReactNode;
+  galleryWithoutCamera?: boolean;
 };
 
 function SmartCameraShellBody({
@@ -72,6 +75,7 @@ function SmartCameraShellBody({
   isLoading,
   onCancelLoading,
   processingStatus,
+  processingMode,
   cameraMode,
   flashEnabled,
   onFlashToggle,
@@ -80,10 +84,8 @@ function SmartCameraShellBody({
   bottomRightControl,
   noticeSlot,
   topCenterSlot,
-  showModePicker = false,
-  isAiEnabled = false,
-  isAIVisionEnabled = false,
-  onModeChange,
+  renderModePicker,
+  galleryWithoutCamera = false,
 }: SmartCameraShellProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -110,6 +112,27 @@ function SmartCameraShellBody({
   };
 
   const controlsLocked = isLoading || isActionRunning;
+  const processingOverlay = isLoading ? (
+    <View
+      className="absolute inset-0 z-30"
+      style={{ backgroundColor: theme.colors.overlay.scrim90 }}
+    >
+      <CameraProcessingIndicator
+        cameraMode={processingMode ?? cameraMode}
+        statusLine={processingStatus}
+      />
+      {onCancelLoading ? (
+        <View className="absolute bottom-16 left-0 right-0 items-center">
+          <Button
+            label={t('common.cancel')}
+            variant="outline"
+            onPress={onCancelLoading}
+            testID="camera-cancel-processing"
+          />
+        </View>
+      ) : null}
+    </View>
+  ) : null;
 
   if (permissionGranted === null) {
     return (
@@ -137,16 +160,31 @@ function SmartCameraShellBody({
               : 'food.aiCamera.permissionRequired'
           )}
         </Text>
-        {permissionStatus === 'restricted' ? null : (
-          <Button
-            label={t('food.aiCamera.grantPermission')}
-            onPress={onRequestPermission}
-            style={{ alignSelf: 'center' }}
-          />
-        )}
-        <View className="mt-3">
-          <Button label={t('common.close')} variant="outline" onPress={onClose} />
+        <View className="w-full max-w-xs gap-3">
+          {permissionStatus === 'restricted' ? null : (
+            <Button
+              label={t('food.aiCamera.grantPermission')}
+              onPress={onRequestPermission}
+              width="full"
+            />
+          )}
+          {galleryWithoutCamera ? (
+            <Button
+              label={t('food.aiCamera.uploadFromGallery')}
+              icon={Images}
+              variant="secondary"
+              width="full"
+              onPress={() => runExclusive(onGalleryPress)}
+              disabled={controlsLocked}
+              testID="camera-gallery-without-permission"
+            />
+          ) : null}
+          <Button label={t('common.close')} variant="outline" width="full" onPress={onClose} />
         </View>
+        {galleryWithoutCamera && noticeSlot ? (
+          <View className="mt-4 self-stretch">{noticeSlot}</View>
+        ) : null}
+        {processingOverlay}
       </View>
     );
   }
@@ -181,24 +219,7 @@ function SmartCameraShellBody({
           controlsLocked={controlsLocked}
         />
 
-        {isLoading ? (
-          <View
-            className="absolute inset-0 z-30"
-            style={{ backgroundColor: theme.colors.overlay.scrim90 }}
-          >
-            <CameraProcessingIndicator cameraMode={cameraMode} statusLine={processingStatus} />
-            {onCancelLoading ? (
-              <View className="absolute bottom-16 left-0 right-0 items-center">
-                <Button
-                  label={t('common.cancel')}
-                  variant="outline"
-                  onPress={onCancelLoading}
-                  testID="camera-cancel-processing"
-                />
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+        {processingOverlay}
 
         <View className="relative z-10 flex-1 items-center justify-center px-6">
           <View
@@ -228,7 +249,7 @@ function SmartCameraShellBody({
             className="flex-row items-center justify-center gap-2"
             style={{ marginTop: isSmallScreen ? 12 : 20, zIndex: 1 }}
           >
-            {cameraMode === 'barcode-scan' ? (
+            {cameraMode === 'barcode-scan' || cameraMode === 'auto' ? (
               <ScanLine size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
             ) : (
               <Sparkles size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
@@ -248,15 +269,7 @@ function SmartCameraShellBody({
         >
           {noticeSlot ? <View className="mb-4">{noticeSlot}</View> : null}
 
-          {showModePicker && isAiEnabled && onModeChange ? (
-            <SmartCameraModePicker
-              cameraMode={cameraMode}
-              disabled={controlsLocked}
-              isAIVisionEnabled={isAIVisionEnabled}
-              isSmallScreen={isSmallScreen}
-              onModeChange={onModeChange}
-            />
-          ) : null}
+          {renderModePicker?.(controlsLocked)}
 
           <SmartCameraBottomActions
             onGalleryPress={() => runExclusive(onGalleryPress)}
@@ -282,7 +295,7 @@ export function SmartCameraShell(props: SmartCameraShellProps) {
       showHeader={false}
     >
       <SmartCameraShellBody {...props} />
-      {props.permissionGranted ? props.children : null}
+      {props.permissionGranted || props.galleryWithoutCamera ? props.children : null}
     </FullScreenModal>
   );
 }

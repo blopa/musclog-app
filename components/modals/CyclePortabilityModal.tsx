@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { CycleImportMapping } from '@/components/cycle/CycleImportMapping';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { Button } from '@/components/theme/Button';
@@ -264,7 +265,7 @@ export function CyclePortabilityModal({
               <Text className="text-sm text-text-secondary">
                 {t('cycle.portability.conflictHint')}
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <ChipScroller>
                 {(['keep', 'replace'] as const).map((value) => (
                   <Chip
                     key={value}
@@ -277,7 +278,7 @@ export function CyclePortabilityModal({
                     }}
                   />
                 ))}
-              </View>
+              </ChipScroller>
               <Chip
                 label={t('cycle.portability.restorePreferences')}
                 role="checkbox"

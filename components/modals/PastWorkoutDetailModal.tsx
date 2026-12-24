@@ -107,7 +107,7 @@ function FlatWorkoutSummaryCard({
               accessibilityLabel={t('common.edit')}
               onPress={onEdit}
               className="h-8 w-8 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.background.ink10 }}
+              style={{ backgroundColor: theme.colors.background.tint }}
             >
               <Edit size={14} color={theme.colors.text.secondary} />
             </SkinPressable>
@@ -220,7 +220,7 @@ function SetRow({ set, columns }: SetRowProps) {
         marginVertical: theme.spacing.gap.xs,
       }
     : {
-        backgroundColor: highlighted ? theme.colors.accent.primary5 : 'transparent',
+        backgroundColor: highlighted ? theme.colors.tint.primary5 : 'transparent',
         borderBottomColor: theme.colors.background.ink5,
       };
 
@@ -303,7 +303,7 @@ function SetsTable({ sets }: SetsTableProps) {
   const headerRule = plated
     ? { borderBottomColor: skin.tones.dark.outline, borderBottomWidth: skin.outline.regular }
     : {
-        backgroundColor: theme.colors.background.ink5,
+        backgroundColor: theme.colors.background.tint,
         borderBottomColor: theme.colors.background.ink5,
       };
 
@@ -934,7 +934,7 @@ export default function PastWorkoutDetailModal({
           <SkinBox
             tone="highlight"
             className="gap-1 rounded-card p-4"
-            style={{ backgroundColor: theme.colors.background.ink5 }}
+            style={{ backgroundColor: theme.colors.background.tint }}
             testID="workout-notes"
           >
             <Text className="text-xs font-semibold text-text-tertiary">

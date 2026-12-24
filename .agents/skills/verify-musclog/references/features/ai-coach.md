@@ -64,6 +64,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - `persona`: Loggy (default), Dracula, Cthulhu, Sherlock Holmes or a custom coach with its own name, voice and avatar.
 - `free-tier-notice`: a notice while the free tier (`gateway`) is the provider.
 - `message-actions`: copy, share, delete, and "Report a problem" (sends one reply to Musclog after confirmation; if the report cannot be sent, the app opens the mail composer with the reply and the subject "Problem with a Musclog AI reply").
+- `older-messages`: a chat opens on its latest messages and loads earlier ones as you scroll up, with a spinner at the top while it reads.
 - `chat-history-admin`: Chat options menu → Clear chat history, Share chat history, Quick settings.
 - `ai-output-notice`: the chat shows an AI output notice; tapping it opens a sheet saying AI can be wrong.
 

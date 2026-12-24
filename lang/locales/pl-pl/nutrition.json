@@ -30,6 +30,8 @@
     "searchAgain": "Szukaj ponownie",
     "searchAgainDesc": "Spróbuj innego hasła",
     "tryAICamera": "Wypróbuj kamerę AI",
+    "readLabel": "Odczytaj etykietę",
+    "readLabelDesc": "Pobierz wartości z etykiety wartości odżywczych",
     "tryAICameraDesc": "Zeskanuj posiłek, żeby od razu go rozpoznać",
     "checkin": {
       "title": "Tygodniowa kontrola",

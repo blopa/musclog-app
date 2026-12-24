@@ -164,7 +164,7 @@ export function DatePickerInput({
               <View
                 className={`flex-shrink-0 items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
                 style={{
-                  backgroundColor: theme.colors.status.indigo20,
+                  backgroundColor: theme.colors.tint.indigo20,
                 }}
               >
                 <Calendar

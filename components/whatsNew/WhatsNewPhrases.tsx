@@ -59,7 +59,7 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
           tone="info"
           nested
           accessibilityLiveRegion="polite"
-          className="flex-row items-center gap-3 rounded-card bg-accent-primary/10 p-3"
+          className="flex-row items-center gap-3 rounded-card bg-tint-primary p-3"
           style={{ minHeight: stageHeight }}
           onLayout={(event) => {
             const { height } = event.nativeEvent.layout;

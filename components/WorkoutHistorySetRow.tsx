@@ -72,7 +72,7 @@ export function SetTableHeader({ isPreview = false }: { isPreview?: boolean }) {
     <View
       className={band ? 'flex-row' : 'flex-row px-2 py-2'}
       style={{
-        backgroundColor: band?.fill ?? theme.colors.background.ink3,
+        backgroundColor: band?.fill ?? theme.colors.background.tint,
         borderBottomColor: band?.outline ?? theme.colors.border.light,
         borderBottomWidth: band ? skin.outline.strong : theme.borderWidth.thin,
       }}
@@ -187,9 +187,9 @@ function flatLook(flags: Omit<SetRowFlags, 'ruled'>, theme: Theme): SetRowLook {
     rowStyle: {
       paddingVertical: spacing.padding['1half'],
       borderRadius: borderRadius.sm,
-      backgroundColor: flags.isCurrent ? colors.accent.primary10 : 'transparent',
+      backgroundColor: flags.isCurrent ? colors.tint.primary10 : 'transparent',
       borderWidth: flags.isCurrent ? borderWidth.thin : 0,
-      borderColor: flags.isCurrent ? colors.accent.primary20 : 'transparent',
+      borderColor: flags.isCurrent ? colors.tint.primary20 : 'transparent',
       opacity: flags.isSkipped ? 0.7 : 1,
     },
     figureSize: 'text-base',

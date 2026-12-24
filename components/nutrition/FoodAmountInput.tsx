@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { FilterTabs } from '@/components/FilterTabs';
 import { FoodDensityRow } from '@/components/nutrition/FoodDensityRow';
 import { UnitChipRow } from '@/components/nutrition/UnitChipRow';
 import { type Portion, useFoodQuickSizes } from '@/components/nutrition/useFoodQuickSizes';
+import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
@@ -485,7 +485,7 @@ export function FoodAmountInput({
       />
 
       {displayQuickSizes ? (
-        <FilterTabs
+        <ScrollableChipRow
           tabs={quickSizeTabs}
           activeTab={String(value.amount)}
           onTabChange={(id) => emitMass(Number(id))}

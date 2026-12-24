@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -27,7 +28,7 @@ export function BodyweightRepCeilingPicker({
       <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
         {label}
       </Text>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {BODYWEIGHT_REP_CEILING_OPTIONS.map((ceiling) => (
           <Chip
             key={ceiling}
@@ -42,7 +43,7 @@ export function BodyweightRepCeilingPicker({
             testID={`rep-ceiling-${ceiling}`}
           />
         ))}
-      </View>
+      </ChipScroller>
       <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
         {t('exercises.viewExercise.preferences.repCeilingHint')}
       </Text>

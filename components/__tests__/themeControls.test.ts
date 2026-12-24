@@ -142,7 +142,7 @@ describe('theme controls', () => {
 
   it('uses label-only filter tabs in the past workout history menu', () => {
     const source = code('components/modals/PastWorkoutsHistoryFilterMenu.tsx');
-    expect(source).toContain('<FilterTabs');
+    expect(source).toContain('<ScrollableChipRow');
     expect(source).toContain('tabs={workoutTypes}');
     expect(source).toContain('tabs={dateRangeTabs}');
     expect(source).not.toContain('<SegmentedControl');

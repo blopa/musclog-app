@@ -34,6 +34,7 @@ import {
   BubbleProps,
   Composer,
   ComposerProps,
+  disableMaintenanceNotice,
   GiftedChat,
   InputToolbar,
   InputToolbarProps,
@@ -103,6 +104,8 @@ import { LogMealModal } from './LogMealModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
 
+disableMaintenanceNotice();
+
 function attachmentFromBase64(base64: string): { uri: string; base64: string } {
   return {
     uri: base64.startsWith('data:') ? base64 : `data:image/jpeg;base64,${base64}`,
@@ -121,9 +124,9 @@ const getConversationContextBackgroundColor = (
     case 'general':
       return 'transparent';
     case 'exercise':
-      return theme.colors.status.info20;
+      return theme.colors.tint.info20;
     case 'nutrition':
-      return theme.colors.accent.primary20;
+      return theme.colors.tint.primary20;
     default:
       return theme.colors.background.primary;
   }
@@ -385,7 +388,7 @@ const renderInputToolbar = (
           <View
             className="flex-row items-center gap-1.5 rounded-tag px-3 py-1"
             style={{
-              backgroundColor: theme.colors.accent.primary20,
+              backgroundColor: theme.colors.tint.primary20,
               alignSelf: 'flex-start',
             }}
           >
@@ -1038,7 +1041,7 @@ export function CoachModal({
                 borderColor: isArmed ? theme.colors.accent.primary : theme.colors.border.light,
                 borderWidth: isArmed ? 2 : 1,
                 backgroundColor: isArmed
-                  ? theme.colors.accent.primary10
+                  ? theme.colors.tint.primary10
                   : theme.colors.background.card,
               }}
             >
@@ -1172,6 +1175,16 @@ export function CoachModal({
   const gcRenderDay = useCallback(
     (props: Parameters<typeof renderDay>[0]) => renderDay(props, t, theme, locale),
     [t, theme, locale]
+  );
+
+  const gcRenderLoadEarlier = useCallback(
+    () =>
+      isLoadingMore ? (
+        <View className="mb-4 items-center py-2">
+          <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+        </View>
+      ) : null,
+    [isLoadingMore, theme.colors.accent.primary]
   );
 
   const gcRenderMessageImage = useCallback(
@@ -1378,29 +1391,18 @@ export function CoachModal({
               renderMessageImage={gcRenderMessageImage}
               scrollToBottomComponent={gcScrollToBottomComponent}
               minInputToolbarHeight={0}
+              loadEarlierMessagesProps={{
+                isAvailable: hasMore,
+                isLoading: isLoadingMore,
+                isInfiniteScrollEnabled: true,
+                onPress: () => inBackground(loadMore(), 'CoachModal.loadMore'),
+              }}
+              renderLoadEarlier={gcRenderLoadEarlier}
               listProps={{
                 contentContainerStyle: {
                   paddingBottom: theme.spacing.padding.base,
                   paddingHorizontal: theme.spacing.padding.base,
                 },
-                ListFooterComponent: hasMore ? (
-                  <Pressable
-                    onPress={loadMore}
-                    disabled={isLoadingMore}
-                    className="mb-4 items-center py-2"
-                  >
-                    {isLoadingMore ? (
-                      <ActivityIndicator size="small" color={theme.colors.accent.primary} />
-                    ) : (
-                      <Text
-                        className="text-sm font-medium"
-                        style={{ color: theme.colors.accent.primary }}
-                      >
-                        {t('replaceExercise.loadMore')}
-                      </Text>
-                    )}
-                  </Pressable>
-                ) : null,
               }}
             />
 

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
-import { ExercisePickerBrowse } from '@/components/modals/exercisePicker/ExercisePickerBrowse';
 import { ExercisePickerCreate } from '@/components/modals/exercisePicker/ExercisePickerCreate';
+import { ExercisePickerList } from '@/components/modals/exercisePicker/ExercisePickerList';
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -63,6 +63,29 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
       title={t(isNewWorkout ? 'workouts.planReview.addWorkout' : 'workouts.planReview.addExercise')}
       onClose={guard.requestClose}
       closable={!saving}
+      renderScroller={(scroller) => (
+        <ExercisePickerList
+          scroller={scroller}
+          picker={picker}
+          selectedId={selectedId ?? undefined}
+          onSelect={setSelectedId}
+          tabsHeading={t('workouts.addExercise.targetMuscle')}
+          intro={
+            isNewWorkout ? (
+              <View className="mb-4 gap-4">
+                <Text className="text-sm text-text-secondary">
+                  {t('workouts.planReview.newWorkoutHint')}
+                </Text>
+                <TextInput
+                  label={t('createWorkout.workoutTitle')}
+                  value={name}
+                  onChangeText={setName}
+                />
+              </View>
+            ) : null
+          }
+        />
+      )}
       footer={
         <FormFooter
           label={t(
@@ -74,26 +97,6 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
         />
       }
     >
-      <View className="gap-4 px-4 py-4">
-        {isNewWorkout ? (
-          <>
-            <Text className="text-sm text-text-secondary">
-              {t('workouts.planReview.newWorkoutHint')}
-            </Text>
-            <TextInput
-              label={t('createWorkout.workoutTitle')}
-              value={name}
-              onChangeText={setName}
-            />
-          </>
-        ) : null}
-        <ExercisePickerBrowse
-          picker={picker}
-          selectedId={selectedId ?? undefined}
-          onSelect={setSelectedId}
-          tabsHeading={t('workouts.addExercise.targetMuscle')}
-        />
-      </View>
       <NestedModalScope closer={nested}>
         <ExercisePickerCreate
           picker={picker}

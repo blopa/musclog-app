@@ -57,7 +57,7 @@ export function IngredientListModal({
           <SkinBox
             key={`${ingredient.name}-${index}`}
             className="flex-row items-center justify-between rounded-control px-3 py-2.5"
-            style={{ backgroundColor: theme.colors.background.ink5 }}
+            style={{ backgroundColor: theme.colors.background.tint }}
           >
             <View className="flex-1 pr-3">
               <Text

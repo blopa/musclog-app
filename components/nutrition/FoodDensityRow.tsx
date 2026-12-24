@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { NumericTextField } from '@/components/theme/NumericTextField';
@@ -49,7 +50,7 @@ export function FoodDensityRow({
         gap: theme.spacing.gap.sm,
         padding: theme.spacing.padding.md,
         borderRadius: theme.borderRadius.control,
-        backgroundColor: theme.colors.background.ink5,
+        backgroundColor: theme.colors.background.tint,
       }}
     >
       <Text style={{ ...boxTextStyle, color: infoInk ?? theme.colors.text.primary }}>
@@ -91,7 +92,7 @@ export function FoodDensityRow({
       {showReferences ? (
         <View accessibilityLabel={t('food.density.likeTitle')} className="gap-2">
           <Text style={boxTextStyle}>{t('food.density.likeTitle')}</Text>
-          <View className="flex-row flex-wrap gap-2">
+          <ChipScroller>
             {DENSITY_REFERENCES.map((reference) => (
               <Chip
                 key={reference.key}
@@ -104,7 +105,7 @@ export function FoodDensityRow({
                 testID={`density-reference-${reference.key}`}
               />
             ))}
-          </View>
+          </ChipScroller>
         </View>
       ) : null}
     </SkinBox>

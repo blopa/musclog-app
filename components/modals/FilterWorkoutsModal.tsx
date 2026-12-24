@@ -51,7 +51,7 @@ export function FilterWorkoutsModal({
         label: t('workouts.filterWorkouts.workoutTypes.strength'),
         description: t('workouts.filterWorkouts.workoutTypes.strengthDescription'),
         icon: Dumbbell,
-        iconBgColor: theme.colors.status.indigo10,
+        iconBgColor: theme.colors.tint.indigo10,
         iconColor: theme.colors.status.indigo,
       },
       {
@@ -59,7 +59,7 @@ export function FilterWorkoutsModal({
         label: t('workouts.filterWorkouts.workoutTypes.cardio'),
         description: t('workouts.filterWorkouts.workoutTypes.cardioDescription'),
         icon: LucideFootprints,
-        iconBgColor: theme.colors.accent.primary10,
+        iconBgColor: theme.colors.tint.primary10,
         iconColor: theme.colors.accent.primary,
       },
       {
@@ -67,18 +67,18 @@ export function FilterWorkoutsModal({
         label: t('workouts.filterWorkouts.workoutTypes.flexibility'),
         description: t('workouts.filterWorkouts.workoutTypes.flexibilityDescription'),
         icon: PersonStanding,
-        iconBgColor: theme.colors.status.purple10,
+        iconBgColor: theme.colors.tint.purple10,
         iconColor: theme.colors.status.purple,
       },
     ],
     [
       t,
       theme.colors.accent.primary,
-      theme.colors.accent.primary10,
+      theme.colors.tint.primary10,
       theme.colors.status.indigo,
-      theme.colors.status.indigo10,
+      theme.colors.tint.indigo10,
       theme.colors.status.purple,
-      theme.colors.status.purple10,
+      theme.colors.tint.purple10,
     ]
   );
 

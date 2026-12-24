@@ -111,8 +111,12 @@ A palette is a short list of primaries grouped by role rather than by hue name: 
 text steps, five brand colours and eight status hues, defined once in `theme.registry.js`. Everything
 else (the semantic token tree, Tailwind colours, CSS variables, the runtime theme map and the
 `ThemeId` union) is derived from that catalogue, so adding a theme cannot silently omit one styling
-path. Anything softer than a primary is derived too: `addOpacityToHex` for translucent washes,
-`mixHex` for opaque tinted surfaces. A new hex value in a palette should be rare and deliberate, and
+path. Anything softer than a primary is derived too. **A filled box is opaque**: the accent and
+status tints are `mixHex` blends over the card (`theme.colors.tint.primary10`, the `bg-tint-*`
+classes), never an opacity modifier or an `ink5` wash, because a skin's background art shows through
+anything see-through and the box reads as unfinished (`components/__tests__/opaqueFillsGuard.test.ts`).
+`addOpacityToHex` is for what has to show what is under it: chart areas, camera and photo overlays,
+scrims. A new hex value in a palette should be rare and deliberate, and
 a semantic token exists only while something reads it.
 
 ### Core surfaces
@@ -440,6 +444,35 @@ appropriate, or both. Pick by what the control is, not by how it looks today:
 | A number the control owns (portion, plate weight)                       | `StepperInput` / `StepperInlineInput`                                        |
 | A search box or any labeled text field                                  | `TextInput` (`label=""` + a `Search` icon for search); never a raw input     |
 
+#### Chip rows: scroll or wrap
+
+What the person can pick decides the layout:
+
+| Chips                                                                               | Layout                                                                                   |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Pick one (meal type, unit, rep ceiling, a single filter, "Add food to")             | One line that scrolls sideways: `ChipScroller`, or `ScrollableChipRow` for a row of tabs |
+| Pick several (tags, equipment, symptoms)                                            | Wraps (`flex-row flex-wrap`), each chip `role="checkbox"`                                |
+| Pick one from a short scale where the whole range matters (pain 0–10, the weekdays) | Wraps                                                                                    |
+| Separate controls, each doing its own thing (rest −15 / +15 / Skip)                 | Wraps, `role="button"`                                                                   |
+
+A scrolling row costs one line however long the list or the translation gets, shows that more is
+hidden with a fade at the edge, and brings the selected chip into view (`ChipScroller` does this from
+the `selected` prop, so the chips are its direct children; a fragment or a wrapper component hides
+them from it). Several-pick chips wrap because people compare the options and check what they already
+chose, which a hidden chip defeats. When such a list gets too tall, fold the rarer choices behind a
+"More" control (the cycle day's symptoms) instead of scrolling it.
+
+Grids (the icon picker), one-per-line options that carry an explanation, and `SegmentedControl` are not
+chip rows. The single-choice half follows the applied-filter patterns on phones that
+[Baymard](https://baymard.com/research-articles/how-to-design-applied-filters) describes (a scrolling
+row works when hidden items are signalled); wrapping the several-pick rows is our judgment, not
+something we found tested.
+
+`components/__tests__/chipRowLayoutGuard.test.ts` fails on a new wrapping row of pick-one chips. A row
+that should wrap goes into its list with the reason. It only sees `<Chip>` written inside its row with no
+`button` role, so a chip that picks through a tap, a hand-built pill or a chip rendered by a helper is
+on the reviewer.
+
 **`SegmentedControl`: full width or `pill`, never both on one screen.** (`pill` names the compact form; it is drawn on the control radius like the full-width track, not as a capsule.) The full-width variants
 (`elevated`, `outline`, `gradient` differ only in their track) are for a choice that switches what
 a screen shows or is the main field of a form or sheet. `pill` is for a choice that sits inline
@@ -533,7 +566,7 @@ Choose by what is being created, not by which screen you are on. Take the first 
   never from a chip picked without saving, and every method handler receives the chosen meal.
   A method opened from a row returns to the sheet when it is closed without finishing: the hook remembers the chosen meal (the panel openers do it themselves, `withReturn` wraps a screen's own modal: search, create custom food, custom meal), `returnToSheet` reopens the sheet on that meal after `ADD_FOOD_SHEET_REOPEN_MS` (iOS has to finish dismissing the first modal), and `stayClosed` ends the chain once something was logged or a food was created (`onFoodTracked`, `onLogged`, `onTracked`, the create form's `onSave`, `completePanel`). A hand-off to the camera ends the chain too (`stayClosed`); the camera rows do not return yet. The reopened sheet keeps the chip through `preselectedMealType` without locking it (`useMealUi.reopenAddFoodModal` and `addFoodModalRestoredMealType` in the diary, local state on Home), so "never from an unsaved choice" holds for every normal open.
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
-  row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
+  row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerList`,
   `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
   (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. Add exercise, Add exercise to a session and the goal wizard's exercise
   step use it; each keeps its own confirmation (sets and reps, a set count, the next wizard step).
@@ -572,7 +605,9 @@ it.
 Lists whose length is not bounded (histories, search, saved meals) are a `FlatList` or
 `SectionList` that loads the next page from `onEndReached`, never a `ScrollView` with a "Load more"
 button. A list made of several separately paginated sections (food search) pages only its last
-section on scroll and gives each section above it an inline "Load more from …" row.
+section on scroll and gives each section above it an inline "Load more from …" row. A list that is
+the whole body of a `FullScreenModal` is its scroller, passed through `renderScroller` (which keeps
+the footer clearance and the scroll cue), never a `FlatList` inside the modal's own scroll view.
 
 ### Cards and modals
 
@@ -597,7 +632,7 @@ exception — see `components/cards/cardSurface.ts` for the resolver and
 **Gradients carry meaning or they go.** A `LinearGradient` is allowed for a photo or camera scrim,
 a fade to the surface behind it (sticky footers, collapsed previews, filter rows) and the slider
 track. Cards (`hero` included), buttons, washes, icon tiles, chat bubbles, progress fills and summary
-panels are flat: the token they imitated (`accent.primary`, `accent.primary10`, `background.card`).
+panels are flat: the token they imitated (`accent.primary`, `tint.primary10`, `background.card`).
 `components/__tests__/deslopGuards.test.ts` holds the file allowlist,
 so a new gradient fails CI until it is added there with a reason.
 

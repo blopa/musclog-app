@@ -111,7 +111,7 @@ function IconBadges() {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <IconBadge
         icon={Dumbbell}
-        backgroundColor={theme.colors.accent.primary10}
+        backgroundColor={theme.colors.tint.primary10}
         color={theme.colors.accent.primary}
         tone="primary"
       />

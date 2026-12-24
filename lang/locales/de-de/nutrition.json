@@ -30,6 +30,8 @@
     "searchAgain": "Erneut suchen",
     "searchAgainDesc": "Versuche einen anderen Suchbegriff",
     "tryAICamera": "KI-Kamera testen",
+    "readLabel": "Etikett lesen",
+    "readLabelDesc": "Werte vom Nährwertetikett übernehmen",
     "tryAICameraDesc": "Scanne deine Mahlzeit für eine sofortige Erkennung",
     "checkin": {
       "title": "Wöchentlicher Check-in",

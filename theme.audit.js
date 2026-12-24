@@ -200,7 +200,7 @@ function hueNamedTokens(themeColors) {
   const walk = (node, path) => {
     for (const [key, value] of Object.entries(node)) {
       const here = path ? `${path}.${key}` : key;
-      if (ENUM_KEYED.has(here)) {
+      if (ENUM_KEYED.has(here) || here === 'tint') {
         continue;
       }
 

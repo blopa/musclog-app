@@ -17,7 +17,7 @@ jest.mock('@/hooks/useTheme', () => ({
     colors: {
       accent: { primary: 'green' },
       text: { secondary: 'gray' },
-      status: { indigo20: 'navy' },
+      tint: { indigo20: 'navy' },
     },
   }),
 }));

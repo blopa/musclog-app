@@ -30,6 +30,8 @@
     "searchAgain": "Buscar de Nuevo",
     "searchAgainDesc": "Intenta con un término de búsqueda diferente",
     "tryAICamera": "Probar Cámara IA",
+    "readLabel": "Leer la etiqueta",
+    "readLabelDesc": "Obtén los valores de la etiqueta nutricional",
     "tryAICameraDesc": "Escanea tu comida para una identificación instantánea",
     "checkin": {
       "title": "Revisión Semanal",

@@ -18,7 +18,7 @@ import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealType
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { chunked, fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
@@ -1038,34 +1038,22 @@ export class NutritionService {
     date?: Date,
     mealType?: MealType
   ): Promise<{ food: Food; lastGramWeight: number }[]> {
-    const range = date ? dayKeyRangeForLocalDate(date) : null;
-    let query = database
-      .get<NutritionLog>('nutrition_logs')
-      .query(Q.where('deleted_at', Q.eq(null)));
+    const { items } = await this.getRecentFoodsPage(limit, [], date, mealType);
+    return items;
+  }
 
-    if (range) {
-      query = query.extend(...dayRangeClauses(range));
-    }
-
-    if (mealType) {
-      query = query.extend(Q.where('type', mealType));
-    }
-
-    const sortedQuery = query.extend(Q.sortBy('created_at', Q.desc));
-    let recentLogs = await (range ? sortedQuery : sortedQuery.extend(Q.take(limit * 5))).fetch();
-
-    if (range) {
-      recentLogs = range.filterRecords(recentLogs);
-    }
-
-    const mostRecentLogByFoodId = new Map<string, NutritionLog>();
-    for (const log of recentLogs) {
-      if (log.foodId && !mostRecentLogByFoodId.has(log.foodId)) {
-        mostRecentLogByFoodId.set(log.foodId, log);
-      }
-    }
-
-    const foodIds = [...mostRecentLogByFoodId.keys()].slice(0, limit);
+  static async getRecentFoodsPage(
+    limit: number,
+    excludedFoodIds: readonly string[] = [],
+    date?: Date,
+    mealType?: MealType
+  ): Promise<{
+    foodIds: string[];
+    items: { food: Food; lastGramWeight: number }[];
+    hasMore: boolean;
+  }> {
+    const latestLogs = await this.getLatestLogByFoodId(limit + 1, excludedFoodIds, date, mealType);
+    const foodIds = [...latestLogs.keys()].slice(0, limit);
 
     const foodMap = await FoodService.getLiveFoodsByIds(foodIds);
 
@@ -1076,13 +1064,71 @@ export class NutritionService {
           return null;
         }
 
-        const log = mostRecentLogByFoodId.get(foodId)!;
-        const lastGramWeight = await log.getGramWeight();
+        const lastGramWeight = await latestLogs.get(foodId)!.getGramWeight();
         return { food, lastGramWeight };
       })
     );
 
-    return settled.filter((item): item is { food: Food; lastGramWeight: number } => item !== null);
+    return {
+      foodIds,
+      items: settled.filter(
+        (item): item is { food: Food; lastGramWeight: number } => item !== null
+      ),
+      hasMore: latestLogs.size > limit,
+    };
+  }
+
+  private static async getLatestLogByFoodId(
+    foodCount: number,
+    excludedFoodIds: readonly string[],
+    date?: Date,
+    mealType?: MealType
+  ): Promise<Map<string, NutritionLog>> {
+    let query = database
+      .get<NutritionLog>('nutrition_logs')
+      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
+
+    if (mealType) {
+      query = query.extend(Q.where('type', mealType));
+    }
+
+    const latestLogs = new Map<string, NutritionLog>();
+    const excluded = new Set(excludedFoodIds);
+    const keepFirstOfEachFood = (logs: NutritionLog[]) => {
+      for (const log of logs) {
+        if (log.foodId && !excluded.has(log.foodId) && !latestLogs.has(log.foodId)) {
+          latestLogs.set(log.foodId, log);
+        }
+      }
+    };
+
+    if (date) {
+      const range = dayKeyRangeForLocalDate(date);
+      keepFirstOfEachFood(
+        range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch())
+      );
+
+      return latestLogs;
+    }
+
+    const batchSize = foodCount * 5;
+    let fetchedCount = batchSize;
+
+    while (latestLogs.size < foodCount && fetchedCount === batchSize) {
+      const seen = ['', ...excluded, ...latestLogs.keys()];
+      const batch = await query
+        .extend(
+          Q.where('food_id', Q.notEq(null)),
+          ...chunked(seen, MAX_QUERY_IDS).map((ids) => Q.where('food_id', Q.notIn(ids))),
+          Q.take(batchSize)
+        )
+        .fetch();
+
+      keepFirstOfEachFood(batch);
+      fetchedCount = batch.length;
+    }
+
+    return latestLogs;
   }
 
   static async getRecentNutritionLogs(

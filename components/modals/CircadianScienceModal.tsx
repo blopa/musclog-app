@@ -61,12 +61,12 @@ function PhaseCard({
   const { formatEnergy, unitLabel } = useEnergyUnit();
 
   const PHASE_COLOR: Record<BlockKey, { color: string; bg: string }> = {
-    earlySlеep: { color: theme.colors.status.info, bg: theme.colors.status.info10 },
-    nadir: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-    morning: { color: theme.colors.status.amber, bg: theme.colors.status.amber10 },
-    midday: { color: theme.colors.status.brandBright, bg: theme.colors.accent.primary10 },
-    peak: { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
-    evening: { color: theme.colors.status.purple, bg: theme.colors.status.purple10 },
+    earlySlеep: { color: theme.colors.status.info, bg: theme.colors.tint.info10 },
+    nadir: { color: theme.colors.status.indigo, bg: theme.colors.tint.indigo10 },
+    morning: { color: theme.colors.status.amber, bg: theme.colors.tint.amber10 },
+    midday: { color: theme.colors.status.brandBright, bg: theme.colors.tint.primary10 },
+    peak: { color: theme.colors.status.warning, bg: theme.colors.tint.warning10 },
+    evening: { color: theme.colors.status.purple, bg: theme.colors.tint.purple10 },
   };
 
   const { color, bg } = PHASE_COLOR[blockKey];

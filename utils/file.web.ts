@@ -1,5 +1,4 @@
 import type { OpenCropperOptions } from '@bsky.app/expo-image-crop-tool';
-import Quagga, { QuaggaJSCodeReader } from '@ericblade/quagga2';
 
 import { dumpDatabase } from '@/database/exportDb';
 import { restoreDatabase } from '@/database/importDb';
@@ -169,39 +168,6 @@ export async function createThumbnail(
   }
 
   return { uri, base64: dataUrl.split(',')[1], width: resizedWidth, height };
-}
-
-export async function detectBarcodes(imageUri: string) {
-  const readers = [
-    'upc_reader',
-    'upc_e_reader',
-    'ean_reader',
-    'ean_8_reader',
-  ] as QuaggaJSCodeReader[];
-  const attempts = [
-    { patchSize: 'medium', halfSample: false, size: 800 },
-    { patchSize: 'large', halfSample: false, size: 800 },
-    { patchSize: 'small', halfSample: false, size: 800 },
-    { patchSize: 'medium', halfSample: false, size: 0 },
-    { patchSize: 'large', halfSample: false, size: 0 },
-  ];
-
-  for (const { patchSize, halfSample, size } of attempts) {
-    const result = await Quagga.decodeSingle({
-      src: imageUri,
-      numOfWorkers: 0,
-      locate: true,
-      inputStream: { size },
-      locator: { patchSize, halfSample },
-      decoder: { readers },
-    });
-
-    if (result?.codeResult?.code) {
-      return result.codeResult.code as string;
-    }
-  }
-
-  return null;
 }
 
 export async function saveExerciseImage(tempUri: string, existingUri?: string): Promise<string> {

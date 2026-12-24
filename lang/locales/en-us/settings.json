@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "All-in-one camera",
+      "allInOneCameraSubtitle": "Point at food, a label or a barcode and the camera works out which it is",
       "title": "Backups and data",
       "subtitle": "Data export, integrations, cache",
       "dataPortability": "Data portability",

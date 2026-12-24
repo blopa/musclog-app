@@ -20,7 +20,20 @@ type FoodNotFoundModalProps = {
   isAiEnabled?: boolean;
   searchLabel?: string;
   searchDescription?: string;
+  aiScanLabel?: string;
+  aiScanDescription?: string;
 };
+
+export type FoodNotFoundOptions = Pick<
+  FoodNotFoundModalProps,
+  | 'onTryAiScan'
+  | 'aiScanLabel'
+  | 'aiScanDescription'
+  | 'onSearchAgain'
+  | 'searchLabel'
+  | 'searchDescription'
+  | 'onCreateCustom'
+>;
 
 export function FoodNotFoundModal({
   visible,
@@ -31,6 +44,8 @@ export function FoodNotFoundModal({
   isAiEnabled = true,
   searchLabel,
   searchDescription,
+  aiScanLabel,
+  aiScanDescription,
 }: FoodNotFoundModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -40,14 +55,16 @@ export function FoodNotFoundModal({
   const displayFont = useDisplayFont();
   const searchTitle = searchLabel ?? t('nutrition.searchAgain');
   const searchSubtitle = searchDescription ?? t('nutrition.searchAgainDesc');
+  const aiTitle = aiScanLabel ?? t('nutrition.tryAICamera');
+  const aiSubtitle = aiScanDescription ?? t('nutrition.tryAICameraDesc');
   const platedOptions = [
     ...(isAiEnabled
       ? [
           {
             key: 'ai',
             icon: Camera,
-            title: t('nutrition.tryAICamera'),
-            description: t('nutrition.tryAICameraDesc'),
+            title: aiTitle,
+            description: aiSubtitle,
             action: onTryAiScan,
             featured: true,
           },
@@ -86,7 +103,7 @@ export function FoodNotFoundModal({
             {(ink) => <AlertTriangle size={theme.iconSize.xl} color={ink} />}
           </Sticker>
         ) : (
-          <View className="size-16 items-center justify-center rounded-full bg-status-warning/10">
+          <View className="size-16 items-center justify-center rounded-full bg-tint-warning">
             <AlertTriangle size={theme.iconSize['2xl']} color={theme.colors.status.warning} />
           </View>
         )
@@ -152,10 +169,10 @@ export function FoodNotFoundModal({
                     className="text-lg font-semibold"
                     style={{ color: theme.colors.text.onAccent }}
                   >
-                    {t('nutrition.tryAICamera')}
+                    {aiTitle}
                   </Text>
                   <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
-                    {t('nutrition.tryAICameraDesc')}
+                    {aiSubtitle}
                   </Text>
                 </View>
                 <ChevronIndicator
@@ -175,7 +192,7 @@ export function FoodNotFoundModal({
             className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
           >
             {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
                 <Search size={theme.iconSize.md} color={theme.colors.accent.primary} />
               </View>
             ) : null}
@@ -198,7 +215,7 @@ export function FoodNotFoundModal({
             className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
           >
             {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
+              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
                 <Edit size={theme.iconSize.md} color={theme.colors.accent.primary} />
               </View>
             ) : null}

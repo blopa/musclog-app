@@ -95,7 +95,7 @@ export function CreateEditPlanModal({
           count: template.exerciseCount,
         }),
         icon: getWorkoutIcon(template.icon),
-        iconBgColor: theme.colors.accent.primary10,
+        iconBgColor: theme.colors.tint.primary10,
         iconColor: theme.colors.accent.primary,
       })),
     [templates, t, theme]

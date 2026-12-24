@@ -179,8 +179,6 @@
       },
       "importData": "Importar Datos",
       "importOptically": "Importar datos desde otro móvil",
-      "storedLocally": "Tus registros se guardan en tu dispositivo",
-      "crashReports": "Los informes de fallos anónimos están activados. Puedes desactivarlos en {{settings}} → {{section}}.",
       "personalizedSetup": "Configuración Personalizada",
       "quickSetup": "Configuración Rápida",
       "quickSetupSubtitle": "Configuración básica, puedes personalizar más tarde",

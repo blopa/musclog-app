@@ -181,7 +181,7 @@ jest.mock('@/components/BarcodeInput', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 jest.mock('@/components/MacroInput', () => ({
   MacroInput: ({
     label,

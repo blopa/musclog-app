@@ -18,11 +18,11 @@ import { isPlated, type ToneName } from '@/utils/skin';
 import { GUIDANCE_STATE_KEYS, PROGRESSION_METHOD_KEYS } from './sessionModel';
 
 const BADGE_CLASSES: Record<GuidanceState, { surface: string; text: string; tone: ToneName }> = {
-  rule: { surface: 'bg-accent-primary/10', text: 'text-accent-primary', tone: 'primary' },
-  suggested: { surface: 'bg-accent-primary/10', text: 'text-accent-primary', tone: 'primary' },
+  rule: { surface: 'bg-tint-primary', text: 'text-accent-primary', tone: 'primary' },
+  suggested: { surface: 'bg-tint-primary', text: 'text-accent-primary', tone: 'primary' },
   holding: { surface: 'bg-bg-tint', text: 'text-text-secondary', tone: 'lilac' },
   learning: { surface: 'bg-bg-tint', text: 'text-text-secondary', tone: 'lilac' },
-  attention: { surface: 'bg-status-warning/10', text: 'text-status-warning', tone: 'orange' },
+  attention: { surface: 'bg-tint-warning', text: 'text-status-warning', tone: 'orange' },
 };
 
 function GuidanceBadge({ state }: { state: GuidanceState }) {

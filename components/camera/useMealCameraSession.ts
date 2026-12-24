@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { type MealReview, useMealPhotoEstimate } from '@/components/camera/useMealPhotoEstimate';
 import type { LogMealData, MealReviewEdit } from '@/components/modals/LogMealModal';
-import type { CameraMode } from '@/constants/camera';
 import { findLiveIds } from '@/database/findLiveIds';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
@@ -41,17 +40,16 @@ const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
 
 export function useMealCameraSession({
   visible,
-  cameraMode,
+  isMealPhotoMode,
   ai,
 }: {
   visible: boolean;
-  cameraMode: CameraMode;
+  isMealPhotoMode: boolean;
   ai: CameraAiProcessing;
 }) {
   const { t } = useTranslation();
   const { aiMealCameraFlow, aiProvider } = useSettings();
   const detailed = aiMealCameraFlow === 'detailed';
-  const isMealPhotoMode = cameraMode === 'ai-meal-photo';
 
   const estimate = useMealPhotoEstimate(ai);
   const photoLimit = useMealPhotoLimit(visible && detailed, aiProvider);
@@ -194,7 +192,7 @@ export function useMealCameraSession({
   const { cancelResume: cancelPhotoResume } = photoDraft;
   const { cancelResume: cancelReviewResume } = reviewDraft;
   const takePhoto = useCallback(
-    async (uri: string) => {
+    async (uri: string, { onFailure }: { onFailure?: (message: string) => void } = {}) => {
       setError(null);
       if (!hasDraftInput(draft)) {
         cancelPhotoResume();
@@ -212,7 +210,7 @@ export function useMealCameraSession({
         photos: [uri],
         context: note ?? undefined,
         onEstimate: showReview,
-        onError: setError,
+        onError: onFailure ?? setError,
       });
     },
     [
@@ -263,6 +261,7 @@ export function useMealCameraSession({
     setReviewDismissedAt(Date.now());
     setIsReviewHidden(true);
   }, [setReviewDismissedAt, setIsReviewHidden]);
+  const reopenReview = useCallback(() => setIsReviewHidden(false), [setIsReviewHidden]);
   const editReview = useCallback(
     (patch: MealReviewEdit) =>
       setReview((current) => current && { ...current, edit: { ...current.edit, ...patch } }),
@@ -336,6 +335,7 @@ export function useMealCameraSession({
     review: isReviewHidden ? null : review,
     reviewRestored: reviewDraft.restored,
     dismissReview,
+    reopenReview,
     editReview,
     startOverReview,
     logReview,

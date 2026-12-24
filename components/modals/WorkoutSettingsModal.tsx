@@ -316,7 +316,7 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                       {isActive ? (
                         <View
                           className="rounded-tag px-3 py-1"
-                          style={{ backgroundColor: theme.colors.accent.primary20 }}
+                          style={{ backgroundColor: theme.colors.tint.primary20 }}
                         >
                           <Text
                             className="text-xs font-semibold"

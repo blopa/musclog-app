@@ -160,7 +160,7 @@ function RecipePickerModal({
           .filter(Boolean)
           .join(' · ') || t('meals.prep.savedRecipe'),
       icon: UtensilsCrossed,
-      iconBgColor: theme.colors.accent.primary10,
+      iconBgColor: theme.colors.tint.primary10,
       iconColor: theme.colors.accent.primary,
       imageUrl: meal.imageUrl || undefined,
     }));

@@ -68,7 +68,6 @@
       "bodyweight": "Z masą ciała",
       "equipment": "Ze sprzętem"
     },
-    "emptyGroupMessage": "Stuknij, aby zobaczyć ćwiczenia dla grupy: {{muscleGroup}}.",
     "createExercise": {
       "title": "Utwórz ćwiczenie",
       "imageSelected": "Wybrano zdjęcie",

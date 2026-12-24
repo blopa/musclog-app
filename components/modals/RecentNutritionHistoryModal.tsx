@@ -6,19 +6,17 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { Button } from '@/components/theme/Button';
 import { MealType } from '@/database/models';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import { useNutritionLogs } from '@/hooks/useNutritionLogs';
+import { useRecentFoodHistory } from '@/hooks/useRecentFoodHistory';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { per100gDisplayAmount } from '@/utils/foodDescriptionAmount';
 import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
+import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { FullScreenModal } from './FullScreenModal';
-
-const RECENT_FOODS_PAGE_SIZE = 50;
 
 type FoodItem = UnifiedFoodResult & {
   image?: ImageSourcePropType;
@@ -48,20 +46,13 @@ export function RecentNutritionHistoryModal({
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { units } = useSettings();
-  const [limit, setLimit] = useKeyedState<number>(
-    () => RECENT_FOODS_PAGE_SIZE,
-    [visible, mealType]
-  );
-  const { recentFoods: recentFoodsRaw, isLoading } = useNutritionLogs({
-    mode: 'recent',
-    mealType,
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore } = useRecentFoodHistory(
     visible,
-    enableReactivity: true,
-    initialLimit: limit,
-  });
+    mealType
+  );
 
   const foods = useMemo(() => {
-    return (recentFoodsRaw || []).map((item) => {
+    return entries.map((item) => {
       const food = item.food;
 
       return {
@@ -94,7 +85,7 @@ export function RecentNutritionHistoryModal({
         _raw: food,
       } as FoodItem;
     });
-  }, [recentFoodsRaw, t, formatEnergyWithUnit, units, portion100gName]);
+  }, [entries, t, formatEnergyWithUnit, units, portion100gName]);
 
   const renderRecentFoods = () => {
     if (isLoading) {
@@ -146,15 +137,15 @@ export function RecentNutritionHistoryModal({
         >
           <View className="gap-1.5">{renderRecentFoods()}</View>
 
-          {foods.length >= limit ? (
+          {hasMore ? (
             <View className="items-center pt-6">
               <Button
-                label={t(isLoading ? 'common.loading' : 'common.loadMore')}
+                label={t(isLoadingMore ? 'common.loading' : 'common.loadMore')}
                 variant="outline"
                 size="sm"
                 width="auto"
-                disabled={isLoading}
-                onPress={() => setLimit(limit + RECENT_FOODS_PAGE_SIZE)}
+                disabled={isLoadingMore}
+                onPress={() => inBackground(loadMore(), 'RecentNutritionHistoryModal.loadMore')}
               />
             </View>
           ) : null}

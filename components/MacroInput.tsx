@@ -47,7 +47,7 @@ const getVariantsData = (theme: Theme) => {
     warning: theme.colors.status.warning50,
     error: theme.colors.status.error50,
     info: theme.colors.status.info50,
-    accent: theme.colors.accent.primary20,
+    accent: theme.colors.tint.primary20,
   };
 
   return {

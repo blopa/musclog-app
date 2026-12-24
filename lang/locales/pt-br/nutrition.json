@@ -30,6 +30,8 @@
     "searchAgain": "Pesquisar Novamente",
     "searchAgainDesc": "Tente um termo de pesquisa diferente",
     "tryAICamera": "Experimente a Câmera IA",
+    "readLabel": "Ler o rótulo",
+    "readLabelDesc": "Obtenha os valores do rótulo nutricional",
     "tryAICameraDesc": "Escaneie sua refeição para identificação instantânea",
     "checkin": {
       "title": "Verificação Semanal",

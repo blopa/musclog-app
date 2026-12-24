@@ -232,7 +232,7 @@ export function LineChart({
               data: {
                 fill: chartSkin
                   ? addOpacityToHex(lineTone!, 0.3)
-                  : areaColor || theme.colors.accent.primary30,
+                  : areaColor || addOpacityToHex(theme.colors.accent.primary, 0.3),
               },
             }}
           />

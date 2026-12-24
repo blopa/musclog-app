@@ -8,6 +8,7 @@ import { recognizeText } from '@/services/OcrService';
 import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
 import { inBackground } from '@/utils/inBackground';
+import { showSnackbar } from '@/utils/snackbarService';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
@@ -185,5 +186,51 @@ describe('useLabelScanSession photo reading', () => {
 
     expect(taskResult).toBeNull();
     expect(onProduct).not.toHaveBeenCalled();
+  });
+});
+
+describe('useLabelScanSession supplied text', () => {
+  it('extracts from the supplied text without running OCR on the text path', async () => {
+    const { result } = setup({ prefersText: true });
+
+    await act(async () => {
+      await result.current.takePhoto('file:///label.jpg', { text: 'Read text' });
+    });
+
+    expect(recognizeText).not.toHaveBeenCalled();
+    expect(extractMacrosFromLabelText).toHaveBeenCalledWith(mockConfig, 'Read text', {
+      energyUnit: '',
+      note: '',
+    });
+  });
+});
+
+describe('useLabelScanSession failure reporting', () => {
+  it('reports a failure to the onFailure callback instead of the snackbar', async () => {
+    const { result } = setup();
+    const onFailure = jest.fn();
+
+    await act(async () => {
+      await result.current.takePhoto('file:///label.jpg', { onFailure });
+    });
+
+    const options = ai.run.mock.calls.at(-1)?.[0] as { onError: (message: string) => void };
+    options.onError('boom');
+
+    expect(onFailure).toHaveBeenCalledWith('boom');
+    expect(showSnackbar).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the snackbar when no onFailure is given', async () => {
+    const { result } = setup();
+
+    await act(async () => {
+      await result.current.takePhoto('file:///label.jpg');
+    });
+
+    const options = ai.run.mock.calls.at(-1)?.[0] as { onError: (message: string) => void };
+    options.onError('boom');
+
+    expect(showSnackbar).toHaveBeenCalledWith('error', 'boom');
   });
 });

@@ -579,6 +579,30 @@
           "title": "Personalizza le scorciatoie alimentari",
           "description": "Scegli i tre pulsanti della schermata Cibo in Impostazioni → Aspetto e home → Diario alimentare. Seleziona un metodo da Altre opzioni e disponi i pulsanti nell’ordine che preferisci."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Una fotocamera per domarle tutte",
+          "description": "Inquadra un codice a barre, un'etichetta nutrizionale o un pasto e Musclog capisce di cosa si tratta.",
+          "toggle": {
+            "title": "Usa la fotocamera tuttofare",
+            "description": "È disattivata finché non la attivi. Puoi cambiarlo più avanti in Impostazioni, sotto Preferenze di monitoraggio."
+          },
+          "items": {
+            "barcode": {
+              "label": "I codici a barre vengono letti subito",
+              "description": "Tieni il codice a barre del prodotto inquadrato. Non serve premere il pulsante di scatto."
+            },
+            "photo": {
+              "label": "Un solo pulsante per etichette e pasti",
+              "description": "Scatta una foto o scegline una dalla galleria. Con l'IA configurata, le etichette vengono lette e i pasti stimati."
+            },
+            "ask": {
+              "label": "L'ultima parola è tua",
+              "description": "Se non è sicura, chiede. Il pulsante della modalità sopra lo scatto passa a una modalità singola."
+            }
+          }
+        }
       }
     }
   }

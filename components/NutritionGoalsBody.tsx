@@ -900,7 +900,7 @@ export function NutritionGoalsBody({
           className="rounded-card border p-4"
           style={{
             borderColor: theme.colors.border.brand,
-            backgroundColor: theme.colors.accent.primary10,
+            backgroundColor: theme.colors.tint.primary10,
           }}
         >
           {renderDynamicPreview()}
@@ -947,7 +947,7 @@ export function NutritionGoalsBody({
             {showIcons ? (
               <View
                 className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
-                style={{ backgroundColor: theme.colors.accent.primary20 }}
+                style={{ backgroundColor: theme.colors.tint.primary20 }}
               >
                 <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
               </View>
@@ -1217,7 +1217,7 @@ export function NutritionGoalsBody({
             {showIcons ? (
               <View
                 className="h-8 w-8 flex-shrink-0 items-center justify-center rounded-control"
-                style={{ backgroundColor: theme.colors.accent.primary20 }}
+                style={{ backgroundColor: theme.colors.tint.primary20 }}
               >
                 <Calendar size={theme.iconSize.sm} color={theme.colors.status.brandBright} />
               </View>

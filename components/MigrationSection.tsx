@@ -162,8 +162,8 @@ export const MigrationSection = () => {
           nested
           className={`rounded-control border p-3 ${
             migrationResult.success
-              ? 'border-status-success bg-status-success/10'
-              : 'border-status-error bg-status-error/10'
+              ? 'border-status-success bg-tint-success'
+              : 'border-status-error bg-tint-error'
           }`}
         >
           <Text

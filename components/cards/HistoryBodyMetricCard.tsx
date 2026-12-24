@@ -84,9 +84,7 @@ export function HistoryBodyMetricCard({
         className="flex-row items-center rounded-tag px-2.5 py-1"
         style={{
           backgroundColor:
-            entry.changeType === 'down'
-              ? theme.colors.accent.primary20
-              : theme.colors.status.warning10,
+            entry.changeType === 'down' ? theme.colors.tint.primary20 : theme.colors.tint.warning10,
         }}
       >
         {entry.changeType === 'down' ? (

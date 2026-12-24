@@ -99,7 +99,7 @@ export function getWorkoutIcon(
     return {
       icon: Activity,
       iconBgColor: theme.colors.accent.primary,
-      iconBgOpacity: theme.colors.accent.primary10,
+      iconBgOpacity: theme.colors.tint.primary10,
     };
   }
 
@@ -107,14 +107,14 @@ export function getWorkoutIcon(
     return {
       icon: Square,
       iconBgColor: theme.colors.accent.primary,
-      iconBgOpacity: theme.colors.accent.primary10,
+      iconBgOpacity: theme.colors.tint.primary10,
     };
   }
 
   return {
     icon: Dumbbell,
     iconBgColor: theme.colors.status.indigo,
-    iconBgOpacity: theme.colors.status.indigo10,
+    iconBgOpacity: theme.colors.tint.indigo10,
   };
 }
 

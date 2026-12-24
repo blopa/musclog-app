@@ -1,6 +1,49 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
+import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
+import { FOOD_QUICK_ACTIONS } from '@/constants/settings';
+
+let mockFoodQuickActions = 'scan,search,myMeals';
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ foodQuickActions: mockFoodQuickActions }),
+}));
+beforeEach(() => {
+  mockFoodQuickActions = 'scan,search,myMeals';
+});
+
+jest.mock('@/components/ScrollableChipRow', () => ({
+  ScrollableChipRow: ({
+    tabs,
+    activeTab,
+    onTabChange,
+  }: {
+    tabs: { id: string; label: string }[];
+    activeTab: string;
+    onTabChange: (id: string) => void;
+  }) => (
+    <div>
+      {tabs.map((tab) => (
+        <button
+          type="button"
+          key={tab.id}
+          role="radio"
+          aria-checked={activeTab === tab.id}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/Button', () => ({
+  Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
+    <button type="button" data-testid="highlighted-food-method" onClick={onPress}>
+      {label}
+    </button>
+  ),
+}));
 
 jest.mock('@/components/nutrition/FavoriteMealShortcuts', () => ({
   FavoriteMealShortcuts: () => null,
@@ -36,21 +79,6 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
       </div>
     ) : null,
 }));
-jest.mock('@/components/theme/Chip', () => ({
-  Chip: ({
-    label,
-    selected,
-    onPress,
-  }: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-  }) => (
-    <button type="button" aria-checked={selected} role="radio" onClick={onPress}>
-      {label}
-    </button>
-  ),
-}));
 jest.mock('@/components/theme/ListGroup', () => ({
   ListGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -78,7 +106,7 @@ describe('AddFoodModal meal destination', () => {
       screen.getByRole('radio', { name: 'food.meals.breakfast' }).getAttribute('aria-checked')
     ).toBe('true');
     fireEvent.click(screen.getByText('food.meals.lunch'));
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenCalledWith('lunch');
   });
 
@@ -106,10 +134,10 @@ describe('AddFoodModal meal destination', () => {
     expect(
       screen.getByRole('radio', { name: 'food.meals.snacks' }).getAttribute('aria-checked')
     ).toBe('true');
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenLastCalledWith('snack');
     fireEvent.click(screen.getByText('food.meals.lunch'));
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenLastCalledWith('lunch');
     rerender(
       <AddFoodModal
@@ -127,7 +155,7 @@ describe('AddFoodModal meal destination', () => {
         onSearchFoodPress={search}
       />
     );
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenLastCalledWith('dinner');
   });
 
@@ -149,7 +177,7 @@ describe('AddFoodModal meal destination', () => {
         `food.addFoodModal.titleForMeal.${meal}`
       );
       expect(screen.getByText('food.addFoodModal.subtitle')).toBeTruthy();
-      fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+      fireEvent.click(screen.getByText('food.actions.searchFood'));
       expect(search).toHaveBeenCalledWith(meal);
     }
   );
@@ -168,7 +196,7 @@ describe('AddFoodModal meal destination', () => {
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.title');
     expect(screen.getByText('food.meals.addFoodTo')).toBeTruthy();
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenCalledWith('other');
   });
 
@@ -188,7 +216,7 @@ describe('AddFoodModal meal destination', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.getByText('food.meals.lunch')).toBeTruthy();
     expect(screen.getByText('food.addFoodModal.subtitle')).toBeTruthy();
-    fireEvent.click(screen.getByText('food.addFoodModal.searchFood.title'));
+    fireEvent.click(screen.getByText('food.actions.searchFood'));
     expect(search).toHaveBeenCalledWith('dinner');
   });
 
@@ -240,4 +268,161 @@ it('offers My meals when its shortcut is displaced and keeps the selected meal',
   fireEvent.click(screen.getByText('food.actions.myMeals'));
   expect(open).toHaveBeenCalledWith('lunch');
   expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('filters only visible shortcut methods from More options, not similar but distinct methods', () => {
+  const close = jest.fn();
+  const trackMeal = jest.fn();
+  const props = {
+    visible: true,
+    onClose: close,
+    onSearchFoodPress: jest.fn(),
+    onScanBarcodePress: jest.fn(),
+    onAiCameraPress: jest.fn(),
+    onTrackCustomMealPress: trackMeal,
+    onMyMealsPress: jest.fn(),
+    onQuickTrackMealPress: jest.fn(),
+    onOpenPlannerPress: jest.fn(),
+    onTrackFromPrepPress: jest.fn(),
+    onTrackFromSavedPress: jest.fn(),
+    hasSavedMeals: true,
+    onCreateCustomFoodPress: jest.fn(),
+    onTrackWithExternalAiPress: jest.fn(),
+  };
+  const { rerender } = render(
+    <AddFoodModal {...props} moreOptionsFor={['scan', 'search', 'myMeals']} />
+  );
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.moreTrackingMethods');
+  expect(screen.queryAllByTestId('highlighted-food-method')).toHaveLength(0);
+  for (const key of [
+    'food.actions.myMeals',
+    'food.addFoodModal.scanBarcode.title',
+    'food.addFoodModal.searchFood.title',
+  ]) {
+    expect(screen.queryByText(key)).toBeNull();
+  }
+  fireEvent.click(screen.getByText('food.meals.lunch'));
+  fireEvent.click(screen.getByText('food.addFoodModal.trackCustomMeal'));
+  expect(trackMeal).toHaveBeenCalledWith('lunch');
+  expect(close).toHaveBeenCalledTimes(1);
+  rerender(<AddFoodModal {...props} moreOptionsFor={['quick', 'planner', 'external']} />);
+  for (const key of [
+    'food.addFoodModal.quickTrackMeal',
+    'meals.prep.planningTitle',
+    'food.addFoodModal.externalLog.title',
+  ]) {
+    expect(screen.queryByText(key)).toBeNull();
+  }
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
+  expect(screen.getByText('food.actions.myMeals')).toBeTruthy();
+  // Every configurable ID maps to exactly one menu row, regardless of slot order.
+  for (const excluded of FOOD_QUICK_ACTIONS) {
+    rerender(<AddFoodModal {...props} moreOptionsFor={[excluded]} />);
+    for (const method of FOOD_QUICK_ACTIONS) {
+      const row = screen.queryByText(FOOD_QUICK_ACTION_OPTIONS[method].titleKey);
+      if (method === excluded) {
+        expect(row).toBeNull();
+      } else {
+        expect(row).toBeTruthy();
+      }
+    }
+  }
+  rerender(<AddFoodModal {...props} preselectedMealType="dinner" lockMealType />);
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.titleForMeal.dinner');
+  expect(
+    screen.getAllByTestId('highlighted-food-method').map((button) => button.textContent)
+  ).toEqual(['food.actions.scanBarcode', 'food.actions.searchFood', 'food.actions.myMeals']);
+  for (const key of [
+    'food.actions.myMeals',
+    'food.actions.scanBarcode',
+    'food.actions.searchFood',
+    'food.addFoodModal.quickTrackMeal',
+    'meals.prep.planningTitle',
+    'food.addFoodModal.externalLog.title',
+  ]) {
+    expect(screen.getByText(key)).toBeTruthy();
+  }
+  // Every configurable method can also be promoted, with no copy left in the list.
+  for (let index = 0; index < FOOD_QUICK_ACTIONS.length; index += 1) {
+    const chosen = [0, 1, 2].map(
+      (offset) => FOOD_QUICK_ACTIONS[(index + offset) % FOOD_QUICK_ACTIONS.length]
+    );
+    mockFoodQuickActions = chosen.join(',');
+    rerender(<AddFoodModal {...props} preselectedMealType="dinner" lockMealType />);
+    expect(
+      screen.getAllByTestId('highlighted-food-method').map((button) => button.textContent)
+    ).toEqual(
+      chosen.map(
+        (method) =>
+          FOOD_QUICK_ACTION_OPTIONS[method].buttonLabelKey ??
+          FOOD_QUICK_ACTION_OPTIONS[method].titleKey
+      )
+    );
+    for (const method of FOOD_QUICK_ACTIONS) {
+      const option = FOOD_QUICK_ACTION_OPTIONS[method];
+      const label = chosen.includes(method)
+        ? (option.buttonLabelKey ?? option.titleKey)
+        : option.titleKey;
+      expect(screen.getAllByText(label)).toHaveLength(1);
+      if (
+        chosen.includes(method) &&
+        option.buttonLabelKey &&
+        option.buttonLabelKey !== option.titleKey
+      ) {
+        expect(screen.queryByText(option.titleKey)).toBeNull();
+      }
+    }
+  }
+});
+
+it('keeps feature and hardware gating in More options even when no shortcuts were shown', () => {
+  render(
+    <AddFoodModal
+      visible
+      onClose={jest.fn()}
+      moreOptionsFor={[]}
+      isAiEnabled={false}
+      onAiCameraPress={jest.fn()}
+      onSearchFoodPress={jest.fn()}
+      onTrackFromSavedPress={jest.fn()}
+    />
+  );
+  expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.moreTrackingMethods');
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
+  expect(screen.queryByText('food.addFoodModal.aiCamera.title')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.scanBarcode.title')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.trackFromSaved')).toBeNull();
+});
+
+it('highlights configured available methods in order, sends the chosen meal, and does not duplicate rows', () => {
+  mockFoodQuickActions = 'quick,scan,custom';
+  const close = jest.fn();
+  const quick = jest.fn();
+  const custom = jest.fn();
+  const search = jest.fn();
+  const props = {
+    visible: true,
+    onClose: close,
+    onQuickTrackMealPress: quick,
+    onCreateCustomFoodPress: custom,
+    onSearchFoodPress: search,
+  };
+  const { rerender } = render(<AddFoodModal {...props} />);
+  expect(
+    screen.getAllByTestId('highlighted-food-method').map((button) => button.textContent)
+  ).toEqual(['food.addFoodModal.quickTrackMeal', 'food.addFoodModal.createCustomFood']);
+  expect(screen.getAllByText('food.addFoodModal.quickTrackMeal')).toHaveLength(1);
+  expect(screen.getAllByText('food.addFoodModal.createCustomFood')).toHaveLength(1);
+  expect(screen.queryByText('food.actions.scanBarcode')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.scanBarcode.title')).toBeNull();
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
+  fireEvent.click(screen.getByText('food.meals.lunch'));
+  fireEvent.click(screen.getByText('food.addFoodModal.quickTrackMeal'));
+  expect(quick).toHaveBeenCalledWith('lunch');
+  expect(close).toHaveBeenCalledTimes(1);
+  rerender(<AddFoodModal {...props} moreOptionsFor={['quick', 'custom']} />);
+  expect(screen.queryAllByTestId('highlighted-food-method')).toHaveLength(0);
+  expect(screen.queryByText('food.addFoodModal.quickTrackMeal')).toBeNull();
+  expect(screen.queryByText('food.addFoodModal.createCustomFood')).toBeNull();
+  expect(screen.getByText('food.addFoodModal.searchFood.title')).toBeTruthy();
 });

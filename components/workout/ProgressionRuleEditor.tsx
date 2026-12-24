@@ -194,7 +194,7 @@ export function ProgressionRuleFields({
         return (
           <SkinBox
             key={type}
-            className={`overflow-hidden rounded-control border ${isSelected ? 'border-accent-primary bg-accent-primary/10' : 'border-border-light bg-bg-card'}`}
+            className={`overflow-hidden rounded-control border ${isSelected ? 'border-accent-primary bg-tint-primary' : 'border-border-light bg-bg-card'}`}
           >
             <Pressable
               accessibilityRole="radio"

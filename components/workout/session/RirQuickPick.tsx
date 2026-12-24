@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 
@@ -26,7 +27,7 @@ export function RirQuickPick({
       <Text className="text-xs font-semibold text-text-secondary">
         {t('trainingFlow.rirQuickLabel')}
       </Text>
-      <View className="flex-row flex-wrap gap-2">
+      <ChipScroller>
         {RIR_QUICK_VALUES.map((rir) => {
           const isLast = rir === RIR_QUICK_VALUES[RIR_QUICK_VALUES.length - 1];
           const number = formatInteger(rir, { useGrouping: false });
@@ -46,7 +47,7 @@ export function RirQuickPick({
             />
           );
         })}
-      </View>
+      </ChipScroller>
     </View>
   );
 }

@@ -1357,3 +1357,13 @@ What the sources say, each read from its abstract:
 - Lally et al. (2010), https://doi.org/10.1002/ejsp.674: "Missing one opportunity to perform the behaviour did not materially affect the habit formation process". Why the behind line says the week isn't over.
 
 Evidence that a new-year start leads to more lasting success is unproven. "Quitter's Day" was not found as peer-reviewed data, so the app does not build on it.
+
+## All-in-one camera: sorting a photo on the device (2026-12-24)
+
+**Order.** A product barcode, then a Musclog transfer code (only those QR codes count), then the text. A barcode is near certain, so it beats everything else in the same picture. In the live view, transfer codes are watched whenever the camera scans, also while a meal draft is open or a capture runs: they only raise an offer, so only product barcodes pause there.
+
+**Label or meal.** `utils/nutritionLabelText.ts` counts distinct nutrient names, an energy figure, amounts with units and serving headers, in the ten app languages (`data/nutritionLabelTerms.json`, thresholds in `data/rules/nutrition.json` → `photoRouting`). Only a clear verdict acts on its own: label, or hardly any text and therefore meal. Anything in between asks, because a wrong AI request costs money or sends the wrong photo to the reader and a question costs one tap.
+
+**Why no image classifier.** It needs a new dependency and a model to ship, and the text already separates the cases that matter.
+
+**Limits.** Android text recognition cannot read Cyrillic, so Russian labels are not recognised there. A blurry label can look like a meal; "Change" on the result recovers. The web text read downloads a language file the first time. The thresholds are product choices checked only against written samples, not against a photo set.

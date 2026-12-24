@@ -141,7 +141,7 @@ export function LineChart({
   const lineColorResolved = lineTone ?? lineColor ?? theme.colors.accent.primary;
   const areaColorResolved = chartSkin
     ? addOpacityToHex(lineTone!, 0.3)
-    : (areaColor ?? theme.colors.accent.primary30);
+    : (areaColor ?? addOpacityToHex(theme.colors.accent.primary, 0.3));
 
   const handleTouchAt = (touchX: number) => {
     const w = containerWidthRef.current;

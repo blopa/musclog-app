@@ -109,6 +109,28 @@ describe('skinBoxVariables', () => {
   const ink = '#112233';
   const fill = '#AABBCC';
 
+  it('keeps a tinted fill inside a bright box a faint wash of its ink', () => {
+    const result = skinBoxVariables(
+      { '--c-tint-primary': '20 30 10', '--c-tint-error': '30 10 10' },
+      { ink, fill, web: true }
+    );
+
+    expect(result).toEqual({
+      '--c-tint-primary': '155 172 189',
+      '--c-tint-error': '155 172 189',
+    });
+  });
+
+  it('keeps a strong tint stronger than the plain one inside a bright box', () => {
+    const result = skinBoxVariables(
+      { '--c-tint-error': '30 10 10', '--c-tint-error-strong': '40 10 10' },
+      { ink, fill, web: true }
+    );
+
+    expect(result['--c-tint-error-strong']).toBe('139 156 173');
+    expect(result['--c-tint-error-strong']).not.toBe(result['--c-tint-error']);
+  });
+
   it('points text, status, accent, ink and border variables at the ink colour', () => {
     const result = skinBoxVariables(
       {

@@ -17,7 +17,7 @@ jest.mock('react-i18next', () => ({
 }));
 
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({ colors: { rose: { brand: '#f00', brand10: '#fee' } } }),
+  useTheme: () => ({ colors: { rose: { brand: '#f00' }, tint: { rose10: '#fee' } } }),
 }));
 
 jest.mock('@/hooks/useFormatAppNumber', () => ({

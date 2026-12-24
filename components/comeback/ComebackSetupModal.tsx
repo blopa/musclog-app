@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
+import { ChipScroller } from '@/components/ChipScroller';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { SkinBox } from '@/components/skin/SkinBox';
@@ -399,7 +400,7 @@ function ComebackSetupBody({
               <Text className="text-sm font-semibold text-text-secondary">
                 {t('comeback.setup.days.pickTime')}
               </Text>
-              <View className="flex-row flex-wrap gap-2">
+              <ChipScroller>
                 {COMEBACK_TIME_CHOICES.map((time) => (
                   <Chip
                     key={time}
@@ -408,7 +409,7 @@ function ComebackSetupBody({
                     onPress={() => patch({ time })}
                   />
                 ))}
-              </View>
+              </ChipScroller>
             </>
           ) : null}
         </View>

@@ -54,7 +54,7 @@ export function WeeklyReviewCard({
   let surfaceClass = 'active:opacity-70';
   if (!plated) {
     surfaceClass = ready
-      ? 'border active:opacity-70 border-accent-primary bg-accent-primary/10'
+      ? 'border active:opacity-70 border-accent-primary bg-tint-primary'
       : 'border active:opacity-70 border-border-light bg-bg-card';
   }
 

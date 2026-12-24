@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { ChipScroller } from '@/components/ChipScroller';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -35,26 +36,30 @@ function FilterSectionView({ section, draft, onChange }: SectionProps) {
   const chosen = selectedIds(draft, section.field);
   const isSingle = section.kind === 'single';
 
-  const chips = (
-    <View className="flex-row flex-wrap gap-2">
-      {section.kind === 'single' ? (
+  const optionChips = section.options.map((option) => (
+    <Chip
+      key={option.id}
+      label={t(option.labelKey)}
+      selected={chosen.includes(option.id)}
+      role={isSingle ? 'radio' : 'checkbox'}
+      onPress={() => onChange(pickOption(draft, section, option.id))}
+    />
+  ));
+  const chips = isSingle ? (
+    <ChipScroller accessibilityRole="radiogroup">
+      {[
         <Chip
+          key="all"
           label={t(section.allLabelKey)}
           selected={chosen.length === 0}
           role="radio"
           onPress={() => onChange(clearSelection(draft, section.field))}
-        />
-      ) : null}
-      {section.options.map((option) => (
-        <Chip
-          key={option.id}
-          label={t(option.labelKey)}
-          selected={chosen.includes(option.id)}
-          role={isSingle ? 'radio' : 'checkbox'}
-          onPress={() => onChange(pickOption(draft, section, option.id))}
-        />
-      ))}
-    </View>
+        />,
+        ...optionChips,
+      ]}
+    </ChipScroller>
+  ) : (
+    <View className="flex-row flex-wrap gap-2">{optionChips}</View>
   );
 
   if (!section.titleKey) {

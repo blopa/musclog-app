@@ -579,6 +579,30 @@
           "title": "Beslenme kısayollarını özelleştirin",
           "description": "Besin ekranındaki üç düğmeyi Ayarlar → Görünüm ve ana ekran → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Hepsine hükmedecek tek kamera",
+          "description": "Bir barkoda, besin etiketine ya da bir öğüne doğrult; Musclog ne olduğunu anlar.",
+          "toggle": {
+            "title": "Hepsi bir arada kamerayı kullan",
+            "description": "Sen açana kadar kapalıdır. Bunu daha sonra Ayarlar'da, Takip tercihleri altında değiştirebilirsin."
+          },
+          "items": {
+            "barcode": {
+              "label": "Barkodlar anında taranır",
+              "description": "Ürünün barkodunu görüntüde tut. Çekim düğmesine basmana gerek yok."
+            },
+            "photo": {
+              "label": "Etiketler ve öğünler için tek düğme",
+              "description": "Fotoğraf çek ya da galerinden birini seç. Yapay zekâ kuruluysa etiketler okunur ve öğünler tahmin edilir."
+            },
+            "ask": {
+              "label": "Son sözü sen söylersin",
+              "description": "Emin değilse sorar. Çekim düğmesinin üstündeki mod düğmesi tek moda geçirir."
+            }
+          }
+        }
       }
     }
   }

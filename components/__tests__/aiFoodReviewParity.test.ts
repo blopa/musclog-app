@@ -16,7 +16,7 @@ const LOGGING_SCREENS = [
   'components/modals/FoodMealTrackingDetailsModal.tsx',
 ] as const;
 
-const SHARED_FIELD_ORDER = ['{amount}', '<FilterTabs', '<DatePickerInput', '<TimePickerInput'];
+const SHARED_FIELD_ORDER = ['{amount}', '<MealTypeChipRow', '<DatePickerInput', '<TimePickerInput'];
 
 describe('AI food reviews share one logging screen', () => {
   it.each(AI_MEAL_REVIEW_SURFACES)('%s reviews an AI meal estimate in LogMealModal', (file) => {

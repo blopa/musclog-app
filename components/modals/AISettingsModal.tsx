@@ -496,8 +496,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     const config = OWN_KEY_PROVIDERS[provider];
     const tint =
       config.iconTint === 'info'
-        ? { background: theme.colors.status.info10, foreground: theme.colors.status.info }
-        : { background: theme.colors.status.indigo10, foreground: theme.colors.status.indigo };
+        ? { background: theme.colors.tint.info10, foreground: theme.colors.status.info }
+        : { background: theme.colors.tint.indigo10, foreground: theme.colors.status.indigo };
 
     return {
       key: `enable-${provider}`,
@@ -544,7 +544,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         <IconBadge
           icon={Bot}
           color={theme.colors.status.success}
-          backgroundColor={theme.colors.status.success20}
+          backgroundColor={theme.colors.tint.success20}
         />
       ),
     },
@@ -717,7 +717,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
             <IconBadge
               icon={Settings2}
               color={theme.colors.accent.primary}
-              backgroundColor={theme.colors.accent.primary20}
+              backgroundColor={theme.colors.tint.primary20}
             />
           }
         />

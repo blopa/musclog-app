@@ -49,7 +49,18 @@ jest.mock('@/hooks/useExerciseRestrictions', () => ({
   useExerciseRestrictions: () => ({ active: [] }),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
-  FullScreenModal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  FullScreenModal: ({
+    children,
+    renderScroller,
+  }: {
+    children?: React.ReactNode;
+    renderScroller?: (scroller: object) => React.ReactNode;
+  }) => (
+    <div>
+      {renderScroller?.({ contentContainerStyle: {} })}
+      {children}
+    </div>
+  ),
 }));
 jest.mock('@/components/theme/Button', () => ({ Button: () => null }));
 jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
@@ -62,16 +73,13 @@ jest.mock('@/components/modals/CreateExerciseModal', () => ({
   default: () => null,
 }));
 jest.mock('@/components/cards/SelectedExerciseCard', () => ({ SelectedExerciseCard: () => null }));
-jest.mock('@/components/OptionsSelector', () => ({
-  OptionsSelector: ({ options }: { options: { id: string; label: string }[] }) => (
-    <div>
-      {options.map((option) => (
-        <span key={option.id}>{option.label}</span>
-      ))}
-    </div>
-  ),
+jest.mock('react-native-keyboard-controller', () => ({
+  KeyboardAwareScrollView: require('react-native').ScrollView,
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: () => null }));
+jest.mock('@/components/OptionsSelector', () => ({
+  OptionsSelectorItem: ({ option }: { option: { label: string } }) => <span>{option.label}</span>,
+}));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: () => null }));
 
 describe('AddExerciseToSessionModal', () => {
   it('lists exercises whose muscle group has no tab under All', () => {

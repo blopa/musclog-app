@@ -141,7 +141,7 @@ export function PlanReview({
         >
           <View
             className="h-16 w-16 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.colors.accent.primary10 }}
+            style={{ backgroundColor: theme.colors.tint.primary10 }}
           >
             <Dumbbell size={theme.iconSize.xl} color={theme.colors.accent.primary} />
           </View>
@@ -183,7 +183,7 @@ export function PlanReview({
           <View className="mb-3 flex-row items-center gap-3">
             <View
               className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.accent.primary10 }}
+              style={{ backgroundColor: theme.colors.tint.primary10 }}
             >
               <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
             </View>

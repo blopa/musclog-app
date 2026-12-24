@@ -99,7 +99,7 @@ Tools (labels from `voiceInput.command.tool.*`; the effect says what happens aft
 | `go_to` | Open a screen | Opens the screen the AI names (weekly review is "checkin") |
 | `ask_coach` | Ask the coach | Opens the coach with the words in the composer; nothing is sent |
 | `start_workout` | Start a workout | Asks which workout, then opens its session |
-| `open_camera` | Open the camera | Opens the smart camera (needs a camera) |
+| `open_camera` | Open the camera | Opens the smart camera (needs a camera); with All-in-one camera on and no mode named, it opens Auto |
 
 ## User navigation
 

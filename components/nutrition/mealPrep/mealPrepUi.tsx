@@ -6,8 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { MealTypeChipRow } from '@/components/nutrition/MealTypeChipRow';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
-import { Chip } from '@/components/theme/Chip';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { IconButton } from '@/components/theme/IconButton';
@@ -201,7 +201,7 @@ export function PrepEmpty({
           icon={Icon}
           tone="primary"
           color={theme.colors.accent.primary}
-          backgroundColor={theme.colors.accent.primary10}
+          backgroundColor={theme.colors.tint.primary10}
           size={theme.size['12']}
           radius={theme.borderRadius.control}
         />
@@ -256,7 +256,7 @@ export function PrepItemCard({
             tone={tone}
             size={theme.size['10']}
             color={iconColor ?? theme.colors.accent.primary}
-            backgroundColor={iconBackground ?? theme.colors.accent.primary10}
+            backgroundColor={iconBackground ?? theme.colors.tint.primary10}
             radius={theme.borderRadius.control}
           />
           <View className="min-w-0 flex-1">
@@ -384,22 +384,11 @@ export function PrepMealTypes({
   value: MealType;
   onChange: (value: MealType) => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   return (
     <View className="gap-2">
       <SectionLabel>{t('meals.prep.mealSlot')}</SectionLabel>
-      <View className="flex-row flex-wrap gap-2">
-        {getMealTypeOptions(theme, t).map(({ id, label }) => (
-          <Chip
-            key={id}
-            role="radio"
-            label={label}
-            selected={id === value}
-            onPress={() => onChange(id)}
-          />
-        ))}
-      </View>
+      <MealTypeChipRow value={value} onChange={onChange} />
     </View>
   );
 }

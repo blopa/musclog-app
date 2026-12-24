@@ -6,6 +6,7 @@ import { BarChart } from '@/components/charts/BarChart';
 import { BarLineChart } from '@/components/charts/BarLineChart';
 import { StackedBarChart } from '@/components/charts/StackedBarChart';
 import { StackedBarLineChart } from '@/components/charts/StackedBarLineChart';
+import { ChipScroller } from '@/components/ChipScroller';
 import { SkinPressable } from '@/components/skin/SkinBox';
 import {
   CALORIES_FOR_CARBS,
@@ -142,7 +143,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   };
 
   const renderViewSelector = () => (
-    <View className="flex-row flex-wrap items-center gap-1">
+    <ChipScroller gap={theme.spacing.gap.xs}>
       {(['calories', 'macros', 'combined', 'macrosCombined'] as NutritionView[]).map((v) => (
         <SkinPressable
           as="touchable"
@@ -161,7 +162,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
           </Text>
         </SkinPressable>
       ))}
-    </View>
+    </ChipScroller>
   );
 
   const renderChart = () => {

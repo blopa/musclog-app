@@ -28,6 +28,17 @@ jest.mock('@/hooks/useKeepScreenAwake', () => ({
 jest.mock('@/hooks/useBarcodeScanner', () => ({
   useBarcodeScanner: () => ({ ...mockBarcode, isSearchingBarcodeRef: { current: false } }),
 }));
+jest.mock('@/components/camera/usePhotoRouting', () => ({
+  usePhotoRouting: () => ({ isChecking: false, choice: null, hasMealGuess: false }),
+}));
+jest.mock('@/components/camera/CameraModeButton', () => ({
+  CameraModeButton: mockNull,
+  CameraModeMenu: mockNull,
+}));
+jest.mock('@/components/camera/PhotoChoiceSheet', () => ({ PhotoChoiceSheet: mockNull }));
+jest.mock('@/components/camera/ReadAsMealNotice', () => ({ ReadAsMealNotice: mockNull }));
+jest.mock('@/components/SmartCameraFrame', () => ({ SMALL_SCREEN_HEIGHT: 700 }));
+jest.mock('@/constants/aiSettingsRoute', () => ({}));
 jest.mock('@/components/camera/useMealCameraSession', () => ({
   useMealCameraSession: () => ({
     controls: {},

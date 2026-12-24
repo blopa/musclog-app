@@ -283,7 +283,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
             tone="warning"
             className="mb-8 flex-row items-center gap-3 rounded-card border p-4"
             style={{
-              backgroundColor: theme.colors.status.amber10,
+              backgroundColor: theme.colors.tint.amber10,
               borderColor: theme.colors.status.amber,
             }}
           >

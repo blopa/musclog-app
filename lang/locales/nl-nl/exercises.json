@@ -68,7 +68,6 @@
       "bodyweight": "Lichaamsgewicht",
       "equipment": "Apparatuur"
     },
-    "emptyGroupMessage": "Tik om {{muscleGroup}} oefeningen te bekijken.",
     "createExercise": {
       "title": "Oefening maken",
       "imageSelected": "Afbeelding geselecteerd",

@@ -22,7 +22,7 @@ export function NoteCard({ note, relativeTime, onPress, onMenuPress }: NoteListI
         borderRadius: theme.borderRadius.card,
         backgroundColor: theme.colors.background.cardElevated,
         borderWidth: theme.borderWidth.thin,
-        borderColor: theme.colors.accent.primary20,
+        borderColor: theme.colors.tint.primary20,
       }}
     >
       <View className="gap-3 p-4">

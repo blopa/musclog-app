@@ -4,7 +4,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 
-import { detectBarcodes } from '@/utils/file';
+import { detectBarcodes } from '@/utils/barcodeScanner';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { base44Encode } from '@/utils/optical/base44';
 import { type FrameHeader, packFrame } from '@/utils/optical/frameProtocol';
@@ -20,7 +20,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/utils/file', () => ({ detectBarcodes: jest.fn() }));
+jest.mock('@/utils/barcodeScanner', () => ({ detectBarcodes: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 
 const BLOCK_LEN = 8;
@@ -131,5 +131,111 @@ describe('useBarcodeScanner optical stream detection', () => {
     expect(onBarcodeScanned).toHaveBeenCalledTimes(1);
     expect(onBarcodeScanned).toHaveBeenCalledWith('2222222222222');
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useBarcodeScanner foreign QR codes', () => {
+  it('ignores a live QR code that is not an optical frame when asked to', () => {
+    const onBarcodeScanned = jest.fn();
+    const onClose = jest.fn();
+    const hook = renderHook(() =>
+      useBarcodeScanner({ onBarcodeScanned, onClose, visible: true, ignoresForeignQr: true })
+    );
+
+    act(() =>
+      hook.result.current.handleLiveBarcodeScanned({ data: 'https://example.com', type: 'qr' })
+    );
+    act(() =>
+      hook.result.current.handleLiveBarcodeScanned({ data: 'https://example.com', type: 'qr_code' })
+    );
+
+    expect(onBarcodeScanned).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(hook.result.current.isSearchingBarcodeRef.current).toBe(false);
+  });
+
+  it('still looks up an ean13 when foreign QR codes are ignored', () => {
+    const onBarcodeScanned = jest.fn();
+    const hook = renderHook(() =>
+      useBarcodeScanner({
+        onBarcodeScanned,
+        onClose: jest.fn(),
+        visible: true,
+        ignoresForeignQr: true,
+      })
+    );
+
+    act(() =>
+      hook.result.current.handleLiveBarcodeScanned({ data: '4006381333931', type: 'ean13' })
+    );
+
+    expect(onBarcodeScanned).toHaveBeenCalledWith('4006381333931');
+  });
+
+  it('looks up a QR code as before when foreign QR codes are not ignored', () => {
+    const onBarcodeScanned = jest.fn();
+    const hook = renderHook(() =>
+      useBarcodeScanner({ onBarcodeScanned, onClose: jest.fn(), visible: true })
+    );
+
+    act(() =>
+      hook.result.current.handleLiveBarcodeScanned({ data: 'https://example.com', type: 'qr' })
+    );
+
+    expect(onBarcodeScanned).toHaveBeenCalledWith('https://example.com');
+  });
+});
+
+describe('useBarcodeScanner lookUpBarcode', () => {
+  it('hands the code to onBarcodeScanned and closes when a callback is given', () => {
+    const onBarcodeScanned = jest.fn();
+    const onClose = jest.fn();
+    const hook = renderHook(() => useBarcodeScanner({ onBarcodeScanned, onClose, visible: true }));
+
+    act(() => hook.result.current.lookUpBarcode('5901234123457'));
+
+    expect(onBarcodeScanned).toHaveBeenCalledWith('5901234123457');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.isSearchingBarcode).toBe(false);
+    expect(hook.result.current.detectedBarcode).toBeNull();
+  });
+
+  it('starts the food lookup in place when no callback is given', () => {
+    const onClose = jest.fn();
+    const hook = renderHook(() => useBarcodeScanner({ onClose, visible: true }));
+
+    act(() => hook.result.current.lookUpBarcode('5901234123457'));
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(hook.result.current.isSearchingBarcode).toBe(true);
+    expect(hook.result.current.detectedBarcode).toBe('5901234123457');
+    expect(hook.result.current.isSearchingBarcodeRef.current).toBe(true);
+  });
+});
+
+describe('useBarcodeScanner processBarcodeImage', () => {
+  it('looks up a barcode found in a photo through onLookUp', async () => {
+    jest.mocked(detectBarcodes).mockResolvedValueOnce('5901234123457');
+    const onLookUp = jest.fn();
+    const onClose = jest.fn();
+    const hook = renderHook(() => useBarcodeScanner({ onClose, onLookUp, visible: true }));
+
+    await act(async () => {
+      await hook.result.current.processBarcodeImage('file:///photo.jpg');
+    });
+
+    expect(onLookUp).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.detectedBarcode).toBe('5901234123457');
+  });
+});
+
+describe('useBarcodeScanner optical offer', () => {
+  it('sets isOpticalStreamDetected when offerOpticalReceiver is called', () => {
+    const hook = renderHook(() => useBarcodeScanner({ onClose: jest.fn(), visible: true }));
+    expect(hook.result.current.isOpticalStreamDetected).toBe(false);
+
+    act(() => hook.result.current.offerOpticalReceiver());
+
+    expect(hook.result.current.isOpticalStreamDetected).toBe(true);
   });
 });

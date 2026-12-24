@@ -77,7 +77,7 @@ describe('avatarUtils', () => {
       expect(getAvatarDisplayProps(theme)).toEqual({
         IconComponent: User,
         color: themeColors.accent.primary,
-        backgroundColor: themeColors.accent.primary20,
+        backgroundColor: themeColors.tint.primary20,
       });
     });
 

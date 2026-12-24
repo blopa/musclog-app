@@ -163,7 +163,52 @@ jest.mock('@/hooks/useFoodMealTrackingActions', () => ({
   useFoodMealTrackingActions: (params: unknown) => mockUseFoodMealTrackingActions(params),
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
-  FoodNotFoundModal: () => <div>food-not-found</div>,
+  FoodNotFoundModal: ({
+    onClose,
+    onTryAiScan,
+    onSearchAgain,
+    onCreateCustom,
+    isAiEnabled,
+  }: {
+    onClose: () => void;
+    onTryAiScan?: () => void;
+    onSearchAgain?: () => void;
+    onCreateCustom?: () => void;
+    isAiEnabled?: boolean;
+  }) => (
+    <div>
+      food-not-found
+      {isAiEnabled ? (
+        <button
+          onClick={() => {
+            onTryAiScan?.();
+            onClose();
+          }}
+          type="button"
+        >
+          not-found-ai
+        </button>
+      ) : null}
+      <button
+        onClick={() => {
+          onSearchAgain?.();
+          onClose();
+        }}
+        type="button"
+      >
+        not-found-search
+      </button>
+      <button
+        onClick={() => {
+          onCreateCustom?.();
+          onClose();
+        }}
+        type="button"
+      >
+        not-found-create
+      </button>
+    </div>
+  ),
 }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: mockNull }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
@@ -201,7 +246,7 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/FilterTabs', () => ({ FilterTabs: mockNull }));
+jest.mock('@/components/ScrollableChipRow', () => ({ ScrollableChipRow: mockNull }));
 jest.mock('@/components/FoodSourceCredit', () => ({ FoodSourceCredit: mockNull }));
 jest.mock('@/components/theme/Button', () => ({ Button: mockNull }));
 jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: mockNull }));
@@ -734,4 +779,59 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
     const preview = screen.getByTestId('preview-food');
     expect(preview.getAttribute('data-source')).toBe('usda');
   });
+});
+
+describe('FoodMealTrackingDetailsModal not-found actions', () => {
+  const renderNotFound = (
+    props: Partial<React.ComponentProps<typeof FoodMealTrackingDetailsModal>>
+  ) => {
+    global.fetch = jest.fn(async () => {
+      throw new TypeError('Network request failed');
+    }) as unknown as typeof fetch;
+    const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+    render(
+      <QueryClientProvider client={client}>
+        <FoodMealTrackingDetailsModal visible barcode="123" onClose={jest.fn()} {...props} />
+      </QueryClientProvider>
+    );
+    return screen.findByText('food-not-found');
+  };
+
+  it.each([
+    ['not-found-ai', 'onTryAiScan'],
+    ['not-found-search', 'onSearchAgain'],
+    ['not-found-create', 'onCreateCustom'],
+  ] as const)('runs the %s action and then closes', async (buttonText, handlerName) => {
+    const onClose = jest.fn();
+    const handler = jest.fn();
+    await renderNotFound({
+      onClose,
+      notFoundOptions: { [handlerName]: handler },
+    });
+
+    fireEvent.click(screen.getByText(buttonText));
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(handler.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
+  });
+
+  it('hides the label scan when the caller has no reader for it', async () => {
+    await renderNotFound({
+      onClose: jest.fn(),
+      notFoundOptions: { onTryAiScan: undefined },
+    });
+
+    expect(screen.queryByText('not-found-ai')).toBeNull();
+  });
+
+  it.each(['not-found-search', 'not-found-create'])(
+    'only closes when %s is tapped and no options are given',
+    async (buttonText) => {
+      const onClose = jest.fn();
+      await renderNotFound({ onClose });
+
+      fireEvent.click(screen.getByText(buttonText));
+      expect(onClose).toHaveBeenCalled();
+    }
+  );
 });
