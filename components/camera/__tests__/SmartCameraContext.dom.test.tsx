@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import { useEffect } from 'react';
+import { type ReactElement, useEffect, useRef } from 'react';
 
 import type { CameraMode } from '@/constants/camera';
 import { SmartCameraProvider, useSmartCamera } from '@/context/SmartCameraContext';
@@ -98,6 +98,20 @@ function OpenerWithMode({ mode }: { mode?: CameraMode }) {
   return null;
 }
 
+function OpensOnce() {
+  const { openCamera } = useSmartCamera();
+  const hasOpened = useRef(false);
+
+  useEffect(() => {
+    if (!hasOpened.current) {
+      hasOpened.current = true;
+      openCamera();
+    }
+  }, [openCamera]);
+
+  return null;
+}
+
 async function openWith(mode?: CameraMode) {
   await act(async () => {
     render(
@@ -149,6 +163,27 @@ describe('SmartCameraProvider camera mode', () => {
 
     expect(mockSmartModal.mock.calls.at(-1)?.[0]).toMatchObject({
       mode: 'ai-label-scan',
+      isAllInOne: true,
+    });
+  });
+
+  it('switches to auto when the setting loads after the widget opened the camera', async () => {
+    let rerender: (ui: ReactElement) => void = () => undefined;
+    const tree = () => (
+      <SmartCameraProvider>
+        <OpensOnce />
+      </SmartCameraProvider>
+    );
+    await act(async () => {
+      ({ rerender } = render(tree()));
+    });
+    expect(mockSmartModal.mock.calls.at(-1)?.[0]).toMatchObject({ mode: 'barcode-scan' });
+
+    mockSettings.allInOneCamera = true;
+    await act(async () => rerender(tree()));
+
+    expect(mockSmartModal.mock.calls.at(-1)?.[0]).toMatchObject({
+      mode: 'auto',
       isAllInOne: true,
     });
   });

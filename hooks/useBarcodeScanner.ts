@@ -12,6 +12,7 @@ type UseBarcodeScanner = {
   onBarcodeScanned?: (data: string) => void;
   onClose: () => void;
   ignoresForeignQr?: boolean;
+  onLookUp?: () => void;
 };
 
 const QR_CODE_TYPES = new Set(['qr', 'qr_code']);
@@ -21,6 +22,7 @@ export function useBarcodeScanner({
   onBarcodeScanned,
   onClose,
   ignoresForeignQr = false,
+  onLookUp,
 }: UseBarcodeScanner) {
   const { t } = useTranslation();
   const [isSearchingBarcode, setIsSearchingBarcode] = useSubModalVisibility(visible);
@@ -55,6 +57,7 @@ export function useBarcodeScanner({
     (barcode: string) => {
       isSearchingBarcodeRef.current = true;
       mediumImpactHaptic();
+      onLookUp?.();
       if (onBarcodeScanned) {
         onBarcodeScanned(barcode);
         onClose();
@@ -64,7 +67,7 @@ export function useBarcodeScanner({
       setIsSearchingBarcode(true);
       setDetectedBarcode(barcode);
     },
-    [onBarcodeScanned, onClose, setDetectedBarcode, setIsSearchingBarcode]
+    [onLookUp, onBarcodeScanned, onClose, setDetectedBarcode, setIsSearchingBarcode]
   );
 
   const watchForOpticalStream = useCallback(

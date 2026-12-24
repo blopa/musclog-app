@@ -46,6 +46,7 @@ import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { hasDraftInput } from '@/utils/mealPhotoDraft';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
@@ -102,8 +103,12 @@ function BottomRightControl({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  if (onTextSearchPress) {
-    return <SmartCameraTextSearchButton onPress={onTextSearchPress} />;
+  const textSearch = onTextSearchPress ? (
+    <SmartCameraTextSearchButton onPress={onTextSearchPress} />
+  ) : null;
+
+  if (textSearch && !photoContext) {
+    return textSearch;
   }
 
   if (mealDraft && mealDraft.photos.length > 0) {
@@ -135,6 +140,7 @@ function BottomRightControl({
       >
         {(ink) => <MessageSquareText size={theme.iconSize.lg} color={ink} />}
       </SmartCameraRoundButton>
+      {textSearch}
     </View>
   );
 }
@@ -223,6 +229,7 @@ export default function SmartCameraModal({
   const isBarcodeScanning = cameraMode === 'barcode-scan';
   const cameraRef = useRef<CameraViewRef>(null);
   const captureClaimRef = useRef(false);
+  const reviewUnderChangeRef = useRef(false);
   const shouldShowBarcodeTextSearch =
     showBarcodeTextSearch && (isBarcodeScanning || (isAuto && !meal.draft.photos.length));
 
@@ -231,6 +238,7 @@ export default function SmartCameraModal({
     onBarcodeScanned,
     onClose,
     ignoresForeignQr: isAuto,
+    onLookUp: () => label.expectBarcode(null),
   });
   const nested = useCloseAfterNestedModals(onClose);
   const { isSearchingBarcodeRef } = barcode;
@@ -243,6 +251,7 @@ export default function SmartCameraModal({
     onOptical: barcode.offerOpticalReceiver,
     onLabel: label.takePhoto,
     onMeal: async (uri, options) => {
+      label.expectBarcode(null);
       if (meal.draft.photos.length > 0) {
         meal.openSheet();
 
@@ -252,9 +261,15 @@ export default function SmartCameraModal({
       await meal.takePhoto(uri, options);
     },
     onLeaveMeal: () => {
-      meal.hideSheet();
-      if (meal.draft.photos.length > 0) {
-        meal.dispatch({ type: 'removePhoto', index: 0 });
+      if (reviewUnderChangeRef.current) {
+        reviewUnderChangeRef.current = false;
+        meal.startOverReview();
+      }
+
+      if (hasDraftInput(meal.draft)) {
+        meal.discardDraft();
+      } else {
+        meal.hideSheet();
       }
     },
   });
@@ -391,6 +406,7 @@ export default function SmartCameraModal({
   const handleModeChange = (newMode: CameraSelection) => {
     clearError();
     routing.reset();
+    label.expectBarcode(null);
     setCameraMode(newMode);
   };
 
@@ -473,11 +489,14 @@ export default function SmartCameraModal({
   }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
 
   const readLabelForMissingProduct = () => {
-    const photo = routing.barcodePhotoFor(barcode.detectedBarcode);
+    const missing = barcode.detectedBarcode;
+    const photo = routing.barcodePhotoFor(missing);
     if (isAuto && photo) {
+      label.expectBarcode(missing);
       void routing.readLabelFrom(photo);
     } else {
       handleModeChange('ai-label-scan');
+      label.expectBarcode(missing);
     }
   };
 
@@ -492,12 +511,41 @@ export default function SmartCameraModal({
     meal.hideSheet();
   };
 
+  const reopenChangedReview = () => {
+    if (!reviewUnderChangeRef.current) {
+      return false;
+    }
+
+    reviewUnderChangeRef.current = false;
+    meal.reopenReview();
+
+    return true;
+  };
+
   const handleChoiceClose = () => {
-    if (routing.choice?.reason.kind === 'change' && meal.draft.photos.length > 0) {
+    if (
+      !reopenChangedReview() &&
+      routing.choice?.reason.kind === 'change' &&
+      meal.draft.photos.length > 0
+    ) {
       meal.openSheet();
     }
 
     routing.closeChoice();
+  };
+
+  const handleChoiceReadMeal = () => {
+    if (reopenChangedReview()) {
+      routing.closeChoice();
+    } else {
+      routing.chooseMeal();
+    }
+  };
+
+  const handleChangeFromReview = () => {
+    reviewUnderChangeRef.current = true;
+    meal.dismissReview();
+    routing.openChange();
   };
 
   const handleChoiceTypeBarcode = () => {
@@ -507,12 +555,14 @@ export default function SmartCameraModal({
 
   const handleChoiceSearchFood = () => {
     routing.leave();
+    label.expectBarcode(null);
     handleSearchFoodPress();
   };
 
   const handleChoiceCreateFood = () => {
     routing.leave();
-    handleCreateCustomFood();
+    handleCreateCustomFood(undefined, label.getExpectedBarcode());
+    label.expectBarcode(null);
   };
 
   const handleChoiceOpenAiSettings = () => {
@@ -569,7 +619,9 @@ export default function SmartCameraModal({
           : null
       }
       photoContext={
-        isAiEnabled && !isBarcodeScanning && !isAuto
+        isAiEnabled &&
+        !isBarcodeScanning &&
+        (!isAuto || (isAIVisionEnabled && !meal.collectsPhotos))
           ? { ...photoContext, onPress: () => setActiveOverlay({ kind: 'context' }) }
           : null
       }
@@ -617,6 +669,16 @@ export default function SmartCameraModal({
           routing.openChange();
         }}
       />
+    ) : null;
+  };
+
+  const getReviewNotice = () => {
+    if (meal.reviewRestored) {
+      return <DraftRestoredNotice onStartOver={meal.startOverReview} />;
+    }
+
+    return showsMealGuess && !meal.collectsPhotos ? (
+      <ReadAsMealNotice onChange={handleChangeFromReview} />
     ) : null;
   };
 
@@ -727,7 +789,7 @@ export default function SmartCameraModal({
               canReadLabel={isAiEnabled}
               canReadMeal={isAIVisionEnabled}
               onReadLabel={routing.chooseLabel}
-              onReadMeal={routing.chooseMeal}
+              onReadMeal={handleChoiceReadMeal}
               onTypeBarcode={handleChoiceTypeBarcode}
               onSearchFood={handleChoiceSearchFood}
               onCreateFood={handleChoiceCreateFood}
@@ -856,11 +918,7 @@ export default function SmartCameraModal({
               onLogMeal={handleLogMeal}
               edit={meal.review.edit}
               onEdit={meal.editReview}
-              notice={
-                meal.reviewRestored ? (
-                  <DraftRestoredNotice onStartOver={meal.startOverReview} />
-                ) : null
-              }
+              notice={getReviewNotice()}
               initialDate={logDate}
               initialMealType={cameraMealType}
             />

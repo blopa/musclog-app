@@ -336,6 +336,7 @@ describe('Home lock gating and camera deep links', () => {
       mockAppStateListener?.('active');
     });
     expect(mockOpenCamera).toHaveBeenCalledTimes(1);
+    expect(mockOpenCamera).toHaveBeenCalledWith({ showBarcodeTextSearch: true });
 
     mockOpenCamera.mockClear();
 

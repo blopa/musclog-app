@@ -263,6 +263,7 @@ export function useMealCameraSession({
     setReviewDismissedAt(Date.now());
     setIsReviewHidden(true);
   }, [setReviewDismissedAt, setIsReviewHidden]);
+  const reopenReview = useCallback(() => setIsReviewHidden(false), [setIsReviewHidden]);
   const editReview = useCallback(
     (patch: MealReviewEdit) =>
       setReview((current) => current && { ...current, edit: { ...current.edit, ...patch } }),
@@ -336,6 +337,7 @@ export function useMealCameraSession({
     review: isReviewHidden ? null : review,
     reviewRestored: reviewDraft.restored,
     dismissReview,
+    reopenReview,
     editReview,
     startOverReview,
     logReview,

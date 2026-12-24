@@ -296,6 +296,45 @@ describe('the auto camera mode', () => {
     expect(hook.result.current.isSheetVisible).toBe(true);
     expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/auto.jpg']);
   });
+
+  it('offers the kept photos when the camera opens again and brings them back on resume', async () => {
+    mockFlow = 'detailed';
+    const hook = render('auto');
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+    await act(async () => hook.rerender({ visible: false }));
+    hook.unmount();
+
+    const next = await reopen('auto');
+
+    expect(next.result.current.draft.photos).toEqual([]);
+    expect(next.result.current.draftOffer).not.toBeNull();
+    expect(next.result.current.draftOffer?.availableAt).toBe(123);
+    await act(async () => next.result.current.draftOffer?.resume());
+    expect(next.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/auto.jpg']);
+    expect(next.result.current.photoDraftRestored).toBe(true);
+    expect(next.result.current.isSheetVisible).toBe(true);
+  });
+
+  it('removes the offer when the saved photos are discarded and does not offer them again', async () => {
+    mockFlow = 'detailed';
+    const hook = render('auto');
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+    await act(async () => hook.rerender({ visible: false }));
+    hook.unmount();
+
+    const next = await reopen('auto');
+    expect(next.result.current.draftOffer).not.toBeNull();
+    await act(async () => next.result.current.draftOffer?.discard());
+
+    expect(next.result.current.draftOffer).toBeNull();
+    expect(mockDrafts.has('cameraMeal')).toBe(false);
+    next.unmount();
+
+    const later = await reopen('auto');
+
+    expect(later.result.current.draftOffer).toBeNull();
+    expect(later.result.current.draft.photos).toEqual([]);
+  });
 });
 
 describe('failures in the quick flow', () => {

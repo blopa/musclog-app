@@ -12,7 +12,7 @@ import {
 import { useCameraPermissions, useHasCamera } from '@/components/CameraView';
 import { BarcodeCameraModal } from '@/components/modals/BarcodeCameraModal';
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
-import type { CameraMode, CameraSelection } from '@/constants/camera';
+import type { CameraMode } from '@/constants/camera';
 import type { MealType } from '@/database/models';
 import { useSettings } from '@/hooks/useSettings';
 import { inBackground } from '@/utils/inBackground';
@@ -39,7 +39,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
   const { isAiConfigured, isAiMealPhotoEnabled, useOcrBeforeAi, allInOneCamera } = useSettings();
   const hasCamera = useHasCamera();
   const [isVisible, setIsVisible] = useState(false);
-  const [cameraMode, setCameraMode] = useState<CameraSelection>('barcode-scan');
+  const [requestedMode, setRequestedMode] = useState<CameraMode | undefined>(undefined);
   const [hideCameraModePicker, setHideCameraModePicker] = useState(false);
   const [logDate, setLogDate] = useState<Date | undefined>(undefined);
   const [mealTypeForLog, setMealTypeForLog] = useState<MealType | undefined>(undefined);
@@ -67,7 +67,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setCameraMode(options?.mode ?? (allInOneCamera ? 'auto' : 'barcode-scan'));
+      setRequestedMode(options?.mode);
       setHideCameraModePicker(options?.hideCameraModePicker ?? false);
       setLogDate(options?.logDate);
       setMealTypeForLog(options?.mealType);
@@ -76,7 +76,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
       setHasBarcodeCallback(!!options?.onBarcodeScanned);
       setIsVisible(true);
     },
-    [hasCamera, allInOneCamera]
+    [hasCamera]
   );
 
   const handleCameraModalClose = useCallback(() => {
@@ -117,7 +117,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
         <SmartCameraModal
           visible={isVisible}
           onClose={handleCameraModalClose}
-          mode={cameraMode}
+          mode={requestedMode ?? (allInOneCamera ? 'auto' : 'barcode-scan')}
           isAllInOne={allInOneCamera}
           hideCameraModePicker={hideCameraModePicker}
           isAiEnabled={isAiConfigured}

@@ -234,3 +234,27 @@ describe('useLabelScanSession failure reporting', () => {
     expect(showSnackbar).toHaveBeenCalledWith('error', 'boom');
   });
 });
+
+describe('useLabelScanSession barcode of a product that was not found', () => {
+  it('gives the next label reading that barcode, once', async () => {
+    const { result, onProduct } = setup();
+    act(() => result.current.expectBarcode('3017620425035'));
+
+    await takePhoto(result);
+    await takePhoto(result);
+
+    expect(onProduct).toHaveBeenNthCalledWith(1, { ...product, code: '3017620425035' });
+    expect(onProduct).toHaveBeenNthCalledWith(2, product);
+  });
+
+  it('keeps the barcode for another try when the label cannot be read', async () => {
+    const { result, onProduct } = setup();
+    (extractMacrosFromLabelPhoto as jest.Mock).mockResolvedValueOnce(null);
+    act(() => result.current.expectBarcode('3017620425035'));
+
+    await takePhoto(result);
+    await takePhoto(result);
+
+    expect(onProduct).toHaveBeenCalledWith({ ...product, code: '3017620425035' });
+  });
+});

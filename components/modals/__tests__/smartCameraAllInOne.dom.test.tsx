@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
@@ -15,7 +15,13 @@ const mockDetectImageCodes = jest.fn();
 const mockRecognizeText = jest.fn();
 const mockReadLabel = jest.fn();
 const mockTakeMealPhoto = jest.fn();
-const mockRemovePhoto = jest.fn();
+const mockDiscardDraft = jest.fn();
+const mockReopenReview = jest.fn();
+const mockStartOverReview = jest.fn();
+const mockExpectBarcode = jest.fn();
+let mockName: string;
+let mockDetailed: boolean;
+let mockReviews: boolean;
 let mockCapture: () => Promise<void>;
 let mockLiveScan: ((event: { data: string; type?: string }) => void) | undefined;
 let mockAddingToDraft: boolean;
@@ -62,23 +68,56 @@ jest.mock('@/components/camera/useCameraAiProcessing', () => ({
 jest.mock('@/components/camera/useLabelScanSession', () => ({
   useLabelScanSession: () => ({
     takePhoto: mockReadLabel,
+    expectBarcode: mockExpectBarcode,
+    getExpectedBarcode: () => mockExpectBarcode.mock.calls.at(-1)?.[0] ?? undefined,
     energy: { unit: '', onChange: jest.fn() },
     note: '',
   }),
 }));
-jest.mock('@/components/camera/useMealCameraSession', () => ({
-  useMealCameraSession: () => ({
-    takePhoto: mockTakeMealPhoto,
-    controls: { addingToDraft: mockAddingToDraft, canChangeMode: true },
-    draft: { photos: mockPhotos },
-    dispatch: mockRemovePhoto,
-    clearError: jest.fn(),
-    openSheet: jest.fn(),
-    hideSheet: jest.fn(),
-    error: null,
-    review: null,
-  }),
-}));
+jest.mock('@/components/camera/useMealCameraSession', () => {
+  const { useState } = jest.requireActual('react');
+
+  return {
+    useMealCameraSession: () => {
+      const [review, setReview] = useState(null);
+      const [hidden, setHidden] = useState(false);
+
+      return {
+        takePhoto: async (...args: unknown[]) => {
+          await mockTakeMealPhoto(...args);
+          if (mockReviews) {
+            setReview({ meal: { name: 'Salad' }, ingredients: [] });
+          }
+        },
+        controls: { addingToDraft: mockAddingToDraft, canChangeMode: true },
+        collectsPhotos: mockDetailed,
+        draft: {
+          photos: mockPhotos,
+          name: mockName,
+          description: '',
+          origin: null,
+          addedFat: null,
+          tags: [],
+        },
+        discardDraft: mockDiscardDraft,
+        dismissReview: () => setHidden(true),
+        reopenReview: () => {
+          mockReopenReview();
+          setHidden(false);
+        },
+        startOverReview: () => {
+          mockStartOverReview();
+          setReview(null);
+        },
+        clearError: jest.fn(),
+        openSheet: jest.fn(),
+        hideSheet: jest.fn(),
+        error: null,
+        review: hidden ? null : review,
+      };
+    },
+  };
+});
 jest.mock('@/hooks/useCameraCaptureFlow', () => ({
   useCameraCaptureFlow: ({ process }: { process: (uri: string) => Promise<void> }) => ({
     takePicture: () => mockCapture(),
@@ -93,8 +132,10 @@ jest.mock('@/components/ConfettiOverlay', () => ({ __esModule: true, default: mo
 jest.mock('@/components/navigation/navDestinations', () => ({ NAV_DESTINATIONS: {} }));
 jest.mock('@/components/SmartCameraActions', () => ({
   SmartCameraPlaceholder: mockNull,
-  SmartCameraRoundButton: mockNull,
-  SmartCameraTextSearchButton: mockNull,
+  SmartCameraRoundButton: ({ accessibilityLabel }: { accessibilityLabel: string }) => (
+    <button data-testid="note-button">{accessibilityLabel}</button>
+  ),
+  SmartCameraTextSearchButton: () => <button data-testid="text-search" />,
 }));
 jest.mock('@/components/SmartCameraFrame', () => ({ SMALL_SCREEN_HEIGHT: 700 }));
 jest.mock('@/components/skin/SkinBox', () => ({ SkinBox: mockNull }));
@@ -124,8 +165,14 @@ jest.mock('@/components/camera/PhotoChoiceSheet', () => ({
     reason: { kind: string };
     onReadLabel: () => void;
     onReadMeal: () => void;
+    onRetake: () => void;
+    onCreateFood: () => void;
+    onClose: () => void;
   }) => (
     <div data-testid="choice-sheet">
+      <button data-testid="choose-retake" onClick={props.onRetake} />
+      <button data-testid="choose-create" onClick={props.onCreateFood} />
+      <button data-testid="close-choice" onClick={props.onClose} />
       <span data-testid="choice-reason">{props.reason.kind}</span>
       <button data-testid="choose-label" onClick={props.onReadLabel} />
       <button data-testid="choose-meal" onClick={props.onReadMeal} />
@@ -158,6 +205,7 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
     modeButton?: ReactNode;
     children: ReactNode;
     galleryWithoutCamera?: boolean;
+    bottomRightControl?: ReactNode;
     onShutterPress?: () => void;
     onGalleryPress: () => void;
   }) => (
@@ -165,6 +213,7 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
       {props.cameraSlot}
       {props.noticeSlot}
       {props.modeButton}
+      {props.bottomRightControl}
       {props.onShutterPress ? (
         <button data-testid="shutter" onClick={props.onShutterPress} />
       ) : null}
@@ -201,7 +250,9 @@ jest.mock('@/components/modals/BarcodeTextSearchSheet', () => ({
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({ FoodNotFoundModal: mockNull }));
 jest.mock('@/components/modals/FoodSearchModal', () => ({ FoodSearchModal: mockNull }));
-jest.mock('@/components/modals/LogMealModal', () => ({ LogMealModal: mockNull }));
+jest.mock('@/components/modals/LogMealModal', () => ({
+  LogMealModal: ({ notice }: { notice?: ReactNode }) => <div data-testid="log-meal">{notice}</div>,
+}));
 
 const shared = { visible: true, onClose: jest.fn(), onRequestPermission: jest.fn() };
 
@@ -232,6 +283,9 @@ describe('all-in-one camera', () => {
     mockLiveScan = undefined;
     mockAddingToDraft = false;
     mockPhotos = [];
+    mockName = '';
+    mockDetailed = false;
+    mockReviews = false;
   });
 
   it('opens the product for a barcode in the photo without reading its text', async () => {
@@ -398,6 +452,124 @@ describe('all-in-one camera', () => {
     liveScan(BARCODE);
 
     expect(screen.getByTestId('details-barcode').textContent).toBe(BARCODE);
+  });
+
+  it('drops the typed meal details when the photo turns out not to be a meal', async () => {
+    mockDetailed = true;
+    mockTakeMealPhoto.mockImplementation(async () => {
+      mockPhotos = [PHOTO];
+      mockName = 'Muesli';
+    });
+    openCamera();
+    await press('gallery');
+
+    await press('read-as-meal-change');
+    await press('choose-retake');
+
+    expect(mockDiscardDraft).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the saved draft when a photo that never reached the meal is replaced', async () => {
+    mockRecognizeText.mockResolvedValue({ text: 'Protein 20 g Fat 4 g' });
+    openCamera();
+    await press('gallery');
+
+    await press('choose-retake');
+
+    expect(mockDiscardDraft).not.toHaveBeenCalled();
+  });
+
+  it('gives the barcode that was not found to the label reading', async () => {
+    mockDetectImageCodes.mockResolvedValue({ productBarcode: BARCODE, qrTexts: [] });
+    openCamera();
+    await press('gallery');
+
+    await press('not-found-label');
+
+    expect(mockExpectBarcode).toHaveBeenLastCalledWith(BARCODE);
+  });
+
+  it('keeps the barcode when the label is photographed after switching modes', async () => {
+    openCamera('barcode-scan', false);
+    liveScan(BARCODE);
+
+    await press('not-found-label');
+
+    expect(mockExpectBarcode).toHaveBeenLastCalledWith(BARCODE);
+  });
+
+  it('keeps the barcode for a food created after the label could not be read', async () => {
+    mockDetectImageCodes.mockResolvedValue({ productBarcode: BARCODE, qrTexts: [] });
+    mockReadLabel.mockImplementation(async (_uri, { onFailure }) => onFailure('no reply'));
+    openCamera();
+    await press('gallery');
+    await press('not-found-label');
+
+    await press('choose-create');
+
+    expect(screen.getByTestId('create-food').textContent).toBe(BARCODE);
+  });
+
+  describe('a label misread as a meal in the quick flow', () => {
+    const readMealFromGallery = async () => {
+      mockReviews = true;
+      openCamera();
+      await press('gallery');
+      await act(async () => {
+        fireEvent.click(within(screen.getByTestId('log-meal')).getByTestId('read-as-meal-change'));
+      });
+    };
+
+    it('can be changed from the review, which is replaced by the label reading', async () => {
+      await readMealFromGallery();
+      expect(screen.getByTestId('choice-reason').textContent).toBe('change');
+
+      await press('choose-label');
+
+      expect(mockStartOverReview).toHaveBeenCalledTimes(1);
+      expect(mockReadLabel).toHaveBeenCalledWith(PHOTO, expect.anything());
+    });
+
+    it('brings the review back when the choice is closed', async () => {
+      await readMealFromGallery();
+
+      await press('close-choice');
+
+      expect(mockReopenReview).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('log-meal')).toBeTruthy();
+    });
+
+    it('brings the review back without a second estimate when it was a meal', async () => {
+      await readMealFromGallery();
+
+      await press('choose-meal');
+
+      expect(mockReopenReview).toHaveBeenCalledTimes(1);
+      expect(mockTakeMealPhoto).toHaveBeenCalledTimes(1);
+      expect(mockStartOverReview).not.toHaveBeenCalled();
+    });
+  });
+
+  it('offers a note next to the text search before a quick meal photo', () => {
+    render(
+      <SmartCameraModal
+        {...shared}
+        mode="auto"
+        isAllInOne={true}
+        permissionGranted={true}
+        showBarcodeTextSearch={true}
+      />
+    );
+
+    expect(screen.getByTestId('note-button')).toBeTruthy();
+    expect(screen.getByTestId('text-search')).toBeTruthy();
+  });
+
+  it('shows no note button in Auto when meal photos are collected first', () => {
+    mockDetailed = true;
+    openCamera();
+
+    expect(screen.queryByTestId('note-button')).toBeNull();
   });
 
   it('switches mode from the mode button', async () => {
