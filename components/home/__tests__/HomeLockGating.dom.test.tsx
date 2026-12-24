@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { act, render, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import * as ExpoLinking from 'expo-linking';
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
@@ -137,8 +137,28 @@ jest.mock('@/components/DailySummaryBottomMenu', () => ({
     visible ? <div data-testid="daily-menu-modal" /> : null,
 }));
 jest.mock('@/components/modals/AddFoodModal', () => ({
-  AddFoodModal: ({ visible }: { visible: boolean }) =>
-    visible ? <div data-testid="add-food-modal" /> : null,
+  AddFoodModal: ({
+    visible,
+    onMyMealsPress,
+    onClose,
+  }: {
+    visible: boolean;
+    onMyMealsPress?: (type: 'lunch') => void;
+    onClose: () => void;
+  }) =>
+    visible ? (
+      <div data-testid="add-food-modal">
+        <button
+          type="button"
+          onClick={() => {
+            onMyMealsPress?.('lunch');
+            onClose();
+          }}
+        >
+          My meals
+        </button>
+      </div>
+    ) : null,
 }));
 jest.mock('@/components/modals/CreateCustomFoodModal', () => ({
   __esModule: true,
@@ -158,7 +178,8 @@ jest.mock('@/components/modals/LogCardioModal', () => ({
 }));
 jest.mock('@/components/modals/MyMealsModal', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ visible, initialMealType }: { visible: boolean; initialMealType?: string }) =>
+    visible ? <div data-testid="my-meals-modal">{initialMealType ?? 'default'}</div> : null,
 }));
 jest.mock('@/components/modals/NutritionGoalsModal', () => ({ NutritionGoalsModal: () => null }));
 jest.mock('@/components/modals/PastWorkoutDetailModal', () => ({
@@ -286,6 +307,20 @@ describe('Home lock gating and camera deep links', () => {
 
     expect(view.queryByTestId('add-food-modal')).toBeNull();
     expect(view.queryByTestId('workout-history-modal')).not.toBeNull();
+  });
+
+  it('opens My Meals from the Home add-food sheet on its selected meal, and resets direct Home entry', () => {
+    const { result } = renderHook(() => useHomeShell());
+    act(() => result.current.modals.open.addFood());
+    const view = render(<HomeModals controller={result.current.modals} />);
+    fireEvent.click(view.getByRole('button', { name: 'My meals' }));
+    view.rerender(<HomeModals controller={result.current.modals} />);
+    expect(view.queryByTestId('add-food-modal')).toBeNull();
+    expect(view.getByTestId('my-meals-modal').textContent).toBe('lunch');
+    act(() => result.current.modals.closeMyMeals());
+    act(() => result.current.modals.open.myMeals());
+    view.rerender(<HomeModals controller={result.current.modals} />);
+    expect(view.getByTestId('my-meals-modal').textContent).toBe('default');
   });
 
   it('opens camera once on warm-start open-camera even when both Linking and AppState fire', () => {

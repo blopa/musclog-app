@@ -7,15 +7,17 @@ import {
   type FavoriteMealActions,
   FavoriteMealShortcuts,
 } from '@/components/nutrition/FavoriteMealShortcuts';
+import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { TrackingMethodButton } from '@/components/TrackingMethodButton';
-import type { FoodQuickAction } from '@/constants/settings';
+import { type FoodQuickAction, parseFoodQuickActions } from '@/constants/settings';
 import { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { defaultMealType } from '@/utils/defaultMealType';
 
@@ -72,6 +74,7 @@ export function AddFoodModal({
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { foodQuickActions } = useSettings();
 
   const [selectedMeal, setSelectedMeal] = useKeyedState<MealType>(
     () => preselectedMealType ?? defaultMealType(),
@@ -147,6 +150,25 @@ export function AddFoodModal({
     },
   ];
 
+  const availableRows = rows.filter((row) => row.onPress !== undefined);
+  const highlightedActions = moreOptionsFor
+    ? []
+    : parseFoodQuickActions(foodQuickActions).filter((action) =>
+        availableRows.some((row) => row.key === action)
+      );
+  const excludedActions = moreOptionsFor ?? highlightedActions;
+  const remainingRows = availableRows.filter((row) => !excludedActions.includes(row.key));
+  const pressMethod = (onPress: (mealType: MealType) => void) => () => {
+    onPress(selectedMeal);
+    onClose();
+  };
+  const highlightedHandlers: Partial<Record<FoodQuickAction, () => void>> = {};
+  for (const { key, onPress } of availableRows) {
+    if (onPress && highlightedActions.includes(key)) {
+      highlightedHandlers[key] = pressMethod(onPress);
+    }
+  }
+
   return (
     <BottomPopUpMenu
       visible={visible}
@@ -196,27 +218,40 @@ export function AddFoodModal({
             />
           ) : null}
 
-          <View>
-            <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
-            <View className="gap-3">
+          {highlightedActions.length > 0 ? (
+            <View>
+              <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
+              <FoodQuickActions
+                selectedActions={highlightedActions}
+                handlers={highlightedHandlers}
+              />
+            </View>
+          ) : null}
+
+          {remainingRows.length > 0 ? (
+            <View>
+              <SectionLabel className="mb-3">
+                {t(
+                  highlightedActions.length > 0
+                    ? 'food.addFoodModal.otherTrackingMethods'
+                    : 'food.addFoodModal.trackingMethod'
+                )}
+              </SectionLabel>
               <ListGroup>
-                {rows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
-                  onPress && !moreOptionsFor?.includes(key) ? (
+                {remainingRows.map(({ key, icon, titleKey, descriptionKey, onPress }) =>
+                  onPress ? (
                     <TrackingMethodButton
                       key={key}
                       icon={icon}
                       title={t(titleKey)}
                       description={descriptionKey ? t(descriptionKey) : ''}
-                      onPress={() => {
-                        onPress(selectedMeal);
-                        onClose();
-                      }}
+                      onPress={pressMethod(onPress)}
                     />
                   ) : null
                 )}
               </ListGroup>
             </View>
-          </View>
+          ) : null}
         </View>
       </ScrollView>
     </BottomPopUpMenu>

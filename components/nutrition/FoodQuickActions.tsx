@@ -17,7 +17,7 @@ export type FoodQuickActionsProps = {
   selectedActions: readonly FoodQuickAction[];
   preview?: false;
   handlers: Partial<Record<FoodQuickAction, () => void>>;
-  onMoreOptions: (visibleActions: readonly FoodQuickAction[]) => void;
+  onMoreOptions?: (visibleActions: readonly FoodQuickAction[]) => void;
   isLoading?: boolean;
 };
 
@@ -84,30 +84,35 @@ export function FoodQuickActions({
   };
 
   const firstRow = selectedActions.slice(0, 2).map(renderAction).filter(Boolean);
+  const thirdAction = selectedActions[2] ? renderAction(selectedActions[2], 2) : null;
 
   return (
     <View className="gap-2">
       {firstRow.length ? <View className="flex-row flex-wrap gap-2">{firstRow}</View> : null}
-      <View className="flex-row flex-wrap gap-2">
-        {selectedActions.slice(2, 3).map((action) => renderAction(action, 2))}
-        {onMoreOptions
-          ? slot(
-              'more',
-              <Button
-                label={t('food.actions.moreFoodOptions')}
-                icon={ListPlus}
-                variant="secondaryGradient"
-                platedTone="lilac"
-                size="sm"
-                width="full"
-                style={{ flexGrow: 1, justifyContent: 'center' }}
-                onPress={() =>
-                  onMoreOptions(selectedActions.slice(0, 3).filter((action) => handlers?.[action]))
-                }
-              />
-            )
-          : null}
-      </View>
+      {thirdAction || onMoreOptions ? (
+        <View className="flex-row flex-wrap gap-2">
+          {thirdAction}
+          {onMoreOptions
+            ? slot(
+                'more',
+                <Button
+                  label={t('food.actions.moreFoodOptions')}
+                  icon={ListPlus}
+                  variant="secondaryGradient"
+                  platedTone="lilac"
+                  size="sm"
+                  width="full"
+                  style={{ flexGrow: 1, justifyContent: 'center' }}
+                  onPress={() =>
+                    onMoreOptions(
+                      selectedActions.slice(0, 3).filter((action) => handlers?.[action])
+                    )
+                  }
+                />
+              )
+            : null}
+        </View>
+      ) : null}
     </View>
   );
 }

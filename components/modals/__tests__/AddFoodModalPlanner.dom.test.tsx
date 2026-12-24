@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ foodQuickActions: 'scan,search,myMeals' }),
+}));
 jest.mock('@/components/nutrition/FavoriteMealShortcuts', () => ({
   FavoriteMealShortcuts: () => null,
 }));
