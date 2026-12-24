@@ -68,8 +68,18 @@ describe('camera call to action guards: add food rows', () => {
     expect(text).toMatch(/onAiCameraPress\?: \([^)]*\) => void/);
     expect(text).toMatch(/key: 'scan', [^}]*onPress: onScanBarcodePress,/);
     expect(text).toMatch(/key: 'ai', [^}]*onPress: isAiEnabled \? onAiCameraPress : undefined,/);
+    // Both the highlighted buttons and the remaining rows are derived from available handlers.
+    expect(text).toContain('const availableRows = rows.filter((row) => row.onPress !== undefined)');
+    expect(text).toContain('availableRows.some((row) => row.key === action)');
+    expect(text).toContain('const remainingRows = availableRows.filter(');
+    expect(text).toContain('if (onPress && highlightedActions.includes(key))');
+    expect(text).toContain('highlightedHandlers[key] = pressMethod(onPress)');
+    expect(text).toContain('handlers={highlightedHandlers}');
     expect(text).toMatch(
-      /rows\.map\(\(\{ key, icon, titleKey, descriptionKey, onPress \}\) => onPress \? \( <TrackingMethodButton[^>]*onPress=\{\(\) => \{ onPress\(selectedMeal\); onClose\(\); \}\} \/> \) : null/
+      /remainingRows\.map\(\(\{ key, icon, titleKey, descriptionKey, onPress \}\) => onPress \? \( <TrackingMethodButton[^>]*onPress=\{pressMethod\(onPress\)\}/
+    );
+    expect(text).toMatch(
+      /const pressMethod = .* => \(\) => \{ onPress\(selectedMeal\); onClose\(\); \}/
     );
   });
 });

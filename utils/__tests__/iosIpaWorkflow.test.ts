@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -59,8 +61,22 @@ describe('iOS IPA workflow', () => {
     expect(source).not.toContain('--wait');
   });
 
-  it('runs on macOS, where the local build and PlistBuddy exist', () => {
-    expect(read(IPA)).toMatch(/runs-on:\s*macos-/);
+  it('uses the standard Xcode 27 runner and checks the actual SDK before building', () => {
+    const source = code(read(IPA));
+    expect(source).toMatch(/runs-on:\s*xcode-27\s*$/m);
+    expect(source.indexOf('xcrun --sdk iphoneos --show-sdk-version')).toBeGreaterThan(-1);
+    expect(source.indexOf('xcrun --sdk iphoneos --show-sdk-version')).toBeLessThan(
+      source.indexOf('scripts/release-ios.sh build --local')
+    );
+    expect(source).toContain('>= 27');
+  });
+
+  it('checks the SDK in the built IPA before artifact or TestFlight upload', () => {
+    const source = code(read(IPA));
+    const check = source.indexOf('python3 scripts/check-ios-ipa-sdk.py "$IPA"');
+    expect(check).toBeGreaterThan(source.indexOf('scripts/release-ios.sh build --local'));
+    expect(check).toBeLessThan(source.indexOf('uses: actions/upload-artifact@'));
+    expect(check).toBeLessThan(source.indexOf('scripts/release-ios.sh testflight --skip-build'));
   });
 
   it('checks the IPA is store-signed before it is uploaded', () => {
@@ -117,5 +133,41 @@ describe('release-ios.sh --local', () => {
 
     expect(local).toBeGreaterThan(-1);
     expect(cloud).toBeGreaterThan(local);
+  });
+});
+
+describe('built IPA SDK validation', () => {
+  it.each<[string, boolean]>([
+    ['iphoneos26.5', false],
+    ['iphoneos27.0', true],
+    ['iphoneos27.1', true],
+    ['iphoneos28.0', true],
+    ['iphonesimulator27.1', false],
+    ['', false],
+  ])('checks actual compiled DTSDKName %s (accepted: %s)', (sdk, accepted) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musclog-ipa-sdk-'));
+    try {
+      const ipa = path.join(dir, 'fixture.ipa');
+      const fixture = spawnSync(
+        'python3',
+        [
+          '-c',
+          'import plistlib, sys, zipfile; ' +
+            'z = zipfile.ZipFile(sys.argv[1], "w"); ' +
+            'z.writestr("Payload/Musclog.app/Info.plist", plistlib.dumps({"DTSDKName": sys.argv[2]}, fmt=plistlib.FMT_BINARY)); z.close()',
+          ipa,
+          sdk,
+        ],
+        { encoding: 'utf8' }
+      );
+      expect(fixture.status).toBe(0);
+      const result = spawnSync('python3', [path.join(ROOT, 'scripts/check-ios-ipa-sdk.py'), ipa], {
+        encoding: 'utf8',
+      });
+      expect(result.stderr).not.toContain("can't open file");
+      expect(result.status).toBe(accepted ? 0 : 1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

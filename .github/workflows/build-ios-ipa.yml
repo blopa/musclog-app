@@ -31,8 +31,9 @@ concurrency:
 jobs:
   build:
     name: Production IPA (local)
-    # Xcode comes with the image. macos-26 ships a current Xcode; check the build log for the Xcode it used.
-    runs-on: macos-26
+    # Apple requires the iOS 27 SDK from April 2027. Use the standard Xcode 27 image,
+    # not macos-26 (which can still select Xcode 26).
+    runs-on: xcode-27
     timeout-minutes: 180
     # setup-asc.sh stores the profile outside the keychain. Keep that mode for every later asc call,
     # including release-ios.sh's checks and the optional TestFlight upload.
@@ -64,6 +65,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Verify iOS SDK before building
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $sdk_version"
+          if ! [[ "$sdk_version" =~ ^([0-9]+)(\.[0-9]+)*$ ]] || ! (( 10#${BASH_REMATCH[1]} >= 27 )); then
+            echo "::error::The iOS 27 SDK or later is required; found '$sdk_version'."
+            exit 1
+          fi
 
       # Match eas.json's build.base.node version so the local build behaves like the EAS cloud build.
       # utils/__tests__/easNodeVersion.test.ts checks this pin against the other Node pins.
@@ -140,6 +152,11 @@ jobs:
             exit 1
           fi
           ls -lh "$IPA"
+
+      - name: Verify the built IPA uses iOS SDK 27 or later
+        env:
+          IPA: ${{ runner.temp }}/out/${{ steps.version.outputs.file }}
+        run: python3 scripts/check-ios-ipa-sdk.py "$IPA"
 
       - name: Upload the IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
