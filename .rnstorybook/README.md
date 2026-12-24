@@ -6,6 +6,8 @@ and iOS. This preserves Musclog's platform-specific components (including
 `.web.tsx` implementations), NativeWind, SVGs, Reanimated and the real theme
 tokens. A separate Vite configuration would have to duplicate those rules.
 
+**[Open the live Storybook](https://blopa.github.io/musclog-app/)** to explore the catalogue in your browser without installing anything.
+
 ## Run it
 
 From a clean checkout, using the same Node version as the app:
@@ -33,10 +35,11 @@ app build.
 
 The Storybook catalogue workflow tests the project-subpath build on pull
 requests and publishes the tested export from `main` to
-[blopa.github.io/musclog-app/](https://blopa.github.io/musclog-app/). Enable
-**Settings → Pages → Build and deployment → Source: GitHub Actions** once
-before the first deployment; no custom token or branch is required. The
-workflow can also be started manually on `main`. It never deploys preview
+[blopa.github.io/musclog-app/](https://blopa.github.io/musclog-app/). GitHub Pages is already
+configured for this repository. For a fork, select **Settings → Pages → Build
+and deployment → Source: GitHub Actions** before the first deployment and
+configure the base path for the fork's repository name. No custom token is
+required. The workflow can also be started manually on `main`. It never deploys preview
 branches or changes the Cloudflare production website.
 
 To reproduce the hosted layout locally:
