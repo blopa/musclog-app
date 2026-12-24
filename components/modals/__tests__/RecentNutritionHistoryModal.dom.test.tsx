@@ -65,9 +65,7 @@ function foodsNamed(count: number, first = 0) {
 }
 
 function page(count: number, hasMore: boolean, first = 0) {
-  const items = foodsNamed(count, first);
-
-  return { foodIds: items.map(({ food }) => food.id), items, hasMore };
+  return { items: foodsNamed(count, first), rowCount: count, hasMore };
 }
 
 const loadMoreButton = () => screen.queryByRole('button', { name: 'common.loadMore' });
@@ -112,12 +110,7 @@ describe('RecentNutritionHistoryModal load more', () => {
 
     expect(screen.getByText('Food 0')).toBe(firstRow);
     expect(screen.getByRole('button', { name: 'common.loading' })).toHaveProperty('disabled', true);
-    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(
-      50,
-      foodsNamed(50).map(({ food }) => food.id),
-      undefined,
-      undefined
-    );
+    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(50, 50, undefined, undefined);
 
     await act(async () => {
       resolveNext(page(20, false, 50));
@@ -129,7 +122,7 @@ describe('RecentNutritionHistoryModal load more', () => {
     expect(loadMoreButton()).toBeNull();
   });
 
-  it('excludes every food already shown when it loads a third page', async () => {
+  it('asks for the rows after the ones already read when it loads a third page', async () => {
     getRecentFoodsPage
       .mockResolvedValueOnce(page(50, true))
       .mockResolvedValueOnce(page(50, true, 50))
@@ -143,10 +136,21 @@ describe('RecentNutritionHistoryModal load more', () => {
       fireEvent.click(loadMoreButton()!);
     });
 
-    expect(getRecentFoodsPage.mock.calls[2]?.[1]).toEqual(
-      foodsNamed(100).map(({ food }) => food.id)
-    );
+    expect(getRecentFoodsPage.mock.calls[2]?.[0]).toBe(100);
     expect(screen.getByText('Food 109')).toBeTruthy();
+  });
+
+  it('shows a food once when a newer log moved it into the next page', async () => {
+    getRecentFoodsPage
+      .mockResolvedValueOnce(page(50, true))
+      .mockResolvedValueOnce(page(20, false, 49));
+
+    await openModal();
+    await act(async () => {
+      fireEvent.click(loadMoreButton()!);
+    });
+
+    expect(screen.getAllByText('Food 49')).toHaveLength(1);
   });
 
   it('starts over from the first page when opened again', async () => {
@@ -164,6 +168,6 @@ describe('RecentNutritionHistoryModal load more', () => {
     await act(async () => undefined);
 
     expect(screen.queryByText('Food 69')).toBeNull();
-    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(50, [], undefined, undefined);
+    expect(getRecentFoodsPage).toHaveBeenLastCalledWith(0, 50, undefined, undefined);
   });
 });

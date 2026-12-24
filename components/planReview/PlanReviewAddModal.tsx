@@ -96,14 +96,15 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
           onPress={() => void add()}
         />
       }
-    >
-      <NestedModalScope closer={nested}>
-        <ExercisePickerCreate
-          picker={picker}
-          onCreated={(exercise) => setSelectedId(exercise.id)}
-        />
-        <DiscardChangesModal {...guard.confirmationProps} />
-      </NestedModalScope>
-    </FullScreenModal>
+      modals={
+        <NestedModalScope closer={nested}>
+          <ExercisePickerCreate
+            picker={picker}
+            onCreated={(exercise) => setSelectedId(exercise.id)}
+          />
+          <DiscardChangesModal {...guard.confirmationProps} />
+        </NestedModalScope>
+      }
+    />
   );
 }

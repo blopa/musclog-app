@@ -12,7 +12,6 @@ import { useExerciseGoalProgress } from '@/hooks/useExerciseGoalProgress';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import {
   getPaddedYDomain,
   getTimeSeriesXDomain,
@@ -280,7 +279,6 @@ export function ExerciseGoalDetailModal({
                 yDomain={yDomain}
                 xAxisLabels={xAxisLabels}
                 lineColor={theme.colors.accent.primary}
-                areaColor={addOpacityToHex(theme.colors.accent.primary, 0.3)}
                 marginTop={8}
                 marginBottom={8}
                 tooltipFormatter={(point) =>

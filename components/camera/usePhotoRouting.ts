@@ -2,22 +2,25 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LabelPhotoOptions } from '@/components/camera/useLabelScanSession';
+import type { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { recognizeText } from '@/services/OcrService';
 import { detectImageCodes } from '@/utils/barcodeScanner';
 import { handleError } from '@/utils/handleError';
+import { hasDraftInput, hasTypedDetails } from '@/utils/mealPhotoDraft';
 import {
   type PhotoChoiceReason,
   type PhotoRoutingAbilities,
   routeFoodPhoto,
 } from '@/utils/photoRouting';
 
+export type ChangeOrigin = 'camera' | 'sheet' | 'review';
+
 export type PhotoChoice = {
   uri: string;
   reason: PhotoChoiceReason;
   text?: string;
-  isMealGuess: boolean;
-  fromReview: boolean;
+  returnTo?: ChangeOrigin;
 };
 
 type PhotoFlow =
@@ -29,34 +32,50 @@ type PhotoFlow =
 
 const IDLE: PhotoFlow = { kind: 'idle' };
 
-const asChoosing = (
-  choice: Pick<PhotoChoice, 'uri' | 'reason'> & Partial<PhotoChoice>
-): PhotoFlow => ({ kind: 'choosing', isMealGuess: false, fromReview: false, ...choice });
+const asChoosing = (choice: PhotoChoice): PhotoFlow => ({ kind: 'choosing', ...choice });
+
+const afterChoice = ({ uri, returnTo }: PhotoChoice): PhotoFlow =>
+  returnTo ? { kind: 'mealGuess', uri } : IDLE;
+
+export type RoutedMeal = Pick<
+  ReturnType<typeof useMealCameraSession>,
+  | 'takePhoto'
+  | 'draft'
+  | 'collectsPhotos'
+  | 'hasKeptReview'
+  | 'reopenReview'
+  | 'dismissReview'
+  | 'startOverReview'
+  | 'openSheet'
+  | 'hideSheet'
+  | 'discardDraft'
+>;
 
 type UsePhotoRoutingOptions = PhotoRoutingAbilities & {
   visible: boolean;
+  meal: RoutedMeal;
   onBarcode: (barcode: string, photoUri: string) => void;
   onOptical: () => void;
   onLabel: (uri: string, options: LabelPhotoOptions) => Promise<void>;
-  onMeal: (uri: string, options: { onFailure: (message: string) => void }) => Promise<void>;
-  onLeaveMeal: (choice: PhotoChoice | null) => void;
+  onReadingMeal: () => void;
 };
 
 export function usePhotoRouting({
   visible,
   canReadLabel,
   canReadMeal,
+  meal,
   onBarcode,
   onOptical,
   onLabel,
-  onMeal,
-  onLeaveMeal,
+  onReadingMeal,
 }: UsePhotoRoutingOptions) {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const abortRef = useRef<AbortController | null>(null);
   const [flow, setFlow] = useSubModalState<PhotoFlow>(visible, IDLE);
   const choice = flow.kind === 'choosing' ? flow : null;
+  const hasMealGuess = flow.kind === 'mealGuess' || choice?.returnTo !== undefined;
 
   useEffect(() => (visible ? () => abortRef.current?.abort() : undefined), [visible]);
 
@@ -75,12 +94,19 @@ export function usePhotoRouting({
     }
   };
 
-  const readMeal = (uri: string, isMealGuess: boolean) => {
-    setFlow(isMealGuess ? { kind: 'mealGuess', uri } : IDLE);
+  const readMeal = (uri: string, isGuess: boolean) => {
+    setFlow(isGuess ? { kind: 'mealGuess', uri } : IDLE);
+    onReadingMeal();
 
-    return onMeal(uri, {
+    return meal.takePhoto(uri, {
       onFailure: (message) =>
-        setFlow(asChoosing({ uri, isMealGuess, reason: { kind: 'failed', message } })),
+        setFlow(
+          asChoosing({
+            uri,
+            reason: { kind: 'failed', message },
+            returnTo: isGuess ? 'camera' : undefined,
+          })
+        ),
     });
   };
 
@@ -135,8 +161,17 @@ export function usePhotoRouting({
   };
 
   const leave = () => {
+    if (choice?.returnTo === 'review') {
+      meal.startOverReview();
+    }
+
+    if (hasDraftInput(meal.draft)) {
+      meal.discardDraft();
+    } else {
+      meal.hideSheet();
+    }
+
     setFlow(IDLE);
-    onLeaveMeal(choice);
   };
 
   const chooseLabel = () => {
@@ -149,27 +184,48 @@ export function usePhotoRouting({
   };
 
   const chooseMeal = () => {
-    if (choice) {
-      void readMeal(choice.uri, choice.isMealGuess);
+    if (!choice) {
+      return;
+    }
+
+    if (choice.reason.kind === 'change' && meal.hasKeptReview) {
+      meal.reopenReview();
+      setFlow(afterChoice(choice));
+    } else if (choice.reason.kind === 'change' && meal.draft.photos.length > 0) {
+      meal.openSheet();
+      setFlow(afterChoice(choice));
+    } else {
+      void readMeal(choice.uri, choice.returnTo !== undefined);
     }
   };
 
-  const openChange = ({ fromReview = false } = {}) => {
-    if (flow.kind === 'mealGuess') {
-      setFlow(
-        asChoosing({ uri: flow.uri, reason: { kind: 'change' }, isMealGuess: true, fromReview })
-      );
+  const openChange = (returnTo: ChangeOrigin) => {
+    if (flow.kind !== 'mealGuess') {
+      return;
     }
+
+    if (returnTo === 'sheet') {
+      meal.hideSheet();
+    } else if (returnTo === 'review') {
+      meal.dismissReview();
+    }
+
+    setFlow(asChoosing({ uri: flow.uri, reason: { kind: 'change' }, returnTo }));
   };
 
-  const closeChoice = () =>
-    setFlow((current) => {
-      if (current.kind !== 'choosing') {
-        return current;
-      }
+  const closeChoice = () => {
+    if (!choice) {
+      return;
+    }
 
-      return current.isMealGuess ? { kind: 'mealGuess', uri: current.uri } : IDLE;
-    });
+    if (choice.returnTo === 'sheet') {
+      meal.openSheet();
+    } else if (choice.returnTo === 'review') {
+      meal.reopenReview();
+    }
+
+    setFlow(afterChoice(choice));
+  };
 
   const reset = () => {
     abortRef.current?.abort();
@@ -187,7 +243,10 @@ export function usePhotoRouting({
     leave,
     chooseLabel,
     chooseMeal,
-    hasMealGuess: flow.kind === 'mealGuess' || (choice?.isMealGuess ?? false),
+    showsMealGuess:
+      hasMealGuess &&
+      !hasTypedDetails(meal.draft) &&
+      (!meal.collectsPhotos || meal.draft.photos.length === 1),
     openChange,
     readLabelFrom: readLabel,
   };

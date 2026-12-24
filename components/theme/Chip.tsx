@@ -3,16 +3,16 @@ import { Pressable, Text } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { choiceProps, type ChoiceRole } from '@/components/theme/choiceProps';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 export type ChipVariant = 'outline' | 'solid' | 'speech';
 
-export type ChipRole = 'radio' | 'checkbox' | 'button';
+export type ChipRole = ChoiceRole;
 
 type ChipProps = {
   label: string;
@@ -26,17 +26,6 @@ type ChipProps = {
   accessibilityLabel?: string;
   testID?: string;
 };
-
-function selectionPress(onPress: ChipProps['onPress'], role: ChipRole, disabled: boolean) {
-  if (!onPress || disabled || role === 'button') {
-    return onPress;
-  }
-
-  return () => {
-    selectionHaptic();
-    onPress();
-  };
-}
 
 export function Chip(props: ChipProps) {
   const theme = useTheme();
@@ -84,18 +73,13 @@ function FlatChip({
     textClass = 'text-text-tertiary';
   }
 
-  const checked = role === 'button' ? undefined : selected;
-
   return (
     <Pressable
       {...ripple}
-      accessibilityRole={role}
+      {...choiceProps(role, selected, onPress, disabled)}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked, selected: checked, disabled }}
-      aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={selectionPress(onPress, role, disabled)}
       testID={testID}
       hitSlop={4}
       className={`min-h-9 min-w-9 flex-row items-center justify-center overflow-hidden border active:opacity-70 ${
@@ -132,17 +116,13 @@ function PlatedChip({
   const drawsPlate = (selected || Boolean(platedTone)) && !disabled;
   const tone: ToneName = platedTone ?? (drawsPlate ? 'primary' : 'dark');
   const ink = disabled && !platedTone ? theme.colors.text.tertiary : skin.tones[tone].ink;
-  const checked = role === 'button' ? undefined : selected;
 
   return (
     <Pressable
-      accessibilityRole={role}
+      {...choiceProps(role, selected, onPress, disabled)}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked, selected: checked, disabled }}
-      aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={selectionPress(onPress, role, disabled)}
       onPressIn={drawsPlate ? press.onPressIn : undefined}
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}

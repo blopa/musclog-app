@@ -106,6 +106,10 @@ export function hasDraftInput(draft: MealPhotoDraft): boolean {
   );
 }
 
+export function hasTypedDetails(draft: MealPhotoDraft): boolean {
+  return hasDraftInput({ ...draft, photos: [] });
+}
+
 export type MealCameraControls = {
   addingToDraft: boolean;
   gallerySelectionLimit: number;

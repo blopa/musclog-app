@@ -173,7 +173,6 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
         onTabChange={onTabChange}
         containerClassName="py-2"
         scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
-        revealActiveTab
       />
     );
   }

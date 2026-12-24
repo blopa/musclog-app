@@ -229,6 +229,29 @@ describe('useBarcodeScanner processBarcodeImage', () => {
   });
 });
 
+describe('useBarcodeScanner reportNotFound', () => {
+  it('keeps the barcode and photo of the missing product and closes its lookup', async () => {
+    jest.mocked(detectBarcodes).mockResolvedValueOnce('5901234123457');
+    const hook = renderHook(() => useBarcodeScanner({ onClose: jest.fn(), visible: true }));
+    await act(async () => {
+      await hook.result.current.processBarcodeImage('file:///photo.jpg');
+    });
+
+    act(() => hook.result.current.reportNotFound());
+
+    expect(hook.result.current.missingProduct).toEqual({
+      barcode: '5901234123457',
+      photoUri: 'file:///photo.jpg',
+    });
+    expect(hook.result.current.detectedBarcode).toBeNull();
+    expect(hook.result.current.isSearchingBarcodeRef.current).toBe(false);
+
+    act(() => hook.result.current.handleFoodNotFoundClose());
+
+    expect(hook.result.current.missingProduct).toBeNull();
+  });
+});
+
 describe('useBarcodeScanner optical offer', () => {
   it('sets isOpticalStreamDetected when offerOpticalReceiver is called', () => {
     const hook = renderHook(() => useBarcodeScanner({ onClose: jest.fn(), visible: true }));

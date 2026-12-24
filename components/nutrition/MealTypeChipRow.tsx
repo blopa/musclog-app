@@ -25,7 +25,6 @@ export function MealTypeChipRow<Extra extends string = never>({
       onTabChange={onChange}
       role="radio"
       showContainer={false}
-      revealActiveTab
       platedInactiveOutline
       scrollViewContentContainerStyle={{}}
     />

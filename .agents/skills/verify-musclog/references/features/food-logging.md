@@ -157,7 +157,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
-- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. In the camera, an unknown barcode also offers "Read the label". `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. In the smart camera it offers "Read the label" and "Search by name" instead. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
 
 ## User journeys
 

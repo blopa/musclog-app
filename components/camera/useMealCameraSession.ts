@@ -335,6 +335,7 @@ export function useMealCameraSession({
     review: isReviewHidden ? null : review,
     reviewRestored: reviewDraft.restored,
     dismissReview,
+    hasKeptReview: review !== null && isReviewHidden,
     reopenReview,
     editReview,
     startOverReview,

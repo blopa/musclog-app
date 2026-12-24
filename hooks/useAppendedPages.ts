@@ -25,7 +25,7 @@ export type UseAppendedPagesParams<Item> = {
   enabled: boolean;
   scope: string;
   failureMessage: string;
-  fetchPage: (offset: number, loadedItems: readonly Item[]) => Promise<AppendedPage<Item>>;
+  fetchPage: (offset: number) => Promise<AppendedPage<Item>>;
 };
 
 export type UseAppendedPagesResult<Item> = {
@@ -71,7 +71,7 @@ export function useAppendedPages<Item>({
     setTail((previous) => ({ ...previous, anchor, isLoading: true }));
 
     try {
-      const page = await fetchPage(rowsBefore + tail.rowCount, tail.items);
+      const page = await fetchPage(rowsBefore + tail.rowCount);
       setTail((previous) =>
         previous.anchor === anchor
           ? {
@@ -107,7 +107,6 @@ export function useAppendedPages<Item>({
     anchor,
     rowsBefore,
     tail.rowCount,
-    tail.items,
     fetchPage,
     setTail,
     scope,

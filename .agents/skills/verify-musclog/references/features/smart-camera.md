@@ -52,8 +52,12 @@ sources:
   - components/camera/PhotoChoiceSheet.tsx
   - components/camera/ReadAsMealNotice.tsx
   - components/camera/usePhotoRouting.ts
+  - components/camera/PhotoRoutingSheet.tsx
+  - components/camera/CameraErrorNotice.tsx
+  - utils/imageCodes.ts
 tests:
   - utils/__tests__/photoRouting.test.ts
+  - utils/__tests__/imageCodes.test.ts
   - utils/__tests__/nutritionLabelText.test.ts
   - components/camera/__tests__/PhotoChoiceSheet.dom.test.tsx
   - components/camera/__tests__/CameraModeButton.dom.test.tsx
@@ -116,8 +120,8 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - `auto`: title "Scan anything". Live product barcodes are detected. Musclog transfer codes are watched in Barcode and Auto the whole time the camera is live, also with a meal draft open or a capture running, when product barcodes pause. A photo or gallery image (one at a time) is cropped, then checked in this order: an open meal draft takes it; a product barcode opens the product; a Musclog transfer code opens the receive offer (other QR codes are ignored); without AI the choice sheet opens; otherwise the text is read on the device and a clear nutrition label goes to the label reader, a photo with hardly any text goes to the meal flow (detailed or quick), and anything in between, or a failed text read, opens the choice sheet.
 - `mode-button`: with the setting on, one "Auto ▾" style button (testID `camera-mode-button`) replaces the mode picker and opens a "Camera mode" menu. "AI label" and "AI meal" appear only when available.
 - `photo-choice`: the "What's in this photo?" sheet acts on the same photo: Nutrition label, Meal, Type the barcode, Search food, Create food, Try another photo. It also opens after a failed label or meal reading, with the reason. When a kind of reading is unavailable it says why and links to AI settings.
-- `read-as-meal`: after Auto read a photo as a meal, a "Read as a meal" notice with "Change" (`read-as-meal-change`) reopens the choice sheet, on the camera, in the "Your meal" sheet and, in the quick flow, on the meal review. From the review, picking "Meal" or closing the sheet brings the same review back with no second estimate; picking anything else drops it. Picking anything but "Meal" also drops the meal draft, typed name, note and tags included.
-- `not-found-actions` (both cameras): a scanned barcode with no product offers "Read the label" (in Auto it reads the same photo if there is one), "Search by name" and "Create food" (the barcode is filled in). The food made from "Read the label", or from "Create food" on the choice sheet when that reading fails, keeps the scanned barcode.
+- `read-as-meal`: after Auto read a photo as a meal, a "Read as a meal" notice with "Change" (`read-as-meal-change`) reopens the choice sheet, on the camera, in the "Your meal" sheet and, in the quick flow, on the meal review. Closing the sheet goes back to where "Change" was tapped. Picking "Meal" shows what that photo already produced (the kept review or the meal draft) with no second estimate. Picking anything else drops the guessed photo, and drops the review only when "Change" was tapped on it. The notice is not shown once a name, note, origin, added fat or tag is typed, so "Change" never discards typed details.
+- `not-found-actions` (the smart camera): a barcode with no product, or a photo the scanner could not process, opens one dialog with "Read the label" (only with AI configured; in Auto it reads the same photo if there is one), "Search by name" and "Create food" (the barcode is filled in). Closing it resumes the camera. The food made from "Read the label", or from "Create food" on the choice sheet when that reading fails, keeps the scanned barcode.
 - `widget-open-camera`: the home screen widget opens Auto when All-in-one camera is on, otherwise barcode scan with the text search sheet.
 - `processing`: progress text while analysing ("AI is analyzing your meal...") and a cancel control (`camera-cancel-processing`).
 

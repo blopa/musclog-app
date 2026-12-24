@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { detectBarcodes } from '@/utils/barcodeScanner';
 import { mediumImpactHaptic } from '@/utils/feedbackHaptics';
+import { isQrCodeType } from '@/utils/imageCodes';
 import { OpticalFrameProbe } from '@/utils/optical/frameProbe';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -17,7 +18,7 @@ type UseBarcodeScanner = {
 
 type DetectedBarcode = { barcode: string; photoUri?: string };
 
-const QR_CODE_TYPES = new Set(['qr', 'qr_code']);
+type MissingProduct = Partial<DetectedBarcode>;
 
 export function useBarcodeScanner({
   visible,
@@ -30,8 +31,10 @@ export function useBarcodeScanner({
   const [isSearchingBarcode, setIsSearchingBarcode] = useSubModalVisibility(visible);
   const isSearchingBarcodeRef = useRef(false);
   const [detected, setDetected] = useSubModalState<DetectedBarcode | null>(visible, null);
-  const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] =
-    useSubModalVisibility(visible);
+  const [missingProduct, setMissingProduct] = useSubModalState<MissingProduct | null>(
+    visible,
+    null
+  );
   const [cameraResumeKey, setCameraResumeKey] = useState(0);
   const opticalProbeRef = useRef(new OpticalFrameProbe());
   const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useSubModalVisibility(visible);
@@ -94,7 +97,7 @@ export function useBarcodeScanner({
         return;
       }
 
-      if (ignoresForeignQr && type && QR_CODE_TYPES.has(type)) {
+      if (ignoresForeignQr && type && isQrCodeType(type)) {
         return;
       }
 
@@ -132,7 +135,7 @@ export function useBarcodeScanner({
           isSearchingBarcodeRef.current = false;
           setIsSearchingBarcode(false);
           if (!onBarcodeScanned) {
-            setIsFoodNotFoundModalVisible(true);
+            setMissingProduct({});
           }
         }
       } catch (error) {
@@ -142,12 +145,19 @@ export function useBarcodeScanner({
         setIsSearchingBarcode(false);
       }
     },
-    [t, onBarcodeScanned, lookUpBarcode, setIsFoodNotFoundModalVisible, setIsSearchingBarcode]
+    [t, onBarcodeScanned, lookUpBarcode, setMissingProduct, setIsSearchingBarcode]
   );
 
   const handleBarcodeLookupComplete = useCallback(() => {
     setIsSearchingBarcode(false);
   }, [setIsSearchingBarcode]);
+
+  const reportNotFound = useCallback(() => {
+    setMissingProduct(detected ?? {});
+    setDetected(null);
+    isSearchingBarcodeRef.current = false;
+    setIsSearchingBarcode(false);
+  }, [detected, setDetected, setIsSearchingBarcode, setMissingProduct]);
 
   const handleFoodDetailsClose = useCallback(() => {
     setDetected(null);
@@ -157,19 +167,21 @@ export function useBarcodeScanner({
   }, [setDetected, setIsSearchingBarcode]);
 
   const handleFoodNotFoundClose = useCallback(() => {
-    setIsFoodNotFoundModalVisible(false);
+    setMissingProduct(null);
     setDetected(null);
     isSearchingBarcodeRef.current = false;
     setIsSearchingBarcode(false);
     setCameraResumeKey((k) => k + 1);
-  }, [setDetected, setIsFoodNotFoundModalVisible, setIsSearchingBarcode]);
+  }, [setDetected, setMissingProduct, setIsSearchingBarcode]);
 
   return {
     isSearchingBarcode,
     isSearchingBarcodeRef,
     detectedBarcode: detected?.barcode ?? null,
     detectedPhotoUri: detected?.photoUri,
-    isFoodNotFoundModalVisible,
+    missingProduct,
+    isFoodNotFoundModalVisible: missingProduct !== null,
+    reportNotFound,
     isOpticalStreamDetected,
     dismissOpticalStreamHint,
     offerOpticalReceiver,

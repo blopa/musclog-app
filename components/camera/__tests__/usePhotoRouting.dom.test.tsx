@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { detectImageCodes } from '@/utils/barcodeScanner';
 import { handleError } from '@/utils/handleError';
+import { EMPTY_MEAL_PHOTO_DRAFT, type MealPhotoDraft } from '@/utils/mealPhotoDraft';
 import { routeFoodPhoto } from '@/utils/photoRouting';
 
 jest.mock('react-i18next', () => ({
@@ -22,20 +23,31 @@ type Options = Partial<{
   visible: boolean;
   canReadLabel: boolean;
   canReadMeal: boolean;
-  onBarcode: jest.Mock;
-  onOptical: jest.Mock;
   onLabel: jest.Mock;
-  onMeal: jest.Mock;
-  onLeaveMeal: jest.Mock;
+  takePhoto: jest.Mock;
+  draft: Partial<MealPhotoDraft>;
+  collectsPhotos: boolean;
+  hasKeptReview: boolean;
 }>;
 
 function setup(overrides: Options = {}) {
   const callbacks = {
-    onBarcode: overrides.onBarcode ?? jest.fn(),
-    onOptical: overrides.onOptical ?? jest.fn(),
+    onBarcode: jest.fn(),
+    onOptical: jest.fn(),
     onLabel: overrides.onLabel ?? jest.fn(async () => undefined),
-    onMeal: overrides.onMeal ?? jest.fn(async () => undefined),
-    onLeaveMeal: overrides.onLeaveMeal ?? jest.fn(),
+    onReadingMeal: jest.fn(),
+  };
+  const meal = {
+    takePhoto: overrides.takePhoto ?? jest.fn(async () => undefined),
+    draft: { ...EMPTY_MEAL_PHOTO_DRAFT, ...overrides.draft },
+    collectsPhotos: overrides.collectsPhotos ?? false,
+    hasKeptReview: overrides.hasKeptReview ?? false,
+    reopenReview: jest.fn(),
+    dismissReview: jest.fn(),
+    startOverReview: jest.fn(),
+    openSheet: jest.fn(),
+    hideSheet: jest.fn(),
+    discardDraft: jest.fn(),
   };
   const hook = renderHook(
     ({ visible }: { visible: boolean }) =>
@@ -43,12 +55,13 @@ function setup(overrides: Options = {}) {
         visible,
         canReadLabel: overrides.canReadLabel ?? true,
         canReadMeal: overrides.canReadMeal ?? true,
+        meal,
         ...callbacks,
       }),
     { initialProps: { visible: overrides.visible ?? true } }
   );
 
-  return { hook, ...callbacks };
+  return { hook, meal, ...callbacks };
 }
 
 async function routeTo(result: ReturnType<typeof setup>['hook']['result'], photo = uri) {
@@ -97,12 +110,13 @@ describe('usePhotoRouting routes each result to its callback', () => {
 
   it('reads a meal photo and marks it as the meal guess', async () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'meal' });
-    const { hook, onMeal } = setup();
+    const { hook, meal, onReadingMeal } = setup();
 
     await routeTo(hook.result);
 
-    expect(onMeal).toHaveBeenCalledWith(uri, { onFailure: expect.any(Function) });
-    expect(hook.result.current.hasMealGuess).toBe(true);
+    expect(onReadingMeal).toHaveBeenCalledTimes(1);
+    expect(meal.takePhoto).toHaveBeenCalledWith(uri, { onFailure: expect.any(Function) });
+    expect(hook.result.current.showsMealGuess).toBe(true);
   });
 
   it('opens the choice sheet for an unsure photo and reads nothing', async () => {
@@ -111,7 +125,7 @@ describe('usePhotoRouting routes each result to its callback', () => {
       reason: { kind: 'unsure' },
       text: 'some words',
     });
-    const { hook, onLabel, onMeal } = setup();
+    const { hook, meal, onLabel } = setup();
 
     await routeTo(hook.result);
 
@@ -119,21 +133,21 @@ describe('usePhotoRouting routes each result to its callback', () => {
       uri,
       reason: { kind: 'unsure' },
       text: 'some words',
-      isMealGuess: false,
     });
+    expect(hook.result.current.choice?.returnTo).toBeUndefined();
     expect(onLabel).not.toHaveBeenCalled();
-    expect(onMeal).not.toHaveBeenCalled();
+    expect(meal.takePhoto).not.toHaveBeenCalled();
   });
 
   it('does nothing for a cancelled route', async () => {
-    const { hook, onBarcode, onOptical, onLabel, onMeal } = setup();
+    const { hook, meal, onBarcode, onOptical, onLabel } = setup();
 
     await routeTo(hook.result);
 
     expect(onBarcode).not.toHaveBeenCalled();
     expect(onOptical).not.toHaveBeenCalled();
     expect(onLabel).not.toHaveBeenCalled();
-    expect(onMeal).not.toHaveBeenCalled();
+    expect(meal.takePhoto).not.toHaveBeenCalled();
     expect(hook.result.current.choice).toBeNull();
   });
 
@@ -172,19 +186,19 @@ describe('usePhotoRouting failures', () => {
 
   it('opens a failed choice when the meal read fails', async () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'meal' });
-    const onMeal = jest.fn(async (_uri: string, options: { onFailure: (m: string) => void }) => {
+    const takePhoto = jest.fn(async (_uri: string, options: { onFailure: (m: string) => void }) => {
       options.onFailure('meal broke');
     });
-    const { hook } = setup({ onMeal });
+    const { hook } = setup({ takePhoto });
 
     await routeTo(hook.result);
 
     expect(hook.result.current.choice).toMatchObject({
       uri,
       reason: { kind: 'failed', message: 'meal broke' },
-      isMealGuess: true,
+      returnTo: 'camera',
     });
-    expect(hook.result.current.hasMealGuess).toBe(true);
+    expect(hook.result.current.showsMealGuess).toBe(true);
   });
 
   it('reports a stage error through handleError without a snackbar', async () => {
@@ -202,21 +216,30 @@ describe('usePhotoRouting failures', () => {
   });
 });
 
+const readAsMeal = async (options: Options = {}) => {
+  jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'meal' });
+  const context = setup(options);
+  await routeTo(context.hook.result);
+
+  return context;
+};
+
 describe('usePhotoRouting choice actions', () => {
-  it('leaves the meal, then reads the stored text as a label', async () => {
+  it('reads the stored text as a label without discarding an empty draft', async () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
       text: 'Energy 90',
     });
-    const { hook, onLabel, onLeaveMeal } = setup();
+    const { hook, meal, onLabel } = setup();
     await routeTo(hook.result);
 
     await act(async () => {
       hook.result.current.chooseLabel();
     });
 
-    expect(onLeaveMeal).toHaveBeenCalledTimes(1);
+    expect(meal.hideSheet).toHaveBeenCalledTimes(1);
+    expect(meal.discardDraft).not.toHaveBeenCalled();
     expect(onLabel).toHaveBeenCalledWith(uri, {
       text: 'Energy 90',
       onFailure: expect.any(Function),
@@ -224,57 +247,99 @@ describe('usePhotoRouting choice actions', () => {
     expect(hook.result.current.choice).toBeNull();
   });
 
-  it('opens a change sheet for the meal photo that was read', async () => {
-    jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'meal' });
-    const { hook } = setup();
-    await routeTo(hook.result);
-
-    act(() => hook.result.current.openChange());
-
-    expect(hook.result.current.choice).toMatchObject({
-      uri,
-      reason: { kind: 'change' },
-      fromReview: false,
-    });
-
-    act(() => hook.result.current.closeChoice());
-
-    expect(hook.result.current.choice).toBeNull();
-    expect(hook.result.current.hasMealGuess).toBe(true);
-  });
-
-  it('tells the screen that a change opened from the review was left', async () => {
-    jest.mocked(routeFoodPhoto).mockResolvedValueOnce({ kind: 'meal' });
-    const { hook, onLeaveMeal } = setup();
-    await routeTo(hook.result);
-    act(() => hook.result.current.openChange({ fromReview: true }));
-
-    act(() => hook.result.current.leave());
-
-    expect(onLeaveMeal).toHaveBeenCalledWith(expect.objectContaining({ fromReview: true }));
-    expect(hook.result.current.hasMealGuess).toBe(false);
-  });
-
-  it('does not call a meal the person chose a guess', async () => {
+  it('reads a meal the person chose without calling it a guess', async () => {
     jest.mocked(routeFoodPhoto).mockResolvedValueOnce({
       kind: 'choose',
       reason: { kind: 'unsure' },
       text: 'x',
     });
-    const { hook, onMeal } = setup();
+    const { hook, meal } = setup();
     await routeTo(hook.result);
 
     await act(async () => hook.result.current.chooseMeal());
 
-    expect(onMeal).toHaveBeenCalledTimes(1);
-    expect(hook.result.current.hasMealGuess).toBe(false);
+    expect(meal.takePhoto).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.showsMealGuess).toBe(false);
     expect(hook.result.current.choice).toBeNull();
+  });
+
+  it.each(['camera', 'sheet', 'review'] as const)(
+    'goes back to the %s when the change is closed',
+    async (origin) => {
+      const { hook, meal } = await readAsMeal();
+
+      act(() => hook.result.current.openChange(origin));
+      expect(hook.result.current.choice).toMatchObject({
+        uri,
+        reason: { kind: 'change' },
+        returnTo: origin,
+      });
+      act(() => hook.result.current.closeChoice());
+
+      expect(hook.result.current.choice).toBeNull();
+      expect(hook.result.current.showsMealGuess).toBe(true);
+      expect(meal.openSheet).toHaveBeenCalledTimes(origin === 'sheet' ? 1 : 0);
+      expect(meal.reopenReview).toHaveBeenCalledTimes(origin === 'review' ? 1 : 0);
+    }
+  );
+
+  it('hides the sheet or the review it was opened from', async () => {
+    const fromSheet = await readAsMeal();
+    act(() => fromSheet.hook.result.current.openChange('sheet'));
+    expect(fromSheet.meal.hideSheet).toHaveBeenCalledTimes(1);
+    expect(fromSheet.meal.dismissReview).not.toHaveBeenCalled();
+
+    const fromReview = await readAsMeal();
+    act(() => fromReview.hook.result.current.openChange('review'));
+    expect(fromReview.meal.dismissReview).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a kept review again instead of estimating twice', async () => {
+    const { hook, meal } = await readAsMeal({ hasKeptReview: true });
+
+    act(() => hook.result.current.openChange('camera'));
+    await act(async () => hook.result.current.chooseMeal());
+
+    expect(meal.reopenReview).toHaveBeenCalledTimes(1);
+    expect(meal.takePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the draft that already holds the photo instead of adding it twice', async () => {
+    const { hook, meal } = await readAsMeal({
+      collectsPhotos: true,
+      draft: { photos: [uri] },
+    });
+
+    act(() => hook.result.current.openChange('camera'));
+    await act(async () => hook.result.current.chooseMeal());
+
+    expect(meal.openSheet).toHaveBeenCalledTimes(1);
+    expect(meal.takePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the review over when a change from it picks something else', async () => {
+    const { hook, meal } = await readAsMeal();
+    act(() => hook.result.current.openChange('review'));
+
+    act(() => hook.result.current.leave());
+
+    expect(meal.startOverReview).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.showsMealGuess).toBe(false);
+  });
+
+  it('offers no change once meal details are typed', async () => {
+    const { hook } = await readAsMeal({
+      collectsPhotos: true,
+      draft: { photos: [uri], name: 'Muesli' },
+    });
+
+    expect(hook.result.current.showsMealGuess).toBe(false);
   });
 
   it('opens no change sheet when no meal was read', () => {
     const { hook } = setup();
 
-    act(() => hook.result.current.openChange());
+    act(() => hook.result.current.openChange('camera'));
 
     expect(hook.result.current.choice).toBeNull();
   });

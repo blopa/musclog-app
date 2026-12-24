@@ -875,19 +875,23 @@ export default function ExerciseGoalCreationModal({
             )
           : undefined
       }
+      modals={
+        <>
+          <DatePickerModal
+            visible={datePickerVisible}
+            onClose={() => setDatePickerVisible(false)}
+            selectedDate={targetDate || addMonths(new Date(), 3)}
+            onDateSelect={(date) => {
+              setTargetDate(date);
+              setHasManuallySetTargetDate(true);
+              setDatePickerVisible(false);
+            }}
+          />
+          <ExercisePickerCreate picker={picker} onCreated={chooseExercise} />
+        </>
+      }
     >
       {showsExerciseList ? null : <View style={{ padding: 20 }}>{renderStepContent()}</View>}
-      <DatePickerModal
-        visible={datePickerVisible}
-        onClose={() => setDatePickerVisible(false)}
-        selectedDate={targetDate || addMonths(new Date(), 3)}
-        onDateSelect={(date) => {
-          setTargetDate(date);
-          setHasManuallySetTargetDate(true);
-          setDatePickerVisible(false);
-        }}
-      />
-      <ExercisePickerCreate picker={picker} onCreated={chooseExercise} />
     </FullScreenModal>
   );
 

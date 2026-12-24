@@ -56,8 +56,12 @@ export function SwapTemplateExerciseModal({ visible, onClose, currentExerciseId,
           }
         />
       )}
-    >
-      <ExercisePickerCreate picker={picker} onCreated={(exercise) => setSelectedId(exercise.id)} />
-    </FullScreenModal>
+      modals={
+        <ExercisePickerCreate
+          picker={picker}
+          onCreated={(exercise) => setSelectedId(exercise.id)}
+        />
+      }
+    />
   );
 }

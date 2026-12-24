@@ -78,18 +78,21 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     visible,
     children,
     footer,
+    modals,
     renderScroller,
   }: {
     renderScroller?: (scroller: object) => React.ReactNode;
     visible: boolean;
-    children: React.ReactNode;
+    children?: React.ReactNode;
     footer: React.ReactNode;
+    modals?: React.ReactNode;
   }) =>
     visible ? (
       <div>
         {renderScroller?.({})}
         {children}
         {footer}
+        {modals}
       </div>
     ) : null,
 }));

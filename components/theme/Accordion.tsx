@@ -3,6 +3,7 @@ import { ComponentType, ReactNode, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -99,11 +100,10 @@ function AccordionHeader({
 type AccordionSegmentProps = {
   isFirst: boolean;
   isLast: boolean;
-  className?: string;
   children: ReactNode;
 };
 
-function AccordionSegment({ isFirst, isLast, className = '', children }: AccordionSegmentProps) {
+function AccordionSegment({ isFirst, isLast, children }: AccordionSegmentProps) {
   const theme = useTheme();
   const { skin } = theme;
   const radius = theme.borderRadius.control;
@@ -112,7 +112,7 @@ function AccordionSegment({ isFirst, isLast, className = '', children }: Accordi
 
   return (
     <View
-      className={`overflow-hidden ${plated ? '' : 'border-border-dark bg-bg-card'} ${isLast ? 'mb-4' : ''} ${className}`}
+      className={`overflow-hidden ${plated ? '' : 'border-border-dark bg-bg-card'} ${isLast ? 'mb-4' : ''}`}
       style={[
         {
           borderLeftWidth: borderWidth,
@@ -189,8 +189,8 @@ export function Accordion({
     overflow: 'hidden',
   }));
 
-  return (
-    <AccordionSegment isFirst={true} isLast={true} className={className}>
+  const content = (
+    <>
       <AccordionHeader
         title={title}
         isOpen={isOpen}
@@ -202,6 +202,30 @@ export function Accordion({
       <Animated.View style={animatedContentStyle} pointerEvents={isOpen ? 'auto' : 'none'}>
         <View className="border-t border-border-dark">{children}</View>
       </Animated.View>
-    </AccordionSegment>
+    </>
+  );
+
+  if (isPlated(theme.skin)) {
+    return (
+      <SkinSurface
+        tone="dark"
+        plate="none"
+        outline="regular"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        className={`mb-4 ${className}`}
+        faceClassName="overflow-hidden"
+      >
+        {content}
+      </SkinSurface>
+    );
+  }
+
+  return (
+    <View
+      className={`mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card ${className}`}
+    >
+      {content}
+    </View>
   );
 }

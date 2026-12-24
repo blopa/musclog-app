@@ -782,7 +782,7 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
 });
 
 describe('FoodMealTrackingDetailsModal not-found actions', () => {
-  const renderNotFound = (
+  const renderNotFoundModal = (
     props: Partial<React.ComponentProps<typeof FoodMealTrackingDetailsModal>>
   ) => {
     global.fetch = jest.fn(async () => {
@@ -794,38 +794,28 @@ describe('FoodMealTrackingDetailsModal not-found actions', () => {
         <FoodMealTrackingDetailsModal visible barcode="123" onClose={jest.fn()} {...props} />
       </QueryClientProvider>
     );
+  };
+
+  const renderNotFound = (
+    props: Partial<React.ComponentProps<typeof FoodMealTrackingDetailsModal>>
+  ) => {
+    renderNotFoundModal(props);
+
     return screen.findByText('food-not-found');
   };
 
-  it.each([
-    ['not-found-ai', 'onTryAiScan'],
-    ['not-found-search', 'onSearchAgain'],
-    ['not-found-create', 'onCreateCustom'],
-  ] as const)('runs the %s action and then closes', async (buttonText, handlerName) => {
+  it('hands a missing product to the caller instead of showing its own dialog', async () => {
     const onClose = jest.fn();
-    const handler = jest.fn();
-    await renderNotFound({
-      onClose,
-      notFoundOptions: { [handlerName]: handler },
-    });
+    const onFoodNotFound = jest.fn();
+    renderNotFoundModal({ onClose, onFoodNotFound });
 
-    fireEvent.click(screen.getByText(buttonText));
-    expect(handler).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(handler.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
+    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalled());
+    expect(screen.queryByText('food-not-found')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('hides the label scan when the caller has no reader for it', async () => {
-    await renderNotFound({
-      onClose: jest.fn(),
-      notFoundOptions: { onTryAiScan: undefined },
-    });
-
-    expect(screen.queryByText('not-found-ai')).toBeNull();
-  });
-
-  it.each(['not-found-search', 'not-found-create'])(
-    'only closes when %s is tapped and no options are given',
+  it.each(['not-found-ai', 'not-found-search', 'not-found-create'])(
+    'only closes when %s is tapped and the caller has no handler',
     async (buttonText) => {
       const onClose = jest.fn();
       await renderNotFound({ onClose });

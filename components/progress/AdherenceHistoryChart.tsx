@@ -6,7 +6,6 @@ import { LineChart } from '@/components/charts/LineChart';
 import { AdherencePoint, TimeAggregation } from '@/database/services/ProgressService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { formatUtcNormalizedDayIntl } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
 
@@ -20,7 +19,7 @@ interface AdherenceHistoryChartProps {
   positiveLabel: string;
   negativeLabel: string;
   lineColor?: string;
-  areaColor?: string;
+  areaOpacity?: number;
 }
 
 export function AdherenceHistoryChart({
@@ -30,7 +29,7 @@ export function AdherenceHistoryChart({
   positiveLabel,
   negativeLabel,
   lineColor,
-  areaColor,
+  areaOpacity = 0.1,
 }: AdherenceHistoryChartProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -69,7 +68,7 @@ export function AdherenceHistoryChart({
         yDomain={[0, 1]}
         xDomain={[data[0].date, data[data.length - 1].date]}
         lineColor={lineColor ?? theme.colors.status.info}
-        areaColor={areaColor ?? addOpacityToHex(theme.colors.status.info, 0.1)}
+        areaOpacity={areaOpacity}
         xAxisLabels={xAxisLabels}
         yAxisLabels={[
           { label: positiveLabel, yDomainValue: 1 },

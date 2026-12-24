@@ -1,6 +1,6 @@
 import { BarcodeFormat, detectBarcodes as RNDetectBarcodes } from 'react-native-barcodes-detector';
 
-import type { ImageCodes } from './photoRouting';
+import { type ImageCodes, toImageCodes } from './imageCodes';
 
 const PRODUCT_BARCODE_FORMATS = new Set<BarcodeFormat>([
   BarcodeFormat.EAN_13,
@@ -18,16 +18,13 @@ export async function detectImageCodes(imageUri: string): Promise<ImageCodes> {
     BarcodeFormat.QR_CODE,
   ]);
 
-  const readable = barcodes.flatMap(({ format, rawValue }) =>
-    rawValue?.trim() ? [{ format, rawValue }] : []
+  return toImageCodes(
+    barcodes.map(({ format, rawValue }) => ({
+      value: rawValue,
+      isProduct: PRODUCT_BARCODE_FORMATS.has(format),
+      isQr: format === BarcodeFormat.QR_CODE,
+    }))
   );
-  const productBarcode =
-    readable.find(({ format }) => PRODUCT_BARCODE_FORMATS.has(format))?.rawValue ?? null;
-  const qrTexts = readable
-    .filter(({ format }) => format === BarcodeFormat.QR_CODE)
-    .map(({ rawValue }) => rawValue);
-
-  return { productBarcode, qrTexts };
 }
 
 export async function detectBarcodes(imageUri: string): Promise<string | null> {

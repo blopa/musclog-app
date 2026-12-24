@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Platform, Text } from 'react-native';
 
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
@@ -100,5 +100,50 @@ describe('FullScreenModal opening', () => {
     rerender(modal(true));
 
     expect(mockPresented).toHaveLength(1);
+  });
+});
+
+describe('FullScreenModal modals slot', () => {
+  beforeEach(() => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    mockPresented.length = 0;
+    mockNextId = 0;
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'android' });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => originalOs });
+  });
+
+  it('keeps a nested modal mounted when renderScroller switches off', () => {
+    const lifecycle: string[] = [];
+    function Nested() {
+      useEffect(() => {
+        lifecycle.push('mount');
+        return () => {
+          lifecycle.push('unmount');
+        };
+      }, []);
+      return <Text>Nested</Text>;
+    }
+    const screen = (picking: boolean) => (
+      <FullScreenModal
+        visible
+        title="Title"
+        onClose={jest.fn()}
+        renderScroller={picking ? () => <Text>List</Text> : undefined}
+        modals={<Nested />}
+      >
+        <Text>Body</Text>
+      </FullScreenModal>
+    );
+
+    const { rerender, getByText, queryByText } = render(screen(true));
+    expect(getByText('List')).toBeTruthy();
+    rerender(screen(false));
+
+    expect(queryByText('List')).toBeNull();
+    expect(getByText('Nested')).toBeTruthy();
+    expect(lifecycle).toEqual(['mount']);
   });
 });

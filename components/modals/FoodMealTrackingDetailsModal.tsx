@@ -83,7 +83,7 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { DatePickerModal } from './DatePickerModal';
 import EditFoodModal from './EditFoodModal';
-import { FoodNotFoundModal, type FoodNotFoundOptions } from './FoodNotFoundModal';
+import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
@@ -121,7 +121,7 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
-  notFoundOptions?: FoodNotFoundOptions;
+  onFoodNotFound?: () => void;
 };
 
 function findLocalFoodForSearchProduct(
@@ -189,7 +189,7 @@ export function FoodMealTrackingDetailsModal({
   isAiEnabled = true,
   canEdit = false,
   aiOutputKind,
-  notFoundOptions,
+  onFoodNotFound,
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -611,7 +611,11 @@ export function FoodMealTrackingDetailsModal({
 
       if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
-          setIsFoodNotFoundModalVisible(true);
+          if (onFoodNotFound) {
+            onFoodNotFound();
+          } else {
+            setIsFoodNotFoundModalVisible(true);
+          }
         } else if (isSuccessStatus(productDetails?.status)) {
           setIsFoodDetailsModalVisible(true);
         }
@@ -631,6 +635,7 @@ export function FoodMealTrackingDetailsModal({
     meal,
     getDefaultServingSize,
     onBarcodeLookupComplete,
+    onFoodNotFound,
     initialServingSize,
     setIsFoodDetailsModalVisible,
   ]);
@@ -1216,19 +1221,14 @@ export function FoodMealTrackingDetailsModal({
   }
 
   if (isFoodNotFoundModalVisible) {
-    const notFound: FoodNotFoundOptions = {
-      onTryAiScan: handleFoodNotFoundClose,
-      onSearchAgain: handleFoodNotFoundClose,
-      onCreateCustom: handleFoodNotFoundClose,
-      ...notFoundOptions,
-    };
-
     return (
       <FoodNotFoundModal
         visible={isFoodNotFoundModalVisible}
         onClose={handleFoodNotFoundClose}
-        {...notFound}
-        isAiEnabled={Boolean(isAiEnabled && notFound.onTryAiScan)}
+        onTryAiScan={handleFoodNotFoundClose}
+        onSearchAgain={handleFoodNotFoundClose}
+        onCreateCustom={handleFoodNotFoundClose}
+        isAiEnabled={isAiEnabled}
       />
     );
   }

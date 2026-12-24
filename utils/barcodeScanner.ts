@@ -1,4 +1,4 @@
-import type { ImageCodes } from './photoRouting';
+import type { ImageCodes } from './imageCodes';
 
 export async function detectImageCodes(_imageUri: string): Promise<ImageCodes> {
   return { productBarcode: null, qrTexts: [] };

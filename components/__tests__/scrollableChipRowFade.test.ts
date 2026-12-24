@@ -4,7 +4,7 @@ import { join } from 'path';
 import { THEMES } from '@/theme';
 import { addOpacityToHex } from '@/theme.tokens';
 
-const source = readFileSync(join(__dirname, '..', 'ScrollableChipRow.tsx'), 'utf8');
+const source = readFileSync(join(__dirname, '..', 'ChipScroller.tsx'), 'utf8');
 
 describe('the quick-pick chip row fade', () => {
   it('fades the surface color from zero alpha, never from `transparent` (transparent black)', () => {

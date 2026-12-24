@@ -43,7 +43,6 @@ import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 import { scheduleIdle } from '@/utils/scheduleIdle';
@@ -446,7 +445,7 @@ function ProgressScreenContent({
                       positiveLabel={t('bodyMetrics.addEntry.yes')}
                       negativeLabel={t('bodyMetrics.addEntry.no')}
                       lineColor={theme.colors.status.info}
-                      areaColor={addOpacityToHex(theme.colors.status.info, 0.1)}
+                      areaOpacity={0.1}
                     />
                   ) : null}
                   {supplementSeriesDefinitions.map(({ supplementId, supplementName }) => (
@@ -471,7 +470,7 @@ function ProgressScreenContent({
                       positiveLabel={t('bodyMetrics.addEntry.taken')}
                       negativeLabel={t('bodyMetrics.addEntry.notTaken')}
                       lineColor={theme.colors.accent.primary}
-                      areaColor={addOpacityToHex(theme.colors.accent.primary, 0.1)}
+                      areaOpacity={0.1}
                     />
                   ))}
 
