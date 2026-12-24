@@ -579,6 +579,30 @@
           "title": "Passe deine Ernährungs-Kurzbefehle an",
           "description": "Wähle die drei Schaltflächen auf dem Bildschirm „Essen“ unter Einstellungen → Darstellung und Startseite → Ernährungstagebuch. Wähle eine beliebige Methode unter Weitere Optionen und ordne die Schaltflächen nach Wunsch."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Eine Kamera, sie alle zu knechten",
+          "description": "Halte einen Barcode, ein Nährwertetikett oder eine Mahlzeit vor die Kamera, und Musclog erkennt, was es ist.",
+          "toggle": {
+            "title": "Die Alles-in-einem-Kamera verwenden",
+            "description": "Sie ist ausgeschaltet, bis du sie einschaltest. Du kannst das später in den Einstellungen unter Tracking-Einstellungen ändern."
+          },
+          "items": {
+            "barcode": {
+              "label": "Barcodes werden sofort erkannt",
+              "description": "Halte den Barcode eines Produkts ins Bild. Du musst nicht auf den Auslöser drücken."
+            },
+            "photo": {
+              "label": "Ein Auslöser für Etiketten und Mahlzeiten",
+              "description": "Mach ein Foto oder wähle eins aus deiner Galerie. Mit eingerichteter KI werden Etiketten gelesen und Mahlzeiten geschätzt."
+            },
+            "ask": {
+              "label": "Du hast das letzte Wort",
+              "description": "Ist sie sich nicht sicher, fragt sie nach. Mit dem Modus-Button über dem Auslöser wechselst du zu einem einzelnen Modus."
+            }
+          }
+        }
       }
     }
   }

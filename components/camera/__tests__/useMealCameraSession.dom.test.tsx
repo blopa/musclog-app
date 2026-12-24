@@ -284,3 +284,30 @@ describe('an estimate waiting for review', () => {
     expect(mockDrafts.has('mealEstimate')).toBe(false);
   });
 });
+
+describe('the auto camera mode', () => {
+  it('collects photos in the detailed flow like the meal mode', async () => {
+    mockFlow = 'detailed';
+    const hook = render('auto');
+    await act(async () => hook.result.current.takePhoto('file:///auto.jpg'));
+
+    expect(hook.result.current.collectsPhotos).toBe(true);
+    expect(mockEstimate).not.toHaveBeenCalled();
+    expect(hook.result.current.isSheetVisible).toBe(true);
+    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/auto.jpg']);
+  });
+});
+
+describe('failures in the quick flow', () => {
+  it('reports an estimate failure to the onFailure callback', async () => {
+    const onFailure = jest.fn();
+    mockEstimate.mockImplementation(async ({ onError }) => onError('no meal found'));
+    const hook = render();
+
+    await act(async () => hook.result.current.takePhoto(review.photoUri, { onFailure }));
+
+    expect(mockEstimate).toHaveBeenCalledWith(expect.objectContaining({ onError: onFailure }));
+    expect(onFailure).toHaveBeenCalledWith('no meal found');
+    expect(hook.result.current.error).toBeNull();
+  });
+});

@@ -579,6 +579,30 @@
           "title": "Personaliza los accesos directos de comida",
           "description": "Elige los tres botones de la pantalla Comida en Ajustes → Apariencia e inicio → Diario de comidas. Selecciona cualquier método de Más Opciones y organiza los botones en el orden que prefieras."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Una cámara para gobernarlas a todas",
+          "description": "Apunta a un código de barras, a una etiqueta nutricional o a una comida, y Musclog averigua de qué se trata.",
+          "toggle": {
+            "title": "Usar la cámara todo en uno",
+            "description": "Está desactivada hasta que la actives. Puedes cambiarlo más tarde en Ajustes, en Preferencias de seguimiento."
+          },
+          "items": {
+            "barcode": {
+              "label": "Los códigos de barras se escanean al instante",
+              "description": "Mantén el código de barras del producto a la vista. No necesitas pulsar el disparador."
+            },
+            "photo": {
+              "label": "Un solo disparador para etiquetas y comidas",
+              "description": "Haz una foto o elige una de tu galería. Con la IA configurada, se leen las etiquetas y se estiman las comidas."
+            },
+            "ask": {
+              "label": "Tú tienes la última palabra",
+              "description": "Si no está segura, pregunta. El botón de modo sobre el disparador cambia a un modo único."
+            }
+          }
+        }
       }
     }
   }

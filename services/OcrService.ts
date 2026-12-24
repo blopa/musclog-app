@@ -3,6 +3,7 @@ export interface OcrResult {
   confidence?: number;
   blocks?: OcrBlock[];
   processingTimeMs?: number;
+  failed?: boolean;
 }
 
 export interface OcrBlock {

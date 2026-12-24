@@ -246,6 +246,8 @@ export const SHOW_LOGGY_SETTING_TYPE = 'show_loggy';
 
 export const FOOD_DIARY_COMPACT_SETTING_TYPE = 'food_diary_compact';
 
+export const ALL_IN_ONE_CAMERA_SETTING_TYPE = 'all_in_one_camera';
+
 export const FOOD_DIARY_GROUPING_SETTING_TYPE = 'food_diary_grouping';
 
 export const FOOD_QUICK_ACTIONS_SETTING_TYPE = 'food_quick_actions';

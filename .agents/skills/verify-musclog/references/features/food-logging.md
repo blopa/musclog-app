@@ -132,7 +132,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `batch-portion`: log what you ate from a prepared batch; the grouped entry tracks stock through [Meal Prep](meal-prep.md).
 - `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty. The common foods are the five most logged for the chosen meal type (all meals when that type has none), counted over the 90 days ending at the newest matching log (`frequentFoods.lookbackDays` in `data/rules/nutrition.json`), so a long break does not empty the list.
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
-- `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
+- `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)). With All-in-one camera on, an unnamed opening starts in Auto.
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
 - `favorite-meals` shows active bookmarked meals, sorted by name, between the meal chips and the tracking methods. The row is hidden when empty. It scrolls sideways with part of the next card showing; "See all" stacks the cards and "Show less" restores the row. At large text the cards are always stacked. The Favorites tab in food search still lists individual foods.
 - `quick-track-meal`: builds one meal from ingredients and logs it now (using the shared `DiaryLogFields` order: amount, meal type, date and time, with the chosen time persisted in the draft); optionally saves it to My Meals.
@@ -156,7 +156,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
-- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time, with "Load more" while a full page came back), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time, with "Load more" while a full page came back), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. In the camera, an unknown barcode also offers "Read the label". `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
 
 ## User journeys
 

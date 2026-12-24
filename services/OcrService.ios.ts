@@ -52,7 +52,13 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
   } catch (error) {
     handleError(error, 'OcrService.ios.recognizeText');
     console.error('[OCR] Guten OCR recognition failed:', error);
-    return { text: '', confidence: 0, blocks: [], processingTimeMs: Date.now() - startTime };
+    return {
+      text: '',
+      confidence: 0,
+      blocks: [],
+      processingTimeMs: Date.now() - startTime,
+      failed: true,
+    };
   }
 }
 

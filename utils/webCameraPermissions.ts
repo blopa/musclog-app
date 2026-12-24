@@ -15,12 +15,17 @@ import type { PermissionResponse } from '@/components/CameraView';
  * `requestPermission()`'s getUserMedia call is what actually prompts. `permission` is null only
  * while a supported browser's Permissions API query is still resolving.
  */
-const toPermissionResponse = (granted: boolean): PermissionResponse => ({
+const toAnswer = (granted: boolean): PermissionResponse => ({
   granted,
   status: granted ? 'granted' : 'denied',
   canAskAgain: true,
   expires: 'never',
 });
+
+const GRANTED = toAnswer(true);
+const DENIED = toAnswer(false);
+
+const toPermissionResponse = (granted: boolean) => (granted ? GRANTED : DENIED);
 
 const NO_CAMERA: PermissionResponse = {
   granted: false,

@@ -2,7 +2,9 @@ import { useReducer, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CameraModeMenu } from '@/components/camera/CameraModeButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
+import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { useHasCamera } from '@/components/CameraView';
 import { CycleDaySheet } from '@/components/cycle/CycleDaySheet';
 import { AddExerciseModal } from '@/components/modals/AddExerciseModal';
@@ -506,6 +508,7 @@ export default function ModalsTestScreen() {
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
   const [isShareLinkImportVisible, setIsShareLinkImportVisible] = useState(false);
   const [isShareFoodVisible, setIsShareFoodVisible] = useState(false);
+  const [cameraFixture, setCameraFixture] = useState<'choice' | 'modeMenu' | null>(null);
   const [shareDay, setShareDay] = useState<NutritionDayShareEnvelope | null>(null);
   const [isMealPhotoDetailsVisible, setIsMealPhotoDetailsVisible] = useState(false);
   const [mealPhotoDraft, dispatchMealPhotoDraft] = useReducer(mealPhotoDraftReducer, {
@@ -2223,9 +2226,63 @@ export default function ModalsTestScreen() {
             />
           </View>
 
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">Photo Choice Sheet</Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Asks what a camera photo shows when the app cannot tell.
+            </Text>
+            <Button
+              label="Open Photo Choice Sheet"
+              variant="accent"
+              width="full"
+              onPress={() => setCameraFixture('choice')}
+            />
+          </View>
+
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">Camera Mode Menu</Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Overrides what the all-in-one camera reads.
+            </Text>
+            <Button
+              label="Open Camera Mode Menu"
+              variant="accent"
+              width="full"
+              onPress={() => setCameraFixture('modeMenu')}
+            />
+          </View>
+
           <View className="h-8" />
         </View>
       </ScrollView>
+
+      {cameraFixture === 'choice' ? (
+        <PhotoChoiceSheet
+          visible
+          reason={{ kind: 'unsure' }}
+          canReadLabel
+          canReadMeal={false}
+          onReadLabel={() => setCameraFixture(null)}
+          onReadMeal={() => setCameraFixture(null)}
+          onTypeBarcode={() => setCameraFixture(null)}
+          onSearchFood={() => setCameraFixture(null)}
+          onCreateFood={() => setCameraFixture(null)}
+          onRetake={() => setCameraFixture(null)}
+          onOpenAiSettings={() => setCameraFixture(null)}
+          onClose={() => setCameraFixture(null)}
+        />
+      ) : null}
+
+      {cameraFixture === 'modeMenu' ? (
+        <CameraModeMenu
+          visible
+          selection="auto"
+          canReadLabel
+          canReadMeal
+          onSelect={() => setCameraFixture(null)}
+          onClose={() => setCameraFixture(null)}
+        />
+      ) : null}
 
       {templateExerciseFixture === 'edit' ? (
         <EditTemplateExerciseModal

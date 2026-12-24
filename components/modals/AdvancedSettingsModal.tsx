@@ -10,6 +10,7 @@ import {
   Dumbbell,
   Pill,
   Scale,
+  ScanLine,
   Wheat,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -45,6 +46,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     showDailySupplementPrompt: debouncedShowDailySupplementPrompt,
     alwaysAllowFoodEditing: debouncedAlwaysAllowFoodEditing,
     showFoodWeightUnits: debouncedShowFoodWeightUnits,
+    allInOneCamera: debouncedAllInOneCamera,
     showWeightPrediction: debouncedShowWeightPrediction,
     disableMinimumCalories: debouncedDisableMinimumCalories,
     useBfForCalculations: debouncedUseBfForCalculations,
@@ -259,6 +261,27 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
   };
 
   const nutritionItems = [
+    {
+      key: 'all-in-one-camera',
+      label: t('settings.advancedSettings.allInOneCamera'),
+      subtitle: t('settings.advancedSettings.allInOneCameraSubtitle'),
+      icon: (
+        <View
+          style={{
+            width: theme.size['10'],
+            height: theme.size['10'],
+            borderRadius: theme.borderRadius.sm,
+            backgroundColor: theme.colors.accent.primary20,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <ScanLine size={theme.iconSize.xl} color={theme.colors.accent.primary} />
+        </View>
+      ),
+      value: debouncedAllInOneCamera,
+      onValueChange: handleChange.bind(null, 'allInOneCamera'),
+    },
     {
       key: 'show-food-weight-units',
       label: t('settings.advancedSettings.showFoodWeightUnits'),

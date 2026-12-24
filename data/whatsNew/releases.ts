@@ -11,6 +11,7 @@ import v2_20_2 from './2.20.2.json';
 import v2_20_16 from './2.20.16.json';
 import v2_20_19 from './2.20.19.json';
 import v2_22_2 from './2.22.2.json';
+import v2_22_18 from './2.22.18.json';
 
 // Metro needs explicit imports. The registry test checks these against the directory.
 export const WHATS_NEW_RELEASE_FILES = {
@@ -24,6 +25,7 @@ export const WHATS_NEW_RELEASE_FILES = {
   '2.20.16.json': v2_20_16,
   '2.20.19.json': v2_20_19,
   '2.22.2.json': v2_22_2,
+  '2.22.18.json': v2_22_18,
 };
 export const whatsNewReleases = Object.entries(WHATS_NEW_RELEASE_FILES)
   .flatMap(([fileName, raw]) => {

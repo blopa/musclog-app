@@ -579,6 +579,30 @@
           "title": "Customize your food shortcuts",
           "description": "Choose your three Food screen buttons in Settings → Appearance and home → Food diary. Pick any method from More options, and arrange the buttons in the order you prefer."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "One camera to rule them all",
+          "description": "Point it at a barcode, a nutrition label or a meal and Musclog works out which one it is.",
+          "toggle": {
+            "title": "Use the all-in-one camera",
+            "description": "It is off until you turn it on. You can change this later in Settings, under Tracking preferences."
+          },
+          "items": {
+            "barcode": {
+              "label": "Barcodes scan on sight",
+              "description": "Hold a product's barcode in view. You do not need to press the shutter."
+            },
+            "photo": {
+              "label": "One shutter for labels and meals",
+              "description": "Take a photo or pick one from your gallery. With AI set up, labels are read and meals are estimated."
+            },
+            "ask": {
+              "label": "You have the last word",
+              "description": "If it is not sure, it asks. The mode button above the shutter switches to a single mode."
+            }
+          }
+        }
       }
     }
   }

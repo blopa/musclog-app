@@ -2,6 +2,7 @@
   "camera": {
     "title": "Kamera",
     "processing": {
+      "checkingPhoto": "Fotoğrafın kontrol ediliyor...",
       "aiAnalyzingMeal": "Yapay zeka öğününü analiz ediyor...",
       "aiAnalyzingFood": "Yapay zeka yiyeceğini analiz ediyor...",
       "processingNutrients": "Besinler işleniyor",

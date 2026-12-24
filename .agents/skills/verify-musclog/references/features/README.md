@@ -28,7 +28,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [meal-prep](meal-prep.md): Track servings from cooked batches, plan cooks and groceries, reserve meals, and review external meal plans without logging them as eaten. Also: meal prep, batch, cook plan, grocery list, meal budget, meal plan, chatgpt, claude.
 - [meals](meals.md): Saved meals you build from named sets of foods, logged to the diary in one tap, plus meal groups, save-for-later and AI-estimated meals. Also: meal, saved meal, my meals, combine, save for later, meal group, ai meal.
 - [nutrition-goals](nutrition-goals.md): Set daily calorie and macro targets (manual, daily or dynamic from your weight trend), with safety warnings, check-ins and optional intuitive tracking. Also: calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal.
-- [smart-camera](smart-camera.md): One camera sheet for barcodes, nutrition labels and AI meal photos, with up to five photos per meal and a gallery pick. Also: camera, barcode, scan, meal photo, ai photo, label scan, gallery.
+- [smart-camera](smart-camera.md): One camera sheet for barcodes, nutrition labels and AI meal photos, with an opt-in Auto mode that tells them apart, and a gallery pick. Also: camera, barcode, scan, meal photo, ai photo, label scan, gallery, auto, all-in-one.
 
 ### Workouts and training
 

@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Aparat uniwersalny",
+      "allInOneCameraSubtitle": "Skieruj na jedzenie, etykietę lub kod kreskowy, a aparat sam rozpozna, co to jest",
       "title": "Kopie zapasowe i dane",
       "subtitle": "Eksport danych, integracje, pamięć podręczna",
       "dataPortability": "Przenoszenie danych",

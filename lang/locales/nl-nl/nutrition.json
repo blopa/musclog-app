@@ -30,6 +30,8 @@
     "searchAgain": "Opnieuw zoeken",
     "searchAgainDesc": "Probeer een andere zoekterm",
     "tryAICamera": "AI-camera proberen",
+    "readLabel": "Lees het etiket",
+    "readLabelDesc": "Haal de waarden van het voedingsetiket",
     "tryAICameraDesc": "Scan je maaltijd voor directe herkenning",
     "checkin": {
       "title": "Wekelijkse controle",

@@ -579,6 +579,30 @@
           "title": "Personnalisez vos raccourcis alimentaires",
           "description": "Choisissez les trois boutons de l’écran Repas dans Paramètres → Apparence et accueil → Journal alimentaire. Choisissez une méthode dans Plus d'options et classez les boutons dans l’ordre souhaité."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Une caméra pour les gouverner toutes",
+          "description": "Vise un code-barres, une étiquette nutritionnelle ou un repas, et Musclog détermine de quoi il s’agit.",
+          "toggle": {
+            "title": "Utiliser la caméra tout-en-un",
+            "description": "Elle est désactivée tant que tu ne l’actives pas. Tu peux la modifier plus tard dans Réglages, sous Préférences de suivi."
+          },
+          "items": {
+            "barcode": {
+              "label": "Les codes-barres sont scannés dès qu’ils apparaissent",
+              "description": "Présente le code-barres d’un produit à l’écran. Pas besoin d’appuyer sur le déclencheur."
+            },
+            "photo": {
+              "label": "Un seul déclencheur pour les étiquettes et les repas",
+              "description": "Prends une photo ou choisis-en une dans ta galerie. Avec l’IA configurée, les étiquettes sont lues et les repas estimés."
+            },
+            "ask": {
+              "label": "Tu as le dernier mot",
+              "description": "En cas de doute, elle demande. Le bouton de mode au-dessus du déclencheur passe en mode unique."
+            }
+          }
+        }
       }
     }
   }

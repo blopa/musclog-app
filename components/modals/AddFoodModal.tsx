@@ -7,8 +7,8 @@ import {
   type FavoriteMealActions,
   FavoriteMealShortcuts,
 } from '@/components/nutrition/FavoriteMealShortcuts';
-import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { FOOD_QUICK_ACTION_OPTIONS } from '@/components/nutrition/foodQuickActionOptions';
+import { FoodQuickActions } from '@/components/nutrition/FoodQuickActions';
 import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { Chip } from '@/components/theme/Chip';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -162,6 +162,7 @@ export function AddFoodModal({
     onPress(selectedMeal);
     onClose();
   };
+
   const highlightedHandlers: Partial<Record<FoodQuickAction, () => void>> = {};
   for (const { key, onPress } of availableRows) {
     if (onPress && highlightedActions.includes(key)) {

@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Cámara todo en uno",
+      "allInOneCameraSubtitle": "Apunta a comida, una etiqueta o un código de barras y la cámara detecta cuál es",
       "title": "Copias y datos",
       "subtitle": "Exportación de datos, integraciones, caché",
       "dataPortability": "Portabilidad de datos",

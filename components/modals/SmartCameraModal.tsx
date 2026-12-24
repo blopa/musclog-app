@@ -2,14 +2,18 @@ import { useRouter } from 'expo-router';
 import { MessageSquareText } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 
+import { CameraModeButton, CameraModeMenu } from '@/components/camera/CameraModeButton';
 import { LabelEnergyUnitButton } from '@/components/camera/LabelEnergyUnitButton';
 import { MealDraftButton } from '@/components/camera/MealDraftButton';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
+import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
+import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
+import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
@@ -20,7 +24,9 @@ import {
   SmartCameraRoundButton,
   SmartCameraTextSearchButton,
 } from '@/components/SmartCameraActions';
-import type { CameraMode } from '@/constants/camera';
+import { SMALL_SCREEN_HEIGHT } from '@/components/SmartCameraFrame';
+import { aiSettingsHref } from '@/constants/aiSettingsRoute';
+import type { CameraSelection } from '@/constants/camera';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type MealType } from '@/database/models';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
@@ -56,10 +62,14 @@ import { SmartCameraShell } from './SmartCameraShell';
 import { useOpticalStreamOffer } from './useOpticalStreamOffer';
 
 const getSafeCameraMode = (
-  mode: CameraMode,
+  mode: CameraSelection,
   isAiEnabled: boolean,
   isAIVisionEnabled: boolean
-): CameraMode => {
+): CameraSelection => {
+  if (mode === 'auto') {
+    return 'auto';
+  }
+
   if (!isAiEnabled) {
     return 'barcode-scan';
   }
@@ -131,16 +141,18 @@ function BottomRightControl({
 
 type CameraOverlay =
   | { kind: 'context' }
+  | { kind: 'modeMenu' }
   | { kind: 'barcodeTextSearch' }
   | { kind: 'addFood' }
-  | { kind: 'newCustomFood'; name?: string }
+  | { kind: 'newCustomFood'; name?: string; barcode?: string }
   | { kind: 'foodSearch'; initialTab: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals' }
   | { kind: 'aiLabelDetails'; product: AiLabelProduct };
 
 type CameraModalProps = {
   visible: boolean;
   onClose: () => void;
-  mode?: CameraMode;
+  mode?: CameraSelection;
+  isAllInOne?: boolean;
   hideCameraModePicker?: boolean;
   isAiEnabled?: boolean;
   isAIVisionEnabled?: boolean;
@@ -159,6 +171,7 @@ export default function SmartCameraModal({
   visible,
   onClose,
   mode = 'barcode-scan',
+  isAllInOne = false,
   hideCameraModePicker = false,
   isAiEnabled = true,
   isAIVisionEnabled = true,
@@ -173,10 +186,12 @@ export default function SmartCameraModal({
   onRequestPermission,
 }: CameraModalProps) {
   const { t } = useTranslation();
+  const { height: screenHeight } = useWindowDimensions();
+  const isSmallScreen = screenHeight < SMALL_SCREEN_HEIGHT;
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const router = useRouter();
   const [flashEnabled, setFlashEnabled] = useState(false);
-  const [cameraMode, setCameraMode] = useKeyedState<CameraMode>(
+  const [cameraMode, setCameraMode] = useKeyedState<CameraSelection>(
     (previous) =>
       previous === undefined || mode
         ? getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled)
@@ -184,7 +199,12 @@ export default function SmartCameraModal({
     [mode, isAiEnabled, isAIVisionEnabled]
   );
   const ai = useCameraAiProcessing(visible);
-  const meal = useMealCameraSession({ visible, cameraMode, ai });
+  const isAuto = cameraMode === 'auto';
+  const meal = useMealCameraSession({
+    visible,
+    cameraMode: isAuto && !isAIVisionEnabled ? 'barcode-scan' : cameraMode,
+    ai,
+  });
   const [activeOverlay, setActiveOverlay] = useSubModalState<CameraOverlay | null>(visible, null);
   const showLabelProduct = useCallback(
     (product: AiLabelProduct) => setActiveOverlay({ kind: 'aiLabelDetails', product }),
@@ -202,11 +222,42 @@ export default function SmartCameraModal({
 
   const isBarcodeScanning = cameraMode === 'barcode-scan';
   const cameraRef = useRef<CameraViewRef>(null);
-  const shouldShowBarcodeTextSearch = showBarcodeTextSearch && cameraMode === 'barcode-scan';
+  const captureClaimRef = useRef(false);
+  const shouldShowBarcodeTextSearch =
+    showBarcodeTextSearch && (isBarcodeScanning || (isAuto && !meal.draft.photos.length));
 
-  const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
+  const barcode = useBarcodeScanner({
+    visible,
+    onBarcodeScanned,
+    onClose,
+    ignoresForeignQr: isAuto,
+  });
   const nested = useCloseAfterNestedModals(onClose);
   const { isSearchingBarcodeRef } = barcode;
+
+  const routing = usePhotoRouting({
+    visible,
+    canReadLabel: isAiEnabled,
+    canReadMeal: isAIVisionEnabled,
+    onBarcode: barcode.lookUpBarcode,
+    onOptical: barcode.offerOpticalReceiver,
+    onLabel: label.takePhoto,
+    onMeal: async (uri, options) => {
+      if (meal.draft.photos.length > 0) {
+        meal.openSheet();
+
+        return;
+      }
+
+      await meal.takePhoto(uri, options);
+    },
+    onLeaveMeal: () => {
+      meal.hideSheet();
+      if (meal.draft.photos.length > 0) {
+        meal.dispatch({ type: 'removePhoto', index: 0 });
+      }
+    },
+  });
 
   const aiLabelProduct = activeOverlay?.kind === 'aiLabelDetails' ? activeOverlay.product : null;
   const isFoodDetailsModalVisible = barcode.detectedBarcode !== null || aiLabelProduct !== null;
@@ -240,6 +291,7 @@ export default function SmartCameraModal({
     barcode.isFoodNotFoundModalVisible,
     barcode.detectedBarcode !== null,
     meal.review !== null,
+    routing.choice !== null,
     opticalOffer.isReceiveVisible,
   ].some(Boolean);
 
@@ -248,63 +300,87 @@ export default function SmartCameraModal({
     !nested.closing &&
     !barcode.isSearchingBarcode &&
     !ai.processing &&
+    !routing.isChecking &&
     !isAnyChildModalVisible;
 
   useEffect(() => {
-    if (!visible) {
-      isSearchingBarcodeRef.current = false;
+    if (visible) {
+      return;
     }
+
+    isSearchingBarcodeRef.current = false;
+    captureClaimRef.current = false;
   }, [visible, isSearchingBarcodeRef]);
 
-  const isScanningForBarcode = isBarcodeScanning && isCameraActive && permissionGranted === true;
+  const watchesLiveCodes = isBarcodeScanning || isAuto;
+  const pausesProductCodes = isAuto && meal.controls.addingToDraft;
+  const isScanningForBarcode =
+    watchesLiveCodes && !pausesProductCodes && isCameraActive && permissionGranted === true;
 
   useKeepScreenAwake(
     'smart-camera',
-    visible && (ai.processing || barcode.isSearchingBarcode || isScanningForBarcode)
+    visible &&
+      (ai.processing || routing.isChecking || barcode.isSearchingBarcode || isScanningForBarcode)
   );
 
   const { takePhoto: takeMealPhoto, clearError } = meal;
   const { takePhoto: readLabelPhoto } = label;
 
-  const processAiPhoto = useCallback(
-    async (fileUri: string) => {
-      if (cameraMode === 'ai-meal-photo') {
+  const processAiPhoto = async (fileUri: string) => {
+    if (isAuto) {
+      if (meal.controls.addingToDraft) {
         await takeMealPhoto(fileUri);
-      } else if (cameraMode === 'ai-label-scan') {
-        await readLabelPhoto(fileUri);
+      } else {
+        await routing.route(fileUri);
       }
-    },
-    [cameraMode, takeMealPhoto, readLabelPhoto]
-  );
+    } else if (cameraMode === 'ai-meal-photo') {
+      await takeMealPhoto(fileUri);
+    } else if (cameraMode === 'ai-label-scan') {
+      await readLabelPhoto(fileUri);
+    }
+  };
 
   const { takePicture, pickFromGallery } = useCameraCaptureFlow({
     cameraRef,
     quality: isBarcodeScanning ? BARCODE_PHOTO_QUALITY : AI_PHOTO_QUALITY,
     process: isBarcodeScanning ? barcode.processBarcodeImage : processAiPhoto,
-    gallerySelectionLimit: meal.controls.gallerySelectionLimit,
+    gallerySelectionLimit:
+      isAuto && !meal.controls.addingToDraft ? 1 : meal.controls.gallerySelectionLimit,
   });
 
   const { isDraftFull, openSheet } = meal;
 
-  const handleShutterPress = useCallback(() => {
+  const runCapture = (capture: () => Promise<void>, context: string) => {
     if (isDraftFull) {
       openSheet();
 
       return;
     }
 
-    inBackground(takePicture(), 'SmartCameraModal.takePicture');
-  }, [isDraftFull, openSheet, takePicture]);
-
-  const handleGalleryPress = useCallback(() => {
-    if (isDraftFull) {
-      openSheet();
-
+    if (captureClaimRef.current || isSearchingBarcodeRef.current || ai.isBusy()) {
       return;
     }
 
-    inBackground(pickFromGallery(), 'SmartCameraModal.pickFromGallery');
-  }, [isDraftFull, openSheet, pickFromGallery]);
+    captureClaimRef.current = true;
+    inBackground(
+      capture().finally(() => {
+        captureClaimRef.current = false;
+      }),
+      context
+    );
+  };
+
+  const handleShutterPress = () => runCapture(takePicture, 'SmartCameraModal.takePicture');
+
+  const handleGalleryPress = () => runCapture(pickFromGallery, 'SmartCameraModal.pickFromGallery');
+
+  const handleLiveBarcodeScanned = (event: { data: string; type?: string }) => {
+    if (captureClaimRef.current || pausesProductCodes) {
+      barcode.watchForOpticalStream(event.data);
+    } else {
+      barcode.handleLiveBarcodeScanned(event);
+    }
+  };
 
   const shutterPress = isBarcodeScanning ? undefined : handleShutterPress;
 
@@ -312,13 +388,11 @@ export default function SmartCameraModal({
     setFlashEnabled((prev) => !prev);
   }, []);
 
-  const handleModeChange = useCallback(
-    (newMode: CameraMode) => {
-      clearError();
-      setCameraMode(newMode);
-    },
-    [clearError, setCameraMode]
-  );
+  const handleModeChange = (newMode: CameraSelection) => {
+    clearError();
+    routing.reset();
+    setCameraMode(newMode);
+  };
 
   const handleFoodDetailsClose = useCallback(() => {
     barcode.handleFoodDetailsClose();
@@ -330,12 +404,12 @@ export default function SmartCameraModal({
   }, [setActiveOverlay]);
 
   const handleCreateCustomFood = useCallback(
-    (name?: string) => {
+    (name?: string, productBarcode?: string) => {
       // Close any sibling sub-modal before presenting the new one.
       // On iOS, presenting a modal while a sibling is still active causes the
       // new presentation to be silently dropped (UIViewController hierarchy bug).
       barcode.handleFoodNotFoundClose();
-      setActiveOverlay({ kind: 'newCustomFood', name });
+      setActiveOverlay({ kind: 'newCustomFood', name, barcode: productBarcode });
     },
     [barcode, setActiveOverlay]
   );
@@ -398,6 +472,58 @@ export default function SmartCameraModal({
     barcode.handleBarcodeTextSearchSubmit(value);
   }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
 
+  const readLabelForMissingProduct = () => {
+    const photo = routing.barcodePhotoFor(barcode.detectedBarcode);
+    if (isAuto && photo) {
+      void routing.readLabelFrom(photo);
+    } else {
+      handleModeChange('ai-label-scan');
+    }
+  };
+
+  const notFoundActions = {
+    onReadLabel: isAiEnabled ? readLabelForMissingProduct : undefined,
+    onSearchByName: handleSearchFoodPress,
+    onCreateFood: () => handleCreateCustomFood(undefined, barcode.detectedBarcode ?? undefined),
+  };
+
+  const handleAddMealPhoto = () => {
+    routing.reset();
+    meal.hideSheet();
+  };
+
+  const handleChoiceClose = () => {
+    if (routing.choice?.reason.kind === 'change' && meal.draft.photos.length > 0) {
+      meal.openSheet();
+    }
+
+    routing.closeChoice();
+  };
+
+  const handleChoiceTypeBarcode = () => {
+    routing.leave();
+    setActiveOverlay({ kind: 'barcodeTextSearch' });
+  };
+
+  const handleChoiceSearchFood = () => {
+    routing.leave();
+    handleSearchFoodPress();
+  };
+
+  const handleChoiceCreateFood = () => {
+    routing.leave();
+    handleCreateCustomFood();
+  };
+
+  const handleChoiceOpenAiSettings = () => {
+    routing.leave();
+    handleClose();
+    router.navigate(aiSettingsHref());
+  };
+
+  const showsMealGuess =
+    isAuto && routing.hasMealGuess && (!meal.collectsPhotos || meal.draft.photos.length === 1);
+
   const closeOverlay = () => setActiveOverlay(null);
   const photoContext =
     cameraMode === 'ai-label-scan'
@@ -443,7 +569,7 @@ export default function SmartCameraModal({
           : null
       }
       photoContext={
-        isAiEnabled && !isBarcodeScanning
+        isAiEnabled && !isBarcodeScanning && !isAuto
           ? { ...photoContext, onPress: () => setActiveOverlay({ kind: 'context' }) }
           : null
       }
@@ -455,8 +581,66 @@ export default function SmartCameraModal({
     return null;
   }
 
-  const barcodeNotice = isBarcodeScanning ? opticalOffer.notice : null;
+  const barcodeNotice = watchesLiveCodes ? opticalOffer.notice : null;
   const showModePicker = !hideCameraModePicker && meal.controls.canChangeMode;
+  const isBusy = barcode.isSearchingBarcode || ai.processing || routing.isChecking;
+
+  const getProcessingMode = (): CameraSelection => {
+    if (!isAuto || routing.isChecking) {
+      return cameraMode;
+    }
+
+    if (routing.isReadingLabel) {
+      return 'ai-label-scan';
+    }
+
+    return ai.processing ? 'ai-meal-photo' : 'barcode-scan';
+  };
+
+  const getCancelLoading = () => {
+    if (routing.isChecking) {
+      return routing.cancel;
+    }
+
+    return ai.processing ? ai.cancel : undefined;
+  };
+
+  const getSheetNotice = () => {
+    if (meal.photoDraftRestored) {
+      return <DraftRestoredNotice onStartOver={meal.discardDraft} />;
+    }
+
+    return showsMealGuess ? (
+      <ReadAsMealNotice
+        onChange={() => {
+          meal.hideSheet();
+          routing.openChange();
+        }}
+      />
+    ) : null;
+  };
+
+  const getNotice = () => {
+    if (barcodeNotice) {
+      return barcodeNotice;
+    }
+
+    if ((cameraMode === 'ai-meal-photo' || isAuto) && meal.error) {
+      return (
+        <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
+          <Text
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            className="text-sm text-status-error"
+          >
+            {meal.error}
+          </Text>
+        </SkinBox>
+      );
+    }
+
+    return showsMealGuess ? <ReadAsMealNotice onChange={routing.openChange} /> : null;
+  };
 
   return (
     <>
@@ -477,7 +661,8 @@ export default function SmartCameraModal({
               facing="back"
               enableTorch={flashEnabled}
               active={true}
-              onBarcodeScanned={isBarcodeScanning ? barcode.handleLiveBarcodeScanned : undefined}
+              onBarcodeScanned={watchesLiveCodes ? handleLiveBarcodeScanned : undefined}
+              preferProductCodes={isAuto}
               barcodeScannerSettings={{
                 barcodeTypes: [
                   'qr',
@@ -495,30 +680,28 @@ export default function SmartCameraModal({
             <SmartCameraPlaceholder />
           )
         }
-        isLoading={barcode.isSearchingBarcode || ai.processing}
-        onCancelLoading={ai.processing ? ai.cancel : undefined}
+        isLoading={isBusy}
+        onCancelLoading={getCancelLoading()}
+        processingMode={getProcessingMode()}
         cameraMode={cameraMode}
         flashEnabled={flashEnabled}
         onFlashToggle={handleFlashToggle}
         onGalleryPress={handleGalleryPress}
         onShutterPress={shutterPress}
         bottomRightControl={bottomRightControl}
-        noticeSlot={
-          cameraMode === 'ai-meal-photo' && meal.error ? (
-            <SkinBox tone="error" nested className="rounded-control bg-status-error/10 p-3">
-              <Text
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-                className="text-sm text-status-error"
-              >
-                {meal.error}
-              </Text>
-            </SkinBox>
-          ) : (
-            barcodeNotice
-          )
-        }
+        noticeSlot={getNotice()}
         showModePicker={showModePicker}
+        galleryWithoutCamera={isAllInOne}
+        modeButton={
+          isAllInOne ? (
+            <CameraModeButton
+              selection={cameraMode}
+              disabled={isBusy}
+              isSmallScreen={isSmallScreen}
+              onPress={() => setActiveOverlay({ kind: 'modeMenu' })}
+            />
+          ) : undefined
+        }
         isAiEnabled={isAiEnabled}
         isAIVisionEnabled={isAIVisionEnabled}
         onModeChange={handleModeChange}
@@ -526,21 +709,45 @@ export default function SmartCameraModal({
         <NestedModalScope closer={nested}>
           {opticalOffer.receiver}
 
+          {activeOverlay?.kind === 'modeMenu' ? (
+            <CameraModeMenu
+              visible={true}
+              selection={cameraMode}
+              canReadLabel={isAiEnabled}
+              canReadMeal={isAIVisionEnabled}
+              onSelect={handleModeChange}
+              onClose={() => setActiveOverlay((prev) => (prev?.kind === 'modeMenu' ? null : prev))}
+            />
+          ) : null}
+
+          {routing.choice ? (
+            <PhotoChoiceSheet
+              visible={true}
+              reason={routing.choice.reason}
+              canReadLabel={isAiEnabled}
+              canReadMeal={isAIVisionEnabled}
+              onReadLabel={routing.chooseLabel}
+              onReadMeal={routing.chooseMeal}
+              onTypeBarcode={handleChoiceTypeBarcode}
+              onSearchFood={handleChoiceSearchFood}
+              onCreateFood={handleChoiceCreateFood}
+              onRetake={routing.leave}
+              onOpenAiSettings={handleChoiceOpenAiSettings}
+              onClose={handleChoiceClose}
+            />
+          ) : null}
+
           {meal.isSheetVisible ? (
             <MealPhotoDetailsModal
               visible={meal.isSheetVisible}
               draft={meal.draft}
               dispatch={meal.dispatch}
               photoLimit={meal.photoLimit}
-              onAddPhoto={meal.hideSheet}
+              onAddPhoto={handleAddMealPhoto}
               onEstimate={meal.estimateDraft}
               onDiscard={meal.discardDraft}
               errorMessage={meal.error}
-              notice={
-                meal.photoDraftRestored ? (
-                  <DraftRestoredNotice onStartOver={meal.discardDraft} />
-                ) : null
-              }
+              notice={getSheetNotice()}
             />
           ) : null}
 
@@ -569,6 +776,7 @@ export default function SmartCameraModal({
               aiOutputKind={aiLabelProduct ? 'import' : undefined}
               initialDate={logDate}
               initialMealType={cameraMealType}
+              notFoundActions={aiLabelProduct ? undefined : notFoundActions}
             />
           ) : null}
 
@@ -620,6 +828,7 @@ export default function SmartCameraModal({
               visible={true}
               trackFoodAfterSave={true}
               initialName={activeOverlay.name}
+              initialBarcode={activeOverlay.barcode}
               onClose={handleNewCustomFoodClose}
               isAiEnabled={isAiEnabled}
               initialMealType={cameraMealType}

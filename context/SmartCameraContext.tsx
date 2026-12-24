@@ -12,7 +12,7 @@ import {
 import { useCameraPermissions, useHasCamera } from '@/components/CameraView';
 import { BarcodeCameraModal } from '@/components/modals/BarcodeCameraModal';
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
-import type { CameraMode } from '@/constants/camera';
+import type { CameraMode, CameraSelection } from '@/constants/camera';
 import type { MealType } from '@/database/models';
 import { useSettings } from '@/hooks/useSettings';
 import { inBackground } from '@/utils/inBackground';
@@ -36,10 +36,10 @@ type SmartCameraContextType = {
 const SmartCameraContext = createContext<SmartCameraContextType | undefined>(undefined);
 
 export function SmartCameraProvider({ children }: { children: ReactNode }) {
-  const { isAiConfigured, isAiMealPhotoEnabled, useOcrBeforeAi } = useSettings();
+  const { isAiConfigured, isAiMealPhotoEnabled, useOcrBeforeAi, allInOneCamera } = useSettings();
   const hasCamera = useHasCamera();
   const [isVisible, setIsVisible] = useState(false);
-  const [cameraMode, setCameraMode] = useState<CameraMode>('barcode-scan');
+  const [cameraMode, setCameraMode] = useState<CameraSelection>('barcode-scan');
   const [hideCameraModePicker, setHideCameraModePicker] = useState(false);
   const [logDate, setLogDate] = useState<Date | undefined>(undefined);
   const [mealTypeForLog, setMealTypeForLog] = useState<MealType | undefined>(undefined);
@@ -67,7 +67,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setCameraMode(options?.mode ?? 'barcode-scan');
+      setCameraMode(options?.mode ?? (allInOneCamera ? 'auto' : 'barcode-scan'));
       setHideCameraModePicker(options?.hideCameraModePicker ?? false);
       setLogDate(options?.logDate);
       setMealTypeForLog(options?.mealType);
@@ -76,7 +76,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
       setHasBarcodeCallback(!!options?.onBarcodeScanned);
       setIsVisible(true);
     },
-    [hasCamera]
+    [hasCamera, allInOneCamera]
   );
 
   const handleCameraModalClose = useCallback(() => {
@@ -118,6 +118,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
           visible={isVisible}
           onClose={handleCameraModalClose}
           mode={cameraMode}
+          isAllInOne={allInOneCamera}
           hideCameraModePicker={hideCameraModePicker}
           isAiEnabled={isAiConfigured}
           isAIVisionEnabled={isAiMealPhotoEnabled}

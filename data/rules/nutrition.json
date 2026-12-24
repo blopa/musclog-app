@@ -91,5 +91,11 @@
     },
     "trainedMinActivityLevel": 4,
     "memoryTimestampMaxAgeDays": 365
+  },
+  "photoRouting": {
+    "labelMinNutrients": 3,
+    "labelMinAmounts": 3,
+    "unsureMinNutrients": 2,
+    "unsureMinWords": 20
   }
 }

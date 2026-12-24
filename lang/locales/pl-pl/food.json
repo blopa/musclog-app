@@ -488,7 +488,35 @@
         "recipeHint": "Posiłek dodaje się według wagi. Jego wartości odżywcze zmieniają się razem z posiłkiem, gdy go edytujesz."
       }
     },
+    "photoChoice": {
+      "title": "Co jest na tym zdjęciu?",
+      "subtitleUnsure": "Nie udało się rozpoznać. Wybierz, co to jest.",
+      "subtitleNoAi": "Nie znaleziono kodu kreskowego. Wybierz, co dalej.",
+      "subtitleOcrFailed": "Nie udało się odczytać tekstu z tego zdjęcia.",
+      "subtitleChange": "Wybierz, czym to naprawdę jest.",
+      "label": "Etykieta wartości odżywczych",
+      "labelDescription": "Odczytaj wartości z etykiety",
+      "meal": "Posiłek",
+      "mealDescription": "Oszacuj jedzenie na zdjęciu",
+      "barcode": "Wpisz kod kreskowy",
+      "barcodeDescription": "Wpisz numer pod kreskami",
+      "search": "Szukaj produktu",
+      "searchDescription": "Znajdź po nazwie",
+      "create": "Utwórz produkt",
+      "createDescription": "Wpisz wartości samodzielnie",
+      "retake": "Spróbuj innego zdjęcia",
+      "aiOff": "Odczyt etykiet i posiłków wymaga AI.",
+      "mealOff": "Odczyt posiłku wymaga AI, która potrafi widzieć zdjęcia.",
+      "openAiSettings": "Otwórz ustawienia AI",
+      "readAsMeal": "Odczytano jako posiłek",
+      "change": "Zmień"
+    },
     "aiCamera": {
+      "autoTitle": "Skanuj cokolwiek",
+      "autoInstruction": "Kod kreskowy, etykietę z wartościami odżywczymi lub posiłek",
+      "autoHint": "Kody kreskowe są wykrywane automatycznie",
+      "modeMenuTitle": "Tryb aparatu",
+      "modeButtonLabel": "Tryb aparatu: {{mode}}",
       "labelEnergyUnit": "Energia na etykiecie: {{unit}}",
       "requestingPermission": "Proszę o dostęp do aparatu...",
       "permissionRequired": "Do korzystania z tej funkcji potrzebny jest dostęp do aparatu",
@@ -504,9 +532,16 @@
       "barcodeAutoInstruction": "Ustaw kod kreskowy w kadrze",
       "barcodeHint": "Wykrywane automatycznie",
       "modes": {
+        "auto": "Automatyczny",
         "mealPhoto": "Posiłek AI",
         "labelScan": "Etykieta AI",
         "barcodeScan": "Kod kreskowy"
+      },
+      "modeDescriptions": {
+        "auto": "Rozpoznaje, co jest na zdjęciu",
+        "barcode": "Zeskanuj kod kreskowy produktu",
+        "label": "Odczytaj etykietę wartości odżywczych",
+        "meal": "Oszacuj posiłek ze zdjęć"
       },
       "closeScanner": "Zamknij skaner",
       "galleryError": "Nie udało się wczytać zdjęcia z galerii",

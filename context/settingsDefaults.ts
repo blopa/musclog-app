@@ -47,6 +47,7 @@ export const REGISTERED_SETTINGS = [
   'coachPersona',
   'showHomeSteps',
   'foodDiaryCompact',
+  'allInOneCamera',
   'animatedLoggy',
   'showLoggy',
   'themePlated',

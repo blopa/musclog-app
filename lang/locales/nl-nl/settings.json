@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Alles-in-één-camera",
+      "allInOneCameraSubtitle": "Richt op eten, een etiket of een barcode en de camera herkent wat het is",
       "title": "Back-ups en gegevens",
       "subtitle": "Gegevensexport, integraties, cache",
       "dataPortability": "Gegevens overdraagbaarheid",

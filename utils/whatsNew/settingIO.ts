@@ -49,6 +49,10 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
     read: () => SettingsService.get(SETTINGS.animatedLoggy),
     write: (v) => SettingsService.set(SETTINGS.animatedLoggy, v),
   },
+  allInOneCamera: {
+    read: () => SettingsService.get(SETTINGS.allInOneCamera),
+    write: (v) => SettingsService.set(SETTINGS.allInOneCamera, v),
+  },
   aiMealCameraFlow: {
     read: () => SettingsService.get(SETTINGS.aiMealCameraFlow),
     write: (v) => SettingsService.set(SETTINGS.aiMealCameraFlow, v),

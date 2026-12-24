@@ -97,9 +97,7 @@ export function useHomeShell() {
     global.__PENDING_WIDGET_ACTION = undefined;
     if (action === 'open-camera') {
       lastDrainedCameraAtRef.current = Date.now();
-      runWhenUnlocked('nutrition', () =>
-        openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true })
-      );
+      runWhenUnlocked('nutrition', () => openCamera({ showBarcodeTextSearch: true }));
     }
   }, [lockPending, openCamera, runWhenUnlocked]);
 
@@ -163,9 +161,7 @@ export function useHomeShell() {
           return;
         }
 
-        runWhenUnlocked('nutrition', () =>
-          openCamera({ mode: 'barcode-scan', showBarcodeTextSearch: true })
-        );
+        runWhenUnlocked('nutrition', () => openCamera({ showBarcodeTextSearch: true }));
       } else if (queryParams?.action === 'open-nutrition') {
         router.navigate('/app/nutrition/food');
       }

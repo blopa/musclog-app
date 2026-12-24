@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Alles-in-einem-Kamera",
+      "allInOneCameraSubtitle": "Auf Essen, ein Etikett oder einen Barcode richten. Die Kamera erkennt, was es ist",
       "title": "Backups und Daten",
       "subtitle": "Datenexport, Integrationen, Cache",
       "dataPortability": "Datenübertragung",

@@ -371,6 +371,8 @@ const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/onboarding/musclog-api.tsx',
   'components/SmartCameraModePicker.tsx',
+  'components/camera/CameraModeButton.tsx',
+  'components/camera/PhotoChoiceSheet.tsx',
   'components/modals/AINotConfiguredModal.tsx',
   'components/modals/AiContextSheet.tsx',
   'components/modals/AddFoodModal.tsx',

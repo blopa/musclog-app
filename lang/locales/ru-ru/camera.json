@@ -2,6 +2,7 @@
   "camera": {
     "title": "Камера",
     "processing": {
+      "checkingPhoto": "Проверяем фото...",
       "aiAnalyzingMeal": "ИИ анализирует ваше блюдо...",
       "aiAnalyzingFood": "ИИ анализирует ваш продукт...",
       "processingNutrients": "Обработка нутриентов",

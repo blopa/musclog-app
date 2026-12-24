@@ -11,9 +11,17 @@ type UseBarcodeScanner = {
   visible: boolean;
   onBarcodeScanned?: (data: string) => void;
   onClose: () => void;
+  ignoresForeignQr?: boolean;
 };
 
-export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBarcodeScanner) {
+const QR_CODE_TYPES = new Set(['qr', 'qr_code']);
+
+export function useBarcodeScanner({
+  visible,
+  onBarcodeScanned,
+  onClose,
+  ignoresForeignQr = false,
+}: UseBarcodeScanner) {
   const { t } = useTranslation();
   const [isSearchingBarcode, setIsSearchingBarcode] = useSubModalVisibility(visible);
   const isSearchingBarcodeRef = useRef(false);
@@ -21,9 +29,6 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
   const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] =
     useSubModalVisibility(visible);
   const [cameraResumeKey, setCameraResumeKey] = useState(0);
-  // These scanners list `qr` among their code types, so a phone streaming an optical transfer
-  // reads as a barcode here. See `utils/optical/frameProbe.ts` for why that must be caught before
-  // the lookup rather than after it.
   const opticalProbeRef = useRef(new OpticalFrameProbe());
   const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useSubModalVisibility(visible);
 
@@ -41,48 +46,13 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
     setIsOpticalStreamDetected(false);
   }, [setIsOpticalStreamDetected]);
 
-  const handleLiveBarcodeScanned = useCallback(
-    ({ data }: { data: string }) => {
-      if (isSearchingBarcodeRef.current) {
-        return;
-      }
-
-      const probed = opticalProbeRef.current.observe(data);
-      if (probed !== 'ignored') {
-        if (probed === 'detected') {
-          setIsOpticalStreamDetected(true);
-        }
-
-        return;
-      }
-
-      isSearchingBarcodeRef.current = true;
-      mediumImpactHaptic();
-      if (onBarcodeScanned) {
-        onBarcodeScanned(data);
-        onClose();
-        return;
-      }
-
-      setIsSearchingBarcode(true);
-      setDetectedBarcode(data);
-    },
-    [
-      onBarcodeScanned,
-      onClose,
-      setDetectedBarcode,
-      setIsOpticalStreamDetected,
-      setIsSearchingBarcode,
-    ]
+  const offerOpticalReceiver = useCallback(
+    () => setIsOpticalStreamDetected(true),
+    [setIsOpticalStreamDetected]
   );
 
-  const handleBarcodeTextSearchSubmit = useCallback(
+  const lookUpBarcode = useCallback(
     (barcode: string) => {
-      if (!barcode) {
-        showSnackbar('error', t('food.aiCamera.barcodeTextSearchRequired'));
-        return;
-      }
-
       isSearchingBarcodeRef.current = true;
       mediumImpactHaptic();
       if (onBarcodeScanned) {
@@ -94,7 +64,50 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
       setIsSearchingBarcode(true);
       setDetectedBarcode(barcode);
     },
-    [onBarcodeScanned, onClose, t, setDetectedBarcode, setIsSearchingBarcode]
+    [onBarcodeScanned, onClose, setDetectedBarcode, setIsSearchingBarcode]
+  );
+
+  const watchForOpticalStream = useCallback(
+    (data: string) => {
+      const probed = opticalProbeRef.current.observe(data);
+      if (probed === 'detected') {
+        setIsOpticalStreamDetected(true);
+      }
+
+      return probed !== 'ignored';
+    },
+    [setIsOpticalStreamDetected]
+  );
+
+  const handleLiveBarcodeScanned = useCallback(
+    ({ data, type }: { data: string; type?: string }) => {
+      if (isSearchingBarcodeRef.current) {
+        return;
+      }
+
+      if (watchForOpticalStream(data)) {
+        return;
+      }
+
+      if (ignoresForeignQr && type && QR_CODE_TYPES.has(type)) {
+        return;
+      }
+
+      lookUpBarcode(data);
+    },
+    [ignoresForeignQr, lookUpBarcode, watchForOpticalStream]
+  );
+
+  const handleBarcodeTextSearchSubmit = useCallback(
+    (barcode: string) => {
+      if (!barcode) {
+        showSnackbar('error', t('food.aiCamera.barcodeTextSearchRequired'));
+        return;
+      }
+
+      lookUpBarcode(barcode);
+    },
+    [lookUpBarcode, t]
   );
 
   const processBarcodeImage = useCallback(
@@ -166,7 +179,10 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
     isFoodNotFoundModalVisible,
     isOpticalStreamDetected,
     dismissOpticalStreamHint,
+    offerOpticalReceiver,
+    lookUpBarcode,
     cameraResumeKey,
+    watchForOpticalStream,
     handleLiveBarcodeScanned,
     handleBarcodeTextSearchSubmit,
     processBarcodeImage,

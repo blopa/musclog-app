@@ -36,7 +36,7 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
   } catch (error) {
     handleError(error, 'OcrService.android.recognizeTextAndroid');
     console.error('[OCR] rn-mlkit-ocr recognition failed:', error);
-    return { text: '', blocks: [], processingTimeMs: Date.now() - startTime };
+    return { text: '', blocks: [], processingTimeMs: Date.now() - startTime, failed: true };
   }
 }
 

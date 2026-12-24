@@ -63,7 +63,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## Availability
 
 - Platforms: Android, iOS and web from the same screen (`app/app/(tabs)/index.tsx`).
-- Hidden on Home by device: the scan barcode action is offered only off the web and with a camera (`components/home/homeActions.ts`); the AI photo action needs an AI provider.
+- Hidden on Home by device: the scan barcode action is offered only off the web and with a camera (`components/home/homeActions.ts`); the AI photo action needs an AI provider. With All-in-one camera on, the centre button's camera and any camera opened without a named mode open Auto (see [smart-camera](smart-camera.md)); "Scan barcode" and "AI photo" keep their modes.
 - Steps and energy balance need the platform health sync and permission; the strip also needs a calorie goal for the energy cells.
 - The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak` (on `both` focus).
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.

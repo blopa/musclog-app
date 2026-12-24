@@ -488,7 +488,35 @@
         "recipeHint": "Una comida se añade por peso. Su valor nutricional se actualiza según la comida cada vez que la edites."
       }
     },
+    "photoChoice": {
+      "title": "¿Qué hay en esta foto?",
+      "subtitleUnsure": "No lo tenemos claro. Elige qué es.",
+      "subtitleNoAi": "No se encontró ningún código de barras. Elige qué hacer.",
+      "subtitleOcrFailed": "No pudimos leer el texto de esta foto.",
+      "subtitleChange": "Elige qué es realmente.",
+      "label": "Etiqueta nutricional",
+      "labelDescription": "Lee los valores de la etiqueta",
+      "meal": "Comida",
+      "mealDescription": "Estima la comida de la foto",
+      "barcode": "Escribe el código de barras",
+      "barcodeDescription": "Introduce el número bajo las barras",
+      "search": "Buscar alimento",
+      "searchDescription": "Búscalo por nombre",
+      "create": "Crear alimento",
+      "createDescription": "Introduce los valores tú mismo",
+      "retake": "Probar otra foto",
+      "aiOff": "Leer etiquetas y comidas necesita IA.",
+      "mealOff": "Leer una comida necesita una IA que pueda ver fotos.",
+      "openAiSettings": "Abrir ajustes de IA",
+      "readAsMeal": "Leído como comida",
+      "change": "Cambiar"
+    },
     "aiCamera": {
+      "autoTitle": "Escanea lo que sea",
+      "autoInstruction": "Un código de barras, una etiqueta nutricional o una comida",
+      "autoHint": "Los códigos de barras se detectan automáticamente",
+      "modeMenuTitle": "Modo de cámara",
+      "modeButtonLabel": "Modo de cámara: {{mode}}",
       "labelEnergyUnit": "Energía en la etiqueta: {{unit}}",
       "requestingPermission": "Solicitando permiso para la cámara...",
       "permissionRequired": "Se requiere permiso de la cámara para usar esta función",
@@ -504,9 +532,16 @@
       "barcodeAutoInstruction": "Alinea el código de barras dentro del marco",
       "barcodeHint": "Detectado automáticamente",
       "modes": {
+        "auto": "Automático",
         "mealPhoto": "Comida IA",
         "labelScan": "Etiqueta IA",
         "barcodeScan": "Código de barras"
+      },
+      "modeDescriptions": {
+        "auto": "Detecta qué hay en la foto",
+        "barcode": "Escanea el código de barras de un producto",
+        "label": "Lee una etiqueta nutricional",
+        "meal": "Estima una comida a partir de fotos"
       },
       "closeScanner": "Cerrar Escáner",
       "galleryError": "No se pudo cargar la imagen de la galería",

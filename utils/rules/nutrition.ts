@@ -135,6 +135,16 @@ const nutritionRulesSchema = z.strictObject({
     trainedMinActivityLevel: z.number().int().min(1).max(5),
     memoryTimestampMaxAgeDays: z.number().int().min(1).max(3650),
   }),
+  photoRouting: z
+    .strictObject({
+      labelMinNutrients: z.number().int().min(2).max(6),
+      labelMinAmounts: z.number().int().min(1).max(10),
+      unsureMinNutrients: z.number().int().min(1).max(5),
+      unsureMinWords: z.number().int().min(5).max(200),
+    })
+    .refine((rules) => rules.unsureMinNutrients <= rules.labelMinNutrients, {
+      message: 'an unsure photo cannot need more nutrients than a label',
+    }),
 });
 
 export type NutritionRules = z.infer<typeof nutritionRulesSchema>;

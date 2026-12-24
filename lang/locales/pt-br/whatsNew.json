@@ -579,6 +579,30 @@
           "title": "Personalize seus atalhos de alimentação",
           "description": "Escolha os três botões da tela Alimento em Configurações → Aparência e início → Diário alimentar. Selecione qualquer método em Mais Opções e organize os botões na ordem que preferir."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Uma câmera para a todas governar",
+          "description": "Aponte para um código de barras, um rótulo nutricional ou uma refeição, e o Musclog descobre o que é.",
+          "toggle": {
+            "title": "Usar a câmera tudo em um",
+            "description": "Ela fica desligada até você ativá-la. Você pode mudar isso depois em Configurações, em Preferências de registro."
+          },
+          "items": {
+            "barcode": {
+              "label": "Códigos de barras são lidos na hora",
+              "description": "Mantenha o código de barras do produto na tela. Não é preciso apertar o botão de disparo."
+            },
+            "photo": {
+              "label": "Um só botão para rótulos e refeições",
+              "description": "Tire uma foto ou escolha uma da galeria. Com a IA configurada, os rótulos são lidos e as refeições estimadas."
+            },
+            "ask": {
+              "label": "A última palavra é sua",
+              "description": "Se não tiver certeza, ela pergunta. O botão de modo acima do disparo muda para um modo único."
+            }
+          }
+        }
       }
     }
   }

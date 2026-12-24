@@ -30,6 +30,8 @@
     "searchAgain": "Cerca di nuovo",
     "searchAgainDesc": "Prova un altro termine di ricerca",
     "tryAICamera": "Prova la fotocamera IA",
+    "readLabel": "Leggi l'etichetta",
+    "readLabelDesc": "Ottieni i valori dall'etichetta nutrizionale",
     "tryAICameraDesc": "Scansiona il tuo pasto per un riconoscimento immediato",
     "checkin": {
       "title": "Controllo settimanale",

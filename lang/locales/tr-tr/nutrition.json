@@ -30,6 +30,8 @@
     "searchAgain": "Yeniden ara",
     "searchAgainDesc": "Farklı bir arama terimi dene",
     "tryAICamera": "Yapay zekâ kamerasını dene",
+    "readLabel": "Etiketi oku",
+    "readLabelDesc": "Besin etiketindeki değerleri al",
     "tryAICameraDesc": "Öğününü anında tanımlamak için tara",
     "checkin": {
       "title": "Haftalık kontrol",

@@ -1,0 +1,49 @@
+{
+  "version": "2.22.18",
+  "pages": [
+    {
+      "id": "allInOneCamera",
+      "blocks": [
+        {
+          "id": "allInOneCamera",
+          "type": "info",
+          "icon": "camera",
+          "pose": "magnify",
+          "titleKey": "whatsNew.releases.v2_22_18.allInOneCamera.title",
+          "descriptionKey": "whatsNew.releases.v2_22_18.allInOneCamera.description"
+        },
+        {
+          "id": "toggle",
+          "type": "choice",
+          "setting": "allInOneCamera",
+          "titleKey": "whatsNew.releases.v2_22_18.allInOneCamera.toggle.title",
+          "descriptionKey": "whatsNew.releases.v2_22_18.allInOneCamera.toggle.description"
+        },
+        {
+          "id": "highlights",
+          "type": "featureList",
+          "items": [
+            {
+              "id": "barcode",
+              "icon": "camera",
+              "labelKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.barcode.label",
+              "descriptionKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.barcode.description"
+            },
+            {
+              "id": "photo",
+              "icon": "utensils",
+              "labelKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.photo.label",
+              "descriptionKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.photo.description"
+            },
+            {
+              "id": "ask",
+              "icon": "circleCheck",
+              "labelKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.ask.label",
+              "descriptionKey": "whatsNew.releases.v2_22_18.allInOneCamera.items.ask.description"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

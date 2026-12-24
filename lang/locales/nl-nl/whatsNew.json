@@ -579,6 +579,30 @@
           "title": "Pas je voedingssnelkoppelingen aan",
           "description": "Kies de drie knoppen op het scherm Voeding via Instellingen → Uiterlijk en start → Voedingsdagboek. Kies een methode uit Meer opties en rangschik de knoppen in de gewenste volgorde."
         }
+      },
+      "v2_22_18": {
+        "allInOneCamera": {
+          "title": "Eén camera om ze allemaal te regeren",
+          "description": "Richt hem op een barcode, een voedingsetiket of een maaltijd en Musclog ziet wat het is.",
+          "toggle": {
+            "title": "De alles-in-één-camera gebruiken",
+            "description": "Hij staat uit tot je hem aanzet. Je kunt dit later wijzigen in Instellingen, onder Trackingvoorkeuren."
+          },
+          "items": {
+            "barcode": {
+              "label": "Barcodes worden meteen gescand",
+              "description": "Houd de barcode van een product in beeld. Je hoeft niet op de sluiterknop te drukken."
+            },
+            "photo": {
+              "label": "Eén sluiterknop voor etiketten en maaltijden",
+              "description": "Maak een foto of kies er een uit je galerij. Met AI ingesteld worden etiketten gelezen en maaltijden geschat."
+            },
+            "ask": {
+              "label": "Jij hebt het laatste woord",
+              "description": "Als het niet zeker is, vraagt het. De modusknop boven de sluiterknop schakelt naar één modus."
+            }
+          }
+        }
       }
     }
   }

@@ -488,7 +488,35 @@
         "recipeHint": "Öğün ağırlığa göre eklenir. Öğünü her düzenlediğinizde besin değerleri de öğünü izler."
       }
     },
+    "photoChoice": {
+      "title": "Bu fotoğrafta ne var?",
+      "subtitleUnsure": "Anlayamadık. Ne olduğunu seç.",
+      "subtitleNoAi": "Barkod bulunamadı. Sonraki adımı seç.",
+      "subtitleOcrFailed": "Bu fotoğraftaki metni okuyamadık.",
+      "subtitleChange": "Gerçekte ne olduğunu seç.",
+      "label": "Besin etiketi",
+      "labelDescription": "Değerleri etiketten oku",
+      "meal": "Öğün",
+      "mealDescription": "Fotoğraftaki yiyeceği tahmin et",
+      "barcode": "Barkodu yaz",
+      "barcodeDescription": "Çizgilerin altındaki numarayı gir",
+      "search": "Yiyecek ara",
+      "searchDescription": "Adıyla bul",
+      "create": "Yiyecek oluştur",
+      "createDescription": "Değerleri kendin gir",
+      "retake": "Başka fotoğraf dene",
+      "aiOff": "Etiket ve öğün okumak için yapay zekâ gerekir.",
+      "mealOff": "Öğün okumak için fotoğrafları görebilen bir yapay zekâ gerekir.",
+      "openAiSettings": "Yapay zekâ ayarlarını aç",
+      "readAsMeal": "Öğün olarak okundu",
+      "change": "Değiştir"
+    },
     "aiCamera": {
+      "autoTitle": "Her şeyi tara",
+      "autoInstruction": "Barkod, besin etiketi veya bir öğün",
+      "autoHint": "Barkodlar otomatik algılanır",
+      "modeMenuTitle": "Kamera modu",
+      "modeButtonLabel": "Kamera modu: {{mode}}",
       "labelEnergyUnit": "Etiketteki enerji: {{unit}}",
       "requestingPermission": "Kamera izni isteniyor...",
       "permissionRequired": "Bu özelliği kullanmak için kamera izni gerekli",
@@ -504,9 +532,16 @@
       "barcodeAutoInstruction": "Barkodu çerçevenin içine hizala",
       "barcodeHint": "Otomatik algılanır",
       "modes": {
+        "auto": "Otomatik",
         "mealPhoto": "Yapay zekâ öğünü",
         "labelScan": "Yapay zekâ etiketi",
         "barcodeScan": "Barkod"
+      },
+      "modeDescriptions": {
+        "auto": "Fotoğrafta ne olduğunu anlar",
+        "barcode": "Bir ürünün barkodunu tara",
+        "label": "Bir besin etiketini oku",
+        "meal": "Fotoğraflardan bir öğünü tahmin et"
       },
       "closeScanner": "Tarayıcıyı kapat",
       "galleryError": "Galeriden görüntü yüklenemedi",

@@ -20,6 +20,8 @@ type FoodNotFoundModalProps = {
   isAiEnabled?: boolean;
   searchLabel?: string;
   searchDescription?: string;
+  aiScanLabel?: string;
+  aiScanDescription?: string;
 };
 
 export function FoodNotFoundModal({
@@ -31,6 +33,8 @@ export function FoodNotFoundModal({
   isAiEnabled = true,
   searchLabel,
   searchDescription,
+  aiScanLabel,
+  aiScanDescription,
 }: FoodNotFoundModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -40,14 +44,16 @@ export function FoodNotFoundModal({
   const displayFont = useDisplayFont();
   const searchTitle = searchLabel ?? t('nutrition.searchAgain');
   const searchSubtitle = searchDescription ?? t('nutrition.searchAgainDesc');
+  const aiTitle = aiScanLabel ?? t('nutrition.tryAICamera');
+  const aiSubtitle = aiScanDescription ?? t('nutrition.tryAICameraDesc');
   const platedOptions = [
     ...(isAiEnabled
       ? [
           {
             key: 'ai',
             icon: Camera,
-            title: t('nutrition.tryAICamera'),
-            description: t('nutrition.tryAICameraDesc'),
+            title: aiTitle,
+            description: aiSubtitle,
             action: onTryAiScan,
             featured: true,
           },
@@ -152,10 +158,10 @@ export function FoodNotFoundModal({
                     className="text-lg font-semibold"
                     style={{ color: theme.colors.text.onAccent }}
                   >
-                    {t('nutrition.tryAICamera')}
+                    {aiTitle}
                   </Text>
                   <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
-                    {t('nutrition.tryAICameraDesc')}
+                    {aiSubtitle}
                   </Text>
                 </View>
                 <ChevronIndicator

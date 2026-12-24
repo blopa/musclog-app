@@ -2,6 +2,7 @@
   "camera": {
     "title": "Camera",
     "processing": {
+      "checkingPhoto": "Checking your photo...",
       "aiAnalyzingMeal": "AI is analyzing your meal...",
       "aiAnalyzingFood": "AI is analyzing your food...",
       "processingNutrients": "Processing nutrients",

@@ -488,7 +488,35 @@
         "recipeHint": "A meal is added by weight. Its nutrition follows the meal whenever you edit it."
       }
     },
+    "photoChoice": {
+      "title": "What's in this photo?",
+      "subtitleUnsure": "We couldn't tell. Pick what it is.",
+      "subtitleNoAi": "No barcode found. Pick what to do next.",
+      "subtitleOcrFailed": "We couldn't read the text in this photo.",
+      "subtitleChange": "Pick what it really is.",
+      "label": "Nutrition label",
+      "labelDescription": "Read the values off the label",
+      "meal": "Meal",
+      "mealDescription": "Estimate the food in the photo",
+      "barcode": "Type the barcode",
+      "barcodeDescription": "Enter the number under the bars",
+      "search": "Search food",
+      "searchDescription": "Find it by name",
+      "create": "Create food",
+      "createDescription": "Enter the values yourself",
+      "retake": "Try another photo",
+      "aiOff": "Reading labels and meals needs AI.",
+      "mealOff": "Reading a meal needs an AI that can see photos.",
+      "openAiSettings": "Open AI settings",
+      "readAsMeal": "Read as a meal",
+      "change": "Change"
+    },
     "aiCamera": {
+      "autoTitle": "Scan anything",
+      "autoInstruction": "A barcode, a nutrition label or a meal",
+      "autoHint": "Barcodes are detected automatically",
+      "modeMenuTitle": "Camera mode",
+      "modeButtonLabel": "Camera mode: {{mode}}",
       "labelEnergyUnit": "Energy on the label: {{unit}}",
       "requestingPermission": "Requesting camera permission...",
       "permissionRequired": "Camera permission is required to use this feature",
@@ -504,9 +532,16 @@
       "barcodeAutoInstruction": "Align the barcode inside the frame",
       "barcodeHint": "Detected automatically",
       "modes": {
+        "auto": "Auto",
         "mealPhoto": "AI meal",
         "labelScan": "AI label",
         "barcodeScan": "Barcode"
+      },
+      "modeDescriptions": {
+        "auto": "Works out what is in the photo",
+        "barcode": "Scan a product barcode",
+        "label": "Read a nutrition label",
+        "meal": "Estimate a meal from photos"
       },
       "closeScanner": "Close scanner",
       "galleryError": "Could not load image from gallery",

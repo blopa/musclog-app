@@ -6,7 +6,7 @@ import {
   saveBase64MealImage,
 } from '../file.web';
 
-jest.mock('@ericblade/quagga2', () => ({}));
+jest.mock('../barcodeScanner.web', () => ({ detectBarcodes: jest.fn() }));
 jest.mock('@/database/exportDb', () => ({}));
 jest.mock('@/database/importDb', () => ({}));
 jest.mock('@/database/preMigrationBackup', () => ({}));

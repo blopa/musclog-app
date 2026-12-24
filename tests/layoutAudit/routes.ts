@@ -281,6 +281,8 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Edit Template Exercise Modal',
   'Open Swap Template Exercise Modal',
   'Open Plan Review Add Modal',
+  'Open Photo Choice Sheet',
+  'Open Camera Mode Menu',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -291,6 +293,7 @@ export const MODAL_AUDIT_BUTTONS: string[] = [
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
+  'components/camera/PhotoChoiceSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },
   'components/NavigationMenu.tsx': {

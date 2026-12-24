@@ -141,6 +141,8 @@
       }
     },
     "advancedSettings": {
+      "allInOneCamera": "Câmera tudo em um",
+      "allInOneCameraSubtitle": "Aponte para comida, um rótulo ou um código de barras e a câmera descobre o que é",
       "title": "Backups e dados",
       "subtitle": "Exportação de dados, integrações, cache",
       "dataPortability": "Portabilidade de dados",

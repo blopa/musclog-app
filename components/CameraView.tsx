@@ -67,6 +67,7 @@ type CameraViewProps = {
   enableTorch?: boolean;
   onBarcodeScanned?: (event: { data: string; type: string }) => void;
   barcodeScannerSettings?: { barcodeTypes: BarcodeType[] };
+  preferProductCodes?: boolean;
 };
 
 export const CameraView = forwardRef<CameraViewRef, CameraViewProps>(
@@ -109,6 +110,7 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
       enableTorch = false,
       onBarcodeScanned,
       barcodeScannerSettings,
+      preferProductCodes = false,
     },
     ref
   ) => {
@@ -203,7 +205,10 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
     const codeScanner = useCodeScanner({
       codeTypes,
       onCodeScanned: (codes) => {
-        const code = codes[0];
+        const product = preferProductCodes
+          ? codes.find((candidate) => candidate.type !== 'qr' && candidate.value)
+          : undefined;
+        const code = product ?? codes[0];
         if (code?.value) {
           onBarcodeScanned?.({ data: code.value, type: code.type });
         }

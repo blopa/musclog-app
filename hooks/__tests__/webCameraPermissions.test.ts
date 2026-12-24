@@ -69,6 +69,23 @@ describe('useCameraPermissions requestPermission', () => {
     expect(response).toMatchObject({ granted: false, status: 'denied', canAskAgain: true });
   });
 
+  it('keeps the same answer object when refused again, so asking on change stops', async () => {
+    failWith('NotAllowedError');
+    failWith('NotAllowedError');
+    const { result } = renderHook(() => useCameraPermissions());
+
+    await act(async () => {
+      await result.current[1]();
+    });
+    const first = result.current[0];
+
+    await act(async () => {
+      await result.current[1]();
+    });
+
+    expect(result.current[0]).toBe(first);
+  });
+
   it('reports restricted when the browser has no media devices', async () => {
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
     const { result } = renderHook(() => useCameraPermissions());

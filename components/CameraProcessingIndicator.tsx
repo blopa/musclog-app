@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Path, Svg } from 'react-native-svg';
 
+import type { CameraSelection } from '@/constants/camera';
 import { useTheme } from '@/hooks/useTheme';
 import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
@@ -21,7 +22,7 @@ export const CameraProcessingIndicator = ({
   cameraMode = null,
   statusLine = null,
 }: {
-  cameraMode?: 'ai-meal-photo' | 'ai-label-scan' | 'barcode-scan' | null;
+  cameraMode?: CameraSelection | null;
   statusLine?: MealEstimateProgressLine | null;
 }) => {
   const theme = useTheme();
@@ -38,6 +39,8 @@ export const CameraProcessingIndicator = ({
         return t('camera.processing.aiAnalyzingFood');
       case 'ai-meal-photo':
         return t('camera.processing.aiAnalyzingMeal');
+      case 'auto':
+        return t('camera.processing.checkingPhoto');
       default:
         return t('camera.processing.analyzingImage');
     }

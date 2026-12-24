@@ -25,6 +25,12 @@ describe('nutrition rules', () => {
     expect(nutritionRules.minCalories).toEqual({ female: 1200, male: 1500, bmrShare: 0.8 });
     expect(nutritionRules.underweightBmi).toBe(18.5);
     expect(nutritionRules.mealGeneration).toEqual({ minDescriptionLength: 10 });
+    expect(nutritionRules.photoRouting).toEqual({
+      labelMinNutrients: 3,
+      labelMinAmounts: 3,
+      unsureMinNutrients: 2,
+      unsureMinWords: 20,
+    });
     expect(nutritionRules.mealTypeInference).toEqual({ recentLogWindowMinutes: 20 });
     expect(nutritionRules.bodyLimits).toEqual({
       heightCm: { min: 100, max: 250 },
