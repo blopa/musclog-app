@@ -59,7 +59,6 @@ jest.mock('@/hooks/useSettings', () => ({
     showWeightPrediction: true,
   }),
 }));
-jest.mock('@/hooks/useAiEnabled', () => ({ useAiEnabled: () => ({ isEnabled: false }) }));
 jest.mock('@/hooks/useSyncTracking', () => ({
   useSyncTracking: () => ({ isSyncing: false, syncNow: jest.fn(), syncInBackground: jest.fn() }),
 }));

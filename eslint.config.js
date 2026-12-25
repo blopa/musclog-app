@@ -56,11 +56,6 @@ const RESTRICTED_IMPORTS = [
       'database/services/MigrationService.ts',
     ],
   },
-  {
-    name: '@/hooks/useAiEnabled',
-    message: 'Read isAiConfigured from useSettings() instead.',
-    allow: ['app/app/(tabs)/progress.tsx'],
-  },
 ];
 
 const BANNED_MEMBERS = [
