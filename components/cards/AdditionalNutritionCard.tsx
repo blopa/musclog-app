@@ -1,9 +1,8 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { PlatedList } from '@/components/skin/PlatedList';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 export type AdditionalNutritionRow = { key: string; label: string; value: string };
@@ -12,14 +11,14 @@ type AdditionalNutritionCardProps = {
   title?: string;
   rows?: AdditionalNutritionRow[];
   loadingLabel?: string;
-  blurValues?: boolean;
+  blurStyle?: StyleProp<TextStyle>;
 };
 
 export function AdditionalNutritionCard({
   title,
   rows = [],
   loadingLabel,
-  blurValues = false,
+  blurStyle,
 }: AdditionalNutritionCardProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
@@ -31,10 +30,7 @@ export function AdditionalNutritionCard({
       className={plated ? 'flex-row justify-between gap-3 px-4 py-3' : 'flex-row justify-between'}
     >
       <Text className="text-sm text-text-secondary">{row.label}</Text>
-      <Text
-        className="text-sm font-medium text-text-primary"
-        style={blurValues ? INTAKE_BLUR : undefined}
-      >
+      <Text className="text-sm font-medium text-text-primary" style={blurStyle}>
         {row.value}
       </Text>
     </View>

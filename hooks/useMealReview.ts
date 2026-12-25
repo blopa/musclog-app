@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import { FoodService } from '@/database/services/FoodService';
-import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { type MealReviewEditState, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import {
+  type MealReviewEdit,
+  type MealReviewEditState,
+  useMealReviewFoods,
+} from '@/hooks/useMealReviewFoods';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -16,7 +19,8 @@ type MealReviewOptions = {
   mealName?: string;
   initialMealType?: MealType;
   initialTime?: Date;
-  reviewEdit: MealReviewEditState;
+  initialChangedRows?: number[];
+  reviewEdit?: MealReviewEditState;
 };
 
 const MIN_PORTION_G = 1;
@@ -24,16 +28,6 @@ const MAX_PORTION_G = 9999;
 
 const withSanitizedVolume = (row: TrackMealIngredient): TrackMealIngredient =>
   row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row;
-
-const withoutAmount = (food: TrackMealIngredient): TrackMealIngredient => ({
-  ...food,
-  grams: 0,
-  kcal: 0,
-  protein: 0,
-  carbs: 0,
-  fat: 0,
-  fiber: 0,
-});
 
 const clampPortionGrams = (grams: number): number =>
   Number.isFinite(grams) ? Math.min(MAX_PORTION_G, Math.max(MIN_PORTION_G, grams)) : MIN_PORTION_G;
@@ -43,10 +37,25 @@ export function useMealReview({
   mealName: givenName,
   initialMealType,
   initialTime,
-  reviewEdit: { edit, onEdit },
+  initialChangedRows,
+  reviewEdit,
 }: MealReviewOptions) {
   const [mealType, setMealType] = useState<MealType>(() => initialMealType ?? defaultMealType());
   const [time, setTime] = useState<Date>(() => initialTime ?? new Date());
+  const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(
+    () => ({ changedRows: initialChangedRows }),
+    [ingredients]
+  );
+  const onLocalEdit = useCallback(
+    (patch: MealReviewEdit) => setLocalEdit((current) => ({ ...current, ...patch })),
+    [setLocalEdit]
+  );
+  const localReviewEdit = useMemo(
+    () => ({ edit: localEdit, onEdit: onLocalEdit }),
+    [localEdit, onLocalEdit]
+  );
+  const { edit, onEdit } = reviewEdit ?? localReviewEdit;
+
   const { foods, items, ...review } = useMealReviewFoods({
     ingredients,
     edit,
@@ -54,41 +63,28 @@ export function useMealReview({
     mealType,
   });
 
-  const shownFoods = edit.portionGrams === 0 ? foods.map(withoutAmount) : foods;
-  const { grams: totalGrams, ...totals } = trackedMealTotals(shownFoods);
+  const { grams: totalGrams, ...totals } = trackedMealTotals(foods);
   const hasDishCards = review.dishes.length > 1;
-  const portionGrams = edit.portionGrams ?? Math.max(totalGrams, 1);
+  const portionGrams = edit.portionGrams ?? totalGrams;
 
-  const rows = items.map(({ name, source }, index) => {
-    const food = shownFoods[index];
-
-    return {
-      name,
-      kcal: food.kcal,
-      protein: food.protein,
-      carbs: storedMealCarbs(food),
-      fat: food.fat,
-      grams: food.grams,
-      source,
-    };
-  });
-  const singleFood = singleFoodOf(rows);
-  const singleIngredient = singleFoodOf(foods);
-  const { value: singleFoodRecord } = useKeyedAsync(
-    !singleIngredient?.mealId ? (singleIngredient?.foodId ?? null) : null,
-    async (id) => (await FoodService.getLiveFoodsByIds([id])).get(id),
-    undefined,
-    { scope: 'useMealReview.singleFood' }
-  );
-  const single =
-    singleFood && singleIngredient
-      ? {
-          name: singleFood.name,
-          source: singleFood.source,
-          volume: singleIngredient.volume,
-          record: singleFoodRecord,
-        }
-      : undefined;
+  const rows = items.map(({ name, source, food }) => ({
+    name,
+    kcal: food.kcal,
+    protein: food.protein,
+    carbs: storedMealCarbs(food),
+    fat: food.fat,
+    grams: food.grams,
+    source,
+  }));
+  const singleItem = singleFoodOf(items);
+  const single = singleItem
+    ? {
+        name: singleItem.name,
+        source: singleItem.source,
+        volume: singleItem.food.volume,
+        record: singleItem.record,
+      }
+    : undefined;
 
   return {
     ...review,

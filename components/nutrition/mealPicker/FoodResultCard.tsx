@@ -35,12 +35,10 @@ export function FoodResultCard({
   const nutrients = isPerServing
     ? food.getNutrientsForServingCount(amount)
     : food.getNutrientsForAmount(amount);
-  const calories = formatRoundedDecimal(toDisplay(nutrients.calories), 2);
+  const rawCalories = isSelected ? nutrients.calories : food.calories;
 
   const foodName = food.name ?? t('food.unknownFood');
-  const calorieLabel = intake.isHidden
-    ? `0 ${unitLabel}`
-    : `${isSelected ? calories : formatRoundedDecimal(toDisplay(food.calories), 2)} ${unitLabel}`;
+  const calorieLabel = `${intake.mask(formatRoundedDecimal(toDisplay(rawCalories), 2))} ${unitLabel}`;
 
   return (
     <SelectableResultCard
@@ -76,7 +74,7 @@ export function FoodResultCard({
             flex: 1,
           }}
         >
-          {food.name}
+          {foodName}
         </Text>
         <View
           style={{

@@ -5,13 +5,20 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { type TrackingFocus } from '@/constants/trackingFocus';
+import { database } from '@/database/database-instance';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { useComebackOffer } from '@/hooks/useComebackOffer';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 
-jest.mock('expo-router', () => ({
-  useFocusEffect: (callback: () => void | (() => void)) => {
-    require('react').useEffect(callback, [callback]);
+let mockTablesChanged: () => void = () => undefined;
+jest.mock('@/database/database-instance', () => ({
+  database: {
+    withChangesForTables: jest.fn(() => ({
+      subscribe: (next: () => void) => {
+        mockTablesChanged = next;
+        return { unsubscribe: () => undefined };
+      },
+    })),
   },
 }));
 jest.mock('@/database/repositories/ActivityRepository', () => ({
@@ -32,11 +39,13 @@ const daysAgo = (n: number) => new Date(2026, 8, 20 - n, 12).getTime();
 
 describe('useComebackOffer', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     jest.setSystemTime(new Date(2026, 8, 20, 12));
     mockState.current = DEFAULT_COMEBACK_STATE;
     mockToday = new Date(2026, 8, 20).getTime();
     mockTrackingFocus.current = 'both';
+    mockTablesChanged = () => undefined;
   });
 
   afterEach(() => jest.useRealTimers());
@@ -102,19 +111,38 @@ describe('useComebackOffer', () => {
     expect(result.current.shouldOffer).toBe(false);
   });
 
-  it('keeps the same lapse when reading again finds nothing new', async () => {
+  it('reloads reactively when an activity table changes and when refresh is called', async () => {
     (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
       lastWorkoutAt: daysAgo(94),
       lastFoodAt: daysAgo(120),
       lastWeighInAt: null,
     });
     const { result } = renderHook(() => useComebackOffer());
-    await waitFor(() => expect(result.current.lapse).not.toBeNull());
-    const first = result.current.lapse;
+    await waitFor(() => expect(result.current.shouldOffer).toBe(true));
+    expect(database.withChangesForTables).toHaveBeenCalledWith([
+      'workout_logs',
+      'nutrition_logs',
+      'user_metrics',
+      'fasted_days',
+    ]);
 
+    (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
+      lastWorkoutAt: daysAgo(1),
+      lastFoodAt: daysAgo(1),
+      lastWeighInAt: null,
+    });
+    act(() => mockTablesChanged());
+
+    await waitFor(() => expect(result.current.shouldOffer).toBe(false));
+
+    (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
+      lastWorkoutAt: daysAgo(30),
+      lastFoodAt: daysAgo(30),
+      lastWeighInAt: null,
+    });
     await act(() => result.current.refresh());
 
-    expect(result.current.lapse).toBe(first);
+    await waitFor(() => expect(result.current.shouldOffer).toBe(true));
   });
 
   it('forwards trackingFocus from settings when detecting a lapse', async () => {

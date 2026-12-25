@@ -9,21 +9,13 @@ import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { TextButton } from '@/components/theme/TextButton';
 import type { MealReviewController } from '@/hooks/useMealReview';
-import type { MealReviewFoodSource } from '@/hooks/useMealReviewFoods';
 import { dishGrams } from '@/utils/mealReviewDishes';
 
 import { FoodSearchModal } from './FoodSearchModal';
 import { type MealReviewDish, MealReviewDishList } from './MealReviewDishList';
-import { MealReviewFoodList } from './MealReviewFoodList';
+import { MealReviewFoodList, SOURCE_LABELS } from './MealReviewFoodList';
 import { MealRowEditorModal } from './MealRowEditorModal';
 import { TimePickerModal } from './TimePickerModal';
-
-const SINGLE_FOOD_SOURCES = {
-  savedMeal: { labelKey: 'food.estimateReview.yourMeal' },
-  yours: { labelKey: 'food.estimateReview.fromDatabase' },
-  savedEstimate: { labelKey: 'food.estimateReview.savedEstimate' },
-  estimate: { labelKey: 'food.estimateReview.newFood' },
-} as const satisfies Record<MealReviewFoodSource, { labelKey: string }>;
 
 type MealReviewBodyProps = {
   review: MealReviewController;
@@ -93,7 +85,7 @@ export function MealReviewBody({
 
   let category: string = t('meals.customMeal');
   if (single) {
-    category = single.source ? t(SINGLE_FOOD_SOURCES[single.source].labelKey) : '';
+    category = single.source ? t(SOURCE_LABELS[single.source].labelKey) : '';
   }
 
   return (
@@ -141,7 +133,13 @@ export function MealReviewBody({
         )}
 
         <DiaryLogFields
-          amount={hasDishCards ? undefined : <MealAmountInput review={review} />}
+          amount={
+            hasDishCards ? undefined : (
+              <View pointerEvents={isBusy ? 'none' : 'auto'}>
+                <MealAmountInput review={review} />
+              </View>
+            )
+          }
           mealType={review.mealType}
           onMealTypeChange={review.setMealType}
           date={date}
@@ -149,6 +147,7 @@ export function MealReviewBody({
           time={review.time}
           onPressTime={() => setShowTimePicker(true)}
           pickerVariant="default"
+          disabled={isBusy}
         />
       </View>
 

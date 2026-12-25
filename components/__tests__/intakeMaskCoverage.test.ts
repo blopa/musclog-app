@@ -154,4 +154,17 @@ describe('intake mask coverage', () => {
 
     expect(stale).toEqual([]);
   });
+
+  it('only allows hooks/useIntakeMask.ts to import or reference blurFilter tokens', () => {
+    const blurPattern = /@\/utils\/blurFilter|\bINTAKE_BLUR\b|\bINTAKE_HEAVY_BLUR\b/;
+    const unexpected = allSources.filter((file) => {
+      if (file === 'hooks/useIntakeMask.ts' || file === 'utils/blurFilter.ts') {
+        return false;
+      }
+
+      return blurPattern.test(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    });
+
+    expect(unexpected).toEqual([]);
+  });
 });

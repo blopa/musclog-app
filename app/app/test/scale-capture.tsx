@@ -3,7 +3,8 @@ import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { MasterLayout } from '@/components/MasterLayout';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import {
   type SaveReadingResult,
@@ -642,7 +643,7 @@ export default function ScaleCaptureScreen() {
   const shownState = shown?.state ?? null;
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="gap-4 p-4">
           <View>
@@ -912,6 +913,6 @@ export default function ScaleCaptureScreen() {
           {savedUri ? <Text className="text-xs text-text-tertiary">{savedUri}</Text> : null}
         </View>
       </ScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

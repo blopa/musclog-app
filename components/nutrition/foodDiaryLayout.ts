@@ -29,8 +29,12 @@ type TimedItem = {
 };
 
 export function earliestTimedLog<T extends { date: number; timezone?: string | null }>(
-  logs: T[]
-): T {
+  logs: readonly T[]
+): T | undefined {
+  if (logs.length === 0) {
+    return undefined;
+  }
+
   let earliest = logs[0];
   let earliestTime = usableTimeOfDayMs(earliest);
 
@@ -50,7 +54,7 @@ function representativeTime(item: DiaryItem) {
     item.kind === 'log' ? [item.entry.log] : item.group.entries.map((entry) => entry.log)
   );
 
-  return { log, timeOfDayMs: usableTimeOfDayMs(log) };
+  return { log, timeOfDayMs: log ? usableTimeOfDayMs(log) : null };
 }
 
 function timedItem(item: DiaryItem): TimedItem {
@@ -59,8 +63,8 @@ function timedItem(item: DiaryItem): TimedItem {
   return {
     item,
     timeOfDayMs,
-    createdAt: log.createdAt ?? 0,
-    id: log.id,
+    createdAt: log?.createdAt ?? 0,
+    id: log?.id ?? '',
   };
 }
 
@@ -135,7 +139,7 @@ export function formatHourLabel(hour: number, localeTag: string): string {
 
 export function formatItemTime(item: DiaryItem, localeTag: string): string | undefined {
   const { log, timeOfDayMs } = representativeTime(item);
-  if (timeOfDayMs === null) {
+  if (!log || timeOfDayMs === null) {
     return undefined;
   }
 

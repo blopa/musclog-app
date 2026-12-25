@@ -19,7 +19,6 @@ sources:
   - components/NavigationMenu.tsx
   - components/navigation/
   - components/modals/UserMenuModal.tsx
-  - components/MasterLayout.tsx
   - components/ScreenLayout.tsx
   - components/theme/ScreenHeader.tsx
   - hooks/useNavigationItems.ts
@@ -37,7 +36,6 @@ tests:
   - components/navigation/__tests__/destinationNavigation.test.ts
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/__tests__/ScreenLayout.dom.test.tsx
-  - components/__tests__/MasterLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
   - hooks/__tests__/useNavCenterAction.test.ts
   - utils/__tests__/navigationReachability.test.ts
@@ -117,8 +115,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Implementation references
 
-- `components/navigation/BottomBar.tsx` is the bar with its camera and coach actions. The tab navigator draws one for all the tabs that have it; `components/MasterLayout.tsx` draws one on a pushed screen. Tab screens and screens without a bottom bar use `components/ScreenLayout.tsx` directly (`components/navigation/BarBelowContext.ts` tells it the navigator's bar is below).
-- `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
+- `components/NavigationMenu.tsx` is the bar with its camera and coach actions, slots and `NavSlotButton`. The tab navigator mounts one for all tabs (`visible` hides it on barless tabs without tearing down its subscriptions); pushed screens with a bar pass `bottomBar={<NavigationMenu />}` to `components/ScreenLayout.tsx`. Tab screens and screens without a bottom bar use `components/ScreenLayout.tsx` directly (`components/navigation/BarBelowContext.ts` tells it the navigator's bar is below).
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
 - `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest. A hidden kept tab is wrapped in `ThemeFreeze` (`context/ThemeContext.tsx`), so a theme change does not re-render it; it takes the current theme in the render that focuses it. Shortly after Home mounts, `usePreloadTabs` mounts the tabs of the destinations in the bottom bar behind it (Coach is a modal, not a tab), so the first tap on them is quick; a tab whose area has an app lock is left alone, and a tab screen holds back anything that opens or syncs until it is focused.

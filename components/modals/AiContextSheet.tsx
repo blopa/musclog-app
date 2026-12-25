@@ -1,12 +1,12 @@
 import { CheckCircle, Sparkles } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { pressDelayProps } from '@/utils/pressRipple';
 
 type AiContextSheetProps = {
   visible: boolean;
@@ -28,6 +28,7 @@ export function AiContextSheet({
   children,
 }: AiContextSheetProps) {
   const theme = useTheme();
+  const ripple = usePressRipple();
   const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
 
@@ -54,8 +55,8 @@ export function AiContextSheet({
         <View className="flex-row flex-wrap gap-3">
           <SkinPressable
             onPress={onClose}
-            className="grow basis-[110px] rounded-control border px-4 py-4"
-            {...pressDelayProps(Platform.OS)}
+            className="grow basis-[110px] overflow-hidden rounded-control border px-4 py-4 active:opacity-70"
+            {...ripple}
             style={{
               backgroundColor: theme.colors.background.neutralWashStrong,
               borderColor: theme.colors.background.ink5,
@@ -70,10 +71,10 @@ export function AiContextSheet({
             onPress={handleApply}
             disabled={applyDisabled}
             accessibilityState={{ disabled: applyDisabled }}
-            className={`grow-[2] basis-[150px] rounded-control px-4 py-4 active:scale-[0.98] ${
+            className={`grow-[2] basis-[150px] overflow-hidden rounded-control px-4 py-4 active:scale-[0.98] ${
               applyDisabled ? 'opacity-50' : ''
             }`}
-            {...pressDelayProps(Platform.OS)}
+            {...ripple}
             style={{ backgroundColor: theme.colors.accent.primary }}
           >
             <View className="flex-row items-center justify-center gap-2">

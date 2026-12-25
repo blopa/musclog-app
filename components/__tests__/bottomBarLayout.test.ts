@@ -19,7 +19,7 @@ describe('the bottom bar takes its own room in the layout', () => {
 
   it('needs no spacer that guesses its height, which grows with the safe area', () => {
     for (const file of [
-      source('components', 'MasterLayout.tsx'),
+      source('components', 'NavigationMenu.tsx'),
       source('components', 'ScreenLayout.tsx'),
       source('app', 'app', '(tabs)', '_layout.tsx'),
     ]) {
@@ -27,13 +27,16 @@ describe('the bottom bar takes its own room in the layout', () => {
     }
   });
 
-  it('is drawn once by the tab navigator, not again by each tab screen', () => {
-    expect(source('app', 'app', '(tabs)', '_layout.tsx')).toContain('tabBar={renderTabBar}');
+  it('is drawn once by the tab navigator and kept mounted across barless tabs', () => {
+    const tabsLayout = source('app', 'app', '(tabs)', '_layout.tsx');
+    expect(tabsLayout).toContain('tabBar={renderTabBar}');
+    expect(tabsLayout).toContain('<NavigationMenu');
 
     for (const { name } of TAB_ROUTES) {
+      const tabSource = source('app', 'app', '(tabs)', `${name}.tsx`);
       expect([
         name,
-        source('app', 'app', '(tabs)', `${name}.tsx`).includes('MasterLayout'),
+        tabSource.includes('NavigationMenu') || tabSource.includes('bottomBar='),
       ]).toEqual([name, false]);
     }
   });

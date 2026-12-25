@@ -4,7 +4,8 @@ import { Platform } from 'react-native';
 
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
-import { TabChip } from '@/components/theme/TabChip';
+import { IconPicker } from '@/components/theme/IconPicker';
+import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -24,6 +25,11 @@ jest.mock('react-native', () => {
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
+jest.mock('@react-native-vector-icons/material-icons/static', () => 'span');
+jest.mock('@/components/BottomPopUp', () => ({
+  BottomPopUp: ({ visible, children }: { visible: boolean; children: unknown }) =>
+    visible ? children : null,
+}));
 
 const mockedTheme = jest.mocked(useTheme);
 const depth = THEMES['kinetic-depth'];
@@ -85,9 +91,18 @@ describe('press ripple on flat controls', () => {
     expect(props?.unstable_pressDelay).toBe(130);
   });
 
-  it('gives a flat TabChip the neutral ripple on android', () => {
+  it('gives a flat tab Chip the neutral ripple on android', () => {
     setPlatform('android');
-    render(<TabChip label="x" selected={false} role="radio" onPress={jest.fn()} testID="tab" />);
+    render(
+      <Chip
+        variant="tab"
+        label="x"
+        selected={false}
+        role="radio"
+        onPress={jest.fn()}
+        testID="tab"
+      />
+    );
 
     const props = mockPressableProps.find((p) => p.accessibilityRole === 'radio');
     expect(props?.android_ripple).toEqual({
@@ -95,6 +110,41 @@ describe('press ripple on flat controls', () => {
       borderless: false,
       foreground: true,
     });
+    expect(props?.unstable_pressDelay).toBe(130);
+  });
+
+  it('gives a flat SegmentedControl the neutral ripple on android', () => {
+    setPlatform('android');
+    render(
+      <SegmentedControl
+        options={[
+          { label: 'Week', value: 'week' },
+          { label: 'Month', value: 'month' },
+        ]}
+        value="week"
+        onValueChange={jest.fn()}
+      />
+    );
+
+    const props = mockPressableProps.find((p) => p.accessibilityLabel === 'Week');
+    expect(props?.android_ripple).toEqual({
+      color: depth.colors.background.ink10,
+      borderless: false,
+      foreground: true,
+    });
+    expect(props?.unstable_pressDelay).toBe(130);
+  });
+
+  it('gives a flat IconPicker trigger the neutral ripple on android', () => {
+    setPlatform('android');
+    render(<IconPicker value="apple" onSelect={jest.fn()} />);
+
+    expect(mockPressableProps[0]?.android_ripple).toEqual({
+      color: depth.colors.background.ink10,
+      borderless: false,
+      foreground: true,
+    });
+    expect(mockPressableProps[0]?.unstable_pressDelay).toBe(130);
   });
 
   it('adds no ripple props on ios', () => {
@@ -115,13 +165,37 @@ describe('press ripple on flat controls', () => {
     }
   });
 
-  it('adds no ripple to a plated Chip on android', () => {
+  it('adds no ripple or press delay to plated controls on android', () => {
     setPlatform('android');
     mockedTheme.mockReturnValue(retro);
-    render(<Chip label="x" />);
+    render(
+      createElement(
+        Fragment,
+        null,
+        createElement(Chip, { label: 'x' }),
+        createElement(Chip, {
+          variant: 'tab',
+          label: 'y',
+          selected: false,
+          role: 'radio',
+          onPress: jest.fn(),
+        }),
+        createElement(SegmentedControl, {
+          options: [
+            { label: 'Week', value: 'week' },
+            { label: 'Month', value: 'month' },
+          ],
+          value: 'week',
+          onValueChange: jest.fn(),
+        }),
+        createElement(IconPicker, { value: 'apple', onSelect: jest.fn() })
+      )
+    );
 
-    const props = mockPressableProps.find((p) => p.accessibilityRole === 'radio');
-    expect(props).toBeDefined();
-    expect(props).not.toHaveProperty('android_ripple');
+    expect(mockPressableProps.length).toBeGreaterThan(0);
+    for (const props of mockPressableProps) {
+      expect(props).not.toHaveProperty('android_ripple');
+      expect(props).not.toHaveProperty('unstable_pressDelay');
+    }
   });
 });

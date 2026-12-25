@@ -33,7 +33,6 @@ import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
@@ -313,7 +312,6 @@ export function BottomPopUp({
               hitSlop={4}
               className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
               onPress={() => onClose?.()}
-              {...pressDelayProps(Platform.OS)}
             >
               <X size={theme.iconSize.md} color={theme.colors.text.secondary} />
             </SkinPressable>

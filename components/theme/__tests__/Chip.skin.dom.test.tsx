@@ -49,3 +49,57 @@ describe('Chip skin', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 });
+
+describe('Chip tab variant skin', () => {
+  it('draws no plate on the flat skin and keeps its semantics', () => {
+    mockedTheme.mockReturnValue(depth);
+    const onPress = jest.fn();
+    const { container } = render(
+      <Chip
+        variant="tab"
+        label="Push"
+        selected={false}
+        role="radio"
+        onPress={onPress}
+        testID="tab"
+      />
+    );
+
+    expect(container.querySelector('svg')).toBeNull();
+    expect(screen.queryByTestId('tab-surface')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Push' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByTestId('tab'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('plates only the selected tab on the memphis skin', () => {
+    mockedTheme.mockReturnValue(retro);
+    render(
+      <Chip variant="tab" label="Push" selected role="button" onPress={jest.fn()} testID="tab" />
+    );
+
+    expect(screen.getByTestId('tab-surface').style.paddingRight).toBe(
+      `${retro.skin.plateOffset.sm}px`
+    );
+  });
+
+  it('leaves an idle tab bare on the memphis skin unless it is outlined', () => {
+    mockedTheme.mockReturnValue(retro);
+    const tab = (outlinedIdle: boolean) => (
+      <Chip
+        variant="tab"
+        label="Legs"
+        selected={false}
+        role="button"
+        onPress={jest.fn()}
+        testID="tab"
+        outlinedIdle={outlinedIdle}
+      />
+    );
+    const { rerender } = render(tab(false));
+
+    expect(screen.queryByTestId('tab-surface')).toBeNull();
+    rerender(tab(true));
+    expect(screen.getByTestId('tab-surface').style.paddingRight).toBe('0px');
+  });
+});

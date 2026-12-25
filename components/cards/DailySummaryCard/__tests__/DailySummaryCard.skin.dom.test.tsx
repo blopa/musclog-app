@@ -38,6 +38,12 @@ jest.mock('@/components/theme/MenuButton', () => ({
     </button>
   ),
 }));
+jest.mock('lucide-react-native', () => ({
+  AlertCircle: () =>
+    require('react').createElement('span', { 'data-testid': 'threshold-alert-icon' }),
+  CheckCircle2: () =>
+    require('react').createElement('span', { 'data-testid': 'threshold-check-icon' }),
+}));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>
@@ -151,4 +157,48 @@ it('uses separate inset macro readouts and keeps the weekly menu and hidden valu
   fireEvent.click(getAllByTestId('summary-menu')[1]);
   expect(onPress).toHaveBeenCalledTimes(1);
   mockIntuitiveEatingMode = false;
+});
+
+describe('DailySummaryCard intuitive mode threshold masking', () => {
+  afterEach(() => {
+    mockIntuitiveEatingMode = false;
+  });
+
+  it('hides threshold icons, status labels, and indicator colors when intuitive mode is on', () => {
+    const theme = THEMES['kinetic-depth'];
+    jest.mocked(useTheme).mockReturnValue(theme);
+    mockIntuitiveEatingMode = true;
+
+    const { container, queryAllByTestId, queryByText } = render(
+      <DailySummaryCard
+        calories={{ consumed: 2000, goal: 2000 }}
+        macros={{
+          protein: { value: 200, goal: 150 },
+          carbs: { value: 200, goal: 200 },
+          fats: { value: 50, goal: 50 },
+          fiber: { value: 30, goal: 30 },
+        }}
+        highlightThresholdStyle="default"
+      />
+    );
+
+    expect(queryByText('dailySummaryCard.goalReached')).toBeNull();
+    expect(queryByText('dailySummaryCard.goalExceeded')).toBeNull();
+    expect(queryAllByTestId('threshold-check-icon')).toHaveLength(0);
+    expect(queryAllByTestId('threshold-alert-icon')).toHaveLength(0);
+
+    const reachedProbe = document.createElement('div');
+    reachedProbe.style.backgroundColor = theme.colors.status.brandBright;
+    const exceededProbe = document.createElement('div');
+    exceededProbe.style.backgroundColor = theme.colors.status.errorLight;
+
+    const coloredNodes = Array.from(container.querySelectorAll<HTMLElement>('*')).filter(
+      (node) =>
+        node.style.backgroundColor === reachedProbe.style.backgroundColor ||
+        node.style.backgroundColor === exceededProbe.style.backgroundColor ||
+        node.style.color === reachedProbe.style.backgroundColor ||
+        node.style.color === exceededProbe.style.backgroundColor
+    );
+    expect(coloredNodes).toHaveLength(0);
+  });
 });

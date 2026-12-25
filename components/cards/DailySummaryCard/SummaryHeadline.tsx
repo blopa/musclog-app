@@ -1,37 +1,39 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
 type SummaryHeadlineProps = {
   value: string;
+  blurStyle?: StyleProp<TextStyle>;
   lines: [string, string];
   mask?: (node: ReactElement) => ReactNode;
 };
 
 export function SummaryHeadline({
   value,
+  blurStyle,
   lines: [firstLine, secondLine],
   mask = (node) => node,
 }: SummaryHeadlineProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
-  const intake = useIntakeMask();
 
   return (
     <View className="flex-row items-start gap-1">
       {mask(
         <Text
           className="text-4xl font-bold tabular-nums"
-          style={{
-            color: theme.colors.colorfulCard.ink,
-            ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-            ...intake.heavyBlur,
-          }}
+          style={[
+            {
+              color: theme.colors.colorfulCard.ink,
+              ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
+            },
+            blurStyle,
+          ]}
         >
           {value}
         </Text>

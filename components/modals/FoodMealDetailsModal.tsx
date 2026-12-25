@@ -1,5 +1,4 @@
 import { Pencil } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -9,14 +8,22 @@ import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
 import type { MicrosData } from '@/database/models/Food';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { handleError } from '@/utils/handleError';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
+
+const EMPTY_MICROS: MicrosData = {};
+const FOOD_SOURCES = ['openfood', 'usda', 'local', 'ai', 'musclog', 'cnf'] as const;
+type FoodSource = (typeof FOOD_SOURCES)[number];
+
+function narrowFoodSource(source: string | undefined): FoodSource | undefined {
+  return FOOD_SOURCES.find((candidate) => candidate === source);
+}
 
 type FoodMealDetailsModalProps = {
   visible: boolean;
@@ -36,38 +43,18 @@ export function FoodMealDetailsModal({
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
   const [isEditing, setIsEditing] = useSubModalVisibility(visible);
-  const [resolvedMicros, setResolvedMicros] = useState<{
-    logId: string;
-    micros: MicrosData;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!entry) {
-      return;
-    }
-
-    let cancelled = false;
-    const { log } = entry;
-    log
-      .getConsumedMicros()
-      .then((micros) => {
-        if (!cancelled) {
-          setResolvedMicros({ logId: log.id, micros });
-        }
-      })
-      .catch((error) => handleError(error, 'FoodMealDetailsModal.getConsumedMicros'));
-
-    return () => {
-      cancelled = true;
-    };
-  }, [entry]);
+  const { value: micros } = useKeyedAsync<string, MicrosData>(
+    entry?.log.id ?? null,
+    () => (entry ? entry.log.getConsumedMicros() : Promise.resolve(EMPTY_MICROS)),
+    EMPTY_MICROS,
+    { scope: 'FoodMealDetailsModal.getConsumedMicros' }
+  );
 
   if (!entry) {
     return null;
   }
 
   const { log, food, nutrients, gramWeight, displayName } = entry;
-  const micros = resolvedMicros?.logId === log.id ? resolvedMicros.micros : {};
 
   const foodData = {
     name: displayName,
@@ -76,7 +63,7 @@ export function FoodMealDetailsModal({
     protein: nutrients.protein,
     carbs: nutrients.carbs,
     fat: nutrients.fat,
-    source: food?.source as 'openfood' | 'usda' | 'local' | 'ai' | 'musclog' | 'cnf' | undefined,
+    source: narrowFoodSource(food?.source),
   };
 
   const nutritionalData = {

@@ -13,7 +13,13 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('react-i18next', () => {
-  const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
+  const value = {
+    t: (key: string, params?: Record<string, unknown>) =>
+      key === 'food.macroValueFormat' && params
+        ? `${params.value}${params.unit} ${params.label}`
+        : key,
+    i18n: { language: 'en-US' },
+  };
   return { useTranslation: () => value };
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -175,8 +181,20 @@ jest.mock('@/components/modals/ScaleMealPortionModal', () => ({
 }));
 jest.mock('@/components/theme/Button', () => ({ Button: mockButton }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
-  FoodNutritionSectionCard: ({ useQualityAccordion }: { useQualityAccordion?: boolean }) => (
-    <span>{`accordion:${useQualityAccordion}`}</span>
+  FoodNutritionSectionCard: ({
+    food,
+    nutritionalData,
+    useQualityAccordion,
+  }: {
+    food: { source?: string };
+    nutritionalData: { potassium?: number };
+    useQualityAccordion?: boolean;
+  }) => (
+    <>
+      <span>{`accordion:${useQualityAccordion}`}</span>
+      <span>{`source:${food.source ?? 'none'}`}</span>
+      <span>{`potassium:${nutritionalData.potassium ?? 0}`}</span>
+    </>
   ),
 }));
 jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: mockGenericCard }));
@@ -290,6 +308,46 @@ describe('FoodMealDetailsModal edit', () => {
     expect(onSaved).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('loads consumed micros via useKeyedAsync and narrows food.source safely', async () => {
+    const log = makeLog('log-micros');
+    log.getConsumedMicros.mockResolvedValue({ potassium: 350 });
+    const entryWithKnownSource = {
+      ...makeFoodEntry(),
+      log,
+      food: { source: 'usda' },
+    } as unknown as React.ComponentProps<typeof FoodMealDetailsModal>['entry'];
+
+    const { rerender } = render(
+      <FoodMealDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        entry={entryWithKnownSource}
+      />
+    );
+
+    await waitFor(() => expect(screen.getByText('potassium:350')).toBeTruthy());
+    expect(screen.getByText('source:usda')).toBeTruthy();
+
+    rerender(
+      <FoodMealDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        entry={
+          {
+            ...makeFoodEntry(),
+            log: makeLog('log-unknown-source'),
+            food: { source: 'unexpected-source' },
+          } as unknown as React.ComponentProps<typeof FoodMealDetailsModal>['entry']
+        }
+      />
+    );
+
+    expect(screen.getByText('source:none')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('potassium:0')).toBeTruthy());
+  });
 });
 
 function pressEditInFoodDetails() {
@@ -367,9 +425,14 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    expect(screen.getAllByText('0g food.macros.proteinShort')).toHaveLength(
-      makeGroupEntries().length
-    );
+    const calorieNodes = screen.getAllByText('0 kcal');
+    const proteinNodes = screen.getAllByText('0common.units.g food.macros.proteinShort');
+    expect(calorieNodes).toHaveLength(makeGroupEntries().length);
+    expect(proteinNodes).toHaveLength(makeGroupEntries().length);
+
+    for (const node of [...calorieNodes, ...proteinNodes]) {
+      expect((node as HTMLElement).style.filter).toContain('blur');
+    }
   });
 
   it('renders with no entries, as it does while closed', () => {

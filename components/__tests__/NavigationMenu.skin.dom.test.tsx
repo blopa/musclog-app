@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
+import { bottomBarHeight } from '@/utils/bottomBarInset';
+
+let mockBarLayout: ((event: { nativeEvent: { layout: { height: number } } }) => void) | null = null;
 
 jest.mock('react-native', () => {
   const native = jest.requireActual('react-native-web');
@@ -11,6 +14,13 @@ jest.mock('react-native', () => {
 
   return {
     ...native,
+    View: ({ onLayout, ...props }: any) => {
+      if (onLayout) {
+        mockBarLayout = onLayout;
+      }
+
+      return React['createElement'](native.View, props);
+    },
     Pressable: ({ accessibilityState, ...props }: any) =>
       React['createElement'](
         'div',
@@ -24,9 +34,18 @@ jest.mock('react-native', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('expo-router', () => ({
-  useIsFocused: () => false,
+  useIsFocused: () => mockIsFocused,
   usePathname: () => '/app',
   useRouter: () => ({ navigate: mockNavigate, prefetch: jest.fn() }),
+}));
+jest.mock('@/components/CoachContext', () => ({
+  useCoach: () => ({ openCoach: mockOpenCoach }),
+}));
+jest.mock('@/context/SmartCameraContext', () => ({
+  useSmartCamera: () => ({ openCamera: mockOpenCamera }),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaFrame: () => ({ width: 400, height: 800, x: 0, y: 0 }),
 }));
 jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
 jest.mock('@/hooks/usePressRipple', () => ({ usePressRipple: jest.fn(() => ({})) }));
@@ -67,6 +86,9 @@ jest.mock('@/utils/voiceInput', () => ({
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 
 const mockNavigate = jest.fn();
+const mockOpenCoach = jest.fn();
+const mockOpenCamera = jest.fn();
+let mockIsFocused = false;
 const mockSelectionHaptic = jest.requireMock('@/utils/feedbackHaptics')
   .selectionHaptic as jest.Mock;
 let mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
@@ -76,7 +98,11 @@ const pressRipple = jest.requireMock('@/hooks/usePressRipple').usePressRipple as
 
 describe('NavigationMenu skin', () => {
   beforeEach(() => {
+    mockBarLayout = null;
+    mockIsFocused = false;
     mockNavigate.mockClear();
+    mockOpenCoach.mockClear();
+    mockOpenCamera.mockClear();
     mockSelectionHaptic.mockClear();
     pressRipple.mockClear();
     mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
@@ -172,5 +198,36 @@ describe('NavigationMenu skin', () => {
     render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
 
     expect(screen.getByText('Тренировки').style.fontSize).toBe('');
+  });
+
+  it('reads coach context directly when no override is passed', () => {
+    theme.mockReturnValue(THEMES['kinetic-depth']);
+    mockSlots = { 1: 'workouts', 2: 'profile', 3: 'coach' };
+    render(<NavigationMenu />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'home.navigation.coach' }));
+    expect(mockOpenCoach).toHaveBeenCalledTimes(1);
+    expect(mockOpenCoach).toHaveBeenCalledWith();
+  });
+
+  it('hides with display none and reports zero bar height while staying mounted', () => {
+    theme.mockReturnValue(THEMES['kinetic-depth']);
+    mockIsFocused = true;
+    const { container, rerender } = render(<NavigationMenu visible />);
+
+    act(() => {
+      mockBarLayout?.({ nativeEvent: { layout: { height: 72 } } });
+    });
+    expect(bottomBarHeight()).toBe(72);
+    expect((container.firstElementChild as HTMLElement).style.display).not.toBe('none');
+
+    rerender(<NavigationMenu visible={false} />);
+    expect(bottomBarHeight()).toBe(0);
+    expect((container.firstElementChild as HTMLElement).style.display).toBe('none');
+    expect(screen.getByRole('button', { name: 'home.navigation.home', hidden: true })).toBeTruthy();
+
+    rerender(<NavigationMenu visible />);
+    expect(bottomBarHeight()).toBe(72);
+    expect((container.firstElementChild as HTMLElement).style.display).not.toBe('none');
   });
 });

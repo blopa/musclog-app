@@ -12,7 +12,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Line as SvgLine, Polyline, Rect as SvgRect, Text as SvgText } from 'react-native-svg';
 
-import { MasterLayout } from '@/components/MasterLayout';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { SettingsService } from '@/database/services/SettingsService';
 import type { WitMotionVector3 } from '@/modules/witmotion-ble';
@@ -944,7 +945,7 @@ export default function WitMotionTestScreen() {
   const repCount = pipelineResult?.predictedReps ?? 0;
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="gap-4 p-4">
           <View>
@@ -1433,6 +1434,6 @@ export default function WitMotionTestScreen() {
           </View>
         </View>
       </ScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

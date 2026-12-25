@@ -399,7 +399,6 @@ export default function MyMealsModal({
         title={meal.title}
         tags={meal.tags.map((tag) => tag.label)}
         calories={meal.calories}
-        macros={meal.macros}
         imageUrl={meal.imageUrl}
         macroGrams={meal.macroGrams}
         isFavorite={meal.isFavorite}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
@@ -25,7 +25,7 @@ type LoggyPoseProps = {
   clock?: LoggyClock;
 };
 
-function AnimatedLoggy({
+const AnimatedLoggy = memo(function AnimatedLoggy({
   colors,
   pose,
   height,
@@ -39,13 +39,10 @@ function AnimatedLoggy({
   const { Art, animation } = LOGGY_POSES[pose];
   const clock = useLoggyClock(animation.loopMs);
 
-  return useMemo(
-    () => (
-      <Art {...DECORATIVE_SVG_PROPS} clock={clock} colors={colors} height={height} width={width} />
-    ),
-    [Art, clock, colors, height, width]
+  return (
+    <Art {...DECORATIVE_SVG_PROPS} clock={clock} colors={colors} height={height} width={width} />
   );
-}
+});
 
 export function useLoggyVisible(): boolean {
   return useSettings().showLoggy;

@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
-import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models/NutritionLog';
 import {
   EMPTY_IMPORT_ERROR_KEY,
@@ -83,7 +82,6 @@ export function ExternalFoodLogModal({
   onLogged,
   incoming = null,
 }: ExternalFoodLogModalProps) {
-  const { showSnackbar } = useSnackbar();
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -132,14 +130,7 @@ export function ExternalFoodLogModal({
   };
 
   const log = async (meal: TrackedMeal) => {
-    try {
-      await logTrackedMeal(meal);
-    } catch (error) {
-      handleError(error, 'ExternalFoodLogModal.log');
-      showSnackbar('error', t('food.externalLog.review.logError'));
-      throw error;
-    }
-
+    await logTrackedMeal(meal);
     finish();
   };
 

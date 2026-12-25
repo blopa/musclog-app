@@ -13,10 +13,11 @@ import {
 
 import { useUsableCameraDevice } from '@/components/CameraView';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { MasterLayout } from '@/components/MasterLayout';
 import { BleDevicePreviewModal } from '@/components/modals/BleDevicePreviewModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import type Exercise from '@/database/models/Exercise';
 import { useExercises } from '@/hooks/useExercises';
@@ -561,7 +562,7 @@ export default function RepsRecordingScreen() {
   }, [wit.status, theme]);
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScrollView
         className="flex-1 bg-bg-primary"
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 80 }}
@@ -918,6 +919,6 @@ export default function RepsRecordingScreen() {
       />
 
       <View pointerEvents="none" style={{ height: 120 }} />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

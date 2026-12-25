@@ -27,11 +27,6 @@ type MealItemCardProps = {
   title: string;
   tags: string[];
   calories: number;
-  macros: {
-    protein: string;
-    carbs: string;
-    fat: string;
-  };
   imageUrl?: string;
   macroGrams: MacroGrams;
   isFavorite?: boolean;
@@ -45,7 +40,6 @@ export function MealItemCard({
   title,
   tags,
   calories,
-  macros,
   imageUrl,
   macroGrams,
   isFavorite,
@@ -66,8 +60,8 @@ export function MealItemCard({
     ''
   );
   const calorieValue = intake.mask(formatRoundedDecimal(toDisplay(calories), 2));
-  const macro = (value: string) =>
-    intake.isHidden ? t('common.weightFormatG', { value: 0 }) : value;
+  const macro = (value: number | null | undefined) =>
+    t('common.weightFormatG', { value: intake.mask(formatRoundedDecimal(value ?? 0, 2)) });
   const photo =
     imageUrl && !imageFailed ? (
       <Image
@@ -90,22 +84,22 @@ export function MealItemCard({
     { label: unitLabel, value: calorieValue, labelColor: theme.colors.text.tertiary },
     {
       label: t('food.macros.proteinLegend'),
-      value: macro(macros.protein),
+      value: macro(macroGrams.protein),
       labelColor: theme.colors.status.errorLight,
     },
     {
       label: t('food.macros.carbsLegend'),
-      value: macro(macros.carbs),
+      value: macro(macroGrams.carbs),
       labelColor: theme.colors.status.brandPale,
     },
     {
       label: t('food.macros.fatLegend'),
-      value: macro(macros.fat),
+      value: macro(macroGrams.fat),
       labelColor: theme.colors.status.amber,
     },
   ];
   const figures = (
-    <CardStatRow stats={stats} blurred={intake.isHidden} compact={!hasRoomForFavorite} />
+    <CardStatRow stats={stats} blurStyle={intake.blur} compact={!hasRoomForFavorite} />
   );
   const actions = (
     <>

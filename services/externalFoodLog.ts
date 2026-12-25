@@ -15,7 +15,6 @@ import {
 import { parseFoodLogText } from '@/utils/aiFoodLog/parse';
 import { type FoodDayMeal, foodDayMealType } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
-import { withTypedName } from '@/utils/mealReviewDishes';
 import type { MealType } from '@/utils/mealTypes';
 
 const FOUNDATION_FOODS_LIMIT = 200;
@@ -57,7 +56,7 @@ async function resolveMeal({ foods, mealName, ...meal }: FoodLogMeal) {
     meal: {
       ...meal,
       mealName,
-      ingredients: withTypedName(toTrackMealIngredients(usable), mealName),
+      ingredients: toTrackMealIngredients(usable),
     },
     unresolved,
   };

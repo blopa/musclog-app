@@ -2,7 +2,8 @@ import { type Href, useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { MasterLayout } from '@/components/MasterLayout';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { DEBUG_SHORTCUTS, groupDebugShortcuts } from '@/constants/debugShortcuts';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -13,7 +14,7 @@ export default function DebugShortcutsScreen() {
   const router = useRouter();
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="gap-6 p-4">
           <View>
@@ -49,6 +50,6 @@ export default function DebugShortcutsScreen() {
           ))}
         </View>
       </ScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

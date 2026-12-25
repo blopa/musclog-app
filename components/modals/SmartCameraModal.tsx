@@ -315,30 +315,23 @@ export default function SmartCameraModal({
   }, [setActiveOverlay]);
 
   const handleLogMeal = async (data: TrackedMeal) => {
-    try {
-      await meal.logReview(data);
-      showSnackbar(
-        'success',
-        singleFoodOf(data.ingredients)
-          ? t('food.estimateReview.logged')
-          : t('food.aiCamera.mealLoggedSuccess'),
-        {
-          action: t('snackbar.view'),
-          onAction: () =>
-            router.navigate({
-              pathname: NAV_DESTINATIONS.food.route,
-              params: { date: formatLocalCalendarDayIso(data.date) },
-            }),
-        }
-      );
-      triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
-      handleClose();
-    } catch (error) {
-      console.error('Error logging meal:', error);
-      handleError(error, 'SmartCameraModal.handleLogMeal');
-      showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
-      throw error;
-    }
+    await meal.logReview(data);
+    showSnackbar(
+      'success',
+      singleFoodOf(data.ingredients)
+        ? t('food.estimateReview.logged')
+        : t('food.aiCamera.mealLoggedSuccess'),
+      {
+        action: t('snackbar.view'),
+        onAction: () =>
+          router.navigate({
+            pathname: NAV_DESTINATIONS.food.route,
+            params: { date: formatLocalCalendarDayIso(data.date) },
+          }),
+      }
+    );
+    triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
+    handleClose();
   };
 
   const handleScanBarcodePress = () => handleModeChange('barcode-scan');

@@ -7,22 +7,19 @@ import {
 } from '@/components/modals/DraftIngredientDetailsModal';
 import { SOURCE_LABELS } from '@/components/modals/MealReviewFoodList';
 import type { IngredientReviewItem } from '@/components/nutrition/IngredientReviewList';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
+import { resolvePickedFoodDraft, useGuardedPick } from '@/hooks/usePickedFoodReplacement';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
-import { handleError } from '@/utils/handleError';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import type {
   ShareDraftFood,
   ShareFoodDraft,
   ShareReviewRow,
 } from '@/utils/share/shareReviewFoods';
-import { basisFromTracked } from '@/utils/trackedIngredientDraft';
 
 type ShareOrigin = { foodId?: string };
 
@@ -88,42 +85,21 @@ export function ShareIngredientModal({
   wording,
 }: ShareIngredientModalProps) {
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
+  const runPick = useGuardedPick();
 
   if (!row?.nutritionPer100g || row.grams === undefined) {
     return null;
   }
 
-  const replaceWith = async (
-    draft: IngredientDraft<ShareOrigin>,
-    pick: UnifiedFoodResult
-  ): Promise<IngredientDraft<ShareOrigin> | null> => {
-    try {
-      const result = await ingredientFromPickedFood(
+  const replaceWith = (draft: IngredientDraft<ShareOrigin>, pick: UnifiedFoodResult) =>
+    runPick('ShareIngredientModal.replace', () =>
+      resolvePickedFoodDraft(
         { name: draft.name, grams: draft.grams, kcal: 0, protein: 0, carbs: 0, fat: 0 },
-        pick
-      );
-      if (!result.ok) {
-        showSnackbar('error', t(REFUSED_PICKS[result.reason]));
-
-        return null;
-      }
-
-      return {
-        name: pick.name || result.ingredient.name,
-        grams: draft.grams,
-        nutritionPer100g: basisFromTracked(result.ingredient),
-        microsPer100g: result.microsPer100g,
-        origin: { foodId: result.ingredient.foodId },
-        sourceLabel: t(SOURCE_LABELS.yours.labelKey),
-      };
-    } catch (error) {
-      handleError(error, 'ShareIngredientModal.replace', { showSnackbar: false });
-      showSnackbar('error', t('food.estimateReview.replaceFailed'));
-
-      return null;
-    }
-  };
+        pick,
+        t(SOURCE_LABELS.yours.labelKey),
+        (foodId) => ({ foodId })
+      )
+    );
 
   return (
     <DraftIngredientDetailsModal<ShareOrigin>

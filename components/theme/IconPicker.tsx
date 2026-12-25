@@ -3,14 +3,14 @@ import { ChevronDown } from 'lucide-react-native';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated } from '@/utils/skin';
 
 const FOOD_ICONS: ComponentProps<typeof MaterialIcons>['name'][] = [
@@ -51,6 +51,7 @@ type IconPickerProps = {
 export function IconPicker({ value, onSelect, label }: IconPickerProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const ripple = usePressRipple();
   const [modalVisible, setModalVisible] = useState(false);
   const selectedIcon = value || 'restaurant';
   const { skin } = theme;
@@ -87,6 +88,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
       {label ? <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text> : null}
       <Pressable
         onPress={() => setModalVisible(true)}
+        {...(plated ? undefined : ripple)}
         className={
           plated
             ? 'active:opacity-70'
@@ -113,11 +115,11 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                     onSelect(iconName);
                     setModalVisible(false);
                   }}
-                  {...pressDelayProps(Platform.OS)}
+                  {...(plated ? undefined : ripple)}
                   className={
                     plated
                       ? 'h-14 w-14 active:opacity-70'
-                      : `h-14 w-14 items-center justify-center rounded-control border ${
+                      : `h-14 w-14 items-center justify-center overflow-hidden rounded-control border ${
                           isSelected
                             ? 'border-accent-primary bg-tint-primary'
                             : 'border-border-default bg-bg-card'
@@ -148,11 +150,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                       <MaterialIcons
                         name={iconName}
                         size={theme.iconSize.lg}
-                        color={
-                          isSelected && plated
-                            ? skin.tones.primary.ink
-                            : theme.colors.text.secondary
-                        }
+                        color={isSelected ? skin.tones.primary.ink : theme.colors.text.secondary}
                       />
                     </SkinSurface>
                   ) : (

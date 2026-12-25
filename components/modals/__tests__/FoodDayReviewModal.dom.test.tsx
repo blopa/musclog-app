@@ -196,6 +196,7 @@ jest.mock('@/components/modals/EditMealModal', () => ({
         onClick={() => {
           onApply({
             mealType: meal.mealType,
+            mealName: meal.mealName === 'Chicken bowl' ? 'Chicken' : meal.mealName,
             time,
             ingredients: meal.ingredients.map((row) => ({ ...row, grams: row.grams + 10 })),
             changedRows: [0],
@@ -290,6 +291,20 @@ describe('FoodDayReviewModal', () => {
     expect(screen.queryByTestId('meal-editor')).toBeNull();
     fireEvent.click(screen.getByText('Oats'));
     expect(screen.getByTestId('editor-grams').textContent).toBe('50');
+  });
+
+  it('preserves an updated mealName from EditMealModal', async () => {
+    renderDay();
+
+    fireEvent.click(screen.getByText('Chicken bowl'));
+    fireEvent.click(screen.getByRole('button', { name: 'editor-done' }));
+    await save(2);
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        meals: expect.arrayContaining([expect.objectContaining({ mealName: 'Chicken' })]),
+      })
+    );
   });
 
   it('opens a meal from its menu', () => {

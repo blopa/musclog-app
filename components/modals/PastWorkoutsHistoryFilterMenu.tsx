@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
@@ -9,6 +9,7 @@ import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import {
   DEFAULT_HISTORY_PERIOD,
@@ -16,7 +17,6 @@ import {
   type HistoryPeriod,
   historyPeriodLabel,
 } from '@/utils/historyPeriod';
-import { pressDelayProps } from '@/utils/pressRipple';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
 type FilterMuscleGroup = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
@@ -47,6 +47,7 @@ export function PastWorkoutsHistoryFilterMenu({
   initialFilters,
 }: PastWorkoutsHistoryFilterMenuProps) {
   const theme = useTheme();
+  const ripple = usePressRipple();
   const { t } = useTranslation();
 
   const filtersKey = [visible ? (initialFilters ?? null) : null];
@@ -274,8 +275,8 @@ export function PastWorkoutsHistoryFilterMenu({
                   tone={isSelected ? 'primary' : 'neutral'}
                   key={muscle.id}
                   onPress={() => toggleMuscleGroup(muscle.id as FilterMuscleGroup)}
-                  {...pressDelayProps(Platform.OS)}
-                  className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
+                  {...ripple}
+                  className="flex-row items-center gap-2 overflow-hidden rounded-full border px-4 py-2 active:scale-95"
                   style={{
                     backgroundColor: isSelected
                       ? theme.colors.tint.primary10

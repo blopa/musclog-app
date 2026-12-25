@@ -1,12 +1,11 @@
 import type { ComponentType } from 'react';
-import { Text, View } from 'react-native';
+import { type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { fitLabelFontSize, fitLineFontSize, lineHeightFor } from '@/utils/fitText';
 import type { ToneName } from '@/utils/skin';
 
@@ -21,7 +20,7 @@ type PlatedStatTileProps = {
   icon?: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
   centered?: boolean;
   compact?: boolean;
-  blurred?: boolean;
+  blurStyle?: StyleProp<TextStyle>;
 };
 
 export function PlatedStatTile({
@@ -33,7 +32,7 @@ export function PlatedStatTile({
   icon: Icon,
   centered = false,
   compact = false,
-  blurred = false,
+  blurStyle,
 }: PlatedStatTileProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
@@ -82,7 +81,7 @@ export function PlatedStatTile({
           style={[
             { color: ink, fontSize, lineHeight: lineHeightFor(valueMax, 1.2) },
             displayFont,
-            blurred ? INTAKE_BLUR : undefined,
+            blurStyle,
           ]}
         >
           {value}

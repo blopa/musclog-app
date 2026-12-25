@@ -35,7 +35,6 @@ import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
-import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
@@ -60,7 +59,6 @@ export default function ProgressScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const insets = useAppSafeAreaInsets();
   const { units, chartTooltipPosition } = useSettings();
   const {
     data,
@@ -188,7 +186,6 @@ export default function ProgressScreen() {
             chartPhase={effectiveChartPhase}
             data={data}
             hasAnyAggregationData={hasAnyAggregationData}
-            insets={insets}
             isLoading={isLoading}
             isAdvancedSettingsVisible={isAdvancedSettingsVisible}
             menuItems={menuItems}
@@ -216,7 +213,6 @@ function ProgressScreenContent({
   chartPhase,
   data,
   hasAnyAggregationData,
-  insets,
   isLoading,
   isAdvancedSettingsVisible,
   menuItems,
@@ -266,7 +262,7 @@ function ProgressScreenContent({
       ) : (
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingBottom: 32 }}
           onScrollBeginDrag={dismissAll}
         >
           {preset !== 'ALL' ? (

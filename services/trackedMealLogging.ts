@@ -6,9 +6,10 @@ import {
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
-import { type ReviewedFoods, rememberReviewPicks } from '@/services/reviewPicks';
+import { rememberReviewPicks, type ReviewedFoods } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { groupDishes } from '@/utils/mealReviewDishes';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
 type DiaryRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
@@ -43,14 +44,9 @@ function dishGroups(
   mealName: string | undefined,
   imageUrl: string | undefined
 ): { groups: TrackedLogGroup[]; usedImage: boolean } {
-  const dishes = new Map<number | undefined, DiaryRow[]>();
-  for (const row of rows) {
-    const key = row.item?.index;
-    dishes.set(key, [...(dishes.get(key) ?? []), row]);
-  }
-
   let unusedImage = imageUrl;
-  const groups = [...dishes.values()].flatMap((dish): TrackedLogGroup[] => {
+  const groups = groupDishes(rows).flatMap(({ positions, tag }): TrackedLogGroup[] => {
+    const dish = positions.map((position) => rows[position]);
     const meals = dish.flatMap((row): TrackedLogGroup[] =>
       row.mealId ? [{ kind: 'meal', mealId: row.mealId, grams: row.grams }] : []
     );
@@ -70,7 +66,7 @@ function dishGroups(
         kind: 'foods',
         foods: foods.map(foodOf),
         ...(foods.length > 1
-          ? { groupId: randomUUID(), loggedMealName: foods[0].item?.name ?? mealName }
+          ? { groupId: randomUUID(), loggedMealName: foods[0].item?.name ?? tag?.name ?? mealName }
           : {}),
         ...(photo ? { imageUrl: photo } : {}),
       },

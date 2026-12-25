@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { labelsFitEvenly } from '@/utils/fitText';
-import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated } from '@/utils/skin';
 
 type Option = {
@@ -177,6 +178,7 @@ function FlatSegmentedControl({
   fullWidth = false,
 }: TestSegmentedControlProps) {
   const theme = useTheme();
+  const ripple = usePressRipple();
   const { fitClass, onLayout: onTrackLayout } = usePillFit(options, fullWidth, 0);
   const onKeyDown = useRadioGroupKeys(options, onValueChange);
 
@@ -217,8 +219,9 @@ function FlatSegmentedControl({
               option={option}
               isSelected={isSelected}
               onValueChange={onValueChange}
+              {...ripple}
               hitSlop={{ top: 4, bottom: 4 }}
-              className={`min-h-9 min-w-0 flex-row items-center gap-1.5 rounded-inner px-3 py-2 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
+              className={`min-h-9 min-w-0 flex-row items-center gap-1.5 overflow-hidden rounded-inner px-3 py-2 active:opacity-70 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
             >
               {renderSegmentIcon(
                 option,
@@ -260,10 +263,10 @@ function FlatSegmentedControl({
             option={option}
             isSelected={isSelected}
             onValueChange={onValueChange}
-            className="min-w-0 flex-auto justify-center self-stretch"
+            {...ripple}
+            className="min-w-0 flex-auto justify-center self-stretch overflow-hidden active:opacity-70"
             hitSlop={{ top: 4, bottom: 4 }}
             style={{ borderRadius: segmentBorderRadius, minHeight: theme.size['10'] }}
-            {...pressDelayProps(Platform.OS)}
           >
             {isSelected ? (
               <View
@@ -356,69 +359,95 @@ function PlatedSegmentedControl({
           gap: theme.spacing.gap.xs,
         }}
       >
-        {options.map((option) => {
-          const isSelected = value === option.value;
-
-          return (
-            <SegmentOption
-              key={option.value}
-              option={option}
-              isSelected={isSelected}
-              onValueChange={onValueChange}
-              className={optionClass}
-              hitSlop={{ top: 4, bottom: 4 }}
-              style={{
-                borderRadius: theme.borderRadius.inner,
-                minHeight: theme.size[isPill ? '8' : '10'],
-                ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
-              }}
-              {...pressDelayProps(Platform.OS)}
-            >
-              {isSelected ? (
-                <SkinSurface
-                  tone="primary"
-                  plate="sm"
-                  tier="rect"
-                  radius={theme.borderRadius.inner}
-                  faceStyle={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: theme.spacing.padding.sm,
-                    paddingVertical: theme.spacing.padding['1half'],
-                  }}
-                >
-                  <View className="min-w-0 flex-row items-center justify-center gap-1.5">
-                    {renderSegmentIcon(
-                      option,
-                      isSelected,
-                      isSelected ? selectedInk : theme.colors.text.secondary
-                    )}
-                    <Text
-                      className="min-w-0 shrink text-center text-sm font-semibold"
-                      style={{ color: selectedInk }}
-                    >
-                      {option.label}
-                    </Text>
-                  </View>
-                </SkinSurface>
-              ) : (
-                <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                  {renderSegmentIcon(
-                    option,
-                    isSelected,
-                    isSelected ? selectedInk : theme.colors.text.secondary
-                  )}
-                  <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
-                    {option.label}
-                  </Text>
-                </View>
-              )}
-              {option.badge ? <SegmentBadge badge={option.badge} /> : null}
-            </SegmentOption>
-          );
-        })}
+        {options.map((option) => (
+          <PlatedSegment
+            key={option.value}
+            option={option}
+            isSelected={value === option.value}
+            onValueChange={onValueChange}
+            optionClass={optionClass}
+            minHeight={theme.size[isPill ? '8' : '10']}
+            plateOffset={plateOffset}
+            selectedInk={selectedInk}
+            secondaryInk={theme.colors.text.secondary}
+          />
+        ))}
       </SkinSurface>
     </View>
+  );
+}
+
+function PlatedSegment({
+  option,
+  isSelected,
+  onValueChange,
+  optionClass,
+  minHeight,
+  plateOffset,
+  selectedInk,
+  secondaryInk,
+}: {
+  option: Option;
+  isSelected: boolean;
+  onValueChange: (value: string) => void;
+  optionClass: string;
+  minHeight: number;
+  plateOffset: number;
+  selectedInk: string;
+  secondaryInk: string;
+}) {
+  const theme = useTheme();
+  const press = usePressTravel();
+
+  return (
+    <SegmentOption
+      option={option}
+      isSelected={isSelected}
+      onValueChange={onValueChange}
+      className={isSelected ? optionClass : `${optionClass} active:opacity-70`}
+      hitSlop={{ top: 4, bottom: 4 }}
+      onPressIn={isSelected ? press.onPressIn : undefined}
+      onPressOut={isSelected ? press.onPressOut : undefined}
+      style={{
+        borderRadius: theme.borderRadius.inner,
+        minHeight,
+        ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
+      }}
+    >
+      {isSelected ? (
+        <SkinSurface
+          tone="primary"
+          plate="sm"
+          tier="rect"
+          radius={theme.borderRadius.inner}
+          press={press.progress}
+          faceStyle={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: theme.spacing.padding.sm,
+            paddingVertical: theme.spacing.padding['1half'],
+          }}
+        >
+          <View className="min-w-0 flex-row items-center justify-center gap-1.5">
+            {renderSegmentIcon(option, isSelected, selectedInk)}
+            <Text
+              className="min-w-0 shrink text-center text-sm font-semibold"
+              style={{ color: selectedInk }}
+            >
+              {option.label}
+            </Text>
+          </View>
+        </SkinSurface>
+      ) : (
+        <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
+          {renderSegmentIcon(option, isSelected, secondaryInk)}
+          <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
+            {option.label}
+          </Text>
+        </View>
+      )}
+      {option.badge ? <SegmentBadge badge={option.badge} /> : null}
+    </SegmentOption>
   );
 }
 
