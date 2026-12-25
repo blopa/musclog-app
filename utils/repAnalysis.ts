@@ -338,22 +338,6 @@ function findPositivePeakTimestamps(
   return peakTimestamps;
 }
 
-function countPositivePeaks(
-  values: number[],
-  timestamps: number[],
-  smoothAlpha: number,
-  thresholdFraction: number,
-  minPeakGapMs: number
-): number {
-  return findPositivePeakTimestamps(
-    values,
-    timestamps,
-    smoothAlpha,
-    thresholdFraction,
-    minPeakGapMs
-  ).length;
-}
-
 export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary {
   if (samples.length === 0) {
     return { repCount: 0, sampleCount: 0, durationMs: 0 };

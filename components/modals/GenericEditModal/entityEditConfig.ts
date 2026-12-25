@@ -131,7 +131,6 @@ function coerceTimezoneInput(value: unknown): string | undefined {
 
 export function getEditFields(entityType: GenericEditVariant, units?: Units): EditFieldConfig[] {
   const weightUnitLabel = units === 'imperial' ? 'lbs' : 'kg';
-  const lengthUnitLabel = units === 'imperial' ? 'in' : 'cm';
   switch (entityType) {
     case 'meal':
       return [

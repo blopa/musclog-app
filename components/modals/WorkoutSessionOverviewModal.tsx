@@ -351,7 +351,6 @@ export default function WorkoutSessionOverviewModal({
     logExercises,
     progress,
     isLoading,
-    error,
   } = useActiveWorkout(workoutLogId);
 
   const exerciseData = useMemo(() => {

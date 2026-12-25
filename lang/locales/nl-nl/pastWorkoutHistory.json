@@ -27,7 +27,6 @@
       "applyFilters": "Filters toepassen",
       "durationFormats": {
         "zero": "0m",
-        "minutes": "{{minutes}}m",
         "minutesPlus": "{{minutes}}+ min",
         "max": "120m+"
       },

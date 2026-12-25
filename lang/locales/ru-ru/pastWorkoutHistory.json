@@ -27,7 +27,6 @@
       "applyFilters": "Применить фильтры",
       "durationFormats": {
         "zero": "0м",
-        "minutes": "{{minutes}}м",
         "minutesPlus": "{{minutes}}+ мин",
         "max": "120м+"
       },

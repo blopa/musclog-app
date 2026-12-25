@@ -35,7 +35,6 @@ import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
-import { useAiEnabled } from '@/hooks/useAiEnabled';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
@@ -58,7 +57,6 @@ export default function ProgressScreen() {
   const router = useRouter();
   const insets = useAppSafeAreaInsets();
   const { units, chartTooltipPosition } = useSettings();
-  const { isEnabled: aiEnabled } = useAiEnabled();
   const {
     data,
     allAggregationData,

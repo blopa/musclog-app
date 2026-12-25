@@ -111,8 +111,6 @@ for (const filePath of EXERCISE_DATA_FILES) {
 const localeData = loadJson(EXERCISES_LOCALE_FILE);
 const localeRelative = path.relative(ROOT, EXERCISES_LOCALE_FILE);
 
-const allLocaleKeys = flattenKeys(localeData);
-
 // Both muscleGroup and targetMuscles values are checked against exercises.muscleGroups.
 const muscleGroupLocaleKeys = new Set();
 const mgObj = localeData?.exercises?.muscleGroups ?? {};

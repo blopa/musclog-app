@@ -11,7 +11,6 @@ const escapeCSV = (str) => `"${str.replace(/"/g, '""')}"`;
 // CONFIGURATION
 const SEARCH_LIMIT = 200; // How many branded items to check per generic food
 const TOLERANCE = 2; // Grams difference allowed (1.1 to be safe with rounding)
-const CAL_TOLERANCE = 25; // Calories difference allowed
 
 const NUTRIENTS_TO_TRACK = [
   { header: 'kcal', match: ['energy'] },
@@ -93,12 +92,7 @@ async function runRobustBarcoder() {
           const dFat = Math.abs(fndN['Fat(g)'] - brndN['Fat(g)']);
 
           // THE ROBUST FILTER: Must be within tolerance for ALL 4 core values
-          if (
-            // dCal <= CAL_TOLERANCE &&
-            dProt <= TOLERANCE &&
-            dCarb <= TOLERANCE &&
-            dFat <= TOLERANCE
-          ) {
+          if (dProt <= TOLERANCE && dCarb <= TOLERANCE && dFat <= TOLERANCE) {
             const totalDiff = dCal + dProt + dCarb + dFat;
             if (totalDiff < minDiff) {
               minDiff = totalDiff;

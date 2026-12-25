@@ -148,14 +148,6 @@ export function PastWorkoutsHistoryFilterMenu({
     onClose();
   };
 
-  const formatDuration = (minutes: number) => {
-    if (minutes >= 120) {
-      return t('pastWorkoutHistory.filters.durationFormats.max');
-    }
-
-    return t('pastWorkoutHistory.filters.durationFormats.minutes', { minutes });
-  };
-
   const formatDurationDisplay = (minutes: number) => {
     if (minutes === 0) {
       return t('pastWorkoutHistory.filters.durationFormats.zero');
