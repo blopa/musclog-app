@@ -8,6 +8,7 @@ import { waitForDbReady } from '@/database/dbReady';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
@@ -91,6 +92,7 @@ function sharedCameraImage(): Promise<string> {
 export function WidgetSync() {
   const { theme } = useThemeContext();
   const { isLoading, appLockScopes, energyUnit } = useSettings();
+  const intake = useIntakeMask();
   const { i18n, t } = useTranslation();
   const today = useLocalToday();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -125,6 +127,7 @@ export function WidgetSync() {
             locale,
             translate: (key) => t(key),
             energyUnit,
+            hideAmounts: intake.isHidden,
           }),
         };
       },
@@ -214,7 +217,7 @@ export function WidgetSync() {
       unsubscribeReset();
       subscription.remove();
     };
-  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit]);
+  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit, intake.isHidden]);
 
   return null;
 }

@@ -1,17 +1,11 @@
-import {
-  ChevronRight,
-  Droplet,
-  Flame,
-  type LucideIcon,
-  Plus,
-  Scale,
-  Wheat,
-  Zap,
-} from 'lucide-react-native';
+import { ChevronRight, Pencil, Plus, Scale } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { earliestTimedLog } from '@/components/nutrition/foodDiaryLayout';
+import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
@@ -20,6 +14,7 @@ import { IconButton } from '@/components/theme/IconButton';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -36,7 +31,7 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { AdjustBatchPortionSheet } from './AdjustBatchPortionSheet';
 import { ConfirmationModal } from './ConfirmationModal';
-import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
+import { FoodMealDetailsModal } from './FoodMealDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { IncreasePortionSheet } from './IncreasePortionSheet';
 import { ScaleMealPortionModal } from './ScaleMealPortionModal';
@@ -47,36 +42,7 @@ type MealGroupDetailsModalProps = {
   onSaved: () => void;
   mealName: string;
   entries: ResolvedLogEntry[];
-  totalNutrients: { calories: number; protein: number; carbs: number; fat: number };
 };
-
-function MacroRow({
-  icon: Icon,
-  label,
-  value,
-  unit,
-  energy = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  unit: string;
-  energy?: boolean;
-}) {
-  const theme = useTheme();
-  const { formatRoundedDecimal } = useFormatAppNumber();
-  const { formatEnergy } = useEnergyUnit();
-
-  return (
-    <View className="flex-row items-center gap-2">
-      <Icon size={14} color={theme.colors.text.secondary} />
-      <Text className="flex-1 text-sm text-text-secondary">{label}</Text>
-      <Text className="text-sm font-semibold text-text-primary">
-        {energy ? formatEnergy(value) : formatRoundedDecimal(value, 1)} {unit}
-      </Text>
-    </View>
-  );
-}
 
 export function MealGroupDetailsModal({
   visible,
@@ -84,14 +50,14 @@ export function MealGroupDetailsModal({
   onSaved,
   mealName,
   entries,
-  totalNutrients,
 }: MealGroupDetailsModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const { units } = useSettings();
+  const intake = useIntakeMask();
   const isCramped = useIsCramped();
-  const [editingEntry, setEditingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
+  const [viewingEntry, setViewingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
   const [increasingEntry, setIncreasingEntry] = useSubModalState<ResolvedLogEntry | null>(
     visible,
     null
@@ -105,6 +71,9 @@ export function MealGroupDetailsModal({
   const massUnit = getMassUnitLabel(units);
   const totalGrams = entries.reduce((sum, entry) => sum + entry.gramWeight, 0);
   const batchOperationId = mealPrepOperationId(entries[0]?.log.groupId);
+  const totals = sumNutrients(entries);
+  const summaryLog =
+    entries.length > 0 ? earliestTimedLog(entries.map((entry) => entry.log)) : null;
 
   const handleSaved = () => {
     onSaved();
@@ -168,7 +137,7 @@ export function MealGroupDetailsModal({
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={mealName}
+      title={t('food.mealGroup.detailsTitle')}
       footer={
         batchOperationId ? (
           <View className="gap-2 pb-6">
@@ -191,8 +160,8 @@ export function MealGroupDetailsModal({
         ) : totalGrams > 0 ? (
           <View className="pb-6">
             <Button
-              label={t('food.actions.scaleMealPortion')}
-              icon={Scale}
+              label={t('food.actions.edit')}
+              icon={Pencil}
               variant="accent"
               size="sm"
               width="full"
@@ -203,40 +172,21 @@ export function MealGroupDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        <GenericCard variant="raised">
-          <View className="p-5">
-            <Text className="mb-4 text-xs font-medium text-text-secondary">
-              {t('food.mealGroup.totalNutrients')}
-            </Text>
-            <View className="gap-2">
-              <MacroRow
-                icon={Flame}
-                label={t('food.calories')}
-                value={totalNutrients.calories}
-                unit={unitLabel}
-                energy
-              />
-              <MacroRow
-                icon={Zap}
-                label={t('food.macros.protein')}
-                value={totalNutrients.protein}
-                unit="g"
-              />
-              <MacroRow
-                icon={Wheat}
-                label={t('food.macros.carbs')}
-                value={totalNutrients.carbs}
-                unit="g"
-              />
-              <MacroRow
-                icon={Droplet}
-                label={t('food.macros.fat')}
-                value={totalNutrients.fat}
-                unit="g"
-              />
-            </View>
-          </View>
-        </GenericCard>
+        {summaryLog ? (
+          <FoodLogSummaryCard name={mealName} grams={totalGrams} log={summaryLog} />
+        ) : null}
+
+        <View className="mt-6">
+          <FoodInfoCard
+            food={{
+              name: mealName,
+              category: t('food.mealGroup.totalNutrients'),
+              ...totals,
+            }}
+            showName={false}
+            showChart={false}
+          />
+        </View>
 
         <Text className="mb-3 mt-6 text-xs font-medium text-text-secondary">
           {t('food.mealGroup.ingredients')}
@@ -255,7 +205,7 @@ export function MealGroupDetailsModal({
                   <Pressable
                     accessibilityRole={batchOperationId ? undefined : 'button'}
                     disabled={Boolean(batchOperationId)}
-                    onPress={() => setEditingEntry(entry)}
+                    onPress={() => setViewingEntry(entry)}
                     className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
@@ -272,19 +222,19 @@ export function MealGroupDetailsModal({
                         {entry.displayName}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intuitiveEatingMode ? `— ${massUnit}` : `${formattedGrams} ${massUnit}`}
+                        {formattedGrams} {massUnit}
                       </Text>
                     </View>
 
                     <View className="items-end">
                       <Text className="text-sm font-semibold text-text-primary">
-                        {intuitiveEatingMode ? '—' : formatEnergy(entry.nutrients.calories)}{' '}
-                        {unitLabel}
+                        {intake.mask(formatEnergy(entry.nutrients.calories), '—')} {unitLabel}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intuitiveEatingMode
-                          ? '—'
-                          : `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`}
+                        {intake.mask(
+                          `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`,
+                          '—'
+                        )}
                       </Text>
                     </View>
 
@@ -346,7 +296,7 @@ export function MealGroupDetailsModal({
             onClose={() => setIsScaling(false)}
             onConfirm={handleScale}
             initialTotalGrams={totalGrams}
-            mealNutrients={sumNutrients(entries)}
+            mealNutrients={totals}
           />
         ) : null}
 
@@ -359,14 +309,12 @@ export function MealGroupDetailsModal({
           />
         ) : null}
 
-        {editingEntry ? (
-          <FoodMealTrackingDetailsModal
+        {viewingEntry ? (
+          <FoodMealDetailsModal
             visible
-            food={editingEntry.food}
-            foodLog={editingEntry.log}
-            onClose={() => setEditingEntry(null)}
-            onFoodTracked={handleSaved}
-            isAiEnabled={isAiConfigured}
+            entry={viewingEntry}
+            onClose={() => setViewingEntry(null)}
+            onSaved={handleSaved}
           />
         ) : null}
       </NestedModalScope>

@@ -15,10 +15,10 @@ import {
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
@@ -41,19 +41,54 @@ type FoodItemCardProps = {
   fiber?: number;
   portion?: number;
   variant?: 'default' | 'compact';
-  intuitiveMode?: boolean;
   timeLabel?: string;
   isLoading?: boolean;
 };
 
-const MacroItem = ({
+const MacroLine = ({
   icon: Icon,
+  text,
+  style,
+}: {
+  icon: LucideIcon;
+  text: string;
+  style?: object;
+}) => {
+  const theme = useTheme();
+
+  return (
+    <View className="flex-row items-center gap-1">
+      <Icon size={12} color={theme.colors.text.secondary} />
+      <Text className="text-xs tabular-nums text-text-secondary" style={style}>
+        {text}
+      </Text>
+    </View>
+  );
+};
+
+const AmountItem = ({ icon, value, unit }: { icon: LucideIcon; value: number; unit: string }) => {
+  const { t } = useTranslation();
+  const { formatRoundedDecimal } = useFormatAppNumber();
+
+  return (
+    <MacroLine
+      icon={icon}
+      text={t('food.macroValueFormat', {
+        value: formatRoundedDecimal(value, 1),
+        unit,
+        label: '',
+      })}
+    />
+  );
+};
+
+const MacroItem = ({
+  icon,
   value,
   label,
   unit,
   shortLabel,
   valueMode = 'decimal1',
-  intuitiveMode = false,
 }: {
   icon: LucideIcon;
   value: number;
@@ -61,12 +96,11 @@ const MacroItem = ({
   unit?: string;
   shortLabel?: string;
   valueMode?: 'integer' | 'decimal1';
-  intuitiveMode?: boolean;
 }) => {
-  const theme = useTheme();
-  const { width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation();
+  const { width: windowWidth } = useWindowDimensions();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
+  const intake = useIntakeMask();
 
   const isNarrow = windowWidth < 380;
   const displayLabel = isNarrow && shortLabel ? shortLabel : label;
@@ -76,19 +110,15 @@ const MacroItem = ({
       : formatRoundedDecimal(value, 1);
 
   return (
-    <View className="flex-row items-center gap-1">
-      <Icon size={12} color={theme.colors.text.secondary} />
-      <Text
-        className="text-xs tabular-nums text-text-secondary"
-        style={intuitiveMode ? blurFilter(4) : undefined}
-      >
-        {t('food.macroValueFormat', {
-          value: intuitiveMode ? '0' : displayValue,
-          unit: unit || '',
-          label: displayLabel || '',
-        })}
-      </Text>
-    </View>
+    <MacroLine
+      icon={icon}
+      style={intake.blur(4)}
+      text={t('food.macroValueFormat', {
+        value: intake.mask(displayValue, '0'),
+        unit: unit || '',
+        label: displayLabel || '',
+      })}
+    />
   );
 };
 
@@ -109,7 +139,6 @@ export const FoodItemCard = memo(function FoodItemCard({
   fiber,
   portion,
   variant = 'default',
-  intuitiveMode = false,
   timeLabel,
   isLoading = false,
 }: FoodItemCardProps) {
@@ -240,13 +269,12 @@ export const FoodItemCard = memo(function FoodItemCard({
                   {timeLabel}
                 </Text>
               ) : null}
-              <MacroItem icon={LucideScale} value={g} unit={massUnit} />
+              <AmountItem icon={LucideScale} value={g} unit={massUnit} />
               <MacroItem
                 icon={Flame}
                 value={toDisplay(calories)}
                 label={unitLabel}
                 valueMode="integer"
-                intuitiveMode={intuitiveMode}
               />
             </View>
           )}
@@ -259,7 +287,6 @@ export const FoodItemCard = memo(function FoodItemCard({
                     label={t('food.macros.protein')}
                     shortLabel={t('food.macros.proteinShort')}
                     unit={macroUnit}
-                    intuitiveMode={intuitiveMode}
                   />
                   <MacroItem
                     icon={Wheat}
@@ -267,7 +294,6 @@ export const FoodItemCard = memo(function FoodItemCard({
                     label={t('food.macros.carbs')}
                     shortLabel={t('food.macros.carbsShort')}
                     unit={macroUnit}
-                    intuitiveMode={intuitiveMode}
                   />
                   <MacroItem
                     icon={Droplet}
@@ -275,7 +301,6 @@ export const FoodItemCard = memo(function FoodItemCard({
                     label={t('food.macros.fat')}
                     shortLabel={t('food.macros.fatShort')}
                     unit={macroUnit}
-                    intuitiveMode={intuitiveMode}
                   />
                 </View>
               )

@@ -139,6 +139,8 @@ export const INITIAL_CAMERA_SNAPSHOT: CameraWidgetSnapshot = {
   url: CAMERA_WIDGET_URL,
 };
 
+const HIDDEN_AMOUNT = '—';
+
 const nonNegative = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
 export function widgetProgress(value: number, target: number): number {
@@ -153,6 +155,7 @@ export function buildNutritionWidgetSnapshot({
   locale,
   translate,
   energyUnit = 'kcal',
+  hideAmounts = false,
 }: {
   date: Date;
   nutrients: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
@@ -161,6 +164,7 @@ export function buildNutritionWidgetSnapshot({
   locale: string;
   translate: (key: string) => string;
   energyUnit?: EnergyUnit;
+  hideAmounts?: boolean;
 }): NutritionWidgetSnapshot {
   const carbs = digestibleCarbs(nutrients.carbs, nutrients.fiber);
   const unitLabel = translate(ENERGY_UNIT_LABEL_KEYS[energyUnit]);
@@ -175,7 +179,7 @@ export function buildNutritionWidgetSnapshot({
     { key: 'fat', label: 'nutrition.fat', value: nutrients.fat, target: goal?.fats },
   ] as const;
 
-  return {
+  const snapshot: NutritionWidgetSnapshot = {
     state: 'ready',
     dateLabel: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date),
     calories: formatAppInteger(
@@ -199,13 +203,23 @@ export function buildNutritionWidgetSnapshot({
     refreshMessage: translate('widgets.refresh'),
     url: NUTRITION_WIDGET_URL,
   };
+
+  return hideAmounts
+    ? {
+        ...snapshot,
+        calories: HIDDEN_AMOUNT,
+        calorieTarget: unitLabel,
+        calorieProgress: 0,
+        macros: snapshot.macros.map((macro) => ({ ...macro, value: HIDDEN_AMOUNT, progress: 0 })),
+      }
+    : snapshot;
 }
 
 export function expiredWidgetSnapshot(snapshot: NutritionWidgetSnapshot): NutritionWidgetSnapshot {
   return {
     ...snapshot,
     state: 'stale',
-    calories: '—',
+    calories: HIDDEN_AMOUNT,
     calorieTarget: '',
     calorieProgress: 0,
     macros: [],

@@ -6,9 +6,8 @@ import { SelectableResultCard } from '@/components/nutrition/mealPicker/Selectab
 import type Food from '@/database/models/Food';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 
 type FoodResultCardProps = {
@@ -29,7 +28,7 @@ export function FoodResultCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const isPerServing = food.resolvedNutritionBasis === 'per_serving';
   const amount = value.amount;
@@ -39,7 +38,7 @@ export function FoodResultCard({
   const calories = formatRoundedDecimal(toDisplay(nutrients.calories), 2);
 
   const foodName = food.name ?? t('food.unknownFood');
-  const calorieLabel = intuitiveEatingMode
+  const calorieLabel = intake.isHidden
     ? `0 ${unitLabel}`
     : `${isSelected ? calories : formatRoundedDecimal(toDisplay(food.calories), 2)} ${unitLabel}`;
 
@@ -96,7 +95,7 @@ export function FoodResultCard({
                 fontWeight: theme.typography.fontWeight.bold,
                 color: isSelected ? theme.colors.accent.primary : theme.colors.text.secondary,
               },
-              intuitiveEatingMode ? blurFilter(4) : undefined,
+              intake.blur(4),
             ]}
           >
             {calorieLabel}
@@ -136,11 +135,11 @@ export function FoodResultCard({
               color: theme.colors.text.primary,
               fontWeight: theme.typography.fontWeight.medium,
             },
-            intuitiveEatingMode ? blurFilter(4) : undefined,
+            intake.blur(4),
           ]}
         >
           {t('foodSearch.macroProtein', {
-            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.protein, 2),
+            value: intake.mask(formatRoundedDecimal(nutrients.protein, 2), '0'),
           })}
         </Text>
         <Text
@@ -150,11 +149,11 @@ export function FoodResultCard({
               color: theme.colors.text.primary,
               fontWeight: theme.typography.fontWeight.medium,
             },
-            intuitiveEatingMode ? blurFilter(4) : undefined,
+            intake.blur(4),
           ]}
         >
           {t('foodSearch.macroCarbs', {
-            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.carbs, 2),
+            value: intake.mask(formatRoundedDecimal(nutrients.carbs, 2), '0'),
           })}
         </Text>
         <Text
@@ -164,11 +163,11 @@ export function FoodResultCard({
               color: theme.colors.text.primary,
               fontWeight: theme.typography.fontWeight.medium,
             },
-            intuitiveEatingMode ? blurFilter(4) : undefined,
+            intake.blur(4),
           ]}
         >
           {t('foodSearch.macroFat', {
-            value: intuitiveEatingMode ? '0' : formatRoundedDecimal(nutrients.fat, 2),
+            value: intake.mask(formatRoundedDecimal(nutrients.fat, 2), '0'),
           })}
         </Text>
       </View>

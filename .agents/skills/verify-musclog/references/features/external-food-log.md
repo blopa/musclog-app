@@ -10,7 +10,10 @@ routes: [/app/nutrition/food]
 sources:
   - components/modals/ExternalFoodLogModal.tsx
   - components/modals/FoodDayReviewModal.tsx
+  - components/modals/EditMealModal.tsx
   - utils/foodDayReview.ts
+  - utils/mealNameFromFoods.ts
+  - services/reviewPicks.ts
   - services/externalFoodLog.ts
   - utils/aiFoodLog/
 tests:
@@ -22,6 +25,7 @@ tests:
   - components/modals/__tests__/ExternalFoodLogModal.dom.test.tsx
   - components/modals/__tests__/FoodDayReviewModal.dom.test.tsx
   - components/modals/__tests__/LogMealModal.dom.test.tsx
+  - components/modals/__tests__/EditMealModal.dom.test.tsx
 tables: [nutrition_logs, foods, food_aliases]
 related: [food-logging, food-diary, meals, ai-providers, sharing-and-transfer]
 runtime: [web]
@@ -43,7 +47,7 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 
 - `one-meal`: the file holds one meal. The review is the same `LogMealModal` as an in-app AI estimate: summary card, foods, serving size, meal type, date, time and **Log meal** (**Log food** for one food). Two or more foods log as one grouped meal named after the file's `mealName`, else the names of the foods as they stand in the review (a removed or changed food changes the name); one food is never grouped.
 - `whole-day`: the file holds two or more meals (up to 10). `FoodDayReviewModal` ("Review your day") shows one date, one row of day totals (energy, protein, carbs, fat; hidden in intuitive eating mode) and a row per meal: meal type and time, name, food count, energy, and "Already in your diary" when that meal type has food on that date (no number in intuitive eating mode).
-- `draft-meal`: tapping a row, or its menu then Edit, opens `LogMealModal` without a date, with a **Done** button. Nothing is logged or remembered there.
+- `draft-meal`: tapping a row, or its menu then Edit, opens `EditMealModal`: the same review without a date, with a **Done** button. Nothing is logged or remembered there.
 - `remove-meal`: the row menu removes a meal, with an Undo snackbar. The option is missing for the last meal.
 - `old-files`: a file in the first format (one flat list of foods) still opens as one meal.
 
@@ -78,10 +82,10 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 
 ## Implementation references
 
-- Screens: `components/modals/ExternalFoodLogModal.tsx`, `components/modals/FoodDayReviewModal.tsx`, `components/modals/LogMealModal.tsx` (`mode="draft"`), `components/aiOnboarding/PasteJsonSheet.tsx`.
+- Screens: `components/modals/ExternalFoodLogModal.tsx`, `components/modals/FoodDayReviewModal.tsx`, `components/modals/LogMealModal.tsx` (one meal), `components/modals/EditMealModal.tsx` (a meal of the day), `components/modals/MealReviewBody.tsx` (the review both draw), `components/aiOnboarding/PasteJsonSheet.tsx`.
 - Contract, parser and prompt: `utils/aiFoodLog/`.
-- Day times and names: `utils/foodDayReview.ts`.
-- Reading and writing: `services/externalFoodLog.ts`, `services/trackedMealLogging.ts`, `database/services/NutritionService.ts` (`logTrackedGroups`, `logTrackedEntries`).
+- Day times: `utils/foodDayReview.ts`. Meal names: `utils/mealNameFromFoods.ts`.
+- Reading and writing: `services/externalFoodLog.ts`, `services/trackedMealLogging.ts`, `services/reviewPicks.ts`, `database/services/NutritionService.ts` (`logTrackedGroups`, `logTrackedEntries`).
 
 ## Gotchas
 

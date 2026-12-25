@@ -116,7 +116,7 @@ export const FoodLogDetails: Story = modalStory('food log details', (close) => (
         visible
         onClose={close}
         onSaved={finishModal(close, 'Save food log details')}
-        entry={{ ...entry, mealType: 'lunch' }}
+        entry={entry}
       />
     )}
   </DiaryEntry>
@@ -141,6 +141,7 @@ export const FoodTrackingDetails: Story = modalStory('food tracking details', (c
 export const FoodNotFound: Story = modalStory('food not found', (close) => (
   <FoodNotFoundModal
     visible
+    kind="notFound"
     barcode="8712100325953"
     onClose={close}
     onSearchByName={finishModal(close, 'Search by name')}
@@ -150,6 +151,7 @@ export const FoodNotFound: Story = modalStory('food not found', (close) => (
 export const FoodNotFoundWithAi: Story = modalStory('food not found with AI', (close) => (
   <FoodNotFoundModal
     visible
+    kind="notFound"
     barcode="8712100325953"
     onClose={close}
     onReadLabel={finishModal(close, 'Read label')}
@@ -241,8 +243,7 @@ export const IngredientAmount: Story = modalStory('ingredient amount', (close) =
 ));
 export const LogMeal: Story = modalStory('log meal', (close) => (
   <LogMealModal
-    visible
-    meal={meal}
+    mealName={meal.name}
     ingredients={ingredients}
     initialMealType="lunch"
     initialDate={DAY}
@@ -260,7 +261,6 @@ export const MealGroup: Story = modalStory('meal group details', (close) => (
         visible
         mealName="Chicken and rice"
         entries={[entry]}
-        totalNutrients={entry.nutrients}
         onClose={close}
         onSaved={finishModal(close, 'Save meal group')}
       />
@@ -294,14 +294,12 @@ export const MealReviewFoods: Story = {
       <MealReviewFoodList
         foods={reviewFoods}
         onEdit={action('Edit review food')}
-        intuitiveMode={false}
         disabled={false}
         showTitle
       />
       <MealReviewFoodList
         foods={reviewFoods}
         onEdit={action('Edit review food')}
-        intuitiveMode
         disabled
         showTitle
       />
@@ -319,7 +317,6 @@ function ReviewDishesExample() {
         action('Adjust dish grams')(positions, grams);
         setDishes((items) => items.map((item) => ({ ...item, grams })));
       }}
-      intuitiveMode={false}
       disabled={false}
     />
   );

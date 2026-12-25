@@ -78,6 +78,19 @@ function hydrate(refs: { foodId: string }[]) {
 
 const loadMoreButton = () => screen.queryByRole('button', { name: 'common.loadMore' });
 
+type Refs = ReturnType<typeof refsFor>;
+
+function listRefs(refs: Refs) {
+  getRecentFoodRefs.mockImplementation(
+    async (count: number, { excludedFoodIds }: { excludedFoodIds: string[] }) =>
+      refs.filter(({ foodId }) => !excludedFoodIds.includes(foodId)).slice(0, count)
+  );
+}
+
+const excludedOnCall = (call: number) => getRecentFoodRefs.mock.calls[call]?.[1].excludedFoodIds;
+
+const idsOf = (refs: Refs) => refs.map(({ foodId }) => foodId);
+
 async function openModal() {
   const element = (visible: boolean) => (
     <RecentNutritionHistoryModal visible={visible} onClose={jest.fn()} onFoodClick={jest.fn()} />
@@ -96,7 +109,7 @@ describe('RecentNutritionHistoryModal load more', () => {
   });
 
   it('shows Load more only when there are more foods', async () => {
-    getRecentFoodRefs.mockResolvedValue(refsFor(12));
+    listRefs(refsFor(12));
 
     await openModal();
 
@@ -104,10 +117,19 @@ describe('RecentNutritionHistoryModal load more', () => {
     expect(loadMoreButton()).toBeNull();
   });
 
+  it('offers no more when the first page is exactly full', async () => {
+    listRefs(refsFor(50));
+
+    await openModal();
+
+    expect(screen.getByText('Food 49')).toBeTruthy();
+    expect(loadMoreButton()).toBeNull();
+  });
+
   it('keeps the list on screen and hydrates only the next slice of refs', async () => {
     const refs = refsFor(70);
     let resolveNext: (value: ReturnType<typeof hydrate>) => void = () => undefined;
-    getRecentFoodRefs.mockResolvedValue(refs);
+    listRefs(refs);
     getRecentFoodEntries
       .mockImplementationOnce(async (page) => hydrate(page))
       .mockReturnValueOnce(
@@ -133,13 +155,14 @@ describe('RecentNutritionHistoryModal load more', () => {
     expect(screen.getByText('Food 0')).toBe(firstRow);
     expect(screen.getByText('Food 69')).toBeTruthy();
     expect(getRecentFoodEntries).toHaveBeenCalledTimes(2);
-    expect(getRecentFoodRefs).toHaveBeenCalledTimes(1);
+    expect(getRecentFoodRefs).toHaveBeenCalledTimes(2);
+    expect(excludedOnCall(1)).toEqual(idsOf(refs.slice(0, 50)));
     expect(loadMoreButton()).toBeNull();
   });
 
   it('hydrates the refs after the ones already shown when it loads a third page', async () => {
     const refs = refsFor(120);
-    getRecentFoodRefs.mockResolvedValue(refs);
+    listRefs(refs);
 
     await openModal();
     await act(async () => {
@@ -150,14 +173,15 @@ describe('RecentNutritionHistoryModal load more', () => {
     });
 
     expect(getRecentFoodEntries.mock.calls[2]?.[0]).toEqual(refs.slice(100, 150));
-    expect(getRecentFoodRefs).toHaveBeenCalledTimes(1);
+    expect(excludedOnCall(2)).toEqual(idsOf(refs.slice(0, 100)));
     expect(screen.getByText('Food 109')).toBeTruthy();
   });
 
   it('shows a food once when a newer log moved it into the next page', async () => {
-    getRecentFoodRefs.mockResolvedValue([...refsFor(50), ...refsFor(20, 49)]);
+    listRefs(refsFor(70));
 
     await openModal();
+    listRefs([...refsFor(1, 49), ...refsFor(69)]);
     await act(async () => {
       fireEvent.click(loadMoreButton()!);
     });
@@ -167,7 +191,7 @@ describe('RecentNutritionHistoryModal load more', () => {
 
   it('starts over from the first page when opened again', async () => {
     const refs = refsFor(70);
-    getRecentFoodRefs.mockResolvedValue(refs);
+    listRefs(refs);
 
     const { setVisible } = await openModal();
     await act(async () => {
@@ -178,7 +202,8 @@ describe('RecentNutritionHistoryModal load more', () => {
     await act(async () => undefined);
 
     expect(screen.queryByText('Food 69')).toBeNull();
-    expect(getRecentFoodRefs).toHaveBeenCalledTimes(2);
+    expect(getRecentFoodRefs).toHaveBeenCalledTimes(3);
+    expect(excludedOnCall(2)).toEqual([]);
     expect(getRecentFoodEntries).toHaveBeenLastCalledWith(refs.slice(0, 50));
   });
 });

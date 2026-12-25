@@ -244,7 +244,7 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
       </QueryClientProvider>
     );
 
-    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith('lookupFailed'));
     expect(onBarcodeLookupComplete).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
@@ -264,7 +264,7 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
       </QueryClientProvider>
     );
 
-    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith(false));
+    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith('notFound'));
   });
 
   it('asks the sources again when a failed lookup is opened again', async () => {
@@ -286,28 +286,15 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
 
     const first = jest.fn();
     const { unmount } = open(first);
-    await waitFor(() => expect(first).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(first).toHaveBeenCalledWith('lookupFailed'));
     unmount();
 
     global.fetch = jest.fn(async () => ({ status: 404, ok: false })) as unknown as typeof fetch;
     const second = jest.fn();
     open(second);
 
-    await waitFor(() => expect(second).toHaveBeenCalledWith(false));
-    expect(second).not.toHaveBeenCalledWith(true);
-  });
-
-  it('closes when the caller takes no report of a missing product', async () => {
-    global.fetch = jest.fn(async () => ({ status: 404, ok: false })) as unknown as typeof fetch;
-    const onClose = jest.fn();
-
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <FoodMealTrackingDetailsModal visible barcode="123" onClose={onClose} />
-      </QueryClientProvider>
-    );
-
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await waitFor(() => expect(second).toHaveBeenCalledWith('notFound'));
+    expect(second).not.toHaveBeenCalledWith('lookupFailed');
   });
 });
 

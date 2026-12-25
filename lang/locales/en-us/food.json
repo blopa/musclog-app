@@ -701,6 +701,7 @@
       "batchDetachHelp": "Keep this meal in the diary. If it came from a batch, return this portion to the batch. You can then edit the individual foods.",
       "batchDetachError": "Could not unlink this portion.",
       "batchServings": "Servings eaten",
+      "detailsTitle": "Meal log details",
       "badge": "Meal",
       "mealOptions": "Meal options",
       "deleteGroupDesc": "Remove all foods in this meal",

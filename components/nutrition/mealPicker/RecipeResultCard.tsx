@@ -7,9 +7,8 @@ import { RecipeAmountInput } from '@/components/nutrition/RecipeAmountInput';
 import type Meal from '@/database/models/Meal';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 export type RecipeOption = {
   meal: Meal;
@@ -35,7 +34,7 @@ export function RecipeResultCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const scale = option.referenceGrams > 0 ? amountGrams / option.referenceGrams : 0;
   const calories = formatRoundedDecimal(toDisplay(option.calories * scale), 2);
@@ -74,12 +73,12 @@ export function RecipeResultCard({
         <Text
           style={[
             { fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary },
-            intuitiveEatingMode ? blurFilter(4) : undefined,
+            intake.blur(4),
           ]}
         >
           {t('common.joinDot', {
             first: t('food.recipe.tag'),
-            second: `${intuitiveEatingMode ? '0' : calories} ${unitLabel}`,
+            second: `${intake.mask(calories, '0')} ${unitLabel}`,
           })}
         </Text>
       </View>

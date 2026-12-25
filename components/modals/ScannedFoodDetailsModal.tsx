@@ -1,4 +1,4 @@
-import { PlusCircle, ScanLine } from 'lucide-react-native';
+import { PlusCircle, ScanBarcode } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
@@ -63,7 +63,7 @@ export function ScannedFoodDetailsModal({
 }: ScannedFoodDetailsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { intuitiveEatingMode, alwaysAllowFoodEditing } = useSettings();
+  const { alwaysAllowFoodEditing } = useSettings();
   const [amountValue, setAmountValue] = useSubModalState<FoodAmountValue>(visible, { amount: 100 });
   const amount = amountValue.amount;
   const [localCanEdit, setLocalCanEdit] = useKeyedState(
@@ -339,6 +339,7 @@ export function ScannedFoodDetailsModal({
       <FoodNotFoundModal
         visible={visible}
         onClose={onClose}
+        kind="notFound"
         barcode={barcode}
         onSearchByName={onSearchAgain}
         onCreateCustom={onCreateCustom}
@@ -408,7 +409,6 @@ export function ScannedFoodDetailsModal({
                 }
               : undefined
           }
-          intuitiveMode={intuitiveEatingMode}
         />
         <FoodSourceCredit source={currentSource} />
 
@@ -437,7 +437,7 @@ export function ScannedFoodDetailsModal({
         onClose={onClose}
         title={t('food.addFoodItemToMeal.scannedFoodDetails')}
         subtitle={barcode}
-        headerIcon={<ScanLine size={theme.iconSize.lg} color={theme.colors.accent.primary} />}
+        headerIcon={<ScanBarcode size={theme.iconSize.lg} color={theme.colors.accent.primary} />}
         footer={
           isScannedProductSuccess ? (
             <Button

@@ -1,4 +1,4 @@
-import { Edit, SquarePen } from 'lucide-react-native';
+import { Pencil, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -48,10 +48,10 @@ export function PickerFieldSurface({
     <View className="shrink-0 justify-center pl-2">
       {isPlated(theme.skin) ? (
         <Sticker tone="yellow" size={24} tilt={3}>
-          {(ink) => <Edit size={theme.iconSize.xs} color={ink} />}
+          {(ink) => <Pencil size={theme.iconSize.xs} color={ink} />}
         </Sticker>
       ) : (
-        <Edit
+        <Pencil
           size={isCompact ? theme.iconSize.xs : theme.iconSize.sm}
           color={theme.colors.text.secondary}
         />
@@ -79,7 +79,7 @@ export function PickerFieldSurface({
           disabled={disabled}
           hitSlop={8}
         >
-          <SquarePen size={theme.iconSize.xs} color={theme.colors.accent.primary} />
+          <X size={theme.iconSize.xs} color={theme.colors.accent.primary} />
           <Text className="text-sm font-medium text-accent-primary">{clear.label}</Text>
         </Pressable>
       ) : null}

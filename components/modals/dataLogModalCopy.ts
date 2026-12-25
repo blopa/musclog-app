@@ -52,48 +52,57 @@ type CopyInput = {
   unitLabel: string;
   formatEnergyWithUnit: (kcal: number) => string;
   formatMass: (grams: number) => string;
+  hideAmounts: boolean;
 };
 
 const caloriesMacrosSubtitle =
-  (t: TFunction, key: string, formatEnergyWithUnit: (kcal: number) => string) =>
+  ({ t, formatEnergyWithUnit, hideAmounts }: CopyInput, key: string) =>
   (item: Pick<DataLogItems['food'], 'calories' | 'protein' | 'carbs' | 'fat'>) =>
-    t(key, {
-      calories: formatEnergyWithUnit(item.calories ?? 0),
-      protein: Number((item.protein ?? 0).toFixed(1)),
-      carbs: Number((item.carbs ?? 0).toFixed(1)),
-      fat: Number((item.fat ?? 0).toFixed(1)),
-    });
+    hideAmounts
+      ? ''
+      : t(key, {
+          calories: formatEnergyWithUnit(item.calories ?? 0),
+          protein: Number((item.protein ?? 0).toFixed(1)),
+          carbs: Number((item.carbs ?? 0).toFixed(1)),
+          fat: Number((item.fat ?? 0).toFixed(1)),
+        });
 
 const COPY: {
   [Variant in DataLogModalVariant]: (input: CopyInput) => DataLogModalTranslations<Variant>;
 } = {
-  meal: ({ t, formatEnergyWithUnit }) => ({
-    title: t('food.meals.manageMealData.title'),
-    searchPlaceholder: t('food.meals.manageMealData.searchPlaceholder'),
-    noItemsText: t('food.meals.manageMealData.noMeals'),
-    noItemsDesc: t('food.meals.manageMealData.noMealsDesc', 'Create custom meals to see them here'),
-    endOfHistoryText: t('food.meals.manageMealData.endOfHistory'),
-    menuTitle: t('food.meals.manageMealData.mealOptions'),
-    favorite: {
-      addTitle: t('food.meals.manageMealData.addToFavorites'),
-      removeTitle: t('food.meals.manageMealData.removeFromFavorites'),
-      addDesc: t('food.meals.manageMealData.addToFavoritesDesc'),
-      removeDesc: t('food.meals.manageMealData.removeFromFavoritesDesc'),
-    },
-    editTitle: t('food.meals.manageMealData.editMeal'),
-    editDesc: t('food.meals.manageMealData.editMealDesc'),
-    duplicate: {
-      title: t('food.meals.manageMealData.duplicateMeal'),
-      description: t('food.meals.manageMealData.duplicateMealDesc'),
-    },
-    deleteTitle: t('food.meals.manageMealData.deleteMeal'),
-    deleteDesc: t('food.meals.manageMealData.deleteMealDesc'),
-    formatItemSubtitle: caloriesMacrosSubtitle(
-      t,
-      'food.meals.manageMealData.caloriesMacrosFormat',
-      formatEnergyWithUnit
-    ),
-  }),
+  meal: (input) => {
+    const { t } = input;
+
+    return {
+      title: t('food.meals.manageMealData.title'),
+      searchPlaceholder: t('food.meals.manageMealData.searchPlaceholder'),
+      noItemsText: t('food.meals.manageMealData.noMeals'),
+      noItemsDesc: t(
+        'food.meals.manageMealData.noMealsDesc',
+        'Create custom meals to see them here'
+      ),
+      endOfHistoryText: t('food.meals.manageMealData.endOfHistory'),
+      menuTitle: t('food.meals.manageMealData.mealOptions'),
+      favorite: {
+        addTitle: t('food.meals.manageMealData.addToFavorites'),
+        removeTitle: t('food.meals.manageMealData.removeFromFavorites'),
+        addDesc: t('food.meals.manageMealData.addToFavoritesDesc'),
+        removeDesc: t('food.meals.manageMealData.removeFromFavoritesDesc'),
+      },
+      editTitle: t('food.meals.manageMealData.editMeal'),
+      editDesc: t('food.meals.manageMealData.editMealDesc'),
+      duplicate: {
+        title: t('food.meals.manageMealData.duplicateMeal'),
+        description: t('food.meals.manageMealData.duplicateMealDesc'),
+      },
+      deleteTitle: t('food.meals.manageMealData.deleteMeal'),
+      deleteDesc: t('food.meals.manageMealData.deleteMealDesc'),
+      formatItemSubtitle: caloriesMacrosSubtitle(
+        input,
+        'food.meals.manageMealData.caloriesMacrosFormat'
+      ),
+    };
+  },
   exercise: ({ t }) => ({
     title: t('exercises.manageExerciseData.title'),
     searchPlaceholder: t('exercises.manageExerciseData.searchPlaceholder'),
@@ -185,54 +194,57 @@ const COPY: {
       return unit ? `${value} ${unit}`.trim() : String(value);
     },
   }),
-  nutrition_log: ({ t, formatEnergyWithUnit }) => ({
-    title: t('nutrition.manageFoodData.title'),
-    searchPlaceholder: t('nutrition.manageFoodData.searchPlaceholder'),
-    noItemsText: t('nutrition.manageFoodData.noLogs'),
-    noItemsDesc: t('nutrition.manageFoodData.noLogsDesc'),
-    endOfHistoryText: t('nutrition.manageFoodData.endOfHistory'),
-    menuTitle: t('nutrition.manageFoodData.foodOptions'),
-    editTitle: t('nutrition.manageFoodData.editFoodEntry'),
-    editDesc: t('nutrition.manageFoodData.editFoodEntryDesc'),
-    duplicate: {
-      title: t('nutrition.manageFoodData.duplicateEntry'),
-      description: t('nutrition.manageFoodData.duplicateEntryDesc'),
-    },
-    deleteTitle: t('nutrition.manageFoodData.deleteEntry'),
-    deleteDesc: t('nutrition.manageFoodData.deleteEntryDesc'),
-    formatItemSubtitle: caloriesMacrosSubtitle(
-      t,
-      'food.manageFoodData.caloriesMacrosFormat',
-      formatEnergyWithUnit
-    ),
-  }),
-  food: ({ t, formatEnergyWithUnit }) => ({
-    title: t('food.manageFoodLibrary.title'),
-    searchPlaceholder: t('food.manageFoodLibrary.searchPlaceholder'),
-    noItemsText: t('food.manageFoodLibrary.noFoods'),
-    noItemsDesc: t('food.manageFoodLibrary.noFoodsDesc'),
-    endOfHistoryText: t('food.manageFoodLibrary.endOfHistory'),
-    menuTitle: t('food.manageFoodLibrary.foodOptions'),
-    favorite: {
-      addTitle: t('food.manageFoodLibrary.addToFavorites'),
-      removeTitle: t('food.manageFoodLibrary.removeFromFavorites'),
-      addDesc: t('food.manageFoodLibrary.addToFavoritesDesc'),
-      removeDesc: t('food.manageFoodLibrary.removeFromFavoritesDesc'),
-    },
-    editTitle: t('food.manageFoodLibrary.editFood'),
-    editDesc: t('food.manageFoodLibrary.editFoodDesc'),
-    duplicate: {
-      title: t('food.manageFoodLibrary.duplicateFood'),
-      description: t('food.manageFoodLibrary.duplicateFoodDesc'),
-    },
-    deleteTitle: t('food.manageFoodLibrary.deleteFood'),
-    deleteDesc: t('food.manageFoodLibrary.deleteFoodDesc'),
-    formatItemSubtitle: caloriesMacrosSubtitle(
-      t,
-      'food.manageFoodLibrary.caloriesMacrosFormat',
-      formatEnergyWithUnit
-    ),
-  }),
+  nutrition_log: (input) => {
+    const { t } = input;
+
+    return {
+      title: t('nutrition.manageFoodData.title'),
+      searchPlaceholder: t('nutrition.manageFoodData.searchPlaceholder'),
+      noItemsText: t('nutrition.manageFoodData.noLogs'),
+      noItemsDesc: t('nutrition.manageFoodData.noLogsDesc'),
+      endOfHistoryText: t('nutrition.manageFoodData.endOfHistory'),
+      menuTitle: t('nutrition.manageFoodData.foodOptions'),
+      editTitle: t('nutrition.manageFoodData.editFoodEntry'),
+      editDesc: t('nutrition.manageFoodData.editFoodEntryDesc'),
+      duplicate: {
+        title: t('nutrition.manageFoodData.duplicateEntry'),
+        description: t('nutrition.manageFoodData.duplicateEntryDesc'),
+      },
+      deleteTitle: t('nutrition.manageFoodData.deleteEntry'),
+      deleteDesc: t('nutrition.manageFoodData.deleteEntryDesc'),
+      formatItemSubtitle: caloriesMacrosSubtitle(input, 'food.manageFoodData.caloriesMacrosFormat'),
+    };
+  },
+  food: (input) => {
+    const { t } = input;
+
+    return {
+      title: t('food.manageFoodLibrary.title'),
+      searchPlaceholder: t('food.manageFoodLibrary.searchPlaceholder'),
+      noItemsText: t('food.manageFoodLibrary.noFoods'),
+      noItemsDesc: t('food.manageFoodLibrary.noFoodsDesc'),
+      endOfHistoryText: t('food.manageFoodLibrary.endOfHistory'),
+      menuTitle: t('food.manageFoodLibrary.foodOptions'),
+      favorite: {
+        addTitle: t('food.manageFoodLibrary.addToFavorites'),
+        removeTitle: t('food.manageFoodLibrary.removeFromFavorites'),
+        addDesc: t('food.manageFoodLibrary.addToFavoritesDesc'),
+        removeDesc: t('food.manageFoodLibrary.removeFromFavoritesDesc'),
+      },
+      editTitle: t('food.manageFoodLibrary.editFood'),
+      editDesc: t('food.manageFoodLibrary.editFoodDesc'),
+      duplicate: {
+        title: t('food.manageFoodLibrary.duplicateFood'),
+        description: t('food.manageFoodLibrary.duplicateFoodDesc'),
+      },
+      deleteTitle: t('food.manageFoodLibrary.deleteFood'),
+      deleteDesc: t('food.manageFoodLibrary.deleteFoodDesc'),
+      formatItemSubtitle: caloriesMacrosSubtitle(
+        input,
+        'food.manageFoodLibrary.caloriesMacrosFormat'
+      ),
+    };
+  },
   foodPortion: ({ t, formatMass }) => ({
     title: t('food.managePortionData.title'),
     searchPlaceholder: t('food.managePortionData.searchPlaceholder'),
@@ -333,6 +345,7 @@ export function getDataLogModalTranslations<Variant extends DataLogModalVariant>
     units: Units;
     formatEnergyWithUnit: (kcal: number) => string;
     formatMass: (grams: number) => string;
+    hideAmounts: boolean;
   }
 ): DataLogModalTranslations<Variant> {
   const weightUnitKey = options.units != null ? getWeightUnitI18nKey(options.units) : null;
@@ -343,5 +356,6 @@ export function getDataLogModalTranslations<Variant extends DataLogModalVariant>
     unitLabel: weightUnitKey != null ? t(weightUnitKey) : 'kg',
     formatEnergyWithUnit: options.formatEnergyWithUnit,
     formatMass: options.formatMass,
+    hideAmounts: options.hideAmounts,
   });
 }

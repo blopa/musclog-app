@@ -38,9 +38,9 @@ jest.mock('@/hooks/useMealReviewFoods', () => ({
     };
   },
 }));
-const mockRememberBatch = jest.fn();
+const mockRemember = jest.fn();
 jest.mock('@/services/reviewPicks', () => ({
-  rememberReviewPicksBatch: (...args: unknown[]) => mockRememberBatch(...args),
+  rememberReviewPicks: (...args: unknown[]) => mockRemember(...args),
 }));
 const mockHandleError = jest.fn();
 jest.mock('@/utils/handleError', () => ({
@@ -149,10 +149,10 @@ describe('MealPlanReviewModal', () => {
       ...draft,
       meals: [{ ...draft.meals[0], ingredients: edited }, draft.meals[1]],
     });
-    expect(mockRememberBatch).toHaveBeenCalledTimes(1);
-    expect(mockRememberBatch).toHaveBeenCalledWith([
-      { foods: edited, changedRows: [0] },
-      { foods: draft.meals[1].ingredients, changedRows: undefined },
+    expect(mockRemember).toHaveBeenCalledTimes(1);
+    expect(mockRemember).toHaveBeenCalledWith([
+      { ingredients: edited, changedRows: [0] },
+      { ingredients: draft.meals[1].ingredients, changedRows: undefined },
     ]);
   });
 
@@ -175,7 +175,7 @@ describe('MealPlanReviewModal', () => {
 
     await waitFor(() => expect(mockHandleError).toHaveBeenCalled());
     expect(onClose).not.toHaveBeenCalled();
-    expect(mockRememberBatch).not.toHaveBeenCalled();
+    expect(mockRemember).not.toHaveBeenCalled();
   });
 
   it('shows no energy in intuitive eating', () => {

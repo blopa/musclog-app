@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Download, Edit, Info, RefreshCw, Share2, Trophy } from 'lucide-react-native';
+import { Download, Info, Pencil, RefreshCw, Share2, Trophy } from 'lucide-react-native';
 import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
@@ -109,7 +109,7 @@ function FlatWorkoutSummaryCard({
               className="h-8 w-8 items-center justify-center rounded-full"
               style={{ backgroundColor: theme.colors.background.tint }}
             >
-              <Edit size={14} color={theme.colors.text.secondary} />
+              <Pencil size={14} color={theme.colors.text.secondary} />
             </SkinPressable>
           </View>
         ) : null}
@@ -409,7 +409,7 @@ function PlatedExerciseCard({
               hitSlop={4}
               onPress={() => onEdit?.(exercise.id)}
             >
-              {(ink) => <Edit size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />}
+              {(ink) => <Pencil size={theme.iconSize.sm} color={ink} strokeWidth={2.5} />}
             </PlatedKey>
           </>
         }
@@ -476,7 +476,7 @@ function ExerciseCard({ exercise, onEdit, onInfo }: ExerciseCardProps) {
             onPress={() => {
               onEdit?.(exercise.id);
             }}
-            icon={Edit}
+            icon={Pencil}
             className="h-10 w-10"
           />
         </View>

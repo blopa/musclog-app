@@ -15,6 +15,7 @@ import type Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
@@ -66,10 +67,10 @@ function Summary({
   servings: number;
 }) {
   const { t, num } = usePrepFormat();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergyWithUnit } = useEnergyUnit();
 
-  if (intuitiveEatingMode) {
+  if (intake.isHidden) {
     return null;
   }
 
@@ -88,7 +89,7 @@ function Summary({
 
 function Why({ reasons }: { reasons: MealPrepSuggestion['reasons'] }) {
   const { t } = usePrepFormat();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const labels = {
     prepared: t('meals.prep.suggestionReasonPrepared'),
     'budget-fit': t('meals.prep.suggestionReasonBudget'),
@@ -100,7 +101,7 @@ function Why({ reasons }: { reasons: MealPrepSuggestion['reasons'] }) {
   return (
     <>
       {reasons
-        .filter((reason) => !intuitiveEatingMode || reason !== 'budget-fit')
+        .filter((reason) => !intake.isHidden || reason !== 'budget-fit')
         .map((reason) => (
           <PrepNote key={reason}>{labels[reason]}</PrepNote>
         ))}

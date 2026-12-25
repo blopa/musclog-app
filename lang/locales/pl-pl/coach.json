@@ -63,7 +63,8 @@
       "workoutPlanReady": "Mam dla Ciebie plan {{planName}}, liczba treningów: {{count}}. 💪 {{description}} Dotknij „Sprawdź plan”, aby go przejrzeć i zapisać, jeśli Ci odpowiada.",
       "mealPlanReady": "Mam dla Ciebie 3-dniowy plan posiłków, liczba posiłków: {{count}}. 🥗 {{description}} Dotknij „Sprawdź plan”, aby sprawdzić produkty i porcje i zapisać go, jeśli Ci odpowiada.",
       "trackMealSuccess": "Zapisano składniki twojego posiłku: {{count}}. Składniki: {{ingredients}}. Razem: {{calories}}.",
-      "trackMealReady": "Przeanalizowano posiłki: {{count}}: {{meals}} (razem {{calories}}). Stuknij posiłek, aby go przejrzeć i zapisać."
+      "trackMealReady": "Przeanalizowano posiłki: {{count}}: {{meals}} (razem {{calories}}). Stuknij posiłek, aby go przejrzeć i zapisać.",
+      "trackMealReadyNoTotals": "Przeanalizowano posiłki: {{count}}: {{meals}}. Stuknij posiłek, aby go przejrzeć i zapisać."
     },
     "aiInstructions": {
       "parseWorkouts": "Przeanalizuj treningi i zwróć uporządkowaną listę.",

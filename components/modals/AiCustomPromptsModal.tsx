@@ -1,4 +1,4 @@
-import { Edit2, Trash2 } from 'lucide-react-native';
+import { Pencil, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -68,7 +68,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
       >
         {prompts.length === 0 ? (
           <EmptyStateCard
-            icon={Edit2}
+            icon={Pencil}
             title={t('settings.aiSettings.noPrompts')}
             description={t('settings.aiSettings.noPromptsDescription')}
             buttonLabel={t('settings.aiSettings.addPrompt')}
@@ -93,7 +93,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                         onPress={() => setEditingPrompt(prompt)}
                         className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-tint"
                       >
-                        <Edit2 size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+                        <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
                       </Pressable>
                       <Pressable
                         accessibilityRole="button"

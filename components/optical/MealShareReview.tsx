@@ -8,7 +8,6 @@ import { IngredientReviewList } from '@/components/nutrition/IngredientReviewLis
 import { TextInput } from '@/components/theme/TextInput';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSettings } from '@/hooks/useSettings';
 import { type MealShareChange, reviewMealFromShare } from '@/utils/share/mealShareReview';
 import type { MealShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -24,7 +23,6 @@ type MealShareReviewProps = {
 export function MealShareReview({ envelope, onEdit, readOnly = false }: MealShareReviewProps) {
   const { t } = useTranslation();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
   const ingredientItems = useShareIngredientItems();
   const [name, setName] = useKeyedState(() => envelope.summary.name, [envelope.rootId]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -51,7 +49,6 @@ export function MealShareReview({ envelope, onEdit, readOnly = false }: MealShar
         food={mealShareFood(review, t, formatMass)}
         showName={false}
         showChart={false}
-        intuitiveMode={intuitiveEatingMode}
       />
 
       {review.description ? (
@@ -59,7 +56,7 @@ export function MealShareReview({ envelope, onEdit, readOnly = false }: MealShar
       ) : null}
 
       <IngredientReviewCard title={t('food.quickTrackMeal.ingredients')}>
-        <IngredientReviewList items={items} blurAmount={intuitiveEatingMode} />
+        <IngredientReviewList items={items} />
       </IngredientReviewCard>
 
       {review.hasImage ? (

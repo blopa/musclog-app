@@ -63,7 +63,8 @@
       "workoutPlanReady": "Ho preparato {{planName}} con {{count}} allenamenti. 💪 {{description}} Tocca Controlla il piano per verificarlo e salvarlo se ti va bene.",
       "mealPlanReady": "Ho preparato un piano pasti di 3 giorni con {{count}} pasti. 🥗 {{description}} Tocca Controlla il piano per verificare alimenti e quantità e salvarlo se ti va bene.",
       "trackMealSuccess": "Ho registrato {{count}} ingredienti per il tuo pasto: {{ingredients}}. Totale: {{calories}}.",
-      "trackMealReady": "Ho analizzato {{count}} pasto/i: {{meals}} ({{calories}} in totale). Tocca un pasto per controllarlo e registrarlo."
+      "trackMealReady": "Ho analizzato {{count}} pasto/i: {{meals}} ({{calories}} in totale). Tocca un pasto per controllarlo e registrarlo.",
+      "trackMealReadyNoTotals": "Ho analizzato {{count}} pasto/i: {{meals}}. Tocca un pasto per controllarlo e registrarlo."
     },
     "aiInstructions": {
       "parseWorkouts": "Analizza gli allenamenti e restituisci l'elenco strutturato.",

@@ -3,6 +3,7 @@ import { join, relative } from 'path';
 import * as ts from 'typescript';
 
 const root = join(__dirname, '..', '..');
+const CHIP_TAGS = new Set(['Chip', 'TabChip']);
 
 const WRAPPING_ON_PURPOSE: Record<string, string> = {
   'components/WeekdayChoiceChips.tsx': 'all seven days stay in view',
@@ -44,7 +45,7 @@ function wraps(element: ts.JsxOpeningElement) {
 }
 
 function isPickOneChip(element: ts.JsxOpeningLikeElement) {
-  if (element.tagName.getText() !== 'Chip') {
+  if (!CHIP_TAGS.has(element.tagName.getText())) {
     return false;
   }
 
@@ -118,5 +119,8 @@ describe('pick-one chip rows stay on one line', () => {
     expect(wrappingPickOneRows('x.tsx', row('role="radio"', 'View'))).toEqual(['x.tsx:items']);
     expect(wrappingPickOneRows('x.tsx', row('role="checkbox"', 'View'))).toEqual([]);
     expect(wrappingPickOneRows('x.tsx', row('', 'ChipScroller'))).toEqual([]);
+    expect(
+      wrappingPickOneRows('x.tsx', row('role="radio"', 'View').replace('<Chip ', '<TabChip '))
+    ).toEqual(['x.tsx:items']);
   });
 });

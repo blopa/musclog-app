@@ -22,6 +22,7 @@ const RIPPLED_CONTROLS = [
   'components/theme/Button.tsx',
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
+  'components/theme/TabChip.tsx',
   'components/theme/ListRow.tsx',
   'components/cards/SettingsCard.tsx',
   'components/cards/NoteCard.tsx',
@@ -32,6 +33,7 @@ const RIPPLED_CONTROLS = [
 const CLIPPING_BY_CLASS = [
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
+  'components/theme/TabChip.tsx',
   'components/theme/ListRow.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',

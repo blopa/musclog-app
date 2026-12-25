@@ -88,6 +88,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 ## Gotchas
 
+- Intended: in intuitive eating mode the Nutrition widget keeps its date and labels and shows a dash for calories and each macro, with empty progress.
 - Intended: widget snapshots never contain `null`. An iOS App Group `UserDefaults` write with a null value throws and crashes boot (`docs/FIXES.md`); use `''`, `0` or a boolean.
 - Intended: the Cycle widget ignores the cycle notification privacy setting (someone who adds the widget asked to see the day) but still hides it behind any lock.
 - Intended: the Cycle widget has no logging buttons; a home screen tap must not write encrypted cycle data past a lock.

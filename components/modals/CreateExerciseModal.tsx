@@ -1,4 +1,4 @@
-import { Camera, ChevronDown, Dumbbell } from 'lucide-react-native';
+import { ChevronDown, Dumbbell, ImagePlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 
@@ -339,7 +339,7 @@ function CreateExerciseForm({
                   style={{ width: 48, height: 48, borderRadius: theme.borderRadius.sm }}
                 />
               ) : (
-                <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
+                <ImagePlus size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
               )}
               <Text
                 className="text-xs font-medium"

@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
+import { MEAL_TYPE_TITLE_KEYS } from '@/components/nutrition/foodTypes';
 import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useSettings } from '@/hooks/useSettings';
 import { formatLocalCalendarDayNumericIntl, parseLocalCalendarDate } from '@/utils/calendarDate';
+import type { MealType } from '@/utils/mealTypes';
 import { type DayShareChange, reviewDayFromShare } from '@/utils/share/nutritionDayShareReview';
 import type { NutritionDayShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -27,14 +27,13 @@ export function NutritionDayShareReview({
 }: NutritionDayShareReviewProps) {
   const { i18n, t } = useTranslation();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
   const ingredientItems = useShareIngredientItems();
   const [editingId, setEditingId] = useState<string | null>(null);
   const review = useMemo(() => reviewDayFromShare(envelope), [envelope]);
   const count = t('opticalTransfer.share.dayEntryCount', { count: review.rows.length });
   const totalGrams = review.rows.reduce((sum, row) => sum + (row.grams ?? 0), 0);
   const titleOf = (mealType: string) =>
-    t(MEAL_TYPES.find(({ type }) => type === mealType)?.titleKey ?? 'food.meals.other');
+    t(MEAL_TYPE_TITLE_KEYS[mealType as MealType] ?? 'food.meals.other');
 
   return (
     <View className="gap-6">
@@ -50,7 +49,6 @@ export function NutritionDayShareReview({
           ...review.totals,
         }}
         showChart={false}
-        intuitiveMode={intuitiveEatingMode}
       />
 
       {review.blocks.map((block) => (
@@ -65,7 +63,6 @@ export function NutritionDayShareReview({
               'day-share-edit',
               readOnly ? undefined : setEditingId
             )}
-            blurAmount={intuitiveEatingMode}
           />
         </IngredientReviewCard>
       ))}

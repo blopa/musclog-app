@@ -59,7 +59,9 @@ export function DataLogItemCard({
           <MaterialIcons name="star" size={16} color={theme.colors.accent.primary} />
         ) : null}
       </View>
-      <Text className="text-sm font-medium text-text-secondary">{subtitle}</Text>
+      {subtitle ? (
+        <Text className="text-sm font-medium text-text-secondary">{subtitle}</Text>
+      ) : null}
     </>
   );
   const menuLabel = t('common.a11y.moreOptions');

@@ -1,4 +1,4 @@
-import { ScanLine } from 'lucide-react-native';
+import { ScanBarcode } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { TextInput } from '@/components/theme/TextInput';
@@ -34,7 +34,7 @@ export function BarcodeInput({
       action={
         onScanPress
           ? {
-              icon: ScanLine,
+              icon: ScanBarcode,
               accessibilityLabel: t('food.actions.scanBarcode'),
               onPress: onScanPress,
               color: theme.colors.accent.primary,

@@ -2,16 +2,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DraftIngredientDetailsModal } from '@/components/modals/DraftIngredientDetailsModal';
-import type { MealReviewEdit } from '@/components/modals/LogMealModal';
 import { type MealReviewFoodSource, SOURCE_LABELS } from '@/components/modals/MealReviewFoodList';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
-import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
-import { rememberReviewPicks } from '@/services/reviewPicks';
 import { savedRow } from '@/services/savedItemMatch';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -35,6 +32,12 @@ import {
   type ReviewOrigin,
   trackedFromDraft,
 } from '@/utils/trackedIngredientDraft';
+
+export type MealReviewEdit = {
+  ingredients?: TrackMealIngredient[];
+  changedRows?: number[];
+  portionGrams?: number;
+};
 
 export type MealReviewItem = {
   food: TrackMealIngredient;
@@ -83,7 +86,6 @@ type MealReviewFoodsOptions = {
   ingredients: TrackMealIngredient[] | undefined;
   edit: MealReviewEdit;
   onEdit: (patch: MealReviewEdit) => void;
-  visible: boolean;
   mealType?: MealType;
 };
 
@@ -91,7 +93,6 @@ export function useMealReviewFoods({
   ingredients,
   edit,
   onEdit,
-  visible,
   mealType,
 }: MealReviewFoodsOptions) {
   const { t } = useTranslation();
@@ -99,20 +100,19 @@ export function useMealReviewFoods({
   const foods = edit.ingredients ?? ingredients ?? NO_FOODS;
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const dishes = useMemo(() => groupDishes(foods), [foods]);
-  const [changing, setChanging] = useSubModalState<number[] | null>(visible, null);
-  const [editing, setEditing] = useSubModalState<EditTarget | null>(visible, null);
+  const [changing, setChanging] = useState<number[] | null>(null);
+  const [editing, setEditing] = useState<EditTarget | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
-  const storedFoods = useStoredFoods(foods);
+  const storedFood = useStoredFoods(foods);
 
   const items = useMemo<MealReviewItem[]>(
     () =>
       foods.map((food) => {
-        const id = food.mealId ?? food.foodId;
-        const stored = id ? storedFoods.get(id) : undefined;
+        const stored = storedFood(food);
 
         return { food, name: stored?.name ?? food.name, source: sourceOf(food, stored) };
       }),
-    [foods, storedFoods]
+    [foods, storedFood]
   );
 
   const changingDish = changing ? wholeDishAt(foods, changing) : undefined;
@@ -365,11 +365,6 @@ export function useMealReviewFoods({
     ]
   );
 
-  const rememberChanged = useCallback(
-    () => rememberReviewPicks(foods, edit.changedRows),
-    [edit.changedRows, foods]
-  );
-
   return {
     foods,
     items,
@@ -385,6 +380,5 @@ export function useMealReviewFoods({
     details,
     setGrams,
     setSingleFoodAmount,
-    rememberChanged,
   };
 }

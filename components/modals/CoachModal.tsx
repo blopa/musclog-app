@@ -497,10 +497,6 @@ export function CoachModal({
     mealIndex: number;
     mealTypeIdentifier: MealType;
     mealName?: string;
-    calories: number;
-    protein: number;
-    carbs: number;
-    fats: number;
     ingredients: TrackMealIngredient[];
   } | null>(null);
   const [storedImage, setAttachedImage] = useKeyedState<{ uri: string; base64: string } | null>(
@@ -733,10 +729,6 @@ export function CoachModal({
       mealIndex,
       mealTypeIdentifier: entry.mealType,
       mealName: entry.mealName,
-      calories: entry.calories,
-      protein: entry.protein,
-      carbs: entry.carbs,
-      fats: entry.fats,
       ingredients: entry.ingredients,
     });
   }, []);
@@ -827,36 +819,6 @@ export function CoachModal({
       theme.colors.text.primary,
     ]
   );
-
-  const mealForLogMealModal = useMemo(() => {
-    if (!selectedMealForTracking) {
-      return undefined;
-    }
-
-    const rawIngredients = selectedMealForTracking.ingredients.map((i) => i.name).join(', ');
-
-    const ingredientsDesc =
-      rawIngredients.length > 80 ? `${rawIngredients.substring(0, 77)}...` : rawIngredients;
-
-    const mealLabel =
-      selectedMealForTracking.mealTypeIdentifier.charAt(0).toUpperCase() +
-      selectedMealForTracking.mealTypeIdentifier.slice(1);
-
-    const totalIngredientGrams = selectedMealForTracking.ingredients.reduce(
-      (sum, i) => sum + i.grams,
-      0
-    );
-
-    return {
-      name: selectedMealForTracking.mealName ?? ingredientsDesc,
-      type: mealLabel,
-      calories: selectedMealForTracking.calories,
-      protein: selectedMealForTracking.protein,
-      carbs: selectedMealForTracking.carbs,
-      fat: selectedMealForTracking.fats,
-      grams: totalIngredientGrams > 0 ? totalIngredientGrams : 100,
-    };
-  }, [selectedMealForTracking]);
 
   const handleShareHistory = useCallback(async () => {
     try {
@@ -1483,24 +1445,18 @@ export function CoachModal({
         isLoading={isDeletingMessage || isSendingReport}
       />
 
-      {selectedMealForTracking && mealForLogMealModal ? (
+      {selectedMealForTracking ? (
         <LogMealModal
           key={`log-meal-${selectedMealForTracking.messageId}-${selectedMealForTracking.mealIndex}`}
-          visible
           onClose={() => setSelectedMealForTracking(null)}
-          meal={mealForLogMealModal}
+          mealName={selectedMealForTracking.mealName}
           ingredients={selectedMealForTracking.ingredients}
           initialMealType={selectedMealForTracking.mealTypeIdentifier}
-          onSubmit={async ({ date, time, mealType: logMealType, ingredients }) => {
+          onSubmit={async (meal) => {
             await markMealAsTracked(
               selectedMealForTracking.messageId,
               selectedMealForTracking.mealIndex,
-              ingredients,
-              date,
-              logMealType,
-              selectedMealForTracking.mealName ??
-                t(`food.meals.${selectedMealForTracking.mealTypeIdentifier}`),
-              time
+              meal
             );
             setSelectedMealForTracking(null);
           }}

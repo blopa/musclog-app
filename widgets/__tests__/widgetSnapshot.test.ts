@@ -52,6 +52,20 @@ describe('nutrition widget snapshots', () => {
     expect(snapshot.macros.every((macro) => macro.progress === 0)).toBe(true);
   });
 
+  it('shows no amount and no progress in intuitive mode', () => {
+    const snapshot = buildNutritionWidgetSnapshot({ ...input, hideAmounts: true });
+
+    expect(snapshot.calories).toBe('—');
+    expect(snapshot.calorieTarget).toBe('common.energyUnit.kcal');
+    expect(snapshot.calorieProgress).toBe(0);
+    expect(snapshot.macros.map((macro) => [macro.value, macro.progress])).toEqual([
+      ['—', 0],
+      ['—', 0],
+      ['—', 0],
+    ]);
+    expect(containsNull(snapshot)).toBe(false);
+  });
+
   it('derives a translucent track from the text color', () => {
     expect(widgetTrackColor('#0f1a16')).toBe('#0f1a161f');
     expect(widgetTrackColor('rgba(1, 2, 3, 0.5)')).toBe('rgba(1, 2, 3, 0.5)');

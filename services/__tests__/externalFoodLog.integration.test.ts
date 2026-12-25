@@ -11,7 +11,7 @@ import { database } from '@/database/database-instance';
 import Food from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
 import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
-import { mealNameFromFoods, toTrackMealIngredients } from '@/utils/aiFoodLog/logPlan';
+import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import { withMealGrams } from '@/utils/mealReviewDishes';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
@@ -46,16 +46,17 @@ async function importAndLog(
   extra: Record<string, unknown> = {},
   portionScale = 1
 ) {
-  const read = await readExternalFoodLog(file(foods, extra));
+  const read = await readExternalFoodLog(file(foods, extra), 'lunch');
   if (!read.ok) {
     throw new Error(`file was refused: ${read.error}`);
   }
 
-  const plain = toTrackMealIngredients(read.meals[0].ingredients);
+  const plain = read.meals[0].ingredients;
   const grams = plain.reduce((sum, item) => sum + item.grams, 0);
   const ingredients = withMealGrams(plain, grams * portionScale);
   await logTrackedMeal({
     ingredients,
+    changedRows: undefined,
     date: day,
     mealType: 'lunch',
     mealName: mealNameFromFoods(ingredients, read.meals[0].mealName),
@@ -132,7 +133,8 @@ describe('logging an assistant-written file', () => {
     );
 
     const read = await readExternalFoodLog(
-      file([{ name: 'Banana', grams: 120, foodId: banana.id }])
+      file([{ name: 'Banana', grams: 120, foodId: banana.id }]),
+      'lunch'
     );
     expect(read).toMatchObject({
       ok: true,
@@ -185,7 +187,8 @@ describe('logging an assistant-written file', () => {
 
   it('leaves out a foundation id that is not in the database and brought no numbers', async () => {
     const read = await readExternalFoodLog(
-      file([{ name: 'Mystery fruit', grams: 100, foodId: 'not-a-real-id' }, chicken])
+      file([{ name: 'Mystery fruit', grams: 100, foodId: 'not-a-real-id' }, chicken]),
+      'lunch'
     );
 
     expect(read).toMatchObject({
@@ -213,21 +216,18 @@ describe('logging a day of an assistant-written file', () => {
   ];
 
   async function readDay() {
-    const read = await readExternalFoodLog(dayFile);
+    const read = await readExternalFoodLog(dayFile, 'lunch');
     if (!read.ok) {
       throw new Error(`file was refused: ${read.error}`);
     }
 
-    return read.meals.map((meal, index) => {
-      const ingredients = toTrackMealIngredients(meal.ingredients);
-
-      return {
-        ingredients,
-        mealType: meal.mealType ?? 'other',
-        mealName: mealNameFromFoods(ingredients, meal.mealName),
-        consumedTime: new Date(2026, 10, 7, times[index][0], times[index][1]),
-      };
-    });
+    return read.meals.map(({ ingredients, mealType, mealName }, index) => ({
+      ingredients,
+      changedRows: undefined,
+      mealType,
+      mealName: mealNameFromFoods(ingredients, mealName),
+      consumedTime: new Date(2026, 10, 7, times[index][0], times[index][1]),
+    }));
   }
 
   it('gives each meal its own meal type, time and group, with the totals the review showed', async () => {

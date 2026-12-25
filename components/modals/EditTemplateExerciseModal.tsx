@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Dumbbell, Flame, Repeat2, Trash2 } from 'lucide-react-native';
+import { Dumbbell, Flame, Repeat, Repeat2, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -90,7 +90,7 @@ export function EditTemplateExerciseModal({
           <ProgressionRuleRow value={metadata.progression} onPress={() => setIsRuleVisible(true)} />
         </View>
         <Button
-          icon={ArrowRightLeft}
+          icon={Repeat}
           label={t('createWorkout.editExercise.swap')}
           onPress={() => setIsSwapVisible(true)}
           variant="outline"

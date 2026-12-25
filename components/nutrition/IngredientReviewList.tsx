@@ -5,7 +5,6 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 export type IngredientReviewItem = {
@@ -29,11 +28,9 @@ export function useIngredientDivider() {
 export function IngredientReviewList({
   items,
   disabled = false,
-  blurAmount = false,
 }: {
   items: readonly IngredientReviewItem[];
   disabled?: boolean;
-  blurAmount?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -47,12 +44,7 @@ export function IngredientReviewList({
           <View className="min-w-0 flex-1 gap-1">
             <Text className="text-sm font-medium text-text-primary">{item.name}</Text>
             <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
-              <Text
-                className="text-xs tabular-nums text-text-secondary"
-                style={blurAmount ? blurFilter(4) : undefined}
-              >
-                {item.amount}
-              </Text>
+              <Text className="text-xs tabular-nums text-text-secondary">{item.amount}</Text>
               {item.details}
             </View>
           </View>

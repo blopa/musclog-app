@@ -63,7 +63,8 @@
       "workoutPlanReady": "I've put together {{planName}} with {{count}} workouts. 💪 {{description}} Tap Review plan to check it and save it if it suits you.",
       "mealPlanReady": "I've put together a 3-day meal plan with {{count}} meals. 🥗 {{description}} Tap Review plan to check the foods and amounts and save it if it suits you.",
       "trackMealSuccess": "I've tracked {{count}} ingredients for your meal: {{ingredients}}. Total: {{calories}}.",
-      "trackMealReady": "I've analyzed {{count}} meal(s): {{meals}} ({{calories}} total). Tap a meal to review and log it."
+      "trackMealReady": "I've analyzed {{count}} meal(s): {{meals}} ({{calories}} total). Tap a meal to review and log it.",
+      "trackMealReadyNoTotals": "I've analyzed {{count}} meal(s): {{meals}}. Tap a meal to review and log it."
     },
     "aiInstructions": {
       "parseWorkouts": "Parse the workouts and return the structured list.",

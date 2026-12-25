@@ -30,8 +30,7 @@ describe('mealEstimateReview', () => {
       fallback: FALLBACK,
     });
 
-    expect(review?.meal.name).toBe('Greek yogurt');
-    expect(review?.meal.type).toBe(FALLBACK);
+    expect(review?.mealName).toBe('Greek yogurt');
     expect(review?.ingredients[0].name).toBe('Greek yogurt');
   });
 
@@ -41,7 +40,7 @@ describe('mealEstimateReview', () => {
       fallback: FALLBACK,
     });
 
-    expect(review?.meal.name).toBe('My porridge');
+    expect(review?.mealName).toBe('My porridge');
     expect(review?.ingredients).toHaveLength(1);
     expect(review?.ingredients[0].name).toBe('My porridge');
   });
@@ -52,7 +51,7 @@ describe('mealEstimateReview', () => {
       { name: 'My porridge', fallback: FALLBACK }
     );
 
-    expect(review?.meal.name).toBe('Rolled oats');
+    expect(review?.mealName).toBe('Rolled oats');
     expect(review?.ingredients[0].name).toBe('Rolled oats');
   });
 
@@ -62,7 +61,7 @@ describe('mealEstimateReview', () => {
       { name: 'Porridge bowl', fallback: FALLBACK }
     );
 
-    expect(review?.meal.name).toBe('Porridge bowl');
+    expect(review?.mealName).toBe('Porridge bowl');
     expect(review?.ingredients.map((item) => item.name)).toEqual(['Oats', 'Milk']);
   });
 
@@ -72,7 +71,7 @@ describe('mealEstimateReview', () => {
       { name: '   ', fallback: FALLBACK }
     );
 
-    expect(review?.meal.name).toBe('Morning meal');
+    expect(review?.mealName).toBe('Morning meal');
     expect(review?.ingredients).toHaveLength(2);
   });
 
@@ -87,8 +86,7 @@ describe('mealEstimateReview', () => {
       { name: '   ', dishes: [], fallback: 'Custom meal' }
     );
 
-    expect(review?.meal.name).toBe('Custom meal');
-    expect(review?.meal.type).toBe('Custom meal');
+    expect(review?.mealName).toBe('Custom meal');
   });
 
   it('uses fallback in mealEstimateReview when mealName, dishes, and mealType are all empty', () => {
@@ -104,7 +102,6 @@ describe('mealEstimateReview', () => {
 
     const review = mealEstimateReview(emptyNameResult, { fallback: FALLBACK });
 
-    expect(review?.meal.name).toBe(FALLBACK);
-    expect(review?.meal.type).toBe(FALLBACK);
+    expect(review?.mealName).toBe(FALLBACK);
   });
 });

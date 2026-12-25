@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { YearInReviewRepository } from '@/database/repositories/YearInReviewRepository';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { handleError } from '@/utils/handleError';
 import { buildYearInReview } from '@/utils/yearInReview/engine';
 import { buildYearStoryCards, type YearStoryCard } from '@/utils/yearInReview/storyCards';
@@ -17,6 +18,7 @@ export function useYearInReview(year: number, showWeight: boolean): UseYearInRev
   const [input, setInput] = useState<YearInReviewInput | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const intake = useIntakeMask();
 
   useEffect(() => {
     let cancelled = false;
@@ -38,10 +40,15 @@ export function useYearInReview(year: number, showWeight: boolean): UseYearInRev
     };
   }, [year, showWeight, attempt]);
 
-  const review = useMemo(
-    () => (input && input.year === year ? buildYearInReview(input) : null),
-    [input, year]
-  );
+  const review = useMemo(() => {
+    if (!input || input.year !== year) {
+      return null;
+    }
+
+    const built = buildYearInReview(input);
+
+    return intake.isHidden ? { ...built, macroGrams: null } : built;
+  }, [input, year, intake.isHidden]);
   const cards = useMemo(
     () => (review ? buildYearStoryCards(review, { showWeight }) : []),
     [review, showWeight]

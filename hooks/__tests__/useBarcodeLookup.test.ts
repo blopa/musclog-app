@@ -73,7 +73,7 @@ describe('useBarcodeLookup reportNotFound', () => {
       await hook.result.current.processBarcodeImage('file:///photo.jpg');
     });
 
-    act(() => hook.result.current.reportNotFound(false));
+    act(() => hook.result.current.reportNotFound('notFound'));
 
     expect(hook.result.current.missingProduct).toEqual({
       kind: 'notFound',
@@ -88,7 +88,7 @@ describe('useBarcodeLookup reportNotFound', () => {
     const hook = renderHook(() => useBarcodeLookup({ visible: true }));
     act(() => hook.result.current.lookUpBarcode('5901234123457'));
 
-    act(() => hook.result.current.reportNotFound(true));
+    act(() => hook.result.current.reportNotFound('lookupFailed'));
 
     expect(hook.result.current.missingProduct).toEqual({
       kind: 'lookupFailed',
@@ -102,7 +102,7 @@ describe('useBarcodeLookup retryLookUp', () => {
   it('starts the lookup of the missing barcode again', () => {
     const hook = renderHook(() => useBarcodeLookup({ visible: true }));
     act(() => hook.result.current.lookUpBarcode('5901234123457'));
-    act(() => hook.result.current.reportNotFound(true));
+    act(() => hook.result.current.reportNotFound('lookupFailed'));
 
     act(() => hook.result.current.retryLookUp());
 
@@ -129,7 +129,7 @@ describe('useBarcodeLookup closeProduct', () => {
   it('releases the claim, clears the product and missing product, and bumps cameraResumeKey', () => {
     const hook = renderHook(() => useBarcodeLookup({ visible: true }));
     act(() => hook.result.current.lookUpBarcode('5901234123457'));
-    act(() => hook.result.current.reportNotFound(false));
+    act(() => hook.result.current.reportNotFound('notFound'));
     expect(hook.result.current.cameraResumeKey).toBe(0);
 
     act(() => hook.result.current.closeProduct());
@@ -147,7 +147,7 @@ describe('useBarcodeLookup reset', () => {
       initialProps: { visible: true },
     });
     act(() => hook.result.current.lookUpBarcode('5901234123457'));
-    act(() => hook.result.current.reportNotFound(false));
+    act(() => hook.result.current.reportNotFound('notFound'));
 
     hook.rerender({ visible: false });
 

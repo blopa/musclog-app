@@ -43,9 +43,12 @@ sources:
   - utils/foodQuickSizes.ts
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
+  - components/nutrition/FoodLogSummaryCard.tsx
   - components/nutrition/FoodLogDateTime.tsx
   - components/nutrition/PlatedFoodLogSummary.tsx
   - components/modals/LogMealModal.tsx
+  - components/modals/MealReviewBody.tsx
+  - hooks/useMealReview.ts
   - components/nutrition/IngredientReviewList.tsx
   - components/modals/DraftIngredientDetailsModal.tsx
   - components/modals/EditFoodModal.tsx
@@ -136,7 +139,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - `external-ai-log`: a ChatGPT or Claude hand-off for one meal or a whole day, reviewed before anything is saved (see [external-food-log](external-food-log.md)).
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
 - `quick-actions`: three configurable buttons in `FoodQuickActions` (default Scan barcode, Search food, My meals). Settings → Appearance and home → Food diary → Food shortcuts assigns any method or My meals; choosing an assigned method swaps slots. Each option has a description. Only available shortcuts appear. What's New 2.22.2 ends with a noninteractive default preview. Food's More options hides the visible shortcuts; other Add food entry points promote available configured shortcuts in order, then list the rest. My meals and Track meal remain distinct.
-- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Details show everything. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the full `EditFoodModal` in draft mode (including brand, barcode, description, photo, favorite, net/total carbs and micronutrients); the same editor is used from `ScannedFoodDetailsModal`. Diary logging controls share `DiaryLogFields` (amount, meal type, date, time) and the unified `FoodAmountInput` (grams/oz, servings, quick portions, ½×–2× meal multipliers, and volume with density for local, scanned, external and draft foods). The unit chips scroll sideways in one row, with a fade when more choices are offscreen. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
+- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`, which a single food in the diary or on Home and an ingredient row of a grouped meal both open first. The logged entry shows its date and time with a clock directly under the name. Details show everything. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the full `EditFoodModal` in draft mode (including brand, barcode, description, photo, favorite, net/total carbs and micronutrients); the same editor is used from `ScannedFoodDetailsModal`. Diary logging controls share `DiaryLogFields` (amount, meal type, date, time) and the unified `FoodAmountInput` (grams/oz, servings, quick portions, ½×–2× meal multipliers, and volume with density for local, scanned, external and draft foods). The unit chips scroll sideways in one row, with a fade when more choices are offscreen. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
 
 ## User navigation
 
@@ -202,7 +205,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Add food sheet rows and their modals (Quick track meal form, external food log, Saved for later list): `hooks/useAddFoodSheet.ts`, `components/nutrition/AddFoodSheetModals.tsx`, used by Home and the Food diary.
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
-- AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `services/trackedMealLogging.ts`.
+- AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `services/trackedMealLogging.ts`.
 - Saved meals and foods in an estimate: `utils/coachMealItems.ts`, `utils/mealItems.ts`, `services/savedItemMatch.ts`.
 - ChatGPT/Claude hand-off: see [external-food-log](external-food-log.md).
 - Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`, `logTrackedGroups`), `database/services/FoodAliasService.ts`.

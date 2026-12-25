@@ -701,6 +701,7 @@
       "batchDetachHelp": "Posiłek zostanie w dzienniku. Jeśli porcja pochodziła z partii, wróci do niej. Potem można edytować poszczególne produkty.",
       "batchDetachError": "Nie udało się odłączyć porcji.",
       "batchServings": "Zjedzone porcje",
+      "detailsTitle": "Szczegóły posiłku",
       "badge": "Posiłek",
       "mealOptions": "Opcje posiłku",
       "deleteGroupDesc": "Usuń wszystkie produkty z tego posiłku",

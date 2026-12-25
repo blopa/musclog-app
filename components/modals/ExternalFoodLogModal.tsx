@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { PasteJsonSheet } from '@/components/aiOnboarding/PasteJsonSheet';
-import { withTypedName } from '@/components/camera/mealEstimateReview';
 import { ExternalAssistantHandoff } from '@/components/externalAssistant/ExternalAssistantHandoff';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models/NutritionLog';
@@ -18,30 +17,25 @@ import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
-  type ExternalFoodLogMeal,
+  type ExternalFoodLogReview,
   loadFoodLogInstructions,
   readExternalFoodLog,
 } from '@/services/externalFoodLog';
 import {
   logTrackedMeal,
   logTrackedMeals,
+  type TrackedMeal,
   type TrackedMealEntry,
 } from '@/services/trackedMealLogging';
 import { type FoodLogParseError, MAX_FOOD_LOG_BYTES } from '@/utils/aiFoodLog/contract';
-import { toTrackMealIngredients } from '@/utils/aiFoodLog/logPlan';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
-import {
-  type FoodDayMeal,
-  foodDayMealReview,
-  foodDayMealType,
-  statedMealTime,
-} from '@/utils/foodDayReview';
+import { statedMealTime } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
 
 import { FoodDayReviewModal } from './FoodDayReviewModal';
 import { FullScreenModal } from './FullScreenModal';
-import { type LogMealData, LogMealModal } from './LogMealModal';
+import { LogMealModal } from './LogMealModal';
 
 const IMPORT_ERROR_KEYS: Record<FoodLogParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
@@ -79,22 +73,7 @@ type ExternalFoodLogModalProps = {
   incoming?: IncomingOpenLink | null;
 };
 
-type Review = {
-  importId: number;
-  skippedFoods: number;
-  unresolvedNames: string[];
-  meals: FoodDayMeal[];
-};
-
-function toFoodDayMeal(meal: ExternalFoodLogMeal, key: string, fallback: MealType): FoodDayMeal {
-  return {
-    key,
-    mealType: foodDayMealType(meal.mealType, meal.time, fallback),
-    mealName: meal.mealName,
-    time: meal.time,
-    ingredients: withTypedName(toTrackMealIngredients(meal.ingredients), meal.mealName),
-  };
-}
+type Review = ExternalFoodLogReview & { importId: number };
 
 export function ExternalFoodLogModal({
   visible,
@@ -114,19 +93,13 @@ export function ExternalFoodLogModal({
 
   const accept = async (text: string): Promise<string | null> => {
     try {
-      const result = await readExternalFoodLog(text);
+      const result = await readExternalFoodLog(text, initialMealType ?? defaultMealType());
       if (!result.ok) {
         return t(IMPORT_ERROR_KEYS[result.error]);
       }
 
-      const fallback = result.meals.length === 1 ? (initialMealType ?? defaultMealType()) : 'other';
       importCount.current += 1;
-      setReview({
-        importId: importCount.current,
-        skippedFoods: result.skippedFoods,
-        unresolvedNames: result.unresolvedNames,
-        meals: result.meals.map((meal, index) => toFoodDayMeal(meal, String(index), fallback)),
-      });
+      setReview({ ...result, importId: importCount.current });
       return null;
     } catch (error) {
       handleError(error, 'ExternalFoodLogModal.accept');
@@ -158,9 +131,9 @@ export function ExternalFoodLogModal({
     nested.closeAfterNested();
   };
 
-  const log = async ({ ingredients, date, mealType, mealName, time }: LogMealData) => {
+  const log = async (meal: TrackedMeal) => {
     try {
-      await logTrackedMeal({ ingredients, date, mealType, mealName, consumedTime: time });
+      await logTrackedMeal(meal);
     } catch (error) {
       handleError(error, 'ExternalFoodLogModal.log');
       showSnackbar('error', t('food.externalLog.review.logError'));
@@ -215,9 +188,10 @@ export function ExternalFoodLogModal({
         {review && onlyMeal ? (
           <LogMealModal
             key={review.importId}
-            visible
             onClose={() => setReview(null)}
-            {...foodDayMealReview(onlyMeal, t('meals.customMeal'))}
+            ingredients={onlyMeal.ingredients}
+            mealName={onlyMeal.mealName}
+            initialMealType={onlyMeal.mealType}
             initialDate={logDate}
             initialTime={onlyMeal.time ? statedMealTime(logDate, onlyMeal.time) : undefined}
             onSubmit={log}

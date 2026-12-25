@@ -24,8 +24,8 @@ jest.mock('@/hooks/useTheme', () => ({
 jest.mock('lucide-react-native', () => ({
   Calendar: () => <span data-testid="calendar-icon" />,
   Clock: () => <span data-testid="clock-icon" />,
-  Edit: () => <span data-testid="edit-icon" />,
-  SquarePen: () => <span data-testid="clear-icon" />,
+  Pencil: () => <span data-testid="edit-icon" />,
+  X: () => <span data-testid="clear-icon" />,
 }));
 
 const selected = new Date(2020, 0, 15, 14, 10);

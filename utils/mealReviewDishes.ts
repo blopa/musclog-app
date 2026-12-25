@@ -1,5 +1,6 @@
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
+import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 export type ReviewDish = {
   index: number | undefined;
@@ -149,6 +150,29 @@ export function withoutDeletedMeals(
     return !mealId || liveMealIds.has(mealId)
       ? row
       : { ...estimate, carbs: digestibleCarbs(row.carbs, row.fiber ?? 0) };
+  });
+}
+
+export function withTypedName(
+  ingredients: readonly TrackMealIngredient[],
+  name: string | undefined
+): TrackMealIngredient[] {
+  const typed = name?.trim();
+  const single = singleFoodOf(ingredients);
+  const oneDish = new Set(ingredients.map((row) => row.item?.index)).size === 1;
+
+  return ingredients.map((row) => {
+    if (!typed || row.mealId) {
+      return row;
+    }
+
+    if (single) {
+      return row.foodId
+        ? row
+        : { ...row, name: typed, ...(row.item ? { item: { ...row.item, name: typed } } : {}) };
+    }
+
+    return oneDish && row.item ? { ...row, item: { ...row.item, name: typed } } : row;
   });
 }
 

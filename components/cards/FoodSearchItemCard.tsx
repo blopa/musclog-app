@@ -13,10 +13,10 @@ import {
 } from '@/components/theme/SkeletonLoader';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { addOpacityToHex } from '@/theme';
-import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 type FoodItem = UnifiedFoodResult & {
@@ -28,17 +28,12 @@ type FoodItem = UnifiedFoodResult & {
 type FoodSearchItemCardProps = {
   food: FoodItem;
   onAddPress: () => void;
-  intuitiveMode?: boolean;
   index?: number;
 };
 
-export function FoodSearchItemCard({
-  food,
-  onAddPress,
-  intuitiveMode = false,
-  index = 0,
-}: FoodSearchItemCardProps) {
+export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchItemCardProps) {
   const theme = useTheme();
+  const intake = useIntakeMask();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { failed: imageFailed, onError: handleImageError } = useImageFailed(food.imageUrl);
@@ -71,9 +66,9 @@ export function FoodSearchItemCard({
   };
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {
-    protein: intuitiveMode ? '0' : formatRoundedDecimal(food.protein ?? 0, 2),
-    carbs: intuitiveMode ? '0' : formatRoundedDecimal(food.carbs ?? 0, 2),
-    fat: intuitiveMode ? '0' : formatRoundedDecimal(food.fat ?? 0, 2),
+    protein: intake.mask(formatRoundedDecimal(food.protein ?? 0, 2), '0'),
+    carbs: intake.mask(formatRoundedDecimal(food.carbs ?? 0, 2), '0'),
+    fat: intake.mask(formatRoundedDecimal(food.fat ?? 0, 2), '0'),
   });
 
   const details = (
@@ -109,14 +104,11 @@ export function FoodSearchItemCard({
       <Text
         className="truncate text-sm text-text-secondary"
         numberOfLines={1}
-        style={intuitiveMode ? blurFilter(4) : undefined}
+        style={intake.blur(4)}
       >
         {food.description}
       </Text>
-      <Text
-        className="mt-0.5 text-xs text-text-secondary"
-        style={intuitiveMode ? blurFilter(4) : undefined}
-      >
+      <Text className="mt-0.5 text-xs text-text-secondary" style={intake.blur(4)}>
         {macroLine}
       </Text>
     </>

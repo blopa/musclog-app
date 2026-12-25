@@ -26,7 +26,7 @@ export function TimeGroupedDiary({
   ...cards
 }: TimeGroupedDiaryProps) {
   const { t } = useTranslation();
-  const { compact, intuitiveMode, callbacks } = cards;
+  const { compact, callbacks } = cards;
 
   const sections = useMemo(
     () => buildTimeSections(ungroupedByType, mealGroupsByType),
@@ -48,7 +48,6 @@ export function TimeGroupedDiary({
             totalProtein={section.totals.protein}
             totalCarbs={section.totals.carbs}
             totalFat={section.totals.fat}
-            intuitiveMode={intuitiveMode}
             compact={compact}
           />
           <View className={compact ? 'gap-2' : 'gap-3'}>

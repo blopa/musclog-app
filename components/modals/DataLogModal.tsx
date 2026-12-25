@@ -20,6 +20,7 @@ import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type { FoodPortionDisplayItem } from '@/hooks/useFoodPortionDataLogs';
 import type { FoodLibraryDisplayItem } from '@/hooks/useFoodsDataLogs';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import type { MealDataDisplayItem } from '@/hooks/useMealDataLogs';
 import type { NutritionCheckinDisplayItem } from '@/hooks/useNutritionCheckinDataLogs';
 import type { NutritionGoalDisplayItem } from '@/hooks/useNutritionGoalDataLogs';
@@ -218,6 +219,7 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
   const { isAiConfigured, units } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { formatMass } = useFoodMass();
   const [selectedItem, setSelectedItem] = useState<DataLogItems[Variant] | null>(null);
@@ -239,6 +241,7 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     units,
     formatEnergyWithUnit,
     formatMass,
+    hideAmounts: intake.isHidden,
   });
 
   const {

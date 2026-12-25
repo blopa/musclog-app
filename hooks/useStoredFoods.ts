@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type Meal from '@/database/models/Meal';
 import { fetchByIds } from '@/database/queryByIds';
@@ -9,14 +9,16 @@ export type StoredFoodSummary = { name: string; isAiGenerated: boolean };
 
 const NO_FOODS: ReadonlyMap<string, StoredFoodSummary> = new Map();
 
+type StoredReference = { foodId?: string; mealId?: string };
+
 type LoadedFoods = { idList: string; foods: ReadonlyMap<string, StoredFoodSummary> };
 
 const idListOf = (ids: readonly (string | undefined)[]) =>
   [...new Set(ids.flatMap((id) => (id ? [id] : [])))].sort().join(',');
 
 export function useStoredFoods(
-  items: readonly { foodId?: string; mealId?: string }[]
-): ReadonlyMap<string, StoredFoodSummary> {
+  items: readonly StoredReference[]
+): (item: StoredReference) => StoredFoodSummary | undefined {
   const [loaded, setLoaded] = useState<LoadedFoods>({ idList: '', foods: NO_FOODS });
   const foodIds = idListOf(items.map((item) => item.foodId));
   const mealIds = idListOf(items.map((item) => item.mealId));
@@ -56,5 +58,7 @@ export function useStoredFoods(
     };
   }, [idList, foodIds, mealIds]);
 
-  return idList && loaded.idList === idList ? loaded.foods : NO_FOODS;
+  const foods = idList && loaded.idList === idList ? loaded.foods : NO_FOODS;
+
+  return useCallback(({ foodId, mealId }) => foods.get(mealId ?? foodId ?? ''), [foods]);
 }

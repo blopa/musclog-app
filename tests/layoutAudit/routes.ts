@@ -472,6 +472,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
   'components/modals/FoodDayReviewModal.tsx': { fixture: 'Open Food Day Review Modal' },
+  'components/modals/EditMealModal.tsx': {
+    unaudited:
+      'the same MealReviewBody as LogMealModal, which has its own fixture, opened by tapping a meal of FoodDayReviewModal',
+  },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
   'components/modals/MealPlanReviewModal.tsx': { fixture: 'Open Coach Meal Plan Review Modal' },
   'components/modals/WorkoutPlanReviewModal.tsx': {

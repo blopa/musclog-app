@@ -374,7 +374,7 @@ new save or estimate function joins the list, or the test cannot see it.
 | Goal                                            | Use                                                                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Review AI-estimated food before logging it      | `components/modals/LogMealModal.tsx` (`components/__tests__/aiFoodReviewParity.test.ts`)                    |
-| Review several meals before logging them        | `components/modals/FoodDayReviewModal.tsx` (a meal opens `LogMealModal` with `mode="draft"`)                |
+| Review several meals before logging them        | `components/modals/FoodDayReviewModal.tsx` (a meal opens `EditMealModal`)                                   |
 | List AI-estimated foods and open one            | `components/nutrition/IngredientReviewList.tsx`, `components/modals/DraftIngredientDetailsModal.tsx`        |
 | Choose an amount of food                        | `components/nutrition/FoodAmountInput.tsx`                                                                  |
 | Choose meal type, date and time for a log       | `components/nutrition/DiaryLogFields.tsx` (order: amount, meal type, date, time)                            |
@@ -425,6 +425,24 @@ new save or estimate function joins the list, or the test cannot see it.
   `TouchableOpacity`s before.
 - Disabled: visually subdued and non-interactive; never communicate disabled state by opacity alone
   when the label would become unreadable.
+
+#### One icon per action
+
+The same action draws the same icon on every screen.
+
+| Action                                     | Icon (lucide)                                                   |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| Scan a barcode                             | `ScanBarcode`                                                   |
+| Let the camera decide, or receive by light | `ScanLine`                                                      |
+| Send to another phone as QR codes          | `QrCode`                                                        |
+| Edit                                       | `Pencil` (`Edit*`, `SquarePen`, `PencilLine` are ESLint errors) |
+| Delete                                     | `Trash2`                                                        |
+| Share                                      | `Share2`                                                        |
+| Pick a photo from the gallery              | `ImagePlus` (`Camera` only when the camera opens)               |
+| Replace or swap one item for another       | `Repeat`                                                        |
+| Create a food                              | `Plus`                                                          |
+| Try again                                  | `RefreshCw`                                                     |
+| Clear a picked value                       | `X`                                                             |
 
 Use the shared components under `components/theme/` before adding a local button or input style.
 Every pressable should cover its visible surface and provide feedback through state, haptics where

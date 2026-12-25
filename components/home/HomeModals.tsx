@@ -15,6 +15,7 @@ import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/Nu
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
+import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { type NutritionGoalsInitialValues } from '@/components/NutritionGoalsBody';
 import { useAppLock } from '@/context/AppLockContext';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
@@ -30,15 +31,6 @@ import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nut
 type FoodSearchTab = 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
 
 type GoalsManagementTab = 'fitness' | 'nutrition';
-
-type SelectedLogEntry = {
-  log: HomeRecentFoodEntry['log'];
-  food: HomeRecentFoodEntry['food'];
-  nutrients: HomeRecentFoodEntry['nutrients'];
-  gramWeight: number;
-  displayName: string;
-  mealType: MealType;
-};
 
 type UseHomeModalsInput = {
   currentNutritionGoal: DailyNutritionSummary['nutritionGoal'];
@@ -74,7 +66,7 @@ export function useHomeModals({
   const [goalsManagementTab, setGoalsManagementTab] = useState<GoalsManagementTab>('nutrition');
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [addFoodMealType, setAddFoodMealType] = useState<MealType | undefined>(undefined);
-  const [selectedLogEntry, setSelectedLogEntry] = useState<SelectedLogEntry | null>(null);
+  const [selectedLogEntry, setSelectedLogEntry] = useState<ResolvedLogEntry | null>(null);
 
   const openCamera = useCallback(
     (options: Parameters<typeof openSmartCamera>[0]) => {
@@ -214,16 +206,7 @@ export function useHomeModals({
       workoutHistory: () => runWhenUnlocked('workout', () => setIsWorkoutHistoryVisible(true)),
       workout: (id: string) => runWhenUnlocked('workout', () => setSelectedWorkoutId(id)),
       foodEntry: (entry: HomeRecentFoodEntry) =>
-        runWhenUnlocked('nutrition', () =>
-          setSelectedLogEntry({
-            log: entry.log,
-            food: entry.food,
-            nutrients: entry.nutrients,
-            gramWeight: entry.gramWeight,
-            displayName: entry.displayName,
-            mealType: entry.log.type,
-          })
-        ),
+        runWhenUnlocked('nutrition', () => setSelectedLogEntry(entry)),
     },
     nutritionGoalsDefaults,
     currentNutritionGoal,

@@ -6,6 +6,7 @@ import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 
 type ChatMealPlanCarouselProps = {
@@ -31,6 +32,7 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
   const persona = useCoachPersona();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
+  const intake = useIntakeMask();
   const { width: screenWidth } = useWindowDimensions();
 
   if (!meals || meals.length === 0) {
@@ -39,6 +41,11 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
 
   const visibleMeals = meals.slice(0, MAX_VISIBLE_MEALS);
   const hasMoreMeals = meals.length > MAX_VISIBLE_MEALS;
+  const macros = [
+    { key: 'protein', label: t('food.macros.proteinShort'), color: theme.colors.accent.primary },
+    { key: 'carbs', label: t('food.macros.carbsShort'), color: theme.colors.status.indigo },
+    { key: 'fats', label: t('food.macros.fatShort'), color: theme.colors.status.warning },
+  ] as const;
 
   return (
     <View className="mt-2" style={{ width: screenWidth, marginLeft: -theme.spacing.padding.base }}>
@@ -96,9 +103,9 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
               <View className="mb-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
                 <Text
                   className="text-base font-semibold leading-none"
-                  style={{ color: theme.colors.text.primary }}
+                  style={[{ color: theme.colors.text.primary }, intake.blur(4)]}
                 >
-                  {formatRoundedDecimal(toDisplay(meal.calories), 2)}
+                  {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2), '000')}
                 </Text>
                 <Text
                   className="text-[10px] font-medium leading-none"
@@ -109,54 +116,27 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
               </View>
 
               <View className="w-full flex-row items-center justify-between gap-0.5">
-                <View className="flex-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
-                  <Text
-                    className="text-[10px] font-semibold"
-                    style={{ color: theme.colors.text.tertiary }}
+                {macros.map(({ key, label, color }) => (
+                  <View
+                    key={key}
+                    className="flex-1 flex-row flex-wrap items-baseline justify-center gap-0.5"
                   >
-                    P:
-                  </Text>
-                  <Text
-                    className="text-[10px] font-bold leading-none"
-                    style={{ color: theme.colors.accent.primary }}
-                  >
-                    {t('common.weightFormatG', {
-                      value: formatRoundedDecimal(meal.protein, 2),
-                    })}
-                  </Text>
-                </View>
-                <View className="flex-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
-                  <Text
-                    className="text-[10px] font-semibold"
-                    style={{ color: theme.colors.text.tertiary }}
-                  >
-                    {t('food.macros.carbsShort')}:
-                  </Text>
-                  <Text
-                    className="text-[10px] font-bold leading-none"
-                    style={{ color: theme.colors.status.indigo }}
-                  >
-                    {t('common.weightFormatG', {
-                      value: formatRoundedDecimal(meal.carbs, 2),
-                    })}
-                  </Text>
-                </View>
-                <View className="flex-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
-                  <Text
-                    className="text-[10px] font-semibold"
-                    style={{ color: theme.colors.text.tertiary }}
-                  >
-                    {t('food.macros.fatShort')}:
-                  </Text>
-                  <Text
-                    className="text-[10px] font-bold leading-none"
-                    style={{ color: theme.colors.status.warning }}
-                  >
-                    {t('common.weightFormatG', {
-                      value: formatRoundedDecimal(meal.fats, 2),
-                    })}
-                  </Text>
-                </View>
+                    <Text
+                      className="text-[10px] font-semibold"
+                      style={{ color: theme.colors.text.tertiary }}
+                    >
+                      {label}:
+                    </Text>
+                    <Text
+                      className="text-[10px] font-bold leading-none"
+                      style={[{ color }, intake.blur(4)]}
+                    >
+                      {t('common.weightFormatG', {
+                        value: intake.mask(formatRoundedDecimal(meal[key], 2), 0),
+                      })}
+                    </Text>
+                  </View>
+                ))}
               </View>
             </View>
           </SkinBox>

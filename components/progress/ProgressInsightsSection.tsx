@@ -8,6 +8,7 @@ import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { ProgressInsights } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -142,11 +143,13 @@ export function ProgressInsightsSection({ insights }: ProgressInsightsSectionPro
   const theme = useTheme();
   const { formatDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const hideIntake = useHidesIntake();
   const groups = buildProgressInsightGroups(insights, {
     t,
     formatDecimal,
     formatEnergy,
     unitLabel,
+    hideIntake,
   });
 
   if (isPlated(theme.skin)) {

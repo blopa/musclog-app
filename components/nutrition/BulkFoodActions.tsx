@@ -24,7 +24,6 @@ import { mealFoodsFromEntries } from './foodTypes';
 
 type BulkFoodActionsProps = {
   selection: DiarySelection;
-  intuitiveMode: boolean;
   onClearSelection: () => void;
   onRequestAction: (kind: DiaryActionKind) => void;
   onCreateMeal: (foods: { food: Food; amount: number }[]) => void;
@@ -33,7 +32,6 @@ type BulkFoodActionsProps = {
 
 export function BulkFoodActions({
   selection,
-  intuitiveMode,
   onClearSelection,
   onRequestAction,
   onCreateMeal,
@@ -127,7 +125,6 @@ export function BulkFoodActions({
       <FoodSelectionBar
         itemCount={itemCount}
         calories={selection.totalNutrients.calories}
-        intuitiveMode={intuitiveMode}
         onClose={onClearSelection}
         onActionsPress={() => setMenuOpen(true)}
       />

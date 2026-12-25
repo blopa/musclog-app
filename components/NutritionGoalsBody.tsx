@@ -961,7 +961,7 @@ export function NutritionGoalsBody({
               </Text>
             </View>
           </View>
-          <View className="min-w-0 shrink grow basis-[170px] flex-row items-center justify-end gap-2">
+          <View className="min-w-0 shrink grow basis-[260px] flex-row items-center justify-end gap-2">
             <View className="min-w-0 flex-1 overflow-hidden">
               <DatePickerInput
                 className="min-w-0 flex-1"
@@ -1232,7 +1232,7 @@ export function NutritionGoalsBody({
               </Text>
             </View>
           </View>
-          <View className="min-w-0 shrink grow basis-[96px] flex-row items-center justify-end gap-2">
+          <View className="min-w-0 shrink grow basis-[260px] flex-row items-center justify-end gap-2">
             <View className="min-w-0 flex-1 overflow-hidden">
               <DatePickerInput
                 className="min-w-0 flex-1"

@@ -17,9 +17,9 @@ import type {
   GeneratedMealRequest,
   MealGenerationSession,
 } from '@/hooks/useGenerateMealFromAi';
-import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
-import { useSettings } from '@/hooks/useSettings';
+import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useTheme } from '@/hooks/useTheme';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
@@ -27,7 +27,6 @@ import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
-import type { MealReviewEdit } from './LogMealModal';
 import { MealReviewFoodList } from './MealReviewFoodList';
 
 const NO_EDIT: MealReviewEdit = {};
@@ -128,14 +127,12 @@ export function GeneratedMealModal({
   const { t } = useTranslation();
   const { height: windowHeight } = useWindowDimensions();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
   const { review, steps, request } = session;
   const isGenerating = steps !== null;
-  const { foods, items, isReplacing, startEdit, details, rememberChanged } = useMealReviewFoods({
+  const { foods, items, isReplacing, startEdit, details } = useMealReviewFoods({
     ingredients: review?.ingredients,
     edit: review?.edit ?? NO_EDIT,
     onEdit: (patch) => onChange({ edit: { ...review?.edit, ...patch } }),
-    visible: true,
   });
   const hasEdits =
     review !== null &&
@@ -149,7 +146,7 @@ export function GeneratedMealModal({
 
   const handleSave = async () => {
     if (await onSave(foods)) {
-      await rememberChanged();
+      await rememberReviewPicks([{ ingredients: foods, changedRows: review?.edit.changedRows }]);
     }
   };
 
@@ -218,7 +215,6 @@ export function GeneratedMealModal({
           }}
           showName={false}
           showChart={false}
-          intuitiveMode={intuitiveEatingMode}
         />
 
         <AiOutputNotice kind="mealSave" />
@@ -230,7 +226,6 @@ export function GeneratedMealModal({
             kcal: food.kcal,
             source,
           }))}
-          intuitiveMode={intuitiveEatingMode}
           disabled={isBusy}
           onEdit={(index) => startEdit(index)}
         />

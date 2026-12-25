@@ -10,8 +10,8 @@ import { IconButton } from '@/components/theme/IconButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type { MacroGrams } from '@/utils/dominantMacro';
 import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
@@ -56,7 +56,7 @@ export function MealItemCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const { failed: imageFailed, onError: handleImageError } = useImageFailed(imageUrl);
   const { width, fontScale, onLayout } = useMeasuredWidth();
@@ -65,9 +65,8 @@ export function MealItemCard({
     (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
     ''
   );
-  const calorieValue = intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(calories), 2);
-  const macro = (value: string) =>
-    intuitiveEatingMode ? t('common.weightFormatG', { value: 0 }) : value;
+  const calorieValue = intake.mask(formatRoundedDecimal(toDisplay(calories), 2), '0');
+  const macro = (value: string) => intake.mask(value, t('common.weightFormatG', { value: 0 }));
   const photo =
     imageUrl && !imageFailed ? (
       <Image
@@ -105,7 +104,7 @@ export function MealItemCard({
     },
   ];
   const figures = (
-    <CardStatRow stats={stats} blurred={intuitiveEatingMode} compact={!hasRoomForFavorite} />
+    <CardStatRow stats={stats} blurred={intake.isHidden} compact={!hasRoomForFavorite} />
   );
   const actions = (
     <>

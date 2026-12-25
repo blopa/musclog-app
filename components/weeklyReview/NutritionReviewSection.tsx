@@ -1,11 +1,4 @@
-import {
-  CalendarCheck,
-  Info,
-  PencilLine,
-  Scale,
-  Utensils,
-  UtensilsCrossed,
-} from 'lucide-react-native';
+import { CalendarCheck, Info, Pencil, Scale, Utensils, UtensilsCrossed } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -297,7 +290,7 @@ export function NutritionReviewSection({
           <View className="grow basis-[140px]">
             <Button
               label={t('weeklyReview.editShort')}
-              icon={PencilLine}
+              icon={Pencil}
               variant="outline"
               width="full"
               disabled={busy}

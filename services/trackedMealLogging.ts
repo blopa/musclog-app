@@ -6,6 +6,7 @@ import {
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
+import { type ReviewedFoods, rememberReviewPicks } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -79,16 +80,16 @@ function dishGroups(
   return { groups, usedImage: imageUrl !== undefined && unusedImage === undefined };
 }
 
-export type TrackedMealEntry = {
-  ingredients: readonly TrackMealIngredient[];
+export type TrackedMealEntry = ReviewedFoods & {
   mealType: MealType;
   mealName?: string;
   consumedTime?: Date;
 };
 
+export type TrackedMeal = TrackedMealEntry & { date: Date };
+
 const mealGroups = (
-  ingredients: readonly TrackMealIngredient[],
-  mealName: string | undefined,
+  { ingredients, mealName }: Pick<TrackedMealEntry, 'ingredients' | 'mealName'>,
   imageUrl?: string
 ) => dishGroups(ingredients.map(roundedRow), mealName, imageUrl);
 
@@ -98,24 +99,25 @@ export async function logTrackedMeals(
 ): Promise<void> {
   await NutritionService.logTrackedEntries(
     date,
-    meals.map(({ ingredients, mealType, mealName, consumedTime }) => ({
-      groups: mealGroups(ingredients, mealName).groups,
-      mealType,
-      consumedTime,
+    meals.map((meal) => ({
+      groups: mealGroups(meal).groups,
+      mealType: meal.mealType,
+      consumedTime: meal.consumedTime,
     }))
   );
+  await rememberReviewPicks(meals);
 }
 
 export async function logTrackedMeal({
-  ingredients,
   date,
-  mealType,
-  mealName,
   imageUrl,
-  consumedTime,
-}: TrackedMealEntry & { date: Date; imageUrl?: string }): Promise<{ usedImage: boolean }> {
-  const { groups, usedImage } = mealGroups(ingredients, mealName, imageUrl);
-  await NutritionService.logTrackedEntries(date, [{ groups, mealType, consumedTime }]);
+  ...meal
+}: TrackedMeal & { imageUrl?: string }): Promise<{ usedImage: boolean }> {
+  const { groups, usedImage } = mealGroups(meal, imageUrl);
+  await NutritionService.logTrackedEntries(date, [
+    { groups, mealType: meal.mealType, consumedTime: meal.consumedTime },
+  ]);
+  await rememberReviewPicks([meal]);
 
   return { usedImage };
 }

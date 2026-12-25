@@ -15,7 +15,6 @@ import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing
 import { useMealTextEstimate } from '@/components/camera/useMealTextEstimate';
 import { useHasCamera } from '@/components/CameraView';
 import { useCoach } from '@/components/CoachContext';
-import type { LogMealData } from '@/components/modals/LogMealModal';
 import {
   VoiceCommandModal,
   type VoiceCommandModalState,
@@ -31,7 +30,7 @@ import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useWrongTaskNotice } from '@/hooks/useVoiceActions';
 import { useVoiceRequest } from '@/hooks/useVoiceRequest';
-import { logTrackedMeal } from '@/services/trackedMealLogging';
+import { logTrackedMeal, type TrackedMeal } from '@/services/trackedMealLogging';
 import { interpretVoiceCommand } from '@/services/voiceCommand';
 import { findSpokenWorkout } from '@/services/voiceWorkout';
 import { AiCancelledError, describeAiError } from '@/utils/aiErrors';
@@ -394,23 +393,17 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   }, [close, showWrongTaskNotice]);
 
   const logMeal = useCallback(
-    async ({ date, time, mealType, mealName, ingredients }: LogMealData) => {
+    async (meal: TrackedMeal) => {
       if (state?.kind !== 'mealReview') {
         return;
       }
 
-      await logTrackedMeal({
-        ingredients,
-        date,
-        mealType,
-        mealName,
-        consumedTime: time,
-      });
+      await logTrackedMeal(meal);
       savedRef.current = true;
       confirmHaptic();
       router.navigate({
         pathname: NAV_DESTINATIONS.food.route,
-        params: { date: formatLocalCalendarDayIso(date) },
+        params: { date: formatLocalCalendarDayIso(meal.date) },
       });
     },
     [router, state]

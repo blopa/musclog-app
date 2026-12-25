@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal';
 import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+
+let mockIntuitiveEatingMode = false;
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -16,7 +18,11 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ units: 'metric', intuitiveEatingMode: false, isAiConfigured: true }),
+  useSettings: () => ({
+    units: 'metric',
+    intuitiveEatingMode: mockIntuitiveEatingMode,
+    isAiConfigured: true,
+  }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => {
   const value = { formatEnergy: (v: number) => String(v), unitLabel: 'kcal' };
@@ -36,14 +42,24 @@ jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/database/services/NutritionService', () => ({
   scaleMealNutritionLogsToTotalGrams: jest.fn(),
 }));
-jest.mock('@/components/nutrition/foodTypes', () => ({
-  sumNutrients: () => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, alcohol: 0 }),
-}));
+jest.mock('@/components/cards/FoodInfoCard', () => ({ FoodInfoCard: mockFoodInfoCard }));
 jest.mock('@/database/database-instance', () => ({ database: {} }));
 jest.mock('@/database/models/Food', () => ({ __esModule: true, default: class {} }));
 
 function mockNull() {
   return null;
+}
+
+function mockFoodInfoCard({
+  food,
+}: {
+  food: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
+}) {
+  const { calories, protein, carbs, fat, fiber } = food;
+
+  return (
+    <span>{`totals:${[calories, protein, carbs, fat, fiber].join('/')}:${mockIntuitiveEatingMode}`}</span>
+  );
 }
 
 function mockFullScreenModal({
@@ -173,10 +189,11 @@ jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: mock
 
 const nutrients = { calories: 200, protein: 10, carbs: 20, fat: 5, fiber: 2, alcohol: 0 };
 
-function makeLog(id: string) {
+function makeLog(id: string, date = new Date(2026, 10, 30, 14, 0).getTime()) {
   return {
     id,
-    date: Date.UTC(2026, 10, 30, 12),
+    date,
+    type: 'dinner',
     timezone: null,
     getConsumedMicros: jest.fn(async () => ({})),
   };
@@ -203,7 +220,7 @@ function makeGroupEntries(zeroWeight = false) {
       displayName: 'Rice',
     },
     {
-      log: makeLog('log-beans'),
+      log: makeLog('log-beans', new Date(2026, 10, 30, 13, 15).getTime()),
       food: null,
       nutrients,
       gramWeight: zeroWeight ? 0 : 50,
@@ -211,8 +228,6 @@ function makeGroupEntries(zeroWeight = false) {
     },
   ];
 }
-
-const totalNutrients = { calories: 400, protein: 20, carbs: 40, fat: 10 };
 
 describe('FoodMealDetailsModal edit', () => {
   beforeEach(() => {
@@ -277,12 +292,56 @@ describe('FoodMealDetailsModal edit', () => {
   });
 });
 
+function pressEditInFoodDetails() {
+  const details = screen.getByText('food.logDetails.title').parentElement as HTMLElement;
+  fireEvent.click(within(details).getByText('food.actions.edit'));
+}
+
 describe('MealGroupDetailsModal edit and scale', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIntuitiveEatingMode = false;
   });
 
-  it('opens the edit sheet for the tapped ingredient', () => {
+  it.each([false, true])(
+    'gives the shared card the summed totals with intuitive eating %s',
+    (intuitive) => {
+      mockIntuitiveEatingMode = intuitive;
+      render(
+        <MealGroupDetailsModal
+          visible
+          onClose={jest.fn()}
+          onSaved={jest.fn()}
+          mealName="Bowl"
+          entries={makeGroupEntries() as never}
+        />
+      );
+
+      expect(screen.getByText(`totals:400/20/40/10/4:${intuitive}`)).toBeTruthy();
+    }
+  );
+
+  it('sums up the meal like a food log: name, earliest time, meal type and portion', () => {
+    const { container } = render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+      />
+    );
+
+    expect(screen.getByText('food.mealGroup.detailsTitle')).toBeTruthy();
+    expect(screen.getByText('Bowl')).toBeTruthy();
+    expect(screen.getByText('food.meals.dinner')).toBeTruthy();
+    expect(screen.getByText('150')).toBeTruthy();
+    expect(container.textContent).toMatch(/1:15\sPM/);
+    expect(container.textContent).not.toMatch(/2:00\sPM/);
+  });
+
+  it('keeps the portion visible in intuitive eating mode', () => {
+    mockIntuitiveEatingMode = true;
     render(
       <MealGroupDetailsModal
         visible
@@ -290,12 +349,43 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
-    expect(screen.queryByText('log:log-beans')).toBeNull();
+    expect(screen.getByText('150')).toBeTruthy();
+  });
+
+  it('renders with no entries, as it does while closed', () => {
+    render(
+      <MealGroupDetailsModal
+        visible={false}
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName=""
+        entries={[]}
+      />
+    );
+
+    expect(screen.queryByText('food.actions.edit')).toBeNull();
+  });
+
+  it('opens the details for the tapped ingredient, and the edit sheet only from Edit', () => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+      />
+    );
+
+    expect(screen.queryByText('food.logDetails.title')).toBeNull();
     fireEvent.click(screen.getByText('Beans'));
+    expect(screen.getByText('food.logDetails.title')).toBeTruthy();
+    expect(screen.queryByText('log:log-beans')).toBeNull();
+
+    pressEditInFoodDetails();
     expect(screen.getByText('log:log-beans')).toBeTruthy();
   });
 
@@ -309,11 +399,11 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
     fireEvent.click(screen.getByText('Rice'));
+    pressEditInFoodDetails();
     fireEvent.click(screen.getByText('save-edit'));
 
     expect(onSaved).toHaveBeenCalledTimes(1);
@@ -332,11 +422,10 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={entries as never}
-        totalNutrients={totalNutrients}
       />
     );
 
-    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
+    fireEvent.click(screen.getByText('food.actions.edit'));
     expect(screen.getByText('initial:150')).toBeTruthy();
     fireEvent.click(screen.getByText('confirm-scale'));
 
@@ -359,11 +448,10 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
-    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
+    fireEvent.click(screen.getByText('food.actions.edit'));
     fireEvent.click(screen.getByText('confirm-scale'));
 
     await waitFor(() => expect(handleError).toHaveBeenCalled());
@@ -371,7 +459,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('hides the scale button when every ingredient has no weight', () => {
+  it('hides the edit button when every ingredient has no weight', () => {
     render(
       <MealGroupDetailsModal
         visible
@@ -379,11 +467,10 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(true) as never}
-        totalNutrients={totalNutrients}
       />
     );
 
-    expect(screen.queryByText('food.actions.scaleMealPortion')).toBeNull();
+    expect(screen.queryByText('food.actions.edit')).toBeNull();
   });
 
   it('opens the increase sheet for the ingredient whose + was pressed', () => {
@@ -394,7 +481,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -414,7 +500,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -435,7 +520,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(true) as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -453,7 +537,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(zeroWeight) as never}
-        totalNutrients={totalNutrients}
       />
     );
 

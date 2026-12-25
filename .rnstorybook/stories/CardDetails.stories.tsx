@@ -85,11 +85,7 @@ export const Intake: Story = {
 };
 export const IntakeIntuitive: Story = {
   render: (_args) => (
-    <DailyIntakeCard
-      consumed={1875}
-      macros={{ protein: 140, carbs: 200, fats: 58, fiber: 24 }}
-      intuitiveMode
-    />
+    <DailyIntakeCard consumed={1875} macros={{ protein: 140, carbs: 200, fats: 58, fiber: 24 }} />
   ),
 };
 export const SummaryLoading: Story = {
@@ -103,8 +99,8 @@ export const SummaryLoading: Story = {
 export const Headline: Story = {
   render: (_args) => (
     <View className="gap-4">
-      <SummaryHeadline value="325" lines={['kcal', 'remaining']} intuitiveMode={false} />
-      <SummaryHeadline value="325" lines={['kcal', 'remaining']} intuitiveMode />
+      <SummaryHeadline value="325" lines={['kcal', 'remaining']} />
+      <SummaryHeadline value="325" lines={['kcal', 'remaining']} />
     </View>
   ),
 };

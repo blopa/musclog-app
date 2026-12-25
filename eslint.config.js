@@ -90,6 +90,12 @@ const BANNED_MEMBERS = [
     ],
   },
   {
+    module: 'lucide-react-native',
+    names: ['Edit', 'Edit2', 'Edit3', 'SquarePen', 'PencilLine'],
+    message: 'Edit is always the Pencil icon (docs/DESIGN.md, One icon per action).',
+    allow: ['components/website/**', 'app/(website)/**', 'app/app/test/**'],
+  },
+  {
     module: '@sentry/react-native',
     namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],

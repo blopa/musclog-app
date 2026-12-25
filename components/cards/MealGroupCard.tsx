@@ -10,8 +10,8 @@ import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
@@ -29,7 +29,6 @@ type MealGroupCardProps = {
   onLongPress?: () => void;
   selectionMode?: boolean;
   selected?: boolean;
-  intuitiveMode?: boolean;
   variant?: 'default' | 'compact';
   timeLabel?: string;
 };
@@ -41,7 +40,6 @@ const MacroItem = ({
   unit,
   shortLabel,
   valueMode = 'decimal1',
-  intuitiveMode = false,
 }: {
   icon: LucideIcon;
   value: number;
@@ -49,11 +47,11 @@ const MacroItem = ({
   unit?: string;
   shortLabel?: string;
   valueMode?: 'integer' | 'decimal1';
-  intuitiveMode?: boolean;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
+  const intake = useIntakeMask();
 
   const displayValue =
     valueMode === 'integer'
@@ -63,12 +61,9 @@ const MacroItem = ({
   return (
     <View className="flex-row items-center gap-1">
       <Icon size={12} color={theme.colors.text.secondary} />
-      <Text
-        className="text-xs text-text-secondary"
-        style={intuitiveMode ? blurFilter(4) : undefined}
-      >
+      <Text className="text-xs text-text-secondary" style={intake.blur(4)}>
         {t('food.macroValueFormat', {
-          value: intuitiveMode ? '0' : displayValue,
+          value: intake.mask(displayValue, '0'),
           unit: unit || '',
           label: label || shortLabel || '',
         })}
@@ -90,7 +85,6 @@ export const MealGroupCard = memo(function MealGroupCard({
   onLongPress,
   selectionMode = false,
   selected = false,
-  intuitiveMode = false,
   variant = 'default',
   timeLabel,
 }: MealGroupCardProps) {
@@ -172,7 +166,6 @@ export const MealGroupCard = memo(function MealGroupCard({
               value={toDisplay(calories)}
               label={unitLabel}
               valueMode="integer"
-              intuitiveMode={intuitiveMode}
             />
           </View>
 
@@ -184,7 +177,6 @@ export const MealGroupCard = memo(function MealGroupCard({
                 label={t('food.macros.protein')}
                 shortLabel={t('food.macros.proteinShort')}
                 unit="g"
-                intuitiveMode={intuitiveMode}
               />
               <MacroItem
                 icon={Wheat}
@@ -192,7 +184,6 @@ export const MealGroupCard = memo(function MealGroupCard({
                 label={t('food.macros.carbs')}
                 shortLabel={t('food.macros.carbsShort')}
                 unit="g"
-                intuitiveMode={intuitiveMode}
               />
               <MacroItem
                 icon={Droplet}
@@ -200,7 +191,6 @@ export const MealGroupCard = memo(function MealGroupCard({
                 label={t('food.macros.fat')}
                 shortLabel={t('food.macros.fatShort')}
                 unit="g"
-                intuitiveMode={intuitiveMode}
               />
             </View>
           )}

@@ -1,5 +1,5 @@
 import { format, isSameDay, isToday, isYesterday } from 'date-fns';
-import { Calendar, Edit } from 'lucide-react-native';
+import { Calendar, Pencil } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -76,7 +76,7 @@ export function DatePickerInput({
         <Text className="text-xl font-semibold text-text-primary" style={displayFont}>
           {display}
         </Text>
-        <Edit size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+        <Pencil size={theme.iconSize.sm} color={theme.colors.accent.primary} />
       </Pressable>
     );
   }

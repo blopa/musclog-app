@@ -6,8 +6,8 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 export type MealIngredient = {
   name: string;
@@ -22,16 +22,11 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   ingredients: MealIngredient[];
-  intuitiveMode?: boolean;
 };
 
-export function IngredientListModal({
-  visible,
-  onClose,
-  ingredients,
-  intuitiveMode = false,
-}: Props) {
+export function IngredientListModal({ visible, onClose, ingredients }: Props) {
   const { t } = useTranslation();
+  const intake = useIntakeMask();
   const theme = useTheme();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
@@ -75,44 +70,33 @@ export function IngredientListModal({
               <View className="items-end">
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.accent.primary },
-                    intuitiveMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.accent.primary }, intake.blur(4)]}
                 >
-                  P {intuitiveMode ? '0' : formatRoundedDecimal(ingredient.protein, 2)}g
+                  P {intake.mask(formatRoundedDecimal(ingredient.protein, 2), '0')}g
                 </Text>
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.status.info },
-                    intuitiveMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.status.info }, intake.blur(4)]}
                 >
-                  C {intuitiveMode ? '0' : formatRoundedDecimal(ingredient.carbs, 2)}g
+                  C {intake.mask(formatRoundedDecimal(ingredient.carbs, 2), '0')}g
                 </Text>
               </View>
               <View className="items-end">
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.status.amber },
-                    intuitiveMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.status.amber }, intake.blur(4)]}
                 >
-                  F {intuitiveMode ? '0' : formatRoundedDecimal(ingredient.fat, 2)}g
+                  F {intake.mask(formatRoundedDecimal(ingredient.fat, 2), '0')}g
                 </Text>
                 <Text
                   className="text-xs font-medium"
-                  style={[
-                    { color: theme.colors.text.secondary },
-                    intuitiveMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.text.secondary }, intake.blur(4)]}
                 >
                   {t('common.amount_kcal', {
-                    amount: intuitiveMode
-                      ? `0 ${unitLabel}`
-                      : `${formatRoundedDecimal(toDisplay(ingredient.kcal), 2)} ${unitLabel}`,
+                    amount: intake.mask(
+                      `${formatRoundedDecimal(toDisplay(ingredient.kcal), 2)} ${unitLabel}`,
+                      `0 ${unitLabel}`
+                    ),
                   })}
                 </Text>
               </View>

@@ -12,10 +12,10 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
+import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useTheme } from '@/hooks/useTheme';
-import { rememberReviewPicksBatch } from '@/services/reviewPicks';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import { handleError } from '@/utils/handleError';
 import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
@@ -23,7 +23,6 @@ import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
-import type { MealReviewEdit } from './LogMealModal';
 import { useReviewItems } from './MealReviewFoodList';
 
 const NO_EDIT: MealReviewEdit = {};
@@ -36,14 +35,12 @@ type MealReviewProps = {
 };
 
 function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
-  const { intuitiveEatingMode } = useSettings();
   const divider = useIngredientDivider();
   const toItems = useReviewItems();
   const { items, startEdit, details } = useMealReviewFoods({
     ingredients: meal.ingredients,
     edit,
     onEdit,
-    visible: true,
   });
 
   return (
@@ -51,7 +48,6 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
       <View className="px-4 py-1" style={divider}>
         <IngredientReviewList
           disabled={disabled}
-          blurAmount={intuitiveEatingMode}
           items={toItems(
             items.map(({ food, name, source }) => ({
               name,
@@ -59,8 +55,7 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
               kcal: food.kcal,
               source,
             })),
-            (index) => startEdit(index),
-            intuitiveEatingMode
+            (index) => startEdit(index)
           )}
         />
       </View>
@@ -73,7 +68,7 @@ function PlanMeal(props: MealReviewProps) {
   const { meal, edit } = props;
   const { t } = useTranslation();
   const theme = useTheme();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const [isExpanded, setIsExpanded] = useState(false);
   const foods = edit.ingredients ?? meal.ingredients;
@@ -91,7 +86,7 @@ function PlanMeal(props: MealReviewProps) {
         <View className="min-w-0 flex-1 gap-1">
           <Text className="text-base font-semibold text-text-primary">{meal.name}</Text>
           <Text className="text-sm tabular-nums text-text-secondary">
-            {intuitiveEatingMode
+            {intake.isHidden
               ? foodCount
               : t('common.joinDot', {
                   first: foodCount,
@@ -136,9 +131,9 @@ export function MealPlanReviewModal({ draft, onClose, onSave }: MealPlanReviewMo
     setIsSaving(true);
     try {
       await onSave({ ...draft, meals });
-      await rememberReviewPicksBatch(
+      await rememberReviewPicks(
         meals.map((meal, index) => ({
-          foods: meal.ingredients,
+          ingredients: meal.ingredients,
           changedRows: edits[index]?.changedRows,
         }))
       );

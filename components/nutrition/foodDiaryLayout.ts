@@ -28,21 +28,29 @@ type TimedItem = {
   id: string;
 };
 
-function representativeTime(item: DiaryItem) {
-  const logs =
-    item.kind === 'log' ? [item.entry.log] : item.group.entries.map((entry) => entry.log);
-  let log = logs[0];
-  let timeOfDayMs = usableTimeOfDayMs(log);
+export function earliestTimedLog<T extends { date: number; timezone?: string | null }>(
+  logs: T[]
+): T {
+  let earliest = logs[0];
+  let earliestTime = usableTimeOfDayMs(earliest);
 
   for (const candidate of logs.slice(1)) {
     const candidateTime = usableTimeOfDayMs(candidate);
-    if (candidateTime !== null && (timeOfDayMs === null || candidateTime < timeOfDayMs)) {
-      log = candidate;
-      timeOfDayMs = candidateTime;
+    if (candidateTime !== null && (earliestTime === null || candidateTime < earliestTime)) {
+      earliest = candidate;
+      earliestTime = candidateTime;
     }
   }
 
-  return { log, timeOfDayMs };
+  return earliest;
+}
+
+function representativeTime(item: DiaryItem) {
+  const log = earliestTimedLog(
+    item.kind === 'log' ? [item.entry.log] : item.group.entries.map((entry) => entry.log)
+  );
+
+  return { log, timeOfDayMs: usableTimeOfDayMs(log) };
 }
 
 function timedItem(item: DiaryItem): TimedItem {

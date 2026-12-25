@@ -120,6 +120,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 ## Gotchas
 
+- Intended: in intuitive eating mode, or with the nutrition lock on, Progress leaves out the average intake card and every chart that plots food calories or macros (nutrition, volume and calories, body composition and protein, macros and muscle, mood and calories, mood and macros). Burned energy, body metrics and target weights stay.
 - Intended: the page reveals in three steps on purpose (`chartPhase` 1, 2, 3, with a short timer between the last two) so the first cards paint quickly.
 - Intended: the spider chart (`components/charts/SpiderChart.tsx`) is used on the workout details, not on this screen. The activity heatmap lives on Home ([home](home.md)).
 - Intended: muscle load and weekly sets count training; the copy never says a muscle is recovered or ready.

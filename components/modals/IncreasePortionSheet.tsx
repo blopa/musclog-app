@@ -16,8 +16,8 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { FoodPortionUtils } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
@@ -101,7 +101,7 @@ export function IncreasePortionSheet({
 }: IncreasePortionSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const {
     toDisplay: toEnergyDisplay,
@@ -221,7 +221,7 @@ export function IncreasePortionSheet({
   };
 
   const figuresOf = (nutrients: MacroTotals) =>
-    intuitiveEatingMode
+    intake.isHidden
       ? []
       : [
           formatRoundedDecimal(toEnergyDisplay(nutrients.calories), 0),
@@ -229,7 +229,7 @@ export function IncreasePortionSheet({
           formatRoundedDecimal(nutrients.carbs, 1),
           formatRoundedDecimal(nutrients.fat, 1),
         ];
-  const totalsColumns = intuitiveEatingMode
+  const totalsColumns = intake.isHidden
     ? []
     : [
         energyUnitLabel,
@@ -330,7 +330,6 @@ export function IncreasePortionSheet({
             fat: gain.fat,
           }}
           signed
-          intuitiveMode={intuitiveEatingMode}
           showName={false}
           showChart={false}
         />

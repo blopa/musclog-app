@@ -19,6 +19,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import type { MealType } from '@/database/models';
 import type Meal from '@/database/models/Meal';
 import { useFoodMass } from '@/hooks/useFoodMass';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -874,7 +875,7 @@ export function BudgetForm({
   onSaved: () => void;
 }) {
   const { t, num, mealOption } = usePrepFormat();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const [date, setDate] = useState(selectedDate);
   const [shares, setShares] = useState<Shares>(() => sharesFrom(sharesByDate[selectedDate]));
   const sum = MEALS.reduce((total, meal) => total + shares[meal], 0);
@@ -919,9 +920,9 @@ export function BudgetForm({
           setShares(sharesFrom(sharesByDate[day]));
         }}
       />
-      <BudgetSummary sum={sum} current={current} intuitiveEatingMode={intuitiveEatingMode} />
+      <BudgetSummary sum={sum} current={current} />
       {!valid ? <PrepNote tone="error">{t('meals.prep.budgetOver')}</PrepNote> : null}
-      {targets === null && !intuitiveEatingMode ? (
+      {targets === null && !intake.isHidden ? (
         <PrepNote>{t('meals.prep.noTargets')}</PrepNote>
       ) : null}
       <Button
@@ -944,7 +945,7 @@ export function BudgetForm({
               maxFractionDigits={0}
               onChange={(value) => setShares((prev) => ({ ...prev, [meal]: value }))}
             />
-            {allocation && shares[meal] > 0 && !intuitiveEatingMode ? (
+            {allocation && shares[meal] > 0 && !intake.isHidden ? (
               <PrepNote>{macros(allocation)}</PrepNote>
             ) : null}
           </View>

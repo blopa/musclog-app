@@ -106,7 +106,6 @@ jest.mock('@/components/cards/FoodInfoCard', () => {
   function MockCard({
     food,
     signed,
-    intuitiveMode,
     showName,
     showChart,
   }: {
@@ -120,7 +119,6 @@ jest.mock('@/components/cards/FoodInfoCard', () => {
       fiber?: number;
     };
     signed?: boolean;
-    intuitiveMode?: boolean;
     showName?: boolean;
     showChart?: boolean;
   }) {
@@ -131,7 +129,7 @@ jest.mock('@/components/cards/FoodInfoCard', () => {
         <span data-testid="card-calories">{food.calories}</span>
         <span data-testid="card-fat">{food.fat}</span>
         <span data-testid="card-fiber">{String(food.fiber)}</span>
-        <span data-testid="card-intuitive">{String(intuitiveMode)}</span>
+        <span data-testid="card-intuitive">{String(mockSettings.intuitiveEatingMode)}</span>
         <span data-testid="card-show-name">{String(showName)}</span>
         <span data-testid="card-show-chart">{String(showChart)}</span>
       </div>

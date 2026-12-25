@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { type MealReview, useMealPhotoEstimate } from '@/components/camera/useMealPhotoEstimate';
-import type { LogMealData, MealReviewEdit } from '@/components/modals/LogMealModal';
 import { findLiveIds } from '@/database/findLiveIds';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
+import type { MealReviewEdit } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { logTrackedMeal } from '@/services/trackedMealLogging';
+import { logTrackedMeal, type TrackedMeal } from '@/services/trackedMealLogging';
 import { DRAFT_KEEPS_PHOTOS, fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { keptPhoto } from '@/utils/drafts/keptPhoto';
 import {
@@ -109,7 +109,7 @@ export function useMealCameraSession({
 
     setIsReviewHidden(false);
     setReview({
-      meal: saved.meal,
+      mealName: saved.meal.name,
       ingredients: withoutDeletedMeals(saved.ingredients, liveMeals).map(
         ({ foodId, ...ingredient }) =>
           foodId && liveFoods.has(foodId) ? { ...ingredient, foodId } : ingredient
@@ -127,7 +127,7 @@ export function useMealCameraSession({
     ready: isMealPhotoMode,
     data: review
       ? {
-          meal: review.meal,
+          meal: { name: review.mealName },
           ingredients: review.edit.ingredients ?? review.ingredients,
           changedRows: review.edit.changedRows ?? [],
           portionGrams: review.edit.portionGrams,
@@ -278,7 +278,7 @@ export function useMealCameraSession({
 
   const completeReview = reviewDraft.complete;
   const logReview = useCallback(
-    async ({ date, time, mealType, mealName, ingredients }: LogMealData) => {
+    async (meal: TrackedMeal) => {
       if (!review) {
         throw new Error(t('food.aiCamera.mealLoggingFailed'));
       }
@@ -287,14 +287,7 @@ export function useMealCameraSession({
         ? await copyImageToDocumentDirectory(review.photoUri).catch(() => undefined)
         : undefined;
       try {
-        const { usedImage } = await logTrackedMeal({
-          ingredients,
-          date,
-          mealType,
-          mealName,
-          imageUrl,
-          consumedTime: time,
-        });
+        const { usedImage } = await logTrackedMeal({ ...meal, imageUrl });
         if (imageUrl && !usedImage) {
           await deleteFoodImage(imageUrl);
         }

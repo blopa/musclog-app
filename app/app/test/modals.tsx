@@ -148,6 +148,11 @@ import DayShareFixtureModal from './components/DayShareFixtureModal';
 
 const TEST_WORKOUT_METADATA_NOW = Date.now();
 
+const LOG_MEAL_INGREDIENTS = [
+  { name: 'Chicken breast', grams: 150, kcal: 248, protein: 46, carbs: 0, fat: 5.4, fiber: 0 },
+  { name: 'Rice', grams: 200, kcal: 260, protein: 5.4, carbs: 55, fat: 0.6, fiber: 0.8 },
+];
+
 const SHARE_LINK_FIXTURE_ENVELOPE: MealShareEnvelope = {
   _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
   createdAtMs: TEST_WORKOUT_METADATA_NOW,
@@ -2468,6 +2473,7 @@ export default function ModalsTestScreen() {
         visible={isFoodDetailsVisible}
         onClose={() => setIsFoodDetailsVisible(false)}
         barcode="3017620425035"
+        onFoodNotFound={() => setIsFoodDetailsVisible(false)}
       />
 
       <NutritionLogModal
@@ -2639,6 +2645,7 @@ export default function ModalsTestScreen() {
       <FoodNotFoundModal
         visible={isFoodNotFoundVisible}
         onClose={() => setIsFoodNotFoundVisible(false)}
+        kind="notFound"
         barcode="8712100325953"
         onReadLabel={() => console.log('Read label pressed')}
         onSearchByName={() => console.log('Search by name pressed')}
@@ -2965,23 +2972,17 @@ export default function ModalsTestScreen() {
         }}
       />
 
-      <LogMealModal
-        visible={isLogMealVisible}
-        onClose={() => setIsLogMealVisible(false)}
-        meal={{
-          name: 'Chicken & Rice Bowl',
-          type: 'Lunch',
-          image:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuDgHwqUjNwt7pYkcCh9wPuRU31RWGIrWYDLXPJDDNrfBXCFSKxpLBeHsDY16TfU5HYsaCTi-u_8B1BcbIYdVpvNuhGxsVBL6mCNOEdOm9Z6uc6BrRCTNKG8G21FwVcD2HxMmg7ZVVAum9UlrPxDk0ZHjSDSsPBEuBJbbT1-7j9oIW1b9AYpg7la8RmX9oyRxgronJChnW7EMtAf5uL_wGtwacJUegLjkb0p4zFxeHsy6NQNSXq6m33Z3QzW8d4I1-xTKsxWvehxV5Vi',
-          calories: 650,
-          protein: 45,
-          carbs: 60,
-          fat: 18,
-        }}
-        onSubmit={(data) => {
-          console.log('Meal logged:', data);
-        }}
-      />
+      {isLogMealVisible ? (
+        <LogMealModal
+          onClose={() => setIsLogMealVisible(false)}
+          mealName="Chicken & Rice Bowl"
+          initialMealType="lunch"
+          ingredients={LOG_MEAL_INGREDIENTS}
+          onSubmit={(data) => {
+            console.log('Meal logged:', data);
+          }}
+        />
+      ) : null}
 
       <MealDataModal visible={isMealDataVisible} onClose={() => setIsMealDataVisible(false)} />
 

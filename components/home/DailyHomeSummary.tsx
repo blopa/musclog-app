@@ -15,7 +15,6 @@ const SETUP_NUDGE_TRIGGERS = ['food', 'workout'] as const;
 type DailyHomeSummaryProps = {
   date: Date;
   summary: DailyNutritionSummary;
-  intuitiveEatingMode: boolean;
   nutritionDisplay: string;
   onOpenMenu: () => void;
   onSetGoals: () => void;
@@ -24,7 +23,6 @@ type DailyHomeSummaryProps = {
 export function DailyHomeSummary({
   date,
   summary,
-  intuitiveEatingMode,
   nutritionDisplay,
   onOpenMenu,
   onSetGoals,
@@ -96,7 +94,6 @@ export function DailyHomeSummary({
           },
         }}
         secondaryNutrients={dailySecondaryNutrients}
-        intuitiveMode={intuitiveEatingMode}
         nutritionDisplay={nutritionDisplay}
         weeklyAverages={
           weeklyNutrients?.dailyAverages

@@ -22,16 +22,28 @@ const t = ((key: string, options?: unknown) =>
 
 function copyFor<Variant extends DataLogModalVariant>(
   variant: Variant,
-  units: 'metric' | 'imperial' = 'metric'
+  units: 'metric' | 'imperial' = 'metric',
+  hideAmounts = false
 ) {
   return getDataLogModalTranslations(variant, t, {
     units,
     formatEnergyWithUnit: (kcal) => `${kcal} kcal`,
     formatMass: (grams) => `${grams} g`,
+    hideAmounts,
   });
 }
 
 describe('getDataLogModalTranslations', () => {
+  it.each(['meal', 'nutrition_log', 'food'] as const)(
+    'says no calories or macros for %s in intuitive mode',
+    (variant) => {
+      const item = { calories: 340, protein: 5, carbs: 40, fat: 12 } as never;
+
+      expect(copyFor(variant).formatItemSubtitle(item)).toContain('340 kcal');
+      expect(copyFor(variant, 'metric', true).formatItemSubtitle(item)).toBe('');
+    }
+  );
+
   it.each(VARIANTS)(
     'names the list, its menu and its edit and delete actions for %s',
     (variant) => {

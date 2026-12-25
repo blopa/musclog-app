@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
-jest.mock('lucide-react-native', () => ({ Edit: () => null, SquarePen: () => null }));
+jest.mock('lucide-react-native', () => ({ Pencil: () => null, X: () => null }));
 jest.mock('react-native-svg', () => {
   const host =
     (tag: string) =>

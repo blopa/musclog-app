@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Images, ScanLine, Sparkles } from 'lucide-react-native';
+import { Images, type LucideIcon, ScanBarcode, ScanLine, Sparkles } from 'lucide-react-native';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -18,27 +18,31 @@ import { FullScreenModal } from './FullScreenModal';
 
 const CAMERA_MODE_COPY: Record<
   CameraSelection,
-  { titleKey: string; subtitleKey: string; hintKey: string }
+  { titleKey: string; subtitleKey: string; hintKey: string; HintIcon: LucideIcon }
 > = {
   auto: {
     titleKey: 'food.aiCamera.autoTitle',
     subtitleKey: 'food.aiCamera.autoInstruction',
     hintKey: 'food.aiCamera.autoHint',
+    HintIcon: ScanLine,
   },
   'ai-label-scan': {
     titleKey: 'food.aiCamera.labelTitle',
     subtitleKey: 'food.aiCamera.labelInstruction',
     hintKey: 'food.aiCamera.labelHint',
+    HintIcon: Sparkles,
   },
   'ai-meal-photo': {
     titleKey: 'food.aiCamera.mealTitle',
     subtitleKey: 'food.aiCamera.mealInstruction',
     hintKey: 'food.aiCamera.mealHint',
+    HintIcon: Sparkles,
   },
   'barcode-scan': {
     titleKey: 'food.aiCamera.barcodeTitle',
     subtitleKey: 'food.aiCamera.barcodeAutoInstruction',
     hintKey: 'food.aiCamera.barcodeHint',
+    HintIcon: ScanBarcode,
   },
 };
 
@@ -249,11 +253,10 @@ function SmartCameraShellBody({
             className="flex-row items-center justify-center gap-2"
             style={{ marginTop: isSmallScreen ? 12 : 20, zIndex: 1 }}
           >
-            {cameraMode === 'barcode-scan' || cameraMode === 'auto' ? (
-              <ScanLine size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
-            ) : (
-              <Sparkles size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
-            )}
+            <modeCopy.HintIcon
+              size={theme.iconSize.md}
+              color={theme.colors.overlay.alwaysWhite70}
+            />
             <Text
               className="text-center text-sm font-medium drop-shadow-md"
               style={{ color: theme.colors.overlay.alwaysWhite70 }}

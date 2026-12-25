@@ -56,10 +56,10 @@ export const EmptyBatches: Story = {
   render: (_args) => <BatchesTab batches={[]} onLog={fn()} onMenu={fn()} />,
 };
 export const Budget: Story = {
-  render: (_args) => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode={false} />,
+  render: (_args) => <BudgetSummary sum={90} current={previewBudget} />,
 };
 export const BudgetIntuitive: Story = {
-  render: (_args) => <BudgetSummary sum={90} current={previewBudget} intuitiveEatingMode />,
+  render: (_args) => <BudgetSummary sum={90} current={previewBudget} />,
 };
 export const CookPlans: Story = {
   render: (_args) => (

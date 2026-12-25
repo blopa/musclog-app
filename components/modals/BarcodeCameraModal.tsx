@@ -87,17 +87,12 @@ export function BarcodeCameraModal({
     process: barcode.processBarcodeImage,
   });
 
-  const handleBarcodeTextSearchSubmit = useCallback(() => {
+  const handleBarcodeTextSearchSubmit = () => {
     const value = barcodeTextSearchValue.trim();
     setIsBarcodeTextSearchModalVisible(false);
     setBarcodeTextSearchValue('');
     barcode.handleBarcodeTextSearchSubmit(value);
-  }, [
-    barcode,
-    barcodeTextSearchValue,
-    setBarcodeTextSearchValue,
-    setIsBarcodeTextSearchModalVisible,
-  ]);
+  };
 
   const bottomRightControl = showBarcodeTextSearch ? (
     <SmartCameraTextSearchButton onPress={() => setIsBarcodeTextSearchModalVisible(true)} />

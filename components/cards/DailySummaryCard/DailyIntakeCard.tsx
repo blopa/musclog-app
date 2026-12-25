@@ -7,8 +7,8 @@ import { Button } from '@/components/theme/Button';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';
@@ -19,7 +19,6 @@ type DailyIntakeCardProps = {
   macros: { protein: number; carbs: number; fats: number; fiber: number };
   alcohol?: number;
   nutritionDisplay?: string;
-  intuitiveMode?: boolean;
   menu?: {
     onPress: () => void;
     accessibilityLabel: string;
@@ -38,7 +37,6 @@ export function DailyIntakeCard({
   macros,
   alcohol = 0,
   nutritionDisplay = '11111',
-  intuitiveMode = false,
   menu,
   prompt,
 }: DailyIntakeCardProps) {
@@ -50,6 +48,7 @@ export function DailyIntakeCard({
   const { showCarbs, showProtein, showFats, showFiber, showAlcohol } =
     parseNutritionDisplay(nutritionDisplay);
   const roundedAlcohol = Math.round(alcohol);
+  const intake = useIntakeMask();
 
   const items = [
     { key: 'protein', shown: showProtein, label: t('dailySummaryCard.protein') },
@@ -73,9 +72,8 @@ export function DailyIntakeCard({
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1">
             <SummaryHeadline
-              value={intuitiveMode ? '00' : formatEnergy(Math.round(consumed))}
+              value={intake.mask(formatEnergy(Math.round(consumed)), '00')}
               lines={[unitLabel, t('dailySummaryCard.eaten')]}
-              intuitiveMode={intuitiveMode}
             />
           </View>
           {menu ? <MenuButton {...menu} size="sm" color={theme.colors.colorfulCard.ink} /> : null}
@@ -87,10 +85,10 @@ export function DailyIntakeCard({
             .map((item) => ({
               key: item.key,
               label: item.label,
-              value: intuitiveMode ? '0' : formatInteger(Math.round(macros[item.key])),
+              value: intake.mask(formatInteger(Math.round(macros[item.key])), '0'),
               unit: t('common.units.g'),
               valueColor: theme.colors.colorfulCard.ink,
-              valueStyle: intuitiveMode ? blurFilter(4) : undefined,
+              valueStyle: intake.blur(4),
             }))}
           palette={{
             background: theme.colors.colorfulCard.panel,
@@ -110,12 +108,12 @@ export function DailyIntakeCard({
           >
             {t('dailySummaryCard.alcohol')}{' '}
             {t('common.weightFormatG', {
-              value: intuitiveMode ? 0 : formatInteger(roundedAlcohol),
+              value: intake.mask(formatInteger(roundedAlcohol), 0),
             })}
           </Text>
         ) : null}
 
-        {prompt && !intuitiveMode ? (
+        {prompt && !intake.isHidden ? (
           <View className="gap-2 pt-1">
             {prompt.note ? (
               <Text

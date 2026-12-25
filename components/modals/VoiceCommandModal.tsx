@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import type { MealEstimateReview } from '@/components/camera/mealEstimateReview';
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { type LogCardioInitial, LogCardioModal } from '@/components/modals/LogCardioModal';
-import { type LogMealData, LogMealModal } from '@/components/modals/LogMealModal';
+import { LogMealModal } from '@/components/modals/LogMealModal';
 import { VoiceBodyFatSheet } from '@/components/modals/VoiceBodyFatSheet';
 import { CONFIRM_TITLE_KEYS } from '@/components/modals/voiceConfirmTitles';
 import { VoiceMeasurementSheet } from '@/components/modals/VoiceMeasurementSheet';
@@ -13,6 +13,7 @@ import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
+import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import type { VoiceActionTool, VoiceConfirmAction } from '@/utils/voiceCommand/types';
@@ -73,7 +74,7 @@ type VoiceCommandModalProps = {
   onCancel: () => void;
   onAskCoach: (transcript: string) => void;
   onPickTool: (transcript: string, tool: VoiceActionTool) => void;
-  onLogMeal: (data: LogMealData) => Promise<void>;
+  onLogMeal: (meal: TrackedMeal) => Promise<void>;
   onPickWorkout: (workout: WorkoutChoice) => void;
   onSaved: () => void;
   onFlowClose: () => void;
@@ -189,9 +190,8 @@ export function VoiceCommandModal({
       ) : null}
       {state?.kind === 'mealReview' ? (
         <LogMealModal
-          visible
           onClose={onFlowClose}
-          meal={state.review.meal}
+          mealName={state.review.mealName}
           ingredients={state.review.ingredients}
           initialDate={state.day}
           initialMealType={state.mealType}

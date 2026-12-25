@@ -1,4 +1,4 @@
-import { BookOpen, Camera, Trash2 } from 'lucide-react-native';
+import { BookOpen, ImagePlus, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
@@ -42,13 +42,13 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useFormFields } from '@/hooks/useFormFields';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { combineLocalDateAndTime, localCalendarDayDate } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
@@ -143,7 +143,8 @@ function CreateMealForm({
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { units } = useSettings();
+  const intake = useIntakeMask();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const massUnit = getMassUnitLabel(units);
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
@@ -771,7 +772,7 @@ function CreateMealForm({
                         borderColor: theme.colors.border.default,
                       }}
                     >
-                      <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+                      <ImagePlus size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                     </SkinPressable>
                     <SkinPressable
                       accessibilityRole="button"
@@ -797,7 +798,7 @@ function CreateMealForm({
                   onPress={handlePickImage}
                   className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-bg-tint"
                 >
-                  <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
+                  <ImagePlus size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
                   <Text className="mt-2 text-sm text-text-tertiary">
                     {t('food.createMeal.addPhoto')}
                   </Text>
@@ -841,7 +842,6 @@ function CreateMealForm({
           nutritionalData={displayedAdditionalNutrition}
           servingSize={100}
           isLoadingDetails={false}
-          intuitiveMode={intuitiveEatingMode}
           showName={false}
         />
 
@@ -1039,12 +1039,10 @@ function CreateMealForm({
                             fontSize: theme.typography.fontSize.xs,
                             color: theme.colors.text.secondary,
                           },
-                          intuitiveEatingMode ? blurFilter(4) : undefined,
+                          intake.blur(4),
                         ]}
                       >
-                        {intuitiveEatingMode
-                          ? '0'
-                          : formatRoundedDecimal(toDisplay(item.calories), 2)}{' '}
+                        {intake.mask(formatRoundedDecimal(toDisplay(item.calories), 2), '0')}{' '}
                         {unitLabel}
                       </Text>
                     </View>
