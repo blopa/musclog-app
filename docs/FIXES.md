@@ -20,6 +20,17 @@ bar's buttons fade on touch, and in flat themes Android draws an undelayed rippl
 Food about 97 to 63 ms, Workouts 170 to 115 ms, Home 187 to 154 ms, feedback on a held button 310 to
 25 ms. What remains is the screens re-rendering on focus and blur, and each screen drawing its own bar.
 
+**Then the Food and Home re-renders.** Every one left was state set to an equal value or a reload of
+nothing: `useWeeklyReviewStatus` and `useComebackOffer` stored an equal new object on focus,
+`useFoodDiarySelection` cleared an empty selection on blur, and `useFreshStart` reloaded on focus,
+which re-renders even with no season to load. The first two keep the previous object (`keepIfEqual`),
+the third returns the state unchanged, and the fourth reads through `useTableQuery`, so it reloads
+when a table it counts is written. On web a switch went from 2,676 (Food) and 5,166 (Home) component
+renders to about 590, with neither screen re-rendering.
+
+Anything a mounted tab does on focus or blur is paid by every switch: store a value only when it
+changed.
+
 ## Android closed at launch: "Tried to access a non-existent registry" (2026-12-23)
 
 **Symptom:** 2.22.12 crashed on every Android launch (Sentry WORKOUT-NQ, fatal, thrown from

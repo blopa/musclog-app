@@ -12,9 +12,10 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 import { longPressHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 
+let mockBlur: () => void = () => undefined;
 jest.mock('expo-router', () => ({
-  useFocusEffect: (effect: () => void | (() => void)) => {
-    require('react').useEffect(effect, [effect]);
+  useFocusEffect: (effect: () => () => void) => {
+    mockBlur = effect();
   },
 }));
 
@@ -147,6 +148,27 @@ describe('useFoodDiarySelection', () => {
     rerender({ ...initialProps, dayKey: NEXT_DAY });
 
     expect(result.current.isSelecting).toBe(false);
+  });
+
+  it('drops the selection when the screen loses focus', () => {
+    const { result } = render();
+    act(() => result.current.start(diaryLogKey('oats')));
+
+    act(() => mockBlur());
+
+    expect(result.current.isSelecting).toBe(false);
+  });
+
+  it('does not re-render when focus is lost with nothing selected', () => {
+    let renders = 0;
+    renderHook(() => {
+      renders += 1;
+      return useFoodDiarySelection(initialProps);
+    });
+
+    act(() => mockBlur());
+
+    expect(renders).toBe(1);
   });
 
   it('listens for Android back only while selecting, and back clears the selection', () => {
