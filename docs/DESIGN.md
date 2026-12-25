@@ -939,6 +939,8 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
   `overflow-hidden` (`Button`, `IconButton`, `Chip`, non-grouped `ListRow`, the note cards and the
   date selector all carry it). A rounded control without it would show a square ripple, so add the
   class together with the hook.
+- **The bottom bar ripples without the delay** (`delayed: false`). It never scrolls, and the screen swap
+  takes long enough after the finger lifts that the touch has to be answered at once.
 - **A short press delay** (`PRESS_RIPPLE_DELAY_MS`, 130 ms) keeps a ripple from flashing while a list
   or a chip row is scrolled; a tap shorter than that still shows it on release.
 - **Plated skins take none.** They draw their own press travel (`usePressTravel`), so `PlatedChip` and

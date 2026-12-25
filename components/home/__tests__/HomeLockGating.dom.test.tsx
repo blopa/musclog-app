@@ -48,7 +48,6 @@ jest.mock('react-native', () => ({
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: mockNavigate }),
-  useRootNavigationState: () => ({ key: 'root-key' }),
 }));
 
 jest.mock('expo-linking', () => ({

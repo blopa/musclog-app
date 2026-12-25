@@ -60,6 +60,13 @@ const RESTRICTED_IMPORTS = [
 
 const BANNED_MEMBERS = [
   {
+    module: 'expo-router',
+    names: ['useRootNavigationState'],
+    message:
+      'It re-renders its caller on every navigation change, and a tab screen stays mounted, so every tab switch pays for it (docs/FIXES.md). A screen needs no wait for the navigator.',
+    allow: ['app/index.tsx', 'app/index.web.tsx'],
+  },
+  {
     module: 'react-native',
     names: ['KeyboardAvoidingView'],
     message: 'Use KeyboardAwareScrollView from react-native-keyboard-controller.',

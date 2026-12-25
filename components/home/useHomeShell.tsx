@@ -1,5 +1,5 @@
 import * as ExpoLinking from 'expo-linking';
-import { useRootNavigationState, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
@@ -37,7 +37,6 @@ export function useHomeShell() {
   const nutritionLocked = isLocked('nutrition');
   const workoutLocked = isLocked('workout');
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const navigationState = useRootNavigationState();
   const lastDrainedCameraAtRef = useRef(0);
 
   const todayStartMs = useLocalToday();
@@ -123,15 +122,11 @@ export function useHomeShell() {
   }, [drainWidgetAction]);
 
   useEffect(() => {
-    if (!navigationState?.key) {
-      return;
-    }
-
     drainWidgetAction();
-  }, [navigationState?.key, drainWidgetAction]);
+  }, [drainWidgetAction]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !navigationState?.key) {
+    if (Platform.OS !== 'web') {
       return;
     }
 
@@ -143,7 +138,7 @@ export function useHomeShell() {
       }),
       'HomeScreen.runEntryOnboardingRedirect'
     );
-  }, [navigationState?.key, router, triggerConfetti]);
+  }, [router, triggerConfetti]);
 
   useEffect(() => {
     const handleUrl = ({ url }: { url: string }) => {

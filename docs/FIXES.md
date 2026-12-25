@@ -3,6 +3,23 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Switching tabs was slow to show anything (2026-12-25)
+
+**Symptom:** on a Pixel 6, Workouts took about 170 ms and Home about 190 ms from finger up to the new
+screen, and a held bottom bar button showed nothing for about 310 ms.
+
+**Cause:** `useHomeShell` called `useRootNavigationState`, which re-renders its caller on every
+navigation change. A tab screen stays mounted, so all of Home re-rendered inside the commit that swapped
+screens (1,890 components on web, 510 without it). The bottom bar buttons had no pressed state.
+
+**Change:** Home no longer reads the navigation state: it is a screen inside the navigator, so the
+navigator it waited for is always there. An ESLint ban keeps the hook to the two entry redirects. The
+bar's buttons fade on touch, and in flat themes Android draws an undelayed ripple.
+
+**Measured** (release builds, empty data, flat look, median of 7 taps, two alternating runs of each):
+Food about 97 to 63 ms, Workouts 170 to 115 ms, Home 187 to 154 ms, feedback on a held button 310 to
+25 ms. What remains is the screens re-rendering on focus and blur, and each screen drawing its own bar.
+
 ## Android closed at launch: "Tried to access a non-existent registry" (2026-12-23)
 
 **Symptom:** 2.22.12 crashed on every Android launch (Sentry WORKOUT-NQ, fatal, thrown from

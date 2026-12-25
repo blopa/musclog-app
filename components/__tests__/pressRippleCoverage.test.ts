@@ -19,6 +19,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 const RIPPLED_CONTROLS = [
+  'components/NavigationMenu.tsx',
   'components/theme/Button.tsx',
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
@@ -31,6 +32,7 @@ const RIPPLED_CONTROLS = [
 ];
 
 const CLIPPING_BY_CLASS = [
+  'components/NavigationMenu.tsx',
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
   'components/theme/TabChip.tsx',
