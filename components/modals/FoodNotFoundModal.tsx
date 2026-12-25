@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { AlertTriangle, Camera, ChevronRight, Edit, RotateCw, Search } from 'lucide-react-native';
+import { AlertTriangle, Camera, ChevronRight, Plus, RefreshCw, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,9 +7,9 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { Sticker } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
+import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
-import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -72,7 +72,7 @@ export function FoodNotFoundModal({
     ? [
         {
           key: 'retry',
-          icon: RotateCw,
+          icon: RefreshCw,
           title: t('common.tryAgain'),
           description: t('nutrition.tryAgainDesc'),
           closesSheet: false,
@@ -105,7 +105,7 @@ export function FoodNotFoundModal({
     },
     {
       key: 'custom',
-      icon: Edit,
+      icon: Plus,
       title: t('nutrition.createCustom'),
       description: t('nutrition.createCustomDesc'),
       closesSheet: true,

@@ -5,7 +5,7 @@ import {
   Footprints,
   LucideIcon,
   NotebookPen,
-  ScanLine,
+  ScanBarcode,
   UtensilsCrossed,
 } from 'lucide-react-native';
 
@@ -45,7 +45,7 @@ export const HOME_ACTIONS: Record<HomeActionKey, HomeActionConfig> = {
   },
   scan_barcode: {
     labelKey: 'home.actions.scanBarcode',
-    icon: ScanLine,
+    icon: ScanBarcode,
     tone: 'muted',
     isAvailable: ({ isWeb, hasCamera }) => !isWeb && hasCamera,
   },

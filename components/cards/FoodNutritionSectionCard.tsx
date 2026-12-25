@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { AlertCircle, AlertTriangle, Edit3 } from 'lucide-react-native';
+import { AlertCircle, AlertTriangle, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -264,7 +264,7 @@ export function FoodNutritionSectionCard({
               shadowRadius: 2,
             }}
           >
-            <Edit3 size={theme.iconSize.sm} color={theme.colors.text.secondary} />
+            <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
           </SkinPressable>
         ) : null}
       </View>

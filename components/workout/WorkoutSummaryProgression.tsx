@@ -1,4 +1,4 @@
-import { PencilLine, Trophy } from 'lucide-react-native';
+import { Pencil, Trophy } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -105,7 +105,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
         </View>
       ) : null}
       <TextButton
-        icon={PencilLine}
+        icon={Pencil}
         align="center"
         label={t('trainingFlow.editPerformed')}
         onPress={() => setEdit(true)}

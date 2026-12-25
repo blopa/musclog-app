@@ -1,4 +1,4 @@
-import { Edit, User } from 'lucide-react-native';
+import { Pencil, User } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -80,7 +80,7 @@ export function ProfileIdentityHeader({
                   style={{ backgroundColor: theme.colors.accent.primary }}
                   onPress={onEdit}
                 >
-                  <Edit size={theme.iconSize.sm} color={primaryInk} />
+                  <Pencil size={theme.iconSize.sm} color={primaryInk} />
                 </SkinPressable>
               )}
             </View>

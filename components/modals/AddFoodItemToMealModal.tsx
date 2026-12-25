@@ -1,4 +1,4 @@
-import { Globe, PlusCircle, ScanLine } from 'lucide-react-native';
+import { Globe, PlusCircle, ScanBarcode } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -383,7 +383,7 @@ export function AddFoodItemToMealModal({
               action={
                 openScanner
                   ? {
-                      icon: ScanLine,
+                      icon: ScanBarcode,
                       accessibilityLabel: t('common.a11y.scanBarcode'),
                       onPress: openScanner,
                       color: theme.colors.accent.primary,

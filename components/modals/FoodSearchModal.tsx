@@ -8,7 +8,7 @@ import {
   Lightbulb,
   type LucideIcon,
   Plus,
-  QrCode,
+  ScanBarcode,
   Search,
   UtensilsCrossed,
 } from 'lucide-react-native';
@@ -1185,7 +1185,7 @@ export function FoodSearchModal({
                   hitSlop={12}
                 >
                   <View className="rounded-control p-1.5">
-                    <QrCode size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+                    <ScanBarcode size={theme.iconSize.lg} color={theme.colors.accent.primary} />
                   </View>
                 </Pressable>
               ) : null}

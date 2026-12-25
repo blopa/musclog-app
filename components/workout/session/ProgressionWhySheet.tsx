@@ -1,11 +1,4 @@
-import {
-  Calculator,
-  ClipboardList,
-  Dumbbell,
-  PencilLine,
-  Undo2,
-  Warehouse,
-} from 'lucide-react-native';
+import { Calculator, ClipboardList, Dumbbell, Pencil, Undo2, Warehouse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -172,7 +165,7 @@ export function ProgressionWhySheet({
             />
           ) : null}
           {state === 'attention' ? (
-            <ListRow icon={PencilLine} title={t('progression.editTarget')} onPress={onEditTarget} />
+            <ListRow icon={Pencil} title={t('progression.editTarget')} onPress={onEditTarget} />
           ) : null}
           {isBarLoaded ? (
             <ListRow

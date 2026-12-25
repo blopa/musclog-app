@@ -1,4 +1,4 @@
-import { PlusCircle, ScanLine } from 'lucide-react-native';
+import { PlusCircle, ScanBarcode } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
@@ -438,7 +438,7 @@ export function ScannedFoodDetailsModal({
         onClose={onClose}
         title={t('food.addFoodItemToMeal.scannedFoodDetails')}
         subtitle={barcode}
-        headerIcon={<ScanLine size={theme.iconSize.lg} color={theme.colors.accent.primary} />}
+        headerIcon={<ScanBarcode size={theme.iconSize.lg} color={theme.colors.accent.primary} />}
         footer={
           isScannedProductSuccess ? (
             <Button

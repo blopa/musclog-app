@@ -426,6 +426,24 @@ new save or estimate function joins the list, or the test cannot see it.
 - Disabled: visually subdued and non-interactive; never communicate disabled state by opacity alone
   when the label would become unreadable.
 
+#### One icon per action
+
+The same action draws the same icon on every screen.
+
+| Action                                     | Icon (lucide)                                                   |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| Scan a barcode                             | `ScanBarcode`                                                   |
+| Let the camera decide, or receive by light | `ScanLine`                                                      |
+| Send to another phone as QR codes          | `QrCode`                                                        |
+| Edit                                       | `Pencil` (`Edit*`, `SquarePen`, `PencilLine` are ESLint errors) |
+| Delete                                     | `Trash2`                                                        |
+| Share                                      | `Share2`                                                        |
+| Pick a photo from the gallery              | `ImagePlus` (`Camera` only when the camera opens)               |
+| Replace or swap one item for another       | `Repeat`                                                        |
+| Create a food                              | `Plus`                                                          |
+| Try again                                  | `RefreshCw`                                                     |
+| Clear a picked value                       | `X`                                                             |
+
 Use the shared components under `components/theme/` before adding a local button or input style.
 Every pressable should cover its visible surface and provide feedback through state, haptics where
 appropriate, or both. Pick by what the control is, not by how it looks today:

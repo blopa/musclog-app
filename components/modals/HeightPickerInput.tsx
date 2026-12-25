@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { Edit } from 'lucide-react-native';
+import { Pencil } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -58,7 +58,7 @@ export function HeightPickerInput({
         )}
       </View>
       <View className="shrink-0 pl-2">
-        <Edit size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+        <Pencil size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
       </View>
     </>
   );

@@ -1,4 +1,4 @@
-import { AlignLeft, Camera, Cookie, Heart, Pencil, Trash2 } from 'lucide-react-native';
+import { AlignLeft, Cookie, Heart, ImagePlus, Pencil, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
@@ -100,7 +100,7 @@ export function FoodIdentityFields({
                   borderColor: theme.colors.border.default,
                 }}
               >
-                <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
+                <ImagePlus size={theme.iconSize.sm} color={theme.colors.accent.primary} />
               </SkinPressable>
               <SkinPressable
                 accessibilityRole="button"
@@ -128,7 +128,7 @@ export function FoodIdentityFields({
             onPress={onPickImage}
             className="h-32 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-ink/10 bg-bg-tint"
           >
-            <Camera size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
+            <ImagePlus size={theme.iconSize.xl} color={theme.colors.text.tertiary} />
             <Text className="mt-2 text-sm text-text-tertiary">
               {t('food.newCustomFood.addPhoto')}
             </Text>

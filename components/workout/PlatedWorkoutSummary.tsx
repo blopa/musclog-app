@@ -1,4 +1,4 @@
-import { Edit } from 'lucide-react-native';
+import { Pencil } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -85,7 +85,7 @@ export function PlatedWorkoutSummary({
             hitSlop={6}
             onPress={onEdit}
           >
-            {(keyInk) => <Edit size={theme.iconSize.sm} color={keyInk} strokeWidth={2.5} />}
+            {(keyInk) => <Pencil size={theme.iconSize.sm} color={keyInk} strokeWidth={2.5} />}
           </PlatedKey>
         ) : null}
       </SkinSurface>

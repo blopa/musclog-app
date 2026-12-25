@@ -2,9 +2,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowRight,
   Copy,
-  Edit,
   GitMerge,
   Link2,
+  Pencil,
   Plus,
   QrCode,
   Save,
@@ -828,7 +828,7 @@ export default function FoodScreen() {
 
   const foodMenuItems = [
     {
-      icon: Edit,
+      icon: Pencil,
       iconColor: theme.colors.accent.primary,
       title: t('food.actions.edit'),
       description: t('food.actions.editDesc'),

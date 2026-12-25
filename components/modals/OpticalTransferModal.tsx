@@ -1,4 +1,4 @@
-import { ScanLine, Send } from 'lucide-react-native';
+import { QrCode, ScanLine } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
@@ -46,7 +46,7 @@ export function OpticalTransferModal({ visible, onClose }: OpticalTransferModalP
         <View className="gap-3">
           <ListGroup>
             <SettingsCard
-              icon={<Send color={theme.colors.accent.primary} size={theme.iconSize.xl} />}
+              icon={<QrCode color={theme.colors.accent.primary} size={theme.iconSize.xl} />}
               onPress={() => canSend && setSendVisible(true)}
               subtitle={t('opticalTransfer.sendCardSubtitle')}
               title={t('opticalTransfer.sendCard')}
