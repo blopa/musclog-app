@@ -171,12 +171,12 @@ export function CopyDayFromHistoryModal({
           style={{
             color: isSelected && primaryInk ? primaryInk : theme.colors.text.secondary,
             fontSize: theme.typography.fontSize.xs,
-            ...intake.blur(4),
+            ...intake.blur,
           }}
         >
           {t('food.actions.copyDayRecentDaySummary', {
             count: day.itemCount,
-            calories: formatEnergyWithUnit(intake.mask(day.calories, 0)),
+            calories: formatEnergyWithUnit(intake.mask(day.calories)),
           })}
         </Text>
       </SkinPressable>
@@ -206,11 +206,11 @@ export function CopyDayFromHistoryModal({
         <Text
           style={[
             { color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs },
-            intake.blur(4),
+            intake.blur,
           ]}
         >
           {t('food.actions.copyDayItemCalories', {
-            calories: formatEnergyWithUnit(intake.mask(item.calories, 0)),
+            calories: formatEnergyWithUnit(intake.mask(item.calories)),
           })}
         </Text>
       </Pressable>
@@ -301,12 +301,12 @@ export function CopyDayFromHistoryModal({
                   color: theme.colors.text.secondary,
                   fontSize: theme.typography.fontSize.xs,
                 },
-                intake.blur(4),
+                intake.blur,
               ]}
             >
               {t('food.actions.copyDaySelectionSummary', {
                 count: summary.itemCount,
-                calories: formatEnergyWithUnit(intake.mask(summary.calories, 0)),
+                calories: formatEnergyWithUnit(intake.mask(summary.calories)),
               })}
             </Text>
           ) : null}

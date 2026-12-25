@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { Droplet, Flame, Wheat, Zap } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,13 +7,12 @@ import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
-import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
+import { MacroItem } from './MacroItem';
 
 type MealGroupCardProps = {
   id?: string;
@@ -31,45 +29,6 @@ type MealGroupCardProps = {
   selected?: boolean;
   variant?: 'default' | 'compact';
   timeLabel?: string;
-};
-
-const MacroItem = ({
-  icon: Icon,
-  value,
-  label,
-  unit,
-  shortLabel,
-  valueMode = 'decimal1',
-}: {
-  icon: LucideIcon;
-  value: number;
-  label?: string;
-  unit?: string;
-  shortLabel?: string;
-  valueMode?: 'integer' | 'decimal1';
-}) => {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
-  const intake = useIntakeMask();
-
-  const displayValue =
-    valueMode === 'integer'
-      ? formatInteger(Math.round(value), { useGrouping: false })
-      : formatRoundedDecimal(value, 1);
-
-  return (
-    <View className="flex-row items-center gap-1">
-      <Icon size={12} color={theme.colors.text.secondary} />
-      <Text className="text-xs text-text-secondary" style={intake.blur(4)}>
-        {t('food.macroValueFormat', {
-          value: intake.mask(displayValue, '0'),
-          unit: unit || '',
-          label: label || shortLabel || '',
-        })}
-      </Text>
-    </View>
-  );
 };
 
 export const MealGroupCard = memo(function MealGroupCard({
@@ -171,27 +130,9 @@ export const MealGroupCard = memo(function MealGroupCard({
 
           {isCompact ? null : (
             <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
-              <MacroItem
-                icon={Zap}
-                value={protein}
-                label={t('food.macros.protein')}
-                shortLabel={t('food.macros.proteinShort')}
-                unit="g"
-              />
-              <MacroItem
-                icon={Wheat}
-                value={carbs}
-                label={t('food.macros.carbs')}
-                shortLabel={t('food.macros.carbsShort')}
-                unit="g"
-              />
-              <MacroItem
-                icon={Droplet}
-                value={fat}
-                label={t('food.macros.fat')}
-                shortLabel={t('food.macros.fatShort')}
-                unit="g"
-              />
+              <MacroItem icon={Zap} value={protein} label={t('food.macros.protein')} unit="g" />
+              <MacroItem icon={Wheat} value={carbs} label={t('food.macros.carbs')} unit="g" />
+              <MacroItem icon={Droplet} value={fat} label={t('food.macros.fat')} unit="g" />
             </View>
           )}
         </View>

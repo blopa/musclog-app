@@ -204,7 +204,7 @@ describe('FoodInfoCard skin', () => {
 
     mockIntuitiveEatingMode = true;
     rerender(<FoodInfoCard food={signedFood} signed showName={false} showChart={false} />);
-    expect(screen.getByText('000')).toBeTruthy();
+    expect(screen.getByText('0')).toBeTruthy();
     expect(screen.getAllByText('0g')).toHaveLength(3);
     expect(screen.queryByText('+65')).toBeNull();
   });

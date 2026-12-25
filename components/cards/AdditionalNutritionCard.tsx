@@ -3,7 +3,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { PlatedList } from '@/components/skin/PlatedList';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 export type AdditionalNutritionRow = { key: string; label: string; value: string };
@@ -33,7 +33,7 @@ export function AdditionalNutritionCard({
       <Text className="text-sm text-text-secondary">{row.label}</Text>
       <Text
         className="text-sm font-medium text-text-primary"
-        style={blurValues ? blurFilter(4) : undefined}
+        style={blurValues ? INTAKE_BLUR : undefined}
       >
         {row.value}
       </Text>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import type { CameraSelection } from '@/constants/camera';
+import type { ProductLookup } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { base44Encode } from '@/utils/optical/base44';
 import { packFrame } from '@/utils/optical/frameProtocol';
 
@@ -251,20 +252,20 @@ jest.mock('@/components/modals/SmartCameraShell', () => ({
   ),
 }));
 jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
-  FoodMealTrackingDetailsModal: (props: {
-    barcode: string | null;
-    productFromSearch?: { code?: string };
-    onFoodNotFound?: (kind: 'notFound' | 'lookupFailed') => void;
-    onClose: () => void;
-  }) => (
+  FoodMealTrackingDetailsModal: (props: { lookup?: ProductLookup; onClose: () => void }) => (
     <div data-testid="food-details">
-      <span data-testid="details-barcode">{props.barcode}</span>
-      <span data-testid="label-code">{props.productFromSearch?.code}</span>
+      <span data-testid="details-barcode">{props.lookup?.barcode}</span>
+      <span data-testid="label-code">
+        {props.lookup?.kind === 'product' ? props.lookup.product?.code : undefined}
+      </span>
       <button data-testid="close-details" onClick={props.onClose} />
-      <button data-testid="report-not-found" onClick={() => props.onFoodNotFound?.('notFound')} />
+      <button
+        data-testid="report-not-found"
+        onClick={() => props.lookup?.kind === 'barcode' && props.lookup.onNotFound('notFound')}
+      />
       <button
         data-testid="report-lookup-failed"
-        onClick={() => props.onFoodNotFound?.('lookupFailed')}
+        onClick={() => props.lookup?.kind === 'barcode' && props.lookup.onNotFound('lookupFailed')}
       />
     </div>
   ),

@@ -110,6 +110,7 @@ import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useFastingDay } from '@/hooks/useFastingDay';
 import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 import { useFoodItemUi } from '@/hooks/useFoodItemUi';
@@ -172,6 +173,7 @@ export default function FoodScreen() {
   const { t, i18n } = useTranslation();
   const { locale: appLocale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const intake = useIntakeMask();
   const {
     units,
     isAiConfigured,
@@ -1814,7 +1816,7 @@ export default function FoodScreen() {
           subtitle={t('common.joinBullet', {
             first: getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale),
             second: t('common.amount_kcal', {
-              amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0),
+              amount: formatEnergyWithUnit(intake.mask(selectedFoodItem?.nutrients?.calories || 0)),
             }),
           })}
           items={foodMenuItems}

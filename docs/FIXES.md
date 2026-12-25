@@ -3012,3 +3012,7 @@ The tags settled the open question: see the next entry.
 **Fix:** `scripts/rename-node-modules-assets.js` (a step of `build-android-web`, after `flatten-web-indexes.js`) renames that folder to `dist/assets/vendor` and rewrites every reference in the built text files, throwing if one is left. `scripts/check-pages-deploy.js` fails the build, naming the file, for any path wrangler would skip. The assets are now served from `/assets/vendor/...`.
 
 **Also found:** wrangler 4.165.0 detects an AI agent running it and redirects `pages project create` for a new project into a Workers deploy that fails with "Missing entry-point"; the hidden `--force` flag creates the Pages project directly. A person's shell and CI are not affected, and an existing project is never redirected.
+
+## Blurred calories were readable on iOS in intuitive eating mode (2026-12)
+
+**Symptom:** food search and recent history showed "kcal per 100 g" in intuitive eating mode on iOS. Found by reading the code, not reported by anyone. **Cause:** React Native applies `filter: blur` on iOS only behind the `enableSwiftUIBasedFilters` feature flag, which is off by default and which the app does not turn on, and `FoodSearchItemCard` relied on the blur alone for its description. **Fix:** the card shows the brand instead of the description while intake is hidden. `useIntakeMask` replaces the text with `mask(value)`; its `blur` styles are decoration only. Pinned by `components/__tests__/intakeMaskRender.dom.test.tsx`.

@@ -30,7 +30,7 @@ export function SummaryHeadline({
           style={{
             color: theme.colors.colorfulCard.ink,
             ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-            ...intake.blur(8),
+            ...intake.heavyBlur,
           }}
         >
           {value}

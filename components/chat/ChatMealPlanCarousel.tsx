@@ -103,9 +103,9 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
               <View className="mb-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
                 <Text
                   className="text-base font-semibold leading-none"
-                  style={[{ color: theme.colors.text.primary }, intake.blur(4)]}
+                  style={[{ color: theme.colors.text.primary }, intake.blur]}
                 >
-                  {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2), '000')}
+                  {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2))}
                 </Text>
                 <Text
                   className="text-[10px] font-medium leading-none"
@@ -129,10 +129,10 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
                     </Text>
                     <Text
                       className="text-[10px] font-bold leading-none"
-                      style={[{ color }, intake.blur(4)]}
+                      style={[{ color }, intake.blur]}
                     >
                       {t('common.weightFormatG', {
-                        value: intake.mask(formatRoundedDecimal(meal[key], 2), 0),
+                        value: intake.mask(formatRoundedDecimal(meal[key], 2)),
                       })}
                     </Text>
                   </View>

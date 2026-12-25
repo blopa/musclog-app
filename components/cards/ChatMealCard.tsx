@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react-native';
-import { useCallback } from 'react';
+import { Fragment, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -69,9 +69,9 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
         <View className="flex-row items-baseline gap-1">
           <Text
             className="text-2xl font-bold"
-            style={[{ color: theme.colors.text.primary }, intake.blur(6)]}
+            style={[{ color: theme.colors.text.primary }, intake.blur]}
           >
-            {intake.mask(totalCalories, '000')}
+            {intake.mask(totalCalories)}
           </Text>
           <Text className="text-sm font-medium" style={{ color: theme.colors.text.tertiary }}>
             {unitLabel}
@@ -92,9 +92,9 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               </Text>
               <Text
                 className="text-sm font-semibold"
-                style={[{ color: theme.colors.text.primary }, intake.blur(4)]}
+                style={[{ color: theme.colors.text.primary }, intake.blur]}
               >
-                {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2), '0')} {unitLabel}
+                {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2))} {unitLabel}
               </Text>
             </View>
 
@@ -103,60 +103,47 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               className="mb-3 flex-row items-center justify-between rounded-control p-2"
               style={{ backgroundColor: theme.colors.background.primary }}
             >
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.text.tertiary }}
-                >
-                  {t('food.macros.proteinShort')}
-                </Text>
-                <Text
-                  className="text-xs font-semibold"
-                  style={[{ color: theme.colors.accent.primary }, intake.blur(4)]}
-                >
-                  {t('common.weightFormatG', {
-                    value: intake.mask(formatRoundedDecimal(meal.protein, 2), 0),
-                  })}
-                </Text>
-              </View>
-
-              <View className="h-5 w-px" style={{ backgroundColor: theme.colors.border.light }} />
-
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.text.tertiary }}
-                >
-                  {t('food.macros.carbsShort')}
-                </Text>
-                <Text
-                  className="text-xs font-semibold"
-                  style={[{ color: theme.colors.status.indigo }, intake.blur(4)]}
-                >
-                  {t('common.weightFormatG', {
-                    value: intake.mask(formatRoundedDecimal(meal.carbs, 2), 0),
-                  })}
-                </Text>
-              </View>
-
-              <View className="h-5 w-px" style={{ backgroundColor: theme.colors.border.light }} />
-
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.text.tertiary }}
-                >
-                  {t('food.macros.fatShort')}
-                </Text>
-                <Text
-                  className="text-xs font-semibold"
-                  style={[{ color: theme.colors.status.warning }, intake.blur(4)]}
-                >
-                  {t('common.weightFormatG', {
-                    value: intake.mask(formatRoundedDecimal(meal.fats, 2), 0),
-                  })}
-                </Text>
-              </View>
+              {(
+                [
+                  {
+                    labelKey: 'food.macros.proteinShort',
+                    value: meal.protein,
+                    color: theme.colors.accent.primary,
+                  },
+                  {
+                    labelKey: 'food.macros.carbsShort',
+                    value: meal.carbs,
+                    color: theme.colors.status.indigo,
+                  },
+                  {
+                    labelKey: 'food.macros.fatShort',
+                    value: meal.fats,
+                    color: theme.colors.status.warning,
+                  },
+                ] as const
+              ).map(({ labelKey, value, color }, index) => (
+                <Fragment key={labelKey}>
+                  {index > 0 ? (
+                    <View
+                      className="h-5 w-px"
+                      style={{ backgroundColor: theme.colors.border.light }}
+                    />
+                  ) : null}
+                  <View className="flex-1 items-center">
+                    <Text
+                      className="text-xs font-semibold"
+                      style={{ color: theme.colors.text.tertiary }}
+                    >
+                      {t(labelKey)}
+                    </Text>
+                    <Text className="text-xs font-semibold" style={[{ color }, intake.blur]}>
+                      {t('common.weightFormatG', {
+                        value: intake.mask(formatRoundedDecimal(value, 2)),
+                      })}
+                    </Text>
+                  </View>
+                </Fragment>
+              ))}
             </SkinBox>
 
             {meal.wasTracked ? (

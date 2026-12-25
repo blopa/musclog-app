@@ -72,7 +72,7 @@ export function DailyIntakeCard({
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1">
             <SummaryHeadline
-              value={intake.mask(formatEnergy(Math.round(consumed)), '00')}
+              value={intake.mask(formatEnergy(Math.round(consumed)))}
               lines={[unitLabel, t('dailySummaryCard.eaten')]}
             />
           </View>
@@ -85,10 +85,10 @@ export function DailyIntakeCard({
             .map((item) => ({
               key: item.key,
               label: item.label,
-              value: intake.mask(formatInteger(Math.round(macros[item.key])), '0'),
+              value: intake.mask(formatInteger(Math.round(macros[item.key]))),
               unit: t('common.units.g'),
               valueColor: theme.colors.colorfulCard.ink,
-              valueStyle: intake.blur(4),
+              valueStyle: intake.blur,
             }))}
           palette={{
             background: theme.colors.colorfulCard.panel,
@@ -108,7 +108,7 @@ export function DailyIntakeCard({
           >
             {t('dailySummaryCard.alcohol')}{' '}
             {t('common.weightFormatG', {
-              value: intake.mask(formatInteger(roundedAlcohol), 0),
+              value: intake.mask(formatInteger(roundedAlcohol)),
             })}
           </Text>
         ) : null}

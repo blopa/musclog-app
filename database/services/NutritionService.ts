@@ -1057,7 +1057,7 @@ export class NutritionService {
     const window = count * 5;
     const clauses: Q.Clause[] = [
       Q.where('deleted_at', Q.eq(null)),
-      Q.where('food_id', Q.notEq(null)),
+      Q.on('foods', 'deleted_at', Q.eq(null)),
       Q.sortBy('created_at', Q.desc),
       ...(mealType ? [Q.where('type', mealType)] : []),
       ...(range ? dayRangeClauses(range) : [Q.take(window)]),

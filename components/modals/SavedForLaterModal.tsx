@@ -25,6 +25,12 @@ import { handleError } from '@/utils/handleError';
 
 const FOOD_DIARY_ROUTE = '/app/nutrition/food';
 
+const SAVED_FOR_LATER_MACROS = [
+  { key: 'protein', suffix: 'g P' },
+  { key: 'carbs', suffix: 'g C' },
+  { key: 'fat', suffix: 'g F' },
+] as const;
+
 type SavedForLaterModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -177,23 +183,17 @@ export function SavedForLaterModal({
                   </Text>
                 ) : null}
                 <View className="mt-2 flex-row flex-wrap gap-x-3 gap-y-1">
-                  <Text
-                    className="text-sm font-semibold text-accent-primary"
-                    style={intake.blur(4)}
-                  >
+                  <Text className="text-sm font-semibold text-accent-primary" style={intake.blur}>
                     {t('common.amount_kcal', {
-                      amount: formatEnergyWithUnit(intake.mask(item.nutrients.calories, 0)),
+                      amount: formatEnergyWithUnit(intake.mask(item.nutrients.calories)),
                     })}
                   </Text>
-                  <Text className="text-xs text-text-secondary" style={intake.blur(4)}>
-                    {intake.mask(Math.round(item.nutrients.protein), 0)}g P
-                  </Text>
-                  <Text className="text-xs text-text-secondary" style={intake.blur(4)}>
-                    {intake.mask(Math.round(item.nutrients.carbs), 0)}g C
-                  </Text>
-                  <Text className="text-xs text-text-secondary" style={intake.blur(4)}>
-                    {intake.mask(Math.round(item.nutrients.fat), 0)}g F
-                  </Text>
+                  {SAVED_FOR_LATER_MACROS.map(({ key, suffix }) => (
+                    <Text key={key} className="text-xs text-text-secondary" style={intake.blur}>
+                      {intake.mask(Math.round(item.nutrients[key]))}
+                      {suffix}
+                    </Text>
+                  ))}
                 </View>
               </View>
               <MenuButton

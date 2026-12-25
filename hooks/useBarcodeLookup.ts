@@ -11,12 +11,11 @@ type UseBarcodeLookup = {
 
 type ReadBarcode = { barcode: string; photoUri?: string };
 
+export type NotFoundKind = 'notFound' | 'lookupFailed';
+
 export type MissingProduct =
   | { kind: 'noBarcodeInPhoto'; barcode?: undefined; photoUri?: undefined }
-  | ({ kind: 'notFound' } & ReadBarcode)
-  | ({ kind: 'lookupFailed' } & ReadBarcode);
-
-export type NotFoundKind = Exclude<MissingProduct['kind'], 'noBarcodeInPhoto'>;
+  | ({ kind: NotFoundKind } & ReadBarcode);
 
 type Lookup = { kind: 'idle' } | ({ kind: 'looking' | 'found' } & ReadBarcode) | MissingProduct;
 

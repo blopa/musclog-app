@@ -1,9 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { FoodService } from '@/database/services/FoodService';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
+import { type MealReviewEditState, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
@@ -13,18 +12,12 @@ import { withMealGrams } from '@/utils/mealReviewDishes';
 import type { MealType } from '@/utils/mealTypes';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
-export type MealReviewOwnedEdit = {
-  edit: MealReviewEdit;
-  onEdit: (patch: MealReviewEdit) => void;
-};
-
 type MealReviewOptions = {
   ingredients: TrackMealIngredient[];
   mealName?: string;
   initialMealType?: MealType;
   initialTime?: Date;
-  initialChangedRows?: number[];
-  owned?: MealReviewOwnedEdit;
+  reviewEdit: MealReviewEditState;
 };
 
 const MIN_PORTION_G = 1;
@@ -41,33 +34,14 @@ export function useMealReview({
   mealName: givenName,
   initialMealType,
   initialTime,
-  initialChangedRows,
-  owned,
+  reviewEdit: { edit, onEdit },
 }: MealReviewOptions) {
-  const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(
-    () => ({ changedRows: initialChangedRows }),
-    [ingredients]
-  );
-  const edit = owned?.edit ?? localEdit;
-  const onOwnedEdit = owned?.onEdit;
-  const applyEdit = useCallback(
-    (patch: MealReviewEdit) => {
-      if (onOwnedEdit) {
-        onOwnedEdit(patch);
-
-        return;
-      }
-
-      setLocalEdit((current) => ({ ...current, ...patch }));
-    },
-    [onOwnedEdit, setLocalEdit]
-  );
   const [mealType, setMealType] = useState<MealType>(() => initialMealType ?? defaultMealType());
   const [time, setTime] = useState<Date>(() => initialTime ?? new Date());
   const review = useMealReviewFoods({
     ingredients,
     edit,
-    onEdit: applyEdit,
+    onEdit,
     mealType,
   });
   const { foods, items, dishes, startEdit } = review;
@@ -118,7 +92,7 @@ export function useMealReview({
     hasDishCards,
     single,
     portionGrams,
-    setPortionGrams: (grams: number) => applyEdit({ portionGrams: clampPortionGrams(grams) }),
+    setPortionGrams: (grams: number) => onEdit({ portionGrams: clampPortionGrams(grams) }),
     startRowEdit: (index: number) => startEdit(index, hasDishCards ? undefined : portionGrams),
     mealType,
     setMealType,

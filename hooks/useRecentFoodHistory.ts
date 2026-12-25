@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService, type RecentFood } from '@/database/services/NutritionService';
-import { useAppendedPages } from '@/hooks/useAppendedPages';
+import { type AppendedPage, useAppendedPages } from '@/hooks/useAppendedPages';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 
@@ -10,25 +10,19 @@ const PAGE_SIZE = 50;
 
 type Request = { mealType?: MealType };
 
-type Row = { foodId: string; entry?: RecentFood };
+const NO_PAGE: AppendedPage<RecentFood> = { items: [], rowCount: 0, hasMore: false };
 
-type Page = { rows: Row[]; hasMore: boolean };
-
-const NO_PAGE: Page = { rows: [], hasMore: false };
-
-async function readPage({ mealType }: Request, listed: readonly Row[] = []): Promise<Page> {
+async function readPage(
+  { mealType }: Request,
+  listed: readonly RecentFood[] = []
+): Promise<AppendedPage<RecentFood>> {
   const refs = await NutritionService.getRecentFoodRefs(PAGE_SIZE + 1, {
-    excludedFoodIds: listed.map(({ foodId }) => foodId),
+    excludedFoodIds: listed.map(({ food }) => food.id),
     mealType,
   });
-  const shown = refs.slice(0, PAGE_SIZE);
-  const entries = await NutritionService.getRecentFoodEntries(shown);
-  const entryByFoodId = new Map(entries.map((entry) => [entry.food.id, entry]));
+  const items = await NutritionService.getRecentFoodEntries(refs.slice(0, PAGE_SIZE));
 
-  return {
-    rows: shown.map(({ foodId }) => ({ foodId, entry: entryByFoodId.get(foodId) })),
-    hasMore: refs.length > PAGE_SIZE,
-  };
+  return { items, rowCount: items.length, hasMore: refs.length > PAGE_SIZE };
 }
 
 const readFirstPage = (request: Request) => readPage(request);
@@ -40,16 +34,13 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   );
   const first = useKeyedAsync(request, readFirstPage, NO_PAGE, { scope: 'useRecentFoodHistory' });
   const fetchPage = useCallback(
-    async (_offset: number, loaded: readonly Row[]) => {
-      const page = request ? await readPage(request, [...first.value.rows, ...loaded]) : NO_PAGE;
-
-      return { items: page.rows, rowCount: page.rows.length, hasMore: page.hasMore };
-    },
+    async (_offset: number, loaded: readonly RecentFood[]) =>
+      request ? readPage(request, [...first.value.items, ...loaded]) : NO_PAGE,
     [request, first.value]
   );
   const more = useAppendedPages({
     anchor: request,
-    rowsBefore: first.value.rows.length,
+    rowsBefore: first.value.rowCount,
     hasMoreAfterAnchor: first.value.hasMore,
     enabled: !first.isLoading,
     scope: 'useRecentFoodHistory.loadMore',
@@ -57,10 +48,7 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
     fetchPage,
   });
 
-  const entries = useMemo(
-    () => [...first.value.rows, ...more.items].flatMap(({ entry }) => (entry ? [entry] : [])),
-    [first.value, more.items]
-  );
+  const entries = useMemo(() => [...first.value.items, ...more.items], [first.value, more.items]);
 
   return {
     entries,

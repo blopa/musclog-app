@@ -65,8 +65,9 @@ export function MealItemCard({
     (first, second) => (first ? t('common.joinBullet', { first, second }) : second),
     ''
   );
-  const calorieValue = intake.mask(formatRoundedDecimal(toDisplay(calories), 2), '0');
-  const macro = (value: string) => intake.mask(value, t('common.weightFormatG', { value: 0 }));
+  const calorieValue = intake.mask(formatRoundedDecimal(toDisplay(calories), 2));
+  const macro = (value: string) =>
+    intake.isHidden ? t('common.weightFormatG', { value: 0 }) : value;
   const photo =
     imageUrl && !imageFailed ? (
       <Image

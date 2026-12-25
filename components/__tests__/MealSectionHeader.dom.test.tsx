@@ -75,7 +75,8 @@ jest.mock('@/components/theme/ListAddButton', () => ({
 }));
 
 jest.mock('@/utils/blurFilter', () => ({
-  blurFilter: () => ({}),
+  INTAKE_BLUR: {},
+  INTAKE_HEAVY_BLUR: {},
 }));
 
 let mockIntuitiveEatingMode = false;

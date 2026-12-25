@@ -598,9 +598,15 @@ export default function SmartCameraModal({
             <FoodMealTrackingDetailsModal
               visible={isFoodDetailsModalVisible}
               onClose={handleFoodDetailsClose}
-              {...(aiLabelProduct
-                ? { productFromSearch: aiLabelProduct }
-                : { barcode: barcode.detectedBarcode, onFoodNotFound: barcode.reportNotFound })}
+              lookup={
+                aiLabelProduct
+                  ? { kind: 'product', product: aiLabelProduct }
+                  : {
+                      kind: 'barcode',
+                      barcode: barcode.detectedBarcode,
+                      onNotFound: barcode.reportNotFound,
+                    }
+              }
               onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
               onFoodTracked={handleClose}
               isAiEnabled={isAiEnabled}
@@ -613,9 +619,10 @@ export default function SmartCameraModal({
 
           {barcode.missingProduct ? (
             <FoodNotFoundModal
-              {...(barcode.missingProduct.kind === 'lookupFailed'
-                ? { ...barcode.missingProduct, onRetry: barcode.retryLookUp }
-                : barcode.missingProduct)}
+              {...barcode.missingProduct}
+              onRetry={
+                barcode.missingProduct.kind === 'lookupFailed' ? barcode.retryLookUp : undefined
+              }
               visible={true}
               onClose={barcode.closeProduct}
               onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
@@ -656,7 +663,7 @@ export default function SmartCameraModal({
               mealName={meal.review.mealName}
               ingredients={meal.review.ingredients}
               onSubmit={handleLogMeal}
-              owned={{ edit: meal.review.edit, onEdit: meal.editReview }}
+              reviewEdit={{ edit: meal.review.edit, onEdit: meal.editReview }}
               notice={getReviewNotice()}
               initialDate={logDate}
               initialMealType={mealTypeForLog}

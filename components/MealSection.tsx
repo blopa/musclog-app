@@ -66,7 +66,7 @@ export const MealSectionHeader = memo(function MealSectionHeader({
 
   const macroGrams = (grams: number) =>
     t('common.weightFormatG', {
-      value: intake.mask(formatInteger(Math.round(grams)), 0),
+      value: intake.mask(formatInteger(Math.round(grams))),
     });
   const macroSummaryAccessibilityLabel = [
     t('common.labelColonValue', {
@@ -96,12 +96,9 @@ export const MealSectionHeader = memo(function MealSectionHeader({
           {mask(
             <Text
               className="text-sm font-semibold tabular-nums text-text-primary"
-              style={intake.blur(5)}
+              style={intake.blur}
             >
-              {intake.mask(
-                `${formatEnergy(totalCalories, { useGrouping: false })} ${unitLabel}`,
-                `0 ${unitLabel}`
-              )}
+              {`${intake.mask(formatEnergy(totalCalories, { useGrouping: false }))} ${unitLabel}`}
             </Text>,
             'self-end'
           )}
@@ -111,7 +108,7 @@ export const MealSectionHeader = memo(function MealSectionHeader({
                   accessible
                   accessibilityLabel={macroSummaryAccessibilityLabel}
                   className="flex-row flex-wrap items-center justify-end"
-                  style={intake.blur(4)}
+                  style={intake.blur}
                 >
                   <Text className="text-xs tabular-nums">
                     <Trans
@@ -120,19 +117,19 @@ export const MealSectionHeader = memo(function MealSectionHeader({
                         protein: t('common.labelColonValue', {
                           label: t('food.macros.proteinShort'),
                           value: t('common.weightFormatG', {
-                            value: intake.mask(formatInteger(Math.round(totalProtein)), 0),
+                            value: intake.mask(formatInteger(Math.round(totalProtein))),
                           }),
                         }),
                         carbs: t('common.labelColonValue', {
                           label: t('food.macros.carbsShort'),
                           value: t('common.weightFormatG', {
-                            value: intake.mask(formatInteger(Math.round(totalCarbs)), 0),
+                            value: intake.mask(formatInteger(Math.round(totalCarbs))),
                           }),
                         }),
                         fat: t('common.labelColonValue', {
                           label: t('food.macros.fatShort'),
                           value: t('common.weightFormatG', {
-                            value: intake.mask(formatInteger(Math.round(totalFat)), 0),
+                            value: intake.mask(formatInteger(Math.round(totalFat))),
                           }),
                         }),
                       }}

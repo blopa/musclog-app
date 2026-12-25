@@ -236,9 +236,8 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
       <QueryClientProvider client={client}>
         <FoodMealTrackingDetailsModal
           visible
-          barcode="123"
+          lookup={{ kind: 'barcode', barcode: '123', onNotFound: onFoodNotFound }}
           onClose={jest.fn()}
-          onFoodNotFound={onFoodNotFound}
           onBarcodeLookupComplete={onBarcodeLookupComplete}
         />
       </QueryClientProvider>
@@ -257,9 +256,8 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
       <QueryClientProvider client={new QueryClient()}>
         <FoodMealTrackingDetailsModal
           visible
-          barcode="123"
+          lookup={{ kind: 'barcode', barcode: '123', onNotFound: onFoodNotFound }}
           onClose={jest.fn()}
-          onFoodNotFound={onFoodNotFound}
         />
       </QueryClientProvider>
     );
@@ -277,9 +275,8 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
         <QueryClientProvider client={client}>
           <FoodMealTrackingDetailsModal
             visible
-            barcode="123"
+            lookup={{ kind: 'barcode', barcode: '123', onNotFound: onFoodNotFound }}
             onClose={jest.fn()}
-            onFoodNotFound={onFoodNotFound}
           />
         </QueryClientProvider>
       );
@@ -396,7 +393,7 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
       <QueryClientProvider client={new QueryClient()}>
         <FoodMealTrackingDetailsModal
           visible
-          productFromSearch={productFromSearch}
+          lookup={{ kind: 'product', product: productFromSearch }}
           onClose={jest.fn()}
         />
       </QueryClientProvider>
@@ -512,7 +509,11 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
 
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <FoodMealTrackingDetailsModal visible productFromSearch={aiProduct} onClose={jest.fn()} />
+        <FoodMealTrackingDetailsModal
+          visible
+          lookup={{ kind: 'product', product: aiProduct }}
+          onClose={jest.fn()}
+        />
       </QueryClientProvider>
     );
 
@@ -552,7 +553,11 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
     const client = new QueryClient();
     const { rerender } = render(
       <QueryClientProvider client={client}>
-        <FoodMealTrackingDetailsModal visible productFromSearch={cnfProduct} onClose={jest.fn()} />
+        <FoodMealTrackingDetailsModal
+          visible
+          lookup={{ kind: 'product', product: cnfProduct }}
+          onClose={jest.fn()}
+        />
       </QueryClientProvider>
     );
 
@@ -579,7 +584,11 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
 
     rerender(
       <QueryClientProvider client={client}>
-        <FoodMealTrackingDetailsModal visible productFromSearch={usdaProduct} onClose={jest.fn()} />
+        <FoodMealTrackingDetailsModal
+          visible
+          lookup={{ kind: 'product', product: usdaProduct }}
+          onClose={jest.fn()}
+        />
       </QueryClientProvider>
     );
 
@@ -607,16 +616,19 @@ describe('FoodMealTrackingDetailsModal serving size parsing', () => {
         <QueryClientProvider client={client}>
           <FoodMealTrackingDetailsModal
             visible
-            productFromSearch={{
-              source: 'openfood',
-              code: '999',
-              name: 'Bread',
-              serving_size: servingSizeStr,
-              calories: 250,
-              protein: 8,
-              carbs: 45,
-              fat: 3,
-              fiber: 4,
+            lookup={{
+              kind: 'product',
+              product: {
+                source: 'openfood',
+                code: '999',
+                name: 'Bread',
+                serving_size: servingSizeStr,
+                calories: 250,
+                protein: 8,
+                carbs: 45,
+                fat: 3,
+                fiber: 4,
+              },
             }}
             onClose={jest.fn()}
           />
@@ -657,7 +669,7 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
       <QueryClientProvider client={new QueryClient()}>
         <FoodMealTrackingDetailsModal
           visible
-          productFromSearch={productFromSearch}
+          lookup={{ kind: 'product', product: productFromSearch }}
           onClose={jest.fn()}
         />
       </QueryClientProvider>
@@ -768,7 +780,7 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
       <QueryClientProvider client={new QueryClient()}>
         <FoodMealTrackingDetailsModal
           visible
-          productFromSearch={brandedUsdaProduct}
+          lookup={{ kind: 'product', product: brandedUsdaProduct }}
           onClose={jest.fn()}
         />
       </QueryClientProvider>

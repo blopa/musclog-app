@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 export type CardStat = { label: string; value: string; labelColor?: string };
@@ -58,7 +58,7 @@ export function CardStatRow({ stats, blurred = false, compact = false }: CardSta
             style={[
               { color: theme.colors.text.primary },
               look.valueFont,
-              blurred ? blurFilter(4) : undefined,
+              blurred ? INTAKE_BLUR : undefined,
             ]}
           >
             {stat.value}

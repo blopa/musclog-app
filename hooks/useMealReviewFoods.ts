@@ -39,6 +39,11 @@ export type MealReviewEdit = {
   portionGrams?: number;
 };
 
+export type MealReviewEditState = {
+  edit: MealReviewEdit;
+  onEdit: (patch: MealReviewEdit) => void;
+};
+
 export type MealReviewItem = {
   food: TrackMealIngredient;
   name: string;
@@ -82,10 +87,8 @@ type DetailsProps = Parameters<typeof DraftIngredientDetailsModal<ReviewOrigin>>
 
 const originFoodId = (origin: ReviewOrigin) => origin.foodId;
 
-type MealReviewFoodsOptions = {
+type MealReviewFoodsOptions = MealReviewEditState & {
   ingredients: TrackMealIngredient[] | undefined;
-  edit: MealReviewEdit;
-  onEdit: (patch: MealReviewEdit) => void;
   mealType?: MealType;
 };
 

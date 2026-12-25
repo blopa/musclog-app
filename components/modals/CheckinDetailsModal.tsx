@@ -404,7 +404,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
             {t('nutrition.checkin.summaryIntro', {
               target: formatEnergyWithUnit(currentGoal?.totalCalories ?? 0),
             })}
-            <Text style={[{ color: theme.colors.status.warning }, intake.blur(4)]}>
+            <Text style={[{ color: theme.colors.status.warning }, intake.blur]}>
               {' '}
               {intake.isHidden
                 ? t('common.labelColonValue', {
@@ -440,8 +440,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
               <Text className="text-xs font-semibold text-text-tertiary">
                 {t('nutrition.checkin.avgIntake')}
               </Text>
-              <Text className="mt-1 text-xl font-bold text-text-primary" style={intake.blur(4)}>
-                {intake.mask(formatEnergy(avgCalories), '0')}{' '}
+              <Text className="mt-1 text-xl font-bold text-text-primary" style={intake.blur}>
+                {intake.mask(formatEnergy(avgCalories))}{' '}
                 <Text className="text-xs font-medium text-text-tertiary">{unitLabel}</Text>
               </Text>
             </SkinBox>

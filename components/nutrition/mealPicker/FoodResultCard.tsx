@@ -95,7 +95,7 @@ export function FoodResultCard({
                 fontWeight: theme.typography.fontWeight.bold,
                 color: isSelected ? theme.colors.accent.primary : theme.colors.text.secondary,
               },
-              intake.blur(4),
+              intake.blur,
             ]}
           >
             {calorieLabel}
@@ -128,48 +128,27 @@ export function FoodResultCard({
           opacity: isSelected ? 1 : theme.colors.opacity.strong,
         }}
       >
-        <Text
-          style={[
-            {
-              fontSize: theme.typography.fontSize.xs,
-              color: theme.colors.text.primary,
-              fontWeight: theme.typography.fontWeight.medium,
-            },
-            intake.blur(4),
-          ]}
-        >
-          {t('foodSearch.macroProtein', {
-            value: intake.mask(formatRoundedDecimal(nutrients.protein, 2), '0'),
-          })}
-        </Text>
-        <Text
-          style={[
-            {
-              fontSize: theme.typography.fontSize.xs,
-              color: theme.colors.text.primary,
-              fontWeight: theme.typography.fontWeight.medium,
-            },
-            intake.blur(4),
-          ]}
-        >
-          {t('foodSearch.macroCarbs', {
-            value: intake.mask(formatRoundedDecimal(nutrients.carbs, 2), '0'),
-          })}
-        </Text>
-        <Text
-          style={[
-            {
-              fontSize: theme.typography.fontSize.xs,
-              color: theme.colors.text.primary,
-              fontWeight: theme.typography.fontWeight.medium,
-            },
-            intake.blur(4),
-          ]}
-        >
-          {t('foodSearch.macroFat', {
-            value: intake.mask(formatRoundedDecimal(nutrients.fat, 2), '0'),
-          })}
-        </Text>
+        {(
+          [
+            { labelKey: 'foodSearch.macroProtein', value: nutrients.protein },
+            { labelKey: 'foodSearch.macroCarbs', value: nutrients.carbs },
+            { labelKey: 'foodSearch.macroFat', value: nutrients.fat },
+          ] as const
+        ).map(({ labelKey, value }) => (
+          <Text
+            key={labelKey}
+            style={[
+              {
+                fontSize: theme.typography.fontSize.xs,
+                color: theme.colors.text.primary,
+                fontWeight: theme.typography.fontWeight.medium,
+              },
+              intake.blur,
+            ]}
+          >
+            {t(labelKey, { value: intake.mask(formatRoundedDecimal(value, 2)) })}
+          </Text>
+        ))}
       </View>
     </SelectableResultCard>
   );

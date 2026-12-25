@@ -1039,11 +1039,10 @@ function CreateMealForm({
                             fontSize: theme.typography.fontSize.xs,
                             color: theme.colors.text.secondary,
                           },
-                          intake.blur(4),
+                          intake.blur,
                         ]}
                       >
-                        {intake.mask(formatRoundedDecimal(toDisplay(item.calories), 2), '0')}{' '}
-                        {unitLabel}
+                        {intake.mask(formatRoundedDecimal(toDisplay(item.calories), 2))} {unitLabel}
                       </Text>
                     </View>
                   </Pressable>

@@ -66,9 +66,9 @@ export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchIt
   };
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {
-    protein: intake.mask(formatRoundedDecimal(food.protein ?? 0, 2), '0'),
-    carbs: intake.mask(formatRoundedDecimal(food.carbs ?? 0, 2), '0'),
-    fat: intake.mask(formatRoundedDecimal(food.fat ?? 0, 2), '0'),
+    protein: intake.mask(formatRoundedDecimal(food.protein ?? 0, 2)),
+    carbs: intake.mask(formatRoundedDecimal(food.carbs ?? 0, 2)),
+    fat: intake.mask(formatRoundedDecimal(food.fat ?? 0, 2)),
   });
 
   const details = (
@@ -101,14 +101,10 @@ export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchIt
           </View>
         ) : null}
       </View>
-      <Text
-        className="truncate text-sm text-text-secondary"
-        numberOfLines={1}
-        style={intake.blur(4)}
-      >
-        {food.description}
+      <Text className="truncate text-sm text-text-secondary" numberOfLines={1}>
+        {intake.isHidden ? food.brand : food.description}
       </Text>
-      <Text className="mt-0.5 text-xs text-text-secondary" style={intake.blur(4)}>
+      <Text className="mt-0.5 text-xs text-text-secondary" style={intake.blur}>
         {macroLine}
       </Text>
     </>

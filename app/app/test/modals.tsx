@@ -2472,8 +2472,11 @@ export default function ModalsTestScreen() {
       <FoodMealTrackingDetailsModal
         visible={isFoodDetailsVisible}
         onClose={() => setIsFoodDetailsVisible(false)}
-        barcode="3017620425035"
-        onFoodNotFound={() => setIsFoodDetailsVisible(false)}
+        lookup={{
+          kind: 'barcode',
+          barcode: '3017620425035',
+          onNotFound: () => setIsFoodDetailsVisible(false),
+        }}
       />
 
       <NutritionLogModal

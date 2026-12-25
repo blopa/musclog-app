@@ -44,7 +44,7 @@ describe('LogMealModal', () => {
         onClose={jest.fn()}
         onSubmit={onLogMeal}
         ingredients={[rice]}
-        owned={{
+        reviewEdit={{
           edit: { ingredients: [oats], changedRows: [0], portionGrams: 80 },
           onEdit: jest.fn(),
         }}
