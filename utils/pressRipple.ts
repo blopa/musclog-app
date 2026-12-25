@@ -16,7 +16,7 @@ export function pressRippleProps(options: {
   }
 
   return {
-    android_ripple: { color: options.color, borderless: false },
+    android_ripple: { color: options.color, borderless: false, foreground: true },
     ...(options.delayed === false ? {} : { unstable_pressDelay: PRESS_RIPPLE_DELAY_MS }),
   };
 }

@@ -54,6 +54,7 @@ describe('press ripple on flat controls', () => {
     expect(props?.android_ripple).toEqual({
       color: depth.colors.background.ink10,
       borderless: false,
+      foreground: true,
     });
     expect(props?.unstable_pressDelay).toBe(130);
   });
@@ -66,6 +67,7 @@ describe('press ripple on flat controls', () => {
     expect(props?.android_ripple).toEqual({
       color: depth.colors.overlay.alwaysWhite20,
       borderless: false,
+      foreground: true,
     });
     expect(props?.unstable_pressDelay).toBe(130);
   });
@@ -78,6 +80,7 @@ describe('press ripple on flat controls', () => {
     expect(props?.android_ripple).toEqual({
       color: depth.colors.background.ink10,
       borderless: false,
+      foreground: true,
     });
     expect(props?.unstable_pressDelay).toBe(130);
   });
@@ -90,6 +93,7 @@ describe('press ripple on flat controls', () => {
     expect(props?.android_ripple).toEqual({
       color: depth.colors.background.ink10,
       borderless: false,
+      foreground: true,
     });
   });
 

@@ -936,10 +936,15 @@ fade stays, so feedback never depends on the ripple alone). iOS and web are unch
   `utils/pressRipple.ts`) returns `android_ripple` and `unstable_pressDelay` on Android and nothing
   elsewhere; spread it onto the `Pressable`, never write `android_ripple` by hand. The colour is ink at
   10% (`neutral`) or white at 20% (`media`, a control over a photo or scrim).
-- **A rounded control clips itself.** The ripple is bounded to the control's own radius by
-  `overflow-hidden` (`Button`, `IconButton`, `Chip`, non-grouped `ListRow`, the note cards and the
-  date selector all carry it). A rounded control without it would show a square ripple, so add the
-  class together with the hook.
+- **A rounded control clips itself.** `pressRippleProps` sets `foreground: true` alongside
+  `borderless: false` so Android draws the ripple in the foreground pass (`nativeForegroundAndroid`)
+  rather than as a background underlay (`nativeBackgroundAndroid`), which paints before
+  `overflow: 'hidden'` clips the canvas and would show square corners outside the radius. Combined
+  with `overflow-hidden` on the rounded `Pressable` (`Button`, flat `NavigationMenu` tabs,
+  `IconButton`, `Chip`, `TabChip`, non-grouped `ListRow`, the note cards and the date selector all
+  carry it; grouped rows rely on `ListGroup`'s `overflow-hidden`), `ReactViewGroup` clips the canvas
+  to the rounded padding box before drawing the foreground ripple. A rounded control without
+  `overflow-hidden` would still show a square ripple, so add the class together with the hook.
 - **The bottom bar ripples without the delay** (`delayed: false`). It never scrolls, and the screen swap
   takes long enough after the finger lifts that the touch has to be answered at once.
 - **A short press delay** (`PRESS_RIPPLE_DELAY_MS`, 130 ms) keeps a ripple from flashing while a list

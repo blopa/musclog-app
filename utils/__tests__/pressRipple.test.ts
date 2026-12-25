@@ -3,7 +3,7 @@ import { PRESS_RIPPLE_DELAY_MS, pressRippleProps } from '@/utils/pressRipple';
 describe('pressRippleProps', () => {
   it('returns the Material ripple on Android with the given colour', () => {
     expect(pressRippleProps({ os: 'android', color: '#112233' })).toEqual({
-      android_ripple: { color: '#112233', borderless: false },
+      android_ripple: { color: '#112233', borderless: false, foreground: true },
       unstable_pressDelay: PRESS_RIPPLE_DELAY_MS,
     });
   });
@@ -13,12 +13,15 @@ describe('pressRippleProps', () => {
 
     expect(props.unstable_pressDelay).toBe(PRESS_RIPPLE_DELAY_MS);
     expect(props.android_ripple?.borderless).toBe(false);
+    expect(props.android_ripple?.foreground).toBe(true);
   });
 
   it('leaves out the press delay when the control starts an animation on press-in', () => {
     const props = pressRippleProps({ os: 'android', color: '#112233', delayed: false });
 
-    expect(props).toEqual({ android_ripple: { color: '#112233', borderless: false } });
+    expect(props).toEqual({
+      android_ripple: { color: '#112233', borderless: false, foreground: true },
+    });
     expect('unstable_pressDelay' in props).toBe(false);
   });
 
