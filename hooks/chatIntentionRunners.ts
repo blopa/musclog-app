@@ -6,6 +6,7 @@ import type {
   WorkoutPlanPayload,
 } from '@/database/models/ChatMessage';
 import { NutritionService } from '@/database/services/NutritionService';
+import { SettingsService } from '@/database/services/SettingsService';
 import { resolveMealPlanMacroTargets } from '@/services/mealPlanTargets';
 import { type ChatHistoryEntry, type CoachAIConfig, type CoachResponse } from '@/utils/coachAI';
 import { generateMealPlan, generateWorkoutPlan } from '@/utils/coachFeatures';
@@ -150,15 +151,24 @@ export async function runTrackMealIntention(
     ...(mealImageUri ? { mealImageUri } : {}),
   };
 
+  const intuitive = await SettingsService.getIntuitiveEatingMode();
+  const summary = {
+    count: meals.length,
+    meals: meals.map((meal) => meal.mealType).join(', '),
+  };
+
   return {
     ok: true,
     reply: {
-      msg4User: t('coach.success.trackMealReady', {
-        count: meals.length,
-        meals: meals.map((meal) => meal.mealType).join(', '),
-        calories: formatEnergy(totalCalories),
-      }),
-      sumMsg: `Analyzed ${meals.length} meal(s) (${totalCalories} kcal total)`,
+      msg4User: intuitive
+        ? t('coach.success.trackMealReadyNoTotals', summary)
+        : t('coach.success.trackMealReady', {
+            ...summary,
+            calories: formatEnergy(totalCalories),
+          }),
+      sumMsg: intuitive
+        ? `Analyzed ${meals.length} meal(s)`
+        : `Analyzed ${meals.length} meal(s) (${totalCalories} kcal total)`,
     },
     payloadJson: JSON.stringify(payload),
   };

@@ -13,7 +13,7 @@ jest.mock('@/database/services/AiCustomPromptService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: jest.fn() },
+  SettingsService: { get: jest.fn(), getIntuitiveEatingMode: jest.fn() },
 }));
 
 const mockPrompts = AiCustomPromptService.getActivePrompts as jest.Mock;
@@ -24,6 +24,7 @@ beforeEach(() => {
   mockPrompts.mockImplementation(async () => [{ content: 'USER-CUSTOM-PROMPT' }]);
   mockMemories.mockResolvedValue([{ content: 'USER-MEMORY', createdAt: Date.now() }]);
   SettingsService.get = settingsGetMock({ coachPersona: 'loggy' });
+  jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
 });
 
 describe('getBaseSystemPrompt', () => {
@@ -88,6 +89,16 @@ describe('getPersonaSystemPrompt', () => {
 
     expect(prompt).toContain('Persona: your name is Loggy');
     expect(prompt).not.toContain('USER-MEMORY');
+  });
+
+  it('asks for no calorie or macro figures only in intuitive mode', async () => {
+    const rule = 'calorie and macro numbers hidden';
+
+    expect(await getPersonaSystemPrompt('en-US', 'nutrition', 'openai')).not.toContain(rule);
+
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+
+    expect(await getPersonaSystemPrompt('en-US', 'nutrition', 'openai')).toContain(rule);
   });
 
   it('matches what getActiveCoachPersona resolves for the same provider', async () => {

@@ -10,6 +10,7 @@ const formatters = {
   formatDecimal: (value: number, decimals: number) => value.toFixed(decimals),
   formatEnergy: (kcal: number) => `${Math.round(kcal)}`,
   unitLabel: 'kcal',
+  hideIntake: false,
 };
 
 function insightsWith(overrides: Partial<ProgressInsights>): ProgressInsights {
@@ -54,5 +55,19 @@ describe('buildProgressInsightGroups expenditure', () => {
       'progress.statisticalTdee',
     ]);
     expect(group?.figures[0].value).toBe('2600');
+  });
+});
+
+describe('buildProgressInsightGroups intake', () => {
+  const insights = insightsWith({
+    statisticalTdee: 2400,
+    averageIntake: { calories: 1258, protein: 128, carbs: 100, fat: 35, fiber: 9, dayCount: 3 },
+  });
+  const keys = (hideIntake: boolean) =>
+    buildProgressInsightGroups(insights, { ...formatters, hideIntake }).map((group) => group.key);
+
+  it('leaves the average intake out, and nothing else, in intuitive mode', () => {
+    expect(keys(false)).toEqual(['intake', 'expenditure']);
+    expect(keys(true)).toEqual(['expenditure']);
   });
 });

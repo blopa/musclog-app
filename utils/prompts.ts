@@ -184,12 +184,24 @@ export type InsightPromptOptions = {
   provider?: AiProviderKind;
 };
 
+const INTUITIVE_EATING_RULE =
+  'This person tracks food intuitively and has calorie and macro numbers hidden in the app. Do not state calorie, protein, carb, fat or fiber figures unless they ask for them; talk about foods, habits and how they feel instead.';
+
+const getIntuitiveEatingRule = async (): Promise<string | null> =>
+  (await SettingsService.getIntuitiveEatingMode()) ? INTUITIVE_EATING_RULE : null;
+
 export const getPersonaSystemPrompt = async (
   language: string = DEFAULT_LANG,
   context?: 'nutrition' | 'exercise' | 'general',
   provider?: AiProviderKind
-): Promise<string> =>
-  getBaseSystemPrompt(language, context, provider, await getActiveCoachPersona(provider));
+): Promise<string> => {
+  const [base, intuitiveRule] = await Promise.all([
+    getBaseSystemPrompt(language, context, provider, await getActiveCoachPersona(provider)),
+    getIntuitiveEatingRule(),
+  ]);
+
+  return intuitiveRule ? `${base}\n\n${intuitiveRule}` : base;
+};
 
 export const isSmallModel = (provider?: string): boolean => {
   if (!provider) {
@@ -658,7 +670,10 @@ export const getChatMessagePromptContent = async (
   }
 
   const base = await getBaseSystemPrompt(language, context, provider, persona, { memories });
-  const chatRules = getChatReplyRules();
+  const intuitiveRule = await getIntuitiveEatingRule();
+  const chatRules = intuitiveRule
+    ? `${getChatReplyRules()}\n\n${intuitiveRule}`
+    : getChatReplyRules();
 
   if (typeof __DEV__ !== 'undefined' && __DEV__) {
     console.log(

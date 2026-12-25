@@ -217,7 +217,7 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
   const theme = useTheme();
   const plated = isPlated(theme.skin);
   const { t } = useTranslation();
-  const { isAiConfigured, units } = useSettings();
+  const { isAiConfigured, units, intuitiveEatingMode } = useSettings();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { formatMass } = useFoodMass();
   const [selectedItem, setSelectedItem] = useState<DataLogItems[Variant] | null>(null);
@@ -239,6 +239,7 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     units,
     formatEnergyWithUnit,
     formatMass,
+    hideAmounts: intuitiveEatingMode,
   });
 
   const {

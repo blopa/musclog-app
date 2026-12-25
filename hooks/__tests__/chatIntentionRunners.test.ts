@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import { NutritionService } from '@/database/services/NutritionService';
+import { SettingsService } from '@/database/services/SettingsService';
 import {
   runMealPlanIntention,
   runTrackMealIntention,
@@ -41,6 +42,10 @@ jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { normalizeAiMealIngredients: jest.fn() },
 }));
 
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getIntuitiveEatingMode: jest.fn() },
+}));
+
 jest.mock('@/services/mealPlanTargets', () => ({ resolveMealPlanMacroTargets: jest.fn() }));
 
 const mockGenerateMealPlan = generateMealPlan as jest.Mock;
@@ -52,6 +57,7 @@ const mockSaveImage = saveBase64ImageToFile as jest.Mock;
 const mockNormalize = NutritionService.normalizeAiMealIngredients as jest.Mock;
 const mockResolveTargets = resolveMealPlanMacroTargets as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
+const mockIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;
 
 const aiConfig = { provider: 'openai', apiKey: 'key' } as unknown as CoachAIConfig;
 const conversation: ChatHistoryEntry[] = [{ role: 'user', content: 'plan my meals' } as never];
@@ -70,6 +76,7 @@ const ingredient = (name: string, kcal: number) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockIntuitive.mockResolvedValue(false);
 });
 
 describe('runMealPlanIntention', () => {
@@ -250,6 +257,31 @@ describe('runTrackMealIntention', () => {
     expect(payload.meals[0].ingredients[0].kcal).toBe(200);
     expect(payload).not.toHaveProperty('mealImageUri');
     expect(mockSaveImage).not.toHaveBeenCalled();
+  });
+
+  it('says no calories in intuitive mode', async () => {
+    mockIntuitive.mockResolvedValue(true);
+    mockTrackMeal.mockResolvedValue({
+      meals: [{ mealType: 'breakfast', ingredients: [ingredient('Oats', 100)] }],
+    });
+    mockNormalize.mockImplementation(async (items) => items);
+
+    const result = await runTrackMealIntention(
+      aiConfig,
+      'oats',
+      undefined,
+      noProgress,
+      formatEnergy,
+      t
+    );
+
+    expect(result.ok && result.reply).toEqual({
+      msg4User: `coach.success.trackMealReadyNoTotals:${JSON.stringify({
+        count: 1,
+        meals: 'breakfast',
+      })}`,
+      sumMsg: 'Analyzed 1 meal(s)',
+    });
   });
 
   it('includes mealImageUri when a photo was given and saved', async () => {

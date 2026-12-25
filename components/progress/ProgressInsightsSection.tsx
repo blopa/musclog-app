@@ -17,6 +17,7 @@ import {
   type InsightFigure,
   type InsightGroup,
 } from './progressInsightGroups';
+import { useHidesIntake } from './useHidesIntake';
 
 const EMPHASIS_CLASS: Record<InsightEmphasis, string> = {
   accent: 'text-accent-primary',
@@ -142,11 +143,13 @@ export function ProgressInsightsSection({ insights }: ProgressInsightsSectionPro
   const theme = useTheme();
   const { formatDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const hideIntake = useHidesIntake();
   const groups = buildProgressInsightGroups(insights, {
     t,
     formatDecimal,
     formatEnergy,
     unitLabel,
+    hideIntake,
   });
 
   if (isPlated(theme.skin)) {

@@ -196,6 +196,7 @@ Musclog moves data between phones without a server. A saved workout or plan can 
 
 ## Gotchas
 
+- Intended: in intuitive eating mode the message for a shared meal link names the meal without its energy.
 - Intended: in intuitive eating mode the previews of a received food, meal or day blur or hide their calories and macros (through `FoodInfoCard`, `FoodNutritionSectionCard` and the ingredient list).
 - Intended: the payload of an open link stays in the `#` fragment, so no server sees it.
 - Intended: a day share never gains a top-level export version; it cannot be mistaken for a database restore.

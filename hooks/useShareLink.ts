@@ -9,6 +9,7 @@ import {
 } from '@/database/share/buildShareLink';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { useSettings } from '@/hooks/useSettings';
 import { handleError } from '@/utils/handleError';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
 
@@ -17,10 +18,15 @@ export function useShareLink() {
   const { shareText } = useNativeShareText();
   const { showSnackbar } = useSnackbar();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const { intuitiveEatingMode } = useSettings();
 
   const headline = useCallback(
     ({ envelope }: ShareLink): string => {
       if (envelope.kind === 'meal') {
+        if (intuitiveEatingMode) {
+          return envelope.summary.name;
+        }
+
         return t('food.shareLink.mealHeadline', {
           energy: formatEnergyWithUnit(envelope.summary.totals.calories),
           name: envelope.summary.name,
@@ -34,7 +40,7 @@ export function useShareLink() {
           })
         : envelope.summary.name;
     },
-    [formatEnergyWithUnit, t]
+    [formatEnergyWithUnit, intuitiveEatingMode, t]
   );
 
   const linkLines = useCallback(

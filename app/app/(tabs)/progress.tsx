@@ -26,6 +26,7 @@ import { ProgressEmptyPeriodNotice } from '@/components/progress/ProgressEmptyPe
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { RecoveryTrainingChart } from '@/components/progress/RecoveryTrainingChart';
 import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
+import { useHidesIntake } from '@/components/progress/useHidesIntake';
 import { VolumeCaloriesChart } from '@/components/progress/VolumeCaloriesChart';
 import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard';
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
@@ -46,9 +47,13 @@ import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 import { scheduleIdle } from '@/utils/scheduleIdle';
 
-function UnlessLocked({ area, children }: { area: 'nutrition' | 'workout'; children: ReactNode }) {
+function UnlessLocked({ area, children }: { area: 'workout'; children: ReactNode }) {
   const { isLocked } = useAppLock();
   return isLocked(area) ? null : <>{children}</>;
+}
+
+function IntakeChart({ children }: { children: ReactNode }) {
+  return useHidesIntake() ? null : <>{children}</>;
 }
 
 export default function ProgressScreen() {
@@ -292,13 +297,13 @@ function ProgressScreenContent({
 
               {chartPhase >= 2 ? (
                 <>
-                  <UnlessLocked area="nutrition">
+                  <IntakeChart>
                     <NutritionCharts
                       nutritionHistory={data?.nutritionHistory || []}
                       weightHistory={data?.weightTrendHistory || []}
                       units={units}
                     />
-                  </UnlessLocked>
+                  </IntakeChart>
 
                   <UnlessLocked area="workout">
                     <>
@@ -327,7 +332,7 @@ function ProgressScreenContent({
 
               {chartPhase >= 3 && data ? (
                 <>
-                  <UnlessLocked area="nutrition">
+                  <IntakeChart>
                     <UnlessLocked area="workout">
                       {hasAnyAggregationData((d: any) => d.correlationHistory) ? (
                         <VolumeCaloriesChart
@@ -340,8 +345,8 @@ function ProgressScreenContent({
                         />
                       ) : null}
                     </UnlessLocked>
-                  </UnlessLocked>
-                  <UnlessLocked area="nutrition">
+                  </IntakeChart>
+                  <IntakeChart>
                     {hasAnyAggregationData((d: any) => d.bodyCompProteinHistory) ? (
                       <BodyCompProteinChart
                         allData={{
@@ -352,7 +357,7 @@ function ProgressScreenContent({
                         units={units}
                       />
                     ) : null}
-                  </UnlessLocked>
+                  </IntakeChart>
                   {hasAnyAggregationData((d: any) => d.cycleBandHistory) ? (
                     <MenstrualPerformanceChart
                       allData={{
@@ -373,7 +378,7 @@ function ProgressScreenContent({
                       />
                     ) : null}
                   </UnlessLocked>
-                  <UnlessLocked area="nutrition">
+                  <IntakeChart>
                     <UnlessLocked area="workout">
                       {hasAnyAggregationData((d: any) => d.macroMuscleHistory) ? (
                         <MacroMuscleChart
@@ -386,7 +391,7 @@ function ProgressScreenContent({
                         />
                       ) : null}
                     </UnlessLocked>
-                  </UnlessLocked>
+                  </IntakeChart>
 
                   {hasAnyAggregationData((d: any) => d.moodHistory) ? (
                     <MoodHistoryChart
@@ -397,7 +402,7 @@ function ProgressScreenContent({
                       }}
                     />
                   ) : null}
-                  <UnlessLocked area="nutrition">
+                  <IntakeChart>
                     {hasAnyAggregationData((d: any) => d.moodCaloriesHistory) ? (
                       <MoodCaloriesChart
                         allData={{
@@ -407,7 +412,7 @@ function ProgressScreenContent({
                         }}
                       />
                     ) : null}
-                  </UnlessLocked>
+                  </IntakeChart>
                   <UnlessLocked area="workout">
                     {hasAnyAggregationData((d: any) => d.moodVolumeHistory) ? (
                       <MoodVolumeChart
@@ -420,7 +425,7 @@ function ProgressScreenContent({
                       />
                     ) : null}
                   </UnlessLocked>
-                  <UnlessLocked area="nutrition">
+                  <IntakeChart>
                     {hasAnyAggregationData((d: any) => d.moodMacrosHistory) ? (
                       <MoodMacrosChart
                         allData={{
@@ -430,7 +435,7 @@ function ProgressScreenContent({
                         }}
                       />
                     ) : null}
-                  </UnlessLocked>
+                  </IntakeChart>
                   {hasAnyAggregationData((d: any) => d.waterIntakeHistory) ? (
                     <AdherenceHistoryChart
                       title={t('progress.correlationView.waterIntake')}

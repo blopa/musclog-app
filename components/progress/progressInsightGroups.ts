@@ -31,14 +31,15 @@ type InsightFormatters = {
   formatDecimal: (value: number, decimals: number) => string;
   formatEnergy: (kcal: number) => string;
   unitLabel: string;
+  hideIntake: boolean;
 };
 
 export function buildProgressInsightGroups(
   insights: ProgressInsights,
-  { t, formatDecimal, formatEnergy, unitLabel }: InsightFormatters
+  { t, formatDecimal, formatEnergy, unitLabel, hideIntake }: InsightFormatters
 ): InsightGroup[] {
   const groups: InsightGroup[] = [];
-  const average = insights.averageIntake;
+  const average = hideIntake ? null : insights.averageIntake;
 
   if (average) {
     const macro = (label: string, grams: number, tone: ToneName): InsightFigure => ({

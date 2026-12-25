@@ -35,6 +35,7 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(),
     getUnits: jest.fn(),
     getNutritionLogHistoryDays: jest.fn(),
+    getIntuitiveEatingMode: jest.fn(),
   },
 }));
 jest.mock('@/services/coachSnapshot', () => ({
@@ -91,6 +92,7 @@ beforeEach(() => {
   (NutritionGoalService.getCurrent as jest.Mock).mockResolvedValue(null);
   (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'loggy' });
   (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
+  (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(false);
   (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('7');
   (AiCustomPromptService.getActivePrompts as jest.Mock).mockResolvedValue([]);
   (AiCustomPromptService.getMemoriesForPrompt as jest.Mock).mockResolvedValue([]);

@@ -90,7 +90,7 @@ function sharedCameraImage(): Promise<string> {
 
 export function WidgetSync() {
   const { theme } = useThemeContext();
-  const { isLoading, appLockScopes, energyUnit } = useSettings();
+  const { isLoading, appLockScopes, energyUnit, intuitiveEatingMode } = useSettings();
   const { i18n, t } = useTranslation();
   const today = useLocalToday();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -125,6 +125,7 @@ export function WidgetSync() {
             locale,
             translate: (key) => t(key),
             energyUnit,
+            hideAmounts: intuitiveEatingMode,
           }),
         };
       },
@@ -214,7 +215,7 @@ export function WidgetSync() {
       unsubscribeReset();
       subscription.remove();
     };
-  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit]);
+  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit, intuitiveEatingMode]);
 
   return null;
 }

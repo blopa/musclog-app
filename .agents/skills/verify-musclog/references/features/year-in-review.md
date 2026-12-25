@@ -96,6 +96,7 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 
 ## Gotchas
 
+- Intended: in intuitive eating mode the year has no macro totals, so there are no protein or macro posters and no protein line on the last poster or the share image. Meal and day counts stay.
 - Intended: the story never compares the person with other people or an average.
 - Intended: food posters show grams, never a calorie total.
 - Intended: the weight change needs `progress` unlocked; without it the card is left out.

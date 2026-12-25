@@ -63,7 +63,8 @@
       "workoutPlanReady": "He preparado {{planName}} con {{count}} entrenamientos. 💪 {{description}} Pulsa Revisar plan para comprobarlo y guardarlo si te conviene.",
       "mealPlanReady": "He preparado un plan de comidas de 3 días con {{count}} comidas. 🥗 {{description}} Pulsa Revisar plan para comprobar los alimentos y las cantidades y guardarlo si te conviene.",
       "trackMealSuccess": "He registrado {{count}} ingredientes para tu comida: {{ingredients}}. Total: {{calories}}.",
-      "trackMealReady": "He analizado {{count}} comida(s): {{meals}} ({{calories}} en total). Toca una comida para revisarla y registrarla."
+      "trackMealReady": "He analizado {{count}} comida(s): {{meals}} ({{calories}} en total). Toca una comida para revisarla y registrarla.",
+      "trackMealReadyNoTotals": "He analizado {{count}} comida(s): {{meals}}. Toca una comida para revisarla y registrarla."
     },
     "aiInstructions": {
       "parseWorkouts": "Analiza los entrenamientos y devuelve la lista estructurada.",

@@ -166,6 +166,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 ## Gotchas
 
+- Intended: in intuitive eating mode the meal, food and food log lists show each name without its calories and macros. The record editor still shows the stored values.
 - Workout logs can store their quick or time-budget variant in the optional `session_variant` column. Existing sessions are not reclassified.
 
 - Intended: form drafts (`formDraft.*`) are never part of a backup and a restore removes them; draft photos under `drafts/` count as your photos in Storage.

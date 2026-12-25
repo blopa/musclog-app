@@ -69,7 +69,9 @@ jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { normalizeAiMealIngredients: jest.fn() },
 }));
 jest.mock('@/database/services/NutritionTargetService', () => ({ NutritionTargetService: {} }));
-jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getIntuitiveEatingMode: jest.fn().mockResolvedValue(false) },
+}));
 jest.mock('@/database/services/UserMetricService', () => ({ UserMetricService: {} }));
 jest.mock('@/database/services/UserService', () => ({ UserService: {} }));
 jest.mock('@/services/AiService', () => {

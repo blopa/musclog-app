@@ -21,6 +21,14 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergy: (value: number) => String(value), unitLabel: 'kcal' }),
 }));
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
+let mockNutritionLocked = false;
+jest.mock('@/context/AppLockContext', () => ({
+  useAppLock: () => ({ isLocked: (area: string) => area === 'nutrition' && mockNutritionLocked }),
+}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -66,6 +74,25 @@ const insights: ProgressInsights = {
 const toneOf = (label: string) => screen.getByTestId(label).getAttribute('data-tone');
 
 describe('ProgressInsightsSection', () => {
+  beforeEach(() => {
+    mockIntuitiveEatingMode = false;
+    mockNutritionLocked = false;
+    mockedTheme.mockReturnValue(depth);
+  });
+
+  it.each([
+    ['intuitive mode is on', () => (mockIntuitiveEatingMode = true)],
+    ['nutrition is locked', () => (mockNutritionLocked = true)],
+  ])('leaves the average intake out when %s', (_name, hide) => {
+    hide();
+    const { container } = render(<ProgressInsightsSection insights={insights} />);
+    const text = container.textContent ?? '';
+
+    expect(text).not.toContain('progress.averageIntakeTitle');
+    expect(text).not.toContain('2100');
+    expect(text).toContain('progress.metabolicSummary');
+  });
+
   it('colours body changes by whether they help, on the plated skin', () => {
     mockedTheme.mockReturnValue(retro);
     const { rerender } = render(<ProgressInsightsSection insights={insights} />);

@@ -116,7 +116,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                   className="text-xs font-semibold"
                   style={{ color: theme.colors.text.tertiary }}
                 >
-                  P
+                  {t('food.macros.proteinShort')}
                 </Text>
                 <Text
                   className="text-xs font-semibold"
@@ -138,7 +138,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                   className="text-xs font-semibold"
                   style={{ color: theme.colors.text.tertiary }}
                 >
-                  C
+                  {t('food.macros.carbsShort')}
                 </Text>
                 <Text
                   className="text-xs font-semibold"
@@ -160,7 +160,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                   className="text-xs font-semibold"
                   style={{ color: theme.colors.text.tertiary }}
                 >
-                  F
+                  {t('food.macros.fatShort')}
                 </Text>
                 <Text
                   className="text-xs font-semibold"
