@@ -160,6 +160,10 @@ class HealthConnectService {
     }
   }
 
+  async requestProfileAccess(): Promise<boolean> {
+    return false;
+  }
+
   async requestPermissions(
     permissions: RequestablePermission[] = REQUIRED_PERMISSIONS
   ): Promise<{ granted: RequestablePermission[]; denied: RequestablePermission[] }> {

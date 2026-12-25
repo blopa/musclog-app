@@ -14,7 +14,7 @@ import {
 } from '@/utils/healthProfilePrefill';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { healthConnectService } from './healthConnect.ios';
+import { healthConnectService } from './healthConnect';
 import { HealthKitBodyFatConverter, HeightConverter } from './healthDataTransform';
 
 export async function isHealthProfileAvailable(): Promise<boolean> {

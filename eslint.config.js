@@ -286,6 +286,7 @@ module.exports = defineConfig([
       'local/close-host-after-nested-modals': 'error',
       // NativeWind drops contentContainerClassName on KeyboardAwareScrollView (silent layout bug)
       'local/no-keyboard-aware-content-container-class': 'error',
+      'local/no-platform-suffix-import': 'error',
       // Sort and group imports
       'simple-import-sort/imports': 'warn',
       'simple-import-sort/exports': 'warn',
