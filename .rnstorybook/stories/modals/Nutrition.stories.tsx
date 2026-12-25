@@ -262,7 +262,6 @@ export const MealGroup: Story = modalStory('meal group details', (close) => (
         visible
         mealName="Chicken and rice"
         entries={[entry]}
-        totalNutrients={entry.nutrients}
         onClose={close}
         onSaved={finishModal(close, 'Save meal group')}
       />

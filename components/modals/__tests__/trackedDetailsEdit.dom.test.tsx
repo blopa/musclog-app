@@ -6,6 +6,8 @@ import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/Nutritio
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
+let mockIntuitiveEatingMode = false;
+
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
@@ -16,7 +18,11 @@ jest.mock('react-i18next', () => {
 });
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ units: 'metric', intuitiveEatingMode: false, isAiConfigured: true }),
+  useSettings: () => ({
+    units: 'metric',
+    intuitiveEatingMode: mockIntuitiveEatingMode,
+    isAiConfigured: true,
+  }),
 }));
 jest.mock('@/hooks/useEnergyUnit', () => {
   const value = { formatEnergy: (v: number) => String(v), unitLabel: 'kcal' };
@@ -36,14 +42,26 @@ jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/database/services/NutritionService', () => ({
   scaleMealNutritionLogsToTotalGrams: jest.fn(),
 }));
-jest.mock('@/components/nutrition/foodTypes', () => ({
-  sumNutrients: () => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, alcohol: 0 }),
-}));
+jest.mock('@/components/cards/FoodInfoCard', () => ({ FoodInfoCard: mockFoodInfoCard }));
 jest.mock('@/database/database-instance', () => ({ database: {} }));
 jest.mock('@/database/models/Food', () => ({ __esModule: true, default: class {} }));
 
 function mockNull() {
   return null;
+}
+
+function mockFoodInfoCard({
+  food,
+  intuitiveMode,
+}: {
+  food: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
+  intuitiveMode?: boolean;
+}) {
+  const { calories, protein, carbs, fat, fiber } = food;
+
+  return (
+    <span>{`totals:${[calories, protein, carbs, fat, fiber].join('/')}:${intuitiveMode}`}</span>
+  );
 }
 
 function mockFullScreenModal({
@@ -212,8 +230,6 @@ function makeGroupEntries(zeroWeight = false) {
   ];
 }
 
-const totalNutrients = { calories: 400, protein: 20, carbs: 40, fat: 10 };
-
 describe('FoodMealDetailsModal edit', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -280,7 +296,26 @@ describe('FoodMealDetailsModal edit', () => {
 describe('MealGroupDetailsModal edit and scale', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIntuitiveEatingMode = false;
   });
+
+  it.each([false, true])(
+    'gives the shared card the summed totals with intuitive eating %s',
+    (intuitive) => {
+      mockIntuitiveEatingMode = intuitive;
+      render(
+        <MealGroupDetailsModal
+          visible
+          onClose={jest.fn()}
+          onSaved={jest.fn()}
+          mealName="Bowl"
+          entries={makeGroupEntries() as never}
+        />
+      );
+
+      expect(screen.getByText(`totals:400/20/40/10/4:${intuitive}`)).toBeTruthy();
+    }
+  );
 
   it('opens the edit sheet for the tapped ingredient', () => {
     render(
@@ -290,7 +325,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -309,7 +343,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -332,7 +365,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={entries as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -359,7 +391,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -379,7 +410,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(true) as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -394,7 +424,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -414,7 +443,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={onSaved}
         mealName="Bowl"
         entries={makeGroupEntries() as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -435,7 +463,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(true) as never}
-        totalNutrients={totalNutrients}
       />
     );
 
@@ -453,7 +480,6 @@ describe('MealGroupDetailsModal edit and scale', () => {
         onSaved={jest.fn()}
         mealName="Bowl"
         entries={makeGroupEntries(zeroWeight) as never}
-        totalNutrients={totalNutrients}
       />
     );
 

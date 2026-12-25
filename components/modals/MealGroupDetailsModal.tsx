@@ -1,16 +1,8 @@
-import {
-  ChevronRight,
-  Droplet,
-  Flame,
-  type LucideIcon,
-  Plus,
-  Scale,
-  Wheat,
-  Zap,
-} from 'lucide-react-native';
+import { ChevronRight, Plus, Scale } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
@@ -47,36 +39,7 @@ type MealGroupDetailsModalProps = {
   onSaved: () => void;
   mealName: string;
   entries: ResolvedLogEntry[];
-  totalNutrients: { calories: number; protein: number; carbs: number; fat: number };
 };
-
-function MacroRow({
-  icon: Icon,
-  label,
-  value,
-  unit,
-  energy = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  unit: string;
-  energy?: boolean;
-}) {
-  const theme = useTheme();
-  const { formatRoundedDecimal } = useFormatAppNumber();
-  const { formatEnergy } = useEnergyUnit();
-
-  return (
-    <View className="flex-row items-center gap-2">
-      <Icon size={14} color={theme.colors.text.secondary} />
-      <Text className="flex-1 text-sm text-text-secondary">{label}</Text>
-      <Text className="text-sm font-semibold text-text-primary">
-        {energy ? formatEnergy(value) : formatRoundedDecimal(value, 1)} {unit}
-      </Text>
-    </View>
-  );
-}
 
 export function MealGroupDetailsModal({
   visible,
@@ -84,7 +47,6 @@ export function MealGroupDetailsModal({
   onSaved,
   mealName,
   entries,
-  totalNutrients,
 }: MealGroupDetailsModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -105,6 +67,7 @@ export function MealGroupDetailsModal({
   const massUnit = getMassUnitLabel(units);
   const totalGrams = entries.reduce((sum, entry) => sum + entry.gramWeight, 0);
   const batchOperationId = mealPrepOperationId(entries[0]?.log.groupId);
+  const totals = sumNutrients(entries);
 
   const handleSaved = () => {
     onSaved();
@@ -203,40 +166,16 @@ export function MealGroupDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        <GenericCard variant="raised">
-          <View className="p-5">
-            <Text className="mb-4 text-xs font-medium text-text-secondary">
-              {t('food.mealGroup.totalNutrients')}
-            </Text>
-            <View className="gap-2">
-              <MacroRow
-                icon={Flame}
-                label={t('food.calories')}
-                value={totalNutrients.calories}
-                unit={unitLabel}
-                energy
-              />
-              <MacroRow
-                icon={Zap}
-                label={t('food.macros.protein')}
-                value={totalNutrients.protein}
-                unit="g"
-              />
-              <MacroRow
-                icon={Wheat}
-                label={t('food.macros.carbs')}
-                value={totalNutrients.carbs}
-                unit="g"
-              />
-              <MacroRow
-                icon={Droplet}
-                label={t('food.macros.fat')}
-                value={totalNutrients.fat}
-                unit="g"
-              />
-            </View>
-          </View>
-        </GenericCard>
+        <FoodInfoCard
+          food={{
+            name: mealName,
+            category: t('food.mealGroup.totalNutrients'),
+            ...totals,
+          }}
+          intuitiveMode={intuitiveEatingMode}
+          showName={false}
+          showChart={false}
+        />
 
         <Text className="mb-3 mt-6 text-xs font-medium text-text-secondary">
           {t('food.mealGroup.ingredients')}
@@ -346,7 +285,7 @@ export function MealGroupDetailsModal({
             onClose={() => setIsScaling(false)}
             onConfirm={handleScale}
             initialTotalGrams={totalGrams}
-            mealNutrients={sumNutrients(entries)}
+            mealNutrients={totals}
           />
         ) : null}
 
