@@ -701,6 +701,7 @@
       "batchDetachHelp": "Öğün günlükte kalır. Porsiyon bir hazırlıktan geldiyse kalan miktara geri eklenir. Ardından yiyecekleri tek tek düzenleyebilirsiniz.",
       "batchDetachError": "Porsiyon ayrılamadı.",
       "batchServings": "Yenen porsiyonlar",
+      "detailsTitle": "Öğün ayrıntıları",
       "badge": "Öğün",
       "mealOptions": "Öğün seçenekleri",
       "deleteGroupDesc": "Bu öğündeki tüm besinleri kaldır",

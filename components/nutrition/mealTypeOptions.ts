@@ -48,6 +48,22 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
   },
 ];
 
+export function getMealTypeLabel(mealType: MealType, t: TFunction): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
+  switch (mealType) {
+    case 'breakfast':
+      return t('food.meals.breakfast');
+    case 'lunch':
+      return t('food.meals.lunch');
+    case 'dinner':
+      return t('food.meals.dinner');
+    case 'snack':
+      return t('food.meals.snack');
+    default:
+      return t('food.meals.other');
+  }
+}
+
 export const getMealTypeTabs = (t: TFunction): { id: MealType; label: string }[] => [
   { id: 'breakfast', label: t('food.meals.breakfast') },
   { id: 'lunch', label: t('food.meals.lunch') },

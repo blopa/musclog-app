@@ -43,6 +43,7 @@ sources:
   - utils/foodQuickSizes.ts
   - components/modals/mealDetailsLoad.ts
   - components/modals/FoodMealDetailsModal.tsx
+  - components/nutrition/FoodLogSummaryCard.tsx
   - components/nutrition/FoodLogDateTime.tsx
   - components/nutrition/PlatedFoodLogSummary.tsx
   - components/modals/LogMealModal.tsx

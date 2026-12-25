@@ -701,6 +701,7 @@
       "batchDetachHelp": "Die Mahlzeit bleibt im Tagebuch. Stammt sie von einer vorbereiteten Menge, wird die Portion zurückgebucht. Danach kannst du die Lebensmittel einzeln bearbeiten.",
       "batchDetachError": "Die Portion konnte nicht getrennt werden.",
       "batchServings": "Verzehrte Portionen",
+      "detailsTitle": "Details zur Mahlzeit",
       "badge": "Mahlzeit",
       "mealOptions": "Optionen für Mahlzeiten",
       "deleteGroupDesc": "Alle Lebensmittel in dieser Mahlzeit entfernen",

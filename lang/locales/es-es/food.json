@@ -701,6 +701,7 @@
       "batchDetachHelp": "Conserva esta comida en el diario. Si procede de un lote, la ración vuelve al lote. Después puedes editar los alimentos por separado.",
       "batchDetachError": "No se pudo desvincular esta ración.",
       "batchServings": "Raciones consumidas",
+      "detailsTitle": "Detalles de la comida",
       "badge": "Comida",
       "mealOptions": "Opciones de Comida",
       "deleteGroupDesc": "Eliminar todos los alimentos de esta comida",

@@ -1,13 +1,11 @@
-import { TFunction } from 'i18next';
-import { LucideScale, Pencil, Utensils } from 'lucide-react-native';
+import { Pencil } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
-import { GenericCard } from '@/components/cards/GenericCard';
-import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
-import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
+import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
+import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
 import Food, { type MicrosData } from '@/database/models/Food';
@@ -17,16 +15,8 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
-import {
-  formatTimeInTimezone,
-  formatUtcNormalizedDayIntl,
-  MS_PER_SOLAR_DAY,
-  utcDayKeyFromLocalDate,
-  utcNormalizedDayKey,
-} from '@/utils/calendarDate';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
-import { isPlated } from '@/utils/skin';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -54,45 +44,6 @@ type FoodMealDetailsModalProps = {
   onSaved: () => void;
   entry: LogEntry | null;
 };
-
-function getMealTypeLabel(mealType: MealType, t: TFunction): string {
-  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-  switch (mealType) {
-    case 'breakfast':
-      return t('food.meals.breakfast');
-    case 'lunch':
-      return t('food.meals.lunch');
-    case 'dinner':
-      return t('food.meals.dinner');
-    case 'snack':
-      return t('food.meals.snack');
-    default:
-      return t('food.meals.other');
-  }
-}
-
-function formatLogDateTime(
-  logDate: number,
-  timezone: string | null | undefined,
-  localeTag: string,
-  t: TFunction
-): string {
-  const timeStr = formatTimeInTimezone(logDate, timezone, localeTag);
-
-  const logDayKey = utcNormalizedDayKey(logDate, timezone);
-  const todayKey = utcDayKeyFromLocalDate(new Date());
-  const yesterdayKey = todayKey - MS_PER_SOLAR_DAY;
-
-  if (logDayKey === todayKey) {
-    return `${t('food.header.today')}, ${timeStr}`;
-  }
-
-  if (logDayKey === yesterdayKey) {
-    return `${t('common.yesterday')}, ${timeStr}`;
-  }
-
-  return `${formatUtcNormalizedDayIntl(logDayKey, localeTag)}, ${timeStr}`;
-}
 
 export function FoodMealDetailsModal({
   visible,
@@ -162,7 +113,6 @@ export function FoodMealDetailsModal({
   const massUnit = getMassUnitLabel(units);
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const formattedGrams = formatDisplayGrams(locale, units, gramWeight);
-  const dateTimeLabel = formatLogDateTime(log.date, log.timezone, locale, t);
 
   const nutriScore = log.loggedNutriscore || food?.nutriscore;
   const ecoScore = log.loggedEcoscore || food?.ecoscore;
@@ -192,52 +142,13 @@ export function FoodMealDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        {isPlated(theme.skin) ? (
-          <PlatedFoodLogSummary
-            name={displayName}
-            mealType={getMealTypeLabel(mealType, t)}
-            portion={`${formattedGrams} ${massUnit}`}
-            dateTime={dateTimeLabel}
-          />
-        ) : (
-          <GenericCard variant="raised">
-            <View className="p-5">
-              <Text className="mb-2 text-xl font-semibold text-text-primary">{displayName}</Text>
-
-              <FoodLogDateTime dateTime={dateTimeLabel} />
-
-              <View className="mt-4 flex-row gap-4">
-                <View className="flex-1">
-                  <Text className="mb-1 text-xs font-medium text-text-secondary">
-                    {t('food.logDetails.mealType')}
-                  </Text>
-                  <View className="flex-row items-center gap-2">
-                    <Utensils size={theme.iconSize.md} color={theme.colors.text.primary} />
-                    <Text className="text-xl font-bold text-text-primary">
-                      {getMealTypeLabel(mealType, t)}
-                    </Text>
-                  </View>
-                </View>
-
-                <View
-                  className="w-px self-stretch"
-                  style={{ backgroundColor: theme.colors.border.light }}
-                />
-
-                <View className="flex-1">
-                  <Text className="mb-1 text-xs font-medium text-text-secondary">
-                    {t('food.foodDetails.portionSize')}
-                  </Text>
-                  <View className="flex-row items-baseline gap-1">
-                    <LucideScale size={theme.iconSize.md} color={theme.colors.text.primary} />
-                    <Text className="text-xl font-bold text-text-primary">{formattedGrams}</Text>
-                    <Text className="text-sm text-text-secondary">{massUnit}</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </GenericCard>
-        )}
+        <FoodLogSummaryCard
+          name={displayName}
+          mealType={mealType}
+          amount={formattedGrams}
+          unit={massUnit}
+          log={log}
+        />
 
         <FoodNutritionSectionCard
           food={foodData}

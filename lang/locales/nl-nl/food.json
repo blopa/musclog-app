@@ -701,6 +701,7 @@
       "batchDetachHelp": "Behoud deze maaltijd in je dagboek. Komt de portie uit een batch, dan gaat die terug naar de batch. Daarna kun je de voedingsmiddelen afzonderlijk aanpassen.",
       "batchDetachError": "Kon deze portie niet loskoppelen.",
       "batchServings": "Gegeten porties",
+      "detailsTitle": "Maaltijddetails",
       "badge": "Maaltijd",
       "mealOptions": "Maaltijdopties",
       "deleteGroupDesc": "Verwijder alle voedingsmiddelen in deze maaltijd",

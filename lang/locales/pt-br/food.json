@@ -701,6 +701,7 @@
       "batchDetachHelp": "Mantenha esta refeição no diário. Se ela veio de um preparo, a porção volta para ele. Depois, você pode editar cada alimento.",
       "batchDetachError": "Não foi possível desvincular esta porção.",
       "batchServings": "Porções consumidas",
+      "detailsTitle": "Detalhes da refeição",
       "badge": "Refeição",
       "mealOptions": "Opções da Refeição",
       "deleteGroupDesc": "Remover todos os alimentos desta refeição",

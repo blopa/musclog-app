@@ -1,9 +1,11 @@
-import { ChevronRight, Plus, Scale } from 'lucide-react-native';
+import { ChevronRight, Pencil, Plus, Scale } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { earliestTimedLog } from '@/components/nutrition/foodDiaryLayout';
+import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
 import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
@@ -71,6 +73,10 @@ export function MealGroupDetailsModal({
   const totalGrams = entries.reduce((sum, entry) => sum + entry.gramWeight, 0);
   const batchOperationId = mealPrepOperationId(entries[0]?.log.groupId);
   const totals = sumNutrients(entries);
+  const summaryLog =
+    entries.length > 0 ? earliestTimedLog(entries.map((entry) => entry.log)) : null;
+  const portion =
+    intuitiveEatingMode || totalGrams <= 0 ? '—' : formatDisplayGrams(locale, units, totalGrams);
 
   const handleSaved = () => {
     onSaved();
@@ -134,7 +140,7 @@ export function MealGroupDetailsModal({
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={mealName}
+      title={t('food.mealGroup.detailsTitle')}
       footer={
         batchOperationId ? (
           <View className="gap-2 pb-6">
@@ -157,8 +163,8 @@ export function MealGroupDetailsModal({
         ) : totalGrams > 0 ? (
           <View className="pb-6">
             <Button
-              label={t('food.actions.scaleMealPortion')}
-              icon={Scale}
+              label={t('food.actions.edit')}
+              icon={Pencil}
               variant="accent"
               size="sm"
               width="full"
@@ -169,16 +175,28 @@ export function MealGroupDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        <FoodInfoCard
-          food={{
-            name: mealName,
-            category: t('food.mealGroup.totalNutrients'),
-            ...totals,
-          }}
-          intuitiveMode={intuitiveEatingMode}
-          showName={false}
-          showChart={false}
-        />
+        {summaryLog ? (
+          <FoodLogSummaryCard
+            name={mealName}
+            mealType={summaryLog.type}
+            amount={portion}
+            unit={massUnit}
+            log={summaryLog}
+          />
+        ) : null}
+
+        <View className="mt-6">
+          <FoodInfoCard
+            food={{
+              name: mealName,
+              category: t('food.mealGroup.totalNutrients'),
+              ...totals,
+            }}
+            intuitiveMode={intuitiveEatingMode}
+            showName={false}
+            showChart={false}
+          />
+        </View>
 
         <Text className="mb-3 mt-6 text-xs font-medium text-text-secondary">
           {t('food.mealGroup.ingredients')}

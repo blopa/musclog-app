@@ -701,6 +701,7 @@
       "batchDetachHelp": "Le repas reste dans le journal. Si la portion venait d’une préparation, elle y retourne. Vous pouvez ensuite modifier chaque aliment.",
       "batchDetachError": "Impossible de dissocier cette portion.",
       "batchServings": "Portions consommées",
+      "detailsTitle": "Détails du repas",
       "badge": "Repas",
       "mealOptions": "Options du repas",
       "deleteGroupDesc": "Retirer tous les aliments de ce repas",

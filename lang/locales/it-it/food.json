@@ -701,6 +701,7 @@
       "batchDetachHelp": "Mantieni il pasto nel diario. Se la porzione proveniva da una preparazione, torna disponibile. Poi puoi modificare i singoli alimenti.",
       "batchDetachError": "Impossibile scollegare la porzione.",
       "batchServings": "Porzioni consumate",
+      "detailsTitle": "Dettagli del pasto",
       "badge": "Pasto",
       "mealOptions": "Opzioni pasto",
       "deleteGroupDesc": "Rimuovi tutti gli alimenti di questo pasto",
