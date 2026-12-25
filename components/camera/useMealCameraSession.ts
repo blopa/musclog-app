@@ -278,7 +278,7 @@ export function useMealCameraSession({
 
   const completeReview = reviewDraft.complete;
   const logReview = useCallback(
-    async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
+    async ({ date, time, mealType, mealName, ingredients }: LogMealData) => {
       if (!review) {
         throw new Error(t('food.aiCamera.mealLoggingFailed'));
       }
@@ -291,8 +291,7 @@ export function useMealCameraSession({
           ingredients,
           date,
           mealType,
-          portionGrams,
-          mealName: review.meal.name,
+          mealName,
           imageUrl,
           consumedTime: time,
         });

@@ -1332,7 +1332,7 @@ describe('Meal Prep diary linkage', () => {
   });
 });
 
-describe('NutritionService.logTrackedGroups volume persistence', () => {
+describe('NutritionService.logTrackedEntries volume persistence', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(encryptNutritionLogSnapshot).mockResolvedValue({
@@ -1392,39 +1392,40 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
     mockDatabase.get.mockImplementation(((table: string) => makeCollection(table)) as any);
     const { MealService } = require('@/database/services/MealService');
 
-    const logs = await NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          groupId: 'grp-1',
-          loggedMealName: 'Smoothie',
-          imageUrl: 'file:///smoothie.jpg',
-          foods: [
-            {
-              name: 'Milk',
-              foodId: 'food-milk',
-              grams: 257.5,
-              calories: 155,
-              protein: 8,
-              carbs: 12,
-              fat: 8,
-              volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
-            },
-            {
-              name: 'Honey',
-              grams: 21,
-              calories: 64,
-              protein: 0,
-              carbs: 17,
-              fat: 0,
-              volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
-            },
-          ],
-        },
-      ],
-      new Date(2026, 6, 14),
-      'breakfast'
-    );
+    const logs = await NutritionService.logTrackedEntries(new Date(2026, 6, 14), [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            groupId: 'grp-1',
+            loggedMealName: 'Smoothie',
+            imageUrl: 'file:///smoothie.jpg',
+            foods: [
+              {
+                name: 'Milk',
+                foodId: 'food-milk',
+                grams: 257.5,
+                calories: 155,
+                protein: 8,
+                carbs: 12,
+                fat: 8,
+                volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+              },
+              {
+                name: 'Honey',
+                grams: 21,
+                calories: 64,
+                protein: 0,
+                carbs: 17,
+                fat: 0,
+                volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+              },
+            ],
+          },
+        ],
+        mealType: 'breakfast',
+      },
+    ]);
 
     expect(logs).toHaveLength(2);
     expect(createdLogs[0]).toMatchObject({
@@ -1676,30 +1677,31 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
       .mockReturnValueOnce(firstPromise)
       .mockReturnValueOnce(secondPromise);
 
-    const run = NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          loggedMealName: 'Meal 1',
-          imageUrl: 'file:///m1.jpg',
-          foods: [
-            { name: 'A', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-            { name: 'B', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-          ],
-        },
-        {
-          kind: 'foods',
-          loggedMealName: 'Meal 2',
-          imageUrl: 'file:///m2.jpg',
-          foods: [
-            { name: 'C', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-            { name: 'D', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-          ],
-        },
-      ],
-      new Date(2026, 6, 14),
-      'lunch'
-    );
+    const run = NutritionService.logTrackedEntries(new Date(2026, 6, 14), [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            loggedMealName: 'Meal 1',
+            imageUrl: 'file:///m1.jpg',
+            foods: [
+              { name: 'A', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+              { name: 'B', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            ],
+          },
+          {
+            kind: 'foods',
+            loggedMealName: 'Meal 2',
+            imageUrl: 'file:///m2.jpg',
+            foods: [
+              { name: 'C', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+              { name: 'D', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            ],
+          },
+        ],
+        mealType: 'lunch',
+      },
+    ]);
 
     // Both photographed meal creations must start before either settles.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1711,7 +1713,7 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
     const logs = await run;
 
     expect(logs).toHaveLength(4);
-    expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedGroups.createMeal');
+    expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedEntries.createMeal');
   });
 });
 

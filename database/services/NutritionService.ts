@@ -239,17 +239,6 @@ export type RecentFood = { food: Food; lastGramWeight: number };
 export type RecentFoodRef = { foodId: string; logId: string };
 
 export class NutritionService {
-  static async logTrackedGroups(
-    groups: readonly TrackedLogGroup[],
-    date: Date,
-    mealType: MealType,
-    options?: { consumedTime?: Date }
-  ): Promise<NutritionLog[]> {
-    const logs = await TrackedGroupLogService.logTrackedGroups(groups, date, mealType, options);
-    publishNutritionChanges('NutritionService.logTrackedGroups', { updated: logs });
-    return logs;
-  }
-
   static async logTrackedEntries(
     date: Date,
     entries: readonly TrackedLogEntry[]
@@ -1596,22 +1585,21 @@ export class NutritionService {
       consumedTime?: Date;
     }
   ): Promise<NutritionLog[]> {
-    const logs = await NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          foods: ingredients,
-          groupId: options?.groupId,
-          loggedMealName: options?.loggedMealName,
-          imageUrl: options?.imageUrl,
-        },
-      ],
-      date,
-      mealType,
-      { consumedTime: options?.consumedTime }
-    );
-
-    return logs;
+    return NutritionService.logTrackedEntries(date, [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: ingredients,
+            groupId: options?.groupId,
+            loggedMealName: options?.loggedMealName,
+            imageUrl: options?.imageUrl,
+          },
+        ],
+        mealType,
+        consumedTime: options?.consumedTime,
+      },
+    ]);
   }
 
   static async fixNegativeFiber(): Promise<void> {

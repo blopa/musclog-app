@@ -12,6 +12,7 @@ import Food from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
 import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
 import { mealNameFromFoods, toTrackMealIngredients } from '@/utils/aiFoodLog/logPlan';
+import { withMealGrams } from '@/utils/mealReviewDishes';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { logTrackedMeal, logTrackedMeals } from '../trackedMealLogging';
@@ -50,18 +51,18 @@ async function importAndLog(
     throw new Error(`file was refused: ${read.error}`);
   }
 
-  const ingredients = toTrackMealIngredients(read.meals[0].ingredients);
-  const grams = ingredients.reduce((sum, item) => sum + item.grams, 0);
+  const plain = toTrackMealIngredients(read.meals[0].ingredients);
+  const grams = plain.reduce((sum, item) => sum + item.grams, 0);
+  const ingredients = withMealGrams(plain, grams * portionScale);
   await logTrackedMeal({
     ingredients,
     date: day,
     mealType: 'lunch',
-    portionGrams: grams * portionScale,
     mealName: mealNameFromFoods(ingredients, read.meals[0].mealName),
     consumedTime: lunchtime,
   });
 
-  return ingredients;
+  return plain;
 }
 
 describe('logging an assistant-written file', () => {

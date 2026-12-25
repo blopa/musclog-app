@@ -99,21 +99,20 @@ const mockLogMealOnClose = jest.fn();
 jest.mock('@/components/modals/LogMealModal', () => ({
   LogMealModal: ({
     onClose,
-    onLogMeal,
+    onSubmit,
   }: {
     onClose: () => void;
-    onLogMeal: (data: unknown) => Promise<void>;
+    onSubmit: (data: unknown) => Promise<void>;
   }) => (
     <div>
       <span>meal-review</span>
       <button onClick={() => mockLogMealOnClose(onClose)}>meal-close</button>
       <button
         onClick={() =>
-          void onLogMeal({
+          void onSubmit({
             date: new Date(2026, 10, 26),
             time: null,
             mealType: 'lunch',
-            portionGrams: 100,
           })
         }
       >

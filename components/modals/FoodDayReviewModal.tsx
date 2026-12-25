@@ -29,6 +29,7 @@ import {
   editedMealTime,
   type FoodDayMeal,
   foodDayMealName,
+  foodDayMealReview,
   foodDayMealTime,
 } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
@@ -40,7 +41,7 @@ import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
-import { LogMealModal, type MealDraftData } from './LogMealModal';
+import { type LogMealData, LogMealModal } from './LogMealModal';
 
 type FoodDayReviewModalProps = {
   meals: readonly FoodDayMeal[];
@@ -169,7 +170,7 @@ export function FoodDayReviewModal({
 
   const openMeal = (meal: FoodDayMeal) => setEditing({ meal, time: foodDayMealTime(meal, date) });
 
-  const applyMeal = ({ mealType, time, ingredients, changedRows }: MealDraftData) => {
+  const applyMeal = ({ mealType, time, ingredients, changedRows }: LogMealData) => {
     if (!editing) {
       return;
     }
@@ -182,14 +183,7 @@ export function FoodDayReviewModal({
       ingredients,
       changedRows,
     };
-    const unchanged =
-      next.mealType === meal.mealType &&
-      next.time === meal.time &&
-      JSON.stringify(next.ingredients) === JSON.stringify(meal.ingredients);
-
-    if (!unchanged) {
-      setMeals((current) => current.map((item) => (item.key === meal.key ? next : item)));
-    }
+    setMeals((current) => current.map((item) => (item.key === meal.key ? next : item)));
   };
 
   const removeMeal = (key: string) => {
@@ -215,7 +209,7 @@ export function FoodDayReviewModal({
         meals: meals.map((meal) => ({
           ingredients: meal.ingredients,
           mealType: meal.mealType,
-          mealName: foodDayMealName(meal),
+          mealName: foodDayMealName(withStoredNames(meal)),
           consumedTime: foodDayMealTime(meal, date),
         })),
       });
@@ -350,16 +344,10 @@ export function FoodDayReviewModal({
             visible
             mode="draft"
             onClose={() => setEditing(null)}
-            meal={{
-              ...trackedMealTotals(editing.meal.ingredients),
-              name: foodDayMealName(editing.meal),
-              type: t('meals.customMeal'),
-            }}
-            ingredients={editing.meal.ingredients}
-            initialMealType={editing.meal.mealType}
+            {...foodDayMealReview(editing.meal, t('meals.customMeal'))}
             initialTime={editing.time}
             initialChangedRows={editing.meal.changedRows}
-            onApply={applyMeal}
+            onSubmit={applyMeal}
           />
         ) : null}
         <DiscardChangesModal {...guard.confirmationProps} />

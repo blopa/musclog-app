@@ -303,6 +303,8 @@ const meal = {
 const rice = { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92, foodId: 'f1' };
 const oats = { name: 'Oats', kcal: 60, protein: 3, carbs: 5, fat: 3, grams: 40, foodId: 'f2' };
 const milk = { name: 'Milk', kcal: 80, protein: 3, carbs: 5, fat: 3, grams: 100 };
+const totalGrams = (rows: readonly { grams: number }[]) =>
+  rows.reduce((total, row) => total + row.grams, 0);
 
 function renderModal(
   ingredients: Parameters<typeof LogMealModal>[0]['ingredients'],
@@ -313,7 +315,7 @@ function renderModal(
     <LogMealModal
       visible
       onClose={onClose}
-      onLogMeal={onLogMeal}
+      onSubmit={onLogMeal}
       meal={meal}
       ingredients={ingredients}
     />
@@ -342,7 +344,7 @@ describe('LogMealModal', () => {
       <LogMealModal
         visible
         onClose={jest.fn()}
-        onLogMeal={onLogMeal}
+        onSubmit={onLogMeal}
         meal={meal}
         ingredients={[rice]}
         edit={{ ingredients: [oats], changedRows: [0], portionGrams: 80 }}
@@ -355,7 +357,9 @@ describe('LogMealModal', () => {
 
     await waitFor(() =>
       expect(onLogMeal).toHaveBeenCalledWith(
-        expect.objectContaining({ portionGrams: 80, ingredients: [oats] })
+        expect.objectContaining({
+          ingredients: [expect.objectContaining({ name: 'Oats', foodId: 'f2', grams: 80 })],
+        })
       )
     );
     expect(mockRemember).toHaveBeenCalledWith([{ name: 'Oats', foodId: 'f2' }]);
@@ -448,9 +452,9 @@ describe('LogMealModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
 
     await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(totalGrams(onLogMeal.mock.calls[0][0].ingredients)).toBe(232);
     expect(onLogMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        portionGrams: 232,
         ingredients: [
           rice,
           expect.objectContaining({
@@ -549,6 +553,27 @@ describe('LogMealModal', () => {
     expect(mockRemember).not.toHaveBeenCalled();
   });
 
+  it('names the meal with the nameMeal prop and submits that name', async () => {
+    const banana = { name: 'Banana', kcal: 90, protein: 1, carbs: 23, fat: 0, grams: 120 };
+    const onLogMeal = jest.fn();
+    render(
+      <LogMealModal
+        visible
+        onClose={jest.fn()}
+        onSubmit={onLogMeal}
+        meal={meal}
+        ingredients={[milk, banana]}
+        nameMeal={(foods) => foods.map((food) => food.name).join(' + ')}
+      />
+    );
+
+    expect((await screen.findAllByText('Milk + Banana')).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(onLogMeal).toHaveBeenCalledWith(expect.objectContaining({ mealName: 'Milk + Banana' }));
+  });
+
   it('removes a row from what is logged, and a lone food offers no removal', async () => {
     const onLogMeal = jest.fn();
     const view = renderModal([rice, oats, milk], onLogMeal);
@@ -608,9 +633,9 @@ describe('LogMealModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'food.estimateReview.logFood' }));
 
     await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(totalGrams(onLogMeal.mock.calls[0][0].ingredients)).toBe(200);
     expect(onLogMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        portionGrams: 200,
         ingredients: [
           expect.objectContaining({
             name: 'Rice',
@@ -810,7 +835,7 @@ describe('LogMealModal', () => {
       log();
 
       await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
-      expect(onLogMeal.mock.calls[0][0].portionGrams).toBe(200);
+      expect(totalGrams(onLogMeal.mock.calls[0][0].ingredients)).toBe(200);
       expect(
         onLogMeal.mock.calls[0][0].ingredients.map((row: { grams: number }) => row.grams)
       ).toEqual([80, 20, 100]);
@@ -893,7 +918,7 @@ describe('LogMealModal', () => {
           visible
           mode="draft"
           onClose={onClose}
-          onApply={onApply}
+          onSubmit={onApply}
           meal={meal}
           ingredients={ingredients}
           initialMealType="lunch"
@@ -965,6 +990,16 @@ describe('LogMealModal', () => {
 
       expect(screen.queryByRole('button', { name: 'confirm-discard' })).toBeNull();
       expect(onClose).toHaveBeenCalled();
+      expect(onApply).not.toHaveBeenCalled();
+    });
+
+    it('closes without submitting when Done follows no change', async () => {
+      const { onApply, onClose } = renderDraft();
+
+      expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+      fireEvent.click(screen.getByRole('button', { name: 'food.dayReview.done' }));
+
+      expect(onClose).toHaveBeenCalledTimes(1);
       expect(onApply).not.toHaveBeenCalled();
     });
 

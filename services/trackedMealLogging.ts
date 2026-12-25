@@ -10,26 +10,24 @@ import type { TrackMealIngredient } from '@/utils/coachAI';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-type ScaledRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
+type DiaryRow = TrackedLogFood & Pick<TrackMealIngredient, 'mealId' | 'item'>;
 
-function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
-  const grams = item.grams * scale;
+function roundedRow(item: TrackMealIngredient): DiaryRow {
   const entered = sanitizeVolumeEntry(item.volume);
   const volume = sanitizeVolumeEntry(
     entered?.enteredAmount === undefined
       ? entered
-      : { ...entered, enteredAmount: roundToDecimalPlaces(entered.enteredAmount * scale, 6) }
+      : { ...entered, enteredAmount: roundToDecimalPlaces(entered.enteredAmount, 6) }
   );
 
   return {
     name: item.name,
-    // Rounded to 2 dp: scaling leaves float noise (0.4 × 1.5 = 0.6000000000000001) in the diary.
-    calories: roundToDecimalPlaces(item.kcal * scale, 2),
-    protein: roundToDecimalPlaces(item.protein * scale, 2),
-    carbs: roundToDecimalPlaces(item.carbs * scale, 2),
-    fat: roundToDecimalPlaces(item.fat * scale, 2),
-    fiber: roundToDecimalPlaces((item.fiber ?? 0) * scale, 2),
-    grams: grams > 0 ? roundToDecimalPlaces(grams, 1) : 1,
+    calories: roundToDecimalPlaces(item.kcal, 2),
+    protein: roundToDecimalPlaces(item.protein, 2),
+    carbs: roundToDecimalPlaces(item.carbs, 2),
+    fat: roundToDecimalPlaces(item.fat, 2),
+    fiber: roundToDecimalPlaces(item.fiber ?? 0, 2),
+    grams: item.grams > 0 ? roundToDecimalPlaces(item.grams, 1) : 1,
     foodId: item.foodId,
     volume,
     mealId: item.mealId,
@@ -37,14 +35,14 @@ function scaledRow(item: TrackMealIngredient, scale: number): ScaledRow {
   };
 }
 
-const foodOf = ({ mealId: _, item: __, ...food }: ScaledRow): TrackedLogFood => food;
+const foodOf = ({ mealId: _, item: __, ...food }: DiaryRow): TrackedLogFood => food;
 
 function dishGroups(
-  rows: readonly ScaledRow[],
+  rows: readonly DiaryRow[],
   mealName: string | undefined,
   imageUrl: string | undefined
 ): { groups: TrackedLogGroup[]; usedImage: boolean } {
-  const dishes = new Map<number | undefined, ScaledRow[]>();
+  const dishes = new Map<number | undefined, DiaryRow[]>();
   for (const row of rows) {
     const key = row.item?.index;
     dishes.set(key, [...(dishes.get(key) ?? []), row]);
@@ -88,18 +86,11 @@ export type TrackedMealEntry = {
   consumedTime?: Date;
 };
 
-function mealGroups(
+const mealGroups = (
   ingredients: readonly TrackMealIngredient[],
-  scale: number,
   mealName: string | undefined,
   imageUrl?: string
-) {
-  return dishGroups(
-    ingredients.map((item) => scaledRow(item, scale)),
-    mealName,
-    imageUrl
-  );
-}
+) => dishGroups(ingredients.map(roundedRow), mealName, imageUrl);
 
 export async function logTrackedMeals(
   date: Date,
@@ -108,29 +99,23 @@ export async function logTrackedMeals(
   await NutritionService.logTrackedEntries(
     date,
     meals.map(({ ingredients, mealType, mealName, consumedTime }) => ({
-      groups: mealGroups(ingredients, 1, mealName).groups,
+      groups: mealGroups(ingredients, mealName).groups,
       mealType,
       consumedTime,
     }))
   );
 }
 
-export async function logTrackedMeal(params: {
-  ingredients: readonly TrackMealIngredient[];
-  date: Date;
-  mealType: MealType;
-  portionGrams: number;
-  mealName?: string;
-  imageUrl?: string;
-  consumedTime?: Date;
-}): Promise<{ usedImage: boolean }> {
-  const { ingredients, date, mealType, portionGrams, mealName, imageUrl, consumedTime } = params;
-  const baseTotalGrams = ingredients.reduce((sum, item) => sum + item.grams, 0);
-  const safeBase = baseTotalGrams > 0 ? baseTotalGrams : 1;
-  const scale = portionGrams / safeBase;
-
-  const { groups, usedImage } = mealGroups(ingredients, scale, mealName, imageUrl);
-  await NutritionService.logTrackedGroups(groups, date, mealType, { consumedTime });
+export async function logTrackedMeal({
+  ingredients,
+  date,
+  mealType,
+  mealName,
+  imageUrl,
+  consumedTime,
+}: TrackedMealEntry & { date: Date; imageUrl?: string }): Promise<{ usedImage: boolean }> {
+  const { groups, usedImage } = mealGroups(ingredients, mealName, imageUrl);
+  await NutritionService.logTrackedEntries(date, [{ groups, mealType, consumedTime }]);
 
   return { usedImage };
 }

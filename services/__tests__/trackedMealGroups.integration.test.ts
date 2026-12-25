@@ -105,7 +105,6 @@ describe('logging reviewed dishes into the diary', () => {
       ingredients: reviewed,
       date: day,
       mealType: 'dinner',
-      portionGrams: 370,
       consumedTime: dinnerTime,
     });
 
@@ -165,7 +164,6 @@ describe('logging reviewed dishes into the diary', () => {
         ],
         date: day,
         mealType: 'snack',
-        portionGrams: 250,
         consumedTime: dinnerTime,
       })
     ).rejects.toThrow();

@@ -40,6 +40,14 @@ export function dishGrams(
   return positions.reduce((total, position) => total + (rows[position]?.grams ?? 0), 0);
 }
 
+export function withMealGrams(rows: TrackMealIngredient[], grams: number): TrackMealIngredient[] {
+  const everything = rows.map((_, index) => index);
+
+  return Math.abs(dishGrams(rows, everything) - grams) > 1e-6
+    ? withDishGrams(rows, everything, grams)
+    : rows;
+}
+
 export function withDishGrams(
   rows: readonly TrackMealIngredient[],
   positions: readonly number[],

@@ -78,7 +78,6 @@ jest.mock('@/components/SmartCameraActions', () => ({}));
 jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
 jest.mock('@/utils/handleError', () => ({}));
 jest.mock('@/utils/snackbarService', () => ({}));
-jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
 jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,

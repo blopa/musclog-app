@@ -151,7 +151,12 @@ export function FullScreenModal({
     }
 
     if (renderScroller) {
-      return <>{renderScroller({ ...scrollerProps, ref: bodyRef })}</>;
+      return (
+        <>
+          {renderScroller({ ...scrollerProps, ref: bodyRef })}
+          {children}
+        </>
+      );
     }
 
     return (

@@ -394,7 +394,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   }, [close, showWrongTaskNotice]);
 
   const logMeal = useCallback(
-    async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
+    async ({ date, time, mealType, mealName, ingredients }: LogMealData) => {
       if (state?.kind !== 'mealReview') {
         return;
       }
@@ -403,8 +403,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         ingredients,
         date,
         mealType,
-        portionGrams,
-        mealName: state.review.meal.name,
+        mealName,
         consumedTime: time,
       });
       savedRef.current = true;

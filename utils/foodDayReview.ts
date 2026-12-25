@@ -4,6 +4,7 @@ import type { TrackMealIngredient } from '@/utils/coachAI';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealType } from '@/utils/mealTypes';
 import { nutritionRules } from '@/utils/rules/nutrition';
+import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 export type FoodDayMeal = {
   key: string;
@@ -18,12 +19,16 @@ function timeOnDay(day: Date, hours: number, minutes: number): Date {
   return combineLocalDateAndTime(day, new Date(2000, 0, 1, hours, minutes));
 }
 
-export function foodDayMealType(mealType: MealType | undefined, time?: string): MealType {
+export function foodDayMealType(
+  mealType: MealType | undefined,
+  time?: string,
+  fallback: MealType = 'other'
+): MealType {
   if (mealType) {
     return mealType;
   }
 
-  return time ? mealTypeForHour(Number(time.split(':')[0])) : 'other';
+  return time ? mealTypeForHour(Number(time.split(':')[0])) : fallback;
 }
 
 export function statedMealTime(day: Date, time: string): Date {
@@ -60,10 +65,23 @@ export function editedMealTime(
 export function foodDayMealName({
   ingredients,
   mealName,
-}: Pick<FoodDayMeal, 'ingredients' | 'mealName'>): string {
+}: {
+  ingredients: readonly { name: string }[];
+  mealName?: string;
+}): string {
   const [first] = ingredients;
 
   return ingredients.length === 1
     ? first.name
     : (mealNameFromFoods(ingredients, mealName) ?? first.name);
+}
+
+export function foodDayMealReview(meal: FoodDayMeal, type: string) {
+  return {
+    meal: { ...trackedMealTotals(meal.ingredients), name: foodDayMealName(meal), type },
+    nameMeal: (ingredients: readonly { name: string }[]) =>
+      foodDayMealName({ ingredients, mealName: meal.mealName }),
+    ingredients: meal.ingredients,
+    initialMealType: meal.mealType,
+  };
 }

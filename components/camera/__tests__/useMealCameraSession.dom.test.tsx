@@ -57,7 +57,7 @@ const when = {
   date: new Date(2026, 0, 1),
   time: new Date(2026, 0, 1, 12),
   mealType: 'lunch' as const,
-  portionGrams: 50,
+  mealName: 'Plate',
   ingredients: loggedIngredients,
 };
 

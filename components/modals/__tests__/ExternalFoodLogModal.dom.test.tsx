@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { readExternalFoodLog } from '@/services/externalFoodLog';
 import { logTrackedMeal, logTrackedMeals } from '@/services/trackedMealLogging';
-import * as logPlan from '@/utils/aiFoodLog/logPlan';
 
 const mockShowSnackbar = jest.fn();
 
@@ -88,17 +87,20 @@ jest.mock('@/components/modals/LogMealModal', () => ({
     meal,
     initialMealType,
     initialTime,
-    onLogMeal,
+    ingredients,
+    nameMeal,
+    onSubmit,
   }: {
+    ingredients: { name: string }[];
+    nameMeal?: (foods: { name: string }[]) => string;
     visible: boolean;
     meal: { name: string; type: string };
     initialMealType: string;
     initialTime?: Date;
-    onLogMeal: (data: {
+    onSubmit: (data: {
       ingredients: unknown[];
       date: Date;
       mealType: string;
-      portionGrams: number;
       time: Date;
     }) => Promise<void>;
   }) =>
@@ -114,17 +116,32 @@ jest.mock('@/components/modals/LogMealModal', () => ({
       >
         <button
           onClick={() =>
-            void onLogMeal({
+            void onSubmit({
               ingredients: [],
+              mealName: meal.name,
               date: new Date('2026-01-01'),
               mealType: initialMealType,
-              portionGrams: 100,
               time: new Date('2026-01-01T12:00:00Z'),
             })
           }
           type="button"
         >
           confirm-log
+        </button>
+        <button
+          onClick={() => {
+            const kept = ingredients.filter((_, index) => index !== 1);
+            void onSubmit({
+              ingredients: kept,
+              mealName: nameMeal?.(kept) ?? meal.name,
+              date: new Date('2026-01-01'),
+              mealType: initialMealType,
+              time: new Date('2026-01-01T12:00:00Z'),
+            } as never);
+          }}
+          type="button"
+        >
+          remove-second-and-log
         </button>
       </div>
     ) : null,
@@ -135,8 +152,7 @@ describe('ExternalFoodLogModal', () => {
     jest.clearAllMocks();
   });
 
-  it('uses fallback meal name instead of a fabricated snack mealType when mealName and dish names are empty', async () => {
-    jest.spyOn(logPlan, 'mealNameFromFoods').mockReturnValueOnce(undefined);
+  it('names an unnamed meal after its foods and does not invent a meal type', async () => {
     (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
       ok: true,
       meals: [
@@ -176,7 +192,7 @@ describe('ExternalFoodLogModal', () => {
     });
 
     const review = await screen.findByTestId('log-meal-modal');
-    expect(review.getAttribute('data-meal-name')).toBe('meals.customMeal');
+    expect(review.getAttribute('data-meal-name')).toBe('Oats, Milk');
     expect(review.getAttribute('data-meal-type')).toBe('meals.customMeal');
     expect(review.getAttribute('data-initial-meal-type')).toBe('lunch');
   });
@@ -319,5 +335,37 @@ describe('ExternalFoodLogModal', () => {
     expect(logTrackedMeal).not.toHaveBeenCalled();
     expect(onLogged).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('names a meal after the foods that are logged, not the ones that were imported', async () => {
+    const item = (name: string) => ({
+      name,
+      kcal: 100,
+      protein: 5,
+      carbs: 10,
+      fat: 2,
+      fiber: 1,
+      grams: 50,
+      hasOwnMacros: true,
+    });
+    (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      meals: [{ ingredients: [item('Oats'), item('Milk'), item('Banana')] }],
+      skippedFoods: 0,
+      unresolvedNames: [],
+    });
+
+    render(<ExternalFoodLogModal visible onClose={jest.fn()} logDate={new Date('2026-01-01')} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('submit-paste'));
+    });
+    await act(async () => {
+      fireEvent.click(await screen.findByText('remove-second-and-log'));
+    });
+
+    expect(logTrackedMeal).toHaveBeenCalledWith(
+      expect.objectContaining({ mealName: 'Oats, Banana' })
+    );
   });
 });

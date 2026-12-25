@@ -41,7 +41,7 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 
 ## Sub-features
 
-- `one-meal`: the file holds one meal. The review is the same `LogMealModal` as an in-app AI estimate: summary card, foods, serving size, meal type, date, time and **Log meal** (**Log food** for one food). Two or more foods log as one grouped meal named after the file's `mealName`, else the foods' names; one food is never grouped.
+- `one-meal`: the file holds one meal. The review is the same `LogMealModal` as an in-app AI estimate: summary card, foods, serving size, meal type, date, time and **Log meal** (**Log food** for one food). Two or more foods log as one grouped meal named after the file's `mealName`, else the names of the foods as they stand in the review (a removed or changed food changes the name); one food is never grouped.
 - `whole-day`: the file holds two or more meals (up to 10). `FoodDayReviewModal` ("Review your day") shows one date, one row of day totals (energy, protein, carbs, fat; hidden in intuitive eating mode) and a row per meal: meal type and time, name, food count, energy, and "Already in your diary" when that meal type has food on that date (no number in intuitive eating mode).
 - `draft-meal`: tapping a row, or its menu then Edit, opens `LogMealModal` without a date, with a **Done** button. Nothing is logged or remembered there.
 - `remove-meal`: the row menu removes a meal, with an Undo snackbar. The option is missing for the last meal.

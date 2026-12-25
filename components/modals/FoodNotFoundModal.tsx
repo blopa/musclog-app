@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react-native';
 import { AlertTriangle, Camera, ChevronRight, Edit, RotateCw, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -20,6 +21,15 @@ type FoodNotFoundModalProps = {
   onReadLabel?: () => void;
   onSearchByName?: () => void;
   onCreateCustom?: () => void;
+};
+
+type FoodNotFoundOption = {
+  key: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  closesSheet: boolean;
+  action?: () => void;
 };
 
 export function FoodNotFoundModal({
@@ -46,13 +56,7 @@ export function FoodNotFoundModal({
     ? { title: t('nutrition.lookupFailedTitle'), subtitle: t('nutrition.lookupFailedDescription') }
     : missingCopy;
 
-  const thenClose = (action?: () => void) => () => {
-    action?.();
-    onClose();
-  };
-
-  // Retrying must not close: closing clears the barcode the retry has just set.
-  const retryOption =
+  const retryOption: FoodNotFoundOption[] =
     lookupFailed && onRetry
       ? [
           {
@@ -60,12 +64,13 @@ export function FoodNotFoundModal({
             icon: RotateCw,
             title: t('common.tryAgain'),
             description: t('nutrition.tryAgainDesc'),
-            onPress: onRetry,
+            closesSheet: false,
+            action: onRetry,
           },
         ]
       : [];
 
-  const options = [
+  const options: FoodNotFoundOption[] = [
     ...retryOption,
     ...(onReadLabel
       ? [
@@ -74,7 +79,8 @@ export function FoodNotFoundModal({
             icon: Camera,
             title: t('nutrition.readLabel'),
             description: t('nutrition.readLabelDesc'),
-            onPress: thenClose(onReadLabel),
+            closesSheet: true,
+            action: onReadLabel,
           },
         ]
       : []),
@@ -83,17 +89,19 @@ export function FoodNotFoundModal({
       icon: Search,
       title: t('food.addFoodItemToMeal.searchByName'),
       description: t('food.addFoodItemToMeal.searchByNameDesc'),
-      onPress: thenClose(onSearchByName),
+      closesSheet: true,
+      action: onSearchByName,
     },
     {
       key: 'custom',
       icon: Edit,
       title: t('nutrition.createCustom'),
       description: t('nutrition.createCustomDesc'),
-      onPress: thenClose(onCreateCustom),
+      closesSheet: true,
+      action: onCreateCustom,
     },
   ];
-  const featuredKey = [...retryOption, ...(onReadLabel ? [{ key: 'label' }] : [])][0]?.key;
+  const featuredKey = retryOption[0]?.key ?? (onReadLabel ? 'label' : undefined);
 
   return (
     <BottomPopUpMenu
@@ -130,6 +138,12 @@ export function FoodNotFoundModal({
 
         {options.map((option, index) => {
           const featured = option.key === featuredKey;
+          const press = () => {
+            option.action?.();
+            if (option.closesSheet) {
+              onClose();
+            }
+          };
 
           if (plated) {
             return (
@@ -138,7 +152,7 @@ export function FoodNotFoundModal({
                 index={index}
                 selected={featured}
                 accessibilityRole="button"
-                onPress={option.onPress}
+                onPress={press}
               >
                 {({ ink, inkSoft }) => (
                   <>
@@ -158,70 +172,62 @@ export function FoodNotFoundModal({
             );
           }
 
-          if (featured) {
-            return (
-              <Pressable
-                key={option.key}
-                accessibilityRole="button"
-                onPress={option.onPress}
-                className="overflow-hidden rounded-card"
-              >
-                <View
-                  style={{
-                    backgroundColor: theme.colors.accent.primary,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 16,
-                    padding: 16,
-                  }}
-                >
-                  {showIcons ? (
-                    <View className="h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20">
-                      <option.icon size={theme.iconSize.xl} color={theme.colors.text.onAccent} />
-                    </View>
-                  ) : null}
-                  <View className="min-w-0 flex-1">
-                    <Text
-                      className="text-lg font-semibold"
-                      style={{ color: theme.colors.text.onAccent }}
-                    >
-                      {option.title}
-                    </Text>
-                    <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
-                      {option.description}
-                    </Text>
-                  </View>
-                  <ChevronIndicator
-                    icon={ChevronRight}
-                    size={theme.iconSize.md}
-                    color={theme.colors.text.onAccent}
-                  />
-                </View>
-              </Pressable>
-            );
-          }
+          const variant = featured
+            ? {
+                rowStyle: { backgroundColor: theme.colors.accent.primary },
+                tileClassName:
+                  'h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20',
+                iconSize: theme.iconSize.xl,
+                iconColor: theme.colors.text.onAccent,
+                titleClassName: 'text-lg font-semibold',
+                titleStyle: { color: theme.colors.text.onAccent },
+                descriptionClassName: 'text-xs',
+                descriptionStyle: { color: theme.colors.text.onAccent },
+                chevronColor: theme.colors.text.onAccent,
+              }
+            : {
+                rowStyle: undefined,
+                tileClassName: 'h-12 w-12 items-center justify-center rounded-control bg-bg-tint',
+                iconSize: theme.iconSize.md,
+                iconColor: theme.colors.accent.primary,
+                titleClassName: 'text-lg font-semibold text-text-primary',
+                titleStyle: undefined,
+                descriptionClassName: 'text-xs text-text-secondary',
+                descriptionStyle: undefined,
+                chevronColor: theme.colors.text.secondary,
+              };
 
           return (
             <Pressable
               key={option.key}
               accessibilityRole="button"
-              onPress={option.onPress}
-              className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
+              onPress={press}
+              className={
+                featured
+                  ? 'overflow-hidden rounded-card'
+                  : 'rounded-card border border-border-default bg-bg-tint'
+              }
             >
-              {showIcons ? (
-                <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
-                  <option.icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
+              <View className="flex-row items-center gap-4 p-4" style={variant.rowStyle}>
+                {showIcons ? (
+                  <View className={variant.tileClassName}>
+                    <option.icon size={variant.iconSize} color={variant.iconColor} />
+                  </View>
+                ) : null}
+                <View className="min-w-0 flex-1">
+                  <Text className={variant.titleClassName} style={variant.titleStyle}>
+                    {option.title}
+                  </Text>
+                  <Text className={variant.descriptionClassName} style={variant.descriptionStyle}>
+                    {option.description}
+                  </Text>
                 </View>
-              ) : null}
-              <View className="min-w-0 flex-1">
-                <Text className="text-lg font-semibold text-text-primary">{option.title}</Text>
-                <Text className="text-xs text-text-secondary">{option.description}</Text>
+                <ChevronIndicator
+                  icon={ChevronRight}
+                  size={theme.iconSize.md}
+                  color={variant.chevronColor}
+                />
               </View>
-              <ChevronIndicator
-                icon={ChevronRight}
-                size={theme.iconSize.md}
-                color={theme.colors.text.secondary}
-              />
             </Pressable>
           );
         })}

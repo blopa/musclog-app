@@ -36,13 +36,13 @@ export function useBarcodeLookup({ visible, ignoresForeignQr, onLookUp }: UseBar
     [setLookup]
   );
 
-  const reader = useBarcodeReader({
-    visible,
-    ignoresForeignQr,
-    onBarcode: startLookUp,
-    onPhotoWithoutBarcode: reportNoBarcodeInPhoto,
-  });
-  const { acceptBarcode, release, stopSearchingPhoto } = reader;
+  const { isSearchingPhoto, stopSearchingPhoto, release, acceptBarcode, ...reader } =
+    useBarcodeReader({
+      visible,
+      ignoresForeignQr,
+      onBarcode: startLookUp,
+      onPhotoWithoutBarcode: reportNoBarcodeInPhoto,
+    });
 
   const product = lookup.kind === 'looking' || lookup.kind === 'found' ? lookup : null;
   const missingProduct =
@@ -82,21 +82,14 @@ export function useBarcodeLookup({ visible, ignoresForeignQr, onLookUp }: UseBar
   }, [release, setLookup]);
 
   return {
-    isSearchingBarcode: reader.isSearchingPhoto || lookup.kind === 'looking',
-    isClaimed: reader.isClaimed,
+    ...reader,
+    isSearchingBarcode: isSearchingPhoto || lookup.kind === 'looking',
     detectedBarcode: product?.barcode ?? null,
     missingProduct,
     reportNotFound,
     retryLookUp,
-    isOpticalStreamDetected: reader.isOpticalStreamDetected,
-    dismissOpticalStreamHint: reader.dismissOpticalStreamHint,
-    offerOpticalReceiver: reader.offerOpticalReceiver,
     lookUpBarcode: acceptBarcode,
     cameraResumeKey,
-    watchForOpticalStream: reader.watchForOpticalStream,
-    handleLiveBarcodeScanned: reader.handleLiveBarcodeScanned,
-    handleBarcodeTextSearchSubmit: reader.handleBarcodeTextSearchSubmit,
-    processBarcodeImage: reader.processBarcodeImage,
     handleBarcodeLookupComplete,
     closeProduct: resumeCamera,
   };

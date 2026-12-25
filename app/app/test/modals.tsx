@@ -2978,7 +2978,7 @@ export default function ModalsTestScreen() {
           carbs: 60,
           fat: 18,
         }}
-        onLogMeal={(data) => {
+        onSubmit={(data) => {
           console.log('Meal logged:', data);
         }}
       />

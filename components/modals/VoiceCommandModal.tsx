@@ -195,7 +195,7 @@ export function VoiceCommandModal({
           ingredients={state.review.ingredients}
           initialDate={state.day}
           initialMealType={state.mealType}
-          onLogMeal={onLogMeal}
+          onSubmit={onLogMeal}
         />
       ) : null}
       {state?.kind === 'cardio' ? (

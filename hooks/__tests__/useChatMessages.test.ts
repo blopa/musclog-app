@@ -642,8 +642,7 @@ describe('useChatMessages with the reply service', () => {
             0,
             [{ name: 'Rice', grams: 100, kcal: 130, protein: 3, carbs: 28, fat: 0 }],
             new Date('2026-01-01T12:00:00Z'),
-            'lunch',
-            100
+            'lunch'
           );
         })
       ).resolves.toBeUndefined();

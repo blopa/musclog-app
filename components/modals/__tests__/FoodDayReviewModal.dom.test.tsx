@@ -10,6 +10,7 @@ const mockShowSnackbar = jest.fn();
 let mockLogs: { type: string }[] = [];
 
 let mockIntuitive = false;
+let mockStoredFoods = new Map<string, { name: string }>();
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -58,7 +59,7 @@ jest.mock('@/hooks/useNutritionLogs', () => ({
     isLoading: false,
   }),
 }));
-jest.mock('@/hooks/useStoredFoods', () => ({ useStoredFoods: () => new Map() }));
+jest.mock('@/hooks/useStoredFoods', () => ({ useStoredFoods: () => mockStoredFoods }));
 jest.mock('@/hooks/useNestedModalGuard', () => ({
   NestedModalScope: ({ children }: { children?: ReactNode }) => <>{children}</>,
   useCloseAfterNestedModals: (close: () => void) => ({ closeAfterNested: close }),
@@ -181,20 +182,20 @@ jest.mock('@/components/modals/LogMealModal', () => ({
     ingredients,
     initialMealType,
     initialTime,
-    onApply,
+    onSubmit,
     onClose,
   }: {
     ingredients: import('@/utils/coachAI').TrackMealIngredient[];
     initialMealType: string;
     initialTime: Date;
-    onApply: (data: unknown) => void;
+    onSubmit: (data: unknown) => void;
     onClose: () => void;
   }) => (
     <div data-testid="meal-editor">
       <span data-testid="editor-grams">{ingredients.map((row) => row.grams).join(',')}</span>
       <button
         onClick={() => {
-          onApply({
+          onSubmit({
             mealType: initialMealType,
             time: initialTime,
             ingredients: ingredients.map((row) => ({ ...row, grams: row.grams + 10 })),
@@ -252,6 +253,7 @@ describe('FoodDayReviewModal', () => {
     jest.clearAllMocks();
     mockLogs = [];
     mockIntuitive = false;
+    mockStoredFoods = new Map();
   });
 
   it('totals the day in one row', () => {
@@ -367,6 +369,26 @@ describe('FoodDayReviewModal', () => {
       (rememberReviewPicksBatch as jest.Mock).mock.invocationCallOrder[0]
     );
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('saves an unnamed meal under the names its row shows', async () => {
+    mockStoredFoods = new Map([['f1', { name: 'Arborio rice' }]]);
+    renderDay([
+      {
+        key: '0',
+        mealType: 'lunch',
+        ingredients: [{ ...food('Rice', 200), foodId: 'f1' }, food('Chicken', 150)],
+      },
+    ]);
+
+    expect(rows()[0].textContent).toContain('Arborio rice, Chicken');
+    await save(1);
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        meals: [expect.objectContaining({ mealName: 'Arborio rice, Chicken' })],
+      })
+    );
   });
 
   it('keeps the list open when saving fails', async () => {

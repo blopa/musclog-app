@@ -272,7 +272,6 @@ jest.mock('@/components/modals/CreateCustomFoodModal', () => ({
     <div data-testid="create-food">{initialBarcode}</div>
   ),
 }));
-jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
 jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,

@@ -247,7 +247,7 @@ export const LogMeal: Story = modalStory('log meal', (close) => (
     initialMealType="lunch"
     initialDate={DAY}
     onClose={close}
-    onLogMeal={finishModal(close, 'Log meal')}
+    onSubmit={finishModal(close, 'Log meal')}
   />
 ));
 export const Supplements: Story = modalStory('manage supplements', (close) => (
