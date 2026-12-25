@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react';
 
 import { useWorkoutBuilderDraft } from '@/components/website/workoutBuilder/useWorkoutBuilderDraft';
-import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor.web';
-import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff.web';
+import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor';
+import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff';
 import * as browserDownload from '@/utils/browserDownload';
 import * as opticalContainer from '@/utils/optical/container';
 import * as opticalGif from '@/utils/optical/qrGif';
@@ -12,6 +12,10 @@ import {
   createWorkoutBuilderDraft,
   type WorkoutBuilderDraft,
 } from '@/utils/workoutBuilder/contract';
+
+jest.mock('@/components/optical/OpticalQrCanvas', () =>
+  jest.requireActual('@/components/optical/OpticalQrCanvas.web')
+);
 
 jest.mock('react-i18next', () => {
   const builder = jest.requireActual('@/lang/locales/en-us/websiteToolWorkoutBuilder.json');

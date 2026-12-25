@@ -22,6 +22,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 ### Food and nutrition
 
+- [external-food-log](external-food-log.md): Ask ChatGPT or Claude what you ate, one meal or a whole day, then open the link in Musclog and review it before logging. Also: chatgpt food, claude food, track my day, import meals, food json, open in musclog.
 - [food-database](food-database.md): Where foods come from (Open Food Facts, USDA, Musclog, your own) and how each is described: portions, quality badges, fiber-aware carbs, translated built-ins. Also: food search, food library, custom food, portion, serving, barcode, nutri-score, nova, eco-score, usda, open food facts, canadian nutrient file, cnf, health canada.
 - [food-diary](food-diary.md): The daily list of everything eaten, grouped by meal or by time, with bulk select, copy and move, and fasting days. Also: calories, macros, log, meals, diary, fasting, copy day, increase portion, add more.
 - [food-logging](food-logging.md): Every way to put a food or meal into the diary, from search, barcode, AI photo, a custom food or a ChatGPT/Claude hand-off. Also: track food, add food, log meal, search food, barcode, ai photo, chatgpt food.

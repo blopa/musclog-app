@@ -13,8 +13,8 @@ export type DiaryLogFieldsProps = {
   mealType: MealType;
   onMealTypeChange: (mealType: MealType) => void;
   mealTypeLabel?: string;
-  date: Date;
-  onPressDate: () => void;
+  date?: Date;
+  onPressDate?: () => void;
   dateLabel?: string;
   time?: Date;
   onPressTime?: () => void;
@@ -68,13 +68,15 @@ export function DiaryLogFields({
         />
       </View>
 
-      <DatePickerInput
-        label={dateLabel}
-        selectedDate={date}
-        onPress={onPressDate}
-        disabled={disabled}
-        variant={pickerVariant}
-      />
+      {date && onPressDate ? (
+        <DatePickerInput
+          label={dateLabel}
+          selectedDate={date}
+          onPress={onPressDate}
+          disabled={disabled}
+          variant={pickerVariant}
+        />
+      ) : null}
 
       {time && onPressTime ? (
         <TimePickerInput

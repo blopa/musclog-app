@@ -98,7 +98,7 @@ html.hide-desktop-wrapper .expo-web-app-shell {
 /*
  * Desktop-only: dot grid + centered phone frame. Uses min-width (not UA) so Chrome
  * device emulation (~430px) stays full-bleed like a real phone.
- * Keep 1024 in sync with WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH in utils/webPhoneFrame.ts.
+ * Keep 1024 in sync with WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH in utils/webPhoneFrame.web.ts.
  */
 @media (min-width: 1024px) {
   .hide-desktop-wrapper .expo-web-body {

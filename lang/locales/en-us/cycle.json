@@ -97,13 +97,6 @@
       "postpartum": "Postpartum cycles often return unpredictably, especially while breastfeeding.",
       "perimenopause": "Perimenopause can cause significant cycle irregularity. Showing an estimated range."
     },
-    "flow": {
-      "spotting": "Spotting",
-      "light": "Light",
-      "medium": "Medium",
-      "heavy": "Heavy",
-      "veryHeavy": "Very heavy"
-    },
     "symptoms": {
       "physicalTitle": "Physical",
       "emotionalTitle": "Emotional & mental",

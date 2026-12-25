@@ -25,8 +25,11 @@ jest.mock('@/components/camera/LabelEnergyUnitButton', () => ({
 jest.mock('@/hooks/useKeepScreenAwake', () => ({
   useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
 }));
-jest.mock('@/hooks/useBarcodeScanner', () => ({
-  useBarcodeScanner: () => ({ ...mockBarcode, isSearchingBarcodeRef: { current: false } }),
+jest.mock('@/hooks/useBarcodeLookup', () => ({
+  useBarcodeLookup: () => ({ ...mockBarcode, missingProduct: null, isClaimed: () => false }),
+}));
+jest.mock('@/hooks/useBarcodeReader', () => ({
+  useBarcodeReader: () => ({ isSearchingPhoto: false }),
 }));
 jest.mock('@/components/camera/usePhotoRouting', () => ({
   usePhotoRouting: () => ({ isChecking: false, choice: null, hasMealGuess: false }),
@@ -75,7 +78,6 @@ jest.mock('@/components/SmartCameraActions', () => ({}));
 jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
 jest.mock('@/utils/handleError', () => ({}));
 jest.mock('@/utils/snackbarService', () => ({}));
-jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
 jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,
@@ -104,7 +106,13 @@ const smartCameraStaysAwake = (mode: CameraMode, permissionGranted: boolean | nu
 };
 
 const formScannerStaysAwake = (permissionGranted: boolean | null = true) => {
-  render(<BarcodeCameraModal {...shared} permissionGranted={permissionGranted} />);
+  render(
+    <BarcodeCameraModal
+      {...shared}
+      onBarcodeScanned={jest.fn()}
+      permissionGranted={permissionGranted}
+    />
+  );
 
   return mockKeepAwake.mock.lastCall?.[0];
 };
@@ -143,6 +151,5 @@ describe('camera keep-awake', () => {
     mockBarcode.detectedBarcode = '3017620425035';
 
     expect(smartCameraStaysAwake('barcode-scan')).toBe(false);
-    expect(formScannerStaysAwake()).toBe(false);
   });
 });

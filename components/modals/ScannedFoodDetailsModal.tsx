@@ -339,11 +339,9 @@ export function ScannedFoodDetailsModal({
       <FoodNotFoundModal
         visible={visible}
         onClose={onClose}
-        onSearchAgain={onSearchAgain}
+        barcode={barcode}
+        onSearchByName={onSearchAgain}
         onCreateCustom={onCreateCustom}
-        isAiEnabled={false}
-        searchLabel={t('food.addFoodItemToMeal.searchByName')}
-        searchDescription={t('food.addFoodItemToMeal.searchByNameDesc')}
       />
     );
   }

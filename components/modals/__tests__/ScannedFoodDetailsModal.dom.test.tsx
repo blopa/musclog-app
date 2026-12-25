@@ -180,19 +180,20 @@ jest.mock('@/components/theme/Button', () => ({
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
   FoodNotFoundModal: ({
-    isAiEnabled,
-    searchLabel,
-    onSearchAgain,
+    barcode,
+    onReadLabel,
+    onSearchByName,
     onCreateCustom,
   }: {
-    isAiEnabled: boolean;
-    searchLabel: string;
-    onSearchAgain: () => void;
+    barcode: string;
+    onReadLabel?: () => void;
+    onSearchByName: () => void;
     onCreateCustom: () => void;
   }) => (
     <div>
-      <span>ai:{String(isAiEnabled)}</span>
-      <button onClick={onSearchAgain}>{searchLabel}</button>
+      <span>barcode:{barcode}</span>
+      <span>label:{String(!!onReadLabel)}</span>
+      <button onClick={onSearchByName}>search</button>
       <button onClick={onCreateCustom}>create</button>
     </div>
   ),
@@ -230,8 +231,9 @@ describe('ScannedFoodDetailsModal lookup without a product', () => {
     mockLookup = { data: { status: 'failure' }, isLoading: false, isError: false };
     const { onSearchAgain, onCreateCustom } = renderModal();
 
-    expect(screen.getByText('ai:false')).toBeTruthy();
-    fireEvent.click(screen.getByText('food.addFoodItemToMeal.searchByName'));
+    expect(screen.getByText('barcode:123')).toBeTruthy();
+    expect(screen.getByText('label:false')).toBeTruthy();
+    fireEvent.click(screen.getByText('search'));
     fireEvent.click(screen.getByText('create'));
 
     expect(onSearchAgain).toHaveBeenCalled();

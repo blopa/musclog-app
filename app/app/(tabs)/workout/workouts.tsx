@@ -304,7 +304,6 @@ export default function WorkoutsScreen() {
                 activeTab={activeFilter}
                 onTabChange={setActiveFilter}
                 showContainer={false}
-                scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
               />
               <View className="mt-3">
                 <TextInput

@@ -51,14 +51,17 @@ jest.mock('@/hooks/useExerciseRestrictions', () => ({
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     children,
+    modals,
     renderScroller,
   }: {
     children?: React.ReactNode;
+    modals?: React.ReactNode;
     renderScroller?: (scroller: object) => React.ReactNode;
   }) => (
     <div>
       {renderScroller?.({ contentContainerStyle: {} })}
       {children}
+      {modals}
     </div>
   ),
 }));

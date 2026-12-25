@@ -1554,9 +1554,9 @@ function prepareOwnKeyImageLazily(
   count?: number
 ): Promise<{ base64: string; mimeType: string }> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const aiImage: typeof import('@/utils/aiImage') = require('@/utils/aiImage');
+  const { prepareOwnKeyImage }: typeof import('@/utils/aiImage') = require('@/utils/aiImage');
 
-  return aiImage.prepareOwnKeyImage(base64, mimeType, count);
+  return prepareOwnKeyImage(base64, mimeType, count);
 }
 
 export async function prepareMealImages(

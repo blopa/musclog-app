@@ -55,6 +55,12 @@ export type TrackedLogGroup =
       imageUrl?: string;
     };
 
+export type TrackedLogEntry = {
+  groups: readonly TrackedLogGroup[];
+  mealType: MealType;
+  consumedTime?: Date;
+};
+
 type ConsumedInstant = ReturnType<typeof consumedDateTimeFromDate>;
 
 type PhotographedMealGroup = {
@@ -223,21 +229,137 @@ async function savePhotographedMeals(
           { imageUrl: meal.imageUrl }
         );
       } catch (err) {
-        handleError(err, 'NutritionService.logTrackedGroups.createMeal');
+        handleError(err, 'NutritionService.logTrackedEntries.createMeal');
       }
     })
   );
 }
 
+type MealGroup = Extract<TrackedLogGroup, { kind: 'meal' }>;
+
+type FoodGroup = Extract<TrackedLogGroup, { kind: 'foods' }>;
+
+type WriteSlot = {
+  mealType: MealType;
+  consumed: ConsumedInstant;
+};
+
+type WriteContext = {
+  now: number;
+  meals: Awaited<ReturnType<typeof resolveMeals>>;
+  lineFoods: ReadonlyMap<string, Food>;
+  ownFoods: ReadonlyMap<string, Food>;
+};
+
+type DensityEntry = { foodId: string; gramsPerMl?: number };
+
+type FoodGroupLogs = {
+  records: (Food | NutritionLog)[];
+  logs: NutritionLog[];
+  densityEntries: DensityEntry[];
+};
+
+async function prepareSavedMealLogs(
+  group: MealGroup,
+  slot: WriteSlot,
+  context: WriteContext
+): Promise<NutritionLog[]> {
+  const resolved = context.meals.get(group.mealId);
+  if (!resolved || resolved.meal.deletedAt || !(resolved.referenceGrams > 0)) {
+    throw new Error(`Meal ${group.mealId} cannot be logged`);
+  }
+
+  const scale = group.grams / resolved.referenceGrams;
+  const logs: NutritionLog[] = [];
+  for (const line of resolved.lines) {
+    const food = context.lineFoods.get(line.foodId);
+    if (!food) {
+      throw new Error(`Food ${line.foodId} not found`);
+    }
+
+    logs.push(
+      await prepareLogCreation(
+        food,
+        {
+          foodId: line.foodId,
+          date: slot.consumed.date,
+          mealType: slot.mealType,
+          amount: line.amount * scale,
+          portionId: line.portionId,
+          groupId: group.mealId,
+          loggedMealName: resolved.meal.name ?? undefined,
+        },
+        context.now
+      )
+    );
+  }
+
+  return logs;
+}
+
+async function prepareFoodGroupLogs(
+  group: FoodGroup,
+  slot: WriteSlot,
+  context: WriteContext
+): Promise<FoodGroupLogs> {
+  const records: (Food | NutritionLog)[] = [];
+  const logs: NutritionLog[] = [];
+  const densityEntries: DensityEntry[] = [];
+
+  for (const ingredient of group.foods) {
+    const food = ingredient.foodId ? context.ownFoods.get(ingredient.foodId) : undefined;
+    if (food) {
+      const volume = sanitizeVolumeEntry(ingredient.volume);
+      if (volume?.gramsPerMl !== undefined) {
+        densityEntries.push({ foodId: food.id, gramsPerMl: volume.gramsPerMl });
+      }
+
+      const log = await prepareLogCreation(
+        food,
+        {
+          foodId: food.id,
+          date: slot.consumed.date,
+          mealType: slot.mealType,
+          amount: ingredient.grams,
+          groupId: group.groupId,
+          loggedMealName: group.loggedMealName,
+          volume: ingredient.volume,
+        },
+        context.now
+      );
+      records.push(log);
+      logs.push(log);
+      continue;
+    }
+
+    const [newFood, log] = await prepareEstimatedLog(
+      ingredient,
+      {
+        consumed: slot.consumed,
+        mealType: slot.mealType,
+        groupId: group.groupId,
+        loggedMealName: group.loggedMealName,
+        imageUrl: group.imageUrl,
+      },
+      context.now
+    );
+    records.push(newFood, log);
+    logs.push(log);
+  }
+
+  return { records, logs, densityEntries };
+}
+
 export class TrackedGroupLogService {
-  static async logTrackedGroups(
-    groups: readonly TrackedLogGroup[],
+  static async logTrackedEntries(
     date: Date,
-    mealType: MealType,
-    options?: { consumedTime?: Date }
+    entries: readonly TrackedLogEntry[]
   ): Promise<NutritionLog[]> {
-    const consumed = consumedDateTimeOnDay(date, options?.consumedTime);
-    const logDate = consumed.date;
+    if (entries.length === 0) {
+      return [];
+    }
+
+    const groups = entries.flatMap((entry) => entry.groups);
 
     return withRepair([REPAIR_DESCRIPTORS.nutritionLogs, REPAIR_DESCRIPTORS.foods], async () => {
       const written = await database.write(async () => {
@@ -257,99 +379,40 @@ export class TrackedGroupLogService {
               : []
           )
         );
+        const context: WriteContext = { now, meals, lineFoods, ownFoods };
 
         const records: (Food | NutritionLog)[] = [];
         const createdLogs: NutritionLog[] = [];
-        const densityEntries: { foodId: string; gramsPerMl?: number }[] = [];
+        const densityEntries: DensityEntry[] = [];
         const photographed: PhotographedMealGroup[] = [];
-        const add = (log: NutritionLog) => {
-          createdLogs.push(log);
-          records.push(log);
-        };
 
-        for (const group of groups) {
-          if (group.kind === 'meal') {
-            const resolved = meals.get(group.mealId);
-            if (!resolved || resolved.meal.deletedAt || !(resolved.referenceGrams > 0)) {
-              throw new Error(`Meal ${group.mealId} cannot be logged`);
-            }
+        for (const { groups: entryGroups, mealType, consumedTime } of entries) {
+          const slot: WriteSlot = {
+            mealType,
+            consumed: consumedDateTimeOnDay(date, consumedTime),
+          };
 
-            const scale = group.grams / resolved.referenceGrams;
-            for (const line of resolved.lines) {
-              const food = lineFoods.get(line.foodId);
-              if (!food) {
-                throw new Error(`Food ${line.foodId} not found`);
-              }
-
-              add(
-                await prepareLogCreation(
-                  food,
-                  {
-                    foodId: line.foodId,
-                    date: logDate,
-                    mealType,
-                    amount: line.amount * scale,
-                    portionId: line.portionId,
-                    groupId: group.mealId,
-                    loggedMealName: resolved.meal.name ?? undefined,
-                  },
-                  now
-                )
-              );
-            }
-
-            continue;
-          }
-
-          const first = createdLogs.length;
-          for (const ingredient of group.foods) {
-            const food = ingredient.foodId ? ownFoods.get(ingredient.foodId) : undefined;
-            if (food) {
-              const volume = sanitizeVolumeEntry(ingredient.volume);
-              if (volume?.gramsPerMl !== undefined) {
-                densityEntries.push({ foodId: food.id, gramsPerMl: volume?.gramsPerMl });
-              }
-
-              add(
-                await prepareLogCreation(
-                  food,
-                  {
-                    foodId: food.id,
-                    date: logDate,
-                    mealType,
-                    amount: ingredient.grams,
-                    groupId: group.groupId,
-                    loggedMealName: group.loggedMealName,
-                    volume: ingredient.volume,
-                  },
-                  now
-                )
-              );
+          for (const group of entryGroups) {
+            if (group.kind === 'meal') {
+              const logs = await prepareSavedMealLogs(group, slot, context);
+              records.push(...logs);
+              createdLogs.push(...logs);
               continue;
             }
 
-            const [newFood, log] = await prepareEstimatedLog(
-              ingredient,
-              {
-                consumed,
-                mealType,
-                groupId: group.groupId,
-                loggedMealName: group.loggedMealName,
-                imageUrl: group.imageUrl,
-              },
-              now
-            );
-            records.push(newFood);
-            add(log);
-          }
+            const prepared = await prepareFoodGroupLogs(group, slot, context);
+            records.push(...prepared.records);
+            createdLogs.push(...prepared.logs);
+            densityEntries.push(...prepared.densityEntries);
 
-          if (group.imageUrl && group.foods.length > 1) {
-            photographed.push({
-              name: group.loggedMealName,
-              imageUrl: group.imageUrl,
-              foods: group.foods,
-              logs: createdLogs.slice(first),
-            });
+            if (group.imageUrl && group.foods.length > 1) {
+              photographed.push({
+                name: group.loggedMealName,
+                imageUrl: group.imageUrl,
+                foods: group.foods,
+                logs: prepared.logs,
+              });
+            }
           }
         }
 

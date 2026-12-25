@@ -1367,3 +1367,13 @@ Evidence that a new-year start leads to more lasting success is unproven. "Quitt
 **Why no image classifier.** It needs a new dependency and a model to ship, and the text already separates the cases that matter.
 
 **Limits.** Android text recognition cannot read Cyrillic, so Russian labels are not recognised there. A blurry label can look like a meal; "Change" on the result recovers. The web text read downloads a language file the first time. The thresholds are product choices checked only against written samples, not against a photo set.
+
+## Unused code (2026-12-25)
+
+`npm run check:unused` (knip, `knip.json`) lists files and exports that nothing uses. An export used inside its own file is not listed (`ignoreExportsUsedInFile`).
+
+- Platform siblings (`.web`, `.ios`, `.android`, `.native`) are entry points, so their dead exports and orphaned files are never listed. When removing from a base file, remove the same name from its siblings by hand.
+- Load a lazy module as `const { name }: typeof import(…) = require(…)`. knip cannot see uses through `const module = require(…); module.name()` when the constant is annotated with `typeof import`.
+- Files loaded by name only (Metro stubs, scripts, Storybook stories, `tests/layoutAudit/viewer.js`) are listed as entries. So are `tests/helpers/` and some `tests/layoutAudit/` files, which `../musclog-promotions` imports.
+- An export kept on purpose takes the `@public` JSDoc tag.
+- `knip --fix --fix-type exports` only removes the `export` keyword. It does not delete the declaration.

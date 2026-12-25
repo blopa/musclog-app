@@ -1,12 +1,13 @@
+import { withMealGrams } from '@/utils/mealReviewDishes';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
-import { logTrackedMeal } from '../trackedMealLogging';
+import { logTrackedMeal, logTrackedMeals } from '../trackedMealLogging';
 
-const mockLogTrackedGroups = jest.fn();
+const mockLogTrackedEntries = jest.fn();
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    logTrackedGroups: (...args: unknown[]) => mockLogTrackedGroups(...args),
+    logTrackedEntries: (...args: unknown[]) => mockLogTrackedEntries(...args),
   },
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'group-1' }));
@@ -39,17 +40,17 @@ describe('logTrackedMeal', () => {
 
   it('logs a meal of several foods as one group that keeps their ids and fiber', async () => {
     const { usedImage } = await logTrackedMeal({
-      ingredients: [chicken, rice],
+      ingredients: withMealGrams([chicken, rice], 400),
       date,
       mealType: 'lunch',
-      portionGrams: 400,
       mealName: 'Chicken and rice',
       imageUrl: 'file:///meal.jpg',
       consumedTime,
     });
 
-    expect(mockLogTrackedGroups).toHaveBeenCalledTimes(1);
-    const [groups, loggedDate, mealType, options] = mockLogTrackedGroups.mock.calls[0];
+    expect(mockLogTrackedEntries).toHaveBeenCalledTimes(1);
+    const [loggedDate, entries] = mockLogTrackedEntries.mock.calls[0];
+    const [{ groups, mealType, consumedTime: loggedTime }] = entries;
     expect(groups).toEqual([
       {
         kind: 'foods',
@@ -70,22 +71,22 @@ describe('logTrackedMeal', () => {
     ]);
     expect(loggedDate).toBe(date);
     expect(mealType).toBe('lunch');
-    expect(options).toEqual({ consumedTime });
+    expect(loggedTime).toBe(consumedTime);
     expect(usedImage).toBe(true);
   });
 
   it('logs a single food on its own, with no group, and keeps no photo when it has a food', async () => {
     const { usedImage } = await logTrackedMeal({
-      ingredients: [rice],
+      ingredients: withMealGrams([rice], 150),
       date,
       mealType: 'dinner',
-      portionGrams: 150,
       mealName: 'Rice',
       imageUrl: 'file:///meal.jpg',
       consumedTime,
     });
 
-    const [groups, , mealType, options] = mockLogTrackedGroups.mock.calls[0];
+    const [, [{ groups, mealType, consumedTime: loggedTime }]] =
+      mockLogTrackedEntries.mock.calls[0];
     expect(groups).toEqual([
       {
         kind: 'foods',
@@ -101,7 +102,7 @@ describe('logTrackedMeal', () => {
       },
     ]);
     expect(mealType).toBe('dinner');
-    expect(options).toEqual({ consumedTime });
+    expect(loggedTime).toBe(consumedTime);
     expect(usedImage).toBe(false);
   });
 
@@ -110,12 +111,11 @@ describe('logTrackedMeal', () => {
       ingredients: [chicken],
       date,
       mealType: 'dinner',
-      portionGrams: 100,
       imageUrl: 'file:///meal.jpg',
       consumedTime,
     });
 
-    expect(mockLogTrackedGroups.mock.calls[0][0]).toEqual([
+    expect(mockLogTrackedEntries.mock.calls[0][1][0].groups).toEqual([
       {
         kind: 'foods',
         foods: [expect.objectContaining({ name: 'Chicken' })],
@@ -143,20 +143,20 @@ describe('logTrackedMeal by dish', () => {
 
   it('logs a saved meal as one meal group scaled to the grams, and keeps no photo', async () => {
     const { usedImage } = await logTrackedMeal({
-      ingredients: [pasta],
+      ingredients: withMealGrams([pasta], 150),
       date,
       mealType: 'dinner',
-      portionGrams: 150,
       imageUrl: 'file:///meal.jpg',
       consumedTime,
     });
 
-    expect(mockLogTrackedGroups).toHaveBeenCalledWith(
-      [{ kind: 'meal', mealId: 'meal-1', grams: 150 }],
-      date,
-      'dinner',
-      { consumedTime }
-    );
+    expect(mockLogTrackedEntries).toHaveBeenCalledWith(date, [
+      {
+        groups: [{ kind: 'meal', mealId: 'meal-1', grams: 150 }],
+        mealType: 'dinner',
+        consumedTime,
+      },
+    ]);
     expect(usedImage).toBe(false);
   });
 
@@ -185,12 +185,11 @@ describe('logTrackedMeal by dish', () => {
       ingredients: [banana, yogurt],
       date,
       mealType: 'breakfast',
-      portionGrams: 270,
       mealName: 'Breakfast',
       consumedTime,
     });
 
-    const [groups] = mockLogTrackedGroups.mock.calls[0];
+    const [, [{ groups }]] = mockLogTrackedEntries.mock.calls[0];
     expect(groups).toEqual([
       {
         kind: 'foods',
@@ -226,31 +225,31 @@ describe('logTrackedMeal by dish', () => {
     };
 
     const { usedImage } = await logTrackedMeal({
-      ingredients: [sauce, beans],
+      ingredients: withMealGrams([sauce, beans], 75),
       date,
       mealType: 'lunch',
-      portionGrams: 75,
       imageUrl: 'file:///stew.jpg',
       consumedTime,
     });
 
-    expect(mockLogTrackedGroups).toHaveBeenCalledWith(
-      [
-        {
-          kind: 'foods',
-          foods: [
-            expect.objectContaining({ name: 'Tomato', grams: 25, calories: 10 }),
-            expect.objectContaining({ name: 'Beans', grams: 50, calories: 65 }),
-          ],
-          groupId: 'group-1',
-          loggedMealName: 'Stew',
-          imageUrl: 'file:///stew.jpg',
-        },
-      ],
-      date,
-      'lunch',
-      { consumedTime }
-    );
+    expect(mockLogTrackedEntries).toHaveBeenCalledWith(date, [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: [
+              expect.objectContaining({ name: 'Tomato', grams: 25, calories: 10 }),
+              expect.objectContaining({ name: 'Beans', grams: 50, calories: 65 }),
+            ],
+            groupId: 'group-1',
+            loggedMealName: 'Stew',
+            imageUrl: 'file:///stew.jpg',
+          },
+        ],
+        mealType: 'lunch',
+        consumedTime,
+      },
+    ]);
     expect(usedImage).toBe(true);
   });
 
@@ -259,24 +258,65 @@ describe('logTrackedMeal by dish', () => {
       ingredients: [pasta, { ...rice, item: { index: 1, name: 'Rice', said: false } }],
       date,
       mealType: 'dinner',
-      portionGrams: 400,
       imageUrl: 'file:///meal.jpg',
       consumedTime,
     });
 
-    expect(mockLogTrackedGroups).toHaveBeenCalledWith(
-      [
-        { kind: 'meal', mealId: 'meal-1', grams: 300 },
-        {
-          kind: 'foods',
-          foods: [expect.objectContaining({ name: 'Rice', foodId: 'food-rice', grams: 100 })],
-        },
-      ],
-      date,
-      'dinner',
-      { consumedTime }
-    );
+    expect(mockLogTrackedEntries).toHaveBeenCalledWith(date, [
+      {
+        groups: [
+          { kind: 'meal', mealId: 'meal-1', grams: 300 },
+          {
+            kind: 'foods',
+            foods: [expect.objectContaining({ name: 'Rice', foodId: 'food-rice', grams: 100 })],
+          },
+        ],
+        mealType: 'dinner',
+        consumedTime,
+      },
+    ]);
     expect(usedImage).toBe(false);
+  });
+});
+
+describe('logTrackedMeals', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('logs every meal in one call, at its own grams, meal type and time, grouped like one meal', async () => {
+    const breakfastTime = new Date(2026, 10, 25, 8, 0);
+
+    await logTrackedMeals(date, [
+      { ingredients: [rice], mealType: 'breakfast', consumedTime: breakfastTime },
+      { ingredients: [chicken, rice], mealType: 'lunch', mealName: 'Chicken and rice' },
+    ]);
+
+    expect(mockLogTrackedEntries).toHaveBeenCalledTimes(1);
+    expect(mockLogTrackedEntries).toHaveBeenCalledWith(date, [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: [expect.objectContaining({ name: 'Rice', grams: 100, calories: 130 })],
+          },
+        ],
+        mealType: 'breakfast',
+        consumedTime: breakfastTime,
+      },
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: [
+              expect.objectContaining({ name: 'Chicken', grams: 100, calories: 165 }),
+              expect.objectContaining({ name: 'Rice', grams: 100, fiber: 0.4 }),
+            ],
+            groupId: 'group-1',
+            loggedMealName: 'Chicken and rice',
+          },
+        ],
+        mealType: 'lunch',
+      },
+    ]);
   });
 });
 

@@ -95,9 +95,11 @@ const HOSTED_POLICY: ProviderPolicy = {
   structuredReplies: 'enforced',
   reasoningEffort: async (effort) => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const premium: typeof import('@/services/premium/premiumService') = require('@/services/premium/premiumService');
-      const result = await premium.fetchPremiumConfig();
+      const {
+        fetchPremiumConfig,
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+      }: typeof import('@/services/premium/premiumService') = require('@/services/premium/premiumService');
+      const result = await fetchPremiumConfig();
 
       return result.ok && result.value.reasoningEffort ? reasoningEffortValue(effort) : undefined;
     } catch {
@@ -105,10 +107,12 @@ const HOSTED_POLICY: ProviderPolicy = {
     }
   },
   prepareImage: (base64, mimeType, count) => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const hostedImage: typeof import('@/utils/hostedImage') = require('@/utils/hostedImage');
+    const {
+      prepareHostedImage,
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+    }: typeof import('@/utils/hostedImage') = require('@/utils/hostedImage');
 
-    return hostedImage.prepareHostedImage(base64, mimeType, count);
+    return prepareHostedImage(base64, mimeType, count);
   },
 };
 

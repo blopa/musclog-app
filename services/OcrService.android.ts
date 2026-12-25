@@ -6,16 +6,9 @@
  * links ReactAndroid::reactnativejni which was removed in RN 0.76+.
  */
 
-import {
-  getAvailableLanguages as mlkitGetLanguages,
-  recognizeText as mlkitRecognizeText,
-} from 'rn-mlkit-ocr';
+import { recognizeText as mlkitRecognizeText } from 'rn-mlkit-ocr';
 
 import type { OcrResult } from './OcrService';
-
-export async function initializeOcr(_language?: string): Promise<void> {
-  // rn-mlkit-ocr initializes on first use.
-}
 
 export async function recognizeText(imageUri: string, _language?: string): Promise<OcrResult> {
   const startTime = Date.now();
@@ -31,17 +24,4 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
     })),
     processingTimeMs: Date.now() - startTime,
   };
-}
-
-export async function getAvailableLanguages(): Promise<string[]> {
-  try {
-    const langs = await mlkitGetLanguages();
-    return langs;
-  } catch {
-    return ['latin'];
-  }
-}
-
-export async function terminateOcr(): Promise<void> {
-  // rn-mlkit-ocr has no explicit teardown.
 }

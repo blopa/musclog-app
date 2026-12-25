@@ -215,7 +215,6 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
             activeTab={activity}
             onTabChange={(id) => setActivity(id as CardioActivity)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
 

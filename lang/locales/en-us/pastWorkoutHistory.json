@@ -27,7 +27,6 @@
       "applyFilters": "Apply filters",
       "durationFormats": {
         "zero": "0m",
-        "minutes": "{{minutes}}m",
         "minutesPlus": "{{minutes}}+ mins",
         "max": "120m+"
       },

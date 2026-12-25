@@ -60,7 +60,7 @@ export const AddFoodMoreOptions: Story = modalStory('more food tracking methods'
   <AddFoodComponent
     visible
     onClose={onClose}
-    moreOptionsFor={['scan', 'search', 'myMeals']}
+    view={{ kind: 'more', shown: ['scan', 'search', 'myMeals'] }}
     isAiEnabled
     hasSavedMeals
     onAiCameraPress={action('Open sample AI camera')}

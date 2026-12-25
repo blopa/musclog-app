@@ -23,8 +23,6 @@ export function activeWorkoutClock(
   return `${pad(hours)}:${pad(minutes)}:${pad(rounded)}`;
 }
 
-export const PAUSE_DAY_OPTIONS = [3, 7] as const;
-
 export interface NotificationPreferences {
   quietHoursEnabled: boolean;
   quietStart: string;

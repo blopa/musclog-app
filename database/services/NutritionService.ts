@@ -18,7 +18,7 @@ import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealType
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { chunked, fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
@@ -31,6 +31,7 @@ import {
   type LogFoodEntry,
   prepareLogCreation,
   TrackedGroupLogService,
+  type TrackedLogEntry,
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/TrackedGroupLogService';
@@ -233,15 +234,17 @@ const RECENT_LOG_ROWS = 50;
 
 export type { LogFoodEntry, TrackedLogFood, TrackedLogGroup };
 
+export type RecentFood = { food: Food; lastGramWeight: number };
+
+export type RecentFoodRef = { foodId: string; logId: string };
+
 export class NutritionService {
-  static async logTrackedGroups(
-    groups: readonly TrackedLogGroup[],
+  static async logTrackedEntries(
     date: Date,
-    mealType: MealType,
-    options?: { consumedTime?: Date }
+    entries: readonly TrackedLogEntry[]
   ): Promise<NutritionLog[]> {
-    const logs = await TrackedGroupLogService.logTrackedGroups(groups, date, mealType, options);
-    publishNutritionChanges('NutritionService.logTrackedGroups', { updated: logs });
+    const logs = await TrackedGroupLogService.logTrackedEntries(date, entries);
+    publishNutritionChanges('NutritionService.logTrackedEntries', { updated: logs });
     return logs;
   }
 
@@ -1037,53 +1040,54 @@ export class NutritionService {
     limit: number = 10,
     date?: Date,
     mealType?: MealType
-  ): Promise<{ food: Food; lastGramWeight: number }[]> {
-    const { items } = await this.getRecentFoodsPage(limit, [], date, mealType);
-    return items;
+  ): Promise<RecentFood[]> {
+    const window = date ? undefined : limit * 5;
+    const newest = await this.readRecentFoodRefs(date, mealType, window);
+    const isEnough =
+      window === undefined || newest.refs.length >= limit || newest.rowCount < window;
+    const refs = isEnough ? newest.refs : await this.getRecentFoodRefs(date, mealType);
+
+    return this.getRecentFoodEntries(refs.slice(0, limit));
   }
 
-  static async getRecentFoodsPage(
-    limit: number,
-    excludedFoodIds: readonly string[] = [],
-    date?: Date,
-    mealType?: MealType
-  ): Promise<{
-    foodIds: string[];
-    items: { food: Food; lastGramWeight: number }[];
-    hasMore: boolean;
-  }> {
-    const latestLogs = await this.getLatestLogByFoodId(limit + 1, excludedFoodIds, date, mealType);
-    const foodIds = [...latestLogs.keys()].slice(0, limit);
+  static async getRecentFoodRefs(date?: Date, mealType?: MealType): Promise<RecentFoodRef[]> {
+    const { refs } = await this.readRecentFoodRefs(date, mealType);
 
-    const foodMap = await FoodService.getLiveFoodsByIds(foodIds);
+    return refs;
+  }
 
-    const settled = await Promise.all(
-      foodIds.map(async (foodId) => {
+  static async getRecentFoodEntries(refs: readonly RecentFoodRef[]): Promise<RecentFood[]> {
+    const [foodMap, logMap] = await Promise.all([
+      FoodService.getLiveFoodsByIds(refs.map(({ foodId }) => foodId)),
+      fetchMapByIds<NutritionLog>(
+        'nutrition_logs',
+        'id',
+        refs.map(({ logId }) => logId)
+      ),
+    ]);
+
+    const entries = await Promise.all(
+      refs.map(async ({ foodId, logId }) => {
         const food = foodMap.get(foodId);
-        if (!food) {
+        const log = logMap.get(logId);
+        if (!food || !log) {
           return null;
         }
 
-        const lastGramWeight = await latestLogs.get(foodId)!.getGramWeight();
+        const lastGramWeight = await log.getGramWeight();
         return { food, lastGramWeight };
       })
     );
 
-    return {
-      foodIds,
-      items: settled.filter(
-        (item): item is { food: Food; lastGramWeight: number } => item !== null
-      ),
-      hasMore: latestLogs.size > limit,
-    };
+    return entries.filter((entry): entry is RecentFood => entry !== null);
   }
 
-  private static async getLatestLogByFoodId(
-    foodCount: number,
-    excludedFoodIds: readonly string[],
+  private static async readRecentFoodRefs(
     date?: Date,
-    mealType?: MealType
-  ): Promise<Map<string, NutritionLog>> {
+    mealType?: MealType,
+    take?: number
+  ): Promise<{ refs: RecentFoodRef[]; rowCount: number }> {
+    const range = date ? dayKeyRangeForLocalDate(date) : null;
     let query = database
       .get<NutritionLog>('nutrition_logs')
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
@@ -1092,43 +1096,27 @@ export class NutritionService {
       query = query.extend(Q.where('type', mealType));
     }
 
-    const latestLogs = new Map<string, NutritionLog>();
-    const excluded = new Set(excludedFoodIds);
-    const keepFirstOfEachFood = (logs: NutritionLog[]) => {
-      for (const log of logs) {
-        if (log.foodId && !excluded.has(log.foodId) && !latestLogs.has(log.foodId)) {
-          latestLogs.set(log.foodId, log);
-        }
+    if (range) {
+      query = query.extend(...dayRangeClauses(range));
+    }
+
+    if (take !== undefined) {
+      query = query.extend(Q.take(take));
+    }
+
+    type LogRow = { id: string; food_id: string | null; date: number; timezone: string | null };
+    const rows: LogRow[] = await query.unsafeFetchRaw();
+    const logIds = new Map<string, string>();
+    for (const row of range ? range.filterRecords(rows) : rows) {
+      if (row.food_id && !logIds.has(row.food_id)) {
+        logIds.set(row.food_id, row.id);
       }
+    }
+
+    return {
+      refs: [...logIds].map(([foodId, logId]) => ({ foodId, logId })),
+      rowCount: rows.length,
     };
-
-    if (date) {
-      const range = dayKeyRangeForLocalDate(date);
-      keepFirstOfEachFood(
-        range.filterRecords(await query.extend(...dayRangeClauses(range)).fetch())
-      );
-
-      return latestLogs;
-    }
-
-    const batchSize = foodCount * 5;
-    let fetchedCount = batchSize;
-
-    while (latestLogs.size < foodCount && fetchedCount === batchSize) {
-      const seen = ['', ...excluded, ...latestLogs.keys()];
-      const batch = await query
-        .extend(
-          Q.where('food_id', Q.notEq(null)),
-          ...chunked(seen, MAX_QUERY_IDS).map((ids) => Q.where('food_id', Q.notIn(ids))),
-          Q.take(batchSize)
-        )
-        .fetch();
-
-      keepFirstOfEachFood(batch);
-      fetchedCount = batch.length;
-    }
-
-    return latestLogs;
   }
 
   static async getRecentNutritionLogs(
@@ -1597,22 +1585,21 @@ export class NutritionService {
       consumedTime?: Date;
     }
   ): Promise<NutritionLog[]> {
-    const logs = await NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          foods: ingredients,
-          groupId: options?.groupId,
-          loggedMealName: options?.loggedMealName,
-          imageUrl: options?.imageUrl,
-        },
-      ],
-      date,
-      mealType,
-      { consumedTime: options?.consumedTime }
-    );
-
-    return logs;
+    return NutritionService.logTrackedEntries(date, [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: ingredients,
+            groupId: options?.groupId,
+            loggedMealName: options?.loggedMealName,
+            imageUrl: options?.imageUrl,
+          },
+        ],
+        mealType,
+        consumedTime: options?.consumedTime,
+      },
+    ]);
   }
 
   static async fixNegativeFiber(): Promise<void> {

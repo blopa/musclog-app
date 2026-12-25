@@ -16,18 +16,15 @@ type ReviewFromIngredientsOptions = Names & {
   mealType?: string;
 };
 
-export function mealEstimateReviewFromIngredients(
+export function withTypedName(
   ingredients: readonly TrackMealIngredient[],
-  { name, dishes = [], mealType, fallback }: ReviewFromIngredientsOptions
-): MealEstimateReview | null {
-  if (ingredients.length === 0) {
-    return null;
-  }
-
+  name: string | undefined
+): TrackMealIngredient[] {
   const typed = name?.trim();
   const single = singleFoodOf(ingredients);
   const oneDish = new Set(ingredients.map((row) => row.item?.index)).size === 1;
-  const foods = ingredients.map((row) => {
+
+  return ingredients.map((row) => {
     if (!typed || row.mealId) {
       return row;
     }
@@ -40,6 +37,19 @@ export function mealEstimateReviewFromIngredients(
 
     return oneDish && row.item ? { ...row, item: { ...row.item, name: typed } } : row;
   });
+}
+
+export function mealEstimateReviewFromIngredients(
+  ingredients: readonly TrackMealIngredient[],
+  { name, dishes = [], mealType, fallback }: ReviewFromIngredientsOptions
+): MealEstimateReview | null {
+  if (ingredients.length === 0) {
+    return null;
+  }
+
+  const typed = name?.trim();
+  const single = singleFoodOf(ingredients);
+  const foods = withTypedName(ingredients, typed);
   const dishNames = [...new Set(dishes.filter((dish): dish is string => Boolean(dish)))].join(', ');
 
   return {

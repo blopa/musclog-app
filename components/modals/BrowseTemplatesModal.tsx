@@ -325,7 +325,6 @@ export function BrowseTemplatesModal({
             onTabChange={setSelectedCategory}
             showContainer={false}
             containerClassName=""
-            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 

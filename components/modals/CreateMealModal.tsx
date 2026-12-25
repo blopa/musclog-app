@@ -850,6 +850,7 @@ function CreateMealForm({
             {t('food.foodDetails.serving')}
           </Text>
           <ScrollableChipRow
+            inset="xl"
             tabs={[
               {
                 id: 'per_recipe',

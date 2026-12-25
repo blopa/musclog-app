@@ -97,13 +97,6 @@
       "postpartum": "Os ciclos pós-parto costumam voltar de forma imprevisível, especialmente durante a amamentação.",
       "perimenopause": "A perimenopausa pode causar grande irregularidade. Mostrando um intervalo estimado."
     },
-    "flow": {
-      "spotting": "Manchas",
-      "light": "Leve",
-      "medium": "Moderado",
-      "heavy": "Intenso",
-      "veryHeavy": "Muito Intenso"
-    },
     "symptoms": {
       "physicalTitle": "Físicos",
       "emotionalTitle": "Emocionais e Mentais",

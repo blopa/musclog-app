@@ -8,8 +8,8 @@ import { ItemControls } from '@/components/website/workoutBuilder/ItemControls';
 import { LibraryPanel } from '@/components/website/workoutBuilder/LibraryPanel';
 import { NumberInput } from '@/components/website/workoutBuilder/NumberInput';
 import { WorkoutPanel } from '@/components/website/workoutBuilder/WorkoutPanel';
-import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor.web';
-import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff.web';
+import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor';
+import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff';
 import { getWorkoutBuilderCatalogue } from '@/utils/workoutBuilder/catalogue';
 import {
   createWorkoutBuilderDraft,

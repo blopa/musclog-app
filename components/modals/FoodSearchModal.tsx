@@ -27,10 +27,7 @@ import {
   View,
 } from 'react-native';
 
-import {
-  FoodSearchItemCard,
-  FoodSearchItemCardSkeleton,
-} from '@/components/cards/FoodSearchItemCard';
+import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
@@ -42,7 +39,6 @@ import { Button } from '@/components/theme/Button';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
-import { SKELETON_HIDDEN_PROPS } from '@/components/theme/SkeletonLoader';
 import { isFoodSourceEnabled } from '@/constants/settings';
 import { type MealType } from '@/database/models';
 import type Food from '@/database/models/Food';
@@ -84,6 +80,7 @@ import { getMassUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
+import { FoodSearchBrowseSkeleton, RECENT_FOODS_LIMIT } from './FoodSearchBrowseSkeleton';
 import {
   buildFoodSearchRows,
   type FoodSearchFilter,
@@ -91,10 +88,9 @@ import {
   type PagedSource,
   type ResultSource,
 } from './foodSearchRows';
+import { FoodSearchSectionHeader } from './FoodSearchSectionHeader';
 import { FullScreenModal } from './FullScreenModal';
 import { RecentNutritionHistoryModal } from './RecentNutritionHistoryModal';
-
-const RECENT_FOODS_LIMIT = 5;
 
 function productFromSearchFor(food: UnifiedFoodResult): unknown {
   if (food.source === 'cnf') {
@@ -172,8 +168,7 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
         activeTab={activeTab}
         onTabChange={onTabChange}
         containerClassName="py-2"
-        scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
-        revealActiveTab
+        inset="base"
       />
     );
   }
@@ -216,51 +211,6 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
         );
       })}
     </ScrollView>
-  );
-}
-
-type SectionHeaderProps = {
-  title: string;
-  icon?: typeof Lightbulb;
-  rightAction?: {
-    label: string;
-    onPress: () => void;
-  };
-};
-
-function SectionHeader({ title, icon: Icon, rightAction }: SectionHeaderProps) {
-  const theme = useTheme();
-  return (
-    <View className="mb-3 flex-row items-center justify-between px-1">
-      <View className="flex-row items-center gap-2">
-        {Icon ? <Icon size={theme.iconSize.sm} color={theme.colors.accent.primary} /> : null}
-        <Text className="text-xs font-semibold text-text-secondary">{title}</Text>
-      </View>
-      {rightAction ? (
-        <Pressable onPress={rightAction.onPress} className="p-3">
-          <Text className="text-xs font-semibold text-accent-primary">{rightAction.label}</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
-function BrowseSkeleton() {
-  const theme = useTheme();
-  const { t } = useTranslation();
-
-  return (
-    <View {...SKELETON_HIDDEN_PROPS} style={{ padding: theme.spacing.padding.base }}>
-      <SectionHeader
-        title={t('foodSearch.recentHistory')}
-        rightAction={{ label: t('foodSearch.viewAll'), onPress: () => {} }}
-      />
-      {Array.from({ length: RECENT_FOODS_LIMIT }, (_, index) => (
-        <View key={index} className="pb-1.5">
-          <FoodSearchItemCardSkeleton index={index} />
-        </View>
-      ))}
-    </View>
   );
 }
 
@@ -964,7 +914,7 @@ export function FoodSearchModal({
       case 'header':
         return (
           <View style={index === 0 ? undefined : { paddingTop: theme.spacing.padding.base }}>
-            <SectionHeader
+            <FoodSearchSectionHeader
               title={row.title}
               icon={row.icon === 'suggested' ? Lightbulb : undefined}
               rightAction={
@@ -1238,7 +1188,11 @@ export function FoodSearchModal({
             <UnderlineTabs tabs={FILTER_TABS} activeTab={activeTab} onTabChange={setActiveFilter} />
           </View>
 
-          <SkeletonCrossfade isLoading={showBrowseSkeleton} skeleton={<BrowseSkeleton />} fill>
+          <SkeletonCrossfade
+            isLoading={showBrowseSkeleton}
+            skeleton={<FoodSearchBrowseSkeleton />}
+            fill
+          >
             <FlatList
               data={rows}
               keyExtractor={(row) => row.key}

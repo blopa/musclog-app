@@ -6,10 +6,10 @@ import { resetAnalyticsConsent } from '@/.rnstorybook/fixtures/website/analytics
 import { WebsiteStoryScope } from '@/.rnstorybook/fixtures/website/WebsiteStoryScope';
 import { AiGatewayLinks } from '@/components/website/AiGatewayLinks';
 import { CompetitorPage } from '@/components/website/alternatives/CompetitorPage';
-import { AnalyticsConsent } from '@/components/website/AnalyticsConsent.web';
+import { AnalyticsConsent } from '@/components/website/AnalyticsConsent';
 import { EnglishOnlyNotice } from '@/components/website/EnglishOnlyNotice';
 import { SiteBackground } from '@/components/website/SiteBackground';
-import { StoreButtons } from '@/components/website/StoreButtons.web';
+import { StoreButtons } from '@/components/website/StoreButtons';
 import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
 import type { WebsiteLoggyPose } from '@/components/website/websiteLoggyAssets';
 import websiteLoggyPoses from '@/components/website/websiteLoggyPoses.json';
@@ -22,7 +22,7 @@ import {
   Header,
   MobileMenu,
   WebsiteWrapper,
-} from '@/components/website/WebsiteWrapper.web';
+} from '@/components/website/WebsiteWrapper';
 
 const meta = {
   title: 'Website/Public site',

@@ -30,5 +30,3 @@ export function SecretInput({ label = '', value, onChangeText, placeholder }: Se
     />
   );
 }
-
-export default SecretInput;

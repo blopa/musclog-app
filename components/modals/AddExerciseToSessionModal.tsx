@@ -12,9 +12,7 @@ import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateServi
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 
-import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
-import { ExercisePickerSelection } from './exercisePicker/ExercisePickerSelection';
+import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -91,39 +89,14 @@ export function AddExerciseToSessionModal({
       onClose={onClose}
       onShow={onShow}
       title={t('freeTraining.addExercise.title')}
-      renderScroller={(scroller) =>
-        selectedExercise ? (
-          <ExercisePickerSelection scroller={scroller}>
-            <View className="mb-6">
-              <SelectedExerciseCard
-                exerciseName={selectedExercise.name ?? ''}
-                exerciseCategory={selectedExercise.muscleGroup ?? undefined}
-                exerciseType={selectedExercise.equipmentType ?? undefined}
-                onChange={() => setSelectedExerciseId(null)}
-              />
-              <View className="mt-4">
-                <StepperInlineInput
-                  label={t('freeTraining.addExercise.numberOfSets')}
-                  value={numberOfSets}
-                  maxFractionDigits={0}
-                  onIncrement={() => setNumberOfSets((prev) => Math.min(prev + 1, 99))}
-                  onDecrement={() => setNumberOfSets((prev) => Math.max(1, prev - 1))}
-                  onChangeValue={(num) =>
-                    setNumberOfSets(Math.max(1, Math.min(99, Math.round(num))))
-                  }
-                />
-              </View>
-            </View>
-          </ExercisePickerSelection>
-        ) : (
-          <ExercisePickerList
-            scroller={scroller}
-            picker={picker}
-            selectedId={selectedExerciseId ?? undefined}
-            onSelect={setSelectedExerciseId}
-          />
-        )
-      }
+      keyboardShouldPersistTaps="handled"
+      {...exercisePickerModalProps({
+        listShown: !selectedExercise,
+        picker,
+        selectedId: selectedExerciseId ?? undefined,
+        onSelect: setSelectedExerciseId,
+        onCreated: (exercise) => setSelectedExerciseId(exercise.id),
+      })}
       footer={
         <Button
           label={t('freeTraining.addExercise.addToWorkout')}
@@ -137,10 +110,28 @@ export function AddExerciseToSessionModal({
         />
       }
     >
-      <ExercisePickerCreate
-        picker={picker}
-        onCreated={(exercise) => setSelectedExerciseId(exercise.id)}
-      />
+      {selectedExercise ? (
+        <View className="px-4 py-6">
+          <View className="mb-6">
+            <SelectedExerciseCard
+              exerciseName={selectedExercise.name ?? ''}
+              exerciseCategory={selectedExercise.muscleGroup ?? undefined}
+              exerciseType={selectedExercise.equipmentType ?? undefined}
+              onChange={() => setSelectedExerciseId(null)}
+            />
+            <View className="mt-4">
+              <StepperInlineInput
+                label={t('freeTraining.addExercise.numberOfSets')}
+                value={numberOfSets}
+                maxFractionDigits={0}
+                onIncrement={() => setNumberOfSets((prev) => Math.min(prev + 1, 99))}
+                onDecrement={() => setNumberOfSets((prev) => Math.max(1, prev - 1))}
+                onChangeValue={(num) => setNumberOfSets(Math.max(1, Math.min(99, Math.round(num))))}
+              />
+            </View>
+          </View>
+        </View>
+      ) : null}
     </FullScreenModal>
   );
 }

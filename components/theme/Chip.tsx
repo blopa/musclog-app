@@ -1,18 +1,18 @@
-import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, Text } from 'react-native';
+import { Check, type LucideIcon } from 'lucide-react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
+import { choiceProps, type ChoiceRole } from '@/components/theme/choiceProps';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { isPlated, type ToneName } from '@/utils/skin';
 
-export type ChipVariant = 'outline' | 'solid' | 'speech';
+export type ChipVariant = 'outline' | 'solid' | 'speech' | 'tab';
 
-export type ChipRole = 'radio' | 'checkbox' | 'button';
+export type ChipRole = ChoiceRole;
 
 type ChipProps = {
   label: string;
@@ -25,18 +25,12 @@ type ChipProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  checkmark?: boolean;
+  outlinedIdle?: boolean;
+  idleOnCard?: boolean;
 };
 
-function selectionPress(onPress: ChipProps['onPress'], role: ChipRole, disabled: boolean) {
-  if (!onPress || disabled || role === 'button') {
-    return onPress;
-  }
-
-  return () => {
-    selectionHaptic();
-    onPress();
-  };
-}
+const TAB_PRESS_DELAY = Platform.OS === 'android' && { unstable_pressDelay: 130 };
 
 export function Chip(props: ChipProps) {
   const theme = useTheme();
@@ -58,11 +52,14 @@ function FlatChip({
   disabled = false,
   accessibilityLabel,
   testID,
+  checkmark = false,
+  idleOnCard = false,
 }: ChipProps) {
   const theme = useTheme();
   const ripple = usePressRipple();
   const isOutline = variant === 'outline';
   const isSpeech = variant === 'speech';
+  const isTab = variant === 'tab';
 
   let surface: string;
   let ink: string;
@@ -73,6 +70,11 @@ function FlatChip({
       : 'border-border-light bg-bg-card';
     ink = selected ? theme.colors.accent.primary : theme.colors.text.primary;
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';
+  } else if (isTab) {
+    const idle = idleOnCard ? 'bg-bg-card' : 'bg-bg-tint';
+    surface = selected ? 'border-transparent bg-accent-primary' : `border-border-light ${idle}`;
+    ink = selected ? theme.colors.text.onAccent : theme.colors.text.secondary;
+    textClass = selected ? 'text-text-on-accent' : 'text-text-secondary';
   } else {
     surface = selected ? 'border-transparent bg-accent-primary' : 'border-transparent bg-bg-tint';
     ink = selected ? theme.colors.text.onAccent : theme.colors.text.primary;
@@ -84,30 +86,27 @@ function FlatChip({
     textClass = 'text-text-tertiary';
   }
 
-  const checked = role === 'button' ? undefined : selected;
-
   return (
     <Pressable
       {...ripple}
-      accessibilityRole={role}
+      {...choiceProps(role, selected, onPress, disabled)}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked, selected: checked, disabled }}
-      aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={selectionPress(onPress, role, disabled)}
       testID={testID}
       hitSlop={4}
+      {...(isTab && TAB_PRESS_DELAY)}
       className={`min-h-9 min-w-9 flex-row items-center justify-center overflow-hidden border active:opacity-70 ${
         isSpeech
           ? 'max-w-full gap-2 rounded-card rounded-bl-tag px-3 py-2'
-          : 'gap-1.5 rounded-control px-3'
+          : `gap-1.5 rounded-control ${isTab ? 'px-4' : 'px-3'}`
       } ${surface}`}
     >
       {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
       <Text className={`text-sm font-medium ${isSpeech ? 'shrink' : ''} ${textClass}`}>
         {label}
       </Text>
+      {checkmark && selected ? <Check size={theme.iconSize.sm} color={ink} /> : null}
     </Pressable>
   );
 }
@@ -123,32 +122,55 @@ function PlatedChip({
   disabled = false,
   accessibilityLabel,
   testID,
+  checkmark = false,
+  outlinedIdle = false,
 }: ChipProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const displayFont = useDisplayFont();
   const press = usePressTravel();
   const isSpeech = variant === 'speech';
+  const isTab = variant === 'tab';
+  const isIdleTab = isTab && !selected;
+  const plateOffset = theme.skin.plateOffset.sm;
   const drawsPlate = (selected || Boolean(platedTone)) && !disabled;
   const tone: ToneName = platedTone ?? (drawsPlate ? 'primary' : 'dark');
   const ink = disabled && !platedTone ? theme.colors.text.tertiary : skin.tones[tone].ink;
-  const checked = role === 'button' ? undefined : selected;
+
+  if (isIdleTab && !outlinedIdle) {
+    return (
+      <Pressable
+        {...choiceProps(role, selected, onPress, disabled)}
+        {...TAB_PRESS_DELAY}
+        testID={testID}
+        hitSlop={4}
+        className="min-h-9 flex-row items-center px-4"
+        style={{
+          paddingRight: plateOffset + theme.spacing.padding.base,
+          paddingBottom: plateOffset,
+        }}
+      >
+        <Text className="text-sm font-medium text-text-secondary">{label}</Text>
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable
-      accessibilityRole={role}
+      {...choiceProps(role, selected, onPress, disabled)}
+      {...(isTab && TAB_PRESS_DELAY)}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked, selected: checked, disabled }}
-      aria-checked={checked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={selectionPress(onPress, role, disabled)}
       onPressIn={drawsPlate ? press.onPressIn : undefined}
       onPressOut={drawsPlate ? press.onPressOut : undefined}
       testID={testID}
       hitSlop={4}
       className={`${platedTone ? 'min-h-11' : 'min-h-9'} min-w-9 flex-row items-center justify-center`}
-      style={disabled && platedTone ? { opacity: 0.5 } : undefined}
+      style={[
+        disabled && platedTone ? { opacity: 0.5 } : undefined,
+        isIdleTab && { paddingRight: plateOffset, paddingBottom: plateOffset },
+      ]}
     >
       <SkinSurface
         tone={tone}
@@ -157,9 +179,9 @@ function PlatedChip({
         radius={isSpeech ? theme.borderRadius.card : theme.borderRadius.control}
         press={drawsPlate ? press.progress : undefined}
         testID={testID ? `${testID}-surface` : undefined}
-        faceClassName={`${platedTone ? 'min-h-11' : 'min-h-9'} flex-row items-center justify-center px-3 ${
-          isSpeech ? 'max-w-full gap-2 py-2' : 'gap-1.5'
-        }`}
+        faceClassName={`${platedTone ? 'min-h-11' : 'min-h-9'} flex-row items-center justify-center ${
+          isTab ? 'px-4' : 'px-3'
+        } ${isSpeech ? 'max-w-full gap-2 py-2' : 'gap-1.5'}`}
         faceStyle={isSpeech ? { borderBottomLeftRadius: theme.borderRadius.tag } : undefined}
       >
         {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
@@ -169,6 +191,7 @@ function PlatedChip({
         >
           {label}
         </Text>
+        {checkmark && selected ? <Check size={theme.iconSize.sm} color={ink} /> : null}
       </SkinSurface>
     </Pressable>
   );

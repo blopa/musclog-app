@@ -1,4 +1,5 @@
-import { type ImageCodes, routeFoodPhoto } from '@/utils/photoRouting';
+import type { ImageCodes } from '@/utils/imageCodes';
+import { routeFoodPhoto } from '@/utils/photoRouting';
 import { base44Encode } from '@/utils/optical/base44';
 import { type FrameHeader, packFrame } from '@/utils/optical/frameProtocol';
 

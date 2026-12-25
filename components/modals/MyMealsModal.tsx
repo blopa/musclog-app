@@ -506,7 +506,7 @@ export default function MyMealsModal({
             tabs={FILTER_TABS}
             activeTab={activeFilter}
             onTabChange={setActiveFilter}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.xl }}
+            inset="xl"
           />
         </View>
 

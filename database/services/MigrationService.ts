@@ -720,7 +720,6 @@ export class MigrationService {
         }
 
         let newFoodId = '';
-        let foodMatchMethod = '';
 
         if (name) {
           try {
@@ -731,7 +730,6 @@ export class MigrationService {
 
             if (matchingFoods.length > 0) {
               newFoodId = matchingFoods[0].id;
-              foodMatchMethod = 'name';
             } else {
               const caloriesNum = parseFloat(calories) || 0;
               const proteinNum = parseFloat(protein) || 0;
@@ -745,7 +743,6 @@ export class MigrationService {
                   carbsNum,
                   fatNum
                 )) || '';
-              foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
             }
           } catch (error) {
             const caloriesNum = parseFloat(calories) || 0;
@@ -760,7 +757,6 @@ export class MigrationService {
                 carbsNum,
                 fatNum
               )) || '';
-            foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
           }
         } else {
           const caloriesNum = parseFloat(calories) || 0;
@@ -771,7 +767,6 @@ export class MigrationService {
           newFoodId =
             (await this.findFoodByNutritionalProfile(caloriesNum, proteinNum, carbsNum, fatNum)) ||
             '';
-          foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
         }
 
         if (!newFoodId && name?.trim()) {

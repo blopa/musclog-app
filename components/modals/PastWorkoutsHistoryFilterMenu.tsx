@@ -148,14 +148,6 @@ export function PastWorkoutsHistoryFilterMenu({
     onClose();
   };
 
-  const formatDuration = (minutes: number) => {
-    if (minutes >= 120) {
-      return t('pastWorkoutHistory.filters.durationFormats.max');
-    }
-
-    return t('pastWorkoutHistory.filters.durationFormats.minutes', { minutes });
-  };
-
   const formatDurationDisplay = (minutes: number) => {
     if (minutes === 0) {
       return t('pastWorkoutHistory.filters.durationFormats.zero');
@@ -234,7 +226,6 @@ export function PastWorkoutsHistoryFilterMenu({
             activeTab={selectedWorkoutType}
             onTabChange={(tabId) => setSelectedWorkoutType(tabId as WorkoutType)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 
@@ -254,7 +245,6 @@ export function PastWorkoutsHistoryFilterMenu({
             activeTab={selectedDateRange}
             onTabChange={(tabId) => setSelectedDateRange(tabId as HistoryPeriod)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 

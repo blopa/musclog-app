@@ -38,7 +38,6 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSettings } from '@/hooks/useSettings';
 import { useStrengthLevels } from '@/hooks/useStrengthLevels';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { defaultRepCeilingFor } from '@/utils/bodyweightRepCeiling';
 import {
   getPaddedYDomain,
@@ -666,7 +665,7 @@ export default function ViewExerciseModal({
                       yDomain={trendYDomain}
                       xAxisLabels={trendXAxisLabels}
                       lineColor={theme.colors.accent.primary}
-                      areaColor={addOpacityToHex(theme.colors.accent.primary, 0.2)}
+                      areaOpacity={0.2}
                       marginTop={8}
                       marginBottom={8}
                       accessibilityLabel={t('exercises.viewExercise.oneRepMaxTrend')}

@@ -92,7 +92,7 @@ export function CreateFoodPortionModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
+      onClose={handleCancel}
       title={t('createFoodPortion')}
       footer={footer}
     >

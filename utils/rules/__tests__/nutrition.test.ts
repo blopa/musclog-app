@@ -31,7 +31,10 @@ describe('nutrition rules', () => {
       unsureMinNutrients: 2,
       unsureMinWords: 20,
     });
-    expect(nutritionRules.mealTypeInference).toEqual({ recentLogWindowMinutes: 20 });
+    expect(nutritionRules.mealTypeInference).toEqual({
+      recentLogWindowMinutes: 20,
+      typicalHours: { breakfast: 8, lunch: 13, snack: 16, dinner: 19, other: 12 },
+    });
     expect(nutritionRules.bodyLimits).toEqual({
       heightCm: { min: 100, max: 250 },
       weightKg: { min: 30, max: 300 },

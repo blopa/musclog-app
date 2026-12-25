@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-export const WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH = 1024;
+const WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH = 1024;
 
 export function useWebDesktopPhoneFrame(): boolean {
   const matches = useMediaQuery(`(min-width: ${WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH}px)`);

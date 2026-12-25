@@ -294,6 +294,7 @@ export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/camera/PhotoChoiceSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
+  'components/camera/PhotoRoutingSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },
   'components/NavigationMenu.tsx': {
@@ -470,6 +471,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
       'covered separately by tests/draft-ingredient-details.spec.ts: both external import details, edit and replacement flows',
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
+  'components/modals/FoodDayReviewModal.tsx': { fixture: 'Open Food Day Review Modal' },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
   'components/modals/MealPlanReviewModal.tsx': { fixture: 'Open Coach Meal Plan Review Modal' },
   'components/modals/WorkoutPlanReviewModal.tsx': {

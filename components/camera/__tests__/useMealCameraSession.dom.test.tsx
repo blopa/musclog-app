@@ -57,7 +57,7 @@ const when = {
   date: new Date(2026, 0, 1),
   time: new Date(2026, 0, 1, 12),
   mealType: 'lunch' as const,
-  portionGrams: 50,
+  mealName: 'Plate',
   ingredients: loggedIngredients,
 };
 
@@ -345,5 +345,152 @@ describe('failures in the quick flow', () => {
     expect(mockEstimate).toHaveBeenCalledWith(expect.objectContaining({ onError: onFailure }));
     expect(onFailure).toHaveBeenCalledWith('no meal found');
     expect(hook.result.current.error).toBeNull();
+  });
+});
+
+describe('a change of meal the routing asks for', () => {
+  it('hides the sheet on suspend from the sheet and opens it again on resume', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    expect(hook.result.current.isSheetVisible).toBe(true);
+
+    act(() => hook.result.current.suspend('sheet'));
+    expect(hook.result.current.isSheetVisible).toBe(false);
+
+    act(() => hook.result.current.resume('sheet'));
+    expect(hook.result.current.isSheetVisible).toBe(true);
+  });
+
+  it('hides the review on suspend from the review and shows it again on resume', async () => {
+    const hook = await reviewing();
+
+    act(() => hook.result.current.suspend('review'));
+    expect(hook.result.current.review).toBeNull();
+
+    act(() => hook.result.current.resume('review'));
+    expect(hook.result.current.review).toEqual(keptReview);
+  });
+
+  it('leaves the sheet alone for a change from the camera', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+
+    act(() => hook.result.current.suspend('camera'));
+    expect(hook.result.current.isSheetVisible).toBe(true);
+
+    act(() => hook.result.current.resume('camera'));
+    expect(hook.result.current.isSheetVisible).toBe(true);
+    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
+  });
+
+  it('brings a hidden review back instead of estimating again', async () => {
+    const hook = await reviewing();
+    act(() => hook.result.current.suspend('review'));
+
+    let kept = false;
+    act(() => {
+      kept = hook.result.current.resumeKept();
+    });
+
+    expect(kept).toBe(true);
+    expect(hook.result.current.review).toEqual(keptReview);
+    expect(mockEstimate).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the sheet that already holds the photo instead of adding it again', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    act(() => hook.result.current.hideSheet());
+
+    let kept = false;
+    act(() => {
+      kept = hook.result.current.resumeKept();
+    });
+
+    expect(kept).toBe(true);
+    expect(hook.result.current.isSheetVisible).toBe(true);
+    expect(hook.result.current.draft.photos).toEqual(['file:///drafts/cameraMeal/a.jpg']);
+    expect(mockEstimate).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing when there is no review and no photo', () => {
+    const hook = render();
+
+    let kept = true;
+    act(() => {
+      kept = hook.result.current.resumeKept();
+    });
+
+    expect(kept).toBe(false);
+    expect(hook.result.current.isSheetVisible).toBe(false);
+  });
+
+  it('starts the review over when abandoned from the review', async () => {
+    const hook = await reviewing();
+
+    act(() => hook.result.current.abandon('review'));
+
+    expect(hook.result.current.review).toBeNull();
+    expect(hook.result.current.isSheetVisible).toBe(false);
+  });
+
+  it('discards typed photos and hides the sheet when abandoned with input', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+
+    act(() => hook.result.current.abandon(undefined));
+
+    expect(hook.result.current.draft.photos).toEqual([]);
+    expect(hook.result.current.isSheetVisible).toBe(false);
+    expect(mockDrafts.has('cameraMeal')).toBe(false);
+  });
+
+  it('only hides the sheet when abandoned with nothing typed', () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    act(() => hook.result.current.openSheet());
+
+    act(() => hook.result.current.abandon(undefined));
+
+    expect(hook.result.current.isSheetVisible).toBe(false);
+    expect(hook.result.current.draft.photos).toEqual([]);
+  });
+});
+
+describe('whether a photo is the only thing a meal guess is about', () => {
+  it('holds in the quick flow with nothing typed', () => {
+    const hook = render();
+
+    expect(hook.result.current.holdsOnlyThisPhoto).toBe(true);
+  });
+
+  it('holds in the detailed flow with exactly one photo', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+
+    expect(hook.result.current.holdsOnlyThisPhoto).toBe(true);
+  });
+
+  it('does not hold in the detailed flow with two photos', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    await act(async () => hook.result.current.takePhoto('file:///b.jpg'));
+
+    expect(hook.result.current.holdsOnlyThisPhoto).toBe(false);
+  });
+
+  it('does not hold once a name is typed', async () => {
+    mockFlow = 'detailed';
+    const hook = render();
+    await act(async () => hook.result.current.takePhoto('file:///a.jpg'));
+    act(() => hook.result.current.dispatch({ type: 'setName', value: 'Muesli' }));
+
+    expect(hook.result.current.holdsOnlyThisPhoto).toBe(false);
   });
 });

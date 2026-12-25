@@ -80,15 +80,6 @@ export function getExerciseCatalogue(
   });
 }
 
-export function getEnglishExerciseNamesBySlug(): Map<string, string> {
-  return new Map(
-    (EXERCISES_JSON[EN_US] as ExerciseCatalogueCopy[]).map(({ exerciseSlug, name }) => [
-      exerciseSlug,
-      name,
-    ])
-  );
-}
-
 const cachedCopies = new Map<ExerciseCopyLocale, Map<string, ExerciseCatalogueCopy>>();
 
 function cachedCopyMap(locale: ExerciseCopyLocale): Map<string, ExerciseCatalogueCopy> {

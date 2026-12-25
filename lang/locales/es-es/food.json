@@ -800,12 +800,25 @@
       "tooNew": "Este enlace lo creó una versión más nueva de Musclog. Actualiza la app y vuelve a abrir el enlace.",
       "dayByLink": "Un día del diario de alimentación no se puede abrir desde un enlace. Pide que se envíe con Enviar a otro teléfono."
     },
+    "dayReview": {
+      "title": "Revisa tu día",
+      "editMeal": "Editar comida",
+      "done": "Hecho",
+      "removeMeal": "Quitar comida",
+      "removed": "Comida quitada",
+      "alreadyLogged": "Ya está en tu diario: {{energy}}",
+      "alreadyLoggedHidden": "Ya está en tu diario",
+      "log_one": "Registrar {{count}} comida",
+      "log_few": "Registrar {{count}} comidas",
+      "log_many": "Registrar {{count}} comidas",
+      "log_other": "Registrar {{count}} comidas"
+    },
     "externalLog": {
       "title": "Registrar con ChatGPT o Claude",
-      "intro": "ChatGPT o Claude pueden averiguar qué comiste a partir de una descripción o una foto y darte un enlace que lo abre aquí. Sales de Musclog un momento; no se guarda nada hasta que lo revises.",
+      "intro": "ChatGPT o Claude pueden averiguar qué comiste, una comida o todo el día, a partir de una descripción o una foto, y darte un enlace que lo abre aquí. Sales de Musclog un momento; no se guarda nada hasta que lo revises.",
       "steps": {
         "one": "Abre ChatGPT o Claude. Las instrucciones se copian por ti: pégalas en el chat.",
-        "two": "Cuéntale qué comiste. Terminará con un enlace «Abrir en Musclog» y el registro en JSON.",
+        "two": "Cuéntale qué comiste o todo tu día. Terminará con un enlace «Abrir en Musclog» y el registro en JSON.",
         "three": "Toca el enlace en este teléfono. Si no abre Musclog, pega el JSON (o el enlace) o importa el archivo."
       },
       "backSection": "Paso 2: trae tu comida de vuelta",

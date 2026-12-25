@@ -72,20 +72,3 @@ export function estimateTransferProgress(
 
   return { fraction, expectedFrames, etaSeconds, phase };
 }
-
-export function formatDuration(seconds: number): string {
-  const rounded = Math.max(1, Math.ceil(seconds));
-  if (rounded < 60) {
-    return `${rounded}s`;
-  }
-
-  const minutes = Math.floor(rounded / 60);
-  const remainder = rounded % 60;
-  if (minutes < 60) {
-    return remainder === 0 ? `${minutes}m` : `${minutes}m ${remainder}s`;
-  }
-
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return remainingMinutes === 0 ? `${hours}h` : `${hours}h ${remainingMinutes}m`;
-}

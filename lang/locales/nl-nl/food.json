@@ -800,12 +800,25 @@
       "tooNew": "Deze link is gemaakt door een nieuwere versie van Musclog. Werk de app bij en open de link opnieuw.",
       "dayByLink": "Een dag uit het voedingsdagboek kan niet via een link worden geopend. Vraag om hem te laten versturen met Naar een andere telefoon sturen."
     },
+    "dayReview": {
+      "title": "Bekijk je dag",
+      "editMeal": "Maaltijd bewerken",
+      "done": "Klaar",
+      "removeMeal": "Maaltijd verwijderen",
+      "removed": "Maaltijd verwijderd",
+      "alreadyLogged": "Al in je dagboek: {{energy}}",
+      "alreadyLoggedHidden": "Al in je dagboek",
+      "log_one": "{{count}} maaltijd registreren",
+      "log_few": "{{count}} maaltijden registreren",
+      "log_many": "{{count}} maaltijden registreren",
+      "log_other": "{{count}} maaltijden registreren"
+    },
     "externalLog": {
       "title": "Bijhouden met ChatGPT of Claude",
-      "intro": "ChatGPT of Claude kan uit een beschrijving of foto afleiden wat je hebt gegeten en geeft je daarna een link die het hier opent. Je verlaat Musclog even; er wordt niets opgeslagen tot je het controleert.",
+      "intro": "ChatGPT of Claude kan uit een beschrijving of foto afleiden wat je hebt gegeten, één maaltijd of een hele dag, en geeft je daarna een link die het hier opent. Je verlaat Musclog even; er wordt niets opgeslagen tot je het controleert.",
       "steps": {
         "one": "Open ChatGPT of Claude. De instructies worden voor je gekopieerd: plak ze in de chat.",
-        "two": "Vertel wat je hebt gegeten. Aan het eind krijg je een link \"Openen in Musclog\" en het logboek als JSON.",
+        "two": "Vertel wat je hebt gegeten, of je hele dag. Aan het eind krijg je een link \"Openen in Musclog\" en het logboek als JSON.",
         "three": "Tik op de link op deze telefoon. Opent die Musclog niet, plak dan de JSON (of de link) of importeer het bestand."
       },
       "backSection": "Stap 2: breng je eten terug",

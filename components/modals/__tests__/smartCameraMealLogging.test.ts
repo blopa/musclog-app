@@ -26,6 +26,6 @@ describe('SmartCameraModal meal type', () => {
   });
 
   it('hands the camera meal type to the estimate review', () => {
-    expect(source).toMatch(/<LogMealModal .*?initialMealType=\{cameraMealType\}/);
+    expect(source).toMatch(/<LogMealModal .*?initialMealType=\{mealTypeForLog\}/);
   });
 });

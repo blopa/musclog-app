@@ -128,5 +128,3 @@ export class DebugDumpService {
     });
   }
 }
-
-export default DebugDumpService;

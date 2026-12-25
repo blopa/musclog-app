@@ -800,12 +800,25 @@
       "tooNew": "Dieser Link stammt von einer neueren Version von Musclog. Aktualisiere die App und öffne den Link dann erneut.",
       "dayByLink": "Ein Tag aus dem Ernährungstagebuch kann nicht über einen Link geöffnet werden. Bitte lass ihn mit „An anderes Handy senden“ schicken."
     },
+    "dayReview": {
+      "title": "Tag überprüfen",
+      "editMeal": "Mahlzeit bearbeiten",
+      "done": "Fertig",
+      "removeMeal": "Mahlzeit entfernen",
+      "removed": "Mahlzeit entfernt",
+      "alreadyLogged": "Schon im Tagebuch: {{energy}}",
+      "alreadyLoggedHidden": "Schon im Tagebuch",
+      "log_one": "{{count}} Mahlzeit eintragen",
+      "log_few": "{{count}} Mahlzeiten eintragen",
+      "log_many": "{{count}} Mahlzeiten eintragen",
+      "log_other": "{{count}} Mahlzeiten eintragen"
+    },
     "externalLog": {
       "title": "Mit ChatGPT oder Claude erfassen",
-      "intro": "ChatGPT oder Claude können anhand einer Beschreibung oder eines Fotos herausfinden, was du gegessen hast, und dir dann einen Link geben, der es hier öffnet. Du verlässt Musclog kurz; gespeichert wird erst, wenn du es geprüft hast.",
+      "intro": "ChatGPT oder Claude können anhand einer Beschreibung oder eines Fotos herausfinden, was du gegessen hast, eine Mahlzeit oder einen ganzen Tag, und dir dann einen Link geben, der es hier öffnet. Du verlässt Musclog kurz; gespeichert wird erst, wenn du es geprüft hast.",
       "steps": {
         "one": "Öffne ChatGPT oder Claude. Die Anleitung wird für dich kopiert: füge sie im Chat ein.",
-        "two": "Sag, was du gegessen hast. Am Ende steht ein Link \"In Musclog öffnen\" und der Eintrag als JSON.",
+        "two": "Sag, was du gegessen hast, oder deinen ganzen Tag. Am Ende steht ein Link \"In Musclog öffnen\" und der Eintrag als JSON.",
         "three": "Tippe auf dem Handy auf den Link. Öffnet sich Musclog nicht, füge das JSON (oder den Link) ein oder importiere die Datei."
       },
       "backSection": "Schritt 2: Bring dein Essen zurück",

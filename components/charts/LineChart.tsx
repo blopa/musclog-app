@@ -22,7 +22,7 @@ export type LineChartProps = {
   chartWidth?: number;
   chartHeight?: number;
   lineColor?: string;
-  areaColor?: string;
+  areaOpacity?: number;
   lineWidth?: number;
   showLastPoint?: boolean;
   lastPointSize?: number;
@@ -72,7 +72,7 @@ export function LineChart({
   chartWidth = 400,
   chartHeight = 150,
   lineColor,
-  areaColor,
+  areaOpacity = 0.3,
   lineWidth = 3,
   showLastPoint = true,
   lastPointSize = 10,
@@ -141,7 +141,7 @@ export function LineChart({
   const lineColorResolved = lineTone ?? lineColor ?? theme.colors.accent.primary;
   const areaColorResolved = chartSkin
     ? addOpacityToHex(lineTone!, 0.3)
-    : (areaColor ?? addOpacityToHex(theme.colors.accent.primary, 0.3));
+    : addOpacityToHex(lineColorResolved, areaOpacity);
 
   const handleTouchAt = (touchX: number) => {
     const w = containerWidthRef.current;

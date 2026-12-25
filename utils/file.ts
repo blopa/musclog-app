@@ -91,19 +91,6 @@ export async function importDatabase(decryptionPhrase?: string): Promise<boolean
   }
 }
 
-export async function resizeImage(photoUri: string, width: number = 512): Promise<string> {
-  const manipulatedImage = await ImageManipulator.manipulateAsync(
-    photoUri,
-    [{ resize: { width } }],
-    {
-      compress: 0.7,
-      format: ImageManipulator.SaveFormat.JPEG,
-    }
-  );
-
-  return manipulatedImage.uri;
-}
-
 export async function createThumbnail(
   uri: string,
   width: number = 300

@@ -8,15 +8,15 @@ import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { LoggyPose } from '@/components/LoggyPose';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
-import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
+import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
-import { TextButton } from '@/components/theme/TextButton';
 import { QuickTrainingChips } from '@/components/onboarding/QuickTrainingChips';
 import { QuickSetupProgressBar } from '@/components/QuickSetupProgressBar';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
 import {
   HEALTH_CONNECT_PROMPT_PENDING,
   PERSONALIZED_SETUP_DATA,

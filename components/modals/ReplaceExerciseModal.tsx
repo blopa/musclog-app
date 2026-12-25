@@ -450,7 +450,6 @@ export function ReplaceExerciseModal({
               activeTab={family}
               onTabChange={(id) => setFamily(id as FamilyTab)}
               showContainer={false}
-              scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
             />
           </View>
 

@@ -187,7 +187,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
             activeTab={mealType}
             onTabChange={(id) => setMealType(id as MealType)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
 

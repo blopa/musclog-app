@@ -83,7 +83,6 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { DatePickerModal } from './DatePickerModal';
 import EditFoodModal from './EditFoodModal';
-import { FoodNotFoundModal, type FoodNotFoundOptions } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
@@ -121,7 +120,7 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
-  notFoundOptions?: FoodNotFoundOptions;
+  onFoodNotFound?: (lookupFailed: boolean) => void;
 };
 
 function findLocalFoodForSearchProduct(
@@ -189,7 +188,7 @@ export function FoodMealTrackingDetailsModal({
   isAiEnabled = true,
   canEdit = false,
   aiOutputKind,
-  notFoundOptions,
+  onFoodNotFound,
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -300,7 +299,6 @@ export function FoodMealTrackingDetailsModal({
     [foodLog, visible, pristineDate]
   );
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
-  const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] = useState(false);
   const hasDetailsSource = !!productFromSearch || !!meal || !!food || !!foodLog;
   const [isFoodDetailsModalVisible, setIsFoodDetailsModalVisible] = useKeyedState<boolean>(
     (previous) => hasDetailsSource || (previous?.value ?? false),
@@ -611,7 +609,11 @@ export function FoodMealTrackingDetailsModal({
 
       if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
-          setIsFoodNotFoundModalVisible(true);
+          if (onFoodNotFound) {
+            onFoodNotFound(didDetailsLookupFail);
+          } else {
+            onClose();
+          }
         } else if (isSuccessStatus(productDetails?.status)) {
           setIsFoodDetailsModalVisible(true);
         }
@@ -620,7 +622,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
     resolveVisibility();
   }, [
     productDetails,
@@ -631,6 +633,8 @@ export function FoodMealTrackingDetailsModal({
     meal,
     getDefaultServingSize,
     onBarcodeLookupComplete,
+    onFoodNotFound,
+    onClose,
     initialServingSize,
     setIsFoodDetailsModalVisible,
   ]);
@@ -1200,11 +1204,6 @@ export function FoodMealTrackingDetailsModal({
     },
   });
 
-  const handleFoodNotFoundClose = useCallback(() => {
-    setIsFoodNotFoundModalVisible(false);
-    onClose();
-  }, [onClose]);
-
   useEffect(() => {
     if (!visible) {
       hasInitializedServingSizeRef.current = false;
@@ -1213,24 +1212,6 @@ export function FoodMealTrackingDetailsModal({
 
   if (!visible) {
     return null;
-  }
-
-  if (isFoodNotFoundModalVisible) {
-    const notFound: FoodNotFoundOptions = {
-      onTryAiScan: handleFoodNotFoundClose,
-      onSearchAgain: handleFoodNotFoundClose,
-      onCreateCustom: handleFoodNotFoundClose,
-      ...notFoundOptions,
-    };
-
-    return (
-      <FoodNotFoundModal
-        visible={isFoodNotFoundModalVisible}
-        onClose={handleFoodNotFoundClose}
-        {...notFound}
-        isAiEnabled={Boolean(isAiEnabled && notFound.onTryAiScan)}
-      />
-    );
   }
 
   const renderAmountInput = () => {

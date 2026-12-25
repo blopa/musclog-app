@@ -23,9 +23,11 @@ export function useMealPhotoLimit(active: boolean, aiProvider?: AiProviderKind |
       try {
         const config = await AiService.getAiConfig();
         if (config?.provider === 'hosted') {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const hostedImage: typeof import('@/utils/hostedImage') = require('@/utils/hostedImage');
-          const providerMax = await hostedImage.loadHostedMaxImages();
+          const {
+            loadHostedMaxImages,
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+          }: typeof import('@/utils/hostedImage') = require('@/utils/hostedImage');
+          const providerMax = await loadHostedMaxImages();
           if (!cancelled) {
             setLimit(photoLimit(providerMax));
           }

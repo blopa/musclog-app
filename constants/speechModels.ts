@@ -3,8 +3,6 @@ import type { LocalModelManifest } from '@/constants/localModels';
 export const SPEECH_MODEL_IDS = ['tiny', 'base', 'small'] as const;
 export type SpeechModelId = (typeof SPEECH_MODEL_IDS)[number];
 
-export const SPEECH_RECOMMENDED_MODEL: SpeechModelId = 'base';
-
 export const SPEECH_LANGUAGES = [
   'en',
   'es',

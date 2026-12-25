@@ -23,6 +23,7 @@ import { mealPhotoContextFromDraft } from '@/utils/mealPhotoContext';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
   hasDraftInput,
+  hasTypedDetails,
   mealCameraControls,
   type MealPhotoDraftAction,
   mealPhotoDraftReducer,
@@ -30,6 +31,8 @@ import {
 import { withoutDeletedMeals } from '@/utils/mealReviewDishes';
 
 export type PhotoNote = { description: string; tags: string[] };
+
+export type ChangeOrigin = 'camera' | 'sheet' | 'review';
 
 type SessionReview = Omit<MealReview, 'photoUri'> & {
   photoUri?: string;
@@ -275,7 +278,7 @@ export function useMealCameraSession({
 
   const completeReview = reviewDraft.complete;
   const logReview = useCallback(
-    async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
+    async ({ date, time, mealType, mealName, ingredients }: LogMealData) => {
       if (!review) {
         throw new Error(t('food.aiCamera.mealLoggingFailed'));
       }
@@ -288,8 +291,7 @@ export function useMealCameraSession({
           ingredients,
           date,
           mealType,
-          portionGrams,
-          mealName: review.meal.name,
+          mealName,
           imageUrl,
           consumedTime: time,
         });
@@ -310,6 +312,50 @@ export function useMealCameraSession({
     },
     [review, t, completeReview, dispatch, setReview]
   );
+
+  const suspend = (origin: ChangeOrigin) => {
+    if (origin === 'sheet') {
+      hideSheet();
+    } else if (origin === 'review') {
+      dismissReview();
+    }
+  };
+
+  const resume = (origin: ChangeOrigin | undefined) => {
+    if (origin === 'sheet') {
+      openSheet();
+    } else if (origin === 'review') {
+      reopenReview();
+    }
+  };
+
+  const resumeKept = () => {
+    if (review !== null && isReviewHidden) {
+      reopenReview();
+
+      return true;
+    }
+
+    if (draft.photos.length > 0) {
+      openSheet();
+
+      return true;
+    }
+
+    return false;
+  };
+
+  const abandon = (origin: ChangeOrigin | undefined) => {
+    if (origin === 'review') {
+      startOverReview();
+    }
+
+    if (hasDraftInput(draft)) {
+      discardDraft();
+    } else {
+      hideSheet();
+    }
+  };
 
   return {
     draftOffer,
@@ -335,7 +381,12 @@ export function useMealCameraSession({
     review: isReviewHidden ? null : review,
     reviewRestored: reviewDraft.restored,
     dismissReview,
-    reopenReview,
+    holdsOnlyThisPhoto:
+      !hasTypedDetails(draft) && (!(detailed && isMealPhotoMode) || draft.photos.length === 1),
+    suspend,
+    resume,
+    resumeKept,
+    abandon,
     editReview,
     startOverReview,
     logReview,

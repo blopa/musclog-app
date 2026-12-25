@@ -163,5 +163,3 @@ export function useAiCustomPrompts({
     [prompts, isLoading, refresh, createPrompt, updatePrompt, deletePrompt, togglePromptActive]
   );
 }
-
-export default useAiCustomPrompts;

@@ -86,7 +86,6 @@ export function ProgressDateFilter({
         }}
         containerClassName="mb-4"
         showContainer={true}
-        scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
       />
 
       {showCustomUI ? (

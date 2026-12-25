@@ -11,18 +11,18 @@ jest.mock('@/database/database-instance', () => ({
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
-    children,
     footer,
+    modals,
     renderScroller,
   }: {
-    children: React.ReactNode;
     footer: React.ReactNode;
+    modals?: React.ReactNode;
     renderScroller?: (scroller: object) => React.ReactNode;
   }) => (
     <div>
       {renderScroller?.({})}
-      {children}
       {footer}
+      {modals}
     </div>
   ),
 }));

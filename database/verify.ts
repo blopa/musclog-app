@@ -72,17 +72,3 @@ export async function verifyDatabaseTables(): Promise<{
     return { success: false, missingTables, error: error as Error };
   }
 }
-
-export async function getDatabaseDiagnostics(): Promise<{
-  schemaVersion: number;
-  tableCount: number;
-  collections: string[];
-}> {
-  const collections = Object.values(database.collections).map((c) => c.table);
-
-  return {
-    schemaVersion: database.schema.version,
-    tableCount: collections.length,
-    collections,
-  };
-}

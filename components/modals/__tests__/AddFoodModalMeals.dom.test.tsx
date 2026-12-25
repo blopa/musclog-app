@@ -290,7 +290,7 @@ it('filters only visible shortcut methods from More options, not similar but dis
     onTrackWithExternalAiPress: jest.fn(),
   };
   const { rerender } = render(
-    <AddFoodModal {...props} moreOptionsFor={['scan', 'search', 'myMeals']} />
+    <AddFoodModal {...props} view={{ kind: 'more', shown: ['scan', 'search', 'myMeals'] }} />
   );
   expect(screen.getByRole('heading').textContent).toBe('food.addFoodModal.moreTrackingMethods');
   expect(screen.queryAllByTestId('highlighted-food-method')).toHaveLength(0);
@@ -305,7 +305,9 @@ it('filters only visible shortcut methods from More options, not similar but dis
   fireEvent.click(screen.getByText('food.addFoodModal.trackCustomMeal'));
   expect(trackMeal).toHaveBeenCalledWith('lunch');
   expect(close).toHaveBeenCalledTimes(1);
-  rerender(<AddFoodModal {...props} moreOptionsFor={['quick', 'planner', 'external']} />);
+  rerender(
+    <AddFoodModal {...props} view={{ kind: 'more', shown: ['quick', 'planner', 'external'] }} />
+  );
   for (const key of [
     'food.addFoodModal.quickTrackMeal',
     'meals.prep.planningTitle',
@@ -317,7 +319,7 @@ it('filters only visible shortcut methods from More options, not similar but dis
   expect(screen.getByText('food.actions.myMeals')).toBeTruthy();
   // Every configurable ID maps to exactly one menu row, regardless of slot order.
   for (const excluded of FOOD_QUICK_ACTIONS) {
-    rerender(<AddFoodModal {...props} moreOptionsFor={[excluded]} />);
+    rerender(<AddFoodModal {...props} view={{ kind: 'more', shown: [excluded] }} />);
     for (const method of FOOD_QUICK_ACTIONS) {
       const row = screen.queryByText(FOOD_QUICK_ACTION_OPTIONS[method].titleKey);
       if (method === excluded) {
@@ -380,7 +382,7 @@ it('keeps feature and hardware gating in More options even when no shortcuts wer
     <AddFoodModal
       visible
       onClose={jest.fn()}
-      moreOptionsFor={[]}
+      view={{ kind: 'more', shown: [] }}
       isAiEnabled={false}
       onAiCameraPress={jest.fn()}
       onSearchFoodPress={jest.fn()}
@@ -420,7 +422,7 @@ it('highlights configured available methods in order, sends the chosen meal, and
   fireEvent.click(screen.getByText('food.addFoodModal.quickTrackMeal'));
   expect(quick).toHaveBeenCalledWith('lunch');
   expect(close).toHaveBeenCalledTimes(1);
-  rerender(<AddFoodModal {...props} moreOptionsFor={['quick', 'custom']} />);
+  rerender(<AddFoodModal {...props} view={{ kind: 'more', shown: ['quick', 'custom'] }} />);
   expect(screen.queryAllByTestId('highlighted-food-method')).toHaveLength(0);
   expect(screen.queryByText('food.addFoodModal.quickTrackMeal')).toBeNull();
   expect(screen.queryByText('food.addFoodModal.createCustomFood')).toBeNull();

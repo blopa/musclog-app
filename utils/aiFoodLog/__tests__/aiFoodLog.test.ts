@@ -11,6 +11,7 @@ import {
   FOOD_LOG_SCHEMA_ID,
   MAX_FOOD_LOG_BYTES,
   MAX_FOODS,
+  MAX_MEALS,
   MEAL_NAME_MAX,
 } from '../contract';
 import {
@@ -39,34 +40,120 @@ const chicken = {
 };
 const rice = { name: 'White rice', grams: 200, calories: 260, protein: 5, carbs: 56, fat: 0.6 };
 
-const document = (overrides: Record<string, unknown> = {}) => ({
+const document = (meal: Record<string, unknown> = {}, root: Record<string, unknown> = {}) => ({
   schema: FOOD_LOG_SCHEMA_ID,
   version: FOOD_LOG_MAJOR,
-  foods: [chicken, rice],
-  ...overrides,
+  meals: [{ foods: [chicken, rice], ...meal }],
+  ...root,
 });
+
+const dayDocument = (meals: unknown[]) => document({}, { meals });
 
 const parse = (value: unknown) => parseFoodLogText(JSON.stringify(value));
 
+const parsedMeals = (value: unknown) => {
+  const result = parse(value);
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+
+  return result.log.meals;
+};
+
 describe('parseFoodLogText', () => {
   it('reads a log and keeps the documented fields', () => {
-    const result = parse(document({ mealType: 'lunch', mealName: '  Chicken and rice  ' }));
+    const result = parse(
+      document({ mealType: 'lunch', mealName: '  Chicken and rice  ', time: '13:05' })
+    );
 
     expect(result).toEqual({
       ok: true,
       skippedFoods: 0,
       log: {
-        mealType: 'lunch',
-        mealName: 'Chicken and rice',
-        foods: [chicken, rice],
+        meals: [
+          {
+            mealType: 'lunch',
+            mealName: 'Chicken and rice',
+            time: '13:05',
+            foods: [chicken, rice],
+          },
+        ],
       },
     });
+  });
+
+  it('reads a whole day, one entry per meal in the order written', () => {
+    const meals = [
+      { mealType: 'breakfast', time: '08:00', foods: [rice] },
+      { mealType: 'snack', foods: [chicken] },
+      { mealType: 'snack', mealName: 'Plate', foods: [chicken, rice] },
+    ];
+
+    expect(parse(dayDocument(meals))).toEqual({ ok: true, skippedFoods: 0, log: { meals } });
+  });
+
+  it('reads a version 1 file as one meal', () => {
+    const result = parse({
+      schema: FOOD_LOG_SCHEMA_ID,
+      version: 1,
+      mealType: 'lunch',
+      mealName: 'Plate',
+      foods: [chicken, rice],
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      skippedFoods: 0,
+      log: { meals: [{ mealType: 'lunch', mealName: 'Plate', foods: [chicken, rice] }] },
+    });
+  });
+
+  it('reads a flat list of foods as one meal whatever the version says', () => {
+    const flat = { schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, foods: [rice] };
+
+    expect(parsedMeals(flat)).toEqual([{ foods: [rice] }]);
+  });
+
+  it.each([
+    ['8:00', '08:00'],
+    ['08:00', '08:00'],
+    [' 23:59 ', '23:59'],
+  ])('reads the time %s as %s', (written, stored) => {
+    expect(parsedMeals(document({ time: written }))[0].time).toBe(stored);
+  });
+
+  it.each([['24:00'], ['12:60'], ['8pm'], ['8'], [800]])('ignores the time %s', (time) => {
+    expect(parsedMeals(document({ time }))[0]).not.toHaveProperty('time');
+  });
+
+  it('drops a meal with nothing usable and counts what it left out', () => {
+    const result = parse(
+      dayDocument([
+        { foods: [{ name: 'Mystery', grams: 100 }, 'not a food'] },
+        { foods: [rice] },
+        'not a meal',
+        { mealName: 'No foods' },
+      ])
+    );
+
+    expect(result).toEqual({ ok: true, skippedFoods: 4, log: { meals: [{ foods: [rice] }] } });
+  });
+
+  it('caps the number of meals and counts the foods of the extra ones', () => {
+    const meals = Array.from({ length: MAX_MEALS + 2 }, () => ({ foods: [chicken, rice] }));
+    const result = parse(dayDocument(meals));
+
+    expect(result).toMatchObject({ ok: true, skippedFoods: 4 });
+    expect(result.ok && result.log.meals).toHaveLength(MAX_MEALS);
   });
 
   it('finds the JSON inside a code fence and the prose around it', () => {
     const text = `Here is your file:\n\`\`\`json\n${JSON.stringify(document())}\n\`\`\`\nEnjoy!`;
 
-    expect(parseFoodLogText(text)).toMatchObject({ ok: true, log: { foods: [chicken, rice] } });
+    expect(parseFoodLogText(text)).toMatchObject({
+      ok: true,
+      log: { meals: [{ foods: [chicken, rice] }] },
+    });
   });
 
   it('accepts numbers written as strings, with a decimal comma', () => {
@@ -81,7 +168,9 @@ describe('parseFoodLogText', () => {
     expect(result).toMatchObject({
       ok: true,
       log: {
-        foods: [{ name: 'Milk', grams: 250, calories: 122.5, protein: 8, carbs: 12, fat: 5 }],
+        meals: [
+          { foods: [{ name: 'Milk', grams: 250, calories: 122.5, protein: 8, carbs: 12, fat: 5 }] },
+        ],
       },
     });
   });
@@ -93,8 +182,11 @@ describe('parseFoodLogText', () => {
       })
     );
 
-    expect(result).toMatchObject({ ok: true, log: { foods: [{ grams: 40, calories: 151.3 }] } });
-    expect(result.ok && 'fiber' in result.log.foods[0]).toBe(false);
+    expect(result).toMatchObject({
+      ok: true,
+      log: { meals: [{ foods: [{ grams: 40, calories: 151.3 }] }] },
+    });
+    expect(result.ok && 'fiber' in result.log.meals[0].foods[0]).toBe(false);
   });
 
   it('leaves out a food whose numbers are missing, negative or out of range, and counts it', () => {
@@ -112,7 +204,11 @@ describe('parseFoodLogText', () => {
       })
     );
 
-    expect(result).toMatchObject({ ok: true, skippedFoods: 6, log: { foods: [chicken] } });
+    expect(result).toMatchObject({
+      ok: true,
+      skippedFoods: 6,
+      log: { meals: [{ foods: [chicken] }] },
+    });
   });
 
   it('keeps a food that names a foundation id and leaves the macros to Musclog', () => {
@@ -123,7 +219,7 @@ describe('parseFoodLogText', () => {
     expect(result).toMatchObject({
       ok: true,
       skippedFoods: 0,
-      log: { foods: [{ name: 'Banana', grams: 118, foodId: 'food-123' }, rice] },
+      log: { meals: [{ foods: [{ name: 'Banana', grams: 118, foodId: 'food-123' }, rice] }] },
     });
   });
 
@@ -131,13 +227,13 @@ describe('parseFoodLogText', () => {
     const result = parse(document({ foods: [{ ...rice, fiber: -2 }] }));
 
     expect(result).toMatchObject({ ok: true, skippedFoods: 0 });
-    expect(result.ok && result.log.foods[0].fiber).toBeUndefined();
+    expect(result.ok && result.log.meals[0].foods[0].fiber).toBeUndefined();
   });
 
   it('ignores a meal type it does not know and an empty meal name', () => {
     const result = parse(document({ mealType: 'brunch', mealName: '   ' }));
 
-    expect(result.ok && result.log).toEqual({ foods: [chicken, rice] });
+    expect(result.ok && result.log).toEqual({ meals: [{ foods: [chicken, rice] }] });
   });
 
   it('caps the number of foods and counts the extra ones as skipped', () => {
@@ -148,13 +244,13 @@ describe('parseFoodLogText', () => {
     const result = parse(document({ foods }));
 
     expect(result).toMatchObject({ ok: true, skippedFoods: 3 });
-    expect(result.ok && result.log.foods).toHaveLength(MAX_FOODS);
+    expect(result.ok && result.log.meals[0].foods).toHaveLength(MAX_FOODS);
   });
 
   it('trims a long meal name to the limit', () => {
     const result = parse(document({ mealName: 'x'.repeat(MEAL_NAME_MAX + 20) }));
 
-    expect(result.ok && result.log.mealName).toHaveLength(MEAL_NAME_MAX);
+    expect(result.ok && result.log.meals[0].mealName).toHaveLength(MEAL_NAME_MAX);
   });
 
   it.each([
@@ -170,16 +266,21 @@ describe('parseFoodLogText', () => {
       ok: false,
       error: 'wrongSchema',
     });
-    expect(parse(document({ version: 'one' }))).toEqual({ ok: false, error: 'invalidVersion' });
-    expect(parse(document({ version: FOOD_LOG_MAJOR + 1 }))).toEqual({
+    expect(parse(document({}, { version: 'one' }))).toEqual({ ok: false, error: 'invalidVersion' });
+    expect(parse(document({}, { version: FOOD_LOG_MAJOR + 1 }))).toEqual({
       ok: false,
       error: 'newerVersion',
     });
   });
 
   it('refuses a log with no foods, or none that can be read', () => {
-    expect(parse(document({ foods: [] }))).toEqual({ ok: false, error: 'invalidLog' });
-    expect(parse(document({ foods: undefined }))).toEqual({ ok: false, error: 'invalidLog' });
+    expect(parse(dayDocument([]))).toEqual({ ok: false, error: 'invalidLog' });
+    expect(parse(document({}, { meals: undefined }))).toEqual({ ok: false, error: 'invalidLog' });
+    expect(parse(document({}, { meals: undefined, foods: [] }))).toEqual({
+      ok: false,
+      error: 'invalidLog',
+    });
+    expect(parse(document({ foods: [] }))).toEqual({ ok: false, error: 'noFoods' });
     expect(parse(document({ foods: [{ name: 'Mystery', grams: 100 }] }))).toEqual({
       ok: false,
       error: 'noFoods',
@@ -233,9 +334,12 @@ describe('the document schema', () => {
   it('accepts exactly what the instructions describe', () => {
     const schema = buildFoodLogDocumentSchema({ withFoodIds: false });
 
-    expect(schema.safeParse(document({ mealType: 'dinner', mealName: 'Plate' })).success).toBe(
-      true
-    );
+    expect(
+      schema.safeParse(document({ mealType: 'dinner', mealName: 'Plate', time: '20:30' })).success
+    ).toBe(true);
+    expect(schema.safeParse(document({ time: '8:00' })).success).toBe(false);
+    expect(schema.safeParse(document({}, { foods: [rice] })).success).toBe(false);
+    expect(schema.safeParse(dayDocument([])).success).toBe(false);
   });
 
   it('forbids stray keys and macro-less foods unless foundation ids are on offer', () => {
@@ -244,6 +348,7 @@ describe('the document schema', () => {
     const matched = document({ foods: [{ name: 'Banana', grams: 118, foodId: 'food-123' }] });
 
     expect(plain.safeParse(document({ extra: true })).success).toBe(false);
+    expect(plain.safeParse(document({}, { extra: true })).success).toBe(false);
     expect(plain.safeParse(matched).success).toBe(false);
     expect(withIds.safeParse(matched).success).toBe(true);
   });
@@ -253,7 +358,7 @@ describe('buildFoodLogInstructions', () => {
   const instructions = buildFoodLogInstructions({ language: 'pt-BR' });
 
   it('asks for the open link, its encoding rule and the JSON fallback', () => {
-    expect(FOOD_LOG_INSTRUCTIONS_REVISION).toBe(2);
+    expect(FOOD_LOG_INSTRUCTIONS_REVISION).toBe(3);
     expect(instructions).toContain(`[Open in Musclog](${OPEN_LINK_BASE_URL}#food=<encoded JSON>)`);
     expect(instructions).toContain('A-Z a-z 0-9 - _ . ~');
     expect(instructions).toContain("urllib.parse.quote(minified, safe='')");
@@ -276,8 +381,16 @@ describe('buildFoodLogInstructions', () => {
     expect(instructions).toContain('2 per gram of fiber');
   });
 
-  it('keeps the date and time out of the file', () => {
-    expect(instructions).toContain('Never include a date or a time');
+  it('asks for a time only when the person gave one, and never for a date', () => {
+    expect(instructions).toContain('set it only when the person said when they ate it');
+    expect(instructions).toContain('Never include a date');
+  });
+
+  it('asks for one entry per meal and one link per day', () => {
+    expect(instructions).toContain(`One entry in "meals" for each meal`);
+    expect(instructions).toContain(`at most ${MAX_MEALS}`);
+    expect(instructions).toContain('One link covers ONE day');
+    expect(instructions).toContain('grouped by meal');
   });
 
   it('embeds a JSON Schema the app can read back', () => {
@@ -289,14 +402,16 @@ describe('buildFoodLogInstructions', () => {
     expect(schema.properties.schema).toEqual({ const: FOOD_LOG_SCHEMA_ID });
     expect(schema.properties.version).toEqual({ const: FOOD_LOG_MAJOR });
     expect(schema.additionalProperties).toBe(false);
-    expect(schema.required).toEqual(['schema', 'version', 'foods']);
+    expect(schema.required).toEqual(['schema', 'version', 'meals']);
+    expect(schema.properties.meals.items.required).toEqual(['foods']);
+    expect(schema.properties.meals.items.properties).toHaveProperty('time');
   });
 
   it('offers no foundation foods, and no foodId, unless it was given a list', () => {
     expect(instructions).not.toContain('Foods Musclog already knows');
     expect(instructions).not.toContain('foodId');
     expect(buildFoodLogJsonSchema({ withFoodIds: false })).not.toHaveProperty(
-      'properties.foods.items.properties.foodId'
+      'properties.meals.items.properties.foods.items.properties.foodId'
     );
   });
 
@@ -316,10 +431,15 @@ describe('buildFoodLogInstructions', () => {
     expect(withFoods).toContain('Never invent an id');
 
     const schema = buildFoodLogJsonSchema({ withFoodIds: true }) as {
-      properties: { foods: { items: { properties: object; required: string[] } } };
+      properties: {
+        meals: {
+          items: { properties: { foods: { items: { properties: object; required: string[] } } } };
+        };
+      };
     };
-    expect(schema.properties.foods.items.properties).toHaveProperty('foodId');
-    expect(schema.properties.foods.items.required).toEqual(['name', 'grams']);
+    const food = schema.properties.meals.items.properties.foods.items;
+    expect(food.properties).toHaveProperty('foodId');
+    expect(food.required).toEqual(['name', 'grams']);
   });
 });
 
@@ -327,9 +447,9 @@ describe('planning a log', () => {
   const log = (
     parse(document({ foods: [chicken, rice, { name: 'Banana', grams: 118, foodId: 'f1' }] })) as {
       ok: true;
-      log: { foods: Parameters<typeof toIngredients>[0] };
+      log: { meals: { foods: Parameters<typeof toIngredients>[0] }[] };
     }
-  ).log;
+  ).log.meals[0];
 
   it('shapes foods for the foundation lookup, remembering who brought their own numbers', () => {
     const ingredients = toIngredients(log.foods);

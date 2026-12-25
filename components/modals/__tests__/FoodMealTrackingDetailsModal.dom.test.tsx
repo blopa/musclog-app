@@ -162,54 +162,6 @@ const mockUseFoodMealTrackingActions = jest.fn((_params: unknown) => ({
 jest.mock('@/hooks/useFoodMealTrackingActions', () => ({
   useFoodMealTrackingActions: (params: unknown) => mockUseFoodMealTrackingActions(params),
 }));
-jest.mock('@/components/modals/FoodNotFoundModal', () => ({
-  FoodNotFoundModal: ({
-    onClose,
-    onTryAiScan,
-    onSearchAgain,
-    onCreateCustom,
-    isAiEnabled,
-  }: {
-    onClose: () => void;
-    onTryAiScan?: () => void;
-    onSearchAgain?: () => void;
-    onCreateCustom?: () => void;
-    isAiEnabled?: boolean;
-  }) => (
-    <div>
-      food-not-found
-      {isAiEnabled ? (
-        <button
-          onClick={() => {
-            onTryAiScan?.();
-            onClose();
-          }}
-          type="button"
-        >
-          not-found-ai
-        </button>
-      ) : null}
-      <button
-        onClick={() => {
-          onSearchAgain?.();
-          onClose();
-        }}
-        type="button"
-      >
-        not-found-search
-      </button>
-      <button
-        onClick={() => {
-          onCreateCustom?.();
-          onClose();
-        }}
-        type="button"
-      >
-        not-found-create
-      </button>
-    </div>
-  ),
-}));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: mockNull }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
@@ -272,12 +224,13 @@ jest.mock('@/components/modals/TimePickerInput', () => ({ TimePickerInput: mockN
 jest.mock('@/components/modals/TimePickerModal', () => ({ TimePickerModal: mockNull }));
 
 describe('FoodMealTrackingDetailsModal barcode lookup', () => {
-  it('ends the search with "not found" when the lookup cannot be completed', async () => {
+  it('reports a failed lookup when it cannot be completed', async () => {
     global.fetch = jest.fn(async () => {
       throw new TypeError('Network request failed');
     }) as unknown as typeof fetch;
     const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
     const onBarcodeLookupComplete = jest.fn();
+    const onFoodNotFound = jest.fn();
 
     render(
       <QueryClientProvider client={client}>
@@ -285,14 +238,76 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
           visible
           barcode="123"
           onClose={jest.fn()}
+          onFoodNotFound={onFoodNotFound}
           onBarcodeLookupComplete={onBarcodeLookupComplete}
         />
       </QueryClientProvider>
     );
 
-    await waitFor(() => expect(screen.getByText('food-not-found')).toBeTruthy());
+    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith(true));
     expect(onBarcodeLookupComplete).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a barcode no source has as not found', async () => {
+    global.fetch = jest.fn(async () => ({ status: 404, ok: false })) as unknown as typeof fetch;
+    const onFoodNotFound = jest.fn();
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          barcode="123"
+          onClose={jest.fn()}
+          onFoodNotFound={onFoodNotFound}
+        />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(onFoodNotFound).toHaveBeenCalledWith(false));
+  });
+
+  it('asks the sources again when a failed lookup is opened again', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new TypeError('Network request failed');
+    }) as unknown as typeof fetch;
+    const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+    const open = (onFoodNotFound: jest.Mock) =>
+      render(
+        <QueryClientProvider client={client}>
+          <FoodMealTrackingDetailsModal
+            visible
+            barcode="123"
+            onClose={jest.fn()}
+            onFoodNotFound={onFoodNotFound}
+          />
+        </QueryClientProvider>
+      );
+
+    const first = jest.fn();
+    const { unmount } = open(first);
+    await waitFor(() => expect(first).toHaveBeenCalledWith(true));
+    unmount();
+
+    global.fetch = jest.fn(async () => ({ status: 404, ok: false })) as unknown as typeof fetch;
+    const second = jest.fn();
+    open(second);
+
+    await waitFor(() => expect(second).toHaveBeenCalledWith(false));
+    expect(second).not.toHaveBeenCalledWith(true);
+  });
+
+  it('closes when the caller takes no report of a missing product', async () => {
+    global.fetch = jest.fn(async () => ({ status: 404, ok: false })) as unknown as typeof fetch;
+    const onClose = jest.fn();
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal visible barcode="123" onClose={onClose} />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });
 
@@ -779,59 +794,4 @@ describe('FoodMealTrackingDetailsModal EditFoodModal draft and external volume',
     const preview = screen.getByTestId('preview-food');
     expect(preview.getAttribute('data-source')).toBe('usda');
   });
-});
-
-describe('FoodMealTrackingDetailsModal not-found actions', () => {
-  const renderNotFound = (
-    props: Partial<React.ComponentProps<typeof FoodMealTrackingDetailsModal>>
-  ) => {
-    global.fetch = jest.fn(async () => {
-      throw new TypeError('Network request failed');
-    }) as unknown as typeof fetch;
-    const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
-    render(
-      <QueryClientProvider client={client}>
-        <FoodMealTrackingDetailsModal visible barcode="123" onClose={jest.fn()} {...props} />
-      </QueryClientProvider>
-    );
-    return screen.findByText('food-not-found');
-  };
-
-  it.each([
-    ['not-found-ai', 'onTryAiScan'],
-    ['not-found-search', 'onSearchAgain'],
-    ['not-found-create', 'onCreateCustom'],
-  ] as const)('runs the %s action and then closes', async (buttonText, handlerName) => {
-    const onClose = jest.fn();
-    const handler = jest.fn();
-    await renderNotFound({
-      onClose,
-      notFoundOptions: { [handlerName]: handler },
-    });
-
-    fireEvent.click(screen.getByText(buttonText));
-    expect(handler).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(handler.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
-  });
-
-  it('hides the label scan when the caller has no reader for it', async () => {
-    await renderNotFound({
-      onClose: jest.fn(),
-      notFoundOptions: { onTryAiScan: undefined },
-    });
-
-    expect(screen.queryByText('not-found-ai')).toBeNull();
-  });
-
-  it.each(['not-found-search', 'not-found-create'])(
-    'only closes when %s is tapped and no options are given',
-    async (buttonText) => {
-      const onClose = jest.fn();
-      await renderNotFound({ onClose });
-
-      fireEvent.click(screen.getByText(buttonText));
-      expect(onClose).toHaveBeenCalled();
-    }
-  );
 });

@@ -237,5 +237,3 @@ export function useFoods({
 
   return result;
 }
-
-export default useFoods;

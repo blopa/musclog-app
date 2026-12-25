@@ -355,8 +355,6 @@ export default function CycleScreen() {
                       onTabChange={setTab}
                       role="radio"
                       showContainer={false}
-                      revealActiveTab
-                      scrollViewContentContainerStyle={{}}
                     />
                   </View>
 

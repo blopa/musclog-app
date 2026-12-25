@@ -78,9 +78,7 @@ export function StackedBarChart({
     return () => unregisterChart(chartId);
   }, [chartId, registerChart, unregisterChart]);
 
-  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
-  const totalLabelFormatterResolved =
-    totalLabelFormatter ?? ((total: number) => formatInteger(Math.round(total)));
+  const { formatRoundedDecimal } = useFormatAppNumber();
 
   if (data.length === 0) {
     return null;
@@ -122,10 +120,6 @@ export function StackedBarChart({
 
   const xMin = xDomain?.[0] ?? Math.min(...data.map((d) => d.x));
   const xMax = xDomain?.[1] ?? Math.max(...data.map((d) => d.x));
-  const xPadding = (xMax - xMin) / Math.max(data.length, 1);
-  const xDomainMin = xMin - xPadding;
-  const xDomainSpan = xMax - xMin + 2 * xPadding;
-  const xLabelPosition = (index: number) => (data[index].x - xDomainMin) / xDomainSpan;
 
   const maxTotal = Math.max(
     ...data.map(

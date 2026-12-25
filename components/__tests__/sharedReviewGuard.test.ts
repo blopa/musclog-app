@@ -50,6 +50,15 @@ const GUARDED: Record<string, Guarded> = {
       'hooks/useChatMessages.ts': COACH_FOOD,
     },
   },
+  logTrackedMeals: {
+    kind: 'function',
+    users: {
+      'components/modals/ExternalFoodLogModal.tsx': {
+        review: 'FoodDayReviewModal',
+        screen: 'components/modals/ExternalFoodLogModal.tsx',
+      },
+    },
+  },
   logCustomMeal: { kind: 'method', users: {} },
   logCustomMealsBatch: { kind: 'method', users: {} },
   saveGeneratedMeal: {

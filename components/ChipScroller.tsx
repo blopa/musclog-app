@@ -1,6 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Children, isValidElement, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView as RNScrollView, type ScrollViewInstance, View } from 'react-native';
+import {
+  Platform,
+  ScrollView as RNScrollView,
+  type ScrollViewInstance,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
 import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
@@ -25,6 +31,7 @@ type ChipScrollerProps = {
   accessibilityLabel?: string;
   gap?: number;
   verticalPadding?: number;
+  contentContainerStyle?: ViewStyle;
   testID?: string;
   fadeTestID?: string;
 };
@@ -35,6 +42,7 @@ export function ChipScroller({
   accessibilityLabel,
   gap,
   verticalPadding,
+  contentContainerStyle,
   testID,
   fadeTestID,
 }: ChipScrollerProps) {
@@ -77,6 +85,7 @@ export function ChipScroller({
         contentContainerStyle={{
           gap: gap ?? theme.spacing.gap.sm,
           paddingVertical: verticalPadding,
+          ...contentContainerStyle,
         }}
         className="flex-row"
         accessibilityRole={accessibilityRole}

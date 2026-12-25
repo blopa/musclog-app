@@ -82,7 +82,6 @@ export const SmartCamera: Story = modalStory('smart camera (permission denied)',
     onRequestPermission={action('Request camera permission')}
     logDate={DAY}
     mealTypeForLog="lunch"
-    onOpenFoodSearch={action('Open food search')}
   />
 ));
 

@@ -3,7 +3,7 @@ import Quagga, { QuaggaJSCodeReader } from '@ericblade/quagga2';
 import { handleError } from '@/utils/handleError';
 import { decodeQrFromRgba } from '@/utils/optical/webQrDecode';
 
-import type { ImageCodes } from './photoRouting';
+import type { ImageCodes } from './imageCodes';
 
 const MAX_QR_SIDE_PX = 1600;
 

@@ -82,6 +82,11 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
       const [review, setReview] = useState(null);
       const [hidden, setHidden] = useState(false);
 
+      const reopenReview = () => {
+        mockReopenReview();
+        setHidden(false);
+      };
+
       return {
         takePhoto: async (...args: unknown[]) => {
           await mockTakeMealPhoto(...args);
@@ -101,13 +106,35 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
         },
         discardDraft: mockDiscardDraft,
         dismissReview: () => setHidden(true),
-        reopenReview: () => {
-          mockReopenReview();
-          setHidden(false);
+        holdsOnlyThisPhoto: mockName === '' && (!mockDetailed || mockPhotos.length === 1),
+        suspend: (origin: string) => {
+          if (origin === 'review') {
+            setHidden(true);
+          }
         },
-        startOverReview: () => {
-          mockStartOverReview();
-          setReview(null);
+        resume: (origin?: string) => {
+          if (origin === 'review') {
+            reopenReview();
+          }
+        },
+        resumeKept: () => {
+          if (hidden && review !== null) {
+            reopenReview();
+
+            return true;
+          }
+
+          return mockPhotos.length > 0;
+        },
+        abandon: (origin?: string) => {
+          if (origin === 'review') {
+            mockStartOverReview();
+            setReview(null);
+          }
+
+          if (mockName !== '' || mockPhotos.length > 0) {
+            mockDiscardDraft();
+          }
         },
         clearError: jest.fn(),
         openSheet: jest.fn(),
@@ -227,21 +254,15 @@ jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: (props: {
     barcode: string | null;
     productFromSearch?: { code?: string };
-    notFoundOptions?: { onTryAiScan?: () => void; onCreateCustom: () => void };
+    onFoodNotFound?: (lookupFailed: boolean) => void;
     onClose: () => void;
   }) => (
     <div data-testid="food-details">
       <span data-testid="details-barcode">{props.barcode}</span>
       <span data-testid="label-code">{props.productFromSearch?.code}</span>
       <button data-testid="close-details" onClick={props.onClose} />
-      <button
-        data-testid="not-found-label"
-        onClick={() => {
-          props.notFoundOptions?.onTryAiScan?.();
-          props.onClose();
-        }}
-      />
-      <button data-testid="not-found-create" onClick={props.notFoundOptions?.onCreateCustom} />
+      <button data-testid="report-not-found" onClick={() => props.onFoodNotFound?.(false)} />
+      <button data-testid="report-lookup-failed" onClick={() => props.onFoodNotFound?.(true)} />
     </div>
   ),
 }));
@@ -251,7 +272,6 @@ jest.mock('@/components/modals/CreateCustomFoodModal', () => ({
     <div data-testid="create-food">{initialBarcode}</div>
   ),
 }));
-jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
 jest.mock('@/components/modals/AILabelContextModal', () => ({ AILabelContextModal: mockNull }));
 jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
   AINutritionTrackingContextModal: mockNull,
@@ -259,10 +279,37 @@ jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
 jest.mock('@/components/modals/BarcodeTextSearchSheet', () => ({
   BarcodeTextSearchSheet: mockNull,
 }));
-jest.mock('@/components/modals/FoodNotFoundModal', () => ({ FoodNotFoundModal: mockNull }));
+jest.mock('@/components/modals/FoodNotFoundModal', () => ({
+  FoodNotFoundModal: (props: {
+    barcode?: string;
+    lookupFailed?: boolean;
+    onRetry: () => void;
+    onReadLabel: () => void;
+    onCreateCustom: () => void;
+    onClose: () => void;
+  }) => (
+    <div data-testid="not-found">
+      <span data-testid="not-found-barcode">{props.barcode}</span>
+      {props.lookupFailed ? <button data-testid="not-found-retry" onClick={props.onRetry} /> : null}
+      <button
+        data-testid="not-found-label"
+        onClick={() => {
+          props.onReadLabel();
+          props.onClose();
+        }}
+      />
+      <button data-testid="not-found-create" onClick={props.onCreateCustom} />
+    </div>
+  ),
+}));
 jest.mock('@/components/modals/FoodSearchModal', () => ({ FoodSearchModal: mockNull }));
 jest.mock('@/components/modals/LogMealModal', () => ({
-  LogMealModal: ({ notice }: { notice?: ReactNode }) => <div data-testid="log-meal">{notice}</div>,
+  LogMealModal: ({ notice, onClose }: { notice?: ReactNode; onClose: () => void }) => (
+    <div data-testid="log-meal">
+      {notice}
+      <button data-testid="close-review" onClick={onClose} />
+    </div>
+  ),
 }));
 
 const shared = { visible: true, onClose: jest.fn(), onRequestPermission: jest.fn() };
@@ -277,6 +324,11 @@ const press = async (testId: string) => {
   await act(async () => {
     fireEvent.click(screen.getByTestId(testId));
   });
+};
+
+const missProduct = async (testId: 'not-found-label' | 'not-found-create') => {
+  await press('report-not-found');
+  await press(testId);
 };
 
 const liveScan = (data: string, type = 'ean13') => {
@@ -334,7 +386,7 @@ describe('all-in-one camera', () => {
     openCamera();
     await press('gallery');
 
-    await press('not-found-label');
+    await missProduct('not-found-label');
 
     expect(mockReadLabel).toHaveBeenCalledWith(PHOTO, expect.anything());
   });
@@ -343,9 +395,22 @@ describe('all-in-one camera', () => {
     openCamera();
     liveScan(BARCODE);
 
-    await press('not-found-create');
+    await missProduct('not-found-create');
 
     expect(screen.getByTestId('create-food').textContent).toBe(BARCODE);
+  });
+
+  it('looks up the same barcode again after a failed lookup', async () => {
+    openCamera();
+    liveScan(BARCODE);
+    await press('report-lookup-failed');
+
+    expect(screen.getByTestId('not-found-barcode').textContent).toBe(BARCODE);
+
+    await press('not-found-retry');
+
+    expect(screen.queryByTestId('not-found')).toBeNull();
+    expect(screen.getByTestId('details-barcode').textContent).toBe(BARCODE);
   });
 
   it('ignores a QR code that is not from Musclog', () => {
@@ -483,19 +548,29 @@ describe('all-in-one camera', () => {
     expect(screen.getByTestId('details-barcode').textContent).toBe(BARCODE);
   });
 
-  it('drops the typed meal details when the photo turns out not to be a meal', async () => {
+  const readMealIntoDraft = async (typedName = '') => {
     mockDetailed = true;
     mockTakeMealPhoto.mockImplementation(async () => {
       mockPhotos = [PHOTO];
-      mockName = 'Muesli';
+      mockName = typedName;
     });
     openCamera();
     await press('gallery');
+  };
+
+  it('drops the guessed photo when it turns out not to be a meal', async () => {
+    await readMealIntoDraft();
 
     await press('read-as-meal-change');
     await press('choose-retake');
 
     expect(mockDiscardDraft).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no change once meal details are typed, so none are thrown away', async () => {
+    await readMealIntoDraft('Muesli');
+
+    expect(screen.queryByTestId('read-as-meal-change')).toBeNull();
   });
 
   it('keeps the saved draft when a photo that never reached the meal is replaced', async () => {
@@ -515,7 +590,7 @@ describe('all-in-one camera', () => {
     openCamera();
     await press('gallery');
 
-    await press('not-found-label');
+    await missProduct('not-found-label');
     readProduct('0000000000000');
 
     expect(screen.getByTestId('label-code').textContent).toBe(BARCODE);
@@ -525,7 +600,7 @@ describe('all-in-one camera', () => {
     openCamera('barcode-scan', false);
     liveScan(BARCODE);
 
-    await press('not-found-label');
+    await missProduct('not-found-label');
     readProduct();
 
     expect(screen.getByTestId('label-code').textContent).toBe(BARCODE);
@@ -534,7 +609,7 @@ describe('all-in-one camera', () => {
   it('gives the barcode to one product only', async () => {
     openCamera('barcode-scan', false);
     liveScan(BARCODE);
-    await press('not-found-label');
+    await missProduct('not-found-label');
     readProduct();
 
     await press('close-details');
@@ -546,7 +621,7 @@ describe('all-in-one camera', () => {
   it('forgets the barcode when another mode is picked', async () => {
     openCamera();
     liveScan(BARCODE);
-    await press('not-found-label');
+    await missProduct('not-found-label');
 
     await press('camera-mode-button');
     await press('pick-meal-mode');
@@ -560,7 +635,7 @@ describe('all-in-one camera', () => {
     mockReadLabel.mockImplementation(async (_uri, { onFailure }) => onFailure('no reply'));
     openCamera();
     await press('gallery');
-    await press('not-found-label');
+    await missProduct('not-found-label');
 
     await press('choose-create');
 
@@ -605,6 +680,32 @@ describe('all-in-one camera', () => {
       expect(mockTakeMealPhoto).toHaveBeenCalledTimes(1);
       expect(mockStartOverReview).not.toHaveBeenCalled();
     });
+
+    it('opens the kept review, without a second estimate, when changed from the camera', async () => {
+      mockReviews = true;
+      openCamera();
+      await press('gallery');
+      await press('close-review');
+
+      await press('read-as-meal-change');
+      await press('choose-meal');
+
+      expect(mockTakeMealPhoto).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('log-meal')).toBeTruthy();
+    });
+
+    it('keeps the review closed when the choice made from the camera is closed', async () => {
+      mockReviews = true;
+      openCamera();
+      await press('gallery');
+      await press('close-review');
+
+      await press('read-as-meal-change');
+      await press('close-choice');
+
+      expect(screen.queryByTestId('log-meal')).toBeNull();
+      expect(screen.getByTestId('read-as-meal-change')).toBeTruthy();
+    });
   });
 
   it('offers a note next to the text search before a quick meal photo', () => {
@@ -646,7 +747,7 @@ describe('all-in-one camera', () => {
     expect(document.querySelector('[data-gallery-without-camera="false"]')).not.toBeNull();
 
     liveScan(BARCODE);
-    await press('not-found-label');
+    await missProduct('not-found-label');
 
     expect(mockReadLabel).not.toHaveBeenCalled();
     expect(screen.getByTestId('shutter')).toBeTruthy();

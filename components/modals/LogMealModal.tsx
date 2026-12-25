@@ -10,21 +10,24 @@ import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { FoodService } from '@/database/services/FoodService';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
-import { localCalendarDayDate } from '@/utils/calendarDate';
+import { clockTime, localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
-import { dishGrams } from '@/utils/mealReviewDishes';
+import { dishGrams, withMealGrams } from '@/utils/mealReviewDishes';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerModal } from './DatePickerModal';
+import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -48,14 +51,28 @@ type LogMealModalProps = {
     grams?: number;
   };
   ingredients?: TrackMealIngredient[];
-  initialMealType?: MealType;
+  nameMeal?: (foods: readonly { name: string }[]) => string;
   initialDate?: Date;
-  onLogMeal: (data: LogMealData) => void | Promise<void>;
   notice?: ReactNode;
+  onSubmit: (data: LogMealData) => void | Promise<void>;
 } & (
-  | { edit: MealReviewEdit; onEdit: (patch: MealReviewEdit) => void }
-  | { edit?: never; onEdit?: never }
-);
+  | {
+      mode?: 'log';
+      initialMealType?: MealType;
+      initialTime?: Date;
+      initialChangedRows?: never;
+    }
+  | {
+      mode: 'draft';
+      initialMealType: MealType;
+      initialTime: Date;
+      initialChangedRows?: number[];
+    }
+) &
+  (
+    | { edit: MealReviewEdit; onEdit: (patch: MealReviewEdit) => void }
+    | { edit?: never; onEdit?: never }
+  );
 
 export type MealReviewEdit = {
   ingredients?: TrackMealIngredient[];
@@ -67,8 +84,9 @@ export type LogMealData = {
   date: Date;
   time: Date;
   mealType: MealType;
-  portionGrams: number;
+  mealName: string;
   ingredients: TrackMealIngredient[];
+  changedRows: number[] | undefined;
 };
 
 const SINGLE_FOOD_SOURCES = {
@@ -80,6 +98,9 @@ const SINGLE_FOOD_SOURCES = {
 
 const MIN_PORTION_G = 1;
 const MAX_PORTION_G = 9999;
+
+const withSanitizedVolume = (row: TrackMealIngredient): TrackMealIngredient =>
+  row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row;
 
 function clampPortionGrams(g: number): number {
   if (Number.isNaN(g) || !Number.isFinite(g)) {
@@ -94,16 +115,24 @@ export function LogMealModal({
   onClose,
   meal,
   ingredients,
+  nameMeal,
+  mode = 'log',
   initialMealType,
   initialDate,
-  onLogMeal,
+  initialTime,
+  initialChangedRows,
+  onSubmit,
   edit: ownerEdit,
   onEdit,
   notice,
 }: LogMealModalProps) {
   const { t } = useTranslation();
   const { intuitiveEatingMode } = useSettings();
-  const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(() => ({}), [ingredients]);
+  const isDraft = mode === 'draft';
+  const [localEdit, setLocalEdit] = useKeyedState<MealReviewEdit>(
+    () => (initialChangedRows ? { changedRows: initialChangedRows } : {}),
+    [ingredients]
+  );
   const edit = ownerEdit ?? localEdit;
   const applyEdit = useCallback(
     (patch: MealReviewEdit) => {
@@ -127,7 +156,8 @@ export function LogMealModal({
   );
   const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
   const [selectedTime, setSelectedTime] = useKeyedState<Date>(
-    (previous) => (previous === undefined || visible ? new Date() : previous.value),
+    (previous) =>
+      previous === undefined || visible ? (initialTime ?? new Date()) : previous.value,
     syncKeyDeps
   );
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
@@ -184,6 +214,7 @@ export function LogMealModal({
     source,
   }));
 
+  const mealName = nameMeal ? nameMeal(items) : meal.name;
   const singleFood = singleFoodOf(reviewFoods);
   const singleIngredient = singleFood ? foods[0] : undefined;
   const singleFoodId =
@@ -215,7 +246,7 @@ export function LogMealModal({
           positions,
           canChange: single || tag !== undefined,
           ingredients,
-          name: single ? first.name : (tag?.name ?? meal.name),
+          name: single ? first.name : (tag?.name ?? mealName),
           grams: dishGrams(foods, positions),
           kcal: ingredients.reduce((total, ingredient) => total + ingredient.kcal, 0),
           source: single ? first.source : null,
@@ -230,20 +261,40 @@ export function LogMealModal({
     [applyEdit]
   );
 
-  const handleLogMeal = useCallback(async () => {
+  const nested = useCloseAfterNestedModals(onClose);
+  const isDirty =
+    isDraft &&
+    (edit.ingredients !== undefined ||
+      edit.portionGrams !== undefined ||
+      selectedMealType !== initialMealType ||
+      (initialTime !== undefined && clockTime(selectedTime) !== clockTime(initialTime)));
+  const guard = useDiscardGuard({ visible, isDirty, onDiscard: nested.closeAfterNested });
+
+  const submission = (): LogMealData => ({
+    date: selectedDate,
+    time: selectedTime,
+    mealType: selectedMealType,
+    mealName,
+    ingredients: (hasDishCards ? foods : withMealGrams(foods, clampPortionGrams(portionGrams))).map(
+      withSanitizedVolume
+    ),
+    changedRows: edit.changedRows,
+  });
+
+  const handleApply = () => {
+    if (isDirty) {
+      void onSubmit(submission());
+    }
+
+    onClose();
+  };
+
+  const handleLogMeal = async () => {
     setIsLogging(true);
     await flushLoadingPaint();
 
     try {
-      await onLogMeal({
-        date: selectedDate,
-        time: selectedTime,
-        mealType: selectedMealType,
-        portionGrams: hasDishCards ? portionGrams : clampPortionGrams(portionGrams),
-        ingredients: foods.map((row) =>
-          row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row
-        ),
-      });
+      await onSubmit(submission());
       await rememberChanged();
       onClose();
     } catch (error) {
@@ -251,26 +302,16 @@ export function LogMealModal({
     } finally {
       setIsLogging(false);
     }
-  }, [
-    foods,
-    hasDishCards,
-    onClose,
-    onLogMeal,
-    portionGrams,
-    rememberChanged,
-    selectedDate,
-    selectedMealType,
-    selectedTime,
-  ]);
+  };
 
   const footer = (
     <Button
-      label={heading}
+      label={isDraft ? t('food.dayReview.done') : heading}
       variant="gradientCta"
       size="md"
       width="full"
       icon={Check}
-      onPress={handleLogMeal}
+      onPress={isDraft ? handleApply : handleLogMeal}
       loading={isLogging || isReplacing}
       disabled={isLogging || isReplacing || (!hasDishCards && portionGrams <= 0)}
     />
@@ -305,8 +346,8 @@ export function LogMealModal({
   return (
     <FullScreenModal
       visible={visible}
-      onClose={onClose}
-      title={heading}
+      onClose={isDraft ? guard.requestClose : onClose}
+      title={isDraft ? t('food.dayReview.editMeal') : heading}
       footer={footer}
       scrollable
       closable={!isLogging}
@@ -315,7 +356,7 @@ export function LogMealModal({
         {notice}
         <FoodNutritionSectionCard
           food={{
-            name: singleFood ? singleFood.name : meal.name,
+            name: singleFood ? singleFood.name : mealName,
             category: cardCategory,
             calories: scaledMeal.calories,
             protein: scaledMeal.protein,
@@ -378,8 +419,8 @@ export function LogMealModal({
           amount={amountControl}
           mealType={selectedMealType}
           onMealTypeChange={setSelectedMealType}
-          date={selectedDate}
-          onPressDate={() => setShowDatePicker(true)}
+          date={isDraft ? undefined : selectedDate}
+          onPressDate={isDraft ? undefined : () => setShowDatePicker(true)}
           time={selectedTime}
           onPressTime={() => setShowTimePicker(true)}
           pickerVariant="default"
@@ -403,6 +444,9 @@ export function LogMealModal({
         onTimeSelect={setSelectedTime}
       />
       {details ? <DraftIngredientDetailsModal {...details} /> : null}
+      <NestedModalScope closer={nested}>
+        <DiscardChangesModal {...guard.confirmationProps} />
+      </NestedModalScope>
       {changing ? (
         <FoodSearchModal
           visible

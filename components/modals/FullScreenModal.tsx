@@ -58,7 +58,8 @@ type FullScreenModalProps = {
   fixedContent?: ReactNode;
   scrollViewKey?: string;
   footer?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  modals?: ReactNode;
   scrollable?: boolean;
   renderScroller?: (scroller: FullScreenScroller) => ReactNode;
   showHeader?: boolean;
@@ -69,6 +70,7 @@ type FullScreenModalProps = {
   confettiWithLoggy?: boolean;
   scrollCue?: ScrollCueVariant | 'none';
   overlay?: ReactNode;
+  keyboardShouldPersistTaps?: 'handled';
 };
 
 export function FullScreenModal({
@@ -92,6 +94,8 @@ export function FullScreenModal({
   confettiWithLoggy = true,
   scrollCue = 'subtle',
   overlay,
+  modals,
+  keyboardShouldPersistTaps,
 }: FullScreenModalProps) {
   const theme = useTheme();
   const { skin } = theme;
@@ -161,6 +165,7 @@ export function FullScreenModal({
         ref={bodyRef}
         {...scrollerProps}
         bottomOffset={16}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       >
         {children}
       </KeyboardAwareScrollView>
@@ -243,6 +248,7 @@ export function FullScreenModal({
             {showBackgroundPattern ? <MemphisBackground surface="modal" /> : null}
             {fixedContent}
             {renderBody()}
+            {modals}
 
             {showsScrollCue && FadeIndicator && footer ? (
               <ScrollCueFadeIn

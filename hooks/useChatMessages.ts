@@ -223,7 +223,6 @@ export type UseChatMessagesResult = {
     ingredients: TrackMealIngredient[],
     date: Date,
     logMealType: MealType,
-    portionGrams: number,
     mealName?: string,
     consumedTime?: Date
   ) => Promise<void>;
@@ -807,7 +806,6 @@ export function useChatMessages(
       ingredients: TrackMealIngredient[],
       date: Date,
       logMealType: MealType,
-      portionGrams: number,
       mealName?: string,
       consumedTime?: Date
     ) => {
@@ -828,7 +826,6 @@ export function useChatMessages(
         ingredients,
         date,
         mealType: logMealType,
-        portionGrams,
         mealName,
         imageUrl: savedImageUri,
         consumedTime,

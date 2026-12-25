@@ -35,7 +35,6 @@ import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
-import { useAiEnabled } from '@/hooks/useAiEnabled';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
@@ -43,7 +42,6 @@ import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
-import { addOpacityToHex } from '@/theme';
 import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 import { scheduleIdle } from '@/utils/scheduleIdle';
@@ -59,7 +57,6 @@ export default function ProgressScreen() {
   const router = useRouter();
   const insets = useAppSafeAreaInsets();
   const { units, chartTooltipPosition } = useSettings();
-  const { isEnabled: aiEnabled } = useAiEnabled();
   const {
     data,
     allAggregationData,
@@ -446,7 +443,7 @@ function ProgressScreenContent({
                       positiveLabel={t('bodyMetrics.addEntry.yes')}
                       negativeLabel={t('bodyMetrics.addEntry.no')}
                       lineColor={theme.colors.status.info}
-                      areaColor={addOpacityToHex(theme.colors.status.info, 0.1)}
+                      areaOpacity={0.1}
                     />
                   ) : null}
                   {supplementSeriesDefinitions.map(({ supplementId, supplementName }) => (
@@ -471,7 +468,7 @@ function ProgressScreenContent({
                       positiveLabel={t('bodyMetrics.addEntry.taken')}
                       negativeLabel={t('bodyMetrics.addEntry.notTaken')}
                       lineColor={theme.colors.accent.primary}
-                      areaColor={addOpacityToHex(theme.colors.accent.primary, 0.1)}
+                      areaOpacity={0.1}
                     />
                   ))}
 

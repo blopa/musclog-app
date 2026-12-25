@@ -64,6 +64,7 @@ import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { ExternalMealPlanModal } from '@/components/modals/ExternalMealPlanModal';
 import { ExternalWorkoutPlanModal } from '@/components/modals/ExternalWorkoutPlanModal';
 import { FilterWorkoutsModal } from '@/components/modals/FilterWorkoutsModal';
+import { FoodDayReviewModal } from '@/components/modals/FoodDayReviewModal';
 import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTrackingDetailsModal';
 import { FoodNotFoundModal } from '@/components/modals/FoodNotFoundModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
@@ -127,6 +128,7 @@ import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { formatLocalCalendarDayIso, localDayStartMs } from '@/utils/calendarDate';
 import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
+import type { FoodDayMeal } from '@/utils/foodDayReview';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
   MAX_MEAL_PHOTOS,
@@ -266,6 +268,42 @@ const SHARE_DAY_LOGS = [
   { food: 'day-chicken', type: 'lunch', grams: 150 },
   { food: 'day-banana', type: 'snack', grams: 120 },
 ] as const;
+
+const FOOD_DAY_FIXTURE: FoodDayMeal[] = [
+  {
+    key: '0',
+    mealType: 'breakfast',
+    time: '08:15',
+    ingredients: [
+      { name: 'Oats', kcal: 190, protein: 7, carbs: 32, fat: 3, fiber: 5, grams: 50 },
+      { name: 'Whole milk', kcal: 122, protein: 6, carbs: 9, fat: 7, grams: 200 },
+    ],
+  },
+  {
+    key: '1',
+    mealType: 'lunch',
+    mealName: 'Grilled chicken thighs with roasted vegetables, brown rice and a yogurt herb sauce',
+    ingredients: [
+      { name: 'Chicken thigh', kcal: 330, protein: 40, carbs: 0, fat: 18, grams: 160 },
+      { name: 'Brown rice', kcal: 220, protein: 5, carbs: 46, fat: 2, fiber: 3, grams: 180 },
+      { name: 'Roasted vegetables', kcal: 140, protein: 4, carbs: 18, fat: 6, grams: 200 },
+    ],
+  },
+  {
+    key: '2',
+    mealType: 'snack',
+    ingredients: [{ name: 'Banana', kcal: 105, protein: 1, carbs: 27, fat: 0.4, grams: 118 }],
+  },
+  {
+    key: '3',
+    mealType: 'dinner',
+    mealName: 'Lentil soup',
+    ingredients: [
+      { name: 'Lentil soup', kcal: 260, protein: 14, carbs: 40, fat: 5, fiber: 12, grams: 350 },
+      { name: 'Sourdough bread', kcal: 160, protein: 5, carbs: 31, fat: 1, grams: 60 },
+    ],
+  },
+];
 
 function shareDayFixture(): NutritionDayShareEnvelope {
   const noon = new Date(TEST_WORKOUT_METADATA_NOW);
@@ -492,6 +530,7 @@ export default function ModalsTestScreen() {
   const [workoutShareTarget, setWorkoutShareTarget] = useState<WorkoutShareTarget | null>(null);
   const { templates: shareableTemplates } = useWorkoutTemplates();
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
+  const [isFoodDayReviewVisible, setIsFoodDayReviewVisible] = useState(false);
   const [planReviewFixture, setPlanReviewFixture] = useState<'meals' | 'workouts' | null>(null);
   const [templateExerciseFixture, setTemplateExerciseFixture] = useState<
     'edit' | 'swap' | 'add' | null
@@ -1002,6 +1041,13 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setShareDay(shareDayFixture())}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Food Day Review Modal"
+              variant="outline"
+              width="full"
+              onPress={() => setIsFoodDayReviewVisible(true)}
             />
           </View>
 
@@ -2477,6 +2523,15 @@ export default function ModalsTestScreen() {
         logDate={new Date()}
       />
 
+      {isFoodDayReviewVisible ? (
+        <FoodDayReviewModal
+          meals={FOOD_DAY_FIXTURE}
+          initialDate={new Date()}
+          onClose={() => setIsFoodDayReviewVisible(false)}
+          onSave={async () => {}}
+        />
+      ) : null}
+
       <ShareLinkImportModal
         visible={isShareLinkImportVisible}
         onClose={() => setIsShareLinkImportVisible(false)}
@@ -2584,8 +2639,9 @@ export default function ModalsTestScreen() {
       <FoodNotFoundModal
         visible={isFoodNotFoundVisible}
         onClose={() => setIsFoodNotFoundVisible(false)}
-        onTryAiScan={() => console.log('AI Camera Scan pressed')}
-        onSearchAgain={() => console.log('Search again pressed')}
+        barcode="8712100325953"
+        onReadLabel={() => console.log('Read label pressed')}
+        onSearchByName={() => console.log('Search by name pressed')}
         onCreateCustom={() => {
           console.log('Create custom food pressed from not-found');
           setIsFoodNotFoundVisible(false);
@@ -2922,7 +2978,7 @@ export default function ModalsTestScreen() {
           carbs: 60,
           fat: 18,
         }}
-        onLogMeal={(data) => {
+        onSubmit={(data) => {
           console.log('Meal logged:', data);
         }}
       />

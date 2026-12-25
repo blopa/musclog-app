@@ -45,7 +45,14 @@
   },
   "foodAliases": { "maxPerTarget": 10, "maxNameLength": 40 },
   "mealTypeInference": {
-    "recentLogWindowMinutes": 20
+    "recentLogWindowMinutes": 20,
+    "typicalHours": {
+      "breakfast": 8,
+      "lunch": 13,
+      "snack": 16,
+      "dinner": 19,
+      "other": 12
+    }
   },
   "mealGeneration": {
     "minDescriptionLength": 10

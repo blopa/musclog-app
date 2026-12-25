@@ -1,4 +1,5 @@
-import { AlertTriangle, Camera, ChevronRight, Edit, Search } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import { AlertTriangle, Camera, ChevronRight, Edit, RotateCw, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -14,38 +15,32 @@ import { isPlated } from '@/utils/skin';
 type FoodNotFoundModalProps = {
   visible: boolean;
   onClose: () => void;
-  onTryAiScan?: () => void;
-  onSearchAgain?: () => void;
+  barcode?: string;
+  lookupFailed?: boolean;
+  onRetry?: () => void;
+  onReadLabel?: () => void;
+  onSearchByName?: () => void;
   onCreateCustom?: () => void;
-  isAiEnabled?: boolean;
-  searchLabel?: string;
-  searchDescription?: string;
-  aiScanLabel?: string;
-  aiScanDescription?: string;
 };
 
-export type FoodNotFoundOptions = Pick<
-  FoodNotFoundModalProps,
-  | 'onTryAiScan'
-  | 'aiScanLabel'
-  | 'aiScanDescription'
-  | 'onSearchAgain'
-  | 'searchLabel'
-  | 'searchDescription'
-  | 'onCreateCustom'
->;
+type FoodNotFoundOption = {
+  key: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  closesSheet: boolean;
+  action?: () => void;
+};
 
 export function FoodNotFoundModal({
   visible,
   onClose,
-  onTryAiScan,
-  onSearchAgain,
+  barcode,
+  lookupFailed = false,
+  onRetry,
+  onReadLabel,
+  onSearchByName,
   onCreateCustom,
-  isAiEnabled = true,
-  searchLabel,
-  searchDescription,
-  aiScanLabel,
-  aiScanDescription,
 }: FoodNotFoundModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -53,50 +48,67 @@ export function FoodNotFoundModal({
   const showIcons = !isCramped;
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
-  const searchTitle = searchLabel ?? t('nutrition.searchAgain');
-  const searchSubtitle = searchDescription ?? t('nutrition.searchAgainDesc');
-  const aiTitle = aiScanLabel ?? t('nutrition.tryAICamera');
-  const aiSubtitle = aiScanDescription ?? t('nutrition.tryAICameraDesc');
-  const platedOptions = [
-    ...(isAiEnabled
+
+  const missingCopy = barcode
+    ? { title: t('nutrition.foodNotFound'), subtitle: t('nutrition.foodNotFoundDescription') }
+    : { title: t('food.aiCamera.noBarcodeFound'), subtitle: t('nutrition.noBarcodeDescription') };
+  const copy = lookupFailed
+    ? { title: t('nutrition.lookupFailedTitle'), subtitle: t('nutrition.lookupFailedDescription') }
+    : missingCopy;
+
+  const retryOption: FoodNotFoundOption[] =
+    lookupFailed && onRetry
       ? [
           {
-            key: 'ai',
+            key: 'retry',
+            icon: RotateCw,
+            title: t('common.tryAgain'),
+            description: t('nutrition.tryAgainDesc'),
+            closesSheet: false,
+            action: onRetry,
+          },
+        ]
+      : [];
+
+  const options: FoodNotFoundOption[] = [
+    ...retryOption,
+    ...(onReadLabel
+      ? [
+          {
+            key: 'label',
             icon: Camera,
-            title: aiTitle,
-            description: aiSubtitle,
-            action: onTryAiScan,
-            featured: true,
+            title: t('nutrition.readLabel'),
+            description: t('nutrition.readLabelDesc'),
+            closesSheet: true,
+            action: onReadLabel,
           },
         ]
       : []),
     {
       key: 'search',
       icon: Search,
-      title: searchTitle,
-      description: searchSubtitle,
-      action: onSearchAgain,
-      featured: false,
+      title: t('food.addFoodItemToMeal.searchByName'),
+      description: t('food.addFoodItemToMeal.searchByNameDesc'),
+      closesSheet: true,
+      action: onSearchByName,
     },
     {
       key: 'custom',
       icon: Edit,
       title: t('nutrition.createCustom'),
       description: t('nutrition.createCustomDesc'),
+      closesSheet: true,
       action: onCreateCustom,
-      featured: false,
     },
   ];
+  const featuredKey = retryOption[0]?.key ?? (onReadLabel ? 'label' : undefined);
 
   return (
     <BottomPopUpMenu
       visible={visible}
       onClose={onClose}
-      title={t('nutrition.foodNotFound')}
-      subtitle={t(
-        'nutrition.foodNotFoundDescription',
-        "We couldn't find this item in our database. What would you like to do?"
-      )}
+      title={copy.title}
+      subtitle={copy.subtitle}
       headerIcon={
         plated ? (
           <Sticker tone="orange" tilt={-6} size={56}>
@@ -108,131 +120,118 @@ export function FoodNotFoundModal({
           </View>
         )
       }
-      maxHeight="60%"
+      maxHeight="85%"
     >
-      {plated ? (
-        <View className="gap-3 p-2">
-          {platedOptions.map((option, index) => (
-            <PlatedOptionCard
-              key={option.key}
-              index={index}
-              selected={option.featured}
-              accessibilityRole="button"
-              onPress={() => {
-                option.action?.();
-                onClose();
-              }}
+      <View className="gap-3 p-2">
+        {barcode ? (
+          <View className="items-center gap-1 pb-2">
+            <Text className="text-xs text-text-secondary">{t('nutrition.barcodeLabel')}</Text>
+            <Text
+              selectable
+              numberOfLines={3}
+              className="text-center text-2xl font-semibold tabular-nums text-text-primary"
             >
-              {({ ink, inkSoft }) => (
-                <>
-                  {showIcons ? <PlatedOptionTile index={index} icon={option.icon} /> : null}
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
-                      {option.title}
-                    </Text>
-                    <Text className="text-xs" style={{ color: inkSoft }}>
-                      {option.description}
-                    </Text>
-                  </View>
-                  <ChevronIndicator icon={ChevronRight} size={theme.iconSize.md} color={ink} />
-                </>
-              )}
-            </PlatedOptionCard>
-          ))}
-        </View>
-      ) : (
-        <View className="gap-3 p-2">
-          {isAiEnabled ? (
-            <Pressable
-              onPress={() => {
-                onTryAiScan?.();
-                onClose();
-              }}
-              className="overflow-hidden rounded-card"
-            >
-              <View
-                style={{
-                  backgroundColor: theme.colors.accent.primary,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 16,
-                  padding: 16,
-                }}
+              {barcode}
+            </Text>
+          </View>
+        ) : null}
+
+        {options.map((option, index) => {
+          const featured = option.key === featuredKey;
+          const press = () => {
+            option.action?.();
+            if (option.closesSheet) {
+              onClose();
+            }
+          };
+
+          if (plated) {
+            return (
+              <PlatedOptionCard
+                key={option.key}
+                index={index}
+                selected={featured}
+                accessibilityRole="button"
+                onPress={press}
               >
+                {({ ink, inkSoft }) => (
+                  <>
+                    {showIcons ? <PlatedOptionTile index={index} icon={option.icon} /> : null}
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-lg font-bold" style={[displayFont, { color: ink }]}>
+                        {option.title}
+                      </Text>
+                      <Text className="text-xs" style={{ color: inkSoft }}>
+                        {option.description}
+                      </Text>
+                    </View>
+                    <ChevronIndicator icon={ChevronRight} size={theme.iconSize.md} color={ink} />
+                  </>
+                )}
+              </PlatedOptionCard>
+            );
+          }
+
+          const variant = featured
+            ? {
+                rowStyle: { backgroundColor: theme.colors.accent.primary },
+                tileClassName:
+                  'h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20',
+                iconSize: theme.iconSize.xl,
+                iconColor: theme.colors.text.onAccent,
+                titleClassName: 'text-lg font-semibold',
+                titleStyle: { color: theme.colors.text.onAccent },
+                descriptionClassName: 'text-xs',
+                descriptionStyle: { color: theme.colors.text.onAccent },
+                chevronColor: theme.colors.text.onAccent,
+              }
+            : {
+                rowStyle: undefined,
+                tileClassName: 'h-12 w-12 items-center justify-center rounded-control bg-bg-tint',
+                iconSize: theme.iconSize.md,
+                iconColor: theme.colors.accent.primary,
+                titleClassName: 'text-lg font-semibold text-text-primary',
+                titleStyle: undefined,
+                descriptionClassName: 'text-xs text-text-secondary',
+                descriptionStyle: undefined,
+                chevronColor: theme.colors.text.secondary,
+              };
+
+          return (
+            <Pressable
+              key={option.key}
+              accessibilityRole="button"
+              onPress={press}
+              className={
+                featured
+                  ? 'overflow-hidden rounded-card'
+                  : 'rounded-card border border-border-default bg-bg-tint'
+              }
+            >
+              <View className="flex-row items-center gap-4 p-4" style={variant.rowStyle}>
                 {showIcons ? (
-                  <View className="h-12 w-12 items-center justify-center rounded-control bg-text-always-white/20">
-                    <Camera size={theme.iconSize.xl} color={theme.colors.text.onAccent} />
+                  <View className={variant.tileClassName}>
+                    <option.icon size={variant.iconSize} color={variant.iconColor} />
                   </View>
                 ) : null}
                 <View className="min-w-0 flex-1">
-                  <Text
-                    className="text-lg font-semibold"
-                    style={{ color: theme.colors.text.onAccent }}
-                  >
-                    {aiTitle}
+                  <Text className={variant.titleClassName} style={variant.titleStyle}>
+                    {option.title}
                   </Text>
-                  <Text className="text-xs" style={{ color: theme.colors.text.onAccent }}>
-                    {aiSubtitle}
+                  <Text className={variant.descriptionClassName} style={variant.descriptionStyle}>
+                    {option.description}
                   </Text>
                 </View>
                 <ChevronIndicator
                   icon={ChevronRight}
                   size={theme.iconSize.md}
-                  color={theme.colors.text.onAccent}
+                  color={variant.chevronColor}
                 />
               </View>
             </Pressable>
-          ) : null}
-
-          <Pressable
-            onPress={() => {
-              onSearchAgain?.();
-              onClose();
-            }}
-            className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
-          >
-            {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
-                <Search size={theme.iconSize.md} color={theme.colors.accent.primary} />
-              </View>
-            ) : null}
-            <View className="min-w-0 flex-1">
-              <Text className="text-lg font-semibold text-text-primary">{searchTitle}</Text>
-              <Text className="text-xs text-text-secondary">{searchSubtitle}</Text>
-            </View>
-            <ChevronIndicator
-              icon={ChevronRight}
-              size={theme.iconSize.md}
-              color={theme.colors.text.secondary}
-            />
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              onCreateCustom?.();
-              onClose();
-            }}
-            className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
-          >
-            {showIcons ? (
-              <View className="h-12 w-12 items-center justify-center rounded-control bg-bg-tint">
-                <Edit size={theme.iconSize.md} color={theme.colors.accent.primary} />
-              </View>
-            ) : null}
-            <View className="min-w-0 flex-1">
-              <Text className="text-lg font-semibold text-text-primary">
-                {t('nutrition.createCustom')}
-              </Text>
-              <Text className="text-xs text-text-secondary">{t('nutrition.createCustomDesc')}</Text>
-            </View>
-            <ChevronIndicator
-              icon={ChevronRight}
-              size={theme.iconSize.md}
-              color={theme.colors.text.secondary}
-            />
-          </Pressable>
-        </View>
-      )}
+          );
+        })}
+      </View>
     </BottomPopUpMenu>
   );
 }

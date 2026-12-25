@@ -1332,7 +1332,7 @@ describe('Meal Prep diary linkage', () => {
   });
 });
 
-describe('NutritionService.logTrackedGroups volume persistence', () => {
+describe('NutritionService.logTrackedEntries volume persistence', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(encryptNutritionLogSnapshot).mockResolvedValue({
@@ -1392,39 +1392,40 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
     mockDatabase.get.mockImplementation(((table: string) => makeCollection(table)) as any);
     const { MealService } = require('@/database/services/MealService');
 
-    const logs = await NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          groupId: 'grp-1',
-          loggedMealName: 'Smoothie',
-          imageUrl: 'file:///smoothie.jpg',
-          foods: [
-            {
-              name: 'Milk',
-              foodId: 'food-milk',
-              grams: 257.5,
-              calories: 155,
-              protein: 8,
-              carbs: 12,
-              fat: 8,
-              volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
-            },
-            {
-              name: 'Honey',
-              grams: 21,
-              calories: 64,
-              protein: 0,
-              carbs: 17,
-              fat: 0,
-              volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
-            },
-          ],
-        },
-      ],
-      new Date(2026, 6, 14),
-      'breakfast'
-    );
+    const logs = await NutritionService.logTrackedEntries(new Date(2026, 6, 14), [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            groupId: 'grp-1',
+            loggedMealName: 'Smoothie',
+            imageUrl: 'file:///smoothie.jpg',
+            foods: [
+              {
+                name: 'Milk',
+                foodId: 'food-milk',
+                grams: 257.5,
+                calories: 155,
+                protein: 8,
+                carbs: 12,
+                fat: 8,
+                volume: { enteredUnit: 'cup', enteredAmount: 1, gramsPerMl: 1.03 },
+              },
+              {
+                name: 'Honey',
+                grams: 21,
+                calories: 64,
+                protein: 0,
+                carbs: 17,
+                fat: 0,
+                volume: { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 1.42 },
+              },
+            ],
+          },
+        ],
+        mealType: 'breakfast',
+      },
+    ]);
 
     expect(logs).toHaveLength(2);
     expect(createdLogs[0]).toMatchObject({
@@ -1676,30 +1677,31 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
       .mockReturnValueOnce(firstPromise)
       .mockReturnValueOnce(secondPromise);
 
-    const run = NutritionService.logTrackedGroups(
-      [
-        {
-          kind: 'foods',
-          loggedMealName: 'Meal 1',
-          imageUrl: 'file:///m1.jpg',
-          foods: [
-            { name: 'A', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-            { name: 'B', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-          ],
-        },
-        {
-          kind: 'foods',
-          loggedMealName: 'Meal 2',
-          imageUrl: 'file:///m2.jpg',
-          foods: [
-            { name: 'C', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-            { name: 'D', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
-          ],
-        },
-      ],
-      new Date(2026, 6, 14),
-      'lunch'
-    );
+    const run = NutritionService.logTrackedEntries(new Date(2026, 6, 14), [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            loggedMealName: 'Meal 1',
+            imageUrl: 'file:///m1.jpg',
+            foods: [
+              { name: 'A', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+              { name: 'B', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            ],
+          },
+          {
+            kind: 'foods',
+            loggedMealName: 'Meal 2',
+            imageUrl: 'file:///m2.jpg',
+            foods: [
+              { name: 'C', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+              { name: 'D', grams: 100, calories: 100, protein: 10, carbs: 10, fat: 2 },
+            ],
+          },
+        ],
+        mealType: 'lunch',
+      },
+    ]);
 
     // Both photographed meal creations must start before either settles.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1711,6 +1713,90 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
     const logs = await run;
 
     expect(logs).toHaveLength(4);
-    expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedGroups.createMeal');
+    expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedEntries.createMeal');
+  });
+});
+
+describe('NutritionService.logTrackedEntries', () => {
+  const food = (name: string) => ({
+    name,
+    grams: 100,
+    calories: 100,
+    protein: 10,
+    carbs: 10,
+    fat: 2,
+  });
+  const entries = [
+    {
+      groups: [
+        {
+          kind: 'foods' as const,
+          groupId: 'grp-breakfast',
+          loggedMealName: 'Oats',
+          foods: [food('A'), food('B')],
+        },
+      ],
+      mealType: 'breakfast' as const,
+      consumedTime: new Date(2026, 6, 14, 8, 15),
+    },
+    {
+      groups: [
+        {
+          kind: 'foods' as const,
+          groupId: 'grp-dinner',
+          loggedMealName: 'Stew',
+          foods: [food('C'), food('D')],
+        },
+      ],
+      mealType: 'dinner' as const,
+      consumedTime: new Date(2026, 6, 14, 20, 45),
+    },
+  ];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    let created = 0;
+    mockDatabase.get.mockImplementation((() => ({
+      query: jest.fn(() => ({ fetch: jest.fn().mockResolvedValue([]) })),
+      prepareCreate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = { id: `record-${++created}` };
+        cb(record);
+        return record;
+      }),
+    })) as any);
+  });
+
+  it('writes every meal in one batch, each with its own type, time and group, and publishes once', async () => {
+    const logs = await NutritionService.logTrackedEntries(new Date(2026, 6, 14), entries);
+
+    expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toHaveLength(8);
+    expect(logs.map((log) => [log.type, log.date, log.groupId])).toEqual([
+      ['breakfast', new Date(2026, 6, 14, 8, 15).getTime(), 'grp-breakfast'],
+      ['breakfast', new Date(2026, 6, 14, 8, 15).getTime(), 'grp-breakfast'],
+      ['dinner', new Date(2026, 6, 14, 20, 45).getTime(), 'grp-dinner'],
+      ['dinner', new Date(2026, 6, 14, 20, 45).getTime(), 'grp-dinner'],
+    ]);
+    expect(widgetEvents.emitNutritionWidgetUpdate).toHaveBeenCalledTimes(1);
+    expect(mockExportLogs.mock.calls.length + mockExportLog.mock.calls.length).toBe(1);
+  });
+
+  it('writes and publishes nothing when the batch fails', async () => {
+    (mockDatabase.batch as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(
+      NutritionService.logTrackedEntries(new Date(2026, 6, 14), entries)
+    ).rejects.toThrow('disk full');
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect(widgetEvents.emitNutritionWidgetUpdate).not.toHaveBeenCalled();
+    expect(mockExportLogs).not.toHaveBeenCalled();
+  });
+
+  it('does not write when there are no entries', async () => {
+    await expect(NutritionService.logTrackedEntries(new Date(2026, 6, 14), [])).resolves.toEqual(
+      []
+    );
+    expect(mockDatabase.write).not.toHaveBeenCalled();
   });
 });

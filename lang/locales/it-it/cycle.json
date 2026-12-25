@@ -97,13 +97,6 @@
       "postpartum": "Dopo il parto i cicli spesso tornano in modo imprevedibile, soprattutto durante l'allattamento.",
       "perimenopause": "La perimenopausa può causare una forte irregolarità del ciclo. Viene mostrato un intervallo stimato."
     },
-    "flow": {
-      "spotting": "Perdite",
-      "light": "Leggero",
-      "medium": "Medio",
-      "heavy": "Abbondante",
-      "veryHeavy": "Molto abbondante"
-    },
     "symptoms": {
       "physicalTitle": "Fisici",
       "emotionalTitle": "Emotivi e mentali",

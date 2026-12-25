@@ -26,7 +26,9 @@ import { loadFoodLogInstructions, readExternalFoodLog } from '../externalFoodLog
 
 const rice = { name: 'White rice', grams: 200, calories: 260, protein: 5, carbs: 56, fat: 0.6 };
 const text = (foods: unknown[], extra: Record<string, unknown> = {}) =>
-  JSON.stringify({ schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, foods, ...extra });
+  dayText([{ foods, ...extra }]);
+const dayText = (meals: unknown[]) =>
+  JSON.stringify({ schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, meals });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -79,7 +81,7 @@ describe('readExternalFoodLog', () => {
       ok: true,
       skippedFoods: 0,
       unresolvedNames: [],
-      ingredients: [{ name: 'White rice', kcal: 260, grams: 200, hasOwnMacros: true }],
+      meals: [{ ingredients: [{ name: 'White rice', kcal: 260, grams: 200, hasOwnMacros: true }] }],
     });
   });
 
@@ -95,7 +97,7 @@ describe('readExternalFoodLog', () => {
     expect(mockNormalize).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({
       ok: true,
-      ingredients: [{ name: 'Banana', foodId: 'food-1', kcal: 105, carbs: 27 }],
+      meals: [{ ingredients: [{ name: 'Banana', foodId: 'food-1', kcal: 105, carbs: 27 }] }],
     });
   });
 
@@ -111,9 +113,9 @@ describe('readExternalFoodLog', () => {
     expect(result).toMatchObject({
       ok: true,
       unresolvedNames: ['Mystery fruit'],
-      ingredients: [{ name: 'White rice' }],
+      meals: [{ ingredients: [{ name: 'White rice' }] }],
     });
-    expect(result.ok && result.ingredients).toHaveLength(1);
+    expect(result.ok && result.meals[0].ingredients).toHaveLength(1);
   });
 
   it('keeps a food with numbers of its own when its id is unknown', async () => {
@@ -126,7 +128,7 @@ describe('readExternalFoodLog', () => {
     expect(result).toMatchObject({
       ok: true,
       unresolvedNames: [],
-      ingredients: [{ name: 'White rice', kcal: 260 }],
+      meals: [{ ingredients: [{ name: 'White rice', kcal: 260 }] }],
     });
   });
 
@@ -141,6 +143,31 @@ describe('readExternalFoodLog', () => {
       ok: false,
       error: 'noFoods',
     });
+  });
+
+  it('returns each meal of a day, dropping one with nothing to log', async () => {
+    mockNormalize.mockImplementation(async (ingredients: { foodId?: string }[]) =>
+      ingredients.map(({ foodId: _gone, ...rest }) => rest)
+    );
+
+    const result = await readExternalFoodLog(
+      dayText([
+        { mealType: 'breakfast', time: '8:15', foods: [rice] },
+        { mealType: 'lunch', foods: [{ name: 'Mystery', grams: 100, foodId: 'nope' }] },
+        { mealType: 'dinner', mealName: 'Plate', foods: [rice] },
+      ])
+    );
+
+    expect(mockNormalize).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({
+      ok: true,
+      unresolvedNames: ['Mystery'],
+      meals: [
+        { mealType: 'breakfast', time: '08:15' },
+        { mealType: 'dinner', mealName: 'Plate' },
+      ],
+    });
+    expect(result.ok && result.meals).toHaveLength(2);
   });
 
   it('passes a parse error straight through', async () => {

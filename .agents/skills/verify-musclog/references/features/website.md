@@ -53,8 +53,8 @@ sources:
   - app/(website)/[locale]/index.web.tsx
   - app/(website)/[locale]/tools/index.web.tsx
   - app/(website)/en/tools/workout-builder.web.tsx
-  - components/website/WorkoutBuilderEditor.web.tsx
-  - components/website/WorkoutBuilderHandoff.web.tsx
+  - components/website/WorkoutBuilderEditor.tsx
+  - components/website/WorkoutBuilderHandoff.tsx
   - components/website/workoutBuilder/
   - components/website/tools/workoutBuilderModel.ts
   - utils/workoutBuilder/

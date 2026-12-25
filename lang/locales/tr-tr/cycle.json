@@ -97,13 +97,6 @@
       "postpartum": "Doğum sonrası döngüler çoğu zaman öngörülemez biçimde geri döner, özellikle emzirirken.",
       "perimenopause": "Menopoz öncesi dönem döngüde belirgin düzensizliklere yol açabilir. Tahmini bir aralık gösteriliyor."
     },
-    "flow": {
-      "spotting": "Lekelenme",
-      "light": "Hafif",
-      "medium": "Orta",
-      "heavy": "Yoğun",
-      "veryHeavy": "Çok yoğun"
-    },
     "symptoms": {
       "physicalTitle": "Fiziksel",
       "emotionalTitle": "Duygusal ve zihinsel",

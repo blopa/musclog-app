@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { FoodQuickAction } from '@/constants/settings';
+import type { AddFoodView } from '@/components/modals/AddFoodModal';
 import type Food from '@/database/models/Food';
 import { type MealType } from '@/database/models/NutritionLog';
 import { closeMenuDialog } from '@/hooks/closeMenuDialog';
@@ -24,8 +24,7 @@ export function useMealUi() {
   const [addFoodModalRestoredMealType, setAddFoodModalRestoredMealType] = useState<MealType | null>(
     null
   );
-  const [addFoodModalMoreOptionsFor, setAddFoodModalMoreOptionsFor] =
-    useState<readonly FoodQuickAction[]>();
+  const [addFoodView, setAddFoodView] = useState<AddFoodView>({ kind: 'all' });
   const [selectedMealType, setSelectedMealType] = useState<MealType | undefined>(undefined);
   const [selectedMealForMenu, setSelectedMealForMenu] = useState<MealType | null>(null);
   const [createMealInitialFoods, setCreateMealInitialFoods] = useState<CreateMealItem[]>([]);
@@ -35,7 +34,7 @@ export function useMealUi() {
   return {
     addFoodModalPreselectedMealType,
     addFoodModalRestoredMealType,
-    addFoodModalMoreOptionsFor,
+    addFoodView,
     selectedMealType,
     selectedMealForMenu,
     createMealInitialFoods,
@@ -51,17 +50,14 @@ export function useMealUi() {
       setDialog('menu');
     },
     handleAddFoodToMeal: (mealType: MealType) => {
-      setAddFoodModalMoreOptionsFor(undefined);
+      setAddFoodView({ kind: 'all' });
       setAddFoodModalPreselectedMealType(mealType);
       setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType);
       setDialog('addFood');
     },
-    openAddFoodModal: (
-      mealType: MealType | null = null,
-      moreOptionsFor?: readonly FoodQuickAction[]
-    ) => {
-      setAddFoodModalMoreOptionsFor(moreOptionsFor);
+    openAddFoodModal: (mealType: MealType | null = null, view: AddFoodView = { kind: 'all' }) => {
+      setAddFoodView(view);
       setAddFoodModalPreselectedMealType(mealType);
       setAddFoodModalRestoredMealType(null);
       setSelectedMealType(mealType ?? undefined);

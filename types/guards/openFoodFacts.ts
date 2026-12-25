@@ -1,9 +1,5 @@
-import { MappedNutriments, SuccessFoodProductState } from '@/types/openFoodFacts';
+import { SuccessFoodProductState } from '@/types/openFoodFacts';
 import { getProductName } from '@/utils/productName';
-
-export function isMappedNutriments(n: unknown): n is MappedNutriments {
-  return n != null && typeof n === 'object' && 'macronutrients' in n;
-}
 
 /** OFF API can return 'success' | 'success_with_warnings' | 'success_with_errors'; all indicate a found product. */
 export const isSuccessStatus = (s: unknown) =>

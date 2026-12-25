@@ -1,10 +1,6 @@
+import type { ImageCodes } from '@/utils/imageCodes';
 import { classifyLabelText } from '@/utils/nutritionLabelText';
 import { readOpticalStreamIdentity } from '@/utils/optical/frameProbe';
-
-export type ImageCodes = {
-  productBarcode: string | null;
-  qrTexts: string[];
-};
 
 export type PhotoChoiceReason =
   | { kind: 'unsure' }

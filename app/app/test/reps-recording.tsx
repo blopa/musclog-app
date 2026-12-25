@@ -187,7 +187,6 @@ export default function RepsRecordingScreen() {
   const cameraRecordingErrorRef = useRef<string | null>(null);
 
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
-  const [capturedExerciseName, setCapturedExerciseName] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -243,7 +242,6 @@ export default function RepsRecordingScreen() {
     cameraStoppedBeforeUserRef.current = false;
     cameraStoppedAtRef.current = null;
     cameraRecordingErrorRef.current = null;
-    setCapturedExerciseName('');
     recordingPromiseRef.current = null;
     unsubscribeBatchRef.current?.();
     unsubscribeBatchRef.current = null;
@@ -329,7 +327,6 @@ export default function RepsRecordingScreen() {
         ? { id: wit.connectedDevice.id, name: wit.connectedDevice.name }
         : null;
       capturedExerciseRef.current = selectedExercise;
-      setCapturedExerciseName(selectedExercise.name ?? '');
       startedAtRef.current = Date.now();
       stoppedAtRef.current = null;
       cameraStoppedBeforeUserRef.current = false;

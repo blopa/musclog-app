@@ -19,11 +19,11 @@ import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEnt
 import { handleError } from '@/utils/handleError';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {
-  dishGrams,
   groupDishes,
   planReplacement,
   wholeDishAt,
   withDishGrams,
+  withMealGrams,
   withRowRemoved,
   withRowSet,
   withRowsReplaced,
@@ -209,13 +209,9 @@ export function useMealReviewFoods({
 
   const startEdit = useCallback(
     (position: number, portionGrams?: number) => {
-      let rows = foods;
-      if (portionGrams !== undefined) {
-        const everything = foods.map((_, index) => index);
-        if (Math.abs(dishGrams(foods, everything) - portionGrams) > 1e-6) {
-          rows = withDishGrams(foods, everything, portionGrams);
-          onEdit({ ingredients: rows, portionGrams: undefined });
-        }
+      const rows = portionGrams === undefined ? foods : withMealGrams(foods, portionGrams);
+      if (rows !== foods) {
+        onEdit({ ingredients: rows, portionGrams: undefined });
       }
 
       const { name, source } = items[position];

@@ -361,8 +361,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
           activeTab={activeTab}
           onTabChange={setActiveTab}
           containerClassName="py-2"
-          scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.base }}
-          revealActiveTab
+          inset="base"
         />
       ) : (
         <View className="flex-row flex-wrap gap-x-6 border-b border-border-light px-4">

@@ -1,6 +1,5 @@
 import type { RawWorkoutTemplate } from '@/data/workoutTemplates';
 import type Exercise from '@/database/models/Exercise';
-import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestionService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -16,7 +15,7 @@ import {
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import i18n from '@/lang/lang';
 
-import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from './coachAI';
+import type { GenerateWorkoutPlanResponse } from './coachAI';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
 import { roundToDecimalPlaces } from './roundDecimal';
 import { trainingRules } from './rules/training';
@@ -25,36 +24,6 @@ import { isBodyweightExercise, repeatSet } from './workout';
 import { isWorkingSet } from './workoutSetCompletion';
 
 export type { PreparedWorkoutPlan };
-
-export async function processCalculateVolumeResponse(
-  response: CalculateVolumeResponse,
-  workoutLogId: string
-): Promise<void> {
-  try {
-    const setUpdates = response.workoutVolume.flatMap((exercise) =>
-      exercise.sets.map((set) => ({
-        setId: set.setId.toString(),
-        weight: set.weight,
-        reps: set.reps,
-      }))
-    );
-
-    if (setUpdates.length > 0) {
-      await WorkoutService.updateWorkoutSets(workoutLogId, setUpdates);
-    }
-
-    await ChatService.saveMessage({
-      sender: 'coach',
-      message: response.messageToUser,
-      context: 'exercise',
-      messageType: 'text',
-      summarizedMessage: response.messageToUser.substring(0, 200),
-    });
-  } catch (error) {
-    console.error('[workoutAI] Error processing volume response:', error);
-    throw error;
-  }
-}
 
 const DAY_INDEX_BY_NAME: Record<string, number> = {
   monday: 0,

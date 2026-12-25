@@ -82,8 +82,6 @@ export function isWebBackupStorageKey(key: string): boolean {
   );
 }
 
-export const ASYNC_STORAGE_EXCLUDED_PREFIXES = [WEB_BACKUP_DATA_PREFIX];
-
 export const RESTORE_ORDER: string[] = [
   'muscles',
   'exercises',

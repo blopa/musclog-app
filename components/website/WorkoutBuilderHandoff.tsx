@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas.web';
+import { OpticalQrCanvas } from '@/components/optical/OpticalQrCanvas';
 import { countExercises, downloadName } from '@/components/website/tools/workoutBuilderModel';
 import { INPUT_BORDER } from '@/components/website/websiteColors';
 import { BUTTON, PRIMARY_BUTTON } from '@/components/website/workoutBuilder/styles';

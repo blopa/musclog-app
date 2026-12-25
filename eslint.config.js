@@ -26,7 +26,7 @@ const RESTRICTED_IMPORTS = [
     name: '@/utils/mealTypeForHour',
     message:
       'Default a meal type with utils/defaultMealType.ts: a meal tracked minutes ago outranks the clock.',
-    allow: [],
+    allow: ['utils/foodDayReview.ts'],
   },
   {
     name: 'expo-camera',
@@ -55,11 +55,6 @@ const RESTRICTED_IMPORTS = [
       'database/sqliteBackupConvert.ts',
       'database/services/MigrationService.ts',
     ],
-  },
-  {
-    name: '@/hooks/useAiEnabled',
-    message: 'Read isAiConfigured from useSettings() instead.',
-    allow: ['app/app/(tabs)/progress.tsx'],
   },
 ];
 
@@ -286,6 +281,7 @@ module.exports = defineConfig([
       'local/close-host-after-nested-modals': 'error',
       // NativeWind drops contentContainerClassName on KeyboardAwareScrollView (silent layout bug)
       'local/no-keyboard-aware-content-container-class': 'error',
+      'local/no-platform-suffix-import': 'error',
       // Sort and group imports
       'simple-import-sort/imports': 'warn',
       'simple-import-sort/exports': 'warn',

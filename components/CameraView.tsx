@@ -31,6 +31,7 @@ import { captureWithSnapshotLadder } from '@/components/cameraShutter';
 import { runCameraWarmUp } from '@/components/cameraWarmUp';
 import { readHasCamera, usableCameraDevices } from '@/utils/cameraAvailability';
 import { toFileUri } from '@/utils/file';
+import { isQrCodeType } from '@/utils/imageCodes';
 import { inBackground } from '@/utils/inBackground';
 
 export type CameraViewRef = {
@@ -206,7 +207,7 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
       codeTypes,
       onCodeScanned: (codes) => {
         const product = preferProductCodes
-          ? codes.find((candidate) => candidate.type !== 'qr' && candidate.value)
+          ? codes.find((candidate) => candidate.value && !isQrCodeType(candidate.type))
           : undefined;
         const code = product ?? codes[0];
         if (code?.value) {

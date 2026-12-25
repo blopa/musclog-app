@@ -11,8 +11,8 @@ import { INPUT_BORDER } from '@/components/website/websiteColors';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { PRIMARY_BUTTON } from '@/components/website/workoutBuilder/styles';
 import { useWorkoutBuilderDraft } from '@/components/website/workoutBuilder/useWorkoutBuilderDraft';
-import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor.web';
-import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff.web';
+import WorkoutBuilderEditor from '@/components/website/WorkoutBuilderEditor';
+import WorkoutBuilderHandoff from '@/components/website/WorkoutBuilderHandoff';
 import { getWorkoutBuilderCatalogue } from '@/utils/workoutBuilder/catalogue';
 import {
   createWorkoutBuilderDraft,

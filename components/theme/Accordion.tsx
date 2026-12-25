@@ -3,6 +3,7 @@ import { ComponentType, ReactNode, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
@@ -105,35 +106,33 @@ type AccordionSegmentProps = {
 
 function AccordionSegment({ isFirst, isLast, className = '', children }: AccordionSegmentProps) {
   const theme = useTheme();
-  const { skin } = theme;
+  const plated = isPlated(theme.skin);
   const radius = theme.borderRadius.control;
-  const plated = isPlated(skin);
-  const borderWidth = plated ? skin.outline.regular : theme.borderWidth.thin;
 
   return (
-    <View
-      className={`overflow-hidden ${plated ? '' : 'border-border-dark bg-bg-card'} ${isLast ? 'mb-4' : ''} ${className}`}
-      style={[
-        {
-          borderLeftWidth: borderWidth,
-          borderRightWidth: borderWidth,
-          borderTopWidth: isFirst ? borderWidth : 0,
-          borderBottomWidth: isLast ? borderWidth : 0,
-          borderTopLeftRadius: isFirst ? radius : 0,
-          borderTopRightRadius: isFirst ? radius : 0,
-          borderBottomLeftRadius: isLast ? radius : 0,
-          borderBottomRightRadius: isLast ? radius : 0,
-        },
-        plated && {
-          borderColor: skin.tones.dark.outline,
-          backgroundColor: skin.tones.dark.fill,
-        },
-      ]}
+    <SkinSurface
+      tone="dark"
+      plate="none"
+      outline="regular"
+      tier="rect"
+      radius={radius}
+      className={`${isLast ? 'mb-4' : ''} ${className}`}
+      faceClassName={`overflow-hidden ${plated ? '' : 'border border-border-dark bg-bg-card'}`}
+      faceStyle={{
+        borderTopLeftRadius: isFirst ? radius : 0,
+        borderTopRightRadius: isFirst ? radius : 0,
+        borderBottomLeftRadius: isLast ? radius : 0,
+        borderBottomRightRadius: isLast ? radius : 0,
+        ...(!isFirst && { borderTopWidth: 0 }),
+        ...(!isLast && { borderBottomWidth: 0 }),
+      }}
     >
-      <SurfaceColorProvider color={plated ? skin.tones.dark.fill : theme.colors.background.card}>
-        {children}
-      </SurfaceColorProvider>
-    </View>
+      {plated ? (
+        children
+      ) : (
+        <SurfaceColorProvider color={theme.colors.background.card}>{children}</SurfaceColorProvider>
+      )}
+    </SkinSurface>
   );
 }
 

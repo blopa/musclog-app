@@ -186,5 +186,3 @@ export function useFavoriteFoods({
 
   return result;
 }
-
-export default useFavoriteFoods;

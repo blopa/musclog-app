@@ -46,7 +46,7 @@ sources:
   - utils/share/shareLink.ts
   - database/share/buildShareLink.ts
   - database/share/buildWorkoutShare.ts
-  - components/website/WorkoutBuilderHandoff.web.tsx
+  - components/website/WorkoutBuilderHandoff.tsx
   - utils/workoutBuilder/envelope.ts
   - utils/share/shareSenderPayload.ts
   - utils/share/workoutCatalogueCopies.ts

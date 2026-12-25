@@ -26,6 +26,7 @@ const GUARDED_FORMS = [
   'components/modals/GenerateWorkoutWithAiModal.tsx',
   'components/modals/MealPlanReviewModal.tsx',
   'components/modals/ImportWorkoutsModal.tsx',
+  'components/modals/FoodDayReviewModal.tsx',
   'components/planReview/PlanReviewAddModal.tsx',
 ];
 
