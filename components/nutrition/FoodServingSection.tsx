@@ -43,6 +43,7 @@ export function FoodServingSection({
           {t('food.foodDetails.serving')}
         </Text>
         <ScrollableChipRow
+          inset="xl"
           tabs={[
             { id: 'per_100g', label: t('food.portions.100g') },
             {

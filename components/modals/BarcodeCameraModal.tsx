@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
@@ -7,7 +7,7 @@ import {
   SmartCameraTextSearchButton,
 } from '@/components/SmartCameraActions';
 import type { CameraMode } from '@/constants/camera';
-import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
+import { useBarcodeReader } from '@/hooks/useBarcodeReader';
 import { BARCODE_PHOTO_QUALITY, useCameraCaptureFlow } from '@/hooks/useCameraCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -44,21 +44,16 @@ export function BarcodeCameraModal({
     useSubModalVisibility(visible);
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useSubModalState(visible, '');
 
-  const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
+  const deliverBarcode = useCallback(
+    (data: string) => {
+      onBarcodeScanned(data);
+      onClose();
+    },
+    [onBarcodeScanned, onClose]
+  );
+  const barcode = useBarcodeReader({ visible, onBarcode: deliverBarcode });
   const nested = useCloseAfterNestedModals(onClose);
-  const { closeAfterNested } = nested;
-  const { isSearchingBarcodeRef } = barcode;
-
-  useEffect(() => {
-    if (!visible) {
-      isSearchingBarcodeRef.current = false;
-    }
-  }, [visible, isSearchingBarcodeRef]);
-
-  const handleClose = useCallback(() => {
-    isSearchingBarcodeRef.current = false;
-    closeAfterNested();
-  }, [isSearchingBarcodeRef, closeAfterNested]);
+  const { closeAfterNested: handleClose } = nested;
 
   const opticalOffer = useOpticalStreamOffer({
     detected: barcode.isOpticalStreamDetected,
@@ -73,13 +68,13 @@ export function BarcodeCameraModal({
   ].some(Boolean);
 
   const isCameraActive =
-    visible && !nested.closing && !barcode.isSearchingBarcode && !isAnyChildModalVisible;
+    visible && !nested.closing && !barcode.isSearchingPhoto && !isAnyChildModalVisible;
 
   const isScanningForBarcode = isCameraActive && permissionGranted === true;
 
   useKeepScreenAwake(
     'barcode-camera',
-    visible && (barcode.isSearchingBarcode || isScanningForBarcode)
+    visible && (barcode.isSearchingPhoto || isScanningForBarcode)
   );
 
   const handleFlashToggle = useCallback(() => {
@@ -148,7 +143,7 @@ export function BarcodeCameraModal({
             <SmartCameraPlaceholder />
           )
         }
-        isLoading={barcode.isSearchingBarcode}
+        isLoading={barcode.isSearchingPhoto}
         cameraMode={CAMERA_MODE}
         flashEnabled={flashEnabled}
         onFlashToggle={handleFlashToggle}

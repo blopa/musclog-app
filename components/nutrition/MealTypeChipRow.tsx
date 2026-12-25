@@ -26,7 +26,6 @@ export function MealTypeChipRow<Extra extends string = never>({
       role="radio"
       showContainer={false}
       platedInactiveOutline
-      scrollViewContentContainerStyle={{}}
     />
   );
 }

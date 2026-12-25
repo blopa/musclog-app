@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
-import { ExercisePickerCreate } from '@/components/modals/exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from '@/components/modals/exercisePicker/ExercisePickerList';
+import { exercisePickerModalProps } from '@/components/modals/exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from '@/components/modals/exercisePicker/useExercisePicker';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -57,35 +56,29 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
     }
   };
 
+  const pickerProps = exercisePickerModalProps({
+    picker,
+    selectedId: selectedId ?? undefined,
+    onSelect: setSelectedId,
+    tabsHeading: t('workouts.addExercise.targetMuscle'),
+    intro: isNewWorkout ? (
+      <View className="mb-4 gap-4">
+        <Text className="text-sm text-text-secondary">
+          {t('workouts.planReview.newWorkoutHint')}
+        </Text>
+        <TextInput label={t('createWorkout.workoutTitle')} value={name} onChangeText={setName} />
+      </View>
+    ) : null,
+    onCreated: (exercise) => setSelectedId(exercise.id),
+  });
+
   return (
     <FullScreenModal
       visible
       title={t(isNewWorkout ? 'workouts.planReview.addWorkout' : 'workouts.planReview.addExercise')}
       onClose={guard.requestClose}
       closable={!saving}
-      renderScroller={(scroller) => (
-        <ExercisePickerList
-          scroller={scroller}
-          picker={picker}
-          selectedId={selectedId ?? undefined}
-          onSelect={setSelectedId}
-          tabsHeading={t('workouts.addExercise.targetMuscle')}
-          intro={
-            isNewWorkout ? (
-              <View className="mb-4 gap-4">
-                <Text className="text-sm text-text-secondary">
-                  {t('workouts.planReview.newWorkoutHint')}
-                </Text>
-                <TextInput
-                  label={t('createWorkout.workoutTitle')}
-                  value={name}
-                  onChangeText={setName}
-                />
-              </View>
-            ) : null
-          }
-        />
-      )}
+      renderScroller={pickerProps.renderScroller}
       footer={
         <FormFooter
           label={t(
@@ -98,10 +91,7 @@ export function PlanReviewAddModal({ workoutIndex, defaultName, onAdd, onClose }
       }
       modals={
         <NestedModalScope closer={nested}>
-          <ExercisePickerCreate
-            picker={picker}
-            onCreated={(exercise) => setSelectedId(exercise.id)}
-          />
+          {pickerProps.modals}
           <DiscardChangesModal {...guard.confirmationProps} />
         </NestedModalScope>
       }

@@ -4,8 +4,7 @@ import { Text } from 'react-native';
 
 import { FormFooter } from '@/components/theme/FormFooter';
 
-import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
+import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -42,26 +41,18 @@ export function SwapTemplateExerciseModal({ visible, onClose, currentExerciseId,
       onClose={onClose}
       title={t('createWorkout.editExercise.swap')}
       visible={visible}
-      renderScroller={(scroller) => (
-        <ExercisePickerList
-          scroller={scroller}
-          onSelect={setSelectedId}
-          picker={picker}
-          selectedId={selectedId ?? currentExerciseId}
-          tabsHeading={t('workouts.addExercise.targetMuscle')}
-          intro={
-            <Text className="text-sm text-text-secondary">
-              {t('createWorkout.editExercise.swapHint')}
-            </Text>
-          }
-        />
-      )}
-      modals={
-        <ExercisePickerCreate
-          picker={picker}
-          onCreated={(exercise) => setSelectedId(exercise.id)}
-        />
-      }
+      {...exercisePickerModalProps({
+        picker,
+        onSelect: setSelectedId,
+        selectedId: selectedId ?? currentExerciseId,
+        tabsHeading: t('workouts.addExercise.targetMuscle'),
+        intro: (
+          <Text className="text-sm text-text-secondary">
+            {t('createWorkout.editExercise.swapHint')}
+          </Text>
+        ),
+        onCreated: (exercise) => setSelectedId(exercise.id),
+      })}
     />
   );
 }

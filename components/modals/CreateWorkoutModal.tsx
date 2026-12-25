@@ -364,8 +364,6 @@ function CreateWorkoutForm({
                 onTabChange={setWorkoutType}
                 showContainer={false}
                 platedInactiveOutline
-                inactiveBackgroundColor={theme.colors.background.tint}
-                scrollViewContentContainerStyle={{}}
               />
             </SkinBox>
           </SurfaceColorProvider>

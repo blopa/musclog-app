@@ -12,8 +12,7 @@ import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateServi
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 
-import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
+import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -91,18 +90,13 @@ export function AddExerciseToSessionModal({
       onShow={onShow}
       title={t('freeTraining.addExercise.title')}
       keyboardShouldPersistTaps="handled"
-      renderScroller={
-        selectedExercise
-          ? undefined
-          : (scroller) => (
-              <ExercisePickerList
-                scroller={scroller}
-                picker={picker}
-                selectedId={selectedExerciseId ?? undefined}
-                onSelect={setSelectedExerciseId}
-              />
-            )
-      }
+      {...exercisePickerModalProps({
+        listShown: !selectedExercise,
+        picker,
+        selectedId: selectedExerciseId ?? undefined,
+        onSelect: setSelectedExerciseId,
+        onCreated: (exercise) => setSelectedExerciseId(exercise.id),
+      })}
       footer={
         <Button
           label={t('freeTraining.addExercise.addToWorkout')}
@@ -113,12 +107,6 @@ export function AddExerciseToSessionModal({
           onPress={handleAddToWorkout}
           disabled={!selectedExerciseId || picker.isLoading || isSubmitting}
           loading={picker.isLoading || isSubmitting}
-        />
-      }
-      modals={
-        <ExercisePickerCreate
-          picker={picker}
-          onCreated={(exercise) => setSelectedExerciseId(exercise.id)}
         />
       }
     >

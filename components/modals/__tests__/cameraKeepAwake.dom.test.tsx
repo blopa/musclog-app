@@ -25,8 +25,11 @@ jest.mock('@/components/camera/LabelEnergyUnitButton', () => ({
 jest.mock('@/hooks/useKeepScreenAwake', () => ({
   useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
 }));
-jest.mock('@/hooks/useBarcodeScanner', () => ({
-  useBarcodeScanner: () => ({ ...mockBarcode, isSearchingBarcodeRef: { current: false } }),
+jest.mock('@/hooks/useBarcodeLookup', () => ({
+  useBarcodeLookup: () => ({ ...mockBarcode, missingProduct: null, isClaimed: () => false }),
+}));
+jest.mock('@/hooks/useBarcodeReader', () => ({
+  useBarcodeReader: () => ({ isSearchingPhoto: false }),
 }));
 jest.mock('@/components/camera/usePhotoRouting', () => ({
   usePhotoRouting: () => ({ isChecking: false, choice: null, hasMealGuess: false }),

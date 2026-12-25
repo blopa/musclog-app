@@ -226,7 +226,6 @@ export function PastWorkoutsHistoryFilterMenu({
             activeTab={selectedWorkoutType}
             onTabChange={(tabId) => setSelectedWorkoutType(tabId as WorkoutType)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 
@@ -246,7 +245,6 @@ export function PastWorkoutsHistoryFilterMenu({
             activeTab={selectedDateRange}
             onTabChange={(tabId) => setSelectedDateRange(tabId as HistoryPeriod)}
             showContainer={false}
-            scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
           />
         </View>
 

@@ -179,36 +179,51 @@ describe('NutritionService.getMostEatenFoodsByMealType', () => {
   });
 });
 
-describe('NutritionService.getRecentFoodsPage', () => {
-  it('pages through foods newest first without repeating any', async () => {
+describe('NutritionService recent food refs', () => {
+  it('lists each food once, with no repeats, in one read', async () => {
     for (const name of ['Oats', 'Egg', 'Rice']) {
       await eat(await createFood(name), 1);
     }
 
-    const first = await NutritionService.getRecentFoodsPage(0, 2);
-    const second = await NutritionService.getRecentFoodsPage(first.rowCount, 2);
+    const refs = await NutritionService.getRecentFoodRefs();
 
-    expect(first.hasMore).toBe(true);
-    expect(second.hasMore).toBe(false);
-    expect([...names(first.items), ...names(second.items)].sort()).toEqual(['Egg', 'Oats', 'Rice']);
+    expect(refs).toHaveLength(3);
+    expect(new Set(refs.map(({ foodId }) => foodId)).size).toBe(3);
+    expect(names(await NutritionService.getRecentFoodEntries(refs)).sort()).toEqual([
+      'Egg',
+      'Oats',
+      'Rice',
+    ]);
   });
 
   it('finds older foods behind many repeats of one food', async () => {
     await eat(await createFood('Oats'), 1);
     await eat(await createFood('Egg'), 40);
 
-    const results = await NutritionService.getRecentFoodsPage(0, 2);
+    const refs = await NutritionService.getRecentFoodRefs();
 
-    expect(names(results.items).sort()).toEqual(['Egg', 'Oats']);
-    expect(results.hasMore).toBe(false);
+    expect(names(await NutritionService.getRecentFoodEntries(refs)).sort()).toEqual([
+      'Egg',
+      'Oats',
+    ]);
   });
 
-  it('builds a model only for the logs on the page', async () => {
+  it('finds older foods through getRecentFoods when the first window is all repeats', async () => {
+    await eat(await createFood('Oats'), 1);
+    await eat(await createFood('Egg'), 40);
+
+    const foods = await NutritionService.getRecentFoods(2);
+
+    expect(names(foods).sort()).toEqual(['Egg', 'Oats']);
+  });
+
+  it('hydrates only the logs of the refs it is given', async () => {
     await eat(await createFood('Oats'), 1);
     await eat(await createFood('Egg'), 100);
+    const refs = await NutritionService.getRecentFoodRefs();
     const fetch = jest.spyOn(Query.prototype, 'fetch');
 
-    await NutritionService.getRecentFoodsPage(0, 2);
+    await NutritionService.getRecentFoodEntries(refs.slice(0, 2));
 
     const read = await Promise.all(
       fetch.mock.contexts.map((query, index) =>
@@ -222,15 +237,15 @@ describe('NutritionService.getRecentFoodsPage', () => {
     expect(read.flat()).toHaveLength(2);
   });
 
-  it('counts a deleted food in the offset so the next page does not repeat', async () => {
+  it('leaves a deleted food out of the hydrated entries', async () => {
     const [oats, egg] = [await createFood('Oats'), await createFood('Egg')];
     await eat(oats, 1);
     await eat(egg, 1);
+    const refs = await NutritionService.getRecentFoodRefs();
     await egg.markAsDeleted();
 
-    const first = await NutritionService.getRecentFoodsPage(0, 2);
+    const entries = await NutritionService.getRecentFoodEntries(refs);
 
-    expect(names(first.items)).toEqual(['Oats']);
-    expect(first.rowCount).toBe(2);
+    expect(names(entries)).toEqual(['Oats']);
   });
 });

@@ -82,6 +82,11 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
       const [review, setReview] = useState(null);
       const [hidden, setHidden] = useState(false);
 
+      const reopenReview = () => {
+        mockReopenReview();
+        setHidden(false);
+      };
+
       return {
         takePhoto: async (...args: unknown[]) => {
           await mockTakeMealPhoto(...args);
@@ -101,19 +106,40 @@ jest.mock('@/components/camera/useMealCameraSession', () => {
         },
         discardDraft: mockDiscardDraft,
         dismissReview: () => setHidden(true),
-        reopenReview: () => {
-          mockReopenReview();
-          setHidden(false);
+        holdsOnlyThisPhoto: mockName === '' && (!mockDetailed || mockPhotos.length === 1),
+        suspend: (origin: string) => {
+          if (origin === 'review') {
+            setHidden(true);
+          }
         },
-        startOverReview: () => {
-          mockStartOverReview();
-          setReview(null);
+        resume: (origin?: string) => {
+          if (origin === 'review') {
+            reopenReview();
+          }
+        },
+        resumeKept: () => {
+          if (hidden && review !== null) {
+            reopenReview();
+
+            return true;
+          }
+
+          return mockPhotos.length > 0;
+        },
+        abandon: (origin?: string) => {
+          if (origin === 'review') {
+            mockStartOverReview();
+            setReview(null);
+          }
+
+          if (mockName !== '' || mockPhotos.length > 0) {
+            mockDiscardDraft();
+          }
         },
         clearError: jest.fn(),
         openSheet: jest.fn(),
         hideSheet: jest.fn(),
         error: null,
-        hasKeptReview: hidden && review !== null,
         review: hidden ? null : review,
       };
     },

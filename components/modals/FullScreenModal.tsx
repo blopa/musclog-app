@@ -144,37 +144,26 @@ export function FullScreenModal({
   const renderBody = () => {
     if (!scrollable) {
       return (
-        <>
-          <View className="flex-1" pointerEvents="auto">
-            {children}
-          </View>
-          {modals}
-        </>
+        <View className="flex-1" pointerEvents="auto">
+          {children}
+        </View>
       );
     }
 
     if (renderScroller) {
-      return (
-        <>
-          {renderScroller({ ...scrollerProps, ref: bodyRef })}
-          {modals}
-        </>
-      );
+      return <>{renderScroller({ ...scrollerProps, ref: bodyRef })}</>;
     }
 
     return (
-      <>
-        <KeyboardAwareScrollView
-          key={scrollViewKey}
-          ref={bodyRef}
-          {...scrollerProps}
-          bottomOffset={16}
-          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-        >
-          {children}
-        </KeyboardAwareScrollView>
-        {modals}
-      </>
+      <KeyboardAwareScrollView
+        key={scrollViewKey}
+        ref={bodyRef}
+        {...scrollerProps}
+        bottomOffset={16}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+      >
+        {children}
+      </KeyboardAwareScrollView>
     );
   };
 
@@ -254,6 +243,7 @@ export function FullScreenModal({
             {showBackgroundPattern ? <MemphisBackground surface="modal" /> : null}
             {fixedContent}
             {renderBody()}
+            {modals}
 
             {showsScrollCue && FadeIndicator && footer ? (
               <ScrollCueFadeIn

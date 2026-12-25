@@ -355,7 +355,6 @@ export default function CycleScreen() {
                       onTabChange={setTab}
                       role="radio"
                       showContainer={false}
-                      scrollViewContentContainerStyle={{}}
                     />
                   </View>
 

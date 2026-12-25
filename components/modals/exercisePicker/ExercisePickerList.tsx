@@ -13,7 +13,7 @@ import { inBackground } from '@/utils/inBackground';
 
 import type { ExercisePicker, ExercisePickerOption } from './useExercisePicker';
 
-type ExercisePickerListProps = {
+export type ExercisePickerListProps = {
   scroller: FullScreenScroller;
   picker: ExercisePicker;
   selectedId?: string;
@@ -82,7 +82,6 @@ export function ExercisePickerList({
             onTabChange={picker.setActiveTab}
             showContainer={false}
             withCheckmark={true}
-            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
         </View>
         <TextInput

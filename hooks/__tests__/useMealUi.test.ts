@@ -146,15 +146,15 @@ describe('Add food shortcut context', () => {
   it('keeps the filtered menu when returning from a method, then restores all methods on a normal open', () => {
     const { result } = renderHook(() => useMealUi());
     const shortcuts = ['scan', 'search', 'myMeals'] as const;
-    act(() => result.current.openAddFoodModal(null, shortcuts));
-    expect(result.current.addFoodModalMoreOptionsFor).toEqual(shortcuts);
+    act(() => result.current.openAddFoodModal(null, { kind: 'more', shown: shortcuts }));
+    expect(result.current.addFoodView).toEqual({ kind: 'more', shown: shortcuts });
     act(() => result.current.closeAddFoodModal());
     act(() => result.current.reopenAddFoodModal('lunch'));
-    expect(result.current.addFoodModalMoreOptionsFor).toEqual(shortcuts);
+    expect(result.current.addFoodView).toEqual({ kind: 'more', shown: shortcuts });
     expect(result.current.addFoodModalRestoredMealType).toBe('lunch');
     act(() => result.current.closeAddFoodModal());
     act(() => result.current.openAddFoodModal());
-    expect(result.current.addFoodModalMoreOptionsFor).toBeUndefined();
+    expect(result.current.addFoodView).toEqual({ kind: 'all' });
   });
 
   it('restores all methods when adding to an explicit meal after More options', () => {
@@ -162,7 +162,7 @@ describe('Add food shortcut context', () => {
     act(() => result.current.openAddFoodModal(null, ['quick', 'planner', 'custom']));
     act(() => result.current.closeAddFoodModal());
     act(() => result.current.handleAddFoodToMeal('dinner'));
-    expect(result.current.addFoodModalMoreOptionsFor).toBeUndefined();
+    expect(result.current.addFoodView).toEqual({ kind: 'all' });
     expect(result.current.addFoodModalPreselectedMealType).toBe('dinner');
   });
 });

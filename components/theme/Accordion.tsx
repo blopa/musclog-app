@@ -100,40 +100,39 @@ function AccordionHeader({
 type AccordionSegmentProps = {
   isFirst: boolean;
   isLast: boolean;
+  className?: string;
   children: ReactNode;
 };
 
-function AccordionSegment({ isFirst, isLast, children }: AccordionSegmentProps) {
+function AccordionSegment({ isFirst, isLast, className = '', children }: AccordionSegmentProps) {
   const theme = useTheme();
-  const { skin } = theme;
+  const plated = isPlated(theme.skin);
   const radius = theme.borderRadius.control;
-  const plated = isPlated(skin);
-  const borderWidth = plated ? skin.outline.regular : theme.borderWidth.thin;
 
   return (
-    <View
-      className={`overflow-hidden ${plated ? '' : 'border-border-dark bg-bg-card'} ${isLast ? 'mb-4' : ''}`}
-      style={[
-        {
-          borderLeftWidth: borderWidth,
-          borderRightWidth: borderWidth,
-          borderTopWidth: isFirst ? borderWidth : 0,
-          borderBottomWidth: isLast ? borderWidth : 0,
-          borderTopLeftRadius: isFirst ? radius : 0,
-          borderTopRightRadius: isFirst ? radius : 0,
-          borderBottomLeftRadius: isLast ? radius : 0,
-          borderBottomRightRadius: isLast ? radius : 0,
-        },
-        plated && {
-          borderColor: skin.tones.dark.outline,
-          backgroundColor: skin.tones.dark.fill,
-        },
-      ]}
+    <SkinSurface
+      tone="dark"
+      plate="none"
+      outline="regular"
+      tier="rect"
+      radius={radius}
+      className={`${isLast ? 'mb-4' : ''} ${className}`}
+      faceClassName={`overflow-hidden ${plated ? '' : 'border border-border-dark bg-bg-card'}`}
+      faceStyle={{
+        borderTopLeftRadius: isFirst ? radius : 0,
+        borderTopRightRadius: isFirst ? radius : 0,
+        borderBottomLeftRadius: isLast ? radius : 0,
+        borderBottomRightRadius: isLast ? radius : 0,
+        ...(!isFirst && { borderTopWidth: 0 }),
+        ...(!isLast && { borderBottomWidth: 0 }),
+      }}
     >
-      <SurfaceColorProvider color={plated ? skin.tones.dark.fill : theme.colors.background.card}>
-        {children}
-      </SurfaceColorProvider>
-    </View>
+      {plated ? (
+        children
+      ) : (
+        <SurfaceColorProvider color={theme.colors.background.card}>{children}</SurfaceColorProvider>
+      )}
+    </SkinSurface>
   );
 }
 
@@ -189,8 +188,8 @@ export function Accordion({
     overflow: 'hidden',
   }));
 
-  const content = (
-    <>
+  return (
+    <AccordionSegment isFirst={true} isLast={true} className={className}>
       <AccordionHeader
         title={title}
         isOpen={isOpen}
@@ -202,30 +201,6 @@ export function Accordion({
       <Animated.View style={animatedContentStyle} pointerEvents={isOpen ? 'auto' : 'none'}>
         <View className="border-t border-border-dark">{children}</View>
       </Animated.View>
-    </>
-  );
-
-  if (isPlated(theme.skin)) {
-    return (
-      <SkinSurface
-        tone="dark"
-        plate="none"
-        outline="regular"
-        tier="rect"
-        radius={theme.borderRadius.control}
-        className={`mb-4 ${className}`}
-        faceClassName="overflow-hidden"
-      >
-        {content}
-      </SkinSurface>
-    );
-  }
-
-  return (
-    <View
-      className={`mb-4 overflow-hidden rounded-control border border-border-dark bg-bg-card ${className}`}
-    >
-      {content}
-    </View>
+    </AccordionSegment>
   );
 }

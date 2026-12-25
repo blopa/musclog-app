@@ -36,8 +36,7 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
-import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
+import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 import { GoalOptionItem } from './GoalOptionItem';
@@ -857,24 +856,21 @@ export default function ExerciseGoalCreationModal({
     );
   }, [handleBack, handleNext, handleSave, isSaving, selectedExercise, step, t]);
 
+  const pickerProps = exercisePickerModalProps({
+    listShown: showsExerciseList,
+    picker,
+    onSelect: handleSelectExercise,
+    inset: 20,
+    onCreated: chooseExercise,
+  });
+
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
       title={t('exerciseGoals.creation.title')}
       footer={footer}
-      renderScroller={
-        showsExerciseList
-          ? (scroller) => (
-              <ExercisePickerList
-                scroller={scroller}
-                picker={picker}
-                onSelect={handleSelectExercise}
-                inset={20}
-              />
-            )
-          : undefined
-      }
+      renderScroller={pickerProps.renderScroller}
       modals={
         <>
           <DatePickerModal
@@ -887,7 +883,7 @@ export default function ExerciseGoalCreationModal({
               setDatePickerVisible(false);
             }}
           />
-          <ExercisePickerCreate picker={picker} onCreated={chooseExercise} />
+          {pickerProps.modals}
         </>
       }
     >

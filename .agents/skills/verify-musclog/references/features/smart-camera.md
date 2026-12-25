@@ -39,7 +39,8 @@ sources:
   - utils/drafts/
   - components/DraftRestoredNotice.tsx
   - database/findLiveIds.ts
-  - hooks/useBarcodeScanner.ts
+  - hooks/useBarcodeReader.ts
+  - hooks/useBarcodeLookup.ts
   - utils/coachMealPhotoOnDevice.ts
   - utils/photoRouting.ts
   - utils/nutritionLabelText.ts
@@ -84,7 +85,8 @@ tests:
   - components/__tests__/CameraErrorBoundary.dom.test.tsx
   - hooks/__tests__/useFormDraft.test.ts
   - utils/drafts/__tests__/draftStore.test.ts
-  - hooks/__tests__/useBarcodeScanner.test.ts
+  - hooks/__tests__/useBarcodeReader.test.ts
+  - hooks/__tests__/useBarcodeLookup.test.ts
 settings: [ai_meal_camera_flow, ai_image_quality, label_energy_unit, all_in_one_camera]
 testIds: [camera-cancel-processing, camera-mode-button, camera-gallery-without-permission, read-as-meal-change, photo-choice-label, photo-choice-meal, photo-choice-barcode, photo-choice-search, photo-choice-create, photo-choice-retake]
 related: [food-logging, food-diary, ai-providers, on-device-ai, home, widgets, devices-bluetooth]

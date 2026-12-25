@@ -28,11 +28,13 @@ const LOCKED_MEAL_TITLES: Partial<Record<MealType, { titleKey: string }>> = {
   snack: { titleKey: 'food.addFoodModal.titleForMeal.snack' },
 };
 
+export type AddFoodView = { kind: 'all' } | { kind: 'more'; shown: readonly FoodQuickAction[] };
+
 type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
   favorites?: FavoriteMealActions;
-  moreOptionsFor?: readonly FoodQuickAction[];
+  view?: AddFoodView;
   onAiCameraPress?: (mealType: MealType) => void;
   onScanBarcodePress?: (mealType: MealType) => void;
   onSearchFoodPress?: (mealType: MealType) => void;
@@ -69,7 +71,7 @@ export function AddFoodModal({
   onOpenPlannerPress,
   onMyMealsPress,
   favorites,
-  moreOptionsFor,
+  view = { kind: 'all' },
 }: AddFoodModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -150,12 +152,13 @@ export function AddFoodModal({
   ];
 
   const availableRows = rows.filter((row) => row.onPress !== undefined);
-  const highlightedActions = moreOptionsFor
+  const isMoreView = view.kind === 'more';
+  const highlightedActions = isMoreView
     ? []
     : parseFoodQuickActions(foodQuickActions).filter((action) =>
         availableRows.some((row) => row.key === action)
       );
-  const excludedActions = moreOptionsFor ?? highlightedActions;
+  const excludedActions = view.kind === 'more' ? view.shown : highlightedActions;
   const remainingRows = availableRows.filter((row) => !excludedActions.includes(row.key));
   const pressMethod = (onPress: (mealType: MealType) => void) => () => {
     onPress(selectedMeal);
@@ -174,7 +177,7 @@ export function AddFoodModal({
       visible={visible}
       onClose={onClose}
       title={t(
-        moreOptionsFor
+        isMoreView
           ? 'food.addFoodModal.moreTrackingMethods'
           : (lockedTitle?.titleKey ?? 'food.addFoodModal.title')
       )}

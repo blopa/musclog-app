@@ -25,8 +25,7 @@ import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { displayToKg } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
-import { ExercisePickerCreate } from './exercisePicker/ExercisePickerCreate';
-import { ExercisePickerList } from './exercisePicker/ExercisePickerList';
+import { exercisePickerModalProps } from './exercisePicker/exercisePickerModalProps';
 import { useExercisePicker } from './exercisePicker/useExercisePicker';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -214,19 +213,14 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       onClose={onClose}
       title={t('workouts.addExercise.title')}
       keyboardShouldPersistTaps="handled"
-      renderScroller={
-        selectedExercise
-          ? undefined
-          : (scroller) => (
-              <ExercisePickerList
-                scroller={scroller}
-                picker={picker}
-                selectedId={selectedExerciseId ?? undefined}
-                onSelect={handleSelectExercise}
-                tabsHeading={t('workouts.addExercise.targetMuscle')}
-              />
-            )
-      }
+      {...exercisePickerModalProps({
+        listShown: !selectedExercise,
+        picker,
+        selectedId: selectedExerciseId ?? undefined,
+        onSelect: handleSelectExercise,
+        tabsHeading: t('workouts.addExercise.targetMuscle'),
+        onCreated: (exercise) => setSelectedExerciseId(exercise.id),
+      })}
       footer={
         <Button
           label={t('workouts.addExercise.addToWorkout')}
@@ -236,12 +230,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           icon={PlusCircle}
           onPress={handleAdd}
           disabled={!selectedExerciseId || picker.isLoading}
-        />
-      }
-      modals={
-        <ExercisePickerCreate
-          picker={picker}
-          onCreated={(exercise) => setSelectedExerciseId(exercise.id)}
         />
       }
     >
