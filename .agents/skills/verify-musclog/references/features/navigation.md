@@ -37,6 +37,7 @@ tests:
   - components/navigation/__tests__/destinationNavigation.test.ts
   - components/navigation/__tests__/CenterNavControl.dom.test.tsx
   - components/__tests__/ScreenLayout.dom.test.tsx
+  - components/__tests__/MasterLayout.dom.test.tsx
   - hooks/__tests__/useNavigationItems.test.ts
   - hooks/__tests__/useNavCenterAction.test.ts
   - utils/__tests__/navigationReachability.test.ts
@@ -97,7 +98,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Programmatic interaction
 
-- Routes: `/app` (Home) and the tab routes listed in the frontmatter. Tab names are declared in `TAB_ROUTE_NAMES` in `app/app/(tabs)/_layout.tsx`.
+- Routes: `/app` (Home) and the tab routes listed in the frontmatter. Tab names, and which of them show the bar, are declared in `TAB_ROUTES` in `components/navigation/tabRoutes.ts`.
 - Bottom bar buttons are found by accessible name (the destination label, e.g. "Food", "Workouts"), not by test id. Account button: test id `home-account-menu`.
 - Test routes exist only in development or screenshot builds (`app/app/test/_layout.tsx`); `/app/test/debug` and `/app/test/debug-shortcuts` are not production routes.
 - No automated test drives the bar end to end; `components/navigation/__tests__/destinationNavigation.test.ts` pins tab reducers.
@@ -116,20 +117,20 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Implementation references
 
-- Screens without a bottom bar use `components/ScreenLayout.tsx` directly. `components/MasterLayout.tsx` supplies the bottom bar and its camera and coach actions.
+- `components/navigation/BottomBar.tsx` is the bar with its camera and coach actions. The tab navigator draws one for all the tabs that have it; `components/MasterLayout.tsx` draws one on a pushed screen and none on a tab (`components/navigation/BarBelowContext.ts`). Screens without a bottom bar use `components/ScreenLayout.tsx` directly.
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
 - `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest. A hidden kept tab is wrapped in `ThemeFreeze` (`context/ThemeContext.tsx`), so a theme change does not re-render it; it takes the current theme in the render that focuses it. Shortly after Home mounts, `usePreloadTabs` mounts the tabs of the destinations in the bottom bar behind it (Coach is a modal, not a tab), so the first tap on them is quick; a tab whose area has an app lock is left alone, and a tab screen holds back anything that opens or syncs until it is focused.
 - `hooks/useNavigationItems.ts`: `isNavItemAvailable`.
-- `app/app/(tabs)/_layout.tsx`: the tab navigator (no native tab bar).
+- `app/app/(tabs)/_layout.tsx`: the tab navigator; its `tabBar` is the app's own bar, not a native one.
 
 ## Gotchas
 
 - Intended: every main destination is a tab; a plain `router.navigate` to a main route is a tab switch from a tab and a pop from a pushed screen.
 - Intended: Home and the center button cannot be moved or removed from the bar.
 - Intended: the Coach destination has no route; it opens a modal.
-- Intended: a screen not listed in `TAB_ROUTE_NAMES` is treated as hidden and redirected to Home, so a new tab screen must be added to that list.
+- Intended: a screen not listed in `TAB_ROUTES` is treated as hidden and redirected to Home, so a new tab screen must be added to that list.
 - Observed: the center button's voice path depends on the speech engine on the device; the web behavior is not verified here.
 - Observed on web: the bar's destination button is labelled "Chat" while the account menu calls it "Coach".
 - Observed on web: the first client-side visit to the food diary after a page load draws a blank screen; the second visit draws it. `AGENTS.md` records the same open bug. A script must open the diary, go back Home and open it again.

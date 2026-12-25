@@ -1,30 +1,21 @@
 import { Tabs } from 'expo-router';
+import type { ComponentProps } from 'react';
 
-import { renderTabScreenLayout, TabKeepAliveProvider } from '@/components/navigation/TabKeepAlive';
+import { BottomBar } from '@/components/navigation/BottomBar';
+import {
+  renderTabScreenLayout,
+  renderTabsLayout,
+  TabKeepAliveProvider,
+} from '@/components/navigation/TabKeepAlive';
+import { TAB_ROUTES, tabHasBar } from '@/components/navigation/tabRoutes';
 import { useTheme } from '@/hooks/useTheme';
 
 export const unstable_settings = {
   anchor: 'index',
 };
 
-/**
- * Every screen in this folder, Home first. expo-router only shows a tab that is DECLARED here: a
- * screen left out is "hidden", and focusing it is redirected straight back to Home, so a new tab
- * screen must be added to this list (`components/navigation/__tests__/destinationNavigation.test.ts`).
- */
-const TAB_ROUTE_NAMES = [
-  'index',
-  'nutrition/food',
-  'workout/workouts',
-  'profile',
-  'progress',
-  'cycle',
-  'weekly-review',
-  'notes',
-  'settings',
-] as const;
-
-const renderNoTabBar = () => null;
+const renderTabBar: NonNullable<ComponentProps<typeof Tabs>['tabBar']> = ({ state }) =>
+  tabHasBar(state.routes[state.index].name) ? <BottomBar /> : null;
 
 export default function TabsLayout() {
   const theme = useTheme();
@@ -33,14 +24,15 @@ export default function TabsLayout() {
     <TabKeepAliveProvider>
       <Tabs
         backBehavior="initialRoute"
-        tabBar={renderNoTabBar}
+        tabBar={renderTabBar}
+        layout={renderTabsLayout}
         screenLayout={renderTabScreenLayout}
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: theme.colors.background.primary },
         }}
       >
-        {TAB_ROUTE_NAMES.map((name) => (
+        {TAB_ROUTES.map(({ name }) => (
           <Tabs.Screen key={name} name={name} />
         ))}
       </Tabs>

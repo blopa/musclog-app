@@ -1,15 +1,18 @@
 import { act, render, screen } from '@testing-library/react';
 import { type ReactElement, use } from 'react';
 
+import { BarBelowContext } from '@/components/navigation/BarBelowContext';
 import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
 
 import {
   PRELOAD_DELAY_MS,
   PRELOAD_GAP_MS,
   renderTabScreenLayout,
+  renderTabsLayout,
   TabKeepAliveProvider,
   usePreloadTabs,
 } from '@/components/navigation/TabKeepAlive';
+import { showBottomBar } from '@/utils/bottomBarInset';
 
 const mockPreload = jest.fn();
 const mockSettings = { appLockScopes: [] as string[], appLockScopesPending: false };
@@ -153,5 +156,59 @@ describe('TabKeepAlive screen focus', () => {
 
     expect(screen.getByText('index hidden')).toBeTruthy();
     expect(screen.getByText('food showing')).toBeTruthy();
+  });
+});
+
+describe('TabKeepAlive bottom bar', () => {
+  function Bar({ name }: { name: string }) {
+    return <span>{`${name} ${use(BarBelowContext) ? 'has the bar' : 'has none'}`}</span>;
+  }
+
+  it('tells a tab whether the navigator draws a bar under it', () => {
+    mockFocused = 'index';
+    render(
+      <TabKeepAliveProvider>
+        <Tab name="index">
+          <Bar name="index" />
+        </Tab>
+      </TabKeepAliveProvider>
+    );
+    mockFocused = 'progress';
+    render(
+      <TabKeepAliveProvider>
+        <Tab name="progress">
+          <Bar name="progress" />
+        </Tab>
+      </TabKeepAliveProvider>
+    );
+
+    expect(screen.getByText('index has the bar')).toBeTruthy();
+    expect(screen.getByText('progress has none')).toBeTruthy();
+  });
+
+  it('keeps a hidden tab the same height while a tab without a bar is showing', () => {
+    mockFocused = 'index';
+    const tree = (showing: number) =>
+      renderTabsLayout({
+        state: { index: showing, routes: [{ name: 'index' }, { name: 'progress' }] },
+        children: (
+          <TabKeepAliveProvider>
+            <Tab name="index">
+              <span>home content</span>
+            </Tab>
+          </TabKeepAliveProvider>
+        ),
+      });
+    const view = render(tree(0));
+    act(() => {
+      showBottomBar(1, 80)();
+    });
+    const wrapper = screen.getByText('home content').parentElement as HTMLElement;
+    expect(wrapper.style.paddingBottom).toBe('0px');
+
+    mockFocused = 'progress';
+    view.rerender(tree(1));
+
+    expect(wrapper.style.paddingBottom).toBe('80px');
   });
 });

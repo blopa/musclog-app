@@ -53,6 +53,17 @@ renders to about 590, with neither screen re-rendering.
 Anything a mounted tab does on focus or blur is paid by every switch: store a value only when it
 changed.
 
+**Then one shared bar.** Each of the seven tabs with a bar drew its own, and every mounted copy
+re-rendered on a switch because it reads the path. The tab navigator now draws one (`tabBar`), a tab's
+`MasterLayout` draws none, and `TAB_ROUTES` says which tabs have it; Progress and Settings still have
+none. Pushed screens keep their own. A trap: the tab area grows while the bar is away, so a hidden
+tab's list scrolled to the bottom clamped and came back higher up (seen on the phone). A hidden tab
+with a bar now pads itself by the bar's last height while a tab without one is showing
+(`renderTabsLayout`, `TabKeepAlive`). Measured the same way but in the Retro look, so not comparable
+with the figures above: medians of six runs before and six after, over three builds of the shared
+bar, were Food 124 to 93 ms, Workouts 166 to 141 ms and Home 155 to 131 ms. Single runs vary with the
+processor's clock speed, and one of the last pair showed no gain on Food.
+
 ## Android closed at launch: "Tried to access a non-existent registry" (2026-12-23)
 
 **Symptom:** 2.22.12 crashed on every Android launch (Sentry WORKOUT-NQ, fatal, thrown from

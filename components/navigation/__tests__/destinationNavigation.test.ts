@@ -7,6 +7,7 @@ import {
   singleTabsRouter,
   TABS_ROUTE_NAME,
 } from '@/components/navigation/singleTabsRouter';
+import { TAB_ROUTES } from '@/components/navigation/tabRoutes';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 
 const { StackRouter } = require('expo-router/build/react-navigation/routers/StackRouter');
@@ -194,10 +195,18 @@ describe('wiring', () => {
     };
     walk(tabsDir, '');
 
-    const layout = source('app/app/(tabs)/_layout.tsx');
-    const declared = [...layout.matchAll(/^\s*'([^']+)',$/gm)].map((m) => m[1]);
+    const declared = TAB_ROUTES.map((route) => route.name);
     expect([...new Set(screens)].sort()).toEqual([...declared].sort());
     expect(declared[0]).toBe('index');
+  });
+
+  it('gives the navigator bar to exactly the tabs whose screen asks for one', () => {
+    for (const { name, hasBar } of TAB_ROUTES) {
+      expect([name, source(`app/app/(tabs)/${name}.tsx`).includes('<MasterLayout')]).toEqual([
+        name,
+        hasBar,
+      ]);
+    }
   });
 
   it('every bar destination is a tab of the tab navigator', () => {

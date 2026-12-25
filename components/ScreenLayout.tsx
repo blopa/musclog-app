@@ -1,25 +1,25 @@
-import type { ReactElement, ReactNode } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { type ReactElement, type ReactNode, use } from 'react';
+import { View } from 'react-native';
 
+import { BarBelowContext } from '@/components/navigation/BarBelowContext';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 
 type ScreenLayoutProps = {
   children: ReactNode;
   bottomBar?: ReactElement;
-  onLayout?: ViewProps['onLayout'];
 };
 
-export function ScreenLayout({ children, bottomBar, onLayout }: ScreenLayoutProps) {
+export function ScreenLayout({ children, bottomBar }: ScreenLayoutProps) {
   const insets = useAppSafeAreaInsets();
+  const barBelow = use(BarBelowContext);
 
   return (
     <View
       className="flex-1 bg-bg-primary"
-      onLayout={onLayout}
       style={{
         paddingTop: insets.top,
-        ...(!bottomBar ? { paddingBottom: insets.bottom } : null),
+        ...(bottomBar || barBelow ? null : { paddingBottom: insets.bottom }),
       }}
     >
       <View className="relative flex-1 overflow-hidden">

@@ -16,9 +16,19 @@ describe('the bottom bar takes its own room in the layout', () => {
   });
 
   it('needs no spacer that guesses its height, which grows with the safe area', () => {
-    const layout = source('components', 'MasterLayout.tsx');
+    for (const file of [
+      source('components', 'MasterLayout.tsx'),
+      source('components', 'ScreenLayout.tsx'),
+      source('app', 'app', '(tabs)', '_layout.tsx'),
+    ]) {
+      expect(file).not.toMatch(/height: theme\./);
+    }
+  });
 
-    expect(layout).toContain('<NavigationMenu');
-    expect(layout).not.toMatch(/height: theme\./);
+  it('is drawn once by the tab navigator, not again by each tab screen', () => {
+    expect(source('app', 'app', '(tabs)', '_layout.tsx')).toContain('tabBar={renderTabBar}');
+    expect(source('components', 'MasterLayout.tsx')).toContain(
+      'barBelow ? undefined : <BottomBar />'
+    );
   });
 });
