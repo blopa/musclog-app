@@ -30,6 +30,7 @@ import { type HomeActionKey } from '@/constants/homeActions';
 import { useAppLock } from '@/context/AppLockContext';
 import { type ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type DailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useReconciledHomeActions } from '@/hooks/useReconciledHomeActions';
 import { useRestartSlot } from '@/hooks/useRestartSlot';
 import { useSettings } from '@/hooks/useSettings';
@@ -178,7 +179,8 @@ export function HomeBody({
   onSelectWorkout,
 }: HomeBodyProps) {
   const { t } = useTranslation();
-  const { intuitiveEatingMode, nutritionDisplay, homeActions } = useSettings();
+  const { nutritionDisplay, homeActions } = useSettings();
+  const intake = useIntakeMask();
   const { isLocked, pending: lockPending, unlock } = useAppLock();
   const view = homeLockView(
     sections,
@@ -189,7 +191,7 @@ export function HomeBody({
   const reconciledActions = useReconciledHomeActions(homeActions);
   const hasGoal = dailySummary.nutritionGoal != null;
   const consumedKcal =
-    view.showFood && !intuitiveEatingMode && hasGoal ? dailySummary.calories.consumed : null;
+    view.showFood && !intake.isHidden && hasGoal ? dailySummary.calories.consumed : null;
 
   const unlockButton = () => void unlock();
   const lockedCard = (area: LockedArea) =>
@@ -214,7 +216,6 @@ export function HomeBody({
       <DailyHomeSummary
         date={today}
         summary={dailySummary}
-        intuitiveEatingMode={intuitiveEatingMode}
         nutritionDisplay={nutritionDisplay}
         onOpenMenu={onOpenDailySummaryMenu}
         onSetGoals={onOpenNutritionGoals}
@@ -229,7 +230,6 @@ export function HomeBody({
           <HomeRecentFoods
             entries={recentFoods.entries}
             isLoading={recentFoods.isLoading}
-            intuitiveMode={intuitiveEatingMode}
             onAddFood={onOpenAddFood}
             onSelectEntry={onSelectFoodEntry}
           />

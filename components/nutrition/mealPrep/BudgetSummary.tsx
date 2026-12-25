@@ -4,6 +4,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { ProgressBar } from '@/components/theme/ProgressBar';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import type { MealPrepBudget } from '@/services/mealPrepTypes';
 
 import { MealPrepMacroTiles } from './MealPrepMacroTiles';
@@ -12,14 +13,13 @@ import { usePrepFormat } from './mealPrepUi';
 export function BudgetSummary({
   sum,
   current,
-  intuitiveEatingMode,
 }: {
   sum: number;
   current: MealPrepBudget | undefined;
-  intuitiveEatingMode: boolean;
 }) {
   const { t, num } = usePrepFormat();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const intake = useIntakeMask();
   const { targets, unallocated } = current ?? {};
   // Use the rounded allocation, not a second percentage calculation: the summary should
   // match the amounts shown in the individual meal rows even at rounding boundaries.
@@ -41,7 +41,7 @@ export function BudgetSummary({
           <SectionLabel size="question" className="min-w-0 flex-1">
             {t('meals.prep.allocated', { percent: num(sum) })}
           </SectionLabel>
-          {!intuitiveEatingMode ? (
+          {!intake.isHidden ? (
             <View className="shrink-0 items-end gap-1">
               <Text className="text-xs text-text-secondary">{t('nutrition.calories')}</Text>
               <Text className="text-base font-semibold tabular-nums text-text-primary">
@@ -51,7 +51,7 @@ export function BudgetSummary({
           ) : null}
         </View>
         <ProgressBar percent={sum} animate />
-        {!intuitiveEatingMode ? <MealPrepMacroTiles values={values} /> : null}
+        {!intake.isHidden ? <MealPrepMacroTiles values={values} /> : null}
       </View>
     </GenericCard>
   );

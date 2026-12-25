@@ -14,7 +14,6 @@ import {
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useSettings } from '@/hooks/useSettings';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { REFUSED_PICKS, savePickedFood } from '@/services/pickedFoodIngredient';
 import { FOOD_NAME_MAX } from '@/utils/aiFoodLog/contract';
@@ -80,7 +79,6 @@ export function FoodShareReview({
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
   const [panel, setPanel] = useState<FoodSharePanel>(null);
   const review = reviewFoodFromShare(envelope);
   const basis = t(
@@ -158,7 +156,6 @@ export function FoodShareReview({
         servingSize={review.basis === 'per_serving' ? 1 : 100}
         servingBasis={review.basis}
         isLoadingDetails={false}
-        intuitiveMode={intuitiveEatingMode}
       />
 
       <View className="mt-6 gap-6">

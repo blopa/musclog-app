@@ -11,6 +11,10 @@ jest.mock('@/lang/lang', () => ({
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergy: String, unitLabel: 'kcal' }),
@@ -129,6 +133,7 @@ describe('DailySummaryCard loading', () => {
 
 it('uses separate inset macro readouts and keeps the weekly menu and hidden values working', () => {
   jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-retro']);
+  mockIntuitiveEatingMode = true;
   const onPress = jest.fn();
   const amount = { value: 8, goal: 20 };
   const { getByTestId, getAllByTestId, queryByText } = render(
@@ -137,7 +142,6 @@ it('uses separate inset macro readouts and keeps the weekly menu and hidden valu
       macros={{ protein: amount, carbs: amount, fats: amount, fiber: amount }}
       weeklyAverages={{ calories: 2661, protein: 111, carbs: 312, fats: 110, fiber: 20 }}
       menu={{ onPress, accessibilityLabel: 'Open summary menu', testID: 'summary-menu' }}
-      intuitiveMode
     />
   );
   expect(getByTestId('stat-readout-protein').textContent).toContain('0');
@@ -146,4 +150,5 @@ it('uses separate inset macro readouts and keeps the weekly menu and hidden valu
   expect(queryByText('2661')).toBeNull();
   fireEvent.click(getAllByTestId('summary-menu')[1]);
   expect(onPress).toHaveBeenCalledTimes(1);
+  mockIntuitiveEatingMode = false;
 });

@@ -26,7 +26,6 @@ import { ProgressEmptyPeriodNotice } from '@/components/progress/ProgressEmptyPe
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { RecoveryTrainingChart } from '@/components/progress/RecoveryTrainingChart';
 import { StrengthLevelsCard } from '@/components/progress/StrengthLevelsCard';
-import { useHidesIntake } from '@/components/progress/useHidesIntake';
 import { VolumeCaloriesChart } from '@/components/progress/VolumeCaloriesChart';
 import { WeeklyMuscleSetsCard } from '@/components/progress/WeeklyMuscleSetsCard';
 import { WorkoutCharts } from '@/components/progress/WorkoutCharts';
@@ -38,6 +37,7 @@ import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
 import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';

@@ -55,7 +55,6 @@ jest.mock('@/components/nutrition/FoodAmountInput', () => ({
 jest.mock('@/components/cards/FoodInfoCard', () => ({
   FoodInfoCard: ({
     food,
-    intuitiveMode,
     showName,
     showChart,
   }: {
@@ -67,14 +66,13 @@ jest.mock('@/components/cards/FoodInfoCard', () => ({
       fat: number;
       fiber?: number;
     };
-    intuitiveMode: boolean;
     showName: boolean;
     showChart: boolean;
   }) => (
     <div
       data-testid="macro-preview"
       data-category={food.category}
-      data-intuitive={String(intuitiveMode)}
+      data-intuitive={String(mockSettings.intuitiveEatingMode)}
       data-name={String(showName)}
       data-chart={String(showChart)}
     >

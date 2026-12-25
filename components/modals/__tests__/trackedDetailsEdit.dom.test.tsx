@@ -52,15 +52,13 @@ function mockNull() {
 
 function mockFoodInfoCard({
   food,
-  intuitiveMode,
 }: {
   food: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
-  intuitiveMode?: boolean;
 }) {
   const { calories, protein, carbs, fat, fiber } = food;
 
   return (
-    <span>{`totals:${[calories, protein, carbs, fat, fiber].join('/')}:${intuitiveMode}`}</span>
+    <span>{`totals:${[calories, protein, carbs, fat, fiber].join('/')}:${mockIntuitiveEatingMode}`}</span>
   );
 }
 
@@ -342,7 +340,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(container.textContent).not.toMatch(/2:00\sPM/);
   });
 
-  it('hides the portion in intuitive eating mode', () => {
+  it('keeps the portion visible in intuitive eating mode', () => {
     mockIntuitiveEatingMode = true;
     render(
       <MealGroupDetailsModal
@@ -354,7 +352,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    expect(screen.queryByText('150')).toBeNull();
+    expect(screen.getByText('150')).toBeTruthy();
   });
 
   it('renders with no entries, as it does while closed', () => {

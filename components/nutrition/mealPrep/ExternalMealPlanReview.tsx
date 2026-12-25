@@ -12,8 +12,8 @@ import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useIsCramped } from '@/hooks/useIsCramped';
-import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type {
   ResolvedMealPlan,
@@ -146,7 +146,7 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
   const displayFont = useDisplayFont();
   const { formatDecimal } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const nutrients = externalMealServingNutrition(recipe);
   const servings = t('meals.prep.servingsCount', {
     count: recipe.servings,
@@ -157,7 +157,7 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
       {recipe.instructions ? (
         <Text className="text-sm text-text-secondary">{recipe.instructions}</Text>
       ) : null}
-      {!intuitiveEatingMode ? (
+      {!intake.isHidden ? (
         <View className="gap-2">
           <View className="flex-row flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
             <Text className="text-xs font-semibold text-text-secondary">
@@ -178,7 +178,7 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
           amount: `${formatDecimal(ingredient.grams, 2)} g`,
           details: (
             <>
-              {!intuitiveEatingMode ? (
+              {!intake.isHidden ? (
                 <Text className="text-xs tabular-nums text-text-secondary">
                   {formatEnergyWithUnit(
                     (ingredient.nutritionPer100g.calories * ingredient.grams) / 100

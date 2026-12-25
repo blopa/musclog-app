@@ -176,7 +176,6 @@ export default function FoodScreen() {
     units,
     isAiConfigured,
     isAiMealPhotoEnabled,
-    intuitiveEatingMode,
     nutritionDisplay,
     enableFastedDay,
     foodDiaryCompact,
@@ -1511,7 +1510,6 @@ export default function FoodScreen() {
                             fiber: { value: eaten.fiber, goal: targets.fiber },
                           }}
                           secondaryNutrients={secondaryNutrients}
-                          intuitiveMode={intuitiveEatingMode}
                           nutritionDisplay={nutritionDisplay}
                           menu={summaryMenu}
                         />
@@ -1521,7 +1519,6 @@ export default function FoodScreen() {
                             consumed={eaten.calories}
                             macros={eaten}
                             alcohol={secondaryNutrients?.alcohol}
-                            intuitiveMode={intuitiveEatingMode}
                             nutritionDisplay={nutritionDisplay}
                             menu={summaryMenu}
                             prompt={showSetupNudge ? undefined : intakePrompt}
@@ -1558,7 +1555,6 @@ export default function FoodScreen() {
                         ungroupedByType={ungroupedByType}
                         mealGroupsByType={mealGroupsByType}
                         mealGroupImageUrls={mealGroupImageUrls}
-                        intuitiveMode={intuitiveEatingMode}
                         compact={foodDiaryCompact}
                         grouping={foodDiaryGrouping}
                         localeTag={i18n.resolvedLanguage ?? i18n.language}
@@ -1588,7 +1584,6 @@ export default function FoodScreen() {
           {diarySelection.isSelecting ? (
             <BulkFoodActions
               selection={diarySelection.selection}
-              intuitiveMode={intuitiveEatingMode}
               onClearSelection={diarySelection.clear}
               onRequestAction={(kind) =>
                 startDiaryAction(kind, {

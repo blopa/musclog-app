@@ -50,6 +50,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -64,7 +65,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
 import { cnfCatalogueStore } from '@/services/cnf/cnfCatalogueStore';
-import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { CNF_DATASET } from '@/utils/cnf/cnfDataset';
 import { prefersCnfFirst } from '@/utils/cnf/cnfRegion';
@@ -255,26 +255,21 @@ async function buildMealCards(meals: Meal[]): Promise<MealCardData[]> {
 type MealSearchCardProps = {
   mealData: MealCardData;
   onAddPress: () => void;
-  intuitiveMode?: boolean;
   index: number;
 };
 
-function MealSearchCard({
-  mealData,
-  onAddPress,
-  intuitiveMode = false,
-  index,
-}: MealSearchCardProps) {
+function MealSearchCard({ mealData, onAddPress, index }: MealSearchCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
+  const intake = useIntakeMask();
   const { failed: imageFailed, onError: handleImageError } = useImageFailed(mealData.imageUrl);
 
   const macroSummary = t('food.manageFoodLibrary.macrosFormat', {
-    protein: intuitiveMode ? '0' : formatRoundedDecimal(mealData.protein, 2),
-    carbs: intuitiveMode ? '0' : formatRoundedDecimal(mealData.carbs, 2),
-    fat: intuitiveMode ? '0' : formatRoundedDecimal(mealData.fat, 2),
+    protein: intake.mask(formatRoundedDecimal(mealData.protein, 2), '0'),
+    carbs: intake.mask(formatRoundedDecimal(mealData.carbs, 2), '0'),
+    fat: intake.mask(formatRoundedDecimal(mealData.fat, 2), '0'),
   });
 
   const photoUrl = mealData.imageUrl && !imageFailed ? mealData.imageUrl : undefined;
@@ -289,12 +284,9 @@ function MealSearchCard({
           {mealData.description}
         </Text>
       ) : null}
-      <Text
-        className="mt-0.5 text-sm text-text-secondary"
-        style={intuitiveMode ? blurFilter(4) : undefined}
-      >
+      <Text className="mt-0.5 text-sm text-text-secondary" style={intake.blur(4)}>
         {t('common.joinBullet', {
-          first: `${intuitiveMode ? '0' : formatRoundedDecimal(toDisplay(mealData.calories), 2)} ${unitLabel}`,
+          first: `${intake.mask(formatRoundedDecimal(toDisplay(mealData.calories), 2), '0')} ${unitLabel}`,
           second: macroSummary,
         })}
       </Text>
@@ -388,7 +380,7 @@ export function FoodSearchModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
-  const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
+  const { foodSearchSource, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked || !!onMealPicked };
   const [clockMealType] = useKeyedState<MealType>(() => defaultMealType(), [visible]);
   const mealType = launchMealType ?? clockMealType;
@@ -960,7 +952,6 @@ export function FoodSearchModal({
               index={index}
               food={row.food}
               onAddPress={() => handleFoodClick(row.food)}
-              intuitiveMode={intuitiveEatingMode}
             />
           </View>
         );
@@ -972,7 +963,6 @@ export function FoodSearchModal({
               index={index}
               mealData={row.mealData}
               onAddPress={() => handleMealSelect(row.mealData.meal)}
-              intuitiveMode={intuitiveEatingMode}
             />
           </View>
         );
@@ -1289,7 +1279,6 @@ export function FoodSearchModal({
             onFoodClick={handleFoodClick}
             portion100gName={portion100gName}
             mealType={mealType}
-            intuitiveMode={intuitiveEatingMode}
           />
 
           <ConfirmationModal

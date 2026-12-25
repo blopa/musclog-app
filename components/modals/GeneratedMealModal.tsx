@@ -18,7 +18,6 @@ import type {
   MealGenerationSession,
 } from '@/hooks/useGenerateMealFromAi';
 import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
-import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -128,7 +127,6 @@ export function GeneratedMealModal({
   const { t } = useTranslation();
   const { height: windowHeight } = useWindowDimensions();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
   const { review, steps, request } = session;
   const isGenerating = steps !== null;
   const { foods, items, isReplacing, startEdit, details } = useMealReviewFoods({
@@ -218,7 +216,6 @@ export function GeneratedMealModal({
           }}
           showName={false}
           showChart={false}
-          intuitiveMode={intuitiveEatingMode}
         />
 
         <AiOutputNotice kind="mealSave" />
@@ -230,7 +227,6 @@ export function GeneratedMealModal({
             kcal: food.kcal,
             source,
           }))}
-          intuitiveMode={intuitiveEatingMode}
           disabled={isBusy}
           onEdit={(index) => startEdit(index)}
         />

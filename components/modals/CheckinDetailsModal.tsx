@@ -19,6 +19,7 @@ import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -26,7 +27,6 @@ import { useNutritionGoalForDate } from '@/hooks/useNutritionGoalForDate';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import {
@@ -66,7 +66,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { goal: currentGoal } = useNutritionGoalForDate();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { units } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const cramped = useIsCramped();
@@ -403,14 +404,9 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
             {t('nutrition.checkin.summaryIntro', {
               target: formatEnergyWithUnit(currentGoal?.totalCalories ?? 0),
             })}
-            <Text
-              style={[
-                { color: theme.colors.status.warning },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
-              ]}
-            >
+            <Text style={[{ color: theme.colors.status.warning }, intake.blur(4)]}>
               {' '}
-              {intuitiveEatingMode
+              {intake.isHidden
                 ? t('common.labelColonValue', {
                     label: t('common.time.daily'),
                     value: `0 ${unitLabel}`,
@@ -444,11 +440,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
               <Text className="text-xs font-semibold text-text-tertiary">
                 {t('nutrition.checkin.avgIntake')}
               </Text>
-              <Text
-                className="mt-1 text-xl font-bold text-text-primary"
-                style={intuitiveEatingMode ? blurFilter(4) : undefined}
-              >
-                {intuitiveEatingMode ? '0' : formatEnergy(avgCalories)}{' '}
+              <Text className="mt-1 text-xl font-bold text-text-primary" style={intake.blur(4)}>
+                {intake.mask(formatEnergy(avgCalories), '0')}{' '}
                 <Text className="text-xs font-medium text-text-tertiary">{unitLabel}</Text>
               </Text>
             </SkinBox>

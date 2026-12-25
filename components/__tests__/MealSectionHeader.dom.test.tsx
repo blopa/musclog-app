@@ -78,6 +78,11 @@ jest.mock('@/utils/blurFilter', () => ({
   blurFilter: () => ({}),
 }));
 
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
+
 function summaryLabel(container: HTMLElement) {
   return container.querySelector('[data-accessible="true"]')?.getAttribute('aria-label');
 }
@@ -100,6 +105,7 @@ describe('MealSectionHeader macro summary accessibility', () => {
   });
 
   it('reports zero grams when intuitive eating hides the numbers', () => {
+    mockIntuitiveEatingMode = true;
     const { container } = render(
       mockCreateElement(MealSectionHeader, {
         title: 'Lunch',
@@ -107,12 +113,12 @@ describe('MealSectionHeader macro summary accessibility', () => {
         totalProtein: 108,
         totalCarbs: 61,
         totalFat: 16,
-        intuitiveMode: true,
       })
     );
 
     expect(summaryLabel(container)).toBe(
       'food.macros.protein: 0 g, food.macros.carbsTotal: 0 g, food.macros.fat: 0 g'
     );
+    mockIntuitiveEatingMode = false;
   });
 });

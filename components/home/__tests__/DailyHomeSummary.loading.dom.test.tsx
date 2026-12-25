@@ -37,7 +37,6 @@ describe('DailyHomeSummary loading', () => {
       <DailyHomeSummary
         date={new Date()}
         summary={{ isLoading: true } as unknown as DailyNutritionSummary}
-        intuitiveEatingMode={false}
         nutritionDisplay="11010"
         onOpenMenu={jest.fn()}
         onSetGoals={jest.fn()}

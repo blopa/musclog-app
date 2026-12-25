@@ -15,7 +15,6 @@ export type HomeRecentFoodEntry = UseNutritionLogsResultRecentLogs['recentNutrit
 type HomeRecentFoodsProps = {
   entries: HomeRecentFoodEntry[];
   isLoading: boolean;
-  intuitiveMode: boolean;
   onAddFood: () => void;
   onSelectEntry: (entry: HomeRecentFoodEntry) => void;
 };
@@ -23,7 +22,6 @@ type HomeRecentFoodsProps = {
 export function HomeRecentFoods({
   entries,
   isLoading,
-  intuitiveMode,
   onAddFood,
   onSelectEntry,
 }: HomeRecentFoodsProps) {
@@ -93,7 +91,6 @@ export function HomeRecentFoods({
             fiber={entry.nutrients.fiber}
             portion={entry.gramWeight}
             image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-            intuitiveMode={intuitiveMode}
             onPress={() => onSelectEntry(entry)}
           />
         ))}

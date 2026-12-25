@@ -8,6 +8,7 @@ import {
 } from '@/components/nutrition/IngredientReviewList';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 
 export type MealReviewFoodSource = 'savedMeal' | 'yours' | 'savedEstimate' | 'estimate';
 
@@ -21,7 +22,6 @@ export type MealReviewFood = {
 type MealReviewFoodListProps = {
   foods: MealReviewFood[];
   onEdit: (index: number) => void;
-  intuitiveMode: boolean;
   disabled: boolean;
   showTitle?: boolean;
 };
@@ -45,6 +45,7 @@ export function useReviewDetails() {
 
 export function useReviewItems() {
   const { t } = useTranslation();
+  const intake = useIntakeMask();
   const { formatMass } = useFoodMass();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const joinDetails = useReviewDetails();
@@ -52,12 +53,11 @@ export function useReviewItems() {
   return (
     foods: readonly MealReviewFood[],
     onEdit: (index: number) => void,
-    intuitiveMode: boolean,
     positions?: readonly number[]
   ): IngredientReviewItem[] =>
     foods.map((food, index) => {
       const details = joinDetails([
-        ...(intuitiveMode ? [] : [formatEnergyWithUnit(food.kcal)]),
+        ...(intake.isHidden ? [] : [formatEnergyWithUnit(food.kcal)]),
         ...(food.source ? [t(SOURCE_LABELS[food.source].labelKey)] : []),
       ]);
 
@@ -77,7 +77,6 @@ export function useReviewItems() {
 export function MealReviewFoodList({
   foods,
   onEdit,
-  intuitiveMode,
   disabled,
   showTitle = true,
 }: MealReviewFoodListProps) {
@@ -86,11 +85,7 @@ export function MealReviewFoodList({
 
   return (
     <IngredientReviewCard title={showTitle ? t('food.quickTrackMeal.ingredients') : undefined}>
-      <IngredientReviewList
-        disabled={disabled}
-        blurAmount={intuitiveMode}
-        items={toItems(foods, onEdit, intuitiveMode)}
-      />
+      <IngredientReviewList disabled={disabled} items={toItems(foods, onEdit)} />
     </IngredientReviewCard>
   );
 }

@@ -5,11 +5,11 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 
 type FoodSelectionBarProps = {
   itemCount: number;
   calories: number;
-  intuitiveMode: boolean;
   onClose: () => void;
   onActionsPress: () => void;
 };
@@ -17,12 +17,12 @@ type FoodSelectionBarProps = {
 export function FoodSelectionBar({
   itemCount,
   calories,
-  intuitiveMode,
   onClose,
   onActionsPress,
 }: FoodSelectionBarProps) {
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const intake = useIntakeMask();
 
   return (
     <View
@@ -40,7 +40,7 @@ export function FoodSelectionBar({
         <Text className="text-base font-semibold tabular-nums text-text-primary" numberOfLines={1}>
           {t('food.selection.count', { count: itemCount })}
         </Text>
-        {intuitiveMode ? null : (
+        {intake.isHidden ? null : (
           <Text className="text-xs tabular-nums text-text-secondary" numberOfLines={1}>
             {t('common.amount_kcal', {
               amount: formatEnergyWithUnit(calories),

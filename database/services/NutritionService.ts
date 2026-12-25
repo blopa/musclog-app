@@ -18,7 +18,7 @@ import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealType
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { chunked, fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
@@ -1041,14 +1041,16 @@ export class NutritionService {
     date?: Date,
     mealType?: MealType
   ): Promise<RecentFood[]> {
-    return this.getRecentFoodEntries(await this.getRecentFoodRefs(limit, [], date, mealType));
+    return this.getRecentFoodEntries(await this.getRecentFoodRefs(limit, { date, mealType }));
   }
 
   static async getRecentFoodRefs(
     count: number,
-    excludedFoodIds: readonly string[] = [],
-    date?: Date,
-    mealType?: MealType
+    {
+      excludedFoodIds = [],
+      date,
+      mealType,
+    }: { excludedFoodIds?: readonly string[]; date?: Date; mealType?: MealType } = {}
   ): Promise<RecentFoodRef[]> {
     type LogRow = { id: string; food_id: string; date: number; timezone: string | null };
     const range = date ? dayKeyRangeForLocalDate(date) : null;
@@ -1065,13 +1067,9 @@ export class NutritionService {
     let isExhausted = false;
 
     while (!isExhausted && logIds.size < count) {
-      const seen = ['', ...excludedFoodIds, ...logIds.keys()];
       const rows: LogRow[] = await database
         .get<NutritionLog>('nutrition_logs')
-        .query(
-          ...clauses,
-          ...chunked(seen, MAX_QUERY_IDS).map((ids) => Q.where('food_id', Q.notIn(ids)))
-        )
+        .query(...clauses, Q.where('food_id', Q.notIn(['', ...excludedFoodIds, ...logIds.keys()])))
         .unsafeFetchRaw();
 
       for (const row of range ? range.filterRecords(rows) : rows) {

@@ -7,6 +7,7 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   getDecimalSeparator,
@@ -32,7 +33,6 @@ type MealReviewDishListProps = {
   onChange: (positions: number[]) => void;
   onEdit: (position: number) => void;
   onGrams: (positions: number[], grams: number) => void;
-  intuitiveMode: boolean;
   disabled: boolean;
 };
 
@@ -107,12 +107,12 @@ export function MealReviewDishList({
   onChange,
   onEdit,
   onGrams,
-  intuitiveMode,
   disabled,
 }: MealReviewDishListProps) {
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const joinDetails = useReviewDetails();
+  const intake = useIntakeMask();
   const toItems = useReviewItems();
 
   return (
@@ -127,7 +127,7 @@ export function MealReviewDishList({
             subtitle={
               hasSeveralFoods
                 ? joinDetails([
-                    ...(intuitiveMode ? [] : [formatEnergyWithUnit(dish.kcal)]),
+                    ...(intake.isHidden ? [] : [formatEnergyWithUnit(dish.kcal)]),
                     ...(dish.source ? [t(SOURCE_LABELS[dish.source].labelKey)] : []),
                   ])
                 : undefined
@@ -155,11 +155,9 @@ export function MealReviewDishList({
             ) : null}
             <IngredientReviewList
               disabled={disabled}
-              blurAmount={intuitiveMode}
               items={toItems(
                 dish.ingredients,
                 (index) => onEdit(dish.positions[index]),
-                intuitiveMode,
                 dish.positions
               )}
             />

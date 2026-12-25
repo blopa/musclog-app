@@ -63,7 +63,7 @@ export function ScannedFoodDetailsModal({
 }: ScannedFoodDetailsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { intuitiveEatingMode, alwaysAllowFoodEditing } = useSettings();
+  const { alwaysAllowFoodEditing } = useSettings();
   const [amountValue, setAmountValue] = useSubModalState<FoodAmountValue>(visible, { amount: 100 });
   const amount = amountValue.amount;
   const [localCanEdit, setLocalCanEdit] = useKeyedState(
@@ -409,7 +409,6 @@ export function ScannedFoodDetailsModal({
                 }
               : undefined
           }
-          intuitiveMode={intuitiveEatingMode}
         />
         <FoodSourceCredit source={currentSource} />
 

@@ -11,8 +11,8 @@ import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/Skele
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { isCrampedLayout } from '@/utils/crampedLayout';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
@@ -55,7 +55,6 @@ type DailySummaryCardProps = {
     accessibilityLabel: string;
     testID?: string;
   };
-  intuitiveMode?: boolean;
   nutritionDisplay?: string;
   weeklyAverages?: WeeklyAverages;
   isLoading?: boolean;
@@ -67,7 +66,6 @@ export function DailySummaryCard({
   secondaryNutrients,
   highlightThresholdStyle = 'none',
   menu,
-  intuitiveMode = false,
   nutritionDisplay = '11111',
   weeklyAverages,
   isLoading = false,
@@ -83,6 +81,7 @@ export function DailySummaryCard({
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const mask = useSkeletonMask(isLoading, theme.colors.colorfulCard.track);
+  const intake = useIntakeMask();
 
   const [pageWidth, setPageWidth] = useState(windowWidth);
   const [currentPage, setCurrentPage] = useState(0);
@@ -295,9 +294,8 @@ export function DailySummaryCard({
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
                 <SummaryHeadline
-                  value={intuitiveMode ? '00' : formatEnergy(consumed)}
+                  value={intake.mask(formatEnergy(consumed), '00')}
                   lines={[`/ ${formatEnergy(calories.goal)}`, unitLabel]}
-                  intuitiveMode={intuitiveMode}
                   mask={mask}
                 />
 
@@ -313,13 +311,13 @@ export function DailySummaryCard({
               <View className="gap-1.5">
                 <View className="flex-row items-center justify-between">
                   {mask(
-                    intuitiveMode ? (
+                    intake.isHidden ? (
                       <View className="flex-row items-center gap-1">
                         <Text
                           className="text-xs font-semibold tabular-nums"
                           style={{
                             color: theme.colors.colorfulCard.ink,
-                            ...blurFilter(5),
+                            ...intake.blur(5),
                             ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
                           }}
                         >
@@ -371,7 +369,7 @@ export function DailySummaryCard({
                     className="h-full rounded-full"
                     style={{
                       width:
-                        intuitiveMode || isLoading ? '0%' : `${Math.min(calorieProgress, 100)}%`,
+                        intake.isHidden || isLoading ? '0%' : `${Math.min(calorieProgress, 100)}%`,
                       backgroundColor: showColoredIndicators
                         ? getProgressBarColor(calorieStatus, theme)
                         : theme.colors.colorfulCard.ink,
@@ -422,10 +420,10 @@ export function DailySummaryCard({
                                   color: showColoredIndicators
                                     ? getProgressBarColor(macro.status, theme)
                                     : theme.colors.colorfulCard.ink,
-                                  ...(intuitiveMode ? blurFilter(4) : {}),
+                                  ...intake.blur(4),
                                 }}
                               >
-                                {intuitiveMode ? '0' : formatInteger(macro.value)}
+                                {intake.mask(formatInteger(macro.value), '0')}
                               </Text>
                               <Text
                                 className="text-xs font-normal"
@@ -449,7 +447,9 @@ export function DailySummaryCard({
                         className="h-full rounded-full"
                         style={{
                           width:
-                            intuitiveMode || isLoading ? '0%' : `${Math.min(macro.progress, 100)}%`,
+                            intake.isHidden || isLoading
+                              ? '0%'
+                              : `${Math.min(macro.progress, 100)}%`,
                           backgroundColor: showColoredIndicators
                             ? getProgressBarColor(macro.status, theme)
                             : theme.colors.colorfulCard.ink,
@@ -484,12 +484,12 @@ export function DailySummaryCard({
                   style={{
                     fontSize: theme.typography.fontSize.xxs,
                     color: theme.colors.colorfulCard.ink,
-                    ...(intuitiveMode ? blurFilter(4) : {}),
+                    ...intake.blur(4),
                   }}
                 >
                   {t('dailySummaryCard.alcohol')}{' '}
                   {t('common.weightFormatG', {
-                    value: intuitiveMode ? 0 : formatInteger(alcohol),
+                    value: intake.mask(formatInteger(alcohol), 0),
                   })}
                 </Text>
               </View>
@@ -508,10 +508,10 @@ export function DailySummaryCard({
                     style={{
                       color: theme.colors.colorfulCard.ink,
                       ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                      ...(intuitiveMode ? blurFilter(8) : {}),
+                      ...intake.blur(8),
                     }}
                   >
-                    {intuitiveMode ? '00' : formatEnergy(weeklyAverages!.calories)}
+                    {intake.mask(formatEnergy(weeklyAverages!.calories), '00')}
                   </Text>
                   <View className="flex-col">
                     <Text
@@ -543,11 +543,11 @@ export function DailySummaryCard({
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.key,
                   plateTone: macro.plateTone,
-                  value: intuitiveMode ? '0' : formatInteger(Math.round(macro.value)),
+                  value: intake.mask(formatInteger(Math.round(macro.value)), '0'),
                   unit: 'g',
                   label: macro.label,
                   valueColor: theme.colors.colorfulCard.ink,
-                  valueStyle: intuitiveMode ? blurFilter(4) : undefined,
+                  valueStyle: intake.blur(4),
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,

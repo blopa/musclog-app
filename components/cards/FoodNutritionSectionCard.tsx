@@ -8,6 +8,7 @@ import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 
@@ -71,7 +72,6 @@ type FoodNutritionSectionProps = {
     inferredCalories: number;
     onAccept: () => void;
   };
-  intuitiveMode?: boolean;
   showName?: boolean;
   useQualityAccordion?: boolean;
   ingredients?: MealIngredient[];
@@ -93,13 +93,13 @@ export function FoodNutritionSectionCard({
   isRefetchingSource = false,
   alternateSourceNotFound = false,
   caloriesTooLowWarning,
-  intuitiveMode = false,
   showName = true,
   ingredients,
   nutritionQuality,
   useQualityAccordion = true,
 }: FoodNutritionSectionProps) {
   const theme = useTheme();
+  const intake = useIntakeMask();
   const warningInk = useSkinInk('warning');
   const surfaceColor = useSurfaceColor();
   const { t } = useTranslation();
@@ -160,7 +160,7 @@ export function FoodNutritionSectionCard({
       {
         key,
         label,
-        value: `${intuitiveMode ? '0' : formatRoundedDecimal(scaled, decimals)}${unit}`,
+        value: `${intake.mask(formatRoundedDecimal(scaled, decimals), '0')}${unit}`,
       },
     ];
   });
@@ -241,7 +241,6 @@ export function FoodNutritionSectionCard({
       <View className="relative">
         <FoodInfoCard
           food={food}
-          intuitiveMode={intuitiveMode}
           showName={showName}
           reserveActionSpace={showEditButton}
           onInfoPress={
@@ -274,7 +273,6 @@ export function FoodNutritionSectionCard({
           visible={ingredientsModalVisible}
           onClose={() => setIngredientsModalVisible(false)}
           ingredients={ingredients}
-          intuitiveMode={intuitiveMode}
         />
       ) : null}
 
@@ -347,7 +345,7 @@ export function FoodNutritionSectionCard({
             <AdditionalNutritionCard
               title={t('food.foodDetails.additionalNutrition')}
               rows={additionalRows}
-              blurValues={intuitiveMode}
+              blurValues={intake.isHidden}
               loadingLabel={isLoadingDetails ? t('food.foodDetails.loadingMoreDetails') : undefined}
             />
           ) : null}

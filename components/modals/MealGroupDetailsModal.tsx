@@ -11,10 +11,10 @@ import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconButton } from '@/components/theme/IconButton';
-import type { MealType } from '@/database/models';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -54,11 +54,10 @@ export function MealGroupDetailsModal({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { units } = useSettings();
+  const intake = useIntakeMask();
   const isCramped = useIsCramped();
-  const [viewingEntry, setViewingEntry] = useSubModalState<
-    (ResolvedLogEntry & { mealType: MealType }) | null
-  >(visible, null);
+  const [viewingEntry, setViewingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
   const [increasingEntry, setIncreasingEntry] = useSubModalState<ResolvedLogEntry | null>(
     visible,
     null
@@ -75,8 +74,6 @@ export function MealGroupDetailsModal({
   const totals = sumNutrients(entries);
   const summaryLog =
     entries.length > 0 ? earliestTimedLog(entries.map((entry) => entry.log)) : null;
-  const portion =
-    intuitiveEatingMode || totalGrams <= 0 ? '—' : formatDisplayGrams(locale, units, totalGrams);
 
   const handleSaved = () => {
     onSaved();
@@ -176,13 +173,7 @@ export function MealGroupDetailsModal({
     >
       <View style={{ padding: theme.spacing.padding.base }}>
         {summaryLog ? (
-          <FoodLogSummaryCard
-            name={mealName}
-            mealType={summaryLog.type}
-            amount={portion}
-            unit={massUnit}
-            log={summaryLog}
-          />
+          <FoodLogSummaryCard name={mealName} grams={totalGrams} log={summaryLog} />
         ) : null}
 
         <View className="mt-6">
@@ -192,7 +183,6 @@ export function MealGroupDetailsModal({
               category: t('food.mealGroup.totalNutrients'),
               ...totals,
             }}
-            intuitiveMode={intuitiveEatingMode}
             showName={false}
             showChart={false}
           />
@@ -215,7 +205,7 @@ export function MealGroupDetailsModal({
                   <Pressable
                     accessibilityRole={batchOperationId ? undefined : 'button'}
                     disabled={Boolean(batchOperationId)}
-                    onPress={() => setViewingEntry({ ...entry, mealType: entry.log.type })}
+                    onPress={() => setViewingEntry(entry)}
                     className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
@@ -232,19 +222,19 @@ export function MealGroupDetailsModal({
                         {entry.displayName}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intuitiveEatingMode ? `— ${massUnit}` : `${formattedGrams} ${massUnit}`}
+                        {formattedGrams} {massUnit}
                       </Text>
                     </View>
 
                     <View className="items-end">
                       <Text className="text-sm font-semibold text-text-primary">
-                        {intuitiveEatingMode ? '—' : formatEnergy(entry.nutrients.calories)}{' '}
-                        {unitLabel}
+                        {intake.mask(formatEnergy(entry.nutrients.calories), '—')} {unitLabel}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intuitiveEatingMode
-                          ? '—'
-                          : `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`}
+                        {intake.mask(
+                          `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`,
+                          '—'
+                        )}
                       </Text>
                     </View>
 

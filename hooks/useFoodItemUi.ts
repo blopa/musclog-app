@@ -1,15 +1,15 @@
 import { useState } from 'react';
 
 import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
-import { type MealType } from '@/database/models/NutritionLog';
 import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 
-type FoodLogDetails = ResolvedLogEntry & { mealType: MealType };
 type FoodDialog = null | 'menu' | 'details';
 
 export function useFoodItemUi() {
   const [selectedFoodItem, setSelectedFoodItem] = useState<ResolvedLogEntry | null>(null);
-  const [selectedFoodLogDetails, setSelectedFoodLogDetails] = useState<FoodLogDetails | null>(null);
+  const [selectedFoodLogDetails, setSelectedFoodLogDetails] = useState<ResolvedLogEntry | null>(
+    null
+  );
   const [dialog, setDialog] = useState<FoodDialog>(null);
   const [isDuplicateMode, setIsDuplicateMode] = useState(false);
 
@@ -24,8 +24,7 @@ export function useFoodItemUi() {
     isDuplicateMode,
     isFoodMenuVisible: dialog === 'menu',
     isFoodDetailsModalVisible: dialog === 'details',
-    handleFoodCardPress: (entry: ResolvedLogEntry) =>
-      setSelectedFoodLogDetails({ ...entry, mealType: entry.log.type }),
+    handleFoodCardPress: (entry: ResolvedLogEntry) => setSelectedFoodLogDetails(entry),
     handleFoodMenuPress: (entry: ResolvedLogEntry) => {
       setSelectedFoodItem(entry);
       setDialog('menu');

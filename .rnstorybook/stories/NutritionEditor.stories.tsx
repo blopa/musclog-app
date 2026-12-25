@@ -202,13 +202,7 @@ export const LoggedDateAndTime: Story = {
 };
 export const SelectionBar: Story = {
   render: (_args) => (
-    <FoodSelectionBar
-      itemCount={3}
-      calories={640}
-      intuitiveMode={false}
-      onClose={fn()}
-      onActionsPress={fn()}
-    />
+    <FoodSelectionBar itemCount={3} calories={640} onClose={fn()} onActionsPress={fn()} />
   ),
 };
 function FavoriteExample() {

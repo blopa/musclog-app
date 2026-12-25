@@ -23,7 +23,6 @@ export type MealSectionsSelection = {
 
 export type DiaryCardsProps = {
   mealGroupImageUrls: Record<string, string>;
-  intuitiveMode?: boolean;
   callbacks: MealSectionsCallbacks;
   selection: MealSectionsSelection;
   compact: boolean;
@@ -34,7 +33,6 @@ export function DiaryGroupCard({
   mealType,
   timeLabel,
   mealGroupImageUrls,
-  intuitiveMode,
   callbacks,
   selection,
   compact,
@@ -61,7 +59,6 @@ export function DiaryGroupCard({
       onLongPress={() => selection.onLongPress(key)}
       selectionMode={selection.isSelecting}
       selected={selection.selectedKeys.has(key)}
-      intuitiveMode={intuitiveMode}
       variant={compact ? 'compact' : 'default'}
       timeLabel={timeLabel}
     />
@@ -71,7 +68,6 @@ export function DiaryGroupCard({
 export function DiaryFoodCard({
   entry,
   timeLabel,
-  intuitiveMode,
   callbacks,
   selection,
   compact,
@@ -99,7 +95,6 @@ export function DiaryFoodCard({
       onLongPress={() => selection.onLongPress(key)}
       selectionMode={selection.isSelecting}
       selected={selection.selectedKeys.has(key)}
-      intuitiveMode={intuitiveMode}
       variant={compact ? 'compact' : 'default'}
       timeLabel={timeLabel}
     />

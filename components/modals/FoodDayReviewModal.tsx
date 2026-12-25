@@ -6,7 +6,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
+import { MEAL_TYPE_TITLE_KEYS } from '@/components/nutrition/foodTypes';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { StatStrip } from '@/components/StatStrip';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -16,9 +16,9 @@ import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
-import { useSettings } from '@/hooks/useSettings';
 import { useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -99,7 +99,7 @@ export function FoodDayReviewModal({
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const { showSnackbar } = useSnackbar();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergy, formatEnergyWithUnit, unitLabel } = useEnergyUnit();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const isNarrow = useWindowDimensions().width < 380;
@@ -126,8 +126,7 @@ export function FoodDayReviewModal({
   const storedFood = useStoredFoods(meals.flatMap((meal) => meal.ingredients));
   const { logs, dailyNutrients, isLoading } = useNutritionLogs({ mode: 'daily', date });
 
-  const mealTypeTitle = (mealType: MealType) =>
-    t(MEAL_TYPES.find(({ type }) => type === mealType)?.titleKey ?? 'food.meals.other');
+  const mealTypeTitle = (mealType: MealType) => t(MEAL_TYPE_TITLE_KEYS[mealType]);
 
   const nameOf = (meal: FoodDayMeal) =>
     mealNameFromFoods(
@@ -140,7 +139,7 @@ export function FoodDayReviewModal({
       return undefined;
     }
 
-    return intuitiveEatingMode
+    return intake.isHidden
       ? t('food.dayReview.alreadyLoggedHidden')
       : t('food.dayReview.alreadyLogged', {
           energy: formatEnergyWithUnit(dailyNutrients.byMealType[mealType].calories),
@@ -150,7 +149,7 @@ export function FoodDayReviewModal({
   const mealSummary = (meal: FoodDayMeal) => {
     const foodCount = t('meals.generateAI.foodCount', { count: meal.ingredients.length });
 
-    return intuitiveEatingMode
+    return intake.isHidden
       ? foodCount
       : t('common.joinDot', {
           first: foodCount,
@@ -249,7 +248,7 @@ export function FoodDayReviewModal({
           disabled={isSaving}
           variant="default"
         />
-        {intuitiveEatingMode ? null : (
+        {intake.isHidden ? null : (
           <StatStrip
             boxed
             platedSkin={isPlated(theme.skin) ? theme.skin : undefined}

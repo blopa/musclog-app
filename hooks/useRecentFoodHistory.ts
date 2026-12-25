@@ -10,22 +10,23 @@ const PAGE_SIZE = 50;
 
 type Request = { mealType?: MealType };
 
-type Page = { foodIds: string[]; entries: RecentFood[]; hasMore: boolean };
+type Row = { foodId: string; entry?: RecentFood };
 
-const NO_PAGE: Page = { foodIds: [], entries: [], hasMore: false };
+type Page = { rows: Row[]; hasMore: boolean };
 
-async function readPage({ mealType }: Request, listed: readonly Page[] = []): Promise<Page> {
-  const refs = await NutritionService.getRecentFoodRefs(
-    PAGE_SIZE + 1,
-    listed.flatMap(({ foodIds }) => foodIds),
-    undefined,
-    mealType
-  );
+const NO_PAGE: Page = { rows: [], hasMore: false };
+
+async function readPage({ mealType }: Request, listed: readonly Row[] = []): Promise<Page> {
+  const refs = await NutritionService.getRecentFoodRefs(PAGE_SIZE + 1, {
+    excludedFoodIds: listed.map(({ foodId }) => foodId),
+    mealType,
+  });
   const shown = refs.slice(0, PAGE_SIZE);
+  const entries = await NutritionService.getRecentFoodEntries(shown);
+  const entryByFoodId = new Map(entries.map((entry) => [entry.food.id, entry]));
 
   return {
-    foodIds: shown.map(({ foodId }) => foodId),
-    entries: await NutritionService.getRecentFoodEntries(shown),
+    rows: shown.map(({ foodId }) => ({ foodId, entry: entryByFoodId.get(foodId) })),
     hasMore: refs.length > PAGE_SIZE,
   };
 }
@@ -39,16 +40,16 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   );
   const first = useKeyedAsync(request, readFirstPage, NO_PAGE, { scope: 'useRecentFoodHistory' });
   const fetchPage = useCallback(
-    async (_offset: number, loaded: readonly Page[]) => {
-      const page = request ? await readPage(request, [first.value, ...loaded]) : NO_PAGE;
+    async (_offset: number, loaded: readonly Row[]) => {
+      const page = request ? await readPage(request, [...first.value.rows, ...loaded]) : NO_PAGE;
 
-      return { items: [page], rowCount: page.foodIds.length, hasMore: page.hasMore };
+      return { items: page.rows, rowCount: page.rows.length, hasMore: page.hasMore };
     },
     [request, first.value]
   );
   const more = useAppendedPages({
     anchor: request,
-    rowsBefore: first.value.foodIds.length,
+    rowsBefore: first.value.rows.length,
     hasMoreAfterAnchor: first.value.hasMore,
     enabled: !first.isLoading,
     scope: 'useRecentFoodHistory.loadMore',
@@ -57,7 +58,7 @@ export function useRecentFoodHistory(visible: boolean, mealType?: MealType) {
   });
 
   const entries = useMemo(
-    () => [first.value, ...more.items].flatMap((page) => page.entries),
+    () => [...first.value.rows, ...more.items].flatMap(({ entry }) => (entry ? [entry] : [])),
     [first.value, more.items]
   );
 

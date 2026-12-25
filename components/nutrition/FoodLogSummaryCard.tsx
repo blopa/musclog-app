@@ -7,7 +7,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { FoodLogDateTime } from '@/components/nutrition/FoodLogDateTime';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
 import { PlatedFoodLogSummary } from '@/components/nutrition/PlatedFoodLogSummary';
-import type { MealType } from '@/database/models';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
 import {
@@ -17,14 +17,15 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
+import type { MealType } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
+import { getMassUnitLabel } from '@/utils/unitConversion';
 
 type FoodLogSummaryCardProps = {
   name: string;
-  mealType: MealType;
-  amount: string;
-  unit: string;
-  log: { date: number; timezone?: string | null };
+  grams: number;
+  log: { date: number; timezone?: string | null; type: MealType };
 };
 
 function formatLogDateTime(
@@ -50,12 +51,15 @@ function formatLogDateTime(
   return `${formatUtcNormalizedDayIntl(logDayKey, localeTag)}, ${timeStr}`;
 }
 
-export function FoodLogSummaryCard({ name, mealType, amount, unit, log }: FoodLogSummaryCardProps) {
+export function FoodLogSummaryCard({ name, grams, log }: FoodLogSummaryCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { units } = useSettings();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const dateTimeLabel = formatLogDateTime(log.date, log.timezone, locale, t);
-  const mealTypeLabel = getMealTypeLabel(mealType, t);
+  const mealTypeLabel = getMealTypeLabel(log.type, t);
+  const amount = grams > 0 ? formatDisplayGrams(locale, units, grams) : '—';
+  const unit = getMassUnitLabel(units);
 
   if (isPlated(theme.skin)) {
     return (

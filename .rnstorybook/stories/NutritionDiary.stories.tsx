@@ -104,7 +104,6 @@ function BulkExample() {
       {selected ? (
         <BulkFoodActions
           selection={defaultSelection}
-          intuitiveMode={false}
           onClearSelection={() => setSelected(false)}
           onRequestAction={fn()}
           onCreateMeal={fn()}

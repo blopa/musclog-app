@@ -300,7 +300,7 @@ describe('NutritionService recent food refs', () => {
     let hasMore = true;
 
     while (hasMore) {
-      const refs = await NutritionService.getRecentFoodRefs(4, listed);
+      const refs = await NutritionService.getRecentFoodRefs(4, { excludedFoodIds: listed });
       const shown = refs.slice(0, 3);
       pages.push(names(await NutritionService.getRecentFoodEntries(shown)));
       listed.push(...shown.map(({ foodId }) => foodId));

@@ -26,7 +26,7 @@ export function CategoryGroupedDiary({
 }: CategoryGroupedDiaryProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { compact, intuitiveMode, callbacks, selection } = cards;
+  const { compact, callbacks, selection } = cards;
 
   return (
     <>
@@ -49,7 +49,6 @@ export function CategoryGroupedDiary({
             totalCarbs={totals?.carbs || 0}
             totalFat={totals?.fat || 0}
             onAddFood={() => callbacks.onAddFood(type)}
-            intuitiveMode={intuitiveMode}
             compact={compact}
             menuButton={
               hasItems && !selection.isSelecting ? (

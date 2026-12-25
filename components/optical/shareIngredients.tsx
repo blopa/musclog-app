@@ -11,7 +11,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
@@ -39,7 +39,7 @@ export function useShareIngredientItems() {
   const { formatMass } = useFoodMass();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
 
   const amountOf = (row: ShareReviewRow) => {
     if (row.grams !== undefined) {
@@ -62,7 +62,7 @@ export function useShareIngredientItems() {
       key: row.id,
       name: row.name,
       amount: amountOf(row),
-      details: intuitiveEatingMode ? undefined : (
+      details: intake.isHidden ? undefined : (
         <Text className="text-xs tabular-nums text-text-secondary">
           {formatEnergyWithUnit(row.calories)}
         </Text>

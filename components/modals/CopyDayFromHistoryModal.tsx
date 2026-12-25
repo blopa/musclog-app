@@ -12,11 +12,10 @@ import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import {
   calendarDateFromRecordDay,
   formatUtcNormalizedDayWithWeekdayIntl,
@@ -73,7 +72,7 @@ export function CopyDayFromHistoryModal({
   const { t } = useTranslation();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
 
   const [sourceDate, setSourceDate] = useKeyedState<Date | null>(
     () => (visible && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null),
@@ -172,12 +171,12 @@ export function CopyDayFromHistoryModal({
           style={{
             color: isSelected && primaryInk ? primaryInk : theme.colors.text.secondary,
             fontSize: theme.typography.fontSize.xs,
-            ...(intuitiveEatingMode ? blurFilter(4) : undefined),
+            ...intake.blur(4),
           }}
         >
           {t('food.actions.copyDayRecentDaySummary', {
             count: day.itemCount,
-            calories: formatEnergyWithUnit(intuitiveEatingMode ? 0 : day.calories),
+            calories: formatEnergyWithUnit(intake.mask(day.calories, 0)),
           })}
         </Text>
       </SkinPressable>
@@ -207,11 +206,11 @@ export function CopyDayFromHistoryModal({
         <Text
           style={[
             { color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs },
-            intuitiveEatingMode ? blurFilter(4) : undefined,
+            intake.blur(4),
           ]}
         >
           {t('food.actions.copyDayItemCalories', {
-            calories: formatEnergyWithUnit(intuitiveEatingMode ? 0 : item.calories),
+            calories: formatEnergyWithUnit(intake.mask(item.calories, 0)),
           })}
         </Text>
       </Pressable>
@@ -302,12 +301,12 @@ export function CopyDayFromHistoryModal({
                   color: theme.colors.text.secondary,
                   fontSize: theme.typography.fontSize.xs,
                 },
-                intuitiveEatingMode ? blurFilter(4) : undefined,
+                intake.blur(4),
               ]}
             >
               {t('food.actions.copyDaySelectionSummary', {
                 count: summary.itemCount,
-                calories: formatEnergyWithUnit(intuitiveEatingMode ? 0 : summary.calories),
+                calories: formatEnergyWithUnit(intake.mask(summary.calories, 0)),
               })}
             </Text>
           ) : null}

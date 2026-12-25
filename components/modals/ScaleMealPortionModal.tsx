@@ -7,7 +7,6 @@ import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { Button } from '@/components/theme/Button';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -39,7 +38,6 @@ export function ScaleMealPortionModal({
 }: ScaleMealPortionModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { intuitiveEatingMode } = useSettings();
   const [targetGrams, setTargetGrams] = useKeyedState<number>(
     (previous) => (previous === undefined || visible ? initialTotalGrams : previous.value),
     [visible ? initialTotalGrams : null]
@@ -124,7 +122,6 @@ export function ScaleMealPortionModal({
               fat: previewNutrients.fat,
               fiber: previewNutrients.fiber,
             }}
-            intuitiveMode={intuitiveEatingMode}
             showName={false}
             showChart={false}
           />

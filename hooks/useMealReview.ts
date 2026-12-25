@@ -138,4 +138,4 @@ export function useMealReview({
   };
 }
 
-export type MealReview = ReturnType<typeof useMealReview>;
+export type MealReviewController = ReturnType<typeof useMealReview>;

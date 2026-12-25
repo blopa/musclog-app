@@ -8,8 +8,7 @@ import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectio
 import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { TextButton } from '@/components/theme/TextButton';
-import type { MealReview } from '@/hooks/useMealReview';
-import { useSettings } from '@/hooks/useSettings';
+import type { MealReviewController } from '@/hooks/useMealReview';
 import { dishGrams } from '@/utils/mealReviewDishes';
 
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
@@ -26,14 +25,14 @@ const SINGLE_FOOD_SOURCES = {
 } as const satisfies Record<MealReviewFoodSource, { labelKey: string }>;
 
 type MealReviewBodyProps = {
-  review: MealReview;
+  review: MealReviewController;
   notice?: ReactNode;
   disabled?: boolean;
   date?: Date;
   onPressDate?: () => void;
 };
 
-function MealAmountInput({ review }: { review: MealReview }) {
+function MealAmountInput({ review }: { review: MealReviewController }) {
   const { singleFood, singleIngredient, singleFoodRecord, portionGrams } = review;
 
   return singleFood && singleIngredient ? (
@@ -59,7 +58,7 @@ function MealAmountInput({ review }: { review: MealReview }) {
   );
 }
 
-function dishCards({ dishes, foods, rows, mealName }: MealReview): MealReviewDish[] {
+function dishCards({ dishes, foods, rows, mealName }: MealReviewController): MealReviewDish[] {
   return dishes.map(({ positions, tag }) => {
     const ingredients = positions.map((position) => rows[position]);
     const [first] = ingredients;
@@ -85,7 +84,6 @@ export function MealReviewBody({
   onPressDate,
 }: MealReviewBodyProps) {
   const { t } = useTranslation();
-  const { intuitiveEatingMode } = useSettings();
   const [showTimePicker, setShowTimePicker] = useState(false);
   const { rows, dishes, singleFood, hasDishCards, changing, details } = review;
   const isBusy = disabled || review.isReplacing;
@@ -109,7 +107,6 @@ export function MealReviewBody({
           servingSize={1}
           servingBasis="per_serving"
           isLoadingDetails={false}
-          intuitiveMode={intuitiveEatingMode}
           ingredients={singleFood ? undefined : rows}
         />
 
@@ -128,7 +125,6 @@ export function MealReviewBody({
         {hasDishCards ? (
           <MealReviewDishList
             dishes={dishCards(review)}
-            intuitiveMode={intuitiveEatingMode}
             disabled={isBusy}
             onChange={review.startChange}
             onEdit={review.startRowEdit}
@@ -137,7 +133,6 @@ export function MealReviewBody({
         ) : (
           <MealReviewFoodList
             foods={rows}
-            intuitiveMode={intuitiveEatingMode}
             disabled={isBusy}
             onEdit={review.startRowEdit}
             showTitle={!singleFood}

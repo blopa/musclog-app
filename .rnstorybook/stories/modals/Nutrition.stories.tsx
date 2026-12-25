@@ -116,7 +116,7 @@ export const FoodLogDetails: Story = modalStory('food log details', (close) => (
         visible
         onClose={close}
         onSaved={finishModal(close, 'Save food log details')}
-        entry={{ ...entry, mealType: 'lunch' }}
+        entry={entry}
       />
     )}
   </DiaryEntry>
@@ -295,14 +295,12 @@ export const MealReviewFoods: Story = {
       <MealReviewFoodList
         foods={reviewFoods}
         onEdit={action('Edit review food')}
-        intuitiveMode={false}
         disabled={false}
         showTitle
       />
       <MealReviewFoodList
         foods={reviewFoods}
         onEdit={action('Edit review food')}
-        intuitiveMode
         disabled
         showTitle
       />
@@ -320,7 +318,6 @@ function ReviewDishesExample() {
         action('Adjust dish grams')(positions, grams);
         setDishes((items) => items.map((item) => ({ ...item, grams })));
       }}
-      intuitiveMode={false}
       disabled={false}
     />
   );

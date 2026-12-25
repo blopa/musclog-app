@@ -4,10 +4,9 @@ import { Text, View } from 'react-native';
 
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import type { YesterdayMealData } from '@/hooks/useYesterdayMealData';
-import { blurFilter } from '@/utils/blurFilter';
 
 import { GenericCard } from './GenericCard';
 
@@ -26,7 +25,7 @@ export function SameAsYesterdayCard({
   const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatEnergy, unitLabel } = useEnergyUnit();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
 
   return (
     <View style={{ marginTop: theme.spacing.padding.lg }}>
@@ -89,47 +88,36 @@ export function SameAsYesterdayCard({
                 >
                   <Text
                     className="text-[11px] font-bold"
-                    style={[
-                      { color: theme.colors.macros.protein.text },
-                      intuitiveEatingMode ? blurFilter(4) : undefined,
-                    ]}
+                    style={[{ color: theme.colors.macros.protein.text }, intake.blur(4)]}
                   >
                     {t('foodSearch.macroProtein', {
-                      value: intuitiveEatingMode ? '0' : yesterdayMealData.totalProtein,
+                      value: intake.mask(yesterdayMealData.totalProtein, '0'),
                     })}
                   </Text>
                   <Text
                     className="text-[11px] font-bold"
-                    style={[
-                      { color: theme.colors.macros.carbs.text },
-                      intuitiveEatingMode ? blurFilter(4) : undefined,
-                    ]}
+                    style={[{ color: theme.colors.macros.carbs.text }, intake.blur(4)]}
                   >
                     {t('foodSearch.macroCarbs', {
-                      value: intuitiveEatingMode ? '0' : yesterdayMealData.totalCarbs,
+                      value: intake.mask(yesterdayMealData.totalCarbs, '0'),
                     })}
                   </Text>
                   <Text
                     className="text-[11px] font-bold"
-                    style={[
-                      { color: theme.colors.macros.fat.text },
-                      intuitiveEatingMode ? blurFilter(4) : undefined,
-                    ]}
+                    style={[{ color: theme.colors.macros.fat.text }, intake.blur(4)]}
                   >
                     {t('foodSearch.macroFat', {
-                      value: intuitiveEatingMode ? '0' : yesterdayMealData.totalFat,
+                      value: intake.mask(yesterdayMealData.totalFat, '0'),
                     })}
                   </Text>
                 </View>
               </View>
               <Text
                 className="text-xs font-semibold text-text-primary"
-                style={[{ flexShrink: 0 }, intuitiveEatingMode ? blurFilter(4) : undefined]}
+                style={[{ flexShrink: 0 }, intake.blur(4)]}
               >
                 {t('foodSearch.totalWithKcal', {
-                  calories: intuitiveEatingMode
-                    ? '0'
-                    : formatEnergy(yesterdayMealData.totalCalories),
+                  calories: intake.mask(formatEnergy(yesterdayMealData.totalCalories), '0'),
                   kcal: unitLabel,
                 })}
               </Text>
@@ -173,9 +161,9 @@ export function SameAsYesterdayCard({
                   </View>
                   <Text
                     className="text-xs text-text-secondary"
-                    style={[{ flexShrink: 0 }, intuitiveEatingMode ? blurFilter(4) : undefined]}
+                    style={[{ flexShrink: 0 }, intake.blur(4)]}
                   >
-                    {intuitiveEatingMode ? '0' : formatEnergy(item.calories)} {unitLabel}
+                    {intake.mask(formatEnergy(item.calories), '0')} {unitLabel}
                   </Text>
                 </View>
               ))}

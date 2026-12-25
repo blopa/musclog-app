@@ -18,9 +18,9 @@ import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useImageFailed } from '@/hooks/useImageFailed';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { useSettings } from '@/hooks/useSettings';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { useTheme } from '@/hooks/useTheme';
 import { combineLocalDateAndTime } from '@/utils/calendarDate';
@@ -73,7 +73,7 @@ function FavoriteCard({
 }) {
   const { t } = useTranslation();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const theme = useTheme();
   const { meal, totalNutrients } = recipe;
@@ -112,7 +112,7 @@ function FavoriteCard({
             </Text>
           </View>
           <Text className="text-xs text-text-secondary">
-            {intuitiveEatingMode
+            {intake.isHidden
               ? portion
               : t('common.joinBullet', {
                   first: portion,

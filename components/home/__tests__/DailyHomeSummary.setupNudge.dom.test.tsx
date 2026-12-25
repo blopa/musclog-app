@@ -10,6 +10,10 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useNutritionLogs', () => ({ useNutritionLogs: () => ({}) }));
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/theme/MenuButton', () => ({ MenuButton: () => null }));
 jest.mock('@/components/cards/DailySummaryCard/DailySummaryCard', () => ({
@@ -37,11 +41,11 @@ const noGoalSummary = {
 } as unknown as DailyNutritionSummary;
 
 function renderSummary(intuitiveEatingMode: boolean) {
+  mockIntuitiveEatingMode = intuitiveEatingMode;
   return render(
     <DailyHomeSummary
       date={new Date()}
       summary={noGoalSummary}
-      intuitiveEatingMode={intuitiveEatingMode}
       nutritionDisplay="11010"
       onOpenMenu={jest.fn()}
       onSetGoals={jest.fn()}

@@ -12,6 +12,7 @@ jest.mock('@/lang/lang', () => ({
   LANGUAGE_MULTIPLIERS: {},
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
 }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({ fontStyle: 'italic' }) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({

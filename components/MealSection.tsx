@@ -4,8 +4,8 @@ import { Text, View } from 'react-native';
 
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 import { ListAddButton } from './theme/ListAddButton';
 import { useSkeletonMask } from './theme/SkeletonLoader';
@@ -19,7 +19,6 @@ type MealSectionProps = {
   children: ReactNode;
   onAddFood?: () => void;
   menuButton?: ReactNode;
-  intuitiveMode?: boolean;
   compact?: boolean;
 };
 
@@ -44,7 +43,6 @@ export type MealSectionHeaderProps = {
   totalCarbs?: number;
   totalFat?: number;
   menuButton?: ReactNode;
-  intuitiveMode?: boolean;
   compact?: boolean;
   isLoading?: boolean;
 };
@@ -56,19 +54,19 @@ export const MealSectionHeader = memo(function MealSectionHeader({
   totalCarbs = 0,
   totalFat = 0,
   menuButton,
-  intuitiveMode = false,
   compact = false,
   isLoading = false,
 }: MealSectionHeaderProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const intake = useIntakeMask();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const mask = useSkeletonMask(isLoading, theme.colors.background.ink10);
 
   const macroGrams = (grams: number) =>
     t('common.weightFormatG', {
-      value: intuitiveMode ? 0 : formatInteger(Math.round(grams)),
+      value: intake.mask(formatInteger(Math.round(grams)), 0),
     });
   const macroSummaryAccessibilityLabel = [
     t('common.labelColonValue', {
@@ -98,11 +96,12 @@ export const MealSectionHeader = memo(function MealSectionHeader({
           {mask(
             <Text
               className="text-sm font-semibold tabular-nums text-text-primary"
-              style={intuitiveMode ? blurFilter(5) : undefined}
+              style={intake.blur(5)}
             >
-              {intuitiveMode
-                ? `0 ${unitLabel}`
-                : `${formatEnergy(totalCalories, { useGrouping: false })} ${unitLabel}`}
+              {intake.mask(
+                `${formatEnergy(totalCalories, { useGrouping: false })} ${unitLabel}`,
+                `0 ${unitLabel}`
+              )}
             </Text>,
             'self-end'
           )}
@@ -112,7 +111,7 @@ export const MealSectionHeader = memo(function MealSectionHeader({
                   accessible
                   accessibilityLabel={macroSummaryAccessibilityLabel}
                   className="flex-row flex-wrap items-center justify-end"
-                  style={intuitiveMode ? blurFilter(4) : undefined}
+                  style={intake.blur(4)}
                 >
                   <Text className="text-xs tabular-nums">
                     <Trans
@@ -121,19 +120,19 @@ export const MealSectionHeader = memo(function MealSectionHeader({
                         protein: t('common.labelColonValue', {
                           label: t('food.macros.proteinShort'),
                           value: t('common.weightFormatG', {
-                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalProtein)),
+                            value: intake.mask(formatInteger(Math.round(totalProtein)), 0),
                           }),
                         }),
                         carbs: t('common.labelColonValue', {
                           label: t('food.macros.carbsShort'),
                           value: t('common.weightFormatG', {
-                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalCarbs)),
+                            value: intake.mask(formatInteger(Math.round(totalCarbs)), 0),
                           }),
                         }),
                         fat: t('common.labelColonValue', {
                           label: t('food.macros.fatShort'),
                           value: t('common.weightFormatG', {
-                            value: intuitiveMode ? 0 : formatInteger(Math.round(totalFat)),
+                            value: intake.mask(formatInteger(Math.round(totalFat)), 0),
                           }),
                         }),
                       }}
@@ -165,7 +164,6 @@ export const MealSection = memo(function MealSection({
   children,
   onAddFood,
   menuButton,
-  intuitiveMode = false,
   compact = false,
 }: MealSectionProps) {
   return (
@@ -177,7 +175,6 @@ export const MealSection = memo(function MealSection({
         totalCarbs={totalCarbs}
         totalFat={totalFat}
         menuButton={menuButton}
-        intuitiveMode={intuitiveMode}
         compact={compact}
       />
 

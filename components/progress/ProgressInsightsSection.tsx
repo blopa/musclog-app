@@ -8,6 +8,7 @@ import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { ProgressInsights } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -17,7 +18,6 @@ import {
   type InsightFigure,
   type InsightGroup,
 } from './progressInsightGroups';
-import { useHidesIntake } from './useHidesIntake';
 
 const EMPHASIS_CLASS: Record<InsightEmphasis, string> = {
   accent: 'text-accent-primary',

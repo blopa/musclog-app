@@ -81,12 +81,13 @@ const loadMoreButton = () => screen.queryByRole('button', { name: 'common.loadMo
 type Refs = ReturnType<typeof refsFor>;
 
 function listRefs(refs: Refs) {
-  getRecentFoodRefs.mockImplementation(async (count: number, excluded: string[]) =>
-    refs.filter(({ foodId }) => !excluded.includes(foodId)).slice(0, count)
+  getRecentFoodRefs.mockImplementation(
+    async (count: number, { excludedFoodIds }: { excludedFoodIds: string[] }) =>
+      refs.filter(({ foodId }) => !excludedFoodIds.includes(foodId)).slice(0, count)
   );
 }
 
-const excludedOnCall = (call: number) => getRecentFoodRefs.mock.calls[call]?.[1];
+const excludedOnCall = (call: number) => getRecentFoodRefs.mock.calls[call]?.[1].excludedFoodIds;
 
 const idsOf = (refs: Refs) => refs.map(({ foodId }) => foodId);
 

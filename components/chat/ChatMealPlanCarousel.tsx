@@ -6,9 +6,8 @@ import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 type ChatMealPlanCarouselProps = {
   meals: {
@@ -33,7 +32,7 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
   const persona = useCoachPersona();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { width: screenWidth } = useWindowDimensions();
 
   if (!meals || meals.length === 0) {
@@ -104,12 +103,9 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
               <View className="mb-1 flex-row flex-wrap items-baseline justify-center gap-0.5">
                 <Text
                   className="text-base font-semibold leading-none"
-                  style={[
-                    { color: theme.colors.text.primary },
-                    intuitiveEatingMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.text.primary }, intake.blur(4)]}
                 >
-                  {intuitiveEatingMode ? '000' : formatRoundedDecimal(toDisplay(meal.calories), 2)}
+                  {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2), '000')}
                 </Text>
                 <Text
                   className="text-[10px] font-medium leading-none"
@@ -133,10 +129,10 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
                     </Text>
                     <Text
                       className="text-[10px] font-bold leading-none"
-                      style={[{ color }, intuitiveEatingMode ? blurFilter(4) : undefined]}
+                      style={[{ color }, intake.blur(4)]}
                     >
                       {t('common.weightFormatG', {
-                        value: intuitiveEatingMode ? 0 : formatRoundedDecimal(meal[key], 2),
+                        value: intake.mask(formatRoundedDecimal(meal[key], 2), 0),
                       })}
                     </Text>
                   </View>

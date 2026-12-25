@@ -7,9 +7,8 @@ import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
@@ -32,7 +31,7 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
   const successInk = useSkinInk('success');
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const totalCalories = formatRoundedDecimal(
     toDisplay(meals.reduce((s, m) => s + m.calories, 0)),
@@ -70,12 +69,9 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
         <View className="flex-row items-baseline gap-1">
           <Text
             className="text-2xl font-bold"
-            style={[
-              { color: theme.colors.text.primary },
-              intuitiveEatingMode ? blurFilter(6) : undefined,
-            ]}
+            style={[{ color: theme.colors.text.primary }, intake.blur(6)]}
           >
-            {intuitiveEatingMode ? '000' : totalCalories}
+            {intake.mask(totalCalories, '000')}
           </Text>
           <Text className="text-sm font-medium" style={{ color: theme.colors.text.tertiary }}>
             {unitLabel}
@@ -96,13 +92,9 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               </Text>
               <Text
                 className="text-sm font-semibold"
-                style={[
-                  { color: theme.colors.text.primary },
-                  intuitiveEatingMode ? blurFilter(4) : undefined,
-                ]}
+                style={[{ color: theme.colors.text.primary }, intake.blur(4)]}
               >
-                {intuitiveEatingMode ? '0' : formatRoundedDecimal(toDisplay(meal.calories), 2)}{' '}
-                {unitLabel}
+                {intake.mask(formatRoundedDecimal(toDisplay(meal.calories), 2), '0')} {unitLabel}
               </Text>
             </View>
 
@@ -120,13 +112,10 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                 </Text>
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.accent.primary },
-                    intuitiveEatingMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.accent.primary }, intake.blur(4)]}
                 >
                   {t('common.weightFormatG', {
-                    value: intuitiveEatingMode ? 0 : formatRoundedDecimal(meal.protein, 2),
+                    value: intake.mask(formatRoundedDecimal(meal.protein, 2), 0),
                   })}
                 </Text>
               </View>
@@ -142,13 +131,10 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                 </Text>
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.status.indigo },
-                    intuitiveEatingMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.status.indigo }, intake.blur(4)]}
                 >
                   {t('common.weightFormatG', {
-                    value: intuitiveEatingMode ? 0 : formatRoundedDecimal(meal.carbs, 2),
+                    value: intake.mask(formatRoundedDecimal(meal.carbs, 2), 0),
                   })}
                 </Text>
               </View>
@@ -164,13 +150,10 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
                 </Text>
                 <Text
                   className="text-xs font-semibold"
-                  style={[
-                    { color: theme.colors.status.warning },
-                    intuitiveEatingMode ? blurFilter(4) : undefined,
-                  ]}
+                  style={[{ color: theme.colors.status.warning }, intake.blur(4)]}
                 >
                   {t('common.weightFormatG', {
-                    value: intuitiveEatingMode ? 0 : formatRoundedDecimal(meal.fats, 2),
+                    value: intake.mask(formatRoundedDecimal(meal.fats, 2), 0),
                   })}
                 </Text>
               </View>

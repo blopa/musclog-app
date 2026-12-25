@@ -8,6 +8,11 @@ import { MACRO_TONES } from '@/utils/skin';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
 
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
+
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 
 jest.mock('@/hooks/useEnergyUnit', () => ({
@@ -86,6 +91,10 @@ const food = {
 };
 
 describe('FoodInfoCard skin', () => {
+  beforeEach(() => {
+    mockIntuitiveEatingMode = false;
+  });
+
   it('keeps extra bottom padding only when an action button is laid over the card', () => {
     useThemeMock.mockReturnValue(THEMES['kinetic-depth']);
     const { rerender } = render(<FoodInfoCard food={food} />);
@@ -147,7 +156,8 @@ describe('FoodInfoCard skin', () => {
 
   it('hides the real values on the retro skin in intuitive mode', () => {
     useThemeMock.mockReturnValue(THEMES['kinetic-retro']);
-    render(<FoodInfoCard food={food} intuitiveMode />);
+    mockIntuitiveEatingMode = true;
+    render(<FoodInfoCard food={food} />);
 
     expect(screen.queryByText('31g')).toBeNull();
     expect(screen.getAllByText('0g').length).toBeGreaterThan(0);
@@ -192,9 +202,8 @@ describe('FoodInfoCard skin', () => {
     );
     expect(screen.getByText('0')).toBeTruthy();
 
-    rerender(
-      <FoodInfoCard food={signedFood} signed intuitiveMode showName={false} showChart={false} />
-    );
+    mockIntuitiveEatingMode = true;
+    rerender(<FoodInfoCard food={signedFood} signed showName={false} showChart={false} />);
     expect(screen.getByText('000')).toBeTruthy();
     expect(screen.getAllByText('0g')).toHaveLength(3);
     expect(screen.queryByText('+65')).toBeNull();
@@ -212,9 +221,9 @@ describe('FoodInfoCard skin', () => {
     rerender(<FoodInfoCard food={{ ...food, fiber: -1.5 }} signed showChart={false} />);
     expect(screen.getByText('-1.5g Fiber')).toBeTruthy();
 
-    rerender(
-      <FoodInfoCard food={{ ...food, fiber: 3.4 }} signed intuitiveMode showChart={false} />
-    );
+    mockIntuitiveEatingMode = true;
+    rerender(<FoodInfoCard food={{ ...food, fiber: 3.4 }} signed showChart={false} />);
+    mockIntuitiveEatingMode = false;
     expect(screen.getByText('0g Fiber')).toBeTruthy();
 
     rerender(<FoodInfoCard food={{ ...food, fiber: 0.05 }} showChart={false} />);

@@ -9,7 +9,6 @@ import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
@@ -78,7 +77,6 @@ export function TrackSavedForLaterFoodMealModal({
   const [isSubmitting, setIsSubmitting] = useSubModalState(visible, false);
 
   const isBusy = isLoading || isSubmitting;
-  const { intuitiveEatingMode } = useSettings();
 
   let title = customTitle;
   if (!title) {
@@ -218,7 +216,6 @@ export function TrackSavedForLaterFoodMealModal({
             servingSize={1}
             servingBasis="per_serving"
             isLoadingDetails={false}
-            intuitiveMode={intuitiveEatingMode}
           />
         ) : null}
 

@@ -13,6 +13,10 @@ function mockRenderButton({ label, onPress }: MockButtonProps) {
 }
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+let mockIntuitiveEatingMode = false;
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ intuitiveEatingMode: mockIntuitiveEatingMode }),
+}));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
   useEnergyUnit: () => ({ formatEnergy: (value: number) => String(value), unitLabel: 'kcal' }),
@@ -70,11 +74,11 @@ describe('DailyIntakeCard', () => {
   });
 
   it('hides the prompt and masks the energy in intuitive mode', () => {
+    mockIntuitiveEatingMode = true;
     render(
       <DailyIntakeCard
         consumed={1850}
         macros={macros}
-        intuitiveMode
         prompt={{ note: 'Log your first meal', label: 'Add food', onPress: jest.fn() }}
       />
     );
@@ -83,5 +87,6 @@ describe('DailyIntakeCard', () => {
     expect(screen.queryByText('Log your first meal')).toBeNull();
     expect(screen.getByText('00')).toBeTruthy();
     expect(screen.queryByText('1850')).toBeNull();
+    mockIntuitiveEatingMode = false;
   });
 });

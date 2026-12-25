@@ -5,44 +5,24 @@ import { View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { FoodLogSummaryCard } from '@/components/nutrition/FoodLogSummaryCard';
+import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import { getMealTypeLabel } from '@/components/nutrition/mealTypeOptions';
 import { Button } from '@/components/theme/Button';
-import type { MealType } from '@/database/models';
-import Food, { type MicrosData } from '@/database/models/Food';
-import NutritionLog from '@/database/models/NutritionLog';
+import type { MicrosData } from '@/database/models/Food';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import i18n from '@/lang/lang';
-import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
-import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
-
-type LogEntry = {
-  log: NutritionLog;
-  food: Food | null;
-  nutrients: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-    alcohol: number;
-  };
-  gramWeight: number;
-  displayName: string;
-  mealType: MealType;
-};
 
 type FoodMealDetailsModalProps = {
   visible: boolean;
   onClose: () => void;
   onSaved: () => void;
-  entry: LogEntry | null;
+  entry: ResolvedLogEntry | null;
 };
 
 export function FoodMealDetailsModal({
@@ -54,7 +34,7 @@ export function FoodMealDetailsModal({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const { isAiConfigured } = useSettings();
   const [isEditing, setIsEditing] = useSubModalVisibility(visible);
   const [resolvedMicros, setResolvedMicros] = useState<{
     logId: string;
@@ -86,12 +66,12 @@ export function FoodMealDetailsModal({
     return null;
   }
 
-  const { log, food, nutrients, gramWeight, displayName, mealType } = entry;
+  const { log, food, nutrients, gramWeight, displayName } = entry;
   const micros = resolvedMicros?.logId === log.id ? resolvedMicros.micros : {};
 
   const foodData = {
     name: displayName,
-    category: food?.brand ?? getMealTypeLabel(mealType, t),
+    category: food?.brand ?? getMealTypeLabel(log.type, t),
     calories: nutrients.calories,
     protein: nutrients.protein,
     carbs: nutrients.carbs,
@@ -109,10 +89,6 @@ export function FoodMealDetailsModal({
     magnesium: micros.magnesium ?? 0,
     zinc: micros.zinc ?? 0,
   };
-
-  const massUnit = getMassUnitLabel(units);
-  const locale = i18n.resolvedLanguage ?? i18n.language;
-  const formattedGrams = formatDisplayGrams(locale, units, gramWeight);
 
   const nutriScore = log.loggedNutriscore || food?.nutriscore;
   const ecoScore = log.loggedEcoscore || food?.ecoscore;
@@ -142,13 +118,7 @@ export function FoodMealDetailsModal({
       }
     >
       <View style={{ padding: theme.spacing.padding.base }}>
-        <FoodLogSummaryCard
-          name={displayName}
-          mealType={mealType}
-          amount={formattedGrams}
-          unit={massUnit}
-          log={log}
-        />
+        <FoodLogSummaryCard name={displayName} grams={gramWeight} log={log} />
 
         <FoodNutritionSectionCard
           food={foodData}
@@ -158,7 +128,6 @@ export function FoodMealDetailsModal({
           servingSize={1}
           servingBasis="per_serving"
           isLoadingDetails={false}
-          intuitiveMode={intuitiveEatingMode}
           showName={false}
           nutritionQuality={{
             nutriScore,

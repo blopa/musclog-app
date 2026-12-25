@@ -33,10 +33,10 @@ import type { FoodMealTrackingActionTarget } from '@/database/services/FoodMealT
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
+import type { NotFoundKind } from '@/hooks/useBarcodeLookup';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEditableProductNutrition } from '@/hooks/useEditableProductNutrition';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
-import type { NotFoundKind } from '@/hooks/useBarcodeLookup';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -202,7 +202,7 @@ export function FoodMealTrackingDetailsModal({
     () => i18n.resolvedLanguage ?? i18n.language,
     [i18n.resolvedLanguage, i18n.language]
   );
-  const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
+  const { units, alwaysAllowFoodEditing } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const initialServingWhileOpen =
@@ -1364,7 +1364,6 @@ export function FoodMealTrackingDetailsModal({
                   }
                 : undefined
             }
-            intuitiveMode={intuitiveEatingMode}
             ingredients={mode === 'meal' ? mealIngredientLabels : undefined}
           />
           <FoodSourceCredit

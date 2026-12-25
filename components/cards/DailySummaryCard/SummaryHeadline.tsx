@@ -2,26 +2,25 @@ import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 type SummaryHeadlineProps = {
   value: string;
   lines: [string, string];
-  intuitiveMode: boolean;
   mask?: (node: ReactElement) => ReactNode;
 };
 
 export function SummaryHeadline({
   value,
   lines: [firstLine, secondLine],
-  intuitiveMode,
   mask = (node) => node,
 }: SummaryHeadlineProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const plated = isPlated(theme.skin);
+  const intake = useIntakeMask();
 
   return (
     <View className="flex-row items-start gap-1">
@@ -31,7 +30,7 @@ export function SummaryHeadline({
           style={{
             color: theme.colors.colorfulCard.ink,
             ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-            ...(intuitiveMode ? blurFilter(8) : {}),
+            ...intake.blur(8),
           }}
         >
           {value}

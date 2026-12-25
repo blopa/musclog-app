@@ -7,7 +7,6 @@ import type { LoggyPoseName } from '@/components/LoggyPose';
 import type { ShareSavedSentence } from '@/components/modals/shareSavedSentence';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useSettings } from '@/hooks/useSettings';
 import { formatLocalCalendarDayNumericIntl, parseLocalCalendarDate } from '@/utils/calendarDate';
 import { reviewMealFromShare } from '@/utils/share/mealShareReview';
 import type {
@@ -68,7 +67,6 @@ type FoodLikeEnvelope = Exclude<MusclogShareEnvelope, WorkoutShareEnvelope>;
 function SavedFoodCard({ envelope }: { envelope: FoodLikeEnvelope }) {
   const { i18n, t } = useTranslation();
   const { formatMass } = useFoodMass();
-  const { intuitiveEatingMode } = useSettings();
 
   const food = () => {
     switch (envelope.kind) {
@@ -105,7 +103,7 @@ function SavedFoodCard({ envelope }: { envelope: FoodLikeEnvelope }) {
     }
   };
 
-  return <FoodInfoCard food={food()} intuitiveMode={intuitiveEatingMode} showChart={false} />;
+  return <FoodInfoCard food={food()} showChart={false} />;
 }
 
 const isWorkoutShare = (envelope: MusclogShareEnvelope): envelope is WorkoutShareEnvelope =>

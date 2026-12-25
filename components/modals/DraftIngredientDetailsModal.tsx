@@ -13,9 +13,9 @@ import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
@@ -120,7 +120,7 @@ export function DraftIngredientDetailsModal<Origin>({
   wording = 'ingredient',
 }: Props<Origin>) {
   const { t } = useTranslation();
-  const { intuitiveEatingMode } = useSettings();
+  const intake = useIntakeMask();
   const copy = WORDING[wording];
   const [draft, setDraft] = useState(initial);
   const localFoodId = draft.origin ? (getLocalFoodId?.(draft.origin) ?? null) : null;
@@ -213,9 +213,8 @@ export function DraftIngredientDetailsModal<Origin>({
         }}
         servingSize={validAmount ? draft.grams : 0}
         isLoadingDetails={false}
-        intuitiveMode={intuitiveEatingMode}
         caloriesTooLowWarning={
-          macroMismatch !== undefined && !intuitiveEatingMode
+          macroMismatch !== undefined && !intake.isHidden
             ? { inferredCalories: macroMismatch, onAccept: () => acceptCalories(macroMismatch) }
             : undefined
         }
