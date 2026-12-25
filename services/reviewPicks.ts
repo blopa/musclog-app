@@ -3,20 +3,17 @@ import type { TrackMealIngredient } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
 import { groupDishes } from '@/utils/mealReviewDishes';
 
-export type MealReviewPickInput = {
-  foods: readonly TrackMealIngredient[];
+export type ReviewedFoods = {
+  ingredients: readonly TrackMealIngredient[];
   changedRows: readonly number[] | undefined;
 };
 
-function reviewPicks(
-  foods: readonly TrackMealIngredient[],
-  changedRows: readonly number[] | undefined
-): FoodAliasPick[] {
+function reviewPicks({ ingredients, changedRows }: ReviewedFoods): FoodAliasPick[] {
   const changed = new Set(changedRows);
 
-  return groupDishes(foods).flatMap(({ positions }) =>
+  return groupDishes(ingredients).flatMap(({ positions }) =>
     positions.flatMap((position): FoodAliasPick[] => {
-      const { name, item, foodId, mealId } = foods[position];
+      const { name, item, foodId, mealId } = ingredients[position];
       const said = positions.length === 1 && item ? item.name : name;
       if (!changed.has(position)) {
         return [];
@@ -31,7 +28,8 @@ function reviewPicks(
   );
 }
 
-async function persistReviewPicks(picks: readonly FoodAliasPick[]): Promise<void> {
+export async function rememberReviewPicks(meals: readonly ReviewedFoods[]): Promise<void> {
+  const picks = meals.flatMap(reviewPicks);
   if (picks.length === 0) {
     return;
   }
@@ -39,20 +37,6 @@ async function persistReviewPicks(picks: readonly FoodAliasPick[]): Promise<void
   try {
     await FoodAliasService.remember(picks);
   } catch (error) {
-    handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
+    handleError(error, 'reviewPicks.remember', { showSnackbar: false });
   }
-}
-
-export async function rememberReviewPicks(
-  foods: readonly TrackMealIngredient[],
-  changedRows: readonly number[] | undefined
-): Promise<void> {
-  await persistReviewPicks(reviewPicks(foods, changedRows));
-}
-
-export async function rememberReviewPicksBatch(
-  meals: readonly MealReviewPickInput[]
-): Promise<void> {
-  const picks = meals.flatMap(({ foods, changedRows }) => reviewPicks(foods, changedRows));
-  await persistReviewPicks(picks);
 }

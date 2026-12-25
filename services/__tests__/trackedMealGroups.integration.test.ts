@@ -103,6 +103,7 @@ describe('logging reviewed dishes into the diary', () => {
 
     await logTrackedMeal({
       ingredients: reviewed,
+      changedRows: undefined,
       date: day,
       mealType: 'dinner',
       consumedTime: dinnerTime,
@@ -162,6 +163,7 @@ describe('logging reviewed dishes into the diary', () => {
             item: { index: 1, name: 'Old lunch', said: false },
           },
         ],
+        changedRows: undefined,
         date: day,
         mealType: 'snack',
         consumedTime: dinnerTime,

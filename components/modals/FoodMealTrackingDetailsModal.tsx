@@ -36,6 +36,7 @@ import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEditableProductNutrition } from '@/hooks/useEditableProductNutrition';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
+import type { NotFoundKind } from '@/hooks/useBarcodeLookup';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -100,12 +101,17 @@ function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
 }
 
-type FoodDetailsModalProps = {
+type ReportFoodNotFound = (kind: NotFoundKind) => void;
+
+type ProductLookupProps =
+  | { barcode?: null; productFromSearch?: any; onFoodNotFound?: ReportFoodNotFound }
+  | { barcode?: string | null; productFromSearch: object; onFoodNotFound?: ReportFoodNotFound }
+  | { barcode?: string | null; productFromSearch?: any; onFoodNotFound: ReportFoodNotFound };
+
+type FoodDetailsModalProps = ProductLookupProps & {
   visible: boolean;
   foodLog?: NutritionLog;
   onClose: () => void;
-  barcode?: string | null;
-  productFromSearch?: any;
   food?: Food | null;
   meal?: Meal | null;
   initialMealType?: MealType;
@@ -120,7 +126,6 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
-  onFoodNotFound?: (lookupFailed: boolean) => void;
 };
 
 function findLocalFoodForSearchProduct(
@@ -609,11 +614,7 @@ export function FoodMealTrackingDetailsModal({
 
       if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
-          if (onFoodNotFound) {
-            onFoodNotFound(didDetailsLookupFail);
-          } else {
-            onClose();
-          }
+          onFoodNotFound?.(didDetailsLookupFail ? 'lookupFailed' : 'notFound');
         } else if (isSuccessStatus(productDetails?.status)) {
           setIsFoodDetailsModalVisible(true);
         }
@@ -634,7 +635,6 @@ export function FoodMealTrackingDetailsModal({
     getDefaultServingSize,
     onBarcodeLookupComplete,
     onFoodNotFound,
-    onClose,
     initialServingSize,
     setIsFoodDetailsModalVisible,
   ]);

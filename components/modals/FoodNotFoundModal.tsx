@@ -9,19 +9,36 @@ import { Sticker } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import type { MissingProduct } from '@/hooks/useBarcodeLookup';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
-type FoodNotFoundModalProps = {
+type MissingProductProps =
+  | (Exclude<MissingProduct, { kind: 'lookupFailed' }> & { onRetry?: undefined })
+  | (Extract<MissingProduct, { kind: 'lookupFailed' }> & { onRetry?: () => void });
+
+type FoodNotFoundModalProps = MissingProductProps & {
   visible: boolean;
   onClose: () => void;
-  barcode?: string;
-  lookupFailed?: boolean;
-  onRetry?: () => void;
   onReadLabel?: () => void;
   onSearchByName?: () => void;
   onCreateCustom?: () => void;
 };
+
+const MISSING_PRODUCT_COPY = {
+  noBarcodeInPhoto: {
+    titleKey: 'food.aiCamera.noBarcodeFound',
+    subtitleKey: 'nutrition.noBarcodeDescription',
+  },
+  notFound: {
+    titleKey: 'nutrition.foodNotFound',
+    subtitleKey: 'nutrition.foodNotFoundDescription',
+  },
+  lookupFailed: {
+    titleKey: 'nutrition.lookupFailedTitle',
+    subtitleKey: 'nutrition.lookupFailedDescription',
+  },
+} as const satisfies Record<MissingProduct['kind'], { titleKey: string; subtitleKey: string }>;
 
 type FoodNotFoundOption = {
   key: string;
@@ -35,8 +52,8 @@ type FoodNotFoundOption = {
 export function FoodNotFoundModal({
   visible,
   onClose,
+  kind,
   barcode,
-  lookupFailed = false,
   onRetry,
   onReadLabel,
   onSearchByName,
@@ -49,26 +66,20 @@ export function FoodNotFoundModal({
   const plated = isPlated(theme.skin);
   const displayFont = useDisplayFont();
 
-  const missingCopy = barcode
-    ? { title: t('nutrition.foodNotFound'), subtitle: t('nutrition.foodNotFoundDescription') }
-    : { title: t('food.aiCamera.noBarcodeFound'), subtitle: t('nutrition.noBarcodeDescription') };
-  const copy = lookupFailed
-    ? { title: t('nutrition.lookupFailedTitle'), subtitle: t('nutrition.lookupFailedDescription') }
-    : missingCopy;
+  const copy = MISSING_PRODUCT_COPY[kind];
 
-  const retryOption: FoodNotFoundOption[] =
-    lookupFailed && onRetry
-      ? [
-          {
-            key: 'retry',
-            icon: RotateCw,
-            title: t('common.tryAgain'),
-            description: t('nutrition.tryAgainDesc'),
-            closesSheet: false,
-            action: onRetry,
-          },
-        ]
-      : [];
+  const retryOption: FoodNotFoundOption[] = onRetry
+    ? [
+        {
+          key: 'retry',
+          icon: RotateCw,
+          title: t('common.tryAgain'),
+          description: t('nutrition.tryAgainDesc'),
+          closesSheet: false,
+          action: onRetry,
+        },
+      ]
+    : [];
 
   const options: FoodNotFoundOption[] = [
     ...retryOption,
@@ -107,8 +118,8 @@ export function FoodNotFoundModal({
     <BottomPopUpMenu
       visible={visible}
       onClose={onClose}
-      title={copy.title}
-      subtitle={copy.subtitle}
+      title={t(copy.titleKey)}
+      subtitle={t(copy.subtitleKey)}
       headerIcon={
         plated ? (
           <Sticker tone="orange" tilt={-6} size={56}>

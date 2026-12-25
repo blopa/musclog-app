@@ -13,7 +13,10 @@ type ReadBarcode = { barcode: string; photoUri?: string };
 
 export type MissingProduct =
   | { kind: 'noBarcodeInPhoto'; barcode?: undefined; photoUri?: undefined }
-  | ({ kind: 'notFound' | 'lookupFailed' } & ReadBarcode);
+  | ({ kind: 'notFound' } & ReadBarcode)
+  | ({ kind: 'lookupFailed' } & ReadBarcode);
+
+export type NotFoundKind = Exclude<MissingProduct['kind'], 'noBarcodeInPhoto'>;
 
 type Lookup = { kind: 'idle' } | ({ kind: 'looking' | 'found' } & ReadBarcode) | MissingProduct;
 
@@ -58,12 +61,10 @@ export function useBarcodeLookup({ visible, ignoresForeignQr, onLookUp }: UseBar
   }, [stopSearchingPhoto, setLookup]);
 
   const reportNotFound = useCallback(
-    (lookupFailed: boolean) => {
+    (kind: NotFoundKind) => {
       release();
       setLookup((current) =>
-        current.kind === 'looking' || current.kind === 'found'
-          ? { ...current, kind: lookupFailed ? 'lookupFailed' : 'notFound' }
-          : current
+        current.kind === 'looking' || current.kind === 'found' ? { ...current, kind } : current
       );
     },
     [release, setLookup]

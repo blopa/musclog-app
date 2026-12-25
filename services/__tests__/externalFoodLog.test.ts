@@ -74,14 +74,14 @@ describe('loadFoodLogInstructions', () => {
 
 describe('readExternalFoodLog', () => {
   it('returns the foods untouched, without a lookup, when none names a foundation id', async () => {
-    const result = await readExternalFoodLog(text([rice]));
+    const result = await readExternalFoodLog(text([rice]), 'lunch');
 
     expect(mockNormalize).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       ok: true,
       skippedFoods: 0,
       unresolvedNames: [],
-      meals: [{ ingredients: [{ name: 'White rice', kcal: 260, grams: 200, hasOwnMacros: true }] }],
+      meals: [{ ingredients: [{ name: 'White rice', kcal: 260, grams: 200 }] }],
     });
   });
 
@@ -91,7 +91,8 @@ describe('readExternalFoodLog', () => {
     );
 
     const result = await readExternalFoodLog(
-      text([{ name: 'Banana', grams: 118, foodId: 'food-1' }])
+      text([{ name: 'Banana', grams: 118, foodId: 'food-1' }]),
+      'lunch'
     );
 
     expect(mockNormalize).toHaveBeenCalledTimes(1);
@@ -107,7 +108,8 @@ describe('readExternalFoodLog', () => {
     );
 
     const result = await readExternalFoodLog(
-      text([{ name: 'Mystery fruit', grams: 100, foodId: 'nope' }, rice])
+      text([{ name: 'Mystery fruit', grams: 100, foodId: 'nope' }, rice]),
+      'lunch'
     );
 
     expect(result).toMatchObject({
@@ -123,7 +125,7 @@ describe('readExternalFoodLog', () => {
       ingredients.map(({ foodId: _gone, ...rest }) => rest)
     );
 
-    const result = await readExternalFoodLog(text([{ ...rice, foodId: 'nope' }]));
+    const result = await readExternalFoodLog(text([{ ...rice, foodId: 'nope' }]), 'lunch');
 
     expect(result).toMatchObject({
       ok: true,
@@ -138,7 +140,7 @@ describe('readExternalFoodLog', () => {
     );
 
     expect(
-      await readExternalFoodLog(text([{ name: 'Mystery', grams: 100, foodId: 'nope' }]))
+      await readExternalFoodLog(text([{ name: 'Mystery', grams: 100, foodId: 'nope' }]), 'lunch')
     ).toEqual({
       ok: false,
       error: 'noFoods',
@@ -155,7 +157,8 @@ describe('readExternalFoodLog', () => {
         { mealType: 'breakfast', time: '8:15', foods: [rice] },
         { mealType: 'lunch', foods: [{ name: 'Mystery', grams: 100, foodId: 'nope' }] },
         { mealType: 'dinner', mealName: 'Plate', foods: [rice] },
-      ])
+      ]),
+      'lunch'
     );
 
     expect(mockNormalize).toHaveBeenCalledTimes(1);
@@ -170,15 +173,46 @@ describe('readExternalFoodLog', () => {
     expect(result.ok && result.meals).toHaveLength(2);
   });
 
+  it('gives a lone meal with no stated type or time the meal type it was opened with', async () => {
+    const mealTypes = async (meals: unknown[]) => {
+      const result = await readExternalFoodLog(dayText(meals), 'dinner');
+
+      return result.ok ? result.meals.map(({ key, mealType }) => [key, mealType]) : [];
+    };
+
+    expect(await mealTypes([{ foods: [rice] }])).toEqual([['0', 'dinner']]);
+    expect(await mealTypes([{ time: '07:45', foods: [rice] }])).toEqual([['0', 'breakfast']]);
+    expect(
+      await mealTypes([
+        { time: '07:45', foods: [rice] },
+        { mealType: 'snack', foods: [rice] },
+        { foods: [rice] },
+      ])
+    ).toEqual([
+      ['0', 'breakfast'],
+      ['1', 'snack'],
+      ['2', 'other'],
+    ]);
+  });
+
+  it('names a lone new food after the meal, as the camera does', async () => {
+    const result = await readExternalFoodLog(text([rice], { mealName: 'Sushi rice' }), 'lunch');
+
+    expect(result).toMatchObject({ meals: [{ ingredients: [{ name: 'Sushi rice' }] }] });
+  });
+
   it('passes a parse error straight through', async () => {
-    expect(await readExternalFoodLog('not a file')).toEqual({ ok: false, error: 'notJson' });
+    expect(await readExternalFoodLog('not a file', 'lunch')).toEqual({
+      ok: false,
+      error: 'notJson',
+    });
   });
 
   it('lets a failed lookup reject so the foods are never logged at 0 kcal', async () => {
     mockNormalize.mockRejectedValue(new Error('lookup failed'));
 
     await expect(
-      readExternalFoodLog(text([{ name: 'Banana', grams: 118, foodId: 'food-1' }]))
+      readExternalFoodLog(text([{ name: 'Banana', grams: 118, foodId: 'food-1' }]), 'lunch')
     ).rejects.toThrow('lookup failed');
   });
 });

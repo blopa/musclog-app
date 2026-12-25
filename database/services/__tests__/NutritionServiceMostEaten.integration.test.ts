@@ -55,6 +55,28 @@ async function eat(
 
 const names = (results: { food: Food }[]) => results.map(({ food }) => food.name);
 
+async function countLogRowsRead(read: () => Promise<unknown>): Promise<number> {
+  const spies = [
+    jest.spyOn(Query.prototype, 'fetch'),
+    jest.spyOn(Query.prototype, 'unsafeFetchRaw'),
+  ];
+
+  await read();
+
+  const rows = await Promise.all(
+    spies.flatMap((spy) =>
+      spy.mock.contexts.map((query, index) =>
+        (query as Query<Model>).collection.table === 'nutrition_logs'
+          ? spy.mock.results[index].value
+          : []
+      )
+    )
+  );
+  spies.forEach((spy) => spy.mockRestore());
+
+  return rows.flat().length;
+}
+
 beforeEach(async () => {
   await database.write(() => database.unsafeResetDatabase());
 });
@@ -185,7 +207,7 @@ describe('NutritionService recent food refs', () => {
       await eat(await createFood(name), 1);
     }
 
-    const refs = await NutritionService.getRecentFoodRefs();
+    const refs = await NutritionService.getRecentFoodRefs(10);
 
     expect(refs).toHaveLength(3);
     expect(new Set(refs.map(({ foodId }) => foodId)).size).toBe(3);
@@ -200,7 +222,7 @@ describe('NutritionService recent food refs', () => {
     await eat(await createFood('Oats'), 1);
     await eat(await createFood('Egg'), 40);
 
-    const refs = await NutritionService.getRecentFoodRefs();
+    const refs = await NutritionService.getRecentFoodRefs(10);
 
     expect(names(await NutritionService.getRecentFoodEntries(refs)).sort()).toEqual([
       'Egg',
@@ -220,7 +242,7 @@ describe('NutritionService recent food refs', () => {
   it('hydrates only the logs of the refs it is given', async () => {
     await eat(await createFood('Oats'), 1);
     await eat(await createFood('Egg'), 100);
-    const refs = await NutritionService.getRecentFoodRefs();
+    const refs = await NutritionService.getRecentFoodRefs(10);
     const fetch = jest.spyOn(Query.prototype, 'fetch');
 
     await NutritionService.getRecentFoodEntries(refs.slice(0, 2));
@@ -241,11 +263,57 @@ describe('NutritionService recent food refs', () => {
     const [oats, egg] = [await createFood('Oats'), await createFood('Egg')];
     await eat(oats, 1);
     await eat(egg, 1);
-    const refs = await NutritionService.getRecentFoodRefs();
+    const refs = await NutritionService.getRecentFoodRefs(10);
     await egg.markAsDeleted();
 
     const entries = await NutritionService.getRecentFoodEntries(refs);
 
     expect(names(entries)).toEqual(['Oats']);
+  });
+
+  it('does not read the whole diary when there are fewer foods than asked for', async () => {
+    for (const name of ['Oats', 'Egg', 'Rice', 'Milk']) {
+      await eat(await createFood(name), 75, { mealType: 'breakfast' });
+    }
+
+    let foods: { food: Food }[] = [];
+    const rowsRead = await countLogRowsRead(async () => {
+      foods = await NutritionService.getRecentFoods(5, undefined, 'breakfast');
+    });
+
+    expect(names(foods).sort()).toEqual(['Egg', 'Milk', 'Oats', 'Rice']);
+    expect(rowsRead).toBeLessThan(120);
+  });
+
+  it('pages through every food once, newest first, past a deleted one', async () => {
+    const foods: Food[] = [];
+    for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+      const food = await createFood(name);
+      await eat(food, 12);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      foods.push(food);
+    }
+    await foods[4].markAsDeleted();
+
+    const listed: string[] = [];
+    const pages: string[][] = [];
+    let hasMore = true;
+
+    while (hasMore) {
+      const refs = await NutritionService.getRecentFoodRefs(4, listed);
+      const shown = refs.slice(0, 3);
+      pages.push(names(await NutritionService.getRecentFoodEntries(shown)));
+      listed.push(...shown.map(({ foodId }) => foodId));
+      hasMore = refs.length > 3;
+    }
+
+    expect(pages).toEqual([['G', 'F'], ['D', 'C', 'B'], ['A']]);
+  });
+
+  it('reads the foods of one day only', async () => {
+    await eat(await createFood('Oats'), 20);
+    await eat(await createFood('Egg'), 1, { daysBeforeLatest: 1 });
+
+    expect(names(await NutritionService.getRecentFoods(5, latestDay))).toEqual(['Oats']);
   });
 });

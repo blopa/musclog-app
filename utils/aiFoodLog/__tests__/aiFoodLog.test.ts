@@ -20,12 +20,7 @@ import {
   FOOD_LOG_FILE_NAME,
   FOOD_LOG_INSTRUCTIONS_REVISION,
 } from '../instructions';
-import {
-  partitionResolved,
-  mealNameFromFoods,
-  toTrackMealIngredients,
-  toIngredients,
-} from '../logPlan';
+import { partitionResolved, toTrackMealIngredients, toIngredients } from '../logPlan';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { parseFoodLogText } from '../parse';
 
@@ -524,26 +519,5 @@ describe('planning a log', () => {
       },
     ]);
     expect(toTrackMealIngredients(toIngredients([rice]))[0]).not.toHaveProperty('foodId');
-  });
-});
-
-describe('naming a meal from its foods', () => {
-  it('keeps the name the assistant gave', () => {
-    expect(mealNameFromFoods([chicken, rice], 'Plate')).toBe('Plate');
-  });
-
-  it('names several foods after themselves, and a single food nothing', () => {
-    expect(mealNameFromFoods([chicken, rice])).toBe('Grilled chicken breast, White rice');
-    expect(mealNameFromFoods([chicken])).toBeUndefined();
-  });
-
-  it('keeps a name built from many foods within the meal-name limit', () => {
-    const foods = Array.from({ length: 12 }, (_, index) => ({
-      name: `Ingredient number ${index}`,
-    }));
-    const name = mealNameFromFoods(foods) ?? '';
-
-    expect(name.length).toBeLessThanOrEqual(MEAL_NAME_MAX);
-    expect(name.endsWith('…')).toBe(true);
   });
 });

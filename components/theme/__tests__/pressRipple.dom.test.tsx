@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
+import { TabChip } from '@/components/theme/TabChip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -79,6 +80,17 @@ describe('press ripple on flat controls', () => {
       borderless: false,
     });
     expect(props?.unstable_pressDelay).toBe(130);
+  });
+
+  it('gives a flat TabChip the neutral ripple on android', () => {
+    setPlatform('android');
+    render(<TabChip label="x" selected={false} role="radio" onPress={jest.fn()} testID="tab" />);
+
+    const props = mockPressableProps.find((p) => p.accessibilityRole === 'radio');
+    expect(props?.android_ripple).toEqual({
+      color: depth.colors.background.ink10,
+      borderless: false,
+    });
   });
 
   it('adds no ripple props on ios', () => {

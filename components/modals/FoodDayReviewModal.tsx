@@ -22,17 +22,11 @@ import { useSettings } from '@/hooks/useSettings';
 import { useStoredFoods } from '@/hooks/useStoredFoods';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { rememberReviewPicksBatch } from '@/services/reviewPicks';
 import type { TrackedMealEntry } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
-import {
-  editedMealTime,
-  type FoodDayMeal,
-  foodDayMealName,
-  foodDayMealReview,
-  foodDayMealTime,
-} from '@/utils/foodDayReview';
+import { editedMealTime, type FoodDayMeal, foodDayMealTime } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
+import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import type { MealType } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
@@ -40,8 +34,8 @@ import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
+import { type EditedMeal, EditMealModal } from './EditMealModal';
 import { FullScreenModal } from './FullScreenModal';
-import { type LogMealData, LogMealModal } from './LogMealModal';
 
 type FoodDayReviewModalProps = {
   meals: readonly FoodDayMeal[];
@@ -129,21 +123,17 @@ export function FoodDayReviewModal({
     onDiscard: nested.closeAfterNested,
   });
 
-  const storedFoods = useStoredFoods(meals.flatMap((meal) => meal.ingredients));
+  const storedFood = useStoredFoods(meals.flatMap((meal) => meal.ingredients));
   const { logs, dailyNutrients, isLoading } = useNutritionLogs({ mode: 'daily', date });
 
   const mealTypeTitle = (mealType: MealType) =>
     t(MEAL_TYPES.find(({ type }) => type === mealType)?.titleKey ?? 'food.meals.other');
 
-  const withStoredNames = (meal: FoodDayMeal) => ({
-    mealName: meal.mealName,
-    ingredients: meal.ingredients.map((food) => {
-      const id = food.mealId ?? food.foodId;
-      const stored = id ? storedFoods.get(id) : undefined;
-
-      return stored ? { ...food, name: stored.name } : food;
-    }),
-  });
+  const nameOf = (meal: FoodDayMeal) =>
+    mealNameFromFoods(
+      meal.ingredients.map((food) => storedFood(food) ?? food),
+      meal.mealName
+    );
 
   const diaryNote = (mealType: MealType) => {
     if (isLoading || isSaving || !logs.some((log) => log.type === mealType)) {
@@ -170,7 +160,7 @@ export function FoodDayReviewModal({
 
   const openMeal = (meal: FoodDayMeal) => setEditing({ meal, time: foodDayMealTime(meal, date) });
 
-  const applyMeal = ({ mealType, time, ingredients, changedRows }: LogMealData) => {
+  const applyMeal = ({ time, ...edited }: EditedMeal) => {
     if (!editing) {
       return;
     }
@@ -178,10 +168,8 @@ export function FoodDayReviewModal({
     const { meal } = editing;
     const next: FoodDayMeal = {
       ...meal,
-      mealType,
-      time: editedMealTime(meal, editing.time, { mealType, time }),
-      ingredients,
-      changedRows,
+      ...edited,
+      time: editedMealTime(meal, editing.time, { mealType: edited.mealType, time }),
     };
     setMeals((current) => current.map((item) => (item.key === meal.key ? next : item)));
   };
@@ -209,13 +197,11 @@ export function FoodDayReviewModal({
         meals: meals.map((meal) => ({
           ingredients: meal.ingredients,
           mealType: meal.mealType,
-          mealName: foodDayMealName(withStoredNames(meal)),
+          mealName: nameOf(meal),
           consumedTime: foodDayMealTime(meal, date),
+          changedRows: meal.changedRows,
         })),
       });
-      await rememberReviewPicksBatch(
-        meals.map((meal) => ({ foods: meal.ingredients, changedRows: meal.changedRows }))
-      );
       onClose();
     } catch (error) {
       handleError(error, 'FoodDayReviewModal.save', {
@@ -283,25 +269,21 @@ export function FoodDayReviewModal({
         )}
         <AiOutputNotice kind="estimate" />
 
-        {meals.map((meal) => {
-          const named = withStoredNames(meal);
-
-          return (
-            <MealRow
-              key={meal.key}
-              title={t('common.joinDot', {
-                first: mealTypeTitle(meal.mealType),
-                second: format(foodDayMealTime(meal, date), 'p', { locale: dateFnsLocale }),
-              })}
-              name={foodDayMealName(named)}
-              summary={mealSummary(meal)}
-              diaryNote={diaryNote(meal.mealType)}
-              disabled={isSaving}
-              onOpen={() => openMeal(meal)}
-              onMenu={() => setMenuKey(meal.key)}
-            />
-          );
-        })}
+        {meals.map((meal) => (
+          <MealRow
+            key={meal.key}
+            title={t('common.joinDot', {
+              first: mealTypeTitle(meal.mealType),
+              second: format(foodDayMealTime(meal, date), 'p', { locale: dateFnsLocale }),
+            })}
+            name={nameOf(meal)}
+            summary={mealSummary(meal)}
+            diaryNote={diaryNote(meal.mealType)}
+            disabled={isSaving}
+            onOpen={() => openMeal(meal)}
+            onMenu={() => setMenuKey(meal.key)}
+          />
+        ))}
       </View>
 
       <DatePickerModal
@@ -339,15 +321,12 @@ export function FoodDayReviewModal({
 
       <NestedModalScope closer={nested}>
         {editing ? (
-          <LogMealModal
+          <EditMealModal
             key={editing.meal.key}
-            visible
-            mode="draft"
+            meal={editing.meal}
+            time={editing.time}
             onClose={() => setEditing(null)}
-            {...foodDayMealReview(editing.meal, t('meals.customMeal'))}
-            initialTime={editing.time}
-            initialChangedRows={editing.meal.changedRows}
-            onSubmit={applyMeal}
+            onApply={applyMeal}
           />
         ) : null}
         <DiscardChangesModal {...guard.confirmationProps} />

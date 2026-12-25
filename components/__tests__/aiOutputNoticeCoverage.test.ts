@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8').replace(/\
 
 const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['components/modals/CoachModal.tsx', 'kind="chat"'],
-  ['components/modals/LogMealModal.tsx', 'kind="estimate"'],
+  ['components/modals/MealReviewBody.tsx', 'kind="estimate"'],
   ['components/modals/GeneratedMealModal.tsx', 'kind="mealSave"'],
   ['components/modals/AINutritionTrackingContextModal.tsx', 'kind="estimate"'],
   ['components/modals/AILabelContextModal.tsx', 'kind="import"'],

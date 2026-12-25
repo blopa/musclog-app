@@ -141,6 +141,7 @@ export const FoodTrackingDetails: Story = modalStory('food tracking details', (c
 export const FoodNotFound: Story = modalStory('food not found', (close) => (
   <FoodNotFoundModal
     visible
+    kind="notFound"
     barcode="8712100325953"
     onClose={close}
     onSearchByName={finishModal(close, 'Search by name')}
@@ -150,6 +151,7 @@ export const FoodNotFound: Story = modalStory('food not found', (close) => (
 export const FoodNotFoundWithAi: Story = modalStory('food not found with AI', (close) => (
   <FoodNotFoundModal
     visible
+    kind="notFound"
     barcode="8712100325953"
     onClose={close}
     onReadLabel={finishModal(close, 'Read label')}
@@ -242,7 +244,7 @@ export const IngredientAmount: Story = modalStory('ingredient amount', (close) =
 export const LogMeal: Story = modalStory('log meal', (close) => (
   <LogMealModal
     visible
-    meal={meal}
+    mealName={meal.name}
     ingredients={ingredients}
     initialMealType="lunch"
     initialDate={DAY}

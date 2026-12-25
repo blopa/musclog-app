@@ -1,5 +1,5 @@
 import { FoodAliasService } from '@/database/services/FoodAliasService';
-import { rememberReviewPicks, rememberReviewPicksBatch } from '@/services/reviewPicks';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
 
@@ -27,18 +27,20 @@ describe('reviewPicks', () => {
   });
 
   it('remembers changed food and meal picks for a single meal', async () => {
-    await rememberReviewPicks(
-      [
-        ingredient({
-          name: 'Rolled oats',
-          foodId: 'food-1',
-          item: { index: 0, name: 'Porridge oats', said: true },
-        }),
-        ingredient({ name: 'Milk', foodId: 'food-2' }),
-        ingredient({ name: 'Smoothie', mealId: 'meal-1' }),
-      ],
-      [0, 2]
-    );
+    await rememberReviewPicks([
+      {
+        ingredients: [
+          ingredient({
+            name: 'Rolled oats',
+            foodId: 'food-1',
+            item: { index: 0, name: 'Porridge oats', said: true },
+          }),
+          ingredient({ name: 'Milk', foodId: 'food-2' }),
+          ingredient({ name: 'Smoothie', mealId: 'meal-1' }),
+        ],
+        changedRows: [0, 2],
+      },
+    ]);
 
     expect(FoodAliasService.remember).toHaveBeenCalledTimes(1);
     expect(FoodAliasService.remember).toHaveBeenCalledWith([
@@ -48,9 +50,9 @@ describe('reviewPicks', () => {
   });
 
   it('flattens picks across multiple meals into a single FoodAliasService.remember call', async () => {
-    await rememberReviewPicksBatch([
+    await rememberReviewPicks([
       {
-        foods: [
+        ingredients: [
           ingredient({
             name: 'Rolled oats',
             foodId: 'food-1',
@@ -61,11 +63,11 @@ describe('reviewPicks', () => {
         changedRows: [0],
       },
       {
-        foods: [ingredient({ name: 'Unchanged', foodId: 'food-2' })],
+        ingredients: [ingredient({ name: 'Unchanged', foodId: 'food-2' })],
         changedRows: undefined,
       },
       {
-        foods: [
+        ingredients: [
           ingredient({ name: 'Rice bowl', mealId: 'meal-2' }),
           ingredient({ name: 'Chicken breast', foodId: 'food-3' }),
         ],
@@ -82,9 +84,9 @@ describe('reviewPicks', () => {
   });
 
   it('skips FoodAliasService.remember when no rows produced picks', async () => {
-    await rememberReviewPicksBatch([
-      { foods: [ingredient({ name: 'Oats', foodId: 'food-1' })], changedRows: [] },
-      { foods: [ingredient({ name: 'Estimated only' })], changedRows: [0] },
+    await rememberReviewPicks([
+      { ingredients: [ingredient({ name: 'Oats', foodId: 'food-1' })], changedRows: [] },
+      { ingredients: [ingredient({ name: 'Estimated only' })], changedRows: [0] },
     ]);
 
     expect(FoodAliasService.remember).not.toHaveBeenCalled();
@@ -95,12 +97,12 @@ describe('reviewPicks', () => {
     (FoodAliasService.remember as jest.Mock).mockRejectedValueOnce(failure);
 
     await expect(
-      rememberReviewPicksBatch([
-        { foods: [ingredient({ name: 'Oats', foodId: 'food-1' })], changedRows: [0] },
+      rememberReviewPicks([
+        { ingredients: [ingredient({ name: 'Oats', foodId: 'food-1' })], changedRows: [0] },
       ])
     ).resolves.toBeUndefined();
 
-    expect(handleError).toHaveBeenCalledWith(failure, 'useMealReviewFoods.rememberChanged', {
+    expect(handleError).toHaveBeenCalledWith(failure, 'reviewPicks.remember', {
       showSnackbar: false,
     });
   });

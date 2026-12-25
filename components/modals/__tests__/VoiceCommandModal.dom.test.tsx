@@ -111,7 +111,7 @@ jest.mock('@/components/modals/LogMealModal', () => ({
         onClick={() =>
           void onSubmit({
             date: new Date(2026, 10, 26),
-            time: null,
+            consumedTime: null,
             mealType: 'lunch',
           })
         }
@@ -125,7 +125,7 @@ jest.mock('@/components/modals/LogMealModal', () => ({
 const TRANSCRIPT = 'copy my breakfast from yesterday';
 
 const REVIEW = {
-  meal: { name: 'Oats', type: 'Breakfast' },
+  mealName: 'Oats',
   ingredients: [],
 } as unknown as MealEstimateReview;
 

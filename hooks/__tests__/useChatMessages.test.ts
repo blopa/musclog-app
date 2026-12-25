@@ -629,6 +629,14 @@ describe('useChatMessages with the reply service', () => {
   });
 
   describe('markMealAsTracked', () => {
+    const meal = {
+      ingredients: [{ name: 'Rice', grams: 100, kcal: 130, protein: 3, carbs: 28, fat: 0 }],
+      changedRows: [0],
+      date: new Date('2026-01-01T12:00:00Z'),
+      mealType: 'lunch' as const,
+      mealName: 'Rice',
+    };
+
     it('does not throw when payloadJson is malformed', async () => {
       const { ChatService } = jest.requireMock('@/database/services/ChatService');
       const malformed = { ...record('m1', 'coach', 'Meal'), payloadJson: '{bad json' };
@@ -637,17 +645,12 @@ describe('useChatMessages with the reply service', () => {
 
       await expect(
         act(async () => {
-          await result.current.markMealAsTracked(
-            'm1',
-            0,
-            [{ name: 'Rice', grams: 100, kcal: 130, protein: 3, carbs: 28, fat: 0 }],
-            new Date('2026-01-01T12:00:00Z'),
-            'lunch'
-          );
+          await result.current.markMealAsTracked('m1', 0, meal);
         })
       ).resolves.toBeUndefined();
 
       expect(mockLogTrackedMeal).toHaveBeenCalledTimes(1);
+      expect(mockLogTrackedMeal).toHaveBeenCalledWith({ ...meal, imageUrl: undefined });
       expect(ChatService.updateMessagePayload).not.toHaveBeenCalled();
     });
   });

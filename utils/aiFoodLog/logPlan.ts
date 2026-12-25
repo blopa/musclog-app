@@ -1,8 +1,7 @@
 import type { MicrosData } from '@/database/models/Food';
 import type { TrackMealIngredient } from '@/utils/coachAI';
-import { truncateCodePoints } from '@/utils/truncateCodePoints';
 
-import { type FoodLogFood, MEAL_NAME_MAX } from './contract';
+import type { FoodLogFood } from './contract';
 
 export type FoodLogIngredient = {
   name: string;
@@ -65,22 +64,4 @@ export function toTrackMealIngredients(
     grams: ingredient.grams,
     ...(ingredient.foodId ? { foodId: ingredient.foodId } : {}),
   }));
-}
-
-export function mealNameFromFoods(
-  foods: readonly { name: string }[],
-  mealName?: string
-): string | undefined {
-  if (mealName) {
-    return mealName;
-  }
-
-  if (foods.length < 2) {
-    return undefined;
-  }
-
-  const joined = foods.map((food) => food.name).join(', ');
-  return Array.from(joined).length <= MEAL_NAME_MAX
-    ? joined
-    : `${truncateCodePoints(joined, MEAL_NAME_MAX - 1).trimEnd()}…`;
 }

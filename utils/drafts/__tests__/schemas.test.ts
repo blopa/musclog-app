@@ -124,15 +124,7 @@ describe('mealDraftSchema ingredients', () => {
 describe('mealEstimateDraftSchema ingredients', () => {
   it('keeps the saved meal id and the dish tag on each ingredient through a parse', () => {
     const draft = {
-      meal: {
-        name: 'Dinner',
-        type: 'Custom meal',
-        calories: 1230,
-        protein: 47,
-        carbs: 139,
-        fat: 42,
-        grams: 370,
-      },
+      meal: { name: 'Dinner' },
       ingredients: [
         {
           name: 'Pasta bowl',
@@ -168,6 +160,24 @@ describe('mealEstimateDraftSchema ingredients', () => {
     expect(parsed.ingredients[1]).toMatchObject({ item: { index: 1, name: 'Stew', said: true } });
     expect(parsed.ingredients[1]).not.toHaveProperty('mealId');
     expect(parsed).toEqual(draft);
+  });
+
+  it('still opens a draft stored with the totals of an earlier version', () => {
+    const stored = {
+      meal: {
+        name: 'Dinner',
+        type: 'Custom meal',
+        calories: 100,
+        protein: 2,
+        carbs: 10,
+        fat: 5,
+        grams: 50,
+      },
+      ingredients: [],
+      changedRows: [],
+    };
+
+    expect(mealEstimateDraftSchema.parse(stored).meal).toEqual({ name: 'Dinner' });
   });
 });
 

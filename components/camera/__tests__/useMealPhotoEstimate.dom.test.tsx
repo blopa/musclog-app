@@ -6,6 +6,7 @@ import { AiService } from '@/services/AiService';
 import { reportAiError } from '@/utils/coachAI';
 import { estimateNutritionFromPhoto } from '@/utils/coachMealEstimate';
 import { readFileAsStringAsync } from '@/utils/file';
+import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useEnergyUnit', () => ({
@@ -56,8 +57,8 @@ test('submits all photos and hands the first photo and named meal to review', as
     { matchSaved: true }
   );
   expect(on.onEstimate).toHaveBeenCalledWith({
-    meal: expect.objectContaining({ name: 'Dinner', calories: 100 }),
-    ingredients: expect.any(Array),
+    mealName: 'Dinner',
+    ingredients: [expect.objectContaining({ name: 'Dinner', kcal: 100, grams: 50 })],
     photoUri: 'first',
   });
   expect(on.onFailure).not.toHaveBeenCalled();
@@ -143,10 +144,7 @@ test('totals carbs the way the diary will show them: estimated carbs are net, ma
   const hook = renderEstimate();
   await act(async () => hook.result.current.submit({ photos: ['only'], ...on }));
 
-  expect(on.onEstimate).toHaveBeenCalledWith(
-    expect.objectContaining({
-      meal: expect.objectContaining({ carbs: 53 }),
-      photoUri: 'only',
-    })
-  );
+  const review = on.onEstimate.mock.calls[0][0];
+  expect(review.photoUri).toBe('only');
+  expect(trackedMealTotals(review.ingredients).carbs).toBe(53);
 });

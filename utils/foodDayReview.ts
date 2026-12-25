@@ -1,10 +1,8 @@
-import { mealNameFromFoods } from '@/utils/aiFoodLog/logPlan';
 import { clockTime, combineLocalDateAndTime, localDayStartMs } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import type { MealType } from '@/utils/mealTypes';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 export type FoodDayMeal = {
   key: string;
@@ -60,28 +58,4 @@ export function editedMealTime(
   const changed = edited.mealType !== meal.mealType || clockTime(edited.time) !== clockTime(shown);
 
   return changed ? clockTime(edited.time) : meal.time;
-}
-
-export function foodDayMealName({
-  ingredients,
-  mealName,
-}: {
-  ingredients: readonly { name: string }[];
-  mealName?: string;
-}): string {
-  const [first] = ingredients;
-
-  return ingredients.length === 1
-    ? first.name
-    : (mealNameFromFoods(ingredients, mealName) ?? first.name);
-}
-
-export function foodDayMealReview(meal: FoodDayMeal, type: string) {
-  return {
-    meal: { ...trackedMealTotals(meal.ingredients), name: foodDayMealName(meal), type },
-    nameMeal: (ingredients: readonly { name: string }[]) =>
-      foodDayMealName({ ingredients, mealName: meal.mealName }),
-    ingredients: meal.ingredients,
-    initialMealType: meal.mealType,
-  };
 }

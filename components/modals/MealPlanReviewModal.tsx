@@ -12,10 +12,10 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
+import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { rememberReviewPicksBatch } from '@/services/reviewPicks';
+import { rememberReviewPicks } from '@/services/reviewPicks';
 import { handleError } from '@/utils/handleError';
 import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
@@ -23,7 +23,6 @@ import { trackedMealTotals } from '@/utils/trackedMealTotals';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
-import type { MealReviewEdit } from './LogMealModal';
 import { useReviewItems } from './MealReviewFoodList';
 
 const NO_EDIT: MealReviewEdit = {};
@@ -136,9 +135,9 @@ export function MealPlanReviewModal({ draft, onClose, onSave }: MealPlanReviewMo
     setIsSaving(true);
     try {
       await onSave({ ...draft, meals });
-      await rememberReviewPicksBatch(
+      await rememberReviewPicks(
         meals.map((meal, index) => ({
-          foods: meal.ingredients,
+          ingredients: meal.ingredients,
           changedRows: edits[index]?.changedRows,
         }))
       );

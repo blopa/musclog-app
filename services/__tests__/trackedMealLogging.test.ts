@@ -10,6 +10,11 @@ jest.mock('@/database/services/NutritionService', () => ({
     logTrackedEntries: (...args: unknown[]) => mockLogTrackedEntries(...args),
   },
 }));
+const mockRemember = jest.fn();
+jest.mock('@/database/services/FoodAliasService', () => ({
+  FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },
+}));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'group-1' }));
 
 const date = new Date(2026, 10, 25);
@@ -42,6 +47,7 @@ describe('logTrackedMeal', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: withMealGrams([chicken, rice], 400),
       date,
+      changedRows: undefined,
       mealType: 'lunch',
       mealName: 'Chicken and rice',
       imageUrl: 'file:///meal.jpg',
@@ -79,6 +85,7 @@ describe('logTrackedMeal', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: withMealGrams([rice], 150),
       date,
+      changedRows: undefined,
       mealType: 'dinner',
       mealName: 'Rice',
       imageUrl: 'file:///meal.jpg',
@@ -110,6 +117,7 @@ describe('logTrackedMeal', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: [chicken],
       date,
+      changedRows: undefined,
       mealType: 'dinner',
       imageUrl: 'file:///meal.jpg',
       consumedTime,
@@ -145,6 +153,7 @@ describe('logTrackedMeal by dish', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: withMealGrams([pasta], 150),
       date,
+      changedRows: undefined,
       mealType: 'dinner',
       imageUrl: 'file:///meal.jpg',
       consumedTime,
@@ -184,6 +193,7 @@ describe('logTrackedMeal by dish', () => {
     await logTrackedMeal({
       ingredients: [banana, yogurt],
       date,
+      changedRows: undefined,
       mealType: 'breakfast',
       mealName: 'Breakfast',
       consumedTime,
@@ -227,6 +237,7 @@ describe('logTrackedMeal by dish', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: withMealGrams([sauce, beans], 75),
       date,
+      changedRows: undefined,
       mealType: 'lunch',
       imageUrl: 'file:///stew.jpg',
       consumedTime,
@@ -257,6 +268,7 @@ describe('logTrackedMeal by dish', () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: [pasta, { ...rice, item: { index: 1, name: 'Rice', said: false } }],
       date,
+      changedRows: undefined,
       mealType: 'dinner',
       imageUrl: 'file:///meal.jpg',
       consumedTime,
@@ -286,8 +298,18 @@ describe('logTrackedMeals', () => {
     const breakfastTime = new Date(2026, 10, 25, 8, 0);
 
     await logTrackedMeals(date, [
-      { ingredients: [rice], mealType: 'breakfast', consumedTime: breakfastTime },
-      { ingredients: [chicken, rice], mealType: 'lunch', mealName: 'Chicken and rice' },
+      {
+        ingredients: [rice],
+        changedRows: undefined,
+        mealType: 'breakfast',
+        consumedTime: breakfastTime,
+      },
+      {
+        ingredients: [chicken, rice],
+        changedRows: undefined,
+        mealType: 'lunch',
+        mealName: 'Chicken and rice',
+      },
     ]);
 
     expect(mockLogTrackedEntries).toHaveBeenCalledTimes(1);
@@ -317,6 +339,62 @@ describe('logTrackedMeals', () => {
         mealType: 'lunch',
       },
     ]);
+  });
+});
+
+describe('remembering the foods picked in a review', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const picked = { ingredients: [chicken, rice], changedRows: [1], mealType: 'lunch' as const };
+
+  it('saves the picked rows of a meal, and only those, once it is in the diary', async () => {
+    await logTrackedMeal({ ...picked, date });
+
+    expect(mockRemember).toHaveBeenCalledTimes(1);
+    expect(mockRemember).toHaveBeenCalledWith([{ name: 'Rice', foodId: 'food-rice' }]);
+    expect(mockLogTrackedEntries.mock.invocationCallOrder[0]).toBeLessThan(
+      mockRemember.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('saves the picks of a whole day in one call', async () => {
+    await logTrackedMeals(date, [
+      picked,
+      {
+        ingredients: [{ ...rice, name: 'Porridge', foodId: 'food-oats' }],
+        changedRows: [0],
+        mealType: 'breakfast',
+      },
+      { ingredients: [rice], changedRows: undefined, mealType: 'dinner' },
+    ]);
+
+    expect(mockRemember).toHaveBeenCalledTimes(1);
+    expect(mockRemember).toHaveBeenCalledWith([
+      { name: 'Rice', foodId: 'food-rice' },
+      { name: 'Porridge', foodId: 'food-oats' },
+    ]);
+  });
+
+  it('saves nothing when no row was picked', async () => {
+    await logTrackedMeal({ ...picked, changedRows: undefined, date });
+
+    expect(mockRemember).not.toHaveBeenCalled();
+  });
+
+  it('saves nothing when the meals cannot be logged', async () => {
+    mockLogTrackedEntries.mockRejectedValue(new Error('disk full'));
+
+    await expect(logTrackedMeal({ ...picked, date })).rejects.toThrow('disk full');
+    await expect(logTrackedMeals(date, [picked])).rejects.toThrow('disk full');
+
+    expect(mockRemember).not.toHaveBeenCalled();
+    mockLogTrackedEntries.mockReset();
+  });
+
+  it('still reports the meal as logged when a pick cannot be saved', async () => {
+    mockRemember.mockRejectedValueOnce(new Error('database is closed'));
+
+    await expect(logTrackedMeal({ ...picked, date })).resolves.toEqual({ usedImage: false });
   });
 });
 

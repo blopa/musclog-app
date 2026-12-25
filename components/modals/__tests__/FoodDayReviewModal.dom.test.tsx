@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { ReactNode } from 'react';
 
 import { FoodDayReviewModal } from '@/components/modals/FoodDayReviewModal';
-import { rememberReviewPicksBatch } from '@/services/reviewPicks';
 import type { FoodDayMeal } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
 
@@ -59,16 +58,18 @@ jest.mock('@/hooks/useNutritionLogs', () => ({
     isLoading: false,
   }),
 }));
-jest.mock('@/hooks/useStoredFoods', () => ({ useStoredFoods: () => mockStoredFoods }));
+jest.mock('@/hooks/useStoredFoods', () => ({
+  useStoredFoods:
+    () =>
+    ({ foodId }: { foodId?: string }) =>
+      mockStoredFoods.get(foodId ?? ''),
+}));
 jest.mock('@/hooks/useNestedModalGuard', () => ({
   NestedModalScope: ({ children }: { children?: ReactNode }) => <>{children}</>,
   useCloseAfterNestedModals: (close: () => void) => ({ closeAfterNested: close }),
 }));
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
-}));
-jest.mock('@/services/reviewPicks', () => ({
-  rememberReviewPicksBatch: jest.fn(async () => undefined),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
@@ -177,28 +178,26 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/modals/LogMealModal', () => ({
-  LogMealModal: ({
-    ingredients,
-    initialMealType,
-    initialTime,
-    onSubmit,
+jest.mock('@/components/modals/EditMealModal', () => ({
+  EditMealModal: ({
+    meal,
+    time,
+    onApply,
     onClose,
   }: {
-    ingredients: import('@/utils/coachAI').TrackMealIngredient[];
-    initialMealType: string;
-    initialTime: Date;
-    onSubmit: (data: unknown) => void;
+    meal: import('@/utils/foodDayReview').FoodDayMeal;
+    time: Date;
+    onApply: (edited: unknown) => void;
     onClose: () => void;
   }) => (
     <div data-testid="meal-editor">
-      <span data-testid="editor-grams">{ingredients.map((row) => row.grams).join(',')}</span>
+      <span data-testid="editor-grams">{meal.ingredients.map((row) => row.grams).join(',')}</span>
       <button
         onClick={() => {
-          onSubmit({
-            mealType: initialMealType,
-            time: initialTime,
-            ingredients: ingredients.map((row) => ({ ...row, grams: row.grams + 10 })),
+          onApply({
+            mealType: meal.mealType,
+            time,
+            ingredients: meal.ingredients.map((row) => ({ ...row, grams: row.grams + 10 })),
             changedRows: [0],
           });
           onClose();
@@ -335,7 +334,7 @@ describe('FoodDayReviewModal', () => {
     expect(within(rows()[1]).queryByText('food.dayReview.alreadyLogged')).toBeNull();
   });
 
-  it('saves all meals with the chosen date and their times, remembers the picks and closes', async () => {
+  it('saves all meals with the chosen date and their times, with the rows picked in each, and closes', async () => {
     renderDay();
 
     fireEvent.click(screen.getByText('Oats'));
@@ -352,22 +351,17 @@ describe('FoodDayReviewModal', () => {
           mealType: 'breakfast',
           mealName: 'Oats',
           consumedTime: new Date(2026, 0, 3, 8, 15),
+          changedRows: [0],
         },
         {
           ingredients: meals[1].ingredients,
           mealType: 'lunch',
           mealName: 'Chicken bowl',
           consumedTime: new Date(2026, 0, 3, 13, 0),
+          changedRows: undefined,
         },
       ],
     });
-    expect(rememberReviewPicksBatch).toHaveBeenCalledWith([
-      { foods: [food('Oats', 50)], changedRows: [0] },
-      { foods: meals[1].ingredients, changedRows: undefined },
-    ]);
-    expect(onSave.mock.invocationCallOrder[0]).toBeLessThan(
-      (rememberReviewPicksBatch as jest.Mock).mock.invocationCallOrder[0]
-    );
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -404,7 +398,6 @@ describe('FoodDayReviewModal', () => {
       })
     );
     expect(rows()).toHaveLength(2);
-    expect(rememberReviewPicksBatch).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 

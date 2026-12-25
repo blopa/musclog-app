@@ -42,6 +42,7 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
+import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
@@ -56,7 +57,7 @@ import CreateCustomFoodModal from './CreateCustomFoodModal';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FoodSearchModal } from './FoodSearchModal';
-import { type LogMealData, LogMealModal } from './LogMealModal';
+import { LogMealModal } from './LogMealModal';
 import { SmartCameraShell } from './SmartCameraShell';
 import { useOpticalStreamOffer } from './useOpticalStreamOffer';
 
@@ -303,22 +304,17 @@ export default function SmartCameraModal({
     setActiveOverlay((prev) => (prev?.kind === 'aiLabelDetails' ? null : prev));
   }, [closeProduct, aiLabelProduct, forgetPendingBarcode, setActiveOverlay]);
 
-  const handleCreateCustomFood = useCallback(
-    (name?: string, productBarcode?: string) => {
-      // Close any sibling sub-modal before presenting the new one.
-      // On iOS, presenting a modal while a sibling is still active causes the
-      // new presentation to be silently dropped (UIViewController hierarchy bug).
-      barcode.closeProduct();
-      setActiveOverlay({ kind: 'newCustomFood', name, barcode: productBarcode });
-    },
-    [barcode, setActiveOverlay]
-  );
+  const handleCreateCustomFood = (name?: string, productBarcode?: string) => {
+    // iOS silently drops a modal presented while a sibling modal is still active.
+    barcode.closeProduct();
+    setActiveOverlay({ kind: 'newCustomFood', name, barcode: productBarcode });
+  };
 
   const handleNewCustomFoodClose = useCallback(() => {
     setActiveOverlay(null);
   }, [setActiveOverlay]);
 
-  const handleLogMeal = async (data: LogMealData) => {
+  const handleLogMeal = async (data: TrackedMeal) => {
     try {
       await meal.logReview(data);
       showSnackbar(
@@ -351,12 +347,12 @@ export default function SmartCameraModal({
     setActiveOverlay({ kind: 'foodSearch', initialTab: 'all' });
   }, [setActiveOverlay]);
 
-  const handleBarcodeTextSearchSubmit = useCallback(() => {
+  const handleBarcodeTextSearchSubmit = () => {
     const value = barcodeTextSearchValue.trim();
     setActiveOverlay(null);
     setBarcodeTextSearchValue('');
     barcode.handleBarcodeTextSearchSubmit(value);
-  }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
+  };
 
   const readLabelForMissingProduct = () => {
     const { barcode: missing, photoUri } = barcode.missingProduct ?? {};
@@ -602,8 +598,9 @@ export default function SmartCameraModal({
             <FoodMealTrackingDetailsModal
               visible={isFoodDetailsModalVisible}
               onClose={handleFoodDetailsClose}
-              barcode={aiLabelProduct ? null : barcode.detectedBarcode}
-              productFromSearch={aiLabelProduct ?? undefined}
+              {...(aiLabelProduct
+                ? { productFromSearch: aiLabelProduct }
+                : { barcode: barcode.detectedBarcode, onFoodNotFound: barcode.reportNotFound })}
               onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
               onFoodTracked={handleClose}
               isAiEnabled={isAiEnabled}
@@ -611,17 +608,16 @@ export default function SmartCameraModal({
               aiOutputKind={aiLabelProduct ? 'import' : undefined}
               initialDate={logDate}
               initialMealType={mealTypeForLog}
-              onFoodNotFound={aiLabelProduct ? undefined : barcode.reportNotFound}
             />
           ) : null}
 
           {barcode.missingProduct ? (
             <FoodNotFoundModal
+              {...(barcode.missingProduct.kind === 'lookupFailed'
+                ? { ...barcode.missingProduct, onRetry: barcode.retryLookUp }
+                : barcode.missingProduct)}
               visible={true}
               onClose={barcode.closeProduct}
-              barcode={barcode.missingProduct.barcode}
-              lookupFailed={barcode.missingProduct.kind === 'lookupFailed'}
-              onRetry={barcode.retryLookUp}
               onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
               onSearchByName={handleSearchFoodPress}
               onCreateCustom={() =>
@@ -658,11 +654,10 @@ export default function SmartCameraModal({
             <LogMealModal
               visible={true}
               onClose={meal.dismissReview}
-              meal={meal.review.meal}
+              mealName={meal.review.mealName}
               ingredients={meal.review.ingredients}
               onSubmit={handleLogMeal}
-              edit={meal.review.edit}
-              onEdit={meal.editReview}
+              owned={{ edit: meal.review.edit, onEdit: meal.editReview }}
               notice={getReviewNotice()}
               initialDate={logDate}
               initialMealType={mealTypeForLog}

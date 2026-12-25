@@ -27,6 +27,7 @@ const GUARDED_FORMS = [
   'components/modals/MealPlanReviewModal.tsx',
   'components/modals/ImportWorkoutsModal.tsx',
   'components/modals/FoodDayReviewModal.tsx',
+  'components/modals/EditMealModal.tsx',
   'components/planReview/PlanReviewAddModal.tsx',
 ];
 

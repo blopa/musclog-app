@@ -254,15 +254,18 @@ jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: (props: {
     barcode: string | null;
     productFromSearch?: { code?: string };
-    onFoodNotFound?: (lookupFailed: boolean) => void;
+    onFoodNotFound?: (kind: 'notFound' | 'lookupFailed') => void;
     onClose: () => void;
   }) => (
     <div data-testid="food-details">
       <span data-testid="details-barcode">{props.barcode}</span>
       <span data-testid="label-code">{props.productFromSearch?.code}</span>
       <button data-testid="close-details" onClick={props.onClose} />
-      <button data-testid="report-not-found" onClick={() => props.onFoodNotFound?.(false)} />
-      <button data-testid="report-lookup-failed" onClick={() => props.onFoodNotFound?.(true)} />
+      <button data-testid="report-not-found" onClick={() => props.onFoodNotFound?.('notFound')} />
+      <button
+        data-testid="report-lookup-failed"
+        onClick={() => props.onFoodNotFound?.('lookupFailed')}
+      />
     </div>
   ),
 }));
@@ -282,7 +285,7 @@ jest.mock('@/components/modals/BarcodeTextSearchSheet', () => ({
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
   FoodNotFoundModal: (props: {
     barcode?: string;
-    lookupFailed?: boolean;
+    kind: 'noBarcodeInPhoto' | 'notFound' | 'lookupFailed';
     onRetry: () => void;
     onReadLabel: () => void;
     onCreateCustom: () => void;
@@ -290,7 +293,9 @@ jest.mock('@/components/modals/FoodNotFoundModal', () => ({
   }) => (
     <div data-testid="not-found">
       <span data-testid="not-found-barcode">{props.barcode}</span>
-      {props.lookupFailed ? <button data-testid="not-found-retry" onClick={props.onRetry} /> : null}
+      {props.kind === 'lookupFailed' ? (
+        <button data-testid="not-found-retry" onClick={props.onRetry} />
+      ) : null}
       <button
         data-testid="not-found-label"
         onClick={() => {

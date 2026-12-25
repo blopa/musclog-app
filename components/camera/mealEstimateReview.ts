@@ -1,8 +1,9 @@
 import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
-import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
+import { withTypedName } from '@/utils/mealReviewDishes';
+import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 export type MealEstimateReview = {
-  meal: ReturnType<typeof trackedMealTotals> & { name: string; type: string };
+  mealName: string;
   ingredients: TrackMealIngredient[];
 };
 
@@ -15,29 +16,6 @@ type ReviewFromIngredientsOptions = Names & {
   dishes?: readonly (string | undefined)[];
   mealType?: string;
 };
-
-export function withTypedName(
-  ingredients: readonly TrackMealIngredient[],
-  name: string | undefined
-): TrackMealIngredient[] {
-  const typed = name?.trim();
-  const single = singleFoodOf(ingredients);
-  const oneDish = new Set(ingredients.map((row) => row.item?.index)).size === 1;
-
-  return ingredients.map((row) => {
-    if (!typed || row.mealId) {
-      return row;
-    }
-
-    if (single) {
-      return row.foodId
-        ? row
-        : { ...row, name: typed, ...(row.item ? { item: { ...row.item, name: typed } } : {}) };
-    }
-
-    return oneDish && row.item ? { ...row, item: { ...row.item, name: typed } } : row;
-  });
-}
 
 export function mealEstimateReviewFromIngredients(
   ingredients: readonly TrackMealIngredient[],
@@ -53,11 +31,7 @@ export function mealEstimateReviewFromIngredients(
   const dishNames = [...new Set(dishes.filter((dish): dish is string => Boolean(dish)))].join(', ');
 
   return {
-    meal: {
-      ...trackedMealTotals(foods),
-      name: single ? foods[0].name : typed || dishNames || mealType || fallback,
-      type: fallback,
-    },
+    mealName: single ? foods[0].name : typed || dishNames || mealType || fallback,
     ingredients: foods,
   };
 }

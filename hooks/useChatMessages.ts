@@ -53,7 +53,7 @@ import {
   persistCoachReply,
   startCoachReply,
 } from '@/services/coachReplyStream';
-import { logTrackedMeal } from '@/services/trackedMealLogging';
+import { logTrackedMeal, type TrackedMeal } from '@/services/trackedMealLogging';
 import { describeAiError } from '@/utils/aiErrors';
 import {
   formatLocalCalendarDayIso,
@@ -217,15 +217,7 @@ export type UseChatMessagesResult = {
   ephemeralErrorAsMessage: ExtendedIMessage | null;
   isCreditsError: boolean;
   deleteMessage: (messageId: string | number) => Promise<void>;
-  markMealAsTracked: (
-    messageId: string,
-    mealIndex: number,
-    ingredients: TrackMealIngredient[],
-    date: Date,
-    logMealType: MealType,
-    mealName?: string,
-    consumedTime?: Date
-  ) => Promise<void>;
+  markMealAsTracked: (messageId: string, mealIndex: number, meal: TrackedMeal) => Promise<void>;
   saveSuggestedWorkoutPlan: (messageId: string, plan: PreparedWorkoutPlan) => Promise<void>;
   saveSuggestedMealPlan: (messageId: string, plan: PreparedMealPlan) => Promise<void>;
   setIntention: (intention: ChatIntention) => Promise<void>;
@@ -800,15 +792,7 @@ export function useChatMessages(
   );
 
   const markMealAsTracked = useCallback(
-    async (
-      messageId: string,
-      mealIndex: number,
-      ingredients: TrackMealIngredient[],
-      date: Date,
-      logMealType: MealType,
-      mealName?: string,
-      consumedTime?: Date
-    ) => {
+    async (messageId: string, mealIndex: number, meal: TrackedMeal) => {
       let parsedPayload: ChatMessagePayload | null = null;
       const msgRecord = rawMessagesRef.current.find((r) => r.id === messageId);
       if (msgRecord?.payloadJson) {
@@ -822,14 +806,7 @@ export function useChatMessages(
           ? parsedPayload.mealImageUri
           : undefined;
 
-      await logTrackedMeal({
-        ingredients,
-        date,
-        mealType: logMealType,
-        mealName,
-        imageUrl: savedImageUri,
-        consumedTime,
-      });
+      await logTrackedMeal({ ...meal, imageUrl: savedImageUri });
 
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
       if (parsedPayload && isTrackMealPayload(parsedPayload)) {

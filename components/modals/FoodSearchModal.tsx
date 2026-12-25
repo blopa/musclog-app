@@ -92,14 +92,22 @@ import { FoodSearchSectionHeader } from './FoodSearchSectionHeader';
 import { FullScreenModal } from './FullScreenModal';
 import { RecentNutritionHistoryModal } from './RecentNutritionHistoryModal';
 
-function productFromSearchFor(food: UnifiedFoodResult): unknown {
-  if (food.source === 'cnf') {
-    return food._raw;
+function externalProductFor(
+  food: UnifiedFoodResult
+):
+  | { barcode: string; productFromSearch: object }
+  | { barcode?: undefined; productFromSearch?: object } {
+  if (food.source === 'openfood') {
+    return { barcode: food.id, productFromSearch: { ...food._raw, source: food.source } };
   }
 
-  return food.source === 'openfood' || food.source === 'usda'
-    ? { ...food._raw, source: food.source }
-    : undefined;
+  if (food.source === 'cnf') {
+    return { productFromSearch: food._raw };
+  }
+
+  return {
+    productFromSearch: food.source === 'usda' ? { ...food._raw, source: food.source } : undefined,
+  };
 }
 
 const CNF_NOTICE_KEYS = {
@@ -1218,15 +1226,8 @@ export function FoodSearchModal({
                 setIsFoodDetailsVisible(false);
                 setSelectedFood(null);
               }}
-              barcode={
-                selectedFood.source === 'local' ||
-                selectedFood.source === 'usda' ||
-                selectedFood.source === 'cnf'
-                  ? undefined
-                  : selectedFood.id
-              }
+              {...externalProductFor(selectedFood)}
               source={selectedFood.source}
-              productFromSearch={productFromSearchFor(selectedFood)}
               food={selectedFood.source === 'local' ? (selectedFood._raw as any) : undefined}
               initialMealType={mealType}
               initialDate={logDate}

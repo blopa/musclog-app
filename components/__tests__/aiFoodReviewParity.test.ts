@@ -12,7 +12,7 @@ const AI_MEAL_REVIEW_SURFACES = [
 ] as const;
 
 const LOGGING_SCREENS = [
-  'components/modals/LogMealModal.tsx',
+  'components/modals/MealReviewBody.tsx',
   'components/modals/FoodMealTrackingDetailsModal.tsx',
 ] as const;
 
@@ -26,13 +26,20 @@ describe('AI food reviews share one logging screen', () => {
     expect(source).not.toContain('<IngredientReviewList');
   });
 
-  it('a day of meals is reviewed meal by meal in LogMealModal', () => {
+  it.each(['components/modals/LogMealModal.tsx', 'components/modals/EditMealModal.tsx'])(
+    '%s draws the one shared review body',
+    (file) => {
+      expect(read(file)).toContain('<MealReviewBody');
+      expect(read(file)).toContain('useMealReview({');
+    }
+  );
+
+  it('a day of meals is reviewed meal by meal in EditMealModal', () => {
     expect(read('components/modals/ExternalFoodLogModal.tsx')).toContain('<FoodDayReviewModal');
 
     const source = read('components/modals/FoodDayReviewModal.tsx');
 
-    expect(source).toContain('<LogMealModal');
-    expect(source).toContain('mode="draft"');
+    expect(source).toContain('<EditMealModal');
     expect(source).not.toContain('<IngredientReviewList');
   });
 

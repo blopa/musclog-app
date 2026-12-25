@@ -339,6 +339,7 @@ export function ScannedFoodDetailsModal({
       <FoodNotFoundModal
         visible={visible}
         onClose={onClose}
+        kind="notFound"
         barcode={barcode}
         onSearchByName={onSearchAgain}
         onCreateCustom={onCreateCustom}

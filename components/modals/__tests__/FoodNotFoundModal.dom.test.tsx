@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { FoodNotFoundModal } from '@/components/modals/FoodNotFoundModal';
 
@@ -31,12 +31,11 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
   ),
 }));
 
-const renderSheet = (props: Partial<ComponentProps<typeof FoodNotFoundModal>>) =>
-  render(<FoodNotFoundModal visible onClose={jest.fn()} {...props} />);
-
 describe('FoodNotFoundModal', () => {
   it('shows the barcode that was looked up', () => {
-    renderSheet({ barcode: '5901234123457' });
+    render(
+      <FoodNotFoundModal visible onClose={jest.fn()} kind="notFound" barcode="5901234123457" />
+    );
 
     expect(screen.getByText('5901234123457')).toBeTruthy();
     expect(screen.getByText('nutrition.foodNotFound')).toBeTruthy();
@@ -47,7 +46,15 @@ describe('FoodNotFoundModal', () => {
   it('says a failed lookup failed and retries without closing', () => {
     const onClose = jest.fn();
     const onRetry = jest.fn();
-    renderSheet({ barcode: '123', lookupFailed: true, onClose, onRetry });
+    render(
+      <FoodNotFoundModal
+        visible
+        onClose={onClose}
+        kind="lookupFailed"
+        barcode="123"
+        onRetry={onRetry}
+      />
+    );
 
     expect(screen.getByText('nutrition.lookupFailedTitle')).toBeTruthy();
     fireEvent.click(screen.getByText('common.tryAgain'));
@@ -57,7 +64,7 @@ describe('FoodNotFoundModal', () => {
   });
 
   it('says no barcode was read when there is none', () => {
-    renderSheet({});
+    render(<FoodNotFoundModal visible onClose={jest.fn()} kind="noBarcodeInPhoto" />);
 
     expect(screen.getByText('food.aiCamera.noBarcodeFound')).toBeTruthy();
     expect(screen.queryByText('nutrition.barcodeLabel')).toBeNull();
@@ -66,7 +73,15 @@ describe('FoodNotFoundModal', () => {
   it('runs an action and closes', () => {
     const onClose = jest.fn();
     const onReadLabel = jest.fn();
-    renderSheet({ barcode: '123', onClose, onReadLabel });
+    render(
+      <FoodNotFoundModal
+        visible
+        onClose={onClose}
+        kind="notFound"
+        barcode="123"
+        onReadLabel={onReadLabel}
+      />
+    );
 
     fireEvent.click(screen.getByText('nutrition.readLabel'));
 

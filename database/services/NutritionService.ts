@@ -18,7 +18,7 @@ import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealType
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
 import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { chunked, fetchByIds, fetchMapByIds, MAX_QUERY_IDS } from '@/database/queryByIds';
 import { retryOnResetError } from '@/database/retryOnResetError';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
@@ -1041,19 +1041,49 @@ export class NutritionService {
     date?: Date,
     mealType?: MealType
   ): Promise<RecentFood[]> {
-    const window = date ? undefined : limit * 5;
-    const newest = await this.readRecentFoodRefs(date, mealType, window);
-    const isEnough =
-      window === undefined || newest.refs.length >= limit || newest.rowCount < window;
-    const refs = isEnough ? newest.refs : await this.getRecentFoodRefs(date, mealType);
-
-    return this.getRecentFoodEntries(refs.slice(0, limit));
+    return this.getRecentFoodEntries(await this.getRecentFoodRefs(limit, [], date, mealType));
   }
 
-  static async getRecentFoodRefs(date?: Date, mealType?: MealType): Promise<RecentFoodRef[]> {
-    const { refs } = await this.readRecentFoodRefs(date, mealType);
+  static async getRecentFoodRefs(
+    count: number,
+    excludedFoodIds: readonly string[] = [],
+    date?: Date,
+    mealType?: MealType
+  ): Promise<RecentFoodRef[]> {
+    type LogRow = { id: string; food_id: string; date: number; timezone: string | null };
+    const range = date ? dayKeyRangeForLocalDate(date) : null;
+    const window = count * 5;
+    const clauses: Q.Clause[] = [
+      Q.where('deleted_at', Q.eq(null)),
+      Q.where('food_id', Q.notEq(null)),
+      Q.sortBy('created_at', Q.desc),
+      ...(mealType ? [Q.where('type', mealType)] : []),
+      ...(range ? dayRangeClauses(range) : [Q.take(window)]),
+    ];
 
-    return refs;
+    const logIds = new Map<string, string>();
+    let isExhausted = false;
+
+    while (!isExhausted && logIds.size < count) {
+      const seen = ['', ...excludedFoodIds, ...logIds.keys()];
+      const rows: LogRow[] = await database
+        .get<NutritionLog>('nutrition_logs')
+        .query(
+          ...clauses,
+          ...chunked(seen, MAX_QUERY_IDS).map((ids) => Q.where('food_id', Q.notIn(ids)))
+        )
+        .unsafeFetchRaw();
+
+      for (const row of range ? range.filterRecords(rows) : rows) {
+        if (logIds.size < count && !logIds.has(row.food_id)) {
+          logIds.set(row.food_id, row.id);
+        }
+      }
+
+      isExhausted = range !== null || rows.length < window;
+    }
+
+    return [...logIds].map(([foodId, logId]) => ({ foodId, logId }));
   }
 
   static async getRecentFoodEntries(refs: readonly RecentFoodRef[]): Promise<RecentFood[]> {
@@ -1080,43 +1110,6 @@ export class NutritionService {
     );
 
     return entries.filter((entry): entry is RecentFood => entry !== null);
-  }
-
-  private static async readRecentFoodRefs(
-    date?: Date,
-    mealType?: MealType,
-    take?: number
-  ): Promise<{ refs: RecentFoodRef[]; rowCount: number }> {
-    const range = date ? dayKeyRangeForLocalDate(date) : null;
-    let query = database
-      .get<NutritionLog>('nutrition_logs')
-      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
-
-    if (mealType) {
-      query = query.extend(Q.where('type', mealType));
-    }
-
-    if (range) {
-      query = query.extend(...dayRangeClauses(range));
-    }
-
-    if (take !== undefined) {
-      query = query.extend(Q.take(take));
-    }
-
-    type LogRow = { id: string; food_id: string | null; date: number; timezone: string | null };
-    const rows: LogRow[] = await query.unsafeFetchRaw();
-    const logIds = new Map<string, string>();
-    for (const row of range ? range.filterRecords(rows) : rows) {
-      if (row.food_id && !logIds.has(row.food_id)) {
-        logIds.set(row.food_id, row.id);
-      }
-    }
-
-    return {
-      refs: [...logIds].map(([foodId, logId]) => ({ foodId, logId })),
-      rowCount: rows.length,
-    };
   }
 
   static async getRecentNutritionLogs(

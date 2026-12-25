@@ -1,14 +1,8 @@
-import {
-  editedMealTime,
-  foodDayMealName,
-  foodDayMealTime,
-  foodDayMealType,
-} from '@/utils/foodDayReview';
+import { editedMealTime, foodDayMealTime, foodDayMealType } from '@/utils/foodDayReview';
 
 const day = new Date(2026, 10, 7);
 const hourAndMinute = (date: Date) => [date.getHours(), date.getMinutes()];
 const dayOf = (date: Date) => [date.getFullYear(), date.getMonth(), date.getDate()];
-const food = (name: string) => ({ name, kcal: 100, protein: 1, carbs: 1, fat: 1, grams: 100 });
 
 describe('foodDayMealTime', () => {
   const earlyMorning = new Date(2026, 10, 8, 9, 30);
@@ -89,23 +83,5 @@ describe('foodDayMealType', () => {
 
   it('falls back to other with neither', () => {
     expect(foodDayMealType(undefined)).toBe('other');
-  });
-});
-
-describe('foodDayMealName', () => {
-  it('names one food after itself, whatever the file called the meal', () => {
-    expect(foodDayMealName({ ingredients: [food('Oats')], mealName: 'Breakfast bowl' })).toBe(
-      'Oats'
-    );
-  });
-
-  it('uses the meal name for several foods', () => {
-    expect(
-      foodDayMealName({ ingredients: [food('Oats'), food('Milk')], mealName: 'Porridge' })
-    ).toBe('Porridge');
-  });
-
-  it('joins the food names when several foods have no meal name', () => {
-    expect(foodDayMealName({ ingredients: [food('Oats'), food('Milk')] })).toBe('Oats, Milk');
   });
 });
