@@ -6,7 +6,11 @@ description: 'Musclog already preloaded its main screens, but tapping between th
 tags: ['Musclog', 'React Native', 'Expo', 'Performance', 'Android', 'Open Source']
 ---
 
-I was using WhatsApp, tapping between its tabs, and the screen changed about as fast as my finger moved. Then I did the same in [Musclog](https://github.com/blopa/musclog-app), my fitness app, and it did not. Musclog already mounts its main screens in the background before you visit them, so "the screen has to load" was not the answer.
+I was using WhatsApp, tapping between its tabs, and the screen changed about as fast as my finger moved. Then I did the same in [Musclog](https://github.com/blopa/musclog-app), my fitness app, and it did not.
+
+The annoying part is that I thought I had already fixed this. Not long before, I had made the app preload the screens in the bottom bar, building them in the background shortly after Home appears. It helped a lot: the first visit to Food went from 778 to 222 ms, and the first visit to Workouts from 701 to 299 ms (with demo data and a rougher way of timing, so do not compare these with the numbers below). I was sure that was the end of it.
+
+Oh boy, was I wrong. Preloading only helps the first visit. Every visit after that was about as slow as before, because the screen was already there. The time was going somewhere else.
 
 Here is the difference on a Pixel 6, between the app as it was and as it is now, replayed ten times slower:
 
