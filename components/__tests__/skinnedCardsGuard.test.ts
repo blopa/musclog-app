@@ -40,7 +40,7 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   ],
   'components/modals/ExerciseGoalCreationModal.tsx': [1, THUMBNAIL],
   'components/modals/ExercisesModal.tsx': [1, THUMBNAIL],
-  'components/modals/FoodNotFoundModal.tsx': [2, BRANCHES],
+  'components/modals/FoodNotFoundModal.tsx': [1, BRANCHES],
   'components/modals/FoodSearchModal.tsx': [3, BRANCHES],
   'components/modals/FreeSessionExerciseCompleteModal.tsx': [1, THUMBNAIL],
   'components/modals/GoalWizardModal.tsx': [1, BRANCHES],

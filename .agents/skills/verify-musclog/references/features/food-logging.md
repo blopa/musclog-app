@@ -157,7 +157,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
-- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. In the smart camera it offers "Read the label" and "Search by name" instead. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search (50 at a time; "Load more" appends), and `FoodNotFoundModal` opens when a barcode gives no food: it shows the code read and offers "Search by name", "Create custom", in the smart camera "Read the label" (AI set up), and "Try again" after a failed lookup. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
 
 ## User journeys
 
@@ -223,7 +223,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Observed: `RetrospectiveNutritionModal.tsx` is reached in source only from the `/app/test/modals` fixture (`app/app/test/modals.tsx`); I found no user-facing entry point for it.
 - Observed: quick tracking a multi-ingredient meal from `CreateMealModal` leaves the rows ungrouped, while the AI and saved-meal paths group them (`components/modals/CreateMealModal.tsx`). I did not confirm whether that is intended.
 - Observed: the locale keys `food.addFoodModal.aiCamera.badge` ("NEW") and `food.meals.trackOther` are not read by any source file.
-- Observed: when a barcode lookup finds nothing, `FoodNotFoundModal` offers "Search again" and "Create custom food" as well as the AI camera, and the search screen's "Recent history" button opens `RecentNutritionHistoryModal`.
+- Observed: the search screen's "Recent history" button opens `RecentNutritionHistoryModal`.
 - Observed: the barcode button and the AI camera option depend on the owning screen passing a handler; a new caller that forgets to pass one silently hides the option.
 
 ## Verification status

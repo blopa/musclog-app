@@ -7,7 +7,6 @@ import {
   SmartCameraTextSearchButton,
 } from '@/components/SmartCameraActions';
 import type { CameraMode } from '@/constants/camera';
-import type { MealType } from '@/database/models';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { BARCODE_PHOTO_QUALITY, useCameraCaptureFlow } from '@/hooks/useCameraCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
@@ -15,18 +14,14 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
 import { BarcodeTextSearchSheet } from './BarcodeTextSearchSheet';
-import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
-import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { SmartCameraShell } from './SmartCameraShell';
 import { useOpticalStreamOffer } from './useOpticalStreamOffer';
 
 type BarcodeCameraModalProps = {
   visible: boolean;
   onClose: () => void;
-  onBarcodeScanned?: (data: string) => void;
+  onBarcodeScanned: (data: string) => void;
   showBarcodeTextSearch?: boolean;
-  logDate?: Date;
-  mealTypeForLog?: MealType;
   permissionGranted: boolean | null;
   permissionStatus?: PermissionResponse['status'];
   onRequestPermission: () => void;
@@ -39,8 +34,6 @@ export function BarcodeCameraModal({
   onClose,
   onBarcodeScanned,
   showBarcodeTextSearch = false,
-  logDate,
-  mealTypeForLog,
   permissionGranted,
   permissionStatus,
   onRequestPermission,
@@ -62,8 +55,6 @@ export function BarcodeCameraModal({
     }
   }, [visible, isSearchingBarcodeRef]);
 
-  const isFoodDetailsModalVisible = barcode.detectedBarcode !== null;
-
   const handleClose = useCallback(() => {
     isSearchingBarcodeRef.current = false;
     closeAfterNested();
@@ -78,8 +69,6 @@ export function BarcodeCameraModal({
 
   const isAnyChildModalVisible = [
     isBarcodeTextSearchModalVisible,
-    barcode.isFoodNotFoundModalVisible,
-    isFoodDetailsModalVisible,
     opticalOffer.isReceiveVisible,
   ].some(Boolean);
 
@@ -136,7 +125,6 @@ export function BarcodeCameraModal({
         cameraSlot={
           isCameraActive ? (
             <CameraView
-              key={`barcode-camera-${barcode.cameraResumeKey}`}
               ref={cameraRef}
               style={{ flex: 1 }}
               facing="back"
@@ -178,29 +166,6 @@ export function BarcodeCameraModal({
               onChangeText={setBarcodeTextSearchValue}
               onClose={() => setIsBarcodeTextSearchModalVisible(false)}
               onSubmit={handleBarcodeTextSearchSubmit}
-            />
-          ) : null}
-
-          {isFoodDetailsModalVisible ? (
-            <FoodMealTrackingDetailsModal
-              visible={isFoodDetailsModalVisible}
-              onClose={barcode.handleFoodDetailsClose}
-              barcode={barcode.detectedBarcode}
-              onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
-              onFoodTracked={handleClose}
-              isAiEnabled={false}
-              canEdit={false}
-              initialDate={logDate}
-              initialMealType={mealTypeForLog}
-            />
-          ) : null}
-
-          {barcode.isFoodNotFoundModalVisible ? (
-            <FoodNotFoundModal
-              visible={barcode.isFoodNotFoundModalVisible}
-              onClose={barcode.handleFoodNotFoundClose}
-              onSearchAgain={barcode.handleFoodNotFoundClose}
-              isAiEnabled={false}
             />
           ) : null}
         </NestedModalScope>

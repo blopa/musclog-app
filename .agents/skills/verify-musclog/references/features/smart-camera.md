@@ -141,7 +141,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 ## User journeys
 
-1. Barcode. Food diary → Add food → Scan barcode → hold the package in the frame ("Align the barcode inside the frame"). Expected: the product opens for review; "Add to <meal> · <day>" logs it. A code not found shows "No barcode found".
+1. Barcode. Food diary → Add food → Scan barcode → hold the package in the frame ("Align the barcode inside the frame"). Expected: the product opens for review; "Add to <meal> · <day>" logs it. A code no source has shows "Food not found" with the code that was read; a lookup that failed shows "Couldn't look up barcode" with "Try again".
 2. Label. AI configured → AI camera → mode "AI label" → frame the nutrition facts → shutter. Expected: "Processing nutrients" then a review; log from the review.
 3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
 4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.

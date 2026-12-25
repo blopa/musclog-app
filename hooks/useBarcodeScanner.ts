@@ -18,7 +18,7 @@ type UseBarcodeScanner = {
 
 type DetectedBarcode = { barcode: string; photoUri?: string };
 
-type MissingProduct = Partial<DetectedBarcode>;
+type MissingProduct = Partial<DetectedBarcode> & { lookupFailed?: boolean };
 
 export function useBarcodeScanner({
   visible,
@@ -152,12 +152,24 @@ export function useBarcodeScanner({
     setIsSearchingBarcode(false);
   }, [setIsSearchingBarcode]);
 
-  const reportNotFound = useCallback(() => {
-    setMissingProduct(detected ?? {});
-    setDetected(null);
-    isSearchingBarcodeRef.current = false;
-    setIsSearchingBarcode(false);
-  }, [detected, setDetected, setIsSearchingBarcode, setMissingProduct]);
+  const reportNotFound = useCallback(
+    (lookupFailed: boolean) => {
+      setMissingProduct({ ...detected, lookupFailed });
+      setDetected(null);
+      isSearchingBarcodeRef.current = false;
+      setIsSearchingBarcode(false);
+    },
+    [detected, setDetected, setIsSearchingBarcode, setMissingProduct]
+  );
+
+  const retryLookUp = useCallback(() => {
+    if (!missingProduct?.barcode) {
+      return;
+    }
+
+    setMissingProduct(null);
+    lookUpBarcode(missingProduct.barcode, missingProduct.photoUri);
+  }, [missingProduct, lookUpBarcode, setMissingProduct]);
 
   const handleFoodDetailsClose = useCallback(() => {
     setDetected(null);
@@ -182,6 +194,7 @@ export function useBarcodeScanner({
     missingProduct,
     isFoodNotFoundModalVisible: missingProduct !== null,
     reportNotFound,
+    retryLookUp,
     isOpticalStreamDetected,
     dismissOpticalStreamHint,
     offerOpticalReceiver,

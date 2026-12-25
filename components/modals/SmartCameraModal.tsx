@@ -688,13 +688,11 @@ export default function SmartCameraModal({
             <FoodNotFoundModal
               visible={barcode.isFoodNotFoundModalVisible}
               onClose={barcode.handleFoodNotFoundClose}
-              isAiEnabled={isAiEnabled}
-              onTryAiScan={readLabelForMissingProduct}
-              aiScanLabel={t('nutrition.readLabel')}
-              aiScanDescription={t('nutrition.readLabelDesc')}
-              onSearchAgain={handleSearchFoodPress}
-              searchLabel={t('food.addFoodItemToMeal.searchByName')}
-              searchDescription={t('food.addFoodItemToMeal.searchByNameDesc')}
+              barcode={barcode.missingProduct?.barcode}
+              lookupFailed={barcode.missingProduct?.lookupFailed}
+              onRetry={barcode.retryLookUp}
+              onReadLabel={isAiEnabled ? readLabelForMissingProduct : undefined}
+              onSearchByName={handleSearchFoodPress}
               onCreateCustom={() =>
                 handleCreateCustomFood(undefined, barcode.missingProduct?.barcode)
               }

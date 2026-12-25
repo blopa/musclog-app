@@ -2584,8 +2584,9 @@ export default function ModalsTestScreen() {
       <FoodNotFoundModal
         visible={isFoodNotFoundVisible}
         onClose={() => setIsFoodNotFoundVisible(false)}
-        onTryAiScan={() => console.log('AI Camera Scan pressed')}
-        onSearchAgain={() => console.log('Search again pressed')}
+        barcode="8712100325953"
+        onReadLabel={() => console.log('Read label pressed')}
+        onSearchByName={() => console.log('Search by name pressed')}
         onCreateCustom={() => {
           console.log('Create custom food pressed from not-found');
           setIsFoodNotFoundVisible(false);

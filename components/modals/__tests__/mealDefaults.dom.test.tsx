@@ -59,9 +59,6 @@ jest.mock('@/components/modals/EditFoodModal', () => ({
 jest.mock('@/hooks/useFoodMealTrackingActions', () => ({
   useFoodMealTrackingActions: () => ({}),
 }));
-jest.mock('@/components/modals/FoodNotFoundModal', () => ({
-  FoodNotFoundModal: () => <div>food-not-found</div>,
-}));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: mockNull }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({

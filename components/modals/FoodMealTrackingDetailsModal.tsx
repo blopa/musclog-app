@@ -83,7 +83,6 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { DatePickerModal } from './DatePickerModal';
 import EditFoodModal from './EditFoodModal';
-import { FoodNotFoundModal } from './FoodNotFoundModal';
 import { FullScreenModal } from './FullScreenModal';
 import {
   failedMealDetails,
@@ -121,7 +120,7 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   canEdit?: boolean;
   aiOutputKind?: AiOutputKind;
-  onFoodNotFound?: () => void;
+  onFoodNotFound?: (lookupFailed: boolean) => void;
 };
 
 function findLocalFoodForSearchProduct(
@@ -300,7 +299,6 @@ export function FoodMealTrackingDetailsModal({
     [foodLog, visible, pristineDate]
   );
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
-  const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] = useState(false);
   const hasDetailsSource = !!productFromSearch || !!meal || !!food || !!foodLog;
   const [isFoodDetailsModalVisible, setIsFoodDetailsModalVisible] = useKeyedState<boolean>(
     (previous) => hasDetailsSource || (previous?.value ?? false),
@@ -612,9 +610,9 @@ export function FoodMealTrackingDetailsModal({
       if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
           if (onFoodNotFound) {
-            onFoodNotFound();
+            onFoodNotFound(didDetailsLookupFail);
           } else {
-            setIsFoodNotFoundModalVisible(true);
+            onClose();
           }
         } else if (isSuccessStatus(productDetails?.status)) {
           setIsFoodDetailsModalVisible(true);
@@ -624,7 +622,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper -- reacts to barcode lookups arriving and reports via onBarcodeLookupComplete, which must run after commit
     resolveVisibility();
   }, [
     productDetails,
@@ -636,6 +634,7 @@ export function FoodMealTrackingDetailsModal({
     getDefaultServingSize,
     onBarcodeLookupComplete,
     onFoodNotFound,
+    onClose,
     initialServingSize,
     setIsFoodDetailsModalVisible,
   ]);
@@ -1205,11 +1204,6 @@ export function FoodMealTrackingDetailsModal({
     },
   });
 
-  const handleFoodNotFoundClose = useCallback(() => {
-    setIsFoodNotFoundModalVisible(false);
-    onClose();
-  }, [onClose]);
-
   useEffect(() => {
     if (!visible) {
       hasInitializedServingSizeRef.current = false;
@@ -1218,19 +1212,6 @@ export function FoodMealTrackingDetailsModal({
 
   if (!visible) {
     return null;
-  }
-
-  if (isFoodNotFoundModalVisible) {
-    return (
-      <FoodNotFoundModal
-        visible={isFoodNotFoundModalVisible}
-        onClose={handleFoodNotFoundClose}
-        onTryAiScan={handleFoodNotFoundClose}
-        onSearchAgain={handleFoodNotFoundClose}
-        onCreateCustom={handleFoodNotFoundClose}
-        isAiEnabled={isAiEnabled}
-      />
-    );
   }
 
   const renderAmountInput = () => {

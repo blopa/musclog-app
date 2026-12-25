@@ -228,14 +228,15 @@ jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
   FoodMealTrackingDetailsModal: (props: {
     barcode: string | null;
     productFromSearch?: { code?: string };
-    onFoodNotFound?: () => void;
+    onFoodNotFound?: (lookupFailed: boolean) => void;
     onClose: () => void;
   }) => (
     <div data-testid="food-details">
       <span data-testid="details-barcode">{props.barcode}</span>
       <span data-testid="label-code">{props.productFromSearch?.code}</span>
       <button data-testid="close-details" onClick={props.onClose} />
-      <button data-testid="report-not-found" onClick={props.onFoodNotFound} />
+      <button data-testid="report-not-found" onClick={() => props.onFoodNotFound?.(false)} />
+      <button data-testid="report-lookup-failed" onClick={() => props.onFoodNotFound?.(true)} />
     </div>
   ),
 }));
@@ -255,15 +256,20 @@ jest.mock('@/components/modals/BarcodeTextSearchSheet', () => ({
 }));
 jest.mock('@/components/modals/FoodNotFoundModal', () => ({
   FoodNotFoundModal: (props: {
-    onTryAiScan: () => void;
+    barcode?: string;
+    lookupFailed?: boolean;
+    onRetry: () => void;
+    onReadLabel: () => void;
     onCreateCustom: () => void;
     onClose: () => void;
   }) => (
     <div data-testid="not-found">
+      <span data-testid="not-found-barcode">{props.barcode}</span>
+      {props.lookupFailed ? <button data-testid="not-found-retry" onClick={props.onRetry} /> : null}
       <button
         data-testid="not-found-label"
         onClick={() => {
-          props.onTryAiScan();
+          props.onReadLabel();
           props.onClose();
         }}
       />
@@ -367,6 +373,19 @@ describe('all-in-one camera', () => {
     await missProduct('not-found-create');
 
     expect(screen.getByTestId('create-food').textContent).toBe(BARCODE);
+  });
+
+  it('looks up the same barcode again after a failed lookup', async () => {
+    openCamera();
+    liveScan(BARCODE);
+    await press('report-lookup-failed');
+
+    expect(screen.getByTestId('not-found-barcode').textContent).toBe(BARCODE);
+
+    await press('not-found-retry');
+
+    expect(screen.queryByTestId('not-found')).toBeNull();
+    expect(screen.getByTestId('details-barcode').textContent).toBe(BARCODE);
   });
 
   it('ignores a QR code that is not from Musclog', () => {

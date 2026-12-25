@@ -141,19 +141,19 @@ export const FoodTrackingDetails: Story = modalStory('food tracking details', (c
 export const FoodNotFound: Story = modalStory('food not found', (close) => (
   <FoodNotFoundModal
     visible
-    isAiEnabled={false}
+    barcode="8712100325953"
     onClose={close}
-    onSearchAgain={finishModal(close, 'Search again')}
+    onSearchByName={finishModal(close, 'Search by name')}
     onCreateCustom={finishModal(close, 'Create custom food')}
   />
 ));
 export const FoodNotFoundWithAi: Story = modalStory('food not found with AI', (close) => (
   <FoodNotFoundModal
     visible
-    isAiEnabled
+    barcode="8712100325953"
     onClose={close}
-    onTryAiScan={finishModal(close, 'Try AI scan')}
-    onSearchAgain={finishModal(close, 'Search again')}
+    onReadLabel={finishModal(close, 'Read label')}
+    onSearchByName={finishModal(close, 'Search by name')}
     onCreateCustom={finishModal(close, 'Create custom food')}
   />
 ));

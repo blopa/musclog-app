@@ -104,7 +104,13 @@ const smartCameraStaysAwake = (mode: CameraMode, permissionGranted: boolean | nu
 };
 
 const formScannerStaysAwake = (permissionGranted: boolean | null = true) => {
-  render(<BarcodeCameraModal {...shared} permissionGranted={permissionGranted} />);
+  render(
+    <BarcodeCameraModal
+      {...shared}
+      onBarcodeScanned={jest.fn()}
+      permissionGranted={permissionGranted}
+    />
+  );
 
   return mockKeepAwake.mock.lastCall?.[0];
 };
@@ -143,6 +149,5 @@ describe('camera keep-awake', () => {
     mockBarcode.detectedBarcode = '3017620425035';
 
     expect(smartCameraStaysAwake('barcode-scan')).toBe(false);
-    expect(formScannerStaysAwake()).toBe(false);
   });
 });

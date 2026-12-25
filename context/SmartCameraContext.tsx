@@ -106,8 +106,6 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
           onClose={handleCameraModalClose}
           onBarcodeScanned={handleBarcodeScanned}
           showBarcodeTextSearch={showBarcodeTextSearch}
-          logDate={logDate}
-          mealTypeForLog={mealTypeForLog}
           permissionGranted={permissionGranted}
           permissionStatus={permission?.status}
           onRequestPermission={requestPermission}

@@ -237,11 +237,12 @@ describe('useBarcodeScanner reportNotFound', () => {
       await hook.result.current.processBarcodeImage('file:///photo.jpg');
     });
 
-    act(() => hook.result.current.reportNotFound());
+    act(() => hook.result.current.reportNotFound(false));
 
     expect(hook.result.current.missingProduct).toEqual({
       barcode: '5901234123457',
       photoUri: 'file:///photo.jpg',
+      lookupFailed: false,
     });
     expect(hook.result.current.detectedBarcode).toBeNull();
     expect(hook.result.current.isSearchingBarcodeRef.current).toBe(false);
@@ -249,6 +250,20 @@ describe('useBarcodeScanner reportNotFound', () => {
     act(() => hook.result.current.handleFoodNotFoundClose());
 
     expect(hook.result.current.missingProduct).toBeNull();
+  });
+});
+
+describe('useBarcodeScanner retryLookUp', () => {
+  it('starts the lookup of the missing barcode again', () => {
+    const hook = renderHook(() => useBarcodeScanner({ onClose: jest.fn(), visible: true }));
+    act(() => hook.result.current.lookUpBarcode('5901234123457'));
+    act(() => hook.result.current.reportNotFound(true));
+
+    act(() => hook.result.current.retryLookUp());
+
+    expect(hook.result.current.missingProduct).toBeNull();
+    expect(hook.result.current.detectedBarcode).toBe('5901234123457');
+    expect(hook.result.current.isSearchingBarcode).toBe(true);
   });
 });
 
