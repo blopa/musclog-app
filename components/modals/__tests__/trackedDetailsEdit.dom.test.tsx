@@ -317,7 +317,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     }
   );
 
-  it('opens the edit sheet for the tapped ingredient', () => {
+  it('opens the details for the tapped ingredient, and the edit sheet only from Edit', () => {
     render(
       <MealGroupDetailsModal
         visible
@@ -328,8 +328,12 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    expect(screen.queryByText('log:log-beans')).toBeNull();
+    expect(screen.queryByText('food.logDetails.title')).toBeNull();
     fireEvent.click(screen.getByText('Beans'));
+    expect(screen.getByText('food.logDetails.title')).toBeTruthy();
+    expect(screen.queryByText('log:log-beans')).toBeNull();
+
+    fireEvent.click(screen.getByText('food.actions.edit'));
     expect(screen.getByText('log:log-beans')).toBeTruthy();
   });
 
@@ -347,6 +351,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     );
 
     fireEvent.click(screen.getByText('Rice'));
+    fireEvent.click(screen.getByText('food.actions.edit'));
     fireEvent.click(screen.getByText('save-edit'));
 
     expect(onSaved).toHaveBeenCalledTimes(1);

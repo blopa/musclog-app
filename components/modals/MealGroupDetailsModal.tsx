@@ -9,6 +9,7 @@ import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { IconButton } from '@/components/theme/IconButton';
+import type { MealType } from '@/database/models';
 import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -28,7 +29,7 @@ import { getMassUnitLabel } from '@/utils/unitConversion';
 
 import { AdjustBatchPortionSheet } from './AdjustBatchPortionSheet';
 import { ConfirmationModal } from './ConfirmationModal';
-import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
+import { FoodMealDetailsModal } from './FoodMealDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { IncreasePortionSheet } from './IncreasePortionSheet';
 import { ScaleMealPortionModal } from './ScaleMealPortionModal';
@@ -51,9 +52,11 @@ export function MealGroupDetailsModal({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const { units, intuitiveEatingMode } = useSettings();
   const isCramped = useIsCramped();
-  const [editingEntry, setEditingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
+  const [viewingEntry, setViewingEntry] = useSubModalState<
+    (ResolvedLogEntry & { mealType: MealType }) | null
+  >(visible, null);
   const [increasingEntry, setIncreasingEntry] = useSubModalState<ResolvedLogEntry | null>(
     visible,
     null
@@ -194,7 +197,7 @@ export function MealGroupDetailsModal({
                   <Pressable
                     accessibilityRole={batchOperationId ? undefined : 'button'}
                     disabled={Boolean(batchOperationId)}
-                    onPress={() => setEditingEntry(entry)}
+                    onPress={() => setViewingEntry({ ...entry, mealType: entry.log.type })}
                     className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                     style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
                   >
@@ -298,14 +301,12 @@ export function MealGroupDetailsModal({
           />
         ) : null}
 
-        {editingEntry ? (
-          <FoodMealTrackingDetailsModal
+        {viewingEntry ? (
+          <FoodMealDetailsModal
             visible
-            food={editingEntry.food}
-            foodLog={editingEntry.log}
-            onClose={() => setEditingEntry(null)}
-            onFoodTracked={handleSaved}
-            isAiEnabled={isAiConfigured}
+            entry={viewingEntry}
+            onClose={() => setViewingEntry(null)}
+            onSaved={handleSaved}
           />
         ) : null}
       </NestedModalScope>
