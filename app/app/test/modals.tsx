@@ -2972,16 +2972,17 @@ export default function ModalsTestScreen() {
         }}
       />
 
-      <LogMealModal
-        visible={isLogMealVisible}
-        onClose={() => setIsLogMealVisible(false)}
-        mealName="Chicken & Rice Bowl"
-        initialMealType="lunch"
-        ingredients={LOG_MEAL_INGREDIENTS}
-        onSubmit={(data) => {
-          console.log('Meal logged:', data);
-        }}
-      />
+      {isLogMealVisible ? (
+        <LogMealModal
+          onClose={() => setIsLogMealVisible(false)}
+          mealName="Chicken & Rice Bowl"
+          initialMealType="lunch"
+          ingredients={LOG_MEAL_INGREDIENTS}
+          onSubmit={(data) => {
+            console.log('Meal logged:', data);
+          }}
+        />
+      ) : null}
 
       <MealDataModal visible={isMealDataVisible} onClose={() => setIsMealDataVisible(false)} />
 

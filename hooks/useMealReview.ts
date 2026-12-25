@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import { FoodService } from '@/database/services/FoodService';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
@@ -19,7 +19,6 @@ export type MealReviewOwnedEdit = {
 };
 
 type MealReviewOptions = {
-  visible: boolean;
   ingredients: TrackMealIngredient[];
   mealName?: string;
   initialMealType?: MealType;
@@ -38,7 +37,6 @@ const clampPortionGrams = (grams: number): number =>
   Number.isFinite(grams) ? Math.min(MAX_PORTION_G, Math.max(MIN_PORTION_G, grams)) : MIN_PORTION_G;
 
 export function useMealReview({
-  visible,
   ingredients,
   mealName: givenName,
   initialMealType,
@@ -64,21 +62,12 @@ export function useMealReview({
     },
     [onOwnedEdit, setLocalEdit]
   );
-  const [mealType, setMealType] = useKeyedState<MealType>(
-    (previous) =>
-      previous === undefined || visible ? (initialMealType ?? defaultMealType()) : previous.value,
-    [visible, initialMealType]
-  );
-  const [time, setTime] = useKeyedState<Date>(
-    (previous) =>
-      previous === undefined || visible ? (initialTime ?? new Date()) : previous.value,
-    [visible]
-  );
+  const [mealType, setMealType] = useState<MealType>(() => initialMealType ?? defaultMealType());
+  const [time, setTime] = useState<Date>(() => initialTime ?? new Date());
   const review = useMealReviewFoods({
     ingredients,
     edit,
     onEdit: applyEdit,
-    visible,
     mealType,
   });
   const { foods, items, dishes, startEdit } = review;
@@ -101,11 +90,20 @@ export function useMealReview({
   const singleFood = singleFoodOf(rows);
   const singleIngredient = singleFoodOf(foods);
   const { value: singleFoodRecord } = useKeyedAsync(
-    visible && !singleIngredient?.mealId ? (singleIngredient?.foodId ?? null) : null,
+    !singleIngredient?.mealId ? (singleIngredient?.foodId ?? null) : null,
     async (id) => (await FoodService.getLiveFoodsByIds([id])).get(id),
     undefined,
     { scope: 'useMealReview.singleFood' }
   );
+  const single =
+    singleFood && singleIngredient
+      ? {
+          name: singleFood.name,
+          source: singleFood.source,
+          volume: singleIngredient.volume,
+          record: singleFoodRecord,
+        }
+      : undefined;
 
   return {
     ...review,
@@ -118,9 +116,7 @@ export function useMealReview({
       fat: totals.fat * portionScale,
     },
     hasDishCards,
-    singleFood,
-    singleIngredient,
-    singleFoodRecord,
+    single,
     portionGrams,
     setPortionGrams: (grams: number) => applyEdit({ portionGrams: clampPortionGrams(grams) }),
     startRowEdit: (index: number) => startEdit(index, hasDishCards ? undefined : portionGrams),

@@ -1448,7 +1448,6 @@ export function CoachModal({
       {selectedMealForTracking ? (
         <LogMealModal
           key={`log-meal-${selectedMealForTracking.messageId}-${selectedMealForTracking.mealIndex}`}
-          visible
           onClose={() => setSelectedMealForTracking(null)}
           mealName={selectedMealForTracking.mealName}
           ingredients={selectedMealForTracking.ingredients}

@@ -243,7 +243,6 @@ export const IngredientAmount: Story = modalStory('ingredient amount', (close) =
 ));
 export const LogMeal: Story = modalStory('log meal', (close) => (
   <LogMealModal
-    visible
     mealName={meal.name}
     ingredients={ingredients}
     initialMealType="lunch"

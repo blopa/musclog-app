@@ -190,7 +190,6 @@ export function VoiceCommandModal({
       ) : null}
       {state?.kind === 'mealReview' ? (
         <LogMealModal
-          visible
           onClose={onFlowClose}
           mealName={state.review.mealName}
           ingredients={state.review.ingredients}

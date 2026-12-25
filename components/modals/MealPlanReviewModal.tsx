@@ -41,7 +41,6 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
     ingredients: meal.ingredients,
     edit,
     onEdit,
-    visible: true,
   });
 
   return (

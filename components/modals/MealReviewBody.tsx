@@ -33,15 +33,15 @@ type MealReviewBodyProps = {
 };
 
 function MealAmountInput({ review }: { review: MealReviewController }) {
-  const { singleFood, singleIngredient, singleFoodRecord, portionGrams } = review;
+  const { single, portionGrams } = review;
 
-  return singleFood && singleIngredient ? (
+  return single ? (
     <FoodAmountInput
-      foodName={singleFood.name}
+      foodName={single.name}
       basis="per_100g"
-      food={singleFoodRecord}
-      value={{ amount: portionGrams, ...singleIngredient.volume }}
-      foodGramsPerMl={singleFoodRecord?.gramsPerMl}
+      food={single.record}
+      value={{ amount: portionGrams, ...single.volume }}
+      foodGramsPerMl={single.record?.gramsPerMl}
       onChange={review.setSingleFoodAmount}
       showUnitSelector
       allowVolume
@@ -85,14 +85,14 @@ export function MealReviewBody({
 }: MealReviewBodyProps) {
   const { t } = useTranslation();
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const { rows, dishes, singleFood, hasDishCards, changing, details } = review;
+  const { rows, dishes, single, hasDishCards, changing, details } = review;
   const isBusy = disabled || review.isReplacing;
   const changeableDish =
-    !singleFood && dishes.length === 1 && dishes[0].tag !== undefined ? dishes[0] : undefined;
+    !single && dishes.length === 1 && dishes[0].tag !== undefined ? dishes[0] : undefined;
 
   let category: string = t('meals.customMeal');
-  if (singleFood) {
-    category = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
+  if (single) {
+    category = single.source ? t(SINGLE_FOOD_SOURCES[single.source].labelKey) : '';
   }
 
   return (
@@ -107,7 +107,7 @@ export function MealReviewBody({
           servingSize={1}
           servingBasis="per_serving"
           isLoadingDetails={false}
-          ingredients={singleFood ? undefined : rows}
+          ingredients={single ? undefined : rows}
         />
 
         <AiOutputNotice kind="estimate" />
@@ -135,7 +135,7 @@ export function MealReviewBody({
             foods={rows}
             disabled={isBusy}
             onEdit={review.startRowEdit}
-            showTitle={!singleFood}
+            showTitle={!single}
           />
         )}
 

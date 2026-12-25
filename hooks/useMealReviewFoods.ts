@@ -7,7 +7,6 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
-import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { savedRow } from '@/services/savedItemMatch';
@@ -87,7 +86,6 @@ type MealReviewFoodsOptions = {
   ingredients: TrackMealIngredient[] | undefined;
   edit: MealReviewEdit;
   onEdit: (patch: MealReviewEdit) => void;
-  visible: boolean;
   mealType?: MealType;
 };
 
@@ -95,7 +93,6 @@ export function useMealReviewFoods({
   ingredients,
   edit,
   onEdit,
-  visible,
   mealType,
 }: MealReviewFoodsOptions) {
   const { t } = useTranslation();
@@ -103,8 +100,8 @@ export function useMealReviewFoods({
   const foods = edit.ingredients ?? ingredients ?? NO_FOODS;
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const dishes = useMemo(() => groupDishes(foods), [foods]);
-  const [changing, setChanging] = useSubModalState<number[] | null>(visible, null);
-  const [editing, setEditing] = useSubModalState<EditTarget | null>(visible, null);
+  const [changing, setChanging] = useState<number[] | null>(null);
+  const [editing, setEditing] = useState<EditTarget | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
   const storedFood = useStoredFoods(foods);
 

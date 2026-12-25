@@ -652,7 +652,6 @@ export default function SmartCameraModal({
 
           {meal.review ? (
             <LogMealModal
-              visible={true}
               onClose={meal.dismissReview}
               mealName={meal.review.mealName}
               ingredients={meal.review.ingredients}

@@ -133,7 +133,6 @@ export function GeneratedMealModal({
     ingredients: review?.ingredients,
     edit: review?.edit ?? NO_EDIT,
     onEdit: (patch) => onChange({ edit: { ...review?.edit, ...patch } }),
-    visible: true,
   });
   const hasEdits =
     review !== null &&

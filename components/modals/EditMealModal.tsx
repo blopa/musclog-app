@@ -26,7 +26,6 @@ type EditMealModalProps = {
 export function EditMealModal({ meal, time, onClose, onApply }: EditMealModalProps) {
   const { t } = useTranslation();
   const review = useMealReview({
-    visible: true,
     ingredients: meal.ingredients,
     mealName: meal.mealName,
     initialMealType: meal.mealType,

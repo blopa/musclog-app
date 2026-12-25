@@ -3,9 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/theme/Button';
-import { useKeyedState } from '@/hooks/useKeyedState';
 import { type MealReviewOwnedEdit, useMealReview } from '@/hooks/useMealReview';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -17,7 +15,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { MealReviewBody } from './MealReviewBody';
 
 type LogMealModalProps = {
-  visible: boolean;
   onClose: () => void;
   ingredients: TrackMealIngredient[];
   mealName?: string;
@@ -30,7 +27,6 @@ type LogMealModalProps = {
 };
 
 export function LogMealModal({
-  visible,
   onClose,
   ingredients,
   mealName,
@@ -43,24 +39,17 @@ export function LogMealModal({
 }: LogMealModalProps) {
   const { t } = useTranslation();
   const review = useMealReview({
-    visible,
     ingredients,
     mealName,
     initialMealType,
     initialTime,
     owned,
   });
-  const [date, setDate] = useKeyedState<Date>(
-    (previous) =>
-      previous === undefined || visible
-        ? localCalendarDayDate(initialDate ?? new Date())
-        : previous.value,
-    [visible, initialDate]
-  );
-  const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
+  const [date, setDate] = useState<Date>(() => localCalendarDayDate(initialDate ?? new Date()));
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLogging, setIsLogging] = useState(false);
 
-  const logsOneFood = review.singleFood && review.singleFood.source !== 'savedMeal';
+  const logsOneFood = review.single && review.single.source !== 'savedMeal';
   const heading = logsOneFood ? t('food.estimateReview.logFood') : t('meals.logMeal');
 
   const logMeal = async () => {
@@ -88,7 +77,7 @@ export function LogMealModal({
 
   return (
     <FullScreenModal
-      visible={visible}
+      visible
       onClose={onClose}
       title={heading}
       footer={

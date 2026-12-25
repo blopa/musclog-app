@@ -188,7 +188,6 @@ export function ExternalFoodLogModal({
         {review && onlyMeal ? (
           <LogMealModal
             key={review.importId}
-            visible
             onClose={() => setReview(null)}
             ingredients={onlyMeal.ingredients}
             mealName={onlyMeal.mealName}

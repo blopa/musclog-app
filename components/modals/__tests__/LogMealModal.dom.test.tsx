@@ -26,7 +26,6 @@ function renderModal(
 ) {
   return render(
     <LogMealModal
-      visible
       onClose={onClose}
       onSubmit={onLogMeal}
       mealName="Breakfast"
@@ -42,7 +41,6 @@ describe('LogMealModal', () => {
     const onLogMeal = jest.fn();
     render(
       <LogMealModal
-        visible
         onClose={jest.fn()}
         onSubmit={onLogMeal}
         ingredients={[rice]}
@@ -256,9 +254,7 @@ describe('LogMealModal', () => {
 
   it('names an unnamed meal after the foods it shows, and submits that name', async () => {
     const onLogMeal = jest.fn();
-    render(
-      <LogMealModal visible onClose={jest.fn()} onSubmit={onLogMeal} ingredients={[rice, milk]} />
-    );
+    render(<LogMealModal onClose={jest.fn()} onSubmit={onLogMeal} ingredients={[rice, milk]} />);
 
     expect(await screen.findByText('Arborio Rice, Milk')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));

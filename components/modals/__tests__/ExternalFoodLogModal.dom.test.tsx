@@ -83,7 +83,6 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
 }));
 jest.mock('@/components/modals/LogMealModal', () => ({
   LogMealModal: ({
-    visible,
     mealName,
     initialMealType,
     initialTime,
@@ -91,38 +90,34 @@ jest.mock('@/components/modals/LogMealModal', () => ({
     onSubmit,
   }: {
     ingredients: { name: string }[];
-    visible: boolean;
     mealName?: string;
     initialMealType: string;
     initialTime?: Date;
     onSubmit: (meal: unknown) => Promise<void>;
-  }) =>
-    visible ? (
-      <div
-        data-meal-name={mealName ?? ''}
-        data-initial-meal-type={initialMealType}
-        data-initial-time={
-          initialTime ? `${initialTime.getHours()}:${initialTime.getMinutes()}` : ''
+  }) => (
+    <div
+      data-meal-name={mealName ?? ''}
+      data-initial-meal-type={initialMealType}
+      data-initial-time={initialTime ? `${initialTime.getHours()}:${initialTime.getMinutes()}` : ''}
+      data-testid="log-meal-modal"
+    >
+      <button
+        onClick={() =>
+          void onSubmit({
+            ingredients,
+            changedRows: [0],
+            mealName,
+            date: new Date('2026-01-01'),
+            mealType: initialMealType,
+            consumedTime: new Date('2026-01-01T12:00:00Z'),
+          })
         }
-        data-testid="log-meal-modal"
+        type="button"
       >
-        <button
-          onClick={() =>
-            void onSubmit({
-              ingredients,
-              changedRows: [0],
-              mealName,
-              date: new Date('2026-01-01'),
-              mealType: initialMealType,
-              consumedTime: new Date('2026-01-01T12:00:00Z'),
-            })
-          }
-          type="button"
-        >
-          confirm-log
-        </button>
-      </div>
-    ) : null,
+        confirm-log
+      </button>
+    </div>
+  ),
 }));
 
 describe('ExternalFoodLogModal', () => {
