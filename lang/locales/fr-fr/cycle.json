@@ -97,13 +97,6 @@
       "postpartum": "Après l'accouchement, les cycles reviennent souvent de façon imprévisible, surtout pendant l'allaitement.",
       "perimenopause": "La préménopause peut causer une forte irrégularité du cycle. Une plage estimée est affichée."
     },
-    "flow": {
-      "spotting": "Spotting",
-      "light": "Faibles",
-      "medium": "Moyennes",
-      "heavy": "Fortes",
-      "veryHeavy": "Très fortes"
-    },
     "symptoms": {
       "physicalTitle": "Physique",
       "emotionalTitle": "Émotionnel et mental",

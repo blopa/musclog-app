@@ -96,10 +96,6 @@ export function initializeSentry() {
   isInitialized = true;
 }
 
-export function isSentryInitialized(): boolean {
-  return isInitialized;
-}
-
 export async function closeSentry(): Promise<void> {
   if (!isInitialized) {
     return;

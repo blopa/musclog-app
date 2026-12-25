@@ -41,11 +41,11 @@ export async function estimateMealFromPhotoOnDevice(
 ): Promise<TrackMealResponse | null> {
   reportMealProgress(onProgress, { step: 'reading', photo: true, photoCount: rawImages.length });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const aiImage: typeof import('@/utils/aiImage') = require('@/utils/aiImage');
+  const { prepareOnDeviceImage }: typeof import('@/utils/aiImage') = require('@/utils/aiImage');
   // The engine takes one image per request, so every photo is prepared (and later read) alone.
   const images: MealImage[] = [];
   for (const raw of rawImages) {
-    images.push(await aiImage.prepareOnDeviceImage(raw.base64, raw.mimeType));
+    images.push(await prepareOnDeviceImage(raw.base64, raw.mimeType));
   }
 
   const systemPrompt = localFoodIdentifyPrompt();

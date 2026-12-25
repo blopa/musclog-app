@@ -551,10 +551,6 @@ export type AppLockScope = (typeof APP_LOCK_SCOPES)[number];
 
 export type AppLockArea = Exclude<AppLockScope, 'app'>;
 
-export const APP_LOCK_AREAS = APP_LOCK_SCOPES.filter(
-  (scope): scope is AppLockArea => scope !== 'app'
-);
-
 export function parseAppLockScopes(raw: string | undefined | null): AppLockScope[] {
   const stored = new Set((raw ?? '').split(','));
 

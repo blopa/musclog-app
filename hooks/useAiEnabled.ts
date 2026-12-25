@@ -55,8 +55,3 @@ export function useAiEnabled(): { isEnabled: boolean; isLoading: boolean } {
 
   return { isEnabled, isLoading };
 }
-
-export function useAiEnabledWithLoading(): { enabled: boolean; isLoading: boolean } {
-  const { isEnabled, isLoading } = useAiEnabled();
-  return { enabled: isEnabled, isLoading };
-}

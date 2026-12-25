@@ -109,7 +109,6 @@ export function recordModalAsyncWith<T>(label: string, result: T) {
 
 export const DAY = new Date(2026, 11, 20, 12, 30);
 export const FOOD_ID = 'storybook-food-rice';
-export const CHICKEN_ID = 'storybook-food-chicken';
 export const EXERCISE_ID = 'storybook-exercise-bench';
 export const TEMPLATE_ID = 'storybook-workout-template';
 export const WORKOUT_LOG_ID = 'storybook-workout-log';

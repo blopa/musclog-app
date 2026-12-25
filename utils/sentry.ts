@@ -61,10 +61,3 @@ export function reportMessage(
 ): void {
   captureMessage(message, captureContext, { notifyOnFailure: false }).catch(() => {});
 }
-
-export async function setSentryUser(user: { id: string; email?: string } | null) {
-  const hasConsent = await checkConsentAndInitialize();
-  if (hasConsent) {
-    Sentry.setUser(user);
-  }
-}

@@ -14,14 +14,6 @@ export interface DayMarkers {
   observation: boolean;
 }
 
-export const EMPTY_MARKERS: DayMarkers = {
-  period: false,
-  bleeding: null,
-  predicted: false,
-  fertile: false,
-  observation: false,
-};
-
 function visibleLastDay(period: CyclePeriodInput, today: number): number {
   const last = periodLastDay(period);
   if (last !== Number.POSITIVE_INFINITY) {

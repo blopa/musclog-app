@@ -97,13 +97,6 @@
       "postpartum": "Zyklen nach der Geburt kehren oft unvorhersehbar zurück, besonders während des Stillens.",
       "perimenopause": "Die Perimenopause kann die Zyklen stark unregelmäßig machen. Es wird ein geschätzter Bereich angezeigt."
     },
-    "flow": {
-      "spotting": "Schmierblutung",
-      "light": "Schwach",
-      "medium": "Mittel",
-      "heavy": "Stark",
-      "veryHeavy": "Sehr stark"
-    },
     "symptoms": {
       "physicalTitle": "Körperlich",
       "emotionalTitle": "Emotional & psychisch",

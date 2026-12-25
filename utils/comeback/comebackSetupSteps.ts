@@ -53,7 +53,3 @@ export function setupSteps({
 
   return steps;
 }
-
-export function firstStep(steps: readonly SetupStepKey[]): SetupStepKey {
-  return steps[0] ?? 'plan';
-}

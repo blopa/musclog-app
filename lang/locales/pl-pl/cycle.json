@@ -97,13 +97,6 @@
       "postpartum": "Cykle po porodzie często wracają w nieprzewidywalny sposób, zwłaszcza podczas karmienia piersią.",
       "perimenopause": "Okres okołomenopauzalny może powodować znaczną nieregularność cyklu. Pokazywany jest szacowany zakres."
     },
-    "flow": {
-      "spotting": "Plamienie",
-      "light": "Słabe",
-      "medium": "Średnie",
-      "heavy": "Silne",
-      "veryHeavy": "Bardzo silne"
-    },
     "symptoms": {
       "physicalTitle": "Fizyczne",
       "emotionalTitle": "Emocjonalne i psychiczne",

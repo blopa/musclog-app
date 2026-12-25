@@ -1,6 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "*-stub.js",
+    "*.config.{js,ts}",
+    "cors-server.js",
+    "tests/layoutAudit/viewer.js",
+    "scripts/**/*.{js,mjs}",
+    ".rnstorybook/**/*.stories.tsx",
+    "tests/helpers/**/*.ts",
+    "tests/layoutAudit/{flowKit,language,locales}.ts"
+  ],
   "project": ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
+  "ignoreExportsUsedInFile": true,
   "ignore": [
     ".agents/**",
     ".claude/**",

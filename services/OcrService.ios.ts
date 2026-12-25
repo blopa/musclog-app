@@ -14,7 +14,7 @@ import type { OcrResult } from './OcrService';
 
 let ocrInstance: Awaited<ReturnType<typeof Ocr.create>> | null = null;
 
-export async function initializeOcr(_language?: string): Promise<void> {
+async function initializeOcr(_language?: string): Promise<void> {
   if (ocrInstance) {
     return;
   }
@@ -45,13 +45,4 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
     })),
     processingTimeMs: Date.now() - startTime,
   };
-}
-
-export async function getAvailableLanguages(): Promise<string[]> {
-  // @gutenye/ocr-react-native auto-detects language; no explicit language selection
-  return ['auto'];
-}
-
-export async function terminateOcr(): Promise<void> {
-  ocrInstance = null;
 }

@@ -145,15 +145,6 @@ async function resizeImageToDataUrl(
   }
 }
 
-export async function resizeImage(
-  photoUri: string,
-  width: number = 256,
-  mimeType?: 'image/jpeg'
-): Promise<string> {
-  const { dataUrl } = await resizeImageToDataUrl(photoUri, width, mimeType);
-  return dataUrl;
-}
-
 export async function createThumbnail(
   uri: string,
   width: number = 300

@@ -290,5 +290,3 @@ export function useMeals({
 
   return (mode === 'with-foods' ? withFoodsResult : basicResult) as UseMealsResult;
 }
-
-export default useMeals;

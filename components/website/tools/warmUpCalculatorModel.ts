@@ -10,8 +10,6 @@ import { isInRange, parseToolNumber } from './toolNumbers';
 
 export type WarmupEquipment = 'barbell' | 'dumbbell' | 'machine';
 
-export const WARMUP_EQUIPMENT: readonly WarmupEquipment[] = ['barbell', 'dumbbell', 'machine'];
-
 export const WARMUP_EQUIPMENT_TYPE: Record<WarmupEquipment, EquipmentType> = {
   barbell: 'barbell',
   dumbbell: 'dumbbell',

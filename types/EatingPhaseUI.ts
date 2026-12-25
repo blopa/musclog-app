@@ -14,17 +14,3 @@ export function convertEatingPhaseToUI(dbPhase: EatingPhase | string): EatingPha
       return 'maintenance';
   }
 }
-
-export function convertEatingPhaseToDB(uiPhase: EatingPhaseUI): EatingPhase {
-  switch (uiPhase) {
-    case 'cutting':
-      return 'cut';
-    case 'maintenance':
-      return 'maintain';
-    case 'bulking':
-    case 'lean-bulk':
-      return 'bulk';
-    default:
-      return 'maintain';
-  }
-}

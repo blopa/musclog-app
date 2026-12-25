@@ -1,5 +1,3 @@
-export const WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH = 1024;
-
 export type WebModalLayerVariant = 'fullscreen' | 'centered' | 'layer';
 
 export function useWebDesktopPhoneFrame(): boolean {

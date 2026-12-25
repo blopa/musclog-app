@@ -58,10 +58,6 @@ export type RulePlan = {
   changes: StartSetChange[];
   state: ProgressionSessionState | null;
 };
-
-export const ruleWorksWithoutHistory = (rule: ProgressionRule): boolean =>
-  rule.type === 'percentage' && rule.trainingMaxKg != null;
-
 type SetTarget = {
   weightKg: number;
   reps: number;

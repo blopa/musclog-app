@@ -27,7 +27,6 @@ export function buildEnUsTranslation() {
     ...require('./locales/en-us/eatingPhaseBadge.json'),
     ...require('./locales/en-us/editFitnessDetails.json'),
     ...require('./locales/en-us/editPersonalInfo.json'),
-    ...require('./locales/en-us/editScreenInfo.json'),
     ...require('./locales/en-us/emptyStates.json'),
     ...require('./locales/en-us/endWorkout.json'),
     ...require('./locales/en-us/errors.json'),

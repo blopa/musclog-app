@@ -1,6 +1,5 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { Platform } from 'react-native';
 
 import {
   COMEBACK_WELCOME_NOTIFICATION_TYPE,
@@ -143,23 +142,4 @@ export async function handleNotificationResponse(response: Notifications.Notific
     default:
       console.log('Unhandled notification type:', type);
   }
-}
-
-export function setupNotificationConfig() {
-  if (Platform.OS === 'web') {
-    return;
-  }
-
-  Notifications.setNotificationHandler({
-    handleNotification: async (notification) => {
-      const isWorkoutUpdate = notification.request.identifier === 'active-workout-notification';
-      return {
-        shouldShowAlert: !isWorkoutUpdate,
-        shouldPlaySound: !isWorkoutUpdate,
-        shouldSetBadge: false,
-        shouldShowBanner: !isWorkoutUpdate,
-        shouldShowList: true,
-      };
-    },
-  });
 }

@@ -72,13 +72,3 @@ export const ACTIVITY_SOURCES = {
   ActivityHeatmapSource,
   { maxValue: number; titleKey: string; noneKey: string; countKey: string }
 >;
-
-export function describeActivityValue(
-  t: (key: string, options?: { count: number }) => string,
-  source: ActivityHeatmapSource,
-  value: number
-): string {
-  const { noneKey, countKey } = ACTIVITY_SOURCES[source];
-
-  return value === 0 ? t(noneKey) : t(countKey, { count: value });
-}

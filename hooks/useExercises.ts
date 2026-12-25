@@ -308,5 +308,3 @@ export function useExercises({
 
   return result;
 }
-
-export default useExercises;

@@ -97,13 +97,6 @@
       "postpartum": "Los ciclos posparto suelen volver de forma impredecible, especialmente durante la lactancia.",
       "perimenopause": "La perimenopausia puede causar una gran irregularidad. Se muestra un rango estimado."
     },
-    "flow": {
-      "spotting": "Manchado",
-      "light": "Ligero",
-      "medium": "Moderado",
-      "heavy": "Abundante",
-      "veryHeavy": "Muy Abundante"
-    },
     "symptoms": {
       "physicalTitle": "Físicos",
       "emotionalTitle": "Emocionales y Mentales",
