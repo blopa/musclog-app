@@ -278,7 +278,7 @@ the Camera bullet in the same change ("the iOS meal photo camera may run ARKit t
 
 ## Phase 4: crop region from the cropper (Mac)
 
-`patches/@bsky.app+expo-image-crop-tool+0.5.1.patch` already patches this package. Extend it on iOS:
+`patches/@bsky.app+expo-image-crop-tool+0.5.2.patch` already patches this package. Extend it on iOS:
 in `Cropper.swift`, `cropViewControllerDidCrop(_:cropped:transformation:cropInfo:)` receives Mantis'
 `CropInfo`. Add to `OpenCropperResult` (Swift `CropperTypes.swift` and the TS
 `ExpoImageCropTool.types.d.ts` in the same patch):

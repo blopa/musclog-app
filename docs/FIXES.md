@@ -1995,7 +1995,7 @@ that queue, blocking unrelated native operations such as the image picker and cr
 - `package.json` keeps `expo.autolinking.android.buildFromSource: ["expo-secure-store"]`; SDK 57
   otherwise uses the prebuilt AAR and ignores the Kotlin patch.
 - `getEncryptionKey()` coalesces concurrent reads and the API-key migration runs once.
-- `patches/@bsky.app+expo-image-crop-tool+0.5.1.patch` launches the crop activity on the main queue.
+- `patches/@bsky.app+expo-image-crop-tool+0.5.2.patch` launches the crop activity on the main queue.
 
 Revalidate this on every Expo/SecureStore upgrade with a release APK and `adb logcat`, filtering
 `CameraCaptureFlow`. The underlying Expo report is
@@ -2195,14 +2195,13 @@ in the event) is unknown; the check does not depend on it.
   tappable control with `hitSlop`; grow the target with padding while keeping it inside the parent.
   Be equally careful with absolutely positioned buttons flush to a clipped edge.
 
-## Expo Router blog route patch
+## Expo Router blog routes
 
 Expo Router 57.0.18 misparsed platform extensions on catch-all names such as
-`[...slug].web.tsx`, left the extension in loader context keys, and used the wrong development
-loader path for route groups. 57.0.26 fixed the first two upstream; only the development loader
-path remains patched, in `patches/expo-router+58.0.35.patch`. The old 57.0.18 patch failed
-`patch-package` in CI (`npm ci` postinstall) once the dependency moved to 57.0.26.
-`utils/__tests__/expoRouterLoaderPatch.test.ts` pins all three behaviors.
+`[...slug].web.tsx`, left the extension in loader context keys, and used a development loader path
+the server did not answer for route groups. 57.0.26 fixed the first two. At 58.1.2 the development
+server answers loader requests with route groups, so no `expo-router` patch is needed.
+`utils/__tests__/expoRouterPlatformRoutes.test.ts` pins the platform extension behavior.
 
 Keep blog indexes inside their route directory (`blog/index.web.tsx`) when the index and catch-all
 both use loaders; a `blog.web.tsx` file collides with the `blog/` loader directory during export.

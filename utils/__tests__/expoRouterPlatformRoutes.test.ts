@@ -1,9 +1,3 @@
-// Pin platform-extension behavior fixed upstream in 57.0.26 and the grouped development
-// loader-path fix still required by patches/expo-router+58.0.35.patch.
-const { getLoaderModulePath } = require('expo-router/build/loaders/utils') as {
-  getLoaderModulePath: (routePath: string) => string;
-};
-
 const { getContextKey, getRoutes } = require('expo-router/build/internal/routing') as {
   getContextKey: (filePath: string) => string;
   getRoutes: (contextModule: unknown, options: Record<string, unknown>) => RouteNode;
@@ -50,7 +44,7 @@ function routeTreeFor(platform: string, files = WEBSITE_ROUTE_FILES): Record<str
   return routes;
 }
 
-describe('Expo Router platform extension patch', () => {
+describe('Expo Router platform route files', () => {
   it('selects the web file for a deep dynamic route', () => {
     const routes = routeTreeFor('web');
 
@@ -91,48 +85,5 @@ describe('Expo Router platform extension patch', () => {
 
   it('leaves a route whose name merely ends in a platform word alone', () => {
     expect(getContextKey('./(website)/web.tsx')).toBe('/(website)/web');
-  });
-});
-
-describe('Expo Router loader path patch', () => {
-  const nodeEnv = process.env.NODE_ENV;
-
-  afterEach(() => {
-    process.env.NODE_ENV = nodeEnv;
-  });
-
-  it('maps a grouped web route context key to its public loader path', () => {
-    process.env.NODE_ENV = 'development';
-    expect(getLoaderModulePath('/(website)/blog/index')).toBe('/_expo/loaders/blog/index');
-  });
-
-  it('preserves search parameters while normalizing the route', () => {
-    process.env.NODE_ENV = 'development';
-    expect(getLoaderModulePath('/(website)/blog/index?draft=true')).toBe(
-      '/_expo/loaders/blog/index?draft=true'
-    );
-  });
-
-  it('maps a grouped dynamic fallback route to its public loader path', () => {
-    process.env.NODE_ENV = 'development';
-    expect(getLoaderModulePath('/(website)/blog/2026/08/example')).toBe(
-      '/_expo/loaders/blog/2026/08/example'
-    );
-  });
-
-  it('maps a paginated blog route to its public loader path', () => {
-    process.env.NODE_ENV = 'development';
-    expect(getLoaderModulePath('/(website)/blog/page/2')).toBe('/_expo/loaders/blog/page/2');
-  });
-
-  it('preserves the exported static loader path in production', () => {
-    process.env.NODE_ENV = 'production';
-    expect(getLoaderModulePath('/(website)/blog/index')).toBe(
-      '/_expo/loaders/(website)/blog/index'
-    );
-  });
-
-  it('leaves ordinary public loader paths unchanged', () => {
-    expect(getLoaderModulePath('/posts/hello')).toBe('/_expo/loaders/posts/hello');
   });
 });
