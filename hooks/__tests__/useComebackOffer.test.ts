@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { type TrackingFocus } from '@/constants/trackingFocus';
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
@@ -100,6 +100,21 @@ describe('useComebackOffer', () => {
 
     await waitFor(() => expect(result.current.lapse).not.toBeNull());
     expect(result.current.shouldOffer).toBe(false);
+  });
+
+  it('keeps the same lapse when reading again finds nothing new', async () => {
+    (ActivityRepository.lastActivity as jest.Mock).mockResolvedValue({
+      lastWorkoutAt: daysAgo(94),
+      lastFoodAt: daysAgo(120),
+      lastWeighInAt: null,
+    });
+    const { result } = renderHook(() => useComebackOffer());
+    await waitFor(() => expect(result.current.lapse).not.toBeNull());
+    const first = result.current.lapse;
+
+    await act(() => result.current.refresh());
+
+    expect(result.current.lapse).toBe(first);
   });
 
   it('forwards trackingFocus from settings when detecting a lapse', async () => {

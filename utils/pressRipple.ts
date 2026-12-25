@@ -6,6 +6,10 @@ export type PressRippleProps = Pick<PressableProps, 'android_ripple' | 'unstable
 
 const NO_RIPPLE: PressRippleProps = {};
 
+export function pressDelayProps(os: string): Pick<PressableProps, 'unstable_pressDelay'> {
+  return os === 'android' ? { unstable_pressDelay: PRESS_RIPPLE_DELAY_MS } : NO_RIPPLE;
+}
+
 export function pressRippleProps(options: {
   os: string;
   color: string;
@@ -16,7 +20,7 @@ export function pressRippleProps(options: {
   }
 
   return {
-    android_ripple: { color: options.color, borderless: false },
-    ...(options.delayed === false ? {} : { unstable_pressDelay: PRESS_RIPPLE_DELAY_MS }),
+    android_ripple: { color: options.color, borderless: false, foreground: true },
+    ...(options.delayed === false ? {} : pressDelayProps(options.os)),
   };
 }

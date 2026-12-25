@@ -70,33 +70,30 @@ export function IngredientListModal({ visible, onClose, ingredients }: Props) {
               <View className="items-end">
                 <Text
                   className="text-xs font-semibold"
-                  style={[{ color: theme.colors.accent.primary }, intake.blur(4)]}
+                  style={[{ color: theme.colors.accent.primary }, intake.blur]}
                 >
-                  P {intake.mask(formatRoundedDecimal(ingredient.protein, 2), '0')}g
+                  P {intake.mask(formatRoundedDecimal(ingredient.protein, 2))}g
                 </Text>
                 <Text
                   className="text-xs font-semibold"
-                  style={[{ color: theme.colors.status.info }, intake.blur(4)]}
+                  style={[{ color: theme.colors.status.info }, intake.blur]}
                 >
-                  C {intake.mask(formatRoundedDecimal(ingredient.carbs, 2), '0')}g
+                  C {intake.mask(formatRoundedDecimal(ingredient.carbs, 2))}g
                 </Text>
               </View>
               <View className="items-end">
                 <Text
                   className="text-xs font-semibold"
-                  style={[{ color: theme.colors.status.amber }, intake.blur(4)]}
+                  style={[{ color: theme.colors.status.amber }, intake.blur]}
                 >
-                  F {intake.mask(formatRoundedDecimal(ingredient.fat, 2), '0')}g
+                  F {intake.mask(formatRoundedDecimal(ingredient.fat, 2))}g
                 </Text>
                 <Text
                   className="text-xs font-medium"
-                  style={[{ color: theme.colors.text.secondary }, intake.blur(4)]}
+                  style={[{ color: theme.colors.text.secondary }, intake.blur]}
                 >
                   {t('common.amount_kcal', {
-                    amount: intake.mask(
-                      `${formatRoundedDecimal(toDisplay(ingredient.kcal), 2)} ${unitLabel}`,
-                      `0 ${unitLabel}`
-                    ),
+                    amount: `${intake.mask(formatRoundedDecimal(toDisplay(ingredient.kcal), 2))} ${unitLabel}`,
                   })}
                 </Text>
               </View>

@@ -29,6 +29,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: mockNavigate, prefetch: jest.fn() }),
 }));
 jest.mock('@/utils/feedbackHaptics', () => ({ selectionHaptic: jest.fn() }));
+jest.mock('@/hooks/usePressRipple', () => ({ usePressRipple: jest.fn(() => ({})) }));
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => mockLabels[key] ?? key }),
@@ -71,11 +72,13 @@ const mockSelectionHaptic = jest.requireMock('@/utils/feedbackHaptics')
 let mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
 let mockLabels: Record<string, string> = {};
 const theme = jest.mocked(useTheme);
+const pressRipple = jest.requireMock('@/hooks/usePressRipple').usePressRipple as jest.Mock;
 
 describe('NavigationMenu skin', () => {
   beforeEach(() => {
     mockNavigate.mockClear();
     mockSelectionHaptic.mockClear();
+    pressRipple.mockClear();
     mockSlots = { 1: 'workouts', 2: 'food', 3: 'settings' };
     mockLabels = {};
   });
@@ -114,6 +117,14 @@ describe('NavigationMenu skin', () => {
     expect(screen.getAllByRole('button')).toHaveLength(4);
     fireEvent.click(screen.getByRole('button', { name: 'home.navigation.workouts' }));
     expect(mockNavigate).toHaveBeenCalled();
+  });
+
+  it('ripples each flat destination as soon as it is touched', () => {
+    theme.mockReturnValue(THEMES['kinetic-depth']);
+    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+
+    expect(pressRipple).toHaveBeenCalledTimes(4);
+    expect(pressRipple).toHaveBeenCalledWith('neutral', { delayed: false });
   });
 
   it('draws the selected chip and retains navigation', () => {

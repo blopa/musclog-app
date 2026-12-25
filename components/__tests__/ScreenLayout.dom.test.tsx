@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
+import { BarBelowContext } from '@/components/navigation/BarBelowContext';
 import { ScreenLayout } from '@/components/ScreenLayout';
 
 jest.mock('@/components/NavigationMenu', () => {
@@ -41,6 +42,18 @@ describe('ScreenLayout', () => {
 
     expect(screen.getByText('Bottom bar')).toBeTruthy();
     expect((container.firstElementChild as HTMLElement).style.paddingTop).toBe('12px');
+    expect((container.firstElementChild as HTMLElement).style.paddingBottom).toBe('');
+  });
+
+  it('does not add it either when the tab navigator draws the bar under the screen', () => {
+    const { container } = render(
+      <BarBelowContext value>
+        <ScreenLayout>
+          <div>Screen body</div>
+        </ScreenLayout>
+      </BarBelowContext>
+    );
+
     expect((container.firstElementChild as HTMLElement).style.paddingBottom).toBe('');
   });
 });

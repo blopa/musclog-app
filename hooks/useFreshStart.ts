@@ -1,12 +1,11 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useAppLock } from '@/context/AppLockContext';
-import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useObservedSetting } from '@/hooks/useObservedSetting';
 import { useSettings } from '@/hooks/useSettings';
+import { useTableQuery } from '@/hooks/useTableQuery';
 import { dismissFreshStart, joinFreshStart } from '@/services/freshStart';
 import {
   type FreshStartDays,
@@ -39,13 +38,21 @@ export type UseFreshStartResult = {
   isLoading: boolean;
   join: (commitment: FreshStartCommitment) => Promise<void>;
   dismiss: () => Promise<void>;
-  refresh: () => Promise<void>;
 };
 
-type DaysRequest = { seasonYear: number; today: number };
+type SeasonData = { days: FreshStartDays; weeklyGoal: number | null };
 
-const NO_DAYS: FreshStartDays | null = null;
-const NO_GOAL: number | null = null;
+const NO_DATA: SeasonData | null = null;
+const COUNTED_TABLES = ['workout_logs', 'nutrition_logs', 'fasted_days', 'exercise_goals'] as const;
+
+async function loadSeasonData(seasonYear: number, today: number): Promise<SeasonData> {
+  const [days, weeklyGoal] = await Promise.all([
+    loadFreshStartDays(seasonYear, new Date(today)),
+    loadCurrentWeeklyGoal(),
+  ]);
+
+  return { days, weeklyGoal };
+}
 
 export function useFreshStart(): UseFreshStartResult {
   const today = useLocalToday();
@@ -59,50 +66,25 @@ export function useFreshStart(): UseFreshStartResult {
   const window = useMemo(() => freshStartWindow(new Date(today)), [today]);
   const seasonYear = window?.seasonYear ?? null;
 
-  const request = useMemo<DaysRequest | null>(
-    () => (seasonYear === null ? null : { seasonYear, today }),
-    [seasonYear, today]
-  );
-
-  const days = useKeyedAsync(
-    request,
-    (input: DaysRequest) => loadFreshStartDays(input.seasonYear, new Date(input.today)),
-    NO_DAYS,
-    { scope: 'freshStart.loadDays' }
-  );
-  const goal = useKeyedAsync(request, () => loadCurrentWeeklyGoal(), NO_GOAL, {
-    scope: 'freshStart.loadGoal',
+  const season = useTableQuery<SeasonData | null>({
+    tables: COUNTED_TABLES,
+    load: async () => (seasonYear === null ? NO_DATA : loadSeasonData(seasonYear, today)),
+    empty: NO_DATA,
+    scope: 'freshStart.loadSeason',
+    key: `${seasonYear}:${today}`,
+    enabled: seasonYear !== null,
   });
+  const days = season.data?.days;
 
-  const { reload: reloadDays } = days;
-  const { reload: reloadGoal } = goal;
-  const focusedOnce = useRef(false);
-
-  const refresh = useCallback(async () => {
-    await Promise.all([reloadDays(), reloadGoal()]);
-  }, [reloadDays, reloadGoal]);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!focusedOnce.current) {
-        focusedOnce.current = true;
-
-        return;
-      }
-
-      void refresh();
-    }, [refresh])
-  );
-
-  const workoutDayIsos = useMemo(() => days.value?.workoutDayIsos ?? [], [days.value]);
-  const foodDayIsos = useMemo(() => days.value?.foodDayIsos ?? [], [days.value]);
+  const workoutDayIsos = useMemo(() => days?.workoutDayIsos ?? [], [days]);
+  const foodDayIsos = useMemo(() => days?.foodDayIsos ?? [], [days]);
 
   const habits = useMemo(
     () =>
-      window && days.value
+      window && days
         ? assessHabits({ workoutDayIsos, foodDayIsos, seasonYear: window.seasonYear })
         : null,
-    [window, days.value, workoutDayIsos, foodDayIsos]
+    [window, days, workoutDayIsos, foodDayIsos]
   );
 
   const workoutLocked = isLocked('workout');
@@ -157,9 +139,8 @@ export function useFreshStart(): UseFreshStartResult {
       }
 
       await joinFreshStart({ seasonYear: window.seasonYear, commitment });
-      await refresh();
     },
-    [window, refresh]
+    [window]
   );
 
   const dismiss = useCallback(async () => {
@@ -168,10 +149,9 @@ export function useFreshStart(): UseFreshStartResult {
     }
 
     await dismissFreshStart(window.seasonYear);
-    await refresh();
-  }, [window, refresh]);
+  }, [window]);
 
-  const currentWeeklyGoal = view.kind === 'hidden' ? null : goal.value;
+  const currentWeeklyGoal = view.kind === 'hidden' ? null : (season.data?.weeklyGoal ?? null);
 
   return useMemo(
     () => ({
@@ -184,10 +164,9 @@ export function useFreshStart(): UseFreshStartResult {
       currentWeeklyGoal,
       workoutDayIsos,
       foodDayIsos,
-      isLoading: stateLoading || days.isLoading,
+      isLoading: stateLoading || season.isLoading,
       join,
       dismiss,
-      refresh,
     }),
     [
       view,
@@ -200,10 +179,9 @@ export function useFreshStart(): UseFreshStartResult {
       workoutDayIsos,
       foodDayIsos,
       stateLoading,
-      days.isLoading,
+      season.isLoading,
       join,
       dismiss,
-      refresh,
     ]
   );
 }

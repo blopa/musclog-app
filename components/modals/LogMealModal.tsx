@@ -3,7 +3,9 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/theme/Button';
-import { type MealReviewOwnedEdit, useMealReview } from '@/hooks/useMealReview';
+import { useMealReview } from '@/hooks/useMealReview';
+import { useMealReviewEdit } from '@/hooks/useMealReviewEdit';
+import type { MealReviewEditState } from '@/hooks/useMealReviewFoods';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -21,7 +23,7 @@ type LogMealModalProps = {
   initialMealType?: MealType;
   initialDate?: Date;
   initialTime?: Date;
-  owned?: MealReviewOwnedEdit;
+  reviewEdit?: MealReviewEditState;
   notice?: ReactNode;
   onSubmit: (meal: TrackedMeal) => void | Promise<void>;
 };
@@ -33,17 +35,18 @@ export function LogMealModal({
   initialMealType,
   initialDate,
   initialTime,
-  owned,
+  reviewEdit,
   notice,
   onSubmit,
 }: LogMealModalProps) {
   const { t } = useTranslation();
+  const localEdit = useMealReviewEdit(ingredients);
   const review = useMealReview({
     ingredients,
     mealName,
     initialMealType,
     initialTime,
-    owned,
+    reviewEdit: reviewEdit ?? localEdit,
   });
   const [date, setDate] = useState<Date>(() => localCalendarDayDate(initialDate ?? new Date()));
   const [showDatePicker, setShowDatePicker] = useState(false);

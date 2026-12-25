@@ -11,6 +11,7 @@ import {
   type WeeklyReviewStatus,
 } from '@/database/services/WeeklyReviewService';
 import { handleError } from '@/utils/handleError';
+import { keepIfEqual } from '@/utils/keepIfEqual';
 import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
 
 export async function weekHadActivity(
@@ -25,7 +26,8 @@ export function useWeeklyReviewStatus() {
   const [status, setStatus] = useState<WeeklyReviewStatus | null>(null);
   const reload = useCallback(async () => {
     await waitForDbReady();
-    setStatus(await WeeklyReviewService.loadStatus(new Date()));
+    const next = await WeeklyReviewService.loadStatus(new Date());
+    setStatus((previous) => keepIfEqual(previous, next));
   }, []);
   const refresh = useCallback(() => {
     reload().catch((error) => {

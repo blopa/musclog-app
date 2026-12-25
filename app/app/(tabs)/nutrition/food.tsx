@@ -28,7 +28,6 @@ import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
 import { DateNavigator } from '@/components/DateNavigator';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { CopyDayFromHistoryModal } from '@/components/modals/CopyDayFromHistoryModal';
@@ -85,6 +84,7 @@ import { PlannedMealsCard } from '@/components/nutrition/mealPrep/PlannedMealsCa
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
@@ -115,6 +115,7 @@ import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 import { useFoodItemUi } from '@/hooks/useFoodItemUi';
 import { useFoodScreenModals } from '@/hooks/useFoodScreenModals';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
@@ -172,6 +173,7 @@ export default function FoodScreen() {
   const { t, i18n } = useTranslation();
   const { locale: appLocale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
+  const intake = useIntakeMask();
   const {
     units,
     isAiConfigured,
@@ -1445,7 +1447,7 @@ export default function FoodScreen() {
   };
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('home.navigation.food')}
         destination="food"
@@ -1814,7 +1816,7 @@ export default function FoodScreen() {
           subtitle={t('common.joinBullet', {
             first: getSimpleServingDisplay(selectedFoodItem?.gramWeight || 0, units, appLocale),
             second: t('common.amount_kcal', {
-              amount: formatEnergyWithUnit(selectedFoodItem?.nutrients?.calories || 0),
+              amount: formatEnergyWithUnit(intake.mask(selectedFoodItem?.nutrients?.calories || 0)),
             }),
           })}
           items={foodMenuItems}
@@ -1970,6 +1972,6 @@ export default function FoodScreen() {
         />
         {showConfetti ? <ConfettiOverlay pose="eating" /> : null}
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

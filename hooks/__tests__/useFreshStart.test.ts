@@ -4,15 +4,22 @@
 
 import { act, renderHook, waitFor } from '@testing-library/react';
 
+import { database } from '@/database/database-instance';
 import { useFreshStart } from '@/hooks/useFreshStart';
 import { dismissFreshStart, joinFreshStart } from '@/services/freshStart';
 import { loadCurrentWeeklyGoal, loadFreshStartDays } from '@/services/freshStartData';
 import { emptyFreshStartState } from '@/utils/freshStart/state';
 import type { FreshStartState } from '@/utils/freshStart/types';
 
-jest.mock('expo-router', () => ({
-  useFocusEffect: (callback: () => void | (() => void)) => {
-    require('react').useEffect(callback, [callback]);
+let mockTablesChanged: () => void = () => undefined;
+jest.mock('@/database/database-instance', () => ({
+  database: {
+    withChangesForTables: jest.fn(() => ({
+      subscribe: (next: () => void) => {
+        mockTablesChanged = next;
+        return { unsubscribe: () => undefined };
+      },
+    })),
   },
 }));
 jest.mock('@/services/freshStart', () => ({
@@ -96,6 +103,24 @@ describe('useFreshStart', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.view.kind).toBe('hidden');
+  });
+
+  it('reads again only when something it counts is written', async () => {
+    const { result } = renderHook(() => useFreshStart());
+    await waitFor(() => expect(result.current.view.kind).toBe('offer'));
+    expect(database.withChangesForTables).toHaveBeenCalledWith([
+      'workout_logs',
+      'nutrition_logs',
+      'fasted_days',
+      'exercise_goals',
+    ]);
+    expect(loadFreshStartDays).toHaveBeenCalledTimes(1);
+
+    (loadCurrentWeeklyGoal as jest.Mock).mockResolvedValue(4);
+    act(() => mockTablesChanged());
+
+    await waitFor(() => expect(result.current.currentWeeklyGoal).toBe(4));
+    expect(loadFreshStartDays).toHaveBeenCalledTimes(2);
   });
 
   it('join and dismiss use the season year', async () => {

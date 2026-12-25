@@ -1,6 +1,6 @@
 import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
+import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import { withTypedName } from '@/utils/mealReviewDishes';
-import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 export type MealEstimateReview = {
   mealName: string;
@@ -26,12 +26,11 @@ export function mealEstimateReviewFromIngredients(
   }
 
   const typed = name?.trim();
-  const single = singleFoodOf(ingredients);
   const foods = withTypedName(ingredients, typed);
   const dishNames = [...new Set(dishes.filter((dish): dish is string => Boolean(dish)))].join(', ');
 
   return {
-    mealName: single ? foods[0].name : typed || dishNames || mealType || fallback,
+    mealName: mealNameFromFoods(foods, typed || dishNames || mealType || fallback),
     ingredients: foods,
   };
 }

@@ -59,7 +59,10 @@ export function useFoodDiarySelection({
 
   useFocusEffect(
     useCallback(() => {
-      return () => setState((current) => ({ ...current, keys: EMPTY_KEYS }));
+      return () =>
+        setState((current) =>
+          current.keys.size === 0 ? current : { ...current, keys: EMPTY_KEYS }
+        );
     }, [])
   );
 

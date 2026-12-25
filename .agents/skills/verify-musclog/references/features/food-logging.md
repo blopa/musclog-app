@@ -62,6 +62,7 @@ sources:
   - utils/coachMealEstimate.ts
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
+  - components/modals/MealRowEditorModal.tsx
   - hooks/useMealReviewFoods.ts
   - hooks/useStoredFoods.ts
   - utils/mealReviewDishes.ts
@@ -205,7 +206,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Add food sheet rows and their modals (Quick track meal form, external food log, Saved for later list): `hooks/useAddFoodSheet.ts`, `components/nutrition/AddFoodSheetModals.tsx`, used by Home and the Food diary.
 - Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
 - Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
-- AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `services/trackedMealLogging.ts`.
+- AI meal review: `components/modals/LogMealModal.tsx`, `components/modals/MealReviewBody.tsx`, `hooks/useMealReview.ts`, `components/modals/MealReviewDishList.tsx`, `components/modals/MealReviewFoodList.tsx`, `hooks/useMealReviewFoods.ts`, `components/modals/MealRowEditorModal.tsx`, `services/trackedMealLogging.ts`.
 - Saved meals and foods in an estimate: `utils/coachMealItems.ts`, `utils/mealItems.ts`, `services/savedItemMatch.ts`.
 - ChatGPT/Claude hand-off: see [external-food-log](external-food-log.md).
 - Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`, `logTrackedGroups`), `database/services/FoodAliasService.ts`.

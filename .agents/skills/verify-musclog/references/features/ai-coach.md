@@ -119,7 +119,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 ## Gotchas
 
-- Intended: in intuitive eating mode the meal analysis reply states no calorie total, and cloud chat and insight prompts ask the model not to state calorie or macro figures unless asked. What the model then writes is not guaranteed.
+- Intended: in intuitive eating mode the meal analysis reply states no calorie total, and cloud and on-device chat and the insight prompts ask the model not to state calorie or macro figures unless asked. What the model then writes is not guaranteed.
 - Intended: closing the custom coach persona editor after a change asks "Discard your changes?".
 - Intended: the coach can be wrong, so every AI reply surface shows `AiOutputNotice` and the disclaimer sheet.
 - Intended: an armed intention is removed when the chat is sent; plan intentions are refused on on-device AI.

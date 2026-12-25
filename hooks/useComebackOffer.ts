@@ -6,6 +6,7 @@ import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useSettings } from '@/hooks/useSettings';
 import { detectLapse, type LapseResult, shouldOfferComeback } from '@/utils/comeback/lapse';
+import { keepIfEqual } from '@/utils/keepIfEqual';
 
 export type UseComebackOfferResult = {
   lapse: LapseResult | null;
@@ -22,17 +23,16 @@ export function useComebackOffer(): UseComebackOfferResult {
   const refresh = useCallback(async () => {
     try {
       const last = await ActivityRepository.lastActivity();
-      setLapse(
-        detectLapse(
-          {
-            ...last,
-            everWorkout: last.lastWorkoutAt !== null,
-            everFood: last.lastFoodAt !== null,
-            now: Date.now(),
-          },
-          trackingFocus
-        )
+      const next = detectLapse(
+        {
+          ...last,
+          everWorkout: last.lastWorkoutAt !== null,
+          everFood: last.lastFoodAt !== null,
+          now: Date.now(),
+        },
+        trackingFocus
       );
+      setLapse((previous) => keepIfEqual(previous, next));
     } catch (error) {
       console.error('Error reading latest activity:', error);
     }

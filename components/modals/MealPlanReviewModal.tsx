@@ -21,9 +21,9 @@ import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
-import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { useReviewItems } from './MealReviewFoodList';
+import { MealRowEditorModal } from './MealRowEditorModal';
 
 const NO_EDIT: MealReviewEdit = {};
 
@@ -37,7 +37,7 @@ type MealReviewProps = {
 function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
   const divider = useIngredientDivider();
   const toItems = useReviewItems();
-  const { items, startEdit, details } = useMealReviewFoods({
+  const { items, startEdit, editor } = useMealReviewFoods({
     ingredients: meal.ingredients,
     edit,
     onEdit,
@@ -59,7 +59,7 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
           )}
         />
       </View>
-      {details ? <DraftIngredientDetailsModal {...details} /> : null}
+      {editor ? <MealRowEditorModal {...editor} /> : null}
     </>
   );
 }

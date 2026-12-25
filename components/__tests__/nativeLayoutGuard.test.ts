@@ -82,7 +82,7 @@ function scan(file: string, source: string) {
         ? node
         : null;
 
-    if (opening) {
+    if (opening && opening.tagName.getText(sf) !== 'Fragment') {
       found.nativeTextFits += opening.attributes.properties.filter(
         (attr) => ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'adjustsFontSizeToFit'
       ).length;

@@ -1,0 +1,58 @@
+diff --git a/node_modules/react-native-svg/android/src/main/java/com/horcrux/svg/VirtualView.java b/node_modules/react-native-svg/android/src/main/java/com/horcrux/svg/VirtualView.java
+index 4d71806..19a9cdc 100644
+--- a/node_modules/react-native-svg/android/src/main/java/com/horcrux/svg/VirtualView.java
++++ b/node_modules/react-native-svg/android/src/main/java/com/horcrux/svg/VirtualView.java
+@@ -21,10 +21,7 @@ import com.facebook.react.bridge.ReadableType;
+ import com.facebook.react.common.ReactConstants;
+ import com.facebook.react.uimanager.DisplayMetricsHolder;
+ import com.facebook.react.uimanager.PointerEvents;
+-import com.facebook.react.uimanager.UIManagerHelper;
+-import com.facebook.react.uimanager.events.EventDispatcher;
+ import com.facebook.react.views.view.ReactViewGroup;
+-import com.horcrux.svg.events.SvgOnLayoutEvent;
+ 
+ import java.util.ArrayList;
+ import javax.annotation.Nullable;
+@@ -608,18 +605,6 @@ public abstract class VirtualView extends ReactViewGroup {
+         setBottom(Math.min(bottom, root.getHeight()));
+       }
+     }
+-    EventDispatcher eventDispatcher =
+-        UIManagerHelper.getEventDispatcherForReactTag(mContext, getId());
+-    if (eventDispatcher != null) {
+-      eventDispatcher.dispatchEvent(
+-        new SvgOnLayoutEvent(
+-          UIManagerHelper.getSurfaceId(VirtualView.this),
+-          this.getId(),
+-          left,
+-          top,
+-          width,
+-          height));
+-    }
+   }
+ 
+   RectF getClientRect() {
+diff --git a/node_modules/react-native-svg/apple/RNSVGNode.mm b/node_modules/react-native-svg/apple/RNSVGNode.mm
+index 4b32143..609b56d 100644
+--- a/node_modules/react-native-svg/apple/RNSVGNode.mm
++++ b/node_modules/react-native-svg/apple/RNSVGNode.mm
+@@ -275,18 +275,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
+     return;
+   }
+   _clientRect = clientRect;
+-#ifdef RCT_NEW_ARCH_ENABLED
+-  if (_eventEmitter != nullptr) {
+-    static_cast<const RNSVGGroupEventEmitter &>(*_eventEmitter)
+-      .onSvgLayout(
+-        {.layout = {
+-            .x = static_cast<int>(_clientRect.origin.x),
+-            .y = static_cast<int>(_clientRect.origin.y),
+-            .width = static_cast<int>(_clientRect.size.width),
+-            .height = static_cast<int>(_clientRect.size.height)
+-        }});
+-  }
+-#else
++#ifndef RCT_NEW_ARCH_ENABLED
+   if (self.onSvgLayout) {
+     self.onSvgLayout(@{
+       @"layout" : @{

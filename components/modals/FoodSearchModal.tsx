@@ -79,7 +79,7 @@ import { isPlated } from '@/utils/skin';
 import { getMassUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
-import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
+import { FoodMealTrackingDetailsModal, type ProductLookup } from './FoodMealTrackingDetailsModal';
 import { FoodSearchBrowseSkeleton, RECENT_FOODS_LIMIT } from './FoodSearchBrowseSkeleton';
 import {
   buildFoodSearchRows,
@@ -92,22 +92,24 @@ import { FoodSearchSectionHeader } from './FoodSearchSectionHeader';
 import { FullScreenModal } from './FullScreenModal';
 import { RecentNutritionHistoryModal } from './RecentNutritionHistoryModal';
 
-function externalProductFor(
-  food: UnifiedFoodResult
-):
-  | { barcode: string; productFromSearch: object }
-  | { barcode?: undefined; productFromSearch?: object } {
+function externalProductFor(food: UnifiedFoodResult): ProductLookup | undefined {
   if (food.source === 'openfood') {
-    return { barcode: food.id, productFromSearch: { ...food._raw, source: food.source } };
+    return {
+      kind: 'product',
+      product: { ...food._raw, source: food.source },
+      barcode: food.id,
+    };
   }
 
   if (food.source === 'cnf') {
-    return { productFromSearch: food._raw };
+    return { kind: 'product', product: food._raw };
   }
 
-  return {
-    productFromSearch: food.source === 'usda' ? { ...food._raw, source: food.source } : undefined,
-  };
+  if (food.source === 'usda') {
+    return { kind: 'product', product: { ...food._raw, source: food.source } };
+  }
+
+  return undefined;
 }
 
 const CNF_NOTICE_KEYS = {
@@ -267,9 +269,9 @@ function MealSearchCard({ mealData, onAddPress, index }: MealSearchCardProps) {
   const { failed: imageFailed, onError: handleImageError } = useImageFailed(mealData.imageUrl);
 
   const macroSummary = t('food.manageFoodLibrary.macrosFormat', {
-    protein: intake.mask(formatRoundedDecimal(mealData.protein, 2), '0'),
-    carbs: intake.mask(formatRoundedDecimal(mealData.carbs, 2), '0'),
-    fat: intake.mask(formatRoundedDecimal(mealData.fat, 2), '0'),
+    protein: intake.mask(formatRoundedDecimal(mealData.protein, 2)),
+    carbs: intake.mask(formatRoundedDecimal(mealData.carbs, 2)),
+    fat: intake.mask(formatRoundedDecimal(mealData.fat, 2)),
   });
 
   const photoUrl = mealData.imageUrl && !imageFailed ? mealData.imageUrl : undefined;
@@ -284,9 +286,9 @@ function MealSearchCard({ mealData, onAddPress, index }: MealSearchCardProps) {
           {mealData.description}
         </Text>
       ) : null}
-      <Text className="mt-0.5 text-sm text-text-secondary" style={intake.blur(4)}>
+      <Text className="mt-0.5 text-sm text-text-secondary" style={intake.blur}>
         {t('common.joinBullet', {
-          first: `${intake.mask(formatRoundedDecimal(toDisplay(mealData.calories), 2), '0')} ${unitLabel}`,
+          first: `${intake.mask(formatRoundedDecimal(toDisplay(mealData.calories), 2))} ${unitLabel}`,
           second: macroSummary,
         })}
       </Text>
@@ -1216,7 +1218,7 @@ export function FoodSearchModal({
                 setIsFoodDetailsVisible(false);
                 setSelectedFood(null);
               }}
-              {...externalProductFor(selectedFood)}
+              lookup={externalProductFor(selectedFood)}
               source={selectedFood.source}
               food={selectedFood.source === 'local' ? (selectedFood._raw as any) : undefined}
               initialMealType={mealType}

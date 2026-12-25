@@ -13,11 +13,8 @@ import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
-type MissingProductProps =
-  | (Exclude<MissingProduct, { kind: 'lookupFailed' }> & { onRetry?: undefined })
-  | (Extract<MissingProduct, { kind: 'lookupFailed' }> & { onRetry?: () => void });
-
-type FoodNotFoundModalProps = MissingProductProps & {
+type FoodNotFoundModalProps = MissingProduct & {
+  onRetry?: () => void;
   visible: boolean;
   onClose: () => void;
   onReadLabel?: () => void;

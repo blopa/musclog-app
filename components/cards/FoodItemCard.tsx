@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ChevronRight, Droplet, Flame, LucideScale, Wheat, Zap } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
+import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -15,7 +15,6 @@ import {
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -23,6 +22,7 @@ import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
+import { MacroItem, MacroLine } from './MacroItem';
 
 type FoodItemCardProps = {
   id?: string;
@@ -45,27 +45,6 @@ type FoodItemCardProps = {
   isLoading?: boolean;
 };
 
-const MacroLine = ({
-  icon: Icon,
-  text,
-  style,
-}: {
-  icon: LucideIcon;
-  text: string;
-  style?: object;
-}) => {
-  const theme = useTheme();
-
-  return (
-    <View className="flex-row items-center gap-1">
-      <Icon size={12} color={theme.colors.text.secondary} />
-      <Text className="text-xs tabular-nums text-text-secondary" style={style}>
-        {text}
-      </Text>
-    </View>
-  );
-};
-
 const AmountItem = ({ icon, value, unit }: { icon: LucideIcon; value: number; unit: string }) => {
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
@@ -77,46 +56,6 @@ const AmountItem = ({ icon, value, unit }: { icon: LucideIcon; value: number; un
         value: formatRoundedDecimal(value, 1),
         unit,
         label: '',
-      })}
-    />
-  );
-};
-
-const MacroItem = ({
-  icon,
-  value,
-  label,
-  unit,
-  shortLabel,
-  valueMode = 'decimal1',
-}: {
-  icon: LucideIcon;
-  value: number;
-  label?: string;
-  unit?: string;
-  shortLabel?: string;
-  valueMode?: 'integer' | 'decimal1';
-}) => {
-  const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
-  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
-  const intake = useIntakeMask();
-
-  const isNarrow = windowWidth < 380;
-  const displayLabel = isNarrow && shortLabel ? shortLabel : label;
-  const displayValue =
-    valueMode === 'integer'
-      ? formatInteger(Math.round(value), { useGrouping: false })
-      : formatRoundedDecimal(value, 1);
-
-  return (
-    <MacroLine
-      icon={icon}
-      style={intake.blur(4)}
-      text={t('food.macroValueFormat', {
-        value: intake.mask(displayValue, '0'),
-        unit: unit || '',
-        label: displayLabel || '',
       })}
     />
   );

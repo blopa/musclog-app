@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { DraftIngredientDetailsModal } from '@/components/modals/DraftIngredientDetailsModal';
-import { type MealReviewFoodSource, SOURCE_LABELS } from '@/components/modals/MealReviewFoodList';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Meal from '@/database/models/Meal';
 import type { MealType } from '@/database/models/NutritionLog';
@@ -10,7 +8,6 @@ import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { savedRow } from '@/services/savedItemMatch';
-import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
@@ -25,18 +22,19 @@ import {
   withRowSet,
   withRowsReplaced,
 } from '@/utils/mealReviewDishes';
-import {
-  basisFromTracked,
-  draftFromTracked,
-  isPickedLink,
-  type ReviewOrigin,
-  trackedFromDraft,
-} from '@/utils/trackedIngredientDraft';
+import { isPickedLink, type ReviewOrigin, trackedFromDraft } from '@/utils/trackedIngredientDraft';
+
+export type MealReviewFoodSource = 'savedMeal' | 'yours' | 'savedEstimate' | 'estimate';
 
 export type MealReviewEdit = {
   ingredients?: TrackMealIngredient[];
   changedRows?: number[];
   portionGrams?: number;
+};
+
+export type MealReviewEditState = {
+  edit: MealReviewEdit;
+  onEdit: (patch: MealReviewEdit) => void;
 };
 
 export type MealReviewItem = {
@@ -69,7 +67,7 @@ function sourceOf(
 const NO_FOODS: TrackMealIngredient[] = [];
 const MAX_SINGLE_FOOD_GRAMS = 9999;
 
-type EditTarget = {
+type MealRowTarget = {
   position: number;
   row: TrackMealIngredient;
   name: string;
@@ -78,14 +76,16 @@ type EditTarget = {
   canReplaceWithMeal: boolean;
 };
 
-type DetailsProps = Parameters<typeof DraftIngredientDetailsModal<ReviewOrigin>>[0];
+export type MealRowEditorState = {
+  target: MealRowTarget;
+  mealType?: MealType;
+  onClose: () => void;
+  onApply: (draft: IngredientDraft<ReviewOrigin>) => void;
+  onRemove?: () => void;
+};
 
-const originFoodId = (origin: ReviewOrigin) => origin.foodId;
-
-type MealReviewFoodsOptions = {
+type MealReviewFoodsOptions = MealReviewEditState & {
   ingredients: TrackMealIngredient[] | undefined;
-  edit: MealReviewEdit;
-  onEdit: (patch: MealReviewEdit) => void;
   mealType?: MealType;
 };
 
@@ -97,13 +97,22 @@ export function useMealReviewFoods({
 }: MealReviewFoodsOptions) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const foods = edit.ingredients ?? ingredients ?? NO_FOODS;
+  const stored = edit.ingredients ?? ingredients ?? NO_FOODS;
+  const foods = useMemo(
+    () => (edit.portionGrams ? withMealGrams(stored, edit.portionGrams) : stored),
+    [stored, edit.portionGrams]
+  );
   const changedRows = useMemo(() => new Set(edit.changedRows), [edit.changedRows]);
   const dishes = useMemo(() => groupDishes(foods), [foods]);
   const [changing, setChanging] = useState<number[] | null>(null);
-  const [editing, setEditing] = useState<EditTarget | null>(null);
+  const [editing, setEditing] = useState<MealRowTarget | null>(null);
   const [isReplacing, setIsReplacing] = useState(false);
   const storedFood = useStoredFoods(foods);
+  const commit = useCallback(
+    (patch: { ingredients: TrackMealIngredient[]; changedRows?: number[] }) =>
+      onEdit({ ...patch, portionGrams: undefined }),
+    [onEdit]
+  );
 
   const items = useMemo<MealReviewItem[]>(
     () =>
@@ -129,11 +138,7 @@ export function useMealReviewFoods({
         return;
       }
 
-      const { grams, keepsGrams, tag, base, isOnlyDish } = planReplacement(
-        foods,
-        positions,
-        edit.portionGrams
-      );
+      const { grams, keepsGrams, tag, base } = planReplacement(foods, positions);
 
       setIsReplacing(true);
       try {
@@ -165,10 +170,7 @@ export function useMealReviewFoods({
           }
         }
 
-        onEdit({
-          ...withRowsReplaced(foods, changedRows, positions, replacement),
-          ...(isOnlyDish ? { portionGrams: undefined } : {}),
-        });
+        commit(withRowsReplaced(foods, changedRows, positions, replacement));
       } catch (error) {
         handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
         showSnackbar('error', t('food.estimateReview.replaceFailed'));
@@ -176,13 +178,13 @@ export function useMealReviewFoods({
         setIsReplacing(false);
       }
     },
-    [changing, setChanging, foods, edit.portionGrams, changedRows, onEdit, showSnackbar, t]
+    [changing, setChanging, foods, changedRows, commit, showSnackbar, t]
   );
 
   const setGrams = useCallback(
     (positions: number[], grams: number) =>
-      onEdit({ ingredients: withDishGrams(foods, positions, grams) }),
-    [foods, onEdit]
+      commit({ ingredients: withDishGrams(foods, positions, grams) }),
+    [foods, commit]
   );
 
   const setSingleFoodAmount = useCallback(
@@ -208,24 +210,19 @@ export function useMealReviewFoods({
   );
 
   const startEdit = useCallback(
-    (position: number, portionGrams?: number) => {
-      const rows = portionGrams === undefined ? foods : withMealGrams(foods, portionGrams);
-      if (rows !== foods) {
-        onEdit({ ingredients: rows, portionGrams: undefined });
-      }
-
+    (position: number) => {
       const { name, source } = items[position];
       const dish = wholeDishAt(foods, [position]);
       setEditing({
         position,
-        row: rows[position],
+        row: foods[position],
         name,
         source,
         query: dish?.tag?.name ?? foods[position].name,
         canReplaceWithMeal: dish !== undefined,
       });
     },
-    [foods, items, onEdit, setEditing]
+    [foods, items, setEditing]
   );
 
   const cancelEdit = useCallback(() => setEditing(null), [setEditing]);
@@ -240,7 +237,7 @@ export function useMealReviewFoods({
       const isChanged =
         linked && (isPickedLink(draft, editing.row) || changedRows.has(editing.position));
       setEditing(null);
-      onEdit(
+      commit(
         withRowSet(
           foods,
           changedRows,
@@ -250,7 +247,7 @@ export function useMealReviewFoods({
         )
       );
     },
-    [changedRows, editing, foods, onEdit, setEditing]
+    [changedRows, commit, editing, foods, setEditing]
   );
 
   const removeEdited = useCallback(() => {
@@ -259,111 +256,18 @@ export function useMealReviewFoods({
     }
 
     setEditing(null);
-    onEdit(withRowRemoved(foods, changedRows, editing.position));
-  }, [changedRows, editing, foods, onEdit, setEditing]);
+    commit(withRowRemoved(foods, changedRows, editing.position));
+  }, [changedRows, commit, editing, foods, setEditing]);
 
-  const guardedDraft = useCallback(
-    async (
-      scope: string,
-      resolve: () => Promise<IngredientDraft<ReviewOrigin> | string>
-    ): Promise<IngredientDraft<ReviewOrigin> | null> => {
-      try {
-        const result = await resolve();
-        if (typeof result === 'string') {
-          showSnackbar('error', t(result));
-
-          return null;
-        }
-
-        return result;
-      } catch (error) {
-        handleError(error, scope, { showSnackbar: false });
-        showSnackbar('error', t('food.estimateReview.replaceFailed'));
-
-        return null;
+  const editor: MealRowEditorState | undefined = editing
+    ? {
+        target: editing,
+        mealType,
+        onClose: cancelEdit,
+        onApply: applyEdit,
+        onRemove: foods.length > 1 ? removeEdited : undefined,
       }
-    },
-    [showSnackbar, t]
-  );
-
-  const replaceEdited = useCallback(
-    (draft: IngredientDraft<ReviewOrigin>, pick: UnifiedFoodResult) =>
-      guardedDraft('useMealReviewFoods.replaceEdited', async () => {
-        if (!editing) {
-          return REFUSED_PICKS.noNutrition;
-        }
-
-        const result = await ingredientFromPickedFood(
-          { ...editing.row, grams: draft.grams, mealId: undefined },
-          pick
-        );
-        if (!result.ok) {
-          return REFUSED_PICKS[result.reason];
-        }
-
-        return {
-          name: pick.name || result.ingredient.name,
-          grams: draft.grams,
-          nutritionPer100g: basisFromTracked(result.ingredient),
-          origin: { foodId: result.ingredient.foodId },
-          sourceLabel: t(SOURCE_LABELS.yours.labelKey),
-        };
-      }),
-    [editing, guardedDraft, t]
-  );
-
-  const replaceEditedWithMeal = useCallback(
-    (draft: IngredientDraft<ReviewOrigin>, meal: Meal) =>
-      guardedDraft('useMealReviewFoods.replaceEditedWithMeal', async () => {
-        const row = await savedRow({ kind: 'meal', id: meal.id }, draft.grams, editing?.row.item);
-        if (!row) {
-          return REFUSED_PICKS.mealUnusable;
-        }
-
-        return {
-          name: row.name,
-          grams: row.grams,
-          nutritionPer100g: basisFromTracked(row),
-          origin: { mealId: meal.id },
-          sourceLabel: t(SOURCE_LABELS.savedMeal.labelKey),
-        };
-      }),
-    [editing, guardedDraft, t]
-  );
-
-  const details = useMemo<DetailsProps | undefined>(
-    () =>
-      editing
-        ? {
-            initial: draftFromTracked(
-              editing.row,
-              editing.name,
-              editing.source ? t(SOURCE_LABELS[editing.source].labelKey) : ''
-            ),
-            onClose: cancelEdit,
-            onApply: applyEdit,
-            onRemove: foods.length > 1 ? removeEdited : undefined,
-            onReplace: replaceEdited,
-            onReplaceMeal: editing.canReplaceWithMeal ? replaceEditedWithMeal : undefined,
-            gramsRange: GRAMS_RANGE,
-            maxNameLength: FOOD_NAME_MAX,
-            mealType,
-            searchQuery: editing.query,
-            getLocalFoodId: originFoodId,
-          }
-        : undefined,
-    [
-      applyEdit,
-      cancelEdit,
-      editing,
-      foods.length,
-      mealType,
-      removeEdited,
-      replaceEdited,
-      replaceEditedWithMeal,
-      t,
-    ]
-  );
+    : undefined;
 
   return {
     foods,
@@ -377,7 +281,7 @@ export function useMealReviewFoods({
     cancelChange,
     replace,
     startEdit,
-    details,
+    editor,
     setGrams,
     setSingleFoodAmount,
   };

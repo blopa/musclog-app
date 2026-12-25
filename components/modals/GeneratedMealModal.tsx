@@ -25,9 +25,9 @@ import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
-import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 import { MealReviewFoodList } from './MealReviewFoodList';
+import { MealRowEditorModal } from './MealRowEditorModal';
 
 const NO_EDIT: MealReviewEdit = {};
 const LOGGY_HEIGHT = { min: 130, max: 200, windowShare: 0.24 } as const;
@@ -129,7 +129,7 @@ export function GeneratedMealModal({
   const { formatMass } = useFoodMass();
   const { review, steps, request } = session;
   const isGenerating = steps !== null;
-  const { foods, items, isReplacing, startEdit, details } = useMealReviewFoods({
+  const { foods, items, isReplacing, startEdit, editor } = useMealReviewFoods({
     ingredients: review?.ingredients,
     edit: review?.edit ?? NO_EDIT,
     onEdit: (patch) => onChange({ edit: { ...review?.edit, ...patch } }),
@@ -259,7 +259,7 @@ export function GeneratedMealModal({
         renderReview(review)
       )}
 
-      {details ? <DraftIngredientDetailsModal {...details} /> : null}
+      {editor ? <MealRowEditorModal {...editor} /> : null}
       <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );

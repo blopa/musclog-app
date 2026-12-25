@@ -91,7 +91,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 5. Safety warning. Enter a calorie target below the minimum → the form shows "This is below the minimum Musclog recommends for you…". Saving is still possible; the warning says to ask a doctor.
 6. Minimum floor off. Settings → Advanced settings → "Disable minimum calorie floor" → confirm → targets may go below 1200 / 1500 kcal.
 7. Check-in. Goals management → Nutrition & body → a check-in row → "Edit check-in" changes its target weight or body fat. "Delete check-in" removes it.
-8. Intuitive tracking. Settings → Basic → "Intuitive tracking mode" on → the summary card shows "000" and hidden macros instead of numbers.
+8. Intuitive tracking. Settings → Basic → "Intuitive tracking mode" on → the summary card shows "0" and hidden macros instead of numbers.
 9. Error. If a save fails, the form shows "Error saving goals" in a snackbar and keeps your input.
 
 ## Programmatic interaction

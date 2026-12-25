@@ -34,7 +34,7 @@ jest.mock('@/hooks/useMealReviewFoods', () => ({
       items: foods.map((food) => ({ food, name: 'row', source: null })),
       startEdit: () =>
         onEdit({ ingredients: foods.map((food) => ({ ...food, kcal: 999 })), changedRows: [0] }),
-      details: undefined,
+      editor: undefined,
     };
   },
 }));

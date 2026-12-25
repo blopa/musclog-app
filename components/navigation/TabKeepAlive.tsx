@@ -12,11 +12,15 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 
+import { BarBelowContext } from '@/components/navigation/BarBelowContext';
+import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
+import { tabHasBar } from '@/components/navigation/tabRoutes';
 import { ThemeFreeze } from '@/context/ThemeContext';
 import { useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
+import { useLastBottomBarHeight } from '@/utils/bottomBarInset';
 import { scheduleIdle } from '@/utils/scheduleIdle';
 import {
   addPreloadedTab,
@@ -37,6 +41,7 @@ type TabKeepAliveActions = {
   preload: (name: string) => void;
 };
 
+const BarShowingContext = createContext(true);
 const KeptTabsContext = createContext<readonly string[]>([]);
 const TabKeepAliveActionsContext = createContext<TabKeepAliveActions>({
   touch: () => {},
@@ -82,6 +87,9 @@ function TabKeepAlive({ name, children }: { name: string; children: ReactNode })
   const focused = useIsFocused();
   const kept = use(KeptTabsContext);
   const { touch } = use(TabKeepAliveActionsContext);
+  const hasBar = tabHasBar(name);
+  const barShowing = use(BarShowingContext);
+  const barHeight = useLastBottomBarHeight();
 
   useEffect(() => {
     if (focused) {
@@ -90,7 +98,13 @@ function TabKeepAlive({ name, children }: { name: string; children: ReactNode })
   }, [focused, name, touch]);
 
   return shouldRenderTab(kept, name, focused) ? (
-    <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
+    <BarBelowContext value={hasBar}>
+      <ScreenFocusContext value={focused}>
+        <View className="flex-1" style={{ paddingBottom: hasBar && !barShowing ? barHeight : 0 }}>
+          <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
+        </View>
+      </ScreenFocusContext>
+    </BarBelowContext>
   ) : null;
 }
 
@@ -102,6 +116,20 @@ export function renderTabScreenLayout({
   children: ReactElement;
 }): ReactElement {
   return <TabKeepAlive name={route.name}>{children}</TabKeepAlive>;
+}
+
+export function renderTabsLayout({
+  state,
+  children,
+}: {
+  state: { index: number; routes: readonly { name: string }[] };
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <BarShowingContext value={tabHasBar(state.routes[state.index].name)}>
+      {children}
+    </BarShowingContext>
+  );
 }
 
 export function usePreloadTabs() {

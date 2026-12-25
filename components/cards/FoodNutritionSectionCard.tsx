@@ -160,7 +160,7 @@ export function FoodNutritionSectionCard({
       {
         key,
         label,
-        value: `${intake.mask(formatRoundedDecimal(scaled, decimals), '0')}${unit}`,
+        value: `${intake.mask(formatRoundedDecimal(scaled, decimals))}${unit}`,
       },
     ];
   });

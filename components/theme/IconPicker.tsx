@@ -10,6 +10,7 @@ import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
+import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated } from '@/utils/skin';
 
 const FOOD_ICONS: ComponentProps<typeof MaterialIcons>['name'][] = [
@@ -112,7 +113,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
                     onSelect(iconName);
                     setModalVisible(false);
                   }}
-                  {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+                  {...pressDelayProps(Platform.OS)}
                   className={
                     plated
                       ? 'h-14 w-14 active:opacity-70'

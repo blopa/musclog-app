@@ -41,12 +41,13 @@ export function dishGrams(
   return positions.reduce((total, position) => total + (rows[position]?.grams ?? 0), 0);
 }
 
-export function withMealGrams(rows: TrackMealIngredient[], grams: number): TrackMealIngredient[] {
+export function withMealGrams(
+  rows: readonly TrackMealIngredient[],
+  grams: number
+): TrackMealIngredient[] {
   const everything = rows.map((_, index) => index);
 
-  return Math.abs(dishGrams(rows, everything) - grams) > 1e-6
-    ? withDishGrams(rows, everything, grams)
-    : rows;
+  return withDishGrams(rows, everything, grams);
 }
 
 export function withDishGrams(
@@ -181,21 +182,16 @@ export type ReplacementPlan = {
   keepsGrams: boolean;
   tag: TrackMealItem | undefined;
   base: TrackMealIngredient;
-  isOnlyDish: boolean;
 };
 
 export function planReplacement(
   rows: readonly TrackMealIngredient[],
-  positions: readonly number[],
-  portionGrams: number | undefined
+  positions: readonly number[]
 ): ReplacementPlan {
   const [first] = positions;
   const dish = wholeDishAt(rows, positions);
-  const isOnlyDish = dish !== undefined && groupDishes(rows).length === 1;
-  const override = isOnlyDish ? portionGrams : undefined;
-  const grams = override ?? dishGrams(rows, positions);
-  const original = rows[first].item;
-  const tag = original && dish && override !== undefined ? { ...original, said: true } : original;
+  const grams = dishGrams(rows, positions);
+  const tag = rows[first].item;
   const base: TrackMealIngredient =
     positions.length > 1
       ? {
@@ -209,11 +205,5 @@ export function planReplacement(
         }
       : { ...rows[first], grams, mealId: undefined };
 
-  return {
-    grams,
-    keepsGrams: !dish?.tag || dish.tag.said || override !== undefined,
-    tag,
-    base,
-    isOnlyDish,
-  };
+  return { grams, keepsGrams: !dish?.tag || dish.tag.said, tag, base };
 }

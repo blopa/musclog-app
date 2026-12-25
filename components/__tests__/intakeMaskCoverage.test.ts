@@ -25,20 +25,14 @@ const SETTING_READ_ALLOWED = new Set([
   'utils/prompts.ts',
 ]);
 
-/**
- * Components/screens that reference `useEnergyUnit` or `food.macros.` without calling
- * `useIntakeMask` / `useHidesIntake`. Every entry needs a verified reason.
- */
 const UNMASKED_ALLOWED: Record<string, string> = {
-  // Real leak reported for follow-up:
-  'app/app/(tabs)/nutrition/food.tsx':
-    'REAL LEAK: BottomPopUpMenu subtitle shows food calories unmasked (line ~1817)',
-
   // Storybook/fixture-only cards (not mounted on any app route):
   'components/cards/CaloriesRemainingCard.tsx': 'fixture/storybook only; not used by any app route',
   'components/cards/MacroCard.tsx': 'fixture/storybook only; only used by CaloriesRemainingCard',
-
-  // Burned energy / TDEE / workout calories (not food intake):
+  'components/cards/FoodItemCard.tsx':
+    'every energy and macro value goes through MacroItem, which masks it',
+  'components/cards/MealGroupCard.tsx':
+    'every energy and macro value goes through MacroItem, which masks it',
   'app/app/workout/workout-summary.tsx': 'workout calories burned, not food intake',
   'components/cards/CaloriesBurnedCard.tsx': 'calories burned / TDEE, not food intake',
   'components/cards/ChatWorkoutCard.tsx': 'workout calories burned, not food intake',
@@ -50,8 +44,6 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'components/modals/NotificationsModal.tsx': 'sample notification with workout calories burned',
   'components/modals/PastWorkoutDetailModal.tsx': 'workout calories burned, not food intake',
   'components/workout/BlankWorkoutStats.tsx': 'workout calories burned, not food intake',
-
-  // Goal setup / target management / weekly review (explicitly guarded or user-entered targets):
   'app/app/onboarding/nutrition-goals-results.tsx': 'nutrition goals onboarding setup screen',
   'components/NutritionGoalsBody.tsx': 'nutrition goals editor',
   'components/cards/CurrentGoalsCard.tsx': 'nutrition goal target card',
@@ -59,17 +51,13 @@ const UNMASKED_ALLOWED: Record<string, string> = {
   'components/comeback/ComebackDeficitOffer.tsx': 'comeback deficit target offer',
   'components/weeklyReview/NutritionReviewSection.tsx': 'returns early when data.intuitive is true',
   'components/weeklyReview/TargetsEditorSheet.tsx': 'explicit target editor opened from review',
-
-  // Explicit food label creation / editing forms:
   'components/modals/CreateCustomFoodModal.tsx': 'custom food nutrition label entry form',
   'components/modals/EditFoodModal.tsx': 'food nutrition label editing form',
   'components/modals/GenericEditModal/entityEditConfig.ts': 'edit field label config only',
   'components/nutrition/FoodNutritionFields.tsx': 'shared food nutrition label form fields',
-
-  // Gated by parent component:
   'components/home/DailyHomeFooter.tsx': 'HomeBody passes consumedKcal=null when intake.isHidden',
   'components/modals/RecentNutritionHistoryModal.tsx':
-    'passes description to FoodSearchItemCard, which blurs it with intake.blur(4)',
+    'FoodSearchItemCard shows the brand instead of this description when intake is hidden',
   'components/progress/MoodCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/NutritionCharts.tsx': 'wrapped in <IntakeChart> in progress.tsx',
   'components/progress/VolumeCaloriesChart.tsx': 'wrapped in <IntakeChart> in progress.tsx',

@@ -73,12 +73,12 @@ export function RecipeResultCard({
         <Text
           style={[
             { fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary },
-            intake.blur(4),
+            intake.blur,
           ]}
         >
           {t('common.joinDot', {
             first: t('food.recipe.tag'),
-            second: `${intake.mask(calories, '0')} ${unitLabel}`,
+            second: `${intake.mask(calories)} ${unitLabel}`,
           })}
         </Text>
       </View>

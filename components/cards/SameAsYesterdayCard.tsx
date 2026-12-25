@@ -86,38 +86,41 @@ export function SameAsYesterdayCard({
                     alignItems: 'center',
                   }}
                 >
-                  <Text
-                    className="text-[11px] font-bold"
-                    style={[{ color: theme.colors.macros.protein.text }, intake.blur(4)]}
-                  >
-                    {t('foodSearch.macroProtein', {
-                      value: intake.mask(yesterdayMealData.totalProtein, '0'),
-                    })}
-                  </Text>
-                  <Text
-                    className="text-[11px] font-bold"
-                    style={[{ color: theme.colors.macros.carbs.text }, intake.blur(4)]}
-                  >
-                    {t('foodSearch.macroCarbs', {
-                      value: intake.mask(yesterdayMealData.totalCarbs, '0'),
-                    })}
-                  </Text>
-                  <Text
-                    className="text-[11px] font-bold"
-                    style={[{ color: theme.colors.macros.fat.text }, intake.blur(4)]}
-                  >
-                    {t('foodSearch.macroFat', {
-                      value: intake.mask(yesterdayMealData.totalFat, '0'),
-                    })}
-                  </Text>
+                  {(
+                    [
+                      {
+                        labelKey: 'foodSearch.macroProtein',
+                        value: yesterdayMealData.totalProtein,
+                        color: theme.colors.macros.protein.text,
+                      },
+                      {
+                        labelKey: 'foodSearch.macroCarbs',
+                        value: yesterdayMealData.totalCarbs,
+                        color: theme.colors.macros.carbs.text,
+                      },
+                      {
+                        labelKey: 'foodSearch.macroFat',
+                        value: yesterdayMealData.totalFat,
+                        color: theme.colors.macros.fat.text,
+                      },
+                    ] as const
+                  ).map(({ labelKey, value, color }) => (
+                    <Text
+                      key={labelKey}
+                      className="text-[11px] font-bold"
+                      style={[{ color }, intake.blur]}
+                    >
+                      {t(labelKey, { value: intake.mask(value) })}
+                    </Text>
+                  ))}
                 </View>
               </View>
               <Text
                 className="text-xs font-semibold text-text-primary"
-                style={[{ flexShrink: 0 }, intake.blur(4)]}
+                style={[{ flexShrink: 0 }, intake.blur]}
               >
                 {t('foodSearch.totalWithKcal', {
-                  calories: intake.mask(formatEnergy(yesterdayMealData.totalCalories), '0'),
+                  calories: intake.mask(formatEnergy(yesterdayMealData.totalCalories)),
                   kcal: unitLabel,
                 })}
               </Text>
@@ -161,9 +164,9 @@ export function SameAsYesterdayCard({
                   </View>
                   <Text
                     className="text-xs text-text-secondary"
-                    style={[{ flexShrink: 0 }, intake.blur(4)]}
+                    style={[{ flexShrink: 0 }, intake.blur]}
                   >
-                    {intake.mask(formatEnergy(item.calories), '0')} {unitLabel}
+                    {intake.mask(formatEnergy(item.calories))} {unitLabel}
                   </Text>
                 </View>
               ))}

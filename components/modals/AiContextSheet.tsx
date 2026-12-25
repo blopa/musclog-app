@@ -6,6 +6,7 @@ import { Platform, Text, View } from 'react-native';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
+import { pressDelayProps } from '@/utils/pressRipple';
 
 type AiContextSheetProps = {
   visible: boolean;
@@ -54,7 +55,7 @@ export function AiContextSheet({
           <SkinPressable
             onPress={onClose}
             className="grow basis-[110px] rounded-control border px-4 py-4"
-            {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            {...pressDelayProps(Platform.OS)}
             style={{
               backgroundColor: theme.colors.background.neutralWashStrong,
               borderColor: theme.colors.background.ink5,
@@ -72,7 +73,7 @@ export function AiContextSheet({
             className={`grow-[2] basis-[150px] rounded-control px-4 py-4 active:scale-[0.98] ${
               applyDisabled ? 'opacity-50' : ''
             }`}
-            {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            {...pressDelayProps(Platform.OS)}
             style={{ backgroundColor: theme.colors.accent.primary }}
           >
             <View className="flex-row items-center justify-center gap-2">

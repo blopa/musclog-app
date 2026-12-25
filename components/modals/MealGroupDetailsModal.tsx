@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil, Plus, Scale } from 'lucide-react-native';
+import { ChevronRight, Plus, Scale } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -160,8 +160,8 @@ export function MealGroupDetailsModal({
         ) : totalGrams > 0 ? (
           <View className="pb-6">
             <Button
-              label={t('food.actions.edit')}
-              icon={Pencil}
+              label={t('food.actions.scaleMealPortion')}
+              icon={Scale}
               variant="accent"
               size="sm"
               width="full"
@@ -228,13 +228,10 @@ export function MealGroupDetailsModal({
 
                     <View className="items-end">
                       <Text className="text-sm font-semibold text-text-primary">
-                        {intake.mask(formatEnergy(entry.nutrients.calories), '—')} {unitLabel}
+                        {intake.mask(formatEnergy(entry.nutrients.calories))} {unitLabel}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intake.mask(
-                          `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`,
-                          '—'
-                        )}
+                        {`${intake.mask(formatRoundedDecimal(entry.nutrients.protein, 1))}g ${t('food.macros.proteinShort')}`}
                       </Text>
                     </View>
 

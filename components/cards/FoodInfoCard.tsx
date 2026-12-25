@@ -13,7 +13,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -75,7 +75,7 @@ type MacroTileProps = {
 
 function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
   const theme = useTheme();
-  const blur = blurred ? blurFilter(4) : undefined;
+  const blur = blurred ? INTAKE_BLUR : undefined;
 
   if (isPlated(theme.skin)) {
     return (
@@ -143,7 +143,7 @@ export function FoodInfoCard({
   const numberOptions = signed ? SIGNED_NUMBERS : undefined;
   const macroGrams = (value: number) =>
     t('common.weightFormatG', {
-      value: intake.mask(formatRoundedDecimal(value, 1, numberOptions), 0),
+      value: intake.mask(formatRoundedDecimal(value, 1, numberOptions)),
     });
 
   const macroTiles = (
@@ -210,14 +210,13 @@ export function FoodInfoCard({
           <View className="items-end">
             <Text
               className={`text-4xl text-accent-primary ${plated ? '' : 'font-bold'}`}
-              style={[displayFont, intake.blur(8)]}
+              style={[displayFont, intake.heavyBlur]}
             >
               {intake.mask(
                 formatEnergy(food.calories, {
                   ...numberOptions,
                   useGrouping: false,
-                }),
-                '000'
+                })
               )}
             </Text>
             <Text className="text-xs font-semibold text-text-secondary">{unitLabel}</Text>
@@ -280,16 +279,13 @@ export function FoodInfoCard({
                         <MacroDot macro="protein" />
                         <Text
                           className="min-w-0 flex-1 text-xs text-text-secondary"
-                          style={intake.blur(4)}
+                          style={intake.blur}
                         >
                           {t('food.macros.protein')} (
-                          {intake.mask(formatInteger(Math.round(proteinPercent)), '0')}%)
+                          {intake.mask(formatInteger(Math.round(proteinPercent)))}%)
                         </Text>
                       </View>
-                      <Text
-                        className="text-xs font-semibold text-text-primary"
-                        style={intake.blur(4)}
-                      >
+                      <Text className="text-xs font-semibold text-text-primary" style={intake.blur}>
                         {macroGrams(food.protein)}
                       </Text>
                     </View>
@@ -298,16 +294,13 @@ export function FoodInfoCard({
                         <MacroDot macro="fat" />
                         <Text
                           className="min-w-0 flex-1 text-xs text-text-secondary"
-                          style={intake.blur(4)}
+                          style={intake.blur}
                         >
                           {t('food.macros.fat')} (
-                          {intake.mask(formatInteger(Math.round(fatPercent)), '0')}%)
+                          {intake.mask(formatInteger(Math.round(fatPercent)))}%)
                         </Text>
                       </View>
-                      <Text
-                        className="text-xs font-semibold text-text-primary"
-                        style={intake.blur(4)}
-                      >
+                      <Text className="text-xs font-semibold text-text-primary" style={intake.blur}>
                         {macroGrams(food.fat)}
                       </Text>
                     </View>
@@ -316,16 +309,13 @@ export function FoodInfoCard({
                         <MacroDot macro="carbs" />
                         <Text
                           className="min-w-0 flex-1 text-xs text-text-secondary"
-                          style={intake.blur(4)}
+                          style={intake.blur}
                         >
                           {t('food.macros.carbs')} (
-                          {intake.mask(formatInteger(Math.round(carbsPercent)), '0')}%)
+                          {intake.mask(formatInteger(Math.round(carbsPercent)))}%)
                         </Text>
                       </View>
-                      <Text
-                        className="text-xs font-semibold text-text-primary"
-                        style={intake.blur(4)}
-                      >
+                      <Text className="text-xs font-semibold text-text-primary" style={intake.blur}>
                         {macroGrams(food.carbs)}
                       </Text>
                     </View>
@@ -358,9 +348,9 @@ export function FoodInfoCard({
         )}
 
         {food.fiber != null && Math.abs(food.fiber) > 0.05 ? (
-          <Text className="mt-3 text-center text-xs text-text-secondary" style={intake.blur(4)}>
+          <Text className="mt-3 text-center text-xs text-text-secondary" style={intake.blur}>
             {t('food.macroValueFormat', {
-              value: intake.mask(formatRoundedDecimal(food.fiber, 1, numberOptions), '0'),
+              value: intake.mask(formatRoundedDecimal(food.fiber, 1, numberOptions)),
               unit: t('common.units.g'),
               label: t('food.macros.fiber'),
             })}

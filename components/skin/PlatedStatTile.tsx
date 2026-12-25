@@ -6,7 +6,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { blurFilter } from '@/utils/blurFilter';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { fitLabelFontSize, fitLineFontSize, lineHeightFor } from '@/utils/fitText';
 import type { ToneName } from '@/utils/skin';
 
@@ -82,7 +82,7 @@ export function PlatedStatTile({
           style={[
             { color: ink, fontSize, lineHeight: lineHeightFor(valueMax, 1.2) },
             displayFont,
-            blurred ? blurFilter(4) : undefined,
+            blurred ? INTAKE_BLUR : undefined,
           ]}
         >
           {value}

@@ -355,6 +355,23 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(screen.getByText('150')).toBeTruthy();
   });
 
+  it('masks only the protein figure of each food in intuitive eating mode', () => {
+    mockIntuitiveEatingMode = true;
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+      />
+    );
+
+    expect(screen.getAllByText('0g food.macros.proteinShort')).toHaveLength(
+      makeGroupEntries().length
+    );
+  });
+
   it('renders with no entries, as it does while closed', () => {
     render(
       <MealGroupDetailsModal
@@ -366,7 +383,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    expect(screen.queryByText('food.actions.edit')).toBeNull();
+    expect(screen.queryByText('food.actions.scaleMealPortion')).toBeNull();
   });
 
   it('opens the details for the tapped ingredient, and the edit sheet only from Edit', () => {
@@ -425,7 +442,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    fireEvent.click(screen.getByText('food.actions.edit'));
+    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
     expect(screen.getByText('initial:150')).toBeTruthy();
     fireEvent.click(screen.getByText('confirm-scale'));
 
@@ -451,7 +468,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    fireEvent.click(screen.getByText('food.actions.edit'));
+    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
     fireEvent.click(screen.getByText('confirm-scale'));
 
     await waitFor(() => expect(handleError).toHaveBeenCalled());
@@ -459,7 +476,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('hides the edit button when every ingredient has no weight', () => {
+  it('hides the serving-size button when every ingredient has no weight', () => {
     render(
       <MealGroupDetailsModal
         visible
@@ -470,7 +487,7 @@ describe('MealGroupDetailsModal edit and scale', () => {
       />
     );
 
-    expect(screen.queryByText('food.actions.edit')).toBeNull();
+    expect(screen.queryByText('food.actions.scaleMealPortion')).toBeNull();
   });
 
   it('opens the increase sheet for the ingredient whose + was pressed', () => {

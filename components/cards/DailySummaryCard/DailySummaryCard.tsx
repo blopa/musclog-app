@@ -294,7 +294,7 @@ export function DailySummaryCard({
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
                 <SummaryHeadline
-                  value={intake.mask(formatEnergy(consumed), '00')}
+                  value={intake.mask(formatEnergy(consumed))}
                   lines={[`/ ${formatEnergy(calories.goal)}`, unitLabel]}
                   mask={mask}
                 />
@@ -317,7 +317,7 @@ export function DailySummaryCard({
                           className="text-xs font-semibold tabular-nums"
                           style={{
                             color: theme.colors.colorfulCard.ink,
-                            ...intake.blur(5),
+                            ...intake.blur,
                             ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
                           }}
                         >
@@ -420,10 +420,10 @@ export function DailySummaryCard({
                                   color: showColoredIndicators
                                     ? getProgressBarColor(macro.status, theme)
                                     : theme.colors.colorfulCard.ink,
-                                  ...intake.blur(4),
+                                  ...intake.blur,
                                 }}
                               >
-                                {intake.mask(formatInteger(macro.value), '0')}
+                                {intake.mask(formatInteger(macro.value))}
                               </Text>
                               <Text
                                 className="text-xs font-normal"
@@ -484,12 +484,12 @@ export function DailySummaryCard({
                   style={{
                     fontSize: theme.typography.fontSize.xxs,
                     color: theme.colors.colorfulCard.ink,
-                    ...intake.blur(4),
+                    ...intake.blur,
                   }}
                 >
                   {t('dailySummaryCard.alcohol')}{' '}
                   {t('common.weightFormatG', {
-                    value: intake.mask(formatInteger(alcohol), 0),
+                    value: intake.mask(formatInteger(alcohol)),
                   })}
                 </Text>
               </View>
@@ -508,10 +508,10 @@ export function DailySummaryCard({
                     style={{
                       color: theme.colors.colorfulCard.ink,
                       ...(plated ? { ...displayFont, paddingRight: 4 } : {}),
-                      ...intake.blur(8),
+                      ...intake.heavyBlur,
                     }}
                   >
-                    {intake.mask(formatEnergy(weeklyAverages!.calories), '00')}
+                    {intake.mask(formatEnergy(weeklyAverages!.calories))}
                   </Text>
                   <View className="flex-col">
                     <Text
@@ -543,11 +543,11 @@ export function DailySummaryCard({
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.key,
                   plateTone: macro.plateTone,
-                  value: intake.mask(formatInteger(Math.round(macro.value)), '0'),
+                  value: intake.mask(formatInteger(Math.round(macro.value))),
                   unit: 'g',
                   label: macro.label,
                   valueColor: theme.colors.colorfulCard.ink,
-                  valueStyle: intake.blur(4),
+                  valueStyle: intake.blur,
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,

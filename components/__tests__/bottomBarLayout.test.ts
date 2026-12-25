@@ -1,6 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+import { TAB_ROUTES } from '@/components/navigation/tabRoutes';
+
 const root = join(__dirname, '..', '..');
 const source = (...segments: string[]) =>
   readFileSync(join(root, ...segments), 'utf8').replace(/\s+/g, ' ');
@@ -16,9 +18,23 @@ describe('the bottom bar takes its own room in the layout', () => {
   });
 
   it('needs no spacer that guesses its height, which grows with the safe area', () => {
-    const layout = source('components', 'MasterLayout.tsx');
+    for (const file of [
+      source('components', 'MasterLayout.tsx'),
+      source('components', 'ScreenLayout.tsx'),
+      source('app', 'app', '(tabs)', '_layout.tsx'),
+    ]) {
+      expect(file).not.toMatch(/height: theme\./);
+    }
+  });
 
-    expect(layout).toContain('<NavigationMenu');
-    expect(layout).not.toMatch(/height: theme\./);
+  it('is drawn once by the tab navigator, not again by each tab screen', () => {
+    expect(source('app', 'app', '(tabs)', '_layout.tsx')).toContain('tabBar={renderTabBar}');
+
+    for (const { name } of TAB_ROUTES) {
+      expect([
+        name,
+        source('app', 'app', '(tabs)', `${name}.tsx`).includes('MasterLayout'),
+      ]).toEqual([name, false]);
+    }
   });
 });

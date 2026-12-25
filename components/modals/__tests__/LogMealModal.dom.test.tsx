@@ -44,7 +44,7 @@ describe('LogMealModal', () => {
         onClose={jest.fn()}
         onSubmit={onLogMeal}
         ingredients={[rice]}
-        owned={{
+        reviewEdit={{
           edit: { ingredients: [oats], changedRows: [0], portionGrams: 80 },
           onEdit: jest.fn(),
         }}
@@ -61,6 +61,48 @@ describe('LogMealModal', () => {
           changedRows: [0],
         })
       )
+    );
+  });
+
+  it('leaves the owner edit alone when a row is opened and closed after an amount was typed', async () => {
+    const onEdit = jest.fn();
+    render(
+      <LogMealModal
+        onClose={jest.fn()}
+        onSubmit={jest.fn()}
+        ingredients={[rice]}
+        reviewEdit={{ edit: { ingredients: [oats], portionGrams: 80 }, onEdit }}
+      />
+    );
+
+    await screen.findAllByText('Saved Oats');
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    expect(screen.getByText(/details:Saved Oats\|80\|/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'close-details' }));
+
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it('writes the typed amount into the rows once a row is changed, and drops the override', async () => {
+    const onEdit = jest.fn();
+    render(
+      <LogMealModal
+        onClose={jest.fn()}
+        onSubmit={jest.fn()}
+        ingredients={[rice]}
+        reviewEdit={{ edit: { ingredients: [oats], portionGrams: 80 }, onEdit }}
+      />
+    );
+
+    await screen.findAllByText('Saved Oats');
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+    fireEvent.click(screen.getByRole('button', { name: 'apply-more' }));
+
+    expect(onEdit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ingredients: [expect.objectContaining({ name: 'Oats', grams: 90 })],
+        portionGrams: undefined,
+      })
     );
   });
 

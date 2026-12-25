@@ -21,7 +21,6 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { StatCard } from '@/components/cards/StatCard';
 import { type PersonalInfo } from '@/components/EditPersonalInfoBody';
 import { ManagementItem } from '@/components/ManagementItem';
-import { MasterLayout } from '@/components/MasterLayout';
 import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
 import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
 import {
@@ -32,6 +31,7 @@ import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal
 import { FinishSetupCard } from '@/components/profile/FinishSetupCard';
 import { ProfileIdentityHeader } from '@/components/profile/ProfileIdentityHeader';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { Sticker } from '@/components/skin/Sticker';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -361,7 +361,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('profile.header.title')}
         destination="profile"
@@ -561,6 +561,6 @@ export default function ProfileScreen() {
             : undefined
         }
       />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

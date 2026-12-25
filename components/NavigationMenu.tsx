@@ -15,6 +15,7 @@ import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNavCenterAction } from '@/hooks/useNavCenterAction';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
+import { usePressRipple } from '@/hooks/usePressRipple';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
@@ -55,11 +56,14 @@ function FlatNavSlotButton({
   badge,
   accessibilityLabel,
 }: NavSlotButtonProps) {
+  const ripple = usePressRipple('neutral', { delayed: false });
+
   return (
     <Pressable
+      {...ripple}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      className="min-w-0 flex-1 items-center justify-center gap-1"
+      className="min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden rounded-control active:opacity-70"
       onPress={onPress}
       onPressIn={onPressIn}
     >
@@ -132,7 +136,7 @@ function PlatedNavSlotButton(props: NavSlotButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       accessibilityState={{ selected: props.active }}
-      className="min-w-0 flex-1 items-center justify-center"
+      className="min-w-0 flex-1 items-center justify-center active:opacity-70"
       style={{ minHeight: 44 }}
       onLayout={onLayout}
       onPress={props.onPress}

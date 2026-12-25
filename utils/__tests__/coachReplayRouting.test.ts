@@ -54,6 +54,7 @@ jest.mock('@/database/services/SettingsService', () => ({
     get: jest.fn(),
     getUnits: jest.fn(),
     getNutritionLogHistoryDays: jest.fn(),
+    getIntuitiveEatingMode: jest.fn(),
   },
 }));
 

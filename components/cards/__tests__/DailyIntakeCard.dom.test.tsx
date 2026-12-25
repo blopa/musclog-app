@@ -85,7 +85,7 @@ describe('DailyIntakeCard', () => {
 
     expect(screen.queryByRole('button', { name: 'Add food' })).toBeNull();
     expect(screen.queryByText('Log your first meal')).toBeNull();
-    expect(screen.getByText('00')).toBeTruthy();
+    expect(screen.getAllByText('0')).toHaveLength(1 + Object.keys(macros).length);
     expect(screen.queryByText('1850')).toBeNull();
     mockIntuitiveEatingMode = false;
   });

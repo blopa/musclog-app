@@ -16,6 +16,7 @@ import {
   type HistoryPeriod,
   historyPeriodLabel,
 } from '@/utils/historyPeriod';
+import { pressDelayProps } from '@/utils/pressRipple';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
 type FilterMuscleGroup = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
@@ -273,7 +274,7 @@ export function PastWorkoutsHistoryFilterMenu({
                   tone={isSelected ? 'primary' : 'neutral'}
                   key={muscle.id}
                   onPress={() => toggleMuscleGroup(muscle.id as FilterMuscleGroup)}
-                  {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+                  {...pressDelayProps(Platform.OS)}
                   className="flex-row items-center gap-2 rounded-full border px-4 py-2 active:scale-95"
                   style={{
                     backgroundColor: isSelected

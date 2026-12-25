@@ -3,6 +3,67 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## An animated Loggy kept the phone busy all the time (2026-12-25)
+
+**Symptom:** on a Pixel 6 showing the empty Workouts screen, the JavaScript thread stayed about 55%
+busy and the UI thread about 91% busy for as long as the screen was open. After leaving it, the UI
+thread stayed about 60% busy behind Home and Food.
+
+**Cause:** two things. `react-native-svg` 15.16.0 sends a `topSvgLayout` event each time a shape's
+bounds change, on the New Architecture whether or not anything listens, so an animated Loggy sent
+about 7,000 to 10,000 events a second. And a kept-alive tab stays mounted, so his clock ran on while
+another tab was showing.
+
+**Change:** `patches/react-native-svg+15.16.0.patch` stops the event on Android and on iOS with the
+New Architecture, and `useLoggyClock` stops on a tab that is not showing (`ScreenFocusContext`). The
+patch means `onLayout` on a shape (`Path`, `G`, …) never fires; the root `Svg` still has it.
+`utils/__tests__/reactNativeSvgLayoutEventPatch.test.ts` pins both. Drop the patch when the library
+sends the event only to a listener. The iOS half has not been built or run.
+
+**Measured** (release builds, empty data, two alternating runs): Workouts JavaScript 55% to 0% busy
+and UI thread 91% to 65%; Home and Food UI thread 60% to 13%. Tap latency did not improve. The Food
+tap went from about 75 to 100 ms, with the same processor cycles spent at a lower clock speed: the
+phone no longer stays fast because it is never idle.
+
+## Switching tabs was slow to show anything (2026-12-25)
+
+**Symptom:** on a Pixel 6, Workouts took about 170 ms and Home about 190 ms from finger up to the new
+screen, and a held bottom bar button showed nothing for about 310 ms.
+
+**Cause:** `useHomeShell` called `useRootNavigationState`, which re-renders its caller on every
+navigation change. A tab screen stays mounted, so all of Home re-rendered inside the commit that swapped
+screens (1,890 components on web, 510 without it). The bottom bar buttons had no pressed state.
+
+**Change:** Home no longer reads the navigation state: it is a screen inside the navigator, so the
+navigator it waited for is always there. An ESLint ban keeps the hook to the two entry redirects. The
+bar's buttons fade on touch, and in flat themes Android draws an undelayed ripple.
+
+**Measured** (release builds, empty data, flat look, median of 7 taps, two alternating runs of each):
+Food about 97 to 63 ms, Workouts 170 to 115 ms, Home 187 to 154 ms, feedback on a held button 310 to
+25 ms. What remains is the screens re-rendering on focus and blur, and each screen drawing its own bar.
+
+**Then the Food and Home re-renders.** Every one left was state set to an equal value or a reload of
+nothing: `useWeeklyReviewStatus` and `useComebackOffer` stored an equal new object on focus,
+`useFoodDiarySelection` cleared an empty selection on blur, and `useFreshStart` reloaded on focus,
+which re-renders even with no season to load. The first two keep the previous object (`keepIfEqual`),
+the third returns the state unchanged, and the fourth reads through `useTableQuery`, so it reloads
+when a table it counts is written. On web a switch went from 2,676 (Food) and 5,166 (Home) component
+renders to about 590, with neither screen re-rendering.
+
+Anything a mounted tab does on focus or blur is paid by every switch: store a value only when it
+changed.
+
+**Then one shared bar.** Each of the seven tabs with a bar drew its own, and every mounted copy
+re-rendered on a switch because it reads the path. The tab navigator now draws one (`tabBar`), a tab
+screen uses `ScreenLayout`, and `TAB_ROUTES` says which tabs have the bar; Progress and Settings still
+have none. Pushed screens keep their own. A trap: the tab area grows while the bar is away, so a hidden
+tab's list scrolled to the bottom clamped and came back higher up (seen on the phone). A hidden tab
+with a bar now pads itself by the bar's last height while a tab without one is showing
+(`renderTabsLayout`, `TabKeepAlive`). Measured the same way but in the Retro look, so not comparable
+with the figures above: medians of six runs before and six after, over three builds of the shared
+bar, were Food 124 to 93 ms, Workouts 166 to 141 ms and Home 155 to 131 ms. Single runs vary with the
+processor's clock speed, and one of the last pair showed no gain on Food.
+
 ## Android closed at launch: "Tried to access a non-existent registry" (2026-12-23)
 
 **Symptom:** 2.22.12 crashed on every Android launch (Sentry WORKOUT-NQ, fatal, thrown from
@@ -1934,7 +1995,7 @@ that queue, blocking unrelated native operations such as the image picker and cr
 - `package.json` keeps `expo.autolinking.android.buildFromSource: ["expo-secure-store"]`; SDK 57
   otherwise uses the prebuilt AAR and ignores the Kotlin patch.
 - `getEncryptionKey()` coalesces concurrent reads and the API-key migration runs once.
-- `patches/@bsky.app+expo-image-crop-tool+0.5.1.patch` launches the crop activity on the main queue.
+- `patches/@bsky.app+expo-image-crop-tool+0.5.2.patch` launches the crop activity on the main queue.
 
 Revalidate this on every Expo/SecureStore upgrade with a release APK and `adb logcat`, filtering
 `CameraCaptureFlow`. The underlying Expo report is
@@ -2134,14 +2195,13 @@ in the event) is unknown; the check does not depend on it.
   tappable control with `hitSlop`; grow the target with padding while keeping it inside the parent.
   Be equally careful with absolutely positioned buttons flush to a clipped edge.
 
-## Expo Router blog route patch
+## Expo Router blog routes
 
 Expo Router 57.0.18 misparsed platform extensions on catch-all names such as
-`[...slug].web.tsx`, left the extension in loader context keys, and used the wrong development
-loader path for route groups. 57.0.26 fixed the first two upstream; only the development loader
-path remains patched, in `patches/expo-router+58.0.35.patch`. The old 57.0.18 patch failed
-`patch-package` in CI (`npm ci` postinstall) once the dependency moved to 57.0.26.
-`utils/__tests__/expoRouterLoaderPatch.test.ts` pins all three behaviors.
+`[...slug].web.tsx`, left the extension in loader context keys, and used a development loader path
+the server did not answer for route groups. 57.0.26 fixed the first two. At 58.1.2 the development
+server answers loader requests with route groups, so no `expo-router` patch is needed.
+`utils/__tests__/expoRouterPlatformRoutes.test.ts` pins the platform extension behavior.
 
 Keep blog indexes inside their route directory (`blog/index.web.tsx`) when the index and catch-all
 both use loaders; a `blog.web.tsx` file collides with the `blog/` loader directory during export.
@@ -3012,3 +3072,7 @@ The tags settled the open question: see the next entry.
 **Fix:** `scripts/rename-node-modules-assets.js` (a step of `build-android-web`, after `flatten-web-indexes.js`) renames that folder to `dist/assets/vendor` and rewrites every reference in the built text files, throwing if one is left. `scripts/check-pages-deploy.js` fails the build, naming the file, for any path wrangler would skip. The assets are now served from `/assets/vendor/...`.
 
 **Also found:** wrangler 4.165.0 detects an AI agent running it and redirects `pages project create` for a new project into a Workers deploy that fails with "Missing entry-point"; the hidden `--force` flag creates the Pages project directly. A person's shell and CI are not affected, and an existing project is never redirected.
+
+## Blurred calories were readable on iOS in intuitive eating mode (2026-12)
+
+**Symptom:** food search and recent history showed "kcal per 100 g" in intuitive eating mode on iOS. Found by reading the code, not reported by anyone. **Cause:** React Native applies `filter: blur` on iOS only behind the `enableSwiftUIBasedFilters` feature flag, which is off by default and which the app does not turn on, and `FoodSearchItemCard` relied on the blur alone for its description. **Fix:** the card shows the brand instead of the description while intake is hidden. `useIntakeMask` replaces the text with `mask(value)`; its `blur` styles are decoration only. Pinned by `components/__tests__/intakeMaskRender.dom.test.tsx`.

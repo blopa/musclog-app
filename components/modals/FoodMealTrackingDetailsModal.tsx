@@ -101,14 +101,16 @@ function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
 }
 
-type ReportFoodNotFound = (kind: NotFoundKind) => void;
+export type ProductLookup =
+  | {
+      kind: 'barcode';
+      barcode: string | null | undefined;
+      onNotFound: (kind: NotFoundKind) => void;
+    }
+  | { kind: 'product'; product: any; barcode?: string };
 
-type ProductLookupProps =
-  | { barcode?: null; productFromSearch?: any; onFoodNotFound?: ReportFoodNotFound }
-  | { barcode?: string | null; productFromSearch: object; onFoodNotFound?: ReportFoodNotFound }
-  | { barcode?: string | null; productFromSearch?: any; onFoodNotFound: ReportFoodNotFound };
-
-type FoodDetailsModalProps = ProductLookupProps & {
+type FoodDetailsModalProps = {
+  lookup?: ProductLookup;
   visible: boolean;
   foodLog?: NutritionLog;
   onClose: () => void;
@@ -176,8 +178,7 @@ function findLocalFoodForSearchProduct(
 export function FoodMealTrackingDetailsModal({
   visible,
   onClose,
-  barcode,
-  productFromSearch,
+  lookup,
   food,
   meal,
   initialMealType,
@@ -193,8 +194,10 @@ export function FoodMealTrackingDetailsModal({
   isAiEnabled = true,
   canEdit = false,
   aiOutputKind,
-  onFoodNotFound,
 }: FoodDetailsModalProps) {
+  const barcode = lookup?.barcode;
+  const productFromSearch = lookup?.kind === 'product' ? lookup.product : undefined;
+  const onFoodNotFound = lookup?.kind === 'barcode' ? lookup.onNotFound : undefined;
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();

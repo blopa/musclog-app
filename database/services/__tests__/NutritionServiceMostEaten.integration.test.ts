@@ -307,7 +307,10 @@ describe('NutritionService recent food refs', () => {
       hasMore = refs.length > 3;
     }
 
-    expect(pages).toEqual([['G', 'F'], ['D', 'C', 'B'], ['A']]);
+    expect(pages).toEqual([
+      ['G', 'F', 'D'],
+      ['C', 'B', 'A'],
+    ]);
   });
 
   it('reads the foods of one day only', async () => {

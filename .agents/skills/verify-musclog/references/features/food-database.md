@@ -185,6 +185,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 ## Gotchas
 
 - Intended: a search row without a brand is labelled by where the food came from: "Built-in food" for bundled foundation foods, "Imported food" for USDA, Canadian Nutrient File, Open Food Facts and Musclog API foods, and "Custom food" for the person's own and AI-estimated foods (`utils/foodOriginLabel.ts`). The "Your Foods" section header and the "My foods" filter are unchanged.
+- Intended: in intuitive eating mode a search or recent-history row shows only the brand under the name (nothing for a food without one), never the "per 100 g" line with its calories, and its macros read 0.
 - Intended: in imperial units a search row's amount reads "per 3.5 oz" (one decimal), the same as the details screen (`utils/foodDescriptionAmount.ts`), not a rounded "per 4 oz".
 - Intended: food carbs are stored as total carbs including fiber. Each source converts at ingestion; AI estimates and Musclog sources are treated as net and get fiber added; an AI label reading is judged from its printed energy, like Open Food Facts. See `utils/carbsConvention.ts`.
 - Intended: a food saved from an AI label scan is an AI food (not an Open Food Facts one), and it takes the printed barcode only when no other food has it, so an earlier barcode food keeps winning the lookup.

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/theme/Button';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useMealReview } from '@/hooks/useMealReview';
+import { useMealReviewEdit } from '@/hooks/useMealReviewEdit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { clockTime } from '@/utils/calendarDate';
 import type { FoodDayMeal } from '@/utils/foodDayReview';
@@ -25,12 +26,13 @@ type EditMealModalProps = {
 
 export function EditMealModal({ meal, time, onClose, onApply }: EditMealModalProps) {
   const { t } = useTranslation();
+  const reviewEdit = useMealReviewEdit(meal.ingredients, meal.changedRows);
   const review = useMealReview({
     ingredients: meal.ingredients,
     mealName: meal.mealName,
     initialMealType: meal.mealType,
     initialTime: time,
-    initialChangedRows: meal.changedRows,
+    reviewEdit,
   });
   const isDirty =
     review.hasFoodEdits ||
