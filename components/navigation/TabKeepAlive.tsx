@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
 import { ThemeFreeze } from '@/context/ThemeContext';
 import { useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
@@ -90,7 +91,9 @@ function TabKeepAlive({ name, children }: { name: string; children: ReactNode })
   }, [focused, name, touch]);
 
   return shouldRenderTab(kept, name, focused) ? (
-    <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
+    <ScreenFocusContext value={focused}>
+      <ThemeFreeze frozen={!focused}>{children}</ThemeFreeze>
+    </ScreenFocusContext>
   ) : null;
 }
 

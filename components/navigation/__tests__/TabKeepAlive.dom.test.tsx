@@ -1,5 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { type ReactElement, use } from 'react';
+
+import { ScreenFocusContext } from '@/components/navigation/ScreenFocusContext';
 
 import {
   PRELOAD_DELAY_MS,
@@ -123,5 +125,33 @@ describe('TabKeepAlive preloading', () => {
     advance(PRELOAD_DELAY_MS + PRELOAD_GAP_MS);
 
     expect(mockPreload).not.toHaveBeenCalled();
+  });
+});
+
+describe('TabKeepAlive screen focus', () => {
+  function Focus({ name }: { name: string }) {
+    return <span>{`${name} ${use(ScreenFocusContext) ? 'showing' : 'hidden'}`}</span>;
+  }
+
+  it('tells each mounted tab whether it is the one showing', () => {
+    mockFocused = 'index';
+    const tree = () => (
+      <TabKeepAliveProvider>
+        <Tab name="index">
+          <Focus name="index" />
+        </Tab>
+        <Tab name="nutrition/food">
+          <Focus name="food" />
+        </Tab>
+      </TabKeepAliveProvider>
+    );
+    const view = render(tree());
+    expect(screen.getByText('index showing')).toBeTruthy();
+
+    mockFocused = 'nutrition/food';
+    view.rerender(tree());
+
+    expect(screen.getByText('index hidden')).toBeTruthy();
+    expect(screen.getByText('food showing')).toBeTruthy();
   });
 });

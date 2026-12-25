@@ -3,6 +3,28 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## An animated Loggy kept the phone busy all the time (2026-12-25)
+
+**Symptom:** on a Pixel 6 showing the empty Workouts screen, the JavaScript thread stayed about 55%
+busy and the UI thread about 91% busy for as long as the screen was open. After leaving it, the UI
+thread stayed about 60% busy behind Home and Food.
+
+**Cause:** two things. `react-native-svg` 15.16.0 sends a `topSvgLayout` event each time a shape's
+bounds change, on the New Architecture whether or not anything listens, so an animated Loggy sent
+about 7,000 to 10,000 events a second. And a kept-alive tab stays mounted, so his clock ran on while
+another tab was showing.
+
+**Change:** `patches/react-native-svg+15.16.0.patch` stops the event on Android and on iOS with the
+New Architecture, and `useLoggyClock` stops on a tab that is not showing (`ScreenFocusContext`). The
+patch means `onLayout` on a shape (`Path`, `G`, …) never fires; the root `Svg` still has it.
+`utils/__tests__/reactNativeSvgLayoutEventPatch.test.ts` pins both. Drop the patch when the library
+sends the event only to a listener. The iOS half has not been built or run.
+
+**Measured** (release builds, empty data, two alternating runs): Workouts JavaScript 55% to 0% busy
+and UI thread 91% to 65%; Home and Food UI thread 60% to 13%. Tap latency did not improve. The Food
+tap went from about 75 to 100 ms, with the same processor cycles spent at a lower clock speed: the
+phone no longer stays fast because it is never idle.
+
 ## Switching tabs was slow to show anything (2026-12-25)
 
 **Symptom:** on a Pixel 6, Workouts took about 170 ms and Home about 190 ms from finger up to the new
