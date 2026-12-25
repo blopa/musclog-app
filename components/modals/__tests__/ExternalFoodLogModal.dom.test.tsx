@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { ExternalFoodLogModal } from '@/components/modals/ExternalFoodLogModal';
 import { readExternalFoodLog } from '@/services/externalFoodLog';
-import { logTrackedMeal } from '@/services/trackedMealLogging';
+import { logTrackedMeal, logTrackedMeals } from '@/services/trackedMealLogging';
 import * as logPlan from '@/utils/aiFoodLog/logPlan';
 
 const mockShowSnackbar = jest.fn();
@@ -34,6 +34,30 @@ jest.mock('@/services/externalFoodLog', () => ({
 }));
 jest.mock('@/services/trackedMealLogging', () => ({
   logTrackedMeal: jest.fn(async () => undefined),
+  logTrackedMeals: jest.fn(async () => undefined),
+}));
+jest.mock('@/components/modals/FoodDayReviewModal', () => ({
+  FoodDayReviewModal: ({
+    meals,
+    initialDate,
+    onSave,
+  }: {
+    meals: { mealType: string; mealName?: string; time?: string; ingredients: unknown[] }[];
+    initialDate: Date;
+    onSave: (day: { date: Date; meals: unknown[] }) => Promise<void>;
+  }) => (
+    <div data-testid="day-review-modal">
+      <span data-testid="day-meals">
+        {meals.map((meal) => `${meal.mealType}|${meal.mealName}|${meal.time}`).join(';')}
+      </span>
+      <button
+        onClick={() => void onSave({ date: initialDate, meals: [{ mealType: 'breakfast' }] })}
+        type="button"
+      >
+        confirm-day
+      </button>
+    </div>
+  ),
 }));
 jest.mock('@/utils/defaultMealType', () => ({
   defaultMealType: jest.fn(() => 'lunch'),
@@ -63,11 +87,13 @@ jest.mock('@/components/modals/LogMealModal', () => ({
     visible,
     meal,
     initialMealType,
+    initialTime,
     onLogMeal,
   }: {
     visible: boolean;
     meal: { name: string; type: string };
     initialMealType: string;
+    initialTime?: Date;
     onLogMeal: (data: {
       ingredients: unknown[];
       date: Date;
@@ -81,6 +107,9 @@ jest.mock('@/components/modals/LogMealModal', () => ({
         data-meal-name={meal.name}
         data-meal-type={meal.type}
         data-initial-meal-type={initialMealType}
+        data-initial-time={
+          initialTime ? `${initialTime.getHours()}:${initialTime.getMinutes()}` : ''
+        }
         data-testid="log-meal-modal"
       >
         <button
@@ -110,27 +139,30 @@ describe('ExternalFoodLogModal', () => {
     jest.spyOn(logPlan, 'mealNameFromFoods').mockReturnValueOnce(undefined);
     (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      log: { mealName: undefined, mealType: undefined },
-      ingredients: [
+      meals: [
         {
-          name: 'Oats',
-          kcal: 150,
-          protein: 5,
-          carbs: 27,
-          fat: 3,
-          fiber: 4,
-          grams: 40,
-          hasOwnMacros: true,
-        },
-        {
-          name: 'Milk',
-          kcal: 100,
-          protein: 8,
-          carbs: 12,
-          fat: 2,
-          fiber: 0,
-          grams: 200,
-          hasOwnMacros: true,
+          ingredients: [
+            {
+              name: 'Oats',
+              kcal: 150,
+              protein: 5,
+              carbs: 27,
+              fat: 3,
+              fiber: 4,
+              grams: 40,
+              hasOwnMacros: true,
+            },
+            {
+              name: 'Milk',
+              kcal: 100,
+              protein: 8,
+              carbs: 12,
+              fat: 2,
+              fiber: 0,
+              grams: 200,
+              hasOwnMacros: true,
+            },
+          ],
         },
       ],
       skippedFoods: 0,
@@ -152,27 +184,32 @@ describe('ExternalFoodLogModal', () => {
   it('passes resolved meal name, mealType, and logs through logTrackedMeal', async () => {
     (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      log: { mealName: 'Post-workout bowl', mealType: 'dinner' },
-      ingredients: [
+      meals: [
         {
-          name: 'Rice',
-          kcal: 200,
-          protein: 4,
-          carbs: 44,
-          fat: 0.5,
-          fiber: 1,
-          grams: 150,
-          hasOwnMacros: true,
-        },
-        {
-          name: 'Chicken',
-          kcal: 220,
-          protein: 40,
-          carbs: 0,
-          fat: 5,
-          fiber: 0,
-          grams: 140,
-          hasOwnMacros: true,
+          mealName: 'Post-workout bowl',
+          mealType: 'dinner',
+          ingredients: [
+            {
+              name: 'Rice',
+              kcal: 200,
+              protein: 4,
+              carbs: 44,
+              fat: 0.5,
+              fiber: 1,
+              grams: 150,
+              hasOwnMacros: true,
+            },
+            {
+              name: 'Chicken',
+              kcal: 220,
+              protein: 40,
+              carbs: 0,
+              fat: 5,
+              fiber: 0,
+              grams: 140,
+              hasOwnMacros: true,
+            },
+          ],
         },
       ],
       skippedFoods: 0,
@@ -210,6 +247,76 @@ describe('ExternalFoodLogModal', () => {
         })
       );
     });
+    expect(onLogged).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  const rice = {
+    name: 'Rice',
+    kcal: 200,
+    protein: 4,
+    carbs: 44,
+    fat: 0.5,
+    fiber: 1,
+    grams: 150,
+    hasOwnMacros: true,
+  };
+
+  const submit = async (meals: unknown[], onLogged = jest.fn(), onClose = jest.fn()) => {
+    (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      meals,
+      skippedFoods: 0,
+      unresolvedNames: [],
+    });
+    render(
+      <ExternalFoodLogModal
+        visible
+        onClose={onClose}
+        logDate={new Date(2026, 0, 1)}
+        onLogged={onLogged}
+      />
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('submit-paste'));
+    });
+  };
+
+  it('prefills the single review with the stated time', async () => {
+    await submit([{ time: '07:45', ingredients: [rice] }]);
+
+    const review = await screen.findByTestId('log-meal-modal');
+    expect(review.getAttribute('data-initial-time')).toBe('7:45');
+    expect(review.getAttribute('data-initial-meal-type')).toBe('breakfast');
+    expect(screen.queryByTestId('day-review-modal')).toBeNull();
+  });
+
+  it('opens the day review for several meals, with a meal type for each', async () => {
+    await submit([
+      { time: '07:45', ingredients: [rice] },
+      { mealType: 'dinner', mealName: 'Supper', ingredients: [rice] },
+      { ingredients: [rice] },
+    ]);
+
+    expect(await screen.findByTestId('day-review-modal')).toBeTruthy();
+    expect(screen.queryByTestId('log-meal-modal')).toBeNull();
+    expect(screen.getByTestId('day-meals').textContent).toBe(
+      'breakfast|undefined|07:45;dinner|Supper|undefined;other|undefined|undefined'
+    );
+  });
+
+  it('logs a saved day through logTrackedMeals and closes', async () => {
+    const onLogged = jest.fn();
+    const onClose = jest.fn();
+    await submit([{ ingredients: [rice] }, { ingredients: [rice] }], onLogged, onClose);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('confirm-day'));
+    });
+
+    expect(logTrackedMeals).toHaveBeenCalledWith(new Date(2026, 0, 1), [{ mealType: 'breakfast' }]);
+    expect(logTrackedMeal).not.toHaveBeenCalled();
     expect(onLogged).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });

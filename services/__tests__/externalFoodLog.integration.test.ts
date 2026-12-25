@@ -14,11 +14,15 @@ import { FOOD_LOG_MAJOR, FOOD_LOG_SCHEMA_ID } from '@/utils/aiFoodLog/contract';
 import { mealNameFromFoods, toTrackMealIngredients } from '@/utils/aiFoodLog/logPlan';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
-import { logTrackedMeal } from '../trackedMealLogging';
+import { logTrackedMeal, logTrackedMeals } from '../trackedMealLogging';
 import { readExternalFoodLog } from '../externalFoodLog';
 
 const file = (foods: unknown[], extra: Record<string, unknown> = {}) =>
-  JSON.stringify({ schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, foods, ...extra });
+  JSON.stringify({
+    schema: FOOD_LOG_SCHEMA_ID,
+    version: FOOD_LOG_MAJOR,
+    meals: [{ foods, ...extra }],
+  });
 
 const rice = {
   name: 'White rice',
@@ -46,14 +50,14 @@ async function importAndLog(
     throw new Error(`file was refused: ${read.error}`);
   }
 
-  const ingredients = toTrackMealIngredients(read.ingredients);
+  const ingredients = toTrackMealIngredients(read.meals[0].ingredients);
   const grams = ingredients.reduce((sum, item) => sum + item.grams, 0);
   await logTrackedMeal({
     ingredients,
     date: day,
     mealType: 'lunch',
     portionGrams: grams * portionScale,
-    mealName: mealNameFromFoods(ingredients, read.log.mealName),
+    mealName: mealNameFromFoods(ingredients, read.meals[0].mealName),
     consumedTime: lunchtime,
   });
 
@@ -132,7 +136,7 @@ describe('logging an assistant-written file', () => {
     expect(read).toMatchObject({
       ok: true,
       unresolvedNames: [],
-      ingredients: [{ foodId: banana.id, kcal: 106.8 }],
+      meals: [{ ingredients: [{ foodId: banana.id, kcal: 106.8 }] }],
     });
 
     await importAndLog([{ name: 'Banana', grams: 120, foodId: banana.id }]);
@@ -186,7 +190,94 @@ describe('logging an assistant-written file', () => {
     expect(read).toMatchObject({
       ok: true,
       unresolvedNames: ['Mystery fruit'],
-      ingredients: [{ name: 'Chicken' }],
+      meals: [{ ingredients: [{ name: 'Chicken' }] }],
     });
+  });
+});
+
+describe('logging a day of an assistant-written file', () => {
+  const dayFile = JSON.stringify({
+    schema: FOOD_LOG_SCHEMA_ID,
+    version: FOOD_LOG_MAJOR,
+    meals: [
+      { mealType: 'breakfast', time: '08:15', foods: [rice, chicken] },
+      { mealType: 'dinner', mealName: 'Supper', foods: [chicken, rice] },
+      { mealType: 'snack', foods: [rice] },
+    ],
+  });
+  const times = [
+    [8, 15],
+    [19, 30],
+    [16, 0],
+  ];
+
+  async function readDay() {
+    const read = await readExternalFoodLog(dayFile);
+    if (!read.ok) {
+      throw new Error(`file was refused: ${read.error}`);
+    }
+
+    return read.meals.map((meal, index) => {
+      const ingredients = toTrackMealIngredients(meal.ingredients);
+
+      return {
+        ingredients,
+        mealType: meal.mealType ?? 'other',
+        mealName: mealNameFromFoods(ingredients, meal.mealName),
+        consumedTime: new Date(2026, 10, 7, times[index][0], times[index][1]),
+      };
+    });
+  }
+
+  it('gives each meal its own meal type, time and group, with the totals the review showed', async () => {
+    const meals = await readDay();
+
+    await logTrackedMeals(day, meals);
+
+    const logs = await storedLogs();
+    expect(logs).toHaveLength(5);
+
+    const groups = [];
+    for (const [index, meal] of meals.entries()) {
+      const own = logs.filter((log) => log.type === meal.mealType);
+      expect(own).toHaveLength(meal.ingredients.length);
+      for (const log of own) {
+        const logged = new Date(log.date);
+        expect([logged.getDate(), logged.getHours(), logged.getMinutes()]).toEqual([
+          7,
+          ...times[index],
+        ]);
+      }
+
+      const stored = await Promise.all(own.map((log) => log.getNutrients()));
+      const totals = trackedMealTotals(meal.ingredients);
+      const sum = (key: 'calories' | 'protein' | 'carbs' | 'fat') =>
+        stored.reduce((total, nutrients) => total + nutrients[key], 0);
+
+      expect(sum('calories')).toBeCloseTo(totals.calories, 1);
+      expect(sum('protein')).toBeCloseTo(totals.protein, 1);
+      expect(sum('carbs')).toBeCloseTo(totals.carbs, 1);
+      expect(sum('fat')).toBeCloseTo(totals.fat, 1);
+      groups.push(own[0].groupId);
+      expect(new Set(own.map((log) => log.groupId)).size).toBe(1);
+    }
+
+    expect(groups[0]).toBeTruthy();
+    expect(groups[1]).toBeTruthy();
+    expect(groups[0]).not.toBe(groups[1]);
+    expect(groups[2]).toBeFalsy();
+  });
+
+  it('writes nothing when one meal cannot be logged', async () => {
+    const [first, second] = await readDay();
+    const broken = {
+      ...second,
+      ingredients: second.ingredients.map((item) => ({ ...item, mealId: 'missing-meal' })),
+    };
+
+    await expect(logTrackedMeals(day, [first, broken])).rejects.toThrow('cannot be logged');
+
+    expect(await storedLogs()).toHaveLength(0);
+    expect(await database.get<Food>('foods').query().fetch()).toHaveLength(0);
   });
 });

@@ -800,12 +800,25 @@
       "tooNew": "Bu bağlantı Musclog’un daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelle, sonra bağlantıyı yeniden aç.",
       "dayByLink": "Besin günlüğünün bir günü bağlantıdan açılamaz. Başka bir telefona gönder seçeneğiyle gönderilmesini iste."
     },
+    "dayReview": {
+      "title": "Gününü gözden geçir",
+      "editMeal": "Öğünü düzenle",
+      "done": "Tamam",
+      "removeMeal": "Öğünü kaldır",
+      "removed": "Öğün kaldırıldı",
+      "alreadyLogged": "Günlükte zaten var: {{energy}}",
+      "alreadyLoggedHidden": "Günlükte zaten var",
+      "log_one": "{{count}} öğünü kaydet",
+      "log_few": "{{count}} öğünü kaydet",
+      "log_many": "{{count}} öğünü kaydet",
+      "log_other": "{{count}} öğünü kaydet"
+    },
     "externalLog": {
       "title": "ChatGPT ya da Claude ile kaydet",
-      "intro": "ChatGPT ya da Claude, bir açıklamadan ya da fotoğraftan ne yediğini çıkarabilir ve burada açılacak bir bağlantı verebilir. Bir an Musclog'dan çıkarsın; sen incelemeden hiçbir şey kaydedilmez.",
+      "intro": "ChatGPT ya da Claude, bir açıklamadan ya da fotoğraftan ne yediğini, bir öğünü ya da tüm günü çıkarabilir ve burada açılacak bir bağlantı verebilir. Bir an Musclog'dan çıkarsın; sen incelemeden hiçbir şey kaydedilmez.",
       "steps": {
         "one": "ChatGPT ya da Claude'u aç. Talimatlar senin için kopyalandı: sohbete yapıştır.",
-        "two": "Ne yediğini anlat. Sonunda \"Musclog'da aç\" bağlantısı ve kayıt JSON olarak gelecek.",
+        "two": "Ne yediğini ya da tüm gününü anlat. Sonunda \"Musclog'da aç\" bağlantısı ve kayıt JSON olarak gelecek.",
         "three": "Bu telefonda bağlantıya dokun. Musclog açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
       },
       "backSection": "2. adım: Besinlerini geri getir",

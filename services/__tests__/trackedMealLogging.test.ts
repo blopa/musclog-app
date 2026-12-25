@@ -1,12 +1,14 @@
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
-import { logTrackedMeal } from '../trackedMealLogging';
+import { logTrackedMeal, logTrackedMeals } from '../trackedMealLogging';
 
 const mockLogTrackedGroups = jest.fn();
+const mockLogTrackedEntries = jest.fn();
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
     logTrackedGroups: (...args: unknown[]) => mockLogTrackedGroups(...args),
+    logTrackedEntries: (...args: unknown[]) => mockLogTrackedEntries(...args),
   },
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'group-1' }));
@@ -277,6 +279,48 @@ describe('logTrackedMeal by dish', () => {
       { consumedTime }
     );
     expect(usedImage).toBe(false);
+  });
+});
+
+describe('logTrackedMeals', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('logs every meal in one call, at its own grams, meal type and time, grouped like one meal', async () => {
+    const breakfastTime = new Date(2026, 10, 25, 8, 0);
+
+    await logTrackedMeals(date, [
+      { ingredients: [rice], mealType: 'breakfast', consumedTime: breakfastTime },
+      { ingredients: [chicken, rice], mealType: 'lunch', mealName: 'Chicken and rice' },
+    ]);
+
+    expect(mockLogTrackedGroups).not.toHaveBeenCalled();
+    expect(mockLogTrackedEntries).toHaveBeenCalledTimes(1);
+    expect(mockLogTrackedEntries).toHaveBeenCalledWith(date, [
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: [expect.objectContaining({ name: 'Rice', grams: 100, calories: 130 })],
+          },
+        ],
+        mealType: 'breakfast',
+        consumedTime: breakfastTime,
+      },
+      {
+        groups: [
+          {
+            kind: 'foods',
+            foods: [
+              expect.objectContaining({ name: 'Chicken', grams: 100, calories: 165 }),
+              expect.objectContaining({ name: 'Rice', grams: 100, fiber: 0.4 }),
+            ],
+            groupId: 'group-1',
+            loggedMealName: 'Chicken and rice',
+          },
+        ],
+        mealType: 'lunch',
+      },
+    ]);
   });
 });
 

@@ -26,6 +26,16 @@ describe('AI food reviews share one logging screen', () => {
     expect(source).not.toContain('<IngredientReviewList');
   });
 
+  it('a day of meals is reviewed meal by meal in LogMealModal', () => {
+    expect(read('components/modals/ExternalFoodLogModal.tsx')).toContain('<FoodDayReviewModal');
+
+    const source = read('components/modals/FoodDayReviewModal.tsx');
+
+    expect(source).toContain('<LogMealModal');
+    expect(source).toContain('mode="draft"');
+    expect(source).not.toContain('<IngredientReviewList');
+  });
+
   it.each(LOGGING_SCREENS)(
     '%s lays out the AI notice before the shared DiaryLogFields block and uses FoodAmountInput',
     (file) => {

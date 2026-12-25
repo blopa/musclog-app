@@ -274,6 +274,10 @@ export function localDayStartOfRecordedDay(
   return new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()).getTime();
 }
 
+export function clockTime(date: Date): string {
+  return format(date, 'HH:mm');
+}
+
 export function combineLocalDateAndTime(dayDate: Date, timeDate: Date): Date {
   return new Date(
     dayDate.getFullYear(),

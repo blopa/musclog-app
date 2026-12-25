@@ -81,6 +81,40 @@ function dishGroups(
   return { groups, usedImage: imageUrl !== undefined && unusedImage === undefined };
 }
 
+export type TrackedMealEntry = {
+  ingredients: readonly TrackMealIngredient[];
+  mealType: MealType;
+  mealName?: string;
+  consumedTime?: Date;
+};
+
+function mealGroups(
+  ingredients: readonly TrackMealIngredient[],
+  scale: number,
+  mealName: string | undefined,
+  imageUrl?: string
+) {
+  return dishGroups(
+    ingredients.map((item) => scaledRow(item, scale)),
+    mealName,
+    imageUrl
+  );
+}
+
+export async function logTrackedMeals(
+  date: Date,
+  meals: readonly TrackedMealEntry[]
+): Promise<void> {
+  await NutritionService.logTrackedEntries(
+    date,
+    meals.map(({ ingredients, mealType, mealName, consumedTime }) => ({
+      groups: mealGroups(ingredients, 1, mealName).groups,
+      mealType,
+      consumedTime,
+    }))
+  );
+}
+
 export async function logTrackedMeal(params: {
   ingredients: readonly TrackMealIngredient[];
   date: Date;
@@ -94,9 +128,8 @@ export async function logTrackedMeal(params: {
   const baseTotalGrams = ingredients.reduce((sum, item) => sum + item.grams, 0);
   const safeBase = baseTotalGrams > 0 ? baseTotalGrams : 1;
   const scale = portionGrams / safeBase;
-  const scaled = ingredients.map((item) => scaledRow(item, scale));
 
-  const { groups, usedImage } = dishGroups(scaled, mealName, imageUrl);
+  const { groups, usedImage } = mealGroups(ingredients, scale, mealName, imageUrl);
   await NutritionService.logTrackedGroups(groups, date, mealType, { consumedTime });
 
   return { usedImage };

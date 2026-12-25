@@ -67,6 +67,13 @@ const nutritionRulesSchema = z.strictObject({
   }),
   mealTypeInference: z.strictObject({
     recentLogWindowMinutes: z.number().int().min(1).max(180),
+    typicalHours: z.strictObject({
+      breakfast: z.number().int().min(0).max(23),
+      lunch: z.number().int().min(0).max(23),
+      snack: z.number().int().min(0).max(23),
+      dinner: z.number().int().min(0).max(23),
+      other: z.number().int().min(0).max(23),
+    }),
   }),
   mealGeneration: z.strictObject({
     minDescriptionLength: z.number().int().min(1).max(100),

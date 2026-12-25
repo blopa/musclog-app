@@ -26,7 +26,7 @@ const RESTRICTED_IMPORTS = [
     name: '@/utils/mealTypeForHour',
     message:
       'Default a meal type with utils/defaultMealType.ts: a meal tracked minutes ago outranks the clock.',
-    allow: [],
+    allow: ['utils/foodDayReview.ts'],
   },
   {
     name: 'expo-camera',

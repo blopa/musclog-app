@@ -374,6 +374,7 @@ new save or estimate function joins the list, or the test cannot see it.
 | Goal                                            | Use                                                                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Review AI-estimated food before logging it      | `components/modals/LogMealModal.tsx` (`components/__tests__/aiFoodReviewParity.test.ts`)                    |
+| Review several meals before logging them        | `components/modals/FoodDayReviewModal.tsx` (a meal opens `LogMealModal` with `mode="draft"`)                |
 | List AI-estimated foods and open one            | `components/nutrition/IngredientReviewList.tsx`, `components/modals/DraftIngredientDetailsModal.tsx`        |
 | Choose an amount of food                        | `components/nutrition/FoodAmountInput.tsx`                                                                  |
 | Choose meal type, date and time for a log       | `components/nutrition/DiaryLogFields.tsx` (order: amount, meal type, date, time)                            |

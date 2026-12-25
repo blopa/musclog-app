@@ -471,6 +471,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
       'covered separately by tests/draft-ingredient-details.spec.ts: both external import details, edit and replacement flows',
   },
   'components/modals/ExternalFoodLogModal.tsx': { fixture: 'Open External Food Log Modal' },
+  'components/modals/FoodDayReviewModal.tsx': { fixture: 'Open Food Day Review Modal' },
   'components/modals/ExternalMealPlanModal.tsx': { fixture: 'Open External Meal Plan Modal' },
   'components/modals/MealPlanReviewModal.tsx': { fixture: 'Open Coach Meal Plan Review Modal' },
   'components/modals/WorkoutPlanReviewModal.tsx': {

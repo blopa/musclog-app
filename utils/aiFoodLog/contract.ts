@@ -10,9 +10,10 @@ import { isRecord } from '@/utils/isRecord';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 
 export const FOOD_LOG_SCHEMA_ID = 'musclog-food-log';
-export const FOOD_LOG_MAJOR = 1;
+export const FOOD_LOG_MAJOR = 2;
 export const MAX_FOOD_LOG_BYTES = 64 * 1024;
 
+export const MAX_MEALS = 10;
 export const MAX_FOODS = 30;
 export const FOOD_NAME_MAX = 100;
 export const MEAL_NAME_MAX = 80;
@@ -23,6 +24,9 @@ export const MACRO_GRAMS_MAX = 1000;
 
 export const FOOD_LOG_MEAL_TYPES = MEAL_TYPE_ORDER;
 export type FoodLogMealType = (typeof FOOD_LOG_MEAL_TYPES)[number];
+
+const TIME_SCHEMA_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const TIME_READ_PATTERN = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 const nameSchema = z.string().min(1).max(FOOD_NAME_MAX);
 const gramsSchema = z.number().min(GRAMS_RANGE[0]).max(GRAMS_RANGE[1]);
@@ -52,15 +56,20 @@ const foodWithIdSchema = z.strictObject({
 });
 
 export function buildFoodLogDocumentSchema({ withFoodIds }: { withFoodIds: boolean }) {
-  return z.strictObject({
-    schema: z.literal(FOOD_LOG_SCHEMA_ID),
-    version: z.literal(FOOD_LOG_MAJOR),
+  const mealSchema = z.strictObject({
     mealType: z.enum(FOOD_LOG_MEAL_TYPES).optional(),
     mealName: z.string().min(1).max(MEAL_NAME_MAX).optional(),
+    time: z.string().regex(TIME_SCHEMA_PATTERN).optional(),
     foods: z
       .array(withFoodIds ? foodWithIdSchema : foodSchema)
       .min(1)
       .max(MAX_FOODS),
+  });
+
+  return z.strictObject({
+    schema: z.literal(FOOD_LOG_SCHEMA_ID),
+    version: z.literal(FOOD_LOG_MAJOR),
+    meals: z.array(mealSchema).min(1).max(MAX_MEALS),
   });
 }
 
@@ -75,10 +84,15 @@ export type FoodLogFood = {
   foodId?: string;
 };
 
-export type FoodLogDraft = {
+export type FoodLogMeal = {
   mealType?: FoodLogMealType;
   mealName?: string;
+  time?: string;
   foods: FoodLogFood[];
+};
+
+export type FoodLogDraft = {
+  meals: FoodLogMeal[];
 };
 
 export type FoodLogParseError = DocumentParseError | 'invalidLog' | 'noFoods';
@@ -154,20 +168,15 @@ function readFood(raw: unknown): FoodLogFood | null {
   };
 }
 
-export function normalizeFoodLog(parsed: unknown): NormalizedFoodLog {
-  const envelope = readEnvelope(parsed, { schemaId: FOOD_LOG_SCHEMA_ID, major: FOOD_LOG_MAJOR });
-  if (!envelope.ok) {
-    return envelope;
-  }
+function readTime(value: unknown): string | undefined {
+  const match = typeof value === 'string' ? TIME_READ_PATTERN.exec(value.trim()) : null;
+  return match ? `${match[1].padStart(2, '0')}:${match[2]}` : undefined;
+}
 
-  const raw = envelope.record;
-  if (!Array.isArray(raw.foods) || raw.foods.length === 0) {
-    return { ok: false, error: 'invalidLog' };
-  }
-
+function readMeal(raw: Record<string, unknown>, rawFoods: unknown[]) {
   const foods: FoodLogFood[] = [];
   let skippedFoods = 0;
-  for (const rawFood of raw.foods) {
+  for (const rawFood of rawFoods) {
     const food = readFood(rawFood);
     if (food && foods.length < MAX_FOODS) {
       foods.push(food);
@@ -176,23 +185,61 @@ export function normalizeFoodLog(parsed: unknown): NormalizedFoodLog {
     }
   }
 
-  if (foods.length === 0) {
-    return { ok: false, error: 'noFoods' };
-  }
-
   const mealType = (FOOD_LOG_MEAL_TYPES as readonly unknown[]).includes(raw.mealType)
     ? (raw.mealType as FoodLogMealType)
     : undefined;
-
   const mealName = trimmedText(raw.mealName, MEAL_NAME_MAX);
-
-  return {
-    ok: true,
-    skippedFoods,
-    log: {
-      ...(mealType ? { mealType } : {}),
-      ...(mealName ? { mealName } : {}),
-      foods,
-    },
+  const time = readTime(raw.time);
+  const meal: FoodLogMeal = {
+    ...(mealType ? { mealType } : {}),
+    ...(mealName ? { mealName } : {}),
+    ...(time ? { time } : {}),
+    foods,
   };
+
+  return { meal, skippedFoods };
+}
+
+export function normalizeFoodLog(parsed: unknown): NormalizedFoodLog {
+  const envelope = readEnvelope(parsed, { schemaId: FOOD_LOG_SCHEMA_ID, major: FOOD_LOG_MAJOR });
+  if (!envelope.ok) {
+    return envelope;
+  }
+
+  const raw = envelope.record;
+  const isSingleMeal = !Array.isArray(raw.meals) && Array.isArray(raw.foods);
+  const rawMeals: unknown = isSingleMeal ? [raw] : raw.meals;
+  if (!Array.isArray(rawMeals) || rawMeals.length === 0) {
+    return { ok: false, error: 'invalidLog' };
+  }
+
+  if (isSingleMeal && (raw.foods as unknown[]).length === 0) {
+    return { ok: false, error: 'invalidLog' };
+  }
+
+  const meals: FoodLogMeal[] = [];
+  let skippedFoods = 0;
+  for (const rawMeal of rawMeals) {
+    if (!isRecord(rawMeal) || !Array.isArray(rawMeal.foods)) {
+      skippedFoods += 1;
+      continue;
+    }
+
+    if (meals.length >= MAX_MEALS) {
+      skippedFoods += rawMeal.foods.length;
+      continue;
+    }
+
+    const read = readMeal(rawMeal, rawMeal.foods);
+    skippedFoods += read.skippedFoods;
+    if (read.meal.foods.length > 0) {
+      meals.push(read.meal);
+    }
+  }
+
+  if (meals.length === 0) {
+    return { ok: false, error: 'noFoods' };
+  }
+
+  return { ok: true, skippedFoods, log: { meals } };
 }

@@ -97,4 +97,5 @@ export const MODAL_BUTTON_TEXTS = [
   'Open Planned Meals Modal',
   'Open Shared Food Modal',
   'Open Shared Day Modal',
+  'Open Food Day Review Modal',
 ];

@@ -800,12 +800,25 @@
       "tooNew": "Ten link utworzyła nowsza wersja Musclog. Zaktualizuj aplikację, a potem otwórz link ponownie.",
       "dayByLink": "Dnia z dziennika żywienia nie można otworzyć z linku. Poproś o wysłanie go opcją Wyślij na inny telefon."
     },
+    "dayReview": {
+      "title": "Sprawdź swój dzień",
+      "editMeal": "Edytuj posiłek",
+      "done": "Gotowe",
+      "removeMeal": "Usuń posiłek",
+      "removed": "Posiłek usunięty",
+      "alreadyLogged": "Już w dzienniku: {{energy}}",
+      "alreadyLoggedHidden": "Już w dzienniku",
+      "log_one": "Zapisz {{count}} posiłek",
+      "log_few": "Zapisz {{count}} posiłki",
+      "log_many": "Zapisz {{count}} posiłków",
+      "log_other": "Zapisz {{count}} posiłku"
+    },
     "externalLog": {
       "title": "Zapisz z ChatGPT lub Claude",
-      "intro": "ChatGPT lub Claude mogą ustalić, co jadłeś, na podstawie opisu lub zdjęcia, a potem podać link, który otworzy wpis tutaj. Na chwilę opuścisz Musclog; nic nie zostanie zapisane, dopóki tego nie sprawdzisz.",
+      "intro": "ChatGPT lub Claude mogą ustalić, co jadłeś, jeden posiłek albo cały dzień, na podstawie opisu lub zdjęcia, a potem podać link, który otworzy wpis tutaj. Na chwilę opuścisz Musclog; nic nie zostanie zapisane, dopóki tego nie sprawdzisz.",
       "steps": {
         "one": "Otwórz ChatGPT lub Claude. Instrukcje są skopiowane za ciebie: wklej je do czatu.",
-        "two": "Napisz, co jadłeś. Na końcu asystent poda link „Otwórz w Musclog” i wpis w formacie JSON.",
+        "two": "Napisz, co jadłeś, albo opisz cały dzień. Na końcu asystent poda link „Otwórz w Musclog” i wpis w formacie JSON.",
         "three": "Dotknij linku na tym telefonie. Jeśli Musclog się nie otworzy, wklej JSON (albo link) lub zaimportuj plik."
       },
       "backSection": "Krok 2: wróć z jedzeniem",

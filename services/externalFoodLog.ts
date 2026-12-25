@@ -2,7 +2,7 @@ import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
-import type { FoodLogDraft, FoodLogParseError } from '@/utils/aiFoodLog/contract';
+import type { FoodLogMeal, FoodLogMealType, FoodLogParseError } from '@/utils/aiFoodLog/contract';
 import {
   buildFoodLogInstructions,
   type FoundationFoodReference,
@@ -34,9 +34,15 @@ export async function loadFoodLogInstructions(language: string): Promise<string>
   return buildFoodLogInstructions({ language, foundationFoods });
 }
 
-export type ExternalFoodLogReview = {
-  log: FoodLogDraft;
+export type ExternalFoodLogMeal = {
+  mealType?: FoodLogMealType;
+  mealName?: string;
+  time?: string;
   ingredients: FoodLogIngredient[];
+};
+
+export type ExternalFoodLogReview = {
+  meals: ExternalFoodLogMeal[];
   skippedFoods: number;
   unresolvedNames: string[];
 };
@@ -44,26 +50,36 @@ export type ExternalFoodLogReview = {
 export type ExternalFoodLogReadResult =
   ({ ok: true } & ExternalFoodLogReview) | { ok: false; error: FoodLogParseError };
 
+async function resolveMeal({ foods, ...meal }: FoodLogMeal) {
+  const ingredients = toIngredients(foods);
+  const resolved = ingredients.some((ingredient) => ingredient.foodId)
+    ? await NutritionService.normalizeAiMealIngredients(ingredients)
+    : ingredients;
+  const { usable, unresolved } = partitionResolved(resolved);
+
+  return { meal: { ...meal, ingredients: usable }, unresolved };
+}
+
 export async function readExternalFoodLog(text: string): Promise<ExternalFoodLogReadResult> {
   const parsed = parseFoodLogText(text);
   if (!parsed.ok) {
     return parsed;
   }
 
-  const ingredients = toIngredients(parsed.log.foods);
-  const resolved = ingredients.some((ingredient) => ingredient.foodId)
-    ? await NutritionService.normalizeAiMealIngredients(ingredients)
-    : ingredients;
-  const { usable, unresolved } = partitionResolved(resolved);
-  if (usable.length === 0) {
+  const resolvedMeals = await Promise.all(parsed.log.meals.map(resolveMeal));
+  const meals = resolvedMeals
+    .map((resolved) => resolved.meal)
+    .filter((meal) => meal.ingredients.length > 0);
+  if (meals.length === 0) {
     return { ok: false, error: 'noFoods' };
   }
 
   return {
     ok: true,
-    log: parsed.log,
-    ingredients: usable,
+    meals,
     skippedFoods: parsed.skippedFoods,
-    unresolvedNames: unresolved.map((ingredient) => ingredient.name),
+    unresolvedNames: resolvedMeals.flatMap((resolved) =>
+      resolved.unresolved.map((ingredient) => ingredient.name)
+    ),
   };
 }

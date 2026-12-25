@@ -800,12 +800,25 @@
       "tooNew": "This link was made by a newer version of Musclog. Update the app, then open the link again.",
       "dayByLink": "A day of the food diary can't be opened from a link. Ask for it to be sent with Send to another phone."
     },
+    "dayReview": {
+      "title": "Review your day",
+      "editMeal": "Edit meal",
+      "done": "Done",
+      "removeMeal": "Remove meal",
+      "removed": "Meal removed",
+      "alreadyLogged": "Already in your diary: {{energy}}",
+      "alreadyLoggedHidden": "Already in your diary",
+      "log_one": "Log {{count}} meal",
+      "log_few": "Log {{count}} meals",
+      "log_many": "Log {{count}} meals",
+      "log_other": "Log {{count}} meals"
+    },
     "externalLog": {
       "title": "Track with ChatGPT or Claude",
-      "intro": "ChatGPT or Claude can work out what you ate from a description or a photo, then give you a link that opens it here. You leave Musclog for a moment; nothing is saved until you review it.",
+      "intro": "ChatGPT or Claude can work out what you ate, one meal or a whole day, from a description or a photo, then give you a link that opens it here. You leave Musclog for a moment; nothing is saved until you review it.",
       "steps": {
         "one": "Open ChatGPT or Claude. The instructions are copied for you: paste them into the chat.",
-        "two": "Tell it what you ate. It will end with an \"Open in Musclog\" link and the log as JSON.",
+        "two": "Tell it what you ate, or your whole day. It will end with an \"Open in Musclog\" link and the log as JSON.",
         "three": "Tap the link on this phone. If it doesn't open Musclog, paste the JSON (or the link) or import the file."
       },
       "backSection": "Step 2: bring your food back",

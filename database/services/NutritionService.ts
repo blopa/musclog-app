@@ -31,6 +31,7 @@ import {
   type LogFoodEntry,
   prepareLogCreation,
   TrackedGroupLogService,
+  type TrackedLogEntry,
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/TrackedGroupLogService';
@@ -246,6 +247,15 @@ export class NutritionService {
   ): Promise<NutritionLog[]> {
     const logs = await TrackedGroupLogService.logTrackedGroups(groups, date, mealType, options);
     publishNutritionChanges('NutritionService.logTrackedGroups', { updated: logs });
+    return logs;
+  }
+
+  static async logTrackedEntries(
+    date: Date,
+    entries: readonly TrackedLogEntry[]
+  ): Promise<NutritionLog[]> {
+    const logs = await TrackedGroupLogService.logTrackedEntries(date, entries);
+    publishNutritionChanges('NutritionService.logTrackedEntries', { updated: logs });
     return logs;
   }
 

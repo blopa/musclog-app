@@ -1714,3 +1714,87 @@ describe('NutritionService.logTrackedGroups volume persistence', () => {
     expect(handleError).toHaveBeenCalledWith(err, 'NutritionService.logTrackedGroups.createMeal');
   });
 });
+
+describe('NutritionService.logTrackedEntries', () => {
+  const food = (name: string) => ({
+    name,
+    grams: 100,
+    calories: 100,
+    protein: 10,
+    carbs: 10,
+    fat: 2,
+  });
+  const entries = [
+    {
+      groups: [
+        {
+          kind: 'foods' as const,
+          groupId: 'grp-breakfast',
+          loggedMealName: 'Oats',
+          foods: [food('A'), food('B')],
+        },
+      ],
+      mealType: 'breakfast' as const,
+      consumedTime: new Date(2026, 6, 14, 8, 15),
+    },
+    {
+      groups: [
+        {
+          kind: 'foods' as const,
+          groupId: 'grp-dinner',
+          loggedMealName: 'Stew',
+          foods: [food('C'), food('D')],
+        },
+      ],
+      mealType: 'dinner' as const,
+      consumedTime: new Date(2026, 6, 14, 20, 45),
+    },
+  ];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    let created = 0;
+    mockDatabase.get.mockImplementation((() => ({
+      query: jest.fn(() => ({ fetch: jest.fn().mockResolvedValue([]) })),
+      prepareCreate: jest.fn((cb: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = { id: `record-${++created}` };
+        cb(record);
+        return record;
+      }),
+    })) as any);
+  });
+
+  it('writes every meal in one batch, each with its own type, time and group, and publishes once', async () => {
+    const logs = await NutritionService.logTrackedEntries(new Date(2026, 6, 14), entries);
+
+    expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toHaveLength(8);
+    expect(logs.map((log) => [log.type, log.date, log.groupId])).toEqual([
+      ['breakfast', new Date(2026, 6, 14, 8, 15).getTime(), 'grp-breakfast'],
+      ['breakfast', new Date(2026, 6, 14, 8, 15).getTime(), 'grp-breakfast'],
+      ['dinner', new Date(2026, 6, 14, 20, 45).getTime(), 'grp-dinner'],
+      ['dinner', new Date(2026, 6, 14, 20, 45).getTime(), 'grp-dinner'],
+    ]);
+    expect(widgetEvents.emitNutritionWidgetUpdate).toHaveBeenCalledTimes(1);
+    expect(mockExportLogs.mock.calls.length + mockExportLog.mock.calls.length).toBe(1);
+  });
+
+  it('writes and publishes nothing when the batch fails', async () => {
+    (mockDatabase.batch as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(
+      NutritionService.logTrackedEntries(new Date(2026, 6, 14), entries)
+    ).rejects.toThrow('disk full');
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect(widgetEvents.emitNutritionWidgetUpdate).not.toHaveBeenCalled();
+    expect(mockExportLogs).not.toHaveBeenCalled();
+  });
+
+  it('does not write when there are no entries', async () => {
+    await expect(NutritionService.logTrackedEntries(new Date(2026, 6, 14), [])).resolves.toEqual(
+      []
+    );
+    expect(mockDatabase.write).not.toHaveBeenCalled();
+  });
+});

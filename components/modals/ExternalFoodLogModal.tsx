@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -19,15 +20,25 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { loadFoodLogInstructions, readExternalFoodLog } from '@/services/externalFoodLog';
-import { logTrackedMeal } from '@/services/trackedMealLogging';
+import {
+  type ExternalFoodLogMeal,
+  loadFoodLogInstructions,
+  readExternalFoodLog,
+} from '@/services/externalFoodLog';
+import {
+  logTrackedMeal,
+  logTrackedMeals,
+  type TrackedMealEntry,
+} from '@/services/trackedMealLogging';
 import { type FoodLogParseError, MAX_FOOD_LOG_BYTES } from '@/utils/aiFoodLog/contract';
 import { mealNameFromFoods, toTrackMealIngredients } from '@/utils/aiFoodLog/logPlan';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
+import { type FoodDayMeal, foodDayMealType, statedMealTime } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
 
+import { FoodDayReviewModal } from './FoodDayReviewModal';
 import { FullScreenModal } from './FullScreenModal';
 import { type LogMealData, LogMealModal } from './LogMealModal';
 
@@ -68,12 +79,31 @@ type ExternalFoodLogModalProps = {
 };
 
 type Review = {
-  meal: MealEstimateReview['meal'];
-  ingredients: TrackMealIngredient[];
+  importId: number;
   skippedFoods: number;
   unresolvedNames: string[];
-  mealType: MealType;
-};
+} & (
+  | {
+      kind: 'meal';
+      meal: MealEstimateReview['meal'];
+      ingredients: TrackMealIngredient[];
+      mealType: MealType;
+      time?: string;
+    }
+  | { kind: 'day'; meals: FoodDayMeal[] }
+);
+
+function reviewOfMeal(meal: ExternalFoodLogMeal, fallback: string) {
+  const foods = toTrackMealIngredients(meal.ingredients);
+  const dishName = mealNameFromFoods(foods, meal.mealName);
+  const review = mealEstimateReviewFromIngredients(foods, {
+    name: meal.mealName,
+    dishes: dishName ? [dishName] : [],
+    fallback,
+  });
+
+  return review ? [{ ...meal, review }] : [];
+}
 
 export function ExternalFoodLogModal({
   visible,
@@ -89,6 +119,7 @@ export function ExternalFoodLogModal({
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const [review, setReview] = useSubModalState<Review | null>(visible, null);
+  const importCount = useRef(0);
 
   const accept = async (text: string): Promise<string | null> => {
     try {
@@ -97,23 +128,42 @@ export function ExternalFoodLogModal({
         return t(IMPORT_ERROR_KEYS[result.error]);
       }
 
-      const foods = toTrackMealIngredients(result.ingredients);
-      const dishName = mealNameFromFoods(foods, result.log.mealName);
-      const built = mealEstimateReviewFromIngredients(foods, {
-        name: result.log.mealName,
-        dishes: dishName ? [dishName] : [],
-        fallback: t('meals.customMeal'),
-      });
-      if (!built) {
+      const meals = result.meals.flatMap((meal) => reviewOfMeal(meal, t('meals.customMeal')));
+      const [first] = meals;
+      if (!first) {
         return t(IMPORT_ERROR_KEYS.noFoods);
       }
 
-      setReview({
-        ...built,
+      importCount.current += 1;
+      const shared = {
+        importId: importCount.current,
         skippedFoods: result.skippedFoods,
         unresolvedNames: result.unresolvedNames,
-        mealType: result.log.mealType ?? initialMealType ?? defaultMealType(),
-      });
+      };
+
+      setReview(
+        meals.length === 1
+          ? {
+              ...shared,
+              kind: 'meal',
+              ...first.review,
+              mealType: first.time
+                ? foodDayMealType(first.mealType, first.time)
+                : (first.mealType ?? initialMealType ?? defaultMealType()),
+              time: first.time,
+            }
+          : {
+              ...shared,
+              kind: 'day',
+              meals: meals.map((meal, index) => ({
+                key: String(index),
+                mealType: foodDayMealType(meal.mealType, meal.time),
+                mealName: meal.mealName,
+                time: meal.time,
+                ingredients: meal.review.ingredients,
+              })),
+            }
+      );
       return null;
     } catch (error) {
       handleError(error, 'ExternalFoodLogModal.accept');
@@ -139,8 +189,14 @@ export function ExternalFoodLogModal({
 
   const nested = useCloseAfterNestedModals(close);
 
+  const finish = () => {
+    confirmHaptic();
+    onLogged?.();
+    nested.closeAfterNested();
+  };
+
   const log = async (data: LogMealData) => {
-    if (!review) {
+    if (review?.kind !== 'meal') {
       return;
     }
 
@@ -159,9 +215,12 @@ export function ExternalFoodLogModal({
       throw error;
     }
 
-    confirmHaptic();
-    onLogged?.();
-    nested.closeAfterNested();
+    finish();
+  };
+
+  const logDay = async ({ date, meals }: { date: Date; meals: TrackedMealEntry[] }) => {
+    await logTrackedMeals(date, meals);
+    finish();
   };
 
   const warnings =
@@ -199,16 +258,28 @@ export function ExternalFoodLogModal({
       />
 
       <NestedModalScope closer={nested}>
-        {review ? (
+        {review?.kind === 'meal' ? (
           <LogMealModal
+            key={review.importId}
             visible
             onClose={() => setReview(null)}
             meal={review.meal}
             ingredients={review.ingredients}
             initialDate={logDate}
             initialMealType={review.mealType}
+            initialTime={review.time ? statedMealTime(logDate, review.time) : undefined}
             onLogMeal={log}
             notice={warnings}
+          />
+        ) : null}
+        {review?.kind === 'day' ? (
+          <FoodDayReviewModal
+            key={review.importId}
+            meals={review.meals}
+            initialDate={logDate}
+            notice={warnings}
+            onClose={() => setReview(null)}
+            onSave={logDay}
           />
         ) : null}
       </NestedModalScope>
