@@ -23,15 +23,18 @@ jest.mock('@/components/AvatarSelector', () => ({ AvatarSelector: () => null }))
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     title,
+    onClose,
     footer,
     children,
   }: {
     title: string;
+    onClose: () => void;
     footer: React.ReactNode;
     children: React.ReactNode;
   }) => (
     <div>
       <h2>{title}</h2>
+      <button onClick={onClose}>close</button>
       {children}
       {footer}
     </div>
@@ -133,6 +136,19 @@ describe('CreateFoodPortionModal', () => {
     expect(onCreatePortion).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Oats', weight: expect.closeTo(113.4, 1) })
     );
+  });
+
+  it('starts empty again after being closed without creating a portion', () => {
+    const { onCreatePortion, onClose } = renderModal();
+
+    fireEvent.change(screen.getByLabelText('portionName'), { target: { value: 'Rice' } });
+    fireEvent.change(screen.getByLabelText('stepper weight (g)'), { target: { value: '250' } });
+    fireEvent.click(screen.getByText('close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onCreatePortion).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('portionName') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('stepper weight (g)') as HTMLInputElement).value).toBe('100');
   });
 
   it('keeps grams unchanged on a metric account', () => {
