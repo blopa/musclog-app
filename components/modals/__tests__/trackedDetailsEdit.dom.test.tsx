@@ -355,6 +355,23 @@ describe('MealGroupDetailsModal edit and scale', () => {
     expect(screen.getByText('150')).toBeTruthy();
   });
 
+  it('masks only the protein figure of each food in intuitive eating mode', () => {
+    mockIntuitiveEatingMode = true;
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+      />
+    );
+
+    expect(screen.getAllByText('0g food.macros.proteinShort')).toHaveLength(
+      makeGroupEntries().length
+    );
+  });
+
   it('renders with no entries, as it does while closed', () => {
     render(
       <MealGroupDetailsModal

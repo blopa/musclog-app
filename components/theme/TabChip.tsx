@@ -7,6 +7,7 @@ import { choiceProps, type ChoiceRole } from '@/components/theme/choiceProps';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
+import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated, type ToneName } from '@/utils/skin';
 
 type TabChipProps = {
@@ -19,8 +20,6 @@ type TabChipProps = {
   outlinedIdle?: boolean;
   idleOnCard?: boolean;
 };
-
-const TAB_PRESS_DELAY = Platform.OS === 'android' && { unstable_pressDelay: 130 };
 
 export function TabChip(props: TabChipProps) {
   const theme = useTheme();
@@ -52,7 +51,6 @@ function FlatTabChip({
       {...choiceProps(role, selected, onPress)}
       testID={testID}
       hitSlop={4}
-      {...TAB_PRESS_DELAY}
       className={`min-h-9 min-w-9 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-control border px-4 active:opacity-70 ${surface}`}
     >
       <Text
@@ -87,7 +85,7 @@ function PlatedTabChip({
     return (
       <Pressable
         {...choiceProps(role, selected, onPress)}
-        {...TAB_PRESS_DELAY}
+        {...pressDelayProps(Platform.OS)}
         testID={testID}
         hitSlop={4}
         className="min-h-9 flex-row items-center px-4"
@@ -104,7 +102,6 @@ function PlatedTabChip({
   return (
     <Pressable
       {...choiceProps(role, selected, onPress)}
-      {...TAB_PRESS_DELAY}
       onPressIn={selected ? press.onPressIn : undefined}
       onPressOut={selected ? press.onPressOut : undefined}
       testID={testID}

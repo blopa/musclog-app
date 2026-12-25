@@ -7,6 +7,7 @@ import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { labelsFitEvenly } from '@/utils/fitText';
+import { pressDelayProps } from '@/utils/pressRipple';
 import { isPlated } from '@/utils/skin';
 
 type Option = {
@@ -262,7 +263,7 @@ function FlatSegmentedControl({
             className="min-w-0 flex-auto justify-center self-stretch"
             hitSlop={{ top: 4, bottom: 4 }}
             style={{ borderRadius: segmentBorderRadius, minHeight: theme.size['10'] }}
-            {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            {...pressDelayProps(Platform.OS)}
           >
             {isSelected ? (
               <View
@@ -371,7 +372,7 @@ function PlatedSegmentedControl({
                 minHeight: theme.size[isPill ? '8' : '10'],
                 ...(isSelected ? null : { paddingRight: plateOffset, paddingBottom: plateOffset }),
               }}
-              {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+              {...pressDelayProps(Platform.OS)}
             >
               {isSelected ? (
                 <SkinSurface

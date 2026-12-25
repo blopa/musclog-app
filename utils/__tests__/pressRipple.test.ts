@@ -1,4 +1,4 @@
-import { PRESS_RIPPLE_DELAY_MS, pressRippleProps } from '@/utils/pressRipple';
+import { PRESS_RIPPLE_DELAY_MS, pressDelayProps, pressRippleProps } from '@/utils/pressRipple';
 
 describe('pressRippleProps', () => {
   it('returns the Material ripple on Android with the given colour', () => {
@@ -34,5 +34,15 @@ describe('pressRippleProps', () => {
     const second = pressRippleProps({ os: 'web', color: '#445566' });
 
     expect(second).toBe(first);
+  });
+});
+
+describe('pressDelayProps', () => {
+  it('delays the press on Android, so a scroll does not flash the control', () => {
+    expect(pressDelayProps('android')).toEqual({ unstable_pressDelay: PRESS_RIPPLE_DELAY_MS });
+  });
+
+  it.each(['ios', 'web'])('adds nothing on %s', (os) => {
+    expect(pressDelayProps(os)).toEqual({});
   });
 });

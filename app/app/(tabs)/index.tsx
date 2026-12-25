@@ -5,8 +5,8 @@ import { HomeBody } from '@/components/home/HomeBody';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { HomeModals } from '@/components/home/HomeModals';
 import { useHomeShell } from '@/components/home/useHomeShell';
-import { MasterLayout } from '@/components/MasterLayout';
 import { usePreloadTabs } from '@/components/navigation/TabKeepAlive';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { WhatsNewAutoPrompt } from '@/components/whatsNew/WhatsNewAutoPrompt';
 
 export default function HomeScreen() {
@@ -14,7 +14,7 @@ export default function HomeScreen() {
   usePreloadTabs();
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <WhatsNewAutoPrompt suppressed={shell.widgetCameraLaunch} />
       {shell.showConfetti ? <ConfettiOverlay /> : null}
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -23,6 +23,6 @@ export default function HomeScreen() {
         <View className="h-24" />
       </ScrollView>
       <HomeModals controller={shell.modals} />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

@@ -61,6 +61,7 @@ sources:
   - components/nutrition/IngredientReviewList.tsx
   - components/nutrition/IngredientReviewCard.tsx
   - components/modals/DraftIngredientDetailsModal.tsx
+  - components/modals/MealRowEditorModal.tsx
   - utils/trackedIngredientDraft.ts
   - utils/ingredientDraft.ts
 tests:

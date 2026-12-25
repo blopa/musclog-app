@@ -52,7 +52,6 @@ jest.mock('@/components/modals/DatePickerModal', () => ({ DatePickerModal: () =>
 jest.mock('@/components/theme/NumericInput', () => ({
   NumericInput: ({ label }: any) => require('react').createElement('div', {}, label),
 }));
-jest.mock('@/components/MasterLayout', () => ({ MasterLayout: ({ children }: any) => children }));
 jest.mock('@/components/ScreenLayout', () => ({ ScreenLayout: ({ children }: any) => children }));
 jest.mock('@/components/BottomButtonWrapper', () => ({
   BottomButtonWrapper: ({ children }: any) => children,

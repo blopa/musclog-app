@@ -21,7 +21,6 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import { BrowseTemplatesModal, getRawTemplateById } from '@/components/modals/BrowseTemplatesModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { CreateEditPlanModal } from '@/components/modals/CreateEditPlanModal';
@@ -34,6 +33,7 @@ import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { WorkoutPlanReviewModal } from '@/components/modals/WorkoutPlanReviewModal';
 import { WorkoutShareSheet, type WorkoutShareTarget } from '@/components/modals/WorkoutShareSheet';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
@@ -274,7 +274,7 @@ export default function WorkoutsScreen() {
   });
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('workouts.title')}
         destination="workouts"
@@ -708,6 +708,6 @@ export default function WorkoutsScreen() {
           onClose={closeReminderExplainer}
         />
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

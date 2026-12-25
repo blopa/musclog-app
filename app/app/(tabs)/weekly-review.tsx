@@ -10,12 +10,12 @@ import {
   isDeficitOfferDue,
 } from '@/components/comeback/ComebackDeficitOffer';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
 import { CheckinDetailsModal } from '@/components/modals/CheckinDetailsModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -376,7 +376,7 @@ export default function WeeklyReviewScreen() {
   }
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('weeklyReview.title')}
         destination="checkin"
@@ -623,6 +623,6 @@ export default function WeeklyReviewScreen() {
         </KeyboardAwareScrollView>
         {modal}
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

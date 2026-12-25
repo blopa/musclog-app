@@ -1,6 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+import { TAB_ROUTES } from '@/components/navigation/tabRoutes';
+
 const root = join(__dirname, '..', '..');
 const source = (...segments: string[]) =>
   readFileSync(join(root, ...segments), 'utf8').replace(/\s+/g, ' ');
@@ -27,8 +29,12 @@ describe('the bottom bar takes its own room in the layout', () => {
 
   it('is drawn once by the tab navigator, not again by each tab screen', () => {
     expect(source('app', 'app', '(tabs)', '_layout.tsx')).toContain('tabBar={renderTabBar}');
-    expect(source('components', 'MasterLayout.tsx')).toContain(
-      'barBelow ? undefined : <BottomBar />'
-    );
+
+    for (const { name } of TAB_ROUTES) {
+      expect([
+        name,
+        source('app', 'app', '(tabs)', `${name}.tsx`).includes('MasterLayout'),
+      ]).toEqual([name, false]);
+    }
   });
 });

@@ -9,12 +9,13 @@ import { DiaryLogFields } from '@/components/nutrition/DiaryLogFields';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { TextButton } from '@/components/theme/TextButton';
 import type { MealReviewController } from '@/hooks/useMealReview';
+import type { MealReviewFoodSource } from '@/hooks/useMealReviewFoods';
 import { dishGrams } from '@/utils/mealReviewDishes';
 
-import { DraftIngredientDetailsModal } from './DraftIngredientDetailsModal';
 import { FoodSearchModal } from './FoodSearchModal';
 import { type MealReviewDish, MealReviewDishList } from './MealReviewDishList';
-import { MealReviewFoodList, type MealReviewFoodSource } from './MealReviewFoodList';
+import { MealReviewFoodList } from './MealReviewFoodList';
+import { MealRowEditorModal } from './MealRowEditorModal';
 import { TimePickerModal } from './TimePickerModal';
 
 const SINGLE_FOOD_SOURCES = {
@@ -58,7 +59,7 @@ function MealAmountInput({ review }: { review: MealReviewController }) {
   );
 }
 
-function dishCards({ dishes, foods, rows, mealName }: MealReviewController): MealReviewDish[] {
+function dishCards({ dishes, rows, mealName }: MealReviewController): MealReviewDish[] {
   return dishes.map(({ positions, tag }) => {
     const ingredients = positions.map((position) => rows[position]);
     const [first] = ingredients;
@@ -69,7 +70,7 @@ function dishCards({ dishes, foods, rows, mealName }: MealReviewController): Mea
       canChange: single || tag !== undefined,
       ingredients,
       name: single ? first.name : (tag?.name ?? mealName),
-      grams: dishGrams(foods, positions),
+      grams: dishGrams(rows, positions),
       kcal: ingredients.reduce((total, ingredient) => total + ingredient.kcal, 0),
       source: single ? first.source : null,
     };
@@ -85,7 +86,7 @@ export function MealReviewBody({
 }: MealReviewBodyProps) {
   const { t } = useTranslation();
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const { rows, dishes, single, hasDishCards, changing, details } = review;
+  const { rows, dishes, single, hasDishCards, changing, editor } = review;
   const isBusy = disabled || review.isReplacing;
   const changeableDish =
     !single && dishes.length === 1 && dishes[0].tag !== undefined ? dishes[0] : undefined;
@@ -127,14 +128,14 @@ export function MealReviewBody({
             dishes={dishCards(review)}
             disabled={isBusy}
             onChange={review.startChange}
-            onEdit={review.startRowEdit}
+            onEdit={review.startEdit}
             onGrams={review.setGrams}
           />
         ) : (
           <MealReviewFoodList
             foods={rows}
             disabled={isBusy}
-            onEdit={review.startRowEdit}
+            onEdit={review.startEdit}
             showTitle={!single}
           />
         )}
@@ -158,7 +159,7 @@ export function MealReviewBody({
         title={t('timePicker.selectTime')}
         onTimeSelect={review.setTime}
       />
-      {details ? <DraftIngredientDetailsModal {...details} /> : null}
+      {editor ? <MealRowEditorModal {...editor} /> : null}
       {changing ? (
         <FoodSearchModal
           visible

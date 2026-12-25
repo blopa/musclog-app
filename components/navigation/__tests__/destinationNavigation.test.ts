@@ -200,15 +200,6 @@ describe('wiring', () => {
     expect(declared[0]).toBe('index');
   });
 
-  it('gives the navigator bar to exactly the tabs whose screen asks for one', () => {
-    for (const { name, hasBar } of TAB_ROUTES) {
-      expect([name, source(`app/app/(tabs)/${name}.tsx`).includes('<MasterLayout')]).toEqual([
-        name,
-        hasBar,
-      ]);
-    }
-  });
-
   it('every bar destination is a tab of the tab navigator', () => {
     const routes = [
       HOME_ROUTE,

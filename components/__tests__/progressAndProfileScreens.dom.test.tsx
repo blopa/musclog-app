@@ -98,9 +98,6 @@ jest.mock('@/utils/skin', () => ({
 jest.mock('@/components/ScreenLayout', () => ({
   ScreenLayout: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: any) => <div>{children}</div>,
-}));
 jest.mock('@/components/theme/ScreenHeader', () => ({
   ScreenHeader: ({ title }: any) => <div>{title}</div>,
 }));

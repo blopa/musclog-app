@@ -8,7 +8,6 @@ import type { TrackMealIngredient } from '@/utils/coachAI';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
-import { withMealGrams } from '@/utils/mealReviewDishes';
 import type { MealType } from '@/utils/mealTypes';
 import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
@@ -26,6 +25,16 @@ const MAX_PORTION_G = 9999;
 const withSanitizedVolume = (row: TrackMealIngredient): TrackMealIngredient =>
   row.volume ? { ...row, volume: sanitizeVolumeEntry(row.volume) } : row;
 
+const withoutAmount = (food: TrackMealIngredient): TrackMealIngredient => ({
+  ...food,
+  grams: 0,
+  kcal: 0,
+  protein: 0,
+  carbs: 0,
+  fat: 0,
+  fiber: 0,
+});
+
 const clampPortionGrams = (grams: number): number =>
   Number.isFinite(grams) ? Math.min(MAX_PORTION_G, Math.max(MIN_PORTION_G, grams)) : MIN_PORTION_G;
 
@@ -38,29 +47,31 @@ export function useMealReview({
 }: MealReviewOptions) {
   const [mealType, setMealType] = useState<MealType>(() => initialMealType ?? defaultMealType());
   const [time, setTime] = useState<Date>(() => initialTime ?? new Date());
-  const review = useMealReviewFoods({
+  const { foods, items, ...review } = useMealReviewFoods({
     ingredients,
     edit,
     onEdit,
     mealType,
   });
-  const { foods, items, dishes, startEdit } = review;
 
-  const totals = trackedMealTotals(foods);
-  const totalGrams = Math.max(totals.grams, 1);
-  const hasDishCards = dishes.length > 1;
-  const portionGrams = hasDishCards ? totalGrams : (edit.portionGrams ?? totalGrams);
-  const portionScale = portionGrams / totalGrams;
+  const shownFoods = edit.portionGrams === 0 ? foods.map(withoutAmount) : foods;
+  const { grams: totalGrams, ...totals } = trackedMealTotals(shownFoods);
+  const hasDishCards = review.dishes.length > 1;
+  const portionGrams = edit.portionGrams ?? Math.max(totalGrams, 1);
 
-  const rows = items.map(({ food, name, source }) => ({
-    name,
-    kcal: food.kcal * portionScale,
-    protein: food.protein * portionScale,
-    carbs: storedMealCarbs(food) * portionScale,
-    fat: food.fat * portionScale,
-    grams: food.grams * portionScale,
-    source,
-  }));
+  const rows = items.map(({ name, source }, index) => {
+    const food = shownFoods[index];
+
+    return {
+      name,
+      kcal: food.kcal,
+      protein: food.protein,
+      carbs: storedMealCarbs(food),
+      fat: food.fat,
+      grams: food.grams,
+      source,
+    };
+  });
   const singleFood = singleFoodOf(rows);
   const singleIngredient = singleFoodOf(foods);
   const { value: singleFoodRecord } = useKeyedAsync(
@@ -83,17 +94,11 @@ export function useMealReview({
     ...review,
     mealName: mealNameFromFoods(items, givenName),
     rows,
-    totals: {
-      calories: totals.calories * portionScale,
-      protein: totals.protein * portionScale,
-      carbs: totals.carbs * portionScale,
-      fat: totals.fat * portionScale,
-    },
+    totals,
     hasDishCards,
     single,
     portionGrams,
     setPortionGrams: (grams: number) => onEdit({ portionGrams: clampPortionGrams(grams) }),
-    startRowEdit: (index: number) => startEdit(index, hasDishCards ? undefined : portionGrams),
     mealType,
     setMealType,
     time,
@@ -101,10 +106,7 @@ export function useMealReview({
     changedRows: edit.changedRows,
     hasFoodEdits: edit.ingredients !== undefined || edit.portionGrams !== undefined,
     hasAmount: hasDishCards || portionGrams > 0,
-    reviewedIngredients: () =>
-      (hasDishCards ? foods : withMealGrams(foods, clampPortionGrams(portionGrams))).map(
-        withSanitizedVolume
-      ),
+    reviewedIngredients: () => foods.map(withSanitizedVolume),
   };
 }
 

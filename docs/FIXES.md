@@ -54,9 +54,9 @@ Anything a mounted tab does on focus or blur is paid by every switch: store a va
 changed.
 
 **Then one shared bar.** Each of the seven tabs with a bar drew its own, and every mounted copy
-re-rendered on a switch because it reads the path. The tab navigator now draws one (`tabBar`), a tab's
-`MasterLayout` draws none, and `TAB_ROUTES` says which tabs have it; Progress and Settings still have
-none. Pushed screens keep their own. A trap: the tab area grows while the bar is away, so a hidden
+re-rendered on a switch because it reads the path. The tab navigator now draws one (`tabBar`), a tab
+screen uses `ScreenLayout`, and `TAB_ROUTES` says which tabs have the bar; Progress and Settings still
+have none. Pushed screens keep their own. A trap: the tab area grows while the bar is away, so a hidden
 tab's list scrolled to the bottom clamped and came back higher up (seen on the phone). A hidden tab
 with a bar now pads itself by the bar's last height while a tab without one is showing
 (`renderTabsLayout`, `TabKeepAlive`). Measured the same way but in the Retro look, so not comparable

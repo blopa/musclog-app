@@ -600,9 +600,9 @@ Choose by what is being created, not by which screen you are on. Take the first 
 ### Screen headers
 
 Place `components/theme/ScreenHeader.tsx` above the scroll view so the way back never scrolls away.
-`ScreenLayout` owns the top inset. Use it directly on screens without a bottom bar and through
-`MasterLayout` on screens with a bar (for a tab, the tab navigator draws the bar and `hasBar` in
-`components/navigation/tabRoutes.ts` says so). The header has two forms.
+`ScreenLayout` owns the top inset. Use it directly on tabs (the tab navigator draws their bar, and
+`hasBar` in `components/navigation/tabRoutes.ts` says which show it) and on screens without a bottom
+bar, and through `MasterLayout` on a pushed screen with a bar. The header has two forms.
 
 - **root**: a large (`2xl`, bold) title with trailing actions, for a screen that is one of the bottom
   bar's slots right now. The highlighted tab already says where you are.

@@ -9,8 +9,7 @@ import {
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-
-export type MealReviewFoodSource = 'savedMeal' | 'yours' | 'savedEstimate' | 'estimate';
+import type { MealReviewFoodSource } from '@/hooks/useMealReviewFoods';
 
 export type MealReviewFood = {
   name: string;

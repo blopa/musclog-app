@@ -231,9 +231,7 @@ export function MealGroupDetailsModal({
                         {intake.mask(formatEnergy(entry.nutrients.calories))} {unitLabel}
                       </Text>
                       <Text className="text-xs text-text-secondary">
-                        {intake.mask(
-                          `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`
-                        )}
+                        {`${intake.mask(formatRoundedDecimal(entry.nutrients.protein, 1))}g ${t('food.macros.proteinShort')}`}
                       </Text>
                     </View>
 

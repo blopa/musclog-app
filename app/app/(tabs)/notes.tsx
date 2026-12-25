@@ -17,9 +17,9 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { NoteCard } from '@/components/cards/NoteCard';
 import { NoteRow } from '@/components/cards/NoteRow';
 import { useCoach } from '@/components/CoachContext';
-import { MasterLayout } from '@/components/MasterLayout';
 import { GenericEditModal } from '@/components/modals/GenericEditModal';
 import type { EditFieldConfig, EditFormValues } from '@/components/modals/GenericEditModal/types';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
@@ -225,7 +225,7 @@ export default function NotesScreen() {
   ]);
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('notes.title')}
         destination="notes"
@@ -335,6 +335,6 @@ export default function NotesScreen() {
         onSave={handleSaveNote}
         submitLabel={t('notes.form.submit')}
       />
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

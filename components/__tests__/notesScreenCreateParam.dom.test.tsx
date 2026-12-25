@@ -34,8 +34,8 @@ jest.mock('@/hooks/useVoiceActions', () => ({
   useVoiceTask: () => ({ begin: jest.fn() }),
 }));
 jest.mock('@/components/CoachContext', () => ({ useCoach: () => ({ openCoach: jest.fn() }) }));
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: unknown }) => children,
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: unknown }) => children,
 }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardAwareScrollView: ({ children }: { children: unknown }) => children,

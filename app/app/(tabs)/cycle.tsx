@@ -29,13 +29,13 @@ import { QuickLogRow } from '@/components/cycle/QuickLogRow';
 import { ReminderExplainerSheet } from '@/components/cycle/ReminderExplainerSheet';
 import { DateNavigator } from '@/components/DateNavigator';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
 import { CycleContextModal } from '@/components/modals/CycleContextModal';
 import { CyclePortabilityModal } from '@/components/modals/CyclePortabilityModal';
 import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { EditPeriodModal } from '@/components/modals/EditPeriodModal';
 import { PeriodLogModal } from '@/components/modals/PeriodLogModal';
 import { PhaseWheel } from '@/components/PhaseWheel';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -199,7 +199,7 @@ export default function CycleScreen() {
   };
 
   return (
-    <MasterLayout>
+    <ScreenLayout>
       <ScreenHeader
         title={t('cycle.title')}
         destination="cycle"
@@ -402,6 +402,6 @@ export default function CycleScreen() {
 
         {renderPanel()}
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

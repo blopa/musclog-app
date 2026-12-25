@@ -117,7 +117,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 
 ## Implementation references
 
-- `components/navigation/BottomBar.tsx` is the bar with its camera and coach actions. The tab navigator draws one for all the tabs that have it; `components/MasterLayout.tsx` draws one on a pushed screen and none on a tab (`components/navigation/BarBelowContext.ts`). Screens without a bottom bar use `components/ScreenLayout.tsx` directly.
+- `components/navigation/BottomBar.tsx` is the bar with its camera and coach actions. The tab navigator draws one for all the tabs that have it; `components/MasterLayout.tsx` draws one on a pushed screen. Tab screens and screens without a bottom bar use `components/ScreenLayout.tsx` directly (`components/navigation/BarBelowContext.ts` tells it the navigator's bar is below).
 - `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
 - `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
 - `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
