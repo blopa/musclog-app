@@ -97,7 +97,7 @@ runtime: [web]
 
 ## Overview
 
-A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review. With "All-in-one camera" on (off by default), the sheet opens in a fourth mode, "Auto", which works out on the phone whether a photo is a barcode, a nutrition label or a meal.
+A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review. With "All-in-one camera" on (the default for a new install), the sheet opens in a fourth mode, "Auto", which works out on the phone whether a photo is a barcode, a nutrition label or a meal.
 
 ## Availability
 
@@ -106,7 +106,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - "AI label" appears only when AI is configured (`isAiConfigured`); "AI meal" also needs a provider that can read photos (`isAiMealPhotoEnabled`). Without AI only "Barcode" is offered.
 - The AI meal estimate needs a provider that can read photos. Apple's on-device model cannot analyse meal photos, so the AI meal mode is simply not offered with it (the copy `food.aiCamera.onDeviceNotSupported` exists but no source reads it, so the person gets no explanation).
 - Gallery pick needs no camera and no media permission (the system picker).
-- All-in-one camera is off by default. It is turned on in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
+- All-in-one camera is on for a new install (first-run seeding, `database/seeders/prod.ts`). It stays off for installs that existed before and for a 1.x upgrade, unless switched on. It is changed in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
 - Experimental or gated: none beyond the above.
 
 ## Sub-features

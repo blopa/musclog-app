@@ -210,7 +210,7 @@ test.describe('Voice command screenshots', () => {
     const cameraScreen = page
       .getByText(
         new RegExp(
-          `^(${foodCopy.food.aiCamera.barcodeTitle}|${foodCopy.food.aiCamera.mealTitle}|${foodCopy.food.aiCamera.labelTitle})$`
+          `^(${foodCopy.food.aiCamera.autoTitle}|${foodCopy.food.aiCamera.barcodeTitle}|${foodCopy.food.aiCamera.mealTitle}|${foodCopy.food.aiCamera.labelTitle})$`
         )
       )
       .locator('visible=true');

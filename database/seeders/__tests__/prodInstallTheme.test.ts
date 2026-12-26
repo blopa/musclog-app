@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import { markDbReady } from '@/database/dbReady';
 import { waitForWebDatabaseIdle } from '@/database/flushWebDatabase';
@@ -7,6 +8,7 @@ import { seedProductionData } from '@/database/seeders/prod';
 import { persistInstallTheme } from '@/services/installTheme';
 
 const mockHasOldDatabase = jest.fn(async () => false);
+const mockSetSetting = jest.fn(async () => undefined);
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => 'true'),
@@ -34,7 +36,12 @@ jest.mock('@/database/services/MigrationService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: new Proxy(
     {},
-    { get: () => jest.fn(async () => undefined) as unknown as () => Promise<void> }
+    {
+      get: (_, name) =>
+        name === 'set'
+          ? (...args: []) => mockSetSetting(...args)
+          : (jest.fn(async () => undefined) as unknown as () => Promise<void>),
+    }
   ),
 }));
 jest.mock('@/database/services/FoodPortionService', () => ({
@@ -101,5 +108,25 @@ describe('seeding and the install theme', () => {
 
     expect(persistInstallTheme).toHaveBeenCalledWith({ freshInstall: false });
     expect(markDbReady).toHaveBeenCalled();
+  });
+
+  it('turns the all-in-one camera on for a fresh install', async () => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
+
+    await seedProductionData();
+
+    expect(mockSetSetting).toHaveBeenCalledWith(SETTINGS.allInOneCamera, true);
+  });
+
+  it.each([
+    ['a seeded install', 'true', false],
+    ['someone upgrading from 1.x', null, true],
+  ])('leaves the camera alone for %s', async (_, seeded, hasOldDatabase) => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(seeded);
+    mockHasOldDatabase.mockResolvedValue(hasOldDatabase);
+
+    await seedProductionData();
+
+    expect(mockSetSetting).not.toHaveBeenCalledWith(SETTINGS.allInOneCamera, expect.anything());
   });
 });

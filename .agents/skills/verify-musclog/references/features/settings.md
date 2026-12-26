@@ -69,7 +69,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 
 - Advanced settings also holds Anonymous bug report (`anonymous_bug_report`, on by default; crash logs are sent only while it is on), Manage supplements (`ManageSupplementsModal`, which adds supplements with its "Add supplement" button, on the empty state and then in the header, and chooses which ones trigger the home reminder), and the licence list (`ThirdPartyNoticesModal`, from the legal links).
 - Settings → "Tracking preferences" → Nutrition → "Show grams and ounces" controls the extra food weight choice. It defaults on for imperial and off for metric until the person changes it.
-- "All-in-one camera" (`all_in_one_camera`, off by default) sits under Nutrition and switches the camera to Auto (see [smart-camera](smart-camera.md)).
+- "All-in-one camera" (`all_in_one_camera`, on for new installs, off for earlier ones until switched on) sits under Nutrition and switches the camera to Auto (see [smart-camera](smart-camera.md)).
 
 ## User journeys
 
