@@ -229,7 +229,15 @@
       }
     },
     "feedback": {
-      "button": "KI-Feedback holen"
+      "button": "KI-Feedback holen",
+      "request": {
+        "meal": "Was hältst du von dieser Mahlzeit vom {{date}}: {{meal}}?",
+        "day": "Was hältst du von dem, was ich am {{date}} gegessen habe?",
+        "workout": "Was hältst du von diesem Training vom {{date}}: {{name}}?",
+        "period": "Wie habe ich mich zwischen dem {{start}} und dem {{end}} geschlagen?",
+        "training": "Wie lief mein Training zwischen dem {{start}} und dem {{end}}?",
+        "nutrition": "Wie lief meine Ernährung zwischen dem {{start}} und dem {{end}}?"
+      }
     }
   }
 }

@@ -229,7 +229,15 @@
       }
     },
     "feedback": {
-      "button": "Get AI feedback"
+      "button": "Get AI feedback",
+      "request": {
+        "meal": "What do you think of this meal from {{date}}: {{meal}}?",
+        "day": "What do you think of what I ate on {{date}}?",
+        "workout": "What do you think of this workout from {{date}}: {{name}}?",
+        "period": "How did I do between {{start}} and {{end}}?",
+        "training": "How did my training go between {{start}} and {{end}}?",
+        "nutrition": "How did my eating go between {{start}} and {{end}}?"
+      }
     }
   }
 }

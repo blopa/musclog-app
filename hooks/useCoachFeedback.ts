@@ -6,17 +6,13 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
-import { type CoachReplyJob, startCoachReply } from '@/services/coachReplyStream';
+import { type CoachFeedbackJob, startCoachFeedback } from '@/services/coachReplyStream';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 
-type FeedbackKind = 'mealCritique' | 'dayCritique' | 'workoutFeedback' | 'periodReview';
-
 type WithoutRequestSettings<T> = T extends unknown ? Omit<T, 'aiConfig' | 'context'> : never;
 
-export type CoachFeedbackRequest = WithoutRequestSettings<
-  Extract<CoachReplyJob, { kind: FeedbackKind }>
->;
+export type CoachFeedbackRequest = WithoutRequestSettings<CoachFeedbackJob>;
 
 export function useCoachFeedback() {
   const { t } = useTranslation();
@@ -42,7 +38,7 @@ export function useCoachFeedback() {
       }
 
       await SettingsService.setCoachConversationContext(context);
-      void startCoachReply({ ...request, aiConfig, context });
+      await startCoachFeedback({ ...request, aiConfig, context });
 
       return true;
     } catch (error) {

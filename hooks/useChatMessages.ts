@@ -316,7 +316,7 @@ export function useChatMessages(
           return;
         }
 
-        if (event.type === 'saved') {
+        if (event.type === 'sent' || event.type === 'saved') {
           if (rawMessagesRef.current.some((record) => record.id === event.record.id)) {
             return;
           }
@@ -324,7 +324,7 @@ export function useChatMessages(
           rawMessagesRef.current = [...rawMessagesRef.current, event.record];
           setMessages((prev) => [toGiftedMessage(event.record), ...prev]);
           setCurrentOffset((prev) => prev + 1);
-          if (event.consumedIntention) {
+          if (event.type === 'saved' && event.consumedIntention) {
             setPendingIntention(null);
           }
 

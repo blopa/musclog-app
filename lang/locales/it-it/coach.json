@@ -229,7 +229,15 @@
       }
     },
     "feedback": {
-      "button": "Ottieni un feedback dall'IA"
+      "button": "Ottieni un feedback dall'IA",
+      "request": {
+        "meal": "Cosa ne pensi di questo pasto del {{date}}: {{meal}}?",
+        "day": "Cosa ne pensi di quello che ho mangiato il {{date}}?",
+        "workout": "Cosa ne pensi di questo allenamento del {{date}}: {{name}}?",
+        "period": "Com’è andata tra il {{start}} e il {{end}}?",
+        "training": "Come sono andati i miei allenamenti tra il {{start}} e il {{end}}?",
+        "nutrition": "Com’è andata la mia alimentazione tra il {{start}} e il {{end}}?"
+      }
     }
   }
 }

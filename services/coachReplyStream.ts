@@ -8,6 +8,7 @@ import type ChatMessage from '@/database/models/ChatMessage';
 import { AiCustomPromptService } from '@/database/services/AiCustomPromptService';
 import { ChatService } from '@/database/services/ChatService';
 import i18n from '@/lang/lang';
+import { coachFeedbackRequestText } from '@/services/coachFeedbackRequest';
 import {
   type CoachReplyKind,
   emitCoachReplyEvent,
@@ -49,29 +50,30 @@ const SUMMARY_LENGTH = 200;
 
 type JobBase = { aiConfig: CoachAIConfig; context: ConversationContext };
 
-type SentJobBase = JobBase & {
-  text: string;
-  userRecord: ChatMessage;
-};
+type AskedJobBase = JobBase & { userRecord: ChatMessage };
+
+type TypedJobBase = AskedJobBase & { text: string };
 
 export type CoachReplyJob =
-  | (SentJobBase & { kind: 'chat'; history: ChatHistoryEntry[] })
-  | (SentJobBase & {
+  | (TypedJobBase & { kind: 'chat'; history: ChatHistoryEntry[] })
+  | (TypedJobBase & {
       kind: 'analyzeProgress' | 'nutritionCheck';
       startDate: string;
       endDate: string;
       recentConversation: ChatHistoryEntry[];
     })
-  | (JobBase & {
+  | (AskedJobBase & {
       kind: 'mealCritique';
+      date: string;
+      mealLabel: string;
       mealType: string;
       foods: { name: string; gramWeight: number }[];
       totals: { calories: number; protein: number; carbs: number; fat: number };
       userRemarks?: string;
     })
-  | (JobBase & { kind: 'dayCritique'; date: string; userRemarks?: string })
-  | (JobBase & { kind: 'workoutFeedback'; workoutLogId: string })
-  | (JobBase & {
+  | (AskedJobBase & { kind: 'dayCritique'; date: string; userRemarks?: string })
+  | (AskedJobBase & { kind: 'workoutFeedback'; workoutLogId: string })
+  | (AskedJobBase & {
       kind: 'periodReview';
       startDate: string;
       endDate: string;
@@ -79,6 +81,15 @@ export type CoachReplyJob =
     });
 
 type JobKind = CoachReplyKind;
+
+type BeforeAsking<T> = T extends unknown ? Omit<T, 'userRecord'> : never;
+
+export type CoachFeedbackJob = BeforeAsking<
+  Extract<
+    CoachReplyJob,
+    { kind: 'mealCritique' | 'dayCritique' | 'workoutFeedback' | 'periodReview' }
+  >
+>;
 
 const CONSUMES_INTENTION: Partial<Record<JobKind, true>> = {
   analyzeProgress: true,
@@ -376,15 +387,11 @@ export async function cancelCoachReply(context: ConversationContext): Promise<vo
   const cancelled = currentRun;
   currentRun = null;
   cancelled.cancelTimers();
-  if (getActiveCoachReplyId() === cancelled.jobId) {
-    setActiveCoachReplyId(null);
-    setCoachReplySnapshot(null);
-  }
-
+  releaseReply(cancelled.jobId);
   await queueJournal(null);
 }
 
-export function startCoachReply(job: CoachReplyJob): Promise<void> {
+function claimReply(context: ConversationContext): { jobId: string; startedAt: number } {
   if (getActiveCoachReplyId() !== null) {
     throw new Error('A coach reply is already being written');
   }
@@ -392,19 +399,49 @@ export function startCoachReply(job: CoachReplyJob): Promise<void> {
   const jobId = randomUUID();
   const startedAt = Date.now();
   setActiveCoachReplyId(jobId);
-  setCoachReplySnapshot({ jobId, context: job.context, text: '', startedAt });
+  setCoachReplySnapshot({ jobId, context, text: '', startedAt });
+
+  return { jobId, startedAt };
+}
+
+function releaseReply(jobId: string): void {
+  if (getActiveCoachReplyId() === jobId) {
+    setActiveCoachReplyId(null);
+    setCoachReplySnapshot(null);
+  }
+}
+
+export function startCoachReply(job: CoachReplyJob): Promise<void> {
+  const { jobId, startedAt } = claimReply(job.context);
 
   return run(job, jobId, startedAt);
 }
 
+export async function startCoachFeedback(job: CoachFeedbackJob): Promise<void> {
+  const { jobId, startedAt } = claimReply(job.context);
+  let userRecord: ChatMessage;
+  try {
+    userRecord = await ChatService.saveMessage({
+      sender: 'user',
+      message: await coachFeedbackRequestText(job),
+      context: job.context,
+    });
+  } catch (error) {
+    releaseReply(jobId);
+    throw error;
+  }
+
+  emitCoachReplyEvent({ type: 'sent', context: job.context, record: userRecord });
+  void run({ ...job, userRecord }, jobId, startedAt);
+}
+
 async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promise<void> {
-  const sent = 'userRecord' in job ? job : null;
   const journalBase: Omit<JournalEntry, 'text'> = {
     jobId,
     kind: job.kind,
     context: job.context,
-    userRecordId: sent?.userRecord.id,
-    composerText: sent?.text,
+    userRecordId: job.userRecord.id,
+    composerText: 'text' in job ? job.text : undefined,
     startedAt,
   };
   let received = '';
@@ -470,7 +507,7 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
     const record = await persistCoachReply({
       context: job.context,
       reply,
-      userRecord: sent?.userRecord,
+      userRecord: job.userRecord,
     });
     const consumedIntention = await clearConsumedIntention(job.kind);
     await queueJournal(null);
@@ -495,10 +532,7 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
       currentRun = null;
     }
 
-    if (getActiveCoachReplyId() === jobId) {
-      setActiveCoachReplyId(null);
-      setCoachReplySnapshot(null);
-    }
+    releaseReply(jobId);
   }
 }
 
@@ -508,7 +542,6 @@ async function fail(
   received: string,
   error: unknown
 ): Promise<void> {
-  const sent = 'userRecord' in job ? job : null;
   if (AppState.currentState !== 'active' && received.trim()) {
     try {
       const record = await persistCoachReply({
@@ -532,11 +565,10 @@ async function fail(
   }
 
   await queueJournal(null);
-  let restoredText: string | undefined;
-  if (sent) {
-    restoredText = sent.text;
-    await ChatService.deleteMessage(sent.userRecord.id).catch(() => undefined);
-    await storeRestoredComposer(job.context, sent.text);
+  await ChatService.deleteMessage(job.userRecord.id).catch(() => undefined);
+  const restoredText = 'text' in job ? job.text : undefined;
+  if (restoredText !== undefined) {
+    await storeRestoredComposer(job.context, restoredText);
   }
 
   console.warn(`[coachReplyStream] ${job.kind} reply ${jobId} failed`, error);
@@ -544,7 +576,7 @@ async function fail(
     type: 'failed',
     context: job.context,
     kind: job.kind,
-    userRecordId: sent?.userRecord.id,
+    userRecordId: job.userRecord.id,
     restoredText,
     error,
     fallbackMessage: failureMessage(job.kind),
@@ -588,7 +620,9 @@ export async function recoverInterruptedCoachReply(): Promise<void> {
       }
     } else if (entry.userRecordId) {
       await ChatService.deleteMessage(entry.userRecordId).catch(() => undefined);
-      await storeRestoredComposer(entry.context, entry.composerText ?? '');
+      if (entry.composerText !== undefined) {
+        await storeRestoredComposer(entry.context, entry.composerText);
+      }
     }
   } finally {
     await AsyncStorage.removeItem(COACH_REPLY_JOURNAL);

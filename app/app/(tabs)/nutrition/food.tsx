@@ -720,6 +720,8 @@ export default function FoodScreen() {
     setGroupInsightsLoading(true);
     const started = await requestFeedback('nutrition', {
       kind: 'mealCritique',
+      date: selectedDayIso,
+      mealLabel: selectedMealGroup.mealName,
       mealType: selectedMealGroup.entries[0]?.log.type || 'other',
       foods: selectedMealGroup.entries.map((e) => ({
         name: e.displayName,
@@ -1085,6 +1087,10 @@ export default function FoodScreen() {
     const mealFoods = mealsByType[selectedMealForMenu] || [];
     const started = await requestFeedback('nutrition', {
       kind: 'mealCritique',
+      date: selectedDayIso,
+      mealLabel: t(
+        `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
+      ),
       mealType: selectedMealForMenu,
       foods: mealFoods.map((e) => ({ name: e.displayName, gramWeight: e.gramWeight })),
       totals: sumMacros(mealFoods),

@@ -229,7 +229,15 @@
       }
     },
     "feedback": {
-      "button": "AI-feedback ophalen"
+      "button": "AI-feedback ophalen",
+      "request": {
+        "meal": "Wat vind je van deze maaltijd van {{date}}: {{meal}}?",
+        "day": "Wat vind je van wat ik op {{date}} heb gegeten?",
+        "workout": "Wat vind je van deze training van {{date}}: {{name}}?",
+        "period": "Hoe heb ik het gedaan tussen {{start}} en {{end}}?",
+        "training": "Hoe ging mijn training tussen {{start}} en {{end}}?",
+        "nutrition": "Hoe ging mijn voeding tussen {{start}} en {{end}}?"
+      }
     }
   }
 }

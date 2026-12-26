@@ -20,6 +20,7 @@ export type CoachReplySnapshot = {
 };
 
 export type CoachReplyEvent =
+  | { type: 'sent'; context: ConversationContext; record: ChatMessage }
   | {
       type: 'saved';
       context: ConversationContext;

@@ -8,7 +8,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { AiService } from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
-import { startCoachReply } from '@/services/coachReplyStream';
+import { startCoachFeedback } from '@/services/coachReplyStream';
 
 const mockShowSnackbar = jest.fn();
 const mockHandleError = jest.fn();
@@ -24,7 +24,7 @@ jest.mock('@/services/AiService', () => ({
   AiService: { getAiConfig: jest.fn() },
 }));
 jest.mock('@/services/coachReplyStore', () => ({ isCoachReplyBusy: jest.fn() }));
-jest.mock('@/services/coachReplyStream', () => ({ startCoachReply: jest.fn() }));
+jest.mock('@/services/coachReplyStream', () => ({ startCoachFeedback: jest.fn() }));
 jest.mock('@/utils/flushLoadingPaint', () => ({ flushLoadingPaint: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
@@ -42,7 +42,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(AiService.getAiConfig).mockResolvedValue(aiConfig as never);
   jest.mocked(isCoachReplyBusy).mockReturnValue(false);
-  jest.mocked(startCoachReply).mockResolvedValue(undefined);
+  jest.mocked(startCoachFeedback).mockResolvedValue(undefined);
 });
 
 describe('useCoachFeedback', () => {
@@ -56,7 +56,7 @@ describe('useCoachFeedback', () => {
     });
 
     expect(started).toBe(false);
-    expect(startCoachReply).not.toHaveBeenCalled();
+    expect(startCoachFeedback).not.toHaveBeenCalled();
     expect(SettingsService.setCoachConversationContext).not.toHaveBeenCalled();
     expect(mockShowSnackbar).toHaveBeenCalledWith('error', 'ai.settings.notConfigured');
   });
@@ -71,7 +71,7 @@ describe('useCoachFeedback', () => {
     });
 
     expect(started).toBe(false);
-    expect(startCoachReply).not.toHaveBeenCalled();
+    expect(startCoachFeedback).not.toHaveBeenCalled();
     expect(mockShowSnackbar).toHaveBeenCalledWith('error', 'coach.errors.replyInProgress');
   });
 
@@ -85,12 +85,31 @@ describe('useCoachFeedback', () => {
 
     expect(started).toBe(true);
     expect(SettingsService.setCoachConversationContext).toHaveBeenCalledWith('exercise');
-    expect(startCoachReply).toHaveBeenCalledWith({
+    expect(startCoachFeedback).toHaveBeenCalledWith({
       ...request,
       aiConfig,
       context: 'exercise',
     });
     expect(result.current.isRequesting).toBe(false);
+  });
+
+  it('returns false and reports the failure to the person when the seeded request cannot be saved', async () => {
+    const failure = new Error('disk full');
+    jest.mocked(startCoachFeedback).mockRejectedValue(failure);
+    const { result } = renderHook(() => useCoachFeedback());
+
+    let started = true;
+    await act(async () => {
+      started = await result.current.requestFeedback('nutrition', request);
+    });
+
+    expect(started).toBe(false);
+    expect(result.current.isRequesting).toBe(false);
+    expect(mockHandleError).toHaveBeenCalledWith(
+      failure,
+      'coachFeedback.workoutFeedback',
+      expect.objectContaining({ snackbarMessage: 'coach.errors.feedbackFailed' })
+    );
   });
 
   it('reports a failure through handleError and returns false', async () => {
@@ -104,7 +123,7 @@ describe('useCoachFeedback', () => {
     });
 
     expect(started).toBe(false);
-    expect(startCoachReply).not.toHaveBeenCalled();
+    expect(startCoachFeedback).not.toHaveBeenCalled();
     expect(mockHandleError).toHaveBeenCalledWith(
       failure,
       'coachFeedback.workoutFeedback',
