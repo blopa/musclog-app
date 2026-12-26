@@ -1,6 +1,14 @@
 import { format } from 'date-fns';
 import { Download, Info, Pencil, RefreshCw, Share2, Trophy } from 'lucide-react-native';
-import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
@@ -19,12 +27,14 @@ import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary'
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import type { Units } from '@/constants/settings';
+import { CoachSheetContext } from '@/context/CoachSheetContext';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { MuscleService } from '@/database/services/MuscleService';
 import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/WorkoutService';
 import { useChartCapture } from '@/hooks/useChartCapture';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEditWorkoutSets } from '@/hooks/useEditWorkoutSets';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -596,6 +606,7 @@ type PastWorkoutDetailModalProps = {
   allowDelete?: boolean;
   onDeleted?: () => void;
   onSetsSaved?: () => void;
+  onFeedbackRequested?: () => void;
 };
 
 export default function PastWorkoutDetailModal({
@@ -605,12 +616,16 @@ export default function PastWorkoutDetailModal({
   allowDelete = true,
   onDeleted,
   onSetsSaved,
+  onFeedbackRequested,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const errorInk = useSkinInk('error');
-  const { units } = useSettings();
+  const { units, isAiConfigured } = useSettings();
+  const renderCoachSheet = useContext(CoachSheetContext);
+  const { requestFeedback } = useCoachFeedback();
+  const [isCoachVisible, setIsCoachVisible] = useSubModalVisibility(visible);
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -846,6 +861,21 @@ export default function PastWorkoutDetailModal({
     }
   };
 
+  const handleGetFeedback = async () => {
+    if (
+      !workoutId ||
+      !(await requestFeedback('exercise', { kind: 'workoutFeedback', workoutLogId: workoutId }))
+    ) {
+      return;
+    }
+
+    if (onFeedbackRequested) {
+      onFeedbackRequested();
+    } else {
+      setIsCoachVisible(true);
+    }
+  };
+
   const formatDate = (date: Date) => {
     return format(date, 'PPPPp', { locale: dateFnsLocale });
   };
@@ -1001,6 +1031,7 @@ export default function PastWorkoutDetailModal({
           setIsEditMetadataVisible(true);
         }}
         onShare={handleShare}
+        onGetFeedback={isAiConfigured && renderCoachSheet ? handleGetFeedback : undefined}
         onDelete={
           allowDelete && workoutId
             ? () => {
@@ -1027,6 +1058,7 @@ export default function PastWorkoutDetailModal({
           }
         }}
       />
+      {isCoachVisible ? renderCoachSheet?.(() => setIsCoachVisible(false)) : null}
       <NestedModalScope closer={nested}>
         <ConfirmationModal
           visible={isConfirmDeleteVisible}

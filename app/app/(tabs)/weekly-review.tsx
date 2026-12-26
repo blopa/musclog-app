@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { PeriodReviewButton } from '@/components/coach/PeriodReviewButton';
 import {
   ComebackDeficitOffer,
   isDeficitOfferDue,
@@ -546,6 +547,14 @@ export default function WeeklyReviewScreen() {
                       })
                     }
                     onLogFirstMeal={() => router.push('/app/nutrition/food')}
+                  />
+                ) : null}
+
+                {reviewable ? (
+                  <PeriodReviewButton
+                    startDate={formatLocalCalendarDayIso(new Date(data.period.start))}
+                    endDate={formatLocalCalendarDayIso(new Date(data.period.end - 1))}
+                    areas={{ training: showTraining, nutrition: showNutrition }}
                   />
                 ) : null}
 

@@ -13,6 +13,12 @@
     "fixedPromptChars": 2000,
     "cloudFixedPromptChars": 6000
   },
+  "periodReview": {
+    "maxDays": 90,
+    "onDeviceMaxDays": 7,
+    "maxWorkouts": 30,
+    "onDeviceMaxWorkouts": 4
+  },
   "priority": [
     "lift_history",
     "food_history",

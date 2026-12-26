@@ -16,6 +16,8 @@
     "delete": "Usuń",
     "deleteDescription": "Trwale usuń ten trening",
     "deleteConfirmTitle": "Usunąć ten trening?",
-    "deleteConfirmMessage": "To usunie sesję i jej serie z historii. Tej operacji nie można cofnąć."
+    "deleteConfirmMessage": "To usunie sesję i jej serie z historii. Tej operacji nie można cofnąć.",
+    "getFeedback": "Uzyskaj opinię AI",
+    "getFeedbackDescription": "Zapytaj trenera o tę sesję"
   }
 }

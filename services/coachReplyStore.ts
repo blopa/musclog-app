@@ -3,7 +3,13 @@ import type ChatMessage from '@/database/models/ChatMessage';
 import { createListeners } from '@/utils/createListeners';
 
 export type CoachReplyKind =
-  'chat' | 'analyzeProgress' | 'nutritionCheck' | 'mealCritique' | 'workoutFeedback';
+  | 'chat'
+  | 'analyzeProgress'
+  | 'nutritionCheck'
+  | 'mealCritique'
+  | 'dayCritique'
+  | 'workoutFeedback'
+  | 'periodReview';
 
 export type CoachReplySnapshot = {
   jobId: string;

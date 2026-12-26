@@ -230,7 +230,9 @@
       "keepMealTypes": "Оставить их типы приёмов пищи",
       "keepTheirTimes": "Оставить своё время",
       "copyMealTitle": "{{meal}} из другого дня",
-      "copyMealTargetNote": "Копия попадет в: {{meal}}"
+      "copyMealTargetNote": "Копия попадет в: {{meal}}",
+      "getDayInsights": "Аналитика дня",
+      "getDayInsightsDesc": "Спросите ИИ обо всём, что вы записали за этот день"
     },
     "mealInsights": {
       "title": "Аналитика приёма пищи",
@@ -1076,6 +1078,12 @@
     },
     "portionSizes": {
       "oz": "Унции"
+    },
+    "dayInsights": {
+      "title": "Аналитика дня",
+      "subtitle": "Анализ ИИ за {{date}}",
+      "contextInputPlaceholder": "например, день отдыха, ужинал в ресторане...",
+      "loadingText": "Анализируем ваш день…"
     }
   }
 }

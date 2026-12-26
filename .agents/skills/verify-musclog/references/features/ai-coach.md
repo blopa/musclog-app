@@ -32,6 +32,9 @@ sources:
   - components/modals/MealPlanReviewModal.tsx
   - components/modals/WorkoutPlanReviewModal.tsx
   - utils/coachMealItems.ts
+  - components/coach/GetAiFeedbackButton.tsx
+  - hooks/useCoachFeedback.ts
+  - context/CoachSheetContext.ts
 tests:
   - services/__tests__/coachReplyStream.test.ts
   - hooks/__tests__/useChatMessages.test.ts
@@ -67,6 +70,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - `older-messages`: a chat opens on its latest messages and loads earlier ones as you scroll up, with a spinner at the top while it reads.
 - `chat-history-admin`: Chat options menu → Clear chat history, Share chat history, Quick settings.
 - `ai-output-notice`: the chat shows an AI output notice; tapping it opens a sheet saying AI can be wrong.
+- `feedback-requests`: "Get AI feedback" buttons (a past workout, the progress screen, a Weekly Review week) and "Get day insights" (food diary) send their data to the coach and write the reply into this chat. Shown only when AI is set up. Each opens the chat over its screen, or closes back to the chat when the workout was opened from it. See [workout-history](workout-history.md), [food-diary](food-diary.md), [progress-analytics](progress-analytics.md) and [weekly-review](weekly-review.md).
 
 ## User navigation
 

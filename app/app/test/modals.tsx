@@ -2840,7 +2840,10 @@ export default function ModalsTestScreen() {
       <CoachModal
         visible={isCoachModalVisible}
         onClose={() => setIsCoachModalVisible(false)}
-        onOpenMyMeals={() => setIsMyMealsVisible(true)}
+        onOpenMyMeals={() => {
+          setIsCoachModalVisible(false);
+          setIsMyMealsVisible(true);
+        }}
       />
 
       <FullScreenModal

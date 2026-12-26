@@ -21,9 +21,9 @@ import { useUnreadChat } from '@/context/UnreadChatContext';
 import type { WorkoutCompletedPayload } from '@/database/models/ChatMessage';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
-import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -31,9 +31,6 @@ import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
 import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useTheme } from '@/hooks/useTheme';
-import AiService from '@/services/AiService';
-import { isCoachReplyBusy } from '@/services/coachReplyStore';
-import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
@@ -72,7 +69,7 @@ export default function WorkoutSummaryScreen() {
   const [loadError, setError] = useKeyedState<string | null>(() => null, [workoutLogId]);
   const isLoading = workoutLogId ? isLoadingWorkout : false;
   const error = workoutLogId ? loadError : t('workout.summary.noWorkoutId');
-  const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
+  const { requestFeedback, isRequesting: isFeedbackLoading } = useCoachFeedback();
   const [showConfetti, setShowConfetti] = useState(false);
   const [showHealthPrompt, setShowHealthPrompt] = useState(false);
 
@@ -303,35 +300,9 @@ export default function WorkoutSummaryScreen() {
       return;
     }
 
-    setIsFeedbackLoading(true);
-    try {
-      const aiConfig = await AiService.getAiConfig();
-      if (!aiConfig) {
-        showSnackbar('error', t('ai.settings.notConfigured'));
-        return;
-      }
-
-      if (isCoachReplyBusy()) {
-        showSnackbar('error', t('coach.errors.replyInProgress'));
-        return;
-      }
-
-      await SettingsService.setCoachConversationContext('exercise');
-      void startCoachReply({
-        kind: 'workoutFeedback',
-        aiConfig,
-        context: 'exercise',
-        workoutLogId,
-      });
+    if (await requestFeedback('exercise', { kind: 'workoutFeedback', workoutLogId })) {
       router.navigate(HOME_ROUTE);
       openCoach();
-    } catch (err) {
-      handleError(err, 'workout-summary.getFeedback', {
-        snackbarMessage: t('workout.summary.failedToGetFeedback'),
-        consoleMessage: '[WorkoutSummary] Error getting feedback:',
-      });
-    } finally {
-      setIsFeedbackLoading(false);
     }
   };
 

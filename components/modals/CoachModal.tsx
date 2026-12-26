@@ -739,9 +739,8 @@ export function CoachModal({
   }, [onClose, router]);
 
   const handleSeeAllMeals = useCallback(() => {
-    onClose();
     onOpenMyMeals();
-  }, [onClose, onOpenMyMeals]);
+  }, [onOpenMyMeals]);
 
   const handleMessageLongPress = useCallback(
     (message: ExtendedIMessage) => {
@@ -1383,6 +1382,7 @@ export function CoachModal({
       <PastWorkoutDetailModal
         visible={!!selectedWorkoutId}
         onClose={() => setSelectedWorkoutId(null)}
+        onFeedbackRequested={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
         allowDelete={false}
       />

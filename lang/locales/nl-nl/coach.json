@@ -49,7 +49,8 @@
       "replyInProgress": "Ik ben nog een ander antwoord aan het schrijven. Wacht tot het klaar is.",
       "toolRequestFailed": "Ik kon dat verzoek niet verwerken. Probeer het opnieuw.",
       "conversationFallback": "Ik kan je helpen met fitness- en voedingsvragen. Wat wil je weten?",
-      "requestProcessingFailed": "Ik had moeite met het verwerken van je verzoek. Kon je het anders formuleren?"
+      "requestProcessingFailed": "Ik had moeite met het verwerken van je verzoek. Kon je het anders formuleren?",
+      "feedbackFailed": "Kon geen AI-feedback ophalen. Probeer het opnieuw."
     },
     "goToSettings": "Ga naar Instellingen",
     "plan": {
@@ -226,6 +227,9 @@
         "meal": "De maaltijd waar je naar vroeg",
         "workout": "De training waar je naar vroeg"
       }
+    },
+    "feedback": {
+      "button": "AI-feedback ophalen"
     }
   }
 }

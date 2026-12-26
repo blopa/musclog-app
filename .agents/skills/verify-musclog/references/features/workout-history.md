@@ -26,6 +26,7 @@ sources:
   - hooks/useWorkoutHistory.ts
   - hooks/usePastWorkoutDetail.ts
   - utils/workoutDetail.ts
+  - context/CoachSheetContext.ts
 tests:
   - components/modals/__tests__/EditPastWorkoutDataModal.dom.test.tsx
   - components/modals/__tests__/PastWorkoutDetailDelete.dom.test.tsx
@@ -69,6 +70,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - `import-paste`: `ImportWorkoutsModal` takes pasted text, has AI read it and hands the result to the same review, save, summary and Undo (`utils/workoutImport/pasted.ts`). A weight written with kg or lbs is read in that unit; one with no unit is read in the account's unit. The review carries the AI notice; unusable workouts and sets are counted as entries that couldn't be read, and closing the text step with text asks to discard it.
 - `import-undo`: "Undo import" on an earlier import removes its sessions. Custom exercises created during the import stay.
 
+- `ai-feedback`: "Get AI feedback" in the session menu (`PastWorkoutBottomMenu`) sends the session to the coach and writes the reply into the AI coach chat. The detail sheet stays over the workout, or closes back to the chat when it was opened from there. Shown only when AI is set up.
 - `short-session-history`: a workout started from the preview with a quick or time-budget option is logged with its own session name and the sets actually performed, not the full template prescription.
 
 ## User navigation

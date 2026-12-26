@@ -230,7 +230,9 @@
       "keepMealTypes": "Mantener sus tipos de comida",
       "keepTheirTimes": "Mantener sus horas",
       "copyMealTitle": "{{meal}} de otro día",
-      "copyMealTargetNote": "La copia va a: {{meal}}"
+      "copyMealTargetNote": "La copia va a: {{meal}}",
+      "getDayInsights": "Obtener análisis del día",
+      "getDayInsightsDesc": "Pregunta a la IA por todo lo que registraste este día"
     },
     "mealInsights": {
       "title": "Información de la Comida",
@@ -1076,6 +1078,12 @@
     },
     "portionSizes": {
       "oz": "Onzas"
+    },
+    "dayInsights": {
+      "title": "Análisis del día",
+      "subtitle": "Análisis de IA para {{date}}",
+      "contextInputPlaceholder": "p. ej. día de descanso, cené fuera...",
+      "loadingText": "Analizando tu día…"
     }
   }
 }

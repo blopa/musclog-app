@@ -49,7 +49,8 @@
       "replyInProgress": "Todavía estoy escribiendo otra respuesta. Espera a que termine.",
       "toolRequestFailed": "No pude procesar esa solicitud. Por favor, inténtalo de nuevo.",
       "conversationFallback": "Puedo ayudarte con preguntas de fitness y nutrición. ¿Qué te gustaría saber?",
-      "requestProcessingFailed": "Tuve problemas para procesar tu solicitud. ¿Podrías intentar reformularla?"
+      "requestProcessingFailed": "Tuve problemas para procesar tu solicitud. ¿Podrías intentar reformularla?",
+      "feedbackFailed": "No se pudo obtener el feedback de IA. Por favor, inténtalo de nuevo."
     },
     "goToSettings": "Ir a Ajustes",
     "plan": {
@@ -226,6 +227,9 @@
         "meal": "La comida por la que preguntaste",
         "workout": "El entrenamiento por el que preguntaste"
       }
+    },
+    "feedback": {
+      "button": "Obtener comentarios por IA"
     }
   }
 }

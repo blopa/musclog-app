@@ -8,15 +8,19 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
+import { WorkoutService } from '@/database/services/WorkoutService';
 import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 
 import {
   getBaseSystemPrompt,
   getChatReplyRules,
+  getDayCritiquePrompt,
   getMealCritiquePrompt,
   getNutritionInsightsPrompt,
+  getPeriodReviewPrompt,
   getPersonaSystemPrompt,
+  getRecentWorkoutInsightsPromptByLogId,
 } from '../prompts';
 
 jest.mock('@/database/services/AiCustomPromptService', () => ({
@@ -41,6 +45,10 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { getNutritionLogsForDateRange: jest.fn() },
+}));
+
+jest.mock('@/database/services/WorkoutService', () => ({
+  WorkoutService: { getWorkoutHistory: jest.fn(), getWorkoutWithDetails: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -167,6 +175,8 @@ describe('which prompts carry a persona', () => {
     'getWorkoutInsightsPrompt',
     'getRecentWorkoutInsightsPrompt',
     'getWorkoutVolumeInsightsPrompt',
+    'getDayCritiquePrompt',
+    'getPeriodReviewPrompt',
   ])('%s speaks in the persona`s voice', (name) => {
     expect(bodyOf(name)).toMatch(/getPersonaSystemPrompt\(|getActiveCoachPersona\(/);
   });
@@ -256,5 +266,165 @@ describe('intuitive eating mode in nutrition insight and meal critique prompts',
     expect(intuitive).not.toContain('4137');
     expect(intuitive).not.toContain('211g');
     expect(intuitive).not.toContain('macro distribution');
+  });
+});
+
+describe('day critique and period review prompts', () => {
+  const lunch = (name: string) => ({
+    type: 'lunch',
+    getDisplayName: jest.fn().mockResolvedValue(name),
+    getNutrients: jest.fn().mockResolvedValue({
+      calories: 520,
+      protein: 40,
+      carbs: 50,
+      fat: 14,
+      fiber: 6,
+    }),
+  });
+
+  it('lists the logged foods and the day totals in normal mode', async () => {
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    jest
+      .mocked(NutritionService.getNutritionLogsForDateRange)
+      .mockResolvedValue([lunch('Salmon rice bowl')] as never);
+
+    const prompt = await getDayCritiquePrompt('2026-11-10', 'en-US');
+
+    expect(prompt).toContain('Salmon rice bowl');
+    expect(prompt).toContain('kcal');
+    expect(prompt).toContain('Day totals:');
+  });
+
+  it('gives no calorie or macro figures in intuitive eating mode', async () => {
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    jest
+      .mocked(NutritionService.getNutritionLogsForDateRange)
+      .mockResolvedValue([lunch('Salmon rice bowl')] as never);
+
+    const prompt = await getDayCritiquePrompt('2026-11-10', 'en-US');
+
+    expect(prompt).toContain('Salmon rice bowl');
+    expect(prompt).not.toMatch(/Day totals|\(\d+ kcal\)|Protein \d|Net carbs \d/);
+  });
+
+  it('gives the period review the calorie and protein targets unless eating is intuitive', async () => {
+    jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue({
+      eatingPhase: 'maintenance',
+      totalCalories: 2450,
+      protein: 165,
+      carbs: 260,
+      fats: 75,
+    } as never);
+    const areas = { training: false, nutrition: true };
+
+    const standard = await getPeriodReviewPrompt('2026-11-01', '2026-11-07', areas, 'en-US');
+    expect(standard).toContain('Current daily targets: Calories 2450 kcal | Protein 165g');
+
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    const intuitive = await getPeriodReviewPrompt('2026-11-01', '2026-11-07', areas, 'en-US');
+    expect(intuitive).not.toContain('Current daily targets:');
+  });
+
+  it('leaves out the workouts block when training is not in the review', async () => {
+    const prompt = await getPeriodReviewPrompt(
+      '2026-11-01',
+      '2026-11-07',
+      {
+        training: false,
+        nutrition: true,
+      },
+      'en-US'
+    );
+
+    expect(prompt).not.toContain('Workouts (');
+    expect(prompt).toContain('Daily nutrition aggregates:');
+  });
+
+  it('leaves out the nutrition blocks when nutrition is not in the review', async () => {
+    const prompt = await getPeriodReviewPrompt(
+      '2026-11-01',
+      '2026-11-07',
+      {
+        training: true,
+        nutrition: false,
+      },
+      'en-US'
+    );
+
+    expect(prompt).toContain('Workouts (');
+    expect(prompt).not.toContain('Daily nutrition aggregates:');
+    expect(prompt).not.toContain('Weight and fat percentage metrics:');
+  });
+
+  it('says only the later days are included when a range is clamped', async () => {
+    const prompt = await getPeriodReviewPrompt(
+      '2025-01-01',
+      '2026-04-10',
+      {
+        training: false,
+        nutrition: true,
+      },
+      'en-US'
+    );
+
+    expect(prompt).toContain('starting 2025-01-01; only the days from 2026-01-11 are included');
+  });
+
+  it('says nothing about clamping a range inside the window', async () => {
+    const prompt = await getPeriodReviewPrompt(
+      '2026-04-04',
+      '2026-04-10',
+      {
+        training: false,
+        nutrition: true,
+      },
+      'en-US'
+    );
+
+    expect(prompt).not.toContain('longer period');
+  });
+});
+
+describe('numbers sent to the AI', () => {
+  it('leaves reps in reserve out of a set that was never rated', async () => {
+    const set = { exerciseId: 'bench', reps: 8, weight: 100, completionStatus: 'performed' };
+    jest.mocked(WorkoutService.getWorkoutWithDetails).mockResolvedValue({
+      workoutLog: { workoutName: 'Push', startedAt: new Date(2026, 10, 10, 12).getTime() },
+      sets: [
+        { ...set, repsInReserve: 0, rirRecorded: false },
+        { ...set, repsInReserve: 0, rirRecorded: true },
+        { ...set, repsInReserve: 2 },
+      ],
+      exercises: [{ id: 'bench', name: 'Bench Press' }],
+    } as never);
+
+    const prompt = await getRecentWorkoutInsightsPromptByLogId('log', 'en-US');
+    const json = prompt.split('\n').find((line) => line.startsWith('{"title"'));
+    const { sets } = JSON.parse(json as string).exercises[0];
+
+    expect(sets[0]).not.toHaveProperty('repsInReserve');
+    expect(sets[1].repsInReserve).toBe(0);
+    expect(sets[2].repsInReserve).toBe(2);
+  });
+
+  it.each([
+    ['metric', 'weightKg', 80],
+    ['imperial', 'weightLbs', 176.4],
+  ] as const)('sends weigh-ins with their unit in %s', async (units, key, value) => {
+    jest.mocked(SettingsService.getUnits).mockResolvedValue(units);
+    jest.mocked(UserMetricService.getMetricsHistory).mockImplementation(async (type) =>
+      type === 'weight'
+        ? [
+            {
+              date: new Date(2026, 10, 10).getTime(),
+              getDecrypted: async () => ({ value: 80, unit: 'kg' }),
+            } as never,
+          ]
+        : []
+    );
+
+    const prompt = await getNutritionInsightsPrompt('2026-11-09', '2026-11-10', 'en-US');
+
+    expect(prompt).toContain(`"${key}": ${value}`);
   });
 });

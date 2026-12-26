@@ -14,4 +14,13 @@ describe('coach rules', () => {
       })
     ).toThrow();
   });
+
+  it('refuses a period review that reads no days', () => {
+    expect(() =>
+      parseCoachRules({
+        ...rawJson,
+        periodReview: { ...rawJson.periodReview, maxDays: 0 },
+      })
+    ).toThrow();
+  });
 });

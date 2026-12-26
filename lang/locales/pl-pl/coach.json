@@ -49,7 +49,8 @@
       "replyInProgress": "Wciąż piszę inną odpowiedź. Poczekaj, aż się skończy.",
       "toolRequestFailed": "Nie udało się przetworzyć tego żądania. Spróbuj ponownie.",
       "conversationFallback": "Mogę pomóc w pytaniach o trening i odżywianie. Co chcesz wiedzieć?",
-      "requestProcessingFailed": "Nie udało się przetworzyć twojego żądania. Czy możesz przeformułować pytanie?"
+      "requestProcessingFailed": "Nie udało się przetworzyć twojego żądania. Czy możesz przeformułować pytanie?",
+      "feedbackFailed": "Nie udało się uzyskać opinii AI. Spróbuj ponownie."
     },
     "goToSettings": "Przejdź do ustawień",
     "plan": {
@@ -226,6 +227,9 @@
         "meal": "Posiłek, o który pytałeś",
         "workout": "Trening, o który pytałeś"
       }
+    },
+    "feedback": {
+      "button": "Uzyskaj opinię AI"
     }
   }
 }

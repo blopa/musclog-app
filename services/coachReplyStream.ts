@@ -27,13 +27,20 @@ import {
 } from '@/utils/coachAI';
 import type { CoachContextReport, CoachContextSource } from '@/utils/coachContext/contextSources';
 import {
+  getDayCritique,
   getMealCritique,
   getNutritionInsights,
+  getPeriodReview,
   getRecentWorkoutInsights,
   getRecentWorkoutsInsights,
 } from '@/utils/coachFeatures';
 import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStorage';
 import { isRecord } from '@/utils/isRecord';
+import {
+  clampReviewStart,
+  type PeriodReviewAreas,
+  periodReviewLimits,
+} from '@/utils/periodReviewRange';
 import { createThrottledEmitter } from '@/utils/throttledEmitter';
 
 const UI_EMIT_INTERVAL_MS = 60;
@@ -62,7 +69,14 @@ export type CoachReplyJob =
       totals: { calories: number; protein: number; carbs: number; fat: number };
       userRemarks?: string;
     })
-  | (JobBase & { kind: 'workoutFeedback'; workoutLogId: string });
+  | (JobBase & { kind: 'dayCritique'; date: string; userRemarks?: string })
+  | (JobBase & { kind: 'workoutFeedback'; workoutLogId: string })
+  | (JobBase & {
+      kind: 'periodReview';
+      startDate: string;
+      endDate: string;
+      areas: PeriodReviewAreas;
+    });
 
 type JobKind = CoachReplyKind;
 
@@ -123,7 +137,9 @@ const JOB_KINDS = new Set<string>([
   'analyzeProgress',
   'nutritionCheck',
   'mealCritique',
+  'dayCritique',
   'workoutFeedback',
+  'periodReview',
 ]);
 
 function parseJournal(value: unknown): JournalEntry | null {
@@ -216,9 +232,27 @@ function failureMessage(kind: JobKind): string {
       return i18n.t('food.actions.getMealInsightsError');
     case 'workoutFeedback':
       return i18n.t('workout.summary.failedToGetFeedback');
+    case 'dayCritique':
+    case 'periodReview':
+      return i18n.t('coach.errors.feedbackFailed');
     default:
       return i18n.t('coach.errors.generalError');
   }
+}
+
+function periodReviewSources(
+  job: Extract<CoachReplyJob, { kind: 'periodReview' }>
+): CoachContextSource[] {
+  const { maxDays } = periodReviewLimits(job.aiConfig.provider);
+  const from = clampReviewStart(job.startDate, job.endDate, maxDays);
+  const training: CoachContextSource[] = job.areas.training
+    ? [{ kind: 'workoutDays', from, to: job.endDate }]
+    : [];
+  const nutrition: CoachContextSource[] = job.areas.nutrition
+    ? [{ kind: 'foodDays', from, to: job.endDate, days: null }, { kind: 'body' }]
+    : [];
+
+  return [{ kind: 'profile' }, ...training, ...nutrition];
 }
 
 function insightSources(job: CoachReplyJob): CoachContextSource[] {
@@ -245,6 +279,10 @@ function insightSources(job: CoachReplyJob): CoachContextSource[] {
       return [{ kind: 'profile' }, { kind: 'meal' }];
     case 'workoutFeedback':
       return [{ kind: 'profile' }, { kind: 'workout' }];
+    case 'dayCritique':
+      return [{ kind: 'profile' }, { kind: 'foodDay', day: job.date, itemized: true }];
+    case 'periodReview':
+      return periodReviewSources(job);
   }
 }
 
@@ -296,6 +334,19 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
       );
     case 'workoutFeedback':
       return asReply(await getRecentWorkoutInsights(job.aiConfig, job.workoutLogId, stream));
+    case 'dayCritique':
+      return asReply(await getDayCritique(job.aiConfig, job.date, job.userRemarks, stream));
+    case 'periodReview':
+      return asReply(
+        await getPeriodReview(
+          job.aiConfig,
+          job.startDate,
+          job.endDate,
+          job.areas,
+          job.context,
+          stream
+        )
+      );
   }
 }
 

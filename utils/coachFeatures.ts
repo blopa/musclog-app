@@ -35,11 +35,13 @@ import {
 } from './coachAI';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
+import type { PeriodReviewAreas } from './periodReviewRange';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
   createWorkoutPlanPrompt,
   getCalculateNextWorkoutVolumeFunctions,
   getCalculateNextWorkoutVolumePrompt,
+  getDayCritiquePrompt,
   getEstimateMacrosFunctions,
   getExtractMacrosFromLabelPrompt,
   getExtractMacrosFromLabelTextPrompt,
@@ -51,6 +53,7 @@ import {
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
   getParseRetrospectiveNutritionFunctions,
+  getPeriodReviewPrompt,
   getRecentWorkoutInsightsPromptByLogId,
   getRecentWorkoutsInsightsPrompt,
   getRetrospectiveNutritionPrompt,
@@ -566,3 +569,45 @@ async function getMealCritiqueJob(
 }
 
 export const getMealCritique = withFailover(getMealCritiqueJob);
+
+async function getDayCritiqueJob(
+  config: CoachAIConfig,
+  date: string,
+  userRemarks?: string,
+  stream?: CoachStream
+): Promise<string | null> {
+  return runInsight(
+    'getDayCritique',
+    config,
+    () =>
+      getDayCritiquePrompt(date, config.language ?? DEFAULT_LANG, {
+        context: 'nutrition',
+        provider: config.provider,
+      }),
+    { userMessage: remarksMessage(userRemarks), stream }
+  );
+}
+
+export const getDayCritique = withFailover(getDayCritiqueJob);
+
+async function getPeriodReviewJob(
+  config: CoachAIConfig,
+  startDate: string,
+  endDate: string,
+  areas: PeriodReviewAreas,
+  context: 'nutrition' | 'exercise' | 'general',
+  stream?: CoachStream
+): Promise<string | null> {
+  return runInsight(
+    'getPeriodReview',
+    config,
+    () =>
+      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
+        context,
+        provider: config.provider,
+      }),
+    { stream }
+  );
+}
+
+export const getPeriodReview = withFailover(getPeriodReviewJob);

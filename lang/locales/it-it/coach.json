@@ -49,7 +49,8 @@
       "replyInProgress": "Sto ancora scrivendo un'altra risposta. Attendi che finisca.",
       "toolRequestFailed": "Non sono riuscito a elaborare questa richiesta. Riprova.",
       "conversationFallback": "Posso aiutarti con domande su allenamento e alimentazione. Cosa vorresti sapere?",
-      "requestProcessingFailed": "Ho avuto problemi a elaborare la tua richiesta. Potresti riformularla?"
+      "requestProcessingFailed": "Ho avuto problemi a elaborare la tua richiesta. Potresti riformularla?",
+      "feedbackFailed": "Impossibile ottenere il feedback dell'IA. Riprova."
     },
     "goToSettings": "Vai alle impostazioni",
     "plan": {
@@ -226,6 +227,9 @@
         "meal": "Il pasto su cui hai chiesto",
         "workout": "L'allenamento su cui hai chiesto"
       }
+    },
+    "feedback": {
+      "button": "Ottieni un feedback dall'IA"
     }
   }
 }

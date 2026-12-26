@@ -49,7 +49,8 @@
       "replyInProgress": "Ich schreibe noch an einer anderen Antwort. Bitte warte, bis sie fertig ist.",
       "toolRequestFailed": "Ich konnte diese Anfrage nicht verarbeiten. Bitte versuche es erneut.",
       "conversationFallback": "Ich helfe dir bei Fragen zu Fitness und Ernährung. Was möchtest du wissen?",
-      "requestProcessingFailed": "Ich hatte Probleme, deine Anfrage zu verarbeiten. Kannst du sie anders formulieren?"
+      "requestProcessingFailed": "Ich hatte Probleme, deine Anfrage zu verarbeiten. Kannst du sie anders formulieren?",
+      "feedbackFailed": "KI-Feedback konnte nicht abgerufen werden. Bitte versuche es erneut."
     },
     "goToSettings": "Zu den Einstellungen",
     "plan": {
@@ -226,6 +227,9 @@
         "meal": "Die Mahlzeit, nach der du gefragt hast",
         "workout": "Das Training, nach dem du gefragt hast"
       }
+    },
+    "feedback": {
+      "button": "KI-Feedback holen"
     }
   }
 }

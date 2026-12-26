@@ -7,6 +7,7 @@ import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { CaloriesBurnedCard } from '@/components/cards/CaloriesBurnedCard';
 import { LineChart } from '@/components/charts/LineChart';
+import { PeriodReviewButton } from '@/components/coach/PeriodReviewButton';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { AdherenceHistoryChart } from '@/components/progress/AdherenceHistoryChart';
@@ -33,15 +34,17 @@ import { ScreenLayout } from '@/components/ScreenLayout';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
+import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipContext';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
-import { useProgressData } from '@/hooks/useProgressData';
+import { type DateRangePreset, progressRange, useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
+import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { inBackground } from '@/utils/inBackground';
 import { emptyProgressSections } from '@/utils/progressEmptyPeriod';
 import { scheduleIdle } from '@/utils/scheduleIdle';
@@ -49,6 +52,31 @@ import { scheduleIdle } from '@/utils/scheduleIdle';
 function UnlessLocked({ area, children }: { area: 'workout'; children: ReactNode }) {
   const { isLocked } = useAppLock();
   return isLocked(area) ? null : <>{children}</>;
+}
+
+function ProgressReviewButton({
+  preset,
+  appliedCustomRange,
+}: {
+  preset: DateRangePreset;
+  appliedCustomRange: { startDate: Date; endDate: Date } | null;
+}) {
+  const { isLocked } = useAppLock();
+  const { trackingFocus } = useSettings();
+  const { start, end } = progressRange(preset, appliedCustomRange);
+
+  return (
+    <View style={{ marginBottom: 16 }}>
+      <PeriodReviewButton
+        startDate={formatLocalCalendarDayIso(new Date(start))}
+        endDate={formatLocalCalendarDayIso(new Date(end))}
+        areas={{
+          training: tracksWorkouts(trackingFocus) && !isLocked('workout'),
+          nutrition: tracksNutrition(trackingFocus) && !isLocked('nutrition'),
+        }}
+      />
+    </View>
+  );
 }
 
 function IntakeChart({ children }: { children: ReactNode }) {
@@ -274,6 +302,7 @@ function ProgressScreenContent({
 
           <AnimatedContent>
             <View className="px-4">
+              <ProgressReviewButton preset={preset} appliedCustomRange={appliedCustomRange} />
               {data?.insights ? <ProgressInsightsSection insights={data.insights} /> : null}
 
               {chartPhase >= 1 ? (

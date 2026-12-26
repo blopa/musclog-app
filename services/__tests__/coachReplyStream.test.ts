@@ -25,6 +25,8 @@ const mockGetNutritionInsights = jest.fn();
 const mockGetRecentWorkoutsInsights = jest.fn();
 const mockGetMealCritique = jest.fn();
 const mockGetRecentWorkoutInsights = jest.fn();
+const mockGetDayCritique = jest.fn();
+const mockGetPeriodReview = jest.fn();
 const mockSaveMessage = jest.fn();
 const mockUpdateMessageSummary = jest.fn();
 const mockDeleteMessage = jest.fn();
@@ -56,6 +58,8 @@ jest.mock('@/utils/coachFeatures', () => ({
   getRecentWorkoutsInsights: (...args: unknown[]) => mockGetRecentWorkoutsInsights(...args),
   getMealCritique: (...args: unknown[]) => mockGetMealCritique(...args),
   getRecentWorkoutInsights: (...args: unknown[]) => mockGetRecentWorkoutInsights(...args),
+  getDayCritique: (...args: unknown[]) => mockGetDayCritique(...args),
+  getPeriodReview: (...args: unknown[]) => mockGetPeriodReview(...args),
 }));
 jest.mock('@/database/services/ChatService', () => ({
   ChatService: {
@@ -662,6 +666,122 @@ describe('coachReplyStream', () => {
       await running;
 
       expect(mockSaveMessage).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('feedback jobs', () => {
+    const payloadOf = (call: unknown[]) =>
+      JSON.parse((call[0] as { payloadJson: string }).payloadJson);
+
+    it('critiques the whole day and saves the day as its context', async () => {
+      mockGetDayCritique.mockResolvedValue('Solid day.');
+
+      await startCoachReply({
+        kind: 'dayCritique',
+        aiConfig: config,
+        context: 'nutrition',
+        date: '2026-11-10',
+        userRemarks: 'Long shift',
+        userRecord,
+        history: [],
+      } as Parameters<typeof startCoachReply>[0]);
+
+      expect(mockGetDayCritique).toHaveBeenCalledWith(
+        config,
+        '2026-11-10',
+        'Long shift',
+        expect.any(Object)
+      );
+      expect(mockSaveMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Solid day.', context: 'nutrition' })
+      );
+      expect(payloadOf(mockSaveMessage.mock.calls[0])).toEqual({
+        type: 'coachContext',
+        sources: [{ kind: 'profile' }, { kind: 'foodDay', day: '2026-11-10', itemized: true }],
+        onDevice: false,
+      });
+    });
+
+    it('reviews a period and records the sources it was written from', async () => {
+      mockGetPeriodReview.mockResolvedValue('Good stretch.');
+
+      await startCoachReply({
+        kind: 'periodReview',
+        aiConfig: config,
+        context: 'general',
+        startDate: '2026-04-01',
+        endDate: '2026-04-10',
+        areas: { training: true, nutrition: true },
+        userRecord,
+        history: [],
+      } as Parameters<typeof startCoachReply>[0]);
+
+      expect(mockGetPeriodReview).toHaveBeenCalledWith(
+        config,
+        '2026-04-01',
+        '2026-04-10',
+        { training: true, nutrition: true },
+        'general',
+        expect.any(Object)
+      );
+      expect(mockSaveMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Good stretch.', context: 'general' })
+      );
+      expect(payloadOf(mockSaveMessage.mock.calls[0])).toEqual({
+        type: 'coachContext',
+        sources: [
+          { kind: 'profile' },
+          { kind: 'workoutDays', from: '2026-04-01', to: '2026-04-10' },
+          { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
+          { kind: 'body' },
+        ],
+        onDevice: false,
+      });
+    });
+
+    it('leaves out the sources of an area the person turned off', async () => {
+      mockGetPeriodReview.mockResolvedValue('Eating review.');
+
+      await startCoachReply({
+        kind: 'periodReview',
+        aiConfig: config,
+        context: 'nutrition',
+        startDate: '2026-04-01',
+        endDate: '2026-04-10',
+        areas: { training: false, nutrition: true },
+        userRecord,
+        history: [],
+      } as Parameters<typeof startCoachReply>[0]);
+
+      expect(payloadOf(mockSaveMessage.mock.calls[0]).sources).toEqual([
+        { kind: 'profile' },
+        { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
+        { kind: 'body' },
+      ]);
+    });
+
+    it('clamps an on-device period to the seven days ending on its last day', async () => {
+      mockGetPeriodReview.mockResolvedValue('Short review.');
+
+      await startCoachReply({
+        kind: 'periodReview',
+        aiConfig: {
+          provider: 'on-device',
+          engine: 'gguf',
+          vision: false,
+        } as unknown as CoachAIConfig,
+        context: 'general',
+        startDate: '2026-03-01',
+        endDate: '2026-04-10',
+        areas: { training: true, nutrition: false },
+        userRecord,
+        history: [],
+      } as Parameters<typeof startCoachReply>[0]);
+
+      expect(payloadOf(mockSaveMessage.mock.calls[0]).sources).toEqual([
+        { kind: 'profile' },
+        { kind: 'workoutDays', from: '2026-04-04', to: '2026-04-10' },
+      ]);
     });
   });
 });

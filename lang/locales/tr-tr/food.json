@@ -230,7 +230,9 @@
       "keepMealTypes": "Öğün türlerini koru",
       "keepTheirTimes": "Saatlerini koru",
       "copyMealTitle": "Başka bir günden {{meal}}",
-      "copyMealTargetNote": "Kopya şuraya eklenecek: {{meal}}"
+      "copyMealTargetNote": "Kopya şuraya eklenecek: {{meal}}",
+      "getDayInsights": "Gün analizi al",
+      "getDayInsightsDesc": "Bu gün kaydettiğin her şey hakkında yapay zekâya sor"
     },
     "mealInsights": {
       "title": "Öğün analizi",
@@ -1076,6 +1078,12 @@
     },
     "portionSizes": {
       "oz": "Ons"
+    },
+    "dayInsights": {
+      "title": "Gün analizi",
+      "subtitle": "{{date}} için yapay zekâ analizi",
+      "contextInputPlaceholder": "ör. dinlenme günü, akşam yemeğini dışarıda yedim...",
+      "loadingText": "Günün analiz ediliyor…"
     }
   }
 }

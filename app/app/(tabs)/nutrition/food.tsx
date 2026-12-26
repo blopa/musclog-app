@@ -53,6 +53,7 @@ import {
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
+import { DayInsightsSheet } from '@/components/nutrition/DayInsightsSheet';
 import { DiaryActionPanels } from '@/components/nutrition/DiaryActionPanels';
 import type {
   DiaryActionKind,
@@ -103,9 +104,9 @@ import { MealService } from '@/database/services/MealService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
-import { SettingsService } from '@/database/services/SettingsService';
 import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
@@ -129,9 +130,6 @@ import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
-import AiService from '@/services/AiService';
-import { isCoachReplyBusy } from '@/services/coachReplyStore';
-import { startCoachReply } from '@/services/coachReplyStream';
 import {
   calendarDateFromRecordDay,
   followTodayAfterRollover,
@@ -263,6 +261,8 @@ export default function FoodScreen() {
     mealType?: MealType;
   }>();
   const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
+  const [showsDayInsights, setShowsDayInsights] = useState(false);
+  const { requestFeedback } = useCoachFeedback();
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
   const { refreshSavedMeals } = addFoodSheet;
   const selectedQuickActions = parseFoodQuickActions(foodQuickActions);
@@ -718,45 +718,20 @@ export default function FoodScreen() {
     }
 
     setGroupInsightsLoading(true);
-    await flushLoadingPaint();
-    try {
-      const aiConfig = await AiService.getAiConfig();
-      if (!aiConfig) {
-        showSnackbar('error', t('food.actions.getMealInsightsError'));
-        return;
-      }
-
-      const foods = selectedMealGroup.entries.map((e) => ({
+    const started = await requestFeedback('nutrition', {
+      kind: 'mealCritique',
+      mealType: selectedMealGroup.entries[0]?.log.type || 'other',
+      foods: selectedMealGroup.entries.map((e) => ({
         name: e.displayName,
         gramWeight: e.gramWeight,
-      }));
-      const totals = sumMacros(selectedMealGroup.entries);
-
-      const mealType = selectedMealGroup.entries[0]?.log.type || 'other';
-
-      if (isCoachReplyBusy()) {
-        showSnackbar('error', t('coach.errors.replyInProgress'));
-        return;
-      }
-
-      await SettingsService.setCoachConversationContext('nutrition');
-      void startCoachReply({
-        kind: 'mealCritique',
-        aiConfig,
-        context: 'nutrition',
-        mealType,
-        foods,
-        totals,
-        userRemarks,
-      });
+      })),
+      totals: sumMacros(selectedMealGroup.entries),
+      userRemarks,
+    });
+    setGroupInsightsLoading(false);
+    if (started) {
       closeGroupInsights();
       openCoach();
-    } catch (error) {
-      handleError(error, 'food.getMealGroupInsights', {
-        snackbarMessage: t('food.actions.getMealInsightsError'),
-      });
-    } finally {
-      setGroupInsightsLoading(false);
     }
   };
 
@@ -1107,42 +1082,18 @@ export default function FoodScreen() {
     }
 
     setMealInsightsLoading(true);
-    await flushLoadingPaint();
-    try {
-      const aiConfig = await AiService.getAiConfig();
-      if (!aiConfig) {
-        showSnackbar('error', t('food.actions.getMealInsightsError'));
-        return;
-      }
-
-      const mealFoods = mealsByType[selectedMealForMenu] || [];
-      const foods = mealFoods.map((e) => ({ name: e.displayName, gramWeight: e.gramWeight }));
-      const totals = sumMacros(mealFoods);
-
-      if (isCoachReplyBusy()) {
-        showSnackbar('error', t('coach.errors.replyInProgress'));
-        return;
-      }
-
-      await SettingsService.setCoachConversationContext('nutrition');
-      void startCoachReply({
-        kind: 'mealCritique',
-        aiConfig,
-        context: 'nutrition',
-        mealType: selectedMealForMenu,
-        foods,
-        totals,
-        userRemarks,
-      });
+    const mealFoods = mealsByType[selectedMealForMenu] || [];
+    const started = await requestFeedback('nutrition', {
+      kind: 'mealCritique',
+      mealType: selectedMealForMenu,
+      foods: mealFoods.map((e) => ({ name: e.displayName, gramWeight: e.gramWeight })),
+      totals: sumMacros(mealFoods),
+      userRemarks,
+    });
+    setMealInsightsLoading(false);
+    if (started) {
       closeMealInsights();
       openCoach();
-    } catch (error) {
-      handleError(error, 'food.getMealInsights', {
-        snackbarMessage: t('food.actions.getMealInsightsError'),
-        consoleMessage: 'Error getting meal insights:',
-      });
-    } finally {
-      setMealInsightsLoading(false);
     }
   };
 
@@ -1782,6 +1733,9 @@ export default function FoodScreen() {
               : undefined
           }
           onSendDayToPhonePress={logs.length > 0 ? handleSendDayToPhone : undefined}
+          onGetDayInsightsPress={
+            isAiConfigured && logs.length > 0 ? () => setShowsDayInsights(true) : undefined
+          }
           weeklyReview={
             resolvedMacros
               ? {
@@ -1796,6 +1750,10 @@ export default function FoodScreen() {
               : undefined
           }
         />
+
+        {showsDayInsights ? (
+          <DayInsightsSheet date={selectedDate} onClose={() => setShowsDayInsights(false)} />
+        ) : null}
 
         <CopyDayFromHistoryModal
           visible={screenModals.copyDay.visible}

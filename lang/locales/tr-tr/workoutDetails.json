@@ -16,6 +16,8 @@
     "delete": "Sil",
     "deleteDescription": "Bu antrenmanı kalıcı olarak kaldır",
     "deleteConfirmTitle": "Bu antrenman silinsin mi?",
-    "deleteConfirmMessage": "Bu, oturumu ve setlerini geçmişinden kaldırır. Bu işlem geri alınamaz."
+    "deleteConfirmMessage": "Bu, oturumu ve setlerini geçmişinden kaldırır. Bu işlem geri alınamaz.",
+    "getFeedback": "Yapay zekâdan geri bildirim al",
+    "getFeedbackDescription": "Bu antrenman hakkında koçuna sor"
   }
 }

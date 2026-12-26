@@ -13,7 +13,8 @@ import { CenteredModal } from './CenteredModal';
 type MealInsightsModalProps = {
   visible: boolean;
   onClose: () => void;
-  mealType: MealType;
+  mealType?: MealType;
+  day?: string;
   isLoading: boolean;
   onSubmit: (userRemarks: string) => void;
 };
@@ -22,12 +23,19 @@ export function MealInsightsModal({
   visible,
   onClose,
   mealType,
+  day,
   isLoading,
   onSubmit,
 }: MealInsightsModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [remarks, setRemarks] = useState('');
+
+  const placeholder = t(
+    mealType
+      ? 'food.mealInsights.contextInputPlaceholder'
+      : 'food.dayInsights.contextInputPlaceholder'
+  );
 
   const handleSubmit = () => {
     onSubmit(remarks);
@@ -38,10 +46,14 @@ export function MealInsightsModal({
       visible={visible}
       onClose={onClose}
       isLoading={isLoading}
-      title={t('food.mealInsights.title')}
-      subtitle={t('food.mealInsights.subtitle', {
-        meal: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
-      })}
+      title={t(mealType ? 'food.mealInsights.title' : 'food.dayInsights.title')}
+      subtitle={
+        mealType
+          ? t('food.mealInsights.subtitle', {
+              meal: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
+            })
+          : t('food.dayInsights.subtitle', { date: day })
+      }
     >
       {isLoading ? (
         <View className="items-center gap-4 py-4">
@@ -52,7 +64,7 @@ export function MealInsightsModal({
               fontSize: theme.typography.fontSize.sm,
             }}
           >
-            {t('food.mealInsights.loadingText')}
+            {t(mealType ? 'food.mealInsights.loadingText' : 'food.dayInsights.loadingText')}
           </Text>
         </View>
       ) : (
@@ -72,7 +84,7 @@ export function MealInsightsModal({
                 <TextInput
                   value={remarks}
                   onChangeText={setRemarks}
-                  placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                  placeholder={placeholder}
                   placeholderTextColor={theme.colors.text.tertiary}
                   multiline
                   numberOfLines={3}
@@ -87,7 +99,7 @@ export function MealInsightsModal({
               <TextInput
                 value={remarks}
                 onChangeText={setRemarks}
-                placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                placeholder={placeholder}
                 placeholderTextColor={theme.colors.text.tertiary}
                 multiline
                 numberOfLines={3}
