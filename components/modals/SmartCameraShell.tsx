@@ -258,7 +258,7 @@ function SmartCameraShellBody({
               color={theme.colors.overlay.alwaysWhite70}
             />
             <Text
-              className="text-center text-sm font-medium drop-shadow-md"
+              className="shrink text-center text-sm font-medium drop-shadow-md"
               style={{ color: theme.colors.overlay.alwaysWhite70 }}
             >
               {t(modeCopy.hintKey)}

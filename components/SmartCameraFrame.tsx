@@ -189,6 +189,8 @@ export function SmartCameraFrame({ isCapturing = false, variant }: SmartCameraFr
       onLayout={(event) => setFrameHeight(event.nativeEvent.layout.height)}
       style={{
         ...getFrameSizeStyle(variant, isSmallScreen, screenHeight, theme),
+        flexShrink: 1,
+        minHeight: 0,
         borderWidth: theme.borderWidth.thin,
         borderColor: theme.colors.overlay.alwaysWhite20,
         overflow: 'visible',
