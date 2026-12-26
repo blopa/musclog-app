@@ -1,7 +1,6 @@
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
@@ -67,5 +66,5 @@ export function CameraLaunch() {
     );
   }
 
-  return <View className="flex-1 bg-bg-primary" />;
+  return <ScreenLayout>{null}</ScreenLayout>;
 }
