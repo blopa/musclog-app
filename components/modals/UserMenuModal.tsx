@@ -249,8 +249,8 @@ export function UserMenuModal({
               </View>
             </View>
 
-            <View className={isPlated(theme.skin) ? 'px-4 py-3' : 'py-2'}>
-              <ListGroup flush={!isPlated(theme.skin)}>
+            <View className="py-2">
+              <ListGroup flush>
                 {menuItems.map(({ item, label, icon, onPress }) => (
                   <ListRow
                     key={item}
