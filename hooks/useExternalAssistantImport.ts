@@ -78,6 +78,7 @@ export function useExternalAssistantImport({
   const { shareText } = useNativeShareText();
 
   const [pasteOpen, setPasteOpen] = useSubModalVisibility(visible);
+  const [pasteText, setPasteText] = useState('');
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -227,10 +228,18 @@ export function useExternalAssistantImport({
     }
   };
 
-  const openPaste = () => {
+  const openPaste = async () => {
+    setPasteText('');
     setPasteError(null);
     setLinkError(null);
     setPasteOpen(true);
+
+    try {
+      const clipboard = await Clipboard.getStringAsync();
+      setPasteText((typed) => typed || clipboard);
+    } catch {
+      return;
+    }
   };
 
   const reset = () => {
@@ -252,6 +261,8 @@ export function useExternalAssistantImport({
     fallbackNotice,
     pasteSheetProps: {
       visible: pasteOpen,
+      text: pasteText,
+      onChangeText: setPasteText,
       onClose: () => setPasteOpen(false),
       onSubmit: submitPasted,
       error: pasteError,

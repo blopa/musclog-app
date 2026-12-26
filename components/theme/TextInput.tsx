@@ -7,6 +7,7 @@ import {
   Text,
   TextInput as RNTextInput,
   type TextInputInstance,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Animated, {
@@ -47,6 +48,7 @@ type TestInputProps = {
   selectTextOnFocus?: boolean;
   multiline?: boolean;
   numberOfLines?: number;
+  fixedLines?: number;
   editable?: boolean;
   maxLength?: number;
   error?: string | null;
@@ -73,6 +75,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       selectTextOnFocus = true,
       multiline = false,
       numberOfLines = 4,
+      fixedLines,
       editable = true,
       maxLength,
       error,
@@ -80,7 +83,10 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     ref
   ) => {
     const theme = useTheme();
+    const isMultiline = multiline || fixedLines !== undefined;
     const { skin } = theme;
+    const { fontScale } = useWindowDimensions();
+    const lineHeight = theme.typography.fontSize.sm * theme.typography.lineHeight.normal;
     const inputRef = useRef<TextInputInstance>(null);
     const [focused, setFocused] = useState(false);
 
@@ -119,8 +125,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       trailing = (
         <View
           className={classNames('absolute right-2 justify-center', {
-            'bottom-0 top-0': !multiline,
-            'top-1.5': multiline,
+            'bottom-0 top-0': !isMultiline,
+            'top-1.5': isMultiline,
           })}
         >
           <IconButton
@@ -137,8 +143,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       trailing = (
         <View
           className={classNames('absolute right-4 justify-center', {
-            'bottom-0 top-0': !multiline,
-            'top-3': multiline,
+            'bottom-0 top-0': !isMultiline,
+            'top-3': isMultiline,
           })}
         >
           {icon}
@@ -149,8 +155,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     const containerClassName = classNames(
       'w-full flex-row rounded-control border bg-bg-card px-4',
       {
-        'min-h-12 items-start py-3': multiline,
-        'h-12 items-center': !multiline,
+        'min-h-12 items-start py-3': isMultiline,
+        'h-12 items-center': !isMultiline,
       }
     );
 
@@ -170,11 +176,20 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
           autoCapitalize={autoCapitalize}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
+          style={[
+            { borderWidth: theme.borderWidth.none, minWidth: 0 },
+            fixedLines
+              ? {
+                  fontSize: theme.typography.fontSize.sm,
+                  lineHeight,
+                  height: fixedLines * lineHeight * fontScale,
+                }
+              : null,
+          ]}
           selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
-          multiline={multiline}
-          numberOfLines={multiline ? numberOfLines : undefined}
-          textAlignVertical={multiline ? 'top' : 'center'}
+          multiline={isMultiline}
+          numberOfLines={isMultiline ? (fixedLines ?? numberOfLines) : undefined}
+          textAlignVertical={isMultiline ? 'top' : 'center'}
           editable={editable}
           maxLength={maxLength}
         />
@@ -201,7 +216,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
           invalid={Boolean(error)}
           faceClassName={classNames(
             'w-full flex-row px-4',
-            multiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
+            isMultiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
           )}
         >
           {field}

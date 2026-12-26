@@ -54,7 +54,7 @@ A hand-off that needs no AI provider inside Musclog. Musclog gives the person in
 ## User navigation
 
 - Food diary or Home → add food → "Track with ChatGPT or Claude" → copy the instructions → paste them into the AI app.
-- Back in Musclog, paste the JSON or the link, or import the `musclog-food-log.json` file. An `https://musclog.app/open#food=…` link also opens the review directly.
+- Back in Musclog, "Paste JSON" opens a three-line field already filled from the clipboard (empty when the clipboard is empty or cannot be read); "Paste from clipboard" reads it again. Paste the JSON or the link, or import the `musclog-food-log.json` file. An `https://musclog.app/open#food=…` link also opens the review directly.
 - Leaving: back from the review returns to the paste step with nothing saved. A day list asks before it discards.
 
 ## User journeys
