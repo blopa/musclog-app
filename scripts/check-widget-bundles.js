@@ -88,7 +88,7 @@ try {
       const rendered = JSON.stringify(render(populated));
       const expected = {
         Nutrition: '987',
-        SmartCamera: 'camera.png',
+        SmartCamera: platform === 'ios' ? 'barcode.viewfinder' : 'camera.png',
         Cycle: '12',
         ActivityHeatmap: '#abcdef',
       }[name];
@@ -213,8 +213,26 @@ try {
       }
 
       if (name === 'SmartCamera') {
-        assert.ok(styledJson.includes('#FFFFFF'));
-        assert.ok(styledJson.includes(platform === 'ios' ? '104' : '64'));
+        const { camera } = populated.palette;
+        assert.ok(styledJson.includes(camera.fill));
+        assert.ok(styledJson.includes(camera.ink));
+        assert.ok(
+          styledJson.includes(platform === 'ios' ? '"size":56' : '"width":64,"height":64'),
+          `${platform}/${name} keeps its icon size`
+        );
+
+        const platedCamera = {
+          fill: '#414243',
+          ink: '#515253',
+          outline: '#616263',
+          plate: '#717273',
+        };
+        const platedJson = JSON.stringify(
+          render({ ...populated, palette: { ...populated.palette, camera: platedCamera } })
+        );
+        for (const color of Object.values(platedCamera)) {
+          assert.ok(platedJson.includes(color), `${platform}/${name} draws ${color} when plated`);
+        }
       }
 
       if (platform === 'ios' && name === 'Nutrition') {
