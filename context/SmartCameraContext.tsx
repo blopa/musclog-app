@@ -26,6 +26,7 @@ type OpenCameraOptions = {
   mealType?: MealType;
   showBarcodeTextSearch?: boolean;
   onBarcodeScanned?: (data: string) => void;
+  onClose?: () => void;
 };
 
 type SmartCameraContextType = {
@@ -46,6 +47,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
   const [showBarcodeTextSearch, setShowBarcodeTextSearch] = useState(false);
   const onBarcodeScannedRef = useRef<((data: string) => void) | undefined>(undefined);
   const [hasBarcodeCallback, setHasBarcodeCallback] = useState(false);
+  const onCloseRef = useRef<(() => void) | undefined>(undefined);
 
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -74,6 +76,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
       setShowBarcodeTextSearch(options?.showBarcodeTextSearch ?? false);
       onBarcodeScannedRef.current = options?.onBarcodeScanned;
       setHasBarcodeCallback(!!options?.onBarcodeScanned);
+      onCloseRef.current = options?.onClose;
       setIsVisible(true);
     },
     [hasCamera]
@@ -85,6 +88,9 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
     setShowBarcodeTextSearch(false);
     onBarcodeScannedRef.current = undefined;
     setHasBarcodeCallback(false);
+    const onClose = onCloseRef.current;
+    onCloseRef.current = undefined;
+    onClose?.();
   }, []);
 
   const setCurrentDate = useCallback((date: Date | undefined) => {

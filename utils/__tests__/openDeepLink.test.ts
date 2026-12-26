@@ -10,7 +10,6 @@ const link = (kind: string, base = 'https://musclog.app/open') =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  delete (global as any).__PENDING_WIDGET_ACTION;
   setPendingOpenLink(null);
   (isOnboardingCompleted as jest.Mock).mockResolvedValue(true);
 });
@@ -75,7 +74,6 @@ describe('open links', () => {
     const path = `https://musclog.app/open#food=${encodeURIComponent('action=open-camera')}`;
 
     await expect(redirectSystemPath({ path, initial: true })).resolves.toBe('/app/nutrition/food');
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
     expect(takePendingOpenLink('food')).toEqual({ kind: 'food', payload: 'action=open-camera' });
   });
 

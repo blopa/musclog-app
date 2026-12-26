@@ -4,9 +4,9 @@ import { useWhatsNewAutoFlow } from '@/hooks/useWhatsNewAutoFlow';
 
 import { WhatsNewModal } from './WhatsNewModal';
 
-export function WhatsNewAutoPrompt({ suppressed }: { suppressed: boolean }) {
+export function WhatsNewAutoPrompt() {
   const router = useRouter();
-  const { flow, visible, dismiss } = useWhatsNewAutoFlow({ suppressed });
+  const { flow, visible, dismiss } = useWhatsNewAutoFlow();
   return flow ? (
     <WhatsNewModal
       visible={visible}

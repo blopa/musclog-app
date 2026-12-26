@@ -3,9 +3,7 @@
  */
 
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
-import * as ExpoLinking from 'expo-linking';
 import type { ReactNode } from 'react';
-import { AppState } from 'react-native';
 
 import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { HomeModals } from '@/components/home/HomeModals';
@@ -18,8 +16,6 @@ const mockUnlock = jest.fn<Promise<boolean>, []>();
 let mockLockedScopes = new Set<AppLockScope>();
 let mockLockPending = false;
 let mockHeatmapSettings = { homeHeatmaps: 'both', homeHeatmapLayout: 'stacked' };
-let mockUrlListener: ((event: { url: string }) => void) | null = null;
-let mockAppStateListener: ((state: string) => void) | null = null;
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -39,28 +35,12 @@ jest.mock('react-native', () => ({
   },
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   AppState: {
-    addEventListener: jest.fn((_type: string, cb: (state: string) => void) => {
-      mockAppStateListener = cb;
-      return { remove: jest.fn() };
-    }),
+    addEventListener: jest.fn(() => ({ remove: jest.fn() })),
   },
 }));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: mockNavigate }),
-}));
-
-jest.mock('expo-linking', () => ({
-  parse: (url: string) => {
-    const parsed = new URL(url, 'https://musclog.app');
-    return {
-      queryParams: Object.fromEntries(parsed.searchParams.entries()),
-    };
-  },
-  addEventListener: jest.fn((_type: string, cb: (event: { url: string }) => void) => {
-    mockUrlListener = cb;
-    return { remove: jest.fn() };
-  }),
 }));
 
 jest.mock('@/context/AppLockContext', () => ({
@@ -238,15 +218,12 @@ jest.mock('@/utils/entryOnboardingRedirect', () => ({
 }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 
-describe('Home lock gating and camera deep links', () => {
+describe('Home lock gating', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLockedScopes = new Set();
     mockLockPending = false;
     mockHeatmapSettings = { homeHeatmaps: 'both', homeHeatmapLayout: 'stacked' };
-    mockUrlListener = null;
-    mockAppStateListener = null;
-    delete global.__PENDING_WIDGET_ACTION;
     mockUnlock.mockResolvedValue(false);
   });
 
@@ -320,52 +297,5 @@ describe('Home lock gating and camera deep links', () => {
     act(() => result.current.modals.open.myMeals());
     view.rerender(<HomeModals controller={result.current.modals} />);
     expect(view.getByTestId('my-meals-modal').textContent).toBe('default');
-  });
-
-  it('opens camera once on warm-start open-camera even when both Linking and AppState fire', () => {
-    const { result } = renderHook(() => useHomeShell());
-    expect(result.current).toBeDefined();
-    expect(ExpoLinking.addEventListener).toHaveBeenCalled();
-    expect(AppState.addEventListener).toHaveBeenCalled();
-
-    // Case 1: redirectSystemPath set __PENDING_WIDGET_ACTION, Linking fires first, then AppState active
-    global.__PENDING_WIDGET_ACTION = 'open-camera';
-    act(() => {
-      mockUrlListener?.({ url: 'com.werules.logger://?action=open-camera' });
-      mockAppStateListener?.('active');
-    });
-    expect(mockOpenCamera).toHaveBeenCalledTimes(1);
-    expect(mockOpenCamera).toHaveBeenCalledWith({ showBarcodeTextSearch: true });
-
-    mockOpenCamera.mockClear();
-
-    // Case 2: redirectSystemPath set __PENDING_WIDGET_ACTION, AppState active fires first, then Linking
-    global.__PENDING_WIDGET_ACTION = 'open-camera';
-    act(() => {
-      mockAppStateListener?.('active');
-      mockUrlListener?.({ url: 'com.werules.logger://?action=open-camera' });
-    });
-    expect(mockOpenCamera).toHaveBeenCalledTimes(1);
-  });
-
-  it('gates warm-start open-camera behind nutrition unlock once lock settings finish loading', async () => {
-    mockLockPending = true;
-    global.__PENDING_WIDGET_ACTION = 'open-camera';
-
-    const { rerender } = renderHook(() => useHomeShell());
-    expect(mockOpenCamera).not.toHaveBeenCalled();
-    expect(mockUnlock).not.toHaveBeenCalled();
-
-    // Lock settings resolve with nutrition locked; user cancels unlock -> camera must stay closed.
-    mockLockPending = false;
-    mockLockedScopes = new Set(['nutrition']);
-    rerender();
-
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(mockUnlock).toHaveBeenCalledTimes(1);
-    expect(mockOpenCamera).not.toHaveBeenCalled();
   });
 });

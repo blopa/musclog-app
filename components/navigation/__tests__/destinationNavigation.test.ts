@@ -165,6 +165,37 @@ describe('singleTabsRouter (one tab navigator in the outer stack)', () => {
   });
 });
 
+describe('the camera widget screen', () => {
+  const CAMERA = 'camera';
+  const names = [TABS_ROUTE_NAME, CAMERA];
+  const original = StackRouter({});
+  const stack: Reducer = { ...original, ...singleTabsRouter(original as never) };
+  const stackState = (routes: Route[]): State => ({
+    type: 'stack',
+    key: 'stack-camera',
+    stale: false,
+    index: routes.length - 1,
+    routeNames: names,
+    routes,
+  });
+  const leave = { type: 'REPLACE', payload: { name: TABS_ROUTE_NAME } };
+
+  it('is pushed over the tabs and leaves back to the same tab navigator', () => {
+    const tabs = stackState([{ key: 'tabs-0', name: TABS_ROUTE_NAME }]);
+    const camera = reduce(stack, tabs, { type: 'NAVIGATE', payload: { name: CAMERA } }, names);
+    expect(camera.routes.map((route) => route.name)).toEqual([TABS_ROUTE_NAME, CAMERA]);
+
+    const state = reduce(stack, camera, leave, names);
+    expect(state.routes.map((route) => route.key)).toEqual(['tabs-0']);
+  });
+
+  it('leaves a cold start by creating the tabs in its place', () => {
+    const state = reduce(stack, stackState([{ key: 'camera-0', name: CAMERA }]), leave, names);
+
+    expect(state.routes.map((route) => route.name)).toEqual([TABS_ROUTE_NAME]);
+  });
+});
+
 describe('isHomePath', () => {
   it('recognises the Home path with or without a trailing slash', () => {
     expect(isHomePath('/app')).toBe(true);

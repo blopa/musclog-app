@@ -47,14 +47,14 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 - Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Activity Heatmap", "Cycle".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it.
+- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys
 
 1. Nutrition widget, normal. Log a meal in the app, then look at the home screen. The ring and figures reflect the day's totals after the next refresh. Tap it: the app opens on the nutrition screen.
 2. Nutrition widget, stale. When the snapshot has not been refreshed, the widget reads "Open Musclog to refresh". Open the app; the widget updates.
-3. Smart Camera. Tap the widget. The app opens with the camera ready (the action is stashed until Home is ready).
+3. Smart Camera. Tap the widget. The app opens straight into the camera, whether it was closed or in the background. Close the camera: Home.
 4. Activity Heatmap. Each square is a day. A darker square means more activity. Tap it: the app opens on Home.
 5. Cycle, unlocked. With no lock on the cycle, the widget shows the cycle day. It refreshes when cycle periods, cycle contexts or the cycle record change. Tap it: the cycle screen opens.
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.

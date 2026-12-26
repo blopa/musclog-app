@@ -43,7 +43,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 ## Availability
 
 - Platforms: the tour is the same modal on Android, iOS and web.
-- The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or while a widget camera launch is in progress (`components/whatsNew/WhatsNewAutoPrompt.tsx`).
+- The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or in a session that started the camera from the widget (`components/camera/CameraLaunch.tsx`).
 - The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
 - A page may be gated by a condition: `cycleTracking` (cycle tracking on) or `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)). A gated page is left out when its condition does not hold.
 - Experimental status: none. Release content is data; no separate release-note screen exists.

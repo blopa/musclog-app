@@ -188,3 +188,34 @@ describe('SmartCameraProvider camera mode', () => {
     });
   });
 });
+
+describe('SmartCameraProvider close callback', () => {
+  it('tells the opener once when the camera closes', async () => {
+    mockSmartModal.mockClear();
+    const onClose = jest.fn();
+
+    function OpenerWithClose() {
+      const { openCamera } = useSmartCamera();
+
+      useEffect(() => {
+        openCamera({ onClose });
+      }, [openCamera]);
+
+      return null;
+    }
+
+    await act(async () => {
+      render(
+        <SmartCameraProvider>
+          <OpenerWithClose />
+        </SmartCameraProvider>
+      );
+    });
+    const props = mockSmartModal.mock.calls.at(-1)?.[0] as { onClose: () => void };
+
+    act(() => props.onClose());
+    act(() => props.onClose());
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
