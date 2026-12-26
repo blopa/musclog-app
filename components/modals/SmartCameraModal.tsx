@@ -45,7 +45,6 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
@@ -315,7 +314,13 @@ export default function SmartCameraModal({
   }, [setActiveOverlay]);
 
   const handleLogMeal = async (data: TrackedMeal) => {
-    await meal.logReview(data);
+    try {
+      await meal.logReview(data);
+    } catch (error) {
+      showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
+
+      throw error;
+    }
     showSnackbar(
       'success',
       singleFoodOf(data.ingredients)
