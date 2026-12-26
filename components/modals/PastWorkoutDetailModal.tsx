@@ -1,14 +1,6 @@
 import { format } from 'date-fns';
 import { Download, Info, Pencil, RefreshCw, Share2, Trophy } from 'lucide-react-native';
-import {
-  type ComponentProps,
-  createElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentProps, createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
@@ -27,7 +19,7 @@ import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary'
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import type { Units } from '@/constants/settings';
-import { CoachSheetContext } from '@/context/CoachSheetContext';
+import { useCoachSheet } from '@/context/CoachSheetContext';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
@@ -606,7 +598,6 @@ type PastWorkoutDetailModalProps = {
   allowDelete?: boolean;
   onDeleted?: () => void;
   onSetsSaved?: () => void;
-  onFeedbackRequested?: () => void;
 };
 
 export default function PastWorkoutDetailModal({
@@ -616,18 +607,14 @@ export default function PastWorkoutDetailModal({
   allowDelete = true,
   onDeleted,
   onSetsSaved,
-  onFeedbackRequested,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const errorInk = useSkinInk('error');
   const { units, isAiConfigured } = useSettings();
-  const renderCoachSheet = useContext(CoachSheetContext);
-  const [isCoachVisible, setIsCoachVisible] = useSubModalVisibility(visible);
-  const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(
-    onFeedbackRequested ?? (() => setIsCoachVisible(true))
-  );
+  const { canShowCoach, showCoach, coachSheet } = useCoachSheet(visible);
+  const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(showCoach);
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -1026,7 +1013,7 @@ export default function PastWorkoutDetailModal({
           setIsEditMetadataVisible(true);
         }}
         onShare={handleShare}
-        onGetFeedback={isAiConfigured && renderCoachSheet ? handleGetFeedback : undefined}
+        onGetFeedback={isAiConfigured && canShowCoach ? handleGetFeedback : undefined}
         onDelete={
           allowDelete && workoutId
             ? () => {
@@ -1053,7 +1040,7 @@ export default function PastWorkoutDetailModal({
           }
         }}
       />
-      {isCoachVisible ? renderCoachSheet?.(() => setIsCoachVisible(false)) : null}
+      {coachSheet}
       <NestedModalScope closer={nested}>
         <ConfirmationModal
           visible={isConfirmDeleteVisible}

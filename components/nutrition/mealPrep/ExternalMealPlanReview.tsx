@@ -25,6 +25,7 @@ import {
   externalMealServingNutrition,
 } from '@/services/saveExternalMealPlan';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { isPlated, listCardTone } from '@/utils/skin';
 
 import { MealPrepMacroTiles } from './MealPrepMacroTiles';
@@ -293,7 +294,7 @@ export function ExternalMealPlanReview({
             {recipes.get(entry.recipeId)?.name}
           </Text>
           <Text className="text-xs text-text-secondary">
-            {t(`food.meals.${entry.mealType === 'snack' ? 'snacks' : entry.mealType}`)}
+            {t(mealLabelKey(entry.mealType))}
             {' · '}
             {t('meals.prep.servingsCount', {
               count: entry.servings,

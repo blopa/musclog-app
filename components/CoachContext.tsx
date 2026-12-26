@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useMemo, useState } 
 
 import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { ChatIntention } from '@/constants/chat';
-import { CoachSheetContext, type RenderCoachSheet } from '@/context/CoachSheetContext';
+import { CoachSheetContext, type CoachSheetHost } from '@/context/CoachSheetContext';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { aiReadiness } from '@/utils/aiReadiness';
@@ -46,7 +46,9 @@ function CoachSheet({ onClose, composerText, intention }: CoachSheetProps) {
   );
 }
 
-const renderCoachSheet: RenderCoachSheet = (onClose) => <CoachSheet onClose={onClose} />;
+const coachSheetHost: CoachSheetHost = {
+  renderSheet: (onClose) => <CoachSheet onClose={onClose} />,
+};
 
 export function CoachProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -87,7 +89,7 @@ export function CoachProvider({ children }: { children: ReactNode }) {
 
   return (
     <CoachContext.Provider value={contextValue}>
-      <CoachSheetContext.Provider value={renderCoachSheet}>
+      <CoachSheetContext.Provider value={coachSheetHost}>
         {children}
         {isVisible ? <CoachSheet onClose={closeCoach} {...openOptions} /> : null}
         <AINotConfiguredModal

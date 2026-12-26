@@ -54,12 +54,9 @@ function UnlessLocked({ area, children }: { area: 'workout'; children: ReactNode
   return isLocked(area) ? null : <>{children}</>;
 }
 
-function ProgressReviewButton({ range }: { range: { start: number; end: number } | null }) {
+function ProgressReviewButton({ range }: { range: { start: number; end: number } }) {
   const { isLocked } = useAppLock();
   const { trackingFocus } = useSettings();
-  if (!range) {
-    return null;
-  }
 
   return (
     <View style={{ marginBottom: 16 }}>

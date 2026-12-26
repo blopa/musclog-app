@@ -10,12 +10,10 @@ import { ChatService } from '@/database/services/ChatService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import {
-  answerCoachFeedback,
-  COACH_FEEDBACK,
-  coachFeedbackContext,
-  type CoachFeedbackJob,
-  coachFeedbackQuestion,
+  type CoachFeedback,
+  type CoachFeedbackKind,
   type CoachFeedbackRequest,
+  describeCoachFeedback,
 } from '@/services/coachFeedback';
 import {
   type CoachReplyKind,
@@ -58,7 +56,7 @@ export type CoachReplyJob =
       endDate: string;
       recentConversation: ChatHistoryEntry[];
     })
-  | (CoachFeedbackJob & { userRecord: ChatMessage });
+  | (AskedJobBase & { kind: CoachFeedbackKind; answer: CoachFeedback['answer'] });
 
 type JobKind = CoachReplyKind;
 
@@ -66,7 +64,9 @@ const JOB_KINDS: Record<JobKind, { errorKey: string; consumesIntention?: true }>
   chat: { errorKey: 'coach.errors.generalError' },
   analyzeProgress: { errorKey: 'coach.errors.progressInsightFailed', consumesIntention: true },
   nutritionCheck: { errorKey: 'coach.errors.nutritionInsightFailed', consumesIntention: true },
-  ...COACH_FEEDBACK,
+  diaryCritique: { errorKey: 'coach.errors.feedbackFailed' },
+  workoutFeedback: { errorKey: 'workout.summary.failedToGetFeedback' },
+  periodReview: { errorKey: 'coach.errors.feedbackFailed' },
 };
 
 function contextPayloadJson(report: CoachContextReport | undefined): string | undefined {
@@ -248,7 +248,7 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
     case 'diaryCritique':
     case 'workoutFeedback':
     case 'periodReview': {
-      const { text, sources } = await answerCoachFeedback(job, stream);
+      const { text, sources } = await job.answer(job.aiConfig, stream);
 
       return asReply(text, sources);
     }
@@ -317,15 +317,14 @@ export async function startCoachFeedback(
   request: CoachFeedbackRequest,
   aiConfig: CoachAIConfig
 ): Promise<void> {
-  const context = coachFeedbackContext(request);
-  const job = { ...request, aiConfig, context };
+  const { context, question, answer } = describeCoachFeedback(request);
   const { jobId, startedAt } = claimReply(context);
   let userRecord: ChatMessage;
   try {
     await SettingsService.setCoachConversationContext(context);
     userRecord = await ChatService.saveMessage({
       sender: 'user',
-      message: await coachFeedbackQuestion(job),
+      message: await question(),
       context,
     });
   } catch (error) {
@@ -334,7 +333,7 @@ export async function startCoachFeedback(
   }
 
   emitCoachReplyEvent({ type: 'sent', context, record: userRecord });
-  void run({ ...job, userRecord }, jobId, startedAt);
+  void run({ kind: request.kind, aiConfig, context, answer, userRecord }, jobId, startedAt);
 }
 
 async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promise<void> {

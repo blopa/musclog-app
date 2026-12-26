@@ -144,6 +144,7 @@ import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import { portionIncreaseSubject } from '@/utils/portionIncrease';
 
@@ -544,7 +545,7 @@ export default function FoodScreen() {
     if (mealType) {
       startDiaryAction(kind, {
         scope: 'meal',
-        subjectName: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
+        subjectName: t(mealLabelKey(mealType)),
         selection: resolveDiarySelection(
           cardKeysOfMeal(mealType, ungroupedByType, mealGroupsByType),
           ungroupedByType,
@@ -1052,7 +1053,7 @@ export default function FoodScreen() {
       setInsightsTarget({
         meal: {
           mealType,
-          label: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
+          label: t(mealLabelKey(mealType)),
         },
       });
     }
@@ -1347,9 +1348,7 @@ export default function FoodScreen() {
   if (selectedMealGroup) {
     mergeDuplicatesMealName = selectedMealGroup.mealName;
   } else if (selectedMealForMenu) {
-    mergeDuplicatesMealName = t(
-      `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
-    );
+    mergeDuplicatesMealName = t(mealLabelKey(selectedMealForMenu));
   }
 
   const foodLogCallbacks = {

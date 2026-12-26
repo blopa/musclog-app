@@ -39,7 +39,8 @@ export function PlatedKey({
   const theme = useTheme();
   const { plateOffset, tones } = usePlatedSkin();
   const press = usePressTravel();
-  const look = disabled
+  const dimmed = disabled && !busy;
+  const look = dimmed
     ? { tone: 'dark' as const, plate: 'none' as const, ink: theme.colors.text.primary30 }
     : { tone, plate: 'sm' as const, ink: tones[tone].ink };
 
@@ -52,7 +53,7 @@ export function PlatedKey({
       }
       disabled={disabled || busy}
       style={
-        disabled
+        dimmed
           ? [
               style,
               {
@@ -78,7 +79,7 @@ export function PlatedKey({
           height: face,
           justifyContent: 'center',
           width: face,
-          ...(disabled ? { borderStyle: 'dashed' } : null),
+          ...(dimmed ? { borderStyle: 'dashed' } : null),
         }}
       >
         {children(look.ink)}

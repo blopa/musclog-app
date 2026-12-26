@@ -1,7 +1,8 @@
 import type { ComponentType } from 'react';
-import { type StyleProp, Text, type TextStyle, View } from 'react-native';
+import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
@@ -20,6 +21,8 @@ type PlatedStatTileProps = {
   centered?: boolean;
   compact?: boolean;
   blurStyle?: StyleProp<TextStyle>;
+  onPress?: () => void;
+  accessibilityLabel?: string;
   testID?: string;
 };
 
@@ -32,12 +35,15 @@ export function PlatedStatTile({
   centered = false,
   compact = false,
   blurStyle,
+  onPress,
+  accessibilityLabel,
   testID,
 }: PlatedStatTileProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
   const displayFont = useDisplayFont();
   const { width, fontScale, onLayout } = useMeasuredWidth();
+  const press = usePressTravel();
   const band = skin.tones[tone];
   const { ink, inkSoft: mutedInk } = skin.tones.dark;
   const valueMax = theme.typography.fontSize.xl;
@@ -56,10 +62,11 @@ export function PlatedStatTile({
   const align = centered ? 'text-center' : '';
   const paddingHorizontal = centered ? theme.spacing.padding.xs : theme.spacing.padding.sm;
 
-  return (
+  const tile = (
     <SkinSurface
       tone="dark"
-      plate="none"
+      plate={onPress ? 'sm' : 'none'}
+      press={onPress ? press.progress : undefined}
       outline="regular"
       tier="rect"
       radius={theme.borderRadius.tag}
@@ -117,5 +124,22 @@ export function PlatedStatTile({
         </View>
       </View>
     </SkinSurface>
+  );
+
+  if (!onPress) {
+    return tile;
+  }
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      className="flex-1 flex-row"
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+    >
+      {tile}
+    </Pressable>
   );
 }

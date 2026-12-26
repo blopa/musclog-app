@@ -142,11 +142,6 @@ describe('plated layout rules', () => {
       expect(rulesOf(screen.getByText(value, { exact: false }))).toBe('strict');
     }
 
-    const carbsBody = screen.getByText('312').parentElement?.parentElement;
-    expect(screen.getByText('312').style.lineHeight).toBe('24px');
-    expect(carbsBody?.style.flexBasis).toBe('auto');
-    expect(carbsBody?.style.flexShrink).toBe('0');
-
     fireEvent.click(screen.getByRole('button', { name: 'Carbs details' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

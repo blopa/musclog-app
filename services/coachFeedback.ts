@@ -6,35 +6,41 @@ import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calen
 import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { getDiaryCritique, getPeriodReview, getRecentWorkoutInsights } from '@/utils/coachFeatures';
-import { type PeriodReviewAreas, periodReviewStart } from '@/utils/periodReviewRange';
+import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 
 export type DiaryMeal = { mealType: MealType; groupId?: string; label: string };
 
-type FeedbackParams = {
-  diaryCritique: { date: string; meal?: DiaryMeal; userRemarks?: string };
-  workoutFeedback: { workoutLogId: string };
-  periodReview: { startDate: string; endDate: string; areas: PeriodReviewAreas };
+type DiaryCritiqueRequest = {
+  kind: 'diaryCritique';
+  date: string;
+  meal?: DiaryMeal;
+  userRemarks?: string;
 };
 
-export type CoachFeedbackKind = keyof FeedbackParams;
+type WorkoutFeedbackRequest = { kind: 'workoutFeedback'; workoutLogId: string };
 
-type RequestSettings = { aiConfig: CoachAIConfig; context: ConversationContext };
+type PeriodReviewRequest = {
+  kind: 'periodReview';
+  startDate: string;
+  endDate: string;
+  areas: PeriodReviewAreas;
+};
 
-export type CoachFeedbackRequest = {
-  [K in CoachFeedbackKind]: { kind: K } & FeedbackParams[K];
-}[CoachFeedbackKind];
+export type CoachFeedbackRequest =
+  DiaryCritiqueRequest | WorkoutFeedbackRequest | PeriodReviewRequest;
 
-export type CoachFeedbackJob = CoachFeedbackRequest & RequestSettings;
+export type CoachFeedbackKind = CoachFeedbackRequest['kind'];
 
-type FeedbackKind<K extends CoachFeedbackKind> = {
-  errorKey: string;
-  conversation: (params: FeedbackParams[K]) => ConversationContext;
-  question: (job: FeedbackParams[K] & RequestSettings) => string | Promise<string>;
+export type CoachFeedback = {
+  context: ConversationContext;
+  question: () => Promise<string>;
   answer: (
-    job: FeedbackParams[K] & RequestSettings,
+    aiConfig: CoachAIConfig,
     stream: CoachStream
   ) => Promise<{ text: string | null; sources: CoachContextSource[] }>;
 };
+
+const PROFILE: CoachContextSource = { kind: 'profile' };
 
 function formatDay(isoDay: string): string {
   return new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
@@ -44,32 +50,28 @@ function formatDay(isoDay: string): string {
   }).format(parseLocalCalendarDate(isoDay));
 }
 
-function withRemarks(question: string, remarks: string | undefined): string {
-  return remarks?.trim() ? `${question}\n\n${remarks.trim()}` : question;
-}
+function diaryCritique({ date, meal, userRemarks }: DiaryCritiqueRequest): CoachFeedback {
+  return {
+    context: 'nutrition',
+    question: async () => {
+      const asked = meal
+        ? i18n.t('coach.feedback.request.meal', { date: formatDay(date), meal: meal.label })
+        : i18n.t('coach.feedback.request.day', { date: formatDay(date) });
+      const remarks = userRemarks?.trim();
 
-const PROFILE: CoachContextSource = { kind: 'profile' };
-
-export const COACH_FEEDBACK: { [K in CoachFeedbackKind]: FeedbackKind<K> } = {
-  diaryCritique: {
-    errorKey: 'coach.errors.feedbackFailed',
-    conversation: () => 'nutrition',
-    question: ({ date, meal, userRemarks }) =>
-      withRemarks(
-        meal
-          ? i18n.t('coach.feedback.request.meal', { date: formatDay(date), meal: meal.label })
-          : i18n.t('coach.feedback.request.day', { date: formatDay(date) }),
-        userRemarks
-      ),
-    answer: async ({ aiConfig, date, meal, userRemarks }, stream) => ({
+      return remarks ? `${asked}\n\n${remarks}` : asked;
+    },
+    answer: async (aiConfig, stream) => ({
       text: await getDiaryCritique(aiConfig, date, meal, userRemarks, stream),
       sources: [PROFILE, meal ? { kind: 'meal' } : { kind: 'foodDay', day: date, itemized: true }],
     }),
-  },
-  workoutFeedback: {
-    errorKey: 'workout.summary.failedToGetFeedback',
-    conversation: () => 'exercise',
-    question: async ({ workoutLogId }) => {
+  };
+}
+
+function workoutFeedback({ workoutLogId }: WorkoutFeedbackRequest): CoachFeedback {
+  return {
+    context: 'exercise',
+    question: async () => {
       const { startedAt, workoutName } = await WorkoutService.getWorkoutLog(workoutLogId);
 
       return i18n.t('coach.feedback.request.workout', {
@@ -77,63 +79,56 @@ export const COACH_FEEDBACK: { [K in CoachFeedbackKind]: FeedbackKind<K> } = {
         name: workoutName,
       });
     },
-    answer: async ({ aiConfig, workoutLogId }, stream) => ({
+    answer: async (aiConfig, stream) => ({
       text: await getRecentWorkoutInsights(aiConfig, workoutLogId, stream),
       sources: [PROFILE, { kind: 'workout' }],
     }),
-  },
-  periodReview: {
-    errorKey: 'coach.errors.feedbackFailed',
-    conversation: ({ areas }) => {
-      if (areas.training && areas.nutrition) {
-        return 'general';
-      }
+  };
+}
 
-      return areas.training ? 'exercise' : 'nutrition';
-    },
-    question: ({ aiConfig, startDate, endDate, areas }) => {
-      const range = {
-        start: formatDay(periodReviewStart(startDate, endDate, aiConfig.provider)),
-        end: formatDay(endDate),
-      };
-      if (areas.training && areas.nutrition) {
+function periodReview({ startDate, endDate, areas }: PeriodReviewRequest): CoachFeedback {
+  const { training, nutrition } = areas;
+  let context: ConversationContext = training ? 'exercise' : 'nutrition';
+  if (training && nutrition) {
+    context = 'general';
+  }
+
+  return {
+    context,
+    question: async () => {
+      const range = { start: formatDay(startDate), end: formatDay(endDate) };
+      if (training && nutrition) {
         return i18n.t('coach.feedback.request.period', range);
       }
 
-      return areas.training
+      return training
         ? i18n.t('coach.feedback.request.training', range)
         : i18n.t('coach.feedback.request.nutrition', range);
     },
-    answer: async ({ aiConfig, context, startDate, endDate, areas }, stream) => {
+    answer: async (aiConfig, stream) => {
       const review = await getPeriodReview(aiConfig, startDate, endDate, areas, context, stream);
       const from = review?.from ?? startDate;
-      const training: CoachContextSource[] = areas.training
-        ? [{ kind: 'workoutDays', from, to: endDate }]
-        : [];
-      const nutrition: CoachContextSource[] = areas.nutrition
-        ? [{ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' }]
-        : [];
+      const sources: CoachContextSource[] = [PROFILE];
+      if (training) {
+        sources.push({ kind: 'workoutDays', from, to: endDate });
+      }
 
-      return { text: review?.text ?? null, sources: [PROFILE, ...training, ...nutrition] };
+      if (nutrition) {
+        sources.push({ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' });
+      }
+
+      return { text: review?.text ?? null, sources };
     },
-  },
-};
-
-export function coachFeedbackContext<K extends CoachFeedbackKind>(
-  request: { kind: K } & FeedbackParams[K]
-): ConversationContext {
-  return COACH_FEEDBACK[request.kind].conversation(request);
+  };
 }
 
-export function coachFeedbackQuestion<K extends CoachFeedbackKind>(
-  job: { kind: K } & FeedbackParams[K] & RequestSettings
-): string | Promise<string> {
-  return COACH_FEEDBACK[job.kind].question(job);
-}
-
-export function answerCoachFeedback<K extends CoachFeedbackKind>(
-  job: { kind: K } & FeedbackParams[K] & RequestSettings,
-  stream: CoachStream
-) {
-  return COACH_FEEDBACK[job.kind].answer(job, stream);
+export function describeCoachFeedback(request: CoachFeedbackRequest): CoachFeedback {
+  switch (request.kind) {
+    case 'diaryCritique':
+      return diaryCritique(request);
+    case 'workoutFeedback':
+      return workoutFeedback(request);
+    case 'periodReview':
+      return periodReview(request);
+  }
 }

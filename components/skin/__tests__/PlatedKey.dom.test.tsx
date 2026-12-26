@@ -54,6 +54,16 @@ describe('PlatedKey', () => {
     expect(ink).toBe(theme.colors.text.primary30);
   });
 
+  it('keeps the normal look when busy even if also disabled, and ignores presses', () => {
+    const { onPress, markup, ink } = renderKey({ disabled: true, busy: true });
+
+    fireEvent.click(screen.getByLabelText('Send'));
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(markup).not.toContain('dashed');
+    expect(ink).not.toBe(theme.colors.text.primary30);
+  });
+
   it('keeps its look while busy and ignores presses', () => {
     const { onPress, markup, ink } = renderKey({ busy: true });
 

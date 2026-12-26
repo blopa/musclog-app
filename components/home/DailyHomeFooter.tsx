@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { UserMetricDataModal } from '@/components/modals/dataLogModals';
-import { StatStrip, type StatStripCell, type StatStripItem } from '@/components/StatStrip';
+import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
 import { useDailySteps } from '@/hooks/useDailySteps';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -20,6 +20,10 @@ type DailyHomeFooterProps = {
   consumedKcal: null | number;
   cardShowsEaten: boolean;
 };
+
+function StepsIcon({ color, size }: { color: string; size: number }) {
+  return <MaterialIcons color={color} name="directions-walk" size={size} />;
+}
 
 export function DailyHomeFooter({
   cardShowsEaten,
@@ -54,7 +58,7 @@ export function DailyHomeFooter({
     caution: theme.colors.status.warning,
   };
 
-  const items: StatStripItem[] = cells.map((cell): StatStripItem => {
+  const items = cells.map((cell): StatStripItem => {
     const label = t(cell.labelKey);
     const value = cell.showsUnit ? formatEnergy(cell.value) : formatInteger(cell.value);
 
@@ -64,31 +68,16 @@ export function DailyHomeFooter({
         ? ({ neutral: 'paper', good: 'primary', caution: 'orange' } as const)[cell.tone]
         : ({ steps: 'cyan', burned: 'yellow', eaten: 'lilac' } as const)[cell.key];
 
-    const cellProps: StatStripCell = {
+    return {
       key: cell.key,
       value,
       unit: cell.showsUnit ? unitLabel : undefined,
       label,
       valueColor: toneColor[cell.tone],
       plateTone,
+      icon: isSteps ? { Glyph: StepsIcon, color: theme.colors.accent.primary } : undefined,
+      onPress: isSteps ? () => setIsMetricHistoryVisible(true) : undefined,
       accessibilityLabel: isSteps ? `${label}: ${value}` : undefined,
-    };
-
-    if (!isSteps) {
-      return cellProps;
-    }
-
-    return {
-      ...cellProps,
-      icon: (
-        <MaterialIcons
-          color={platedSkin?.tones[plateTone].ink ?? theme.colors.accent.primary}
-          name="directions-walk"
-          size={13}
-          style={{ marginRight: 3 }}
-        />
-      ),
-      onPress: () => setIsMetricHistoryVisible(true),
     };
   });
 

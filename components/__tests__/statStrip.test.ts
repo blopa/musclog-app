@@ -53,9 +53,10 @@ describe('stat strip', () => {
 });
 
 describe('plated stat-strip readouts', () => {
-  it('draws a non-pressable plated cell as a PlatedStatTile', () => {
-    expect(statStrip).toMatch(/platedSkin && !item\.onPress\)\s*\{\s*return \(\s*<PlatedStatTile/);
-    expect(statStrip).toContain('testID={`stat-readout-${item.key}`}');
+  it('draws every plated cell as a PlatedStatTile, pressable or not', () => {
+    expect(statStrip).toMatch(/if \(platedSkin\)\s*\{\s*return \(\s*<PlatedStatTile/);
+    expect(statStrip).toContain('onPress={item.onPress}');
+    expect(statStrip).not.toContain('SkinSurface');
   });
 
   it('has no separate readout branch or filled flag', () => {

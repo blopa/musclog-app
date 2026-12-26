@@ -1,6 +1,6 @@
-import i18n, { type TFunction } from 'i18next';
 import { Paperclip, Send as SendIcon } from 'lucide-react-native';
 import { type ReactNode, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Composer, type ComposerProps, type SendProps } from 'react-native-gifted-chat';
 
@@ -12,17 +12,22 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { isPlated } from '@/utils/skin';
 
-export const renderCoachSend = (
-  props: SendProps<ExtendedIMessage>,
-  theme: Theme,
-  composerSeedText: string | null,
-  hasAttachedImage: boolean,
-  isSending: boolean
-) => {
-  const effectiveText = (composerSeedText ?? props.text ?? '').trim();
+export function CoachSendButton({
+  sendProps,
+  composerSeedText,
+  hasAttachedImage,
+  isSending,
+}: {
+  sendProps: SendProps<ExtendedIMessage>;
+  composerSeedText: string | null;
+  hasAttachedImage: boolean;
+  isSending: boolean;
+}) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const effectiveText = (composerSeedText ?? sendProps.text ?? '').trim();
   const isEmpty = !effectiveText && !hasAttachedImage;
   const isDisabled = isEmpty || isSending;
-  const isKeyDisabled = isEmpty && !isSending;
 
   return (
     <View className="ml-[8px] items-center justify-center self-end">
@@ -31,10 +36,10 @@ export const renderCoachSend = (
           face={theme.size['12']}
           tone="primary"
           radius={theme.borderRadius.control}
-          accessibilityLabel={i18n.t('common.a11y.send')}
+          accessibilityLabel={t('common.a11y.send')}
           busy={isSending}
-          disabled={isKeyDisabled}
-          onPress={() => props.onSend?.({ text: effectiveText }, true)}
+          disabled={isDisabled}
+          onPress={() => sendProps.onSend?.({ text: effectiveText }, true)}
         >
           {(ink) =>
             isSending ? (
@@ -47,10 +52,10 @@ export const renderCoachSend = (
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={i18n.t('common.a11y.send')}
+          accessibilityLabel={t('common.a11y.send')}
           onPress={() => {
-            if (!isDisabled && props.onSend) {
-              props.onSend({ text: effectiveText }, true);
+            if (!isDisabled && sendProps.onSend) {
+              sendProps.onSend({ text: effectiveText }, true);
             }
           }}
           disabled={isDisabled}
@@ -72,7 +77,7 @@ export const renderCoachSend = (
       )}
     </View>
   );
-};
+}
 
 function ComposerField({ children }: { children: ReactNode }) {
   const { skin } = useTheme();
@@ -96,27 +101,25 @@ type ComposerPropsWithText = ComposerProps & {
   onTextChanged?: (text: string) => void;
 };
 
-function SeededComposer({
-  props,
-  t,
-  theme,
+export function SeededComposer({
+  composerProps,
   seedText,
   clearSeedText,
   onAttachFile,
   isImageAttachmentEnabled,
   resetKey,
 }: {
-  props: ComposerProps;
-  t: TFunction;
-  theme: Theme;
+  composerProps: ComposerProps;
   seedText: string | null;
   clearSeedText: () => void;
   onAttachFile: () => void;
   isImageAttachmentEnabled: boolean;
   resetKey: number;
 }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
   const styles = getComposerStyles(theme);
-  const propsWithText = props as ComposerPropsWithText;
+  const propsWithText = composerProps as ComposerPropsWithText;
 
   useEffect(() => {
     if (seedText == null) {
@@ -155,11 +158,11 @@ function SeededComposer({
       ) : null}
       <Composer
         key={resetKey}
-        {...({ ...props, text, onTextChanged } as ComposerProps)}
+        {...({ ...composerProps, text, onTextChanged } as ComposerProps)}
         textInputProps={{
-          ...props.textInputProps,
+          ...composerProps.textInputProps,
           onChangeText: onTextChanged,
-          style: [styles.composerTextInput, props.textInputProps?.style],
+          style: [styles.composerTextInput, composerProps.textInputProps?.style],
           placeholder: t('coach.placeholder'),
           placeholderTextColor: theme.colors.text.tertiary,
           multiline: true,
@@ -168,28 +171,6 @@ function SeededComposer({
     </ComposerField>
   );
 }
-
-export const renderComposer = (
-  props: ComposerProps,
-  t: TFunction,
-  theme: Theme,
-  seedText: string | null,
-  clearSeedText: () => void,
-  onAttachFile: () => void,
-  isImageAttachmentEnabled: boolean,
-  resetKey: number
-) => (
-  <SeededComposer
-    props={props}
-    t={t}
-    theme={theme}
-    seedText={seedText}
-    clearSeedText={clearSeedText}
-    onAttachFile={onAttachFile}
-    isImageAttachmentEnabled={isImageAttachmentEnabled}
-    resetKey={resetKey}
-  />
-);
 
 // react-native-gifted-chat takes style objects for these, not className.
 const getComposerStyles = (theme: Theme) =>

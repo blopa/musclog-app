@@ -19,6 +19,7 @@ import {
   startCoachFeedback,
   startCoachReply,
 } from '@/services/coachReplyStream';
+import type { CoachFeedbackRequest } from '@/services/coachFeedback';
 import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
 
 const mockSendCoachMessage = jest.fn();
@@ -50,10 +51,16 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `job-${(uuidCounter += 1)}`) }));
-jest.mock('@/services/coachFeedback', () => ({
-  ...jest.requireActual('@/services/coachFeedback'),
-  coachFeedbackQuestion: (...args: unknown[]) => mockCoachFeedbackQuestion(...args),
-}));
+jest.mock('@/services/coachFeedback', () => {
+  const actual = jest.requireActual('@/services/coachFeedback');
+
+  return {
+    describeCoachFeedback: (request: CoachFeedbackRequest) => ({
+      ...actual.describeCoachFeedback(request),
+      question: () => mockCoachFeedbackQuestion(request),
+    }),
+  };
+});
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     setCoachConversationContext: (...args: unknown[]) => mockSetCoachConversationContext(...args),

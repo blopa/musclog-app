@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import type { SendProps } from 'react-native-gifted-chat';
 
-import { renderCoachSend } from '@/components/coach/CoachComposer';
+import { CoachSendButton } from '@/components/coach/CoachComposer';
 import type { ExtendedIMessage } from '@/hooks/useChatMessages';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
@@ -22,8 +22,15 @@ function renderSend({
   hasAttachedImage?: boolean;
 }) {
   const onSend = jest.fn();
-  const props = { text, onSend } as unknown as SendProps<ExtendedIMessage>;
-  const { container } = render(renderCoachSend(props, theme, null, hasAttachedImage, isSending));
+  const sendProps = { text, onSend } as unknown as SendProps<ExtendedIMessage>;
+  const { container } = render(
+    <CoachSendButton
+      sendProps={sendProps}
+      composerSeedText={null}
+      hasAttachedImage={hasAttachedImage}
+      isSending={isSending}
+    />
+  );
 
   return { onSend, markup: container.innerHTML };
 }

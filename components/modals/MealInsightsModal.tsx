@@ -6,6 +6,7 @@ import { FieldSurface } from '@/components/skin/FieldSurface';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
 
 import { CenteredModal } from './CenteredModal';
@@ -47,9 +48,7 @@ export function MealInsightsModal({
   const copy = INSIGHTS_COPY[subject.kind];
   const placeholder = t(copy.labelKey);
   const subtitleValues =
-    subject.kind === 'meal'
-      ? { meal: t(`food.meals.${subject.mealType === 'snack' ? 'snacks' : subject.mealType}`) }
-      : { date: subject.date };
+    subject.kind === 'meal' ? { meal: t(mealLabelKey(subject.mealType)) } : { date: subject.date };
 
   const handleSubmit = () => {
     onSubmit(remarks);

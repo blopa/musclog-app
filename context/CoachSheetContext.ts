@@ -1,5 +1,29 @@
-import { createContext, type ReactNode } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 
-export type RenderCoachSheet = (onClose: () => void) => ReactNode;
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
-export const CoachSheetContext = createContext<RenderCoachSheet | null>(null);
+export type CoachSheetHost =
+  { renderSheet: (onClose: () => void) => ReactNode } | { revealCoach: () => void };
+
+export const CoachSheetContext = createContext<CoachSheetHost | null>(null);
+
+export function useCoachSheet(hostVisible: boolean) {
+  const host = useContext(CoachSheetContext);
+  const [isShown, setIsShown] = useSubModalVisibility(hostVisible);
+
+  const showCoach = () => {
+    if (host && 'revealCoach' in host) {
+      host.revealCoach();
+      return;
+    }
+
+    setIsShown(true);
+  };
+
+  return {
+    canShowCoach: host !== null,
+    showCoach,
+    coachSheet:
+      isShown && host && 'renderSheet' in host ? host.renderSheet(() => setIsShown(false)) : null,
+  };
+}

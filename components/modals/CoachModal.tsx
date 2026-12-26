@@ -1,6 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
 import { type TFunction } from 'i18next';
 import {
   Copy,
@@ -30,16 +29,18 @@ import {
 } from 'react-native';
 import {
   BubbleProps,
+  ComposerProps,
   disableMaintenanceNotice,
   GiftedChat,
   InputToolbar,
   InputToolbarProps,
+  SendProps,
 } from 'react-native-gifted-chat';
 import Animated from 'react-native-reanimated';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { renderCoachSend, renderComposer } from '@/components/coach/CoachComposer';
+import { CoachSendButton, SeededComposer } from '@/components/coach/CoachComposer';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import {
@@ -61,6 +62,7 @@ import {
   TRACK_MEAL,
 } from '@/constants/chat';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
+import { CoachSheetContext } from '@/context/CoachSheetContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useUnreadChat } from '@/context/UnreadChatContext';
 import { ChatService } from '@/database/services/ChatService';
@@ -93,6 +95,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
+import { AISettingsModal } from './AISettingsModal';
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -299,7 +302,6 @@ export function CoachModal({
   const { aiProvider, isAiMealPhotoEnabled } = useSettings();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const insets = useAppSafeAreaInsets();
-  const router = useRouter();
 
   const { conversationContext, handleChange } = useDebouncedSettings();
   const {
@@ -342,6 +344,11 @@ export function CoachModal({
     null
   );
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
+  const [isAiSettingsVisible, setIsAiSettingsVisible] = useSubModalVisibility(visible);
+  const workoutCoachHost = useMemo(
+    () => ({ revealCoach: () => setSelectedWorkoutId(null) }),
+    [setSelectedWorkoutId]
+  );
   const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
   const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
   const [musclesWorkoutName, setMusclesWorkoutName] = useState('');
@@ -587,9 +594,8 @@ export function CoachModal({
   }, []);
 
   const handleGoToSettings = useCallback(() => {
-    onClose();
-    router.navigate('/app/settings');
-  }, [onClose, router]);
+    setIsAiSettingsVisible(true);
+  }, [setIsAiSettingsVisible]);
 
   const handleMessageLongPress = useCallback(
     (message: ExtendedIMessage) => {
@@ -945,21 +951,22 @@ export function CoachModal({
   );
 
   const gcRenderComposer = useCallback(
-    (props: Parameters<typeof renderComposer>[0]) =>
-      renderComposer(
-        props,
-        t,
-        theme,
-        composerSeedText,
-        clearComposerSeed,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleAttachFile,
-        pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress,
-        composerResetKey
-      ),
+    (props: ComposerProps) => {
+      const isImageAttachmentEnabled =
+        pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress;
+
+      return (
+        <SeededComposer
+          composerProps={props}
+          seedText={composerSeedText}
+          clearSeedText={clearComposerSeed}
+          onAttachFile={handleAttachFile}
+          isImageAttachmentEnabled={isImageAttachmentEnabled}
+          resetKey={composerResetKey}
+        />
+      );
+    },
     [
-      t,
-      theme,
       composerSeedText,
       clearComposerSeed,
       handleAttachFile,
@@ -971,15 +978,19 @@ export function CoachModal({
   );
 
   const gcRenderSend = useCallback(
-    (props: Parameters<typeof renderCoachSend>[0]) =>
-      renderCoachSend(
-        props,
-        theme,
-        composerSeedText,
-        !!attachedImage && pendingIntention === TRACK_MEAL,
-        isSending
-      ),
-    [theme, composerSeedText, attachedImage, pendingIntention, isSending]
+    (props: SendProps<ExtendedIMessage>) => {
+      const hasAttachedImage = !!attachedImage && pendingIntention === TRACK_MEAL;
+
+      return (
+        <CoachSendButton
+          sendProps={props}
+          composerSeedText={composerSeedText}
+          hasAttachedImage={hasAttachedImage}
+          isSending={isSending}
+        />
+      );
+    },
+    [composerSeedText, attachedImage, pendingIntention, isSending]
   );
 
   const gcRenderDay = useCallback(
@@ -1228,12 +1239,18 @@ export function CoachModal({
         </Animated.View>
       </View>
 
-      <PastWorkoutDetailModal
-        visible={!!selectedWorkoutId}
-        onClose={() => setSelectedWorkoutId(null)}
-        onFeedbackRequested={() => setSelectedWorkoutId(null)}
-        workoutId={selectedWorkoutId || undefined}
-        allowDelete={false}
+      <CoachSheetContext.Provider value={workoutCoachHost}>
+        <PastWorkoutDetailModal
+          visible={!!selectedWorkoutId}
+          onClose={() => setSelectedWorkoutId(null)}
+          workoutId={selectedWorkoutId || undefined}
+          allowDelete={false}
+        />
+      </CoachSheetContext.Provider>
+
+      <AISettingsModal
+        visible={isAiSettingsVisible}
+        onClose={() => setIsAiSettingsVisible(false)}
       />
 
       <WorkoutMusclesModal

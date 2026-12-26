@@ -1,6 +1,5 @@
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { type CoachFeedbackJob, coachFeedbackQuestion } from '@/services/coachFeedback';
-import type { CoachAIConfig } from '@/utils/coachAI';
+import { type CoachFeedbackRequest, describeCoachFeedback } from '@/services/coachFeedback';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -16,52 +15,42 @@ jest.mock('@/database/services/WorkoutService', () => ({
 }));
 jest.mock('@/utils/coachFeatures', () => ({}));
 
-const cloud = { provider: 'openai', model: 'm', apiKey: 'k' } as CoachAIConfig;
-const onDevice = {
-  provider: 'on-device',
-  engine: 'gguf',
-  vision: false,
-} as unknown as CoachAIConfig;
+const ask = (request: CoachFeedbackRequest) => describeCoachFeedback(request).question();
 
-const job = (overrides: Record<string, unknown>) =>
-  ({ aiConfig: cloud, context: 'general', ...overrides }) as unknown as CoachFeedbackJob;
-
-describe('coachFeedbackQuestion', () => {
+describe('coach feedback question', () => {
   it('asks about a meal on its day, naming the meal', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'diaryCritique',
-        date: '2026-12-12',
-        meal: { mealType: 'lunch', label: 'Lunch' },
-      })
-    );
+    const text = await ask({
+      kind: 'diaryCritique',
+      date: '2026-12-12',
+      meal: { mealType: 'lunch', label: 'Lunch' },
+    });
 
     expect(text).toBe(`coach.feedback.request.meal {"date":"Dec 12, 2026","meal":"Lunch"}`);
   });
 
   it('asks about a whole day', async () => {
-    const text = await coachFeedbackQuestion(job({ kind: 'diaryCritique', date: '2026-12-12' }));
+    const text = await ask({ kind: 'diaryCritique', date: '2026-12-12' });
 
     expect(text).toBe(`coach.feedback.request.day {"date":"Dec 12, 2026"}`);
   });
 
   it('appends the remarks after a blank line, trimmed', async () => {
-    const text = await coachFeedbackQuestion(
-      job({ kind: 'diaryCritique', date: '2026-12-12', userRemarks: '  Long shift  ' })
-    );
+    const text = await ask({
+      kind: 'diaryCritique',
+      date: '2026-12-12',
+      userRemarks: '  Long shift  ',
+    });
 
     expect(text).toBe(`coach.feedback.request.day {"date":"Dec 12, 2026"}\n\nLong shift`);
   });
 
   it('ignores remarks that are only whitespace', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'diaryCritique',
-        date: '2026-12-12',
-        meal: { mealType: 'lunch', label: 'Lunch' },
-        userRemarks: '   ',
-      })
-    );
+    const text = await ask({
+      kind: 'diaryCritique',
+      date: '2026-12-12',
+      meal: { mealType: 'lunch', label: 'Lunch' },
+      userRemarks: '   ',
+    });
 
     expect(text).not.toContain('\n');
   });
@@ -72,36 +61,30 @@ describe('coachFeedbackQuestion', () => {
       workoutName: 'Push A',
     } as never);
 
-    const text = await coachFeedbackQuestion(
-      job({ kind: 'workoutFeedback', workoutLogId: 'log-1' })
-    );
+    const text = await ask({ kind: 'workoutFeedback', workoutLogId: 'log-1' });
 
     expect(WorkoutService.getWorkoutLog).toHaveBeenCalledWith('log-1');
     expect(text).toBe(`coach.feedback.request.workout {"date":"Dec 12, 2026","name":"Push A"}`);
   });
 
   it('asks about training and eating together when both areas are on', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'periodReview',
-        startDate: '2026-12-01',
-        endDate: '2026-12-10',
-        areas: { training: true, nutrition: true },
-      })
-    );
+    const text = await ask({
+      kind: 'periodReview',
+      startDate: '2026-12-01',
+      endDate: '2026-12-10',
+      areas: { training: true, nutrition: true },
+    });
 
     expect(text).toBe(`coach.feedback.request.period {"start":"Dec 1, 2026","end":"Dec 10, 2026"}`);
   });
 
   it('asks about training alone', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'periodReview',
-        startDate: '2026-12-01',
-        endDate: '2026-12-10',
-        areas: { training: true, nutrition: false },
-      })
-    );
+    const text = await ask({
+      kind: 'periodReview',
+      startDate: '2026-12-01',
+      endDate: '2026-12-10',
+      areas: { training: true, nutrition: false },
+    });
 
     expect(text).toBe(
       `coach.feedback.request.training {"start":"Dec 1, 2026","end":"Dec 10, 2026"}`
@@ -109,48 +92,26 @@ describe('coachFeedbackQuestion', () => {
   });
 
   it('asks about eating alone', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'periodReview',
-        startDate: '2026-12-01',
-        endDate: '2026-12-10',
-        areas: { training: false, nutrition: true },
-      })
-    );
+    const text = await ask({
+      kind: 'periodReview',
+      startDate: '2026-12-01',
+      endDate: '2026-12-10',
+      areas: { training: false, nutrition: true },
+    });
 
     expect(text).toBe(
       `coach.feedback.request.nutrition {"start":"Dec 1, 2026","end":"Dec 10, 2026"}`
     );
   });
 
-  it('starts a review longer than 90 days at the 90th day back from its end', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'periodReview',
-        startDate: '2026-01-01',
-        endDate: '2026-12-26',
-        areas: { training: true, nutrition: true },
-      })
-    );
+  it('names the period the person chose, however long', async () => {
+    const text = await ask({
+      kind: 'periodReview',
+      startDate: '2026-01-01',
+      endDate: '2026-12-26',
+      areas: { training: true, nutrition: true },
+    });
 
-    expect(text).toBe(
-      `coach.feedback.request.period {"start":"Sep 28, 2026","end":"Dec 26, 2026"}`
-    );
-  });
-
-  it('starts an on-device review at the seventh day back from its end', async () => {
-    const text = await coachFeedbackQuestion(
-      job({
-        kind: 'periodReview',
-        aiConfig: onDevice,
-        startDate: '2026-03-01',
-        endDate: '2026-04-10',
-        areas: { training: true, nutrition: false },
-      })
-    );
-
-    expect(text).toBe(
-      `coach.feedback.request.training {"start":"Apr 4, 2026","end":"Apr 10, 2026"}`
-    );
+    expect(text).toBe(`coach.feedback.request.period {"start":"Jan 1, 2026","end":"Dec 26, 2026"}`);
   });
 });

@@ -1,6 +1,8 @@
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 
+import { handleError } from '@/utils/handleError';
+
 import { absoluteFileUri } from './absoluteFileUri';
 import type { CameraPlatedLayers } from './widgetSnapshot';
 
@@ -74,7 +76,11 @@ async function copyPlatedLayers(directory: string): Promise<CameraPlatedLayers |
 export async function copyCameraArtwork(directory: string): Promise<CameraArtwork> {
   const [imageUri, layers] = await Promise.all([
     copyArtwork(directory, 'smart-camera.png', require('../assets/camera-widget.png')),
-    copyPlatedLayers(directory),
+    copyPlatedLayers(directory).catch((error: unknown) => {
+      handleError(error, 'cameraArtwork.copyPlatedLayers', { showSnackbar: false });
+
+      return undefined;
+    }),
   ]);
 
   return layers ? { imageUri, layers } : { imageUri };

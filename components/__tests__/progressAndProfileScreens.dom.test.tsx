@@ -271,6 +271,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
       changePreset: jest.fn(),
       appliedCustomRange: null,
       applyCustomRange: jest.fn(),
+      range: { start: new Date(2026, 11, 1).getTime(), end: new Date(2026, 11, 26).getTime() },
       useWeeklyAverages: false,
       setUseWeeklyAverages: jest.fn(),
       refresh: jest.fn(),

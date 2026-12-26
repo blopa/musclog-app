@@ -15,6 +15,7 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { getCurrentTimezone, isTimezoneOffset } from '@/utils/timezone';
 import {
   displayToCm,
@@ -317,7 +318,7 @@ export function getEditFields(entityType: GenericEditVariant, units?: Units): Ed
           required: true,
           options: MEAL_TYPES.map((type) => ({
             value: type,
-            label: `food.meals.${type === 'snack' ? 'snacks' : type}`,
+            label: mealLabelKey(type),
           })),
         },
         TIMEZONE_FIELD,
