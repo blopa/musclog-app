@@ -6,7 +6,6 @@ import { SkinReadout } from '@/components/skin/SkinReadout';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
-import { contrastLineOn } from '@/theme.color';
 import { fitLineFontSize, lineHeightFor, WORD_GLYPH_RATIO } from '@/utils/fitText';
 import type { MealNutrients } from '@/utils/recipeGraph';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
@@ -90,14 +89,7 @@ export function MealPrepMacroTiles({
             const label = t(labelKey);
             const value = values ? `${formatDecimal(values[key], 1)} g` : '—';
             return plated ? (
-              <PlatedStatTile
-                key={key}
-                compact={compact}
-                tone={tone}
-                accent={contrastLineOn(plated.tones[tone].fill, theme.colors.background.primary)}
-                label={label}
-                value={value}
-              />
+              <PlatedStatTile key={key} compact={compact} tone={tone} label={label} value={value} />
             ) : (
               <FlatMacroTile key={key} label={label} value={value} compact={compact} />
             );

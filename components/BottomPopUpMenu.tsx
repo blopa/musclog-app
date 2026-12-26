@@ -6,6 +6,7 @@ import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 import { BottomPopUp } from './BottomPopUp';
 
@@ -63,6 +64,7 @@ export function BottomPopUpMenu({
   loadingTitle,
 }: BottomPopUpMenuProps) {
   const theme = useTheme();
+  const plated = isPlated(theme.skin);
   const isDestructive = (item: BottomPopUpMenuItem) =>
     item.titleColor === theme.colors.status.error || item.iconColor === theme.colors.status.error;
 
@@ -106,12 +108,16 @@ export function BottomPopUpMenu({
         children ||
         (items && (
           <View
-            style={{
-              marginHorizontal: -theme.spacing.padding.xl,
-              marginTop: -theme.spacing.padding.md,
-            }}
+            style={
+              plated
+                ? undefined
+                : {
+                    marginHorizontal: -theme.spacing.padding.xl,
+                    marginTop: -theme.spacing.padding.md,
+                  }
+            }
           >
-            <ListGroup flush>
+            <ListGroup flush={!plated}>
               {orderMenuItems(items, isDestructive).map((item, index) => (
                 <ListRow
                   key={`${item.title}-${index}`}

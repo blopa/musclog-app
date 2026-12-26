@@ -15,7 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -54,7 +54,10 @@ import {
 } from '@/components/coach/CoachMessageBubble';
 import { CoachPlanReviewHost } from '@/components/coach/CoachPlanReviewHost';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
+import { FieldSurface } from '@/components/skin/FieldSurface';
+import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinSurface } from '@/components/skin/SkinSurface';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -95,6 +98,7 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { isPlated } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -212,33 +216,95 @@ const renderSend = (
 
   return (
     <View className="ml-[8px] items-center justify-center self-end">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={i18n.t('common.a11y.send')}
-        onPress={() => {
-          if (!isDisabled && props.onSend) {
-            props.onSend({ text: effectiveText }, true);
-          }
-        }}
-        disabled={isDisabled}
-        className="h-12 w-12 items-center justify-center rounded-full active:scale-90"
-        style={{
-          backgroundColor: isDisabled ? theme.colors.border.light : theme.colors.accent.primary,
-          opacity: isDisabled ? 0.5 : 1,
-        }}
-      >
-        {isSending ? (
-          <ActivityIndicator size="small" color={theme.colors.text.tertiary} />
-        ) : (
-          <SendIcon
-            size={theme.iconSize.lg}
-            color={isDisabled ? theme.colors.text.tertiary : theme.colors.text.onAccent}
-          />
-        )}
-      </Pressable>
+      {isPlated(theme.skin) && isDisabled ? (
+        // The app's disabled button: dashed and dimmed, with no plate to press into.
+        <View
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('common.a11y.send')}
+          accessibilityState={{ disabled: true, busy: isSending }}
+          style={{
+            marginBottom: theme.skin.plateOffset.sm,
+            marginRight: theme.skin.plateOffset.sm,
+            opacity: theme.colors.opacity.strong,
+          }}
+        >
+          <SkinSurface
+            tone="dark"
+            plate="none"
+            outline="regular"
+            tier="rect"
+            radius={theme.borderRadius.control}
+            faceStyle={{
+              alignItems: 'center',
+              borderStyle: 'dashed',
+              height: theme.size['12'],
+              justifyContent: 'center',
+              width: theme.size['12'],
+            }}
+          >
+            {isSending ? (
+              <ActivityIndicator size="small" color={theme.colors.text.primary30} />
+            ) : (
+              <SendIcon size={theme.iconSize.lg} color={theme.colors.text.primary30} />
+            )}
+          </SkinSurface>
+        </View>
+      ) : isPlated(theme.skin) ? (
+        <PlatedKey
+          face={theme.size['12']}
+          tone="primary"
+          radius={theme.borderRadius.control}
+          accessibilityLabel={i18n.t('common.a11y.send')}
+          onPress={() => props.onSend?.({ text: effectiveText }, true)}
+        >
+          {(ink) => <SendIcon size={theme.iconSize.lg} color={ink} />}
+        </PlatedKey>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('common.a11y.send')}
+          onPress={() => {
+            if (!isDisabled && props.onSend) {
+              props.onSend({ text: effectiveText }, true);
+            }
+          }}
+          disabled={isDisabled}
+          className="h-12 w-12 items-center justify-center rounded-full active:scale-90"
+          style={{
+            backgroundColor: isDisabled ? theme.colors.border.light : theme.colors.accent.primary,
+            opacity: isDisabled ? 0.5 : 1,
+          }}
+        >
+          {isSending ? (
+            <ActivityIndicator size="small" color={theme.colors.text.tertiary} />
+          ) : (
+            <SendIcon
+              size={theme.iconSize.lg}
+              color={isDisabled ? theme.colors.text.tertiary : theme.colors.text.onAccent}
+            />
+          )}
+        </Pressable>
+      )}
     </View>
   );
 };
+
+function ComposerField({ children }: { children: ReactNode }) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? (
+    <FieldSurface className="flex-1" faceClassName="flex-row items-center pl-1">
+      {children}
+    </FieldSurface>
+  ) : (
+    <SkinBox
+      nested
+      className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]"
+    >
+      {children}
+    </SkinBox>
+  );
+}
 
 type ComposerPropsWithText = ComposerProps & {
   text?: string;
@@ -288,10 +354,7 @@ function SeededComposer({
   };
 
   return (
-    <SkinBox
-      nested
-      className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]"
-    >
+    <ComposerField>
       {isImageAttachmentEnabled ? (
         <Pressable
           accessibilityRole="button"
@@ -317,7 +380,7 @@ function SeededComposer({
           multiline: true,
         }}
       />
-    </SkinBox>
+    </ComposerField>
   );
 }
 

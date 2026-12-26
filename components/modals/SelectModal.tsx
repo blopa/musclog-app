@@ -3,7 +3,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
 import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { PlatedOptionCard, PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
 import { Modal } from '@/components/theme/Modal';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
@@ -48,8 +48,35 @@ export function SelectModal({
       </View>
 
       <ModalScrollBody style={{ maxHeight: 320 }}>
-        {options.map((option) => {
+        {plated ? <View className="h-3" /> : null}
+        {options.map((option, index) => {
           const isSelected = option.value === selectedValue;
+          if (plated) {
+            return (
+              <View key={option.value} className="px-4 pb-3">
+                <PlatedOptionCard
+                  index={index}
+                  selected={isSelected}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected }}
+                  onPress={() => onSelect(option.value)}
+                >
+                  {({ ink }) => (
+                    <>
+                      <Text
+                        className="min-w-0 flex-1 text-base font-semibold"
+                        style={{ color: ink }}
+                      >
+                        {option.label}
+                      </Text>
+                      <PlatedOptionIndicator selected={isSelected} round />
+                    </>
+                  )}
+                </PlatedOptionCard>
+              </View>
+            );
+          }
+
           return (
             <Pressable
               key={option.value}
@@ -72,19 +99,7 @@ export function SelectModal({
                 </Text>
                 {isSelected ? (
                   <View className="shrink-0 justify-center pl-2">
-                    {plated ? (
-                      <SkinSurface
-                        tone="primary"
-                        plate="none"
-                        outline="regular"
-                        radius={4}
-                        faceStyle={{ padding: 3 }}
-                      >
-                        <Check size={theme.iconSize.sm} color={skin.tones.primary.ink} />
-                      </SkinSurface>
-                    ) : (
-                      <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-                    )}
+                    <Check size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                   </View>
                 ) : null}
               </View>

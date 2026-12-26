@@ -566,13 +566,13 @@ it.each([
     />
   );
   const schedule = within(await screen.findByTestId('external-plan-schedule'));
-  expect(schedule.getByTestId(`review-${skin}`)).not.toBeNull();
+  expect(schedule.getAllByTestId(`review-${skin}`).length).toBeGreaterThan(0);
   expect(schedule.getAllByText('Corn bowl')).toHaveLength(2);
   expect(schedule.getAllByRole('heading')).toHaveLength(2);
   expect(schedule.queryByRole('button')).toBeNull();
 
   const recipes = within(screen.getByTestId('external-plan-recipes'));
-  expect(recipes.getByTestId(`review-${skin}`)).not.toBeNull();
+  expect(recipes.getAllByTestId(`review-${skin}`).length).toBeGreaterThan(0);
   expect(recipes.getByText('85 g')).not.toBeNull();
   expect(recipes.getByText('food.foodDetails.perServing')).not.toBeNull();
   expect(recipes.getByText('43 kcal')).not.toBeNull();

@@ -8,6 +8,7 @@ import {
   IngredientReviewList,
   useIngredientDivider,
 } from '@/components/nutrition/IngredientReviewList';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
@@ -18,6 +19,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
 import { handleError } from '@/utils/handleError';
 import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI';
+import { isPlated, listCardTone } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
@@ -64,7 +66,7 @@ function MealFoods({ meal, edit, onEdit, disabled }: MealReviewProps) {
   );
 }
 
-function PlanMeal(props: MealReviewProps) {
+function PlanMeal({ index, ...props }: MealReviewProps & { index: number }) {
   const { meal, edit } = props;
   const { t } = useTranslation();
   const theme = useTheme();
@@ -75,29 +77,57 @@ function PlanMeal(props: MealReviewProps) {
   const foodCount = t('meals.generateAI.foodCount', { count: foods.length });
   const Chevron = isExpanded ? ChevronUp : ChevronDown;
 
+  const summary = intake.isHidden
+    ? foodCount
+    : t('common.joinDot', {
+        first: foodCount,
+        second: formatEnergyWithUnit(trackedMealTotals(foods).calories),
+      });
+  const plated = isPlated(theme.skin);
+
+  const toggle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        plated ? t('common.joinDot', { first: meal.name, second: summary }) : undefined
+      }
+      accessibilityState={{ expanded: isExpanded }}
+      onPress={() => setIsExpanded((expanded) => !expanded)}
+      className="flex-row items-center gap-3 p-4 active:opacity-70"
+    >
+      <View className="min-w-0 flex-1 gap-1">
+        {plated ? null : (
+          <Text className="text-base font-semibold text-text-primary">{meal.name}</Text>
+        )}
+        <Text
+          className={`text-sm tabular-nums ${plated ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}
+        >
+          {summary}
+        </Text>
+      </View>
+      <View className="shrink-0">
+        <Chevron size={theme.iconSize.md} color={theme.colors.text.secondary} />
+      </View>
+    </Pressable>
+  );
+
+  if (plated) {
+    return (
+      <PlatedBandCard
+        tone={listCardTone(index)}
+        plateTone={listCardTone(index)}
+        title={meal.name}
+        ruled
+      >
+        {toggle}
+        {isExpanded ? <MealFoods {...props} /> : null}
+      </PlatedBandCard>
+    );
+  }
+
   return (
     <SkinBox className="rounded-card bg-bg-card">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isExpanded }}
-        onPress={() => setIsExpanded((expanded) => !expanded)}
-        className="flex-row items-center gap-3 p-4 active:opacity-70"
-      >
-        <View className="min-w-0 flex-1 gap-1">
-          <Text className="text-base font-semibold text-text-primary">{meal.name}</Text>
-          <Text className="text-sm tabular-nums text-text-secondary">
-            {intake.isHidden
-              ? foodCount
-              : t('common.joinDot', {
-                  first: foodCount,
-                  second: formatEnergyWithUnit(trackedMealTotals(foods).calories),
-                })}
-          </Text>
-        </View>
-        <View className="shrink-0">
-          <Chevron size={theme.iconSize.md} color={theme.colors.text.secondary} />
-        </View>
-      </Pressable>
+      {toggle}
       {isExpanded ? <MealFoods {...props} /> : null}
     </SkinBox>
   );
@@ -170,6 +200,7 @@ export function MealPlanReviewModal({ draft, onClose, onSave }: MealPlanReviewMo
         {draft.meals.map((meal, index) => (
           <PlanMeal
             key={`${meal.name}-${index}`}
+            index={index}
             meal={meal}
             edit={edits[index] ?? NO_EDIT}
             onEdit={(patch) => editMeal(index, patch)}

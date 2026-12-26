@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { FlexRules } from '@/components/skin/FlexRules';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -38,6 +39,8 @@ type StatStripProps = {
   className?: string;
   size?: 'md' | 'lg';
   boxed?: boolean;
+  /** Plated, draws each readout as a `PlatedStatTile` banded in its `plateTone`. */
+  filled?: boolean;
   platedSkin?: PlatedSkin;
 };
 
@@ -144,6 +147,7 @@ function StatStripBody({
 export function StatStrip({
   boxed = false,
   className,
+  filled = false,
   items,
   palette,
   platedSkin,
@@ -155,6 +159,19 @@ export function StatStrip({
 
   const renderCell = (item: StatStripItem) => {
     const toneName = item.plateTone ?? 'dark';
+
+    if (platedSkin && !item.onPress && filled) {
+      return (
+        <PlatedStatTile
+          centered
+          compact
+          tone={toneName}
+          label={item.label}
+          value={item.unit ? `${item.value} ${item.unit}` : item.value}
+          blurStyle={item.valueStyle}
+        />
+      );
+    }
 
     if (platedSkin && !item.onPress) {
       return (

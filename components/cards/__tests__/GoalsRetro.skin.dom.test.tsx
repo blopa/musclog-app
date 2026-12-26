@@ -175,7 +175,7 @@ describe('CurrentGoalsCard skin', () => {
     ).toBe(false);
   });
 
-  it('renders inset macro readouts and preserves the retro info icons and display font', () => {
+  it('renders banded macro readouts and preserves the retro info icons and display font', () => {
     mockedTheme.mockReturnValue(retro);
     const { container } = render(<CurrentGoalsCard goal={goal} />);
     const tones = retro.skin.tones!;
@@ -188,12 +188,9 @@ describe('CurrentGoalsCard skin', () => {
       [carbsLabel, 'carbs'],
       [fatsLabel, 'fat'],
     ] as const) {
-      expect(label.style.color).toBe(cssColor(retro.colors.text.primary));
-      const readout = label.closest<HTMLElement>('[style*="border-top-color"]');
-      expect(cssColor(readout?.style.borderTopColor ?? '')).toBe(
-        cssColor(tones[MACRO_TONES[macro]].fill)
-      );
-      expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+      const band = tones[MACRO_TONES[macro]];
+      expect(label.style.color).toBe(cssColor(band.ink));
+      expect(label.parentElement?.style.backgroundColor).toBe(cssColor(band.fill));
       expect(label.closest('[role="button"]')).toBeNull();
     }
 

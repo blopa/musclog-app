@@ -25,6 +25,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated } from '@/utils/skin';
 import {
   type GoalVerdict,
   TRAINING_DECISIONS,
@@ -142,21 +143,26 @@ export function TrainingReviewSection({
 
       {state === 'data' ? (
         <StatStrip
+          filled
+          platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
           items={[
             {
               key: 'workouts',
+              plateTone: 'primary',
               value: formatInteger(training.workouts.length),
               label: t('weeklyReview.stats.workouts'),
               valueColor: theme.colors.text.primary,
             },
             {
               key: 'sets',
+              plateTone: 'orange',
               value: formatInteger(training.workingSets),
               label: t('weeklyReview.stats.workingSets'),
               valueColor: theme.colors.text.primary,
             },
             {
               key: 'volume',
+              plateTone: 'cyan',
               value: formatInteger(Math.round(kgToDisplay(training.volume, units))),
               unit: weightUnit,
               label: t('weeklyReview.stats.volume'),

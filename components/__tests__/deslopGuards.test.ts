@@ -166,7 +166,8 @@ describe('Phase 3: rows, menus and settings', () => {
   it('does not wrap the menu list in a second padding (BottomPopUp already pads its content)', () => {
     const menu = stripComments(readFileSync(join(root, 'components/BottomPopUpMenu.tsx'), 'utf8'));
     expect(menu).not.toMatch(/className="p-6"/);
-    expect(menu).toMatch(/<ListGroup flush>/);
+    // Plated draws the list as its own card inside that padding; flat runs it to the sheet edges.
+    expect(menu).toMatch(/<ListGroup flush=\{!plated\}>/);
   });
 
   it.each([

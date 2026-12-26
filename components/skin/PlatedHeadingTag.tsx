@@ -1,14 +1,13 @@
-import { SkinTag } from '@/components/theme/SkinTag';
-import { tiltFor } from '@/utils/skin';
+import { SectionLabel } from '@/components/theme/SectionLabel';
+import { useDisplayFont } from '@/hooks/useDisplayFont';
 
+// A heading, not a tag: a filled, plated label reads as a button.
 export function PlatedHeadingTag({ label }: { label: string }) {
+  const displayFont = useDisplayFont();
+
   return (
-    <SkinTag
-      label={label}
-      tone="highlight"
-      className="self-start rounded-tag px-3 py-1.5"
-      textClassName="pr-1 text-sm font-semibold"
-      style={{ transform: [{ rotate: `${tiltFor(1) - 4}deg` }] }}
-    />
+    <SectionLabel size="question" textStyle={displayFont}>
+      {label}
+    </SectionLabel>
   );
 }

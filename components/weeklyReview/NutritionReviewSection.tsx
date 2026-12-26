@@ -19,6 +19,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isPlated, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { hasWeeklyActivity, nutritionHalfState } from '@/utils/weeklyReviewEmptyState';
@@ -312,8 +313,11 @@ export function NutritionReviewSection({
       <Text className="text-xs font-semibold text-accent-primary">{t(MODE_KEYS[mode])}</Text>
 
       <StatStrip
+        filled
+        platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
         items={[
           {
+            plateTone: 'primary',
             key: 'trend',
             value:
               data.trendWeight != null
@@ -324,12 +328,14 @@ export function NutritionReviewSection({
             valueColor: theme.colors.text.primary,
           },
           {
+            plateTone: 'orange',
             key: 'food',
             value: `${formatInteger(recommendation?.foodDays ?? data.evidence.foodDays)}/7`,
             label: t('weeklyReview.stats.foodDays'),
             valueColor: theme.colors.text.primary,
           },
           {
+            plateTone: 'cyan',
             key: 'weight',
             value: `${formatInteger(recommendation?.weightDays ?? data.evidence.weightDays)}/7`,
             label: t('weeklyReview.stats.weighIns'),
@@ -448,6 +454,7 @@ export function NutritionReviewSection({
   );
 }
 
+const TARGET_TONES: ToneName[] = ['orange', 'lilac', 'primary', 'yellow'];
 const COMPACT_TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats'] as const;
 
 function NutritionEmptyState({
@@ -510,8 +517,11 @@ function NutritionEmptyState({
           {t('weeklyReview.empty.currentTargets')}
         </Text>
         <StatStrip
-          items={COMPACT_TARGET_FIELDS.map((field) => ({
+          filled
+          platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
+          items={COMPACT_TARGET_FIELDS.map((field, index) => ({
             key: field,
+            plateTone: TARGET_TONES[index % TARGET_TONES.length],
             value:
               field === 'totalCalories'
                 ? formatEnergy(current[field])

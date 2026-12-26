@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { ActivityHeatmapStrip } from '@/components/charts/ActivityHeatmapStrip';
 import { PlatedOptionCard } from '@/components/skin/PlatedOptionRow';
+import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { StatStrip } from '@/components/StatStrip';
@@ -90,6 +91,7 @@ describe('plated layout rules', () => {
     ['a disabled Button', <Button label="Now" width="auto" disabled />],
     ['a SkinBox', <SkinBox>Content</SkinBox>],
     ['a SkinPressable', <SkinPressable>Content</SkinPressable>],
+    ['a split stat readout', <PlatedStatTile tone="orange" label="Protein" value="111" />],
     [
       'a filling pressable card',
       <GenericCard isPressable fill onPress={jest.fn()}>

@@ -95,8 +95,12 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
   one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
-- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan, clear of the macro tiles below) with a sticker icon; flat themes keep one card.
+- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan bands, clear of the macro tiles below) with an icon in the band; flat themes keep one card.
 
+- **Only what can be pressed looks like a button.** An offset plate, or a solid tone fill around a label, says "press me". A
+  figure is a `PlatedStatTile`, a split readout with its label on a tone band over a dark value and no plate
+  (`StatStrip filled` draws the same for a row of them). A section heading (`PlatedHeadingTag`) is underlined text, not
+  a plated tag. A disabled control drops its plate and turns dashed and dimmed.
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.
