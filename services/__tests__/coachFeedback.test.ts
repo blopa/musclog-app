@@ -1,6 +1,5 @@
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { coachFeedbackRequestText } from '@/services/coachFeedbackRequest';
-import type { CoachFeedbackJob } from '@/services/coachReplyStream';
+import { type CoachFeedbackJob, coachFeedbackQuestion } from '@/services/coachFeedback';
 import type { CoachAIConfig } from '@/utils/coachAI';
 
 jest.mock('@/lang/lang', () => ({
@@ -13,8 +12,9 @@ jest.mock('@/lang/lang', () => ({
   },
 }));
 jest.mock('@/database/services/WorkoutService', () => ({
-  WorkoutService: { getWorkoutWithDetails: jest.fn() },
+  WorkoutService: { getWorkoutLog: jest.fn() },
 }));
+jest.mock('@/utils/coachFeatures', () => ({}));
 
 const cloud = { provider: 'openai', model: 'm', apiKey: 'k' } as CoachAIConfig;
 const onDevice = {
@@ -26,16 +26,13 @@ const onDevice = {
 const job = (overrides: Record<string, unknown>) =>
   ({ aiConfig: cloud, context: 'general', ...overrides }) as unknown as CoachFeedbackJob;
 
-describe('coachFeedbackRequestText', () => {
+describe('coachFeedbackQuestion', () => {
   it('asks about a meal on its day, naming the meal', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
-        kind: 'mealCritique',
+        kind: 'diaryCritique',
         date: '2026-12-12',
-        mealLabel: 'Lunch',
-        mealType: 'lunch',
-        foods: [],
-        totals: {},
+        meal: { mealType: 'lunch', label: 'Lunch' },
       })
     );
 
@@ -43,28 +40,25 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('asks about a whole day', async () => {
-    const text = await coachFeedbackRequestText(job({ kind: 'dayCritique', date: '2026-12-12' }));
+    const text = await coachFeedbackQuestion(job({ kind: 'diaryCritique', date: '2026-12-12' }));
 
     expect(text).toBe(`coach.feedback.request.day {"date":"Dec 12, 2026"}`);
   });
 
   it('appends the remarks after a blank line, trimmed', async () => {
-    const text = await coachFeedbackRequestText(
-      job({ kind: 'dayCritique', date: '2026-12-12', userRemarks: '  Long shift  ' })
+    const text = await coachFeedbackQuestion(
+      job({ kind: 'diaryCritique', date: '2026-12-12', userRemarks: '  Long shift  ' })
     );
 
     expect(text).toBe(`coach.feedback.request.day {"date":"Dec 12, 2026"}\n\nLong shift`);
   });
 
   it('ignores remarks that are only whitespace', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
-        kind: 'mealCritique',
+        kind: 'diaryCritique',
         date: '2026-12-12',
-        mealLabel: 'Lunch',
-        mealType: 'lunch',
-        foods: [],
-        totals: {},
+        meal: { mealType: 'lunch', label: 'Lunch' },
         userRemarks: '   ',
       })
     );
@@ -73,20 +67,21 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('asks about a workout by its day and name', async () => {
-    jest.mocked(WorkoutService.getWorkoutWithDetails).mockResolvedValue({
-      workoutLog: { startedAt: new Date(2026, 11, 12, 9).getTime(), workoutName: 'Push A' },
+    jest.mocked(WorkoutService.getWorkoutLog).mockResolvedValue({
+      startedAt: new Date(2026, 11, 12, 9).getTime(),
+      workoutName: 'Push A',
     } as never);
 
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({ kind: 'workoutFeedback', workoutLogId: 'log-1' })
     );
 
-    expect(WorkoutService.getWorkoutWithDetails).toHaveBeenCalledWith('log-1');
+    expect(WorkoutService.getWorkoutLog).toHaveBeenCalledWith('log-1');
     expect(text).toBe(`coach.feedback.request.workout {"date":"Dec 12, 2026","name":"Push A"}`);
   });
 
   it('asks about training and eating together when both areas are on', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
         kind: 'periodReview',
         startDate: '2026-12-01',
@@ -99,7 +94,7 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('asks about training alone', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
         kind: 'periodReview',
         startDate: '2026-12-01',
@@ -114,7 +109,7 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('asks about eating alone', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
         kind: 'periodReview',
         startDate: '2026-12-01',
@@ -129,7 +124,7 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('starts a review longer than 90 days at the 90th day back from its end', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
         kind: 'periodReview',
         startDate: '2026-01-01',
@@ -144,7 +139,7 @@ describe('coachFeedbackRequestText', () => {
   });
 
   it('starts an on-device review at the seventh day back from its end', async () => {
-    const text = await coachFeedbackRequestText(
+    const text = await coachFeedbackQuestion(
       job({
         kind: 'periodReview',
         aiConfig: onDevice,

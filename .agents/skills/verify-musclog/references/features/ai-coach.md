@@ -34,7 +34,10 @@ sources:
   - utils/coachMealItems.ts
   - components/coach/GetAiFeedbackButton.tsx
   - hooks/useCoachFeedback.ts
-  - services/coachFeedbackRequest.ts
+  - services/coachFeedback.ts
+  - services/periodPromptData.ts
+  - utils/coachReviewPrompts.ts
+  - components/coach/CoachComposer.tsx
   - context/CoachSheetContext.ts
 tests:
   - services/__tests__/coachReplyStream.test.ts
@@ -71,13 +74,13 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - `older-messages`: a chat opens on its latest messages and loads earlier ones as you scroll up, with a spinner at the top while it reads.
 - `chat-history-admin`: Chat options menu → Clear chat history, Share chat history, Quick settings.
 - `ai-output-notice`: the chat shows an AI output notice; tapping it opens a sheet saying AI can be wrong.
-- `feedback-requests`: "Get AI feedback" buttons (a past workout, the progress screen, a Weekly Review week) and "Get day insights" (food diary) first post your question in this chat (for example "What do you think of this workout from Dec 26, 2026: Push day?", with any note you typed under it), then send the data to the coach and write its reply below. A failed request takes the question away again. Shown only when AI is set up. Each opens the chat over its screen, or closes back to the chat when the workout was opened from it. See [workout-history](workout-history.md), [food-diary](food-diary.md), [progress-analytics](progress-analytics.md) and [weekly-review](weekly-review.md). The food figures sent with them are each record's own calendar day, with carbs as net carbs and a day marked fasted named as an intentional fast.
+- `feedback-requests`: "Get AI feedback" buttons (a past workout, the progress screen, a Weekly Review week) and "Get day insights" or "Get meal insights" (food diary) first post your question in this chat (for example "What do you think of this workout from Dec 26, 2026: Push day?", with any note you typed under it), then send the data to the coach and write its reply below. A failed request takes the question away again. Shown only when AI is set up. While the question is being posted the button shows a spinner (a past workout shows it in place of its menu button). Each opens the chat over its screen, or closes back to the chat when the workout was opened from it. See [workout-history](workout-history.md), [food-diary](food-diary.md), [progress-analytics](progress-analytics.md) and [weekly-review](weekly-review.md). The food figures sent with them are each record's own calendar day, with carbs as net carbs and a day marked fasted named as an intentional fast.
 
 ## User navigation
 
 - Bottom bar: Coach (its label in the account menu is "Coach"; the bottom-bar label is "Chat"). Opens the chat modal.
 - Account menu (user menu sheet) → "Coach".
-- Other screens that open the coach: Notes → note menu "Track this" (opens with the note text in the composer and the track-meal intention armed); the Comeback tips "track meal" action; the nutrition screen (`app/app/(tabs)/nutrition/food.tsx`, nutrition check and meal critique); the workout summary (workout feedback).
+- Other screens that open the coach: Notes → note menu "Track this" (opens with the note text in the composer and the track-meal intention armed); the Comeback tips "track meal" action; the nutrition screen (`app/app/(tabs)/nutrition/food.tsx`, nutrition check and day or meal insights); the workout summary (workout feedback).
 - Chat options (the menu in the chat header) → "Quick settings", "Clear chat history", "Share chat history".
 - Leave: the modal close control. Closing does not stop a reply that is still being written; it is saved when finished.
 

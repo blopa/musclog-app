@@ -500,6 +500,10 @@ export class WorkoutService {
     }
   }
 
+  static async getWorkoutLog(workoutLogId: string): Promise<WorkoutLog> {
+    return database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+  }
+
   static async isWorkoutCompleted(workoutLogId: string): Promise<boolean> {
     const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 

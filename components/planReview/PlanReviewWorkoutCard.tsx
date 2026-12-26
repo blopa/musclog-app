@@ -6,16 +6,14 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ReviewExercise, ReviewWorkout } from '@/utils/planReview/model';
-import { listCardTones } from '@/utils/skin';
+import { isPlated, listCardTones } from '@/utils/skin';
 
 type PlanReviewWorkoutCardProps = {
   workout: ReviewWorkout;
   workoutIndex: number;
-  title: string;
-  summary: string;
-  plated: boolean;
   readOnly: boolean;
   figuresFor: (exercise: ReviewExercise) => string;
   onExercisePress: (exerciseIndex: number) => void;
@@ -25,9 +23,6 @@ type PlanReviewWorkoutCardProps = {
 export function PlanReviewWorkoutCard({
   workout,
   workoutIndex,
-  title,
-  summary,
-  plated,
   readOnly,
   figuresFor,
   onExercisePress,
@@ -35,6 +30,17 @@ export function PlanReviewWorkoutCard({
 }: PlanReviewWorkoutCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { formatInteger } = useFormatAppNumber();
+  const plated = isPlated(theme.skin);
+  const countOptions = (count: number) => ({ count, formattedCount: formatInteger(count) });
+  const title = workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 });
+  const summary = t('common.joinDot', {
+    first: t('workouts.planReview.exerciseCount', countOptions(workout.exercises.length)),
+    second: t(
+      'workouts.planReview.setCount',
+      countOptions(workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0))
+    ),
+  });
 
   const emptyHint =
     workout.exercises.length === 0 && !readOnly ? (

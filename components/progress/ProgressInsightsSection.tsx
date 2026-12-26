@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { FlexRules } from '@/components/skin/FlexRules';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { ProgressInsights } from '@/database/services/ProgressService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -40,7 +40,7 @@ function PlatedInsightGroup({ group }: { group: InsightGroup }) {
     <View className="gap-3">
       {group.title ? (
         <View className="gap-2">
-          <PlatedHeadingTag label={group.title} />
+          <PlatedSectionHeading label={group.title} />
           {group.subtitle ? (
             <Text className="text-xs text-text-secondary">{group.subtitle}</Text>
           ) : null}

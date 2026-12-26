@@ -19,7 +19,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { ENERGY_TONE, isPlated, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { hasWeeklyActivity, nutritionHalfState } from '@/utils/weeklyReviewEmptyState';
@@ -453,8 +453,13 @@ export function NutritionReviewSection({
   );
 }
 
-const TARGET_TONES: ToneName[] = ['orange', 'lilac', 'primary', 'yellow'];
 const COMPACT_TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats'] as const;
+const TARGET_TONES = {
+  totalCalories: ENERGY_TONE,
+  protein: MACRO_TONES.protein,
+  carbs: MACRO_TONES.carbs,
+  fats: MACRO_TONES.fat,
+} satisfies Record<(typeof COMPACT_TARGET_FIELDS)[number], ToneName>;
 
 function NutritionEmptyState({
   data,
@@ -517,9 +522,9 @@ function NutritionEmptyState({
         </Text>
         <StatStrip
           platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
-          items={COMPACT_TARGET_FIELDS.map((field, index) => ({
+          items={COMPACT_TARGET_FIELDS.map((field) => ({
             key: field,
-            plateTone: TARGET_TONES[index % TARGET_TONES.length],
+            plateTone: TARGET_TONES[field],
             value:
               field === 'totalCalories'
                 ? formatEnergy(current[field])

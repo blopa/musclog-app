@@ -202,7 +202,6 @@
       "goToToday": "Przejdź do dzisiaj",
       "getMealInsights": "Pokaż analizę posiłku",
       "getMealInsightsDesc": "Poproś AI o analizę i ocenę tego posiłku",
-      "getMealInsightsError": "Nie udało się pobrać analizy posiłku",
       "createMeal": "Utwórz posiłek",
       "createMealDesc": "Utwórz nowy posiłek z wybranych produktów",
       "sendToPhone": "Wyślij na inny telefon",

@@ -11,7 +11,7 @@ routes:
   - /app/nutrition/food
 sources:
   - components/DailySummaryBottomMenu.tsx
-  - components/nutrition/DayInsightsSheet.tsx
+  - components/nutrition/DiaryInsightsSheet.tsx
   - components/MealSection.tsx
   - components/modals/MealInsightsModal.tsx
   - app/app/(tabs)/nutrition/food.tsx
@@ -109,7 +109,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `copy-previous-day`: copies everything logged on an earlier day into the selected day. A prompt card offers it on empty days.
 - `fasting-day`: on an empty, non-future day, the Food summary menu offers "Mark as fasting day" at any time. The unsolicited card still waits until 20:00 for today. Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
-- `day-insights`: "Get day insights" in the daily summary menu, shown only when the day has logged food. It opens a sheet with an optional note and writes the coach's reply into the nutrition thread of the AI coach chat.
+- `diary-insights`: "Get day insights" in the daily summary menu (shown only when the day has logged food) and "Get meal insights" in a meal section's or grouped meal's menu, both only when AI is set up. Each opens a sheet with an optional note, posts your question in the nutrition thread of the AI coach chat and writes the coach's reply under it. The coach reads those foods from the diary, with carbs as net carbs, the way the daily carbs target counts them.
 - `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed calories and macro tiles, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 
 ## User navigation
@@ -125,7 +125,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Deep links: the screen accepts `?date=yyyy-MM-dd` (opens that day) and `?open=myMeals|copyDay` (opens My Meals or the copy-day sheet).
 - Leave: back goes to Home; the Food tab stays mounted and follows midnight.
 
-- The summary card's menu (`components/DailySummaryBottomMenu.tsx`, on the diary and on Home) offers Edit goal, Copy day from history and Weekly Review. `MealInsightsModal` is the diary's meal insight sheet, with an optional context field before it runs.
+- The summary card's menu (`components/DailySummaryBottomMenu.tsx`, on the diary and on Home) offers Edit goal, Copy day from history and Weekly Review. `DiaryInsightsSheet` asks about a day or one meal of it through `MealInsightsModal`, with an optional context field before it runs.
 
 ## User journeys
 

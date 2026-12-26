@@ -202,7 +202,6 @@
       "goToToday": "Aller à aujourd'hui",
       "getMealInsights": "Obtenir une analyse du repas",
       "getMealInsightsDesc": "Demander à l'IA d'analyser et de critiquer ce repas",
-      "getMealInsightsError": "Impossible d'obtenir l'analyse du repas",
       "createMeal": "Créer un repas",
       "createMealDesc": "Créer un nouveau repas à partir des aliments sélectionnés",
       "sendToPhone": "Envoyer vers un autre téléphone",

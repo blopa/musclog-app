@@ -202,7 +202,6 @@
       "goToToday": "Ir a Hoy",
       "getMealInsights": "Obtener Información de la Comida",
       "getMealInsightsDesc": "Pedir a la IA que analice y critique esta comida",
-      "getMealInsightsError": "Error al obtener información de la comida",
       "createMeal": "Crear Comida",
       "createMealDesc": "Crear una nueva comida a partir de los alimentos seleccionados",
       "sendToPhone": "Enviar a otro teléfono",

@@ -9,7 +9,7 @@ import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
-import { MACRO_TONES } from '@/utils/skin';
+import { ENERGY_TONE, MACRO_TONES } from '@/utils/skin';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
@@ -123,7 +123,7 @@ export const MealGroupCard = memo(function MealGroupCard({
             ) : null}
             <MacroItem
               icon={Flame}
-              tone="yellow"
+              tone={ENERGY_TONE}
               value={toDisplay(calories)}
               label={unitLabel}
               valueMode="integer"

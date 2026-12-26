@@ -15,7 +15,12 @@ export function periodReviewLimits(provider?: AiProviderKind) {
     : { maxDays, maxWorkouts };
 }
 
-export function clampReviewStart(startDate: string, endDate: string, maxDays: number): string {
+export function periodReviewStart(
+  startDate: string,
+  endDate: string,
+  provider?: AiProviderKind
+): string {
+  const { maxDays } = periodReviewLimits(provider);
   const earliest = formatLocalCalendarDayIso(subDays(parseLocalCalendarDate(endDate), maxDays - 1));
 
   return startDate < earliest ? earliest : startDate;

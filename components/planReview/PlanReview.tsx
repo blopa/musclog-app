@@ -27,7 +27,6 @@ import {
   type ReviewWorkout,
   swapReviewExercise,
 } from '@/utils/planReview/model';
-import { isPlated } from '@/utils/skin';
 import { getWeightUnit } from '@/utils/units';
 import { formatWeightRange, summarizeExerciseSets } from '@/utils/workout';
 
@@ -46,7 +45,6 @@ export function PlanReview({
 }: PlanReviewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const plated = isPlated(theme.skin);
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { unitsFor } = useExerciseUserSettings();
   const [position, setPosition] = useState<ReviewPosition | null>(null);
@@ -103,35 +101,6 @@ export function PlanReview({
       });
     }
   };
-
-  const workoutTitle = (workout: ReviewWorkout, workoutIndex: number) =>
-    workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 });
-
-  const workoutSummary = (workout: ReviewWorkout) =>
-    t('common.joinDot', {
-      first: t('workouts.planReview.exerciseCount', countOptions(workout.exercises.length)),
-      second: t(
-        'workouts.planReview.setCount',
-        countOptions(workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0))
-      ),
-    });
-
-  const renderWorkout = (workout: ReviewWorkout, workoutIndex: number) => (
-    <PlanReviewWorkoutCard
-      key={workout.id}
-      workout={workout}
-      workoutIndex={workoutIndex}
-      title={workoutTitle(workout, workoutIndex)}
-      summary={workoutSummary(workout)}
-      plated={plated}
-      readOnly={readOnly}
-      figuresFor={figures}
-      onExercisePress={(exerciseIndex) =>
-        setPosition({ workout: workoutIndex, exercise: exerciseIndex })
-      }
-      onAddExercise={() => setAddTarget({ workout: workoutIndex })}
-    />
-  );
 
   let modal = null;
   if (addTarget !== null) {
@@ -207,7 +176,19 @@ export function PlanReview({
       {readOnly || exerciseCount === 0 ? null : (
         <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
       )}
-      {workouts.map(renderWorkout)}
+      {workouts.map((workout, workoutIndex) => (
+        <PlanReviewWorkoutCard
+          key={workout.id}
+          workout={workout}
+          workoutIndex={workoutIndex}
+          readOnly={readOnly}
+          figuresFor={figures}
+          onExercisePress={(exerciseIndex) =>
+            setPosition({ workout: workoutIndex, exercise: exerciseIndex })
+          }
+          onAddExercise={() => setAddTarget({ workout: workoutIndex })}
+        />
+      ))}
 
       {!readOnly && allowAddWorkout && workouts.length > 0 ? (
         <ListAddButton

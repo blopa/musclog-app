@@ -23,7 +23,6 @@ import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
 import { DailyIntakeCard } from '@/components/cards/DailySummaryCard/DailyIntakeCard';
 import { DailySummaryCard } from '@/components/cards/DailySummaryCard/DailySummaryCard';
-import { useCoach } from '@/components/CoachContext';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
 import { DateNavigator } from '@/components/DateNavigator';
@@ -39,7 +38,6 @@ import { FoodMealTrackingDetailsModal } from '@/components/modals/FoodMealTracki
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal';
-import { MealInsightsModal } from '@/components/modals/MealInsightsModal';
 import { MealPrepModal, type PrepEntry } from '@/components/modals/MealPrepModal';
 import MyMealsModal from '@/components/modals/MyMealsModal';
 import { type NutritionGoals, NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
@@ -53,13 +51,13 @@ import {
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
-import { DayInsightsSheet } from '@/components/nutrition/DayInsightsSheet';
 import { DiaryActionPanels } from '@/components/nutrition/DiaryActionPanels';
 import type {
   DiaryActionKind,
   DiaryActionRequest,
   DiaryActionTarget,
 } from '@/components/nutrition/diaryActions';
+import { DiaryInsightsSheet } from '@/components/nutrition/DiaryInsightsSheet';
 import { FastingDayCard } from '@/components/nutrition/FastingDayCard';
 import {
   cardKeysOfMeal,
@@ -106,7 +104,6 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { nutritionDayShareKey } from '@/database/share/buildNutritionDayShare';
 import { useAddFoodSheet } from '@/hooks/useAddFoodSheet';
-import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDiaryVoiceActions } from '@/hooks/useDiaryVoiceActions';
@@ -130,6 +127,7 @@ import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useShareLink } from '@/hooks/useShareLink';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
+import type { DiaryMeal } from '@/services/coachFeedback';
 import {
   calendarDateFromRecordDay,
   followTodayAfterRollover,
@@ -183,7 +181,6 @@ export default function FoodScreen() {
     foodQuickActions,
   } = useSettings();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const { openCoach } = useCoach();
   const { showSnackbar } = useSnackbar();
   const router = useRouter();
   const { openCamera, setCurrentDate } = useSmartCamera();
@@ -211,7 +208,6 @@ export default function FoodScreen() {
     clearMealType,
     closeAddFoodModal,
     closeCreateMeal,
-    closeMealInsights,
     closeMealMenu,
     closeMergeDuplicates,
     createMealInitialFoods,
@@ -219,13 +215,11 @@ export default function FoodScreen() {
     handleMealMenuPress,
     isAddFoodModalVisible,
     isCreateMealModalVisible,
-    isMealInsightsVisible,
     isMealMenuVisible,
     isMergeDuplicatesLoading,
     isMergeDuplicatesVisible,
     openAddFoodModal,
     openCreateMeal,
-    openMealInsights,
     openMergeDuplicates,
     reopenAddFoodModal,
     selectedMealForMenu,
@@ -238,13 +232,10 @@ export default function FoodScreen() {
     handleMealGroupCardPress,
     handleMealGroupMenuPress,
     clearSelectedMealGroup,
-    closeGroupInsights,
     closeMealGroupDetails,
     closeMealGroupMenu,
     isMealGroupDetailsVisible,
-    isMealGroupInsightsVisible,
     isMealGroupMenuVisible,
-    openGroupInsights,
     selectedMealGroup,
     selectedMealGroupForDetails,
   } = useMealGroupUi();
@@ -257,8 +248,7 @@ export default function FoodScreen() {
     mealType?: MealType;
   }>();
   const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
-  const [showsDayInsights, setShowsDayInsights] = useState(false);
-  const { requestFeedback, isRequesting } = useCoachFeedback();
+  const [insightsTarget, setInsightsTarget] = useState<{ meal?: DiaryMeal } | null>(null);
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
   const { refreshSavedMeals } = addFoodSheet;
   const selectedQuickActions = parseFoodQuickActions(foodQuickActions);
@@ -670,7 +660,17 @@ export default function FoodScreen() {
   };
 
   const handleMealGroupGetInsights = () => {
-    openGroupInsights();
+    const group = selectedMealGroup;
+    closeMealGroupMenu(true);
+    if (group) {
+      setInsightsTarget({
+        meal: {
+          mealType: group.entries[0]?.log.type || 'other',
+          groupId: group.groupId,
+          label: group.mealName,
+        },
+      });
+    }
   };
 
   const handleSaveMealForLater = async (
@@ -705,29 +705,6 @@ export default function FoodScreen() {
       });
     } finally {
       screenModals.savedForLater.setLoading(false);
-    }
-  };
-
-  const handleSubmitMealGroupInsights = async (userRemarks: string) => {
-    if (!selectedMealGroup) {
-      return;
-    }
-
-    const started = await requestFeedback({
-      kind: 'mealCritique',
-      date: selectedDayIso,
-      mealLabel: selectedMealGroup.mealName,
-      mealType: selectedMealGroup.entries[0]?.log.type || 'other',
-      foods: selectedMealGroup.entries.map((e) => ({
-        name: e.displayName,
-        gramWeight: e.gramWeight,
-      })),
-      totals: sumMacros(selectedMealGroup.entries),
-      userRemarks,
-    });
-    if (started) {
-      closeGroupInsights();
-      openCoach();
     }
   };
 
@@ -1069,29 +1046,15 @@ export default function FoodScreen() {
   };
 
   const handleGetMealInsights = () => {
-    openMealInsights();
-  };
-
-  const handleSubmitMealInsights = async (userRemarks: string) => {
-    if (!selectedMealForMenu) {
-      return;
-    }
-
-    const mealFoods = mealsByType[selectedMealForMenu] || [];
-    const started = await requestFeedback({
-      kind: 'mealCritique',
-      date: selectedDayIso,
-      mealLabel: t(
-        `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
-      ),
-      mealType: selectedMealForMenu,
-      foods: mealFoods.map((e) => ({ name: e.displayName, gramWeight: e.gramWeight })),
-      totals: sumMacros(mealFoods),
-      userRemarks,
-    });
-    if (started) {
-      closeMealInsights();
-      openCoach();
+    const mealType = selectedMealForMenu;
+    closeMealMenu(true);
+    if (mealType) {
+      setInsightsTarget({
+        meal: {
+          mealType,
+          label: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
+        },
+      });
     }
   };
 
@@ -1732,7 +1695,7 @@ export default function FoodScreen() {
           }
           onSendDayToPhonePress={logs.length > 0 ? handleSendDayToPhone : undefined}
           onGetDayInsightsPress={
-            isAiConfigured && logs.length > 0 ? () => setShowsDayInsights(true) : undefined
+            isAiConfigured && logs.length > 0 ? () => setInsightsTarget({}) : undefined
           }
           weeklyReview={
             resolvedMacros
@@ -1749,8 +1712,12 @@ export default function FoodScreen() {
           }
         />
 
-        {showsDayInsights ? (
-          <DayInsightsSheet date={selectedDate} onClose={() => setShowsDayInsights(false)} />
+        {insightsTarget ? (
+          <DiaryInsightsSheet
+            date={selectedDate}
+            meal={insightsTarget.meal}
+            onClose={() => setInsightsTarget(null)}
+          />
         ) : null}
 
         <CopyDayFromHistoryModal
@@ -1823,14 +1790,6 @@ export default function FoodScreen() {
           isLoading={isMergeDuplicatesLoading}
         />
 
-        <MealInsightsModal
-          visible={isMealInsightsVisible}
-          onClose={closeMealInsights}
-          subject={{ kind: 'meal', mealType: selectedMealForMenu || 'breakfast' }}
-          isLoading={isRequesting}
-          onSubmit={handleSubmitMealInsights}
-        />
-
         <SaveForLaterPortionModal
           visible={screenModals.savedForLater.portionSelectorVisible}
           onClose={() => {
@@ -1901,17 +1860,6 @@ export default function FoodScreen() {
           title={selectedMealGroup?.mealName || t('food.mealGroup.mealOptions')}
           subtitle={t('food.actions.mealMenuSubtitle')}
           items={mealGroupMenuItems}
-        />
-
-        <MealInsightsModal
-          visible={isMealGroupInsightsVisible ? selectedMealGroup !== null : false}
-          onClose={closeGroupInsights}
-          subject={{
-            kind: 'meal',
-            mealType: selectedMealGroup?.entries[0]?.log.type || 'breakfast',
-          }}
-          isLoading={isRequesting}
-          onSubmit={handleSubmitMealGroupInsights}
         />
 
         <MealGroupDetailsModal

@@ -7,8 +7,16 @@ import { COACH_REPLY_JOURNAL, COACH_RESTORED_COMPOSER } from '@/constants/misc';
 import type ChatMessage from '@/database/models/ChatMessage';
 import { AiCustomPromptService } from '@/database/services/AiCustomPromptService';
 import { ChatService } from '@/database/services/ChatService';
+import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
-import { coachFeedbackRequestText } from '@/services/coachFeedbackRequest';
+import {
+  answerCoachFeedback,
+  COACH_FEEDBACK,
+  coachFeedbackContext,
+  type CoachFeedbackJob,
+  coachFeedbackQuestion,
+  type CoachFeedbackRequest,
+} from '@/services/coachFeedback';
 import {
   type CoachReplyKind,
   emitCoachReplyEvent,
@@ -27,17 +35,9 @@ import {
   sendCoachMessage,
 } from '@/utils/coachAI';
 import type { CoachContextReport, CoachContextSource } from '@/utils/coachContext/contextSources';
-import {
-  getDayCritique,
-  getMealCritique,
-  getNutritionInsights,
-  getPeriodReview,
-  getRecentWorkoutInsights,
-  getRecentWorkoutsInsights,
-} from '@/utils/coachFeatures';
+import { getNutritionInsights, getRecentWorkoutsInsights } from '@/utils/coachFeatures';
 import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStorage';
 import { isRecord } from '@/utils/isRecord';
-import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 import { createThrottledEmitter } from '@/utils/throttledEmitter';
 
 const UI_EMIT_INTERVAL_MS = 60;
@@ -58,43 +58,15 @@ export type CoachReplyJob =
       endDate: string;
       recentConversation: ChatHistoryEntry[];
     })
-  | (AskedJobBase & {
-      kind: 'mealCritique';
-      date: string;
-      mealLabel: string;
-      mealType: string;
-      foods: { name: string; gramWeight: number }[];
-      totals: { calories: number; protein: number; carbs: number; fat: number };
-      userRemarks?: string;
-    })
-  | (AskedJobBase & { kind: 'dayCritique'; date: string; userRemarks?: string })
-  | (AskedJobBase & { kind: 'workoutFeedback'; workoutLogId: string })
-  | (AskedJobBase & {
-      kind: 'periodReview';
-      startDate: string;
-      endDate: string;
-      areas: PeriodReviewAreas;
-    });
+  | (CoachFeedbackJob & { userRecord: ChatMessage });
 
 type JobKind = CoachReplyKind;
-
-type BeforeAsking<T> = T extends unknown ? Omit<T, 'userRecord'> : never;
-
-export type CoachFeedbackJob = BeforeAsking<
-  Extract<
-    CoachReplyJob,
-    { kind: 'mealCritique' | 'dayCritique' | 'workoutFeedback' | 'periodReview' }
-  >
->;
 
 const JOB_KINDS: Record<JobKind, { errorKey: string; consumesIntention?: true }> = {
   chat: { errorKey: 'coach.errors.generalError' },
   analyzeProgress: { errorKey: 'coach.errors.progressInsightFailed', consumesIntention: true },
   nutritionCheck: { errorKey: 'coach.errors.nutritionInsightFailed', consumesIntention: true },
-  mealCritique: { errorKey: 'food.actions.getMealInsightsError' },
-  dayCritique: { errorKey: 'coach.errors.feedbackFailed' },
-  workoutFeedback: { errorKey: 'workout.summary.failedToGetFeedback' },
-  periodReview: { errorKey: 'coach.errors.feedbackFailed' },
+  ...COACH_FEEDBACK,
 };
 
 function contextPayloadJson(report: CoachContextReport | undefined): string | undefined {
@@ -224,57 +196,13 @@ function summaryOf(text: string): string {
   return text.substring(0, SUMMARY_LENGTH);
 }
 
-function periodReviewSources(
-  job: Extract<CoachReplyJob, { kind: 'periodReview' }>,
-  from: string
-): CoachContextSource[] {
-  const training: CoachContextSource[] = job.areas.training
-    ? [{ kind: 'workoutDays', from, to: job.endDate }]
-    : [];
-  const nutrition: CoachContextSource[] = job.areas.nutrition
-    ? [{ kind: 'foodDays', from, to: job.endDate, days: null }, { kind: 'body' }]
-    : [];
-
-  return [{ kind: 'profile' }, ...training, ...nutrition];
-}
-
-function insightSources(
-  job: Exclude<CoachReplyJob, { kind: 'periodReview' }>
-): CoachContextSource[] {
-  const conversation = (history: readonly ChatHistoryEntry[]): CoachContextSource[] =>
-    history.length > 0 ? [{ kind: 'conversation' }] : [];
-
-  switch (job.kind) {
-    case 'chat':
-      return [];
-    case 'analyzeProgress':
-      return [
-        { kind: 'profile' },
-        { kind: 'workoutDays', from: job.startDate, to: job.endDate },
-        ...conversation(job.recentConversation),
-      ];
-    case 'nutritionCheck':
-      return [
-        { kind: 'profile' },
-        { kind: 'foodDays', from: job.startDate, to: job.endDate, days: null },
-        { kind: 'body' },
-        ...conversation(job.recentConversation),
-      ];
-    case 'mealCritique':
-      return [{ kind: 'profile' }, { kind: 'meal' }];
-    case 'workoutFeedback':
-      return [{ kind: 'profile' }, { kind: 'workout' }];
-    case 'dayCritique':
-      return [{ kind: 'profile' }, { kind: 'foodDay', day: job.date, itemized: true }];
-  }
+function conversationSources(history: readonly ChatHistoryEntry[]): CoachContextSource[] {
+  return history.length > 0 ? [{ kind: 'conversation' }] : [];
 }
 
 async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachResponse | null> {
   const onDevice = isOnDeviceConfig(job.aiConfig);
-  const asReply = (
-    text: string | null,
-    sources = job.kind === 'periodReview' ? [] : insightSources(job)
-  ): CoachResponse | null =>
+  const asReply = (text: string | null, sources: CoachContextSource[]): CoachResponse | null =>
     text?.trim()
       ? { msg4User: text, sumMsg: summaryOf(text), contextReport: { sources, onDevice } }
       : null;
@@ -292,7 +220,12 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
           job.recentConversation,
           job.context,
           stream
-        )
+        ),
+        [
+          { kind: 'profile' },
+          { kind: 'workoutDays', from: job.startDate, to: job.endDate },
+          ...conversationSources(job.recentConversation),
+        ]
       );
     case 'nutritionCheck':
       return asReply(
@@ -304,34 +237,20 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
           job.recentConversation,
           job.context,
           stream
-        )
+        ),
+        [
+          { kind: 'profile' },
+          { kind: 'foodDays', from: job.startDate, to: job.endDate, days: null },
+          { kind: 'body' },
+          ...conversationSources(job.recentConversation),
+        ]
       );
-    case 'mealCritique':
-      return asReply(
-        await getMealCritique(
-          job.aiConfig,
-          job.mealType,
-          job.foods,
-          job.totals,
-          job.userRemarks,
-          stream
-        )
-      );
+    case 'diaryCritique':
     case 'workoutFeedback':
-      return asReply(await getRecentWorkoutInsights(job.aiConfig, job.workoutLogId, stream));
-    case 'dayCritique':
-      return asReply(await getDayCritique(job.aiConfig, job.date, job.userRemarks, stream));
     case 'periodReview': {
-      const review = await getPeriodReview(
-        job.aiConfig,
-        job.startDate,
-        job.endDate,
-        job.areas,
-        job.context,
-        stream
-      );
+      const { text, sources } = await answerCoachFeedback(job, stream);
 
-      return review ? asReply(review.text, periodReviewSources(job, review.from)) : null;
+      return asReply(text, sources);
     }
   }
 }
@@ -380,10 +299,12 @@ function claimReply(context: ConversationContext): { jobId: string; startedAt: n
 }
 
 function releaseReply(jobId: string): void {
-  if (getActiveCoachReplyId() === jobId) {
-    setActiveCoachReplyId(null);
-    setCoachReplySnapshot(null);
+  if (getActiveCoachReplyId() !== jobId) {
+    return;
   }
+
+  setActiveCoachReplyId(null);
+  setCoachReplySnapshot(null);
 }
 
 export function startCoachReply(job: CoachReplyJob): Promise<void> {
@@ -392,21 +313,27 @@ export function startCoachReply(job: CoachReplyJob): Promise<void> {
   return run(job, jobId, startedAt);
 }
 
-export async function startCoachFeedback(job: CoachFeedbackJob): Promise<void> {
-  const { jobId, startedAt } = claimReply(job.context);
+export async function startCoachFeedback(
+  request: CoachFeedbackRequest,
+  aiConfig: CoachAIConfig
+): Promise<void> {
+  const context = coachFeedbackContext(request);
+  const job = { ...request, aiConfig, context };
+  const { jobId, startedAt } = claimReply(context);
   let userRecord: ChatMessage;
   try {
+    await SettingsService.setCoachConversationContext(context);
     userRecord = await ChatService.saveMessage({
       sender: 'user',
-      message: await coachFeedbackRequestText(job),
-      context: job.context,
+      message: await coachFeedbackQuestion(job),
+      context,
     });
   } catch (error) {
     releaseReply(jobId);
     throw error;
   }
 
-  emitCoachReplyEvent({ type: 'sent', context: job.context, record: userRecord });
+  emitCoachReplyEvent({ type: 'sent', context, record: userRecord });
   void run({ ...job, userRecord }, jobId, startedAt);
 }
 

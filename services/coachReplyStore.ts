@@ -1,15 +1,9 @@
 import type { ConversationContext } from '@/constants/chat';
 import type ChatMessage from '@/database/models/ChatMessage';
+import type { CoachFeedbackKind } from '@/services/coachFeedback';
 import { createListeners } from '@/utils/createListeners';
 
-export type CoachReplyKind =
-  | 'chat'
-  | 'analyzeProgress'
-  | 'nutritionCheck'
-  | 'mealCritique'
-  | 'dayCritique'
-  | 'workoutFeedback'
-  | 'periodReview';
+export type CoachReplyKind = 'chat' | 'analyzeProgress' | 'nutritionCheck' | CoachFeedbackKind;
 
 export type CoachReplySnapshot = {
   jobId: string;

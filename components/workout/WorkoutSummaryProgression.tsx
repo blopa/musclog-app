@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import PastWorkoutDetailModal from '@/components/modals/PastWorkoutDetailModal';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { TextButton } from '@/components/theme/TextButton';
 import { type PersonalRecord, WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
@@ -53,7 +53,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
 
   const renderHeading = (label: string) =>
     isPlated(theme.skin) ? (
-      <PlatedHeadingTag label={label} />
+      <PlatedSectionHeading label={label} />
     ) : (
       <Text className="text-xl font-bold text-text-primary">{label}</Text>
     );

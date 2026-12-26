@@ -58,6 +58,17 @@ export function CoachPersonaPicker() {
   const subtitleFor = (id: CoachPersonaId) =>
     id === 'custom' ? t('coach.personas.custom.description') : t(COACH_PRESETS[id].descriptionKey);
 
+  const rows = COACH_PERSONA_IDS.map((id) => ({
+    id,
+    title: titleFor(id),
+    subtitle: subtitleFor(id),
+    leading: <Avatar source={coachAvatarSource(id, persona.custom.avatar)} />,
+    selected: persona.selectedId === id,
+    disabled: !persona.canChoose,
+    onPress: () => handlePress(id),
+    testID: `coach-persona-${id}`,
+  }));
+
   const editRow = (variant: 'card' | 'grouped') => (
     <ListRow
       variant={variant}
@@ -73,35 +84,15 @@ export function CoachPersonaPicker() {
     <View className="gap-3">
       {isPlated(theme.skin) ? (
         <>
-          {COACH_PERSONA_IDS.map((id, index) => (
-            <PlatedChoiceRow
-              key={id}
-              index={index}
-              title={titleFor(id)}
-              subtitle={subtitleFor(id)}
-              leading={<Avatar source={coachAvatarSource(id, persona.custom.avatar)} />}
-              selected={persona.selectedId === id}
-              disabled={!persona.canChoose}
-              onPress={() => handlePress(id)}
-              testID={`coach-persona-${id}`}
-            />
+          {rows.map(({ id, ...row }, index) => (
+            <PlatedChoiceRow key={id} index={index} {...row} />
           ))}
           {editRow('card')}
         </>
       ) : (
         <ListGroup>
-          {COACH_PERSONA_IDS.map((id) => (
-            <ListRow
-              key={id}
-              variant="grouped"
-              title={titleFor(id)}
-              subtitle={subtitleFor(id)}
-              leading={<Avatar source={coachAvatarSource(id, persona.custom.avatar)} />}
-              selected={persona.selectedId === id}
-              disabled={!persona.canChoose}
-              onPress={() => handlePress(id)}
-              testID={`coach-persona-${id}`}
-            />
+          {rows.map(({ id, ...row }) => (
+            <ListRow key={id} variant="grouped" {...row} />
           ))}
           {editRow('grouped')}
         </ListGroup>

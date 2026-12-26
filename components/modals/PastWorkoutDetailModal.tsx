@@ -15,8 +15,8 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
@@ -575,7 +575,7 @@ function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) 
   return (
     <View className="flex-col gap-4">
       {plated ? (
-        <PlatedHeadingTag label={heading} />
+        <PlatedSectionHeading label={heading} />
       ) : (
         <Text className="px-1 text-xs font-semibold text-text-tertiary">{heading}</Text>
       )}
@@ -624,8 +624,10 @@ export default function PastWorkoutDetailModal({
   const errorInk = useSkinInk('error');
   const { units, isAiConfigured } = useSettings();
   const renderCoachSheet = useContext(CoachSheetContext);
-  const { requestFeedback } = useCoachFeedback();
   const [isCoachVisible, setIsCoachVisible] = useSubModalVisibility(visible);
+  const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(
+    onFeedbackRequested ?? (() => setIsCoachVisible(true))
+  );
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -862,17 +864,8 @@ export default function PastWorkoutDetailModal({
   };
 
   const handleGetFeedback = async () => {
-    if (
-      !workoutId ||
-      !(await requestFeedback({ kind: 'workoutFeedback', workoutLogId: workoutId }))
-    ) {
-      return;
-    }
-
-    if (onFeedbackRequested) {
-      onFeedbackRequested();
-    } else {
-      setIsCoachVisible(true);
+    if (workoutId) {
+      await askCoach({ kind: 'workoutFeedback', workoutLogId: workoutId });
     }
   };
 
@@ -880,7 +873,9 @@ export default function PastWorkoutDetailModal({
     return format(date, 'PPPPp', { locale: dateFnsLocale });
   };
 
-  const headerRight = (
+  const headerRight = isFeedbackLoading ? (
+    <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+  ) : (
     <HeaderMenuButton flatInk={theme.colors.text.primary} onPress={() => setIsMenuVisible(true)} />
   );
 

@@ -202,7 +202,6 @@
       "goToToday": "Ga naar vandaag",
       "getMealInsights": "Maaltijdinzichten ophalen",
       "getMealInsightsDesc": "Vraag AI om deze maaltijd te analyseren en te beoordelen",
-      "getMealInsightsError": "Ophalen van maaltijdinzichten mislukt",
       "createMeal": "Maaltijd maken",
       "createMealDesc": "Maak een nieuwe maaltijd van geselecteerde items",
       "sendToPhone": "Naar een andere telefoon sturen",

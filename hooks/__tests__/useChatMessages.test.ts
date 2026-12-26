@@ -380,16 +380,14 @@ describe('useChatMessages with the reply service', () => {
         emitCoachReplyEvent({
           type: 'failed',
           context: 'nutrition',
-          kind: 'mealCritique',
+          kind: 'diaryCritique',
           error: null,
-          fallbackMessage: 'food.actions.getMealInsightsError',
+          fallbackMessage: 'coach.errors.feedbackFailed',
         })
       );
 
       expect(result.current.failedMessageText).toBeNull();
-      expect(result.current.ephemeralErrorAsMessage?.text).toBe(
-        'food.actions.getMealInsightsError'
-      );
+      expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.feedbackFailed');
     });
   });
 

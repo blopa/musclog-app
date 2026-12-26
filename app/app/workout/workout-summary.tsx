@@ -69,7 +69,10 @@ export default function WorkoutSummaryScreen() {
   const [loadError, setError] = useKeyedState<string | null>(() => null, [workoutLogId]);
   const isLoading = workoutLogId ? isLoadingWorkout : false;
   const error = workoutLogId ? loadError : t('workout.summary.noWorkoutId');
-  const { requestFeedback, isRequesting: isFeedbackLoading } = useCoachFeedback();
+  const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(() => {
+    router.navigate(HOME_ROUTE);
+    openCoach();
+  });
   const [showConfetti, setShowConfetti] = useState(false);
   const [showHealthPrompt, setShowHealthPrompt] = useState(false);
 
@@ -300,10 +303,7 @@ export default function WorkoutSummaryScreen() {
       return;
     }
 
-    if (await requestFeedback({ kind: 'workoutFeedback', workoutLogId })) {
-      router.navigate(HOME_ROUTE);
-      openCoach();
-    }
+    await askCoach({ kind: 'workoutFeedback', workoutLogId });
   };
 
   if (isLoading) {

@@ -10,18 +10,19 @@ import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { fitLineFontSize } from '@/utils/fitText';
 import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
 
-export type StatStripItem = {
+export type StatStripCell = {
   key: string;
   value: string;
   unit?: string;
   label: string;
   valueColor: string;
-  icon?: ReactNode;
   valueStyle?: StyleProp<TextStyle>;
   plateTone?: ToneName;
-  onPress?: () => void;
   accessibilityLabel?: string;
 };
+
+export type StatStripItem = StatStripCell &
+  ({ onPress?: undefined; icon?: never } | { onPress: () => void; icon?: ReactNode });
 
 export type StatStripPalette = {
   background: string;
@@ -74,7 +75,6 @@ function StatStripBody({
   tone?: SkinTone;
 }) {
   const type = SIZE[size];
-  const platedValueWeight = size === 'lg' ? 'font-bold' : 'font-semibold';
 
   const { width, fontScale, onLayout } = useMeasuredWidth();
   const effectiveScale = Math.min(MAX_CHROME_FONT_SCALE, Math.max(1, fontScale));
@@ -104,7 +104,7 @@ function StatStripBody({
       >
         {item.icon ?? null}
         <Text
-          className={`tabular-nums ${type.value} ${plated ? `min-w-0 shrink italic ${platedValueWeight}` : 'font-semibold'}`}
+          className={`tabular-nums ${type.value} ${plated ? 'min-w-0 shrink italic' : ''} font-semibold`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
           style={[

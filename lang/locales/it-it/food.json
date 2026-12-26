@@ -202,7 +202,6 @@
       "goToToday": "Vai a oggi",
       "getMealInsights": "Ottieni analisi del pasto",
       "getMealInsightsDesc": "Chiedi all'IA di analizzare e valutare questo pasto",
-      "getMealInsightsError": "Impossibile ottenere l'analisi del pasto",
       "createMeal": "Crea pasto",
       "createMealDesc": "Crea un nuovo pasto dagli alimenti selezionati",
       "sendToPhone": "Invia a un altro telefono",

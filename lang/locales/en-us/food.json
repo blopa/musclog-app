@@ -202,7 +202,6 @@
       "goToToday": "Go to today",
       "getMealInsights": "Get meal insights",
       "getMealInsightsDesc": "Ask AI to analyze and critique this meal",
-      "getMealInsightsError": "Failed to get meal insights",
       "createMeal": "Create meal",
       "createMealDesc": "Create a new meal from selected foods",
       "sendToPhone": "Send to another phone",

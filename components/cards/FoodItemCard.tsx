@@ -18,7 +18,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { MACRO_TONES } from '@/utils/skin';
+import { ENERGY_TONE, MACRO_TONES } from '@/utils/skin';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
@@ -213,7 +213,7 @@ export const FoodItemCard = memo(function FoodItemCard({
               <AmountItem icon={LucideScale} value={g} unit={massUnit} />
               <MacroItem
                 icon={Flame}
-                tone="yellow"
+                tone={ENERGY_TONE}
                 value={toDisplay(calories)}
                 label={unitLabel}
                 valueMode="integer"

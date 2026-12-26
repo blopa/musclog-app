@@ -34,6 +34,9 @@ jest.mock('@/database/services/SettingsService', () => ({
     getSendFoundationFoodsToLlm: jest.fn(async () => false),
   },
 }));
+jest.mock('../coachReviewPrompts', () => ({
+  getDiaryCritiquePrompt: jest.fn(async () => 'SYSTEM'),
+}));
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
   getNutritionInsightsPrompt: jest.fn(async () => 'SYSTEM'),
@@ -41,7 +44,6 @@ jest.mock('../prompts', () => ({
   getRecentWorkoutInsightsPromptByLogId: jest.fn(async () => 'SYSTEM'),
   getRecentWorkoutsInsightsPrompt: jest.fn(async () => 'SYSTEM'),
   getWorkoutVolumeInsightsPrompt: jest.fn(async () => 'SYSTEM'),
-  getMealCritiquePrompt: jest.fn(async () => 'SYSTEM'),
   getCalculateNextWorkoutVolumePrompt: jest.fn(async () => 'SYSTEM'),
   getParsePastWorkoutsPrompt: jest.fn(async () => 'SYSTEM'),
   getRetrospectiveNutritionPrompt: jest.fn(async () => 'SYSTEM'),
@@ -54,7 +56,6 @@ const config: coachAI.CoachAIConfig = {
   apiKey: 'k',
   language: 'en-US',
 };
-const totals = { calories: 500, protein: 30, carbs: 50, fat: 15 };
 
 const FUNCTIONS: [string, () => Promise<unknown>][] = [
   [
@@ -68,7 +69,7 @@ const FUNCTIONS: [string, () => Promise<unknown>][] = [
     () => coachFeatures.getRecentWorkoutsInsights(config, '2026-11-01', '2026-11-07'),
   ],
   ['getWorkoutVolumeInsights', () => coachFeatures.getWorkoutVolumeInsights(config, 'Legs')],
-  ['getMealCritique', () => coachFeatures.getMealCritique(config, 'lunch', [], totals)],
+  ['getDiaryCritique', () => coachFeatures.getDiaryCritique(config, '2026-11-01', undefined)],
   [
     'calculateNextWorkoutVolume',
     () => coachFeatures.calculateNextWorkoutVolume(config, 'Legs', {}),

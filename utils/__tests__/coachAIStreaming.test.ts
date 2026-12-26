@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 
 import { type CoachAIConfig, sendCoachMessage } from '../coachAI';
-import { getMealCritique, getNutritionInsights } from '../coachFeatures';
+import { getDiaryCritique, getNutritionInsights } from '../coachFeatures';
 import { AiCancelledError } from '../aiErrors';
 import { configureBasicGenAI } from '../gemini';
 
@@ -38,8 +38,10 @@ jest.mock('../gemini', () => ({
 
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
-  getMealCritiquePrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
+}));
+jest.mock('../coachReviewPrompts', () => ({
+  getDiaryCritiquePrompt: jest.fn().mockResolvedValue('SYSTEM'),
 }));
 jest.mock('../aiReviewPrompts', () => ({
   getChatReviewInstruction: jest.fn((_language: string) => 'REVIEW'),
@@ -110,12 +112,7 @@ describe('streaming coach replies', () => {
     it('sends the ordinary one-shot request when no stream is asked for', async () => {
       mockCreate.mockResolvedValue({ choices: [{ message: { content: 'All good.' } }] });
 
-      const result = await getMealCritique(openai, 'lunch', [], {
-        calories: 1,
-        protein: 1,
-        carbs: 1,
-        fat: 1,
-      });
+      const result = await getDiaryCritique(openai, '2026-11-10', undefined);
 
       expect(result).toBe('All good.');
       expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('stream');
@@ -131,14 +128,9 @@ describe('streaming coach replies', () => {
       (configureBasicGenAI as jest.Mock).mockResolvedValue({ generateContentStream });
       const seen: string[] = [];
 
-      const result = await getMealCritique(
-        gemini,
-        'lunch',
-        [],
-        { calories: 1, protein: 1, carbs: 1, fat: 1 },
-        undefined,
-        { onText: (text) => seen.push(text) }
-      );
+      const result = await getDiaryCritique(gemini, '2026-11-10', undefined, undefined, {
+        onText: (text) => seen.push(text),
+      });
 
       expect(result).toBe('Nice meal.');
       expect(seen).toEqual(['Nice ', 'Nice meal.']);
@@ -418,14 +410,9 @@ describe('streaming coach replies', () => {
       );
       const seen: string[] = [];
 
-      const result = await getMealCritique(
-        onDevice,
-        'lunch',
-        [],
-        { calories: 1, protein: 1, carbs: 1, fat: 1 },
-        undefined,
-        { onText: (text) => seen.push(text) }
-      );
+      const result = await getDiaryCritique(onDevice, '2026-11-10', undefined, undefined, {
+        onText: (text) => seen.push(text),
+      });
 
       expect(result).toBe('Local answer.');
       expect(seen).toEqual(['Local ', 'Local answer.']);

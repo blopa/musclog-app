@@ -5,7 +5,7 @@ import { ActivityIndicator, SectionList, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { LoadableContent } from '@/components/LoadableContent';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
@@ -353,7 +353,7 @@ function MonthHeader({ title, isLastMonth }: { title: string; isLastMonth: boole
   if (isPlated(theme.skin)) {
     return (
       <View className="px-4 pb-3 pt-6">
-        <PlatedHeadingTag label={title} />
+        <PlatedSectionHeading label={title} />
       </View>
     );
   }

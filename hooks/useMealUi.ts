@@ -6,7 +6,7 @@ import { type MealType } from '@/database/models/NutritionLog';
 import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 
 type CreateMealItem = { food: Food; amount: number };
-type MealDialog = null | 'addFood' | 'menu' | 'createMeal' | 'insights' | 'mergeDuplicates';
+type MealDialog = null | 'addFood' | 'menu' | 'createMeal' | 'mergeDuplicates';
 
 export function useMealUi() {
   const [addFoodModalPreselectedMealType, setAddFoodModalPreselectedMealType] =
@@ -31,7 +31,6 @@ export function useMealUi() {
     isAddFoodModalVisible: dialog === 'addFood',
     isMealMenuVisible: dialog === 'menu',
     isCreateMealModalVisible: dialog === 'createMeal',
-    isMealInsightsVisible: dialog === 'insights',
     isMergeDuplicatesVisible: dialog === 'mergeDuplicates',
     isMergeDuplicatesLoading,
     handleMealMenuPress: (mealType: MealType) => {
@@ -64,11 +63,6 @@ export function useMealUi() {
     closeMergeDuplicates: () => {
       setDialog(null);
       setMergeDuplicatesLoading(false);
-    },
-    openMealInsights: () => setDialog('insights'),
-    closeMealInsights: () => {
-      setDialog(null);
-      setSelectedMealForMenu(null);
     },
     openCreateMeal: (foods: CreateMealItem[]) => {
       setCreateMealInitialFoods(foods);

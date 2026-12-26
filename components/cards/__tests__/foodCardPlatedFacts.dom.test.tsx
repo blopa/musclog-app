@@ -50,7 +50,7 @@ describe('food rows in the plated style', () => {
 
     expect(tones()).toEqual([
       'fact-paper',
-      'fact-yellow',
+      'fact-orange',
       'fact-lilac',
       'fact-primary',
       'fact-yellow',
@@ -61,7 +61,7 @@ describe('food rows in the plated style', () => {
     jest.mocked(useTheme).mockReturnValue(resolveTheme('kinetic-scope', { isPlated: true }));
     render(<MealGroupCard {...group} />);
 
-    expect(tones()).toEqual(['fact-yellow', 'fact-lilac', 'fact-primary', 'fact-yellow']);
+    expect(tones()).toEqual(['fact-orange', 'fact-lilac', 'fact-primary', 'fact-yellow']);
   });
 
   it('keeps plain figures in the flat style', () => {

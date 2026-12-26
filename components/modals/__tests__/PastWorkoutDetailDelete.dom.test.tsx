@@ -59,7 +59,7 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => mockSettings,
 }));
 jest.mock('@/hooks/useCoachFeedback', () => ({
-  useCoachFeedback: () => ({ requestFeedback: jest.fn(), isRequesting: false }),
+  useCoachFeedback: () => ({ askCoach: jest.fn(), isRequesting: false }),
 }));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({
   useExerciseUserSettings: () => mockExerciseSettings,

@@ -202,7 +202,6 @@
       "goToToday": "Bugüne git",
       "getMealInsights": "Öğün analizi al",
       "getMealInsightsDesc": "Yapay zekâdan bu öğünü analiz etmesini ve değerlendirmesini iste",
-      "getMealInsightsError": "Öğün analizi alınamadı",
       "createMeal": "Öğün oluştur",
       "createMealDesc": "Seçtiğin besinlerden yeni bir öğün oluştur",
       "sendToPhone": "Başka bir telefona gönder",

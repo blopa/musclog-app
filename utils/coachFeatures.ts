@@ -33,10 +33,14 @@ import {
   schemaOfFunction,
   thinkingLevelFor,
 } from './coachAI';
-import { getDayCritiquePrompt, getPeriodReviewPrompt } from './coachReviewPrompts';
+import {
+  type DiaryScope,
+  getDiaryCritiquePrompt,
+  getPeriodReviewPrompt,
+} from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
-import type { PeriodReviewAreas } from './periodReviewRange';
+import { type PeriodReviewAreas, periodReviewStart } from './periodReviewRange';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
   createWorkoutPlanPrompt,
@@ -48,7 +52,6 @@ import {
   getGenerateMealPlanFunctions,
   getGenerateMealPlanPrompt,
   getGenerateWorkoutPlanFunctions,
-  getMealCritiquePrompt,
   getNutritionInsightsPrompt,
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
@@ -541,45 +544,18 @@ async function parseRetrospectiveNutritionJob(
 
 export const parseRetrospectiveNutrition = withFailover(parseRetrospectiveNutritionJob);
 
-async function getMealCritiqueJob(
-  config: CoachAIConfig,
-  mealType: string,
-  foods: { name: string; gramWeight: number }[],
-  totals: { calories: number; protein: number; carbs: number; fat: number },
-  userRemarks?: string,
-  stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getMealCritique', async () => {
-    const systemPrompt = await getMealCritiquePrompt(
-      mealType,
-      foods,
-      totals,
-      config.language ?? DEFAULT_LANG,
-      { context: 'nutrition', provider: config.provider }
-    );
-    const finalUserMessage = userRemarks?.trim()
-      ? userRemarks.trim()
-      : 'Please critique this meal.';
-
-    return (
-      (await generateInsight(config, systemPrompt, finalUserMessage, undefined, stream)) || null
-    );
-  });
-}
-
-export const getMealCritique = withFailover(getMealCritiqueJob);
-
-async function getDayCritiqueJob(
+async function getDiaryCritiqueJob(
   config: CoachAIConfig,
   date: string,
+  meal: DiaryScope | undefined,
   userRemarks?: string,
   stream?: CoachStream
 ): Promise<string | null> {
   return runInsight(
-    'getDayCritique',
+    'getDiaryCritique',
     config,
     () =>
-      getDayCritiquePrompt(date, config.language ?? DEFAULT_LANG, {
+      getDiaryCritiquePrompt(date, meal, config.language ?? DEFAULT_LANG, {
         context: 'nutrition',
         provider: config.provider,
       }),
@@ -587,7 +563,7 @@ async function getDayCritiqueJob(
   );
 }
 
-export const getDayCritique = withFailover(getDayCritiqueJob);
+export const getDiaryCritique = withFailover(getDiaryCritiqueJob);
 
 async function getPeriodReviewJob(
   config: CoachAIConfig,
@@ -597,22 +573,15 @@ async function getPeriodReviewJob(
   context: 'nutrition' | 'exercise' | 'general',
   stream?: CoachStream
 ): Promise<{ text: string; from: string } | null> {
-  let from = startDate;
+  const from = periodReviewStart(startDate, endDate, config.provider);
   const text = await runInsight(
     'getPeriodReview',
     config,
-    async () => {
-      const built = await getPeriodReviewPrompt(
-        startDate,
-        endDate,
-        areas,
-        config.language ?? DEFAULT_LANG,
-        { context, provider: config.provider }
-      );
-      from = built.from;
-
-      return built.prompt;
-    },
+    () =>
+      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
+        context,
+        provider: config.provider,
+      }),
     { stream }
   );
 

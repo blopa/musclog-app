@@ -28,7 +28,7 @@ import { editedMealTime, type FoodDayMeal, foodDayMealTime } from '@/utils/foodD
 import { handleError } from '@/utils/handleError';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import type { MealType } from '@/utils/mealTypes';
-import { isPlated, MACRO_TONES, type ToneName } from '@/utils/skin';
+import { ENERGY_TONE, isPlated, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -260,7 +260,7 @@ export function FoodDayReviewModal({
                 'energy',
                 formatEnergy(totals.calories, { useGrouping: false }),
                 unitLabel,
-                'orange'
+                ENERGY_TONE
               ),
               macroTotal('protein'),
               macroTotal('carbs'),

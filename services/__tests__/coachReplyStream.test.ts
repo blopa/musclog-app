@@ -24,16 +24,16 @@ import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
 const mockSendCoachMessage = jest.fn();
 const mockGetNutritionInsights = jest.fn();
 const mockGetRecentWorkoutsInsights = jest.fn();
-const mockGetMealCritique = jest.fn();
 const mockGetRecentWorkoutInsights = jest.fn();
-const mockGetDayCritique = jest.fn();
+const mockGetDiaryCritique = jest.fn();
 const mockGetPeriodReview = jest.fn();
 const mockSaveMessage = jest.fn();
 const mockUpdateMessageSummary = jest.fn();
 const mockDeleteMessage = jest.fn();
 const mockGetMessagesByContext = jest.fn();
 const mockCreatePrompt = jest.fn();
-const mockCoachFeedbackRequestText = jest.fn();
+const mockCoachFeedbackQuestion = jest.fn();
+const mockSetCoachConversationContext = jest.fn();
 const appState = { currentState: 'active' };
 let appStateHandler: ((state: string) => void) | null = null;
 let uuidCounter = 0;
@@ -50,9 +50,16 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `job-${(uuidCounter += 1)}`) }));
-jest.mock('@/services/coachFeedbackRequest', () => ({
-  coachFeedbackRequestText: (...args: unknown[]) => mockCoachFeedbackRequestText(...args),
+jest.mock('@/services/coachFeedback', () => ({
+  ...jest.requireActual('@/services/coachFeedback'),
+  coachFeedbackQuestion: (...args: unknown[]) => mockCoachFeedbackQuestion(...args),
 }));
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: {
+    setCoachConversationContext: (...args: unknown[]) => mockSetCoachConversationContext(...args),
+  },
+}));
+jest.mock('@/database/services/WorkoutService', () => ({ WorkoutService: {} }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/utils/coachAI', () => ({
   sendCoachMessage: (...args: unknown[]) => mockSendCoachMessage(...args),
@@ -61,9 +68,8 @@ jest.mock('@/utils/coachAI', () => ({
 jest.mock('@/utils/coachFeatures', () => ({
   getNutritionInsights: (...args: unknown[]) => mockGetNutritionInsights(...args),
   getRecentWorkoutsInsights: (...args: unknown[]) => mockGetRecentWorkoutsInsights(...args),
-  getMealCritique: (...args: unknown[]) => mockGetMealCritique(...args),
   getRecentWorkoutInsights: (...args: unknown[]) => mockGetRecentWorkoutInsights(...args),
-  getDayCritique: (...args: unknown[]) => mockGetDayCritique(...args),
+  getDiaryCritique: (...args: unknown[]) => mockGetDiaryCritique(...args),
   getPeriodReview: (...args: unknown[]) => mockGetPeriodReview(...args),
 }));
 jest.mock('@/database/services/ChatService', () => ({
@@ -123,18 +129,14 @@ const seededRecord = { id: 'user-seeded', sender: 'user', message: 'seeded text'
 const seededSave = async (params: { sender: string; message: string }) =>
   params.sender === 'user' ? seededRecord : coachRecord(params.message);
 
-const feedbackJob = (overrides: Record<string, unknown>) =>
-  ({ aiConfig: config, ...overrides }) as Parameters<typeof startCoachFeedback>[0];
+const askCoach = (request: Parameters<typeof startCoachFeedback>[0]) =>
+  startCoachFeedback(request, config);
 
-const mealCritiqueJob = () =>
-  feedbackJob({
-    kind: 'mealCritique',
-    context: 'nutrition',
+const askAboutLunch = () =>
+  askCoach({
+    kind: 'diaryCritique',
     date: '2026-12-12',
-    mealLabel: 'Lunch',
-    mealType: 'lunch',
-    foods: [],
-    totals: { calories: 1, protein: 1, carbs: 1, fat: 1 },
+    meal: { mealType: 'lunch', label: 'Lunch' },
   });
 
 describe('coachReplyStream', () => {
@@ -150,7 +152,7 @@ describe('coachReplyStream', () => {
     );
     mockDeleteMessage.mockResolvedValue(undefined);
     mockGetMessagesByContext.mockResolvedValue([]);
-    mockCoachFeedbackRequestText.mockResolvedValue('seeded text');
+    mockCoachFeedbackQuestion.mockResolvedValue('seeded text');
   });
   afterEach(() => jest.restoreAllMocks());
 
@@ -308,9 +310,9 @@ describe('coachReplyStream', () => {
 
   describe('a reply without a message of its own (critique, feedback)', () => {
     it('streams a critique into the nutrition conversation', async () => {
-      mockGetMealCritique.mockResolvedValue('Good protein, low fiber.');
+      mockGetDiaryCritique.mockResolvedValue('Good protein, low fiber.');
 
-      await startCoachFeedback(mealCritiqueJob());
+      await askAboutLunch();
       await finishReply();
 
       expect(mockSaveMessage).toHaveBeenCalledWith(
@@ -320,11 +322,11 @@ describe('coachReplyStream', () => {
     });
 
     it('reports a failed critique and takes the seeded message back without restoring composer text', async () => {
-      mockGetMealCritique.mockResolvedValue(null);
+      mockGetDiaryCritique.mockResolvedValue(null);
       mockSaveMessage.mockImplementation(seededSave);
       const { events, unsubscribe } = collectEvents();
 
-      await startCoachFeedback(mealCritiqueJob());
+      await askAboutLunch();
       await finishReply();
       unsubscribe();
 
@@ -333,10 +335,10 @@ describe('coachReplyStream', () => {
         expect.objectContaining({ type: 'sent', record: seededRecord }),
         expect.objectContaining({
           type: 'failed',
-          kind: 'mealCritique',
+          kind: 'diaryCritique',
           userRecordId: 'user-seeded',
           error: null,
-          fallbackMessage: 'food.actions.getMealInsightsError',
+          fallbackMessage: 'coach.errors.feedbackFailed',
         }),
       ]);
       expect(events[1]).not.toHaveProperty('restoredText', expect.anything());
@@ -346,11 +348,11 @@ describe('coachReplyStream', () => {
 
   describe('the seeded request', () => {
     it('saves the request before the reply and announces it as sent', async () => {
-      mockGetMealCritique.mockResolvedValue('Solid.');
+      mockGetDiaryCritique.mockResolvedValue('Solid.');
       mockSaveMessage.mockImplementation(seededSave);
       const { events, unsubscribe } = collectEvents();
 
-      await startCoachFeedback(mealCritiqueJob());
+      await askAboutLunch();
       await finishReply();
       unsubscribe();
 
@@ -373,12 +375,10 @@ describe('coachReplyStream', () => {
     });
 
     it('removes the seeded message when a feedback reply throws, and restores no composer text', async () => {
-      mockGetDayCritique.mockRejectedValue(new Error('boom'));
+      mockGetDiaryCritique.mockRejectedValue(new Error('boom'));
       mockSaveMessage.mockImplementation(seededSave);
 
-      await startCoachFeedback(
-        feedbackJob({ kind: 'dayCritique', context: 'nutrition', date: '2026-11-10' })
-      );
+      await askCoach({ kind: 'diaryCritique', date: '2026-11-10' });
       await finishReply();
 
       expect(mockDeleteMessage).toHaveBeenCalledWith('user-seeded');
@@ -388,24 +388,24 @@ describe('coachReplyStream', () => {
     it('releases the reply slot and rejects when the request cannot be saved', async () => {
       mockSaveMessage.mockRejectedValueOnce(new Error('disk full'));
 
-      await expect(startCoachFeedback(mealCritiqueJob())).rejects.toThrow('disk full');
+      await expect(askAboutLunch()).rejects.toThrow('disk full');
       expect(isCoachReplyBusy()).toBe(false);
-      expect(mockGetMealCritique).not.toHaveBeenCalled();
+      expect(mockGetDiaryCritique).not.toHaveBeenCalled();
 
-      await startCoachFeedback(mealCritiqueJob());
+      await askAboutLunch();
       await finishReply();
-      expect(mockGetMealCritique).toHaveBeenCalledTimes(1);
+      expect(mockGetDiaryCritique).toHaveBeenCalledTimes(1);
     });
 
     it('refuses a second feedback request while a reply is being written', async () => {
       let finish: (value: unknown) => void = () => {};
-      mockGetMealCritique.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      mockGetDiaryCritique.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       mockSaveMessage.mockImplementation(seededSave);
 
-      const first = startCoachFeedback(mealCritiqueJob());
+      const first = askAboutLunch();
       await first;
       expect(isCoachReplyBusy()).toBe(true);
-      await expect(startCoachFeedback(mealCritiqueJob())).rejects.toThrow(/already/);
+      await expect(askAboutLunch()).rejects.toThrow(/already/);
 
       finish('Done.');
       await finishReply();
@@ -585,7 +585,7 @@ describe('coachReplyStream', () => {
 
     it('only clears the journal for a reply that has no message of its own', async () => {
       await journal({
-        kind: 'mealCritique',
+        kind: 'diaryCritique',
         context: 'nutrition',
         userRecordId: undefined,
         composerText: undefined,
@@ -760,27 +760,73 @@ describe('coachReplyStream', () => {
   });
 
   describe('feedback jobs', () => {
+    it.each([
+      ['a meal', { kind: 'diaryCritique', date: '2026-11-10' }, 'nutrition'],
+      ['a workout', { kind: 'workoutFeedback', workoutLogId: 'log-1' }, 'exercise'],
+      [
+        'training and eating',
+        { kind: 'periodReview', areas: { training: true, nutrition: true } },
+        'general',
+      ],
+      [
+        'training',
+        { kind: 'periodReview', areas: { training: true, nutrition: false } },
+        'exercise',
+      ],
+      [
+        'eating',
+        { kind: 'periodReview', areas: { training: false, nutrition: true } },
+        'nutrition',
+      ],
+    ])('files a request about %s in its thread', async (_label, request, context) => {
+      await askCoach(request as Parameters<typeof startCoachFeedback>[0]);
+      await finishReply();
+
+      expect(mockSetCoachConversationContext).toHaveBeenCalledWith(context);
+      expect(mockSaveMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ sender: 'user', context })
+      );
+    });
+
+    it('critiques one meal of the diary and names the meal as its context', async () => {
+      mockGetDiaryCritique.mockResolvedValue('Good protein.');
+
+      await askAboutLunch();
+      await finishReply();
+
+      expect(mockGetDiaryCritique).toHaveBeenCalledWith(
+        config,
+        '2026-12-12',
+        { mealType: 'lunch', label: 'Lunch' },
+        undefined,
+        expect.any(Object)
+      );
+      const call = mockSaveMessage.mock.calls.find(([params]) => params.sender === 'coach');
+      expect(JSON.parse((call?.[0] as { payloadJson: string }).payloadJson).sources).toEqual([
+        { kind: 'profile' },
+        { kind: 'meal' },
+      ]);
+    });
+
     const coachPayloadOf = () => {
       const call = mockSaveMessage.mock.calls.find(([params]) => params.sender === 'coach');
       return JSON.parse((call?.[0] as { payloadJson: string }).payloadJson);
     };
 
     it('critiques the whole day and saves the day as its context', async () => {
-      mockGetDayCritique.mockResolvedValue('Solid day.');
+      mockGetDiaryCritique.mockResolvedValue('Solid day.');
 
-      await startCoachFeedback(
-        feedbackJob({
-          kind: 'dayCritique',
-          context: 'nutrition',
-          date: '2026-11-10',
-          userRemarks: 'Long shift',
-        })
-      );
+      await askCoach({
+        kind: 'diaryCritique',
+        date: '2026-11-10',
+        userRemarks: 'Long shift',
+      });
       await finishReply();
 
-      expect(mockGetDayCritique).toHaveBeenCalledWith(
+      expect(mockGetDiaryCritique).toHaveBeenCalledWith(
         config,
         '2026-11-10',
+        undefined,
         'Long shift',
         expect.any(Object)
       );
@@ -797,15 +843,12 @@ describe('coachReplyStream', () => {
     it('reviews a period and records the sources it was written from', async () => {
       mockGetPeriodReview.mockResolvedValue({ text: 'Good stretch.', from: '2026-04-01' });
 
-      await startCoachFeedback(
-        feedbackJob({
-          kind: 'periodReview',
-          context: 'general',
-          startDate: '2026-04-01',
-          endDate: '2026-04-10',
-          areas: { training: true, nutrition: true },
-        })
-      );
+      await askCoach({
+        kind: 'periodReview',
+        startDate: '2026-04-01',
+        endDate: '2026-04-10',
+        areas: { training: true, nutrition: true },
+      });
       await finishReply();
 
       expect(mockGetPeriodReview).toHaveBeenCalledWith(
@@ -834,15 +877,12 @@ describe('coachReplyStream', () => {
     it('leaves out the sources of an area the person turned off', async () => {
       mockGetPeriodReview.mockResolvedValue({ text: 'Eating review.', from: '2026-04-01' });
 
-      await startCoachFeedback(
-        feedbackJob({
-          kind: 'periodReview',
-          context: 'nutrition',
-          startDate: '2026-04-01',
-          endDate: '2026-04-10',
-          areas: { training: false, nutrition: true },
-        })
-      );
+      await askCoach({
+        kind: 'periodReview',
+        startDate: '2026-04-01',
+        endDate: '2026-04-10',
+        areas: { training: false, nutrition: true },
+      });
       await finishReply();
 
       expect(coachPayloadOf().sources).toEqual([
@@ -855,15 +895,12 @@ describe('coachReplyStream', () => {
     it('records the days the review covered, even when another provider wrote it', async () => {
       mockGetPeriodReview.mockResolvedValue({ text: 'Short review.', from: '2026-04-04' });
 
-      await startCoachFeedback(
-        feedbackJob({
-          kind: 'periodReview',
-          context: 'general',
-          startDate: '2026-03-01',
-          endDate: '2026-04-10',
-          areas: { training: true, nutrition: false },
-        })
-      );
+      await askCoach({
+        kind: 'periodReview',
+        startDate: '2026-03-01',
+        endDate: '2026-04-10',
+        areas: { training: true, nutrition: false },
+      });
       await finishReply();
 
       expect(coachPayloadOf().sources).toEqual([

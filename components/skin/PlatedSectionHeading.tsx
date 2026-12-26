@@ -1,7 +1,7 @@
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 
-export function PlatedHeadingTag({ label }: { label: string }) {
+export function PlatedSectionHeading({ label }: { label: string }) {
   const displayFont = useDisplayFont();
 
   return (

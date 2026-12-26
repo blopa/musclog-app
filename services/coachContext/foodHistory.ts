@@ -5,8 +5,8 @@ import {
   groupByDay,
   isoFromDayKey,
   readFoodEntries,
-  readNutrients,
   sumNutrients,
+  withNutrients,
 } from '@/services/foodWindow';
 import { attempt } from '@/utils/attempt';
 import {
@@ -61,7 +61,9 @@ function withinReach(window: Window, reach: HistoryReach): Window | null {
 async function readWindow(
   window: Window
 ): Promise<Omit<FoodHistoryInput, 'scope' | 'from' | 'to'>> {
-  const rows = await readNutrients(await readFoodEntries(window.from, window.to));
+  const rows = await Promise.all(
+    (await readFoodEntries(window.from, window.to)).map(withNutrients)
+  );
 
   const days: FoodHistoryDay[] = groupByDay(rows).map(({ date, entries }) => {
     const { calories, protein, carbs } = sumNutrients(entries);

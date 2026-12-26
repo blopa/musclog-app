@@ -1,3 +1,4 @@
+import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -6,21 +7,16 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import {
   type FoodTotals,
   readFoodEntries,
-  readNutrients,
   sumNutrients,
+  withNutrients,
 } from '@/services/foodWindow';
+import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from './calendarDate';
 import { formatAppInteger } from './formatAppNumber';
-import { clampReviewStart, type PeriodReviewAreas, periodReviewLimits } from './periodReviewRange';
-import {
-  getNutritionPeriodData,
-  getPersonaSystemPrompt,
-  getUserDetailsPrompt,
-  getWorkoutsPeriodJson,
-  type InsightPromptOptions,
-} from './prompts';
+import { type PeriodReviewAreas, periodReviewLimits, periodReviewStart } from './periodReviewRange';
+import { getPersonaSystemPrompt, getUserDetailsPrompt, type InsightPromptOptions } from './prompts';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
 
@@ -46,8 +42,11 @@ async function targetMacroLine(
   });
 }
 
-export const getDayCritiquePrompt = async (
+export type DiaryScope = { mealType: MealType; groupId?: string };
+
+export const getDiaryCritiquePrompt = async (
   date: string,
+  meal: DiaryScope | undefined,
   language: string = DEFAULT_LANG,
   { context, provider }: ReviewPromptOptions = {}
 ): Promise<string> => {
@@ -59,45 +58,48 @@ export const getDayCritiquePrompt = async (
     readFoodEntries(dateObj, dateObj),
   ]);
   const userDetails = await getUserDetailsPrompt(user, nutritionGoal?.eatingPhase ?? undefined);
-  const counted = intuitiveEatingMode ? [] : await readNutrients(entries);
-  const listed = intuitiveEatingMode
-    ? entries.map(({ log }) => ({ log, nutrients: null }))
-    : counted;
+  const asked = meal
+    ? entries.filter(
+        ({ log }) => log.type === meal.mealType && (!meal.groupId || log.groupId === meal.groupId)
+      )
+    : entries;
+  const counted = intuitiveEatingMode ? [] : await Promise.all(asked.map(withNutrients));
 
   const foods = await Promise.all(
-    listed.map(async ({ log, nutrients }) => ({
-      mealType: log.type,
-      name: await log.getDisplayName(),
-      nutrients,
-    }))
+    asked.map(async ({ log }, index) => {
+      const [name, grams] = await Promise.all([log.getDisplayName(), log.getGramWeight()]);
+      const nutrients = counted[index]?.nutrients;
+      const figures = [
+        grams > 0 ? `${formatAppInteger(language, Math.round(grams))}g` : '',
+        nutrients ? `${formatAppInteger(language, Math.round(nutrients.calories))} kcal` : '',
+      ]
+        .filter(Boolean)
+        .join(', ');
+
+      return { mealType: log.type, line: figures ? `- ${name} (${figures})` : `- ${name}` };
+    })
   );
   const meals = MEAL_TYPE_ORDER.flatMap((mealType) => {
     const inMeal = foods.filter((food) => food.mealType === mealType);
 
-    return inMeal.length === 0
-      ? []
-      : [
-          `${mealType}:`,
-          ...inMeal.map((food) =>
-            food.nutrients
-              ? `- ${food.name} (${formatAppInteger(language, Math.round(food.nutrients.calories))} kcal)`
-              : `- ${food.name}`
-          ),
-        ];
+    return inMeal.length === 0 ? [] : [`${mealType}:`, ...inMeal.map((food) => food.line)];
   });
 
+  const scope = meal ? 'meal' : 'whole day of eating';
   const targetsLine =
     !intuitiveEatingMode && nutritionGoal
       ? `Daily targets: ${await targetMacroLine(language, nutritionGoal, dateObj)}`
       : '';
-  const inProgress = date === formatLocalCalendarDayIso(new Date());
+  const inProgress = !meal && date === formatLocalCalendarDayIso(new Date());
   const instruction = intuitiveEatingMode
-    ? 'Please give concise, constructive qualitative feedback on this whole day of eating: variety, balance, satiety and habits, without mentioning calorie or macro figures, and 1–2 practical suggestions. Be encouraging.'
-    : "Please give concise, constructive feedback on this whole day of eating: how it compares with the daily targets, the balance across meals, and 1–2 practical suggestions that fit the user's goal. Be encouraging.";
+    ? `Please give concise, constructive qualitative feedback on this ${scope}: variety, balance, satiety and habits, without mentioning calorie or macro figures, and 1–2 practical suggestions. Be encouraging.`
+    : `Please give concise, constructive feedback on this ${scope}: how it sits against the daily targets, its balance, and 1–2 practical suggestions that fit the user's goal. Be encouraging.`;
 
   return [
     await getPersonaSystemPrompt(language, context, provider),
-    `The user wants feedback on everything they logged on ${date}.`,
+    meal
+      ? `The user wants feedback on the ${meal.mealType} they logged on ${date}.`
+      : `The user wants feedback on everything they logged on ${date}.`,
     inProgress
       ? 'That day is today and is not over, so do not treat what is still missing as a shortfall.'
       : '',
@@ -105,7 +107,9 @@ export const getDayCritiquePrompt = async (
     targetsLine,
     'Logged food:',
     ...meals,
-    intuitiveEatingMode ? '' : `Day totals: ${macroLine(language, sumNutrients(counted))}`,
+    intuitiveEatingMode
+      ? ''
+      : `${meal ? 'Meal' : 'Day'} totals: ${macroLine(language, sumNutrients(counted))}`,
     instruction,
   ]
     .filter(Boolean)
@@ -118,9 +122,9 @@ export const getPeriodReviewPrompt = async (
   areas: PeriodReviewAreas,
   language: string = DEFAULT_LANG,
   { context, provider }: ReviewPromptOptions = {}
-): Promise<{ prompt: string; from: string }> => {
-  const { maxDays, maxWorkouts } = periodReviewLimits(provider);
-  const from = clampReviewStart(startDate, endDate, maxDays);
+): Promise<string> => {
+  const { maxWorkouts } = periodReviewLimits(provider);
+  const from = periodReviewStart(startDate, endDate, provider);
   const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
     UserService.getCurrentUser(),
     NutritionGoalService.getCurrent(),
@@ -174,7 +178,7 @@ export const getPeriodReviewPrompt = async (
     .filter(Boolean)
     .join(' and ');
 
-  const prompt = [
+  return [
     await getPersonaSystemPrompt(language, context, provider),
     `Please review the user's ${subject} from ${from} to ${endDate}: what went well, what stands out, and 1–3 practical next steps that fit their goal. A day missing from the data was not logged; it does not mean nothing was eaten or done. A day marked fasted was an intentional fast.`,
     from === startDate
@@ -187,6 +191,4 @@ export const getPeriodReviewPrompt = async (
   ]
     .filter(Boolean)
     .join('\n');
-
-  return { prompt, from };
 };

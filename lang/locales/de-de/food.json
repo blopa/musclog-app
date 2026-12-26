@@ -202,7 +202,6 @@
       "goToToday": "Zu heute",
       "getMealInsights": "Mahlzeit analysieren lassen",
       "getMealInsightsDesc": "KI analysiert und bewertet diese Mahlzeit",
-      "getMealInsightsError": "Analyse der Mahlzeit fehlgeschlagen",
       "createMeal": "Mahlzeit erstellen",
       "createMealDesc": "Aus ausgewählten Lebensmitteln eine neue Mahlzeit erstellen",
       "sendToPhone": "An anderes Handy senden",

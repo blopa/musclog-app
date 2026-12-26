@@ -202,7 +202,6 @@
       "goToToday": "Ir para Hoje",
       "getMealInsights": "Obter Insights da Refeição",
       "getMealInsightsDesc": "Pedir à IA para analisar e criticar esta refeição",
-      "getMealInsightsError": "Falha ao obter insights da refeição",
       "createMeal": "Criar Refeição",
       "createMealDesc": "Criar uma nova refeição dos alimentos selecionados",
       "sendToPhone": "Enviar para outro celular",

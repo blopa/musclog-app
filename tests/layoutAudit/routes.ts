@@ -411,8 +411,8 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/CreateEditPlanModal.tsx': {
     unaudited: 'not scripted yet: Workouts → a plan section → edit plan',
   },
-  'components/nutrition/DayInsightsSheet.tsx': {
-    unaudited: 'not scripted yet: diary → day summary menu → day insights (AI)',
+  'components/nutrition/DiaryInsightsSheet.tsx': {
+    unaudited: 'not scripted yet: diary → day summary or meal menu → insights (AI)',
   },
   'components/nutrition/NamesYouUseSheet.tsx': {
     unaudited: 'not scripted yet: Food or Meal edit → Names you use',

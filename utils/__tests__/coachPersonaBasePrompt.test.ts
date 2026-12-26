@@ -16,11 +16,10 @@ import { getActiveCoachPersona } from '@/services/coachPersona';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { coachRules } from '@/utils/rules/coach';
 
-import { getDayCritiquePrompt, getPeriodReviewPrompt } from '../coachReviewPrompts';
+import { getDiaryCritiquePrompt, getPeriodReviewPrompt } from '../coachReviewPrompts';
 import {
   getBaseSystemPrompt,
   getChatReplyRules,
-  getMealCritiquePrompt,
   getNutritionInsightsPrompt,
   getPersonaSystemPrompt,
   getRecentWorkoutInsightsPromptByLogId,
@@ -182,12 +181,11 @@ describe('which prompts carry a persona', () => {
   it.each([
     'getChatMessagePromptContent',
     'getNutritionInsightsPrompt',
-    'getMealCritiquePrompt',
     'getRecentWorkoutsInsightsPrompt',
     'getWorkoutInsightsPrompt',
     'getRecentWorkoutInsightsPrompt',
     'getWorkoutVolumeInsightsPrompt',
-    'getDayCritiquePrompt',
+    'getDiaryCritiquePrompt',
     'getPeriodReviewPrompt',
   ])('%s speaks in the persona`s voice', (name) => {
     expect(bodyOf(name)).toMatch(/getPersonaSystemPrompt\(|getActiveCoachPersona\(/);
@@ -213,7 +211,7 @@ describe('which prompts carry a persona', () => {
   });
 });
 
-describe('intuitive eating mode in nutrition insight and meal critique prompts', () => {
+describe('intuitive eating mode in nutrition insight prompts', () => {
   it('omits raw calorie and macro aggregates from getNutritionInsightsPrompt when intuitive mode is enabled', async () => {
     jest.mocked(NutritionService.getNutritionLogsForDateRange).mockResolvedValue([
       {
@@ -245,46 +243,14 @@ describe('intuitive eating mode in nutrition insight and meal critique prompts',
     expect(intuitive).not.toContain('enough protein');
     expect(intuitive).not.toContain('too many calories');
   });
-
-  it('omits calorie/macro targets and totals from getMealCritiquePrompt when intuitive mode is enabled', async () => {
-    jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue({
-      eatingPhase: 'maintenance',
-      totalCalories: 2450,
-      protein: 165,
-      carbs: 260,
-      fats: 75,
-    } as never);
-
-    const foods = [{ name: 'Greek yogurt with berries', gramWeight: 200 }];
-    const totals = { calories: 4137, protein: 211, carbs: 53, fat: 67 };
-
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
-    const standard = await getMealCritiquePrompt('breakfast', foods, totals, 'en-US');
-    expect(standard).toContain('Daily nutrition targets:');
-    expect(standard).toContain('2450 kcal');
-    expect(standard).toContain('Combined totals:');
-    expect(standard).toContain('4137 kcal');
-    expect(standard).toContain('macro distribution');
-
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
-    const intuitive = await getMealCritiquePrompt('breakfast', foods, totals, 'en-US');
-    expect(intuitive).toContain('calorie and macro numbers hidden');
-    expect(intuitive).toContain('Greek yogurt with berries');
-    expect(intuitive).toContain('qualitative critique');
-    expect(intuitive).not.toContain('Daily nutrition targets:');
-    expect(intuitive).not.toContain('2450');
-    expect(intuitive).not.toContain('165g');
-    expect(intuitive).not.toContain('Combined totals:');
-    expect(intuitive).not.toContain('4137');
-    expect(intuitive).not.toContain('211g');
-    expect(intuitive).not.toContain('macro distribution');
-  });
 });
 
-describe('day critique and period review prompts', () => {
-  const lunch = (name: string) => ({
+describe('diary critique and period review prompts', () => {
+  const lunch = (name: string, extra: { type?: string; groupId?: string } = {}) => ({
     type: 'lunch',
+    ...extra,
     getDisplayName: jest.fn().mockResolvedValue(name),
+    getGramWeight: jest.fn().mockResolvedValue(200),
     getNutrients: jest.fn().mockResolvedValue({
       calories: 520,
       protein: 40,
@@ -300,7 +266,7 @@ describe('day critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDayCritiquePrompt('2026-11-10', 'en-US');
+    const prompt = await getDiaryCritiquePrompt('2026-11-10', undefined, 'en-US');
 
     expect(prompt).toContain('Salmon rice bowl');
     expect(prompt).toContain('kcal');
@@ -313,10 +279,71 @@ describe('day critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDayCritiquePrompt('2026-11-10', 'en-US');
+    const prompt = await getDiaryCritiquePrompt('2026-11-10', undefined, 'en-US');
 
     expect(prompt).toContain('Salmon rice bowl');
     expect(prompt).not.toMatch(/Day totals|\(\d+ kcal\)|Protein \d|Net carbs \d/);
+  });
+
+  it('compares a meal in net carbs, the way the carbs target counts them', async () => {
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue({
+      eatingPhase: 'maintenance',
+      totalCalories: 2450,
+      protein: 165,
+      carbs: 260,
+      fats: 75,
+    } as never);
+    jest
+      .mocked(NutritionService.getNutritionLogsForDateRange)
+      .mockResolvedValue([lunch('Salmon rice bowl')] as never);
+
+    const prompt = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+
+    expect(prompt).toContain('Daily targets: Calories 2450 kcal');
+    expect(prompt).toContain('Net carbs 260g');
+    expect(prompt).toContain('Meal totals: Calories 520 kcal | Protein 40g | Net carbs 44g');
+    expect(prompt).not.toContain('Net carbs 50g');
+    expect(prompt).not.toContain('Day totals:');
+  });
+
+  it('keeps a meal critique to that meal, and a group to its own foods', async () => {
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    jest
+      .mocked(NutritionService.getNutritionLogsForDateRange)
+      .mockResolvedValue([
+        lunch('Burrito beans', { groupId: 'burrito' }),
+        lunch('Apple'),
+        lunch('Porridge', { type: 'breakfast' }),
+      ] as never);
+
+    const meal = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+    const group = await getDiaryCritiquePrompt(
+      '2026-11-10',
+      { mealType: 'lunch', groupId: 'burrito' },
+      'en-US'
+    );
+
+    expect(meal).toContain('- Burrito beans (200g, 520 kcal)');
+    expect(meal).toContain('Apple');
+    expect(meal).not.toContain('Porridge');
+    expect(group).toContain('Burrito beans');
+    expect(group).not.toContain('Apple');
+  });
+
+  it('keeps the weights and drops the figures of a meal in intuitive eating mode', async () => {
+    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    jest
+      .mocked(NutritionService.getNutritionLogsForDateRange)
+      .mockResolvedValue([lunch('Salmon rice bowl')] as never);
+
+    const prompt = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+
+    expect(prompt).toContain('- Salmon rice bowl (200g)');
+    expect(prompt.slice(prompt.indexOf('Logged food:'))).not.toMatch(
+      /Meal totals|kcal|Protein \d|Net carbs \d/
+    );
+    expect(prompt).not.toContain('Daily targets:');
   });
 
   it('gives the period review the calorie and protein targets unless eating is intuitive', async () => {
@@ -330,15 +357,15 @@ describe('day critique and period review prompts', () => {
     const areas = { training: false, nutrition: true };
 
     const standard = await getPeriodReviewPrompt('2026-11-01', '2026-11-07', areas, 'en-US');
-    expect(standard.prompt).toContain('Current daily targets: Calories 2450 kcal | Protein 165g');
+    expect(standard).toContain('Current daily targets: Calories 2450 kcal | Protein 165g');
 
     jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
     const intuitive = await getPeriodReviewPrompt('2026-11-01', '2026-11-07', areas, 'en-US');
-    expect(intuitive.prompt).not.toContain('Current daily targets:');
+    expect(intuitive).not.toContain('Current daily targets:');
   });
 
   it('leaves out the workouts block when training is not in the review', async () => {
-    const { prompt } = await getPeriodReviewPrompt(
+    const prompt = await getPeriodReviewPrompt(
       '2026-11-01',
       '2026-11-07',
       {
@@ -353,7 +380,7 @@ describe('day critique and period review prompts', () => {
   });
 
   it('leaves out the nutrition blocks when nutrition is not in the review', async () => {
-    const { prompt } = await getPeriodReviewPrompt(
+    const prompt = await getPeriodReviewPrompt(
       '2026-11-01',
       '2026-11-07',
       {
@@ -369,7 +396,7 @@ describe('day critique and period review prompts', () => {
   });
 
   it('says only the later days are included when a range is clamped', async () => {
-    const { prompt, from } = await getPeriodReviewPrompt(
+    const prompt = await getPeriodReviewPrompt(
       '2025-01-01',
       '2026-04-10',
       {
@@ -379,12 +406,11 @@ describe('day critique and period review prompts', () => {
       'en-US'
     );
 
-    expect(from).toBe('2026-01-11');
     expect(prompt).toContain('only the days from 2026-01-11 are included');
   });
 
   it('says nothing about clamping a range inside the window', async () => {
-    const { prompt } = await getPeriodReviewPrompt(
+    const prompt = await getPeriodReviewPrompt(
       '2026-04-04',
       '2026-04-10',
       {
@@ -408,7 +434,7 @@ describe('day critique and period review prompts', () => {
     const areas = { training: true, nutrition: false };
     const oldest = formatLocalCalendarDayIso(subDays(new Date(2026, 3, 28), maxWorkouts - 1));
 
-    const { prompt } = await getPeriodReviewPrompt('2026-02-01', '2026-04-28', areas, 'en-US');
+    const prompt = await getPeriodReviewPrompt('2026-02-01', '2026-04-28', areas, 'en-US');
 
     expect(prompt).toContain(`most recent, back to ${oldest}; there are earlier workouts`);
   });
@@ -424,7 +450,7 @@ describe('day critique and period review prompts', () => {
       fastedDaysEnabled: true,
     }));
 
-    const { prompt } = await getPeriodReviewPrompt(
+    const prompt = await getPeriodReviewPrompt(
       '2026-04-01',
       '2026-04-07',
       { training: false, nutrition: true },

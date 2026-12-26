@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useCoach } from '@/components/CoachContext';
 import { Button } from '@/components/theme/Button';
-import { type CoachFeedbackRequest, useCoachFeedback } from '@/hooks/useCoachFeedback';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useSettings } from '@/hooks/useSettings';
+import type { CoachFeedbackRequest } from '@/services/coachFeedback';
 
 type GetAiFeedbackButtonProps = {
   request: CoachFeedbackRequest;
@@ -14,7 +15,7 @@ export function GetAiFeedbackButton({ request }: GetAiFeedbackButtonProps) {
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
   const { openCoach } = useCoach();
-  const { requestFeedback, isRequesting } = useCoachFeedback();
+  const { askCoach, isRequesting } = useCoachFeedback(() => openCoach());
 
   if (!isAiConfigured) {
     return null;
@@ -27,11 +28,7 @@ export function GetAiFeedbackButton({ request }: GetAiFeedbackButtonProps) {
       variant="outline"
       width="full"
       loading={isRequesting}
-      onPress={async () => {
-        if (await requestFeedback(request)) {
-          openCoach();
-        }
-      }}
+      onPress={() => askCoach(request)}
     />
   );
 }

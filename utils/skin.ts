@@ -46,6 +46,8 @@ export const MACRO_TONES = {
   fat: 'yellow',
 } as const satisfies Record<string, ToneName>;
 
+export const ENERGY_TONE: ToneName = 'orange';
+
 type SkinShape = {
   outline: { regular: number; strong: number };
   outlineColor: string;

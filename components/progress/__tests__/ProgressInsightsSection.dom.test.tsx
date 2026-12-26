@@ -38,8 +38,8 @@ jest.mock('@/components/cards/GenericCard', () => ({
 jest.mock('@/components/skin/FlexRules', () => ({
   FlexRules: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/components/skin/PlatedHeadingTag', () => ({
-  PlatedHeadingTag: ({ label }: { label: string }) => <h2>{label}</h2>,
+jest.mock('@/components/skin/PlatedSectionHeading', () => ({
+  PlatedSectionHeading: ({ label }: { label: string }) => <h2>{label}</h2>,
 }));
 jest.mock('@/components/skin/PlatedStatTile', () => ({
   PlatedStatTile: ({ label, value, tone }: { label: string; value: string; tone: string }) => (
