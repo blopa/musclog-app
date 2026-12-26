@@ -28,13 +28,21 @@ type CoachContextType = {
 
 const CoachContext = createContext<CoachContextType | undefined>(undefined);
 
-function CoachSheet({ onClose }: { onClose: () => void }) {
+type CoachSheetProps = OpenCoachOptions & { onClose: () => void };
+
+function CoachSheet({ onClose, composerText, intention }: CoachSheetProps) {
   const [showsMyMeals, setShowsMyMeals] = useState(false);
 
   return showsMyMeals ? (
     <MyMealsModal visible onClose={onClose} />
   ) : (
-    <CoachModal visible onClose={onClose} onOpenMyMeals={() => setShowsMyMeals(true)} />
+    <CoachModal
+      visible
+      onClose={onClose}
+      onOpenMyMeals={() => setShowsMyMeals(true)}
+      initialComposerText={composerText}
+      initialIntention={intention}
+    />
   );
 }
 
@@ -49,7 +57,6 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   >('notConfigured');
   const [isVisible, setIsVisible] = useState(false);
   const [isNotConfiguredVisible, setIsNotConfiguredVisible] = useState(false);
-  const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
   const [openOptions, setOpenOptions] = useState<OpenCoachOptions | null>(null);
 
   const openCoach = useCallback(
@@ -76,28 +83,13 @@ export function CoachProvider({ children }: { children: ReactNode }) {
     setOpenOptions(null);
   }, []);
 
-  const openMyMealsFromCoach = useCallback(() => {
-    closeCoach();
-    setIsMyMealsVisible(true);
-  }, [closeCoach]);
-
-  const handleCloseMyMeals = useCallback(() => setIsMyMealsVisible(false), []);
-
   const contextValue = useMemo(() => ({ openCoach }), [openCoach]);
 
   return (
     <CoachContext.Provider value={contextValue}>
       <CoachSheetContext.Provider value={renderCoachSheet}>
         {children}
-        {isVisible ? (
-          <CoachModal
-            visible={isVisible}
-            onClose={closeCoach}
-            onOpenMyMeals={openMyMealsFromCoach}
-            initialComposerText={openOptions?.composerText}
-            initialIntention={openOptions?.intention}
-          />
-        ) : null}
+        {isVisible ? <CoachSheet onClose={closeCoach} {...openOptions} /> : null}
         <AINotConfiguredModal
           visible={isNotConfiguredVisible}
           variant={notConfiguredVariant}
@@ -107,7 +99,6 @@ export function CoachProvider({ children }: { children: ReactNode }) {
             router.navigate(aiSettingsHref());
           }}
         />
-        <MyMealsModal visible={isMyMealsVisible} onClose={handleCloseMyMeals} />
       </CoachSheetContext.Provider>
     </CoachContext.Provider>
   );

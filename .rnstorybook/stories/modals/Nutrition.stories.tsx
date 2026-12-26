@@ -270,7 +270,7 @@ export const MealGroup: Story = modalStory('meal group details', (close) => (
 export const MealInsights: Story = modalStory('meal insights', (close) => (
   <MealInsightsModal
     visible
-    mealType="lunch"
+    subject={{ kind: 'meal', mealType: 'lunch' }}
     isLoading={false}
     onClose={close}
     onSubmit={action('Submit meal insights')}
@@ -279,7 +279,7 @@ export const MealInsights: Story = modalStory('meal insights', (close) => (
 export const MealInsightsLoading: Story = modalStory('meal insights loading', (close) => (
   <MealInsightsModal
     visible
-    mealType="lunch"
+    subject={{ kind: 'meal', mealType: 'lunch' }}
     isLoading
     onClose={close}
     onSubmit={action('Submit meal insights')}

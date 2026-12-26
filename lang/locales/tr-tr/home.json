@@ -38,7 +38,7 @@
     },
     "dailyStats": {
       "steps": "Adımlar",
-      "burned": "Şimdiye kadar yakılan",
+      "burned": "Yakılan",
       "eaten": "Yenilen",
       "deficit": "Açık",
       "surplus": "Fazla",

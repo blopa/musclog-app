@@ -8,7 +8,6 @@ type MealGroupDialog = null | 'menu' | 'details' | 'insights';
 export function useMealGroupUi() {
   const [selectedMealGroup, setSelectedMealGroup] = useState<MealGroup | null>(null);
   const [dialog, setDialog] = useState<MealGroupDialog>(null);
-  const [isInsightsLoading, setIsInsightsLoading] = useState(false);
 
   const clearGroup = () => setSelectedMealGroup(null);
 
@@ -18,7 +17,6 @@ export function useMealGroupUi() {
     isMealGroupMenuVisible: dialog === 'menu',
     isMealGroupInsightsVisible: dialog === 'insights',
     isMealGroupDetailsVisible: dialog === 'details',
-    isMealGroupInsightsLoading: isInsightsLoading,
     handleMealGroupMenuPress: (group: MealGroup) => {
       setSelectedMealGroup(group);
       setDialog('menu');
@@ -30,7 +28,6 @@ export function useMealGroupUi() {
     openGroupInsights: () => setDialog('insights'),
     closeGroupInsights: () => {
       setDialog(null);
-      setIsInsightsLoading(false);
       clearGroup();
     },
     closeMealGroupMenu: (clearSelection = false) => {
@@ -44,6 +41,5 @@ export function useMealGroupUi() {
       clearGroup();
     },
     clearSelectedMealGroup: clearGroup,
-    setGroupInsightsLoading: setIsInsightsLoading,
   };
 }

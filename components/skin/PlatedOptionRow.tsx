@@ -83,6 +83,62 @@ export function PlatedOptionCard({
   );
 }
 
+type PlatedChoiceRowProps = {
+  index: number;
+  title: string;
+  subtitle?: string;
+  leading?: ReactNode;
+  selected: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  testID?: string;
+};
+
+export function PlatedChoiceRow({
+  index,
+  title,
+  subtitle,
+  leading,
+  selected,
+  disabled,
+  onPress,
+  testID,
+}: PlatedChoiceRowProps) {
+  return (
+    <PlatedOptionCard
+      index={index}
+      selected={selected}
+      disabled={disabled}
+      dimmed={disabled}
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled }}
+      onPress={onPress}
+      testID={testID}
+    >
+      {({ ink, inkSoft }) => (
+        <>
+          {leading}
+          {subtitle === undefined ? (
+            <Text className="min-w-0 flex-1 text-base font-semibold" style={{ color: ink }}>
+              {title}
+            </Text>
+          ) : (
+            <View className="min-w-0 flex-1">
+              <Text className="text-base font-semibold" style={{ color: ink }}>
+                {title}
+              </Text>
+              <Text className="text-xs" style={{ color: inkSoft }}>
+                {subtitle}
+              </Text>
+            </View>
+          )}
+          <PlatedOptionIndicator selected={selected} round />
+        </>
+      )}
+    </PlatedOptionCard>
+  );
+}
+
 type PlatedOptionTileProps = {
   index: number;
   icon?:

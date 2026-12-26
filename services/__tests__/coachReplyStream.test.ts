@@ -795,7 +795,7 @@ describe('coachReplyStream', () => {
     });
 
     it('reviews a period and records the sources it was written from', async () => {
-      mockGetPeriodReview.mockResolvedValue('Good stretch.');
+      mockGetPeriodReview.mockResolvedValue({ text: 'Good stretch.', from: '2026-04-01' });
 
       await startCoachFeedback(
         feedbackJob({
@@ -832,7 +832,7 @@ describe('coachReplyStream', () => {
     });
 
     it('leaves out the sources of an area the person turned off', async () => {
-      mockGetPeriodReview.mockResolvedValue('Eating review.');
+      mockGetPeriodReview.mockResolvedValue({ text: 'Eating review.', from: '2026-04-01' });
 
       await startCoachFeedback(
         feedbackJob({
@@ -852,17 +852,12 @@ describe('coachReplyStream', () => {
       ]);
     });
 
-    it('clamps an on-device period to the seven days ending on its last day', async () => {
-      mockGetPeriodReview.mockResolvedValue('Short review.');
+    it('records the days the review covered, even when another provider wrote it', async () => {
+      mockGetPeriodReview.mockResolvedValue({ text: 'Short review.', from: '2026-04-04' });
 
       await startCoachFeedback(
         feedbackJob({
           kind: 'periodReview',
-          aiConfig: {
-            provider: 'on-device',
-            engine: 'gguf',
-            vision: false,
-          } as unknown as CoachAIConfig,
           context: 'general',
           startDate: '2026-03-01',
           endDate: '2026-04-10',

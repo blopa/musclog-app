@@ -80,6 +80,12 @@ export function listCardTone(index: number): ToneName {
   return LIST_CARD_TONES[index % LIST_CARD_TONES.length];
 }
 
+export function listCardTones(index: number): { tone: ToneName; plateTone: ToneName } {
+  const tone = listCardTone(index);
+
+  return { tone, plateTone: tone };
+}
+
 const LIST_TILTS = [-3, 2, -2, 3, -1];
 
 export function tiltFor(index: number): number {

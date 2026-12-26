@@ -57,7 +57,6 @@ import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -216,48 +215,23 @@ const renderSend = (
 
   return (
     <View className="ml-[8px] items-center justify-center self-end">
-      {isPlated(theme.skin) && isDisabled ? (
-        // The app's disabled button: dashed and dimmed, with no plate to press into.
-        <View
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('common.a11y.send')}
-          accessibilityState={{ disabled: true, busy: isSending }}
-          style={{
-            marginBottom: theme.skin.plateOffset.sm,
-            marginRight: theme.skin.plateOffset.sm,
-            opacity: theme.colors.opacity.strong,
-          }}
-        >
-          <SkinSurface
-            tone="dark"
-            plate="none"
-            outline="regular"
-            tier="rect"
-            radius={theme.borderRadius.control}
-            faceStyle={{
-              alignItems: 'center',
-              borderStyle: 'dashed',
-              height: theme.size['12'],
-              justifyContent: 'center',
-              width: theme.size['12'],
-            }}
-          >
-            {isSending ? (
-              <ActivityIndicator size="small" color={theme.colors.text.primary30} />
-            ) : (
-              <SendIcon size={theme.iconSize.lg} color={theme.colors.text.primary30} />
-            )}
-          </SkinSurface>
-        </View>
-      ) : isPlated(theme.skin) ? (
+      {isPlated(theme.skin) ? (
         <PlatedKey
           face={theme.size['12']}
           tone="primary"
           radius={theme.borderRadius.control}
           accessibilityLabel={i18n.t('common.a11y.send')}
+          accessibilityState={{ busy: isSending }}
+          disabled={isDisabled}
           onPress={() => props.onSend?.({ text: effectiveText }, true)}
         >
-          {(ink) => <SendIcon size={theme.iconSize.lg} color={ink} />}
+          {(ink) =>
+            isSending ? (
+              <ActivityIndicator size="small" color={ink} />
+            ) : (
+              <SendIcon size={theme.iconSize.lg} color={ink} />
+            )
+          }
         </PlatedKey>
       ) : (
         <Pressable

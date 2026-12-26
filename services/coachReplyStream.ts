@@ -37,11 +37,7 @@ import {
 } from '@/utils/coachFeatures';
 import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStorage';
 import { isRecord } from '@/utils/isRecord';
-import {
-  clampReviewStart,
-  type PeriodReviewAreas,
-  periodReviewLimits,
-} from '@/utils/periodReviewRange';
+import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 import { createThrottledEmitter } from '@/utils/throttledEmitter';
 
 const UI_EMIT_INTERVAL_MS = 60;
@@ -91,9 +87,14 @@ export type CoachFeedbackJob = BeforeAsking<
   >
 >;
 
-const CONSUMES_INTENTION: Partial<Record<JobKind, true>> = {
-  analyzeProgress: true,
-  nutritionCheck: true,
+const JOB_KINDS: Record<JobKind, { errorKey: string; consumesIntention?: true }> = {
+  chat: { errorKey: 'coach.errors.generalError' },
+  analyzeProgress: { errorKey: 'coach.errors.progressInsightFailed', consumesIntention: true },
+  nutritionCheck: { errorKey: 'coach.errors.nutritionInsightFailed', consumesIntention: true },
+  mealCritique: { errorKey: 'food.actions.getMealInsightsError' },
+  dayCritique: { errorKey: 'coach.errors.feedbackFailed' },
+  workoutFeedback: { errorKey: 'workout.summary.failedToGetFeedback' },
+  periodReview: { errorKey: 'coach.errors.feedbackFailed' },
 };
 
 function contextPayloadJson(report: CoachContextReport | undefined): string | undefined {
@@ -143,15 +144,6 @@ type JournalEntry = {
 };
 
 const CONVERSATION_CONTEXTS_SET = new Set<string>(['general', 'exercise', 'nutrition']);
-const JOB_KINDS = new Set<string>([
-  'chat',
-  'analyzeProgress',
-  'nutritionCheck',
-  'mealCritique',
-  'dayCritique',
-  'workoutFeedback',
-  'periodReview',
-]);
 
 function parseJournal(value: unknown): JournalEntry | null {
   if (!isRecord(value)) {
@@ -162,7 +154,7 @@ function parseJournal(value: unknown): JournalEntry | null {
   if (
     typeof jobId !== 'string' ||
     typeof kind !== 'string' ||
-    !JOB_KINDS.has(kind) ||
+    !Object.hasOwn(JOB_KINDS, kind) ||
     typeof context !== 'string' ||
     !CONVERSATION_CONTEXTS_SET.has(context) ||
     typeof text !== 'string' ||
@@ -232,30 +224,10 @@ function summaryOf(text: string): string {
   return text.substring(0, SUMMARY_LENGTH);
 }
 
-function failureMessage(kind: JobKind): string {
-  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-  switch (kind) {
-    case 'analyzeProgress':
-      return i18n.t('coach.errors.progressInsightFailed');
-    case 'nutritionCheck':
-      return i18n.t('coach.errors.nutritionInsightFailed');
-    case 'mealCritique':
-      return i18n.t('food.actions.getMealInsightsError');
-    case 'workoutFeedback':
-      return i18n.t('workout.summary.failedToGetFeedback');
-    case 'dayCritique':
-    case 'periodReview':
-      return i18n.t('coach.errors.feedbackFailed');
-    default:
-      return i18n.t('coach.errors.generalError');
-  }
-}
-
 function periodReviewSources(
-  job: Extract<CoachReplyJob, { kind: 'periodReview' }>
+  job: Extract<CoachReplyJob, { kind: 'periodReview' }>,
+  from: string
 ): CoachContextSource[] {
-  const { maxDays } = periodReviewLimits(job.aiConfig.provider);
-  const from = clampReviewStart(job.startDate, job.endDate, maxDays);
   const training: CoachContextSource[] = job.areas.training
     ? [{ kind: 'workoutDays', from, to: job.endDate }]
     : [];
@@ -266,7 +238,9 @@ function periodReviewSources(
   return [{ kind: 'profile' }, ...training, ...nutrition];
 }
 
-function insightSources(job: CoachReplyJob): CoachContextSource[] {
+function insightSources(
+  job: Exclude<CoachReplyJob, { kind: 'periodReview' }>
+): CoachContextSource[] {
   const conversation = (history: readonly ChatHistoryEntry[]): CoachContextSource[] =>
     history.length > 0 ? [{ kind: 'conversation' }] : [];
 
@@ -292,18 +266,18 @@ function insightSources(job: CoachReplyJob): CoachContextSource[] {
       return [{ kind: 'profile' }, { kind: 'workout' }];
     case 'dayCritique':
       return [{ kind: 'profile' }, { kind: 'foodDay', day: job.date, itemized: true }];
-    case 'periodReview':
-      return periodReviewSources(job);
   }
 }
 
 async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachResponse | null> {
-  const contextReport: CoachContextReport = {
-    sources: insightSources(job),
-    onDevice: isOnDeviceConfig(job.aiConfig),
-  };
-  const asReply = (text: string | null): CoachResponse | null =>
-    text?.trim() ? { msg4User: text, sumMsg: summaryOf(text), contextReport } : null;
+  const onDevice = isOnDeviceConfig(job.aiConfig);
+  const asReply = (
+    text: string | null,
+    sources = job.kind === 'periodReview' ? [] : insightSources(job)
+  ): CoachResponse | null =>
+    text?.trim()
+      ? { msg4User: text, sumMsg: summaryOf(text), contextReport: { sources, onDevice } }
+      : null;
 
   switch (job.kind) {
     case 'chat':
@@ -347,22 +321,23 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
       return asReply(await getRecentWorkoutInsights(job.aiConfig, job.workoutLogId, stream));
     case 'dayCritique':
       return asReply(await getDayCritique(job.aiConfig, job.date, job.userRemarks, stream));
-    case 'periodReview':
-      return asReply(
-        await getPeriodReview(
-          job.aiConfig,
-          job.startDate,
-          job.endDate,
-          job.areas,
-          job.context,
-          stream
-        )
+    case 'periodReview': {
+      const review = await getPeriodReview(
+        job.aiConfig,
+        job.startDate,
+        job.endDate,
+        job.areas,
+        job.context,
+        stream
       );
+
+      return review ? asReply(review.text, periodReviewSources(job, review.from)) : null;
+    }
   }
 }
 
 async function clearConsumedIntention(kind: JobKind): Promise<boolean> {
-  if (!CONSUMES_INTENTION[kind]) {
+  if (!JOB_KINDS[kind].consumesIntention) {
     return false;
   }
 
@@ -579,7 +554,7 @@ async function fail(
     userRecordId: job.userRecord.id,
     restoredText,
     error,
-    fallbackMessage: failureMessage(job.kind),
+    fallbackMessage: i18n.t(JOB_KINDS[job.kind].errorKey),
   });
 }
 

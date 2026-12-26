@@ -17,7 +17,6 @@ type PlatedBandCardProps = {
   trailing?: ReactNode;
   children: ReactNode;
   trailingStaysBeside?: boolean;
-  /** Draws a divider between each child, as `PlatedList` does. */
   ruled?: boolean;
   onPress?: () => void;
   testID?: string;

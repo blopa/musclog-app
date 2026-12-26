@@ -14,15 +14,29 @@ type WithoutRequestSettings<T> = T extends unknown ? Omit<T, 'aiConfig' | 'conte
 
 export type CoachFeedbackRequest = WithoutRequestSettings<CoachFeedbackJob>;
 
+function conversationContextFor(request: CoachFeedbackRequest): ConversationContext {
+  switch (request.kind) {
+    case 'mealCritique':
+    case 'dayCritique':
+      return 'nutrition';
+    case 'workoutFeedback':
+      return 'exercise';
+    case 'periodReview':
+      if (request.areas.training && request.areas.nutrition) {
+        return 'general';
+      }
+
+      return request.areas.training ? 'exercise' : 'nutrition';
+  }
+}
+
 export function useCoachFeedback() {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const [isRequesting, setIsRequesting] = useState(false);
 
-  const requestFeedback = async (
-    context: ConversationContext,
-    request: CoachFeedbackRequest
-  ): Promise<boolean> => {
+  const requestFeedback = async (request: CoachFeedbackRequest): Promise<boolean> => {
+    const context = conversationContextFor(request);
     setIsRequesting(true);
     await flushLoadingPaint();
     try {

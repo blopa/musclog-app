@@ -4,11 +4,9 @@ import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-nat
 import { FlexRules } from '@/components/skin/FlexRules';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinReadout } from '@/components/skin/SkinReadout';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { contrastLineOn } from '@/theme.color';
 import { fitLineFontSize } from '@/utils/fitText';
 import type { PlatedSkin, SkinTone, ToneName } from '@/utils/skin';
 
@@ -27,7 +25,6 @@ export type StatStripItem = {
 
 export type StatStripPalette = {
   background: string;
-  accentGround?: string;
   border: string;
   label: string;
   unit: string;
@@ -39,8 +36,6 @@ type StatStripProps = {
   className?: string;
   size?: 'md' | 'lg';
   boxed?: boolean;
-  /** Plated, draws each readout as a `PlatedStatTile` banded in its `plateTone`. */
-  filled?: boolean;
   platedSkin?: PlatedSkin;
 };
 
@@ -96,8 +91,6 @@ function StatStripBody({
     }
   );
 
-  // In a plated column this must contribute its intrinsic height, not a zero flex basis.
-  // The text may fit to the assigned width; it must never negotiate the row's height.
   return (
     <View
       className={`${plated ? '' : 'flex-1'} items-center justify-center px-1 ${type.cell}`}
@@ -147,7 +140,6 @@ function StatStripBody({
 export function StatStrip({
   boxed = false,
   className,
-  filled = false,
   items,
   palette,
   platedSkin,
@@ -160,38 +152,17 @@ export function StatStrip({
   const renderCell = (item: StatStripItem) => {
     const toneName = item.plateTone ?? 'dark';
 
-    if (platedSkin && !item.onPress && filled) {
+    if (platedSkin && !item.onPress) {
       return (
         <PlatedStatTile
           centered
-          compact
+          compact={size !== 'lg'}
           tone={toneName}
           label={item.label}
           value={item.unit ? `${item.value} ${item.unit}` : item.value}
           blurStyle={item.valueStyle}
-        />
-      );
-    }
-
-    if (platedSkin && !item.onPress) {
-      return (
-        <SkinReadout
-          accent={
-            item.plateTone
-              ? contrastLineOn(
-                  platedSkin.tones[toneName].fill,
-                  palette.background,
-                  palette.accentGround
-                )
-              : undefined
-          }
-          background={palette.background}
-          border={palette.border}
-          className="min-w-0 flex-1"
           testID={`stat-readout-${item.key}`}
-        >
-          <StatStripBody item={item} palette={palette} plated size={size} />
-        </SkinReadout>
+        />
       );
     }
 

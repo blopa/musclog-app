@@ -18,11 +18,12 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { MACRO_TONES } from '@/utils/skin';
 import { getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
-import { MacroItem, MacroLine } from './MacroItem';
+import { MacroItem, MacroLine, MacroRow } from './MacroItem';
 
 type FoodItemCardProps = {
   id?: string;
@@ -52,6 +53,7 @@ const AmountItem = ({ icon, value, unit }: { icon: LucideIcon; value: number; un
   return (
     <MacroLine
       icon={icon}
+      tone="paper"
       text={t('food.macroValueFormat', {
         value: formatRoundedDecimal(value, 1),
         unit,
@@ -202,7 +204,7 @@ export const FoodItemCard = memo(function FoodItemCard({
             <Text className="mb-1 truncate text-sm text-text-secondary">{description}</Text>
           ) : null}
           {mask(
-            <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+            <MacroRow>
               {timeLabel ? (
                 <Text className="text-xs font-semibold tabular-nums text-text-primary">
                   {timeLabel}
@@ -211,17 +213,19 @@ export const FoodItemCard = memo(function FoodItemCard({
               <AmountItem icon={LucideScale} value={g} unit={massUnit} />
               <MacroItem
                 icon={Flame}
+                tone="yellow"
                 value={toDisplay(calories)}
                 label={unitLabel}
                 valueMode="integer"
               />
-            </View>
+            </MacroRow>
           )}
           {variant === 'default'
             ? mask(
-                <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+                <MacroRow>
                   <MacroItem
                     icon={Zap}
+                    tone={MACRO_TONES.protein}
                     value={p}
                     label={t('food.macros.protein')}
                     shortLabel={t('food.macros.proteinShort')}
@@ -229,6 +233,7 @@ export const FoodItemCard = memo(function FoodItemCard({
                   />
                   <MacroItem
                     icon={Wheat}
+                    tone={MACRO_TONES.carbs}
                     value={c}
                     label={t('food.macros.carbs')}
                     shortLabel={t('food.macros.carbsShort')}
@@ -236,12 +241,13 @@ export const FoodItemCard = memo(function FoodItemCard({
                   />
                   <MacroItem
                     icon={Droplet}
+                    tone={MACRO_TONES.fat}
                     value={f}
                     label={t('food.macros.fat')}
                     shortLabel={t('food.macros.fatShort')}
                     unit={macroUnit}
                   />
-                </View>
+                </MacroRow>
               )
             : null}
         </View>

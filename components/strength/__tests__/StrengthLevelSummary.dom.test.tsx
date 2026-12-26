@@ -137,9 +137,9 @@ describe('StrengthLevelSummary', () => {
 
       expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
       expect(screen.getByText('strengthLevels.levels.intermediate')).toBeTruthy();
-      expect(screen.getByText('95')).toBeTruthy();
+      expect(screen.getByText(/^95( |$)/)).toBeTruthy();
       expect(screen.getByText('strengthLevels.estimated1rm')).toBeTruthy();
-      expect(screen.getByText('120')).toBeTruthy();
+      expect(screen.getByText(/^120( |$)/)).toBeTruthy();
       expect(
         screen.getByText('strengthLevels.toReach:strengthLevels.levels.advanced')
       ).toBeTruthy();
@@ -167,7 +167,7 @@ describe('StrengthLevelSummary', () => {
     const platedHeading = screen.getByText('strengthLevels.levels.intermediate');
     expect(platedHeading).toBeTruthy();
     expect(platedHeading.getAttribute('style')).toContain('italic');
-    expect(screen.getByText('140')).toBeTruthy();
+    expect(screen.getByText(/^140( |$)/)).toBeTruthy();
 
     mockedTheme.mockReturnValue(depth);
     rerender(

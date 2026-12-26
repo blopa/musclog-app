@@ -3,7 +3,7 @@ import { ChevronRight, LucideIcon } from 'lucide-react-native';
 import { ReactNode } from 'react';
 import { Image, ImageSourcePropType, Text, View } from 'react-native';
 
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { PlatedFact } from '@/components/skin/PlatedFact';
 import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -28,11 +28,10 @@ type DetailedItemCardProps = {
 
 export function DetailedItemCard({ item, onPress, ctaLabel, description }: DetailedItemCardProps) {
   const theme = useTheme();
-  const skin = isPlated(theme.skin) ? theme.skin : undefined;
   const displayFont = useDisplayFont();
   const showMedia = !useIsCramped();
 
-  if (skin) {
+  if (isPlated(theme.skin)) {
     const media = item.media;
     const metrics: { key: string; tone: ToneName; metric: (typeof item)['itemOne'] }[] = [
       { key: 'first', tone: 'yellow', metric: item.itemOne },
@@ -71,23 +70,9 @@ export function DetailedItemCard({ item, onPress, ctaLabel, description }: Detai
               <Text className="text-sm text-text-secondary">{description}</Text>
             ) : null}
             <View className="mt-1 flex-row flex-wrap gap-1">
-              {metrics.map(({ key, metric, tone }) => {
-                const Icon = metric.icon;
-                return (
-                  <SkinSurface
-                    key={key}
-                    tone={tone}
-                    plate="none"
-                    radius={3}
-                    faceClassName="flex-row items-center gap-1 px-1.5 py-0.5"
-                  >
-                    <Icon size={theme.iconSize.xs} color={skin.tones[tone].ink} />
-                    <Text className="text-xs font-semibold" style={{ color: skin.tones[tone].ink }}>
-                      {metric.value}
-                    </Text>
-                  </SkinSurface>
-                );
-              })}
+              {metrics.map(({ key, metric, tone }) => (
+                <PlatedFact key={key} icon={metric.icon} tone={tone} value={metric.value} />
+              ))}
             </View>
           </View>
           {onPress ? (

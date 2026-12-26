@@ -38,7 +38,7 @@
     },
     "dailyStats": {
       "steps": "Passos",
-      "burned": "Queimado até agora",
+      "burned": "Queimado",
       "eaten": "Consumido",
       "deficit": "Déficit",
       "surplus": "Superávit",

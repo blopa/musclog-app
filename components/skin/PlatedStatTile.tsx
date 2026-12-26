@@ -20,9 +20,9 @@ type PlatedStatTileProps = {
   centered?: boolean;
   compact?: boolean;
   blurStyle?: StyleProp<TextStyle>;
+  testID?: string;
 };
 
-// A split readout (label band over a dark figure), so it cannot be taken for a button.
 export function PlatedStatTile({
   tone,
   label,
@@ -32,6 +32,7 @@ export function PlatedStatTile({
   centered = false,
   compact = false,
   blurStyle,
+  testID,
 }: PlatedStatTileProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
@@ -65,6 +66,7 @@ export function PlatedStatTile({
       faceRules="strict"
       className="min-w-0 flex-1"
       faceStyle={{ overflow: 'hidden' }}
+      testID={testID}
     >
       <View
         className="flex-row items-center justify-center gap-1"
@@ -89,6 +91,7 @@ export function PlatedStatTile({
         </Text>
       </View>
       <View
+        className="grow justify-end"
         style={{
           paddingHorizontal,
           paddingVertical: compact ? theme.spacing.padding.xs : theme.spacing.padding.sm,

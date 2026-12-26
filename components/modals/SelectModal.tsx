@@ -3,7 +3,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { DialogSurface } from '@/components/modals/DialogSurface';
 import { ModalScrollBody } from '@/components/modals/ModalScrollBody';
-import { PlatedOptionCard, PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
+import { PlatedChoiceRow } from '@/components/skin/PlatedOptionRow';
 import { Modal } from '@/components/theme/Modal';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
@@ -54,25 +54,12 @@ export function SelectModal({
           if (plated) {
             return (
               <View key={option.value} className="px-4 pb-3">
-                <PlatedOptionCard
+                <PlatedChoiceRow
                   index={index}
+                  title={option.label}
                   selected={isSelected}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected }}
                   onPress={() => onSelect(option.value)}
-                >
-                  {({ ink }) => (
-                    <>
-                      <Text
-                        className="min-w-0 flex-1 text-base font-semibold"
-                        style={{ color: ink }}
-                      >
-                        {option.label}
-                      </Text>
-                      <PlatedOptionIndicator selected={isSelected} round />
-                    </>
-                  )}
-                </PlatedOptionCard>
+                />
               </View>
             );
           }

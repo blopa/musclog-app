@@ -313,7 +313,6 @@ export function NutritionReviewSection({
       <Text className="text-xs font-semibold text-accent-primary">{t(MODE_KEYS[mode])}</Text>
 
       <StatStrip
-        filled
         platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
         items={[
           {
@@ -517,7 +516,6 @@ function NutritionEmptyState({
           {t('weeklyReview.empty.currentTargets')}
         </Text>
         <StatStrip
-          filled
           platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
           items={COMPACT_TARGET_FIELDS.map((field, index) => ({
             key: field,

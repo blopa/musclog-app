@@ -219,7 +219,6 @@ export default function FoodScreen() {
     handleMealMenuPress,
     isAddFoodModalVisible,
     isCreateMealModalVisible,
-    isMealInsightsLoading,
     isMealInsightsVisible,
     isMealMenuVisible,
     isMergeDuplicatesLoading,
@@ -232,7 +231,6 @@ export default function FoodScreen() {
     selectedMealForMenu,
     selectedMealType,
     selectMealType,
-    setMealInsightsLoading,
     setMergeDuplicatesLoading,
   } = useMealUi();
 
@@ -244,13 +242,11 @@ export default function FoodScreen() {
     closeMealGroupDetails,
     closeMealGroupMenu,
     isMealGroupDetailsVisible,
-    isMealGroupInsightsLoading,
     isMealGroupInsightsVisible,
     isMealGroupMenuVisible,
     openGroupInsights,
     selectedMealGroup,
     selectedMealGroupForDetails,
-    setGroupInsightsLoading,
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
@@ -262,7 +258,7 @@ export default function FoodScreen() {
   }>();
   const [plannedMealsOpen, setPlannedMealsOpen] = useState(false);
   const [showsDayInsights, setShowsDayInsights] = useState(false);
-  const { requestFeedback } = useCoachFeedback();
+  const { requestFeedback, isRequesting } = useCoachFeedback();
   const addFoodSheet = useAddFoodSheet(isAddFoodModalVisible, reopenAddFoodModal);
   const { refreshSavedMeals } = addFoodSheet;
   const selectedQuickActions = parseFoodQuickActions(foodQuickActions);
@@ -717,8 +713,7 @@ export default function FoodScreen() {
       return;
     }
 
-    setGroupInsightsLoading(true);
-    const started = await requestFeedback('nutrition', {
+    const started = await requestFeedback({
       kind: 'mealCritique',
       date: selectedDayIso,
       mealLabel: selectedMealGroup.mealName,
@@ -730,7 +725,6 @@ export default function FoodScreen() {
       totals: sumMacros(selectedMealGroup.entries),
       userRemarks,
     });
-    setGroupInsightsLoading(false);
     if (started) {
       closeGroupInsights();
       openCoach();
@@ -1083,9 +1077,8 @@ export default function FoodScreen() {
       return;
     }
 
-    setMealInsightsLoading(true);
     const mealFoods = mealsByType[selectedMealForMenu] || [];
-    const started = await requestFeedback('nutrition', {
+    const started = await requestFeedback({
       kind: 'mealCritique',
       date: selectedDayIso,
       mealLabel: t(
@@ -1096,7 +1089,6 @@ export default function FoodScreen() {
       totals: sumMacros(mealFoods),
       userRemarks,
     });
-    setMealInsightsLoading(false);
     if (started) {
       closeMealInsights();
       openCoach();
@@ -1834,8 +1826,8 @@ export default function FoodScreen() {
         <MealInsightsModal
           visible={isMealInsightsVisible}
           onClose={closeMealInsights}
-          mealType={selectedMealForMenu || 'breakfast'}
-          isLoading={isMealInsightsLoading}
+          subject={{ kind: 'meal', mealType: selectedMealForMenu || 'breakfast' }}
+          isLoading={isRequesting}
           onSubmit={handleSubmitMealInsights}
         />
 
@@ -1914,8 +1906,11 @@ export default function FoodScreen() {
         <MealInsightsModal
           visible={isMealGroupInsightsVisible ? selectedMealGroup !== null : false}
           onClose={closeGroupInsights}
-          mealType={selectedMealGroup?.entries[0]?.log.type || 'breakfast'}
-          isLoading={isMealGroupInsightsLoading}
+          subject={{
+            kind: 'meal',
+            mealType: selectedMealGroup?.entries[0]?.log.type || 'breakfast',
+          }}
+          isLoading={isRequesting}
           onSubmit={handleSubmitMealGroupInsights}
         />
 

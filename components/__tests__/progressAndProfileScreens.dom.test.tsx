@@ -78,7 +78,6 @@ jest.mock('@/context/ChartTooltipContext', () => ({
 }));
 jest.mock('@/hooks/useProgressData', () => ({
   useProgressData: jest.fn(),
-  progressRange: () => ({ start: 0, end: 0 }),
 }));
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 jest.mock('@/hooks/useUserMetrics', () => ({ useUserMetrics: jest.fn() }));

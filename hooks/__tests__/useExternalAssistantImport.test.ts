@@ -38,7 +38,7 @@ describe('useExternalAssistantImport paste step', () => {
     getStringAsync.mockResolvedValue('{"meals":[]}');
     const { result } = renderImport();
 
-    await act(() => result.current.openPaste());
+    await act(async () => result.current.openPaste());
 
     expect(result.current.pasteSheetProps.visible).toBe(true);
     expect(result.current.pasteSheetProps.text).toBe('{"meals":[]}');
@@ -49,7 +49,7 @@ describe('useExternalAssistantImport paste step', () => {
     const { result } = renderImport();
 
     act(() => result.current.pasteSheetProps.onChangeText('old'));
-    await act(() => result.current.openPaste());
+    await act(async () => result.current.openPaste());
 
     expect(result.current.pasteSheetProps.visible).toBe(true);
     expect(result.current.pasteSheetProps.text).toBe('');

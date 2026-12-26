@@ -143,7 +143,6 @@ export function TrainingReviewSection({
 
       {state === 'data' ? (
         <StatStrip
-          filled
           platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
           items={[
             {

@@ -19,14 +19,17 @@ export function DayInsightsSheet({ date, onClose }: DayInsightsSheetProps) {
     <MealInsightsModal
       visible
       onClose={onClose}
-      day={new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric',
-      }).format(date)}
+      subject={{
+        kind: 'day',
+        date: new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+        }).format(date),
+      }}
       isLoading={isRequesting}
       onSubmit={async (userRemarks) => {
-        const started = await requestFeedback('nutrition', {
+        const started = await requestFeedback({
           kind: 'dayCritique',
           date: formatLocalCalendarDayIso(date),
           userRemarks,

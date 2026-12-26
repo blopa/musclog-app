@@ -528,7 +528,7 @@ function MusclesWorkedSection({
             tone="paper"
             radius={theme.borderRadius.inner}
             accessibilityLabel={shareLabel}
-            disabled={isCapturing}
+            busy={isCapturing}
             hitSlop={6}
             onPress={onShare}
           >
@@ -864,7 +864,7 @@ export default function PastWorkoutDetailModal({
   const handleGetFeedback = async () => {
     if (
       !workoutId ||
-      !(await requestFeedback('exercise', { kind: 'workoutFeedback', workoutLogId: workoutId }))
+      !(await requestFeedback({ kind: 'workoutFeedback', workoutLogId: workoutId }))
     ) {
       return;
     }

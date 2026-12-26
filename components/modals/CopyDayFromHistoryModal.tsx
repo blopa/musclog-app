@@ -34,7 +34,7 @@ import {
 } from '@/utils/copyDaySelection';
 import { toggleHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated, listCardTones } from '@/utils/skin';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -292,8 +292,7 @@ export function CopyDayFromHistoryModal({
           plated ? (
             <PlatedBandCard
               key={section.mealType}
-              tone={listCardTone(index)}
-              plateTone={listCardTone(index)}
+              {...listCardTones(index)}
               title={t(section.titleKey)}
               ruled
             >

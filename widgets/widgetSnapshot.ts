@@ -57,7 +57,6 @@ export type NutritionWidgetSnapshot = {
   url: string;
 };
 
-/** A plated tile drawn as stacked white silhouettes, each tinted by the widget; back to front. */
 export type CameraPlatedLayers = {
   plateEdge: string;
   plate: string;
@@ -73,7 +72,6 @@ export type CameraWidgetSnapshot = {
   palette: WidgetPalette;
   /** Empty when there is no artwork; never null, which UserDefaults rejects as NSNull. */
   imageUri: string;
-  /** Android plated skins only. */
   layers?: CameraPlatedLayers;
   url: string;
 };

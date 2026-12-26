@@ -16,7 +16,7 @@ export interface UseProgressDataParams {
   initialPreset?: DateRangePreset;
 }
 
-export function progressRange(
+function progressRange(
   preset: DateRangePreset,
   appliedCustomRange: { startDate: Date; endDate: Date } | null
 ): { start: number; end: number } {
@@ -46,6 +46,7 @@ export function useProgressData({
   } | null>(null);
   const [useWeeklyAverages, setUseWeeklyAverages] = useState(false);
   const [data, setData] = useState<ProgressData | null>(null);
+  const [range, setRange] = useState<{ start: number; end: number } | null>(null);
   const [allAggregationData, setAllAggregationData] = useState<{
     daily: ProgressData | null;
     weekly: ProgressData | null;
@@ -59,6 +60,7 @@ export function useProgressData({
     setError(null);
     try {
       const { start, end } = progressRange(preset, appliedCustomRange);
+      setRange({ start, end });
 
       const [dailyData, weeklyData, monthlyData] = await Promise.all([
         ProgressService.getProgressData(start, end, useWeeklyAverages, 'daily'),
@@ -114,6 +116,7 @@ export function useProgressData({
 
   return {
     data,
+    range,
     allAggregationData,
     isLoading,
     error,

@@ -33,6 +33,7 @@ import {
   schemaOfFunction,
   thinkingLevelFor,
 } from './coachAI';
+import { getDayCritiquePrompt, getPeriodReviewPrompt } from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
 import type { PeriodReviewAreas } from './periodReviewRange';
@@ -41,7 +42,6 @@ import {
   createWorkoutPlanPrompt,
   getCalculateNextWorkoutVolumeFunctions,
   getCalculateNextWorkoutVolumePrompt,
-  getDayCritiquePrompt,
   getEstimateMacrosFunctions,
   getExtractMacrosFromLabelPrompt,
   getExtractMacrosFromLabelTextPrompt,
@@ -53,7 +53,6 @@ import {
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
   getParseRetrospectiveNutritionFunctions,
-  getPeriodReviewPrompt,
   getRecentWorkoutInsightsPromptByLogId,
   getRecentWorkoutsInsightsPrompt,
   getRetrospectiveNutritionPrompt,
@@ -597,17 +596,27 @@ async function getPeriodReviewJob(
   areas: PeriodReviewAreas,
   context: 'nutrition' | 'exercise' | 'general',
   stream?: CoachStream
-): Promise<string | null> {
-  return runInsight(
+): Promise<{ text: string; from: string } | null> {
+  let from = startDate;
+  const text = await runInsight(
     'getPeriodReview',
     config,
-    () =>
-      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
-        context,
-        provider: config.provider,
-      }),
+    async () => {
+      const built = await getPeriodReviewPrompt(
+        startDate,
+        endDate,
+        areas,
+        config.language ?? DEFAULT_LANG,
+        { context, provider: config.provider }
+      );
+      from = built.from;
+
+      return built.prompt;
+    },
     { stream }
   );
+
+  return text ? { text, from } : null;
 }
 
 export const getPeriodReview = withFailover(getPeriodReviewJob);

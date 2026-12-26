@@ -228,7 +228,10 @@ jest.mock('@/hooks/useCopyText', () => ({ useCopyText: () => jest.fn() }));
 jest.mock('@/hooks/useNativeShareText', () => ({
   useNativeShareText: () => ({ shareText: jest.fn() }),
 }));
-jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
+jest.mock('expo-clipboard', () => ({
+  getStringAsync: jest.fn(() => Promise.resolve('')),
+  setStringAsync: jest.fn(),
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/pickTextFile', () => ({ pickTextFile: jest.fn() }));
 jest.mock('@/services/mealPlanIngredientResolution', () => ({

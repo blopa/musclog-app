@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, type ImageSourcePropType, Text, View } from 'react-native';
 
 import { CustomCoachPersonaModal } from '@/components/modals/CustomCoachPersonaModal';
-import { PlatedOptionCard, PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
+import { PlatedChoiceRow } from '@/components/skin/PlatedOptionRow';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import {
@@ -73,38 +73,19 @@ export function CoachPersonaPicker() {
     <View className="gap-3">
       {isPlated(theme.skin) ? (
         <>
-          {COACH_PERSONA_IDS.map((id, index) => {
-            const selected = persona.selectedId === id;
-
-            return (
-              <PlatedOptionCard
-                key={id}
-                index={index}
-                selected={selected}
-                disabled={!persona.canChoose}
-                dimmed={!persona.canChoose}
-                accessibilityRole="radio"
-                accessibilityState={{ selected, disabled: !persona.canChoose }}
-                onPress={() => handlePress(id)}
-                testID={`coach-persona-${id}`}
-              >
-                {({ ink, inkSoft }) => (
-                  <>
-                    <Avatar source={coachAvatarSource(id, persona.custom.avatar)} />
-                    <View className="min-w-0 flex-1">
-                      <Text className="text-base font-semibold" style={{ color: ink }}>
-                        {titleFor(id)}
-                      </Text>
-                      <Text className="text-xs" style={{ color: inkSoft }}>
-                        {subtitleFor(id)}
-                      </Text>
-                    </View>
-                    <PlatedOptionIndicator selected={selected} round />
-                  </>
-                )}
-              </PlatedOptionCard>
-            );
-          })}
+          {COACH_PERSONA_IDS.map((id, index) => (
+            <PlatedChoiceRow
+              key={id}
+              index={index}
+              title={titleFor(id)}
+              subtitle={subtitleFor(id)}
+              leading={<Avatar source={coachAvatarSource(id, persona.custom.avatar)} />}
+              selected={persona.selectedId === id}
+              disabled={!persona.canChoose}
+              onPress={() => handlePress(id)}
+              testID={`coach-persona-${id}`}
+            />
+          ))}
           {editRow('card')}
         </>
       ) : (

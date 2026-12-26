@@ -36,7 +36,7 @@ const request = {
   workoutLogId: 'log-1',
   userRecord: { id: 'user-1' },
   history: [],
-} as unknown as Parameters<ReturnType<typeof useCoachFeedback>['requestFeedback']>[1];
+} as unknown as Parameters<ReturnType<typeof useCoachFeedback>['requestFeedback']>[0];
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -52,7 +52,7 @@ describe('useCoachFeedback', () => {
 
     let started = true;
     await act(async () => {
-      started = await result.current.requestFeedback('nutrition', request);
+      started = await result.current.requestFeedback(request);
     });
 
     expect(started).toBe(false);
@@ -67,7 +67,7 @@ describe('useCoachFeedback', () => {
 
     let started = true;
     await act(async () => {
-      started = await result.current.requestFeedback('exercise', request);
+      started = await result.current.requestFeedback(request);
     });
 
     expect(started).toBe(false);
@@ -80,7 +80,7 @@ describe('useCoachFeedback', () => {
 
     let started = false;
     await act(async () => {
-      started = await result.current.requestFeedback('exercise', request);
+      started = await result.current.requestFeedback(request);
     });
 
     expect(started).toBe(true);
@@ -93,6 +93,22 @@ describe('useCoachFeedback', () => {
     expect(result.current.isRequesting).toBe(false);
   });
 
+  it.each([
+    ['mealCritique', {}, 'nutrition'],
+    ['dayCritique', {}, 'nutrition'],
+    ['periodReview', { areas: { training: true, nutrition: true } }, 'general'],
+    ['periodReview', { areas: { training: true, nutrition: false } }, 'exercise'],
+    ['periodReview', { areas: { training: false, nutrition: true } }, 'nutrition'],
+  ])('files a %s request %o in the %s thread', async (kind, extras, context) => {
+    const { result } = renderHook(() => useCoachFeedback());
+
+    await act(async () => {
+      await result.current.requestFeedback({ kind, ...extras } as never);
+    });
+
+    expect(SettingsService.setCoachConversationContext).toHaveBeenCalledWith(context);
+  });
+
   it('returns false and reports the failure to the person when the seeded request cannot be saved', async () => {
     const failure = new Error('disk full');
     jest.mocked(startCoachFeedback).mockRejectedValue(failure);
@@ -100,7 +116,7 @@ describe('useCoachFeedback', () => {
 
     let started = true;
     await act(async () => {
-      started = await result.current.requestFeedback('nutrition', request);
+      started = await result.current.requestFeedback(request);
     });
 
     expect(started).toBe(false);
@@ -119,7 +135,7 @@ describe('useCoachFeedback', () => {
 
     let started = true;
     await act(async () => {
-      started = await result.current.requestFeedback('nutrition', request);
+      started = await result.current.requestFeedback(request);
     });
 
     expect(started).toBe(false);

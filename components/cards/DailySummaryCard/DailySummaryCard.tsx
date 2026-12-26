@@ -553,7 +553,6 @@ export function DailySummaryCard({
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,
-                  accentGround: theme.colors.colorfulCard.background,
                   border: theme.colors.text.primary30,
                   label: theme.colors.colorfulCard.inkSecondary,
                   unit: theme.colors.colorfulCard.inkSecondary,

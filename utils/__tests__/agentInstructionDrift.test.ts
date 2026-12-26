@@ -40,6 +40,7 @@ const VENDORED_SKILLS = [
 
 const PROMPT_FILES = [
   'utils/prompts.ts',
+  'utils/coachReviewPrompts.ts',
   'utils/mealPassPrompts.ts',
   'utils/aiReviewPrompts.ts',
   'utils/coachPersonaPrompt.ts',

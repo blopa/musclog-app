@@ -40,7 +40,7 @@ import { ChartTooltipProvider, useChartTooltip } from '@/context/ChartTooltipCon
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useMuscleLoad } from '@/hooks/useMuscleLoad';
-import { type DateRangePreset, progressRange, useProgressData } from '@/hooks/useProgressData';
+import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
@@ -54,22 +54,18 @@ function UnlessLocked({ area, children }: { area: 'workout'; children: ReactNode
   return isLocked(area) ? null : <>{children}</>;
 }
 
-function ProgressReviewButton({
-  preset,
-  appliedCustomRange,
-}: {
-  preset: DateRangePreset;
-  appliedCustomRange: { startDate: Date; endDate: Date } | null;
-}) {
+function ProgressReviewButton({ range }: { range: { start: number; end: number } | null }) {
   const { isLocked } = useAppLock();
   const { trackingFocus } = useSettings();
-  const { start, end } = progressRange(preset, appliedCustomRange);
+  if (!range) {
+    return null;
+  }
 
   return (
     <View style={{ marginBottom: 16 }}>
       <PeriodReviewButton
-        startDate={formatLocalCalendarDayIso(new Date(start))}
-        endDate={formatLocalCalendarDayIso(new Date(end))}
+        startDate={formatLocalCalendarDayIso(new Date(range.start))}
+        endDate={formatLocalCalendarDayIso(new Date(range.end))}
         areas={{
           training: tracksWorkouts(trackingFocus) && !isLocked('workout'),
           nutrition: tracksNutrition(trackingFocus) && !isLocked('nutrition'),
@@ -96,6 +92,7 @@ export default function ProgressScreen() {
     changePreset,
     appliedCustomRange,
     applyCustomRange,
+    range,
     useWeeklyAverages,
     setUseWeeklyAverages,
     refresh,
@@ -221,6 +218,7 @@ export default function ProgressScreen() {
             changePreset={changePreset}
             appliedCustomRange={appliedCustomRange}
             onApplyCustomRange={applyCustomRange}
+            range={range}
             setUseWeeklyAverages={setUseWeeklyAverages}
             setAdvancedSettingsVisible={setAdvancedSettingsVisible}
             showMenu={showMenu}
@@ -248,6 +246,7 @@ function ProgressScreenContent({
   changePreset,
   appliedCustomRange,
   onApplyCustomRange,
+  range,
   setUseWeeklyAverages,
   setAdvancedSettingsVisible,
   showMenu,
@@ -302,7 +301,7 @@ function ProgressScreenContent({
 
           <AnimatedContent>
             <View className="px-4">
-              <ProgressReviewButton preset={preset} appliedCustomRange={appliedCustomRange} />
+              <ProgressReviewButton range={range} />
               {data?.insights ? <ProgressInsightsSection insights={data.insights} /> : null}
 
               {chartPhase >= 1 ? (

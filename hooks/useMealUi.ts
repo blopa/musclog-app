@@ -8,16 +8,6 @@ import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 type CreateMealItem = { food: Food; amount: number };
 type MealDialog = null | 'addFood' | 'menu' | 'createMeal' | 'insights' | 'mergeDuplicates';
 
-type MealLoadingState = {
-  insights: boolean;
-  mergeDuplicates: boolean;
-};
-
-const INITIAL_LOADING: MealLoadingState = {
-  insights: false,
-  mergeDuplicates: false,
-};
-
 export function useMealUi() {
   const [addFoodModalPreselectedMealType, setAddFoodModalPreselectedMealType] =
     useState<MealType | null>(null);
@@ -29,7 +19,7 @@ export function useMealUi() {
   const [selectedMealForMenu, setSelectedMealForMenu] = useState<MealType | null>(null);
   const [createMealInitialFoods, setCreateMealInitialFoods] = useState<CreateMealItem[]>([]);
   const [dialog, setDialog] = useState<MealDialog>(null);
-  const [loading, setLoading] = useState<MealLoadingState>(INITIAL_LOADING);
+  const [isMergeDuplicatesLoading, setMergeDuplicatesLoading] = useState(false);
 
   return {
     addFoodModalPreselectedMealType,
@@ -43,8 +33,7 @@ export function useMealUi() {
     isCreateMealModalVisible: dialog === 'createMeal',
     isMealInsightsVisible: dialog === 'insights',
     isMergeDuplicatesVisible: dialog === 'mergeDuplicates',
-    isMealInsightsLoading: loading.insights,
-    isMergeDuplicatesLoading: loading.mergeDuplicates,
+    isMergeDuplicatesLoading,
     handleMealMenuPress: (mealType: MealType) => {
       setSelectedMealForMenu(mealType);
       setDialog('menu');
@@ -74,13 +63,12 @@ export function useMealUi() {
     openMergeDuplicates: () => setDialog('mergeDuplicates'),
     closeMergeDuplicates: () => {
       setDialog(null);
-      setLoading((current) => ({ ...current, mergeDuplicates: false }));
+      setMergeDuplicatesLoading(false);
     },
     openMealInsights: () => setDialog('insights'),
     closeMealInsights: () => {
       setDialog(null);
       setSelectedMealForMenu(null);
-      setLoading((current) => ({ ...current, insights: false }));
     },
     openCreateMeal: (foods: CreateMealItem[]) => {
       setCreateMealInitialFoods(foods);
@@ -97,9 +85,6 @@ export function useMealUi() {
       }
     },
     clearMealSelection: () => setSelectedMealForMenu(null),
-    setMergeDuplicatesLoading: (value: boolean) =>
-      setLoading((current) => ({ ...current, mergeDuplicates: value })),
-    setMealInsightsLoading: (value: boolean) =>
-      setLoading((current) => ({ ...current, insights: value })),
+    setMergeDuplicatesLoading,
   };
 }

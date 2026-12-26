@@ -68,8 +68,8 @@ export function CenteredModal({
               tone="yellow"
               radius={theme.borderRadius.tag}
               accessibilityLabel={t('common.close')}
-              onPress={isLoading ? undefined : onClose}
-              disabled={isLoading}
+              onPress={onClose}
+              busy={isLoading}
               style={isLoading ? { opacity: theme.colors.opacity.medium } : undefined}
             >
               {(ink) => <X size={theme.iconSize.sm} color={ink} />}

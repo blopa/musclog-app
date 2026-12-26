@@ -300,7 +300,7 @@ export default function WorkoutSummaryScreen() {
       return;
     }
 
-    if (await requestFeedback('exercise', { kind: 'workoutFeedback', workoutLogId })) {
+    if (await requestFeedback({ kind: 'workoutFeedback', workoutLogId })) {
       router.navigate(HOME_ROUTE);
       openCoach();
     }

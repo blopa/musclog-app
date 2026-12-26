@@ -13,7 +13,6 @@ const OUTPUT_DIRECTORY = join(
 );
 const FONT_PATH = require.resolve('../assets/fonts/rubik/Rubik-ExtraBoldItalic.ttf');
 
-// The canvas is the whole tile, offset plate included; the face stops PLATE_OFFSET short of it.
 const CANVAS = 512;
 const OUTPUT_SIZE = 256;
 const PLATE_OFFSET = 32;
@@ -57,7 +56,6 @@ function chamferedSquare(origin, side, chamfer) {
   return `<polygon fill="#fff" points="${near},${origin} ${far},${origin} ${end},${near} ${end},${far} ${far},${end} ${near},${end} ${origin},${far} ${origin},${near}"/>`;
 }
 
-// An octagon inset by `by` keeps parallel diagonals when its chamfer shrinks by by * (2 - √2).
 function insetSquare(origin, side, chamfer, by) {
   return chamferedSquare(origin + by, side - by * 2, chamfer - by * (2 - Math.SQRT2));
 }

@@ -83,7 +83,6 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     ref
   ) => {
     const theme = useTheme();
-    const isMultiline = multiline || fixedLines !== undefined;
     const { skin } = theme;
     const { fontScale } = useWindowDimensions();
     const lineHeight = theme.typography.fontSize.sm * theme.typography.lineHeight.normal;
@@ -125,8 +124,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       trailing = (
         <View
           className={classNames('absolute right-2 justify-center', {
-            'bottom-0 top-0': !isMultiline,
-            'top-1.5': isMultiline,
+            'bottom-0 top-0': !multiline,
+            'top-1.5': multiline,
           })}
         >
           <IconButton
@@ -143,8 +142,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       trailing = (
         <View
           className={classNames('absolute right-4 justify-center', {
-            'bottom-0 top-0': !isMultiline,
-            'top-3': isMultiline,
+            'bottom-0 top-0': !multiline,
+            'top-3': multiline,
           })}
         >
           {icon}
@@ -155,8 +154,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
     const containerClassName = classNames(
       'w-full flex-row rounded-control border bg-bg-card px-4',
       {
-        'min-h-12 items-start py-3': isMultiline,
-        'h-12 items-center': !isMultiline,
+        'min-h-12 items-start py-3': multiline,
+        'h-12 items-center': !multiline,
       }
     );
 
@@ -187,9 +186,9 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
               : null,
           ]}
           selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
-          multiline={isMultiline}
-          numberOfLines={isMultiline ? (fixedLines ?? numberOfLines) : undefined}
-          textAlignVertical={isMultiline ? 'top' : 'center'}
+          multiline={multiline}
+          numberOfLines={multiline ? (fixedLines ?? numberOfLines) : undefined}
+          textAlignVertical={multiline ? 'top' : 'center'}
           editable={editable}
           maxLength={maxLength}
         />
@@ -216,7 +215,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
           invalid={Boolean(error)}
           faceClassName={classNames(
             'w-full flex-row px-4',
-            isMultiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
+            multiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
           )}
         >
           {field}

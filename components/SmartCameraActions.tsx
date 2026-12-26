@@ -46,7 +46,7 @@ function PlatedCameraButton({
       radius={theme.borderRadius.control}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      disabled={disabled}
+      busy={disabled}
       style={{
         transform: [{ rotate: `${tilt}deg` }],
         ...(opacity === undefined ? {} : { opacity }),

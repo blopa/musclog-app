@@ -88,7 +88,6 @@ function PlatedIconButton({
         onPress={onPress}
         hitSlop={config.hitSlop}
         testID={testID}
-        style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
       />
     );
   }
@@ -107,15 +106,18 @@ function PlatedIconButton({
       onPress={onPress}
       hitSlop={config.hitSlop}
       testID={testID}
-      style={disabled ? { opacity: theme.colors.opacity.medium } : undefined}
     >
-      {(ink) => (
-        <Icon
-          size={compactChevron ? 16 : theme.iconSize[config.icon]}
-          color={color ?? ink}
-          fill={filled ? (color ?? ink) : 'none'}
-        />
-      )}
+      {(ink) => {
+        const iconColor = disabled ? ink : (color ?? ink);
+
+        return (
+          <Icon
+            size={compactChevron ? 16 : theme.iconSize[config.icon]}
+            color={iconColor}
+            fill={filled ? iconColor : 'none'}
+          />
+        );
+      }}
     </PlatedKey>
   );
 }

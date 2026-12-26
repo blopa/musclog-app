@@ -9,10 +9,11 @@ import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
+import { MACRO_TONES } from '@/utils/skin';
 
 import { CardSelectionCheck } from './CardSelectionCheck';
 import { GenericCard } from './GenericCard';
-import { MacroItem } from './MacroItem';
+import { MacroItem, MacroRow } from './MacroItem';
 
 type MealGroupCardProps = {
   id?: string;
@@ -114,7 +115,7 @@ export const MealGroupCard = memo(function MealGroupCard({
             </View>
           </View>
 
-          <View className="mb-0.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+          <MacroRow className="mb-0.5">
             {timeLabel ? (
               <Text className="text-xs font-semibold tabular-nums text-text-primary">
                 {timeLabel}
@@ -122,18 +123,37 @@ export const MealGroupCard = memo(function MealGroupCard({
             ) : null}
             <MacroItem
               icon={Flame}
+              tone="yellow"
               value={toDisplay(calories)}
               label={unitLabel}
               valueMode="integer"
             />
-          </View>
+          </MacroRow>
 
           {isCompact ? null : (
-            <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
-              <MacroItem icon={Zap} value={protein} label={t('food.macros.protein')} unit="g" />
-              <MacroItem icon={Wheat} value={carbs} label={t('food.macros.carbs')} unit="g" />
-              <MacroItem icon={Droplet} value={fat} label={t('food.macros.fat')} unit="g" />
-            </View>
+            <MacroRow>
+              <MacroItem
+                icon={Zap}
+                tone={MACRO_TONES.protein}
+                value={protein}
+                label={t('food.macros.protein')}
+                unit="g"
+              />
+              <MacroItem
+                icon={Wheat}
+                tone={MACRO_TONES.carbs}
+                value={carbs}
+                label={t('food.macros.carbs')}
+                unit="g"
+              />
+              <MacroItem
+                icon={Droplet}
+                tone={MACRO_TONES.fat}
+                value={fat}
+                label={t('food.macros.fat')}
+                unit="g"
+              />
+            </MacroRow>
           )}
         </View>
 

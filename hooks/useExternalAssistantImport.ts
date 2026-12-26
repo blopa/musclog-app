@@ -10,6 +10,7 @@ import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 export type ExternalHandoffCopy = {
@@ -228,18 +229,16 @@ export function useExternalAssistantImport({
     }
   };
 
-  const openPaste = async () => {
+  const openPaste = () => {
     setPasteText('');
     setPasteError(null);
     setLinkError(null);
     setPasteOpen(true);
 
-    try {
-      const clipboard = await Clipboard.getStringAsync();
-      setPasteText((typed) => typed || clipboard);
-    } catch {
-      return;
-    }
+    inBackground(
+      Clipboard.getStringAsync().then((clipboard) => setPasteText((typed) => typed || clipboard)),
+      'externalAssistant.readClipboard'
+    );
   };
 
   const reset = () => {

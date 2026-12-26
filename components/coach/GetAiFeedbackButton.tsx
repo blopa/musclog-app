@@ -3,16 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { useCoach } from '@/components/CoachContext';
 import { Button } from '@/components/theme/Button';
-import type { ConversationContext } from '@/constants/chat';
 import { type CoachFeedbackRequest, useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useSettings } from '@/hooks/useSettings';
 
 type GetAiFeedbackButtonProps = {
-  context: ConversationContext;
   request: CoachFeedbackRequest;
 };
 
-export function GetAiFeedbackButton({ context, request }: GetAiFeedbackButtonProps) {
+export function GetAiFeedbackButton({ request }: GetAiFeedbackButtonProps) {
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
   const { openCoach } = useCoach();
@@ -30,7 +28,7 @@ export function GetAiFeedbackButton({ context, request }: GetAiFeedbackButtonPro
       width="full"
       loading={isRequesting}
       onPress={async () => {
-        if (await requestFeedback(context, request)) {
+        if (await requestFeedback(request)) {
           openCoach();
         }
       }}

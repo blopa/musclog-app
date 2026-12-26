@@ -254,7 +254,6 @@ export function FoodDayReviewModal({
         {intake.isHidden ? null : (
           <StatStrip
             boxed
-            filled
             platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
             items={[
               total(

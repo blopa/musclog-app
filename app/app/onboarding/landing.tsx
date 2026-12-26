@@ -93,7 +93,7 @@ function LandingActionKey({
         tone={tone}
         radius={theme.borderRadius.control}
         onPress={onPress}
-        disabled={disabled}
+        busy={disabled}
         accessibilityLabel={accessibilityLabel}
         style={{ opacity }}
       >

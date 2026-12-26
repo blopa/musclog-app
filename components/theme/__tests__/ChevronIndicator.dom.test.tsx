@@ -64,7 +64,8 @@ it('keeps ghost chevron controls interactive and leaves close and flat variants 
   );
   const { rerender } = render(controls());
   expect(hasPlate(screen.getByRole('button', { name: 'Previous' }))).toBe(true);
-  expect(hasPlate(screen.getByRole('button', { name: 'Next' }))).toBe(true);
+  expect(hasPlate(screen.getByRole('button', { name: 'Next' }))).toBe(false);
+  expect(screen.getByRole('button', { name: 'Next' }).innerHTML).toContain('dashed');
   expect(hasPlate(screen.getByRole('button', { name: 'Details' }))).toBe(true);
   expect(hasPlate(screen.getByRole('button', { name: 'Close' }))).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Previous' }));

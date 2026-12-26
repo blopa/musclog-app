@@ -19,7 +19,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
 import { handleError } from '@/utils/handleError';
 import type { PreparedMealPlan, PreparedMealPlanMeal } from '@/utils/nutritionAI';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated, listCardTones } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
@@ -113,12 +113,7 @@ function PlanMeal({ index, ...props }: MealReviewProps & { index: number }) {
 
   if (plated) {
     return (
-      <PlatedBandCard
-        tone={listCardTone(index)}
-        plateTone={listCardTone(index)}
-        title={meal.name}
-        ruled
-      >
+      <PlatedBandCard {...listCardTones(index)} title={meal.name} ruled>
         {toggle}
         {isExpanded ? <MealFoods {...props} /> : null}
       </PlatedBandCard>

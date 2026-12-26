@@ -99,8 +99,10 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
 
 - **Only what can be pressed looks like a button.** An offset plate, or a solid tone fill around a label, says "press me". A
   figure is a `PlatedStatTile`, a split readout with its label on a tone band over a dark value and no plate
-  (`StatStrip filled` draws the same for a row of them). A section heading (`PlatedHeadingTag`) is underlined text, not
-  a plated tag. A disabled control drops its plate and turns dashed and dimmed.
+  (a plated `StatStrip` draws each readout as a `PlatedStatTile` banded in its `plateTone`; only a tappable cell is a
+  plated key). A figure inside a card row (food and workout cards) is a `PlatedFact`: a small toned chip with no plate.
+  A section heading (`PlatedHeadingTag`) is underlined text, not a plated tag. A disabled control drops its plate and
+  turns dashed and dimmed; a momentary lock (saving, capturing) passes `PlatedKey` `busy` instead, which keeps the look.
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.

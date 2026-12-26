@@ -1,15 +1,14 @@
-import { ChevronRight, Dumbbell } from 'lucide-react-native';
+import { Dumbbell } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlanReviewWorkoutCard } from '@/components/planReview/PlanReviewWorkoutCard';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
@@ -28,7 +27,7 @@ import {
   type ReviewWorkout,
   swapReviewExercise,
 } from '@/utils/planReview/model';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnit } from '@/utils/units';
 import { formatWeightRange, summarizeExerciseSets } from '@/utils/workout';
 
@@ -117,91 +116,22 @@ export function PlanReview({
       ),
     });
 
-  const emptyHint = (workout: ReviewWorkout) =>
-    workout.exercises.length === 0 && !readOnly ? (
-      <Text className={`text-sm text-text-secondary ${plated ? 'p-4' : 'mb-3'}`}>
-        {t('workouts.planReview.emptyWorkoutHint')}
-      </Text>
-    ) : null;
-
-  const exerciseRows = (workout: ReviewWorkout, workoutIndex: number) =>
-    workout.exercises.map((exercise, exerciseIndex) => (
-      <Pressable
-        key={exercise.id}
-        accessibilityRole="button"
-        className={`min-h-12 flex-row items-center gap-3 py-3 active:opacity-70 ${plated ? 'px-4' : 'border-t border-border-default'}`}
-        disabled={readOnly}
-        onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
-      >
-        <View className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-x-3">
-          <Text
-            className={`min-w-0 grow basis-[160px] text-sm text-text-primary ${plated ? 'font-semibold' : ''}`}
-          >
-            {exercise.name}
-          </Text>
-          <Text className="shrink-0 text-sm tabular-nums text-text-secondary">
-            {figures(exercise)}
-          </Text>
-        </View>
-        {readOnly ? null : (
-          <ChevronIndicator
-            icon={ChevronRight}
-            size={theme.iconSize.sm}
-            color={theme.colors.text.tertiary}
-          />
-        )}
-      </Pressable>
-    ));
-
-  const addExercise = (workoutIndex: number) =>
-    readOnly ? null : (
-      <View className={plated ? 'p-3' : 'mt-3'}>
-        <ListAddButton
-          label={t('workouts.planReview.addExercise')}
-          onPress={() => setAddTarget({ workout: workoutIndex })}
-        />
-      </View>
-    );
-
-  const renderWorkout = (workout: ReviewWorkout, workoutIndex: number) =>
-    plated ? (
-      <PlatedBandCard
-        key={workout.id}
-        tone={listCardTone(workoutIndex)}
-        plateTone={listCardTone(workoutIndex)}
-        title={workoutTitle(workout, workoutIndex)}
-        subtitle={workoutSummary(workout)}
-        ruled
-      >
-        {emptyHint(workout)}
-        {exerciseRows(workout, workoutIndex)}
-        {addExercise(workoutIndex)}
-      </PlatedBandCard>
-    ) : (
-      <SkinBox
-        key={workout.id}
-        className="rounded-card p-4"
-        style={{ backgroundColor: theme.colors.background.card }}
-      >
-        <View className="mb-3 flex-row items-center gap-3">
-          <View
-            className="h-10 w-10 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.colors.tint.primary10 }}
-          >
-            <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-          </View>
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="text-base font-semibold text-text-primary">
-              {workoutTitle(workout, workoutIndex)}
-            </Text>
-            <Text className="text-xs text-text-secondary">{workoutSummary(workout)}</Text>
-          </View>
-        </View>
-        {emptyHint(workout)}
-        {exerciseRows(workout, workoutIndex)}
-        {addExercise(workoutIndex)}
-      </SkinBox>
-    );
+  const renderWorkout = (workout: ReviewWorkout, workoutIndex: number) => (
+    <PlanReviewWorkoutCard
+      key={workout.id}
+      workout={workout}
+      workoutIndex={workoutIndex}
+      title={workoutTitle(workout, workoutIndex)}
+      summary={workoutSummary(workout)}
+      plated={plated}
+      readOnly={readOnly}
+      figuresFor={figures}
+      onExercisePress={(exerciseIndex) =>
+        setPosition({ workout: workoutIndex, exercise: exerciseIndex })
+      }
+      onAddExercise={() => setAddTarget({ workout: workoutIndex })}
+    />
+  );
 
   let modal = null;
   if (addTarget !== null) {
