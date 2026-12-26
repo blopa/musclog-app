@@ -19,6 +19,8 @@ export type WidgetPalette = {
   carbs: string;
   fat: string;
   track: string;
+  // Optional so stored snapshots from older builds still render. Only plated skins set the edges.
+  camera?: { fill: string; ink: string; outline?: string; plate?: string };
   // Optional so stored snapshots from older builds still render as flat widgets.
   retro?: {
     activity: {
@@ -85,6 +87,8 @@ export function widgetPalette(
   colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>,
   skin?: Theme['skin']
 ): WidgetPalette {
+  const plated = skin && isPlated(skin) ? skin.tones.primary : null;
+
   return {
     background: colors.background.primary,
     text: colors.text.primary,
@@ -94,6 +98,9 @@ export function widgetPalette(
     carbs: colors.macros.carbs.bg,
     fat: colors.macros.fat.bg,
     track: widgetTrackColor(colors.text.primary),
+    camera: plated
+      ? { fill: plated.fill, ink: plated.ink, outline: plated.outline, plate: plated.plate }
+      : { fill: colors.accent.primary, ink: colors.text.onAccent },
     ...(skin &&
       isPlated(skin) && {
         retro: {

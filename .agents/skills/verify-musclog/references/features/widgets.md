@@ -39,8 +39,8 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Sub-features
 
 - `nutrition-widget`: "Nutrition Progress". Android 4×1; iOS small and medium. Shows calories against the goal as a ring and macro figures. States: `ready` or `stale` (stale shows "Open Musclog to refresh").
-- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. A tile that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
-- `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Two rows, workouts and nutrition, of the last 30 days shaded by level.
+- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. An app-icon tile (barcode viewfinder over "Musclog") in the theme's colours, with an outline and offset plate on a plated skin, that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
+- `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Shows workouts and nutrition for the last 30 days, shaded by level. Wrapped grids read top-to-bottom within each column, oldest first; the number of grid rows varies by platform.
 - `cycle-widget`: "Cycle". Android 2×1; iOS small. Shows "Day" and the cycle day, or the private shortcut while locked. Always opens the cycle screen.
 
 ## User navigation
@@ -72,6 +72,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Verification
 
 - Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size and the Cycle lock rule (see Verification status).
+- Ordering: in wrapped layouts, consecutive dates run down each column before moving right; the oldest day is at the top-left.
 - Needs hardware: place each widget on Android and iOS at its minimum size. Switch between Retro Dark, Retro Light and Scope with Plated on and off, check that figures and heatmap cells still fit, and tap each widget to confirm it opens the right screen. The launcher can still round or tint the outside of a widget.
 - Lock behaviour: with a cycle lock on, the Cycle widget shows no day number; with it off, the day appears within one refresh.
 - Database: no widget writes to any table. Changing a nutrition log or a workout updates the widget on the next refresh.
