@@ -79,6 +79,10 @@ export function ActivityDayGrid({
   const readout = selected ? describe(selected.date, selected.value) : null;
   const fitted = Math.floor((width - CELL_GAP * (columns - 1)) / columns);
   const cell = width === 0 ? 0 : Math.min(MAX_CELL, Math.max(6, fitted));
+  const rows = Math.ceil(cells.length / columns);
+  const dayColumns = Array.from({ length: Math.ceil(cells.length / rows) }, (_, column) =>
+    cells.slice(column * rows, (column + 1) * rows)
+  );
 
   return (
     <View className={className}>
@@ -97,37 +101,41 @@ export function ActivityDayGrid({
         </Text>
       </View>
 
-      <View className="flex-row flex-wrap" onLayout={handleLayout} style={{ gap: CELL_GAP }}>
+      <View className="flex-row" onLayout={handleLayout} style={{ gap: CELL_GAP }}>
         {cell > 0
-          ? cells.map((day) => {
-              const isSelected = day.iso === selectedIso;
+          ? dayColumns.map((dayColumn) => (
+              <View key={dayColumn[0].iso} style={{ gap: CELL_GAP }}>
+                {dayColumn.map((day) => {
+                  const isSelected = day.iso === selectedIso;
 
-              return (
-                <Pressable
-                  key={day.iso}
-                  accessibilityLabel={describe(day.date, day.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  onHoverIn={() => select(day.iso)}
-                  onHoverOut={() =>
-                    setSelectedIso((current) => (current === day.iso ? null : current))
-                  }
-                  onPress={() => select(day.iso)}
-                  style={{
-                    width: cell,
-                    height: cell,
-                    borderRadius: theme.borderRadius.tag,
-                    backgroundColor:
-                      day.level === 0
-                        ? theme.colors.background.ink10
-                        : (chartSkin?.palette[0] ?? theme.colors.accent.primary),
-                    opacity: ACTIVITY_LEVEL_OPACITY[day.level],
-                    borderWidth: isSelected ? 2 : (chartSkin?.outlineWidth ?? 0),
-                    borderColor: chartSkin?.outlineColor ?? theme.colors.text.primary,
-                  }}
-                />
-              );
-            })
+                  return (
+                    <Pressable
+                      key={day.iso}
+                      accessibilityLabel={describe(day.date, day.value)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      onHoverIn={() => select(day.iso)}
+                      onHoverOut={() =>
+                        setSelectedIso((current) => (current === day.iso ? null : current))
+                      }
+                      onPress={() => select(day.iso)}
+                      style={{
+                        width: cell,
+                        height: cell,
+                        borderRadius: theme.borderRadius.tag,
+                        backgroundColor:
+                          day.level === 0
+                            ? theme.colors.background.ink10
+                            : (chartSkin?.palette[0] ?? theme.colors.accent.primary),
+                        opacity: ACTIVITY_LEVEL_OPACITY[day.level],
+                        borderWidth: isSelected ? 2 : (chartSkin?.outlineWidth ?? 0),
+                        borderColor: chartSkin?.outlineColor ?? theme.colors.text.primary,
+                      }}
+                    />
+                  );
+                })}
+              </View>
+            ))
           : null}
       </View>
     </View>
