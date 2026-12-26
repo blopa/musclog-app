@@ -94,7 +94,7 @@ While I was on the widget, I also fixed how it looked. It was my camera artwork 
 
 It sits among app icons, so now it is shaped like one: a square with a barcode viewfinder, the word "Musclog", and the colours of the theme you picked. If your theme uses the plated style, the tile gets the same outline and offset shadow as the buttons inside the app.
 
-![The old camera widget, a white rectangle with a green and blue barcode, next to the new square tiles in the Scope, Retro, Depth and Blush themes.](/images/blog/2026/12/camera-widget-before-after.webp)
+![The old camera widget, a white rectangle with a green and blue barcode, next to the new square tiles in the Depth, Light, Scope, Retro, Volt and Blush themes, flat and plated, on a dark and on a light wallpaper.](/images/blog/2026/12/camera-widget-before-after.webp)
 
 That picture is drawn from the widget's sizes and theme colours. It is not a photo of a phone, and your launcher may round the corners its own way.
 
