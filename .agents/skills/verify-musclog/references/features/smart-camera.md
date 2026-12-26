@@ -148,7 +148,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
 4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.
 5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
-6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact.
+6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Failed to log meal. Please try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
 9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
@@ -168,6 +168,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 - After a barcode scan and "Add to <meal> · <day>", one `nutrition_logs` row exists for the product on the chosen day.
 - After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
+- If saving a reviewed meal fails, the error appears and the review remains open with the estimate.
 - Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
 - Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). The energy is read from the label's own text, in kcal or kJ, and shown in the person's Energy unit: on "Auto" a label printing both gives its kcal figure and a kJ-only label is converted; with "kcal" or "kJ" picked that figure is the one asked for, and a label that only prints the other one is still read in the unit it prints. A barcode whose digits are printed on the label is saved with the food unless another of the person's foods already has it; without one, or with a check digit that does not match, the food has no barcode.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.

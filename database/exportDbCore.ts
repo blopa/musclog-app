@@ -112,8 +112,16 @@ export async function dumpRowsToJson(
 
           try {
             const text = await decryptDatabaseValue(row.payload);
+            if (!text.trim()) {
+              return row;
+            }
 
-            return text ? { ...row, payload: text, _decrypted: true } : row;
+            const payload: unknown = JSON.parse(text);
+            if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
+              return row;
+            }
+
+            return { ...row, payload: text, _decrypted: true };
           } catch {
             return row;
           }

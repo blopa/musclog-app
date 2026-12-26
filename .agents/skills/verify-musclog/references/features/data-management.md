@@ -81,8 +81,9 @@ tests:
   - components/modals/__tests__/RestoreConfirmationModal.dom.test.tsx
   - database/__tests__/importDbRestore.test.ts
   - database/__tests__/importDbAsyncStorageOrder.test.ts
+  - database/services/__tests__/scaleReadingsBackup.integration.test.ts
 settings: [require_export_encryption, advanced_data_management]
-tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
+tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, scale_readings]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
 runtime: []
 ---
@@ -144,6 +145,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - On a short screen, use the down arrow above the fixed buttons in the record editor to reach the end. Check that the arrow disappears there.
 
 - Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set).
+- Scale reading backup: a payload that cannot be decrypted remains unchanged in the export and is not marked as decrypted.
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.
 - Wrong passphrase on an encrypted file: the import fails with "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again." Nothing is replaced.
 - Import workouts: `workout_logs` gains sessions with an import key; undo sets `deleted_at` on them.
