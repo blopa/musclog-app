@@ -1,6 +1,11 @@
-import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
+import { Sparkles } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
-import { GetAiFeedbackButton } from './GetAiFeedbackButton';
+import { useCoach } from '@/components/CoachContext';
+import { Button } from '@/components/theme/Button';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
+import { useSettings } from '@/hooks/useSettings';
+import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 
 type PeriodReviewButtonProps = {
   startDate: string;
@@ -9,7 +14,23 @@ type PeriodReviewButtonProps = {
 };
 
 export function PeriodReviewButton({ startDate, endDate, areas }: PeriodReviewButtonProps) {
-  return areas.training || areas.nutrition ? (
-    <GetAiFeedbackButton request={{ kind: 'periodReview', startDate, endDate, areas }} />
-  ) : null;
+  const { t } = useTranslation();
+  const { isAiConfigured } = useSettings();
+  const { openCoach } = useCoach();
+  const { askCoach, isRequesting } = useCoachFeedback(() => openCoach());
+
+  if (!isAiConfigured || (!areas.training && !areas.nutrition)) {
+    return null;
+  }
+
+  return (
+    <Button
+      label={t('coach.feedback.button')}
+      icon={Sparkles}
+      variant="outline"
+      width="full"
+      loading={isRequesting}
+      onPress={() => askCoach({ kind: 'periodReview', startDate, endDate, areas })}
+    />
+  );
 }

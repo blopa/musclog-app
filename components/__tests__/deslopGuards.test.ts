@@ -371,7 +371,7 @@ const SPARKLES_ALLOWLIST = [
   'components/SmartCameraModePicker.tsx',
   'components/camera/CameraModeButton.tsx',
   'components/camera/PhotoChoiceSheet.tsx',
-  'components/coach/GetAiFeedbackButton.tsx',
+  'components/coach/PeriodReviewButton.tsx',
   'components/modals/AINotConfiguredModal.tsx',
   'components/modals/AiContextSheet.tsx',
   'components/modals/AddFoodModal.tsx',

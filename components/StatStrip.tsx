@@ -5,7 +5,8 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import type { PlatedSkin, ToneName } from '@/utils/skin';
+import { useTheme } from '@/hooks/useTheme';
+import { isPlated, type ToneName } from '@/utils/skin';
 
 export type StatStripIcon = ComponentType<{ size: number; color: string }>;
 
@@ -35,7 +36,7 @@ type StatStripProps = {
   className?: string;
   size?: 'md' | 'lg';
   boxed?: boolean;
-  platedSkin?: PlatedSkin;
+  flat?: boolean;
 };
 
 const SIZE = {
@@ -97,15 +98,18 @@ export function StatStrip({
   className,
   items,
   palette,
-  platedSkin,
+  flat = false,
   size = 'md',
 }: StatStripProps) {
+  const theme = useTheme();
+  const plated = !flat && isPlated(theme.skin);
+
   if (items.length === 0) {
     return null;
   }
 
   const renderCell = (item: StatStripItem) => {
-    if (platedSkin) {
+    if (plated) {
       return (
         <PlatedStatTile
           centered
@@ -140,7 +144,7 @@ export function StatStrip({
     );
   };
 
-  if (platedSkin) {
+  if (plated) {
     return (
       <FlexRules mode="strict">
         <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>

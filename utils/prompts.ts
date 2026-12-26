@@ -24,10 +24,10 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import type { AssembledContext } from '@/services/coachContext/assemble';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
-import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import { getNutritionPeriodLines, getWorkoutsPeriodJson } from '@/services/periodPromptData';
 import {
+  buildWorkoutSummariesJson,
   buildWorkoutSummaryFromDetails,
-  buildWorkoutSummaryJson,
 } from '@/services/workoutSummaryJson';
 import {
   type CoachContextSource,
@@ -651,11 +651,7 @@ export const getNutritionInsightsPrompt = async (
   const startDateObj = parseLocalCalendarDate(startDate);
   const endDateObj = parseLocalCalendarDate(endDate);
 
-  const { nutritionData, metricsData } = await getNutritionPeriodData(
-    startDateObj,
-    endDateObj,
-    intuitiveEatingMode
-  );
+  const periodLines = await getNutritionPeriodLines(startDateObj, endDateObj, intuitiveEatingMode);
 
   const diffInDays = Math.max(
     0,
@@ -670,14 +666,7 @@ export const getNutritionInsightsPrompt = async (
     await getPersonaSystemPrompt(language, context, provider),
     instruction,
     ...(userDetails ? [userDetails] : []),
-    'Weight and fat percentage metrics:',
-    '```json',
-    metricsData,
-    '```',
-    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
-    '```json',
-    nutritionData,
-    '```',
+    ...periodLines,
   ].join('\n');
 };
 
@@ -727,15 +716,7 @@ export const getCalculateNextWorkoutVolumePrompt = async (
   try {
     const units = await SettingsService.getUnits();
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
-    const summaries: string[] = [];
-    for (const log of logs) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    pastOccurrencesJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
+    pastOccurrencesJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {
     console.error('Error fetching past occurrences for volume prompt:', error);
   }
@@ -880,15 +861,7 @@ export const getWorkoutVolumeInsightsPrompt = async (
   try {
     const units = await SettingsService.getUnits();
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
-    const summaries: string[] = [];
-    for (const log of logs) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    historyJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
+    historyJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {
     console.error('Error fetching workout volume history for prompt:', error);
   }

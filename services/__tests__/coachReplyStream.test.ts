@@ -848,7 +848,14 @@ describe('coachReplyStream', () => {
     });
 
     it('reviews a period and records the sources it was written from', async () => {
-      mockGetPeriodReview.mockResolvedValue({ text: 'Good stretch.', from: '2026-04-01' });
+      mockGetPeriodReview.mockResolvedValue({
+        text: 'Good stretch.',
+        sources: [
+          { kind: 'workoutDays', from: '2026-04-01', to: '2026-04-10' },
+          { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
+          { kind: 'body' },
+        ],
+      });
 
       await askCoach({
         kind: 'periodReview',
@@ -881,26 +888,11 @@ describe('coachReplyStream', () => {
       });
     });
 
-    it('leaves out the sources of an area the person turned off', async () => {
-      mockGetPeriodReview.mockResolvedValue({ text: 'Eating review.', from: '2026-04-01' });
-
-      await askCoach({
-        kind: 'periodReview',
-        startDate: '2026-04-01',
-        endDate: '2026-04-10',
-        areas: { training: false, nutrition: true },
-      });
-      await finishReply();
-
-      expect(coachPayloadOf().sources).toEqual([
-        { kind: 'profile' },
-        { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
-        { kind: 'body' },
-      ]);
-    });
-
     it('records the days the review covered, even when another provider wrote it', async () => {
-      mockGetPeriodReview.mockResolvedValue({ text: 'Short review.', from: '2026-04-04' });
+      mockGetPeriodReview.mockResolvedValue({
+        text: 'Short review.',
+        sources: [{ kind: 'workoutDays', from: '2026-04-04', to: '2026-04-10' }],
+      });
 
       await askCoach({
         kind: 'periodReview',

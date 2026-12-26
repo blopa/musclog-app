@@ -10,7 +10,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { counterpartAt } from '@/utils/progressionRules';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated, listCardTones } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GuidanceBadgeLine } from './session/GuidanceSummary';
@@ -61,10 +61,8 @@ function RecommendationRow({ row, index }: { row: TemplateRecommendation; index:
   );
 
   if (isPlated(skin)) {
-    const tone = listCardTone(index);
-
     return (
-      <PlatedBandCard tone={tone} plateTone={tone} title={row.exercise.name ?? ''}>
+      <PlatedBandCard {...listCardTones(index)} title={row.exercise.name ?? ''}>
         <View className="gap-3 p-3">
           <View className="flex-row">
             <GuidanceBadgeLine state={row.status} rule={row.rule} />

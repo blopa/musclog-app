@@ -32,7 +32,7 @@ sources:
   - components/modals/MealPlanReviewModal.tsx
   - components/modals/WorkoutPlanReviewModal.tsx
   - utils/coachMealItems.ts
-  - components/coach/GetAiFeedbackButton.tsx
+  - components/coach/PeriodReviewButton.tsx
   - hooks/useCoachFeedback.ts
   - services/coachFeedback.ts
   - services/periodPromptData.ts

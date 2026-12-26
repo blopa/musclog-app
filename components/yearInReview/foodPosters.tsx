@@ -14,6 +14,7 @@ import {
 } from '@/components/yearInReview/posterKit';
 import { YearMonthBars, YearShareBar } from '@/components/yearInReview/YearStoryCharts';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { mealLabelKey } from '@/utils/mealTypes';
 import {
   chickenBreastsOf,
   macroMassInUnits,
@@ -24,14 +25,6 @@ import {
 import { monthNames } from '@/utils/yearInReview/monthNames';
 import { YEAR_MEAL_TYPES, type YearMealType } from '@/utils/yearInReview/types';
 import { monthlyLoggedDays } from '@/utils/yearInReview/yearCharts';
-
-const MEAL_LABEL_KEYS: Record<YearMealType, string> = {
-  breakfast: 'food.meals.breakfast',
-  lunch: 'food.meals.lunch',
-  dinner: 'food.meals.dinner',
-  snack: 'food.meals.snacks',
-  other: 'food.meals.other',
-};
 
 const MEAL_CAPTION_KEYS: Record<YearMealType, string> = {
   breakfast: 'yearInReview.favouriteMeal.captions.breakfast',
@@ -107,7 +100,7 @@ export function FavouriteMealPoster({ card }: PosterCardProps<'favouriteMeal'>) 
   return (
     <Poster title={t('yearInReview.favouriteMeal.title')}>
       <Hero
-        value={t(MEAL_LABEL_KEYS[card.mealType])}
+        value={t(mealLabelKey(card.mealType))}
         caption={t(MEAL_CAPTION_KEYS[card.mealType])}
         maxSize={72}
       />
@@ -115,7 +108,7 @@ export function FavouriteMealPoster({ card }: PosterCardProps<'favouriteMeal'>) 
         {YEAR_MEAL_TYPES.filter((type) => card.counts[type] > 0).map((type) => (
           <YearShareBar
             key={type}
-            label={t(MEAL_LABEL_KEYS[type])}
+            label={t(mealLabelKey(type))}
             value={t('yearInReview.favouriteMeal.days', {
               count: card.counts[type],
               n: formatInteger(card.counts[type]),

@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next';
 import { Apple, Coffee, Moon, MoreHorizontal, Utensils } from 'lucide-react-native';
 
-import { MEAL_TYPE_TITLE_KEYS } from '@/components/nutrition/foodTypes';
 import type { SelectorOption } from '@/components/OptionsSelector';
 import type { MealType } from '@/database/models';
 import type { Theme } from '@/theme';
+import { mealLabelKey } from '@/utils/mealTypes';
 
 export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<MealType>[] => [
   {
@@ -50,7 +50,7 @@ export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<M
 ];
 
 export const getMealTypeLabel = (mealType: MealType, t: TFunction): string =>
-  t(mealType === 'snack' ? 'food.meals.snack' : MEAL_TYPE_TITLE_KEYS[mealType]);
+  t(mealType === 'snack' ? 'food.meals.snack' : mealLabelKey(mealType));
 
 export const getMealTypeTabs = (t: TFunction): { id: MealType; label: string }[] => [
   { id: 'breakfast', label: t('food.meals.breakfast') },

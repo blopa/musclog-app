@@ -10,7 +10,8 @@ import {
   sumNutrients,
   withNutrients,
 } from '@/services/foodWindow';
-import { buildWorkoutSummaryJson } from '@/services/workoutSummaryJson';
+import { buildWorkoutSummariesJson } from '@/services/workoutSummaryJson';
+import { attempt } from '@/utils/attempt';
 import {
   dayKeyRange,
   formatLocalCalendarDayIso,
@@ -36,15 +37,13 @@ export type PeriodDay = {
 
 async function loggedMealDays(entries: FoodEntry[]): Promise<PeriodDay[]> {
   const named = await Promise.all(
-    entries.map(async (entry) => {
-      try {
-        return { ...entry, food: await entry.log.getDisplayName() };
-      } catch (error) {
-        console.error('Error getting food name for log:', error);
-
-        return null;
-      }
-    })
+    entries.map((entry) =>
+      attempt(
+        'periodPromptData.foodName',
+        async () => ({ ...entry, food: await entry.log.getDisplayName() }),
+        null
+      )
+    )
   );
 
   return groupByDay(named.filter((entry) => entry !== null)).map(({ date, entries }) => ({
@@ -55,15 +54,7 @@ async function loggedMealDays(entries: FoodEntry[]): Promise<PeriodDay[]> {
 
 async function loggedTotalDays(entries: FoodEntry[]): Promise<PeriodDay[]> {
   const counted = await Promise.all(
-    entries.map(async (entry) => {
-      try {
-        return await withNutrients(entry);
-      } catch (error) {
-        console.error('Error getting nutrients for log:', error);
-
-        return null;
-      }
-    })
+    entries.map((entry) => attempt('periodPromptData.nutrients', () => withNutrients(entry), null))
   );
 
   return groupByDay(counted.filter((entry) => entry !== null)).map(({ date, entries }) => {
@@ -73,73 +64,86 @@ async function loggedTotalDays(entries: FoodEntry[]): Promise<PeriodDay[]> {
   });
 }
 
-export async function getNutritionPeriodData(
+async function readNutritionDays(
   startDateObj: Date,
   endDateObj: Date,
   intuitiveEatingMode: boolean
-): Promise<{ nutritionData: string; metricsData: string }> {
-  let nutritionData = '[]';
-  try {
-    const entries = await readFoodEntries(startDateObj, endDateObj);
-    const logged = intuitiveEatingMode
-      ? await loggedMealDays(entries)
-      : await loggedTotalDays(entries);
-    const range = dayKeyRange(
-      utcDayKeyFromLocalDate(startDateObj),
-      utcDayKeyFromLocalDate(endDateObj)
-    );
-    const { days } = await withFastedZeroDays<PeriodDay>(logged, range, (date) => ({
-      date,
-      fasted: true,
-    }));
+): Promise<string> {
+  const entries = await readFoodEntries(startDateObj, endDateObj);
+  const logged = intuitiveEatingMode
+    ? await loggedMealDays(entries)
+    : await loggedTotalDays(entries);
+  const range = dayKeyRange(
+    utcDayKeyFromLocalDate(startDateObj),
+    utcDayKeyFromLocalDate(endDateObj)
+  );
+  const { days } = await withFastedZeroDays<PeriodDay>(logged, range, (date) => ({
+    date,
+    fasted: true,
+  }));
 
-    nutritionData = JSON.stringify(
-      days.map(({ date, ...day }) => ({ date: isoFromDayKey(date), ...day })),
-      null,
-      2
-    );
-  } catch (error) {
-    console.error('Error fetching nutrition logs for insights prompt:', error);
+  return JSON.stringify(
+    days.map(({ date, ...day }) => ({ date: isoFromDayKey(date), ...day })),
+    null,
+    2
+  );
+}
+
+async function readBodyMetrics(startDateObj: Date, endDateObj: Date): Promise<string> {
+  const units = await SettingsService.getUnits();
+  const weightKey = units === 'imperial' ? 'weightLbs' : 'weightKg';
+  const startTs = localDayStartMs(startDateObj);
+  const endTs = localDayClosedRangeMaxMs(endDateObj);
+  const [weightMetrics, bodyFatMetrics] = await Promise.all([
+    UserMetricService.getMetricsHistory('weight', { startDate: startTs, endDate: endTs }),
+    UserMetricService.getMetricsHistory('body_fat', { startDate: startTs, endDate: endTs }),
+  ]);
+  const byDate = new Map<
+    string,
+    { weightKg?: number; weightLbs?: number; fatPercentage?: number }
+  >();
+  for (const m of weightMetrics) {
+    const { value, unit: storedUnit } = await m.getDecrypted();
+    const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
+    const existing = byDate.get(dateKey) ?? {};
+    const weight = kgToDisplay(storedWeightToKg(value, storedUnit), units);
+    byDate.set(dateKey, { ...existing, [weightKey]: roundToDecimalPlaces(weight, 1) });
   }
 
-  let metricsData = '[]';
-  try {
-    const units = await SettingsService.getUnits();
-    const weightKey = units === 'imperial' ? 'weightLbs' : 'weightKg';
-    const startTs = localDayStartMs(startDateObj);
-    const endTs = localDayClosedRangeMaxMs(endDateObj);
-    const [weightMetrics, bodyFatMetrics] = await Promise.all([
-      UserMetricService.getMetricsHistory('weight', { startDate: startTs, endDate: endTs }),
-      UserMetricService.getMetricsHistory('body_fat', { startDate: startTs, endDate: endTs }),
-    ]);
-    const byDate = new Map<
-      string,
-      { weightKg?: number; weightLbs?: number; fatPercentage?: number }
-    >();
-    for (const m of weightMetrics) {
-      const { value, unit: storedUnit } = await m.getDecrypted();
-      const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
-      const existing = byDate.get(dateKey) ?? {};
-      const weight = kgToDisplay(storedWeightToKg(value, storedUnit), units);
-      byDate.set(dateKey, { ...existing, [weightKey]: roundToDecimalPlaces(weight, 1) });
-    }
-
-    for (const m of bodyFatMetrics) {
-      const { value } = await m.getDecrypted();
-      const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
-      const existing = byDate.get(dateKey) ?? {};
-      byDate.set(dateKey, { ...existing, fatPercentage: value });
-    }
-
-    const metricsArray = Array.from(byDate.entries())
-      .map(([date, v]) => ({ date, ...v }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-    metricsData = JSON.stringify(metricsArray, null, 2);
-  } catch (error) {
-    console.error('Error fetching user metrics for nutrition prompt:', error);
+  for (const m of bodyFatMetrics) {
+    const { value } = await m.getDecrypted();
+    const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
+    const existing = byDate.get(dateKey) ?? {};
+    byDate.set(dateKey, { ...existing, fatPercentage: value });
   }
 
-  return { nutritionData, metricsData };
+  const metricsArray = Array.from(byDate.entries())
+    .map(([date, v]) => ({ date, ...v }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  return JSON.stringify(metricsArray, null, 2);
+}
+
+export async function getNutritionPeriodLines(
+  startDateObj: Date,
+  endDateObj: Date,
+  intuitiveEatingMode: boolean
+): Promise<string[]> {
+  const [nutritionData, metricsData] = await Promise.all([
+    readNutritionDays(startDateObj, endDateObj, intuitiveEatingMode),
+    readBodyMetrics(startDateObj, endDateObj),
+  ]);
+
+  return [
+    'Weight and fat percentage metrics:',
+    '```json',
+    metricsData,
+    '```',
+    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
+    '```json',
+    nutritionData,
+    '```',
+  ];
 }
 
 export async function getWorkoutsPeriodJson(
@@ -148,31 +152,16 @@ export async function getWorkoutsPeriodJson(
   language: string,
   maxWorkouts?: number
 ): Promise<{ workoutsJson: string; cappedAt: string | null }> {
-  let workoutsJson = '[]';
-  let cappedAt: string | null = null;
-  try {
-    const units = await SettingsService.getUnits();
-    const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
-    const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
-    const logs = await WorkoutService.getWorkoutHistory({ startDate: startTs, endDate: endTs });
-    const shown = logs.slice(0, maxWorkouts);
-    const oldest = shown.at(-1);
-    if (oldest && shown.length < logs.length) {
-      cappedAt = formatLocalCalendarDayIso(new Date(oldest.startedAt));
-    }
+  const units = await SettingsService.getUnits();
+  const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
+  const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
+  const logs = await WorkoutService.getWorkoutHistory({ startDate: startTs, endDate: endTs });
+  const shown = logs.slice(0, maxWorkouts);
+  const oldest = shown.at(-1);
+  const cappedAt =
+    oldest && shown.length < logs.length
+      ? formatLocalCalendarDayIso(new Date(oldest.startedAt))
+      : null;
 
-    const summaries: string[] = [];
-    for (const log of shown) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    workoutsJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
-  } catch (error) {
-    console.error('Error fetching recent workouts for insights prompt:', error);
-  }
-
-  return { workoutsJson, cappedAt };
+  return { workoutsJson: await buildWorkoutSummariesJson(shown, units, language), cappedAt };
 }

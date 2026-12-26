@@ -25,7 +25,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { isPlated } from '@/utils/skin';
 import {
   type GoalVerdict,
   TRAINING_DECISIONS,
@@ -143,7 +142,6 @@ export function TrainingReviewSection({
 
       {state === 'data' ? (
         <StatStrip
-          platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
           items={[
             {
               key: 'workouts',

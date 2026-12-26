@@ -1,7 +1,7 @@
 import type { Units } from '@/constants/settings';
-import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { DEFAULT_LANG } from '@/lang/lang';
+import { attempt } from '@/utils/attempt';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay } from '@/utils/unitConversion';
@@ -87,17 +87,34 @@ export function buildWorkoutSummaryFromDetails(
   return JSON.stringify(workoutData);
 }
 
-export async function buildWorkoutSummaryJson(
+async function buildWorkoutSummaryJson(
   workoutLogId: string,
-  units?: Units,
-  locale: string = DEFAULT_LANG
+  units: Units,
+  locale: string
+): Promise<string | null> {
+  return attempt(
+    'workoutSummaryJson',
+    async () => {
+      const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
+
+      return buildWorkoutSummaryFromDetails(details, units, locale);
+    },
+    null
+  );
+}
+
+export async function buildWorkoutSummariesJson(
+  logs: readonly { id: string }[],
+  units: Units,
+  locale: string
 ): Promise<string> {
-  try {
-    const resolvedUnits = units ?? (await SettingsService.getUnits());
-    const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
-    return buildWorkoutSummaryFromDetails(details, resolvedUnits, locale);
-  } catch (error) {
-    console.error('[prompts] buildWorkoutSummaryJson error:', error);
-    return '{}';
+  const summaries: string[] = [];
+  for (const log of logs) {
+    const json = await buildWorkoutSummaryJson(log.id, units, locale);
+    if (json) {
+      summaries.push(json);
+    }
   }
+
+  return `[${summaries.join(',\n')}]`;
 }

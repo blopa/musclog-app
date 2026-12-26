@@ -8,7 +8,6 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealPlanCheckProgress } from '@/services/mealPlanIngredientResolution';
 import type { MealPlanSummary } from '@/utils/mealPlanSummary';
-import { isPlated } from '@/utils/skin';
 
 const LOGGY_HEIGHT = { min: 140, max: 260, windowShare: 0.3 } as const;
 
@@ -22,7 +21,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   const { height: windowHeight } = useWindowDimensions();
-  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
 
   const stat = (key: string, value: number, label: string): StatStripItem => ({
     key,
@@ -53,7 +51,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
         boxed
         className="w-full"
         size="lg"
-        platedSkin={platedSkin}
         items={[
           stat('recipes', summary.recipes, t('food.externalMealPlan.statRecipes')),
           stat('meals', summary.meals, t('food.externalMealPlan.statMeals')),

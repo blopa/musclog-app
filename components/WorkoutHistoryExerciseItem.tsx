@@ -9,7 +9,7 @@ import Exercise from '@/database/models/Exercise';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, listCardTone, type PlatedSkin, tiltFor } from '@/utils/skin';
+import { isPlated, listCardTone, listCardTones, type PlatedSkin, tiltFor } from '@/utils/skin';
 
 import { SetData, WorkoutSetTable } from './WorkoutHistorySetRow';
 
@@ -135,7 +135,6 @@ function PlatedExerciseItem({ skin, ...props }: ExerciseItemProps & { skin: Plat
   const displayFont = useDisplayFont();
   const isCramped = useIsCramped();
   const index = exercise.exerciseNumber - 1;
-  const tone = listCardTone(index);
   const number = t('workoutHistory.exercise', { number: exercise.exerciseNumber });
   const subtitle = exercise.time
     ? t('common.joinDot', { first: exercise.time, second: number })
@@ -144,8 +143,7 @@ function PlatedExerciseItem({ skin, ...props }: ExerciseItemProps & { skin: Plat
   return (
     <View className="mb-3">
       <PlatedBandCard
-        tone={tone}
-        plateTone={tone}
+        {...listCardTones(index)}
         title={exercise.name ?? ''}
         subtitle={subtitle}
         leading={

@@ -19,7 +19,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
-import { ENERGY_TONE, isPlated, MACRO_TONES, type ToneName } from '@/utils/skin';
+import { ENERGY_TONE, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { hasWeeklyActivity, nutritionHalfState } from '@/utils/weeklyReviewEmptyState';
@@ -313,7 +313,6 @@ export function NutritionReviewSection({
       <Text className="text-xs font-semibold text-accent-primary">{t(MODE_KEYS[mode])}</Text>
 
       <StatStrip
-        platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
         items={[
           {
             plateTone: 'primary',
@@ -521,7 +520,6 @@ function NutritionEmptyState({
           {t('weeklyReview.empty.currentTargets')}
         </Text>
         <StatStrip
-          platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
           items={COMPACT_TARGET_FIELDS.map((field) => ({
             key: field,
             plateTone: TARGET_TONES[field],

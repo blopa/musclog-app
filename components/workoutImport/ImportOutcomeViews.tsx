@@ -130,6 +130,7 @@ export function ImportSummaryView({ summary, skipped, pasted }: ImportSummaryVie
         </Text>
       </View>
       <StatStrip
+        flat
         boxed
         size="lg"
         items={stats}

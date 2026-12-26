@@ -1,5 +1,6 @@
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { type CoachFeedbackRequest, describeCoachFeedback } from '@/services/coachFeedback';
+import { getPeriodReview } from '@/utils/coachFeatures';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -13,7 +14,7 @@ jest.mock('@/lang/lang', () => ({
 jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: { getWorkoutLog: jest.fn() },
 }));
-jest.mock('@/utils/coachFeatures', () => ({}));
+jest.mock('@/utils/coachFeatures', () => ({ getPeriodReview: jest.fn() }));
 
 const ask = (request: CoachFeedbackRequest) => describeCoachFeedback(request).question();
 
@@ -113,5 +114,33 @@ describe('coach feedback question', () => {
     });
 
     expect(text).toBe(`coach.feedback.request.period {"start":"Jan 1, 2026","end":"Dec 26, 2026"}`);
+  });
+});
+
+describe('coach feedback answer', () => {
+  const request: CoachFeedbackRequest = {
+    kind: 'periodReview',
+    startDate: '2026-12-01',
+    endDate: '2026-12-10',
+    areas: { training: true, nutrition: false },
+  };
+  const answer = () => describeCoachFeedback(request).answer({} as never, {} as never);
+
+  it('reports what the review says it read, after the profile', async () => {
+    jest.mocked(getPeriodReview).mockResolvedValue({
+      text: 'Solid week',
+      sources: [{ kind: 'workoutDays', from: '2026-12-04', to: '2026-12-10' }],
+    });
+
+    await expect(answer()).resolves.toEqual({
+      text: 'Solid week',
+      sources: [{ kind: 'profile' }, { kind: 'workoutDays', from: '2026-12-04', to: '2026-12-10' }],
+    });
+  });
+
+  it('has no answer when the review fails', async () => {
+    jest.mocked(getPeriodReview).mockResolvedValue(null);
+
+    await expect(answer()).resolves.toMatchObject({ text: null });
   });
 });

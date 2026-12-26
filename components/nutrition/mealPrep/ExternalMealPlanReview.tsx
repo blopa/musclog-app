@@ -26,7 +26,7 @@ import {
 } from '@/services/saveExternalMealPlan';
 import { formatLocalCalendarMonthDayShortIntl } from '@/utils/calendarDate';
 import { mealLabelKey } from '@/utils/mealTypes';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated, listCardTone, listCardTones } from '@/utils/skin';
 
 import { MealPrepMacroTiles } from './MealPrepMacroTiles';
 
@@ -197,12 +197,9 @@ function RecipeCard({ recipe, index, localFoods, disabled, onChangeIngredient }:
   );
 
   if (isPlated(theme.skin)) {
-    const tone = listCardTone(index);
-
     return (
       <PlatedBandCard
-        tone={tone}
-        plateTone={tone}
+        {...listCardTones(index)}
         title={recipe.name}
         subtitle={servings}
         leading={

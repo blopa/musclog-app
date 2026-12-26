@@ -48,7 +48,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
+import { isPlated, listCardTones, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -370,13 +370,11 @@ function PlatedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = listCardTone(index);
 
   return (
     <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
       <PlatedBandCard
-        tone={tone}
-        plateTone={tone}
+        {...listCardTones(index)}
         title={exercise.name}
         titleStruck={exercise.isSkipped}
         subtitle={

@@ -1,14 +1,14 @@
 import type { ConversationContext } from '@/constants/chat';
-import type { MealType } from '@/database/models/NutritionLog';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import i18n from '@/lang/lang';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { getDiaryCritique, getPeriodReview, getRecentWorkoutInsights } from '@/utils/coachFeatures';
+import type { DiaryScope } from '@/utils/coachReviewPrompts';
 import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 
-export type DiaryMeal = { mealType: MealType; groupId?: string; label: string };
+export type DiaryMeal = DiaryScope & { label: string };
 
 type DiaryCritiqueRequest = {
   kind: 'diaryCritique';
@@ -107,17 +107,8 @@ function periodReview({ startDate, endDate, areas }: PeriodReviewRequest): Coach
     },
     answer: async (aiConfig, stream) => {
       const review = await getPeriodReview(aiConfig, startDate, endDate, areas, context, stream);
-      const from = review?.from ?? startDate;
-      const sources: CoachContextSource[] = [PROFILE];
-      if (training) {
-        sources.push({ kind: 'workoutDays', from, to: endDate });
-      }
 
-      if (nutrition) {
-        sources.push({ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' });
-      }
-
-      return { text: review?.text ?? null, sources };
+      return { text: review?.text ?? null, sources: [PROFILE, ...(review?.sources ?? [])] };
     },
   };
 }

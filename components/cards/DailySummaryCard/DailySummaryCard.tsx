@@ -541,7 +541,6 @@ export function DailySummaryCard({
               </View>
 
               <StatStrip
-                platedSkin={platedSkin}
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.key,
                   plateTone: macro.plateTone,

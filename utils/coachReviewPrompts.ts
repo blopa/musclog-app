@@ -10,13 +10,15 @@ import {
   sumNutrients,
   withNutrients,
 } from '@/services/foodWindow';
-import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import { getNutritionPeriodLines, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from './calendarDate';
 import { formatAppInteger } from './formatAppNumber';
 import { type PeriodReviewAreas, periodReviewLimits, periodReviewStart } from './periodReviewRange';
 import { getPersonaSystemPrompt, getUserDetailsPrompt, type InsightPromptOptions } from './prompts';
+import type { ProviderPolicy } from './providerPolicy';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
 
@@ -120,11 +122,11 @@ export const getPeriodReviewPrompt = async (
   startDate: string,
   endDate: string,
   areas: PeriodReviewAreas,
-  language: string = DEFAULT_LANG,
-  { context, provider }: ReviewPromptOptions = {}
-): Promise<string> => {
-  const { maxWorkouts } = periodReviewLimits(provider);
-  const from = periodReviewStart(startDate, endDate, provider);
+  language: string,
+  { context, provider, policy }: ReviewPromptOptions & { policy: ProviderPolicy }
+): Promise<{ prompt: string; sources: CoachContextSource[] }> => {
+  const { maxDays, maxWorkouts } = periodReviewLimits(policy);
+  const from = periodReviewStart(startDate, endDate, maxDays);
   const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
     UserService.getCurrentUser(),
     NutritionGoalService.getCurrent(),
@@ -137,6 +139,7 @@ export const getPeriodReviewPrompt = async (
       ? `Current daily targets: ${await targetMacroLine(language, nutritionGoal, new Date())}`
       : '';
 
+  const sources: CoachContextSource[] = [];
   let workouts: string[] = [];
   if (areas.training) {
     const { workoutsJson, cappedAt } = await getWorkoutsPeriodJson(
@@ -153,32 +156,24 @@ export const getPeriodReviewPrompt = async (
       workoutsJson,
       '```',
     ];
+    sources.push({ kind: 'workoutDays', from: cappedAt ?? from, to: endDate });
   }
 
   let nutrition: string[] = [];
   if (areas.nutrition) {
-    const { nutritionData, metricsData } = await getNutritionPeriodData(
+    nutrition = await getNutritionPeriodLines(
       parseLocalCalendarDate(from),
       parseLocalCalendarDate(endDate),
       intuitiveEatingMode
     );
-    nutrition = [
-      'Weight and fat percentage metrics:',
-      '```json',
-      metricsData,
-      '```',
-      intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
-      '```json',
-      nutritionData,
-      '```',
-    ];
+    sources.push({ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' });
   }
 
   const subject = [areas.training ? 'training' : null, areas.nutrition ? 'eating' : null]
     .filter(Boolean)
     .join(' and ');
 
-  return [
+  const prompt = [
     await getPersonaSystemPrompt(language, context, provider),
     `Please review the user's ${subject} from ${from} to ${endDate}: what went well, what stands out, and 1–3 practical next steps that fit their goal. A day missing from the data was not logged; it does not mean nothing was eaten or done. A day marked fasted was an intentional fast.`,
     from === startDate
@@ -191,4 +186,6 @@ export const getPeriodReviewPrompt = async (
   ]
     .filter(Boolean)
     .join('\n');
+
+  return { prompt, sources };
 };

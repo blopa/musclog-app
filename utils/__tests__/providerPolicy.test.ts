@@ -310,4 +310,14 @@ describe('the voice router on the downloaded model', () => {
         .routesVoiceWithRouter
     ).toBeUndefined();
   });
+
+  it('reviews a shorter period only on the phone', () => {
+    expect(providerPolicyFor({ provider: 'on-device', engine: 'gguf' }).reviewsShortPeriods).toBe(
+      true
+    );
+    expect(providerPolicyFor({ provider: 'on-device', engine: 'apple' }).reviewsShortPeriods).toBe(
+      true
+    );
+    expect(providerPolicyFor({ provider: 'local' }).reviewsShortPeriods).toBeUndefined();
+  });
 });

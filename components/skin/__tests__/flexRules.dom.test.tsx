@@ -129,7 +129,6 @@ describe('plated layout rules', () => {
           },
         ]}
         palette={{ background: '#000', border: '#fff', label: '#fff', unit: '#fff' }}
-        platedSkin={skin}
       />
     );
 

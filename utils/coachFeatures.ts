@@ -33,6 +33,7 @@ import {
   schemaOfFunction,
   thinkingLevelFor,
 } from './coachAI';
+import type { CoachContextSource } from './coachContext/contextSources';
 import {
   type DiaryScope,
   getDiaryCritiquePrompt,
@@ -40,7 +41,7 @@ import {
 } from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
-import { type PeriodReviewAreas, periodReviewStart } from './periodReviewRange';
+import type { PeriodReviewAreas } from './periodReviewRange';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
   createWorkoutPlanPrompt,
@@ -64,6 +65,7 @@ import {
   withCustomPrompts,
 } from './prompts';
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { providerPolicyFor } from './providerPolicy';
 
 const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
@@ -572,20 +574,27 @@ async function getPeriodReviewJob(
   areas: PeriodReviewAreas,
   context: 'nutrition' | 'exercise' | 'general',
   stream?: CoachStream
-): Promise<{ text: string; from: string } | null> {
-  const from = periodReviewStart(startDate, endDate, config.provider);
+): Promise<{ text: string; sources: CoachContextSource[] } | null> {
+  let sources: CoachContextSource[] = [];
   const text = await runInsight(
     'getPeriodReview',
     config,
-    () =>
-      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
-        context,
-        provider: config.provider,
-      }),
+    async () => {
+      const review = await getPeriodReviewPrompt(
+        startDate,
+        endDate,
+        areas,
+        config.language ?? DEFAULT_LANG,
+        { context, provider: config.provider, policy: providerPolicyFor(config) }
+      );
+      sources = review.sources;
+
+      return review.prompt;
+    },
     { stream }
   );
 
-  return text ? { text, from } : null;
+  return text ? { text, sources } : null;
 }
 
 export const getPeriodReview = withFailover(getPeriodReviewJob);

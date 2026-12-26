@@ -39,7 +39,6 @@ describe('Retro boxes', () => {
           },
         ]}
         palette={palette}
-        platedSkin={retro.skin}
       />
     );
     const { rerender } = render(strip());
@@ -112,12 +111,12 @@ describe('Retro boxes', () => {
 
   it('adds a plate only to the boxed Retro strip', () => {
     mockedTheme.mockReturnValue(retro);
-    const unboxed = render(<StatStrip items={items} palette={palette} />);
+    const unboxed = render(<StatStrip flat items={items} palette={palette} />);
     expect((unboxed.container.firstElementChild as HTMLElement).style.backgroundColor).toBe(
       'rgb(17, 34, 51)'
     );
     unboxed.unmount();
-    const boxed = render(<StatStrip boxed items={items} palette={palette} />);
+    const boxed = render(<StatStrip boxed flat items={items} palette={palette} />);
     const surface = boxed.container.firstElementChild!.firstElementChild as HTMLElement;
     expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
   });
@@ -133,7 +132,6 @@ describe('Retro boxes', () => {
       render(
         <StatStrip
           palette={palette}
-          platedSkin={skin}
           items={[
             {
               key: 'burned',

@@ -20,6 +20,7 @@ export type ProviderPolicy = {
   contextChars?: number;
   omitsFoundationFoods?: boolean;
   skipsSavedItemRequests?: boolean;
+  reviewsShortPeriods?: boolean;
   requestHeaders?: (config: CoachAIConfig) => Record<string, string>;
   assertUsable?: (config: CoachAIConfig) => void;
   classifyFailure?: (
@@ -143,6 +144,7 @@ const ON_DEVICE_CAPABILITIES: ProviderPolicy = {
   estimatesFoodsFromLabels: true,
   structuredFailureIsNoAnswer: true,
   skipsChatReview: true,
+  reviewsShortPeriods: true,
 };
 
 const GGUF_ON_DEVICE_POLICY: ProviderPolicy = {

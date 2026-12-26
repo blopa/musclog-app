@@ -10,7 +10,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { computeEnergyBalance } from '@/utils/energyBalance';
-import { isPlated, type ToneName } from '@/utils/skin';
+import type { ToneName } from '@/utils/skin';
 
 import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 
@@ -32,7 +32,6 @@ export function DailyHomeFooter({
   tdee,
 }: DailyHomeFooterProps) {
   const theme = useTheme();
-  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -87,7 +86,6 @@ export function DailyHomeFooter({
         boxed
         className="mt-3"
         items={items}
-        platedSkin={platedSkin}
         palette={{
           background: theme.colors.background.card,
           border: theme.colors.border.light,

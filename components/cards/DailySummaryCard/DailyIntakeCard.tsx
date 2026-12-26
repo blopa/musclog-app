@@ -81,6 +81,7 @@ export function DailyIntakeCard({
         </View>
 
         <StatStrip
+          flat
           items={items
             .filter((item) => item.shown)
             .map((item) => ({
