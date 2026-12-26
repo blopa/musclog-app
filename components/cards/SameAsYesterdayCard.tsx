@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import type { YesterdayMealData } from '@/hooks/useYesterdayMealData';
@@ -25,6 +26,7 @@ export function SameAsYesterdayCard({
   const primaryInk = useSkinInk('primary', theme.colors.text.onAccent);
   const { t } = useTranslation();
   const { formatEnergy, unitLabel } = useEnergyUnit();
+  const { formatRoundedDecimal } = useFormatAppNumber();
   const intake = useIntakeMask();
 
   return (
@@ -110,7 +112,7 @@ export function SameAsYesterdayCard({
                       className="text-[11px] font-bold"
                       style={[{ color }, intake.blur]}
                     >
-                      {t(labelKey, { value: intake.mask(value) })}
+                      {t(labelKey, { value: intake.mask(formatRoundedDecimal(value, 1)) })}
                     </Text>
                   ))}
                 </View>

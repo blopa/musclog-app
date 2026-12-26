@@ -292,7 +292,6 @@ export const MealItemExample: Story = {
       title="Breakfast"
       tags={['Healthy', 'Quick']}
       calories={350}
-      macros={{ protein: '25g', carbs: '30g', fat: '10g' }}
       macroGrams={{ protein: 25, carbs: 30, fat: 10 }}
       onMenuPress={fn()}
     />

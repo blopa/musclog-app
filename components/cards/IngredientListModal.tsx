@@ -72,13 +72,21 @@ export function IngredientListModal({ visible, onClose, ingredients }: Props) {
                   className="text-xs font-semibold"
                   style={[{ color: theme.colors.accent.primary }, intake.blur]}
                 >
-                  P {intake.mask(formatRoundedDecimal(ingredient.protein, 2))}g
+                  {t('food.macroValueFormat', {
+                    value: intake.mask(formatRoundedDecimal(ingredient.protein, 2)),
+                    unit: t('common.units.g'),
+                    label: t('food.macros.proteinShort'),
+                  })}
                 </Text>
                 <Text
                   className="text-xs font-semibold"
                   style={[{ color: theme.colors.status.info }, intake.blur]}
                 >
-                  C {intake.mask(formatRoundedDecimal(ingredient.carbs, 2))}g
+                  {t('food.macroValueFormat', {
+                    value: intake.mask(formatRoundedDecimal(ingredient.carbs, 2)),
+                    unit: t('common.units.g'),
+                    label: t('food.macros.carbsShort'),
+                  })}
                 </Text>
               </View>
               <View className="items-end">
@@ -86,15 +94,17 @@ export function IngredientListModal({ visible, onClose, ingredients }: Props) {
                   className="text-xs font-semibold"
                   style={[{ color: theme.colors.status.amber }, intake.blur]}
                 >
-                  F {intake.mask(formatRoundedDecimal(ingredient.fat, 2))}g
+                  {t('food.macroValueFormat', {
+                    value: intake.mask(formatRoundedDecimal(ingredient.fat, 2)),
+                    unit: t('common.units.g'),
+                    label: t('food.macros.fatShort'),
+                  })}
                 </Text>
                 <Text
                   className="text-xs font-medium"
                   style={[{ color: theme.colors.text.secondary }, intake.blur]}
                 >
-                  {t('common.amount_kcal', {
-                    amount: `${intake.mask(formatRoundedDecimal(toDisplay(ingredient.kcal), 2))} ${unitLabel}`,
-                  })}
+                  {`${intake.mask(formatRoundedDecimal(toDisplay(ingredient.kcal), 2))} ${unitLabel}`}
                 </Text>
               </View>
             </View>

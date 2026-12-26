@@ -1,11 +1,12 @@
 import { Q } from '@nozbe/watermelondb';
 import { useCallback, useEffect, useState } from 'react';
 
+import type Food from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import { fetchByIds } from '@/database/queryByIds';
 import { FoodService } from '@/database/services/FoodService';
 
-export type StoredFoodSummary = { name: string; isAiGenerated: boolean };
+export type StoredFoodSummary = { name: string; isAiGenerated: boolean; food?: Food };
 
 const NO_FOODS: ReadonlyMap<string, StoredFoodSummary> = new Map();
 
@@ -42,9 +43,10 @@ export function useStoredFoods(
 
       setLoaded({
         idList,
-        foods: new Map([
+        foods: new Map<string, StoredFoodSummary>([
           ...[...foods].map(
-            ([id, food]) => [id, { name: food.name, isAiGenerated: food.isAiGenerated }] as const
+            ([id, food]) =>
+              [id, { name: food.name, isAiGenerated: food.isAiGenerated, food }] as const
           ),
           ...meals.map(
             (meal) => [meal.id, { name: meal.name ?? '', isAiGenerated: false }] as const

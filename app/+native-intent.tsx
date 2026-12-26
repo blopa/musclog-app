@@ -6,14 +6,12 @@ import { setPendingOpenLink } from '@/utils/openLinkInbox';
 // On cold start, imperative router.navigate() before the Root Layout mounts causes:
 // "Attempted to navigate before mounting the Root Layout component"
 //
-// Strategy per action:
-// - open-camera: stash in global + return '/' — camera is a modal on the home screen,
-//   index.tsx reads the global once the navigator is ready.
-// - open-nutrition / open-cycle / open-home (and any future screen-based actions): return the target route directly.
-//   redirectSystemPath sets the *initial* route, which Expo Router handles natively
-//   with no imperative navigation involved — no race condition possible.
+// Every action is rewritten to the route that handles it, for a cold and a warm start alike. A raw
+// `?action=` link would resolve to `/`, which unmounts all of `app/app` under the root `<Slot />`.
+// - open-camera: `/app/camera`, a screen that only opens the camera and then leaves for Home.
+// - open-nutrition / open-cycle / open-home: the screen itself.
 // - open links (`https://musclog.app/open#workout=...`, utils/openLink.ts): the payload is stashed
-//   for the screen that owns it and the initial route is that screen.
+//   for the screen that owns it and the route is that screen.
 
 const VALID_ACTIONS = ['open-camera', 'open-nutrition', 'open-cycle', 'open-home'] as const;
 type ValidAction = (typeof VALID_ACTIONS)[number];
@@ -54,8 +52,7 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
       }
 
       if (action === 'open-camera') {
-        (global as any).__PENDING_WIDGET_ACTION = action;
-        return initial ? '/app' : path;
+        return '/app/camera';
       }
 
       if (action === 'open-nutrition') {

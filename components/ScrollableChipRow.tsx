@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { ChipScroller } from '@/components/ChipScroller';
-import { TabChip } from '@/components/theme/TabChip';
+import { Chip } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 
 type ChipRowOption<Id extends string> = {
@@ -47,8 +47,9 @@ export function ScrollableChipRow<Id extends string = string>({
       }
     >
       {tabs.map((tab) => (
-        <TabChip
+        <Chip
           key={tab.id}
+          variant="tab"
           role={role ?? 'button'}
           label={tab.label}
           selected={activeTab === tab.id}

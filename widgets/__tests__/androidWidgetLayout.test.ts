@@ -182,11 +182,10 @@ describe('Android widget layouts', () => {
       const root = layouts[key]()({ ...props, palette: retroPalette });
 
       expect(root.name).toBe('Button');
-      const hasCameraArtwork = key === 'SmartCamera' && 'imageUri' in props && !!props.imageUri;
       expect(root.props.colors).toMatchObject({
-        containerColor: hasCameraArtwork
-          ? '#FFFFFF'
-          : key === 'ActivityHeatmap' && 'state' in props && props.state === 'ready'
+        containerColor:
+          key === 'SmartCamera' ||
+          (key === 'ActivityHeatmap' && 'state' in props && props.state === 'ready')
             ? '#00000000'
             : palette.background,
       });
@@ -309,6 +308,31 @@ describe('Android widget layouts', () => {
     expect(measure(content, 'height')).toBeLessThanOrEqual(ACTIVITY_MIN_HEIGHT_DP);
   });
 
+  it('fills each heatmap column from top to bottom before moving right', () => {
+    type Modifier = { $type: string; height?: number; color?: string };
+    const levels = Array.from({ length: 30 }, (_, index) => index % activity.levelColors.length);
+    const orderedActivity = {
+      ...activity,
+      rows: activity.rows.map((row, index) => (index === 0 ? { ...row, levels } : row)),
+    };
+    const colors: string[] = [];
+    walk(layouts.ActivityHeatmap()(orderedActivity), (node) => {
+      const modifiers = (node.props.modifiers ?? []) as Modifier[];
+      const size = modifiers.find((modifier) => modifier.$type === 'size');
+      const fill = modifiers.find((modifier) => modifier.$type === 'background');
+      if (node.name === 'Box' && size?.height === 9 && fill?.color) {
+        colors.push(fill.color);
+      }
+    });
+
+    expect(colors.slice(0, 15)).toEqual(
+      Array.from({ length: 15 }, (_, column) => activity.levelColors[(column * 2) % 5])
+    );
+    expect(colors.slice(15, 30)).toEqual(
+      Array.from({ length: 15 }, (_, column) => activity.levelColors[(column * 2 + 1) % 5])
+    );
+  });
+
   it('uses the heatmap badge and lane accents only inside the Plated widget', () => {
     const normal = layouts.ActivityHeatmap()(activity);
     const styled = layouts.ActivityHeatmap()({ ...activity, palette: retroPalette });
@@ -325,15 +349,42 @@ describe('Android widget layouts', () => {
     }
   });
 
-  it('increases the camera artwork without adding a nested tile', () => {
+  it('draws the camera shortcut as one tinted icon tile', () => {
+    const camera = { fill: '#111111', ink: '#222222' };
     const root = layouts.SmartCamera()({
       ...INITIAL_CAMERA_SNAPSHOT,
       imageUri: 'file:///a.png',
-      palette: retroPalette,
+      palette: { ...palette, camera },
     });
-    const [image] = root.children[0].children;
-    expect(image.name).toBe('Image');
-    expect(image.props.modifiers).toEqual([{ $type: 'size', width: 64, height: 64 }]);
+    const [tile] = root.children;
+    const [mark] = tile.children;
+    const [image, brand] = mark.children;
+
+    expect(tile.props.modifiers).toContainEqual({ $type: 'size', width: 64, height: 64 });
+    expect(JSON.stringify(tile.props.modifiers)).toContain(camera.fill);
+    expect(image.props.tint).toBe(camera.ink);
+    expect(brand.props.color).toBe(camera.ink);
+  });
+
+  it('gives a plated camera tile its outline and offset plate', () => {
+    const camera = { fill: '#111111', ink: '#222222', outline: '#333333', plate: '#444444' };
+    const serialized = JSON.stringify(
+      layouts.SmartCamera()({ ...INITIAL_CAMERA_SNAPSHOT, palette: { ...palette, camera } })
+    );
+
+    for (const color of Object.values(camera)) {
+      expect(serialized).toContain(color);
+    }
+  });
+
+  it('keeps the camera tile inside a narrow launcher cell', () => {
+    const root = layouts.SmartCamera()(INITIAL_CAMERA_SNAPSHOT, { widgetWidthDp: 60 });
+
+    expect(root.children[0].props.modifiers).toContainEqual({
+      $type: 'size',
+      width: 56,
+      height: 56,
+    });
   });
 
   it('draws the calories on a ring tinted from the palette', () => {

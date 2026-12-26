@@ -345,7 +345,7 @@ export function FoodNutritionSectionCard({
             <AdditionalNutritionCard
               title={t('food.foodDetails.additionalNutrition')}
               rows={additionalRows}
-              blurValues={intake.isHidden}
+              blurStyle={intake.blur}
               loadingLabel={isLoadingDetails ? t('food.foodDetails.loadingMoreDetails') : undefined}
             />
           ) : null}

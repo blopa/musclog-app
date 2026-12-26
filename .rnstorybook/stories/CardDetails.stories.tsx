@@ -23,6 +23,7 @@ import { NoteRow } from '@/components/cards/NoteRow';
 import { NutritionQualityData } from '@/components/cards/NutritionQualityData';
 import { PhysiologicalInsightsCard } from '@/components/cards/PhysiologicalInsightsCard';
 import { SkinCard } from '@/components/cards/SkinCard';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { Button } from '@/components/theme/Button';
 
 const meta = { title: 'Cards/Details and variants' } satisfies Meta;
@@ -46,7 +47,7 @@ export const AdditionalNutrition: Story = {
       <AdditionalNutritionCard
         title="Private values"
         rows={[{ key: 'fiber', label: 'Fiber', value: '8.5 g' }]}
-        blurValues
+        blurStyle={INTAKE_BLUR}
       />
     </View>
   ),
@@ -69,7 +70,7 @@ export const CardStats: Story = {
     return (
       <View className="gap-5">
         <CardStatRow stats={stats} />
-        <CardStatRow stats={stats} compact blurred />
+        <CardStatRow stats={stats} compact blurStyle={INTAKE_BLUR} />
       </View>
     );
   },

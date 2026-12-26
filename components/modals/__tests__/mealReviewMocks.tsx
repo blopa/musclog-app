@@ -52,6 +52,7 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
         details:{props.initial.name}|{props.initial.grams}|{props.initial.sourceLabel}
       </span>
       <span>query:{props.searchQuery}</span>
+      <button onClick={() => props.onApply({ ...props.initial })}>apply-same</button>
       <button onClick={() => props.onApply({ ...props.initial, grams: props.initial.grams + 10 })}>
         apply-more
       </button>
@@ -62,6 +63,7 @@ jest.mock('@/components/modals/DraftIngredientDetailsModal', () => ({
             name: 'Picked',
             source: 'local',
           });
+          mockLastReplacedDraft = next;
           if (next) {
             props.onApply(next);
           }
@@ -136,6 +138,7 @@ jest.mock('@/components/modals/FoodSearchModal', () => ({
     </div>
   ),
 }));
+export let mockLastReplacedDraft: unknown = null;
 export const mockSavedRow = jest.fn();
 jest.mock('@/services/savedItemMatch', () => ({
   savedRow: (...args: unknown[]) => mockSavedRow(...args),
@@ -261,6 +264,9 @@ jest.mock('@/components/nutrition/FoodAmountInput', () => ({
       >
         set-volume-cup
       </button>
+      <button type="button" onClick={() => onChange({ amount: 0 })}>
+        set-mass-0
+      </button>
       <button type="button" onClick={() => onChange({ amount: 150 })}>
         set-mass-150
       </button>
@@ -304,6 +310,7 @@ export const oats = {
 
 export function resetMealReviewMocks() {
   jest.clearAllMocks();
+  mockLastReplacedDraft = null;
   mockGetLiveFoodsByIds.mockReset();
   mockRemember.mockReset();
   mockRemember.mockResolvedValue(undefined);

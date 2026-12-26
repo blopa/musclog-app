@@ -2,6 +2,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 
 import {
   buildTimeSections,
+  earliestTimedLog,
   formatHourLabel,
   formatItemTime,
   usableTimeOfDayMs,
@@ -60,6 +61,12 @@ describe('usableTimeOfDayMs', () => {
     expect(
       usableTimeOfDayMs({ date: Date.parse('2026-03-01T22:00:00Z'), timezone: '+00:00' })
     ).not.toBeNull();
+  });
+});
+
+describe('earliestTimedLog', () => {
+  it('returns undefined for an empty list', () => {
+    expect(earliestTimedLog([])).toBeUndefined();
   });
 });
 

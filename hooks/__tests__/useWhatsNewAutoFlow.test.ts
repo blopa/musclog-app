@@ -7,7 +7,11 @@ import { getAppVersion } from '@/utils/appVersion';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { getWhatsNewSeenThrough } from '@/utils/whatsNew/storage';
 
-import { resetWhatsNewAutoFlowSession, useWhatsNewAutoFlow } from '../useWhatsNewAutoFlow';
+import {
+  resetWhatsNewAutoFlowSession,
+  skipWhatsNewThisSession,
+  useWhatsNewAutoFlow,
+} from '../useWhatsNewAutoFlow';
 
 let mockFocused = true;
 let mockStaticExport = false;
@@ -96,10 +100,14 @@ test('does not consume an unfinished flow when unmounted; a remount shares the s
   expect(waitForDbReady).toHaveBeenCalledTimes(1);
   expect(await getWhatsNewSeenThrough()).toBeNull();
 });
-test.each(['unfocused', 'static', 'widget'])('does not check on %s', async (gate) => {
+test.each(['unfocused', 'static', 'skipped'])('does not check on %s', async (gate) => {
   mockFocused = gate !== 'unfocused';
   mockStaticExport = gate === 'static';
-  const { result } = renderHook(() => useWhatsNewAutoFlow({ suppressed: gate === 'widget' }));
+  if (gate === 'skipped') {
+    skipWhatsNewThisSession();
+  }
+
+  const { result } = renderHook(() => useWhatsNewAutoFlow());
   await act(async () => undefined);
   expect(waitForDbReady).not.toHaveBeenCalled();
   expect(result.current.visible).toBe(false);

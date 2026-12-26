@@ -75,10 +75,33 @@ describe('EditMealModal', () => {
     fireEvent.click(screen.getByTestId('meal-review-edit-1'));
     fireEvent.click(screen.getByText('apply-replace'));
     await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('320'));
+    await waitFor(() => expect(screen.getByText('Arborio Rice, Oats')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'food.dayReview.done' }));
 
-    expect(onApply).toHaveBeenCalledWith(expect.objectContaining({ changedRows: [1] }));
+    expect(onApply).toHaveBeenCalledWith(
+      expect.objectContaining({ changedRows: [1], mealName: 'Arborio Rice, Oats' })
+    );
     expect(mockRemember).not.toHaveBeenCalled();
+  });
+
+  it('updates mealName on EditedMeal when a multi-food meal is edited down to one food', async () => {
+    const onApply = jest.fn();
+    render(
+      <EditMealModal
+        meal={{ key: '0', mealType: 'lunch', mealName: 'Rice bowl', ingredients: [rice, oats] }}
+        time={lunchtime}
+        onClose={jest.fn()}
+        onApply={onApply}
+      />
+    );
+
+    expect((await screen.findAllByText('Saved Oats')).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('meal-review-edit-1'));
+    fireEvent.click(screen.getByText('remove-row'));
+    await waitFor(() => expect(screen.getAllByText('Arborio Rice').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('button', { name: 'food.dayReview.done' }));
+
+    expect(onApply).toHaveBeenCalledWith(expect.objectContaining({ mealName: 'Arborio Rice' }));
   });
 
   it('closes at once when nothing changed', () => {

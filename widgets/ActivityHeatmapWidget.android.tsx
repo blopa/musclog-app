@@ -105,13 +105,19 @@ function ActivityHeatmapWidget(
     );
   };
 
-  const squares = (levels: number[], rowKey: string) => (
-    <Column horizontalAlignment="start">
-      {squareRow(levels.slice(0, squaresPerRow), `${rowKey}-a`)}
-      <Spacer modifiers={[height(2)]} />
-      {squareRow(levels.slice(squaresPerRow), `${rowKey}-b`)}
-    </Column>
-  );
+  const squares = (levels: number[], rowKey: string) => {
+    const top: number[] = [];
+    const bottom: number[] = [];
+    levels.forEach((level, index) => (index % 2 === 0 ? top : bottom).push(level));
+
+    return (
+      <Column horizontalAlignment="start">
+        {squareRow(top.slice(0, squaresPerRow), `${rowKey}-a`)}
+        <Spacer modifiers={[height(2)]} />
+        {squareRow(bottom.slice(0, squaresPerRow), `${rowKey}-b`)}
+      </Column>
+    );
+  };
 
   const badge = (label: string, fill: string, ink: string, fontSize: number) => (
     <Text

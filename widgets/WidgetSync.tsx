@@ -79,7 +79,9 @@ let cameraImage: Promise<string> | undefined;
 
 function sharedCameraImage(): Promise<string> {
   cameraImage ??= (
-    widgetsDirectory ? copyCameraArtwork(widgetsDirectory) : Promise.resolve('')
+    widgetsDirectory && Platform.OS === 'android'
+      ? copyCameraArtwork(widgetsDirectory)
+      : Promise.resolve('')
   ).catch((error) => {
     cameraImage = undefined;
     handleError(error, 'widgets.cameraArtwork', { showSnackbar: false });

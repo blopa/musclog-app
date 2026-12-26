@@ -195,10 +195,12 @@ describe('readExternalFoodLog', () => {
     ]);
   });
 
-  it('names a lone new food after the meal, as the camera does', async () => {
+  it('keeps a single unlinked food name instead of overwriting it with mealName', async () => {
     const result = await readExternalFoodLog(text([rice], { mealName: 'Sushi rice' }), 'lunch');
 
-    expect(result).toMatchObject({ meals: [{ ingredients: [{ name: 'Sushi rice' }] }] });
+    expect(result).toMatchObject({
+      meals: [{ mealName: 'Sushi rice', ingredients: [{ name: 'White rice' }] }],
+    });
   });
 
   it('passes a parse error straight through', async () => {

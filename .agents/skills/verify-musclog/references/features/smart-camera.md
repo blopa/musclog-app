@@ -33,6 +33,7 @@ sources:
   - utils/labelEnergy.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
+  - app/app/camera.tsx
   - hooks/useFormDraft.ts
   - hooks/useOpenSession.ts
   - hooks/useMealReviewFoods.ts
@@ -97,16 +98,16 @@ runtime: [web]
 
 ## Overview
 
-A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review. With "All-in-one camera" on (off by default), the sheet opens in a fourth mode, "Auto", which works out on the phone whether a photo is a barcode, a nutrition label or a meal.
+A full-screen camera sheet the person opens to put food into the diary without typing. Three modes: "Barcode" reads a package barcode and looks the product up, "AI label" reads a nutrition label, and "AI meal" estimates a meal from one or more photos. The photo flow can collect up to five photos of one meal, a note and optional details, then estimate once. Nothing is logged until the person confirms the review. With "All-in-one camera" on (the default for a new install), the sheet opens in a fourth mode, "Auto", which works out on the phone whether a photo is a barcode, a nutrition label or a meal.
 
 ## Availability
 
 - Platforms: Android and iOS use `react-native-vision-camera` through `components/CameraView.tsx`. Web uses `components/CameraView.web.tsx`, which previews the browser camera and grabs the frame for the shutter; the browser asks for permission.
-- The camera needs hardware: `useHasCamera()` reads the device list natively and is always true on web. With no camera, camera buttons are not shown; the widget and old shortcuts do nothing.
+- The camera needs hardware: `useHasCamera()` reads the device list natively and is always true on web. With no camera, camera buttons are not shown; the widget opens Home.
 - "AI label" appears only when AI is configured (`isAiConfigured`); "AI meal" also needs a provider that can read photos (`isAiMealPhotoEnabled`). Without AI only "Barcode" is offered.
 - The AI meal estimate needs a provider that can read photos. Apple's on-device model cannot analyse meal photos, so the AI meal mode is simply not offered with it (the copy `food.aiCamera.onDeviceNotSupported` exists but no source reads it, so the person gets no explanation).
 - Gallery pick needs no camera and no media permission (the system picker).
-- All-in-one camera is off by default. It is turned on in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
+- All-in-one camera is on for a new install (first-run seeding, `database/seeders/prod.ts`). It stays off for installs that existed before and for a 1.x upgrade, unless switched on. It is changed in Settings → Tracking preferences → Nutrition → "All-in-one camera" (`all_in_one_camera`). With it off the three-mode camera is unchanged.
 - Experimental or gated: none beyond the above.
 
 ## Sub-features
@@ -124,7 +125,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - `photo-choice`: the "What's in this photo?" sheet acts on the same photo: Nutrition label, Meal, Type the barcode, Search food, Create food, Try another photo. It also opens after a failed label or meal reading, with the reason. When a kind of reading is unavailable it says why and links to AI settings.
 - `read-as-meal`: after Auto read a photo as a meal, a "Read as a meal" notice with "Change" (`read-as-meal-change`) reopens the choice sheet, on the camera, in the "Your meal" sheet and, in the quick flow, on the meal review. Closing the sheet goes back to where "Change" was tapped. Picking "Meal" shows what that photo already produced (the kept review or the meal draft) with no second estimate. Picking anything else drops the guessed photo, and drops the review only when "Change" was tapped on it. The notice is not shown once a name, note, origin, added fat or tag is typed, so "Change" never discards typed details.
 - `not-found-actions` (the smart camera): a barcode with no product, or a photo the scanner could not process, opens one dialog with "Read the label" (only with AI configured; in Auto it reads the same photo if there is one), "Search by name" and "Create food" (the barcode is filled in). Closing it resumes the camera. The food made from "Read the label", or from "Create food" on the choice sheet when that reading fails, keeps the scanned barcode.
-- `widget-open-camera`: the home screen widget opens Auto when All-in-one camera is on, otherwise barcode scan with the text search sheet.
+- `widget-open-camera`: the home screen widget opens the `/app/camera` screen, which opens Auto when All-in-one camera is on, otherwise barcode scan with the text search sheet. Closing the camera goes Home, whether the app was closed or open before; leaving for AI settings stays there. Behind a nutrition or app lock the lock screen comes first, with a back button to Home.
 - `processing`: progress text while analysing ("AI is analyzing your meal...") and a cancel control (`camera-cancel-processing`).
 
 ## User navigation
@@ -132,7 +133,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Entry 1: Food diary → "Add food to <meal>" → "AI camera" (AI configured) or "Scan barcode" (camera present). See [food-logging](food-logging.md).
 - Entry 2: the navigation bar's centre button opens the camera when its setting `nav_center_action` is `camera` (the other value is `voice`); The choice is listed in Visual settings (`VisualSettingsModal`, camera or voice; the default is camera).
 - Entry 3: Home quick actions "scan_barcode" and "ai_photo" open the camera (home screen actions, see [home](home.md)).
-- Entry 4: home screen widget (Android and iOS) with `open-camera`: opens Auto on Home when All-in-one camera is on, otherwise barcode scan (`app/+native-intent.tsx` stores the action; `app/app/(tabs)/index.tsx` drains it).
+- Entry 4: home screen widget (Android and iOS) with `open-camera`: `app/+native-intent.tsx` routes it to `/app/camera` (`components/camera/CameraLaunch.tsx`), which opens Auto when All-in-one camera is on, otherwise barcode scan.
 - Mode picker labels at the top of the sheet: "Barcode", "AI label", "AI meal" (`food.aiCamera.modes`). The mode picker is hidden while a meal draft is open. In AI meal mode, the "Resume draft" or "Discard" offer sits between close and flash. The compact pill has extra left padding for the resume label while retaining the discard button’s padding.
 - Titles per mode: "Snap your meal" (hint "Macros estimated by AI"), "Scan a label", "Scan a barcode" (hint "Detected automatically"). Sheet title "Camera".
 - Leave: the close control. Closing the camera keeps the meal draft, photos included; only on the web, where photos cannot be kept, does closing with a draft open reopen the draft sheet instead, unless an estimate is running.
@@ -148,7 +149,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
 4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.
 5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
-6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact.
+6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Failed to log meal. Please try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
 9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.
@@ -168,6 +169,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 
 - After a barcode scan and "Add to <meal> · <day>", one `nutrition_logs` row exists for the product on the chosen day.
 - After an AI meal estimate and confirm, the diary shows the meal (a group when it has several foods) and the first photo is attached to it.
+- If saving a reviewed meal fails, the error appears and the review remains open with the estimate.
 - Photo count: the draft never exceeds five photos (`MAX_MEAL_PHOTOS` in `utils/mealPhotoDraft.ts`); a refused add leaves the draft unchanged.
 - Label scan: the review shows the label's fiber, and carbs include fiber (on a label that leaves fiber out they read higher than printed by that amount). The energy is read from the label's own text, in kcal or kJ, and shown in the person's Energy unit: on "Auto" a label printing both gives its kcal figure and a kJ-only label is converted; with "kcal" or "kJ" picked that figure is the one asked for, and a label that only prints the other one is still read in the unit it prints. A barcode whose digits are printed on the label is saved with the food unless another of the person's foods already has it; without one, or with a check digit that does not match, the food has no barcode.
 - Keep-awake: the screen stays awake while a barcode scanner is live and during processing; it follows the system timeout in other modes.

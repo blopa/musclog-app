@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { Info } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScrollViewInstance } from 'react-native';
+import type { ScrollViewInstance, StyleProp, TextStyle } from 'react-native';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
@@ -13,7 +13,6 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated, MACRO_TONES } from '@/utils/skin';
 
 import { GenericCard } from './GenericCard';
@@ -70,16 +69,15 @@ type MacroTileProps = {
   macro: Macro;
   label: string;
   value: string;
-  blurred: boolean;
+  blurStyle?: StyleProp<TextStyle>;
 };
 
-function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
+function MacroTile({ macro, label, value, blurStyle }: MacroTileProps) {
   const theme = useTheme();
-  const blur = blurred ? INTAKE_BLUR : undefined;
 
   if (isPlated(theme.skin)) {
     return (
-      <PlatedStatTile tone={MACRO_TONES[macro]} label={label} value={value} blurred={blurred} />
+      <PlatedStatTile tone={MACRO_TONES[macro]} label={label} value={value} blurStyle={blurStyle} />
     );
   }
 
@@ -89,7 +87,7 @@ function MacroTile({ macro, label, value, blurred }: MacroTileProps) {
         className={`absolute bottom-0 left-0 h-1 w-full opacity-50 ${MACRO_ACCENT_CLASSES[macro]}`}
       />
       <Text className="mb-1 text-xs font-medium text-text-secondary">{label}</Text>
-      <Text className="text-xl font-bold text-text-primary" style={blur}>
+      <Text className="text-xl font-bold text-text-primary" style={blurStyle}>
         {value}
       </Text>
     </View>
@@ -152,19 +150,19 @@ export function FoodInfoCard({
         macro="protein"
         label={t(windowWidth < 380 ? 'food.macros.proteinShort' : 'food.macros.protein')}
         value={macroGrams(food.protein)}
-        blurred={intake.isHidden}
+        blurStyle={intake.blur}
       />
       <MacroTile
         macro="carbs"
         label={t(windowWidth < 380 ? 'food.macros.carbsShort' : 'food.macros.carbs')}
         value={macroGrams(food.carbs)}
-        blurred={intake.isHidden}
+        blurStyle={intake.blur}
       />
       <MacroTile
         macro="fat"
         label={t(windowWidth < 380 ? 'food.macros.fatShort' : 'food.macros.fat')}
         value={macroGrams(food.fat)}
-        blurred={intake.isHidden}
+        blurStyle={intake.blur}
       />
     </>
   );

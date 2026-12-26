@@ -3,6 +3,14 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The camera widget opened the camera, closed it and opened it again (2026-12-26)
+
+**Symptom:** tapping the Smart Camera widget with the app in the background sometimes showed the camera, closed it, and sometimes showed it again.
+
+**Cause (from reading the code, not reproduced):** on a warm start `app/+native-intent.tsx` returned the raw `?action=open-camera` link, which resolves to `/`. The root layout is a `<Slot />`, so that unmounted all of `app/app`, the camera included, before `app/index.tsx` sent the app back to `/app`. Home's `Linking` listener, its `AppState` listener and the remounted Home each tried to open the camera, and which one won decided what the person saw.
+
+**Fix:** the link is rewritten to `/app/camera`, cold or warm, and that screen is the only opener. Every `?action=` link must be rewritten to a real route.
+
 ## An animated Loggy kept the phone busy all the time (2026-12-25)
 
 **Symptom:** on a Pixel 6 showing the empty Workouts screen, the JavaScript thread stayed about 55%

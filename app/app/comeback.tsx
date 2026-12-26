@@ -13,7 +13,8 @@ import { ComebackGraduationReport } from '@/components/comeback/ComebackGraduati
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
 import { ComebackTips } from '@/components/comeback/ComebackTips';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { MasterLayout } from '@/components/MasterLayout';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -225,7 +226,7 @@ export default function ComebackScreen() {
   }
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScreenHeader title={t('comeback.title')} lockArea={COMEBACK_LOCK_AREAS} />
       <AreaLockGate area={COMEBACK_LOCK_AREAS}>
         <ScrollView
@@ -492,6 +493,6 @@ export default function ComebackScreen() {
           />
         ) : null}
       </AreaLockGate>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

@@ -311,6 +311,11 @@ export async function seedDatabaseContents(
   await SettingsService.setWorkoutHistoryDays('none');
   console.log('Set default workout history days sent to LLM to none');
 
+  if (!migrationResult) {
+    await SettingsService.set(SETTINGS.allInOneCamera, true);
+    console.log('Set default all-in-one camera to true for a new install');
+  }
+
   if (Platform.OS === 'ios') {
     await SettingsService.setUseOnDeviceAi(true);
     console.log('Set default use on-device AI (Apple Intelligence) to true on iOS');

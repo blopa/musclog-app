@@ -39,22 +39,22 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Sub-features
 
 - `nutrition-widget`: "Nutrition Progress". Android 4×1; iOS small and medium. Shows calories against the goal as a ring and macro figures. States: `ready` or `stale` (stale shows "Open Musclog to refresh").
-- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. A tile that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
-- `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Two rows, workouts and nutrition, of the last 30 days shaded by level.
+- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. An app-icon tile (barcode viewfinder over "Musclog") in the theme's colours, with an outline and offset plate on a plated skin, that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
+- `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Shows workouts and nutrition for the last 30 days, shaded by level. Wrapped grids read top-to-bottom within each column, oldest first; the number of grid rows varies by platform.
 - `cycle-widget`: "Cycle". Android 2×1; iOS small. Shows "Day" and the cycle day, or the private shortcut while locked. Always opens the cycle screen.
 
 ## User navigation
 
 - Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Activity Heatmap", "Cycle".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it.
+- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it. Smart Camera lands on `/app/camera`, which opens the camera and returns to Home when it closes.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys
 
 1. Nutrition widget, normal. Log a meal in the app, then look at the home screen. The ring and figures reflect the day's totals after the next refresh. Tap it: the app opens on the nutrition screen.
 2. Nutrition widget, stale. When the snapshot has not been refreshed, the widget reads "Open Musclog to refresh". Open the app; the widget updates.
-3. Smart Camera. Tap the widget. The app opens with the camera ready (the action is stashed until Home is ready).
+3. Smart Camera. Tap the widget. The app opens straight into the camera, whether it was closed or in the background. Close the camera: Home.
 4. Activity Heatmap. Each square is a day. A darker square means more activity. Tap it: the app opens on Home.
 5. Cycle, unlocked. With no lock on the cycle, the widget shows the cycle day. It refreshes when cycle periods, cycle contexts or the cycle record change. Tap it: the cycle screen opens.
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
@@ -72,6 +72,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Verification
 
 - Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size and the Cycle lock rule (see Verification status).
+- Ordering: in wrapped layouts, consecutive dates run down each column before moving right; the oldest day is at the top-left.
 - Needs hardware: place each widget on Android and iOS at its minimum size. Switch between Retro Dark, Retro Light and Scope with Plated on and off, check that figures and heatmap cells still fit, and tap each widget to confirm it opens the right screen. The launcher can still round or tint the outside of a widget.
 - Lock behaviour: with a cycle lock on, the Cycle widget shows no day number; with it off, the day appears within one refresh.
 - Database: no widget writes to any table. Changing a nutrition log or a workout updates the widget on the next refresh.

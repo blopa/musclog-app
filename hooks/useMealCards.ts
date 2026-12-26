@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import type Meal from '@/database/models/Meal';
 import { withMealTotals } from '@/database/services/mealResolution';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import type { MacroGrams } from '@/utils/dominantMacro';
 
@@ -18,11 +17,6 @@ export type MealCardData = {
   title: string;
   tags: MealTag[];
   calories: number;
-  macros: {
-    protein: string;
-    carbs: string;
-    fat: string;
-  };
   imageUrl?: string;
   macroGrams: MacroGrams;
 };
@@ -85,7 +79,6 @@ const readMealTotals = async (meals: Meal[]): Promise<MealWithTotals[]> =>
 
 export function useMealCards(meals: Meal[], isLoading: boolean) {
   const { t } = useTranslation();
-  const { formatRoundedDecimal } = useFormatAppNumber();
   const { previous: mealTotals, isLoading: isTransforming } = useKeyedAsync(
     isLoading ? null : meals,
     readMealTotals,
@@ -100,15 +93,10 @@ export function useMealCards(meals: Meal[], isLoading: boolean) {
         title: meal.name ?? t('meals.untitledMeal'),
         tags: deriveTags(totals, meal.name ?? '', t, meal.description),
         calories: totals.calories,
-        macros: {
-          protein: t('common.weightFormatG', { value: formatRoundedDecimal(totals.protein, 2) }),
-          carbs: t('common.weightFormatG', { value: formatRoundedDecimal(totals.carbs, 2) }),
-          fat: t('common.weightFormatG', { value: formatRoundedDecimal(totals.fat, 2) }),
-        },
         imageUrl: meal.imageUrl ?? undefined,
         macroGrams: totals,
       })),
-    [mealTotals, t, formatRoundedDecimal]
+    [mealTotals, t]
   );
 
   return { mealCardsData, isTransforming };

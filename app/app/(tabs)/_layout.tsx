@@ -1,21 +1,22 @@
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
-import { BottomBar } from '@/components/navigation/BottomBar';
 import {
   renderTabScreenLayout,
   renderTabsLayout,
   TabKeepAliveProvider,
 } from '@/components/navigation/TabKeepAlive';
 import { TAB_ROUTES, tabHasBar } from '@/components/navigation/tabRoutes';
+import { NavigationMenu } from '@/components/NavigationMenu';
 import { useTheme } from '@/hooks/useTheme';
 
 export const unstable_settings = {
   anchor: 'index',
 };
 
-const renderTabBar: NonNullable<ComponentProps<typeof Tabs>['tabBar']> = ({ state }) =>
-  tabHasBar(state.routes[state.index].name) ? <BottomBar /> : null;
+const renderTabBar: NonNullable<ComponentProps<typeof Tabs>['tabBar']> = ({ state }) => (
+  <NavigationMenu visible={tabHasBar(state.routes[state.index]?.name ?? '')} />
+);
 
 export default function TabsLayout() {
   const theme = useTheme();

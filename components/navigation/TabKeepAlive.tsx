@@ -126,7 +126,7 @@ export function renderTabsLayout({
   children: ReactNode;
 }): ReactElement {
   return (
-    <BarShowingContext value={tabHasBar(state.routes[state.index].name)}>
+    <BarShowingContext value={tabHasBar(state.routes[state.index]?.name ?? '')}>
       {children}
     </BarShowingContext>
   );

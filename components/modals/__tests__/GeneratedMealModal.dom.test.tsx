@@ -246,22 +246,47 @@ describe('GeneratedMealModal', () => {
     expect(screen.getByText('last-row')).toBeTruthy();
   });
 
-  it('lets a food be replaced from its details', async () => {
+  it('lets a food be replaced from its details and merges edit functionally', async () => {
     const eggs = { ...rice, foodId: 'p1' };
     jest.mocked(ingredientFromPickedFood).mockResolvedValue({ ok: true, ingredient: eggs });
-    const { onChange } = renderModal(session());
+    const { onChange } = renderModal(
+      session({
+        review: {
+          ingredients: [rice, chicken],
+          name: 'Chicken and rice',
+          suggestedName: 'Chicken and rice',
+          edit: { portionGrams: 300 },
+        },
+      })
+    );
 
     fireEvent.click(screen.getByTestId('meal-review-edit-0'));
     fireEvent.click(screen.getByText('apply-replace'));
 
-    await waitFor(() =>
-      expect(onChange).toHaveBeenCalledWith({
-        edit: {
-          ingredients: [expect.objectContaining({ foodId: 'p1', grams: 150 }), chicken],
-          changedRows: [0],
-        },
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.any(Function)));
+    const updater = onChange.mock.calls[0][0] as (current: {
+      ingredients: (typeof rice)[];
+      name: string;
+      suggestedName: string;
+      edit: Record<string, unknown>;
+    }) => unknown;
+    expect(
+      updater({
+        ingredients: [rice, chicken],
+        name: 'Chicken and rice',
+        suggestedName: 'Chicken and rice',
+        edit: { changedRows: [1], portionGrams: 300 },
       })
-    );
+    ).toEqual({
+      edit: {
+        ingredients: [
+          expect.objectContaining({ foodId: 'p1', grams: 180 }),
+          expect.objectContaining({ name: 'Chicken', grams: 120 }),
+        ],
+        changedRows: [0],
+        portionGrams: undefined,
+      },
+    });
   });
 
   it('remembers a replaced food only once the meal is saved', async () => {

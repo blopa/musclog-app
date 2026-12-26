@@ -170,7 +170,6 @@ const cases = [
         title="Chicken rice"
         tags={[]}
         calories={macros.calories}
-        macros={{ protein: '211', carbs: '53', fat: '67' }}
         macroGrams={{ protein: macros.protein, carbs: macros.carbs, fat: macros.fat }}
         onMenuPress={jest.fn()}
       />
@@ -299,5 +298,114 @@ describe('FoodSearchItemCard in intuitive eating mode', () => {
 
     expect(container.textContent).toContain('Acme');
     expect(container.textContent).not.toContain('4137 kcal per 100 g');
+  });
+
+  it('shows an origin or group label instead of a blank subtitle when brand is absent', () => {
+    mockSettings.intuitiveEatingMode = true;
+    const { container, rerender } = render(
+      <FoodSearchItemCard
+        food={
+          {
+            name: 'Oats',
+            description: '4137 kcal per 100 g',
+            calories: macros.calories,
+            protein: macros.protein,
+            carbs: macros.carbs,
+            fat: macros.fat,
+            source: 'local',
+            _raw: { source: 'foundation' },
+          } as never
+        }
+        onAddPress={jest.fn()}
+      />
+    );
+
+    expect(container.textContent).toContain('foodSearch.builtInFoodLabel');
+    expect(container.textContent).not.toContain('4137');
+
+    rerender(
+      <FoodSearchItemCard
+        food={
+          {
+            name: 'Milk',
+            description: 'Dairy and Egg Products • 4137 kcal per 100 g',
+            calories: macros.calories,
+            protein: macros.protein,
+            carbs: macros.carbs,
+            fat: macros.fat,
+            source: 'cnf',
+            _raw: { groupName: 'Dairy and Egg Products' },
+          } as never
+        }
+        onAddPress={jest.fn()}
+      />
+    );
+
+    expect(container.textContent).toContain('Dairy and Egg Products');
+    expect(container.textContent).not.toContain('4137');
+  });
+});
+
+describe('SameAsYesterdayCard fractional macros', () => {
+  afterEach(() => {
+    mockSettings.intuitiveEatingMode = false;
+  });
+
+  it('rounds fractional macro totals to 1 decimal place before masking', () => {
+    const { container } = render(
+      <SameAsYesterdayCard
+        mealLabel="Lunch"
+        onAddAllPress={jest.fn()}
+        yesterdayMealData={
+          {
+            logs: [],
+            totalCalories: 500,
+            totalProtein: 21.349,
+            totalCarbs: 53.666,
+            totalFat: 12.111,
+            items: [{ name: 'Oats', calories: 500 }],
+          } as never
+        }
+      />
+    );
+
+    expect(container.textContent).not.toContain('21.349');
+    expect(container.textContent).not.toContain('53.666');
+    expect(container.textContent).not.toContain('12.111');
+  });
+});
+
+describe('FoodResultCard fallback name', () => {
+  afterEach(() => {
+    mockSettings.intuitiveEatingMode = false;
+  });
+
+  it('falls back to unknownFood when food.name is undefined and masks calories', () => {
+    mockSettings.intuitiveEatingMode = true;
+    const { container } = render(
+      <FoodResultCard
+        food={
+          {
+            name: undefined,
+            calories: macros.calories,
+            protein: macros.protein,
+            carbs: macros.carbs,
+            fat: macros.fat,
+            resolvedNutritionBasis: 'per_100g',
+            gramsPerMl: undefined,
+            getNutrientsForAmount: () => macros,
+            getNutrientsForServingCount: () => macros,
+          } as never
+        }
+        isSelected={false}
+        value={{ amount: 100 } as never}
+        onToggle={jest.fn()}
+        onValueChange={jest.fn()}
+      />
+    );
+
+    expect(container.textContent).toContain('food.unknownFood');
+    expect(container.textContent).toContain('0 kcal');
+    expect(container.textContent).not.toContain('4137');
   });
 });

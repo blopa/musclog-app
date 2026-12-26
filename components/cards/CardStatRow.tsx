@@ -1,19 +1,18 @@
-import { Text, View } from 'react-native';
+import { type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { isPlated } from '@/utils/skin';
 
 export type CardStat = { label: string; value: string; labelColor?: string };
 
 type CardStatRowProps = {
   stats: CardStat[];
-  blurred?: boolean;
+  blurStyle?: StyleProp<TextStyle>;
   compact?: boolean;
 };
 
-export function CardStatRow({ stats, blurred = false, compact = false }: CardStatRowProps) {
+export function CardStatRow({ stats, blurStyle, compact = false }: CardStatRowProps) {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const { skin } = theme;
@@ -55,11 +54,7 @@ export function CardStatRow({ stats, blurred = false, compact = false }: CardSta
           </Text>
           <Text
             className={look.valueClass}
-            style={[
-              { color: theme.colors.text.primary },
-              look.valueFont,
-              blurred ? INTAKE_BLUR : undefined,
-            ]}
+            style={[{ color: theme.colors.text.primary }, look.valueFont, blurStyle]}
           >
             {stat.value}
           </Text>

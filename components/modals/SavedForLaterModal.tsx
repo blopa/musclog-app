@@ -26,9 +26,9 @@ import { handleError } from '@/utils/handleError';
 const FOOD_DIARY_ROUTE = '/app/nutrition/food';
 
 const SAVED_FOR_LATER_MACROS = [
-  { key: 'protein', suffix: 'g P' },
-  { key: 'carbs', suffix: 'g C' },
-  { key: 'fat', suffix: 'g F' },
+  { key: 'protein', labelKey: 'food.macros.proteinShort' },
+  { key: 'carbs', labelKey: 'food.macros.carbsShort' },
+  { key: 'fat', labelKey: 'food.macros.fatShort' },
 ] as const;
 
 type SavedForLaterModalProps = {
@@ -184,14 +184,15 @@ export function SavedForLaterModal({
                 ) : null}
                 <View className="mt-2 flex-row flex-wrap gap-x-3 gap-y-1">
                   <Text className="text-sm font-semibold text-accent-primary" style={intake.blur}>
-                    {t('common.amount_kcal', {
-                      amount: formatEnergyWithUnit(intake.mask(item.nutrients.calories)),
-                    })}
+                    {formatEnergyWithUnit(intake.mask(item.nutrients.calories))}
                   </Text>
-                  {SAVED_FOR_LATER_MACROS.map(({ key, suffix }) => (
+                  {SAVED_FOR_LATER_MACROS.map(({ key, labelKey }) => (
                     <Text key={key} className="text-xs text-text-secondary" style={intake.blur}>
-                      {intake.mask(Math.round(item.nutrients[key]))}
-                      {suffix}
+                      {t('food.macroValueFormat', {
+                        value: intake.mask(Math.round(item.nutrients[key])),
+                        unit: t('common.units.g'),
+                        label: t(labelKey),
+                      })}
                     </Text>
                   ))}
                 </View>

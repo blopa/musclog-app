@@ -238,6 +238,10 @@ export const UNAUDITED_ROUTES: UnauditedRoute[] = [
     file: 'nutrition/checkin-list',
     reason: 'deprecated redirect to the Weekly Review, kept for saved links',
   },
+  {
+    file: 'camera',
+    reason: 'opens the camera for the home screen widget and draws nothing of its own',
+  },
 ];
 
 export const AUDIT_ONLY_MODAL_BUTTONS = [

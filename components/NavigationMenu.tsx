@@ -3,13 +3,16 @@ import { Home } from 'lucide-react-native';
 import { memo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
+import { useCoach } from '@/components/CoachContext';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
+import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNavCenterAction } from '@/hooks/useNavCenterAction';
@@ -32,9 +35,10 @@ const PLATED_LABEL_SIZE = 12;
 const PLATED_LABEL_MIN_SIZE = 9;
 
 type NavigationMenuProps = {
-  onCoachPress: () => void;
-  onCameraPress: () => void;
-  frameHeight: number;
+  visible?: boolean;
+  onCoachPress?: () => void;
+  onCameraPress?: () => void;
+  frameHeight?: number;
 };
 
 type NavSlotButtonProps = {
@@ -209,6 +213,7 @@ const NAV_SLOTS: Record<Exclude<NavItemKey, 'coach'>, NavSlotConfig> = {
 };
 
 export const NavigationMenu = memo(function NavigationMenu({
+  visible = true,
   onCoachPress,
   onCameraPress,
   frameHeight,
@@ -228,22 +233,40 @@ export const NavigationMenu = memo(function NavigationMenu({
   const { voiceAutoSendSeconds } = useSettings();
   const canSwitchCenter =
     centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
+  const { openCamera } = useSmartCamera();
+  const { openCoach } = useCoach();
+  const { height: safeAreaFrameHeight } = useSafeAreaFrame();
+  const resolvedFrameHeight = frameHeight ?? safeAreaFrameHeight;
   const insets = useAppSafeAreaInsets();
   const isFocused = useIsFocused();
   const [barId] = useState(newBottomBarId);
   const [barHeight, setBarHeight] = useState(0);
-  const handleBarLayout = useCallback(
-    (event: LayoutChangeEvent) => setBarHeight(event.nativeEvent.layout.height),
-    []
-  );
+  const handleBarLayout = useCallback((event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    if (height > 0) {
+      setBarHeight(height);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!isFocused || barHeight === 0) {
+    if (!visible || !isFocused || barHeight === 0) {
       return;
     }
 
     return showBottomBar(barId, barHeight);
-  }, [barId, barHeight, isFocused]);
+  }, [barId, barHeight, isFocused, visible]);
+
+  const handleCameraPress = useCallback(
+    () => (onCameraPress ? onCameraPress() : openCamera({ showBarcodeTextSearch: true })),
+    [onCameraPress, openCamera]
+  );
+
+  // NavigationMenu wires this straight into `onPress`, so React Native would hand openCoach a
+  // GestureResponderEvent as its options argument. Swallow it.
+  const handleCoachPress = useCallback(
+    () => (onCoachPress ? onCoachPress() : openCoach()),
+    [onCoachPress, openCoach]
+  );
   const openSetupFromMicrophone = useCallback(() => openSpeechSetup('microphone'), []);
 
   const isPathActive = useCallback(
@@ -265,7 +288,7 @@ export const NavigationMenu = memo(function NavigationMenu({
             key="coach"
             active={false}
             label={t(NAV_DESTINATIONS.coach.labelKey)}
-            onPress={onCoachPress}
+            onPress={handleCoachPress}
             icon={
               <CoachUnreadBadgeIcon
                 color={plated ? theme.colors.text.secondary : theme.colors.text.tertiary}
@@ -328,10 +351,10 @@ export const NavigationMenu = memo(function NavigationMenu({
     },
     [
       activeColor,
+      handleCoachPress,
       inactiveColor,
       isPathActive,
       isCycleActive,
-      onCoachPress,
       plated,
       router,
       t,
@@ -350,6 +373,7 @@ export const NavigationMenu = memo(function NavigationMenu({
       style={{
         backgroundColor: theme.colors.background.card,
         paddingBottom: insets.bottom,
+        ...(visible ? null : { display: 'none' }),
         ...(plated
           ? {
               borderTopWidth: skin.outline.strong,
@@ -386,8 +410,8 @@ export const NavigationMenu = memo(function NavigationMenu({
             onSetupVoice={openSetupFromMicrophone}
             autoSendSeconds={voiceAutoSendSeconds}
             cameraActive={cameraFabActive}
-            onCameraPress={onCameraPress}
-            frameHeight={frameHeight}
+            onCameraPress={handleCameraPress}
+            frameHeight={resolvedFrameHeight}
           />
         ) : null}
 

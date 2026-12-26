@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
+import { pressRippleProps } from '@/utils/pressRipple';
+
 const ROOT = join(__dirname, '..', '..');
 
 function source(relativePath: string): string {
@@ -23,8 +25,9 @@ const RIPPLED_CONTROLS = [
   'components/theme/Button.tsx',
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
-  'components/theme/TabChip.tsx',
+  'components/theme/IconPicker.tsx',
   'components/theme/ListRow.tsx',
+  'components/theme/SegmentedControl.tsx',
   'components/cards/SettingsCard.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
@@ -35,8 +38,9 @@ const CLIPPING_BY_CLASS = [
   'components/NavigationMenu.tsx',
   'components/theme/IconButton.tsx',
   'components/theme/Chip.tsx',
-  'components/theme/TabChip.tsx',
+  'components/theme/IconPicker.tsx',
   'components/theme/ListRow.tsx',
+  'components/theme/SegmentedControl.tsx',
   'components/cards/NoteCard.tsx',
   'components/cards/NoteRow.tsx',
   'components/cards/DateTimeSelectorCard.tsx',
@@ -64,6 +68,12 @@ describe('Android press ripple', () => {
       .filter((file) => !MAY_NAME_THE_RIPPLE_PROP.includes(file));
 
     expect(offenders).toEqual([]);
+  });
+
+  it('draws the ripple in the foreground pass so overflow-hidden clips it to rounded corners', () => {
+    const { android_ripple } = pressRippleProps({ os: 'android', color: '#000000' });
+
+    expect(android_ripple).toMatchObject({ borderless: false, foreground: true });
   });
 
   it('keeps a ripple off plated skins, which move the key instead', () => {

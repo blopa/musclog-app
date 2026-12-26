@@ -739,7 +739,10 @@ export const getNutritionInsightsPrompt = async (
   language: string = DEFAULT_LANG,
   { eatingPhase, context, provider }: InsightPromptOptions = {}
 ): Promise<string> => {
-  const user = await UserService.getCurrentUser();
+  const [user, intuitiveEatingMode] = await Promise.all([
+    UserService.getCurrentUser(),
+    SettingsService.getIntuitiveEatingMode(),
+  ]);
   const eatingPhaseResolved =
     eatingPhase ?? (await NutritionGoalService.getCurrent())?.eatingPhase ?? undefined;
   const userDetails = await getUserDetailsPrompt(user, eatingPhaseResolved);
@@ -751,45 +754,70 @@ export const getNutritionInsightsPrompt = async (
   try {
     const logs = await NutritionService.getNutritionLogsForDateRange(startDateObj, endDateObj);
 
-    const dailyNutritionMap = new Map<
-      string,
-      { calories: number; protein: number; carbs: number; fat: number }
-    >();
+    if (intuitiveEatingMode) {
+      const dailyMealsMap = new Map<string, { mealType: string; food: string }[]>();
 
-    for (const log of logs) {
-      try {
-        const nutrients = await log.getNutrients();
-        const dateKey = formatLocalCalendarDayIso(
-          new Date(localDayStartFromUtcMs(log.date ?? Date.now()))
-        );
-
-        const existing = dailyNutritionMap.get(dateKey) || {
-          calories: 0,
-          protein: 0,
-          carbs: 0,
-          fat: 0,
-        };
-
-        dailyNutritionMap.set(dateKey, {
-          calories: existing.calories + nutrients.calories,
-          protein: existing.protein + nutrients.protein,
-          carbs: existing.carbs + nutrients.carbs,
-          fat: existing.fat + nutrients.fat,
-        });
-      } catch (error) {
-        console.error('Error getting nutrients for log:', error);
-        continue;
+      for (const log of logs) {
+        try {
+          const food = await log.getDisplayName();
+          const dateKey = formatLocalCalendarDayIso(
+            new Date(localDayStartFromUtcMs(log.date ?? Date.now()))
+          );
+          const existing = dailyMealsMap.get(dateKey) ?? [];
+          existing.push({ mealType: log.type, food });
+          dailyMealsMap.set(dateKey, existing);
+        } catch (error) {
+          console.error('Error getting food name for log:', error);
+          continue;
+        }
       }
+
+      const mealsArray = Array.from(dailyMealsMap.entries())
+        .map(([date, meals]) => ({ date, meals }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      nutritionData = JSON.stringify(mealsArray, null, 2);
+    } else {
+      const dailyNutritionMap = new Map<
+        string,
+        { calories: number; protein: number; carbs: number; fat: number }
+      >();
+
+      for (const log of logs) {
+        try {
+          const nutrients = await log.getNutrients();
+          const dateKey = formatLocalCalendarDayIso(
+            new Date(localDayStartFromUtcMs(log.date ?? Date.now()))
+          );
+
+          const existing = dailyNutritionMap.get(dateKey) || {
+            calories: 0,
+            protein: 0,
+            carbs: 0,
+            fat: 0,
+          };
+
+          dailyNutritionMap.set(dateKey, {
+            calories: existing.calories + nutrients.calories,
+            protein: existing.protein + nutrients.protein,
+            carbs: existing.carbs + nutrients.carbs,
+            fat: existing.fat + nutrients.fat,
+          });
+        } catch (error) {
+          console.error('Error getting nutrients for log:', error);
+          continue;
+        }
+      }
+
+      const nutritionArray = Array.from(dailyNutritionMap.entries())
+        .map(([date, nutrition]) => ({
+          date,
+          ...nutrition,
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      nutritionData = JSON.stringify(nutritionArray, null, 2);
     }
-
-    const nutritionArray = Array.from(dailyNutritionMap.entries())
-      .map(([date, nutrition]) => ({
-        date,
-        ...nutrition,
-      }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-
-    nutritionData = JSON.stringify(nutritionArray, null, 2);
   } catch (error) {
     console.error('Error fetching nutrition data:', error);
     nutritionData = '[]';
@@ -831,15 +859,19 @@ export const getNutritionInsightsPrompt = async (
     differenceInCalendarDays(localDayStartMs(endDateObj), localDayStartMs(startDateObj))
   );
 
+  const instruction = intuitiveEatingMode
+    ? `Please provide qualitative insights about the user's eating habits, food variety, and meal balance over these ${diffInDays} days without mentioning calorie or macro figures. Base your analysis on their logged meals, goal, eating phase, and activity level.`
+    : `Please provide insights about the user's nutrition in these ${diffInDays} days range, like if they are eating enough protein, if they are consuming too many calories, etc. Base your analysis on their goal, eating phase, and activity level.`;
+
   return [
     await getPersonaSystemPrompt(language, context, provider),
-    `Please provide insights about the user's nutrition in these ${diffInDays} days range, like if they are eating enough protein, if they are consuming too many calories, etc. Base your analysis on their goal, eating phase, and activity level.`,
+    instruction,
     ...(userDetails ? [userDetails] : []),
     'Weight and fat percentage metrics:',
     '```json',
     metricsData,
     '```',
-    'Daily nutrition aggregates:',
+    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
     '```json',
     nutritionData,
     '```',
@@ -853,8 +885,11 @@ export const getMealCritiquePrompt = async (
   language: string = DEFAULT_LANG,
   { context, provider }: Pick<InsightPromptOptions, 'context' | 'provider'> = {}
 ): Promise<string> => {
-  const user = await UserService.getCurrentUser();
-  const nutritionGoal = await NutritionGoalService.getCurrent();
+  const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
+    UserService.getCurrentUser(),
+    NutritionGoalService.getCurrent(),
+    SettingsService.getIntuitiveEatingMode(),
+  ]);
   const eatingPhase = nutritionGoal?.eatingPhase ?? undefined;
   const userDetails = await getUserDetailsPrompt(user, eatingPhase);
 
@@ -868,7 +903,7 @@ export const getMealCritiquePrompt = async (
   } catch {}
 
   let nutritionGoalInfo = '';
-  if (nutritionGoal) {
+  if (!intuitiveEatingMode && nutritionGoal) {
     const macros =
       (await NutritionTargetService.resolve(nutritionGoal, new Date())) ?? nutritionGoal;
     nutritionGoalInfo = [
@@ -891,6 +926,14 @@ export const getMealCritiquePrompt = async (
     })
     .join('\n');
 
+  const totalsLine = intuitiveEatingMode
+    ? ''
+    : `Combined totals: Calories ${formatAppInteger(language, Math.round(totals.calories))} kcal | Protein ${formatAppInteger(language, Math.round(totals.protein))}g | Carbs ${formatAppInteger(language, Math.round(totals.carbs))}g | Fat ${formatAppInteger(language, Math.round(totals.fat))}g`;
+
+  const critiqueInstruction = intuitiveEatingMode
+    ? 'Please provide a concise, constructive qualitative critique of this meal. Comment on food variety, balance, satiety, and eating habits without mentioning calorie or macro figures, and give 1–2 practical suggestions to improve it. Be encouraging and positive.'
+    : "Please provide a concise, constructive critique of this meal. Comment on nutritional balance, macro distribution relative to the user's daily targets and goals, and give 1–2 practical suggestions to improve it. Be encouraging and positive.";
+
   return [
     await getPersonaSystemPrompt(language, context, provider),
     `The user wants feedback on their ${mealType} meal.`,
@@ -900,8 +943,8 @@ export const getMealCritiquePrompt = async (
     `Meal to give feedback: ${mealType}`,
     'Foods in the meal:',
     foodList,
-    `Combined totals: Calories ${formatAppInteger(language, Math.round(totals.calories))} kcal | Protein ${formatAppInteger(language, Math.round(totals.protein))}g | Carbs ${formatAppInteger(language, Math.round(totals.carbs))}g | Fat ${formatAppInteger(language, Math.round(totals.fat))}g`,
-    "Please provide a concise, constructive critique of this meal. Comment on nutritional balance, macro distribution relative to the user's daily targets and goals, and give 1–2 practical suggestions to improve it. Be encouraging and positive.",
+    totalsLine,
+    critiqueInstruction,
   ]
     .filter(Boolean)
     .join('\n');

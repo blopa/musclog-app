@@ -1,6 +1,5 @@
-import * as ExpoLinking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { type HomeBodyProps } from '@/components/home/HomeBody';
@@ -23,21 +22,15 @@ import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { inBackground } from '@/utils/inBackground';
 
-declare global {
-  var __PENDING_WIDGET_ACTION: string | undefined;
-}
-
 export function useHomeShell() {
-  const [widgetCameraLaunch] = useState(() => global.__PENDING_WIDGET_ACTION === 'open-camera');
   const router = useRouter();
   const { trackingFocus, homeSummaryCard, showHomeSteps } = useSettings();
   const { tdee: currentTdee, planDefaults: nutritionGoalsDefaults } = useEmpiricalTDEE();
   const { openCamera } = useSmartCamera();
-  const { isLocked, pending: lockPending, runWhenUnlocked } = useAppLock();
+  const { isLocked, runWhenUnlocked } = useAppLock();
   const nutritionLocked = isLocked('nutrition');
   const workoutLocked = isLocked('workout');
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const lastDrainedCameraAtRef = useRef(0);
 
   const todayStartMs = useLocalToday();
   const today = useMemo(() => localCalendarDayDate(new Date(todayStartMs)), [todayStartMs]);
@@ -83,47 +76,19 @@ export function useHomeShell() {
   });
   const { open } = modals;
 
-  const drainWidgetAction = useCallback(() => {
-    if (lockPending) {
-      return;
-    }
-
-    const action = global.__PENDING_WIDGET_ACTION;
-    if (!action) {
-      return;
-    }
-
-    global.__PENDING_WIDGET_ACTION = undefined;
-    if (action === 'open-camera') {
-      lastDrainedCameraAtRef.current = Date.now();
-      runWhenUnlocked('nutrition', () => openCamera({ showBarcodeTextSearch: true }));
-    }
-  }, [lockPending, openCamera, runWhenUnlocked]);
-
   useEffect(() => {
     if (isStaticExport) {
       return;
     }
 
     const appSub = AppState.addEventListener('change', (next) => {
-      if (next !== 'active') {
-        return;
+      if (next === 'active') {
+        void refreshDailyStepsIfStale();
       }
-
-      void refreshDailyStepsIfStale();
-
-      // Drain pending widget action set by redirectSystemPath when Android
-      // recreates the activity while the JS process is still alive (the
-      // cold-start useEffect won't re-run because its deps haven't changed).
-      drainWidgetAction();
     });
 
     return () => appSub.remove();
-  }, [drainWidgetAction]);
-
-  useEffect(() => {
-    drainWidgetAction();
-  }, [drainWidgetAction]);
+  }, []);
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -139,32 +104,6 @@ export function useHomeShell() {
       'HomeScreen.runEntryOnboardingRedirect'
     );
   }, [router, triggerConfetti]);
-
-  useEffect(() => {
-    const handleUrl = ({ url }: { url: string }) => {
-      const { queryParams } = ExpoLinking.parse(url);
-      if (queryParams?.action === 'open-camera') {
-        const hasPending = global.__PENDING_WIDGET_ACTION === 'open-camera';
-        if (hasPending) {
-          global.__PENDING_WIDGET_ACTION = undefined;
-        } else if (Date.now() - lastDrainedCameraAtRef.current < 1000) {
-          return;
-        }
-
-        if (lockPending) {
-          global.__PENDING_WIDGET_ACTION = 'open-camera';
-          return;
-        }
-
-        runWhenUnlocked('nutrition', () => openCamera({ showBarcodeTextSearch: true }));
-      } else if (queryParams?.action === 'open-nutrition') {
-        router.navigate('/app/nutrition/food');
-      }
-    };
-
-    const subscription = ExpoLinking.addEventListener('url', handleUrl);
-    return () => subscription.remove();
-  }, [lockPending, openCamera, runWhenUnlocked, router]);
 
   const homeActionHandlers: Record<HomeActionKey, () => void> = {
     start_workout: () => runWhenUnlocked('workout', () => router.navigate('/app/workout/workouts')),
@@ -200,5 +139,5 @@ export function useHomeShell() {
     onSelectWorkout: open.workout,
   };
 
-  return { widgetCameraLaunch, showConfetti, today, bodyProps, modals };
+  return { showConfetti, today, bodyProps, modals };
 }

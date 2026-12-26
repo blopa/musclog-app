@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/theme/Button';
 import { useMealReview } from '@/hooks/useMealReview';
-import { useMealReviewEdit } from '@/hooks/useMealReviewEdit';
 import type { MealReviewEditState } from '@/hooks/useMealReviewFoods';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { handleError } from '@/utils/handleError';
 import type { MealType } from '@/utils/mealTypes';
 
 import { DatePickerModal } from './DatePickerModal';
@@ -40,13 +40,12 @@ export function LogMealModal({
   onSubmit,
 }: LogMealModalProps) {
   const { t } = useTranslation();
-  const localEdit = useMealReviewEdit(ingredients);
   const review = useMealReview({
     ingredients,
     mealName,
     initialMealType,
     initialTime,
-    reviewEdit: reviewEdit ?? localEdit,
+    reviewEdit,
   });
   const [date, setDate] = useState<Date>(() => localCalendarDayDate(initialDate ?? new Date()));
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -70,7 +69,9 @@ export function LogMealModal({
       });
       onClose();
     } catch (error) {
-      console.error('[LogMealModal] logging failed:', error);
+      handleError(error, 'LogMealModal.logMeal', {
+        snackbarMessage: t('food.externalLog.review.logError'),
+      });
     } finally {
       setIsLogging(false);
     }

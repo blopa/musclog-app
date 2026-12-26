@@ -17,8 +17,11 @@ jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(async () => false),
   shareAsync: jest.fn(async () => undefined),
 }));
-jest.mock('@/components/MasterLayout', () => ({
-  MasterLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+jest.mock('@/components/ScreenLayout', () => ({
+  ScreenLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+jest.mock('@/components/NavigationMenu', () => ({
+  NavigationMenu: () => null,
 }));
 jest.mock('@/components/theme/Button', () => ({
   Button: ({

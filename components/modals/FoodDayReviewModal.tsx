@@ -168,6 +168,7 @@ export function FoodDayReviewModal({
     const next: FoodDayMeal = {
       ...meal,
       ...edited,
+      mealName: edited.mealName ?? meal.mealName,
       time: editedMealTime(meal, editing.time, { mealType: edited.mealType, time }),
     };
     setMeals((current) => current.map((item) => (item.key === meal.key ? next : item)));

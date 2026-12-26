@@ -20,7 +20,7 @@ import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activi
 // The function body is serialized and evaluated by the widget extension, so it can only use its
 // imports and its own locals: no helpers or constants from this module. Each square shares the
 // row's width equally, like the Home heatmap's compact card. The small widget wraps each source's
-// 30 days into three rows of ten (oldest first, read left to right) so the square stays filled;
+// 30 days into three rows of ten (oldest first, down each column) so the square stays filled;
 // the medium one keeps the single strip per source.
 function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: WidgetEnvironment) {
   'widget';
@@ -79,10 +79,11 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot, environment: Widge
   );
 
   const grid = (levels: number[], key: string) => {
-    const lines: number[][] = [];
-    for (let start = 0; start < levels.length; start += smallRowLength) {
-      lines.push(levels.slice(start, start + smallRowLength));
-    }
+    const rowCount = Math.ceil(levels.length / smallRowLength);
+    const lines = Array.from({ length: rowCount }, () => [] as number[]);
+    levels.forEach((level, index) => {
+      lines[index % rowCount].push(level);
+    });
 
     return (
       <VStack alignment="leading" spacing={activity ? 1 : 2}>

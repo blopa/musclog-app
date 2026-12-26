@@ -15,7 +15,7 @@ export default function HomeScreen() {
 
   return (
     <ScreenLayout>
-      <WhatsNewAutoPrompt suppressed={shell.widgetCameraLaunch} />
+      <WhatsNewAutoPrompt />
       {shell.showConfetti ? <ConfettiOverlay /> : null}
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <HomeHeader today={shell.today} />

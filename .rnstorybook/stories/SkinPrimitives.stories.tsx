@@ -23,6 +23,7 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { PlatedChip } from '@/components/skin/PlatedChip';
 import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { PlatedList } from '@/components/skin/PlatedList';
 import {
   PlatedOptionCard,
@@ -483,7 +484,7 @@ export const StatTiles: Story = {
         label="Personal records"
         value="12"
         detail="Hidden readout"
-        blurred
+        blurStyle={INTAKE_BLUR}
       />
     </PlatedPreview>
   ),

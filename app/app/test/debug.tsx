@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { MasterLayout } from '@/components/MasterLayout';
 import { MigrationSection } from '@/components/MigrationSection';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { WhatsNewDebugSection } from '@/components/whatsNew/WhatsNewDebugSection';
 import { CONVERSATION_CONTEXTS, type ConversationContext } from '@/constants/chat';
@@ -509,7 +510,7 @@ export default function DebugTestScreen() {
   };
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <KeyboardAwareScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -1009,6 +1010,6 @@ export default function DebugTestScreen() {
           <View className="gap-3">{renderExerciseList()}</View>
         </View>
       </KeyboardAwareScrollView>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

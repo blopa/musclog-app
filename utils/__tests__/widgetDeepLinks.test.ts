@@ -5,7 +5,6 @@ jest.mock('../onboardingService', () => ({ isOnboardingCompleted: jest.fn() }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  delete (global as any).__PENDING_WIDGET_ACTION;
   (isOnboardingCompleted as jest.Mock).mockResolvedValue(true);
 });
 
@@ -15,7 +14,6 @@ it.each([true, false])(
     await expect(
       redirectSystemPath({ path: 'com.werules.logger://?action=open-nutrition', initial })
     ).resolves.toBe('/app/nutrition/food');
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
 );
 
@@ -25,7 +23,6 @@ it.each([true, false])(
     await expect(
       redirectSystemPath({ path: 'com.werules.logger://?action=open-cycle', initial })
     ).resolves.toBe('/app/cycle');
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
 );
 
@@ -35,22 +32,17 @@ it.each([true, false])(
     await expect(
       redirectSystemPath({ path: 'com.werules.logger://?action=open-home', initial })
     ).resolves.toBe('/app');
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
 );
 
-it('defers a cold camera launch until the app navigator is mounted', async () => {
-  await expect(redirectSystemPath({ path: '/?action=open-camera', initial: true })).resolves.toBe(
-    '/app'
-  );
-  expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
-});
-
-it('stashes a warm camera intent as well so Home consumes it if not yet mounted', async () => {
-  const path = '/?action=open-camera';
-  await expect(redirectSystemPath({ path, initial: false })).resolves.toBe(path);
-  expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
-});
+it.each([true, false])(
+  'routes the camera widget for initial=%s to its own screen, never to the raw link',
+  async (initial) => {
+    await expect(
+      redirectSystemPath({ path: 'com.werules.logger://?action=open-camera', initial })
+    ).resolves.toBe('/app/camera');
+  }
+);
 
 it.each(['open-nutrition', 'open-camera', 'open-cycle', 'open-home'])(
   'keeps %s inert before onboarding completes',
@@ -59,7 +51,6 @@ it.each(['open-nutrition', 'open-camera', 'open-cycle', 'open-home'])(
     await expect(
       redirectSystemPath({ path: `/?action=${action}`, initial: true })
     ).resolves.toBeNull();
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
 );
 

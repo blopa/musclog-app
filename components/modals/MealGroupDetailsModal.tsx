@@ -1,4 +1,5 @@
 import { ChevronRight, Plus, Scale } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -20,7 +21,6 @@ import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedMo
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import i18n from '@/lang/lang';
 import { mealPrep } from '@/services/mealPrep';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
@@ -53,10 +53,11 @@ export function MealGroupDetailsModal({
 }: MealGroupDetailsModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { units } = useSettings();
   const intake = useIntakeMask();
   const isCramped = useIsCramped();
+  const [isUpdating, setIsUpdating] = useState(false);
   const [viewingEntry, setViewingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
   const [increasingEntry, setIncreasingEntry] = useSubModalState<ResolvedLogEntry | null>(
     visible,
@@ -95,10 +96,11 @@ export function MealGroupDetailsModal({
   };
 
   const openBatchAdjustment = async () => {
-    if (!batchOperationId) {
+    if (!batchOperationId || isUpdating) {
       return;
     }
 
+    setIsUpdating(true);
     try {
       const portion = await mealPrep.getLoggedPortion(batchOperationId);
       if (!portion) {
@@ -110,14 +112,17 @@ export function MealGroupDetailsModal({
       handleError(error, 'MealPrep.loadDiaryPortion', {
         snackbarMessage: t('food.mealGroup.batchAdjustError'),
       });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const detachBatchPortion = async () => {
-    if (!batchOperationId) {
+    if (!batchOperationId || isUpdating) {
       return;
     }
 
+    setIsUpdating(true);
     try {
       await mealPrep.detachLoggedPortion(batchOperationId);
       handleSaved();
@@ -125,6 +130,8 @@ export function MealGroupDetailsModal({
       handleError(error, 'MealPrep.detachDiaryPortion', {
         snackbarMessage: t('food.mealGroup.batchDetachError'),
       });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -147,6 +154,7 @@ export function MealGroupDetailsModal({
               variant="accent"
               size="sm"
               width="full"
+              disabled={isUpdating}
               onPress={openBatchAdjustment}
             />
             <Button
@@ -154,6 +162,7 @@ export function MealGroupDetailsModal({
               variant="outline"
               size="sm"
               width="full"
+              disabled={isUpdating}
               onPress={() => setConfirmDetach(true)}
             />
           </View>
@@ -227,11 +236,15 @@ export function MealGroupDetailsModal({
                     </View>
 
                     <View className="items-end">
-                      <Text className="text-sm font-semibold text-text-primary">
+                      <Text className="text-sm font-semibold text-text-primary" style={intake.blur}>
                         {intake.mask(formatEnergy(entry.nutrients.calories))} {unitLabel}
                       </Text>
-                      <Text className="text-xs text-text-secondary">
-                        {`${intake.mask(formatRoundedDecimal(entry.nutrients.protein, 1))}g ${t('food.macros.proteinShort')}`}
+                      <Text className="text-xs text-text-secondary" style={intake.blur}>
+                        {t('food.macroValueFormat', {
+                          value: intake.mask(formatRoundedDecimal(entry.nutrients.protein, 1)),
+                          unit: t('common.units.g'),
+                          label: t('food.macros.proteinShort'),
+                        })}
                       </Text>
                     </View>
 
@@ -285,6 +298,7 @@ export function MealGroupDetailsModal({
             title={t('food.mealGroup.batchDetach')}
             message={t('food.mealGroup.batchDetachHelp')}
             confirmLabel={t('food.mealGroup.batchDetach')}
+            isLoading={isUpdating}
           />
         ) : null}
         {isScaling ? (

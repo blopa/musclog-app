@@ -42,6 +42,7 @@ describe('each lockable area gates all of its screens', () => {
     ['app/app/(tabs)/workout/workouts.tsx', 'area="workout"'],
     ['app/app/workout/workout-session.tsx', 'area="workout"'],
     ['app/app/workout/workout-summary.tsx', 'area="workout"'],
+    ['components/camera/CameraLaunch.tsx', 'area="nutrition"'],
   ];
 
   it.each(gated)('%s is wrapped in <AreaLockGate %s>', (file, prop) => {

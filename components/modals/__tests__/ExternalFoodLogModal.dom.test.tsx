@@ -81,6 +81,7 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ visible, children }: { visible: boolean; children?: React.ReactNode }) =>
     visible ? <div>{children}</div> : null,
 }));
+let lastOnSubmit: ((meal: unknown) => Promise<void>) | null = null;
 jest.mock('@/components/modals/LogMealModal', () => ({
   LogMealModal: ({
     mealName,
@@ -94,30 +95,36 @@ jest.mock('@/components/modals/LogMealModal', () => ({
     initialMealType: string;
     initialTime?: Date;
     onSubmit: (meal: unknown) => Promise<void>;
-  }) => (
-    <div
-      data-meal-name={mealName ?? ''}
-      data-initial-meal-type={initialMealType}
-      data-initial-time={initialTime ? `${initialTime.getHours()}:${initialTime.getMinutes()}` : ''}
-      data-testid="log-meal-modal"
-    >
-      <button
-        onClick={() =>
-          void onSubmit({
-            ingredients,
-            changedRows: [0],
-            mealName,
-            date: new Date('2026-01-01'),
-            mealType: initialMealType,
-            consumedTime: new Date('2026-01-01T12:00:00Z'),
-          })
+  }) => {
+    lastOnSubmit = onSubmit;
+
+    return (
+      <div
+        data-meal-name={mealName ?? ''}
+        data-initial-meal-type={initialMealType}
+        data-initial-time={
+          initialTime ? `${initialTime.getHours()}:${initialTime.getMinutes()}` : ''
         }
-        type="button"
+        data-testid="log-meal-modal"
       >
-        confirm-log
-      </button>
-    </div>
-  ),
+        <button
+          onClick={() =>
+            void onSubmit({
+              ingredients,
+              changedRows: [0],
+              mealName,
+              date: new Date('2026-01-01'),
+              mealType: initialMealType,
+              consumedTime: new Date('2026-01-01T12:00:00Z'),
+            })
+          }
+          type="button"
+        >
+          confirm-log
+        </button>
+      </div>
+    );
+  },
 }));
 
 describe('ExternalFoodLogModal', () => {
@@ -286,5 +293,24 @@ describe('ExternalFoodLogModal', () => {
     expect(logTrackedMeal).not.toHaveBeenCalled();
     expect(onLogged).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('does not double-toast when single-meal logging rejects', async () => {
+    (logTrackedMeal as jest.Mock).mockRejectedValueOnce(new Error('db write failed'));
+    const onLogged = jest.fn();
+    const onClose = jest.fn();
+    await submit([{ ingredients: [rice] }], onLogged, onClose);
+
+    await expect(
+      lastOnSubmit?.({
+        ingredients: [rice],
+        mealType: 'lunch',
+        date: new Date(2026, 0, 1),
+      })
+    ).rejects.toThrow('db write failed');
+
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+    expect(onLogged).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

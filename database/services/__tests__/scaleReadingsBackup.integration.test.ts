@@ -3,10 +3,12 @@ import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';
 import { encryptNumber } from '@/database/encryptionHelpers';
+import { dumpRowsToJson } from '@/database/exportDbCore';
 import { dumpDatabase } from '@/database/exportDb.web';
 import { restoreDatabase } from '@/database/importDb';
 import type ScaleReading from '@/database/models/ScaleReading';
 import type UserMetric from '@/database/models/UserMetric';
+import * as encryption from '@/utils/encryption';
 import { decryptDatabaseValue, encryptDatabaseValue } from '@/utils/encryption';
 
 const READING_JSON = JSON.stringify({ weightKg: 81.4, bodyFatPct: 17.2 });
@@ -98,5 +100,20 @@ describe('scale readings in the JSON backup', () => {
 
     expect(parsed.scale_readings[0].payload).toBe(garbage);
     expect(parsed.scale_readings[0]._decrypted).toBeUndefined();
+  });
+
+  it('does not treat whitespace from a failed decrypt as a plaintext payload', async () => {
+    const decryptSpy = jest.spyOn(encryption, 'decryptDatabaseValue').mockResolvedValue(' ');
+
+    try {
+      const dump = await dumpRowsToJson({
+        scale_readings: [{ payload: 'not-a-real-ciphertext' }],
+      });
+      const parsed = JSON.parse(dump);
+
+      expect(parsed.scale_readings[0]).toEqual({ payload: 'not-a-real-ciphertext' });
+    } finally {
+      decryptSpy.mockRestore();
+    }
   });
 });

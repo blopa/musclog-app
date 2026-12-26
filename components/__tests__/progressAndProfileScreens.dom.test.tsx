@@ -41,7 +41,7 @@ jest.mock('@/hooks/useTheme', () => ({
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
 jest.mock('@/hooks/useDisplayName', () => ({ useDisplayName: (n?: string) => n || 'User' }));
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
-  useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  useAppSafeAreaInsets: () => ({ top: 0, bottom: 24, left: 0, right: 0 }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({
@@ -283,6 +283,20 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
     if (originalCic) {
       globalThis.cancelIdleCallback = originalCic;
     }
+  });
+
+  it('does not double bottom safe-area inset inside the progress ScrollView', () => {
+    const { container } = render(<ProgressScreen />);
+    const padded = Array.from(container.querySelectorAll('div')).find(
+      (node) => node.style.paddingBottom === '32px'
+    );
+
+    expect(padded).toBeTruthy();
+    expect(
+      Array.from(container.querySelectorAll('div')).some(
+        (node) => node.style.paddingBottom === '56px'
+      )
+    ).toBe(false);
   });
 
   it('advances chartPhase in ProgressScreen without requestIdleCallback even when mounting with isLoading=false', () => {

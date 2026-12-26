@@ -1,12 +1,13 @@
 import { differenceInCalendarDays } from 'date-fns';
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useSettings } from '@/hooks/useSettings';
+import { useTableQuery } from '@/hooks/useTableQuery';
 import { detectLapse, type LapseResult, shouldOfferComeback } from '@/utils/comeback/lapse';
-import { keepIfEqual } from '@/utils/keepIfEqual';
+
+const ACTIVITY_TABLES = ['workout_logs', 'nutrition_logs', 'user_metrics', 'fasted_days'] as const;
 
 export type UseComebackOfferResult = {
   lapse: LapseResult | null;
@@ -18,12 +19,13 @@ export type UseComebackOfferResult = {
 export function useComebackOffer(): UseComebackOfferResult {
   const { state, today } = useComebackState();
   const { trackingFocus } = useSettings();
-  const [lapse, setLapse] = useState<LapseResult | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  const refresh = useCallback(async () => {
-    try {
+  const { data: lapse } = useTableQuery<LapseResult | null>({
+    tables: ACTIVITY_TABLES,
+    load: async () => {
       const last = await ActivityRepository.lastActivity();
-      const next = detectLapse(
+      return detectLapse(
         {
           ...last,
           everWorkout: last.lastWorkoutAt !== null,
@@ -32,17 +34,15 @@ export function useComebackOffer(): UseComebackOfferResult {
         },
         trackingFocus
       );
-      setLapse((previous) => keepIfEqual(previous, next));
-    } catch (error) {
-      console.error('Error reading latest activity:', error);
-    }
-  }, [today, trackingFocus]);
+    },
+    empty: null,
+    scope: 'useComebackOffer.load',
+    key: `${today}:${trackingFocus}:${refreshTick}`,
+  });
 
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh])
-  );
+  const refresh = useCallback(async () => {
+    setRefreshTick((tick) => tick + 1);
+  }, []);
 
   return useMemo(() => {
     const lastActivityAt = lapse?.lastActivityAt ?? null;

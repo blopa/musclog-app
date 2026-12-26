@@ -1,5 +1,6 @@
 import {
   mockGetLiveFoodsByIds,
+  mockLastReplacedDraft,
   mockRemember,
   mockSavedRow,
   mockShowSnackbar,
@@ -12,8 +13,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { handleError } from '@/utils/handleError';
 
 const mockIngredientFromPickedFood = jest.mocked(ingredientFromPickedFood);
+const mockHandleError = jest.mocked(handleError);
 
 const milk = { name: 'Milk', kcal: 80, protein: 3, carbs: 5, fat: 3, grams: 100 };
 const totalGrams = (rows: readonly { grams: number }[]) =>
@@ -110,9 +113,10 @@ describe('LogMealModal', () => {
     renderModal([rice]);
 
     expect((await screen.findAllByText('Arborio Rice')).length).toBeGreaterThan(0);
-    expect(screen.getByText('food.estimateReview.fromDatabase')).toBeTruthy();
+    expect(screen.getByText('food.estimateReview.yourFood')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
     expect(screen.getAllByText('food.estimateReview.logFood')).toHaveLength(2);
+    expect(mockGetLiveFoodsByIds).toHaveBeenCalledTimes(1);
     expect(mockGetLiveFoodsByIds).toHaveBeenCalledWith(['f1']);
   });
 
@@ -120,7 +124,7 @@ describe('LogMealModal', () => {
     renderModal([{ name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 }]);
 
     expect(within(screen.getByTestId('meal-review-edit-0')).getByText('Rice')).toBeTruthy();
-    expect(screen.getByText('food.estimateReview.newFood')).toBeTruthy();
+    expect(screen.getByText('food.estimateReview.estimate')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
     expect(mockGetLiveFoodsByIds).not.toHaveBeenCalled();
   });
@@ -132,9 +136,9 @@ describe('LogMealModal', () => {
 
     await waitFor(() => expect(mockGetLiveFoodsByIds).toHaveBeenCalledWith(['f1']));
     expect(within(screen.getByTestId('meal-review-edit-0')).getByText('Rice')).toBeTruthy();
-    expect(screen.queryByText('food.estimateReview.fromDatabase')).toBeNull();
+    expect(screen.queryByText('food.estimateReview.yourFood')).toBeNull();
     expect(screen.queryByText('food.estimateReview.savedEstimate')).toBeNull();
-    expect(screen.queryByText('food.estimateReview.newFood')).toBeNull();
+    expect(screen.queryByText('food.estimateReview.estimate')).toBeNull();
   });
 
   it('shows the meal and its ingredient count for several ingredients', () => {
@@ -171,6 +175,7 @@ describe('LogMealModal', () => {
         grams: 40,
         foodId: 'p1',
       },
+      microsPer100g: { iron: 4.7 },
     });
     const onLogMeal = jest.fn();
     renderModal([rice, oats, milk], onLogMeal);
@@ -185,6 +190,9 @@ describe('LogMealModal', () => {
     fireEvent.click(screen.getByText('apply-replace'));
 
     await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('400'));
+    expect(mockLastReplacedDraft).toEqual(
+      expect.objectContaining({ microsPer100g: { iron: 4.7 } })
+    );
     expect(mockIngredientFromPickedFood).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Oats', foodId: 'f2', grams: 40 }),
       expect.objectContaining({ id: 'p1', name: 'Picked', source: 'local' })
@@ -421,6 +429,47 @@ describe('LogMealModal', () => {
     expect(screen.getByTestId('food-amount-input').getAttribute('data-allow-volume')).toBe('false');
   });
 
+  it('clears a single food to 0 without resurrecting old positive grams when editing the row', async () => {
+    renderModal([rice]);
+
+    expect((await screen.findAllByText('Arborio Rice')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'set-mass-0' }));
+
+    expect(screen.getByTestId('serving-size').textContent).toBe('0');
+    expect(screen.getByTestId('card-kcal').textContent).toBe('0');
+    expect(screen.getByRole('button', { name: 'food.estimateReview.logFood' })).toHaveProperty(
+      'disabled',
+      true
+    );
+
+    fireEvent.click(screen.getByTestId('meal-review-edit-0'));
+
+    expect(screen.getByText(/^details:Arborio Rice\|0\|/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'apply-same' }));
+
+    expect(screen.getByTestId('serving-size').textContent).toBe('0');
+    expect(screen.getByTestId('card-kcal').textContent).toBe('0');
+    expect(screen.getByRole('button', { name: 'food.estimateReview.logFood' })).toHaveProperty(
+      'disabled',
+      true
+    );
+  });
+
+  it('restores scaled nutrition when typing a positive amount after clearing a single food to 0', async () => {
+    renderModal([rice]);
+
+    expect((await screen.findAllByText('Arborio Rice')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'set-mass-0' }));
+    expect(screen.getByTestId('card-kcal').textContent).toBe('0');
+
+    fireEvent.click(screen.getByRole('button', { name: 'set-mass-150' }));
+    expect(screen.getByTestId('serving-size').textContent).toBe('150');
+    expect(screen.getByTestId('card-kcal').textContent).toBe(String(Math.round((120 * 150) / 92)));
+  });
+
   describe('reporting a changed food', () => {
     const picked = { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40 };
     const log = () => fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
@@ -473,15 +522,18 @@ describe('LogMealModal', () => {
     });
 
     it('stays open when logging fails', async () => {
-      const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const failure = new Error('disk full');
       const onClose = jest.fn();
-      renderModal([rice, oats, milk], jest.fn().mockRejectedValue(new Error('disk full')), onClose);
+      renderModal([rice, oats, milk], jest.fn().mockRejectedValue(failure), onClose);
 
       log();
 
-      await waitFor(() => expect(error).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockHandleError).toHaveBeenCalledWith(failure, 'LogMealModal.logMeal', {
+          snackbarMessage: 'food.externalLog.review.logError',
+        })
+      );
       expect(onClose).not.toHaveBeenCalled();
-      error.mockRestore();
     });
   });
 

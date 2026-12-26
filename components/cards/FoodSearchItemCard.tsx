@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
@@ -17,6 +18,7 @@ import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { addOpacityToHex } from '@/theme';
+import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { isPlated } from '@/utils/skin';
 
 type FoodItem = UnifiedFoodResult & {
@@ -30,6 +32,46 @@ type FoodSearchItemCardProps = {
   onAddPress: () => void;
   index?: number;
 };
+
+const CALORIE_UNIT_PATTERN = /\b(?:kcal|kj|cal)\b/i;
+
+function hiddenFoodSubtitle(food: FoodItem, t: TFunction): string | undefined {
+  const brand = food.brand?.trim();
+  if (brand) {
+    return brand;
+  }
+
+  const raw = food._raw as
+    { groupName?: string; dataType?: string; generic_name?: string; source?: string } | undefined;
+  const rawLabel = raw?.groupName?.trim() || raw?.dataType?.trim() || raw?.generic_name?.trim();
+  if (rawLabel) {
+    return rawLabel;
+  }
+
+  if (raw?.source) {
+    return t(foodOriginLabelKey(raw.source));
+  }
+
+  if (food.source && food.source !== 'local') {
+    return t(foodOriginLabelKey(food.source));
+  }
+
+  if (food.source === 'local') {
+    return t(foodOriginLabelKey(undefined));
+  }
+
+  const description = food.description?.trim();
+  if (!description) {
+    return undefined;
+  }
+
+  const bulletPrefix = description.split(' • ')[0]?.trim();
+  if (description.includes(' • ') && bulletPrefix && !CALORIE_UNIT_PATTERN.test(bulletPrefix)) {
+    return bulletPrefix;
+  }
+
+  return CALORIE_UNIT_PATTERN.test(description) ? undefined : description;
+}
 
 export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchItemCardProps) {
   const theme = useTheme();
@@ -64,6 +106,8 @@ export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchIt
 
     return <MealMacroIcon macros={food} size={theme.size['12']} id={food.id} />;
   };
+
+  const subtitle = intake.isHidden ? hiddenFoodSubtitle(food, t) : food.description;
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {
     protein: intake.mask(formatRoundedDecimal(food.protein ?? 0, 2)),
@@ -101,9 +145,11 @@ export function FoodSearchItemCard({ food, onAddPress, index = 0 }: FoodSearchIt
           </View>
         ) : null}
       </View>
-      <Text className="truncate text-sm text-text-secondary" numberOfLines={1}>
-        {intake.isHidden ? food.brand : food.description}
-      </Text>
+      {subtitle ? (
+        <Text className="truncate text-sm text-text-secondary" numberOfLines={1}>
+          {subtitle}
+        </Text>
+      ) : null}
       <Text className="mt-0.5 text-xs text-text-secondary" style={intake.blur}>
         {macroLine}
       </Text>

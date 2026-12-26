@@ -1,3 +1,5 @@
+import { resolveTheme } from '@/theme';
+
 import {
   buildNutritionWidgetSnapshot,
   expiredWidgetSnapshot,
@@ -5,6 +7,7 @@ import {
   INITIAL_NUTRITION_SNAPSHOT,
   INITIAL_WIDGET_PALETTE,
   widgetColorWithAlpha,
+  widgetPalette,
   widgetProgress,
   widgetTrackColor,
 } from '../widgetSnapshot';
@@ -112,5 +115,23 @@ describe('nutrition widget snapshots', () => {
     expect(expired.calories).toBe('—');
     expect(expired.macros).toEqual([]);
     expect(expired.dateLabel).toBe(snapshot.dateLabel);
+  });
+});
+
+describe('camera widget colours', () => {
+  it('fills a flat theme with its accent and edges only a plated one', () => {
+    const flat = resolveTheme('kinetic-depth', { isPlated: false });
+    const plated = resolveTheme('kinetic-depth', { isPlated: true });
+
+    expect(widgetPalette(flat.colors, flat.skin).camera).toEqual({
+      fill: flat.colors.accent.primary,
+      ink: flat.colors.text.onAccent,
+    });
+    expect(Object.keys(widgetPalette(plated.colors, plated.skin).camera ?? {})).toEqual([
+      'fill',
+      'ink',
+      'outline',
+      'plate',
+    ]);
   });
 });

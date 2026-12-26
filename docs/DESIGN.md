@@ -1140,10 +1140,15 @@ and language, respecting iOS tinting. Empty/initial widgets invite opening Muscl
 retain their date, and the iOS midnight timeline replaces expired values with a refresh prompt.
 Widget timelines and foreground refresh are subject to the operating system’s rendering schedule.
 
+The camera shortcut is an icon, not a card: a flat theme fills it with the accent and draws the mark
+in the on-accent ink, a plated skin uses its primary tone with the ink outline and offset plate. On
+Android it is a square no larger than 68dp on a transparent cell, so it sits with the app icons; the
+artwork is a white-on-transparent silhouette that the widget tints. iOS uses the SF Symbol
+`barcode.viewfinder` and needs no artwork.
+
 Widgets are left-aligned and lead with one large figure. iOS Nutrition draws the calorie figure inside
 a progress ring (small: ring only; medium: ring beside one labelled bar per macro), the camera
-shortcut is the camera artwork alone on a white tile, like an app icon (accent tile with a white
-symbol until the artwork is copied), and Cycle shows the day count large under the
+shortcut is an app-icon tile (a barcode viewfinder over "Musclog") in the theme's colours, and Cycle shows the day count large under the
 brand line, or only the brand line and a quiet arrow while a cycle or whole-app lock is on. Widget layouts are
 serialized and evaluated in the extension, so a layout function may use only its imports and locals,
 and `widgetFamily` from the environment chooses small versus medium. Android Nutrition mirrors the iOS
@@ -1153,8 +1158,7 @@ runtime ignores weights, so the ring column has a fixed width and the macro colu
 child, fills the rest; a value is pushed to the far edge by stacking a full-width, end-aligned row over
 its label in a `Box`. The runtime draws a ring at a fixed 32dp and ignores its `strokeWidth`: the
 box-filling, thin, 12-o'clock-start ring comes from `plugins/withWidgetProgressRing.js`, which
-overrides peek-glance's `peek_determinate_circular_progress` layout and drawable by resource name. The camera artwork sits on a white tile
-because it is drawn for a white page. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
+overrides peek-glance's `peek_determinate_circular_progress` layout and drawable by resource name. `widgets/__tests__/androidWidgetLayout.test.ts` evaluates each
 Android layout and fails on a view or modifier the runtime would silently ignore (such as `weight`) or
 a macro column left narrower than 110dp on the 250dp minimum footprint.
 The camera artwork is at most 512px: WidgetKit refuses

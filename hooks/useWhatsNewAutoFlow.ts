@@ -18,6 +18,10 @@ export function resetWhatsNewAutoFlowSession() {
   handled = false;
 }
 
+export function skipWhatsNewThisSession() {
+  handled = true;
+}
+
 async function evaluate(): Promise<WhatsNewFlow | null> {
   await waitForDbReady();
   if (!(await isOnboardingCompleted())) {
@@ -41,21 +45,12 @@ async function evaluate(): Promise<WhatsNewFlow | null> {
   return flow;
 }
 
-export function useWhatsNewAutoFlow({ suppressed = false }: { suppressed?: boolean } = {}) {
+export function useWhatsNewAutoFlow() {
   const focused = useIsFocused();
   const [flow, setFlow] = useState<WhatsNewFlow | null>(null);
 
   useEffect(() => {
-    if (isStaticExport || !focused) {
-      return;
-    }
-
-    if (suppressed) {
-      handled = true;
-      return;
-    }
-
-    if (handled) {
+    if (isStaticExport || !focused || handled) {
       return;
     }
 
@@ -76,7 +71,7 @@ export function useWhatsNewAutoFlow({ suppressed = false }: { suppressed?: boole
     return () => {
       cancelled = true;
     };
-  }, [focused, suppressed]);
+  }, [focused]);
 
   const dismiss = useCallback(async () => {
     await markWhatsNewSeenThrough(getAppVersion());
@@ -84,5 +79,5 @@ export function useWhatsNewAutoFlow({ suppressed = false }: { suppressed?: boole
     setFlow(null);
   }, []);
 
-  return { flow, visible: focused && !suppressed && !handled && !!flow, dismiss };
+  return { flow, visible: focused && !handled && !!flow, dismiss };
 }

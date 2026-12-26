@@ -20,6 +20,7 @@ type ScreenHeaderProps = {
   actions?: ReactNode;
   center?: ReactNode;
   lockArea?: AppLockArea | readonly AppLockArea[];
+  onBack?: () => void;
   testID?: string;
 };
 
@@ -30,6 +31,7 @@ export function ScreenHeader({
   actions: actionsProp,
   center: centerProp,
   lockArea,
+  onBack,
   testID,
 }: ScreenHeaderProps) {
   const theme = useTheme();
@@ -62,7 +64,7 @@ export function ScreenHeader({
       testID={testID}
     >
       {pushed ? (
-        <BackButton onPress={() => navigateBack(router)} testID="screen-header-back" />
+        <BackButton onPress={onBack ?? (() => navigateBack(router))} testID="screen-header-back" />
       ) : null}
       {center ? (
         <>

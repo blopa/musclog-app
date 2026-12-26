@@ -3,11 +3,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { MasterLayout } from '@/components/MasterLayout';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { FoodSearchModal } from '@/components/modals/FoodSearchModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
+import { NavigationMenu } from '@/components/NavigationMenu';
+import { ScreenLayout } from '@/components/ScreenLayout';
 import { ScrollableChipRow } from '@/components/ScrollableChipRow';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
@@ -258,7 +259,7 @@ export default function NutritionDebugScreen() {
   );
 
   return (
-    <MasterLayout>
+    <ScreenLayout bottomBar={<NavigationMenu />}>
       <ScrollView
         className="flex-1 bg-bg-primary"
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 80 }}
@@ -306,6 +307,6 @@ export default function NutritionDebugScreen() {
           onTracked={handleTracked}
         />
       </FoodSearchModal>
-    </MasterLayout>
+    </ScreenLayout>
   );
 }

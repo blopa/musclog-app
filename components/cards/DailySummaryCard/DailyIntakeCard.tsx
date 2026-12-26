@@ -73,6 +73,7 @@ export function DailyIntakeCard({
           <View className="min-w-0 flex-1">
             <SummaryHeadline
               value={intake.mask(formatEnergy(Math.round(consumed)))}
+              blurStyle={intake.heavyBlur}
               lines={[unitLabel, t('dailySummaryCard.eaten')]}
             />
           </View>
@@ -101,10 +102,13 @@ export function DailyIntakeCard({
         {showAlcohol && roundedAlcohol > 0 ? (
           <Text
             className="font-medium"
-            style={{
-              fontSize: theme.typography.fontSize.xxs,
-              color: theme.colors.colorfulCard.inkSecondary,
-            }}
+            style={[
+              {
+                fontSize: theme.typography.fontSize.xxs,
+                color: theme.colors.colorfulCard.inkSecondary,
+              },
+              intake.blur,
+            ]}
           >
             {t('dailySummaryCard.alcohol')}{' '}
             {t('common.weightFormatG', {

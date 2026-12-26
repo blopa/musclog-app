@@ -115,9 +115,10 @@ export function DailySummaryCard({
       : undefined,
     enabledMacrosCount
   );
-  const highlightThresholds = highlightThresholdStyle === 'default';
+  const highlightThresholds = !intake.isHidden && highlightThresholdStyle === 'default';
   const showColoredIndicators =
-    highlightThresholdStyle === 'default' || highlightThresholdStyle === 'simple';
+    !intake.isHidden &&
+    (highlightThresholdStyle === 'default' || highlightThresholdStyle === 'simple');
 
   const {
     calorieProgress,
@@ -295,6 +296,7 @@ export function DailySummaryCard({
               <View className="flex-row items-center justify-between">
                 <SummaryHeadline
                   value={intake.mask(formatEnergy(consumed))}
+                  blurStyle={intake.heavyBlur}
                   lines={[`/ ${formatEnergy(calories.goal)}`, unitLabel]}
                   mask={mask}
                 />

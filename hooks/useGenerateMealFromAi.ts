@@ -42,6 +42,10 @@ export type GeneratedMeal = {
   edit: MealReviewEdit;
 };
 
+export type GeneratedMealPatch =
+  | Partial<Pick<GeneratedMeal, 'name' | 'edit'>>
+  | ((current: GeneratedMeal) => Partial<Pick<GeneratedMeal, 'name' | 'edit'>>);
+
 export type MealGenerationSession = {
   request: GeneratedMealRequest;
   review: GeneratedMeal | null;
@@ -246,10 +250,16 @@ export function useGenerateMealFromAi({
     reopenContext();
   };
 
-  const updateReview = (patch: Partial<Pick<GeneratedMeal, 'name' | 'edit'>>) => {
-    setSession((current) =>
-      current?.review ? { ...current, review: { ...current.review, ...patch } } : current
-    );
+  const updateReview = (patch: GeneratedMealPatch) => {
+    setSession((current) => {
+      if (!current?.review) {
+        return current;
+      }
+
+      const resolved = typeof patch === 'function' ? patch(current.review) : patch;
+
+      return { ...current, review: { ...current.review, ...resolved } };
+    });
   };
 
   const save = async (ingredients: TrackMealIngredient[]): Promise<boolean> => {

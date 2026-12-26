@@ -14,6 +14,7 @@ import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type {
   GeneratedMeal,
+  GeneratedMealPatch,
   GeneratedMealRequest,
   MealGenerationSession,
 } from '@/hooks/useGenerateMealFromAi';
@@ -37,7 +38,7 @@ type GeneratedMealModalProps = {
   isSaving: boolean;
   onCancel: () => void;
   onRegenerate: () => void;
-  onChange: (patch: Partial<Pick<GeneratedMeal, 'name' | 'edit'>>) => void;
+  onChange: (patch: GeneratedMealPatch) => void;
   onSave: (ingredients: TrackMealIngredient[]) => Promise<boolean>;
 };
 
@@ -132,7 +133,7 @@ export function GeneratedMealModal({
   const { foods, items, isReplacing, startEdit, editor } = useMealReviewFoods({
     ingredients: review?.ingredients,
     edit: review?.edit ?? NO_EDIT,
-    onEdit: (patch) => onChange({ edit: { ...review?.edit, ...patch } }),
+    onEdit: (patch) => onChange((current) => ({ edit: { ...current.edit, ...patch } })),
   });
   const hasEdits =
     review !== null &&

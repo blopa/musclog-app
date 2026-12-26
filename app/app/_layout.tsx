@@ -120,7 +120,9 @@ function AppContent() {
           animation: 'fade',
           animationDuration: 200,
         }}
-      />
+      >
+        <Stack.Screen name="camera" options={{ animation: 'none' }} />
+      </Stack>
       <SnackbarHost isRoot />
       <AppLockOverlay />
     </>

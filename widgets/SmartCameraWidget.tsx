@@ -1,21 +1,26 @@
-import { Image, Link } from '@expo/ui/swift-ui';
+import { Image, Link, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel,
-  aspectRatio,
+  background,
   containerBackground,
+  font,
+  foregroundStyle,
   frame,
-  resizable,
+  padding,
+  shadow,
+  shapes,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { type CameraWidgetSnapshot, INITIAL_CAMERA_SNAPSHOT } from './widgetSnapshot';
 
-// Use one WidgetKit background instead of placing a second tile around the artwork.
+// A flat theme fills the whole widget, which WidgetKit shapes like an app icon. A plated skin
+// draws its own outlined face and offset plate on the theme's background.
 function SmartCameraWidget(props: CameraWidgetSnapshot) {
   'widget';
-  const hasArtwork = props.imageUri !== '';
   const { palette } = props;
+  const face = palette.camera ?? { fill: palette.accent, ink: palette.background };
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity });
 
   return (
@@ -23,23 +28,31 @@ function SmartCameraWidget(props: CameraWidgetSnapshot) {
       destination={props.url}
       modifiers={[
         fill,
-        containerBackground(hasArtwork ? '#FFFFFF' : palette.background, 'widget'),
+        containerBackground(face.plate ? palette.background : face.fill, 'widget'),
         widgetURL(props.url),
         accessibilityLabel(props.label),
       ]}
     >
-      {hasArtwork ? (
-        <Image
-          uiImage={props.imageUri}
-          modifiers={[
-            resizable(),
-            aspectRatio({ contentMode: 'fit' }),
-            frame({ width: 104, height: 104 }),
-          ]}
-        />
-      ) : (
-        <Image systemName="barcode.viewfinder" size={64} color={palette.accent} />
-      )}
+      <VStack
+        spacing={6}
+        modifiers={[
+          fill,
+          ...(face.plate && face.outline
+            ? [
+                background(face.fill, shapes.roundedRectangle({ cornerRadius: 17 })),
+                padding({ all: 3 }),
+                background(face.outline, shapes.roundedRectangle({ cornerRadius: 20 })),
+                shadow({ color: face.plate, radius: 0, x: 6, y: 6 }),
+                padding({ trailing: 6, bottom: 6 }),
+              ]
+            : []),
+        ]}
+      >
+        <Image systemName="barcode.viewfinder" size={56} color={face.ink} />
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(face.ink)]}>
+          Musclog
+        </Text>
+      </VStack>
     </Link>
   );
 }
