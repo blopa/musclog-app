@@ -76,6 +76,7 @@
     "generate-loggy-animated": "node scripts/generate-loggy-animated.js",
     "generate-loggy-catalogue": "node scripts/generate-loggy-catalogue.js",
     "sync-website-loggy": "node scripts/sync-website-loggy.js",
+    "generate-camera-widget-art": "node scripts/generate-camera-widget-art.js",
     "generate-theme-icon-backgrounds": "node scripts/generate-theme-icon-backgrounds.js",
     "gb": "flatpak run io.mgba.mGBA gameboy/build/musclog.gbc",
     "gb:gen-foods": "node gameboy/tools/gen-foundation-foods.mjs",

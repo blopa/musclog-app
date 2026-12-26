@@ -3,6 +3,13 @@ import { copyCameraArtwork } from '@/widgets/cameraArtwork';
 const mockFiles = new Set<string>();
 
 jest.mock('../../assets/camera-widget.png', () => 1, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/plate-edge.png', () => 2, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/plate.png', () => 3, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/edge.png', () => 4, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/face.png', () => 5, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark-shadow.png', () => 6, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark-edge.png', () => 7, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark.png', () => 8, { virtual: true });
 
 jest.mock('expo-file-system', () => ({
   File: class {
@@ -73,24 +80,34 @@ beforeEach(() => {
 
 describe('copyCameraArtwork', () => {
   it('copies an Android resource name through the asset cache', async () => {
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
-    );
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
   });
 
   it('copies a file URI as it is', async () => {
     mockBundledLocalUri = 'file:///data/cache/camera-widget.png';
 
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
-    );
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
   });
 
   it('replaces the copy a previous launch left', async () => {
     mockFiles.add('file:///widgets/smart-camera.png');
 
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
+  });
+
+  it('copies every layer of the plated tile under its own name', async () => {
+    const { layers } = await copyCameraArtwork('file:///widgets');
+
+    expect(Object.values(layers ?? {})).toEqual(
+      ['plate-edge', 'plate', 'edge', 'face', 'mark-shadow', 'mark-edge', 'mark'].map(
+        (name) => `file:///widgets/smart-camera-${name}.png`
+      )
     );
   });
 });

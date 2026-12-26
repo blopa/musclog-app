@@ -227,10 +227,21 @@ try {
           outline: '#616263',
           plate: '#717273',
         };
-        const platedJson = JSON.stringify(
-          render({ ...populated, palette: { ...populated.palette, camera: platedCamera } })
+        const layers = Object.fromEntries(
+          ['plateEdge', 'plate', 'edge', 'face', 'markShadow', 'markEdge', 'mark'].map((layer) => [
+            layer,
+            `file:///shared/${layer}.png`,
+          ])
         );
-        for (const color of Object.values(platedCamera)) {
+        const platedJson = JSON.stringify(
+          render({
+            ...populated,
+            layers,
+            palette: { ...populated.palette, camera: platedCamera },
+          })
+        );
+        const { fill, outline, plate } = platedCamera;
+        for (const color of [fill, outline, plate, '#ffffff']) {
           assert.ok(platedJson.includes(color), `${platform}/${name} draws ${color} when plated`);
         }
       }

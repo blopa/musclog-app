@@ -92,15 +92,15 @@ When you later come back from the settings, the screen notices the camera is alr
 
 While I was on the widget, I also fixed how it looked. It was my camera artwork on a white rectangle that filled its whole cell, because the artwork was drawn for a white page. On a dark home screen it looked like a sticker someone had left there.
 
-It sits among app icons, so now it is shaped like one: a square with a barcode viewfinder, the word "Musclog", and the colours of the theme you picked. If your theme uses the plated style, the tile gets the same outline and offset shadow as the buttons inside the app.
+It sits among app icons, so now it is shaped like one: a square with a barcode viewfinder, the word "Musclog", and the colours of the theme you picked. If your theme uses the plated style, the tile looks like the plated app icon: cut corners, an offset plate, and a white barcode and name with a dark edge and a drop shadow.
 
-![The old camera widget, a white rectangle with a green and blue barcode, next to the new square tiles in the Depth, Light, Scope, Retro, Volt and Blush themes, flat and plated, on a dark and on a light wallpaper.](/images/blog/2026/12/camera-widget-before-after.webp)
+![The old camera widget, a white rectangle with a green and blue barcode, next to the new tiles in the Depth, Light, Scope, Retro, Volt and Blush themes, flat with rounded corners and plated with cut corners and white lettering, on a dark and on a light wallpaper.](/images/blog/2026/12/camera-widget-before-after.webp)
 
-That picture is drawn from the widget's sizes and theme colours. It is not a photo of a phone, and your launcher may round the corners its own way.
+That picture is drawn from the widget's artwork and theme colours. It is not a photo of a phone, and your launcher may round the corners its own way.
 
-Two small things made this less obvious than it sounds. Android widgets built this way have no borders and no shadows, so the outline and the offset plate are three coloured boxes stacked on top of each other. And the artwork is now a plain white shape that the widget tints, so one file serves every theme. It also went from about 70 KB to 7 KB.
+Making it was less obvious than it sounds. Android widgets built this way have no custom shapes, no borders and no text shadows. So the plated tile is seven flat images stacked on top of each other, each a plain white shape that the widget tints: the plate, the face, their edges, then the shadow, the edge and the white of the barcode and the name. One set of files serves every theme.
 
-On iOS there is no artwork at all: the tile uses the system's own barcode viewfinder symbol.
+On iOS the tile uses the system's own barcode viewfinder symbol, in the rounded shape iOS gives every widget, with white lettering and a hard shadow on plated themes.
 
 ## Where it stands
 

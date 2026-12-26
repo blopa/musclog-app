@@ -22,6 +22,14 @@ function SmartCameraWidget(props: CameraWidgetSnapshot) {
   const { palette } = props;
   const face = palette.camera ?? { fill: palette.accent, ink: palette.background };
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity });
+  const ink = face.plate ? '#ffffff' : face.ink;
+  const lettering =
+    face.plate && face.outline
+      ? [
+          shadow({ color: face.outline, radius: 0, x: 1, y: 1 }),
+          shadow({ color: face.outline, radius: 0, x: 2, y: 2 }),
+        ]
+      : [];
 
   return (
     <Link
@@ -48,8 +56,8 @@ function SmartCameraWidget(props: CameraWidgetSnapshot) {
             : []),
         ]}
       >
-        <Image systemName="barcode.viewfinder" size={56} color={face.ink} />
-        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(face.ink)]}>
+        <Image systemName="barcode.viewfinder" size={56} color={ink} modifiers={lettering} />
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(ink), ...lettering]}>
           Musclog
         </Text>
       </VStack>

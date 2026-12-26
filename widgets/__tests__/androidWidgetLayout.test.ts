@@ -366,15 +366,34 @@ describe('Android widget layouts', () => {
     expect(brand.props.color).toBe(camera.ink);
   });
 
-  it('gives a plated camera tile its outline and offset plate', () => {
+  it('stacks a plated camera tile from tinted layers, with white lettering', () => {
     const camera = { fill: '#111111', ink: '#222222', outline: '#333333', plate: '#444444' };
-    const serialized = JSON.stringify(
-      layouts.SmartCamera()({ ...INITIAL_CAMERA_SNAPSHOT, palette: { ...palette, camera } })
-    );
+    const layers = {
+      plateEdge: 'file:///plate-edge.png',
+      plate: 'file:///plate.png',
+      edge: 'file:///edge.png',
+      face: 'file:///face.png',
+      markShadow: 'file:///mark-shadow.png',
+      markEdge: 'file:///mark-edge.png',
+      mark: 'file:///mark.png',
+    };
+    const root = layouts.SmartCamera()({
+      ...INITIAL_CAMERA_SNAPSHOT,
+      layers,
+      palette: { ...palette, camera },
+    });
 
-    for (const color of Object.values(camera)) {
-      expect(serialized).toContain(color);
-    }
+    expect(root.children[0].children.map(({ props }) => [props.source, props.tint])).toEqual(
+      [
+        ['plateEdge', camera.outline],
+        ['plate', camera.plate],
+        ['edge', camera.outline],
+        ['face', camera.fill],
+        ['markShadow', camera.plate],
+        ['markEdge', camera.outline],
+        ['mark', '#ffffff'],
+      ].map(([layer, tint]) => [{ uri: layers[layer as keyof typeof layers] }, tint])
+    );
   });
 
   it('keeps the camera tile inside a narrow launcher cell', () => {
