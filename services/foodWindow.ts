@@ -2,6 +2,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
 import { utcNormalizedDayKey } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
+import type { FoodItem } from '@/utils/coachContext/types';
 
 export type FoodTotals = {
   calories: number;
@@ -14,6 +15,17 @@ export type FoodTotals = {
 export type FoodEntry = { log: NutritionLog; dayKey: number };
 
 export type FoodEntryWithNutrients = FoodEntry & { nutrients: FoodTotals };
+
+export async function toFoodItem({ log, nutrients }: FoodEntryWithNutrients): Promise<FoodItem> {
+  return {
+    mealType: log.type,
+    name: await log.getDisplayName(),
+    calories: nutrients.calories,
+    protein: nutrients.protein,
+    carbs: nutrients.carbs,
+    fat: nutrients.fat,
+  };
+}
 
 export function isoFromDayKey(dayKey: number): string {
   return new Date(dayKey).toISOString().slice(0, 10);

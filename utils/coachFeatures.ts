@@ -38,6 +38,7 @@ import {
   type DiaryScope,
   getDiaryCritiquePrompt,
   getPeriodReviewPrompt,
+  type ReviewPrompt,
 } from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
@@ -114,6 +115,28 @@ function remarksMessage(userRemarks?: string): string {
   return userRemarks?.trim()
     ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
     : INSIGHTS_USER_MESSAGE;
+}
+
+export type CoachReview = { text: string; sources: CoachContextSource[] };
+
+async function runReview(
+  name: string,
+  config: CoachAIConfig,
+  buildPrompt: () => Promise<ReviewPrompt>,
+  options: { userMessage?: string; stream?: CoachStream } = {}
+): Promise<CoachReview | null> {
+  return userFacing(name, async () => {
+    const { prompt, sources } = await buildPrompt();
+    const text = await generateInsight(
+      config,
+      prompt,
+      options.userMessage ?? INSIGHTS_USER_MESSAGE,
+      undefined,
+      options.stream
+    );
+
+    return text ? { text, sources } : null;
+  });
 }
 
 function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
@@ -294,14 +317,18 @@ async function getRecentWorkoutInsightsJob(
   config: CoachAIConfig,
   workoutLogId: string,
   stream?: CoachStream
-): Promise<string | null> {
-  return runInsight(
+): Promise<CoachReview | null> {
+  return runReview(
     'getRecentWorkoutInsights',
     config,
-    () =>
-      getRecentWorkoutInsightsPromptByLogId(workoutLogId, config.language ?? DEFAULT_LANG, {
-        provider: config.provider,
-      }),
+    async () => ({
+      prompt: await getRecentWorkoutInsightsPromptByLogId(
+        workoutLogId,
+        config.language ?? DEFAULT_LANG,
+        { provider: config.provider }
+      ),
+      sources: [{ kind: 'profile' }, { kind: 'workout' }],
+    }),
     { stream }
   );
 }
@@ -552,8 +579,8 @@ async function getDiaryCritiqueJob(
   meal: DiaryScope | undefined,
   userRemarks?: string,
   stream?: CoachStream
-): Promise<string | null> {
-  return runInsight(
+): Promise<CoachReview | null> {
+  return runReview(
     'getDiaryCritique',
     config,
     () =>
@@ -574,27 +601,18 @@ async function getPeriodReviewJob(
   areas: PeriodReviewAreas,
   context: 'nutrition' | 'exercise' | 'general',
   stream?: CoachStream
-): Promise<{ text: string; sources: CoachContextSource[] } | null> {
-  let sources: CoachContextSource[] = [];
-  const text = await runInsight(
+): Promise<CoachReview | null> {
+  return runReview(
     'getPeriodReview',
     config,
-    async () => {
-      const review = await getPeriodReviewPrompt(
-        startDate,
-        endDate,
-        areas,
-        config.language ?? DEFAULT_LANG,
-        { context, provider: config.provider, policy: providerPolicyFor(config) }
-      );
-      sources = review.sources;
-
-      return review.prompt;
-    },
+    () =>
+      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
+        context,
+        provider: config.provider,
+        policy: providerPolicyFor(config),
+      }),
     { stream }
   );
-
-  return text ? { text, sources } : null;
 }
 
 export const getPeriodReview = withFailover(getPeriodReviewJob);

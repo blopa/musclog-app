@@ -65,6 +65,10 @@ jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getMetricsHistory: jest.fn(), getLatest: jest.fn() },
 }));
 
+async function diaryPrompt(...args: Parameters<typeof getDiaryCritiquePrompt>) {
+  return (await getDiaryCritiquePrompt(...args)).prompt;
+}
+
 async function periodReviewPrompt(
   startDate: string,
   endDate: string,
@@ -282,7 +286,7 @@ describe('diary critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDiaryCritiquePrompt('2026-11-10', undefined, 'en-US');
+    const prompt = await diaryPrompt('2026-11-10', undefined, 'en-US');
 
     expect(prompt).toContain('Salmon rice bowl');
     expect(prompt).toContain('kcal');
@@ -295,7 +299,7 @@ describe('diary critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDiaryCritiquePrompt('2026-11-10', undefined, 'en-US');
+    const prompt = await diaryPrompt('2026-11-10', undefined, 'en-US');
 
     expect(prompt).toContain('Salmon rice bowl');
     expect(prompt).not.toMatch(/Day totals|\(\d+ kcal\)|Protein \d|Net carbs \d/);
@@ -314,13 +318,24 @@ describe('diary critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+    const prompt = await diaryPrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
 
     expect(prompt).toContain('Daily targets: Calories 2450 kcal');
     expect(prompt).toContain('Net carbs 260g');
     expect(prompt).toContain('Meal totals: Calories 520 kcal | Protein 40g | Net carbs 44g');
     expect(prompt).not.toContain('Net carbs 50g');
     expect(prompt).not.toContain('Day totals:');
+  });
+
+  it('reports the meal or the whole day it read, after the profile', async () => {
+    const whole = await getDiaryCritiquePrompt('2026-11-10', undefined, 'en-US');
+    const meal = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+
+    expect(whole.sources).toEqual([
+      { kind: 'profile' },
+      { kind: 'foodDay', day: '2026-11-10', itemized: true },
+    ]);
+    expect(meal.sources).toEqual([{ kind: 'profile' }, { kind: 'meal' }]);
   });
 
   it('keeps a meal critique to that meal, and a group to its own foods', async () => {
@@ -333,8 +348,8 @@ describe('diary critique and period review prompts', () => {
         lunch('Porridge', { type: 'breakfast' }),
       ] as never);
 
-    const meal = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
-    const group = await getDiaryCritiquePrompt(
+    const meal = await diaryPrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+    const group = await diaryPrompt(
       '2026-11-10',
       { mealType: 'lunch', groupId: 'burrito' },
       'en-US'
@@ -353,7 +368,7 @@ describe('diary critique and period review prompts', () => {
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
 
-    const prompt = await getDiaryCritiquePrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
+    const prompt = await diaryPrompt('2026-11-10', { mealType: 'lunch' }, 'en-US');
 
     expect(prompt).toContain('- Salmon rice bowl (200g)');
     expect(prompt.slice(prompt.indexOf('Logged food:'))).not.toMatch(
@@ -488,7 +503,12 @@ describe('what the period review says it read', () => {
       nutrition: true,
     });
 
+    expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledWith(
+      expect.any(Object),
+      maxWorkouts + 1
+    );
     expect(sources).toEqual([
+      { kind: 'profile' },
       {
         kind: 'workoutDays',
         from: formatLocalCalendarDayIso(day(maxWorkouts - 1)),
@@ -506,6 +526,7 @@ describe('what the period review says it read', () => {
     });
 
     expect(sources).toEqual([
+      { kind: 'profile' },
       { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
       { kind: 'body' },
     ]);
@@ -520,7 +541,7 @@ describe('what the period review says it read', () => {
       { policy: providerPolicyFor({ provider: 'on-device', engine: 'gguf' }) }
     );
 
-    expect(sources[0]).toEqual({
+    expect(sources[1]).toEqual({
       kind: 'foodDays',
       from: '2026-04-22',
       to: '2026-04-28',

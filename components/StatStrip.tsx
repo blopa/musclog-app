@@ -16,7 +16,7 @@ export type StatStripItem = {
   unit?: string;
   label: string;
   valueColor: string;
-  valueStyle?: StyleProp<TextStyle>;
+  blurStyle?: StyleProp<TextStyle>;
   plateTone?: ToneName;
   icon?: { Glyph: StatStripIcon; color: string };
   onPress?: () => void;
@@ -67,7 +67,7 @@ function StatStripBody({
           className={`tabular-nums ${type.value} font-semibold`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
-          style={[{ color: item.valueColor }, item.valueStyle]}
+          style={[{ color: item.valueColor }, item.blurStyle]}
         >
           {item.value}
         </Text>
@@ -117,11 +117,12 @@ export function StatStrip({
           tone={item.plateTone ?? 'dark'}
           icon={item.icon?.Glyph}
           label={item.label}
-          value={item.unit ? `${item.value} ${item.unit}` : item.value}
-          blurStyle={item.valueStyle}
+          value={item.value}
+          unit={item.unit}
+          blurStyle={item.blurStyle}
           onPress={item.onPress}
           accessibilityLabel={item.accessibilityLabel}
-          testID={`stat-${item.onPress ? 'plate' : 'readout'}-${item.key}`}
+          testID={`stat-${item.key}`}
         />
       );
     }

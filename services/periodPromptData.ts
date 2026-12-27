@@ -124,26 +124,21 @@ async function readBodyMetrics(startDateObj: Date, endDateObj: Date): Promise<st
   return JSON.stringify(metricsArray, null, 2);
 }
 
-export async function getNutritionPeriodLines(
-  startDateObj: Date,
-  endDateObj: Date,
+export type NutritionPeriodData = { metricsJson: string; daysJson: string };
+
+export async function getNutritionPeriodData(
+  startDate: string,
+  endDate: string,
   intuitiveEatingMode: boolean
-): Promise<string[]> {
-  const [nutritionData, metricsData] = await Promise.all([
-    readNutritionDays(startDateObj, endDateObj, intuitiveEatingMode),
-    readBodyMetrics(startDateObj, endDateObj),
+): Promise<NutritionPeriodData> {
+  const start = parseLocalCalendarDate(startDate);
+  const end = parseLocalCalendarDate(endDate);
+  const [daysJson, metricsJson] = await Promise.all([
+    readNutritionDays(start, end, intuitiveEatingMode),
+    readBodyMetrics(start, end),
   ]);
 
-  return [
-    'Weight and fat percentage metrics:',
-    '```json',
-    metricsData,
-    '```',
-    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
-    '```json',
-    nutritionData,
-    '```',
-  ];
+  return { metricsJson, daysJson };
 }
 
 export async function getWorkoutsPeriodJson(
@@ -155,7 +150,10 @@ export async function getWorkoutsPeriodJson(
   const units = await SettingsService.getUnits();
   const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
   const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
-  const logs = await WorkoutService.getWorkoutHistory({ startDate: startTs, endDate: endTs });
+  const logs = await WorkoutService.getWorkoutHistory(
+    { startDate: startTs, endDate: endTs },
+    maxWorkouts === undefined ? undefined : maxWorkouts + 1
+  );
   const shown = logs.slice(0, maxWorkouts);
   const oldest = shown.at(-1);
   const cappedAt =

@@ -41,7 +41,7 @@ jest.mock('../prompts', () => ({
   getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../coachReviewPrompts', () => ({
-  getDiaryCritiquePrompt: jest.fn().mockResolvedValue('SYSTEM'),
+  getDiaryCritiquePrompt: jest.fn().mockResolvedValue({ prompt: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../aiReviewPrompts', () => ({
   getChatReviewInstruction: jest.fn((_language: string) => 'REVIEW'),
@@ -114,7 +114,7 @@ describe('streaming coach replies', () => {
 
       const result = await getDiaryCritique(openai, '2026-11-10', undefined);
 
-      expect(result).toBe('All good.');
+      expect(result?.text).toBe('All good.');
       expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('stream');
     });
 
@@ -132,7 +132,7 @@ describe('streaming coach replies', () => {
         onText: (text) => seen.push(text),
       });
 
-      expect(result).toBe('Nice meal.');
+      expect(result?.text).toBe('Nice meal.');
       expect(seen).toEqual(['Nice ', 'Nice meal.']);
     });
 
@@ -414,7 +414,7 @@ describe('streaming coach replies', () => {
         onText: (text) => seen.push(text),
       });
 
-      expect(result).toBe('Local answer.');
+      expect(result?.text).toBe('Local answer.');
       expect(seen).toEqual(['Local ', 'Local answer.']);
       expect(mockOpenAIConstructor).not.toHaveBeenCalled();
     });

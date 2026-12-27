@@ -6,6 +6,7 @@ import {
   isoFromDayKey,
   readFoodEntries,
   sumNutrients,
+  toFoodItem,
   withNutrients,
 } from '@/services/foodWindow';
 import { attempt } from '@/utils/attempt';
@@ -20,10 +21,9 @@ import { bothForms } from '@/utils/coachContext/contextSources';
 import {
   type FoodHistoryDay,
   type FoodHistoryInput,
-  type FoodHistoryItem,
   formatFoodHistory,
 } from '@/utils/coachContext/formatFoodHistory';
-import type { DateReference, Retriever } from '@/utils/coachContext/types';
+import type { DateReference, FoodItem, Retriever } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 
 type Window = { scope: 'day' | 'range'; from: Date; to: Date };
@@ -83,16 +83,7 @@ async function readWindow(
   }
 
   const shown = window.scope === 'day' ? rows.slice(-coachRules.retrieval.foodDayMaxItems) : [];
-  const items: FoodHistoryItem[] = await Promise.all(
-    shown.map(async ({ log, nutrients }) => ({
-      mealType: log.type,
-      name: await log.getDisplayName(),
-      calories: nutrients.calories,
-      protein: nutrients.protein,
-      carbs: nutrients.carbs,
-      fat: nutrients.fat,
-    }))
-  );
+  const items: FoodItem[] = await Promise.all(shown.map(toFoodItem));
 
   return {
     days,

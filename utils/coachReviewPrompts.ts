@@ -10,14 +10,19 @@ import {
   sumNutrients,
   withNutrients,
 } from '@/services/foodWindow';
-import { getNutritionPeriodLines, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
 
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from './calendarDate';
 import { formatAppInteger } from './formatAppNumber';
 import { type PeriodReviewAreas, periodReviewLimits, periodReviewStart } from './periodReviewRange';
-import { getPersonaSystemPrompt, getUserDetailsPrompt, type InsightPromptOptions } from './prompts';
+import {
+  getPersonaSystemPrompt,
+  getUserDetailsPrompt,
+  type InsightPromptOptions,
+  nutritionPeriodLines,
+} from './prompts';
 import type { ProviderPolicy } from './providerPolicy';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
@@ -46,12 +51,14 @@ async function targetMacroLine(
 
 export type DiaryScope = { mealType: MealType; groupId?: string };
 
+export type ReviewPrompt = { prompt: string; sources: CoachContextSource[] };
+
 export const getDiaryCritiquePrompt = async (
   date: string,
   meal: DiaryScope | undefined,
   language: string = DEFAULT_LANG,
   { context, provider }: ReviewPromptOptions = {}
-): Promise<string> => {
+): Promise<ReviewPrompt> => {
   const dateObj = parseLocalCalendarDate(date);
   const [user, nutritionGoal, intuitiveEatingMode, entries] = await Promise.all([
     UserService.getCurrentUser(),
@@ -97,7 +104,7 @@ export const getDiaryCritiquePrompt = async (
     ? `Please give concise, constructive qualitative feedback on this ${scope}: variety, balance, satiety and habits, without mentioning calorie or macro figures, and 1–2 practical suggestions. Be encouraging.`
     : `Please give concise, constructive feedback on this ${scope}: how it sits against the daily targets, its balance, and 1–2 practical suggestions that fit the user's goal. Be encouraging.`;
 
-  return [
+  const prompt = [
     await getPersonaSystemPrompt(language, context, provider),
     meal
       ? `The user wants feedback on the ${meal.mealType} they logged on ${date}.`
@@ -116,6 +123,14 @@ export const getDiaryCritiquePrompt = async (
   ]
     .filter(Boolean)
     .join('\n');
+
+  return {
+    prompt,
+    sources: [
+      { kind: 'profile' },
+      meal ? { kind: 'meal' } : { kind: 'foodDay', day: date, itemized: true },
+    ],
+  };
 };
 
 export const getPeriodReviewPrompt = async (
@@ -124,7 +139,7 @@ export const getPeriodReviewPrompt = async (
   areas: PeriodReviewAreas,
   language: string,
   { context, provider, policy }: ReviewPromptOptions & { policy: ProviderPolicy }
-): Promise<{ prompt: string; sources: CoachContextSource[] }> => {
+): Promise<ReviewPrompt> => {
   const { maxDays, maxWorkouts } = periodReviewLimits(policy);
   const from = periodReviewStart(startDate, endDate, maxDays);
   const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
@@ -139,7 +154,7 @@ export const getPeriodReviewPrompt = async (
       ? `Current daily targets: ${await targetMacroLine(language, nutritionGoal, new Date())}`
       : '';
 
-  const sources: CoachContextSource[] = [];
+  const sources: CoachContextSource[] = [{ kind: 'profile' }];
   let workouts: string[] = [];
   if (areas.training) {
     const { workoutsJson, cappedAt } = await getWorkoutsPeriodJson(
@@ -161,9 +176,8 @@ export const getPeriodReviewPrompt = async (
 
   let nutrition: string[] = [];
   if (areas.nutrition) {
-    nutrition = await getNutritionPeriodLines(
-      parseLocalCalendarDate(from),
-      parseLocalCalendarDate(endDate),
+    nutrition = nutritionPeriodLines(
+      await getNutritionPeriodData(from, endDate, intuitiveEatingMode),
       intuitiveEatingMode
     );
     sources.push({ kind: 'foodDays', from, to: endDate, days: null }, { kind: 'body' });

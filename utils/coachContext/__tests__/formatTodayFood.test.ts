@@ -1,11 +1,12 @@
-import { formatTodayFood, type TodayFoodItem } from '@/utils/coachContext/formatTodayFood';
+import { formatTodayFood } from '@/utils/coachContext/formatTodayFood';
+import type { FoodItem } from '@/utils/coachContext/types';
 
 const DAY = new Date(2026, 11, 3, 12, 0, 0);
 
 const TARGETS = { calories: 2200, protein: 160, carbs: 200, fat: 70, fiber: 30 };
 const EATEN = { calories: 1200, protein: 90, carbs: 120, fat: 40, fiber: 10 };
 
-const ITEMS: TodayFoodItem[] = [
+const ITEMS: FoodItem[] = [
   { mealType: 'breakfast', name: 'Oats', calories: 350, protein: 12, carbs: 60, fat: 6 },
   { mealType: 'lunch', name: 'Chicken rice', calories: 620, protein: 45, carbs: 70, fat: 14 },
 ];

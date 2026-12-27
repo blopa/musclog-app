@@ -26,7 +26,7 @@ jest.mock('react-native-svg', () => {
 
 const mockedTheme = jest.mocked(useTheme);
 
-function renderKey(props: { disabled?: boolean; busy?: boolean }) {
+function renderKey(props: { disabled?: boolean; busy?: boolean; keepsLookWhenDisabled?: boolean }) {
   const onPress = jest.fn();
   const { container } = render(
     <PlatedKey face={40} tone="primary" accessibilityLabel="Send" onPress={onPress} {...props}>
@@ -61,6 +61,18 @@ describe('PlatedKey', () => {
 
     expect(onPress).not.toHaveBeenCalled();
     expect(markup).not.toContain('dashed');
+    expect(ink).not.toBe(theme.colors.text.primary30);
+  });
+
+  it('keeps its look when a disabled key asks to, without saying it is busy', () => {
+    const { onPress, markup, ink } = renderKey({ disabled: true, keepsLookWhenDisabled: true });
+
+    fireEvent.click(screen.getByLabelText('Send'));
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(markup).not.toContain('dashed');
+    expect(markup).not.toContain('aria-busy');
+    expect(markup).toContain('aria-disabled');
     expect(ink).not.toBe(theme.colors.text.primary30);
   });
 

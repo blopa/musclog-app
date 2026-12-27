@@ -133,8 +133,8 @@ describe('plated layout rules', () => {
     );
 
     for (const [key, value] of [
-      ['stat-readout-protein', '111'],
-      ['stat-plate-carbs', '312'],
+      ['stat-protein', '111'],
+      ['stat-carbs', '312'],
     ]) {
       const plate = screen.getByTestId(key);
       expect(rulesOf(holderOf(plate)!)).toBe('strict');

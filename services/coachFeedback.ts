@@ -3,8 +3,12 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import i18n from '@/lang/lang';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
-import type { CoachContextSource } from '@/utils/coachContext/contextSources';
-import { getDiaryCritique, getPeriodReview, getRecentWorkoutInsights } from '@/utils/coachFeatures';
+import {
+  type CoachReview,
+  getDiaryCritique,
+  getPeriodReview,
+  getRecentWorkoutInsights,
+} from '@/utils/coachFeatures';
 import type { DiaryScope } from '@/utils/coachReviewPrompts';
 import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 
@@ -34,13 +38,8 @@ export type CoachFeedbackKind = CoachFeedbackRequest['kind'];
 export type CoachFeedback = {
   context: ConversationContext;
   question: () => Promise<string>;
-  answer: (
-    aiConfig: CoachAIConfig,
-    stream: CoachStream
-  ) => Promise<{ text: string | null; sources: CoachContextSource[] }>;
+  answer: (aiConfig: CoachAIConfig, stream: CoachStream) => Promise<CoachReview | null>;
 };
-
-const PROFILE: CoachContextSource = { kind: 'profile' };
 
 function formatDay(isoDay: string): string {
   return new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
@@ -61,10 +60,7 @@ function diaryCritique({ date, meal, userRemarks }: DiaryCritiqueRequest): Coach
 
       return remarks ? `${asked}\n\n${remarks}` : asked;
     },
-    answer: async (aiConfig, stream) => ({
-      text: await getDiaryCritique(aiConfig, date, meal, userRemarks, stream),
-      sources: [PROFILE, meal ? { kind: 'meal' } : { kind: 'foodDay', day: date, itemized: true }],
-    }),
+    answer: (aiConfig, stream) => getDiaryCritique(aiConfig, date, meal, userRemarks, stream),
   };
 }
 
@@ -79,10 +75,7 @@ function workoutFeedback({ workoutLogId }: WorkoutFeedbackRequest): CoachFeedbac
         name: workoutName,
       });
     },
-    answer: async (aiConfig, stream) => ({
-      text: await getRecentWorkoutInsights(aiConfig, workoutLogId, stream),
-      sources: [PROFILE, { kind: 'workout' }],
-    }),
+    answer: (aiConfig, stream) => getRecentWorkoutInsights(aiConfig, workoutLogId, stream),
   };
 }
 
@@ -105,11 +98,8 @@ function periodReview({ startDate, endDate, areas }: PeriodReviewRequest): Coach
         ? i18n.t('coach.feedback.request.training', range)
         : i18n.t('coach.feedback.request.nutrition', range);
     },
-    answer: async (aiConfig, stream) => {
-      const review = await getPeriodReview(aiConfig, startDate, endDate, areas, context, stream);
-
-      return { text: review?.text ?? null, sources: [PROFILE, ...(review?.sources ?? [])] };
-    },
+    answer: (aiConfig, stream) =>
+      getPeriodReview(aiConfig, startDate, endDate, areas, context, stream),
   };
 }
 

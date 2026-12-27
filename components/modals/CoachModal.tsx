@@ -62,7 +62,6 @@ import {
   TRACK_MEAL,
 } from '@/constants/chat';
 import { useCoachPersona } from '@/context/CoachPersonaContext';
-import { CoachSheetContext } from '@/context/CoachSheetContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useUnreadChat } from '@/context/UnreadChatContext';
 import { ChatService } from '@/database/services/ChatService';
@@ -345,10 +344,6 @@ export function CoachModal({
   );
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
   const [isAiSettingsVisible, setIsAiSettingsVisible] = useSubModalVisibility(visible);
-  const workoutCoachHost = useMemo(
-    () => ({ revealCoach: () => setSelectedWorkoutId(null) }),
-    [setSelectedWorkoutId]
-  );
   const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
   const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
   const [musclesWorkoutName, setMusclesWorkoutName] = useState('');
@@ -1239,14 +1234,13 @@ export function CoachModal({
         </Animated.View>
       </View>
 
-      <CoachSheetContext.Provider value={workoutCoachHost}>
-        <PastWorkoutDetailModal
-          visible={!!selectedWorkoutId}
-          onClose={() => setSelectedWorkoutId(null)}
-          workoutId={selectedWorkoutId || undefined}
-          allowDelete={false}
-        />
-      </CoachSheetContext.Provider>
+      <PastWorkoutDetailModal
+        visible={!!selectedWorkoutId}
+        onClose={() => setSelectedWorkoutId(null)}
+        workoutId={selectedWorkoutId || undefined}
+        allowDelete={false}
+        onShowCoach={() => setSelectedWorkoutId(null)}
+      />
 
       <AISettingsModal
         visible={isAiSettingsVisible}

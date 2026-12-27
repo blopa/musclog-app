@@ -22,6 +22,7 @@ type PlatedKeyProps = Pick<
   tone: ToneName;
   radius?: number;
   busy?: boolean;
+  keepsLookWhenDisabled?: boolean;
   style?: StyleProp<ViewStyle>;
   children: (ink: string) => ReactNode;
 };
@@ -31,6 +32,7 @@ export function PlatedKey({
   tone,
   radius,
   busy = false,
+  keepsLookWhenDisabled = false,
   disabled,
   style,
   children,
@@ -39,7 +41,7 @@ export function PlatedKey({
   const theme = useTheme();
   const { plateOffset, tones } = usePlatedSkin();
   const press = usePressTravel();
-  const dimmed = disabled && !busy;
+  const dimmed = disabled && !busy && !keepsLookWhenDisabled;
   const look = dimmed
     ? { tone: 'dark' as const, plate: 'none' as const, ink: theme.colors.text.primary30 }
     : { tone, plate: 'sm' as const, ink: tones[tone].ink };

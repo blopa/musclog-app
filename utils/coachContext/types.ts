@@ -10,6 +10,15 @@ export type ContextBlock = RetrievedContext & { label: CoachDataLabel };
 
 export type DateReference = { kind: 'day'; day: Date } | { kind: 'range'; from: Date; to: Date };
 
+export type FoodItem = {
+  mealType: string;
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
 export type ExerciseMatch = {
   exerciseId: string;
   name: string;

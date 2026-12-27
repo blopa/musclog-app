@@ -548,7 +548,7 @@ export function DailySummaryCard({
                   unit: 'g',
                   label: macro.label,
                   valueColor: theme.colors.colorfulCard.ink,
-                  valueStyle: intake.blur,
+                  blurStyle: intake.blur,
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,

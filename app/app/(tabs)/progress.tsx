@@ -59,16 +59,15 @@ function ProgressReviewButton({ range }: { range: { start: number; end: number }
   const { trackingFocus } = useSettings();
 
   return (
-    <View style={{ marginBottom: 16 }}>
-      <PeriodReviewButton
-        startDate={formatLocalCalendarDayIso(new Date(range.start))}
-        endDate={formatLocalCalendarDayIso(new Date(range.end))}
-        areas={{
-          training: tracksWorkouts(trackingFocus) && !isLocked('workout'),
-          nutrition: tracksNutrition(trackingFocus) && !isLocked('nutrition'),
-        }}
-      />
-    </View>
+    <PeriodReviewButton
+      startDate={formatLocalCalendarDayIso(new Date(range.start))}
+      endDate={formatLocalCalendarDayIso(new Date(range.end))}
+      areas={{
+        training: tracksWorkouts(trackingFocus) && !isLocked('workout'),
+        nutrition: tracksNutrition(trackingFocus) && !isLocked('nutrition'),
+      }}
+      style={{ marginBottom: 16 }}
+    />
   );
 }
 

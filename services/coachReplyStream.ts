@@ -248,9 +248,9 @@ async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachRe
     case 'diaryCritique':
     case 'workoutFeedback':
     case 'periodReview': {
-      const { text, sources } = await job.answer(job.aiConfig, stream);
+      const review = await job.answer(job.aiConfig, stream);
 
-      return asReply(text, sources);
+      return asReply(review?.text ?? null, review?.sources ?? []);
     }
   }
 }

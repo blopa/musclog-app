@@ -90,7 +90,7 @@ export function DailyIntakeCard({
               value: intake.mask(formatInteger(Math.round(macros[item.key]))),
               unit: t('common.units.g'),
               valueColor: theme.colors.colorfulCard.ink,
-              valueStyle: intake.blur,
+              blurStyle: intake.blur,
             }))}
           palette={{
             background: theme.colors.colorfulCard.panel,

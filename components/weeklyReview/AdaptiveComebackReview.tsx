@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import {
   BatteryLow,
   CalendarX,
@@ -14,26 +13,25 @@ import {
   Thermometer,
   Zap,
 } from 'lucide-react-native';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedOptionCard, PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
-import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { TextButton } from '@/components/theme/TextButton';
-import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useTheme } from '@/hooks/useTheme';
+import { ChoiceRow } from '@/components/theme/ChoiceRow';
 import {
-  BARRIER_COPING_KEYS,
+  BarrierAdvice,
+  BarrierTitle,
+  CheckinCard,
+  LoggedTally,
+  QuietChoice,
+} from '@/components/weeklyReview/comebackCheckinParts';
+import {
   BARRIER_LABEL_KEYS,
+  COPING_BARRIERS,
+  type CopingBarrier,
   FEEL_LABEL_KEYS,
 } from '@/utils/comeback/comebackCopy';
-import { COPING_BARRIERS, type CopingBarrier } from '@/utils/comeback/comebackCopy';
 import { comebackBoundary } from '@/utils/comeback/comebackPause';
 import { outcomeAdvances, outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
 import {
@@ -42,7 +40,6 @@ import {
   type ComebackState,
   type ComebackWeekOutcome,
 } from '@/utils/comeback/comebackState';
-import { isPlated } from '@/utils/skin';
 
 type BarrierRemedy = 'external' | 'pause' | 'lighter' | 'reduceGoal';
 
@@ -92,10 +89,6 @@ export function AdaptiveComebackReview({
   onExternalAttendance: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
-  const { skin } = useTheme();
-  const displayFont = useDisplayFont();
-  const plated = isPlated(skin);
   const [barrier, setBarrier] = useState<CopingBarrier | 'skip' | null>(null);
   const { calendarWeek, goal, done, target, reportedGoalMet } = review.week;
   const boundary = (weeks: number) => comebackBoundary(state, weeks * 7, today) ?? review.startedAt;
@@ -129,165 +122,54 @@ export function AdaptiveComebackReview({
         : null,
   };
 
-  const renderChoice = (
-    key: string,
-    title: string,
-    icon: LucideIcon,
-    index: number,
-    onPress: () => void,
-    disabled = false
-  ) =>
-    plated ? (
-      <PlatedOptionCard
-        key={key}
-        index={index}
-        selected={false}
-        dimmed={disabled}
-        accessibilityRole="button"
-        accessibilityState={{ disabled }}
-        disabled={disabled}
-        onPress={onPress}
-      >
-        {({ ink }) => (
-          <>
-            <PlatedOptionTile index={index} icon={icon} />
-            <Text className="min-w-0 flex-1 text-base font-semibold" style={{ color: ink }}>
-              {title}
-            </Text>
-          </>
-        )}
-      </PlatedOptionCard>
-    ) : (
-      <ListRow key={key} title={title} disabled={disabled} onPress={onPress} />
-    );
-
-  const renderBarrier = (chosen: CopingBarrier) => {
-    const remedyName = BARRIER_REMEDIES[chosen];
-    const remedy = remedyName ? remedies[remedyName] : null;
-
-    return (
-      <>
-        {plated ? (
-          <SkinBox nested tone="highlight" className="gap-1 p-3">
-            <Text className="text-base font-semibold text-text-primary">
-              {t(BARRIER_LABEL_KEYS[chosen])}
-            </Text>
-            <Text className="text-sm text-text-secondary">{t(BARRIER_COPING_KEYS[chosen])}</Text>
-          </SkinBox>
-        ) : (
-          <Text className="text-sm text-text-secondary">{t(BARRIER_COPING_KEYS[chosen])}</Text>
-        )}
-        {remedy ? (
-          <Button
-            label={remedy.label}
-            variant="outline"
-            size="md"
-            width="full"
-            disabled={busy}
-            onPress={remedy.onPress}
-          />
-        ) : null}
-        <Button
-          label={t('comeback.support.open')}
-          variant="outline"
-          size="md"
-          width="full"
-          onPress={() => router.push(COMEBACK_ROUTE)}
-        />
-        {plated ? (
-          <TextButton
-            align="center"
-            label={t('comeback.support.change')}
-            onPress={() => setBarrier(null)}
-          />
-        ) : (
-          <ListRow title={t('comeback.support.change')} onPress={() => setBarrier(null)} />
-        )}
-      </>
-    );
-  };
-
   const title = t('weeklyReview.comebackCheckin.title');
   const period = `${date.format(boundary(calendarWeek - 1))} – ${date.format(boundary(calendarWeek) - 1)}`;
+  const chosenRemedy = barrier && barrier !== 'skip' ? BARRIER_REMEDIES[barrier] : null;
 
-  const renderLogged = (): ReactNode =>
-    plated ? (
-      <View className="gap-3">
-        <Text className="pr-1 text-2xl font-bold text-text-primary" style={displayFont}>
-          {loggedLine}
-        </Text>
-        <View
-          className="flex-row gap-2"
-          aria-hidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {Array.from({ length: target }, (_, index) => (
-            <View key={index} className="flex-1">
-              <SkinSurface
-                tone={index < done ? 'primary' : 'dark'}
-                plate="none"
-                outline="regular"
-                tier="rect"
-                faceStyle={{ height: 16 }}
-              />
-            </View>
-          ))}
-        </View>
-      </View>
-    ) : (
-      <Text className="text-lg font-semibold tabular-nums text-text-primary">{loggedLine}</Text>
-    );
-
-  const content = (
-    <>
-      {renderLogged()}
+  return (
+    <CheckinCard title={title} subtitle={period}>
+      <LoggedTally line={loggedLine} done={done} target={target} />
       <Text className="text-sm text-text-secondary">{resultLine}</Text>
       {!meets && workout ? (
         <View className="gap-2">
-          <Text
-            className={`font-semibold text-text-primary ${plated ? 'pr-1 text-base' : 'text-sm'}`}
-            style={plated ? displayFont : undefined}
-          >
-            {t('comeback.support.barrierTitle')}
-          </Text>
+          <BarrierTitle label={t('comeback.support.barrierTitle')} />
           {barrier === null ? (
             <>
-              {COPING_BARRIERS.map((reason, index) =>
-                renderChoice(
-                  reason,
-                  t(BARRIER_LABEL_KEYS[reason]),
-                  BARRIER_ICONS[reason],
-                  index,
-                  () => setBarrier(reason)
-                )
-              )}
-              {plated ? (
-                <TextButton
-                  align="center"
-                  label={t('comeback.support.skip')}
-                  onPress={() => setBarrier('skip')}
+              {COPING_BARRIERS.map((reason, index) => (
+                <ChoiceRow
+                  key={reason}
+                  index={index}
+                  title={t(BARRIER_LABEL_KEYS[reason])}
+                  tileIcon={BARRIER_ICONS[reason]}
+                  onPress={() => setBarrier(reason)}
                 />
-              ) : (
-                <ListRow title={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
-              )}
+              ))}
+              <QuietChoice label={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
             </>
           ) : null}
-          {barrier !== null && barrier !== 'skip' ? renderBarrier(barrier) : null}
+          {barrier !== null && barrier !== 'skip' ? (
+            <BarrierAdvice
+              barrier={barrier}
+              remedy={chosenRemedy ? remedies[chosenRemedy] : null}
+              busy={busy}
+              onChange={() => setBarrier(null)}
+            />
+          ) : null}
         </View>
       ) : null}
       {done > 0 || reportedGoalMet ? (
         <View className="gap-2">
           <Text className="text-sm text-text-secondary">{t('comeback.adaptive.feel')}</Text>
-          {COMEBACK_FEELS.map((feel, index) =>
-            renderChoice(
-              feel,
-              t(FEEL_LABEL_KEYS[feel]),
-              FEEL_ICONS[feel],
-              index,
-              () => onAnswer(feel),
-              busy
-            )
-          )}
+          {COMEBACK_FEELS.map((feel, index) => (
+            <ChoiceRow
+              key={feel}
+              index={index}
+              title={t(FEEL_LABEL_KEYS[feel])}
+              tileIcon={FEEL_ICONS[feel]}
+              disabled={busy}
+              onPress={() => onAnswer(feel)}
+            />
+          ))}
         </View>
       ) : (
         <Button
@@ -299,26 +181,6 @@ export function AdaptiveComebackReview({
           onPress={() => onAnswer()}
         />
       )}
-    </>
-  );
-
-  return plated ? (
-    <PlatedBandCard
-      tone="primary"
-      title={title}
-      subtitle={period}
-      testID="adaptive-comeback-review"
-    >
-      <View className="gap-3 p-4">{content}</View>
-    </PlatedBandCard>
-  ) : (
-    <SkinBox
-      className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
-      testID="adaptive-comeback-review"
-    >
-      <Text className="text-base font-semibold text-text-primary">{title}</Text>
-      <Text className="text-xs text-text-secondary">{period}</Text>
-      {content}
-    </SkinBox>
+    </CheckinCard>
   );
 }

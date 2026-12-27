@@ -42,7 +42,7 @@ describe('Retro boxes', () => {
       />
     );
     const { rerender } = render(strip());
-    const figure = () => screen.getByText('2,659 kcal');
+    const figure = () => screen.getByText('2,659');
     const lineHeight = figure().style.lineHeight;
     const roomy = figure().style.fontSize;
     expect(lineHeight).not.toBe('');
@@ -152,15 +152,16 @@ describe('Retro boxes', () => {
           ]}
         />
       );
-      const burned = screen.getByTestId('stat-readout-burned');
+      const burned = screen.getByTestId('stat-burned');
       expect(parseFloat(burned.style.paddingRight || '0')).toBe(0);
       expect(screen.getByText('Burned so far').parentElement?.style.backgroundColor).not.toBe('');
       expect(burned.closest('[role=button]')).toBeNull();
-      expect(screen.getByTestId('stat-plate-steps').style.paddingRight).toBe(
-        `${skin.plateOffset.sm}px`
+      expect(screen.getByTestId('stat-steps').style.paddingRight).toBe(`${skin.plateOffset.sm}px`);
+      expect(screen.getByText('64').style.color).toBe('rgb(239, 239, 239)');
+      expect(screen.getByText('64').textContent).toBe('64 kcal');
+      expect(parseFloat(screen.getByText('kcal').style.fontSize)).toBeLessThan(
+        parseFloat(screen.getByText('64').style.fontSize)
       );
-      expect(screen.getByText('64 kcal').style.color).toBe('rgb(239, 239, 239)');
-      expect(screen.getByText('64 kcal')).toBeTruthy();
       expect(screen.getAllByRole('button')).toHaveLength(1);
       fireEvent.click(screen.getByRole('button', { name: 'Steps: 110' }));
       expect(onPress).toHaveBeenCalledTimes(1);

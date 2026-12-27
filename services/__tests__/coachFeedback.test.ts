@@ -126,21 +126,19 @@ describe('coach feedback answer', () => {
   };
   const answer = () => describeCoachFeedback(request).answer({} as never, {} as never);
 
-  it('reports what the review says it read, after the profile', async () => {
-    jest.mocked(getPeriodReview).mockResolvedValue({
+  it('hands over the review with what it says it read', async () => {
+    const review = {
       text: 'Solid week',
-      sources: [{ kind: 'workoutDays', from: '2026-12-04', to: '2026-12-10' }],
-    });
+      sources: [{ kind: 'workoutDays' as const, from: '2026-12-04', to: '2026-12-10' }],
+    };
+    jest.mocked(getPeriodReview).mockResolvedValue(review);
 
-    await expect(answer()).resolves.toEqual({
-      text: 'Solid week',
-      sources: [{ kind: 'profile' }, { kind: 'workoutDays', from: '2026-12-04', to: '2026-12-10' }],
-    });
+    await expect(answer()).resolves.toBe(review);
   });
 
   it('has no answer when the review fails', async () => {
     jest.mocked(getPeriodReview).mockResolvedValue(null);
 
-    await expect(answer()).resolves.toMatchObject({ text: null });
+    await expect(answer()).resolves.toBeNull();
   });
 });

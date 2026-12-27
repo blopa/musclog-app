@@ -596,6 +596,7 @@ type PastWorkoutDetailModalProps = {
   allowDelete?: boolean;
   onDeleted?: () => void;
   onSetsSaved?: () => void;
+  onShowCoach?: () => void;
 };
 
 export default function PastWorkoutDetailModal({
@@ -605,13 +606,14 @@ export default function PastWorkoutDetailModal({
   allowDelete = true,
   onDeleted,
   onSetsSaved,
+  onShowCoach,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const errorInk = useSkinInk('error');
   const { units, isAiConfigured } = useSettings();
-  const { canShowCoach, showCoach, coachSheet } = useCoachSheet(visible);
+  const { canShowCoach, showCoach, coachSheet } = useCoachSheet(visible, onShowCoach);
   const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(showCoach);
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();

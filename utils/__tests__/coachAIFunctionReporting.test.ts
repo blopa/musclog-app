@@ -35,7 +35,7 @@ jest.mock('@/database/services/SettingsService', () => ({
   },
 }));
 jest.mock('../coachReviewPrompts', () => ({
-  getDiaryCritiquePrompt: jest.fn(async () => 'SYSTEM'),
+  getDiaryCritiquePrompt: jest.fn(async () => ({ prompt: 'SYSTEM', sources: [] })),
 }));
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
@@ -94,6 +94,18 @@ const FUNCTIONS: [string, () => Promise<unknown>][] = [
   ['generateMealPlan', () => coachFeatures.generateMealPlan(config, [])],
   ['generateWorkoutPlan', () => coachFeatures.generateWorkoutPlan(config, [])],
 ];
+
+describe('a workout feedback that answers', () => {
+  it('says it was written from the profile and that workout', async () => {
+    mockCreate.mockReset();
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: 'Strong session.' } }] });
+
+    await expect(coachFeatures.getRecentWorkoutInsights(config, 'log-1')).resolves.toEqual({
+      text: 'Strong session.',
+      sources: [{ kind: 'profile' }, { kind: 'workout' }],
+    });
+  });
+});
 
 describe('a failing user-facing AI function', () => {
   beforeEach(() => {

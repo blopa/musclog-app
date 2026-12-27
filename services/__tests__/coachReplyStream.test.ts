@@ -31,6 +31,7 @@ const mockGetPeriodReview = jest.fn();
 const mockSaveMessage = jest.fn();
 const mockUpdateMessageSummary = jest.fn();
 const mockDeleteMessage = jest.fn();
+const review = (text: string) => ({ text, sources: [{ kind: 'profile' }] });
 const mockGetMessagesByContext = jest.fn();
 const mockCreatePrompt = jest.fn();
 const mockCoachFeedbackQuestion = jest.fn();
@@ -317,7 +318,7 @@ describe('coachReplyStream', () => {
 
   describe('a reply without a message of its own (critique, feedback)', () => {
     it('streams a critique into the nutrition conversation', async () => {
-      mockGetDiaryCritique.mockResolvedValue('Good protein, low fiber.');
+      mockGetDiaryCritique.mockResolvedValue(review('Good protein, low fiber.'));
 
       await askAboutLunch();
       await finishReply();
@@ -355,7 +356,7 @@ describe('coachReplyStream', () => {
 
   describe('the seeded request', () => {
     it('saves the request before the reply and announces it as sent', async () => {
-      mockGetDiaryCritique.mockResolvedValue('Solid.');
+      mockGetDiaryCritique.mockResolvedValue(review('Solid.'));
       mockSaveMessage.mockImplementation(seededSave);
       const { events, unsubscribe } = collectEvents();
 
@@ -414,7 +415,7 @@ describe('coachReplyStream', () => {
       expect(isCoachReplyBusy()).toBe(true);
       await expect(askAboutLunch()).rejects.toThrow(/already/);
 
-      finish('Done.');
+      finish(review('Done.'));
       await finishReply();
       expect(isCoachReplyBusy()).toBe(false);
     });
@@ -796,7 +797,10 @@ describe('coachReplyStream', () => {
     });
 
     it('critiques one meal of the diary and names the meal as its context', async () => {
-      mockGetDiaryCritique.mockResolvedValue('Good protein.');
+      mockGetDiaryCritique.mockResolvedValue({
+        text: 'Good protein.',
+        sources: [{ kind: 'profile' }, { kind: 'meal' }],
+      });
 
       await askAboutLunch();
       await finishReply();
@@ -821,7 +825,10 @@ describe('coachReplyStream', () => {
     };
 
     it('critiques the whole day and saves the day as its context', async () => {
-      mockGetDiaryCritique.mockResolvedValue('Solid day.');
+      mockGetDiaryCritique.mockResolvedValue({
+        text: 'Solid day.',
+        sources: [{ kind: 'profile' }, { kind: 'foodDay', day: '2026-11-10', itemized: true }],
+      });
 
       await askCoach({
         kind: 'diaryCritique',
@@ -851,6 +858,7 @@ describe('coachReplyStream', () => {
       mockGetPeriodReview.mockResolvedValue({
         text: 'Good stretch.',
         sources: [
+          { kind: 'profile' },
           { kind: 'workoutDays', from: '2026-04-01', to: '2026-04-10' },
           { kind: 'foodDays', from: '2026-04-01', to: '2026-04-10', days: null },
           { kind: 'body' },
@@ -891,7 +899,10 @@ describe('coachReplyStream', () => {
     it('records the days the review covered, even when another provider wrote it', async () => {
       mockGetPeriodReview.mockResolvedValue({
         text: 'Short review.',
-        sources: [{ kind: 'workoutDays', from: '2026-04-04', to: '2026-04-10' }],
+        sources: [
+          { kind: 'profile' },
+          { kind: 'workoutDays', from: '2026-04-04', to: '2026-04-10' },
+        ],
       });
 
       await askCoach({

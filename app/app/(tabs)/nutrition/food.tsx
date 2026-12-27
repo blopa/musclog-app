@@ -685,7 +685,7 @@ export default function FoodScreen() {
       const dateStr = formatLocalCalendarDayIso(new Date(selectedDate));
       const defaultName = t('food.mealGroup.savedMealDefaultName', {
         date: dateStr,
-        mealType: t(`food.meals.${mealType as any}`),
+        mealType: t(mealLabelKey(mealType)),
       });
 
       await SavedForLaterService.saveGroupForLater(
@@ -884,7 +884,7 @@ export default function FoodScreen() {
       logs,
       name: t('opticalTransfer.share.loggedMealName', {
         date: formatLocalCalendarDayNumericIntl(selectedDate, appLocale),
-        meal: t(`food.meals.${mealType}`),
+        meal: t(mealLabelKey(mealType)),
       }),
     };
   };
@@ -1747,7 +1747,7 @@ export default function FoodScreen() {
         <BottomPopUpMenu
           visible={isMealMenuVisible}
           onClose={closeMealMenu}
-          title={selectedMealForMenu ? t(`food.meals.${selectedMealForMenu}`) : ''}
+          title={selectedMealForMenu ? t(mealLabelKey(selectedMealForMenu)) : ''}
           subtitle={t('food.actions.mealMenuSubtitle')}
           items={mealMenuItems}
         />

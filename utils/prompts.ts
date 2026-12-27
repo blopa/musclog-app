@@ -24,7 +24,11 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import type { AssembledContext } from '@/services/coachContext/assemble';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
-import { getNutritionPeriodLines, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import {
+  getNutritionPeriodData,
+  getWorkoutsPeriodJson,
+  type NutritionPeriodData,
+} from '@/services/periodPromptData';
 import {
   buildWorkoutSummariesJson,
   buildWorkoutSummaryFromDetails,
@@ -634,6 +638,22 @@ export const createWorkoutPlanPrompt = async (
   ].join('\n');
 };
 
+export function nutritionPeriodLines(
+  { metricsJson, daysJson }: NutritionPeriodData,
+  intuitiveEatingMode: boolean
+): string[] {
+  return [
+    'Weight and fat percentage metrics:',
+    '```json',
+    metricsJson,
+    '```',
+    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
+    '```json',
+    daysJson,
+    '```',
+  ];
+}
+
 export const getNutritionInsightsPrompt = async (
   startDate: string,
   endDate: string,
@@ -651,7 +671,7 @@ export const getNutritionInsightsPrompt = async (
   const startDateObj = parseLocalCalendarDate(startDate);
   const endDateObj = parseLocalCalendarDate(endDate);
 
-  const periodLines = await getNutritionPeriodLines(startDateObj, endDateObj, intuitiveEatingMode);
+  const periodData = await getNutritionPeriodData(startDate, endDate, intuitiveEatingMode);
 
   const diffInDays = Math.max(
     0,
@@ -666,7 +686,7 @@ export const getNutritionInsightsPrompt = async (
     await getPersonaSystemPrompt(language, context, provider),
     instruction,
     ...(userDetails ? [userDetails] : []),
-    ...periodLines,
+    ...nutritionPeriodLines(periodData, intuitiveEatingMode),
   ].join('\n');
 };
 

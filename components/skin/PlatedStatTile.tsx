@@ -16,6 +16,7 @@ type PlatedStatTileProps = {
   tone: ToneName;
   label: string;
   value: string;
+  unit?: string;
   detail?: string;
   icon?: ComponentType<{ size: number; color: string; strokeWidth?: number }>;
   centered?: boolean;
@@ -30,6 +31,7 @@ export function PlatedStatTile({
   tone,
   label,
   value,
+  unit,
   detail,
   icon: Icon,
   centered = false,
@@ -48,7 +50,8 @@ export function PlatedStatTile({
   const { ink, inkSoft: mutedInk } = skin.tones.dark;
   const valueMax = theme.typography.fontSize.xl;
   const labelMax = theme.typography.fontSize.xs;
-  const fontSize = fitLineFontSize(value, width, {
+  const figure = unit ? `${value} ${unit}` : value;
+  const fontSize = fitLineFontSize(figure, width, {
     maxSize: valueMax,
     minSize: theme.typography.fontSize.sm,
     fontScale,
@@ -115,6 +118,9 @@ export function PlatedStatTile({
             ]}
           >
             {value}
+            {unit ? (
+              <Text style={{ fontSize: theme.typography.fontSize.xs }}>{` ${unit}`}</Text>
+            ) : null}
           </Text>
           {detail ? (
             <Text className={`text-xs font-semibold ${align}`} style={{ color: mutedInk }}>

@@ -14,6 +14,7 @@ sources:
   - app/app/(tabs)/weekly-review.tsx
   - components/weeklyReview/
   - components/weeklyReview/AdaptiveComebackReview.tsx
+  - components/weeklyReview/comebackCheckinParts.tsx
   - components/WeeklyReviewCard.tsx
   - components/coach/PeriodReviewButton.tsx
   - components/nutrition/foodReviewCardSlot.ts
