@@ -156,7 +156,7 @@ describe('ExternalFoodLogModal', () => {
     expect(readExternalFoodLog).toHaveBeenNthCalledWith(2, '{}', 'dinner');
   });
 
-  it('passes resolved meal name, mealType, and logs through logTrackedMeal', async () => {
+  it('passes resolved meal name, mealType, and logs through logTrackedMeals', async () => {
     (readExternalFoodLog as jest.Mock).mockResolvedValueOnce({
       ok: true,
       meals: [
@@ -213,14 +213,15 @@ describe('ExternalFoodLogModal', () => {
     });
 
     await waitFor(() => {
-      expect(logTrackedMeal).toHaveBeenCalledWith(
+      expect(logTrackedMeals).toHaveBeenCalledWith(new Date('2026-01-01'), [
         expect.objectContaining({
           mealName: 'Post-workout bowl',
           mealType: 'dinner',
           changedRows: [0],
           consumedTime: new Date('2026-01-01T12:00:00Z'),
-        })
-      );
+        }),
+      ]);
+      expect(logTrackedMeal).not.toHaveBeenCalled();
     });
     expect(onLogged).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
@@ -296,7 +297,7 @@ describe('ExternalFoodLogModal', () => {
   });
 
   it('does not double-toast when single-meal logging rejects', async () => {
-    (logTrackedMeal as jest.Mock).mockRejectedValueOnce(new Error('db write failed'));
+    (logTrackedMeals as jest.Mock).mockRejectedValueOnce(new Error('db write failed'));
     const onLogged = jest.fn();
     const onClose = jest.fn();
     await submit([{ ingredients: [rice] }], onLogged, onClose);

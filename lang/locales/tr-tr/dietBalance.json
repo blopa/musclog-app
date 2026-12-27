@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Yüksek veri kapsamı",
-      "partial": "Kısmi kapsam ({{judged}}/{{total}} puan takip edildi)"
+      "partial": "Kısmi kapsam ({{judged}}/{{total}} puan takip edildi)",
+      "estimated": "Çoğunlukla yapay zekâ tahmini"
+    },
+    "aiEstimates": {
+      "included": "Yapay zekâ tahminleri içeriyor",
+      "share": "Bu kalorilerin yaklaşık %{{percent}} kadarını oluşturan yiyeceklerin besin öğelerini yapay zekâ tahmin etti. Vitamin ve mineral değerleri yalnızca kaba tahminlerdir."
     },
     "trend": {
       "up": "Önceki haftaya göre +{{points}}",

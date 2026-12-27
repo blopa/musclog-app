@@ -6,6 +6,7 @@ import {
   type TrackedLogFood,
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
+import { estimateNutrientsLater } from '@/services/nutrientFollowUp';
 import { rememberReviewPicks, type ReviewedFoods } from '@/services/reviewPicks';
 import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
@@ -111,9 +112,10 @@ export async function logTrackedMeal({
   ...meal
 }: TrackedMeal & { imageUrl?: string }): Promise<{ usedImage: boolean }> {
   const { groups, usedImage } = mealGroups(meal, imageUrl);
-  await NutritionService.logTrackedEntries(date, [
+  const logs = await NutritionService.logTrackedEntries(date, [
     { groups, mealType: meal.mealType, consumedTime: meal.consumedTime },
   ]);
+  estimateNutrientsLater(logs.map(({ id, foodId }) => ({ foodId, logId: id })));
   await rememberReviewPicks([meal]);
 
   return { usedImage };

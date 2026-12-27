@@ -892,3 +892,55 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
     expect(downComparison.trend?.delta).toBeCloseTo(-5.0, 4);
   });
 });
+
+describe('AI estimates', () => {
+  const entry = (
+    calories: number,
+    isAiGenerated: boolean,
+    micros = true
+  ): DietQualityFoodEntry => ({
+    dayKey: 20261201,
+    foodSource: 'foundation',
+    isAiGenerated,
+    calories,
+    protein: 75,
+    carbs: 120,
+    fat: 35,
+    fiber: 15,
+    micros: micros
+      ? buildFullMicros(MALE_30_75KG, 0.8, { saturatedFat: 10, sodium: 1.2, sugar: 20 })
+      : { saturatedFat: 10, sodium: 1.2, sugar: 20 },
+  });
+  const mix = (aiKcal: number, micros = true) =>
+    scoreDay([entry(aiKcal, true, micros), entry(2000 - aiKcal, false, micros)], MALE_30_75KG);
+
+  test('reports the calorie share of AI-estimated entries', () => {
+    expect(mix(500).aiEstimatedShare).toBeCloseTo(0.25, 8);
+    expect(scoreDay([entry(0, true)], MALE_30_75KG).aiEstimatedShare).toBe(0);
+    expect(scoreDay([entry(0, true)], MALE_30_75KG).includesAiEstimates).toBe(false);
+  });
+
+  test('mentions AI estimates from the notice share upwards', () => {
+    expect(mix(0).includesAiEstimates).toBe(false);
+    expect(mix(199).includesAiEstimates).toBe(false);
+    expect(mix(200).includesAiEstimates).toBe(true);
+  });
+
+  test('replaces high coverage with estimated only above the maximum share', () => {
+    expect(mix(0).coverageBadge).toBe('high');
+    expect(mix(1000).coverageBadge).toBe('high');
+    expect(mix(1001).coverageBadge).toBe('estimated');
+  });
+
+  test('keeps partial coverage however much is estimated', () => {
+    const summary = mix(2000, false);
+
+    expect(summary.coverageBadge).toBe('partial');
+    expect(summary.includesAiEstimates).toBe(true);
+  });
+
+  test('leaves the score unchanged', () => {
+    expect(mix(2000).score).toBe(mix(0).score);
+    expect(mix(2000).score).not.toBeNull();
+  });
+});

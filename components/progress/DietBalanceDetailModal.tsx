@@ -12,6 +12,7 @@ import {
   formatTrendText,
 } from '@/components/progress/dietBalanceCopy';
 import {
+  DietAiEstimatesNote,
   DietBalanceBar,
   DietBalanceMissingFoodsList,
   DietComponentRow,
@@ -188,6 +189,8 @@ function SummarySection({ comparison }: { comparison: DietQualityWeeklyCompariso
             </Text>
           ) : null}
 
+          <DietAiEstimatesNote summary={current} />
+
           <Text className="text-xs text-text-secondary">
             {t('dietBalance.detail.scoredSummary', {
               days: formatInteger(current.eligibleDayCount),
@@ -360,6 +363,13 @@ export function DietBalanceDetailModal({
             <Text className="text-xs leading-relaxed text-text-secondary">
               {t('dietBalance.detail.howItWorksBody')}
             </Text>
+            {current.includesAiEstimates ? (
+              <Text className="text-xs leading-relaxed text-text-secondary">
+                {t('dietBalance.aiEstimates.share', {
+                  percent: formatInteger(Math.round(current.aiEstimatedShare * 100)),
+                })}
+              </Text>
+            ) : null}
             <Text className="text-xs text-text-tertiary">{t('dietBalance.detail.hideHint')}</Text>
           </View>
         </GenericCard>

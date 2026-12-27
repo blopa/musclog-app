@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import {
   DIET_BALANCE_BAND_KEYS,
   DIET_BALANCE_COMPONENT_KEYS,
+  DIET_BALANCE_COVERAGE_KEYS,
   DIET_BALANCE_OPPORTUNITY_KEYS,
   getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
@@ -198,15 +199,25 @@ export function DietScorePills({
 
       <View className={pillClass} style={outline?.thin}>
         <Text className="text-xs font-medium text-text-secondary">
-          {summary.coverageBadge === 'high'
-            ? t('dietBalance.coverage.high')
-            : t('dietBalance.coverage.partial', {
-                judged: formatInteger(Math.round(summary.judgedPoints)),
-                total: formatInteger(Math.round(summary.totalPossiblePoints)),
-              })}
+          {t(DIET_BALANCE_COVERAGE_KEYS[summary.coverageBadge], {
+            judged: formatInteger(Math.round(summary.judgedPoints)),
+            total: formatInteger(Math.round(summary.totalPossiblePoints)),
+          })}
         </Text>
       </View>
     </View>
+  );
+}
+
+export function DietAiEstimatesNote({ summary }: { summary: DietQualityScoredSummary }) {
+  const { t } = useTranslation();
+
+  if (!summary.includesAiEstimates || summary.coverageBadge === 'estimated') {
+    return null;
+  }
+
+  return (
+    <Text className="text-xs text-text-secondary">{t('dietBalance.aiEstimates.included')}</Text>
   );
 }
 

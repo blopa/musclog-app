@@ -21,7 +21,7 @@ export type DietQualityComponentId =
 
 export type DietQualityBand = 'strong' | 'solid' | 'moderate' | 'diversify';
 
-export type DietQualityCoverageBadge = 'high' | 'partial';
+export type DietQualityCoverageBadge = 'high' | 'partial' | 'estimated';
 
 export type DietQualityTrendDirection = 'up' | 'down' | 'similar';
 
@@ -95,6 +95,8 @@ type DietQualitySummaryDetails = {
   minEligibleDays: number;
   loggedDayCount: number;
   totalEligibleCalories: number;
+  aiEstimatedShare: number;
+  includesAiEstimates: boolean;
   components: DietQualityComponentResult[];
   micros: DietQualityMicroResult[];
   topOpportunity: DietQualityComponentId | null;

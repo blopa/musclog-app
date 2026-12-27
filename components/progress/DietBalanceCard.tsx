@@ -7,6 +7,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { formatTrendText } from '@/components/progress/dietBalanceCopy';
 import { DietBalanceDetailModal } from '@/components/progress/DietBalanceDetailModal';
 import {
+  DietAiEstimatesNote,
   DietBalanceBar,
   DietBalanceMissingFoodsList,
   DietComponentRow,
@@ -62,6 +63,8 @@ function ScoredBody({
               {t('dietBalance.daysCount', { count: summary.eligibleDayCount })}
             </Text>
           </View>
+
+          <DietAiEstimatesNote summary={summary} />
         </View>
       </View>
 

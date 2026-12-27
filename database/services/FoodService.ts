@@ -230,6 +230,7 @@ export class FoodService {
       isFavorite?: boolean;
       micros?: MicrosData;
       gramsPerMl?: number;
+      isAiGenerated?: boolean;
     }
   ): Promise<Food> {
     const trimmedName = name.trim();
@@ -268,7 +269,7 @@ export class FoodService {
       const now = Date.now();
 
       const food = await database.get<Food>('foods').create((food) => {
-        food.isAiGenerated = false;
+        food.isAiGenerated = options?.isAiGenerated ?? false;
         food.name = trimmedName;
         food.brand = brand;
         food.barcode = options?.barcode?.trim() || undefined;

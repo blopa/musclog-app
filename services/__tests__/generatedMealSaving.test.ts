@@ -10,6 +10,10 @@ jest.mock('@/database/services/FoodService', () => ({
 jest.mock('@/database/services/MealService', () => ({
   MealService: { createMealFromFoods: (...args: unknown[]) => mockCreateMeal(...args) },
 }));
+const mockEstimateLater = jest.fn();
+jest.mock('@/services/nutrientFollowUp', () => ({
+  estimateNutrientsLater: (...args: unknown[]) => mockEstimateLater(...args),
+}));
 jest.mock('@/utils/file', () => ({
   copyImageToDocumentDirectory: async (uri: string) => `saved:${uri}`,
   deleteFoodImage: (uri: string) => mockDeleteImage(uri),
@@ -33,13 +37,16 @@ describe('saveGeneratedMeal', () => {
     });
 
     expect(mockCreateFood).toHaveBeenCalledTimes(1);
-    expect(mockCreateFood).toHaveBeenCalledWith('Sauce', {
-      calories: 120,
-      protein: 2,
-      carbs: 12,
-      fat: 8,
-      fiber: 2,
-    });
+    expect(mockCreateFood).toHaveBeenCalledWith(
+      'Sauce',
+      { calories: 120, protein: 2, carbs: 12, fat: 8, fiber: 2 },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { isAiGenerated: true }
+    );
+    expect(mockEstimateLater).toHaveBeenCalledWith([{ foodId: 'f1' }, { foodId: 'new-food' }]);
     expect(mockCreateMeal).toHaveBeenCalledWith(
       'Bowl',
       [
@@ -102,7 +109,12 @@ describe('saveGeneratedMeal', () => {
 
     expect(mockCreateFood).toHaveBeenCalledWith(
       'Sauce',
-      expect.objectContaining({ micros: microsPer100g })
+      expect.objectContaining({ micros: microsPer100g }),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { isAiGenerated: true }
     );
   });
 

@@ -59,13 +59,14 @@ function resolveBand(score: number, rules: DietQualityRules): DietQualityBand {
 
 function resolveCoverageBadge(
   judgedPoints: number,
+  aiEstimatedShare: number,
   rules: DietQualityRules
 ): DietQualityCoverageBadge {
-  if (judgedPoints >= rules.highCoveragePoints) {
-    return 'high';
+  if (judgedPoints < rules.highCoveragePoints) {
+    return 'partial';
   }
 
-  return 'partial';
+  return aiEstimatedShare > rules.aiEstimates.highCoverageMaxShare ? 'estimated' : 'high';
 }
 
 type NutrientComponentId = Exclude<DietQualityComponentId, 'micros' | 'protein'>;
@@ -418,6 +419,11 @@ function scorePooledEntries(
   rules: DietQualityRules
 ) {
   const totalKcal = pooledEntries.reduce((sum, entry) => sum + Math.max(0, entry.calories), 0);
+  const aiKcal = pooledEntries.reduce(
+    (sum, entry) => sum + (entry.isAiGenerated ? Math.max(0, entry.calories) : 0),
+    0
+  );
+  const aiEstimatedShare = totalKcal > 0 ? aiKcal / totalKcal : 0;
   const {
     component: microsComponent,
     micros,
@@ -451,6 +457,8 @@ function scorePooledEntries(
     judgedPoints,
     totalPossiblePoints: 100,
     totalEligibleCalories: totalKcal,
+    aiEstimatedShare,
+    includesAiEstimates: aiEstimatedShare > 0 && aiEstimatedShare >= rules.aiEstimates.noticeShare,
     components,
     micros,
     topOpportunity: computeTopOpportunity(components),
@@ -515,7 +523,7 @@ export function evaluateDietQualityWindow(
     status: 'scored',
     score,
     band: resolveBand(score, rules),
-    coverageBadge: resolveCoverageBadge(scores.judgedPoints, rules),
+    coverageBadge: resolveCoverageBadge(scores.judgedPoints, scores.aiEstimatedShare, rules),
   };
 }
 

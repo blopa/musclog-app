@@ -33,6 +33,24 @@
     "maxSodiumMgPerGram": 400,
     "maxPotassiumMgPerGram": 530
   },
+  "nutrientEstimates": {
+    "foodsPerRequest": 8,
+    "smallModelFoodsPerRequest": 4,
+    "minKnownShare": 0.4,
+    "maxPer100g": {
+      "calciumMg": 7500,
+      "ironMg": 125,
+      "magnesiumMg": 800,
+      "zincMg": 95,
+      "vitaminCMg": 2000,
+      "vitaminEMg": 150,
+      "vitaminAMcg": 30000,
+      "vitaminDMcg": 320,
+      "vitaminKMcg": 1800,
+      "vitaminB12Mcg": 100,
+      "folateMcg": 2400
+    }
+  },
   "historicalNutrition": {
     "lookbackDays": 30,
     "minDaysWithNutrition": 7,
@@ -138,6 +156,7 @@
     "minMicrosTracked": 6,
     "microCapRatio": 1,
     "lowNutrientAlertShare": 0.5,
+    "aiEstimates": { "noticeShare": 0.1, "highCoverageMaxShare": 0.5 },
     "weights": {
       "fiber": 25,
       "micros": 20,

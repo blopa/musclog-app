@@ -55,6 +55,14 @@ const dietQualitySchema = z
     minMicrosTracked: z.number().int().min(3).max(12),
     microCapRatio: z.number().min(0.5).max(1.5),
     lowNutrientAlertShare: z.number().min(0.1).max(0.9),
+    aiEstimates: z
+      .strictObject({
+        noticeShare: z.number().min(0).max(0.5),
+        highCoverageMaxShare: z.number().min(0.2).max(0.9),
+      })
+      .refine((a) => a.noticeShare <= a.highCoverageMaxShare, {
+        message: 'noticeShare cannot exceed highCoverageMaxShare',
+      }),
     weights: z
       .strictObject({
         fiber: z.number().min(5).max(40),
@@ -222,6 +230,24 @@ const nutritionRulesSchema = z.strictObject({
     densitySlackKcal: z.number().min(0),
     maxSodiumMgPerGram: z.number().min(100).max(1000),
     maxPotassiumMgPerGram: z.number().min(100).max(1000),
+  }),
+  nutrientEstimates: z.strictObject({
+    foodsPerRequest: z.number().int().min(1).max(12),
+    smallModelFoodsPerRequest: z.number().int().min(1).max(6),
+    minKnownShare: z.number().gt(0).max(1),
+    maxPer100g: z.strictObject({
+      calciumMg: z.number().min(1000).max(40000),
+      ironMg: z.number().min(30).max(500),
+      magnesiumMg: z.number().min(300).max(5000),
+      zincMg: z.number().min(20).max(500),
+      vitaminCMg: z.number().min(200).max(5000),
+      vitaminEMg: z.number().min(50).max(1000),
+      vitaminAMcg: z.number().min(5000).max(100000),
+      vitaminDMcg: z.number().min(50).max(1000),
+      vitaminKMcg: z.number().min(500).max(5000),
+      vitaminB12Mcg: z.number().min(20).max(1000),
+      folateMcg: z.number().min(500).max(10000),
+    }),
   }),
   historicalNutrition: z
     .strictObject({

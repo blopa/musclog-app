@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "High coverage",
-      "partial": "Partial coverage ({{judged}}/{{total}} pts tracked)"
+      "partial": "Partial coverage ({{judged}}/{{total}} pts tracked)",
+      "estimated": "Mostly AI estimates"
+    },
+    "aiEstimates": {
+      "included": "Includes AI estimates",
+      "share": "AI estimated the nutrients of foods behind about {{percent}}% of these calories. Its vitamin and mineral figures are rough guesses."
     },
     "trend": {
       "up": "+{{points}} vs previous week",

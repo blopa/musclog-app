@@ -9,6 +9,7 @@ export type SanitizedDietEntry = {
   dayKey: number;
   foodId?: string;
   foodName?: string;
+  isAiGenerated: boolean;
   calories: number;
   protein: number;
   carbs: number;
@@ -94,6 +95,7 @@ export function sanitizeDietEntry(entry: DietQualityFoodEntry): SanitizedDietEnt
     dayKey: entry.dayKey,
     foodId: entry.foodId,
     foodName: entry.foodName,
+    isAiGenerated: entry.isAiGenerated === true,
     calories,
     protein,
     carbs,

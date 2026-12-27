@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Copertura alta",
-      "partial": "Copertura parziale ({{judged}}/{{total}} pt rilevati)"
+      "partial": "Copertura parziale ({{judged}}/{{total}} pt rilevati)",
+      "estimated": "Soprattutto stime dell'AI"
+    },
+    "aiEstimates": {
+      "included": "Include stime dell'AI",
+      "share": "L'AI ha stimato i nutrienti degli alimenti che rappresentano circa il {{percent}}% di queste calorie. I suoi valori di vitamine e minerali sono molto approssimativi."
     },
     "trend": {
       "up": "+{{points}} rispetto alla settimana scorsa",

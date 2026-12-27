@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Hoge dekking",
-      "partial": "Gedeeltelijke dekking ({{judged}}/{{total}} ptn bijgehouden)"
+      "partial": "Gedeeltelijke dekking ({{judged}}/{{total}} ptn bijgehouden)",
+      "estimated": "Vooral AI-schattingen"
+    },
+    "aiEstimates": {
+      "included": "Bevat AI-schattingen",
+      "share": "AI heeft de voedingsstoffen geschat van voedingsmiddelen die samen ongeveer {{percent}}% van deze calorieën leveren. De cijfers voor vitaminen en mineralen zijn ruwe schattingen."
     },
     "trend": {
       "up": "+{{points}} t.o.v. vorige week",

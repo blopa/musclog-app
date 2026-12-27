@@ -130,6 +130,27 @@ describe('nutrition rules', () => {
     expect(nutritionRules.foodAliases).toEqual({ maxPerTarget: 10, maxNameLength: 40 });
   });
 
+  it('pins how AI nutrient estimates are asked for and limited', () => {
+    expect(nutritionRules.nutrientEstimates).toEqual({
+      foodsPerRequest: 8,
+      smallModelFoodsPerRequest: 4,
+      minKnownShare: 0.4,
+      maxPer100g: {
+        calciumMg: 7500,
+        ironMg: 125,
+        magnesiumMg: 800,
+        zincMg: 95,
+        vitaminCMg: 2000,
+        vitaminEMg: 150,
+        vitaminAMcg: 30000,
+        vitaminDMcg: 320,
+        vitaminKMcg: 1800,
+        vitaminB12Mcg: 100,
+        folateMcg: 2400,
+      },
+    });
+  });
+
   it('pins the diet quality rules', () => {
     expect(nutritionRules.dietQuality).toEqual({
       windowDays: 7,
@@ -142,6 +163,7 @@ describe('nutrition rules', () => {
       minMicrosTracked: 6,
       microCapRatio: 1,
       lowNutrientAlertShare: 0.5,
+      aiEstimates: { noticeShare: 0.1, highCoverageMaxShare: 0.5 },
       weights: {
         fiber: 25,
         micros: 20,
@@ -432,6 +454,37 @@ describe('nutrition rules', () => {
     [
       'diet quality minJudgedPoints above highCoveragePoints',
       (raw: any) => (raw.dietQuality.minJudgedPoints = raw.dietQuality.highCoveragePoints + 1),
+    ],
+    [
+      'nutrient estimates foodsPerRequest of 0',
+      (raw: any) => (raw.nutrientEstimates.foodsPerRequest = 0),
+    ],
+    [
+      'nutrient estimates minKnownShare above 1',
+      (raw: any) => (raw.nutrientEstimates.minKnownShare = 1.01),
+    ],
+    [
+      'nutrient estimates vitamin C ceiling of 0',
+      (raw: any) => (raw.nutrientEstimates.maxPer100g.vitaminCMg = 0),
+    ],
+    [
+      'diet quality AI noticeShare above 0.5',
+      (raw: any) => (raw.dietQuality.aiEstimates.noticeShare = 0.51),
+    ],
+    [
+      'diet quality AI highCoverageMaxShare below 0.2',
+      (raw: any) => (raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.19),
+    ],
+    [
+      'diet quality AI highCoverageMaxShare above 0.9',
+      (raw: any) => (raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.91),
+    ],
+    [
+      'diet quality AI noticeShare above highCoverageMaxShare',
+      (raw: any) => {
+        raw.dietQuality.aiEstimates.noticeShare = 0.4;
+        raw.dietQuality.aiEstimates.highCoverageMaxShare = 0.3;
+      },
     ],
     ['diet quality minDayCalories below 500', (raw: any) => (raw.dietQuality.minDayCalories = 499)],
     [

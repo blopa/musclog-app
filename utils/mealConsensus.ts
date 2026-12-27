@@ -6,7 +6,6 @@ import type {
   TrackMealResponse,
 } from '@/utils/coachNutritionTypes';
 
-import { medianMicros, withPlausibleMicros } from './aiMicros';
 import { normalizeFoodName } from './foodName';
 import type { MealObservation } from './mealObservation';
 import { ingredientMacroProblems } from './mealPlausibility';
@@ -118,13 +117,9 @@ function mergeIngredient(occurrences: TrackMealIngredient[]): TrackMealIngredien
   const [topId, topTimes] = [...ids.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
   if (topId && topTimes > occurrences.length / 2) {
     merged.foodId = topId;
-
-    return merged;
   }
 
-  const microsPer100g = medianMicros(occurrences.map((item) => item.microsPer100g));
-
-  return microsPer100g ? withPlausibleMicros({ ...merged, microsPer100g }) : merged;
+  return merged;
 }
 
 export function keepsAtHalf(agreeingLooks: readonly number[] | undefined): boolean {

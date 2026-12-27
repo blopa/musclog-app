@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Wysokie pokrycie danych",
-      "partial": "Częściowe pokrycie danych ({{judged}}/{{total}} pkt)"
+      "partial": "Częściowe pokrycie danych ({{judged}}/{{total}} pkt)",
+      "estimated": "Głównie szacunki AI"
+    },
+    "aiEstimates": {
+      "included": "Zawiera szacunki AI",
+      "share": "AI oszacowała składniki odżywcze produktów, na które przypada około {{percent}}% tych kalorii. Jej wartości witamin i składników mineralnych to tylko przybliżone szacunki."
     },
     "trend": {
       "up": "+{{points}} względem poprzedniego tygodnia",

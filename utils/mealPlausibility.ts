@@ -1,6 +1,5 @@
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { withPlausibleMicros } from './aiMicros';
 import { roundToDecimalPlaces } from './roundDecimal';
 
 export type MacroProblem =
@@ -108,12 +107,12 @@ export function reconcileIngredientMacros<T extends CheckableIngredient>(ingredi
     kcal = Math.round(macroEnergyKcal({ ...ingredient, kcal, protein, carbs, fat, fiber }));
   }
 
-  return withPlausibleMicros({
+  return {
     ...ingredient,
     kcal,
     protein: roundToDecimalPlaces(protein, 1),
     carbs: roundToDecimalPlaces(carbs, 1),
     fat: roundToDecimalPlaces(fat, 1),
     fiber: ingredient.fiber === undefined ? undefined : roundToDecimalPlaces(fiber, 1),
-  });
+  };
 }

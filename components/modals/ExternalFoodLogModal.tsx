@@ -21,7 +21,6 @@ import {
   readExternalFoodLog,
 } from '@/services/externalFoodLog';
 import {
-  logTrackedMeal,
   logTrackedMeals,
   type TrackedMeal,
   type TrackedMealEntry,
@@ -129,8 +128,8 @@ export function ExternalFoodLogModal({
     nested.closeAfterNested();
   };
 
-  const log = async (meal: TrackedMeal) => {
-    await logTrackedMeal(meal);
+  const log = async ({ date, ...meal }: TrackedMeal) => {
+    await logTrackedMeals(date, [meal]);
     finish();
   };
 

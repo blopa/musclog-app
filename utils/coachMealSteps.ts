@@ -16,7 +16,6 @@ import type {
 
 import type { AiTask } from './aiEffort';
 import { AiCancelledError } from './aiErrors';
-import { readEstimatedMicros, withPlausibleMicros } from './aiMicros';
 import { runSamples } from './aiPasses';
 import { reportAiEvent } from './aiTelemetry';
 import { extractionSamples } from './aiThinkingLevel';
@@ -174,19 +173,15 @@ export async function estimateMissingIngredients(
     knownIngredients,
     newIngredients
   );
-  const fns = getEstimateMissingIngredientsFunctions(mealSchemaDialect(config));
+  const fns = getEstimateMissingIngredientsFunctions();
   const schema = schemaOfFunction(fns);
 
-  const reply = await generateStructured<MissingIngredientMacrosResponse>(config, {
+  return generateStructured<MissingIngredientMacrosResponse>(config, {
     systemPrompt,
     userMessage: `Estimate macros for the missing ingredients in "${mealName}".`,
     schema,
     schemaName: 'estimateMissingIngredients',
   });
-
-  return Array.isArray(reply?.ingredients)
-    ? { ...reply, ingredients: reply.ingredients.map(readEstimatedMicros) }
-    : reply;
 }
 
 async function estimateMissingIngredientsOnDevice(
@@ -304,17 +299,14 @@ function withEstimatedMacros(
   target: TrackMealIngredient,
   estimate: TrackMealIngredient
 ): TrackMealIngredient {
-  const { microsPer100g: _, ...rest } = target;
-
-  return withPlausibleMicros({
-    ...rest,
+  return {
+    ...target,
     kcal: estimate.kcal,
     protein: estimate.protein,
     carbs: estimate.carbs,
     fat: estimate.fat,
     fiber: estimate.fiber,
-    ...(estimate.microsPer100g ? { microsPer100g: estimate.microsPer100g } : {}),
-  });
+  };
 }
 
 async function estimateIngredients(
@@ -464,7 +456,7 @@ export async function refineTrackedMeals(
   const meals: TrackedMeal[] = [];
 
   for (const meal of response.meals ?? []) {
-    const original = (meal.ingredients ?? []).map(readEstimatedMicros);
+    const original = meal.ingredients ?? [];
     const claimedFoodId = original.map((ingredient) => Boolean(ingredient.foodId));
 
     meals.push({

@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Hohe Abdeckung",
-      "partial": "Teilweise Abdeckung ({{judged}}/{{total}} Pkt. erfasst)"
+      "partial": "Teilweise Abdeckung ({{judged}}/{{total}} Pkt. erfasst)",
+      "estimated": "Überwiegend KI-Schätzungen"
+    },
+    "aiEstimates": {
+      "included": "Enthält KI-Schätzungen",
+      "share": "Die KI hat die Nährstoffe der Lebensmittel geschätzt, auf die etwa {{percent}} % dieser Kalorien entfallen. Ihre Angaben zu Vitaminen und Mineralstoffen sind nur grobe Schätzungen."
     },
     "trend": {
       "up": "+{{points}} zur Vorwoche",

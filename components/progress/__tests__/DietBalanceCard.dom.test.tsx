@@ -247,6 +247,8 @@ function makeSummary(overrides: Partial<DietQualityScoreSummary> = {}): DietQual
     minEligibleDays: 4,
     loggedDayCount: 6,
     totalEligibleCalories: 10500,
+    aiEstimatedShare: 0,
+    includesAiEstimates: false,
     components: makeComponents(),
     micros: makeMicros(9),
     topOpportunity: 'fiber',
@@ -495,5 +497,53 @@ describe('DietBalanceCard', () => {
       (node) => node.style.marginBottom === '16px'
     );
     expect(spacer).toBeTruthy();
+  });
+
+  it('says quietly that the score includes AI estimates, and how much in the details', () => {
+    mockUseDietQuality.mockReturnValue({
+      isLoading: false,
+      comparison: makeComparison({ aiEstimatedShare: 0.32, includesAiEstimates: true }),
+    });
+
+    render(<DietBalanceCard />);
+
+    expect(screen.getByText('dietBalance.coverage.high', { exact: false })).toBeTruthy();
+    expect(screen.getByText('dietBalance.aiEstimates.included')).toBeTruthy();
+    expect(screen.queryByText('dietBalance.aiEstimates.share', { exact: false })).toBeNull();
+
+    fireEvent.click(screen.getByTestId('diet-balance-details-button'));
+
+    expect(screen.getAllByText('dietBalance.aiEstimates.included')).toHaveLength(2);
+    expect(screen.getByText('dietBalance.aiEstimates.share:{"percent":"32"}')).toBeTruthy();
+  });
+
+  it('shows the estimated badge instead of the quiet line when most data is estimated', () => {
+    mockUseDietQuality.mockReturnValue({
+      isLoading: false,
+      comparison: makeComparison({
+        coverageBadge: 'estimated',
+        aiEstimatedShare: 0.8,
+        includesAiEstimates: true,
+      }),
+    });
+
+    render(<DietBalanceCard />);
+
+    expect(screen.getByText('dietBalance.coverage.estimated', { exact: false })).toBeTruthy();
+    expect(screen.queryByText('dietBalance.coverage.high', { exact: false })).toBeNull();
+    expect(screen.queryByText('dietBalance.aiEstimates.included')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('diet-balance-details-button'));
+
+    expect(screen.getByText('dietBalance.aiEstimates.share:{"percent":"80"}')).toBeTruthy();
+  });
+
+  it('says nothing about AI estimates when there are too few to matter', () => {
+    mockUseDietQuality.mockReturnValue({ isLoading: false, comparison: makeComparison() });
+
+    render(<DietBalanceCard />);
+    fireEvent.click(screen.getByTestId('diet-balance-details-button'));
+
+    expect(screen.queryByText('dietBalance.aiEstimates', { exact: false })).toBeNull();
   });
 });

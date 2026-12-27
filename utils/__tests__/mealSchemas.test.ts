@@ -110,29 +110,20 @@ describe('trackMeal schema', () => {
 
 describe('the extra nutrients', () => {
   const EXTRA = ['saturatedFat', 'sugar', 'sodiumMg', 'potassiumMg'];
-  const missingIngredient = (dialect: MealSchemaDialect) =>
-    (getEstimateMissingIngredientsFunctions(dialect)[0] as any).parameters.properties.ingredients
-      .items;
+  const missingIngredient = () =>
+    (getEstimateMissingIngredientsFunctions()[0] as any).parameters.properties.ingredients.items;
 
   it.each([
     ['trackMeal', (dialect: MealSchemaDialect) => trackIngredient(dialect, false)],
     ['the missing-ingredient estimate', missingIngredient],
-  ])('are required from the cloud dialects and never asked of a small model by %s', (_, of) => {
+    ['a whole meal plan', (dialect: MealSchemaDialect) => planIngredient(dialect, true)],
+  ])('are never asked of any dialect by %s', (_, of) => {
     for (const dialect of ALL_DIALECTS) {
       const schema = of(dialect);
-      const isAsked = REQUIRED_DIALECTS.includes(dialect);
       for (const key of EXTRA) {
-        expect(key in schema.properties).toBe(isAsked);
-        expect(schema.required.includes(key)).toBe(isAsked);
+        expect(schema.properties).not.toHaveProperty(key);
+        expect(schema.required).not.toContain(key);
       }
-    }
-
-    expectOpenAiStrict(of('openai'));
-  });
-
-  it('are left out of a whole meal plan, whose reply is already near the length limit', () => {
-    for (const key of EXTRA) {
-      expect(planIngredient('openai', true).properties).not.toHaveProperty(key);
     }
   });
 });

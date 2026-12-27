@@ -1,7 +1,7 @@
 import { FunctionDeclaration } from '@google/genai';
 import OpenAI from 'openai';
 
-import { microSchemaProperties, printedMicroSchemaProperties } from './aiMicros';
+import { printedMicroSchemaProperties } from './aiMicros';
 import {
   isCloudDialect,
   type MealSchemaDialect,
@@ -131,9 +131,8 @@ export const getTrackMealFunctions = (
     foodId: includeFoundationFoods,
     englishName: true,
   });
-  const micros = microSchemaProperties(dialect);
-  Object.assign(ingredientProperties, micros.properties, lookup.properties);
-  ingredientRequired.push(...micros.required, ...lookup.required);
+  Object.assign(ingredientProperties, lookup.properties);
+  ingredientRequired.push(...lookup.required);
 
   const ingredientSchema = {
     type: 'object',
@@ -243,11 +242,8 @@ export const getRecipeExtractionFunctions = (
   ];
 };
 
-export const getEstimateMissingIngredientsFunctions = (
-  dialect: MealSchemaDialect = 'gemini'
-): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  const micros = microSchemaProperties(dialect);
-
+export const getEstimateMissingIngredientsFunctions = ():
+  FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
   return [
     {
       name: 'estimateMissingIngredients',
@@ -269,18 +265,8 @@ export const getEstimateMissingIngredientsFunctions = (
                 fat: { type: 'number', description: 'Fat in grams' },
                 fiber: { type: 'number', description: 'Fiber in grams' },
                 grams: { type: 'number', description: 'Weight of this ingredient in grams' },
-                ...micros.properties,
               },
-              required: [
-                'name',
-                'kcal',
-                'protein',
-                'carbs',
-                'fat',
-                'fiber',
-                'grams',
-                ...micros.required,
-              ],
+              required: ['name', 'kcal', 'protein', 'carbs', 'fat', 'fiber', 'grams'],
             },
           },
         },

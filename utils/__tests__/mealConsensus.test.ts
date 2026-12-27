@@ -57,35 +57,6 @@ describe('consensusMeals', () => {
     expect(rice.protein).toBe(15);
   });
 
-  it('takes the median of each extra nutrient over the samples that know it', () => {
-    const fatty = { fat: 10, protein: 0 };
-    const result = consensusMeals([
-      {
-        meals: [
-          meal([
-            ing('Cheese', 50, 90, { ...fatty, microsPer100g: { sodium: 0.6, saturatedFat: 10 } }),
-          ]),
-        ],
-      },
-      { meals: [meal([ing('Cheese', 50, 90, { ...fatty, microsPer100g: { sodium: 0.8 } })])] },
-      { meals: [meal([ing('Cheese', 50, 90, fatty)])] },
-    ]);
-
-    const [cheese] = result.meals[0].ingredients;
-    expect(cheese.microsPer100g?.sodium).toBeCloseTo(0.7);
-    expect(cheese.microsPer100g?.saturatedFat).toBe(10);
-  });
-
-  it('leaves the extra nutrients of a matched food to that food', () => {
-    const matched = { foodId: 'rice', microsPer100g: { sodium: 0.6 } };
-    const result = consensusMeals([
-      { meals: [meal([ing('Rice', 100, 130, matched)])] },
-      { meals: [meal([ing('Rice', 100, 130, matched)])] },
-    ]);
-
-    expect(result.meals[0].ingredients[0]).not.toHaveProperty('microsPer100g');
-  });
-
   it('keeps a foodId only when most occurrences agree on it', () => {
     const agreed = consensusMeals([
       { meals: [meal([ing('Rice', 100, 130, { foodId: 'a' })])] },

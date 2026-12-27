@@ -5,6 +5,7 @@ import type {
   CoreMicroKey,
   DietQualityBand,
   DietQualityComponentId,
+  DietQualityCoverageBadge,
   DietQualityTrend,
 } from '@/utils/dietQuality/types';
 
@@ -14,6 +15,12 @@ export const DIET_BALANCE_BAND_KEYS = {
   moderate: 'dietBalance.bands.moderate',
   diversify: 'dietBalance.bands.diversify',
 } as const satisfies Record<DietQualityBand, string>;
+
+export const DIET_BALANCE_COVERAGE_KEYS = {
+  high: 'dietBalance.coverage.high',
+  partial: 'dietBalance.coverage.partial',
+  estimated: 'dietBalance.coverage.estimated',
+} as const satisfies Record<DietQualityCoverageBadge, string>;
 
 export const DIET_BALANCE_COMPONENT_KEYS = {
   fiber: 'dietBalance.components.fiber',

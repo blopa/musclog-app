@@ -61,6 +61,10 @@ sources:
   - hooks/useMealUi.ts
   - utils/coachMealEstimate.ts
   - utils/aiMicros.ts
+  - services/nutrientFollowUp.ts
+  - database/services/EstimatedNutrientsService.ts
+  - utils/coachNutrients.ts
+  - utils/nutrientEstimate.ts
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
   - components/modals/MealRowEditorModal.tsx

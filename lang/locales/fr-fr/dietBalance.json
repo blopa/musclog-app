@@ -14,7 +14,12 @@
     },
     "coverage": {
       "high": "Couverture élevée",
-      "partial": "Couverture partielle ({{judged}}/{{total}} pts suivis)"
+      "partial": "Couverture partielle ({{judged}}/{{total}} pts suivis)",
+      "estimated": "Surtout des estimations de l'IA"
+    },
+    "aiEstimates": {
+      "included": "Inclut des estimations de l'IA",
+      "share": "L'IA a estimé les nutriments des aliments qui représentent environ {{percent}} % de ces calories. Ses chiffres de vitamines et de minéraux sont très approximatifs."
     },
     "trend": {
       "up": "+{{points}} vs semaine précédente",

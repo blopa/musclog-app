@@ -1,3 +1,4 @@
+jest.mock('@/services/nutrientFollowUp', () => ({ estimateNutrientsLater: jest.fn() }));
 jest.mock('@/services/nutritionHealthExport', () => ({
   exportLogsToHealthPlatform: jest.fn(async () => {}),
   removeLogsFromHealthPlatform: jest.fn(async () => {}),
