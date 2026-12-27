@@ -14,14 +14,14 @@ interface ProgressChartSectionProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
-  rightElement?: ReactNode;
+  renderAction?: (color: string) => ReactNode;
 }
 
 export function ProgressChartSection({
   title,
   subtitle,
   children,
-  rightElement,
+  renderAction,
 }: ProgressChartSectionProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -39,6 +39,13 @@ export function ProgressChartSection({
       />
     );
 
+  const headerButtons = (color: string) => (
+    <>
+      {isCapturing ? null : renderAction?.(color)}
+      {menuButton(color)}
+    </>
+  );
+
   if (isPlated(theme.skin)) {
     return (
       <>
@@ -47,12 +54,7 @@ export function ProgressChartSection({
             tone="cyan"
             title={title}
             subtitle={subtitle}
-            trailing={
-              <>
-                {menuButton(theme.skin.tones.cyan.ink)}
-                {rightElement}
-              </>
-            }
+            trailing={headerButtons(theme.skin.tones.cyan.ink)}
           >
             <View style={{ padding: 12 }}>{children}</View>
           </PlatedBandCard>
@@ -72,8 +74,7 @@ export function ProgressChartSection({
                 <Text className="text-lg font-semibold text-text-primary">{title}</Text>
                 {subtitle ? <Text className="text-xs text-text-tertiary">{subtitle}</Text> : null}
               </View>
-              {menuButton(theme.colors.text.tertiary)}
-              {rightElement}
+              {headerButtons(theme.colors.text.tertiary)}
             </View>
             {children}
           </View>

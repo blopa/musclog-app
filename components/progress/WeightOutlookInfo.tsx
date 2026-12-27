@@ -1,7 +1,10 @@
+import { Info } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
+import { BottomPopUp } from '@/components/BottomPopUp';
+import { MenuButton } from '@/components/theme/MenuButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useWeightOutlook } from '@/hooks/useWeightOutlook';
@@ -19,19 +22,17 @@ const FORECAST_KEYS: Record<WeightForecast['status'], string> = {
   reached: 'progress.weightOutlook.reached',
 };
 
-type WeightOutlookNotesProps = {
-  framed?: boolean;
+type WeightOutlookInfoProps = {
+  color?: string;
   showForecast?: boolean;
 };
 
-export function WeightOutlookNotes({
-  framed = false,
-  showForecast = false,
-}: WeightOutlookNotesProps) {
+export function WeightOutlookInfo({ color, showForecast = false }: WeightOutlookInfoProps) {
   const { t, i18n } = useTranslation();
   const { units } = useSettings();
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { jump, forecast } = useWeightOutlook();
+  const [isOpen, setIsOpen] = useState(false);
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const withUnit = (kg: number) =>
     `${formatRoundedDecimal(kgToDisplay(kg, units), 1)} ${getWeightUnit(units)}`;
@@ -58,21 +59,28 @@ export function WeightOutlookNotes({
     return null;
   }
 
-  const content = (
-    <View className={framed ? 'gap-2 p-4' : 'mt-3 gap-2'}>
-      {notes.map((note) => (
-        <Text key={note} className="text-sm text-text-secondary">
-          {note}
-        </Text>
-      ))}
-    </View>
-  );
-
-  return framed ? (
-    <View className="mb-6 px-4">
-      <GenericCard variant="raised">{content}</GenericCard>
-    </View>
-  ) : (
-    content
+  return (
+    <>
+      <MenuButton
+        accessibilityLabel={t('common.a11y.moreInfo')}
+        icon={Info}
+        size="sm"
+        color={color}
+        onPress={() => setIsOpen(true)}
+      />
+      <BottomPopUp
+        visible={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={t('progress.weightTrend.title')}
+      >
+        <View className="gap-3 p-6">
+          {notes.map((note) => (
+            <Text key={note} className="text-sm text-text-secondary">
+              {note}
+            </Text>
+          ))}
+        </View>
+      </BottomPopUp>
+    </>
   );
 }

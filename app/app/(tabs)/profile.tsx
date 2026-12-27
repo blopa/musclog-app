@@ -31,7 +31,7 @@ import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal
 import { FinishSetupCard } from '@/components/profile/FinishSetupCard';
 import { ProfileIdentityHeader } from '@/components/profile/ProfileIdentityHeader';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
-import { WeightOutlookNotes } from '@/components/progress/WeightOutlookNotes';
+import { WeightOutlookInfo } from '@/components/progress/WeightOutlookInfo';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import ShowMoreButton from '@/components/ShowMoreButton';
 import { Sticker } from '@/components/skin/Sticker';
@@ -398,9 +398,12 @@ export default function ProfileScreen() {
 
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
-              {t('profile.currentStats')}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
+                {t('profile.currentStats')}
+              </Text>
+              {progressLocked ? null : <WeightOutlookInfo />}
+            </View>
             {!progressLocked ? (
               <ShowMoreButton
                 onPress={() => setMetricsSheet('history')}
@@ -487,8 +490,6 @@ export default function ProfileScreen() {
             </GenericCard>
           </View>
         ) : null}
-
-        {progressLocked ? null : <WeightOutlookNotes framed />}
 
         <RestGameHighscoreCard />
 

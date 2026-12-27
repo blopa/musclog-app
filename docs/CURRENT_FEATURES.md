@@ -182,7 +182,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 ## Progress & Analytics
 
-- Weight trend notes: a sudden change that food does not explain is labelled as probably water (on Progress and Profile), and with a goal weight and "Show weight prediction" on, Progress gives a goal-weight forecast from the last 28 days.
+- Weight trend notes, behind an info button: a sudden change that food does not explain is labelled as probably water (on Progress and Profile), and with a goal weight and "Show weight prediction" on, Progress gives a goal-weight forecast from the last 28 days.
 - Interactive charts: smoothed weight trend with raw scale points, body fat %, FFMI, lifting volume, calorie/macro trends, mood
 - Time range filters: 7-day, 30-day, 90-day, or custom
 - Weekly rolling averages toggle

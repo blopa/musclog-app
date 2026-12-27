@@ -17,7 +17,7 @@ sources:
   - components/profile/FinishSetupCard.tsx
   - components/BodyMeasureInput.tsx
   - hooks/useWeightPrediction.ts
-  - components/progress/WeightOutlookNotes.tsx
+  - components/progress/WeightOutlookInfo.tsx
   - hooks/useWeightOutlook.ts
   - services/weightOutlook.ts
   - utils/weightOutlook.ts
@@ -57,7 +57,7 @@ The Profile tab shows who the person is in the app and their current body figure
 
 - Platforms: Android, iOS and web; `app/app/(tabs)/profile.tsx` has no `.web.tsx` sibling and no `Platform.OS` branch.
 - Health sync is native only: the screen runs a background sync on mount and shows "Syncing with HealthKit..." while it runs (`profile.syncing.healthKit`).
-- The Weight card may show the same sudden-change note as Progress (see [progress-analytics](progress-analytics.md)), framed, when the progress scope is not locked. The goal-weight forecast is not shown here.
+- When there is a sudden-change note (see [progress-analytics](progress-analytics.md)) and the progress scope is not locked, an info button next to "Current stats" opens it in a sheet titled "Weight trend". The goal-weight forecast is not shown here.
 - The weight prediction card appears only when `show_weight_prediction` is on and a prediction exists.
 - The rest game highscore card is rendered on this screen (`components/profile/RestGameHighscoreCard.tsx`).
 - The "Update with AI" management row is always listed; it opens the AI setup route for the profile.
