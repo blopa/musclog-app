@@ -1,3 +1,5 @@
+import 'react-native-css-interop/dist/runtime/components';
+
 import { fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -177,6 +179,36 @@ describe('Button on the memphis skin', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 });
+
+describe.each(['auto', 'full', 'flex-1', 'flex-2'] as const)(
+  'Button style on the memphis skin at width %s',
+  (width) => {
+    beforeEach(() => mockedTheme.mockReturnValue(retro));
+
+    it.each([
+      ['enabled', {}],
+      ['disabled', { disabled: true }],
+      ['presentation only', { presentationOnly: true }],
+    ])('reaches the box of an %s button', (_state, props) => {
+      const { getByTestId } = render(
+        <Button label="Save" width={width} style={{ marginBottom: 12 }} testID="save" {...props} />
+      );
+
+      expect(getByTestId('save').style.marginBottom).toBe('12px');
+    });
+
+    it.each([
+      ['enabled', {}],
+      ['disabled', { disabled: true }],
+    ])('sits an %s button at the start of its parent only when label-sized', (_state, props) => {
+      const { getByTestId } = render(
+        <Button label="Save" width={width} testID="save" {...props} />
+      );
+
+      expect(getByTestId('save').style.alignSelf).toBe(width === 'auto' ? 'flex-start' : '');
+    });
+  }
+);
 
 describe('getButtonSkinLook', () => {
   it('gives the accent button the primary tone, a slab only when large', () => {

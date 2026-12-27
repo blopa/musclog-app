@@ -178,8 +178,7 @@ export function SkinButton({
   );
 
   const containerStyle: ViewStyle = {
-    alignSelf: 'flex-start',
-    ...(width === 'auto' ? { flexShrink: 0 } : null),
+    ...(width === 'auto' ? { alignSelf: 'flex-start', flexShrink: 0 } : null),
     ...style,
   };
 
@@ -206,10 +205,7 @@ export function SkinButton({
           accessibilityLabel={accessibilityLabel}
           testID={testID}
           className={BUTTON_WIDTH_CLASSES[width]}
-          style={({ pressed }) => [
-            containerStyle,
-            pressed && look.plate === 'none' ? { opacity: theme.colors.opacity.strong } : null,
-          ]}
+          style={containerStyle}
           onPress={onPress}
           onPressIn={press.onPressIn}
           onPressOut={press.onPressOut}
