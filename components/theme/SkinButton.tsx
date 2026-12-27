@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -178,7 +178,9 @@ export function SkinButton({
   );
 
   const containerStyle: ViewStyle = {
-    ...(width === 'auto' ? { alignSelf: 'flex-start', flexShrink: 0 } : null),
+    ...(width === 'auto' && Platform.OS === 'web'
+      ? { alignSelf: 'flex-start', flexShrink: 0 }
+      : null),
     ...style,
   };
 

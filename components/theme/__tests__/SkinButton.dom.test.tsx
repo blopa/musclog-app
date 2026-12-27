@@ -2,7 +2,7 @@ import 'react-native-css-interop/dist/runtime/components';
 
 import { fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { getButtonSkinLook } from '@/components/theme/buttonMetrics';
@@ -209,6 +209,22 @@ describe.each(['auto', 'full', 'flex-1', 'flex-2'] as const)(
     });
   }
 );
+
+it('leaves a label-sized button to its parent on a phone, unless the caller aligns it', () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  mockedTheme.mockReturnValue(retro);
+
+  const { getByTestId } = render(
+    <>
+      <Button label="Save" testID="plain" />
+      <Button label="Save" style={{ alignSelf: 'center' }} testID="centred" />
+    </>
+  );
+
+  expect(getByTestId('plain').style.alignSelf).toBe('');
+  expect(getByTestId('centred').style.alignSelf).toBe('center');
+  jest.restoreAllMocks();
+});
 
 describe('getButtonSkinLook', () => {
   it('gives the accent button the primary tone, a slab only when large', () => {
