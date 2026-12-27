@@ -112,7 +112,7 @@
           "description": "Indica el peso objetivo y los discos que tiene tu gimnasio. Obtendrás los discos de cada lado de la barra, en kg o lb, con el peso de barra que elijas."
         },
         "toolStrengthLevel": {
-          "title": "Nivel de fuerza segun tu peso corporal | Musclog",
+          "title": "Nivel de fuerza según tu peso corporal | Musclog",
           "description": "Comprueba en qué nivel de fuerza está tu sentadilla, press de banca, peso muerto u otro ejercicio según tu peso y sexo. Un rango, nunca un percentil."
         },
         "toolWarmUpCalculator": {

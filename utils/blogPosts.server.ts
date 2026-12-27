@@ -15,6 +15,7 @@ import {
   totalBlogPages,
 } from '@/components/website/blogRoutes';
 import { blogGallery } from '@/utils/blogMarkdownGallery';
+import { blogLinks } from '@/utils/blogMarkdownLinks';
 
 export interface BlogPostSummary {
   category: string;
@@ -97,7 +98,9 @@ const markdownRenderer = new MarkdownIt({
 
     return `<pre class="hljs"><code${languageClass}>${highlighted}</code></pre>`;
   },
-}).use(blogGallery);
+})
+  .use(blogGallery)
+  .use(blogLinks);
 
 function frontmatterError(relativePath: string, message: string): Error {
   return new Error(`Invalid blog frontmatter in ${relativePath}: ${message}`);

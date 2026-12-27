@@ -10,6 +10,7 @@ const REQUIRED_FILES = [
   'index.html',
   '404.html',
   '_headers',
+  '_redirects',
   '.well-known/assetlinks.json',
   '.well-known/apple-app-site-association',
 ];
@@ -31,13 +32,7 @@ function listFiles(directory, prefix = '') {
 }
 
 const SKIPPED_ANYWHERE = new Set(['node_modules', '.git', '.DS_Store']);
-const SKIPPED_AT_TOP = new Set([
-  'functions',
-  '.wrangler',
-  '_worker.js',
-  '_redirects',
-  '_routes.json',
-]);
+const SKIPPED_AT_TOP = new Set(['functions', '.wrangler', '_worker.js', '_routes.json']);
 
 function isSkippedByWrangler(filePath) {
   const segments = filePath.split('/');
@@ -75,7 +70,7 @@ function deployProblems(files) {
   const skipped = files.filter((file) => isSkippedByWrangler(file.path));
   for (const file of skipped.slice(0, 5)) {
     problems.push(
-      `${file.path} is never uploaded by wrangler pages deploy (it skips node_modules, .git, .DS_Store, .wrangler, functions, _worker.js, _redirects and _routes.json), so the site would answer 404 for it`
+      `${file.path} is never uploaded by wrangler pages deploy (it skips node_modules, .git, .DS_Store, .wrangler, functions, _worker.js and _routes.json), so the site would answer 404 for it`
     );
   }
 
