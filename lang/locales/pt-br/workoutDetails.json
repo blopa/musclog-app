@@ -16,6 +16,8 @@
     "delete": "Excluir",
     "deleteDescription": "Remover este treino permanentemente",
     "deleteConfirmTitle": "Excluir este treino?",
-    "deleteConfirmMessage": "Isso remove a sessão e as séries do seu histórico. Esta ação não pode ser desfeita."
+    "deleteConfirmMessage": "Isso remove a sessão e as séries do seu histórico. Esta ação não pode ser desfeita.",
+    "getFeedback": "Obter Feedback de IA",
+    "getFeedbackDescription": "Pergunte ao seu coach sobre este treino"
   }
 }

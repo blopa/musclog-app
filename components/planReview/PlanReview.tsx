@@ -1,13 +1,14 @@
-import { ChevronRight, Dumbbell } from 'lucide-react-native';
+import { Dumbbell } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { EditTemplateExerciseModal } from '@/components/modals/EditTemplateExerciseModal';
 import { PlanReviewAddModal } from '@/components/planReview/PlanReviewAddModal';
+import { PlanReviewWorkoutCard } from '@/components/planReview/PlanReviewWorkoutCard';
 import { SkinBox } from '@/components/skin/SkinBox';
+import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
-import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
@@ -139,12 +140,13 @@ export function PlanReview({
           className="items-center gap-3 rounded-card p-6"
           style={{ backgroundColor: theme.colors.background.card }}
         >
-          <View
-            className="h-16 w-16 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.colors.tint.primary10 }}
+          <Sticker
+            size={theme.size['14']}
+            flatClassName="h-16 w-16 items-center justify-center rounded-full bg-tint-primary"
+            flatInk={theme.colors.accent.primary}
           >
-            <Dumbbell size={theme.iconSize.xl} color={theme.colors.accent.primary} />
-          </View>
+            {(ink) => <Dumbbell size={theme.iconSize.xl} color={ink} />}
+          </Sticker>
           <Text className="text-center text-lg font-bold text-text-primary">
             {t('workouts.planReview.emptyTitle')}
           </Text>
@@ -175,77 +177,17 @@ export function PlanReview({
         <Text className="text-xs text-text-tertiary">{t('workouts.planReview.tapHint')}</Text>
       )}
       {workouts.map((workout, workoutIndex) => (
-        <SkinBox
+        <PlanReviewWorkoutCard
           key={workout.id}
-          className="rounded-card p-4"
-          style={{ backgroundColor: theme.colors.background.card }}
-        >
-          <View className="mb-3 flex-row items-center gap-3">
-            <View
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: theme.colors.tint.primary10 }}
-            >
-              <Dumbbell size={theme.iconSize.sm} color={theme.colors.accent.primary} />
-            </View>
-            <View className="min-w-0 flex-1 gap-1">
-              <Text className="text-base font-semibold text-text-primary">
-                {workout.name || t('workouts.plans.defaultDayName', { day: workoutIndex + 1 })}
-              </Text>
-              <Text className="text-xs text-text-secondary">
-                {t('common.joinDot', {
-                  first: t(
-                    'workouts.planReview.exerciseCount',
-                    countOptions(workout.exercises.length)
-                  ),
-                  second: t(
-                    'workouts.planReview.setCount',
-                    countOptions(
-                      workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
-                    )
-                  ),
-                })}
-              </Text>
-            </View>
-          </View>
-          {workout.exercises.length === 0 && !readOnly ? (
-            <Text className="mb-3 text-sm text-text-secondary">
-              {t('workouts.planReview.emptyWorkoutHint')}
-            </Text>
-          ) : null}
-          {workout.exercises.map((exercise, exerciseIndex) => (
-            <Pressable
-              key={exercise.id}
-              accessibilityRole="button"
-              className="min-h-12 flex-row items-center gap-3 border-t border-border-default py-3 active:opacity-70"
-              disabled={readOnly}
-              onPress={() => setPosition({ workout: workoutIndex, exercise: exerciseIndex })}
-            >
-              <View className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-x-3">
-                <Text className="min-w-0 grow basis-[160px] text-sm text-text-primary">
-                  {exercise.name}
-                </Text>
-                <Text className="shrink-0 text-sm tabular-nums text-text-secondary">
-                  {figures(exercise)}
-                </Text>
-              </View>
-              {readOnly ? null : (
-                <ChevronIndicator
-                  icon={ChevronRight}
-                  size={theme.iconSize.sm}
-                  color={theme.colors.text.tertiary}
-                />
-              )}
-            </Pressable>
-          ))}
-          {!readOnly ? (
-            <View className="mt-3">
-              <ListAddButton
-                label={t('workouts.planReview.addExercise')}
-                onPress={() => setAddTarget({ workout: workoutIndex })}
-              />
-            </View>
-          ) : null}
-        </SkinBox>
+          workout={workout}
+          workoutIndex={workoutIndex}
+          readOnly={readOnly}
+          figuresFor={figures}
+          onExercisePress={(exerciseIndex) =>
+            setPosition({ workout: workoutIndex, exercise: exerciseIndex })
+          }
+          onAddExercise={() => setAddTarget({ workout: workoutIndex })}
+        />
       ))}
 
       {!readOnly && allowAddWorkout && workouts.length > 0 ? (

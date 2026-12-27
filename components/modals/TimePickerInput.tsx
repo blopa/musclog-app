@@ -60,8 +60,7 @@ export function TimePickerInput({
         accessibilityRole="button"
         onPress={onPress}
         disabled={disabled}
-        className={`min-h-11 flex-row items-center gap-2 ${className ?? ''}`}
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+        className={`min-h-11 flex-row items-center gap-2 active:opacity-70 ${className ?? ''}`}
       >
         <Text className="text-xl font-semibold text-text-primary" style={displayFont}>
           {display}

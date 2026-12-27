@@ -33,6 +33,7 @@ import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
 } from '@/utils/nutritionGoalHelpers';
+import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -248,7 +249,11 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
             width="full"
             size="md"
             onPress={handleKeepMacros}
-            style={{ backgroundColor: theme.colors.background.card, borderColor: 'transparent' }}
+            style={
+              isPlated(theme.skin)
+                ? undefined
+                : { backgroundColor: theme.colors.background.card, borderColor: 'transparent' }
+            }
           />
         </>
       }

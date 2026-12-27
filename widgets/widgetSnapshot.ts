@@ -57,11 +57,22 @@ export type NutritionWidgetSnapshot = {
   url: string;
 };
 
+export type CameraPlatedLayers = {
+  plateEdge: string;
+  plate: string;
+  edge: string;
+  face: string;
+  markShadow: string;
+  markEdge: string;
+  mark: string;
+};
+
 export type CameraWidgetSnapshot = {
   label: string;
   palette: WidgetPalette;
   /** Empty when there is no artwork; never null, which UserDefaults rejects as NSNull. */
   imageUri: string;
+  layers?: CameraPlatedLayers;
   url: string;
 };
 

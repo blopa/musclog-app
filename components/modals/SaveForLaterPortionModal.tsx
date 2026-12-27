@@ -11,6 +11,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { mealLabelKey } from '@/utils/mealTypes';
 
 const SAVE_PRESETS = [25, 50, 75, 100];
 
@@ -158,7 +159,7 @@ export function SaveForLaterPortionModal({
           <Text className="text-center text-sm" style={{ color: theme.colors.text.secondary }}>
             {t('food.mealGroup.saveForLaterPortionHint', {
               remaining,
-              mealType: mealType ? t(`food.meals.${mealType}`) : t('food.mealGroup.badge'),
+              mealType: mealType ? t(mealLabelKey(mealType)) : t('food.mealGroup.badge'),
             })}
           </Text>
         ) : (

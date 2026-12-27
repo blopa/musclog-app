@@ -1141,10 +1141,13 @@ retain their date, and the iOS midnight timeline replaces expired values with a 
 Widget timelines and foreground refresh are subject to the operating system’s rendering schedule.
 
 The camera shortcut is an icon, not a card: a flat theme fills it with the accent and draws the mark
-in the on-accent ink, a plated skin uses its primary tone with the ink outline and offset plate. On
-Android it is a square no larger than 68dp on a transparent cell, so it sits with the app icons; the
-artwork is a white-on-transparent silhouette that the widget tints. iOS uses the SF Symbol
-`barcode.viewfinder` and needs no artwork.
+in the on-accent ink. A plated skin copies the plated app icon: cut corners, the primary tone with its
+outline and offset plate, and a white barcode and wordmark with a dark edge and a drop shadow. On
+Android it is a square no larger than 68dp on a transparent cell, so it sits with the app icons. The
+runtime has no custom shapes or text shadows, so the plated tile is a stack of white silhouettes from
+`assets/camera-widget-layers/` (`npm run generate-camera-widget-art`, never edited by hand), each
+tinted from the palette; the flat tile tints one silhouette. iOS uses the SF Symbol
+`barcode.viewfinder` in WidgetKit's own shape and needs no artwork.
 
 Widgets are left-aligned and lead with one large figure. iOS Nutrition draws the calorie figure inside
 a progress ring (small: ring only; medium: ring beside one labelled bar per macro), the camera

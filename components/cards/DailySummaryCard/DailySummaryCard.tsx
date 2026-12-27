@@ -541,7 +541,6 @@ export function DailySummaryCard({
               </View>
 
               <StatStrip
-                platedSkin={platedSkin}
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.key,
                   plateTone: macro.plateTone,
@@ -549,11 +548,10 @@ export function DailySummaryCard({
                   unit: 'g',
                   label: macro.label,
                   valueColor: theme.colors.colorfulCard.ink,
-                  valueStyle: intake.blur,
+                  blurStyle: intake.blur,
                 }))}
                 palette={{
                   background: theme.colors.colorfulCard.panel,
-                  accentGround: theme.colors.colorfulCard.background,
                   border: theme.colors.text.primary30,
                   label: theme.colors.colorfulCard.inkSecondary,
                   unit: theme.colors.colorfulCard.inkSecondary,

@@ -7,6 +7,7 @@ import {
   Text,
   TextInput as RNTextInput,
   type TextInputInstance,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Animated, {
@@ -47,6 +48,7 @@ type TestInputProps = {
   selectTextOnFocus?: boolean;
   multiline?: boolean;
   numberOfLines?: number;
+  fixedLines?: number;
   editable?: boolean;
   maxLength?: number;
   error?: string | null;
@@ -73,6 +75,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       selectTextOnFocus = true,
       multiline = false,
       numberOfLines = 4,
+      fixedLines,
       editable = true,
       maxLength,
       error,
@@ -81,6 +84,8 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
   ) => {
     const theme = useTheme();
     const { skin } = theme;
+    const { fontScale } = useWindowDimensions();
+    const lineHeight = theme.typography.fontSize.sm * theme.typography.lineHeight.normal;
     const inputRef = useRef<TextInputInstance>(null);
     const [focused, setFocused] = useState(false);
 
@@ -170,10 +175,19 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
           autoCapitalize={autoCapitalize}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          style={{ borderWidth: theme.borderWidth.none, minWidth: 0 }}
+          style={[
+            { borderWidth: theme.borderWidth.none, minWidth: 0 },
+            fixedLines
+              ? {
+                  fontSize: theme.typography.fontSize.sm,
+                  lineHeight,
+                  height: fixedLines * lineHeight * fontScale,
+                }
+              : null,
+          ]}
           selectTextOnFocus={Platform.select({ ios: selectTextOnFocus, default: false })}
           multiline={multiline}
-          numberOfLines={multiline ? numberOfLines : undefined}
+          numberOfLines={multiline ? (fixedLines ?? numberOfLines) : undefined}
           textAlignVertical={multiline ? 'top' : 'center'}
           editable={editable}
           maxLength={maxLength}

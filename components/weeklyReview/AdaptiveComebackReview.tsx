@@ -1,18 +1,37 @@
-import { useRouter } from 'expo-router';
+import {
+  BatteryLow,
+  CalendarX,
+  Clock,
+  Frown,
+  Laugh,
+  type LucideIcon,
+  MapPin,
+  Meh,
+  Plane,
+  Shuffle,
+  Smile,
+  Thermometer,
+  Zap,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
-import { ListRow } from '@/components/theme/ListRow';
-import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
+import { ChoiceRow } from '@/components/theme/ChoiceRow';
 import {
-  BARRIER_COPING_KEYS,
+  BarrierAdvice,
+  BarrierTitle,
+  CheckinCard,
+  LoggedTally,
+  QuietChoice,
+} from '@/components/weeklyReview/comebackCheckinParts';
+import {
   BARRIER_LABEL_KEYS,
+  COPING_BARRIERS,
+  type CopingBarrier,
   FEEL_LABEL_KEYS,
 } from '@/utils/comeback/comebackCopy';
-import { COPING_BARRIERS, type CopingBarrier } from '@/utils/comeback/comebackCopy';
 import { comebackBoundary } from '@/utils/comeback/comebackPause';
 import { outcomeAdvances, outcomeMeetsTarget } from '@/utils/comeback/comebackProgram';
 import {
@@ -36,6 +55,20 @@ const BARRIER_REMEDIES: Record<CopingBarrier, BarrierRemedy | null> = {
   boredom: null,
 };
 
+const BARRIER_ICONS: Record<CopingBarrier, LucideIcon> = {
+  time: Clock,
+  motivation: Zap,
+  soreness: Frown,
+  energy: BatteryLow,
+  schedule: CalendarX,
+  boredom: Shuffle,
+  illness: Thermometer,
+  travel: Plane,
+  elsewhere: MapPin,
+};
+
+const FEEL_ICONS: Record<ComebackFeel, LucideIcon> = { easy: Laugh, right: Smile, hard: Meh };
+
 export function AdaptiveComebackReview({
   review,
   state,
@@ -56,7 +89,6 @@ export function AdaptiveComebackReview({
   onExternalAttendance: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
   const [barrier, setBarrier] = useState<CopingBarrier | 'skip' | null>(null);
   const { calendarWeek, goal, done, target, reportedGoalMet } = review.week;
   const boundary = (weeks: number) => comebackBoundary(state, weeks * 7, today) ?? review.startedAt;
@@ -90,75 +122,50 @@ export function AdaptiveComebackReview({
         : null,
   };
 
-  const renderBarrier = (chosen: CopingBarrier) => {
-    const remedyName = BARRIER_REMEDIES[chosen];
-    const remedy = remedyName ? remedies[remedyName] : null;
-
-    return (
-      <>
-        <Text className="text-sm text-text-secondary">{t(BARRIER_COPING_KEYS[chosen])}</Text>
-        {remedy ? (
-          <Button
-            label={remedy.label}
-            variant="outline"
-            size="md"
-            width="full"
-            disabled={busy}
-            onPress={remedy.onPress}
-          />
-        ) : null}
-        <Button
-          label={t('comeback.support.open')}
-          variant="outline"
-          size="md"
-          width="full"
-          onPress={() => router.push(COMEBACK_ROUTE)}
-        />
-        <ListRow title={t('comeback.support.change')} onPress={() => setBarrier(null)} />
-      </>
-    );
-  };
+  const title = t('weeklyReview.comebackCheckin.title');
+  const period = `${date.format(boundary(calendarWeek - 1))} – ${date.format(boundary(calendarWeek) - 1)}`;
+  const chosenRemedy = barrier && barrier !== 'skip' ? BARRIER_REMEDIES[barrier] : null;
 
   return (
-    <SkinBox
-      className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
-      testID="adaptive-comeback-review"
-    >
-      <Text className="text-base font-semibold text-text-primary">
-        {t('weeklyReview.comebackCheckin.title')}
-      </Text>
-      <Text className="text-xs text-text-secondary">
-        {date.format(boundary(calendarWeek - 1))} – {date.format(boundary(calendarWeek) - 1)}
-      </Text>
-      <Text className="text-lg font-semibold tabular-nums text-text-primary">{loggedLine}</Text>
+    <CheckinCard title={title} subtitle={period}>
+      <LoggedTally line={loggedLine} done={done} target={target} />
       <Text className="text-sm text-text-secondary">{resultLine}</Text>
       {!meets && workout ? (
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-text-primary">
-            {t('comeback.support.barrierTitle')}
-          </Text>
+          <BarrierTitle label={t('comeback.support.barrierTitle')} />
           {barrier === null ? (
             <>
-              {COPING_BARRIERS.map((reason) => (
-                <ListRow
+              {COPING_BARRIERS.map((reason, index) => (
+                <ChoiceRow
                   key={reason}
+                  index={index}
                   title={t(BARRIER_LABEL_KEYS[reason])}
+                  tileIcon={BARRIER_ICONS[reason]}
                   onPress={() => setBarrier(reason)}
                 />
               ))}
-              <ListRow title={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
+              <QuietChoice label={t('comeback.support.skip')} onPress={() => setBarrier('skip')} />
             </>
           ) : null}
-          {barrier !== null && barrier !== 'skip' ? renderBarrier(barrier) : null}
+          {barrier !== null && barrier !== 'skip' ? (
+            <BarrierAdvice
+              barrier={barrier}
+              remedy={chosenRemedy ? remedies[chosenRemedy] : null}
+              busy={busy}
+              onChange={() => setBarrier(null)}
+            />
+          ) : null}
         </View>
       ) : null}
       {done > 0 || reportedGoalMet ? (
         <View className="gap-2">
           <Text className="text-sm text-text-secondary">{t('comeback.adaptive.feel')}</Text>
-          {COMEBACK_FEELS.map((feel) => (
-            <ListRow
+          {COMEBACK_FEELS.map((feel, index) => (
+            <ChoiceRow
               key={feel}
+              index={index}
               title={t(FEEL_LABEL_KEYS[feel])}
+              tileIcon={FEEL_ICONS[feel]}
               disabled={busy}
               onPress={() => onAnswer(feel)}
             />
@@ -174,6 +181,6 @@ export function AdaptiveComebackReview({
           onPress={() => onAnswer()}
         />
       )}
-    </SkinBox>
+    </CheckinCard>
   );
 }

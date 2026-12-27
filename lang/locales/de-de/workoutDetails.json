@@ -16,6 +16,8 @@
     "delete": "Löschen",
     "deleteDescription": "Dieses Training dauerhaft entfernen",
     "deleteConfirmTitle": "Dieses Training löschen?",
-    "deleteConfirmMessage": "Das entfernt das Training und seine Sätze aus deinem Verlauf. Das kann nicht rückgängig gemacht werden."
+    "deleteConfirmMessage": "Das entfernt das Training und seine Sätze aus deinem Verlauf. Das kann nicht rückgängig gemacht werden.",
+    "getFeedback": "KI-Feedback holen",
+    "getFeedbackDescription": "Frag deinen Coach nach dieser Einheit"
   }
 }

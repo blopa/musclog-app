@@ -39,7 +39,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 ## Sub-features
 
 - `nutrition-widget`: "Nutrition Progress". Android 4×1; iOS small and medium. Shows calories against the goal as a ring and macro figures. States: `ready` or `stale` (stale shows "Open Musclog to refresh").
-- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. An app-icon tile (barcode viewfinder over "Musclog") in the theme's colours, with an outline and offset plate on a plated skin, that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
+- `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. An app-icon tile (barcode viewfinder over "Musclog") in the theme's colours, with cut corners, an outline, an offset plate and white shadowed lettering on a plated skin (Android; iOS keeps WidgetKit's rounded shape), that opens the camera (accessibility label "Smart camera"). It opens Auto when All-in-one camera is on, otherwise barcode scan.
 - `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Shows workouts and nutrition for the last 30 days, shaded by level. Wrapped grids read top-to-bottom within each column, oldest first; the number of grid rows varies by platform.
 - `cycle-widget`: "Cycle". Android 2×1; iOS small. Shows "Day" and the cycle day, or the private shortcut while locked. Always opens the cycle screen.
 
@@ -60,7 +60,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
 7. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry).
 8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
-9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outer outlines or offset plates. With Plated on, the heatmap has color badges, inset lane frames and raised cells, and the calorie and cycle numbers are italic. The camera artwork is larger and centered on a single white background. On Android the ready Plated heatmap shows the wallpaper outside its inset lanes, and the grid expands to the width Glance reports. Flat and refresh states keep a solid background.
+9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outer outlines or offset plates. With Plated on, the heatmap has color badges, inset lane frames and raised cells, and the calorie and cycle numbers are italic. The Android camera tile gets cut corners, an offset plate and white shadowed lettering. On Android the ready Plated heatmap shows the wallpaper outside its inset lanes, and the grid expands to the width Glance reports. Flat and refresh states keep a solid background.
 
 ## Programmatic interaction
 
@@ -82,7 +82,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 - Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`.
 - Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`.
-- Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`.
+- Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`, and the plated tile's generated images in `assets/camera-widget-layers/` (`scripts/generate-camera-widget-art.js`).
 - Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
 - Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death), `plugins/withWidgetProgressRing.js` (Android ring size).
 - Deep links: `app/+native-intent.tsx`.

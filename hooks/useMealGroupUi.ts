@@ -3,12 +3,11 @@ import { useState } from 'react';
 import type { MealGroup } from '@/components/nutrition/foodTypes';
 import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 
-type MealGroupDialog = null | 'menu' | 'details' | 'insights';
+type MealGroupDialog = null | 'menu' | 'details';
 
 export function useMealGroupUi() {
   const [selectedMealGroup, setSelectedMealGroup] = useState<MealGroup | null>(null);
   const [dialog, setDialog] = useState<MealGroupDialog>(null);
-  const [isInsightsLoading, setIsInsightsLoading] = useState(false);
 
   const clearGroup = () => setSelectedMealGroup(null);
 
@@ -16,9 +15,7 @@ export function useMealGroupUi() {
     selectedMealGroup,
     selectedMealGroupForDetails: dialog === 'details' ? selectedMealGroup : null,
     isMealGroupMenuVisible: dialog === 'menu',
-    isMealGroupInsightsVisible: dialog === 'insights',
     isMealGroupDetailsVisible: dialog === 'details',
-    isMealGroupInsightsLoading: isInsightsLoading,
     handleMealGroupMenuPress: (group: MealGroup) => {
       setSelectedMealGroup(group);
       setDialog('menu');
@@ -26,12 +23,6 @@ export function useMealGroupUi() {
     handleMealGroupCardPress: (group: MealGroup) => {
       setSelectedMealGroup(group);
       setDialog('details');
-    },
-    openGroupInsights: () => setDialog('insights'),
-    closeGroupInsights: () => {
-      setDialog(null);
-      setIsInsightsLoading(false);
-      clearGroup();
     },
     closeMealGroupMenu: (clearSelection = false) => {
       closeMenuDialog(setDialog);
@@ -44,6 +35,5 @@ export function useMealGroupUi() {
       clearGroup();
     },
     clearSelectedMealGroup: clearGroup,
-    setGroupInsightsLoading: setIsInsightsLoading,
   };
 }

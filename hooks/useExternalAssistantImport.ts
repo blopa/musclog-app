@@ -10,6 +10,7 @@ import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { pickTextFile } from '@/utils/pickTextFile';
 
 export type ExternalHandoffCopy = {
@@ -78,6 +79,7 @@ export function useExternalAssistantImport({
   const { shareText } = useNativeShareText();
 
   const [pasteOpen, setPasteOpen] = useSubModalVisibility(visible);
+  const [pasteText, setPasteText] = useState('');
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -228,9 +230,15 @@ export function useExternalAssistantImport({
   };
 
   const openPaste = () => {
+    setPasteText('');
     setPasteError(null);
     setLinkError(null);
     setPasteOpen(true);
+
+    inBackground(
+      Clipboard.getStringAsync().then((clipboard) => setPasteText((typed) => typed || clipboard)),
+      'externalAssistant.readClipboard'
+    );
   };
 
   const reset = () => {
@@ -252,6 +260,8 @@ export function useExternalAssistantImport({
     fallbackNotice,
     pasteSheetProps: {
       visible: pasteOpen,
+      text: pasteText,
+      onChangeText: setPasteText,
       onClose: () => setPasteOpen(false),
       onSubmit: submitPasted,
       error: pasteError,

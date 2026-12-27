@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useMemo, useState } 
 
 import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { ChatIntention } from '@/constants/chat';
+import { CoachSheetContext, type RenderCoachSheet } from '@/context/CoachSheetContext';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { aiReadiness } from '@/utils/aiReadiness';
@@ -27,6 +28,26 @@ type CoachContextType = {
 
 const CoachContext = createContext<CoachContextType | undefined>(undefined);
 
+type CoachSheetProps = OpenCoachOptions & { onClose: () => void };
+
+function CoachSheet({ onClose, composerText, intention }: CoachSheetProps) {
+  const [showsMyMeals, setShowsMyMeals] = useState(false);
+
+  return showsMyMeals ? (
+    <MyMealsModal visible onClose={onClose} />
+  ) : (
+    <CoachModal
+      visible
+      onClose={onClose}
+      onOpenMyMeals={() => setShowsMyMeals(true)}
+      initialComposerText={composerText}
+      initialIntention={intention}
+    />
+  );
+}
+
+const renderCoachSheet: RenderCoachSheet = (onClose) => <CoachSheet onClose={onClose} />;
+
 export function CoachProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { isAiConfigured, aiProvider } = useSettings();
@@ -36,7 +57,6 @@ export function CoachProvider({ children }: { children: ReactNode }) {
   >('notConfigured');
   const [isVisible, setIsVisible] = useState(false);
   const [isNotConfiguredVisible, setIsNotConfiguredVisible] = useState(false);
-  const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
   const [openOptions, setOpenOptions] = useState<OpenCoachOptions | null>(null);
 
   const openCoach = useCallback(
@@ -63,36 +83,23 @@ export function CoachProvider({ children }: { children: ReactNode }) {
     setOpenOptions(null);
   }, []);
 
-  const openMyMealsFromCoach = useCallback(() => {
-    setIsMyMealsVisible(true);
-  }, []);
-
-  const handleCloseMyMeals = useCallback(() => setIsMyMealsVisible(false), []);
-
   const contextValue = useMemo(() => ({ openCoach }), [openCoach]);
 
   return (
     <CoachContext.Provider value={contextValue}>
-      {children}
-      {isVisible ? (
-        <CoachModal
-          visible={isVisible}
-          onClose={closeCoach}
-          onOpenMyMeals={openMyMealsFromCoach}
-          initialComposerText={openOptions?.composerText}
-          initialIntention={openOptions?.intention}
+      <CoachSheetContext.Provider value={renderCoachSheet}>
+        {children}
+        {isVisible ? <CoachSheet onClose={closeCoach} {...openOptions} /> : null}
+        <AINotConfiguredModal
+          visible={isNotConfiguredVisible}
+          variant={notConfiguredVariant}
+          onClose={() => setIsNotConfiguredVisible(false)}
+          onOpenAISettings={() => {
+            setIsNotConfiguredVisible(false);
+            router.navigate(aiSettingsHref());
+          }}
         />
-      ) : null}
-      <AINotConfiguredModal
-        visible={isNotConfiguredVisible}
-        variant={notConfiguredVariant}
-        onClose={() => setIsNotConfiguredVisible(false)}
-        onOpenAISettings={() => {
-          setIsNotConfiguredVisible(false);
-          router.navigate(aiSettingsHref());
-        }}
-      />
-      <MyMealsModal visible={isMyMealsVisible} onClose={handleCloseMyMeals} />
+      </CoachSheetContext.Provider>
     </CoachContext.Provider>
   );
 }

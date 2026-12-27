@@ -1,9 +1,9 @@
 import type { ConversationContext } from '@/constants/chat';
 import type ChatMessage from '@/database/models/ChatMessage';
+import type { CoachFeedbackKind } from '@/services/coachFeedback';
 import { createListeners } from '@/utils/createListeners';
 
-export type CoachReplyKind =
-  'chat' | 'analyzeProgress' | 'nutritionCheck' | 'mealCritique' | 'workoutFeedback';
+export type CoachReplyKind = 'chat' | 'analyzeProgress' | 'nutritionCheck' | CoachFeedbackKind;
 
 export type CoachReplySnapshot = {
   jobId: string;
@@ -14,6 +14,7 @@ export type CoachReplySnapshot = {
 };
 
 export type CoachReplyEvent =
+  | { type: 'sent'; context: ConversationContext; record: ChatMessage }
   | {
       type: 'saved';
       context: ConversationContext;

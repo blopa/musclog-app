@@ -1,4 +1,4 @@
-import { CalendarPlus, Coffee, Pencil, QrCode, Scale, Target } from 'lucide-react-native';
+import { CalendarPlus, Coffee, Pencil, QrCode, Scale, Sparkles, Target } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -12,6 +12,7 @@ type DailySummaryBottomMenuProps = {
   onCopyDayFromHistoryPress?: () => void;
   onMarkFastingDayPress?: () => void;
   onSendDayToPhonePress?: () => void;
+  onGetDayInsightsPress?: () => void;
   weeklyReview?: { onPress: () => void; targetsSummary: string };
 };
 
@@ -24,11 +25,23 @@ export function DailySummaryBottomMenu({
   onCopyDayFromHistoryPress,
   onMarkFastingDayPress,
   onSendDayToPhonePress,
+  onGetDayInsightsPress,
   weeklyReview,
 }: DailySummaryBottomMenuProps) {
   const { t } = useTranslation();
 
   const dailySummaryMenuItems: BottomPopUpMenuItem[] = [
+    ...(onGetDayInsightsPress
+      ? [
+          {
+            icon: Sparkles,
+            showChevron: true,
+            title: t('food.actions.getDayInsights'),
+            description: t('food.actions.getDayInsightsDesc'),
+            onPress: onGetDayInsightsPress,
+          },
+        ]
+      : []),
     ...(showEditCurrentGoal && onEditCurrentGoalPress
       ? [
           {

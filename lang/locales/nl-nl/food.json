@@ -202,7 +202,6 @@
       "goToToday": "Ga naar vandaag",
       "getMealInsights": "Maaltijdinzichten ophalen",
       "getMealInsightsDesc": "Vraag AI om deze maaltijd te analyseren en te beoordelen",
-      "getMealInsightsError": "Ophalen van maaltijdinzichten mislukt",
       "createMeal": "Maaltijd maken",
       "createMealDesc": "Maak een nieuwe maaltijd van geselecteerde items",
       "sendToPhone": "Naar een andere telefoon sturen",
@@ -230,7 +229,9 @@
       "keepMealTypes": "Eigen maaltijdtypes behouden",
       "keepTheirTimes": "Eigen tijden behouden",
       "copyMealTitle": "{{meal}} van een andere dag",
-      "copyMealTargetNote": "De kopie gaat naar: {{meal}}"
+      "copyMealTargetNote": "De kopie gaat naar: {{meal}}",
+      "getDayInsights": "Dagzinzichten ophalen",
+      "getDayInsightsDesc": "Vraag de AI naar alles wat je die dag hebt ingevoerd"
     },
     "mealInsights": {
       "title": "Maaltijdinzichten",
@@ -1076,6 +1077,12 @@
     },
     "portionSizes": {
       "oz": "Ounces"
+    },
+    "dayInsights": {
+      "title": "Dagzinzichten",
+      "subtitle": "AI-analyse voor {{date}}",
+      "contextInputPlaceholder": "bijv. rustdag, uit eten geweest...",
+      "loadingText": "Je dag wordt geanalyseerd…"
     }
   }
 }

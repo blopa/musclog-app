@@ -60,8 +60,7 @@ export function DateNavigator({
             accessibilityRole="button"
             accessibilityLabel={t('common.a11y.previousDay')}
             onPress={goToPreviousDay}
-            className="rounded-control p-3 active:bg-bg-primary"
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+            className="rounded-control p-3 active:bg-bg-primary active:opacity-70"
           >
             <ChevronLeft size={theme.iconSize.md} color={theme.colors.text.primary} />
           </Pressable>
@@ -84,8 +83,7 @@ export function DateNavigator({
             accessibilityRole="button"
             accessibilityLabel={t('common.a11y.nextDay')}
             onPress={goToNextDay}
-            className="rounded-control p-3 active:bg-bg-primary"
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+            className="rounded-control p-3 active:bg-bg-primary active:opacity-70"
           >
             <ChevronRight size={theme.iconSize.md} color={theme.colors.text.primary} />
           </Pressable>

@@ -1,5 +1,4 @@
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -11,6 +10,8 @@ import { useTheme } from '@/hooks/useTheme';
 type PasteJsonSheetProps = {
   visible: boolean;
   onClose: () => void;
+  text: string;
+  onChangeText: (text: string) => void;
   onSubmit: (text: string) => void;
   error?: string | null;
   busy?: boolean;
@@ -22,6 +23,8 @@ type PasteJsonSheetProps = {
 export function PasteJsonSheet({
   visible,
   onClose,
+  text,
+  onChangeText,
   onSubmit,
   error,
   busy = false,
@@ -31,7 +34,6 @@ export function PasteJsonSheet({
 }: PasteJsonSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [text, setText] = useState('');
 
   return (
     <BottomPopUp
@@ -54,7 +56,7 @@ export function PasteJsonSheet({
             variant="outline"
             width="full"
             disabled={busy}
-            onPress={async () => setText(await Clipboard.getStringAsync())}
+            onPress={async () => onChangeText(await Clipboard.getStringAsync())}
           />
         </View>
       }
@@ -63,11 +65,11 @@ export function PasteJsonSheet({
         <TextInput
           label=""
           value={text}
-          onChangeText={setText}
+          onChangeText={onChangeText}
           editable={!busy}
           placeholder={placeholder ?? t('aiOnboarding.external.paste.placeholder')}
           multiline
-          numberOfLines={8}
+          fixedLines={3}
           autoCapitalize="none"
         />
         {error ? (

@@ -78,7 +78,7 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   thumbnail (data lists, exercise lists, the session overview, food results); a round icon tile is a `Sticker`
   (notifications, modal headers, avatars, accordion icons; a picture inside one is `StickerPhoto`); profile stats are
   toned cards and Progress figures
-  are `PlatedStatTile`s under `PlatedHeadingTag`s, with chart sections as band cards. An exercise's facts over
+  are `PlatedStatTile`s under `PlatedSectionHeading`s, with chart sections as band cards. An exercise's facts over
   its photo are `PlatedChip`s with a caption.
 - **A header's icon action is `IconButton variant="header"`**: a bare icon on flat themes, a square plated key on
   Retro, so it matches the back button. It takes `flatInk`, not `color`, because the Retro key always draws its own
@@ -94,9 +94,15 @@ For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` 
   exercise notes use); flat themes keep the quiet header and the accent-tinted current row and draw the note on `background.tint`.
 - **A finished workout's figures are one summary.** `PlatedWorkoutSummary` (total time on a primary slab, then volume, calories
   and personal records as `PlatedStatTile`s) draws it on Past workout details and on the workout summary screen; flat themes use
-  one card with the time large and the same cells under it. A section heading above loose cards is `PlatedHeadingTag`.
-- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan, clear of the macro tiles below) with a sticker icon; flat themes keep one card.
+  one card with the time large and the same cells under it. A section heading above loose cards is `PlatedSectionHeading`.
+- **A logged food is a summary too.** `PlatedFoodLogSummary` puts the name and the date and time on a primary slab, then meal type and portion as two `PlatedStatTile`s (orange and cyan bands, clear of the macro tiles below) with an icon in the band; flat themes keep one card.
 
+- **Only what can be pressed looks like a button.** An offset plate, or a solid tone fill around a label, says "press me". A
+  figure is a `PlatedStatTile`, a split readout with its label on a tone band over a dark value and no plate
+  (a plated `StatStrip` draws each readout as a `PlatedStatTile` banded in its `plateTone`; a tappable one is the same
+  tile raised on a plate). A figure inside a card row (food and workout cards) is a `PlatedFact`: a small toned chip with no plate.
+  A section heading (`PlatedSectionHeading`) is underlined text, not a plated tag. A disabled control drops its plate and
+  turns dashed and dimmed; a momentary lock (saving, capturing) passes `PlatedKey` `busy` instead, which keeps the look.
 - **A status callout is a bright slab.** `InfoCard` takes the tone of its variant (accent cyan, success the primary green,
   warning orange, neutral dark) with that tone's ink for all its text, a strong outline, an `md` plate and a tilted
   `Sticker` for the icon, which gives way when the layout is cramped. A callout that can expand presses into its plate.

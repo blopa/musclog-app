@@ -47,6 +47,7 @@ function PlatedCameraButton({
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       disabled={disabled}
+      keepsLookWhenDisabled
       style={{
         transform: [{ rotate: `${tilt}deg` }],
         ...(opacity === undefined ? {} : { opacity }),

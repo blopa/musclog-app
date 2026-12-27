@@ -150,8 +150,8 @@ it('uses separate inset macro readouts and keeps the weekly menu and hidden valu
       menu={{ onPress, accessibilityLabel: 'Open summary menu', testID: 'summary-menu' }}
     />
   );
-  expect(getByTestId('stat-readout-protein').textContent).toContain('0');
-  expect(getByTestId('stat-readout-fiber')).toBeTruthy();
+  expect(getByTestId('stat-protein').textContent).toContain('0');
+  expect(getByTestId('stat-fiber')).toBeTruthy();
   expect(queryByText('111')).toBeNull();
   expect(queryByText('2661')).toBeNull();
   fireEvent.click(getAllByTestId('summary-menu')[1]);

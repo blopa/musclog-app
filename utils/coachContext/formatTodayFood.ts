@@ -1,20 +1,11 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { ContextText } from '@/utils/coachContext/types';
+import type { ContextText, FoodItem } from '@/utils/coachContext/types';
 import { type CoachSnapshotInput, nutritionLine } from '@/utils/coachSnapshot';
-
-export type TodayFoodItem = {
-  mealType: string;
-  name: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-};
 
 export type TodayFoodInput = {
   day: Date;
   nutrition: Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'> | null;
-  items: TodayFoodItem[];
+  items: FoodItem[];
   omittedItemCount: number;
 };
 
@@ -22,7 +13,7 @@ function whole(value: number): number {
   return Math.round(value);
 }
 
-function itemLine(item: TodayFoodItem): string {
+function itemLine(item: FoodItem): string {
   return `- ${item.mealType}: ${item.name}, ${whole(item.calories)} kcal, protein ${whole(item.protein)} g, carbs ${whole(item.carbs)} g net, fat ${whole(item.fat)} g.`;
 }
 

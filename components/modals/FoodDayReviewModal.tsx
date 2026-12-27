@@ -6,7 +6,6 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
-import { MEAL_TYPE_TITLE_KEYS } from '@/components/nutrition/foodTypes';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { StatStrip } from '@/components/StatStrip';
 import { FormFooter } from '@/components/theme/FormFooter';
@@ -27,8 +26,8 @@ import { localCalendarDayDate } from '@/utils/calendarDate';
 import { editedMealTime, type FoodDayMeal, foodDayMealTime } from '@/utils/foodDayReview';
 import { handleError } from '@/utils/handleError';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
-import type { MealType } from '@/utils/mealTypes';
-import { isPlated } from '@/utils/skin';
+import { mealLabelKey, type MealType } from '@/utils/mealTypes';
+import { ENERGY_TONE, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -126,7 +125,7 @@ export function FoodDayReviewModal({
   const storedFood = useStoredFoods(meals.flatMap((meal) => meal.ingredients));
   const { logs, dailyNutrients, isLoading } = useNutritionLogs({ mode: 'daily', date });
 
-  const mealTypeTitle = (mealType: MealType) => t(MEAL_TYPE_TITLE_KEYS[mealType]);
+  const mealTypeTitle = (mealType: MealType) => t(mealLabelKey(mealType));
 
   const nameOf = (meal: FoodDayMeal) =>
     mealNameFromFoods(
@@ -213,17 +212,19 @@ export function FoodDayReviewModal({
   };
 
   const totals = trackedMealTotals(meals.flatMap((meal) => meal.ingredients));
-  const total = (key: string, value: string, label: string) => ({
+  const total = (key: string, value: string, label: string, plateTone: ToneName) => ({
     key,
     value,
     label,
+    plateTone,
     valueColor: theme.colors.text.primary,
   });
   const macroTotal = (key: 'protein' | 'carbs' | 'fat') =>
     total(
       key,
       t('common.weightFormatG', { value: formatRoundedDecimal(totals[key], 1) }),
-      t(isNarrow ? `food.macros.${key}Short` : `food.macros.${key}`)
+      t(isNarrow ? `food.macros.${key}Short` : `food.macros.${key}`),
+      MACRO_TONES[key]
     );
   const menuMeal = meals.find((meal) => meal.key === menuKey);
 
@@ -252,9 +253,13 @@ export function FoodDayReviewModal({
         {intake.isHidden ? null : (
           <StatStrip
             boxed
-            platedSkin={isPlated(theme.skin) ? theme.skin : undefined}
             items={[
-              total('energy', formatEnergy(totals.calories, { useGrouping: false }), unitLabel),
+              total(
+                'energy',
+                formatEnergy(totals.calories, { useGrouping: false }),
+                unitLabel,
+                ENERGY_TONE
+              ),
               macroTotal('protein'),
               macroTotal('carbs'),
               macroTotal('fat'),

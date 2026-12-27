@@ -22,6 +22,8 @@ const SETTING_READ_ALLOWED = new Set([
   'services/coachContext/goals.ts',
   'services/coachContext/todayFood.ts',
   'services/coachSnapshot.ts',
+  'services/periodPromptData.ts',
+  'utils/coachReviewPrompts.ts',
   'utils/prompts.ts',
 ]);
 

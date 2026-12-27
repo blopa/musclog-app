@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { PeriodReviewButton } from '@/components/coach/PeriodReviewButton';
 import {
   ComebackDeficitOffer,
   isDeficitOfferDue,
@@ -16,6 +17,7 @@ import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import GoalsManagementModal from '@/components/modals/GoalsManagementModal';
 import { NutritionGoalsModal } from '@/components/modals/NutritionGoalsModal';
 import { ScreenLayout } from '@/components/ScreenLayout';
+import { PlatedChip } from '@/components/skin/PlatedChip';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -54,6 +56,7 @@ import { latestComebackReview } from '@/utils/comeback/comebackProgram';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
+import { isPlated } from '@/utils/skin';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
 import { hasWeeklyActivity, shouldShowWeeklyReviewWelcome } from '@/utils/weeklyReviewEmptyState';
 
@@ -439,28 +442,38 @@ export default function WeeklyReviewScreen() {
                     className="flex-row flex-wrap items-center gap-x-4 gap-y-1"
                     accessibilityRole="summary"
                   >
-                    {progress.map((half) => (
-                      <View key={half.key} className="flex-row items-center gap-1.5">
-                        {half.done ? (
-                          <CheckCircle2
-                            size={theme.iconSize.sm}
-                            color={theme.colors.accent.primary}
-                          />
-                        ) : (
-                          <Circle size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
-                        )}
-                        <Text
-                          className={`text-sm ${half.done ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}
-                        >
-                          {t(
-                            half.done
-                              ? 'weeklyReview.halfStatus.done'
-                              : 'weeklyReview.halfStatus.open',
-                            { half: half.label }
+                    {progress.map((half, index) => {
+                      const status = t(
+                        half.done ? 'weeklyReview.halfStatus.done' : 'weeklyReview.halfStatus.open',
+                        { half: half.label }
+                      );
+
+                      return isPlated(theme.skin) ? (
+                        <PlatedChip
+                          key={half.key}
+                          index={index}
+                          tone={half.done ? 'primary' : 'dark'}
+                          icon={half.done ? CheckCircle2 : Circle}
+                          label={status}
+                        />
+                      ) : (
+                        <View key={half.key} className="flex-row items-center gap-1.5">
+                          {half.done ? (
+                            <CheckCircle2
+                              size={theme.iconSize.sm}
+                              color={theme.colors.accent.primary}
+                            />
+                          ) : (
+                            <Circle size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
                           )}
-                        </Text>
-                      </View>
-                    ))}
+                          <Text
+                            className={`text-sm ${half.done ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}
+                          >
+                            {status}
+                          </Text>
+                        </View>
+                      );
+                    })}
                   </View>
                 ) : null}
                 {!reviewable && viewingLatest && !data.reviews.length ? (
@@ -546,6 +559,14 @@ export default function WeeklyReviewScreen() {
                       })
                     }
                     onLogFirstMeal={() => router.push('/app/nutrition/food')}
+                  />
+                ) : null}
+
+                {reviewable ? (
+                  <PeriodReviewButton
+                    startDate={formatLocalCalendarDayIso(new Date(data.period.start))}
+                    endDate={formatLocalCalendarDayIso(new Date(data.period.end - 1))}
+                    areas={{ training: showTraining, nutrition: showNutrition }}
                   />
                 ) : null}
 

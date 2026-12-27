@@ -49,7 +49,8 @@
       "replyInProgress": "Ich schreibe noch an einer anderen Antwort. Bitte warte, bis sie fertig ist.",
       "toolRequestFailed": "Ich konnte diese Anfrage nicht verarbeiten. Bitte versuche es erneut.",
       "conversationFallback": "Ich helfe dir bei Fragen zu Fitness und Ernährung. Was möchtest du wissen?",
-      "requestProcessingFailed": "Ich hatte Probleme, deine Anfrage zu verarbeiten. Kannst du sie anders formulieren?"
+      "requestProcessingFailed": "Ich hatte Probleme, deine Anfrage zu verarbeiten. Kannst du sie anders formulieren?",
+      "feedbackFailed": "KI-Feedback konnte nicht abgerufen werden. Bitte versuche es erneut."
     },
     "goToSettings": "Zu den Einstellungen",
     "plan": {
@@ -225,6 +226,17 @@
         "appHelp_many": "{{count}} Hilfeartikel darüber, wie Musclog funktioniert",
         "meal": "Die Mahlzeit, nach der du gefragt hast",
         "workout": "Das Training, nach dem du gefragt hast"
+      }
+    },
+    "feedback": {
+      "button": "KI-Feedback holen",
+      "request": {
+        "meal": "Was hältst du von dieser Mahlzeit vom {{date}}: {{meal}}?",
+        "day": "Was hältst du von dem, was ich am {{date}} gegessen habe?",
+        "workout": "Was hältst du von diesem Training vom {{date}}: {{name}}?",
+        "period": "Wie habe ich mich zwischen dem {{start}} und dem {{end}} geschlagen?",
+        "training": "Wie lief mein Training zwischen dem {{start}} und dem {{end}}?",
+        "nutrition": "Wie lief meine Ernährung zwischen dem {{start}} und dem {{end}}?"
       }
     }
   }

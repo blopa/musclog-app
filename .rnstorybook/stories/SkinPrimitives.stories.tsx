@@ -21,9 +21,7 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { PlatedChip } from '@/components/skin/PlatedChip';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { PlatedKey } from '@/components/skin/PlatedKey';
-import { INTAKE_BLUR } from '@/utils/blurFilter';
 import { PlatedList } from '@/components/skin/PlatedList';
 import {
   PlatedOptionCard,
@@ -31,6 +29,7 @@ import {
   PlatedOptionTile,
 } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
 import { SkinReadout } from '@/components/skin/SkinReadout';
@@ -42,6 +41,7 @@ import { ThemeScope } from '@/context/ThemeContext';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme, useThemeId } from '@/hooks/useTheme';
+import { INTAKE_BLUR } from '@/utils/blurFilter';
 import type { ToneName } from '@/utils/skin';
 
 const meta = { title: 'Skin/Primitives and surfaces' } satisfies Meta;
@@ -354,7 +354,7 @@ export const ChipTones: Story = {
   ),
 };
 export const HeadingTag: Story = {
-  render: (_args) => <PlatedHeadingTag label="Next up" />,
+  render: (_args) => <PlatedSectionHeading label="Next up" />,
 };
 
 export const KeyButtons: Story = {

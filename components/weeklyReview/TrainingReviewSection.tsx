@@ -145,18 +145,21 @@ export function TrainingReviewSection({
           items={[
             {
               key: 'workouts',
+              plateTone: 'primary',
               value: formatInteger(training.workouts.length),
               label: t('weeklyReview.stats.workouts'),
               valueColor: theme.colors.text.primary,
             },
             {
               key: 'sets',
+              plateTone: 'orange',
               value: formatInteger(training.workingSets),
               label: t('weeklyReview.stats.workingSets'),
               valueColor: theme.colors.text.primary,
             },
             {
               key: 'volume',
+              plateTone: 'cyan',
               value: formatInteger(Math.round(kgToDisplay(training.volume, units))),
               unit: weightUnit,
               label: t('weeklyReview.stats.volume'),

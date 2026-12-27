@@ -1,8 +1,19 @@
+import { handleError } from '@/utils/handleError';
 import { copyCameraArtwork } from '@/widgets/cameraArtwork';
 
 const mockFiles = new Set<string>();
+let mockFailingDestination: string | null = null;
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 jest.mock('../../assets/camera-widget.png', () => 1, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/plate-edge.png', () => 2, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/plate.png', () => 3, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/edge.png', () => 4, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/face.png', () => 5, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark-shadow.png', () => 6, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark-edge.png', () => 7, { virtual: true });
+jest.mock('../../assets/camera-widget-layers/mark.png', () => 8, { virtual: true });
 
 jest.mock('expo-file-system', () => ({
   File: class {
@@ -21,6 +32,10 @@ jest.mock('expo-file-system', () => ({
       await Promise.resolve();
       if (!this.uri.includes(':')) {
         throw new Error('URI is not absolute');
+      }
+
+      if (destination.uri === mockFailingDestination) {
+        throw new Error('Copy failed');
       }
 
       mockFiles.add(destination.uri);
@@ -69,28 +84,50 @@ jest.mock('expo-asset', () => {
 beforeEach(() => {
   mockFiles.clear();
   mockBundledLocalUri = 'assets_camerawidget';
+  mockFailingDestination = null;
 });
 
 describe('copyCameraArtwork', () => {
   it('copies an Android resource name through the asset cache', async () => {
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
-    );
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
   });
 
   it('copies a file URI as it is', async () => {
     mockBundledLocalUri = 'file:///data/cache/camera-widget.png';
 
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
-    );
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
   });
 
   it('replaces the copy a previous launch left', async () => {
     mockFiles.add('file:///widgets/smart-camera.png');
 
-    await expect(copyCameraArtwork('file:///widgets')).resolves.toBe(
-      'file:///widgets/smart-camera.png'
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toMatchObject({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
+  });
+
+  it('keeps the plain icon when a plated layer cannot be copied', async () => {
+    mockFailingDestination = 'file:///widgets/smart-camera-face.png';
+
+    await expect(copyCameraArtwork('file:///widgets')).resolves.toEqual({
+      imageUri: 'file:///widgets/smart-camera.png',
+    });
+    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'cameraArtwork.copyPlatedLayers', {
+      showSnackbar: false,
+    });
+  });
+
+  it('copies every layer of the plated tile under its own name', async () => {
+    const { layers } = await copyCameraArtwork('file:///widgets');
+
+    expect(Object.values(layers ?? {})).toEqual(
+      ['plate-edge', 'plate', 'edge', 'face', 'mark-shadow', 'mark-edge', 'mark'].map(
+        (name) => `file:///widgets/smart-camera-${name}.png`
+      )
     );
   });
 });

@@ -68,6 +68,14 @@ beforeEach(() => {
 });
 
 describe('retrieveFoodHistory', () => {
+  it('sends nothing rather than a total that misses an entry it could not decrypt', async () => {
+    const broken = log(2, 'dinner', 'Rice', 400, 80, 2);
+    broken.getNutrients.mockRejectedValue(new Error('cannot decrypt'));
+    getLogs.mockResolvedValue([log(2, 'lunch', 'Oats', 300, 50, 8), broken]);
+
+    await expect(retrieveFoodHistory(makeRequest(null))).rejects.toThrow('cannot decrypt');
+  });
+
   it('sends nothing to a cloud AI when the history setting is off', async () => {
     getHistoryDays.mockResolvedValue('none');
 

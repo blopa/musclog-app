@@ -135,22 +135,18 @@ describe('FoodInfoCard skin', () => {
     }
   );
 
-  it('uses readable text and a thin accent on the passive protein readout', () => {
+  it('labels the passive protein readout on a band of its tone', () => {
     const theme = THEMES['kinetic-retro'];
     useThemeMock.mockReturnValue(theme);
     render(<FoodInfoCard food={food} />);
 
-    const tones = theme.skin.tones!;
+    const band = theme.skin.tones![MACRO_TONES.protein];
     const proteinLabel = screen.getAllByText('P')[0];
     const probe = document.createElement('div');
-    probe.style.color = theme.colors.text.primary;
+    probe.style.color = band.ink;
     expect(proteinLabel.style.color).toBe(probe.style.color);
-    probe.style.color = tones[MACRO_TONES.protein].fill;
-    const readout = proteinLabel.closest<HTMLElement>('[style*="border-top-color"]');
-    const accent = probe.style.color;
-    probe.style.color = readout?.style.borderTopColor ?? '';
-    expect(probe.style.color).toBe(accent);
-    expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+    probe.style.color = band.fill;
+    expect(proteinLabel.parentElement?.style.backgroundColor).toBe(probe.style.color);
     expect(proteinLabel.closest('[role="button"]')).toBeNull();
   });
 

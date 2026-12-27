@@ -1,21 +1,45 @@
 import type { LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
+import { PlatedFact } from '@/components/skin/PlatedFact';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated, type ToneName } from '@/utils/skin';
+
+export const MacroRow = ({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) => {
+  const theme = useTheme();
+  const spacing = isPlated(theme.skin) ? 'mt-1 gap-1' : 'gap-x-3 gap-y-0.5';
+
+  return (
+    <View className={`flex-row flex-wrap items-center ${spacing} ${className}`}>{children}</View>
+  );
+};
 
 export const MacroLine = ({
   icon: Icon,
+  tone,
   text,
   style,
 }: {
   icon: LucideIcon;
+  tone: ToneName;
   text: string;
   style?: object;
 }) => {
   const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return <PlatedFact icon={Icon} tone={tone} value={text.trim()} textStyle={style} />;
+  }
 
   return (
     <View className="flex-row items-center gap-1">
@@ -29,6 +53,7 @@ export const MacroLine = ({
 
 export const MacroItem = ({
   icon,
+  tone,
   value,
   label,
   unit,
@@ -36,6 +61,7 @@ export const MacroItem = ({
   valueMode = 'decimal1',
 }: {
   icon: LucideIcon;
+  tone: ToneName;
   value: number;
   label?: string;
   unit?: string;
@@ -57,6 +83,7 @@ export const MacroItem = ({
   return (
     <MacroLine
       icon={icon}
+      tone={tone}
       style={intake.blur}
       text={t('food.macroValueFormat', {
         value: intake.mask(displayValue),

@@ -202,7 +202,6 @@
       "goToToday": "Aller à aujourd'hui",
       "getMealInsights": "Obtenir une analyse du repas",
       "getMealInsightsDesc": "Demander à l'IA d'analyser et de critiquer ce repas",
-      "getMealInsightsError": "Impossible d'obtenir l'analyse du repas",
       "createMeal": "Créer un repas",
       "createMealDesc": "Créer un nouveau repas à partir des aliments sélectionnés",
       "sendToPhone": "Envoyer vers un autre téléphone",
@@ -230,7 +229,9 @@
       "keepMealTypes": "Garder leurs types de repas",
       "keepTheirTimes": "Garder leurs heures",
       "copyMealTitle": "{{meal}} d’un autre jour",
-      "copyMealTargetNote": "La copie va dans : {{meal}}"
+      "copyMealTargetNote": "La copie va dans : {{meal}}",
+      "getDayInsights": "Obtenir une analyse de la journée",
+      "getDayInsightsDesc": "Demande à l'IA ce que tu as enregistré ce jour-là"
     },
     "mealInsights": {
       "title": "Analyse du repas",
@@ -1076,6 +1077,12 @@
     },
     "portionSizes": {
       "oz": "Onces"
+    },
+    "dayInsights": {
+      "title": "Analyse de la journée",
+      "subtitle": "Analyse par IA pour {{date}}",
+      "contextInputPlaceholder": "ex. jour de repos, dîner au restaurant...",
+      "loadingText": "Analyse de ta journée…"
     }
   }
 }

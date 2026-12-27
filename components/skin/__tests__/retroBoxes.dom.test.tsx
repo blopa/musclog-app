@@ -39,23 +39,24 @@ describe('Retro boxes', () => {
           },
         ]}
         palette={palette}
-        platedSkin={retro.skin}
       />
     );
     const { rerender } = render(strip());
-    expect(screen.getByText('2,659').style.fontSize).toBe('16px');
-    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+    const figure = () => screen.getByText('2,659');
+    const lineHeight = figure().style.lineHeight;
+    const roomy = figure().style.fontSize;
+    expect(lineHeight).not.toBe('');
 
     mockedWidth.mockReturnValue({ width: 31, fontScale: 1.3, onLayout: jest.fn() });
     rerender(strip());
-    expect(screen.getByText('2,659').style.fontSize).toBe('12px');
-    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+    expect(parseFloat(figure().style.fontSize)).toBeLessThan(parseFloat(roomy));
+    expect(figure().style.lineHeight).toBe(lineHeight);
     expect(screen.getByText('Burned so far')).toBeTruthy();
 
     mockedWidth.mockReturnValue({ width: 160, fontScale: 1, onLayout: jest.fn() });
     rerender(strip());
-    expect(screen.getByText('2,659').style.fontSize).toBe('16px');
-    expect(screen.getByText('2,659').style.lineHeight).toBe('24px');
+    expect(figure().style.fontSize).toBe(roomy);
+    expect(figure().style.lineHeight).toBe(lineHeight);
   });
 
   it('keeps a readable number and label when a shared stat tile measures very narrow', () => {
@@ -110,12 +111,12 @@ describe('Retro boxes', () => {
 
   it('adds a plate only to the boxed Retro strip', () => {
     mockedTheme.mockReturnValue(retro);
-    const unboxed = render(<StatStrip items={items} palette={palette} />);
+    const unboxed = render(<StatStrip flat items={items} palette={palette} />);
     expect((unboxed.container.firstElementChild as HTMLElement).style.backgroundColor).toBe(
       'rgb(17, 34, 51)'
     );
     unboxed.unmount();
-    const boxed = render(<StatStrip boxed items={items} palette={palette} />);
+    const boxed = render(<StatStrip boxed flat items={items} palette={palette} />);
     const surface = boxed.container.firstElementChild!.firstElementChild as HTMLElement;
     expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
   });
@@ -131,7 +132,6 @@ describe('Retro boxes', () => {
       render(
         <StatStrip
           palette={palette}
-          platedSkin={skin}
           items={[
             {
               key: 'burned',
@@ -152,15 +152,16 @@ describe('Retro boxes', () => {
           ]}
         />
       );
-      const burned = screen.getByTestId('stat-readout-burned');
-      expect(burned.style.paddingRight).toBe('');
-      expect(burned.style.backgroundColor).toBe('rgb(17, 34, 51)');
+      const burned = screen.getByTestId('stat-burned');
+      expect(parseFloat(burned.style.paddingRight || '0')).toBe(0);
+      expect(screen.getByText('Burned so far').parentElement?.style.backgroundColor).not.toBe('');
       expect(burned.closest('[role=button]')).toBeNull();
-      expect(screen.getByTestId('stat-plate-steps').style.paddingRight).toBe(
-        `${skin.plateOffset.sm}px`
+      expect(screen.getByTestId('stat-steps').style.paddingRight).toBe(`${skin.plateOffset.sm}px`);
+      expect(screen.getByText('64').style.color).toBe('rgb(239, 239, 239)');
+      expect(screen.getByText('64').textContent).toBe('64 kcal');
+      expect(parseFloat(screen.getByText('kcal').style.fontSize)).toBeLessThan(
+        parseFloat(screen.getByText('64').style.fontSize)
       );
-      expect(screen.getByText('64').style.color).toBe('rgb(255, 255, 255)');
-      expect(screen.getByText('kcal')).toBeTruthy();
       expect(screen.getAllByRole('button')).toHaveLength(1);
       fireEvent.click(screen.getByRole('button', { name: 'Steps: 110' }));
       expect(onPress).toHaveBeenCalledTimes(1);

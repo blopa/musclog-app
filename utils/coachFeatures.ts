@@ -33,8 +33,16 @@ import {
   schemaOfFunction,
   thinkingLevelFor,
 } from './coachAI';
+import type { CoachContextSource } from './coachContext/contextSources';
+import {
+  type DiaryScope,
+  getDiaryCritiquePrompt,
+  getPeriodReviewPrompt,
+  type ReviewPrompt,
+} from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
+import type { PeriodReviewAreas } from './periodReviewRange';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
   createWorkoutPlanPrompt,
@@ -46,7 +54,6 @@ import {
   getGenerateMealPlanFunctions,
   getGenerateMealPlanPrompt,
   getGenerateWorkoutPlanFunctions,
-  getMealCritiquePrompt,
   getNutritionInsightsPrompt,
   getParsePastWorkoutsFunctions,
   getParsePastWorkoutsPrompt,
@@ -59,6 +66,7 @@ import {
   withCustomPrompts,
 } from './prompts';
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
+import { providerPolicyFor } from './providerPolicy';
 
 const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
@@ -107,6 +115,28 @@ function remarksMessage(userRemarks?: string): string {
   return userRemarks?.trim()
     ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
     : INSIGHTS_USER_MESSAGE;
+}
+
+export type CoachReview = { text: string; sources: CoachContextSource[] };
+
+async function runReview(
+  name: string,
+  config: CoachAIConfig,
+  buildPrompt: () => Promise<ReviewPrompt>,
+  options: { userMessage?: string; stream?: CoachStream } = {}
+): Promise<CoachReview | null> {
+  return userFacing(name, async () => {
+    const { prompt, sources } = await buildPrompt();
+    const text = await generateInsight(
+      config,
+      prompt,
+      options.userMessage ?? INSIGHTS_USER_MESSAGE,
+      undefined,
+      options.stream
+    );
+
+    return text ? { text, sources } : null;
+  });
 }
 
 function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
@@ -287,14 +317,18 @@ async function getRecentWorkoutInsightsJob(
   config: CoachAIConfig,
   workoutLogId: string,
   stream?: CoachStream
-): Promise<string | null> {
-  return runInsight(
+): Promise<CoachReview | null> {
+  return runReview(
     'getRecentWorkoutInsights',
     config,
-    () =>
-      getRecentWorkoutInsightsPromptByLogId(workoutLogId, config.language ?? DEFAULT_LANG, {
-        provider: config.provider,
-      }),
+    async () => ({
+      prompt: await getRecentWorkoutInsightsPromptByLogId(
+        workoutLogId,
+        config.language ?? DEFAULT_LANG,
+        { provider: config.provider }
+      ),
+      sources: [{ kind: 'profile' }, { kind: 'workout' }],
+    }),
     { stream }
   );
 }
@@ -539,30 +573,46 @@ async function parseRetrospectiveNutritionJob(
 
 export const parseRetrospectiveNutrition = withFailover(parseRetrospectiveNutritionJob);
 
-async function getMealCritiqueJob(
+async function getDiaryCritiqueJob(
   config: CoachAIConfig,
-  mealType: string,
-  foods: { name: string; gramWeight: number }[],
-  totals: { calories: number; protein: number; carbs: number; fat: number },
+  date: string,
+  meal: DiaryScope | undefined,
   userRemarks?: string,
   stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getMealCritique', async () => {
-    const systemPrompt = await getMealCritiquePrompt(
-      mealType,
-      foods,
-      totals,
-      config.language ?? DEFAULT_LANG,
-      { context: 'nutrition', provider: config.provider }
-    );
-    const finalUserMessage = userRemarks?.trim()
-      ? userRemarks.trim()
-      : 'Please critique this meal.';
-
-    return (
-      (await generateInsight(config, systemPrompt, finalUserMessage, undefined, stream)) || null
-    );
-  });
+): Promise<CoachReview | null> {
+  return runReview(
+    'getDiaryCritique',
+    config,
+    () =>
+      getDiaryCritiquePrompt(date, meal, config.language ?? DEFAULT_LANG, {
+        context: 'nutrition',
+        provider: config.provider,
+      }),
+    { userMessage: remarksMessage(userRemarks), stream }
+  );
 }
 
-export const getMealCritique = withFailover(getMealCritiqueJob);
+export const getDiaryCritique = withFailover(getDiaryCritiqueJob);
+
+async function getPeriodReviewJob(
+  config: CoachAIConfig,
+  startDate: string,
+  endDate: string,
+  areas: PeriodReviewAreas,
+  context: 'nutrition' | 'exercise' | 'general',
+  stream?: CoachStream
+): Promise<CoachReview | null> {
+  return runReview(
+    'getPeriodReview',
+    config,
+    () =>
+      getPeriodReviewPrompt(startDate, endDate, areas, config.language ?? DEFAULT_LANG, {
+        context,
+        provider: config.provider,
+        policy: providerPolicyFor(config),
+      }),
+    { stream }
+  );
+}
+
+export const getPeriodReview = withFailover(getPeriodReviewJob);

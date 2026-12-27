@@ -16,6 +16,8 @@
     "delete": "Eliminar",
     "deleteDescription": "Eliminar este entrenamiento permanentemente",
     "deleteConfirmTitle": "¿Eliminar este entrenamiento?",
-    "deleteConfirmMessage": "Esto elimina la sesión y sus series de tu historial. No se puede deshacer."
+    "deleteConfirmMessage": "Esto elimina la sesión y sus series de tu historial. No se puede deshacer.",
+    "getFeedback": "Obtener comentarios por IA",
+    "getFeedbackDescription": "Pregunta a tu coach sobre esta sesión"
   }
 }

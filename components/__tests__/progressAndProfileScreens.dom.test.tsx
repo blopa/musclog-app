@@ -76,7 +76,9 @@ jest.mock('@/context/ChartTooltipContext', () => ({
   ChartTooltipProvider: ({ children }: any) => <>{children}</>,
   useChartTooltip: () => ({ dismissAll: jest.fn() }),
 }));
-jest.mock('@/hooks/useProgressData', () => ({ useProgressData: jest.fn() }));
+jest.mock('@/hooks/useProgressData', () => ({
+  useProgressData: jest.fn(),
+}));
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 jest.mock('@/hooks/useUserMetrics', () => ({ useUserMetrics: jest.fn() }));
 jest.mock('@/hooks/useWeightPrediction', () => ({ useWeightPrediction: jest.fn() }));
@@ -128,6 +130,7 @@ jest.mock('@/components/progress/ProgressEmptyPeriodNotice', () => ({
 jest.mock('@/components/progress/ProgressInsightsSection', () => ({
   ProgressInsightsSection: () => null,
 }));
+jest.mock('@/components/coach/PeriodReviewButton', () => ({ PeriodReviewButton: () => null }));
 jest.mock('@/components/cards/CaloriesBurnedCard', () => ({
   CaloriesBurnedCard: () => <div data-testid="calories-burned-card" />,
 }));
@@ -268,6 +271,7 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
       changePreset: jest.fn(),
       appliedCustomRange: null,
       applyCustomRange: jest.fn(),
+      range: { start: new Date(2026, 11, 1).getTime(), end: new Date(2026, 11, 26).getTime() },
       useWeeklyAverages: false,
       setUseWeeklyAverages: jest.fn(),
       refresh: jest.fn(),

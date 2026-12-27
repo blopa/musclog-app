@@ -202,7 +202,6 @@
       "goToToday": "Zu heute",
       "getMealInsights": "Mahlzeit analysieren lassen",
       "getMealInsightsDesc": "KI analysiert und bewertet diese Mahlzeit",
-      "getMealInsightsError": "Analyse der Mahlzeit fehlgeschlagen",
       "createMeal": "Mahlzeit erstellen",
       "createMealDesc": "Aus ausgewählten Lebensmitteln eine neue Mahlzeit erstellen",
       "sendToPhone": "An anderes Handy senden",
@@ -230,7 +229,9 @@
       "keepMealTypes": "Mahlzeitentypen beibehalten",
       "keepTheirTimes": "Uhrzeiten beibehalten",
       "copyMealTitle": "{{meal}} von einem anderen Tag",
-      "copyMealTargetNote": "Die Kopie landet in: {{meal}}"
+      "copyMealTargetNote": "Die Kopie landet in: {{meal}}",
+      "getDayInsights": "Tagesanalyse holen",
+      "getDayInsightsDesc": "KI nach allem fragen, was du an diesem Tag eingetragen hast"
     },
     "mealInsights": {
       "title": "Mahlzeit-Analyse",
@@ -1076,6 +1077,12 @@
     },
     "portionSizes": {
       "oz": "Unzen"
+    },
+    "dayInsights": {
+      "title": "Tagesanalyse",
+      "subtitle": "KI-Analyse für {{date}}",
+      "contextInputPlaceholder": "z. B. Ruhetag, Abendessen auswärts...",
+      "loadingText": "Dein Tag wird analysiert…"
     }
   }
 }

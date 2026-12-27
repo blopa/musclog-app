@@ -49,7 +49,8 @@
       "replyInProgress": "Hâlâ başka bir cevap yazıyorum. Lütfen bitmesini bekle.",
       "toolRequestFailed": "Bu isteği işleyemedim. Lütfen tekrar dene.",
       "conversationFallback": "Fitness ve beslenme sorularında yardımcı olabilirim. Ne öğrenmek istersin?",
-      "requestProcessingFailed": "İsteğini işlerken sorun yaşadım. Bunu başka bir şekilde anlatır mısın?"
+      "requestProcessingFailed": "İsteğini işlerken sorun yaşadım. Bunu başka bir şekilde anlatır mısın?",
+      "feedbackFailed": "Yapay zekâdan geri bildirim alınamadı. Lütfen tekrar dene."
     },
     "goToSettings": "Ayarlara git",
     "plan": {
@@ -225,6 +226,17 @@
         "appHelp_many": "Musclog’un nasıl çalıştığına dair {{count}} yardım makalesi",
         "meal": "Hakkında soru sorduğun öğün",
         "workout": "Hakkında soru sorduğun antrenman"
+      }
+    },
+    "feedback": {
+      "button": "Yapay zekâdan geri bildirim al",
+      "request": {
+        "meal": "{{date}} tarihli bu öğün hakkında ne düşünüyorsun: {{meal}}?",
+        "day": "{{date}} tarihinde yediklerim hakkında ne düşünüyorsun?",
+        "workout": "{{date}} tarihli bu antrenman hakkında ne düşünüyorsun: {{name}}?",
+        "period": "{{start}} ile {{end}} arasında nasıl bir performans gösterdim?",
+        "training": "{{start}} ile {{end}} arasında antrenmanlarım nasıl gitti?",
+        "nutrition": "{{start}} ile {{end}} arasında beslenmem nasıl gitti?"
       }
     }
   }

@@ -21,7 +21,7 @@ import {
   buildActivityWidgetSnapshot,
   expiredActivityWidgetSnapshot,
 } from './activityWidgetSnapshot';
-import { copyCameraArtwork } from './cameraArtwork';
+import { type CameraArtwork, copyCameraArtwork } from './cameraArtwork';
 import CycleWidget from './CycleWidget';
 import { loadCycleWidgetInputs, subscribeToCycleChanges } from './cycleWidgetData';
 import {
@@ -75,17 +75,17 @@ function publishDaily<T>(
   }
 }
 
-let cameraImage: Promise<string> | undefined;
+let cameraImage: Promise<CameraArtwork> | undefined;
 
-function sharedCameraImage(): Promise<string> {
+function sharedCameraImage(): Promise<CameraArtwork> {
   cameraImage ??= (
     widgetsDirectory && Platform.OS === 'android'
       ? copyCameraArtwork(widgetsDirectory)
-      : Promise.resolve('')
+      : Promise.resolve({ imageUri: '' })
   ).catch((error) => {
     cameraImage = undefined;
     handleError(error, 'widgets.cameraArtwork', { showSnackbar: false });
-    return '';
+    return { imageUri: '' };
   });
 
   return cameraImage;
@@ -175,11 +175,11 @@ export function WidgetSync() {
 
     const cameraQueue = createWidgetRefreshQueue(
       sharedCameraImage,
-      (imageUri) =>
+      (artwork) =>
         SmartCameraWidget.updateSnapshot({
           label: t('widgets.smartCamera'),
           palette,
-          imageUri,
+          ...artwork,
           url: CAMERA_WIDGET_URL,
         }),
       report

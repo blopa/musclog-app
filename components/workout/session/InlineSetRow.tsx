@@ -174,7 +174,7 @@ export function InlineSetRow({
       radius={theme.borderRadius.tag}
       accessibilityLabel={checkLabel}
       accessibilityState={{ disabled: busy, checked: done }}
-      disabled={busy}
+      busy={busy}
       onPress={onComplete}
       testID={`set-${set.id}-complete`}
       style={{ width: SET_TABLE_COLUMNS.check, alignItems: 'center', opacity: busy ? 0.5 : 1 }}

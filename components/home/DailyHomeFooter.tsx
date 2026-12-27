@@ -10,7 +10,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { computeEnergyBalance } from '@/utils/energyBalance';
-import { isPlated, type ToneName } from '@/utils/skin';
+import type { ToneName } from '@/utils/skin';
 
 import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 
@@ -21,6 +21,10 @@ type DailyHomeFooterProps = {
   cardShowsEaten: boolean;
 };
 
+function StepsIcon({ color, size }: { color: string; size: number }) {
+  return <MaterialIcons color={color} name="directions-walk" size={size} />;
+}
+
 export function DailyHomeFooter({
   cardShowsEaten,
   consumedKcal,
@@ -28,7 +32,6 @@ export function DailyHomeFooter({
   tdee,
 }: DailyHomeFooterProps) {
   const theme = useTheme();
-  const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
@@ -54,7 +57,7 @@ export function DailyHomeFooter({
     caution: theme.colors.status.warning,
   };
 
-  const items: StatStripItem[] = cells.map((cell) => {
+  const items = cells.map((cell): StatStripItem => {
     const label = t(cell.labelKey);
     const value = cell.showsUnit ? formatEnergy(cell.value) : formatInteger(cell.value);
 
@@ -71,14 +74,7 @@ export function DailyHomeFooter({
       label,
       valueColor: toneColor[cell.tone],
       plateTone,
-      icon: isSteps ? (
-        <MaterialIcons
-          color={platedSkin?.tones[plateTone].ink ?? theme.colors.accent.primary}
-          name="directions-walk"
-          size={13}
-          style={{ marginRight: 3 }}
-        />
-      ) : undefined,
+      icon: isSteps ? { Glyph: StepsIcon, color: theme.colors.accent.primary } : undefined,
       onPress: isSteps ? () => setIsMetricHistoryVisible(true) : undefined,
       accessibilityLabel: isSteps ? `${label}: ${value}` : undefined,
     };
@@ -90,7 +86,6 @@ export function DailyHomeFooter({
         boxed
         className="mt-3"
         items={items}
-        platedSkin={platedSkin}
         palette={{
           background: theme.colors.background.card,
           border: theme.colors.border.light,

@@ -62,7 +62,8 @@ function FlatCard({
         delayLongPress={LONG_PRESS_DELAY_MS}
         accessibilityRole={accessibilityRole}
         accessibilityState={onLongPress ? { selected } : undefined}
-        style={({ pressed }) => [cardStyle, containerStyle, pressed ? { opacity: 0.85 } : null]}
+        className="active:opacity-85"
+        style={[cardStyle, containerStyle]}
       >
         {content}
       </Pressable>

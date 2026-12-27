@@ -8,6 +8,7 @@ import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
+import { PlatedList } from '@/components/skin/PlatedList';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
@@ -48,6 +49,7 @@ import {
 import { addCalendarDays } from '@/utils/cycle/dates';
 import type { CycleReminderPreferences, PillSchedule } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
+import { isPlated } from '@/utils/skin';
 
 const STYLE_LABEL_KEYS: Record<CycleNotificationStyle, string> = {
   discreet: 'cycle.reminders.style.private',
@@ -134,9 +136,29 @@ const atTime = (hour: number, minute: number) => {
   return d;
 };
 
-function Row({ label, detail, children }: { label: string; detail: string; children: ReactNode }) {
+function ReminderList({ children }: { children: ReactNode }) {
+  const { skin } = useTheme();
+
+  return isPlated(skin) ? (
+    <PlatedList>{children}</PlatedList>
+  ) : (
+    <View className="gap-4">{children}</View>
+  );
+}
+
+function Row({
+  label,
+  detail,
+  className = '',
+  children,
+}: {
+  label: string;
+  detail: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <View className="flex-row items-center justify-between gap-3">
+    <View className={`flex-row items-center justify-between gap-3 ${className}`}>
       <View className="flex-1 gap-0.5">
         <Text className="text-sm font-semibold text-text-primary">{label}</Text>
         <Text className="text-xs text-text-secondary">{detail}</Text>
@@ -410,7 +432,7 @@ export function CycleReminderSettings() {
         onPress={() => setPicker('time')}
       />
 
-      <View className="gap-4">
+      <ReminderList>
         {TOGGLES.map((row) => {
           const fertilityUnavailable = row.kind === 'fertile-window' && !fertilityAvailable;
           const estimate = CYCLE_REMINDER_BASIS[row.kind] === 'estimate';
@@ -434,7 +456,12 @@ export function CycleReminderSettings() {
           const isOn = prefs[row.pref] === true && !fertilityUnavailable;
 
           return (
-            <Row key={row.kind} label={t(row.labelKey)} detail={detail}>
+            <Row
+              key={row.kind}
+              label={t(row.labelKey)}
+              detail={detail}
+              className={isPlated(theme.skin) ? 'px-4 py-3' : ''}
+            >
               <Switch
                 accessibilityLabel={t(row.labelKey)}
                 value={isOn}
@@ -444,7 +471,7 @@ export function CycleReminderSettings() {
             </Row>
           );
         })}
-      </View>
+      </ReminderList>
 
       <StepperInput
         label={t('cycle.reminders.leadDays')}

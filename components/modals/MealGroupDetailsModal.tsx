@@ -215,8 +215,7 @@ export function MealGroupDetailsModal({
                     accessibilityRole={batchOperationId ? undefined : 'button'}
                     disabled={Boolean(batchOperationId)}
                     onPress={() => setViewingEntry(entry)}
-                    className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 ${canIncrease ? 'pr-3' : 'pr-4'}`}
-                    style={({ pressed }) => (pressed ? { opacity: 0.85 } : null)}
+                    className={`min-w-0 flex-1 flex-row items-center gap-3 py-4 pl-4 active:opacity-85 ${canIncrease ? 'pr-3' : 'pr-4'}`}
                   >
                     {isCramped ? null : (
                       <MealMacroIcon

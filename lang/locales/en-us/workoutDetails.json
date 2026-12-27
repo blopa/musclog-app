@@ -16,6 +16,8 @@
     "delete": "Delete",
     "deleteDescription": "Permanently remove this workout",
     "deleteConfirmTitle": "Delete this workout?",
-    "deleteConfirmMessage": "This removes the session and its sets from your history. This can't be undone."
+    "deleteConfirmMessage": "This removes the session and its sets from your history. This can't be undone.",
+    "getFeedback": "Get AI feedback",
+    "getFeedbackDescription": "Ask your coach about this session"
   }
 }

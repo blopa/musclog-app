@@ -13,6 +13,7 @@ jest.mock('lucide-react-native', () => ({
   Pencil: () => null,
   QrCode: () => null,
   Scale: () => null,
+  Sparkles: () => null,
   Target: () => null,
 }));
 jest.mock('@/components/BottomPopUpMenu', () => ({
@@ -53,5 +54,26 @@ describe('DailySummaryBottomMenu', () => {
     expect(
       screen.getByRole('button', { name: 'settings.advancedSettings.manageGoalsData' })
     ).toBeTruthy();
+  });
+  it('shows the day insights action only when onGetDayInsightsPress is given', () => {
+    const { unmount } = render(
+      <DailySummaryBottomMenu visible onClose={jest.fn()} onGoalsManagementPress={jest.fn()} />
+    );
+
+    expect(screen.queryByRole('button', { name: 'food.actions.getDayInsights' })).toBeNull();
+    unmount();
+
+    const onGetDayInsightsPress = jest.fn();
+    render(
+      <DailySummaryBottomMenu
+        visible
+        onClose={jest.fn()}
+        onGoalsManagementPress={jest.fn()}
+        onGetDayInsightsPress={onGetDayInsightsPress}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'food.actions.getDayInsights' }));
+    expect(onGetDayInsightsPress).toHaveBeenCalledTimes(1);
   });
 });

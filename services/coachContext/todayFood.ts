@@ -1,35 +1,19 @@
-import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { readFoodEntries, toFoodItem, withNutrients } from '@/services/foodWindow';
 import { readNutrition } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
-import { digestibleCarbs } from '@/utils/carbsConvention';
-import { formatTodayFood, type TodayFoodItem } from '@/utils/coachContext/formatTodayFood';
-import type { Retriever } from '@/utils/coachContext/types';
+import { formatTodayFood } from '@/utils/coachContext/formatTodayFood';
+import type { FoodItem, Retriever } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 
-async function readTodayItems(
-  now: Date
-): Promise<{ items: TodayFoodItem[]; omittedItemCount: number }> {
-  const logs = [...(await NutritionService.getNutritionLogsForDateRange(now, now))].sort(
-    (a, b) => a.date - b.date
-  );
-  const shown = logs.slice(-coachRules.retrieval.foodDayMaxItems);
+async function readTodayItems(now: Date): Promise<{ items: FoodItem[]; omittedItemCount: number }> {
+  const entries = await readFoodEntries(now, now);
+  const shown = entries.slice(-coachRules.retrieval.foodDayMaxItems);
   const items = await Promise.all(
-    shown.map(async (log) => {
-      const [nutrients, name] = await Promise.all([log.getNutrients(), log.getDisplayName()]);
-
-      return {
-        mealType: log.type,
-        name,
-        calories: nutrients.calories,
-        protein: nutrients.protein,
-        carbs: digestibleCarbs(nutrients.carbs, nutrients.fiber),
-        fat: nutrients.fat,
-      };
-    })
+    shown.map(async (entry) => toFoodItem(await withNutrients(entry)))
   );
 
-  return { items, omittedItemCount: logs.length - shown.length };
+  return { items, omittedItemCount: entries.length - shown.length };
 }
 
 export const retrieveTodayFood: Retriever = async (request) => {

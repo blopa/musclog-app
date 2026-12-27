@@ -58,6 +58,9 @@ const mockExerciseSettings = { unitsFor: mockUnitsFor };
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => mockSettings,
 }));
+jest.mock('@/hooks/useCoachFeedback', () => ({
+  useCoachFeedback: () => ({ askCoach: jest.fn(), isRequesting: false }),
+}));
 jest.mock('@/hooks/useExerciseUserSettings', () => ({
   useExerciseUserSettings: () => mockExerciseSettings,
 }));

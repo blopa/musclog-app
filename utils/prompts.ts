@@ -15,16 +15,24 @@ import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestio
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
-import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
-import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import { DEFAULT_LANG } from '@/lang/lang';
 import type { AssembledContext } from '@/services/coachContext/assemble';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
+import {
+  getNutritionPeriodData,
+  getWorkoutsPeriodJson,
+  type NutritionPeriodData,
+} from '@/services/periodPromptData';
+import {
+  buildWorkoutSummariesJson,
+  buildWorkoutSummaryFromDetails,
+} from '@/services/workoutSummaryJson';
 import {
   type CoachContextSource,
   mergeCoachContextSources,
@@ -33,14 +41,7 @@ import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { coachRules } from '@/utils/rules/coach';
 
 import { asBirthday } from './ageGate';
-import {
-  formatLocalCalendarDayIso,
-  localDayClosedRangeMaxMs,
-  localDayStartFromUtcMs,
-  localDayStartMs,
-  MS_PER_SOLAR_DAY,
-  parseLocalCalendarDate,
-} from './calendarDate';
+import { localDayStartMs, MS_PER_SOLAR_DAY, parseLocalCalendarDate } from './calendarDate';
 import { formatMemoriesForPrompt } from './coachMemories';
 import { buildCoachPersonaBlock } from './coachPersonaPrompt';
 import {
@@ -49,7 +50,6 @@ import {
   recentWorkoutsSection,
   workoutHistorySection,
 } from './coachPromptHistory';
-import { formatAppInteger } from './formatAppNumber';
 import { formatDisplayWeightKg } from './formatDisplayWeight';
 import {
   buildFoundationFoodList,
@@ -58,12 +58,11 @@ import {
 } from './foundationFoodList';
 import { describePromptBlocks } from './llmUsage';
 import { wrapUserContent } from './promptSanitizer';
-import { roundToDecimalPlaces } from './roundDecimal';
 import type { MealSchemaDialect } from './structuredDialect';
 import { kgToDisplay, storedWeightToKg } from './unitConversion';
 import { getWeightUnit } from './units';
 import { buildWorkoutPlanExerciseSection } from './workoutPlanPrompt';
-import { isWorkingSet, type WorkoutSetCompletionStatus } from './workoutSetCompletion';
+import { isWorkingSet } from './workoutSetCompletion';
 
 export const BE_CONCISE_PROMPT = 'Keep it brief and specific to what the data shows.';
 
@@ -447,100 +446,6 @@ export const getOnDeviceIdentityReminder = (
     ? `Remember: your name is ${coachName} and you are their coach. They mention pain or an injury. Do not tell them to keep doing the movement that hurts, to push through the pain or to try a lighter version of it. Tell them to stop that movement for now, offer training that does not use the painful area, and suggest a doctor or physiotherapist if the pain is sharp or does not go away. Answer their last message.`
     : `Remember: your name is ${coachName} and you are their coach. Answer their last message.`;
 
-function buildWorkoutSummaryFromDetails(
-  details: {
-    workoutLog: {
-      workoutName: string;
-      startedAt: number;
-      completedAt?: number;
-      totalVolume?: number;
-      exhaustionLevel?: number;
-      workoutScore?: number;
-    };
-    sets: {
-      exerciseId?: string;
-      reps?: number;
-      weight?: number;
-      partials?: number;
-      repsInReserve?: number;
-      completionStatus?: WorkoutSetCompletionStatus;
-    }[];
-    exercises: { id: string; name?: string; muscleGroup?: string }[];
-  },
-  units?: Units,
-  locale: string = DEFAULT_LANG
-): string {
-  const { workoutLog, sets, exercises } = details;
-  const exerciseMap = new Map(exercises.map((ex) => [ex.id, ex]));
-  const exercisesByName = new Map<string, { sets: typeof sets; exercise: (typeof exercises)[0] }>();
-  for (const set of sets.filter(isWorkingSet)) {
-    const exercise = exerciseMap.get(set.exerciseId ?? '');
-    if (!exercise) {
-      continue;
-    }
-
-    const name = exercise.name ?? 'Unknown';
-    if (!exercisesByName.has(name)) {
-      exercisesByName.set(name, { sets: [], exercise });
-    }
-
-    exercisesByName.get(name)!.sets.push(set);
-  }
-
-  const totalVolumeKg = workoutLog.totalVolume ?? 0;
-  const totalVolumeWithUnit =
-    units !== undefined
-      ? `${formatDisplayWeightKg(locale, units, totalVolumeKg)} ${units === 'imperial' ? 'lbs' : 'kg'}`
-      : totalVolumeKg;
-
-  const workoutData = {
-    title: workoutLog.workoutName,
-    date: new Date(workoutLog.startedAt).toISOString(),
-    duration: workoutLog.completedAt
-      ? Math.round((workoutLog.completedAt - workoutLog.startedAt) / 60000)
-      : 0,
-    totalVolume: totalVolumeWithUnit,
-    exhaustionLevel: workoutLog.exhaustionLevel,
-    workoutScore: workoutLog.workoutScore,
-    exercises: Array.from(exercisesByName.entries()).map(([name, data]) => {
-      const base = {
-        name,
-        sets: data.sets.map((set) => ({
-          reps: set.reps,
-          weight:
-            units !== undefined && set.weight != null
-              ? roundToDecimalPlaces(kgToDisplay(set.weight, units), 1)
-              : set.weight,
-          partials: set.partials ?? 0,
-          repsInReserve: set.repsInReserve ?? 0,
-        })),
-      };
-
-      if (units === undefined) {
-        return { ...base, muscleGroup: data.exercise.muscleGroup };
-      }
-
-      return base;
-    }),
-  };
-  return JSON.stringify(workoutData);
-}
-
-async function buildWorkoutSummaryJson(
-  workoutLogId: string,
-  units?: Units,
-  locale: string = DEFAULT_LANG
-): Promise<string> {
-  try {
-    const resolvedUnits = units ?? (await SettingsService.getUnits());
-    const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
-    return buildWorkoutSummaryFromDetails(details, resolvedUnits, locale);
-  } catch (error) {
-    console.error('[prompts] buildWorkoutSummaryJson error:', error);
-    return '{}';
-  }
-}
-
 const RECENT_WORKOUTS_IN_CHAT_PROMPT = 4;
 
 export const getChatReplyRules = (): string =>
@@ -733,6 +638,22 @@ export const createWorkoutPlanPrompt = async (
   ].join('\n');
 };
 
+export function nutritionPeriodLines(
+  { metricsJson, daysJson }: NutritionPeriodData,
+  intuitiveEatingMode: boolean
+): string[] {
+  return [
+    'Weight and fat percentage metrics:',
+    '```json',
+    metricsJson,
+    '```',
+    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
+    '```json',
+    daysJson,
+    '```',
+  ];
+}
+
 export const getNutritionInsightsPrompt = async (
   startDate: string,
   endDate: string,
@@ -750,109 +671,7 @@ export const getNutritionInsightsPrompt = async (
   const startDateObj = parseLocalCalendarDate(startDate);
   const endDateObj = parseLocalCalendarDate(endDate);
 
-  let nutritionData = '[]';
-  try {
-    const logs = await NutritionService.getNutritionLogsForDateRange(startDateObj, endDateObj);
-
-    if (intuitiveEatingMode) {
-      const dailyMealsMap = new Map<string, { mealType: string; food: string }[]>();
-
-      for (const log of logs) {
-        try {
-          const food = await log.getDisplayName();
-          const dateKey = formatLocalCalendarDayIso(
-            new Date(localDayStartFromUtcMs(log.date ?? Date.now()))
-          );
-          const existing = dailyMealsMap.get(dateKey) ?? [];
-          existing.push({ mealType: log.type, food });
-          dailyMealsMap.set(dateKey, existing);
-        } catch (error) {
-          console.error('Error getting food name for log:', error);
-          continue;
-        }
-      }
-
-      const mealsArray = Array.from(dailyMealsMap.entries())
-        .map(([date, meals]) => ({ date, meals }))
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      nutritionData = JSON.stringify(mealsArray, null, 2);
-    } else {
-      const dailyNutritionMap = new Map<
-        string,
-        { calories: number; protein: number; carbs: number; fat: number }
-      >();
-
-      for (const log of logs) {
-        try {
-          const nutrients = await log.getNutrients();
-          const dateKey = formatLocalCalendarDayIso(
-            new Date(localDayStartFromUtcMs(log.date ?? Date.now()))
-          );
-
-          const existing = dailyNutritionMap.get(dateKey) || {
-            calories: 0,
-            protein: 0,
-            carbs: 0,
-            fat: 0,
-          };
-
-          dailyNutritionMap.set(dateKey, {
-            calories: existing.calories + nutrients.calories,
-            protein: existing.protein + nutrients.protein,
-            carbs: existing.carbs + nutrients.carbs,
-            fat: existing.fat + nutrients.fat,
-          });
-        } catch (error) {
-          console.error('Error getting nutrients for log:', error);
-          continue;
-        }
-      }
-
-      const nutritionArray = Array.from(dailyNutritionMap.entries())
-        .map(([date, nutrition]) => ({
-          date,
-          ...nutrition,
-        }))
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      nutritionData = JSON.stringify(nutritionArray, null, 2);
-    }
-  } catch (error) {
-    console.error('Error fetching nutrition data:', error);
-    nutritionData = '[]';
-  }
-
-  let metricsData = '[]';
-  try {
-    const startTs = localDayStartMs(startDateObj);
-    const endTs = localDayClosedRangeMaxMs(endDateObj);
-    const [weightMetrics, bodyFatMetrics] = await Promise.all([
-      UserMetricService.getMetricsHistory('weight', { startDate: startTs, endDate: endTs }),
-      UserMetricService.getMetricsHistory('body_fat', { startDate: startTs, endDate: endTs }),
-    ]);
-    const byDate = new Map<string, { weight?: number; fatPercentage?: number }>();
-    for (const m of weightMetrics) {
-      const { value } = await m.getDecrypted();
-      const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
-      const existing = byDate.get(dateKey) ?? {};
-      byDate.set(dateKey, { ...existing, weight: value });
-    }
-
-    for (const m of bodyFatMetrics) {
-      const { value } = await m.getDecrypted();
-      const dateKey = formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(m.date)));
-      const existing = byDate.get(dateKey) ?? {};
-      byDate.set(dateKey, { ...existing, fatPercentage: value });
-    }
-
-    const metricsArray = Array.from(byDate.entries())
-      .map(([date, v]) => ({ date, ...v }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-    metricsData = JSON.stringify(metricsArray, null, 2);
-  } catch (error) {
-    console.error('Error fetching user metrics for nutrition prompt:', error);
-  }
+  const periodData = await getNutritionPeriodData(startDate, endDate, intuitiveEatingMode);
 
   const diffInDays = Math.max(
     0,
@@ -867,87 +686,8 @@ export const getNutritionInsightsPrompt = async (
     await getPersonaSystemPrompt(language, context, provider),
     instruction,
     ...(userDetails ? [userDetails] : []),
-    'Weight and fat percentage metrics:',
-    '```json',
-    metricsData,
-    '```',
-    intuitiveEatingMode ? 'Daily logged meals:' : 'Daily nutrition aggregates:',
-    '```json',
-    nutritionData,
-    '```',
+    ...nutritionPeriodLines(periodData, intuitiveEatingMode),
   ].join('\n');
-};
-
-export const getMealCritiquePrompt = async (
-  mealType: string,
-  foods: { name: string; gramWeight: number }[],
-  totals: { calories: number; protein: number; carbs: number; fat: number },
-  language: string = DEFAULT_LANG,
-  { context, provider }: Pick<InsightPromptOptions, 'context' | 'provider'> = {}
-): Promise<string> => {
-  const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
-    UserService.getCurrentUser(),
-    NutritionGoalService.getCurrent(),
-    SettingsService.getIntuitiveEatingMode(),
-  ]);
-  const eatingPhase = nutritionGoal?.eatingPhase ?? undefined;
-  const userDetails = await getUserDetailsPrompt(user, eatingPhase);
-
-  let heightInfo = '';
-  try {
-    const latestHeight = await UserMetricService.getLatest('height');
-    if (latestHeight) {
-      const { value, unit: storedUnit } = await latestHeight.getDecrypted();
-      heightInfo = `User height: ${formatAppInteger(language, Math.round(value))} ${storedUnit ?? 'cm'}`;
-    }
-  } catch {}
-
-  let nutritionGoalInfo = '';
-  if (!intuitiveEatingMode && nutritionGoal) {
-    const macros =
-      (await NutritionTargetService.resolve(nutritionGoal, new Date())) ?? nutritionGoal;
-    nutritionGoalInfo = [
-      'Daily nutrition targets:',
-      `- Calories: ${formatAppInteger(language, Math.round(macros.totalCalories))} kcal`,
-      `- Protein: ${formatAppInteger(language, Math.round(macros.protein))}g`,
-      `- Carbs: ${formatAppInteger(language, Math.round(macros.carbs))}g`,
-      `- Fat: ${formatAppInteger(language, Math.round(macros.fats))}g`,
-    ].join('\n');
-  }
-
-  const foodList = foods
-    .map((f) => {
-      const line = i18n.t('common.labelColonValue', {
-        lng: language,
-        label: f.name,
-        value: `${formatAppInteger(language, Math.round(f.gramWeight))}g`,
-      });
-      return `- ${line}`;
-    })
-    .join('\n');
-
-  const totalsLine = intuitiveEatingMode
-    ? ''
-    : `Combined totals: Calories ${formatAppInteger(language, Math.round(totals.calories))} kcal | Protein ${formatAppInteger(language, Math.round(totals.protein))}g | Carbs ${formatAppInteger(language, Math.round(totals.carbs))}g | Fat ${formatAppInteger(language, Math.round(totals.fat))}g`;
-
-  const critiqueInstruction = intuitiveEatingMode
-    ? 'Please provide a concise, constructive qualitative critique of this meal. Comment on food variety, balance, satiety, and eating habits without mentioning calorie or macro figures, and give 1–2 practical suggestions to improve it. Be encouraging and positive.'
-    : "Please provide a concise, constructive critique of this meal. Comment on nutritional balance, macro distribution relative to the user's daily targets and goals, and give 1–2 practical suggestions to improve it. Be encouraging and positive.";
-
-  return [
-    await getPersonaSystemPrompt(language, context, provider),
-    `The user wants feedback on their ${mealType} meal.`,
-    ...(userDetails ? [userDetails] : []),
-    heightInfo,
-    nutritionGoalInfo,
-    `Meal to give feedback: ${mealType}`,
-    'Foods in the meal:',
-    foodList,
-    totalsLine,
-    critiqueInstruction,
-  ]
-    .filter(Boolean)
-    .join('\n');
 };
 
 export const getRecentWorkoutsInsightsPrompt = async (
@@ -961,24 +701,7 @@ export const getRecentWorkoutsInsightsPrompt = async (
     eatingPhase ?? (await NutritionGoalService.getCurrent())?.eatingPhase ?? undefined;
   const userDetails = await getUserDetailsPrompt(user, eatingPhaseResolved);
 
-  let workoutsJson = '[]';
-  try {
-    const units = await SettingsService.getUnits();
-    const startTs = localDayStartMs(parseLocalCalendarDate(startDate));
-    const endTs = localDayClosedRangeMaxMs(parseLocalCalendarDate(endDate));
-    const logs = await WorkoutService.getWorkoutHistory({ startDate: startTs, endDate: endTs });
-    const summaries: string[] = [];
-    for (const log of logs) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    workoutsJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
-  } catch (error) {
-    console.error('Error fetching recent workouts for insights prompt:', error);
-  }
+  const { workoutsJson } = await getWorkoutsPeriodJson(startDate, endDate, language);
 
   const diffInDays = Math.max(
     0,
@@ -1013,15 +736,7 @@ export const getCalculateNextWorkoutVolumePrompt = async (
   try {
     const units = await SettingsService.getUnits();
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
-    const summaries: string[] = [];
-    for (const log of logs) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    pastOccurrencesJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
+    pastOccurrencesJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {
     console.error('Error fetching past occurrences for volume prompt:', error);
   }
@@ -1166,15 +881,7 @@ export const getWorkoutVolumeInsightsPrompt = async (
   try {
     const units = await SettingsService.getUnits();
     const logs = await WorkoutService.getWorkoutLogsByWorkoutName(workoutTitle);
-    const summaries: string[] = [];
-    for (const log of logs) {
-      const json = await buildWorkoutSummaryJson(log.id, units, language);
-      if (json !== '{}') {
-        summaries.push(json);
-      }
-    }
-
-    historyJson = summaries.length > 0 ? '[' + summaries.join(',\n') + ']' : '[]';
+    historyJson = await buildWorkoutSummariesJson(logs, units, language);
   } catch (error) {
     console.error('Error fetching workout volume history for prompt:', error);
   }

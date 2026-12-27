@@ -46,6 +46,8 @@ export const MACRO_TONES = {
   fat: 'yellow',
 } as const satisfies Record<string, ToneName>;
 
+export const ENERGY_TONE: ToneName = 'orange';
+
 type SkinShape = {
   outline: { regular: number; strong: number };
   outlineColor: string;
@@ -78,6 +80,12 @@ const LIST_CARD_TONES: readonly ToneName[] = ['cyan', 'pink', 'orange', 'lilac']
 
 export function listCardTone(index: number): ToneName {
   return LIST_CARD_TONES[index % LIST_CARD_TONES.length];
+}
+
+export function listCardTones(index: number): { tone: ToneName; plateTone: ToneName } {
+  const tone = listCardTone(index);
+
+  return { tone, plateTone: tone };
 }
 
 const LIST_TILTS = [-3, 2, -2, 3, -1];

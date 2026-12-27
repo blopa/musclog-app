@@ -202,7 +202,6 @@
       "goToToday": "Go to today",
       "getMealInsights": "Get meal insights",
       "getMealInsightsDesc": "Ask AI to analyze and critique this meal",
-      "getMealInsightsError": "Failed to get meal insights",
       "createMeal": "Create meal",
       "createMealDesc": "Create a new meal from selected foods",
       "sendToPhone": "Send to another phone",
@@ -230,7 +229,9 @@
       "keepMealTypes": "Keep their meal types",
       "keepTheirTimes": "Keep their times",
       "copyMealTitle": "{{meal}} from another day",
-      "copyMealTargetNote": "The copy goes into: {{meal}}"
+      "copyMealTargetNote": "The copy goes into: {{meal}}",
+      "getDayInsights": "Get day insights",
+      "getDayInsightsDesc": "Ask AI about everything you logged this day"
     },
     "mealInsights": {
       "title": "Meal insights",
@@ -1076,6 +1077,12 @@
     },
     "portionSizes": {
       "oz": "Ounces"
+    },
+    "dayInsights": {
+      "title": "Day insights",
+      "subtitle": "AI analysis for {{date}}",
+      "contextInputPlaceholder": "e.g. rest day, ate dinner out...",
+      "loadingText": "Analyzing your day…"
     }
   }
 }

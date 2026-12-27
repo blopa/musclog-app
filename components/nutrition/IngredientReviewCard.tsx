@@ -7,7 +7,7 @@ import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { IconBadge } from '@/components/theme/IconBadge';
 import { SectionLabel } from '@/components/theme/SectionLabel';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, listCardTone } from '@/utils/skin';
+import { isPlated, listCardTones } from '@/utils/skin';
 
 type IngredientReviewCardProps = {
   title?: string;
@@ -31,8 +31,7 @@ export function IngredientReviewCard({
         title={title}
         subtitle={subtitle}
         trailing={trailing}
-        tone={listCardTone(0)}
-        plateTone={listCardTone(0)}
+        {...listCardTones(0)}
         leading={
           <IconBadge
             icon={Utensils}

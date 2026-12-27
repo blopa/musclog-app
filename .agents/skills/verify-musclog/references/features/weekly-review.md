@@ -14,7 +14,9 @@ sources:
   - app/app/(tabs)/weekly-review.tsx
   - components/weeklyReview/
   - components/weeklyReview/AdaptiveComebackReview.tsx
+  - components/weeklyReview/comebackCheckinParts.tsx
   - components/WeeklyReviewCard.tsx
+  - components/coach/PeriodReviewButton.tsx
   - components/nutrition/foodReviewCardSlot.ts
   - constants/weeklyReviewRoute.ts
   - database/services/WeeklyReviewService.ts
@@ -74,6 +76,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - `targets-editor`: "Edit recommendation" sheet, with a warning when a change is large or below the calorie floor.
 - `weigh-in-and-food-gaps`: "Log food for {{date}}" and "Log weight for {{date}}" buttons when the reviewed week is missing data.
 - `welcome`: "Welcome to your Weekly Review", dismissed with "Got it".
+- `ai-feedback`: "Get AI feedback" above the settings box, shown when the reviewed week has activity. It sends that week's training and food (only the halves the tracking focus shows) to the coach and writes the reply into the AI coach chat.
 - `history`: "Review history" lists earlier reviews; the screen has "Back to latest review" when viewing one.
 
 ## User navigation

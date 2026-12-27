@@ -19,6 +19,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { ENERGY_TONE, MACRO_TONES, type ToneName } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { hasWeeklyActivity, nutritionHalfState } from '@/utils/weeklyReviewEmptyState';
@@ -314,6 +315,7 @@ export function NutritionReviewSection({
       <StatStrip
         items={[
           {
+            plateTone: 'primary',
             key: 'trend',
             value:
               data.trendWeight != null
@@ -324,12 +326,14 @@ export function NutritionReviewSection({
             valueColor: theme.colors.text.primary,
           },
           {
+            plateTone: 'orange',
             key: 'food',
             value: `${formatInteger(recommendation?.foodDays ?? data.evidence.foodDays)}/7`,
             label: t('weeklyReview.stats.foodDays'),
             valueColor: theme.colors.text.primary,
           },
           {
+            plateTone: 'cyan',
             key: 'weight',
             value: `${formatInteger(recommendation?.weightDays ?? data.evidence.weightDays)}/7`,
             label: t('weeklyReview.stats.weighIns'),
@@ -449,6 +453,12 @@ export function NutritionReviewSection({
 }
 
 const COMPACT_TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats'] as const;
+const TARGET_TONES = {
+  totalCalories: ENERGY_TONE,
+  protein: MACRO_TONES.protein,
+  carbs: MACRO_TONES.carbs,
+  fats: MACRO_TONES.fat,
+} satisfies Record<(typeof COMPACT_TARGET_FIELDS)[number], ToneName>;
 
 function NutritionEmptyState({
   data,
@@ -512,6 +522,7 @@ function NutritionEmptyState({
         <StatStrip
           items={COMPACT_TARGET_FIELDS.map((field) => ({
             key: field,
+            plateTone: TARGET_TONES[field],
             value:
               field === 'totalCalories'
                 ? formatEnergy(current[field])

@@ -202,7 +202,6 @@
       "goToToday": "Ir para Hoje",
       "getMealInsights": "Obter Insights da Refeição",
       "getMealInsightsDesc": "Pedir à IA para analisar e criticar esta refeição",
-      "getMealInsightsError": "Falha ao obter insights da refeição",
       "createMeal": "Criar Refeição",
       "createMealDesc": "Criar uma nova refeição dos alimentos selecionados",
       "sendToPhone": "Enviar para outro celular",
@@ -230,7 +229,9 @@
       "keepMealTypes": "Manter os tipos de refeição",
       "keepTheirTimes": "Manter os horários de cada um",
       "copyMealTitle": "{{meal}} de outro dia",
-      "copyMealTargetNote": "A cópia vai para: {{meal}}"
+      "copyMealTargetNote": "A cópia vai para: {{meal}}",
+      "getDayInsights": "Obter insights do dia",
+      "getDayInsightsDesc": "Pergunte à IA sobre tudo o que você registrou neste dia"
     },
     "mealInsights": {
       "title": "Insights da Refeição",
@@ -1076,6 +1077,12 @@
     },
     "portionSizes": {
       "oz": "Onças"
+    },
+    "dayInsights": {
+      "title": "Insights do dia",
+      "subtitle": "Análise de IA para {{date}}",
+      "contextInputPlaceholder": "ex.: dia de descanso, jantei fora...",
+      "loadingText": "Analisando seu dia…"
     }
   }
 }

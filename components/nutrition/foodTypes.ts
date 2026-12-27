@@ -1,19 +1,11 @@
 import type { ShareSendTarget } from '@/components/modals/ShareOpticalSendModal';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
-import { MEAL_TYPE_ORDER, type MealType } from '@/utils/mealTypes';
-
-export const MEAL_TYPE_TITLE_KEYS: Record<MealType, string> = {
-  breakfast: 'food.meals.breakfast',
-  lunch: 'food.meals.lunch',
-  dinner: 'food.meals.dinner',
-  snack: 'food.meals.snacks',
-  other: 'food.meals.other',
-};
+import { MEAL_TYPE_ORDER, mealLabelKey, type MealType } from '@/utils/mealTypes';
 
 export const MEAL_TYPES: { type: MealType; titleKey: string }[] = MEAL_TYPE_ORDER.map((type) => ({
   type,
-  titleKey: MEAL_TYPE_TITLE_KEYS[type],
+  titleKey: mealLabelKey(type),
 }));
 
 export type NutrientTotals = {

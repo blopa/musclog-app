@@ -12,8 +12,8 @@ const RENDERED = 'its own box is checked in flexRules.dom.test.tsx';
 // strict rules (`FlexRules`). How many growing plates each file has, and what keeps them safe.
 const GROWN_PLATES: Record<string, [number, string]> = {
   'components/BottomPopUp.tsx': [1, 'a sheet bounded by its parent, whose body fills it'],
-  'components/StatStrip.tsx': [1, RENDERED],
   'components/cards/SkinCard.tsx': [1, RENDERED],
+  'components/skin/PlatedStatTile.tsx': [1, RENDERED],
   'components/skin/SkinBox.tsx': [2, RENDERED],
   'components/theme/SkinButton.tsx': [1, RENDERED],
 };

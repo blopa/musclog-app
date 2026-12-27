@@ -37,6 +37,12 @@ const coachRulesSchema = z
       cloudFixedPromptChars: z.number().int().min(0).max(20000),
     }),
     prompt: z.strictObject({ cantSeeRule: z.boolean() }),
+    periodReview: z.strictObject({
+      maxDays: z.number().int().min(7).max(366),
+      onDeviceMaxDays: z.number().int().min(1).max(31),
+      maxWorkouts: z.number().int().min(1).max(100),
+      onDeviceMaxWorkouts: z.number().int().min(1).max(20),
+    }),
     priority: z.array(label),
     retrieval: z.strictObject({
       foodHistoryDefaultDays: z.number().int().min(1).max(31),

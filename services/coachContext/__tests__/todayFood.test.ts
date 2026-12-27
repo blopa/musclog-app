@@ -4,6 +4,7 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveTodayFood } from '@/services/coachContext/todayFood';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
+import { coachRules } from '@/utils/rules/coach';
 
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
@@ -123,6 +124,25 @@ describe('retrieveTodayFood', () => {
       short: { kind: 'foodToday', itemized: false },
       long: { kind: 'foodToday', itemized: true },
     });
+  });
+
+  it('decrypts only the logs it shows, never the ones it omits', async () => {
+    const max = coachRules.retrieval.foodDayMaxItems;
+    const logs = Array.from({ length: max + 3 }, (_, index) =>
+      log({
+        date: new Date(2026, 11, 3, 6 + index).getTime(),
+        type: 'snack',
+        name: `Item ${index}`,
+        nutrients: { calories: 100, protein: 5, carbs: 10, fat: 2, fiber: 1 },
+      })
+    );
+    getLogs.mockResolvedValue([...logs].reverse());
+
+    await retrieveTodayFood(request);
+
+    expect(logs.filter((entry) => entry.getNutrients.mock.calls.length > 0)).toHaveLength(max);
+    expect(logs[0].getNutrients).not.toHaveBeenCalled();
+    expect(logs[0].getDisplayName).not.toHaveBeenCalled();
   });
 
   it('keeps the totals when the item read fails', async () => {

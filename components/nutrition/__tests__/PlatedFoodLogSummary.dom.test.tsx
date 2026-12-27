@@ -77,10 +77,9 @@ describe('PlatedFoodLogSummary', () => {
       ['400 g', 'cyan'],
     ] as const) {
       const value = screen.getByText(text);
-      expect(value.style.color).toBe(cssColor(theme.colors.text.primary));
-      const readout = value.closest<HTMLElement>('[style*="border-top-color"]');
-      expect(cssColor(readout?.style.borderTopColor ?? '')).toBe(cssColor(tones[tone].fill));
-      expect(readout?.style.paddingRight).toBe(readout?.style.paddingLeft);
+      expect(value.style.color).toBe(cssColor(tones.dark.ink));
+      const band = value.parentElement?.parentElement?.previousElementSibling as HTMLElement;
+      expect(band.style.backgroundColor).toBe(cssColor(tones[tone].fill));
       expect(value.closest('[role="button"]')).toBeNull();
     }
   });

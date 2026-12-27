@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
-import { MEAL_TYPE_TITLE_KEYS } from '@/components/nutrition/foodTypes';
 import { IngredientReviewCard } from '@/components/nutrition/IngredientReviewCard';
 import { IngredientReviewList } from '@/components/nutrition/IngredientReviewList';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { formatLocalCalendarDayNumericIntl, parseLocalCalendarDate } from '@/utils/calendarDate';
-import type { MealType } from '@/utils/mealTypes';
+import { mealLabelKey, type MealType } from '@/utils/mealTypes';
 import { type DayShareChange, reviewDayFromShare } from '@/utils/share/nutritionDayShareReview';
 import type { NutritionDayShareEnvelope } from '@/utils/share/shareEnvelope';
 
@@ -32,8 +31,7 @@ export function NutritionDayShareReview({
   const review = useMemo(() => reviewDayFromShare(envelope), [envelope]);
   const count = t('opticalTransfer.share.dayEntryCount', { count: review.rows.length });
   const totalGrams = review.rows.reduce((sum, row) => sum + (row.grams ?? 0), 0);
-  const titleOf = (mealType: string) =>
-    t(MEAL_TYPE_TITLE_KEYS[mealType as MealType] ?? 'food.meals.other');
+  const titleOf = (mealType: string) => t(mealLabelKey(mealType as MealType) ?? 'food.meals.other');
 
   return (
     <View className="gap-6">

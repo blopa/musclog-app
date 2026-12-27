@@ -1,5 +1,5 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { ContextText } from '@/utils/coachContext/types';
+import type { ContextText, FoodItem } from '@/utils/coachContext/types';
 
 export type FoodHistoryDay = {
   day: Date;
@@ -8,22 +8,13 @@ export type FoodHistoryDay = {
   carbs: number;
 };
 
-export type FoodHistoryItem = {
-  mealType: string;
-  name: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-};
-
 export type FoodHistoryInput = {
   scope: 'day' | 'range';
   from: Date;
   to: Date;
   days: FoodHistoryDay[];
   averageDayCount: number;
-  items: FoodHistoryItem[];
+  items: FoodItem[];
   omittedItemCount: number;
 };
 
@@ -37,7 +28,7 @@ function totalsText(
   return `${whole(day.calories)} kcal, protein ${whole(day.protein)} g, carbs ${whole(day.carbs)} g net`;
 }
 
-function itemLine(item: FoodHistoryItem): string {
+function itemLine(item: FoodItem): string {
   return `- ${item.mealType}: ${item.name}, ${whole(item.calories)} kcal, protein ${whole(item.protein)} g, carbs ${whole(item.carbs)} g net, fat ${whole(item.fat)} g.`;
 }
 

@@ -1,24 +1,29 @@
 import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
-import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { type HistoryReach, historyReach } from '@/services/coachContext/sharedHistory';
+import {
+  groupByDay,
+  isoFromDayKey,
+  readFoodEntries,
+  sumNutrients,
+  toFoodItem,
+  withNutrients,
+} from '@/services/foodWindow';
 import { attempt } from '@/utils/attempt';
 import {
-  calendarDateFromRecordDay,
   dayKeyRange,
   formatLocalCalendarDayIso,
   localCalendarDayPlusDays,
+  parseLocalCalendarDate,
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
-import { digestibleCarbs } from '@/utils/carbsConvention';
 import { bothForms } from '@/utils/coachContext/contextSources';
 import {
   type FoodHistoryDay,
   type FoodHistoryInput,
-  type FoodHistoryItem,
   formatFoodHistory,
 } from '@/utils/coachContext/formatFoodHistory';
-import type { DateReference, Retriever } from '@/utils/coachContext/types';
+import type { DateReference, FoodItem, Retriever } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 
 type Window = { scope: 'day' | 'range'; from: Date; to: Date };
@@ -56,50 +61,35 @@ function withinReach(window: Window, reach: HistoryReach): Window | null {
 async function readWindow(
   window: Window
 ): Promise<Omit<FoodHistoryInput, 'scope' | 'from' | 'to'>> {
-  const logs = await NutritionService.getNutritionLogsForDateRange(window.from, window.to);
   const rows = await Promise.all(
-    logs.map(async (log) => ({ log, nutrients: await log.getNutrients() }))
+    (await readFoodEntries(window.from, window.to)).map(withNutrients)
   );
 
-  const byDay = new Map<string, FoodHistoryDay>();
-  for (const { log, nutrients } of rows) {
-    const day = calendarDateFromRecordDay(log.date, log.timezone);
-    const key = formatLocalCalendarDayIso(day);
-    const current = byDay.get(key) ?? { day, calories: 0, protein: 0, carbs: 0 };
-    current.calories += nutrients.calories;
-    current.protein += nutrients.protein;
-    current.carbs += digestibleCarbs(nutrients.carbs, nutrients.fiber);
-    byDay.set(key, current);
-  }
+  const days: FoodHistoryDay[] = groupByDay(rows).map(({ date, entries }) => {
+    const { calories, protein, carbs } = sumNutrients(entries);
 
-  const days = [...byDay.values()].sort((a, b) => a.day.getTime() - b.day.getTime());
+    return { day: parseLocalCalendarDate(isoFromDayKey(date)), calories, protein, carbs };
+  });
 
   let averageDayCount = days.length;
   if (window.scope === 'range') {
-    const coverage = await getNutritionDayCoverage(logs, {
-      range: dayKeyRange(utcDayKeyFromLocalDate(window.from), utcDayKeyFromLocalDate(window.to)),
-    });
+    const coverage = await getNutritionDayCoverage(
+      rows.map(({ log }) => log),
+      {
+        range: dayKeyRange(utcDayKeyFromLocalDate(window.from), utcDayKeyFromLocalDate(window.to)),
+      }
+    );
     averageDayCount = coverage.effectiveDayCount;
   }
 
-  const sorted = rows.sort((a, b) => a.log.date - b.log.date);
-  const shown = window.scope === 'day' ? sorted.slice(-coachRules.retrieval.foodDayMaxItems) : [];
-  const items: FoodHistoryItem[] = await Promise.all(
-    shown.map(async ({ log, nutrients }) => ({
-      mealType: log.type,
-      name: await log.getDisplayName(),
-      calories: nutrients.calories,
-      protein: nutrients.protein,
-      carbs: digestibleCarbs(nutrients.carbs, nutrients.fiber),
-      fat: nutrients.fat,
-    }))
-  );
+  const shown = window.scope === 'day' ? rows.slice(-coachRules.retrieval.foodDayMaxItems) : [];
+  const items: FoodItem[] = await Promise.all(shown.map(toFoodItem));
 
   return {
     days,
     averageDayCount,
     items,
-    omittedItemCount: window.scope === 'day' ? sorted.length - shown.length : 0,
+    omittedItemCount: window.scope === 'day' ? rows.length - shown.length : 0,
   };
 }
 

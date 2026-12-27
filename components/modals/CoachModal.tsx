@@ -1,13 +1,10 @@
 import NetInfo from '@react-native-community/netinfo';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
-import i18n, { type TFunction } from 'i18next';
+import { type TFunction } from 'i18next';
 import {
   Copy,
   Dumbbell,
   Flag,
-  Paperclip,
-  Send as SendIcon,
   Share2,
   SlidersHorizontal,
   Trash2,
@@ -32,7 +29,6 @@ import {
 } from 'react-native';
 import {
   BubbleProps,
-  Composer,
   ComposerProps,
   disableMaintenanceNotice,
   GiftedChat,
@@ -44,6 +40,7 @@ import Animated from 'react-native-reanimated';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { CoachSendButton, SeededComposer } from '@/components/coach/CoachComposer';
 import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import {
@@ -54,7 +51,7 @@ import {
 } from '@/components/coach/CoachMessageBubble';
 import { CoachPlanReviewHost } from '@/components/coach/CoachPlanReviewHost';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
-import { SkinBox, SkinPressable } from '@/components/skin/SkinBox';
+import { SkinPressable } from '@/components/skin/SkinBox';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
@@ -97,6 +94,7 @@ import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
+import { AISettingsModal } from './AISettingsModal';
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -199,149 +197,6 @@ const renderDay = (props: any, t: TFunction, theme: Theme, locale: string) => {
 
   return null;
 };
-
-const renderSend = (
-  props: SendProps<ExtendedIMessage>,
-  theme: Theme,
-  composerSeedText: string | null,
-  hasAttachedImage: boolean,
-  isSending: boolean
-) => {
-  const effectiveText = (composerSeedText ?? props.text ?? '').trim();
-  const isDisabled = (!effectiveText && !hasAttachedImage) || isSending;
-
-  return (
-    <View className="ml-[8px] items-center justify-center self-end">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={i18n.t('common.a11y.send')}
-        onPress={() => {
-          if (!isDisabled && props.onSend) {
-            props.onSend({ text: effectiveText }, true);
-          }
-        }}
-        disabled={isDisabled}
-        className="h-12 w-12 items-center justify-center rounded-full active:scale-90"
-        style={{
-          backgroundColor: isDisabled ? theme.colors.border.light : theme.colors.accent.primary,
-          opacity: isDisabled ? 0.5 : 1,
-        }}
-      >
-        {isSending ? (
-          <ActivityIndicator size="small" color={theme.colors.text.tertiary} />
-        ) : (
-          <SendIcon
-            size={theme.iconSize.lg}
-            color={isDisabled ? theme.colors.text.tertiary : theme.colors.text.onAccent}
-          />
-        )}
-      </Pressable>
-    </View>
-  );
-};
-
-type ComposerPropsWithText = ComposerProps & {
-  text?: string;
-  onTextChanged?: (text: string) => void;
-};
-
-function SeededComposer({
-  props,
-  t,
-  theme,
-  seedText,
-  clearSeedText,
-  onAttachFile,
-  isImageAttachmentEnabled,
-  resetKey,
-}: {
-  props: ComposerProps;
-  t: TFunction;
-  theme: Theme;
-  seedText: string | null;
-  clearSeedText: () => void;
-  onAttachFile: () => void;
-  isImageAttachmentEnabled: boolean;
-  resetKey: number;
-}) {
-  const styles = getStyles(theme);
-  const propsWithText = props as ComposerPropsWithText;
-
-  useEffect(() => {
-    if (seedText == null) {
-      return;
-    }
-
-    propsWithText.textInputProps?.onChangeText?.(seedText);
-    propsWithText.onTextChanged?.(seedText);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seedText]);
-
-  const text = seedText !== null ? seedText : propsWithText.text;
-  const onTextChanged = (newText: string) => {
-    if (seedText !== null) {
-      clearSeedText();
-    }
-
-    propsWithText.onTextChanged?.(newText);
-    propsWithText.textInputProps?.onChangeText?.(newText);
-  };
-
-  return (
-    <SkinBox
-      nested
-      className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]"
-    >
-      {isImageAttachmentEnabled ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.attachFile')}
-          onPress={onAttachFile}
-          className="mr-2 items-center justify-center p-2 active:scale-90"
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Paperclip size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-        </Pressable>
-      ) : null}
-      <Composer
-        key={resetKey}
-        {...({ ...props, text, onTextChanged } as ComposerProps)}
-        textInputProps={{
-          ...props.textInputProps,
-          onChangeText: onTextChanged,
-          style: [styles.composerTextInput, props.textInputProps?.style],
-          placeholder: t('coach.placeholder'),
-          placeholderTextColor: theme.colors.text.tertiary,
-          multiline: true,
-        }}
-      />
-    </SkinBox>
-  );
-}
-
-const renderComposer = (
-  props: ComposerProps,
-  t: TFunction,
-  theme: Theme,
-  seedText: string | null,
-  clearSeedText: () => void,
-  onAttachFile: () => void,
-  isImageAttachmentEnabled: boolean,
-  resetKey: number
-) => (
-  <SeededComposer
-    props={props}
-    t={t}
-    theme={theme}
-    seedText={seedText}
-    clearSeedText={clearSeedText}
-    onAttachFile={onAttachFile}
-    isImageAttachmentEnabled={isImageAttachmentEnabled}
-    resetKey={resetKey}
-  />
-);
 
 const renderInputToolbar = (
   props: InputToolbarProps<ExtendedIMessage>,
@@ -446,7 +301,6 @@ export function CoachModal({
   const { aiProvider, isAiMealPhotoEnabled } = useSettings();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const insets = useAppSafeAreaInsets();
-  const router = useRouter();
 
   const { conversationContext, handleChange } = useDebouncedSettings();
   const {
@@ -489,6 +343,7 @@ export function CoachModal({
     null
   );
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
+  const [isAiSettingsVisible, setIsAiSettingsVisible] = useSubModalVisibility(visible);
   const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
   const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
   const [musclesWorkoutName, setMusclesWorkoutName] = useState('');
@@ -734,14 +589,8 @@ export function CoachModal({
   }, []);
 
   const handleGoToSettings = useCallback(() => {
-    onClose();
-    router.navigate('/app/settings');
-  }, [onClose, router]);
-
-  const handleSeeAllMeals = useCallback(() => {
-    onClose();
-    onOpenMyMeals();
-  }, [onClose, onOpenMyMeals]);
+    setIsAiSettingsVisible(true);
+  }, [setIsAiSettingsVisible]);
 
   const handleMessageLongPress = useCallback(
     (message: ExtendedIMessage) => {
@@ -1025,7 +874,7 @@ export function CoachModal({
     () => ({
       onViewWorkoutDetails: handleViewWorkoutDetails,
       onViewMealDetails: handleViewMealDetails,
-      onSeeAllMeals: handleSeeAllMeals,
+      onSeeAllMeals: onOpenMyMeals,
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
       onViewMuscles: handleViewMuscles,
       onReviewPlan: setPlanUnderReview,
@@ -1036,7 +885,7 @@ export function CoachModal({
     [
       handleViewWorkoutDetails,
       handleViewMealDetails,
-      handleSeeAllMeals,
+      onOpenMyMeals,
       handleViewMuscles,
       setPlanUnderReview,
       handleMessageLongPress,
@@ -1097,21 +946,22 @@ export function CoachModal({
   );
 
   const gcRenderComposer = useCallback(
-    (props: Parameters<typeof renderComposer>[0]) =>
-      renderComposer(
-        props,
-        t,
-        theme,
-        composerSeedText,
-        clearComposerSeed,
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleAttachFile,
-        pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress,
-        composerResetKey
-      ),
+    (props: ComposerProps) => {
+      const isImageAttachmentEnabled =
+        pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress;
+
+      return (
+        <SeededComposer
+          composerProps={props}
+          seedText={composerSeedText}
+          clearSeedText={clearComposerSeed}
+          onAttachFile={handleAttachFile}
+          isImageAttachmentEnabled={isImageAttachmentEnabled}
+          resetKey={composerResetKey}
+        />
+      );
+    },
     [
-      t,
-      theme,
       composerSeedText,
       clearComposerSeed,
       handleAttachFile,
@@ -1123,15 +973,19 @@ export function CoachModal({
   );
 
   const gcRenderSend = useCallback(
-    (props: Parameters<typeof renderSend>[0]) =>
-      renderSend(
-        props,
-        theme,
-        composerSeedText,
-        !!attachedImage && pendingIntention === TRACK_MEAL,
-        isSending
-      ),
-    [theme, composerSeedText, attachedImage, pendingIntention, isSending]
+    (props: SendProps<ExtendedIMessage>) => {
+      const hasAttachedImage = !!attachedImage && pendingIntention === TRACK_MEAL;
+
+      return (
+        <CoachSendButton
+          sendProps={props}
+          composerSeedText={composerSeedText}
+          hasAttachedImage={hasAttachedImage}
+          isSending={isSending}
+        />
+      );
+    },
+    [composerSeedText, attachedImage, pendingIntention, isSending]
   );
 
   const gcRenderDay = useCallback(
@@ -1385,6 +1239,12 @@ export function CoachModal({
         onClose={() => setSelectedWorkoutId(null)}
         workoutId={selectedWorkoutId || undefined}
         allowDelete={false}
+        onShowCoach={() => setSelectedWorkoutId(null)}
+      />
+
+      <AISettingsModal
+        visible={isAiSettingsVisible}
+        onClose={() => setIsAiSettingsVisible(false)}
       />
 
       <WorkoutMusclesModal
@@ -1476,12 +1336,6 @@ export function CoachModal({
 // react-native-gifted-chat takes style objects for these, not className.
 const getStyles = (theme: Theme) =>
   StyleSheet.create({
-    composerTextInput: {
-      fontSize: theme.typography.fontSize.base,
-      color: theme.colors.text.primary,
-      marginTop: theme.spacing.padding.sm,
-      marginBottom: theme.spacing.padding.sm,
-    },
     inputToolbarContainer: {
       backgroundColor: 'transparent',
       borderTopWidth: theme.borderWidth.none,

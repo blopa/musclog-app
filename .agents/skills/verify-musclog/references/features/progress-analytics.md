@@ -27,6 +27,7 @@ sources:
   - utils/muscleLoad.ts
   - utils/progressEmptyPeriod.ts
   - utils/strengthLevel.ts
+  - utils/periodReviewRange.ts
 tests:
   - utils/__tests__/progress.test.ts
   - utils/__tests__/progressWeightHistory.test.ts
@@ -71,6 +72,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.
 - `strength-levels`: "Strength levels" card (`StrengthLevelsCard`) for the main lifts, using bodyweight and sex-adjusted tiers.
 - `correlations`: "Correlations & insights" section with "Volume/calories", "Protein/BodyComp", "Macros/muscle", "Recovery/load" and, when the person tracks them, the mood charts ("Mood over time", "Mood/calories", "Mood/workout volume", "Mood/macros").
+- `ai-feedback`: "Get AI feedback" under the insights covers the selected date range, capped at the last 90 days and 30 most recent workouts (7 days and 4 workouts on on-device AI). When workouts in the range are left out by that cap, the coach is told so, so it does not read them as missed. "What the coach saw" lists only the days the coach was given, so with capped workouts they start at the oldest one listed. If the workouts, food log or body metrics cannot be read, the review fails with an error instead of reviewing an empty period. Locked app-lock areas (workouts, food) are left out. The reply is written into the AI coach chat.
 - `habit-adherence`: "Water reminder" and "Supplement intake" yes/no history, shown only when the person logs those.
 
 ## User navigation

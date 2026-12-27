@@ -65,22 +65,10 @@ export function GoalOptionItem({
     );
   }
 
-  const getPressedOpacity = (pressed: boolean) => {
-    if (disabled) {
-      return 0.5;
-    }
-
-    if (pressed) {
-      return 0.85;
-    }
-
-    return 1;
-  };
-
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
-      style={({ pressed }) => ({ opacity: getPressedOpacity(pressed) })}
+      className={disabled ? 'opacity-50' : 'active:opacity-85'}
     >
       <View
         style={{

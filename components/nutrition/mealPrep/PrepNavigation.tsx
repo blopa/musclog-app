@@ -3,7 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { PrepTab } from '@/components/nutrition/mealPrep/MealPrepForms';
 import { usePrepFormat } from '@/components/nutrition/mealPrep/mealPrepUi';
+import { SkinSurface } from '@/components/skin/SkinSurface';
+import { usePressTravel } from '@/components/skin/usePressTravel';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
+import { isPlated } from '@/utils/skin';
 
 const TABS = [
   { id: 'plan', icon: CalendarDays, label: 'meals.prep.tabPlan' },
@@ -11,6 +15,57 @@ const TABS = [
   { id: 'cooks', icon: CookingPot, label: 'meals.prep.tabCooks' },
   { id: 'shopping', icon: ShoppingBasket, label: 'meals.prep.tabShopping' },
 ] as const;
+
+type PlatedPrepTabProps = {
+  icon: (typeof TABS)[number]['icon'];
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+};
+
+function PlatedPrepTab({ icon: Icon, label, selected, onPress }: PlatedPrepTabProps) {
+  const theme = useTheme();
+  const { tones } = usePlatedSkin();
+  const press = usePressTravel();
+  const tone = selected ? 'primary' : 'dark';
+  const { ink } = tones[tone];
+
+  return (
+    <Pressable
+      className="min-w-0 flex-1"
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+    >
+      <SkinSurface
+        tone={tone}
+        plate="sm"
+        outline="regular"
+        tier="rect"
+        radius={theme.borderRadius.control}
+        press={press.progress}
+        faceStyle={{
+          alignItems: 'center',
+          gap: theme.spacing.gap.xs,
+          justifyContent: 'center',
+          minHeight: theme.size['14'],
+          padding: theme.spacing.padding.xs,
+        }}
+      >
+        <Icon size={theme.iconSize.md} color={ink} />
+        <Text
+          className="w-full text-center text-xs font-semibold"
+          numberOfLines={1}
+          style={{ color: ink }}
+        >
+          {label}
+        </Text>
+      </SkinSurface>
+    </Pressable>
+  );
+}
 
 export function PrepNavigation({
   value,
@@ -21,6 +76,22 @@ export function PrepNavigation({
 }) {
   const { t } = usePrepFormat();
   const theme = useTheme();
+
+  if (isPlated(theme.skin)) {
+    return (
+      <View className="flex-row gap-2" accessibilityRole="tablist">
+        {TABS.map(({ id, icon, label }) => (
+          <PlatedPrepTab
+            key={id}
+            icon={icon}
+            label={t(label)}
+            selected={id === value}
+            onPress={() => onChange(id)}
+          />
+        ))}
+      </View>
+    );
+  }
 
   return (
     <View className="flex-row" accessibilityRole="tablist">

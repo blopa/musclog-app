@@ -6,14 +6,30 @@ import { FieldSurface } from '@/components/skin/FieldSurface';
 import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
 
 import { CenteredModal } from './CenteredModal';
 
+const INSIGHTS_COPY = {
+  meal: {
+    titleKey: 'food.mealInsights.title',
+    subtitleKey: 'food.mealInsights.subtitle',
+    labelKey: 'food.mealInsights.contextInputPlaceholder',
+    messageKey: 'food.mealInsights.loadingText',
+  },
+  day: {
+    titleKey: 'food.dayInsights.title',
+    subtitleKey: 'food.dayInsights.subtitle',
+    labelKey: 'food.dayInsights.contextInputPlaceholder',
+    messageKey: 'food.dayInsights.loadingText',
+  },
+} as const;
+
 type MealInsightsModalProps = {
   visible: boolean;
   onClose: () => void;
-  mealType: MealType;
+  subject: { kind: 'meal'; mealType: MealType } | { kind: 'day'; date: string };
   isLoading: boolean;
   onSubmit: (userRemarks: string) => void;
 };
@@ -21,13 +37,18 @@ type MealInsightsModalProps = {
 export function MealInsightsModal({
   visible,
   onClose,
-  mealType,
+  subject,
   isLoading,
   onSubmit,
 }: MealInsightsModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [remarks, setRemarks] = useState('');
+
+  const copy = INSIGHTS_COPY[subject.kind];
+  const placeholder = t(copy.labelKey);
+  const subtitleValues =
+    subject.kind === 'meal' ? { meal: t(mealLabelKey(subject.mealType)) } : { date: subject.date };
 
   const handleSubmit = () => {
     onSubmit(remarks);
@@ -38,10 +59,8 @@ export function MealInsightsModal({
       visible={visible}
       onClose={onClose}
       isLoading={isLoading}
-      title={t('food.mealInsights.title')}
-      subtitle={t('food.mealInsights.subtitle', {
-        meal: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
-      })}
+      title={t(copy.titleKey)}
+      subtitle={t(copy.subtitleKey, subtitleValues)}
     >
       {isLoading ? (
         <View className="items-center gap-4 py-4">
@@ -52,7 +71,7 @@ export function MealInsightsModal({
               fontSize: theme.typography.fontSize.sm,
             }}
           >
-            {t('food.mealInsights.loadingText')}
+            {t(copy.messageKey)}
           </Text>
         </View>
       ) : (
@@ -72,7 +91,7 @@ export function MealInsightsModal({
                 <TextInput
                   value={remarks}
                   onChangeText={setRemarks}
-                  placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                  placeholder={placeholder}
                   placeholderTextColor={theme.colors.text.tertiary}
                   multiline
                   numberOfLines={3}
@@ -87,7 +106,7 @@ export function MealInsightsModal({
               <TextInput
                 value={remarks}
                 onChangeText={setRemarks}
-                placeholder={t('food.mealInsights.contextInputPlaceholder')}
+                placeholder={placeholder}
                 placeholderTextColor={theme.colors.text.tertiary}
                 multiline
                 numberOfLines={3}

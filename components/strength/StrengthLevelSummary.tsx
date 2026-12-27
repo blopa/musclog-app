@@ -163,10 +163,8 @@ export function StrengthLevelSummary({
       <StatStrip
         size="lg"
         items={stats}
-        platedSkin={platedSkin}
         palette={{
           background: theme.colors.background.primary,
-          accentGround: theme.colors.background.card,
           border: borderColor,
           label: theme.colors.text.secondary,
           unit: theme.colors.text.secondary,

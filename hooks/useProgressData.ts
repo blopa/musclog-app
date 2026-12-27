@@ -16,6 +16,26 @@ export interface UseProgressDataParams {
   initialPreset?: DateRangePreset;
 }
 
+function progressRange(
+  preset: DateRangePreset,
+  appliedCustomRange: { startDate: Date; endDate: Date } | null
+): { start: number; end: number } {
+  if (preset === 'custom' && appliedCustomRange) {
+    return {
+      start: localDayStartMs(appliedCustomRange.startDate),
+      end: localDayClosedRangeMaxMs(appliedCustomRange.endDate),
+    };
+  }
+
+  const today = new Date();
+  const historyPreset: HistoryPeriod = preset === 'custom' ? DEFAULT_HISTORY_PERIOD : preset;
+  const range = historyPeriodRange(historyPreset, today);
+
+  return range
+    ? { start: range.startDate, end: range.endDate }
+    : { start: localDayStartMs(subYears(today, 10)), end: localDayClosedRangeMaxMs(today) };
+}
+
 export function useProgressData({
   initialPreset = DEFAULT_HISTORY_PERIOD,
 }: UseProgressDataParams = {}) {
@@ -38,19 +58,7 @@ export function useProgressData({
     setIsLoading(true);
     setError(null);
     try {
-      let start: number;
-      let end: number;
-
-      if (preset === 'custom' && appliedCustomRange) {
-        start = localDayStartMs(appliedCustomRange.startDate);
-        end = localDayClosedRangeMaxMs(appliedCustomRange.endDate);
-      } else {
-        const today = new Date();
-        const historyPreset: HistoryPeriod = preset === 'custom' ? DEFAULT_HISTORY_PERIOD : preset;
-        const range = historyPeriodRange(historyPreset, today);
-        start = range ? range.startDate : localDayStartMs(subYears(today, 10));
-        end = range ? range.endDate : localDayClosedRangeMaxMs(today);
-      }
+      const { start, end } = progressRange(preset, appliedCustomRange);
 
       const [dailyData, weeklyData, monthlyData] = await Promise.all([
         ProgressService.getProgressData(start, end, useWeeklyAverages, 'daily'),
@@ -106,6 +114,7 @@ export function useProgressData({
 
   return {
     data,
+    range: progressRange(preset, appliedCustomRange),
     allAggregationData,
     isLoading,
     error,

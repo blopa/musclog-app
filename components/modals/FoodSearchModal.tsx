@@ -75,6 +75,7 @@ import { foodOriginLabelKey } from '@/utils/foodOriginLabel';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { mealLabelKey } from '@/utils/mealTypes';
 import { isPlated } from '@/utils/skin';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -779,7 +780,7 @@ export function FoodSearchModal({
     setIsFoodDetailsVisible(true);
   };
 
-  const mealLabel = t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`);
+  const mealLabel = t(mealLabelKey(mealType));
 
   const handleConfirmSameAsYesterday = useCallback(async () => {
     if (!yesterdayMealData || yesterdayMealData.logs.length === 0) {

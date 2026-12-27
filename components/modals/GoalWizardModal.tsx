@@ -105,7 +105,7 @@ function GoalOptionCard({
   }
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} className="active:opacity-85">
       <View
         style={{
           borderRadius: 16,

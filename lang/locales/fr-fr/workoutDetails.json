@@ -16,6 +16,8 @@
     "delete": "Supprimer",
     "deleteDescription": "Supprimer définitivement cette séance",
     "deleteConfirmTitle": "Supprimer cette séance ?",
-    "deleteConfirmMessage": "Cela retire la séance et ses séries de ton historique. Cette action est irréversible."
+    "deleteConfirmMessage": "Cela retire la séance et ses séries de ton historique. Cette action est irréversible.",
+    "getFeedback": "Obtenir un avis de l’IA",
+    "getFeedbackDescription": "Demande à ton coach ce qu'il pense de cette séance"
   }
 }

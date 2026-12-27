@@ -10,7 +10,7 @@ import { Sticker } from '@/components/skin/Sticker';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
-import { listCardTone, tiltFor } from '@/utils/skin';
+import { listCardTones, tiltFor } from '@/utils/skin';
 import type { WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 const STICKER_SIZE = 36;
@@ -25,12 +25,9 @@ export function PlatedHistoryCard({ workout, index, onPress }: PlatedHistoryCard
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = listCardTone(index);
-
   return (
     <PlatedBandCard
-      tone={tone}
-      plateTone={tone}
+      {...listCardTones(index)}
       onPress={onPress}
       title={workout.name}
       subtitle={workout.date}
@@ -63,12 +60,9 @@ export function PlatedHistoryCard({ workout, index, onPress }: PlatedHistoryCard
 
 export function PlatedHistoryCardSkeleton({ index }: { index: number }) {
   const theme = useTheme();
-  const tone = listCardTone(index);
-
   return (
     <PlatedBandCard
-      tone={tone}
-      plateTone={tone}
+      {...listCardTones(index)}
       title=" "
       subtitle=" "
       leading={

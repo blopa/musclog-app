@@ -383,6 +383,7 @@ module.exports = defineConfig([
       ],
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      'local/no-function-style': 'error',
     },
   },
   {

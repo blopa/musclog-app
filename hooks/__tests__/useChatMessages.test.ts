@@ -286,6 +286,32 @@ describe('useChatMessages with the reply service', () => {
       expect(result.current.messages).toHaveLength(0);
     });
 
+    it('adds the seeded request of a feedback reply once, when it is sent', async () => {
+      const { result } = await loaded('general');
+      const seeded = record('u1', 'user', 'What do you think of my meal?', 1000);
+
+      act(() => {
+        emitCoachReplyEvent({ type: 'sent', context: 'general', record: seeded as never });
+        emitCoachReplyEvent({ type: 'sent', context: 'general', record: seeded as never });
+      });
+
+      expect(result.current.messages.map((message) => message._id)).toEqual(['u1']);
+    });
+
+    it('ignores a seeded request sent to another conversation', async () => {
+      const { result } = await loaded('general');
+
+      act(() =>
+        emitCoachReplyEvent({
+          type: 'sent',
+          context: 'nutrition',
+          record: record('u1', 'user', 'What do you think of my meal?', 1000) as never,
+        })
+      );
+
+      expect(result.current.messages).toHaveLength(0);
+    });
+
     it('disarms the intention the reply used up', async () => {
       await AsyncStorage.setItem(CHAT_INTENTION_KEY, 'NUTRITION_CHECK');
       const { result } = await loaded('nutrition');
@@ -354,16 +380,14 @@ describe('useChatMessages with the reply service', () => {
         emitCoachReplyEvent({
           type: 'failed',
           context: 'nutrition',
-          kind: 'mealCritique',
+          kind: 'diaryCritique',
           error: null,
-          fallbackMessage: 'food.actions.getMealInsightsError',
+          fallbackMessage: 'coach.errors.feedbackFailed',
         })
       );
 
       expect(result.current.failedMessageText).toBeNull();
-      expect(result.current.ephemeralErrorAsMessage?.text).toBe(
-        'food.actions.getMealInsightsError'
-      );
+      expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.feedbackFailed');
     });
   });
 

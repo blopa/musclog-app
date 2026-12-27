@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, type ImageSourcePropType, Text, View } from 'react-native';
 
 import { CustomCoachPersonaModal } from '@/components/modals/CustomCoachPersonaModal';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ListRow } from '@/components/theme/ListRow';
+import { ChoiceList } from '@/components/theme/ChoiceList';
 import {
   COACH_PERSONA_IDS,
   COACH_PRESETS,
@@ -56,31 +55,29 @@ export function CoachPersonaPicker() {
   const subtitleFor = (id: CoachPersonaId) =>
     id === 'custom' ? t('coach.personas.custom.description') : t(COACH_PRESETS[id].descriptionKey);
 
+  const choices = COACH_PERSONA_IDS.map((id) => ({
+    key: id,
+    title: titleFor(id),
+    subtitle: subtitleFor(id),
+    leading: <Avatar source={coachAvatarSource(id, persona.custom.avatar)} />,
+    selected: persona.selectedId === id,
+    disabled: !persona.canChoose,
+    onPress: () => handlePress(id),
+    testID: `coach-persona-${id}`,
+  }));
+
   return (
     <View className="gap-3">
-      <ListGroup>
-        {COACH_PERSONA_IDS.map((id) => (
-          <ListRow
-            key={id}
-            variant="grouped"
-            title={titleFor(id)}
-            subtitle={subtitleFor(id)}
-            leading={<Avatar source={coachAvatarSource(id, persona.custom.avatar)} />}
-            selected={persona.selectedId === id}
-            disabled={!persona.canChoose}
-            onPress={() => handlePress(id)}
-            testID={`coach-persona-${id}`}
-          />
-        ))}
-        <ListRow
-          variant="grouped"
-          title={t('coach.personaPicker.editCustom')}
-          icon={Pencil}
-          disabled={!persona.canChoose}
-          onPress={() => setIsEditorVisible(true)}
-          testID="coach-persona-edit-custom"
-        />
-      </ListGroup>
+      <ChoiceList
+        choices={choices}
+        action={{
+          title: t('coach.personaPicker.editCustom'),
+          icon: Pencil,
+          disabled: !persona.canChoose,
+          onPress: () => setIsEditorVisible(true),
+          testID: 'coach-persona-edit-custom',
+        }}
+      />
 
       {!persona.canChoose ? (
         <Text className="text-xs" style={{ color: theme.colors.text.secondary }}>

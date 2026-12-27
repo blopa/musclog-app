@@ -49,7 +49,8 @@
       "replyInProgress": "Todavía estoy escribiendo otra respuesta. Espera a que termine.",
       "toolRequestFailed": "No pude procesar esa solicitud. Por favor, inténtalo de nuevo.",
       "conversationFallback": "Puedo ayudarte con preguntas de fitness y nutrición. ¿Qué te gustaría saber?",
-      "requestProcessingFailed": "Tuve problemas para procesar tu solicitud. ¿Podrías intentar reformularla?"
+      "requestProcessingFailed": "Tuve problemas para procesar tu solicitud. ¿Podrías intentar reformularla?",
+      "feedbackFailed": "No se pudo obtener el feedback de IA. Por favor, inténtalo de nuevo."
     },
     "goToSettings": "Ir a Ajustes",
     "plan": {
@@ -225,6 +226,17 @@
         "appHelp_many": "{{count}} artículos de ayuda sobre cómo funciona Musclog",
         "meal": "La comida por la que preguntaste",
         "workout": "El entrenamiento por el que preguntaste"
+      }
+    },
+    "feedback": {
+      "button": "Obtener comentarios por IA",
+      "request": {
+        "meal": "¿Qué te parece esta comida del {{date}}: {{meal}}?",
+        "day": "¿Qué te parece lo que comí el {{date}}?",
+        "workout": "¿Qué te parece este entrenamiento del {{date}}: {{name}}?",
+        "period": "¿Cómo me ha ido entre el {{start}} y el {{end}}?",
+        "training": "¿Cómo ha ido mi entrenamiento entre el {{start}} y el {{end}}?",
+        "nutrition": "¿Cómo ha ido mi alimentación entre el {{start}} y el {{end}}?"
       }
     }
   }

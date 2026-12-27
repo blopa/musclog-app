@@ -4,9 +4,12 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { MEAL_TYPES } from '@/components/nutrition/foodTypes';
+import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
+import { PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { CheckBoxIndicator } from '@/components/theme/CheckRadioBox';
+import { SectionLabel } from '@/components/theme/SectionLabel';
 import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -29,7 +32,9 @@ import {
   copyDaySelectionSummary,
   selectedLogIds,
 } from '@/utils/copyDaySelection';
+import { toggleHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { isPlated, listCardTones } from '@/utils/skin';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -66,9 +71,12 @@ export function CopyDayFromHistoryModal({
   targetMealType,
 }: CopyDayFromHistoryModalProps) {
   const theme = useTheme();
+  const { skin } = theme;
+  const plated = isPlated(skin);
   const displayFont = useDisplayFont();
   const primaryInk = useSkinInk('primary');
   const warningInk = useSkinInk('warning');
+  const highlightInk = useSkinInk('highlight');
   const { t } = useTranslation();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -189,30 +197,45 @@ export function CopyDayFromHistoryModal({
     return (
       <Pressable
         key={item.id}
-        className="flex-row items-center gap-3 py-2"
-        onPress={() => toggleItem(item.id)}
+        accessibilityRole="checkbox"
+        aria-checked={isSelected}
+        onPress={() => {
+          toggleHaptic(!isSelected);
+          toggleItem(item.id);
+        }}
       >
-        <CheckBoxIndicator checked={isSelected} size="sm" accentFlat />
-        <Text
-          className="flex-1"
-          numberOfLines={1}
-          style={{
-            color: isSelected ? theme.colors.text.primary : theme.colors.text.secondary,
-            fontSize: theme.typography.fontSize.sm,
-          }}
-        >
-          {item.label}
-        </Text>
-        <Text
-          style={[
-            { color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.xs },
-            intake.blur,
-          ]}
-        >
-          {t('food.actions.copyDayItemCalories', {
-            calories: formatEnergyWithUnit(intake.mask(item.calories)),
-          })}
-        </Text>
+        <View className={`flex-row items-center gap-3 ${plated ? 'px-3 py-3' : 'py-2'}`}>
+          {plated ? (
+            <PlatedOptionIndicator selected={isSelected} round={false} />
+          ) : (
+            <CheckBoxIndicator checked={isSelected} size="sm" accentFlat />
+          )}
+          <Text
+            className={`flex-1 ${plated ? 'font-semibold' : ''}`}
+            numberOfLines={plated ? 2 : 1}
+            style={{
+              color: isSelected ? theme.colors.text.primary : theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.sm,
+            }}
+          >
+            {item.label}
+          </Text>
+          <Text
+            className={plated ? 'font-semibold tabular-nums' : undefined}
+            style={[
+              {
+                color:
+                  plated && isSelected ? theme.colors.text.primary : theme.colors.text.secondary,
+                fontSize: theme.typography.fontSize.xs,
+              },
+              intake.blur,
+            ]}
+          >
+            {t('food.actions.copyDayItemCalories', {
+              calories: formatEnergyWithUnit(intake.mask(item.calories)),
+            })}
+          </Text>
+        </View>
       </Pressable>
     );
   };
@@ -244,14 +267,17 @@ export function CopyDayFromHistoryModal({
     return (
       <View className="gap-4">
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
-            {t('food.actions.copyDayItemsToCopy')}
-          </Text>
-          <Pressable onPress={toggleSelectAll}>
+          <SectionLabel>{t('food.actions.copyDayItemsToCopy')}</SectionLabel>
+          <SkinPressable
+            tone="highlight"
+            accessibilityRole="button"
+            className={plated ? 'rounded-tag px-3 py-2' : undefined}
+            onPress={toggleSelectAll}
+          >
             <Text
               className="font-semibold"
               style={{
-                color: theme.colors.accent.primary,
+                color: highlightInk ?? theme.colors.accent.primary,
                 fontSize: theme.typography.fontSize.xs,
               }}
             >
@@ -259,23 +285,34 @@ export function CopyDayFromHistoryModal({
                 ? t('food.actions.copyDayDeselectAll')
                 : t('food.actions.copyDaySelectAll')}
             </Text>
-          </Pressable>
+          </SkinPressable>
         </View>
 
-        {sections.map((section) => (
-          <View key={section.mealType} className="gap-1">
-            <Text
-              className="font-semibold"
-              style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.xs,
-              }}
+        {sections.map((section, index) =>
+          plated ? (
+            <PlatedBandCard
+              key={section.mealType}
+              {...listCardTones(index)}
+              title={t(section.titleKey)}
+              ruled
             >
-              {t(section.titleKey)}
-            </Text>
-            {section.items.map(renderItem)}
-          </View>
-        ))}
+              {section.items.map(renderItem)}
+            </PlatedBandCard>
+          ) : (
+            <View key={section.mealType} className="gap-1">
+              <Text
+                className="font-semibold"
+                style={{
+                  color: theme.colors.text.secondary,
+                  fontSize: theme.typography.fontSize.xs,
+                }}
+              >
+                {t(section.titleKey)}
+              </Text>
+              {section.items.map(renderItem)}
+            </View>
+          )
+        )}
       </View>
     );
   };
@@ -370,12 +407,7 @@ export function CopyDayFromHistoryModal({
         )}
 
         <View className="gap-2">
-          <Text
-            className="text-xs font-semibold"
-            style={[displayFont, { color: theme.colors.text.secondary }]}
-          >
-            {t('food.actions.copyDayRecentDays')}
-          </Text>
+          <SectionLabel>{t('food.actions.copyDayRecentDays')}</SectionLabel>
 
           {isLoadingRecentDays ? (
             <View className="items-center py-4">

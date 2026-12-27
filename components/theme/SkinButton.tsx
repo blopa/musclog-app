@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { FlexRules } from '@/components/skin/FlexRules';
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -178,8 +178,9 @@ export function SkinButton({
   );
 
   const containerStyle: ViewStyle = {
-    alignSelf: 'flex-start',
-    ...(width === 'auto' ? { flexShrink: 0 } : null),
+    ...(width === 'auto' && Platform.OS === 'web'
+      ? { alignSelf: 'flex-start', flexShrink: 0 }
+      : null),
     ...style,
   };
 
@@ -206,10 +207,7 @@ export function SkinButton({
           accessibilityLabel={accessibilityLabel}
           testID={testID}
           className={BUTTON_WIDTH_CLASSES[width]}
-          style={({ pressed }) => [
-            containerStyle,
-            pressed && look.plate === 'none' ? { opacity: theme.colors.opacity.strong } : null,
-          ]}
+          style={containerStyle}
           onPress={onPress}
           onPressIn={press.onPressIn}
           onPressOut={press.onPressOut}

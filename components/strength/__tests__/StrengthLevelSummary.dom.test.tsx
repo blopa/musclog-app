@@ -137,19 +137,19 @@ describe('StrengthLevelSummary', () => {
 
       expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
       expect(screen.getByText('strengthLevels.levels.intermediate')).toBeTruthy();
-      expect(screen.getByText('95')).toBeTruthy();
+      expect(screen.getByText(/^95( |$)/)).toBeTruthy();
       expect(screen.getByText('strengthLevels.estimated1rm')).toBeTruthy();
-      expect(screen.getByText('120')).toBeTruthy();
+      expect(screen.getByText(/^120( |$)/)).toBeTruthy();
       expect(
         screen.getByText('strengthLevels.toReach:strengthLevels.levels.advanced')
       ).toBeTruthy();
 
       if (expectPlated) {
-        expect(screen.getByTestId('stat-readout-current')).toBeTruthy();
-        expect(screen.getByTestId('stat-readout-next')).toBeTruthy();
+        expect(screen.getByTestId('stat-current')).toBeTruthy();
+        expect(screen.getByTestId('stat-next')).toBeTruthy();
       } else {
-        expect(screen.queryByTestId('stat-readout-current')).toBeNull();
-        expect(screen.queryByTestId('stat-readout-next')).toBeNull();
+        expect(screen.queryByTestId('stat-current')).toBeNull();
+        expect(screen.queryByTestId('stat-next')).toBeNull();
       }
     }
   );
@@ -167,7 +167,7 @@ describe('StrengthLevelSummary', () => {
     const platedHeading = screen.getByText('strengthLevels.levels.intermediate');
     expect(platedHeading).toBeTruthy();
     expect(platedHeading.getAttribute('style')).toContain('italic');
-    expect(screen.getByText('140')).toBeTruthy();
+    expect(screen.getByText(/^140( |$)/)).toBeTruthy();
 
     mockedTheme.mockReturnValue(depth);
     rerender(
@@ -195,8 +195,8 @@ describe('StrengthLevelSummary', () => {
     );
 
     expect(screen.getAllByText('strengthLevels.levels.elite')).toHaveLength(2);
-    expect(screen.getByTestId('stat-readout-current')).toBeTruthy();
-    expect(screen.queryByTestId('stat-readout-next')).toBeNull();
+    expect(screen.getByTestId('stat-current')).toBeTruthy();
+    expect(screen.queryByTestId('stat-next')).toBeNull();
     expect(screen.queryByText(/strengthLevels\.toReach/)).toBeNull();
   });
 
@@ -287,8 +287,8 @@ describe('StrengthLevelsCard', () => {
     expect(screen.getByRole('heading', { name: 'strengthLevels.title' })).toBeTruthy();
     expect(screen.getByText('Deadlift')).toBeTruthy();
     expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
-    expect(screen.getAllByTestId('stat-readout-current')).toHaveLength(2);
-    expect(screen.getAllByTestId('stat-readout-next')).toHaveLength(1);
+    expect(screen.getAllByTestId('stat-current')).toHaveLength(2);
+    expect(screen.getAllByTestId('stat-next')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'strengthLevels.howItWorks' })).toBeTruthy();
 
     mockedTheme.mockReturnValue(depth);
@@ -296,7 +296,7 @@ describe('StrengthLevelsCard', () => {
 
     expect(screen.getByText('strengthLevels.title')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'strengthLevels.title' })).toBeNull();
-    expect(screen.queryByTestId('stat-readout-current')).toBeNull();
+    expect(screen.queryByTestId('stat-current')).toBeNull();
     expect(screen.getByText('Deadlift')).toBeTruthy();
     expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
   });

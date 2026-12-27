@@ -7,8 +7,8 @@ import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
-import { PlatedHeadingTag } from '@/components/skin/PlatedHeadingTag';
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { PlatedSectionHeading } from '@/components/skin/PlatedSectionHeading';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
@@ -19,12 +19,14 @@ import { PlatedWorkoutSummary } from '@/components/workout/PlatedWorkoutSummary'
 import { VolumeTrendCard } from '@/components/workout/VolumeTrendCard';
 import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import type { Units } from '@/constants/settings';
+import { useCoachSheet } from '@/context/CoachSheetContext';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import { MuscleService } from '@/database/services/MuscleService';
 import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/WorkoutService';
 import { useChartCapture } from '@/hooks/useChartCapture';
+import { useCoachFeedback } from '@/hooks/useCoachFeedback';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useEditWorkoutSets } from '@/hooks/useEditWorkoutSets';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
@@ -46,7 +48,7 @@ import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
-import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
+import { isPlated, listCardTones, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -368,13 +370,11 @@ function PlatedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  const tone = listCardTone(index);
 
   return (
     <View style={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
       <PlatedBandCard
-        tone={tone}
-        plateTone={tone}
+        {...listCardTones(index)}
         title={exercise.name}
         titleStruck={exercise.isSkipped}
         subtitle={
@@ -518,7 +518,7 @@ function MusclesWorkedSection({
             tone="paper"
             radius={theme.borderRadius.inner}
             accessibilityLabel={shareLabel}
-            disabled={isCapturing}
+            busy={isCapturing}
             hitSlop={6}
             onPress={onShare}
           >
@@ -565,7 +565,7 @@ function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) 
   return (
     <View className="flex-col gap-4">
       {plated ? (
-        <PlatedHeadingTag label={heading} />
+        <PlatedSectionHeading label={heading} />
       ) : (
         <Text className="px-1 text-xs font-semibold text-text-tertiary">{heading}</Text>
       )}
@@ -596,6 +596,7 @@ type PastWorkoutDetailModalProps = {
   allowDelete?: boolean;
   onDeleted?: () => void;
   onSetsSaved?: () => void;
+  onShowCoach?: () => void;
 };
 
 export default function PastWorkoutDetailModal({
@@ -605,12 +606,15 @@ export default function PastWorkoutDetailModal({
   allowDelete = true,
   onDeleted,
   onSetsSaved,
+  onShowCoach,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const dateFnsLocale = useDateFnsLocale();
   const errorInk = useSkinInk('error');
-  const { units } = useSettings();
+  const { units, isAiConfigured } = useSettings();
+  const { canShowCoach, showCoach, coachSheet } = useCoachSheet(visible, onShowCoach);
+  const { askCoach, isRequesting: isFeedbackLoading } = useCoachFeedback(showCoach);
   const { unitsFor } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -846,11 +850,19 @@ export default function PastWorkoutDetailModal({
     }
   };
 
+  const handleGetFeedback = async () => {
+    if (workoutId) {
+      await askCoach({ kind: 'workoutFeedback', workoutLogId: workoutId });
+    }
+  };
+
   const formatDate = (date: Date) => {
     return format(date, 'PPPPp', { locale: dateFnsLocale });
   };
 
-  const headerRight = (
+  const headerRight = isFeedbackLoading ? (
+    <ActivityIndicator size="small" color={theme.colors.accent.primary} />
+  ) : (
     <HeaderMenuButton flatInk={theme.colors.text.primary} onPress={() => setIsMenuVisible(true)} />
   );
 
@@ -1001,6 +1013,7 @@ export default function PastWorkoutDetailModal({
           setIsEditMetadataVisible(true);
         }}
         onShare={handleShare}
+        onGetFeedback={isAiConfigured && canShowCoach ? handleGetFeedback : undefined}
         onDelete={
           allowDelete && workoutId
             ? () => {
@@ -1027,6 +1040,7 @@ export default function PastWorkoutDetailModal({
           }
         }}
       />
+      {coachSheet}
       <NestedModalScope closer={nested}>
         <ConfirmationModal
           visible={isConfirmDeleteVisible}

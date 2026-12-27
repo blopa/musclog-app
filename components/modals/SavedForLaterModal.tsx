@@ -22,6 +22,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { mealLabelKey } from '@/utils/mealTypes';
 
 const FOOD_DIARY_ROUTE = '/app/nutrition/food';
 
@@ -164,7 +165,7 @@ export function SavedForLaterModal({
       const originalDate = formatLocalCalendarDayIso(
         new Date(localCalendarDayDateFromDayKeyMs(item.group.originalDate))
       );
-      const mealTypeLabel = t(`food.meals.${item.group.originalMealType as any}`);
+      const mealTypeLabel = t(mealLabelKey(item.group.originalMealType as MealType));
 
       return (
         <View className="mb-4">

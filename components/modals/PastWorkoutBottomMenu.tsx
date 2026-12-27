@@ -1,4 +1,4 @@
-import { List, Pencil, Share2, Trash2 } from 'lucide-react-native';
+import { List, Pencil, Share2, Sparkles, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -12,6 +12,7 @@ type PastWorkoutBottomMenuProps = {
   onShare?: () => void;
   onDelete?: () => void;
   onPreview?: () => void;
+  onGetFeedback?: () => void;
 };
 
 export function PastWorkoutBottomMenu({
@@ -22,11 +23,23 @@ export function PastWorkoutBottomMenu({
   onShare,
   onDelete,
   onPreview,
+  onGetFeedback,
 }: PastWorkoutBottomMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
   const menuItems: BottomPopUpMenuItem[] = [
+    ...(onGetFeedback
+      ? [
+          {
+            icon: Sparkles,
+            iconColor: theme.colors.accent.primary,
+            title: t('workoutDetails.getFeedback'),
+            description: t('workoutDetails.getFeedbackDescription'),
+            onPress: onGetFeedback,
+          },
+        ]
+      : []),
     {
       icon: List,
       iconColor: theme.colors.text.primary,

@@ -49,7 +49,8 @@
       "replyInProgress": "Je suis encore en train d'écrire une autre réponse. Attends qu'elle soit terminée.",
       "toolRequestFailed": "Je n'ai pas pu traiter cette demande. Réessaie.",
       "conversationFallback": "Je peux t'aider avec les questions de sport et de nutrition. Que veux-tu savoir ?",
-      "requestProcessingFailed": "J'ai eu du mal à traiter ta demande. Peux-tu la reformuler ?"
+      "requestProcessingFailed": "J'ai eu du mal à traiter ta demande. Peux-tu la reformuler ?",
+      "feedbackFailed": "Impossible d'obtenir l'avis de l'IA. Réessaie."
     },
     "goToSettings": "Aller aux réglages",
     "plan": {
@@ -225,6 +226,17 @@
         "appHelp_many": "{{count}} articles d’aide sur le fonctionnement de Musclog",
         "meal": "Le repas sur lequel tu as posé ta question",
         "workout": "L'entraînement sur lequel tu as posé ta question"
+      }
+    },
+    "feedback": {
+      "button": "Obtenir un avis de l’IA",
+      "request": {
+        "meal": "Que penses-tu de ce repas du {{date}} : {{meal}} ?",
+        "day": "Que penses-tu de ce que j’ai mangé le {{date}} ?",
+        "workout": "Que penses-tu de cette séance du {{date}} : {{name}} ?",
+        "period": "Quel est ton bilan entre le {{start}} et le {{end}} ?",
+        "training": "Comment s’est passé mon entraînement entre le {{start}} et le {{end}} ?",
+        "nutrition": "Comment s’est passée mon alimentation entre le {{start}} et le {{end}} ?"
       }
     }
   }
