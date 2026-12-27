@@ -36,7 +36,8 @@
         "midday": "O metabolismo é mantido próximo ao seu pico diário. O almoço provoca mais um pico de efeito térmico, e o movimento espontâneo (NEAT) de trabalho leve mantém o gasto constante.",
         "peak": "Pico circadiano do gasto energético em repouso por volta das 17h, cerca de 10% acima do nadir matutino, mesmo em repouso completo. Exercícios estruturados nessa janela amplificam significativamente a queima.",
         "evening": "O efeito térmico do jantar é significativamente reduzido em comparação ao café da manhã. À medida que o relógio biológico começa a resfriar a temperatura corporal, o metabolismo retorna à linha de base noturna."
-      }
+      },
+      "workoutsNote": "Sua queima diária já inclui seus treinos habituais, então registrar um treino não aumenta esse valor."
     },
     "circadianPhase": {
       "earlySlеep": "Sono Inicial",
@@ -157,6 +158,13 @@
       "period": "Período registrado",
       "before": "Dias antes",
       "other": "Outros dias"
+    },
+    "weightOutlook": {
+      "jumpUp": "Subiu {{change}} desde {{date}}. O que você registrou não explica isso, então provavelmente é água.",
+      "jumpDown": "Caiu {{change}} desde {{date}}. O que você registrou não explica isso, então provavelmente é água.",
+      "onPace": "No seu ritmo recente, você chegaria a {{weight}} por volta de {{date}}.",
+      "notMoving": "No seu ritmo recente, seu peso não está avançando em direção a {{weight}}.",
+      "reached": "Você está na sua meta de peso de {{weight}}."
     }
   }
 }

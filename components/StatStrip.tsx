@@ -5,6 +5,7 @@ import { FlexRules } from '@/components/skin/FlexRules';
 import { PlatedStatTile } from '@/components/skin/PlatedStatTile';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
+import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated, type ToneName } from '@/utils/skin';
 
@@ -179,11 +180,18 @@ function PlatedStatTiles({
   items: StatStripItem[];
   size: NonNullable<StatStripProps['size']>;
 }) {
+  const skin = usePlatedSkin();
+  const raisedRoom = items.some((item) => item.onPress) ? skin.plateOffset.sm : 0;
+
   return (
     <FlexRules mode="strict">
       <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
         {items.map((item) => (
-          <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
+          <View
+            key={item.key}
+            className="min-w-0 flex-1 flex-row items-stretch"
+            style={{ paddingBottom: item.onPress ? 0 : raisedRoom }}
+          >
             <PlatedStatTile
               centered
               compact={size !== 'lg'}

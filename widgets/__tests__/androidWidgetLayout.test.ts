@@ -1,6 +1,10 @@
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
-import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from '../widgetSnapshot';
+import {
+  INITIAL_CAMERA_SNAPSHOT,
+  INITIAL_LOG_FOOD_SNAPSHOT,
+  INITIAL_NUTRITION_SNAPSHOT,
+} from '../widgetSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
 
@@ -81,6 +85,7 @@ function loadLayout(
 const layouts = {
   Nutrition: () => loadLayout('../NutritionWidget.android'),
   SmartCamera: () => loadLayout('../SmartCameraWidget.android'),
+  LogFood: () => loadLayout('../LogFoodWidget.android'),
   Cycle: () => loadLayout('../CycleWidget.android'),
   ActivityHeatmap: () => loadLayout('../ActivityHeatmapWidget.android'),
 } as const;
@@ -112,6 +117,7 @@ const cases: [string, keyof typeof layouts, object][] = [
   ['nutrition without data', 'Nutrition', INITIAL_NUTRITION_SNAPSHOT],
   ['camera with artwork', 'SmartCamera', { ...INITIAL_CAMERA_SNAPSHOT, imageUri: 'file:///a.png' }],
   ['camera without artwork', 'SmartCamera', INITIAL_CAMERA_SNAPSHOT],
+  ['log food', 'LogFood', INITIAL_LOG_FOOD_SNAPSHOT],
   ['cycle private', 'Cycle', INITIAL_CYCLE_SNAPSHOT],
   ['activity heatmap with data', 'ActivityHeatmap', activity],
   ['activity heatmap without data', 'ActivityHeatmap', INITIAL_ACTIVITY_SNAPSHOT],
@@ -185,6 +191,7 @@ describe('Android widget layouts', () => {
       expect(root.props.colors).toMatchObject({
         containerColor:
           key === 'SmartCamera' ||
+          key === 'LogFood' ||
           (key === 'ActivityHeatmap' && 'state' in props && props.state === 'ready')
             ? '#00000000'
             : palette.background,

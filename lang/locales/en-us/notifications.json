@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Daily nutrition overview",
-        "body": "See how today's nutrition compared with your goals."
+        "body": "See how today's nutrition compared with your goals.",
+        "leftBoth": "{{calories}} and {{protein}} g protein left today.",
+        "leftProteinMet": "{{calories}} left today. Protein goal reached.",
+        "overProteinLeft": "{{calories}} over your calorie goal today. {{protein}} g protein left.",
+        "overProteinMet": "{{calories}} over your calorie goal today. Protein goal reached."
       },
       "nutritionCheckin": {
         "title": "Weekly progress check-in",

@@ -76,6 +76,13 @@ export type CameraWidgetSnapshot = {
   url: string;
 };
 
+export type LogFoodWidgetSnapshot = {
+  label: string;
+  palette: WidgetPalette;
+  layers?: CameraPlatedLayers;
+  url: string;
+};
+
 // Every palette color is `#rrggbb`; the widget runtimes read `#rrggbbaa` in CSS byte order.
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const TRACK_OPACITY = 0x1f / 255;
@@ -139,6 +146,7 @@ export function widgetPalette(
 export const INITIAL_WIDGET_PALETTE = widgetPalette(themeColorsById[DEFAULT_THEME_BY_MODE.dark]);
 export const NUTRITION_WIDGET_URL = 'com.werules.logger://?action=open-nutrition';
 export const CAMERA_WIDGET_URL = 'com.werules.logger://?action=open-camera';
+export const LOG_FOOD_WIDGET_URL = 'com.werules.logger://?action=open-add-food';
 export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   state: 'stale',
   dateLabel: 'Musclog',
@@ -155,6 +163,12 @@ export const INITIAL_CAMERA_SNAPSHOT: CameraWidgetSnapshot = {
   palette: INITIAL_WIDGET_PALETTE,
   imageUri: '',
   url: CAMERA_WIDGET_URL,
+};
+
+export const INITIAL_LOG_FOOD_SNAPSHOT: LogFoodWidgetSnapshot = {
+  label: 'Log food',
+  palette: INITIAL_WIDGET_PALETTE,
+  url: LOG_FOOD_WIDGET_URL,
 };
 
 const HIDDEN_AMOUNT = '—';

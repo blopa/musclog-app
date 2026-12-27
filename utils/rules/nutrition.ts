@@ -65,6 +65,26 @@ const nutritionRulesSchema = z.strictObject({
     maxPerTarget: z.number().int().min(1).max(50),
     maxNameLength: z.number().int().min(10).max(100),
   }),
+  weightNote: z.strictObject({
+    maxGapDays: z.number().int().min(1).max(14),
+    minChangeKg: z.number().min(0.2).max(3),
+    maxChangeShare: z.number().min(0.01).max(0.05),
+    maintenanceMarginKcal: z.number().min(0).max(1000),
+    minLoggedDayShare: z.number().min(0.25).max(1),
+  }),
+  weightForecast: z
+    .strictObject({
+      windowDays: z.number().int().min(14).max(180),
+      minSpanDays: z.number().int().min(7).max(90),
+      minWeighIns: z.number().int().min(2).max(30),
+      maxWeighInAgeDays: z.number().int().min(1).max(60),
+      minWeeklyChangeKg: z.number().min(0.02).max(1),
+      reachedToleranceKg: z.number().min(0.1).max(3),
+      maxHorizonDays: z.number().int().min(90).max(1825),
+    })
+    .refine((rules) => rules.minSpanDays < rules.windowDays, {
+      message: 'minSpanDays must be below windowDays',
+    }),
   mealTypeInference: z.strictObject({
     recentLogWindowMinutes: z.number().int().min(1).max(180),
     typicalHours: z.strictObject({

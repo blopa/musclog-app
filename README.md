@@ -216,7 +216,7 @@ musclog-app/
 ├── gameboy/                    # Musclog GB ROM source and build tools
 ├── public/                     # Website assets and generated SEO outputs
 ├── scripts/                    # Build, generation, validation, and maintenance scripts
-└── widgets/                    # Android/iOS Nutrition, Smart Camera, Activity Heatmap and Cycle widgets
+└── widgets/                    # Android/iOS Nutrition, Smart Camera, Log Food, Activity Heatmap and Cycle widgets
 ```
 
 ---

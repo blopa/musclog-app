@@ -36,7 +36,8 @@
         "midday": "Der Stoffwechsel bleibt nahe seinem Tageshoch. Das Mittagessen löst einen weiteren TEF-Anstieg aus, und spontane Bewegung (NEAT) bei Schreibtischarbeit oder leichten Aufgaben hält die Leistung stabil.",
         "peak": "Zirkadianer Ruheumsatz-Höchststand gegen 17 Uhr, etwa 10 % über dem frühmorgendlichen Tiefpunkt, selbst in völliger Ruhe. Strukturiertes Training in diesem Zeitfenster verstärkt den Verbrauch deutlich.",
         "evening": "Die TEF beim Abendessen ist im Vergleich zum Morgen deutlich abgeschwächt. Während deine innere Uhr die Körperkerntemperatur senkt und der Sympathikus-Tonus nachlässt, sinkt der Stoffwechsel wieder auf sein nächtliches Niveau."
-      }
+      },
+      "workoutsNote": "Dein täglicher Verbrauch enthält schon dein übliches Training, ein eingetragenes Workout kommt also nicht obendrauf."
     },
     "circadianPhase": {
       "earlySlеep": "Früher Schlaf",
@@ -157,6 +158,13 @@
       "period": "Erfasste Periode",
       "before": "Tage davor",
       "other": "Andere Tage"
+    },
+    "weightOutlook": {
+      "jumpUp": "Seit {{date}} {{change}} rauf. Was du eingetragen hast, erklärt das nicht, also ist es wahrscheinlich Wasser.",
+      "jumpDown": "Seit {{date}} {{change}} runter. Was du eingetragen hast, erklärt das nicht, also ist es wahrscheinlich Wasser.",
+      "onPace": "In deinem aktuellen Tempo erreichst du ungefähr am {{date}} {{weight}}.",
+      "notMoving": "In deinem aktuellen Tempo bewegt sich dein Gewicht nicht auf {{weight}} zu.",
+      "reached": "Du hast dein Zielgewicht von {{weight}} erreicht."
     }
   }
 }

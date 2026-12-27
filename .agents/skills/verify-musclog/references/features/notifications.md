@@ -26,6 +26,9 @@ sources:
   - services/FreshStartNotificationService.ts
   - services/notificationScheduling.ts
   - services/notificationRefresh.ts
+  - services/nutritionOverviewBody.ts
+  - utils/nutritionOverview.ts
+  - components/NutritionReminderSync.tsx
   - utils/notificationPolicy.ts
   - utils/notifications.ts
   - utils/notifications.web.ts
@@ -80,7 +83,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - `during-workouts`: "Active workout" (persistent timer notification, `notifications_active_workout`), "Rest timer alerts" (`notifications_rest_timer`), "Repeat rest alert" (one more reminder a minute later), "Long workout warning" after five hours (`notifications_workout_duration`), and "Unfinished workout reminder" 45 minutes after the last set.
 - `rest-alert-settings`: the chime (`rest_alert_sound`), haptic strength (`rest_haptic_strength`) and heads-up seconds before the end of a rest (`rest_heads_up_seconds`). They are three independent settings.
 - `your-training-plan`: "Workout reminders" (`notifications_workout_reminders`) on planned days, with an accountability style (Structured, Gentle, Flexible; Structured reminds on planned days, Gentle only when the weekly goal is slipping, Flexible never nudges) and "Remind me before the workout" lead time. "Weekly goal at risk" warns when the weekly workout goal is slipping.
-- `reports-and-food`: "Daily nutrition overview" (`notifications_nutrition_overview`), Weekly Review ready (`notifications_weekly_review`), and "Menstrual cycle alerts" (`notifications_menstrual_cycle`).
+- `reports-and-food`: "Daily nutrition overview" (`notifications_nutrition_overview`) fires at 21:00 (`NUTRITION_OVERVIEW_HOUR`). For today it states the calories and protein left (or over) once something is logged and a goal exists; later days, intuitive eating mode, a nutrition or whole-app lock, and lock-screen detail "Minimal" keep the generic text. It is re-planned a couple of seconds after the diary or goal changes (`refreshNutritionOverview`). Weekly Review ready (`notifications_weekly_review`), and "Menstrual cycle alerts" (`notifications_menstrual_cycle`).
 - `fresh-start`: optional reminders from the Fresh start sheet (type `fresh-start`, identifiers `fresh-start-<yyyy-MM-dd>`), up to the next 7 days of one-shot notifications on the chosen weekdays and time; quiet hours and a pause apply, the accountability style and the Comeback back-off do not; a tap opens Home. See [fresh-start](fresh-start.md).
 - `lock-screen`: "Full details" or "Minimal" text on the lock screen.
 - `quiet-hours`: a daily window (default 22:00 to 07:00) that silences planned reminders.

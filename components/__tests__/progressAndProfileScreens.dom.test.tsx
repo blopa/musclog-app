@@ -39,6 +39,9 @@ jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').THEMES['kinetic-depth'],
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
+jest.mock('@/hooks/useWeightOutlook', () => ({
+  useWeightOutlook: () => ({ jump: null, forecast: null }),
+}));
 jest.mock('@/hooks/useDisplayName', () => ({ useDisplayName: (n?: string) => n || 'User' }));
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 24, left: 0, right: 0 }),

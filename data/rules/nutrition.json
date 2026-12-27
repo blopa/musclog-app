@@ -60,6 +60,22 @@
   "frequentFoods": {
     "lookbackDays": 90
   },
+  "weightNote": {
+    "maxGapDays": 7,
+    "minChangeKg": 0.5,
+    "maxChangeShare": 0.03,
+    "maintenanceMarginKcal": 200,
+    "minLoggedDayShare": 0.5
+  },
+  "weightForecast": {
+    "windowDays": 28,
+    "minSpanDays": 14,
+    "minWeighIns": 4,
+    "maxWeighInAgeDays": 10,
+    "minWeeklyChangeKg": 0.1,
+    "reachedToleranceKg": 0.5,
+    "maxHorizonDays": 730
+  },
   "healthPrefill": {
     "weightLookbackDays": 365,
     "heightLookbackDays": 7300,

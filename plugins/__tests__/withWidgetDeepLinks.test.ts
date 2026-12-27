@@ -3,6 +3,7 @@ const { widgetProviderSource } = require('../withWidgetDeepLinks');
 it.each([
   ['Nutrition', 'open-nutrition'],
   ['SmartCamera', 'open-camera'],
+  ['LogFood', 'open-add-food'],
   ['Cycle', 'open-cycle'],
   ['ActivityHeatmap', 'open-home'],
 ])('routes %s clicks without requiring the JS process', (name, action) => {

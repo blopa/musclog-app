@@ -4,6 +4,7 @@ import path from 'node:path';
 const ROOT = path.resolve(__dirname, '../..');
 
 const SETTING_READ_ALLOWED = new Set([
+  'components/NutritionReminderSync.tsx',
   'components/modals/AdvancedSettingsModal.tsx',
   'constants/settingDefinitions.ts',
   'constants/settings.ts',
@@ -18,6 +19,7 @@ const SETTING_READ_ALLOWED = new Set([
   'hooks/useIntakeMask.ts',
   'hooks/useSetupNudge.ts',
   'services/NutritionNotificationService.ts',
+  'services/nutritionOverviewBody.ts',
   'services/coachContext/foodHistory.ts',
   'services/coachContext/goals.ts',
   'services/coachContext/todayFood.ts',

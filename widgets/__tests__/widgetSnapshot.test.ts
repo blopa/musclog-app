@@ -4,6 +4,7 @@ import {
   buildNutritionWidgetSnapshot,
   expiredWidgetSnapshot,
   INITIAL_CAMERA_SNAPSHOT,
+  INITIAL_LOG_FOOD_SNAPSHOT,
   INITIAL_NUTRITION_SNAPSHOT,
   INITIAL_WIDGET_PALETTE,
   widgetColorWithAlpha,
@@ -30,6 +31,7 @@ describe('nutrition widget snapshots', () => {
   it('never carries a null, which iOS UserDefaults rejects as NSNull', () => {
     expect(containsNull(INITIAL_NUTRITION_SNAPSHOT)).toBe(false);
     expect(containsNull(INITIAL_CAMERA_SNAPSHOT)).toBe(false);
+    expect(containsNull(INITIAL_LOG_FOOD_SNAPSHOT)).toBe(false);
     expect(containsNull(buildNutritionWidgetSnapshot(input))).toBe(false);
     expect(containsNull(buildNutritionWidgetSnapshot({ ...input, goal: null }))).toBe(false);
   });

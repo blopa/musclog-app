@@ -13,6 +13,7 @@ const mockCycleTimeline = jest.fn();
 const mockNutritionSnapshot = jest.fn();
 const mockNutritionTimeline = jest.fn();
 const mockCameraSnapshot = jest.fn();
+const mockLogFoodSnapshot = jest.fn();
 const mockReadCycleInputs = jest.fn();
 const mockReport = jest.fn();
 const mockTranslate = (key: string) => key;
@@ -85,6 +86,10 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: (...args: unknown[]) => mockCameraSnapshot(...args) },
 }));
+jest.mock('@/widgets/LogFoodWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: (...args: unknown[]) => mockLogFoodSnapshot(...args) },
+}));
 beforeEach(() => {
   jest.clearAllMocks();
   mockSettings = { isLoading: false, appLockScopes: [] };
@@ -137,6 +142,24 @@ it('publishes the private fallback while nutrition never finishes', async () => 
   expect(mockNutritionSnapshot).not.toHaveBeenCalled();
   expect(mockCameraSnapshot).toHaveBeenCalled();
 });
+
+it.each(['android', 'ios'])(
+  'publishes the log food tile in the current palette on %s',
+  async (platform) => {
+    const { Platform } = jest.requireMock('react-native');
+    Platform.OS = platform;
+    render(createElement(WidgetSync));
+    await waitFor(() =>
+      expect(mockLogFoodSnapshot).toHaveBeenCalledWith(
+        expect.objectContaining({
+          label: 'widgets.logFood',
+          url: 'com.werules.logger://?action=open-add-food',
+          palette: expect.objectContaining({ background: expect.any(String) }),
+        })
+      )
+    );
+  }
+);
 
 it('keeps the other widgets publishing when the activity read fails', async () => {
   mockActivityDays.mockRejectedValue(new Error('activity read failed'));

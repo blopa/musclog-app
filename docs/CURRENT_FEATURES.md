@@ -18,7 +18,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Compact quick-action tiles, configurable in Appearance and home settings: pick two to four of Start workout, Track food, Scan barcode, AI photo, My meals and Add note, and they appear in the order you pick them
 - Recent foods and recent workouts previews
 - Weekly Review below Home actions: a compact card with an accent border, tinted fill, icon chip and status badge while a week is waiting, otherwise a one-line entry naming the next review, plus a prominent Resume card while a workout is active
-- Android and iOS home screen widgets: Nutrition Progress, Smart Camera, an Activity Heatmap and a read-only Cycle widget, following the app palette and language. The Cycle widget shows the cycle day under the Musclog brand line, never what it is counting; a cycle or whole-app lock turns it into a private "Tap to open" shortcut. Nutrition shows dated calorie and macro progress as a calorie ring beside a bar per macro (a 4×1 widget on Android, matching the iOS medium widget); iOS expires old-day values to a refresh prompt. The Activity Heatmap widget is the compact Home heatmap on the home screen (a 2×1 widget on Android, each source's days wrapped into two rows of 15; small or medium on iOS, the small one wrapping each source's days into a 10×3 grid): the last 30 days of workouts and of food logging, one row of squares each, shaded exactly like the Home heatmaps; it works whether or not the Home heatmaps setting is on, updates when a workout or food log changes, and opens Home when tapped. Android users re-add widgets once after the Expo Widgets migration.
+- Android and iOS home screen widgets: Nutrition Progress, Smart Camera, Log Food (opens the food diary on today with the add-food sheet), an Activity Heatmap and a read-only Cycle widget, following the app palette and language. The Cycle widget shows the cycle day under the Musclog brand line, never what it is counting; a cycle or whole-app lock turns it into a private "Tap to open" shortcut. Nutrition shows dated calorie and macro progress as a calorie ring beside a bar per macro (a 4×1 widget on Android, matching the iOS medium widget); iOS expires old-day values to a refresh prompt. The Activity Heatmap widget is the compact Home heatmap on the home screen (a 2×1 widget on Android, each source's days wrapped into two rows of 15; small or medium on iOS, the small one wrapping each source's days into a 10×3 grid): the last 30 days of workouts and of food logging, one row of squares each, shaded exactly like the Home heatmaps; it works whether or not the Home heatmaps setting is on, updates when a workout or food log changes, and opens Home when tapped. Android users re-add widgets once after the Expo Widgets migration.
 
 ---
 
@@ -182,6 +182,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 ## Progress & Analytics
 
+- Weight trend notes: a sudden change that food does not explain is labelled as probably water (on Progress and Profile), and with a goal weight and "Show weight prediction" on, Progress gives a goal-weight forecast from the last 28 days.
 - Interactive charts: smoothed weight trend with raw scale points, body fat %, FFMI, lifting volume, calorie/macro trends, mood
 - Time range filters: 7-day, 30-day, 90-day, or custom
 - Weekly rolling averages toggle
@@ -205,7 +206,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Adding a body-metrics entry saves only the metrics you changed (weight, body fat, height, mood) instead of all four; Health Connect and Apple Health imports no longer bring back a weight you deleted or replace one you edited.
 - Weight projection from your logged trend and calorie target (optional; a calculation, not an AI request)
 - The weigh-in field starts at your latest reading, and the number can be typed (one decimal in kg or lb) as well as stepped by 0.1
-- Log a weigh-in straight from the Weight card on Profile ("Log weight")
+- Log a weigh-in straight from the Weight card on Profile (its "+")
 - A weigh-in is recorded for a day; history shows a time only for entries that have one, such as those from a health app or a scale
 - A weight or height typed in onboarding, the profile editor, Add entry, a voice weigh-in or the comeback setup must be 30–300 kg or 100–250 cm (the same limits as AI setup, shown in your unit); anything else is refused under the field and nothing is saved
 
@@ -345,7 +346,7 @@ The source of truth for user-facing features that ship today, grouped by area.
   - Rest alert on its own Android channel (time-sensitive on iOS), with **+30s** and **Next set** buttons, an optional repeat a minute later, an optional quiet "get ready" heads-up before it ends, a sound switch (off keeps the vibration, on a separate quiet channel), and no banner over a countdown the user is already looking at. Permission is asked after the first completed set, not in settings. The same alert (and switch) covers a timed set's time's-up
   - Persistent workout notification (clock refresh interval configurable: 5 / 10 / 15 / 30 / 60 s) with a lock-screen detail choice (full / minimal); optional "forgot to finish?" nudge 45 minutes after the last saved set
   - Workout reminders laid out as one-offs for the next 14 days: user-chosen lead time, **Snooze 1h** button, skipped for a workout already finished today. Tapping one opens "Why did I get this?": the workout, its planned weekday and time, whether the day comes from a plan or the workout's own schedule, and one-tap exits (pause all reminders for a week, turn workout reminders off, open the notification settings). Accountability style: Structured (planned days) / Gentle (only when the weekly goal slips) / Flexible (no nudges)
-  - Weekly goal at risk, Weekly Review and nightly nutrition overview toggles
+  - Weekly goal at risk, Weekly Review and nightly nutrition overview toggles (the 21:00 overview states today's calories and protein left once something is logged)
   - Quiet hours (overnight window) and a 3-day / 1-week pause for everything except the live session; delivery check with a test rest alert
 - Advanced: database reset, data encryption options, raw DB access, and query-backed search and filter sheets (date range, meal/workout type, source, muscle group, equipment, favorites) with removable filter chips on the nutrition log, food, exercise, workout log and body metric data lists
 

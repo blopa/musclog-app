@@ -36,7 +36,8 @@
         "midday": "Metabolizma günlük zirvesinin yakınında sürer. Öğle yemeği bir TEF artışı daha tetikler ve masa işinden ya da hafif işlerden gelen kendiliğinden hareket (NEAT) çıktıyı sabit tutar.",
         "peak": "Sirkadiyen REE zirvesi saat 17:00 civarında, tamamen dinlenirken bile sabah erken dip noktasının yaklaşık %10 üstünde. Bu zaman aralığında planlı egzersiz yakımı belirgin biçimde artırır.",
         "evening": "Akşam yemeğinin TEF'i sabaha göre belirgin biçimde düşüktür. Biyolojik saatin çekirdek sıcaklığı düşürmeye ve sempatik tonu gevşetmeye başladığında, metabolizma gece taban değerine doğru geri kayar."
-      }
+      },
+      "workoutsNote": "Günlük yakımın zaten olağan antrenmanını içeriyor, bu yüzden bir antrenman kaydetmek buna eklenmez."
     },
     "circadianPhase": {
       "earlySlеep": "Erken uyku",
@@ -157,6 +158,13 @@
       "period": "Kaydedilen adet dönemi",
       "before": "Öncesindeki günler",
       "other": "Diğer günler"
+    },
+    "weightOutlook": {
+      "jumpUp": "{{date}} tarihinden beri {{change}} arttı. Kaydettiklerin bunu açıklamıyor, muhtemelen su.",
+      "jumpDown": "{{date}} tarihinden beri {{change}} azaldı. Kaydettiklerin bunu açıklamıyor, muhtemelen su.",
+      "onPace": "Son temponla {{date}} civarında {{weight}} kilosuna ulaşırsın.",
+      "notMoving": "Son temponla kilon {{weight}} hedefine doğru ilerlemiyor.",
+      "reached": "{{weight}} hedef kilona ulaştın."
     }
   }
 }

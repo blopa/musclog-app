@@ -36,7 +36,8 @@
         "midday": "Metabolizm utrzymuje się blisko dziennego szczytu. Obiad wywołuje kolejny wzrost TEF, a spontaniczny ruch (NEAT) przy pracy biurowej czy lekkich zajęciach utrzymuje wydatek na stałym poziomie.",
         "peak": "Szczyt rytmu dobowego REE około 17:00, około 10% powyżej porannego dołka nawet w spoczynku. Ćwiczenia zaplanowane w tym oknie wyraźnie zwiększają spalanie.",
         "evening": "Efekt termiczny kolacji jest wyraźnie słabszy niż rano. Gdy zegar biologiczny zaczyna obniżać temperaturę wewnętrzną i wyciszać układ współczulny, metabolizm wraca w stronę nocnej wartości podstawowej."
-      }
+      },
+      "workoutsNote": "Dzienne spalanie już uwzględnia zwykły trening, więc zapisany trening go nie zwiększa."
     },
     "circadianPhase": {
       "earlySlеep": "Wczesny sen",
@@ -157,6 +158,13 @@
       "period": "Zapisany okres",
       "before": "Dni przed",
       "other": "Pozostałe dni"
+    },
+    "weightOutlook": {
+      "jumpUp": "W górę o {{change}} od {{date}}. Tego, co zapisano, to nie tłumaczy, więc to pewnie woda.",
+      "jumpDown": "W dół o {{change}} od {{date}}. Tego, co zapisano, to nie tłumaczy, więc to pewnie woda.",
+      "onPace": "Przy obecnym tempie osiągniesz {{weight}} około {{date}}.",
+      "notMoving": "Przy obecnym tempie waga nie zbliża się do {{weight}}.",
+      "reached": "Osiągnięto wagę docelową: {{weight}}."
     }
   }
 }

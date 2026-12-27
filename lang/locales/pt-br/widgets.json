@@ -5,6 +5,7 @@
     "cycle": {
       "day": "Dia",
       "privateCaption": "Toque para abrir"
-    }
+    },
+    "logFood": "Anotar comida"
   }
 }

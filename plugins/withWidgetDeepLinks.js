@@ -9,6 +9,7 @@ const ACTIONS = {
   SmartCamera: 'open-camera',
   Cycle: 'open-cycle',
   ActivityHeatmap: 'open-home',
+  LogFood: 'open-add-food',
 };
 
 function widgetProviderSource(androidPackage, name, action) {

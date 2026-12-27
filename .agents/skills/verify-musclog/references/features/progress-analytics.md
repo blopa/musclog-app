@@ -14,6 +14,9 @@ sources:
   - components/cards/CaloriesBurnedCard.tsx
   - app/app/(tabs)/progress.tsx
   - components/progress/
+  - hooks/useWeightOutlook.ts
+  - services/weightOutlook.ts
+  - utils/weightOutlook.ts
   - components/strength/StrengthLevelSummary.tsx
   - components/charts/LineChart.tsx
   - components/charts/LineChart.web.tsx
@@ -43,7 +46,7 @@ tests:
   - database/services/__tests__/ProgressService.bugs.test.ts
   - database/services/__tests__/WorkoutAnalytics.test.ts
   - components/__tests__/progressAndProfileScreens.dom.test.tsx
-settings: [chart_tooltip_position]
+settings: [chart_tooltip_position, show_weight_prediction]
 tables: [user_metrics, nutrition_logs, workout_logs]
 related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
 runtime: []
@@ -66,6 +69,8 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 - `date-range`: presets 7D, 30D, 90D, 6M, 1Y and All (`utils/historyPeriod.ts`), plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`). When a range other than All holds no weigh-ins or body fat, no food, or no workouts, a notice at the top of the scroll names each missing kind (`progress.emptyPeriod.*`) with a "Show all time" button (`ProgressEmptyPeriodNotice`).
 - `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it, with "See sources" under them (see [nutrition-goals](nutrition-goals.md)).
+- `weight-sudden-change`: the "Weight trend" card (`WeightOutlookNotes`) adds one note when today's weigh-in moved away from the goal by at least 0.5 kg and at most 3% of body weight since the previous weigh-in, which is at most 7 days earlier, and every day between them has food logged (a flagged fasting day counts as 0). It reads "Up {change} since {date}. What you logged doesn't account for that, so it's probably water." (or "Down"). The food must explain no more than half of the change after a 200 kcal/day margin. Numbers are in `data/rules/nutrition.json` (`weightNote`).
+- `weight-forecast`: in the same card only, when the nutrition goal has a target weight and Settings "Show weight prediction" is on, a line says "At your recent pace, you'd reach {weight} around {date}", or that the weight isn't moving toward it, or that you are at your goal weight. It is fitted over the last 28 days and needs at least 4 weigh-ins spanning 14 days with the newest no older than 10 days. A target under the underweight BMI or more than two years away shows nothing. Numbers are in `data/rules/nutrition.json` (`weightForecast`). It is separate from Profile's "Predicted weight" card.
 - `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no weight or height and not enough history there is no figure: the card says what is missing (weight and height) and offers "Finish setup" (`burned-finish-setup`) when there is no profile. Weight and height logged by hand are enough, with or without a profile: the formula figure uses the assumed gender, age, activity and experience. With a profile that lacks a weight or height (a restored or imported one) it offers "Open profile" (`burned-open-profile`) instead, which opens Profile and never restarts setup. The expenditure figures in the metabolic summary are left out the same way when unknown.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
 - `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period, grouped as chest, back, shoulders, arms, core, legs, glutes, full body, cardio and other. The monthly view of the cycle performance chart shows every month the period touches.

@@ -51,7 +51,11 @@
       },
       "nutritionOverview": {
         "title": "Résumé nutritionnel du jour",
-        "body": "Vois comment ta nutrition d'aujourd'hui se compare à tes objectifs."
+        "body": "Vois comment ta nutrition d'aujourd'hui se compare à tes objectifs.",
+        "leftBoth": "Il te reste {{calories}} et {{protein}} g de protéines aujourd'hui.",
+        "leftProteinMet": "Il te reste {{calories}} aujourd'hui. Objectif protéines atteint.",
+        "overProteinLeft": "Tu dépasses ton objectif calorique de {{calories}} aujourd'hui. Il te reste {{protein}} g de protéines.",
+        "overProteinMet": "Tu dépasses ton objectif calorique de {{calories}} aujourd'hui. Objectif protéines atteint."
       },
       "nutritionCheckin": {
         "title": "Bilan de progrès hebdomadaire",

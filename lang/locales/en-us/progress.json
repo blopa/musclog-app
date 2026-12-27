@@ -36,7 +36,8 @@
         "midday": "Metabolism is sustained near its daily high. Lunch triggers another TEF spike, and spontaneous movement (NEAT) from desk work or light tasks keeps output steady.",
         "peak": "Circadian REE peak around 5 PM, roughly 10% above the early-morning nadir even at complete rest. Structured exercise in this window amplifies the burn significantly.",
         "evening": "Dinner TEF is significantly blunted compared to morning. As your biological clock begins cooling core temperature and winding down sympathetic tone, metabolism slides back toward its nocturnal baseline."
-      }
+      },
+      "workoutsNote": "Your daily burn already includes your usual training, so logging a workout doesn't add to it."
     },
     "circadianPhase": {
       "earlySlеep": "Early sleep",
@@ -157,6 +158,13 @@
       "period": "Logged period",
       "before": "Days before",
       "other": "Other days"
+    },
+    "weightOutlook": {
+      "jumpUp": "Up {{change}} since {{date}}. What you logged doesn't account for that, so it's probably water.",
+      "jumpDown": "Down {{change}} since {{date}}. What you logged doesn't account for that, so it's probably water.",
+      "onPace": "At your recent pace, you'd reach {{weight}} around {{date}}.",
+      "notMoving": "At your recent pace, your weight isn't moving toward {{weight}}.",
+      "reached": "You're at your goal weight of {{weight}}."
     }
   }
 }

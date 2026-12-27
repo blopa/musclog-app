@@ -2,6 +2,8 @@ import * as Notifications from 'expo-notifications';
 
 import { database } from '@/database';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
+import { NutritionService } from '@/database/services/NutritionService';
+import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
@@ -41,7 +43,15 @@ jest.mock('@/database', () => ({
 }));
 
 jest.mock('@/database/services/NutritionGoalService', () => ({
-  NutritionGoalService: { getCurrent: jest.fn() },
+  NutritionGoalService: { getCurrent: jest.fn(), getGoalForDate: jest.fn() },
+}));
+
+jest.mock('@/database/services/NutritionService', () => ({
+  NutritionService: { getDailyNutrients: jest.fn() },
+}));
+
+jest.mock('@/database/services/NutritionTargetService', () => ({
+  NutritionTargetService: { resolve: jest.fn() },
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
@@ -56,7 +66,11 @@ jest.mock('@/database/services/SettingsService', () => ({
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
-  default: { t: jest.fn((key: string) => key) },
+  default: {
+    t: jest.fn((key: string, options?: Record<string, unknown>) =>
+      options ? `${key}|${JSON.stringify(options)}` : key
+    ),
+  },
 }));
 
 const mockDatabase = database as jest.Mocked<typeof database>;
@@ -379,6 +393,119 @@ describe('NutritionNotificationService', () => {
       );
       expect(scheduledTypes).not.toContain('nutrition-checkin');
       expect(scheduledTypes).toContain('weekly-review');
+    });
+  });
+
+  describe('nutrition overview reminder body', () => {
+    const GENERIC_BODY = 'notifications.types.nutritionOverview.body';
+    const overviewCalls = () =>
+      mockNotifications.scheduleNotificationAsync.mock.calls.filter(
+        ([req]) => req.content?.data?.type === 'nutrition-overview'
+      );
+    const bodyByDay = () =>
+      overviewCalls().map(([req]) => ({
+        date: (req.trigger as { date: Date }).date,
+        body: req.content.body as string,
+      }));
+
+    beforeEach(() => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          trackingFocus: 'both',
+        })
+      );
+      jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
+        calories: 1500,
+        protein: 100,
+      } as any);
+      jest.mocked(NutritionGoalService.getGoalForDate).mockResolvedValue({ id: 'goal-1' } as any);
+      jest
+        .mocked(NutritionTargetService.resolve)
+        .mockResolvedValue({ totalCalories: 2000, protein: 150 } as any);
+    });
+
+    it('gives only today’s reminder the numbered body and later days the generic one', async () => {
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      const days = bodyByDay();
+      const today = days.filter(
+        ({ date }) => date.getFullYear() === 2026 && date.getMonth() === 9 && date.getDate() === 12
+      );
+      const later = days.filter(({ date }) => date.getDate() !== 12);
+
+      expect(today).toHaveLength(1);
+      expect(today[0].body).toContain('leftBoth');
+      expect(today[0].body).toContain('500');
+      expect(later.length).toBeGreaterThan(0);
+      for (const { body } of later) {
+        expect(body).toBe(GENERIC_BODY);
+      }
+    });
+
+    it('uses the generic body for every day in intuitive eating mode', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          intuitiveEatingMode: true,
+        })
+      );
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
+      expect(NutritionService.getDailyNutrients).not.toHaveBeenCalled();
+    });
+
+    it('uses the generic body while the nutrition lock scope is on', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          appLockScopes: ['nutrition'],
+        })
+      );
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
+      expect(NutritionService.getDailyNutrients).not.toHaveBeenCalled();
+    });
+
+    it('uses the generic body while the whole-app lock is on', async () => {
+      mockSettingsService.get.mockImplementation(
+        settingsGetMock({
+          notificationsWeeklyReview: true,
+          reviewWeekday: 1,
+          appLockScopes: ['app'],
+        })
+      );
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
+    });
+
+    it('uses the generic body when the lock screen shows minimal details', async () => {
+      mockSettingsService.getNotificationPreferences.mockResolvedValue({
+        ...DEFAULT_NOTIFICATION_PREFERENCES,
+        lockScreenDetail: 'minimal',
+      });
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
+      expect(NutritionService.getDailyNutrients).not.toHaveBeenCalled();
+    });
+
+    it('uses the generic body when there is no calorie goal', async () => {
+      jest.mocked(NutritionGoalService.getGoalForDate).mockResolvedValue(null as any);
+
+      await NutritionNotificationService.scheduleNutritionOverview();
+
+      expect(bodyByDay().every(({ body }) => body === GENERIC_BODY)).toBe(true);
     });
   });
 });

@@ -145,6 +145,23 @@
               }
             },
             {
+              "name": "LogFood",
+              "displayName": "Log Food",
+              "description": "Opens the ways to add food",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "initialLayout": "widgets/LogFoodWidget.tsx"
+              },
+              "android": {
+                "minWidth": 60,
+                "minHeight": 60,
+                "targetCellWidth": 1,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/LogFoodWidget.android.tsx"
+              }
+            },
+            {
               "name": "ActivityHeatmap",
               "displayName": "Activity Heatmap",
               "description": "Shows your last 30 days of workouts and food logging",

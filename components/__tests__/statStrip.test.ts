@@ -68,6 +68,11 @@ describe('plated stat-strip readouts', () => {
     expect(statStrip).not.toContain('SkinSurface');
   });
 
+  it('keeps flat cells level with a raised, pressable neighbour', () => {
+    expect(statStrip).toContain('items.some((item) => item.onPress) ? skin.plateOffset.sm : 0');
+    expect(statStrip).toContain('paddingBottom: item.onPress ? 0 : raisedRoom');
+  });
+
   it('has no separate readout branch or filled flag', () => {
     expect(statStrip).not.toContain('SkinReadout');
     expect(statStrip).not.toContain('filled');

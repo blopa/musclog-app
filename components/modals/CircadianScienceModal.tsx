@@ -171,6 +171,13 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
               {unitLabel}
             </Text>
           </Text>
+
+          <Text
+            className="mt-2 text-xs leading-relaxed"
+            style={{ color: theme.colors.text.secondary }}
+          >
+            {t('progress.circadianModal.workoutsNote')}
+          </Text>
         </View>
 
         <View className="px-5">

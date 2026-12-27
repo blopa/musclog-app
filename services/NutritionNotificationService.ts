@@ -15,40 +15,58 @@ import {
   cancelScheduledWhere,
   loadNotificationPreferences,
 } from '@/services/notificationScheduling';
+import { nutritionOverviewBody } from '@/services/nutritionOverviewBody';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
+import { createKeyedSerialQueue } from '@/utils/serialQueue';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
+const overviewQueue = createKeyedSerialQueue();
+
+async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
+  if (Platform.OS === 'web') {
+    return;
+  }
+
+  const isEnabled = await SettingsService.getNotificationsNutritionOverview();
+  const isNotificationsEnabled = await SettingsService.getNotifications();
+
+  await cancelScheduledByType('nutrition-overview');
+
+  if (!isEnabled || !isNotificationsEnabled || backOff) {
+    return;
+  }
+
+  const prefs = await loadNotificationPreferences();
+  const now = new Date();
+  const dates = planNutritionOverview(now, prefs);
+  const today = localDayStartMs(now);
+  const todayBody = dates.some((date) => localDayStartMs(date) === today)
+    ? await nutritionOverviewBody(now, prefs.lockScreenDetail)
+    : null;
+
+  await Promise.all(
+    dates.map((date) =>
+      Notifications.scheduleNotificationAsync({
+        content: {
+          title: i18n.t('notifications.types.nutritionOverview.title'),
+          body:
+            localDayStartMs(date) === today && todayBody
+              ? todayBody
+              : i18n.t('notifications.types.nutritionOverview.body'),
+          data: { type: 'nutrition-overview' },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+      })
+    )
+  );
+}
+
 export class NutritionNotificationService {
-  static async scheduleNutritionOverview(options: { backOff?: boolean } = {}) {
-    if (Platform.OS === 'web') {
-      return;
-    }
-
-    const isEnabled = await SettingsService.getNotificationsNutritionOverview();
-    const isNotificationsEnabled = await SettingsService.getNotifications();
-
-    await cancelScheduledByType('nutrition-overview');
-
-    if (!isEnabled || !isNotificationsEnabled || options.backOff) {
-      return;
-    }
-
-    const prefs = await loadNotificationPreferences();
-    await Promise.all(
-      planNutritionOverview(new Date(), prefs).map((date) =>
-        Notifications.scheduleNotificationAsync({
-          content: {
-            title: i18n.t('notifications.types.nutritionOverview.title'),
-            body: i18n.t('notifications.types.nutritionOverview.body'),
-            data: { type: 'nutrition-overview' },
-          },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
-        })
-      )
-    );
+  static scheduleNutritionOverview(options: { backOff?: boolean } = {}): Promise<void> {
+    return overviewQueue.run(['nutrition-overview'], () => replanNutritionOverview(options));
   }
 
   static async scheduleCheckinNotifications(options: { focus?: TrackingFocus } = {}) {

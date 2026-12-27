@@ -36,7 +36,8 @@
         "midday": "Le métabolisme se maintient près de son haut quotidien. Le déjeuner provoque un nouveau pic de l'effet thermique, et les mouvements spontanés (NEAT) liés au travail de bureau ou aux petites tâches maintiennent la dépense.",
         "peak": "Pic circadien de la dépense de repos vers 17 h, environ 10 % au-dessus du creux du petit matin, même au repos complet. Un exercice structuré pendant cette fenêtre amplifie fortement la dépense.",
         "evening": "L'effet thermique du dîner est nettement plus faible que le matin. Quand l'horloge biologique refroidit la température centrale et apaise le tonus sympathique, le métabolisme redescend vers sa base nocturne."
-      }
+      },
+      "workoutsNote": "Ta dépense quotidienne inclut déjà ton entraînement habituel, donc enregistrer une séance ne l'augmente pas."
     },
     "circadianPhase": {
       "earlySlеep": "Début du sommeil",
@@ -157,6 +158,13 @@
       "period": "Règles saisies",
       "before": "Jours précédents",
       "other": "Autres jours"
+    },
+    "weightOutlook": {
+      "jumpUp": "En hausse de {{change}} depuis le {{date}}. Ce que tu as saisi ne l'explique pas, c'est probablement de l'eau.",
+      "jumpDown": "En baisse de {{change}} depuis le {{date}}. Ce que tu as saisi ne l'explique pas, c'est probablement de l'eau.",
+      "onPace": "À ton rythme récent, tu atteindrais {{weight}} vers le {{date}}.",
+      "notMoving": "À ton rythme récent, ton poids ne se rapproche pas de {{weight}}.",
+      "reached": "Tu as atteint ton poids objectif de {{weight}}."
     }
   }
 }

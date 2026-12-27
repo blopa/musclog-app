@@ -288,14 +288,21 @@ export default function FoodScreen() {
       openMyMealsModal();
     } else if (openParam === 'copyDay') {
       openCopyDayModal();
+    } else if (openParam === 'addFood') {
+      openAddFoodModal();
     }
-  }, [openParam, openKey, openMyMealsModal, openCopyDayModal]);
+  }, [openParam, openKey, openMyMealsModal, openCopyDayModal, openAddFoodModal]);
 
   const today = useLocalToday();
+  const addFoodKey = openParam === 'addFood' ? openKey : undefined;
   const [selectedDate, setSelectedDate] = useKeyedState<Date>(
     (previous) => {
       if (previous === undefined || (dateParam && dateParam !== previous.deps[0])) {
         return localCalendarDayFromParam(dateParam);
+      }
+
+      if (addFoodKey && addFoodKey !== previous.deps[2]) {
+        return localCalendarDayFromParam(undefined);
       }
 
       const previousToday = previous.deps[1] as number;
@@ -304,7 +311,7 @@ export default function FoodScreen() {
         previous.value
       );
     },
-    [dateParam, today]
+    [dateParam, today, addFoodKey]
   );
   const selectedDayIso = formatLocalCalendarDayIso(selectedDate);
   const planningEnabled = mealPrepState.state.planningEnabled !== false;

@@ -29,6 +29,7 @@ import {
   type CycleWidgetInputs,
   expiredCycleWidgetSnapshot,
 } from './cycleWidgetSnapshot';
+import LogFoodWidget from './LogFoodWidget';
 import NutritionWidget from './NutritionWidget';
 import SmartCameraWidget from './SmartCameraWidget';
 import { createWidgetRefreshQueue } from './widgetRefreshQueue';
@@ -36,6 +37,7 @@ import {
   buildNutritionWidgetSnapshot,
   CAMERA_WIDGET_URL,
   expiredWidgetSnapshot,
+  LOG_FOOD_WIDGET_URL,
   widgetPalette,
 } from './widgetSnapshot';
 
@@ -185,7 +187,19 @@ export function WidgetSync() {
       report
     );
 
-    const queues = [nutritionQueue, cycleQueue, activityQueue, cameraQueue];
+    const logFoodQueue = createWidgetRefreshQueue(
+      sharedCameraImage,
+      ({ layers }) =>
+        LogFoodWidget.updateSnapshot({
+          label: t('widgets.logFood'),
+          palette,
+          ...(layers ? { layers } : {}),
+          url: LOG_FOOD_WIDGET_URL,
+        }),
+      report
+    );
+
+    const queues = [nutritionQueue, cycleQueue, activityQueue, cameraQueue, logFoodQueue];
     const refresh = () => {
       queues.forEach((queue) => void queue.refresh());
     };

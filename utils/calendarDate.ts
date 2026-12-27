@@ -420,6 +420,15 @@ export function formatUtcNormalizedDayIntl(dayKeyMs: number, localeTag: string):
   }).format(dayKeyMs);
 }
 
+export function formatUtcNormalizedDayWithYearIntl(dayKeyMs: number, localeTag: string): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dayKeyMs);
+}
+
 export function formatUtcNormalizedDayWithWeekdayIntl(dayKeyMs: number, localeTag: string): string {
   return new Intl.DateTimeFormat(localeTag, {
     weekday: 'short',

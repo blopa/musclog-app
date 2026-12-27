@@ -30,6 +30,7 @@ import { LanguageInitializer } from '@/components/LanguageInitializer';
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { MenstrualCycleProvider } from '@/components/MenstrualCycleContext';
 import { singleTabsRouter } from '@/components/navigation/singleTabsRouter';
+import { NutritionReminderSync } from '@/components/NutritionReminderSync';
 import { SnackbarHost } from '@/components/SnackbarHost';
 import { SpeechSetupHost } from '@/components/speech/SpeechSetupHost';
 import { isStaticExport } from '@/constants/platform';
@@ -112,6 +113,7 @@ function AppContent() {
       ) : null}
       <LanguageInitializer />
       <WidgetSync />
+      <NutritionReminderSync />
       <Stack
         UNSTABLE_router={singleTabsRouter}
         screenOptions={{

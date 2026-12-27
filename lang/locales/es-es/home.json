@@ -42,7 +42,8 @@
       "eaten": "Comido",
       "deficit": "Déficit",
       "surplus": "Superávit",
-      "even": "Equilibrio"
+      "even": "Equilibrio",
+      "burnedHint": "Cómo se estima esto"
     },
     "heatmaps": {
       "lastWeeks_one": "Última semana",

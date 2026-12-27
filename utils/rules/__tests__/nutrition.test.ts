@@ -64,6 +64,25 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the weight note and forecast rules', () => {
+    expect(nutritionRules.weightNote).toEqual({
+      maxGapDays: 7,
+      minChangeKg: 0.5,
+      maxChangeShare: 0.03,
+      maintenanceMarginKcal: 200,
+      minLoggedDayShare: 0.5,
+    });
+    expect(nutritionRules.weightForecast).toEqual({
+      windowDays: 28,
+      minSpanDays: 14,
+      minWeighIns: 4,
+      maxWeighInAgeDays: 10,
+      minWeeklyChangeKg: 0.1,
+      reachedToleranceKg: 0.5,
+      maxHorizonDays: 730,
+    });
+  });
+
   it('pins the meal review portion bounds', () => {
     expect(nutritionRules.mealReview).toEqual({ minPortionGrams: 1, maxPortionGrams: 9999 });
   });

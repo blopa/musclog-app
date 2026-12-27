@@ -71,7 +71,7 @@ Where a person records how their body changes: weigh-ins, body fat, height, tape
 ## User navigation
 
 - Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics").
-- Profile tab → Weight card ("Log weight") → the add-entry sheet directly.
+- Profile tab → Weight card (the "+", labelled "Log weight") → the add-entry sheet directly.
 - In that sheet the header button "New metric" opens the add-entry sheet.
 - Home → mood prompt ("How do you feel today?") when enabled.
 - Home → steps stat (`home.dailyStats.*`) → metric history for `daily_steps`.

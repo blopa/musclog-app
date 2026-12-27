@@ -5,6 +5,7 @@
     "cycle": {
       "day": "Tag",
       "privateCaption": "Zum Öffnen tippen"
-    }
+    },
+    "logFood": "Essen erfassen"
   }
 }

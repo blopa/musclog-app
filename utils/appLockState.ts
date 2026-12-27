@@ -1,4 +1,4 @@
-import type { AppLockScope } from '@/constants/settings';
+import type { AppLockArea, AppLockScope } from '@/constants/settings';
 
 export interface LockState {
   unlocked: boolean;
@@ -53,8 +53,8 @@ export function isScopeLocked(
   return scopeRequiresLock(scopes, scope) && !state.unlocked;
 }
 
-export function isCycleLockProtected(scopes: readonly AppLockScope[]): boolean {
-  return scopes.includes('app') || scopes.includes('cycle');
+export function isAreaLockProtected(scopes: readonly AppLockScope[], area: AppLockArea): boolean {
+  return scopes.includes('app') || scopes.includes(area);
 }
 
 /**

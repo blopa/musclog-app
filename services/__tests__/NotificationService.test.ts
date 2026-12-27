@@ -38,6 +38,10 @@ jest.mock('@/database/repositories/WorkoutPlanRepository', () => ({
   WorkoutPlanRepository: { getResolvedSchedules: jest.fn() },
 }));
 
+jest.mock('@/services/nutritionOverviewBody', () => ({
+  nutritionOverviewBody: jest.fn().mockResolvedValue('overview'),
+}));
+
 jest.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date', TIME_INTERVAL: 'timeInterval' },
   getAllScheduledNotificationsAsync: jest.fn(),

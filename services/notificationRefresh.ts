@@ -76,3 +76,16 @@ export async function refreshAllNotifications(): Promise<void> {
     FreshStartNotificationService.scheduleFreshStartReminders().catch(() => undefined),
   ]);
 }
+
+export async function refreshNutritionOverview(): Promise<void> {
+  if (Platform.OS === 'web') {
+    return;
+  }
+
+  const focus = await loadTrackingFocus();
+  const backOff = shouldBackOffReminders(await loadComebackContext(focus));
+
+  await NutritionNotificationService.scheduleNutritionOverview({
+    backOff: backOff || !tracksNutrition(focus),
+  });
+}

@@ -12,6 +12,7 @@ import { getXAxisLabels, getYAxisLabels } from '@/utils/chartUtils';
 import { averagePointsByDay } from '@/utils/trendWeight';
 
 import { ProgressChartSection } from './ProgressChartSection';
+import { WeightOutlookNotes } from './WeightOutlookNotes';
 import { selectWeightTrendPoint, trailingSevenDayTrendChange } from './weightTrendChartModel';
 
 export interface WeightTrendChartProps {
@@ -148,6 +149,8 @@ export function WeightTrendChart({
           </Text>
         </View>
       </View>
+
+      <WeightOutlookNotes showForecast />
     </ProgressChartSection>
   );
 }

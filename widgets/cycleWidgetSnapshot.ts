@@ -1,5 +1,5 @@
 import type { AppLockScope } from '@/constants/settings';
-import { isCycleLockProtected } from '@/utils/appLockState';
+import { isAreaLockProtected } from '@/utils/appLockState';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 
 import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
@@ -36,7 +36,7 @@ export const INITIAL_CYCLE_SNAPSHOT: CycleWidgetSnapshot = {
 };
 
 export function cycleWidgetMayShowDay(lockScopes: readonly AppLockScope[]): boolean {
-  return !isCycleLockProtected(lockScopes);
+  return !isAreaLockProtected(lockScopes, 'cycle');
 }
 
 export function buildCycleWidgetSnapshot({

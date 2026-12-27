@@ -36,7 +36,8 @@
         "midday": "Metabolisme blijft nabij het dagelijkse hoogtepunt. De lunch triggert een nieuwe TEF-piek en spontane beweging (NEAT) houdt de output stabiel.",
         "peak": "Circadiaans REE-hoogtepunt rond 17u, ongeveer 10% boven het vroege ochtendnadir, zelfs in volledig rust. Gestructureerde beweging in dit venster versterkt de verbranding aanzienlijk.",
         "evening": "Het thermisch effect van het avondeten is aanzienlijk gedempt ten opzichte van de ochtend. Terwijl de biologische klok de kerntemperatuur begint te koelen, daalt het metabolisme terug naar de nachtelijke basislijn."
-      }
+      },
+      "workoutsNote": "Je dagelijkse verbranding bevat al je gebruikelijke training, dus een training loggen telt er niet bij op."
     },
     "circadianPhase": {
       "earlySlеep": "Vroege Slaap",
@@ -157,6 +158,13 @@
       "period": "Geregistreerde menstruatie",
       "before": "Dagen ervoor",
       "other": "Overige dagen"
+    },
+    "weightOutlook": {
+      "jumpUp": "Omhoog {{change}} sinds {{date}}. Wat je hebt gelogd verklaart dat niet, dus waarschijnlijk is het water.",
+      "jumpDown": "Omlaag {{change}} sinds {{date}}. Wat je hebt gelogd verklaart dat niet, dus waarschijnlijk is het water.",
+      "onPace": "In je recente tempo zou je rond {{date}} {{weight}} bereiken.",
+      "notMoving": "In je recente tempo beweegt je gewicht niet richting {{weight}}.",
+      "reached": "Je hebt je doelgewicht van {{weight}} bereikt."
     }
   }
 }
