@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   type PressableProps,
+  type StyleProp,
   StyleSheet,
   TouchableOpacity,
   type TouchableOpacityProps,
@@ -146,7 +147,7 @@ type SkinPressableProps = Omit<PressableProps, 'children' | 'style'> & {
   activeOpacity?: TouchableOpacityProps['activeOpacity'];
   className?: string;
   platedClassName?: string;
-  style?: PressableProps['style'];
+  style?: StyleProp<ViewStyle>;
   tone?: SkinBoxTone;
   nested?: boolean;
   children?: ReactNode;
@@ -176,7 +177,7 @@ export function SkinPressable({
           {...(rest as TouchableOpacityProps)}
           activeOpacity={activeOpacity}
           className={className}
-          style={style as TouchableOpacityProps['style']}
+          style={style}
           disabled={disabled ?? undefined}
           onPressIn={onPressIn ?? undefined}
           onPressOut={onPressOut ?? undefined}
@@ -201,8 +202,7 @@ export function SkinPressable({
   }
 
   const classes = splitSkinClasses(platedClassName ?? className);
-  const resting = typeof style === 'function' ? style({ pressed: false }) : style;
-  const styles = splitSkinStyle(StyleSheet.flatten(resting) as ViewStyle | undefined);
+  const styles = splitSkinStyle(StyleSheet.flatten(style) as ViewStyle | undefined);
   const plated = !nested && !disabled;
 
   return (

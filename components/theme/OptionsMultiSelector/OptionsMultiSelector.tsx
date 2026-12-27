@@ -540,7 +540,7 @@ export function OptionsMultiSelector<T extends string | number>({
 
               setSelectionEnabled(false);
             }}
-            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+            className="active:opacity-80"
           >
             <Text
               style={{
@@ -554,10 +554,7 @@ export function OptionsMultiSelector<T extends string | number>({
           </Pressable>
         ) : null}
         {isEditable && !selectionEnabled ? (
-          <Pressable
-            onPress={() => setSelectionEnabled(true)}
-            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-          >
+          <Pressable onPress={() => setSelectionEnabled(true)} className="active:opacity-80">
             <Text
               style={{
                 color: theme.colors.accent.primary,

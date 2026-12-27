@@ -13,6 +13,7 @@ const preferUseEffectEvent = require('./prefer-use-effect-event');
 const noRenderPhaseSetState = require('./no-render-phase-set-state');
 const preferEarlyReturn = require('./prefer-early-return');
 const noPlatformSuffixImport = require('./no-platform-suffix-import');
+const noFunctionStyle = require('./no-function-style');
 const { createHash } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -43,5 +44,6 @@ module.exports = {
     'no-render-phase-set-state': noRenderPhaseSetState,
     'prefer-early-return': preferEarlyReturn,
     'no-platform-suffix-import': noPlatformSuffixImport,
+    'no-function-style': noFunctionStyle,
   },
 };

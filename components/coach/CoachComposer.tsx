@@ -148,10 +148,7 @@ export function SeededComposer({
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.attachFile')}
           onPress={onAttachFile}
-          className="mr-2 items-center justify-center p-2 active:scale-90"
-          style={({ pressed }) => ({
-            opacity: pressed ? 0.7 : 1,
-          })}
+          className="mr-2 items-center justify-center p-2 active:scale-90 active:opacity-70"
         >
           <Paperclip size={theme.iconSize.md} color={theme.colors.text.tertiary} />
         </Pressable>
