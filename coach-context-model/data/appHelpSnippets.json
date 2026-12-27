@@ -707,7 +707,7 @@
     },
     {
       "id": "whatsnew-releases-v2-15-2-appwide-widgets-description",
-      "text": "Nutrition Progress and Smart Camera now work on iOS too. On Android, remove your old Musclog widgets and add them again from the widget picker.",
+      "text": "Nutrition Progress and Smart Camera are home screen widgets. If a Musclog widget from before stopped working, remove it and add it again from the widget picker.",
       "source": "whatsNew.releases.v2_15_2.appWide.widgets.description"
     },
     {
