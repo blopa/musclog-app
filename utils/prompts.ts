@@ -41,6 +41,7 @@ import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { coachRules } from '@/utils/rules/coach';
 
 import { asBirthday } from './ageGate';
+import { microSchemaProperties, printedMicroSchemaProperties } from './aiMicros';
 import { localDayStartMs, MS_PER_SOLAR_DAY, parseLocalCalendarDate } from './calendarDate';
 import { formatMemoriesForPrompt } from './coachMemories';
 import { buildCoachPersonaBlock } from './coachPersonaPrompt';
@@ -1556,8 +1557,9 @@ export const getTrackMealFunctions = (
     foodId: includeFoundationFoods,
     englishName: true,
   });
-  Object.assign(ingredientProperties, lookup.properties);
-  ingredientRequired.push(...lookup.required);
+  const micros = microSchemaProperties(dialect);
+  Object.assign(ingredientProperties, micros.properties, lookup.properties);
+  ingredientRequired.push(...micros.required, ...lookup.required);
 
   const ingredientSchema = {
     type: 'object',
@@ -1667,36 +1669,52 @@ export const getRecipeExtractionFunctions = (
   ];
 };
 
-export const getEstimateMissingIngredientsFunctions = ():
-  FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => [
-  {
-    name: 'estimateMissingIngredients',
-    description: 'Estimate macronutrients for a list of ingredients that have known gram weights.',
-    parameters: {
-      type: 'object',
-      properties: {
-        ingredients: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            type: 'object',
-            properties: {
-              name: { type: 'string', description: 'Name of the ingredient' },
-              kcal: { type: 'number', description: 'Kilocalories' },
-              protein: { type: 'number', description: 'Protein in grams' },
-              carbs: { type: 'number', description: 'Carbohydrates in grams' },
-              fat: { type: 'number', description: 'Fat in grams' },
-              fiber: { type: 'number', description: 'Fiber in grams' },
-              grams: { type: 'number', description: 'Weight of this ingredient in grams' },
+export const getEstimateMissingIngredientsFunctions = (
+  dialect: MealSchemaDialect = 'gemini'
+): FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
+  const micros = microSchemaProperties(dialect);
+
+  return [
+    {
+      name: 'estimateMissingIngredients',
+      description:
+        'Estimate macronutrients for a list of ingredients that have known gram weights.',
+      parameters: {
+        type: 'object',
+        properties: {
+          ingredients: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', description: 'Name of the ingredient' },
+                kcal: { type: 'number', description: 'Kilocalories' },
+                protein: { type: 'number', description: 'Protein in grams' },
+                carbs: { type: 'number', description: 'Carbohydrates in grams' },
+                fat: { type: 'number', description: 'Fat in grams' },
+                fiber: { type: 'number', description: 'Fiber in grams' },
+                grams: { type: 'number', description: 'Weight of this ingredient in grams' },
+                ...micros.properties,
+              },
+              required: [
+                'name',
+                'kcal',
+                'protein',
+                'carbs',
+                'fat',
+                'fiber',
+                'grams',
+                ...micros.required,
+              ],
             },
-            required: ['name', 'kcal', 'protein', 'carbs', 'fat', 'fiber', 'grams'],
           },
         },
+        required: ['ingredients'],
       },
-      required: ['ingredients'],
     },
-  },
-];
+  ];
+};
 
 export const getEstimateMacrosFunctions = (
   dialect: MealSchemaDialect
@@ -1704,6 +1722,7 @@ export const getEstimateMacrosFunctions = (
   const barcodeDescription =
     'Product barcode (EAN/UPC), only if its digits are printed on the label. Never guess or make one up.';
   const isStrict = dialect === 'openai';
+  const printed = printedMicroSchemaProperties(dialect);
   const properties = {
     name: {
       type: 'string',
@@ -1733,6 +1752,7 @@ export const getEstimateMacrosFunctions = (
       type: 'number',
       description: 'Total weight of the food item',
     },
+    ...printed.properties,
     barcode: isStrict
       ? { type: ['string', 'null'], description: `${barcodeDescription} null when none is.` }
       : { type: 'string', description: `${barcodeDescription} Omit it when none is.` },
@@ -1746,7 +1766,7 @@ export const getEstimateMacrosFunctions = (
       parameters: {
         type: 'object',
         properties,
-        required: isStrict ? [...required, 'barcode'] : required,
+        required: isStrict ? [...required, ...printed.required, 'barcode'] : required,
       },
     },
   ];

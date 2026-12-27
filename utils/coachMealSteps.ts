@@ -4,6 +4,7 @@ import { DEFAULT_LANG } from '@/lang/lang';
 
 import type { AiTask } from './aiEffort';
 import { AiCancelledError } from './aiErrors';
+import { readEstimatedMicros, withPlausibleMicros } from './aiMicros';
 import { runSamples } from './aiPasses';
 import { reportAiEvent } from './aiTelemetry';
 import { extractionSamples } from './aiThinkingLevel';
@@ -169,15 +170,19 @@ export async function estimateMissingIngredients(
     knownIngredients,
     newIngredients
   );
-  const fns = getEstimateMissingIngredientsFunctions();
+  const fns = getEstimateMissingIngredientsFunctions(mealSchemaDialect(config));
   const schema = schemaOfFunction(fns);
 
-  return generateStructured<MissingIngredientMacrosResponse>(config, {
+  const reply = await generateStructured<MissingIngredientMacrosResponse>(config, {
     systemPrompt,
     userMessage: `Estimate macros for the missing ingredients in "${mealName}".`,
     schema,
     schemaName: 'estimateMissingIngredients',
   });
+
+  return Array.isArray(reply?.ingredients)
+    ? { ...reply, ingredients: reply.ingredients.map(readEstimatedMicros) }
+    : reply;
 }
 
 async function estimateMissingIngredientsOnDevice(
@@ -295,13 +300,16 @@ function withEstimatedMacros(
   target: TrackMealIngredient,
   estimate: TrackMealIngredient
 ): TrackMealIngredient {
+  const { microsPer100g: _, ...rest } = target;
+
   return {
-    ...target,
+    ...rest,
     kcal: estimate.kcal,
     protein: estimate.protein,
     carbs: estimate.carbs,
     fat: estimate.fat,
     fiber: estimate.fiber,
+    ...(estimate.microsPer100g ? { microsPer100g: estimate.microsPer100g } : {}),
   };
 }
 
@@ -380,10 +388,12 @@ async function recheckImplausibleIngredients(
       (ingredient, estimate) => {
         const better = estimate ? withEstimatedMacros(ingredient, estimate) : ingredient;
 
-        return reconcileIngredientMacros(
-          ingredientMacroProblems(better).length < ingredientMacroProblems(ingredient).length
-            ? better
-            : ingredient
+        return withPlausibleMicros(
+          reconcileIngredientMacros(
+            ingredientMacroProblems(better).length < ingredientMacroProblems(ingredient).length
+              ? better
+              : ingredient
+          )
         );
       }
     ),
@@ -452,7 +462,7 @@ export async function refineTrackedMeals(
   const meals: TrackedMeal[] = [];
 
   for (const meal of response.meals ?? []) {
-    const original = meal.ingredients ?? [];
+    const original = (meal.ingredients ?? []).map(readEstimatedMicros);
     const claimedFoodId = original.map((ingredient) => Boolean(ingredient.foodId));
 
     meals.push({

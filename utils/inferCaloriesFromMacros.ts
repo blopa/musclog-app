@@ -57,9 +57,9 @@ export type NutritionalDataShape = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar: number;
-  saturatedFat: number;
-  sodium: number;
+  sugar?: number;
+  saturatedFat?: number;
+  sodium?: number;
   alcohol?: number;
   potassium?: number;
   magnesium?: number;

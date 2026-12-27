@@ -115,15 +115,19 @@ describe('musclogProduct', () => {
       });
     });
 
-    it('coerces every missing field to 0 rather than NaN', () => {
-      expect(getMusclogNutritionPer100g({})).toEqual({
+    it('coerces missing macros to 0 and leaves missing micronutrients out', () => {
+      expect(getMusclogNutritionPer100g({})).toStrictEqual({
         calories: 0,
         protein: 0,
         carbs: 0,
         fat: 0,
         fiber: 0,
+      });
+    });
+
+    it('keeps a stated zero', () => {
+      expect(getMusclogNutritionPer100g({ sugar: 0, sodium: '0' })).toMatchObject({
         sugar: 0,
-        saturatedFat: 0,
         sodium: 0,
       });
     });

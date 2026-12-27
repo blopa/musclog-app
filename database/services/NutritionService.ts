@@ -1409,10 +1409,7 @@ export class NutritionService {
         food.carbs = normalizedCarbs;
         food.fat = normalizedFat;
         food.fiber = normalizedFiber;
-        food.micros = {
-          sugar: 0,
-          sodium: 0,
-        };
+        food.micros = {};
         food.isFavorite = false;
         food.imageUrl = mealData.imageUrl;
         food.createdAt = now;
@@ -1551,6 +1548,7 @@ export class NutritionService {
         carbs: roundToDecimalPlaces((food.carbs ?? 0) * scale),
         fat: roundToDecimalPlaces((food.fat ?? 0) * scale),
         fiber: roundToDecimalPlaces((food.fiber ?? 0) * scale),
+        microsPer100g: undefined,
       };
     });
   }

@@ -685,13 +685,13 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodLogDecrypted.loggedCarbs ?? 0,
         fat: foodLogDecrypted.loggedFat ?? 0,
         fiber: foodLogDecrypted.loggedFiber ?? 0,
-        sugar: foodLogDecrypted.loggedMicros?.sugar ?? 0,
-        saturatedFat: foodLogDecrypted.loggedMicros?.saturatedFat ?? 0,
-        sodium: foodLogDecrypted.loggedMicros?.sodium ?? 0,
-        alcohol: foodLogDecrypted.loggedMicros?.alcohol ?? 0,
-        potassium: foodLogDecrypted.loggedMicros?.potassium ?? 0,
-        magnesium: foodLogDecrypted.loggedMicros?.magnesium ?? 0,
-        zinc: foodLogDecrypted.loggedMicros?.zinc ?? 0,
+        sugar: foodLogDecrypted.loggedMicros?.sugar,
+        saturatedFat: foodLogDecrypted.loggedMicros?.saturatedFat,
+        sodium: foodLogDecrypted.loggedMicros?.sodium,
+        alcohol: foodLogDecrypted.loggedMicros?.alcohol,
+        potassium: foodLogDecrypted.loggedMicros?.potassium,
+        magnesium: foodLogDecrypted.loggedMicros?.magnesium,
+        zinc: foodLogDecrypted.loggedMicros?.zinc,
       };
     }
 
@@ -703,13 +703,13 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodData!.carbs || 0,
         fat: foodData!.fat || 0,
         fiber: foodData!.fiber || 0,
-        sugar: foodData!.micros?.sugar || 0,
-        saturatedFat: foodData!.micros?.saturatedFat || 0,
-        sodium: foodData!.micros?.sodium || 0,
-        alcohol: foodData!.micros?.alcohol || 0,
-        potassium: foodData!.micros?.potassium || 0,
-        magnesium: foodData!.micros?.magnesium || 0,
-        zinc: foodData!.micros?.zinc || 0,
+        sugar: foodData!.micros?.sugar,
+        saturatedFat: foodData!.micros?.saturatedFat,
+        sodium: foodData!.micros?.sodium,
+        alcohol: foodData!.micros?.alcohol,
+        potassium: foodData!.micros?.potassium,
+        magnesium: foodData!.micros?.magnesium,
+        zinc: foodData!.micros?.zinc,
       };
     }
 

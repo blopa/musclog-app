@@ -61,6 +61,8 @@ sources:
   - components/settings/CnfDatasetControls.tsx
   - scripts/generate-cnf-dataset.js
   - data/cnfNutrients.json
+  - database/services/FoodMicrosRepair.ts
+  - utils/foundationFoodSeed.ts
   - hooks/useFoods.ts
   - hooks/useUnifiedFoodSearch.ts
   - utils/externalFoodProduct.ts
@@ -197,7 +199,7 @@ Every food you log comes from one of five places: a search in Open Food Facts, U
 - Observed: `DuplicateFoodMerge` repoints a merged copy's picks to the kept food without re-checking the 10-name limit.
 - Intended: Canadian Nutrient File has no barcode lookup; it is searched by name only. The matching score favors whole words over prefixes and allows a match inside a word only for search terms of at least three characters.
 - Intended: the dataset file is published on musclog.app (website deploy), so the download works only after that deploy.
-- Intended: a nutrient the Canadian Nutrient File does not publish is left blank, not 0.
+- Intended: a nutrient a source does not state (Canadian Nutrient File, USDA, Open Food Facts, Musclog, an AI estimate) is left out, not 0; a stated 0 is kept. Fiber is the exception: it is always a number. Foods saved before 2026-12-27 had their invented zeros removed once at boot (`FoodMicrosRepair`), but vitamins lost at save time return only when the food is saved again.
 - Intended: a logged Canadian Nutrient File food is saved like any other food, so it keeps working offline and after the dataset is removed.
 - Observed: the portion manager is in Settings → Data → Advanced rather than next to the food it applies to.
 

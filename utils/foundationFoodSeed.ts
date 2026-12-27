@@ -1,5 +1,7 @@
 export type FoundationFoodSeedRow = Record<string, string | undefined>;
 
+export type FoundationCatalogue = 'common' | 'usda';
+
 export interface FoundationFoodSeed {
   externalId: string;
   name: string;
@@ -13,7 +15,7 @@ export interface FoundationFoodSeed {
   micros: Record<string, number>;
 }
 
-const SEED_MICRO_COLUMNS: Readonly<Record<string, string>> = {
+export const SEED_MICRO_COLUMNS: Readonly<Record<string, string>> = {
   magnesium: 'magnesium',
   sodium: 'sodium',
   sugar: 'sugar',
@@ -21,17 +23,34 @@ const SEED_MICRO_COLUMNS: Readonly<Record<string, string>> = {
   vitamin_d: 'vitaminD',
 };
 
-function seedNumber(value: string | undefined): number {
+const MILLIGRAMS_PER_GRAM = 1000;
+const VITAMIN_D_IU_PER_GRAM = 40_000_000;
+
+const COLUMN_UNITS_PER_GRAM: Readonly<
+  Record<FoundationCatalogue, Readonly<Record<string, number>>>
+> = {
+  common: {},
+  usda: {
+    magnesium: MILLIGRAMS_PER_GRAM,
+    vitamin_c: MILLIGRAMS_PER_GRAM,
+    vitamin_d: VITAMIN_D_IU_PER_GRAM,
+  },
+};
+
+export function seedNumber(value: string | undefined): number {
   const parsed = Number.parseFloat(value ?? '0');
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function parseFoundationFoodSeed(row: FoundationFoodSeedRow): FoundationFoodSeed {
+export function parseFoundationFoodSeed(
+  row: FoundationFoodSeedRow,
+  catalogue: FoundationCatalogue
+): FoundationFoodSeed {
   const micros: Record<string, number> = {};
   for (const [column, key] of Object.entries(SEED_MICRO_COLUMNS)) {
     const value = seedNumber(row[column]);
     if (value > 0) {
-      micros[key] = value;
+      micros[key] = value / (COLUMN_UNITS_PER_GRAM[catalogue][column] ?? 1);
     }
   }
 

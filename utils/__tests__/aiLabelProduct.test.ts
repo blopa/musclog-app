@@ -157,3 +157,41 @@ describe('the barcode of a label reading', () => {
     expect(barcodeOf(read)).toBeUndefined();
   });
 });
+
+describe('the smaller nutrients of a label', () => {
+  const label = {
+    name: 'Biscuits',
+    energyText: '240 kcal',
+    protein: 3,
+    carbs: 32,
+    fat: 11,
+    fiber: 1,
+    grams: 50,
+  };
+
+  it('saves the printed ones per 100 g, with sodium worked out from salt', () => {
+    expect(reviewed({ ...label, saturatedFat: 5, sugar: 12, salt: 0.5 })).toMatchObject({
+      saturatedFat: 10,
+      sugar: 24,
+      sodium: 0.4,
+    });
+  });
+
+  it('prefers a printed sodium figure over salt', () => {
+    expect(reading({ ...label, salt: 5, sodiumMg: 200 }).nutriments.sodium_100g).toBeCloseTo(0.4);
+  });
+
+  it('keeps a printed zero and leaves out what was not printed', () => {
+    const { nutriments } = reading({ ...label, sugar: 0, saturatedFat: null, salt: null });
+
+    expect(nutriments.sugars_100g).toBe(0);
+    expect(nutriments).not.toHaveProperty('saturated-fat_100g');
+    expect(nutriments).not.toHaveProperty('sodium_100g');
+  });
+
+  it('does not save more saturated fat than fat', () => {
+    expect(reading({ ...label, saturatedFat: 40 }).nutriments).not.toHaveProperty(
+      'saturated-fat_100g'
+    );
+  });
+});

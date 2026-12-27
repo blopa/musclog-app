@@ -4,6 +4,7 @@ import type OpenAI from 'openai';
 
 import { MUSCLOG_GATEWAY_MAX_TOKENS, MUSCLOG_GATEWAY_PROVIDER } from '@/constants/gateway';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import type { MicrosData } from '@/database/models/Food';
 import { DebugDumpService } from '@/database/services/DebugDumpService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
@@ -18,8 +19,8 @@ import {
   mergeCoachContextSources,
 } from '@/utils/coachContext/contextSources';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
-import type { VolumeEntry } from '@/utils/foodVolume';
 import { type CustomHeader, customHeadersFetch } from '@/utils/customHeaders';
+import type { VolumeEntry } from '@/utils/foodVolume';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import type { CoachDataLabel } from '@/utils/rules/coach';
@@ -172,8 +173,8 @@ type CoachAIConfigFields = {
   apiKey?: string;
   model: string;
   baseUrl?: string;
-  language?: string;
   headers?: readonly CustomHeader[];
+  language?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
   background?: boolean;
@@ -766,6 +767,9 @@ export type MacroEstimate = {
   fat: number;
   protein: number;
   fiber: number;
+  saturatedFat?: number;
+  sugar?: number;
+  sodiumMg?: number;
   grams: number;
   barcode?: string;
   foodId?: string;
@@ -797,6 +801,7 @@ export type TrackMealIngredient = {
   protein: number;
   fiber?: number;
   grams: number;
+  microsPer100g?: MicrosData;
   foodId?: string;
   mealId?: string;
   item?: TrackMealItem;

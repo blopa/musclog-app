@@ -56,4 +56,33 @@ describe('the label energy schema', () => {
     expect(parameters.properties.barcode.type).toEqual(['string', 'null']);
     expect(parameters.required).toEqual(Object.keys(parameters.properties));
   });
+
+  const PRINTED = ['saturatedFat', 'sugar', 'salt', 'sodiumMg'];
+
+  it.each<MealSchemaDialect>(['gemini', 'claude'])(
+    'asks %s for the smaller nutrients only when they are printed',
+    (dialect) => {
+      const parameters = parametersOf(dialect);
+
+      for (const key of PRINTED) {
+        expect(parameters.properties[key].type).toBe('number');
+        expect(parameters.required).not.toContain(key);
+      }
+    }
+  );
+
+  it('lets a strict OpenAI reply answer null for a nutrient that is not printed', () => {
+    for (const key of PRINTED) {
+      expect(parametersOf('openai').properties[key].type).toEqual(['number', 'null']);
+    }
+  });
+
+  it.each<MealSchemaDialect>(['on-device', 'gguf', 'optional'])(
+    'keeps the label request of %s small',
+    (dialect) => {
+      for (const key of PRINTED) {
+        expect(parametersOf(dialect).properties).not.toHaveProperty(key);
+      }
+    }
+  );
 });

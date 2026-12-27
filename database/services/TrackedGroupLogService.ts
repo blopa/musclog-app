@@ -173,7 +173,7 @@ async function prepareEstimatedLog(
     record.carbs = per100g.carbs;
     record.fat = per100g.fat;
     record.fiber = per100g.fiber;
-    record.micros = ingredient.microsPer100g ?? { sugar: 0, sodium: 0 };
+    record.micros = ingredient.microsPer100g ?? {};
     record.imageUrl = entry.imageUrl;
     record.gramsPerMl = volume?.gramsPerMl;
     record.isFavorite = false;

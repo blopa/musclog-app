@@ -92,6 +92,20 @@ describe('saveGeneratedMeal', () => {
     );
   });
 
+  it('saves the extra nutrients of an estimated ingredient on its food', async () => {
+    const microsPer100g = { sodium: 0.9, sugar: 6 };
+    await saveGeneratedMeal({
+      name: 'Bowl',
+      description: '',
+      ingredients: [{ ...estimated, microsPer100g }],
+    });
+
+    expect(mockCreateFood).toHaveBeenCalledWith(
+      'Sauce',
+      expect.objectContaining({ micros: microsPer100g })
+    );
+  });
+
   it('removes the copied photo when the meal cannot be written', async () => {
     mockCreateMeal.mockRejectedValue(new Error('full'));
 

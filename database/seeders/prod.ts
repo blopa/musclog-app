@@ -113,7 +113,7 @@ async function seedUSDAFoundationFoods(): Promise<void> {
           }
 
           try {
-            const seed = localizeFoundationFood(parseFoundationFoodSeed(row));
+            const seed = localizeFoundationFood(parseFoundationFoodSeed(row, 'usda'));
 
             const food = await database.get<Food>('foods').create((food) => {
               food.isAiGenerated = false;

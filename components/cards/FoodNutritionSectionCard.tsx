@@ -43,8 +43,8 @@ type FoodData = {
 type NutritionalData = {
   fiber: number;
   sugar?: number;
-  saturatedFat: number;
-  sodium: number;
+  saturatedFat?: number;
+  sodium?: number;
   alcohol?: number;
   potassium?: number;
   magnesium?: number;

@@ -31,6 +31,7 @@ function roundedRow(item: TrackMealIngredient): DiaryRow {
     fiber: roundToDecimalPlaces(item.fiber ?? 0, 2),
     grams: item.grams > 0 ? roundToDecimalPlaces(item.grams, 1) : 1,
     foodId: item.foodId,
+    ...(!item.foodId && item.microsPer100g ? { microsPer100g: item.microsPer100g } : {}),
     volume,
     mealId: item.mealId,
     item: item.item,

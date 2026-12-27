@@ -140,14 +140,11 @@ export function useEditableProductNutrition({
           }
         : baseNutritionalData;
 
-    const pickMicro = (key: 'sugar' | 'saturatedFat' | 'sodium') => {
+    const pickMicro = (
+      key: 'sugar' | 'saturatedFat' | 'sodium' | 'alcohol' | 'potassium' | 'magnesium' | 'zinc'
+    ) => {
       const v = effectiveMicrosPer100g[key];
       return typeof v === 'number' && Number.isFinite(v) ? v : macroBase[key];
-    };
-
-    const pickMicro2 = (key: 'alcohol' | 'potassium' | 'magnesium' | 'zinc') => {
-      const v = effectiveMicrosPer100g[key];
-      return typeof v === 'number' && Number.isFinite(v) ? v : (macroBase[key] ?? 0);
     };
 
     return {
@@ -155,10 +152,10 @@ export function useEditableProductNutrition({
       sugar: pickMicro('sugar'),
       saturatedFat: pickMicro('saturatedFat'),
       sodium: pickMicro('sodium'),
-      alcohol: pickMicro2('alcohol'),
-      potassium: pickMicro2('potassium'),
-      magnesium: pickMicro2('magnesium'),
-      zinc: pickMicro2('zinc'),
+      alcohol: pickMicro('alcohol'),
+      potassium: pickMicro('potassium'),
+      magnesium: pickMicro('magnesium'),
+      zinc: pickMicro('zinc'),
     };
   }, [baseNutritionalData, editedOverrides, effectiveMicrosPer100g]);
 

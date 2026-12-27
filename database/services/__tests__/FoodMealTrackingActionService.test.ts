@@ -37,7 +37,10 @@ jest.mock('../NutritionService', () => ({
 jest.mock('@/utils/externalFoodProduct', () => ({
   resolveExternalFoodSource: jest.fn(() => 'cnf'),
 }));
-jest.mock('@/utils/openFoodFactsMapper', () => ({ extractLabelsFromOFFProduct: jest.fn() }));
+jest.mock('@/utils/openFoodFactsMapper', () => ({
+  ...jest.requireActual('@/utils/openFoodFactsMapper'),
+  extractLabelsFromOFFProduct: jest.fn(),
+}));
 jest.mock('@/utils/productName', () => ({ getProductName: jest.fn() }));
 
 describe('FoodMealTrackingActionService existing log edits', () => {
@@ -823,4 +826,41 @@ describe('FoodMealTrackingActionService full food identity and nutrition overrid
       });
     }
   );
+});
+
+describe('FoodMealTrackingActionService provider micronutrients', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (NutritionService.logFoods as jest.Mock).mockResolvedValue(undefined);
+  });
+
+  it.each([
+    [
+      'usda',
+      'createFromUSDAProduct',
+      { foodNutrients: [{ nutrientNumber: '301', unitName: 'MG', value: 120 }] },
+    ],
+    ['openfood', 'createFromV3Product', { nutriments: { calcium_100g: 0.12 } }],
+  ] as const)('saves %s vitamins and minerals as MicrosData', async (source, create, product) => {
+    (resolveExternalFoodSource as jest.Mock).mockReturnValue(source);
+    (FoodService[create] as jest.Mock).mockResolvedValue({ id: 'new' });
+
+    await FoodMealTrackingActionService.createFoodFromExternalProduct({
+      productDetails: null,
+      refetchedProductDetails: null,
+      productFromSearch: product,
+      barcode: null,
+      matchedPortion: null,
+      nutrition: {
+        nutritionalData: cnfNutritionalData,
+        effectiveMicrosPer100g: {},
+        editedOverrides: null,
+      },
+      isFavorite: false,
+    });
+
+    const { micros } = (FoodService[create] as jest.Mock).mock.calls[0][1];
+    expect(Object.keys(micros)).toEqual(['calcium']);
+    expect(micros.calcium).toBeCloseTo(0.12, 9);
+  });
 });

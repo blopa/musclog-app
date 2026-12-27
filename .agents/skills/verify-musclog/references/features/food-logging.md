@@ -60,6 +60,7 @@ sources:
   - database/services/NutritionService.ts
   - hooks/useMealUi.ts
   - utils/coachMealEstimate.ts
+  - utils/aiMicros.ts
   - components/modals/MealReviewDishList.tsx
   - components/modals/MealReviewFoodList.tsx
   - components/modals/MealRowEditorModal.tsx

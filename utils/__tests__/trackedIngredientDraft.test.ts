@@ -151,6 +151,19 @@ describe('trackedFromDraft', () => {
     expect(result.carbs).toBeCloseTo(26 - 0.4, 9);
   });
 
+  it('keeps the extra nutrients of an estimate through an edit and drops them for a stored food', () => {
+    const micros = { sodium: 0.4, sugar: 2 };
+    const row = { ...estimate, microsPer100g: micros };
+    const draft = draftFromTracked(row, row.name, 'Estimate');
+
+    expect(draft.microsPer100g).toEqual(micros);
+    expect(trackedFromDraft({ ...draft, grams: 250 }, row).microsPer100g).toEqual(micros);
+    expect(trackedFromDraft({ ...draft, origin: null }, row).microsPer100g).toEqual(micros);
+    expect(trackedFromDraft({ ...draft, origin: { foodId: 'f1' } }, row)).not.toHaveProperty(
+      'microsPer100g'
+    );
+  });
+
   it('keeps a mealId from the origin as mealId', () => {
     const meal: TrackMealIngredient = { ...estimate, mealId: 'm1' };
     const draft = draftFromTracked(meal, 'Bowl', 'Saved meal');

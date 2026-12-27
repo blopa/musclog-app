@@ -3,7 +3,7 @@ import type { MicrosData } from '@/database/models/Food';
 
 import { CNF_NUTRIENT_FIELDS, type CnfNutrientField, type CnfNutrition } from './cnfTypes';
 
-const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
+export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
   kilocalorie: 1,
   Gram: 1,
   Milligram: 1_000,

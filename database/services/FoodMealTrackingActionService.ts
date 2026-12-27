@@ -22,10 +22,10 @@ import { OPTIONAL_FOOD_TEXT_KEYS } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import type { MusclogProduct } from '@/utils/musclogProduct';
-import { extractLabelsFromOFFProduct } from '@/utils/openFoodFactsMapper';
+import { extractLabelsFromOFFProduct, offMicrosPer100g } from '@/utils/openFoodFactsMapper';
 import { overrideText } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
-import type { USDAFood } from '@/utils/usdaMapper';
+import { type USDAFood, usdaMicrosPer100g } from '@/utils/usdaMapper';
 
 import { FoodService } from './FoodService';
 import type { ResolvedMeal } from './mealResolution';
@@ -38,9 +38,9 @@ export type FoodMealTrackingNutritionData = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar: number;
-  saturatedFat: number;
-  sodium: number;
+  sugar?: number;
+  saturatedFat?: number;
+  sodium?: number;
 };
 
 type ExternalProductContext = {
@@ -173,14 +173,6 @@ function toExternalProductForSave(
       return { source, product: product as ProductV3 };
   }
 }
-
-type USDANutrient = {
-  nutrientNumber?: string;
-  number?: string;
-  nutrient?: { number?: string };
-  value?: unknown;
-  amount?: unknown;
-};
 
 const DIRECT_FOOD_OVERRIDE_KEYS = [
   'name',
@@ -460,7 +452,7 @@ export class FoodMealTrackingActionService {
         const usdaNutrition = {
           ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
           micros: {
-            ...this.extractUSDARawMicros(productEntry.product),
+            ...usdaMicrosPer100g(productEntry.product.foodNutrients),
             ...nutrition.effectiveMicrosPer100g,
           },
         };
@@ -478,7 +470,7 @@ export class FoodMealTrackingActionService {
         const v3Nutrition = {
           ...this.buildNutritionPayload(nutrition, effectiveIsFavorite),
           micros: {
-            ...this.extractOFFRawNutriments(productEntry.product),
+            ...offMicrosPer100g(productEntry.product.nutriments),
             ...nutrition.effectiveMicrosPer100g,
           },
           nutriscore:
@@ -660,31 +652,6 @@ export class FoodMealTrackingActionService {
       micros: nutrition.effectiveMicrosPer100g,
       isFavorite: nutrition.editedOverrides?.isFavorite ?? isFavorite,
     };
-  }
-
-  private static extractUSDARawMicros(product: { foodNutrients?: unknown }): MicrosData {
-    const nutrients = product?.foodNutrients;
-    if (!Array.isArray(nutrients)) {
-      return {};
-    }
-
-    return nutrients.reduce<MicrosData>((acc, nutrient: USDANutrient) => {
-      const number = nutrient.nutrientNumber || nutrient.number || nutrient.nutrient?.number;
-      const value = nutrient.value ?? nutrient.amount;
-      const numericValue = typeof value === 'number' ? value : Number(value);
-
-      if (number && Number.isFinite(numericValue)) {
-        acc[number] = numericValue;
-      }
-
-      return acc;
-    }, {});
-  }
-
-  private static extractOFFRawNutriments(product: { nutriments?: unknown }): MicrosData {
-    return product?.nutriments && typeof product.nutriments === 'object'
-      ? (product.nutriments as MicrosData)
-      : {};
   }
 
   private static normalizeGrade(value: unknown): string | undefined {

@@ -30,6 +30,7 @@ sources:
   - utils/mealPhotoDraft.ts
   - utils/mealPhotoFiles.ts
   - utils/aiLabelProduct.ts
+  - utils/aiMicros.ts
   - utils/labelEnergy.ts
   - utils/cameraAvailability.ts
   - app/+native-intent.tsx
@@ -200,6 +201,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 - Observed: with All-in-one camera off, the widget's `open-camera` opens barcode scan with text search; I found no widget action that opens an AI mode.
 - Observed: the camera sheet's `camera-cancel-processing` control is the only testID in this feature's source.
 - Intended: the model only copies the energy text; code decides the unit (`docs/RESEARCH.md` → Reading a label's energy).
+- Intended: with a cloud AI provider a label scan also keeps the saturated fat, sugar and sodium (or salt) printed on the label; one that is not printed is left out.
 - Intended: a barcode in the photo wins over label text and over a meal.
 - Intended: Auto never treats a barcode with no product as a meal.
 - Observed: on Android, text recognition cannot read Cyrillic, so a Russian label may not be recognised as one; a blurry label may be read as a meal ("Change" recovers).

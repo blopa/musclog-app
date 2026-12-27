@@ -2,6 +2,7 @@ import { FoodService } from '@/database/services/FoodService';
 
 import {
   ENGLISH_NAME_PROMPT_NOTE,
+  getEstimateMissingIngredientsFunctions,
   getFoundationFoodsPrompt,
   getGenerateMealPlanFunctions,
   getMealAnalysisPrompt,
@@ -102,6 +103,35 @@ describe('trackMeal schema', () => {
 
   it('defaults the dialect to gemini', () => {
     expect(getTrackMealFunctions(true)).toEqual(getTrackMealFunctions(true, 'gemini'));
+  });
+});
+
+describe('the extra nutrients', () => {
+  const EXTRA = ['saturatedFat', 'sugar', 'sodiumMg', 'potassiumMg'];
+  const missingIngredient = (dialect: MealSchemaDialect) =>
+    (getEstimateMissingIngredientsFunctions(dialect)[0] as any).parameters.properties.ingredients
+      .items;
+
+  it.each([
+    ['trackMeal', (dialect: MealSchemaDialect) => trackIngredient(dialect, false)],
+    ['the missing-ingredient estimate', missingIngredient],
+  ])('are required from the cloud dialects and never asked of a small model by %s', (_, of) => {
+    for (const dialect of ALL_DIALECTS) {
+      const schema = of(dialect);
+      const isAsked = REQUIRED_DIALECTS.includes(dialect);
+      for (const key of EXTRA) {
+        expect(key in schema.properties).toBe(isAsked);
+        expect(schema.required.includes(key)).toBe(isAsked);
+      }
+    }
+
+    expectOpenAiStrict(of('openai'));
+  });
+
+  it('are left out of a whole meal plan, whose reply is already near the length limit', () => {
+    for (const key of EXTRA) {
+      expect(planIngredient('openai', true).properties).not.toHaveProperty(key);
+    }
   });
 });
 

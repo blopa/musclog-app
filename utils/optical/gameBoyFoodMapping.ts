@@ -41,13 +41,17 @@ let seedsByExternalId: Map<string, FoundationFoodSeed> | undefined;
 function seedIndex(): Map<string, FoundationFoodSeed> {
   if (!seedsByExternalId) {
     seedsByExternalId = new Map();
-    for (const row of [
-      ...usdaFoundationFoods,
-      ...commonFoundationFoods,
-    ] as FoundationFoodSeedRow[]) {
-      const seed = parseFoundationFoodSeed(row);
-      if (seed.externalId && !seedsByExternalId.has(seed.externalId)) {
-        seedsByExternalId.set(seed.externalId, seed);
+    const catalogues = [
+      { catalogue: 'usda', rows: usdaFoundationFoods },
+      { catalogue: 'common', rows: commonFoundationFoods },
+    ] as const;
+
+    for (const { catalogue, rows } of catalogues) {
+      for (const row of rows as FoundationFoodSeedRow[]) {
+        const seed = parseFoundationFoodSeed(row, catalogue);
+        if (seed.externalId && !seedsByExternalId.has(seed.externalId)) {
+          seedsByExternalId.set(seed.externalId, seed);
+        }
       }
     }
   }

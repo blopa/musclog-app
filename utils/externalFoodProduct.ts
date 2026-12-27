@@ -318,13 +318,13 @@ export type ProductNutritionPer100g = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar: number;
-  saturatedFat: number;
-  sodium: number;
-  alcohol: number;
-  potassium: number;
-  magnesium: number;
-  zinc: number;
+  sugar?: number;
+  saturatedFat?: number;
+  sodium?: number;
+  alcohol?: number;
+  potassium?: number;
+  magnesium?: number;
+  zinc?: number;
 };
 
 export const EMPTY_PRODUCT_NUTRITION: ProductNutritionPer100g = {
@@ -333,14 +333,21 @@ export const EMPTY_PRODUCT_NUTRITION: ProductNutritionPer100g = {
   carbs: 0,
   fat: 0,
   fiber: 0,
-  sugar: 0,
-  saturatedFat: 0,
-  sodium: 0,
-  alcohol: 0,
-  potassium: 0,
-  magnesium: 0,
-  zinc: 0,
 };
+
+const MICRONUTRIENT_KEYS = [
+  'sugar',
+  'saturatedFat',
+  'sodium',
+  'alcohol',
+  'potassium',
+  'magnesium',
+  'zinc',
+] as const satisfies readonly (keyof ProductNutritionPer100g & keyof MicrosData)[];
+
+function statedAmount(value: number | null | undefined): number | undefined {
+  return value === null || value === undefined ? undefined : toFiniteMacro(value);
+}
 
 function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutritionPer100g {
   const n = getMusclogNutritionPer100g(product);
@@ -351,9 +358,9 @@ function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutrition
     carbs: toFiniteMacro(n.carbs),
     fat: toFiniteMacro(n.fat),
     fiber: toFiniteMacro(n.fiber),
-    sugar: toFiniteMacro(n.sugar),
-    saturatedFat: toFiniteMacro(n.saturatedFat),
-    sodium: toFiniteMacro(n.sodium),
+    sugar: statedAmount(n.sugar),
+    saturatedFat: statedAmount(n.saturatedFat),
+    sodium: statedAmount(n.sodium),
   };
 }
 
@@ -363,7 +370,7 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
   // (including Branded foods, whose per-serving values live in labelNutrients).
   const normFactor = 1;
 
-  const pick = (...numbers: string[]): number => {
+  const pick = (...numbers: string[]): number | undefined => {
     for (const num of numbers) {
       const value = mapUSDANutritient(nutrients, num);
       if (value != null) {
@@ -371,13 +378,20 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
       }
     }
 
-    return 0;
+    return undefined;
   };
 
-  const macro = (...numbers: string[]) => toFiniteMacro(pick(...numbers) * normFactor);
+  const macro = (...numbers: string[]) => toFiniteMacro((pick(...numbers) ?? 0) * normFactor);
+  const micro = (...numbers: string[]) => {
+    const value = statedAmount(pick(...numbers));
+    return value === undefined ? undefined : value * normFactor;
+  };
+
   // Minerals are reported in MG by USDA; convert to grams for storage.
-  const mineralGrams = (...numbers: string[]) =>
-    toFiniteMacro((pick(...numbers) / 1000) * normFactor);
+  const mineralGrams = (...numbers: string[]) => {
+    const value = micro(...numbers);
+    return value === undefined ? undefined : value / 1000;
+  };
 
   // USDA nutrient 1005 already includes fiber (= canonical total carbs).
   const carbs = macro('1005', '205');
@@ -389,10 +403,10 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
     carbs: totalCarbsForFoodSource('usda', { carbs, fiber }),
     fat: macro('1004', '204'),
     fiber,
-    sugar: macro('2000', '269', 'sugars'),
-    saturatedFat: macro('1258', '606'),
+    sugar: micro('2000', '269', 'sugars'),
+    saturatedFat: micro('1258', '606'),
     sodium: mineralGrams('1093', '307'),
-    alcohol: macro('1018', '221'),
+    alcohol: micro('1018', '221'),
     potassium: mineralGrams('1092', '306'),
     magnesium: mineralGrams('1090', '304'),
     zinc: mineralGrams('1095', '309'),
@@ -410,13 +424,13 @@ function parseCnfNutritionPer100g(product: CnfProduct): ProductNutritionPer100g 
     carbs: totalCarbsForFoodSource('cnf', { carbs: toFiniteMacro(n.carbs), fiber }),
     fat: toFiniteMacro(n.fat),
     fiber,
-    sugar: toFiniteMacro(n.sugar),
-    saturatedFat: toFiniteMacro(n.saturatedFat),
-    sodium: toFiniteMacro(n.sodium),
-    alcohol: toFiniteMacro(n.alcohol),
-    potassium: toFiniteMacro(n.potassium),
-    magnesium: toFiniteMacro(n.magnesium),
-    zinc: toFiniteMacro(n.zinc),
+    sugar: statedAmount(n.sugar),
+    saturatedFat: statedAmount(n.saturatedFat),
+    sodium: statedAmount(n.sodium),
+    alcohol: statedAmount(n.alcohol),
+    potassium: statedAmount(n.potassium),
+    magnesium: statedAmount(n.magnesium),
+    zinc: statedAmount(n.zinc),
   };
 }
 
@@ -434,6 +448,7 @@ export function parsePlainNutrimentsNutritionPer100g(
   }
 
   const num = (key: string) => toFiniteMacro(getNutrimentValue(nutrients, key) ?? 0);
+  const stated = (key: string) => statedAmount(getNutrimentValue(nutrients, key));
   const fiber = resolveOpenFoodFactsFiberPer100g(nutrients);
 
   return {
@@ -443,13 +458,13 @@ export function parsePlainNutrimentsNutritionPer100g(
     carbs: num('carbohydrates'),
     fat: num('fat'),
     fiber,
-    sugar: num('sugars'),
-    saturatedFat: num('saturated-fat'),
+    sugar: stated('sugars'),
+    saturatedFat: stated('saturated-fat'),
     sodium: resolveOpenFoodFactsSodiumPer100g(nutrients),
-    alcohol: num('alcohol'),
-    potassium: num('potassium'),
-    magnesium: num('magnesium'),
-    zinc: num('zinc'),
+    alcohol: stated('alcohol'),
+    potassium: stated('potassium'),
+    magnesium: stated('magnesium'),
+    zinc: stated('zinc'),
   };
 }
 
@@ -477,46 +492,21 @@ export function parseProductNutritionPer100g(
 
 export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): MicrosData {
   const out: MicrosData = {};
-  if (typeof n.sugar === 'number' && Number.isFinite(n.sugar)) {
-    out.sugar = n.sugar;
-  }
-
-  if (typeof n.saturatedFat === 'number' && Number.isFinite(n.saturatedFat)) {
-    out.saturatedFat = n.saturatedFat;
-  }
-
-  if (typeof n.sodium === 'number' && Number.isFinite(n.sodium)) {
-    out.sodium = n.sodium;
-  }
-
-  if (typeof n.alcohol === 'number' && Number.isFinite(n.alcohol) && n.alcohol > 0) {
-    out.alcohol = n.alcohol;
-  }
-
-  if (typeof n.potassium === 'number' && Number.isFinite(n.potassium) && n.potassium > 0) {
-    out.potassium = n.potassium;
-  }
-
-  if (typeof n.magnesium === 'number' && Number.isFinite(n.magnesium) && n.magnesium > 0) {
-    out.magnesium = n.magnesium;
-  }
-
-  if (typeof n.zinc === 'number' && Number.isFinite(n.zinc) && n.zinc > 0) {
-    out.zinc = n.zinc;
+  for (const key of MICRONUTRIENT_KEYS) {
+    const value = n[key];
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      out[key] = value;
+    }
   }
 
   return out;
 }
 
-/** The product macro mapper defaults missing values to zero. Drafts should leave unknown
- * micronutrients blank instead of claiming those nutrients are absent. */
 export function reviewedMicrosFromNutrition(
   n: Partial<ProductNutritionPer100g>
 ): MicrosData | undefined {
-  const values = Object.entries(microsFromNutrition(n)).filter(
-    ([, value]) => typeof value === 'number' && value > 0
-  );
-  return values.length ? Object.fromEntries(values) : undefined;
+  const micros = microsFromNutrition(n);
+  return Object.keys(micros).length > 0 ? micros : undefined;
 }
 
 export function parseCoreMacrosFromAlternateSource(state: ProductDetailsQueryData): {

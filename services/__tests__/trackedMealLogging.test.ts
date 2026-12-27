@@ -113,6 +113,25 @@ describe('logTrackedMeal', () => {
     expect(usedImage).toBe(false);
   });
 
+  it('logs the extra nutrients of an estimate, never over those of a stored food', async () => {
+    const microsPer100g = { sodium: 0.4 };
+    await logTrackedMeal({
+      ingredients: [
+        { ...chicken, microsPer100g },
+        { ...rice, microsPer100g },
+      ],
+      changedRows: undefined,
+      date,
+      mealType: 'lunch',
+      mealName: 'Chicken and rice',
+    });
+
+    const [, [{ groups }]] = mockLogTrackedEntries.mock.calls[0];
+    const [loggedChicken, loggedRice] = groups[0].foods;
+    expect(loggedChicken.microsPer100g).toEqual(microsPer100g);
+    expect(loggedRice).not.toHaveProperty('microsPer100g');
+  });
+
   it('keeps the photo on a single estimated food', async () => {
     const { usedImage } = await logTrackedMeal({
       ingredients: [chicken],

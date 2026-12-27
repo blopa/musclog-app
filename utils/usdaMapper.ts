@@ -1,9 +1,11 @@
 import { type EnergyUnit, Units } from '@/constants/settings';
+import type { MicrosData } from '@/database/models/Food';
 import { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import i18n from '@/lang/lang';
 import { components } from '@/types/usda-types';
 
 import { totalCarbsForFoodSource } from './carbsConvention';
+import { CNF_MACRO_FIELDS, CNF_NUTRIENT_COLUMNS, DIVISOR_BY_UNIT } from './cnf/cnfNutrients';
 import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
 import { resolveRoundedPer100gCaloriesForDisplay } from './inferCaloriesFromMacros';
@@ -13,7 +15,8 @@ export type USDAFood = components['schemas']['SearchResultFood'];
 export type USDANutrient = {
   nutrientNumber?: string | number;
   number?: string | number;
-  nutrient?: { number?: string | number };
+  nutrient?: { number?: string | number; unitName?: string };
+  unitName?: string;
   value?: number;
   amount?: number;
 };
@@ -22,6 +25,62 @@ export type USDAFoodWithServingFields = USDAFood & {
   servingSize?: number;
   servingSizeUnit?: string;
 };
+
+const UNIT_BY_USDA_NAME: Readonly<Record<string, string>> = {
+  g: 'Gram',
+  mg: 'Milligram',
+  ug: 'Microgram',
+  mcg: 'Microgram',
+  µg: 'Microgram',
+  μg: 'Microgram',
+};
+
+const VITAMIN_D_IU_NUMBER = '324';
+const IU_PER_MICROGRAM_VITAMIN_D = 40;
+
+const MACRO_FIELDS: ReadonlySet<string> = new Set(CNF_MACRO_FIELDS);
+
+function usdaNutrientNumber(nutrient: USDANutrient): string {
+  return String(nutrient.nutrientNumber || nutrient.number || nutrient.nutrient?.number);
+}
+
+export function usdaMicrosPer100g(nutrients: unknown): MicrosData {
+  if (!Array.isArray(nutrients)) {
+    return {};
+  }
+
+  const rows = new Map(
+    (nutrients as USDANutrient[]).map((row) => [usdaNutrientNumber(row), row] as const)
+  );
+  const read = (number: string, defaultUnit: string) => {
+    const row = rows.get(number);
+    const amount = row?.value ?? row?.amount;
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
+      return undefined;
+    }
+
+    const stated = row?.unitName ?? row?.nutrient?.unitName;
+    const unit = stated ? UNIT_BY_USDA_NAME[stated.toLowerCase()] : defaultUnit;
+    const divisor = unit ? DIVISOR_BY_UNIT[unit] : undefined;
+    return divisor ? amount / divisor : undefined;
+  };
+
+  const micros: MicrosData = {};
+  for (const { code, field, unit } of CNF_NUTRIENT_COLUMNS) {
+    const amount = MACRO_FIELDS.has(field) ? undefined : read(String(code), unit);
+    if (amount !== undefined) {
+      micros[field] = amount;
+    }
+  }
+
+  const vitaminDInIu = rows.get(VITAMIN_D_IU_NUMBER);
+  const iu = vitaminDInIu?.value ?? vitaminDInIu?.amount;
+  if (micros.vitaminD === undefined && typeof iu === 'number' && Number.isFinite(iu) && iu >= 0) {
+    micros.vitaminD = iu / IU_PER_MICROGRAM_VITAMIN_D / DIVISOR_BY_UNIT.Microgram;
+  }
+
+  return micros;
+}
 
 export function mapUSDANutritient(
   nutrients: USDANutrient[] | undefined,

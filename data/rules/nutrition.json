@@ -29,7 +29,9 @@
     "massToleranceShare": 0.05,
     "massSlackG": 1,
     "maxKcalPerGram": 9.5,
-    "densitySlackKcal": 5
+    "densitySlackKcal": 5,
+    "maxSodiumMgPerGram": 400,
+    "maxPotassiumMgPerGram": 530
   },
   "historicalNutrition": {
     "lookbackDays": 30,

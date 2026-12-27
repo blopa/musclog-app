@@ -58,7 +58,7 @@ describe('externalFoodProduct nutrition parsing', () => {
   });
 
   describe('parseProductNutritionPer100g — musclog', () => {
-    it('maps musclog macros and zeroes the untracked trace micros', () => {
+    it('maps musclog macros and leaves the untracked trace micros unknown', () => {
       const product = {
         kcal: 180,
         protein: 9,
@@ -78,11 +78,73 @@ describe('externalFoodProduct nutrition parsing', () => {
         sugar: 11,
         saturatedFat: 2,
         sodium: 0.4,
-        alcohol: 0,
-        potassium: 0,
-        magnesium: 0,
-        zinc: 0,
       });
+      for (const key of ['alcohol', 'potassium', 'magnesium', 'zinc'] as const) {
+        expect(result[key]).toBeUndefined();
+      }
+    });
+  });
+
+  describe('micronutrients the source did not state', () => {
+    const unstated = [
+      'sugar',
+      'saturatedFat',
+      'sodium',
+      'alcohol',
+      'potassium',
+      'magnesium',
+      'zinc',
+    ] as const;
+    const sources = [
+      ['usda', { foodNutrients: [{ nutrientNumber: '1008', value: 100 }] }],
+      ['musclog', { kcal: 100, other_nutrients: { sugar: '' } }],
+      ['openfood', { nutriments: { 'energy-kcal_100g': 100 } }],
+      ['cnf', { nutrition: { calories: 100 } }],
+    ] as const;
+
+    it.each(sources)('stays unknown for %s', (source, product) => {
+      const nutrition = parseProductNutritionPer100g(source, product as any);
+      for (const key of unstated) {
+        expect(nutrition[key]).toBeUndefined();
+      }
+
+      expect(microsFromNutrition(nutrition)).toEqual({});
+    });
+
+    it.each([
+      [
+        'usda',
+        {
+          foodNutrients: [
+            { nutrientNumber: '269', value: 0 },
+            { nutrientNumber: '307', value: 0 },
+          ],
+        },
+      ],
+      ['musclog', { sugar: 0, sodium: '0' }],
+      ['openfood', { nutriments: { sugars_100g: 0, sodium_100g: 0 } }],
+      ['cnf', { nutrition: { sugar: 0, sodium: 0 } }],
+    ] as const)('keeps a stated zero for %s', (source, product) => {
+      expect(microsFromNutrition(parseProductNutritionPer100g(source, product as any))).toEqual({
+        sugar: 0,
+        sodium: 0,
+      });
+    });
+
+    it('stays unknown for plain nutriments', () => {
+      const nutrition = parsePlainNutrimentsNutritionPer100g({
+        nutriments: { 'energy-kcal_100g': 100 },
+      } as any);
+      expect(microsFromNutrition(nutrition!)).toEqual({});
+    });
+
+    it('does not let missing v3 fields mask the stated ones', () => {
+      const nutrition = parseProductNutritionPer100g('openfood', {
+        nutrition: { aggregated_set: { proteins: { value: 7 }, sugars: { value: 3 } } },
+      } as any);
+      expect(nutrition.protein).toBe(7);
+      expect(nutrition.sugar).toBe(3);
+      expect(nutrition.sodium).toBeUndefined();
     });
   });
 
@@ -192,7 +254,7 @@ describe('externalFoodProduct nutrition parsing', () => {
   });
 
   describe('microsFromNutrition', () => {
-    it('always keeps sugar / saturatedFat / sodium and drops zero/non-finite trace micros', () => {
+    it('keeps stated zeros and drops unknown or non-finite values', () => {
       expect(
         microsFromNutrition({
           sugar: 8,
@@ -207,6 +269,7 @@ describe('externalFoodProduct nutrition parsing', () => {
         sugar: 8,
         saturatedFat: 0,
         sodium: 0.3,
+        alcohol: 0,
         potassium: 2,
         zinc: 0.5,
       });

@@ -18,6 +18,7 @@ async function mealFoodItem(ingredient: TrackMealIngredient) {
     carbs: roundToDecimalPlaces(macros.carbs),
     fat: roundToDecimalPlaces(macros.fat),
     fiber: roundToDecimalPlaces(macros.fiber),
+    micros: ingredient.microsPer100g,
   });
 
   return { foodId: food.id, amount: ingredient.grams, volume: ingredient.volume };

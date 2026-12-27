@@ -106,6 +106,8 @@ const nutritionRulesSchema = z.strictObject({
     massSlackG: z.number().min(0),
     maxKcalPerGram: z.number().min(9).max(12),
     densitySlackKcal: z.number().min(0),
+    maxSodiumMgPerGram: z.number().min(100).max(1000),
+    maxPotassiumMgPerGram: z.number().min(100).max(1000),
   }),
   historicalNutrition: z
     .strictObject({
