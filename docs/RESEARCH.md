@@ -436,6 +436,23 @@ value (Gemini 3 Pro `LOW`, 2.5 Pro budget 128) rather than zero.
 `AiService.getAiConfig` no longer awaits up to a dozen settings reads in sequence. If the log shows a
 slow `settings-read` or `image-read` on the first scan after boot, record the cause in `docs/FIXES.md`.
 
+## Downloaded AI model list
+
+A provider can switch a model off faster than a store release reaches people, and over-the-air updates
+are off in this app. So the model lists are data the app may download, with the bundled lists as the floor.
+
+- **The bundled list always works.** The download replaces it only while its revision is higher, so a
+  person who turns the request off still gets new models with each app update, and an update that ships a
+  newer list wins over an older download.
+- **Names only.** The file carries no address, key or request setting, so whoever serves it cannot move a
+  key elsewhere. It can change which model (and price) an own-key user gets by default.
+- **Own-key users only.** Musclog Iron's model is set by its Worker, the free tier's is pinned by a
+  guardrail and on-device models are hash-pinned downloads.
+- **A stored choice is never overwritten.** Right after a restore on a new phone the list naming the chosen
+  model is not there yet; saving the default at that moment would lose the choice for good.
+- **A model that needs new request code cannot be added this way.** Every released app with this feature
+  reads `v1.json`; a change it cannot follow goes in a new `v2.json`.
+
 ## Reasoning effort per job
 
 Source: a competitive review of how Claude, ChatGPT/OpenAI, Gemini, Copilot and Cursor handle

@@ -549,6 +549,10 @@
         "toggle": "Başarısız olursa sıradakini dene",
         "toggleSubtitle": "İlk sağlayıcı yanıt veremezse (bağlantı yok, zaman aşımı, kullanım hakkı bitti), aynı istek listedeki bir sonrakine gönderilir. Metniniz ve varsa fotoğraflarınız o zaman o sağlayıcıya gider. Yalnızca açtığınız sağlayıcılar kullanılır ve planlar hiçbir zaman cihaz üzerindeki yapay zekâya gönderilmez.",
         "used": "{{from}} yanıt vermedi, bu yüzden {{to}} yanıt verdi."
+      },
+      "modelList": {
+        "toggle": "Yapay zekâ model listesini otomatik güncelle",
+        "toggleSubtitle": "Kendi anahtarını kullanırken yaklaşık günde bir kez musclog.app'i yeni Gemini, OpenAI ve Claude modelleri için denetler. Kişisel veri gönderilmez."
       }
     },
     "aiBehavior": {

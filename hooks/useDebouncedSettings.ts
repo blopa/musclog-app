@@ -23,6 +23,7 @@ const DEBOUNCED_SETTINGS = {
   enableGoogleGemini: SettingsService.setEnableGoogleGemini,
   enableOpenAi: SettingsService.setEnableOpenAi,
   enableClaude: SETTINGS.enableClaude,
+  autoUpdateAiModels: SETTINGS.autoUpdateAiModels,
   enableLocalLlm: SettingsService.setEnableLocalLlm,
   dailyNutritionInsights: SettingsService.setDailyNutritionInsights,
   workoutInsights: SettingsService.setWorkoutInsights,

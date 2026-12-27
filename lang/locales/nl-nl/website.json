@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 27 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "U houdt de controle",
-          "description": "Je gegevens blijven op je apparaat. De app gebruikt internet voor het zoeken naar voeding, oefenfoto's, optionele AI, controles van Musclog Iron, modeldownloads en crashrapporten."
+          "description": "Je gegevens blijven op je apparaat. De app gebruikt internet voor het zoeken naar voeding, oefenfoto's, optionele AI, de lijst met AI-modellen, controles van Musclog Iron, modeldownloads en crashrapporten."
         }
       },
       "intro": "Dit Privacybeleid beschrijft Ons beleid en onze procedures met betrekking tot het verzamelen, gebruiken, opslaan en openbaar maken van Uw informatie wanneer U Musclog gebruikt. Het is van toepassing op zowel de Musclog-applicatie als de Musclog-website, hoewel de categorieën gegevens die in elke context worden verwerkt verschillen. Dit Privacybeleid legt ook Uw privacyrechten uit en hoe de wet U beschermt.",
@@ -711,6 +711,10 @@
               "Trillen en wake lock: voor haptische feedback en om het scherm aan te houden tijdens trainingen en timers."
             ]
           },
+          "modelList": {
+            "title": "Updates van de lijst met AI-modellen",
+            "content": "Zolang U Uw eigen Google Gemini-, OpenAI- of Anthropic Claude-sleutel gebruikt, downloadt de applicatie ongeveer eens per dag een lijst met de beschikbare AI-modellen van de website van Musclog, zodat nieuwe modellen verschijnen en vervallen modellen worden vervangen zonder een applicatie-update. Het verzoek stuurt niets over U of Uw gegevens; net als bij elke download ontvangt Onze webhost Uw IP-adres en de basale technische gegevens van het verzoek. Dit staat standaard aan, en U kunt het uitschakelen in de instellingen van de applicatie onder AI-aanbieders. De applicatie bevat ook een eigen kopie van de lijst, die elke applicatie-update vernieuwt."
+          },
           "optionalAi": {
             "title": "Optionele AI-functies",
             "content1": "De Musclog-applicatie kan offline worden gebruikt, met uitzondering van het zoeken naar voeding, oefenfoto's, optionele AI-functies, modeldownloads en crashrapporten. Musclog stuurt Uw trainings-, voedings-, gezondheids- of profielgegevens niet naar Onze servers, behalve wanneer U de hieronder beschreven gratis Musclog AI-optie of Musclog Iron gebruikt.",
@@ -769,7 +773,7 @@
           "items": [
             "Met de providers die u kiest: zoekopdrachten naar voeding gaan naar de voedingsdatabase die u selecteert en AI-verzoeken gaan naar de AI-provider die u configureert.",
             "Met Hugging Face, als u het AI-model op het apparaat of een offline spraakherkenningsmodel wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt of zegt blijft op uw apparaat.",
-            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), RevenueCat (steunaankopen), GitHub en Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
+            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), RevenueCat (steunaankopen), Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
             "Wanneer de wet dit vereist, zoals beschreven onder \"Openbaarmaking van uw Persoonsgegevens\".",
             "Met uw toestemming, bijvoorbeeld wanneer u zelf gegevens exporteert of deelt.",
             "Wij verkopen uw gegevens niet en delen ze niet met adverteerders of datahandelaren."
@@ -824,7 +828,7 @@
         },
         "analytics": {
           "title": "Website-analyse",
-          "content1": "De website wordt gehost op GitHub Pages en geleverd via Cloudflare. Zoals elke webserver verwerken zij de technische gegevens die elk verzoek bevat (IP-adres, browser en opgevraagde pagina) om de pagina te leveren en tegen misbruik te beschermen. De website zelf plaatst geen cookies en gebruikt geen analyse totdat u die accepteert.",
+          "content1": "De website wordt gehost op Cloudflare Pages. Zoals elke webserver verwerkt Cloudflare de technische gegevens die elk verzoek bevat (IP-adres, browser en opgevraagde pagina) om de pagina te leveren en tegen misbruik te beschermen. De website zelf plaatst geen cookies en gebruikt geen analyse totdat u die accepteert.",
           "content2": "Deze website maakt ook gebruik van Google Analytics 4 (GA4), een dienst van Google LLC, om geanonimiseerde gegevens te verzamelen over hoe bezoekers de site gebruiken. Analysecookies worden alleen ingesteld nadat u expliciet toestemming geeft door op \"Accepteren\" in de cookiebanner te klikken.",
           "content3": "Wanneer u toestemming geeft voor GA4, kan Google Analytics verzamelen:",
           "items": [
@@ -853,6 +857,7 @@
             "Om de prijs van een steunaankoop te tonen, te bevestigen en te herstellen: de uitvoering van de overeenkomst die U vraagt (art. 6 lid 1 sub b AVG).",
             "Om Uw verzoeken naar de gratis Musclog AI-optie, naar Musclog Iron of naar een door U ingestelde aanbieder te sturen: Uw toestemming (art. 6 lid 1 sub a AVG), gegeven in de applicatie voordat er iets wordt verzonden. Als die verzoeken gezondheidsgegevens bevatten, zoals lichaamsmaten, voeding of trainingen, is dit Uw uitdrukkelijke toestemming (art. 9 lid 2 sub a AVG). U kunt die intrekken door de functie uit te schakelen.",
             "Anonieme crashrapporten: Ons gerechtvaardigd belang om bugs te vinden en te verhelpen (art. 6 lid 1 sub f AVG). U kunt bezwaar maken door ze uit te schakelen.",
+            "Om de lijst met beschikbare AI-modellen te downloaden: Ons gerechtvaardigd belang om de AI-functies werkend te houden (art. 6 lid 1 sub f AVG). U kunt bezwaar maken door het uit te schakelen.",
             "Website-analyses: Uw toestemming (art. 6 lid 1 sub a AVG), zoals beschreven onder \"Website-analyses\"."
           ]
         },
@@ -885,7 +890,7 @@
           "title": "Op deze website",
           "summary": "De website verwerkt een beperktere set gegevens, hoofdzakelijk met betrekking tot websitefunctionaliteit, taalvoorkeur, analyse en het beheer van cookie-toestemming.",
           "items": [
-            "De website wordt gehost op GitHub Pages en geleverd via Cloudflare, die standaard verzoekgegevens (zoals het IP-adres) verwerken om pagina's te leveren.",
+            "De website wordt gehost op Cloudflare Pages, en Cloudflare verwerkt standaard verzoekgegevens (zoals het IP-adres) om pagina's te leveren.",
             "Deze website gebruikt Google Analytics 4 uitsluitend nadat u via de cookiebanner expliciet toestemming hebt gegeven.",
             "Uw taalvoorkeur wordt lokaal in uw browser opgeslagen en wordt niet naar onze servers verzonden.",
             "Uw cookie-toestemmingskeuze wordt lokaal in uw browser opgeslagen en wordt niet naar onze servers verzonden."

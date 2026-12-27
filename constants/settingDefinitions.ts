@@ -22,6 +22,7 @@ import {
   APP_LOCK_SCOPES_SETTING_TYPE,
   type AppLockScope,
   AUTO_START_REST_TIMER_SETTING_TYPE,
+  AUTO_UPDATE_AI_MODELS_SETTING_TYPE,
   BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
   CLAUDE_MODEL_SETTING_TYPE,
   COACH_CUSTOM_PERSONA_SETTING_TYPE,
@@ -238,6 +239,7 @@ export const SETTINGS = {
   bleGenerateChartPayload: booleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),
   sensorAutoConnect: booleanSetting(SENSOR_AUTO_CONNECT_SETTING_TYPE, true),
   claudeModel: textSetting(CLAUDE_MODEL_SETTING_TYPE),
+  autoUpdateAiModels: booleanSetting(AUTO_UPDATE_AI_MODELS_SETTING_TYPE, true),
   enableClaude: booleanSetting(ENABLE_CLAUDE_SETTING_TYPE, true),
   useHostedAi: booleanSetting(USE_HOSTED_AI_SETTING_TYPE, false),
   aiProviderOrder: {

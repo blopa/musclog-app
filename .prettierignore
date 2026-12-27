@@ -30,6 +30,7 @@ coach-context-model/eval/
 vendor/ble-scale-sync/
 
 # Written by scripts/generate-ai-resources.js; publicResources.test.ts fails on a hand edit
+public/data/ai-models/
 public/data/exercises/
 public/schemas/
 

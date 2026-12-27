@@ -1,0 +1,199 @@
+import { AUTO_UPDATE_AI_MODELS_SETTING_TYPE } from '@/constants/settings';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const NOW = 1_800_000_000_000;
+const STORAGE_KEY = 'aiModelList';
+const NEXT_CHECK_KEY = 'aiModelListNextCheck';
+const URL = 'https://musclog.app/data/ai-models/v1.json';
+
+describe('services/aiModelList', () => {
+  let storage: Record<string, string>;
+  let settings: { autoUpdate: boolean; keys: { gemini: string; openai: string; claude: string } };
+  let aiModelList: typeof import('@/services/aiModelList');
+  let utilsList: typeof import('@/utils/aiModelList');
+  let reportMessage: jest.Mock;
+  let handleError: jest.Mock;
+  let fetchMock: jest.Mock;
+  let asyncStorage: {
+    getItem: jest.Mock;
+    setItem: jest.Mock;
+  };
+  const originalScreenshotMode = process.env.EXPO_PUBLIC_SCREENSHOT_MODE;
+
+  function newerText(revisionOffset = 1): string {
+    const bundled = utilsList.BUNDLED_AI_MODEL_LIST;
+    return JSON.stringify({ ...bundled, revision: bundled.revision + revisionOffset });
+  }
+
+  function setNow(time: number) {
+    jest.spyOn(Date, 'now').mockReturnValue(time);
+  }
+
+  function okResponse(text: string) {
+    return { ok: true, text: jest.fn().mockResolvedValue(text) };
+  }
+
+  beforeEach(() => {
+    jest.resetModules();
+    storage = {};
+    settings = {
+      autoUpdate: true,
+      keys: { gemini: 'g-key', openai: '', claude: '' },
+    };
+    asyncStorage = {
+      getItem: jest.fn(async (key: string) => (key in storage ? storage[key] : null)),
+      setItem: jest.fn(async (key: string, value: string) => {
+        storage[key] = value;
+      }),
+    };
+    jest.doMock('@react-native-async-storage/async-storage', () => asyncStorage);
+    jest.doMock('@/database/services/SettingsService', () => ({
+      SettingsService: {
+        get: jest.fn(async (definition: { type: string }) =>
+          definition.type === AUTO_UPDATE_AI_MODELS_SETTING_TYPE ? settings.autoUpdate : true
+        ),
+        getGoogleGeminiApiKey: jest.fn(async () => settings.keys.gemini),
+        getOpenAiApiKey: jest.fn(async () => settings.keys.openai),
+        getClaudeApiKey: jest.fn(async () => settings.keys.claude),
+      },
+    }));
+    jest.doMock('@/database/dbReady', () => ({
+      waitForDbReady: jest.fn().mockResolvedValue(undefined),
+    }));
+    reportMessage = jest.fn();
+    jest.doMock('@/utils/sentry', () => ({ reportMessage }));
+    handleError = jest.fn();
+    jest.doMock('@/utils/handleError', () => ({ handleError }));
+    fetchMock = jest.fn();
+    global.fetch = fetchMock as unknown as typeof fetch;
+    setNow(NOW);
+
+    aiModelList = require('@/services/aiModelList');
+    utilsList = require('@/utils/aiModelList');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (originalScreenshotMode === undefined) {
+      delete process.env.EXPO_PUBLIC_SCREENSHOT_MODE;
+    } else {
+      process.env.EXPO_PUBLIC_SCREENSHOT_MODE = originalScreenshotMode;
+    }
+  });
+
+  it('makes no request when the setting is off', async () => {
+    settings.autoUpdate = false;
+
+    await aiModelList.refreshAiModelList();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('makes no request when no Gemini, OpenAI or Claude key is saved', async () => {
+    settings.keys = { gemini: '   ', openai: '', claude: ' ' };
+
+    await aiModelList.refreshAiModelList();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('downloads a newer list, stores it and applies it', async () => {
+    const text = newerText();
+    fetchMock.mockResolvedValue(okResponse(text));
+
+    await aiModelList.refreshAiModelList();
+
+    expect(fetchMock).toHaveBeenCalledWith(URL, expect.anything());
+    expect(storage[STORAGE_KEY]).toBe(text);
+    expect(utilsList.getAiModelList().revision).toBe(utilsList.BUNDLED_AI_MODEL_LIST.revision + 1);
+  });
+
+  it('makes at most one request in 24 hours', async () => {
+    fetchMock.mockResolvedValue(okResponse(newerText()));
+
+    await aiModelList.refreshAiModelList();
+    setNow(NOW + HOUR_MS);
+    await aiModelList.refreshAiModelList();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    setNow(NOW + DAY_MS + 1);
+    await aiModelList.refreshAiModelList();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a failed request after one hour, keeps the current list and reports nothing', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+
+    await aiModelList.refreshAiModelList();
+
+    expect(utilsList.getAiModelList()).toBe(utilsList.BUNDLED_AI_MODEL_LIST);
+    expect(reportMessage).not.toHaveBeenCalled();
+
+    setNow(NOW + HOUR_MS - 1);
+    await aiModelList.refreshAiModelList();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    setNow(NOW + HOUR_MS);
+    fetchMock.mockResolvedValueOnce(okResponse(newerText()));
+    await aiModelList.refreshAiModelList();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('treats a response that is not ok as a failed request', async () => {
+    fetchMock.mockResolvedValue({ ok: false, text: jest.fn() });
+
+    await aiModelList.refreshAiModelList();
+
+    expect(utilsList.getAiModelList()).toBe(utilsList.BUNDLED_AI_MODEL_LIST);
+    expect(storage[STORAGE_KEY]).toBeUndefined();
+    expect(reportMessage).not.toHaveBeenCalled();
+    expect(storage[NEXT_CHECK_KEY]).toBe(String(NOW + HOUR_MS));
+  });
+
+  it('reports an unreadable list and keeps the current one', async () => {
+    fetchMock.mockResolvedValue(okResponse('{"revision": "soon"}'));
+
+    await aiModelList.refreshAiModelList();
+
+    expect(reportMessage).toHaveBeenCalledWith('ai-model-list-unusable');
+    expect(utilsList.getAiModelList()).toBe(utilsList.BUNDLED_AI_MODEL_LIST);
+    expect(storage[STORAGE_KEY]).toBeUndefined();
+  });
+
+  it('does not store a list that is not newer than the current one', async () => {
+    fetchMock.mockResolvedValue(okResponse(newerText(0)));
+
+    await aiModelList.refreshAiModelList();
+
+    expect(storage[STORAGE_KEY]).toBeUndefined();
+    expect(utilsList.getAiModelList()).toBe(utilsList.BUNDLED_AI_MODEL_LIST);
+  });
+
+  it('applies a stored downloaded list even while the setting is off, without a request', async () => {
+    storage[STORAGE_KEY] = newerText();
+    settings.autoUpdate = false;
+
+    await aiModelList.loadStoredAiModelList();
+
+    expect(utilsList.getAiModelList().revision).toBe(utilsList.BUNDLED_AI_MODEL_LIST.revision + 1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('never rejects, even when storage throws', async () => {
+    asyncStorage.getItem.mockRejectedValue(new Error('storage down'));
+
+    await expect(aiModelList.refreshAiModelList()).resolves.toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(handleError).toHaveBeenCalled();
+  });
+
+  it('makes no request in screenshot mode, and restores the environment afterwards', async () => {
+    process.env.EXPO_PUBLIC_SCREENSHOT_MODE = '1';
+
+    await aiModelList.refreshAiModelList();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(process.env.EXPO_PUBLIC_SCREENSHOT_MODE).toBe('1');
+  });
+});

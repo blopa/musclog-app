@@ -4,8 +4,9 @@ description: >-
   Refresh Musclog's supported Google Gemini, OpenAI and Anthropic Claude model lists against the providers' current
   docs, plus the free-tier gateway model. Use when the user asks to update, refresh or check the AI
   models, or on the monthly model review. Researches live model and deprecation pages, edits
-  constants/ai.ts, constants/gateway.ts and the Gemini thinking-level table, updates tests and docs,
-  and reports what changed and what is uncertain.
+  constants/ai.ts, constants/gateway.ts and the Gemini thinking-level table, raises AI_MODEL_LIST_REVISION,
+  regenerates and commits public/data/ai-models/v1.json, updates tests and docs, and reports what changed
+  and what is uncertain.
 ---
 
 # Update AI models
@@ -16,13 +17,20 @@ stale and shipped models that were already shut down). This skill brings them cu
 ## How retirement works (read first, do not build a migration)
 
 `GEMINI_MODELS` / `OPENAI_MODELS` / `CLAUDE_MODELS` in `constants/ai.ts` are both the picker and the **allowlist**.
-`utils/aiModels.ts` replaces any stored model that is not in the list with the default, and
-`AiService.getAiConfig` saves that replacement. So:
+The app also downloads a published copy of these lists (`https://musclog.app/data/ai-models/v1.json`, about once
+a day while a Gemini, OpenAI or Claude key is saved and the "Update the AI model list automatically" setting is on).
+A downloaded list is used only while its revision is higher than the one shipped in the app, so an app update
+with newer lists replaces it. `utils/aiModels.ts` maps any stored model that is not in the list in use to the
+provider's default **at use time**; `AiService.getAiConfig` does not write that replacement back, so the stored
+choice returns if a list containing that model loads later. So:
 
-- Removing a model from the list retires it for every user automatically. **Never** add a boot
+- Removing a model from the list retires it for every user on their next AI call. **Never** add a boot
   migration, a replacement map or a per-model fallback.
-- A model that is not in the list but a user still has stored just becomes the default. That is the
-  intended behavior.
+- A model that is not in the list but a user still has stored just uses the default until a list containing it
+  is available again. That is the intended behavior.
+- The website deploy publishes `public/data/ai-models/v1.json` to installed apps, so only list models that the
+  **released** app can already call (request shape included). A model that needs new request code still needs an
+  app release first: keep it out of the published list until that release is the minimum, or publish a `v2.json`.
 
 ## Steps
 
@@ -65,6 +73,18 @@ balanced/cost-efficient model for new projects. It must be in the list (a test e
 Edit `constants/ai.ts`: update entries, the doc/deprecation links, any comment naming shutdown
 dates, and the `Last updated: <Month Year>` line. Keys follow the existing style
 (`GEMINI_3_8_FLASH`).
+
+### 2b. Publish the list
+
+Whenever any list or default changes (`GEMINI_MODELS`, `OPENAI_MODELS`, `CLAUDE_MODELS`, a `DEFAULT_*_MODEL`, or
+the gateway default if it is part of the published file):
+
+1. Raise `AI_MODEL_LIST_REVISION` in `constants/ai.ts` to a new value of the form `YYYYMMDDNN` (for example
+   `2026122701`: date, then a two-digit counter for the day). The generator refuses changed lists whose revision
+   was not raised, and an installed app ignores a list whose revision is not higher than its own.
+2. Run `npm run generate-ai-resources`, which writes `public/data/ai-models/v1.json` (`utils/aiModelListResource.ts`).
+   Never hand-edit that file.
+3. Commit `public/data/ai-models/v1.json` with the constants change. The website deploy is what makes it live.
 
 ### 3. Gemini thinking levels (easy to get wrong, causes API errors)
 

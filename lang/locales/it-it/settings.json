@@ -549,6 +549,10 @@
         "toggle": "Prova il successivo se fallisce",
         "toggleSubtitle": "Se il primo fornitore non riesce a rispondere (nessuna connessione, timeout, crediti esauriti), la stessa richiesta viene inviata al successivo della lista. Il tuo testo e le eventuali foto vanno quindi a quel fornitore. Vengono usati solo i fornitori che hai attivato, e i piani non vengono mai passati all'AI sul dispositivo.",
         "used": "{{from}} non ha risposto, quindi ha risposto {{to}}."
+      },
+      "modelList": {
+        "toggle": "Aggiorna automaticamente l'elenco dei modelli AI",
+        "toggleSubtitle": "Controlla su musclog.app circa una volta al giorno se ci sono nuovi modelli Gemini, OpenAI e Claude mentre usi la tua chiave. Non vengono inviati dati personali."
       }
     },
     "aiBehavior": {

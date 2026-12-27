@@ -549,6 +549,10 @@
         "toggle": "Bei einem Fehler den nächsten versuchen",
         "toggleSubtitle": "Wenn der erste Anbieter nicht antworten kann (keine Verbindung, Zeitüberschreitung, aufgebrauchtes Kontingent), wird dieselbe Anfrage an den nächsten Anbieter der Liste geschickt. Dein Text und eventuelle Fotos gehen dann an diesen Anbieter. Es werden nur eingeschaltete Anbieter genutzt, und Pläne gehen nie an die KI auf dem Gerät.",
         "used": "{{from}} hat nicht geantwortet, daher hat {{to}} geantwortet."
+      },
+      "modelList": {
+        "toggle": "Liste der KI-Modelle automatisch aktualisieren",
+        "toggleSubtitle": "Prüft etwa einmal täglich auf musclog.app, ob es neue Gemini-, OpenAI- und Claude-Modelle gibt, während du deinen eigenen Schlüssel verwendest. Es werden keine persönlichen Daten gesendet."
       }
     },
     "aiBehavior": {

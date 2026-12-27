@@ -7,7 +7,7 @@ platforms: [android, ios, web]
 status: shipped
 keywords: [api key, gemini, openai, claude, provider, thinking, tokenmaxxing, photo quality, ocr, consent, free tier]
 gates: [isAiConfigured]
-settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests]
+settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests, auto_update_ai_models]
 routes:
   - /app/settings
 sources:
@@ -31,12 +31,20 @@ sources:
   - utils/claude.ts
   - utils/coachAI.ts
   - utils/aiFailover.ts
+  - services/aiModelList.ts
+  - utils/aiModelList.ts
+  - utils/aiModelListResource.ts
+  - hooks/useAiModelList.ts
+  - public/data/ai-models/
 tests:
   - utils/__tests__/aiConsent.test.ts
   - utils/__tests__/aiModels.test.ts
   - services/__tests__/AiService.test.ts
   - services/__tests__/AiService.hosted.test.ts
   - utils/__tests__/aiFailover.test.ts
+  - utils/__tests__/aiModelList.test.ts
+  - services/__tests__/aiModelList.test.ts
+  - utils/__tests__/aiModelListResource.test.ts
 testIds: [ai-key-test-result, thinking-level-row]
 related: [ai-coach, on-device-ai, premium, onboarding, settings, food-logging]
 runtime: []
@@ -72,10 +80,11 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - `memory-and-history`: "Max AI memories", and how many days of food logs and workouts a cloud AI may receive.
 - `custom-prompts`: "Custom system prompts" (`ai_custom_prompts`, general, nutrition or exercise context, active toggle).
 - `coach-personality`: the persona picker (see [ai-coach](ai-coach.md)).
+- `model-list-updates`: "Update the AI model list automatically" (`auto_update_ai_models`, on by default) in AI providers. While a Gemini, OpenAI or Claude key is saved, the app downloads the published model list (`https://musclog.app/data/ai-models/v1.json`) about once a day (retry after an hour on failure), at start, on return to the foreground, when AI providers opens and after a key is saved. A downloaded list is used only while its revision is higher than the one shipped in the app. Turning the setting off stops the requests; a list already downloaded stays in use until an app update ships a newer one. The shipped lists stay in `constants/ai.ts`; the published file holds only model names and defaults.
 
 ## User navigation
 
-- Settings (`/app/settings`) → AI providers (title "AI providers", subtitle "Which AI answers: Musclog, your own keys or your phone").
+- Settings (`/app/settings`) → AI providers (title "AI providers", subtitle "Which AI answers: Musclog, your own keys or your phone"). The "Update the AI model list automatically" switch is in this screen.
 - Settings → AI behavior (title "AI behavior", subtitle "Thinking, memory, photos, personality and prompts"). It opens from a row inside AI providers as well.
 - Onboarding has its own AI steps (`app/app/onboarding/ai-*.tsx`, for example the Musclog AI step); those set the same settings. This document covers only the settings screens.
 - Leave: the close control of each full-screen modal.
@@ -125,6 +134,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Intended: the free tier and Musclog Iron are for 18+; the app refuses on the switch and hides the paid card otherwise.
 - Intended: the free tier sends data to Google, which may keep and review it; the consent says so. Do not describe it as private.
 - Intended: "Send Foundation Foods to AI" is not offered for on-device AI (the setting note says it is disabled there to save memory).
+- Intended: a stored model that is not in the shipped or downloaded list resolves to the provider's default at use time and is not written back, so the choice returns if a list containing it loads later.
 - Intended: the photo quality choice applies to every provider; it is not a per-provider setting.
 - Intended: the first provider switched on in the order list answers. The default order is Musclog Iron, free tier, AI on this phone, local server, Gemini, OpenAI, Claude (AGENTS.md, `AI_PROVIDER_KINDS`). Musclog Iron and the free tier take priority while on (`onDeviceAi.json` priority note).
 - Bug: none confirmed from source in this pass.

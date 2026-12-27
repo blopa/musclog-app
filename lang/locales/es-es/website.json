@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidad",
-      "lastUpdated": "Última actualización: 22 de diciembre de 2026",
+      "lastUpdated": "Última actualización: 27 de diciembre de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protección de datos",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "Tú tienes el control",
-          "description": "Tus registros se quedan en tu dispositivo. La aplicación usa Internet para la búsqueda de alimentos, las imágenes de ejercicios, la IA opcional, las comprobaciones de Musclog Iron, las descargas de modelos y los informes de fallos."
+          "description": "Tus registros se quedan en tu dispositivo. La aplicación usa Internet para la búsqueda de alimentos, las imágenes de ejercicios, la IA opcional, la lista de modelos de IA, las comprobaciones de Musclog Iron, las descargas de modelos y los informes de fallos."
         }
       },
       "intro": "Esta Política de Privacidad describe nuestras políticas y procedimientos relativos a la recopilación, el uso, el almacenamiento y la divulgación de tu información cuando utilizas Musclog. Se aplica tanto a la aplicación Musclog como al sitio web de Musclog, aunque las categorías de datos tratadas en cada contexto son diferentes. Esta Política de Privacidad también explica tus derechos de privacidad y cómo la ley te protege.",
@@ -711,6 +711,10 @@
               "Vibración y bloqueo de activación: para la retroalimentación háptica y para mantener la pantalla encendida durante los entrenamientos y temporizadores."
             ]
           },
+          "modelList": {
+            "title": "Actualizaciones de la lista de modelos de IA",
+            "content": "Mientras uses tu propia clave de Google Gemini, OpenAI o Anthropic Claude, la aplicación descarga aproximadamente una vez al día una lista de los modelos de IA disponibles desde el sitio web de Musclog, para que los modelos nuevos aparezcan y los retirados se sustituyan sin una actualización de la aplicación. La solicitud no envía nada sobre ti ni sobre tus registros; como en cualquier descarga, nuestro alojamiento web recibe tu dirección IP y los detalles técnicos básicos de la solicitud. Esta función está activada de forma predeterminada, y puedes desactivarla en los ajustes de la aplicación, en Proveedores de IA. La aplicación también incluye su propia copia de la lista, que se actualiza con cada actualización de la aplicación."
+          },
           "optionalAi": {
             "title": "Funciones de IA opcionales",
             "content1": "La aplicación Musclog puede usarse sin conexión, excepto para las búsquedas de alimentos, las imágenes de ejercicios, las funciones de IA opcionales, las descargas de modelos y los informes de fallos. Musclog no envía tus datos de entrenamiento, nutrición, salud o perfil a Nuestros servidores, salvo cuando usas la opción gratuita Musclog AI o Musclog Iron, descritas más abajo.",
@@ -769,7 +773,7 @@
           "items": [
             "Con los proveedores que elijas: las búsquedas de alimentos van a la base de datos de alimentos que selecciones y las solicitudes de IA van al proveedor de IA que configures.",
             "Con Hugging Face, si decides descargar el modelo de IA en el dispositivo o un modelo de reconocimiento de voz sin conexión: como cualquier descarga de archivos, la solicitud comunica a Hugging Face la dirección IP de tu dispositivo. Luego el modelo se ejecuta en tu dispositivo, y lo que le preguntas o le dices se queda en tu dispositivo.",
-            "Con Proveedores de Servicios que ejecutan partes del Servicio por Nuestra cuenta: Sentry (informes de fallos, informes que envías sobre respuestas de la IA, y errores del servicio de Musclog Iron que no contienen contenido de mensajes ni identificadores), OpenRouter y Google (la opción gratuita Musclog AI), Cloudflare, OpenRouter u Otari, y RevenueCat (Musclog Iron), RevenueCat (compras de apoyo), GitHub y Cloudflare (alojamiento del sitio web) y Google Analytics (el sitio web, solo después de que aceptes la analítica).",
+            "Con Proveedores de Servicios que ejecutan partes del Servicio por Nuestra cuenta: Sentry (informes de fallos, informes que envías sobre respuestas de la IA, y errores del servicio de Musclog Iron que no contienen contenido de mensajes ni identificadores), OpenRouter y Google (la opción gratuita Musclog AI), Cloudflare, OpenRouter u Otari, y RevenueCat (Musclog Iron), RevenueCat (compras de apoyo), Cloudflare (alojamiento del sitio web) y Google Analytics (el sitio web, solo después de que aceptes la analítica).",
             "Cuando lo exija la ley, como se describe en \"Divulgación de tus Datos Personales\".",
             "Con tu consentimiento, por ejemplo cuando exportas o compartes datos tú mismo.",
             "No vendemos tus datos ni los compartimos con anunciantes ni intermediarios de datos."
@@ -824,7 +828,7 @@
         },
         "analytics": {
           "title": "Analítica del sitio web",
-          "content1": "El sitio web está alojado en GitHub Pages y se sirve a través de Cloudflare. Como cualquier servidor web, tratan los datos técnicos que lleva cada solicitud (dirección IP, navegador y página solicitada) para entregar la página y protegerla de abusos. El propio sitio web no establece cookies ni utiliza analítica hasta que las aceptes.",
+          "content1": "El sitio web está alojado en Cloudflare Pages. Como cualquier servidor web, Cloudflare trata los datos técnicos que lleva cada solicitud (dirección IP, navegador y página solicitada) para entregar la página y protegerla de abusos. El propio sitio web no establece cookies ni utiliza analítica hasta que las aceptes.",
           "content2": "Este sitio web también utiliza Google Analytics 4 (GA4), un servicio proporcionado por Google LLC, para recopilar datos anonimizados sobre cómo los visitantes interactúan con el sitio. Las cookies de analítica solo se activan después de que consientes explícitamente haciendo clic en \"Aceptar\" en el banner de cookies.",
           "content3": "Cuando consientes el uso de GA4, Google Analytics puede recopilar:",
           "items": [
@@ -853,6 +857,7 @@
             "Para mostrar el precio de una compra de apoyo, confirmarla y restaurarla: ejecutar el contrato que solicitas (art. 6.1.b) RGPD).",
             "Para enviar tus solicitudes a la opción gratuita Musclog AI, a Musclog Iron o a un proveedor que configures: tu consentimiento (art. 6.1.a) RGPD), otorgado en la aplicación antes de que se envíe nada. Si esas solicitudes contienen datos relativos a la salud, como medidas corporales, nutrición o entrenamientos, esto es tu consentimiento explícito (art. 9.2.a) RGPD). Puedes retirarlo desactivando la función.",
             "Informes anónimos de fallos: nuestro interés legítimo en encontrar y corregir errores (art. 6.1.f) RGPD). Puedes oponerte desactivándolos.",
+            "Para descargar la lista de modelos de IA disponibles: nuestro interés legítimo en mantener funcionando las funciones de IA (art. 6.1.f) RGPD). Puedes oponerte desactivándola.",
             "Analítica del sitio web: tu consentimiento (art. 6.1.a) RGPD), tal como se describe en \"Analítica del sitio web\"."
           ]
         },
@@ -885,7 +890,7 @@
           "title": "En este sitio web",
           "summary": "El sitio web trata un conjunto más limitado de datos, principalmente relacionados con el funcionamiento del sitio, la preferencia de idioma, la analítica y la gestión del consentimiento de cookies.",
           "items": [
-            "El sitio web está alojado en GitHub Pages y se sirve a través de Cloudflare, que tratan datos de solicitud estándar (como la dirección IP) para entregar las páginas.",
+            "El sitio web está alojado en Cloudflare Pages, y Cloudflare trata datos de solicitud estándar (como la dirección IP) para entregar las páginas.",
             "Este sitio web utiliza Google Analytics 4 únicamente después de que otorgues tu consentimiento explícito mediante el banner de cookies.",
             "Tu preferencia de idioma se almacena localmente en tu navegador y no se transmite a nuestros servidores.",
             "Tu elección de consentimiento de cookies se almacena localmente en tu navegador y no se transmite a nuestros servidores."

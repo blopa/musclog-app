@@ -1,3 +1,5 @@
+export const AI_MODEL_LIST_REVISION = 2026122701;
+
 // Documentation: https://ai.google.dev/gemini-api/docs/models
 // Shutdown dates: https://ai.google.dev/gemini-api/docs/deprecations
 // Anything a user has stored that is not listed here is replaced by the default (see

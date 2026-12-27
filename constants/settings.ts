@@ -54,6 +54,7 @@ export const OPENAI_MODEL_SETTING_TYPE = 'openai_model';
 export const CLAUDE_API_KEY_SETTING_TYPE = 'claude_api_key';
 
 export const CLAUDE_MODEL_SETTING_TYPE = 'claude_model';
+export const AUTO_UPDATE_AI_MODELS_SETTING_TYPE = 'auto_update_ai_models';
 
 export const ENABLE_CLAUDE_SETTING_TYPE = 'enable_claude';
 

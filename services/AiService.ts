@@ -1,6 +1,7 @@
 import { AI_PROVIDER_KINDS } from '@/constants/ai';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
+import { loadStoredAiModelList } from '@/services/aiModelList';
 import { GatewayService } from '@/services/GatewayService';
 import {
   getOnDeviceStatusSnapshot,
@@ -16,40 +17,12 @@ import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 
-async function currentGeminiModel(): Promise<string> {
-  const stored = await SettingsService.getGoogleGeminiModel();
-  const model = resolveGeminiModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.setGoogleGeminiModel(model).catch((error) =>
-      handleError(error, 'currentGeminiModel')
-    );
-  }
-
-  return model;
-}
-
-async function currentOpenAiModel(): Promise<string> {
-  const stored = await SettingsService.getOpenAiModel();
-  const model = resolveOpenAiModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.setOpenAiModel(model).catch((error) =>
-      handleError(error, 'currentOpenAiModel')
-    );
-  }
-
-  return model;
-}
-
-async function currentClaudeModel(): Promise<string> {
-  const stored = await SettingsService.get(SETTINGS.claudeModel);
-  const model = resolveClaudeModel(stored);
-  if (stored && stored !== model) {
-    await SettingsService.set(SETTINGS.claudeModel, model).catch((error) =>
-      handleError(error, 'currentClaudeModel')
-    );
-  }
-
-  return model;
+async function currentModel(
+  read: () => Promise<string>,
+  resolve: (stored: string) => string
+): Promise<string> {
+  const [stored] = await Promise.all([read(), loadStoredAiModelList()]);
+  return resolve(stored);
 }
 
 async function localConfig(baseUrl: string, language: string): Promise<CoachAIConfig> {
@@ -70,7 +43,7 @@ async function geminiConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'gemini',
     apiKey,
-    model: await currentGeminiModel(),
+    model: await currentModel(() => SettingsService.getGoogleGeminiModel(), resolveGeminiModel),
     language,
   };
 }
@@ -79,7 +52,7 @@ async function openAiConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'openai',
     apiKey,
-    model: await currentOpenAiModel(),
+    model: await currentModel(() => SettingsService.getOpenAiModel(), resolveOpenAiModel),
     language,
   };
 }
@@ -88,7 +61,7 @@ async function claudeConfig(apiKey: string, language: string): Promise<CoachAICo
   return {
     provider: 'claude',
     apiKey,
-    model: await currentClaudeModel(),
+    model: await currentModel(() => SettingsService.get(SETTINGS.claudeModel), resolveClaudeModel),
     language,
   };
 }

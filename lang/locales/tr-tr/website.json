@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Gizlilik",
       "titleHighlight": "Politikası",
-      "lastUpdated": "Son güncelleme: 22 Aralık 2026",
+      "lastUpdated": "Son güncelleme: 27 Aralık 2026",
       "highlights": {
         "dataProtection": {
           "title": "Veri koruma",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "Kontrol sende",
-          "description": "Kayıtların cihazında kalır. Uygulama internet'i besin araması, egzersiz görselleri, isteğe bağlı yapay zekâ, Musclog Iron abonelik kontrolleri, model indirmeleri ve çökme raporları için kullanır."
+          "description": "Kayıtların cihazında kalır. Uygulama internet'i besin araması, egzersiz görselleri, isteğe bağlı yapay zekâ, yapay zekâ model listesi, Musclog Iron abonelik kontrolleri, model indirmeleri ve çökme raporları için kullanır."
         }
       },
       "intro": "Bu Gizlilik Politikası, Musclog'u kullandığında bilgilerinin toplanması, kullanılması, saklanması ve paylaşılması konusundaki politika ve prosedürlerimizi açıklar. Hem Musclog uygulamasını hem de Musclog web sitesini kapsar; ancak her bağlamda işlenen veri kategorileri farklıdır. Bu Gizlilik Politikası ayrıca gizlilik haklarını ve yasaların seni nasıl koruduğunu da açıklar.",
@@ -711,6 +711,10 @@
               "Titreşim ve uyanık tutma kilidi: dokunsal geri bildirim ve antrenman ile zamanlayıcılar sırasında ekranın açık kalması için."
             ]
           },
+          "modelList": {
+            "title": "Yapay zekâ model listesi güncellemeleri",
+            "content": "Kendi Google Gemini, OpenAI veya Anthropic Claude anahtarını kullandığın sürece uygulama, Musclog'un web sitesinden yaklaşık günde bir kez kullanılabilir yapay zekâ modellerinin bir listesini indirir; böylece uygulama güncellemesi gerekmeden yeni modeller görünür ve kaldırılanlar değiştirilir. İstek seninle veya kayıtlarınla ilgili hiçbir şey göndermez; her indirmede olduğu gibi, web barındırma sağlayıcımız IP adresini ve isteğin temel teknik bilgilerini alır. Bu varsayılan olarak açıktır ve uygulamanın ayarlarında Yapay zekâ sağlayıcıları altından kapatabilirsin. Uygulama ayrıca listenin kendi kopyasını da içerir; her uygulama güncellemesi bu kopyayı yeniler."
+          },
           "optionalAi": {
             "title": "İsteğe bağlı yapay zekâ özellikleri",
             "content1": "Musclog uygulaması; besin aramaları, egzersiz görselleri, isteğe bağlı yapay zekâ özellikleri, model indirmeleri ve çökme raporları dışında çevrimdışı kullanılabilir. Musclog, aşağıda anlatılan ücretsiz Musclog AI seçeneğini veya Musclog Iron'u kullandığınız durumlar dışında antrenman, beslenme, sağlık veya profil verilerinizi Sunucularımıza göndermez.",
@@ -769,7 +773,7 @@
           "items": [
             "Seçtiğin sağlayıcılarla: besin aramaları seçtiğin besin veritabanına, yapay zekâ istekleri ise yapılandırdığın yapay zekâ sağlayıcısına gider.",
             "Hugging Face ile, yapay zekâ modelini cihaza indirmeyi veya çevrimdışı konuşma tanıma modelini indirmeyi seçersen: her dosya indirmesinde olduğu gibi, istek Hugging Face'e cihazının IP adresini iletir. Model daha sonra cihazında çalışır ve ona sorduğun veya söylediğin şeyler cihazında kalır.",
-            "Hizmetin bir kısmını bizim için yürüten Hizmet Sağlayıcılarıyla: Sentry (çökme raporları, gönderdiğiniz yapay zekâ yanıtı raporları ve Musclog Iron hizmetinden, mesaj içeriği veya tanımlayıcı içermeyen hata raporları), OpenRouter ve Google (ücretsiz Musclog AI seçeneği), Cloudflare, OpenRouter veya Otari ve RevenueCat (Musclog Iron), RevenueCat (destek satın alımları), GitHub ve Cloudflare (web sitesini barındırma) ve Google Analytics (web sitesi; yalnızca analitiği kabul ettiğinizde).",
+            "Hizmetin bir kısmını bizim için yürüten Hizmet Sağlayıcılarıyla: Sentry (çökme raporları, gönderdiğiniz yapay zekâ yanıtı raporları ve Musclog Iron hizmetinden, mesaj içeriği veya tanımlayıcı içermeyen hata raporları), OpenRouter ve Google (ücretsiz Musclog AI seçeneği), Cloudflare, OpenRouter veya Otari ve RevenueCat (Musclog Iron), RevenueCat (destek satın alımları), Cloudflare (web sitesini barındırma) ve Google Analytics (web sitesi; yalnızca analitiği kabul ettiğinizde).",
             "\"Kişisel verilerinin ifşası\" bölümünde anlatıldığı gibi yasa gerektirdiğinde.",
             "Örneğin verilerini kendin dışa aktarır ya da paylaşırsan, senin rızanla.",
             "Verilerini satmayız ve reklamcılarla ya da veri simsarlarıyla paylaşmayız."
@@ -824,7 +828,7 @@
         },
         "analytics": {
           "title": "Web sitesi analitiği",
-          "content1": "Web sitesi GitHub Pages üzerinde barındırılır ve Cloudflare üzerinden sunulur. Herhangi bir web sunucusu gibi, sayfayı iletmek ve kötüye kullanıma karşı korumak için her isteğin taşıdığı teknik verileri (IP adresi, tarayıcı ve istenen sayfa) işlerler. Web sitesinin kendisi, kabul etmediğin sürece çerez ayarlamaz ve analitik kullanmaz.",
+          "content1": "Web sitesi Cloudflare Pages üzerinde barındırılır. Herhangi bir web sunucusu gibi Cloudflare, sayfayı iletmek ve kötüye kullanıma karşı korumak için her isteğin taşıdığı teknik verileri (IP adresi, tarayıcı ve istenen sayfa) işler. Web sitesinin kendisi, kabul etmediğin sürece çerez ayarlamaz ve analitik kullanmaz.",
           "content2": "Bu web sitesi ayrıca Google LLC tarafından sağlanan bir hizmet olan Google Analytics 4 (GA4) kullanır; ziyaretçilerin siteyle nasıl etkileşim kurduğuna dair anonimleştirilmiş veriler toplar. Analitik çerezleri yalnızca çerez afişindeki \"Kabul et\" düğmesine tıklayarak açıkça onay verdikten sonra ayarlanır.",
           "content3": "GA4'e onay verdiğinde Google Analytics şunları toplayabilir:",
           "items": [
@@ -853,6 +857,7 @@
             "Destek satın alımının fiyatını göstermek, onu doğrulamak ve geri yüklemek: senin istediğin sözleşmenin yerine getirilmesi (Art. 6(1)(b)).",
             "Ücretsiz Musclog AI seçeneğine, Musclog Iron’a veya yapılandırdığınız bir sağlayıcıya isteklerinizi göndermek için: Uygulamada bir şey gönderilmeden önce verdiğiniz rızanız (m. 6(1)(a)). Bu istekler vücut ölçüleri, beslenme veya antrenman gibi sağlıkla ilgili veriler içeriyorsa, bu açık rızanızdır (m. 9(2)(a)). Özelliği kapatarak bu rızayı geri çekebilirsiniz.",
             "Anonim çökme raporları: hataları bulup düzeltmekte meşru menfaatimiz (m. 6(1)(f)). Kapatarak itiraz edebilirsiniz.",
+            "Kullanılabilir yapay zekâ modellerinin listesini indirmek: Yapay zekâ özelliklerinin çalışmasını sürdürmekteki meşru menfaatimiz (m. 6(1)(f)). Kapatarak itiraz edebilirsiniz.",
             "Web sitesi analitiği: \"Web sitesi analitiği\" bölümünde anlatıldığı gibi rızanız (m. 6(1)(a))."
           ]
         },
@@ -885,7 +890,7 @@
           "title": "Bu web sitesinde",
           "summary": "Web sitesi, öncelikle web sitesinin çalışması, dil tercihi, analitik ve çerez onayı yönetimiyle ilgili daha dar bir veri kümesini işler.",
           "items": [
-            "Web sitesi GitHub Pages üzerinde barındırılır ve Cloudflare üzerinden sunulur; Cloudflare sayfaları iletmek için IP adresi gibi standart istek verilerini işler.",
+            "Web sitesi Cloudflare Pages üzerinde barındırılır; Cloudflare sayfaları iletmek için IP adresi gibi standart istek verilerini işler.",
             "Bu web sitesi Google Analytics 4'ü yalnızca çerez afişi üzerinden açıkça onay verdikten sonra kullanır.",
             "Dil tercihin tarayıcında yerel olarak saklanır ve sunucularımıza iletilmez.",
             "Çerez onay tercihin tarayıcında yerel olarak saklanır ve sunucularımıza iletilmez."

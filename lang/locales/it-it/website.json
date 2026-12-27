@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Informativa",
       "titleHighlight": "sulla privacy",
-      "lastUpdated": "Ultimo aggiornamento: 22 dicembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 27 dicembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protezione dei dati",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "Hai il controllo",
-          "description": "I tuoi registri restano sul tuo dispositivo. L'app usa internet per la ricerca di alimenti, le immagini degli esercizi, l'AI facoltativa, le verifiche di Musclog Iron, i download dei modelli e le segnalazioni di arresti anomali."
+          "description": "I tuoi registri restano sul tuo dispositivo. L'app usa internet per la ricerca di alimenti, le immagini degli esercizi, l'AI facoltativa, l'elenco dei modelli AI, le verifiche di Musclog Iron, i download dei modelli e le segnalazioni di arresti anomali."
         }
       },
       "intro": "Questa Informativa sulla privacy descrive le Nostre politiche e procedure sulla raccolta, l'uso, la conservazione e la comunicazione delle Tue informazioni quando usi Musclog. Si applica sia all'applicazione Musclog sia al sito web di Musclog, anche se le categorie di dati trattati nei due contesti sono diverse. Questa Informativa spiega anche i Tuoi diritti alla privacy e come la legge ti tutela.",
@@ -711,6 +711,10 @@
               "Vibrazione e wake lock: per il feedback tattile e per tenere lo schermo acceso durante gli allenamenti e i timer."
             ]
           },
+          "modelList": {
+            "title": "Aggiornamenti dell'elenco dei modelli AI",
+            "content": "Finché usi la tua chiave Google Gemini, OpenAI o Anthropic Claude, l'applicazione scarica circa una volta al giorno un elenco dei modelli AI disponibili dal sito web di Musclog, così i nuovi modelli compaiono e quelli ritirati vengono sostituiti senza un aggiornamento dell'applicazione. La richiesta non invia nulla su di Te o sui Tuoi registri; come per ogni download, il Nostro hosting web riceve il Tuo indirizzo IP e i dettagli tecnici di base della richiesta. È attivo per impostazione predefinita e puoi disattivarlo nelle impostazioni dell'applicazione, sotto Fornitori AI. L'applicazione include anche una propria copia dell'elenco, che ogni aggiornamento dell'applicazione rinnova."
+          },
           "optionalAi": {
             "title": "Funzioni AI facoltative",
             "content1": "L'app Musclog può essere usata offline, tranne per la ricerca di alimenti, le immagini degli esercizi, le funzioni AI facoltative, i download dei modelli e le segnalazioni di arresti anomali. Musclog non invia i Tuoi dati di allenamento, nutrizione, salute o profilo ai Nostri server, tranne quando usi l'opzione AI gratuita di Musclog o Musclog Iron, descritte di seguito.",
@@ -769,7 +773,7 @@
           "items": [
             "Con i provider che scegli: le ricerche di alimenti vanno al database alimentare che selezioni, e le richieste AI vanno al provider AI che configuri.",
             "Con Hugging Face, se scegli di scaricare il modello AI sul dispositivo o un modello di riconoscimento vocale offline: come ogni download di file, la richiesta comunica a Hugging Face l'indirizzo IP del tuo dispositivo. Il modello poi viene eseguito sul tuo dispositivo e ciò che gli chiedi o gli dici resta sul tuo dispositivo.",
-            "Con i Fornitori di Servizi che eseguono parti del Servizio per Noi: Sentry (segnalazioni di arresti anomali, segnalazioni che Tu invii su una risposta dell'AI, ed errori del servizio di Musclog Iron che non contengono contenuto dei messaggi né identificativi), OpenRouter e Google (l'opzione AI gratuita di Musclog), Cloudflare, OpenRouter o Otari, e RevenueCat (Musclog Iron), RevenueCat (acquisti di sostegno), GitHub e Cloudflare (hosting del sito web), e Google Analytics (il sito web, solo dopo che hai accettato le analisi).",
+            "Con i Fornitori di Servizi che eseguono parti del Servizio per Noi: Sentry (segnalazioni di arresti anomali, segnalazioni che Tu invii su una risposta dell'AI, ed errori del servizio di Musclog Iron che non contengono contenuto dei messaggi né identificativi), OpenRouter e Google (l'opzione AI gratuita di Musclog), Cloudflare, OpenRouter o Otari, e RevenueCat (Musclog Iron), RevenueCat (acquisti di sostegno), Cloudflare (hosting del sito web), e Google Analytics (il sito web, solo dopo che hai accettato le analisi).",
             "Quando richiesto dalla legge, come descritto in «Comunicazione dei tuoi dati personali».",
             "Con il Tuo consenso, per esempio quando esporti o condividi tu stesso i dati.",
             "Non vendiamo i Tuoi dati né li condividiamo con inserzionisti o intermediari di dati."
@@ -824,7 +828,7 @@
         },
         "analytics": {
           "title": "Analisi del sito web",
-          "content1": "Il sito web è ospitato su GitHub Pages e distribuito tramite Cloudflare. Come ogni server web, trattano i dati tecnici che ogni richiesta porta con sé (indirizzo IP, browser e pagina richiesta) per consegnare la pagina e proteggerla dagli abusi. Il sito stesso non imposta cookie e non usa analisi finché non le accetti.",
+          "content1": "Il sito web è ospitato su Cloudflare Pages. Come ogni server web, Cloudflare tratta i dati tecnici che ogni richiesta porta con sé (indirizzo IP, browser e pagina richiesta) per consegnare la pagina e proteggerla dagli abusi. Il sito stesso non imposta cookie e non usa analisi finché non le accetti.",
           "content2": "Questo sito web usa anche Google Analytics 4 (GA4), un servizio fornito da Google LLC, per raccogliere dati anonimi su come i visitatori interagiscono con il sito. I cookie analitici vengono impostati solo dopo il Tuo consenso esplicito, cliccando «Accetta» nel banner dei cookie.",
           "content3": "Quando acconsenti a GA4, Google Analytics può raccogliere:",
           "items": [
@@ -853,6 +857,7 @@
             "Per mostrare il prezzo di un acquisto di sostegno, confermarlo e ripristinarlo: esecuzione del contratto che Tu richiedi (Art. 6(1)(b)).",
             "Per inviare le Tue richieste all'opzione gratuita Musclog AI, a Musclog Iron o a un provider che configuri: il Tuo consenso (art. 6, par. 1, lett. a)), prestato nell'applicazione prima che venga inviato qualsiasi dato. Se tali richieste contengono dati sulla salute, come misure corporee, alimentazione o allenamenti, si tratta del Tuo consenso esplicito (art. 9, par. 2, lett. a)). Puoi revocarlo disattivando la funzione.",
             "Segnalazioni anonime di errori: Nostro legittimo interesse a trovare e correggere i bug (art. 6, par. 1, lett. f)). Puoi opporti disattivandole.",
+            "Per scaricare l'elenco dei modelli AI disponibili: Nostro legittimo interesse a mantenere funzionanti le funzioni AI (art. 6, par. 1, lett. f)). Puoi opporti disattivandolo.",
             "Analisi del sito web: il Tuo consenso (art. 6, par. 1, lett. a)), come descritto in «Analisi del sito web»."
           ]
         },
@@ -885,7 +890,7 @@
           "title": "Su questo sito web",
           "summary": "Il sito tratta un insieme più ristretto di dati, legato principalmente al funzionamento del sito, alla preferenza di lingua, alle analisi e alla gestione del consenso ai cookie.",
           "items": [
-            "Il sito è ospitato su GitHub Pages e distribuito tramite Cloudflare, che trattano i dati standard delle richieste (come l'indirizzo IP) per consegnare le pagine.",
+            "Il sito è ospitato su Cloudflare Pages, e Cloudflare tratta i dati standard delle richieste (come l'indirizzo IP) per consegnare le pagine.",
             "Questo sito usa Google Analytics 4 solo dopo che hai dato un consenso esplicito tramite il banner dei cookie.",
             "La tua preferenza di lingua è salvata in locale nel tuo browser e non viene trasmessa ai nostri server.",
             "La tua scelta sul consenso ai cookie è salvata in locale nel tuo browser e non viene trasmessa ai nostri server."

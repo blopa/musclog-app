@@ -6,8 +6,13 @@ import {
   OPENAI_MODELS,
 } from '@/constants/ai';
 import { CLAUDE_MODEL_SETTING_TYPE, ENABLE_CLAUDE_SETTING_TYPE } from '@/constants/settings';
+import { applyDownloadedAiModelList, BUNDLED_AI_MODEL_LIST } from '@/utils/aiModelList';
 
 import AiService from '../AiService';
+
+jest.mock('@/services/aiModelList', () => ({
+  loadStoredAiModelList: jest.fn().mockResolvedValue(undefined),
+}));
 
 const mockSettings: Record<string, jest.Mock> = {};
 jest.mock('@/database/services/SettingsService', () => ({
@@ -69,31 +74,40 @@ function setSettings(values: Record<string, unknown>, definitions: Record<string
 }
 
 describe('AiService.getAiConfig stored models', () => {
-  it('replaces and saves a stored model that is no longer supported', async () => {
+  afterEach(() => {
+    applyDownloadedAiModelList(null);
+  });
+
+  it('uses the default for an unsupported stored Gemini model and does not save it', async () => {
     setSettings({
       getEnableGoogleGemini: true,
       getGoogleGeminiApiKey: 'g',
       getGoogleGeminiModel: 'gemini-3-pro-preview',
-      setGoogleGeminiModel: undefined,
     });
     mockSettings.setGoogleGeminiModel = jest.fn().mockResolvedValue(undefined);
+
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'gemini',
       model: DEFAULT_GEMINI_MODEL,
     });
-    expect(mockSettings.setGoogleGeminiModel).toHaveBeenCalledWith(DEFAULT_GEMINI_MODEL);
+    expect(mockSettings.setGoogleGeminiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalled();
+  });
 
+  it('uses the default for an unsupported stored OpenAI model and does not save it', async () => {
     setSettings({
       getEnableOpenAi: true,
       getOpenAiApiKey: 'o',
       getOpenAiModel: 'gpt-4o',
     });
     mockSettings.setOpenAiModel = jest.fn().mockResolvedValue(undefined);
+
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'openai',
       model: DEFAULT_OPENAI_MODEL,
     });
-    expect(mockSettings.setOpenAiModel).toHaveBeenCalledWith(DEFAULT_OPENAI_MODEL);
+    expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalled();
   });
 
   it('keeps and does not rewrite a supported stored model', async () => {
@@ -107,14 +121,27 @@ describe('AiService.getAiConfig stored models', () => {
     expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
   });
 
-  it('still answers when saving the replacement fails', async () => {
+  it('uses a stored model that only a downloaded list contains', async () => {
+    applyDownloadedAiModelList({
+      ...BUNDLED_AI_MODEL_LIST,
+      revision: BUNDLED_AI_MODEL_LIST.revision + 1,
+      openai: {
+        default: BUNDLED_AI_MODEL_LIST.openai.default,
+        models: [...BUNDLED_AI_MODEL_LIST.openai.models, 'gpt-7-x'],
+      },
+    });
     setSettings({
       getEnableOpenAi: true,
       getOpenAiApiKey: 'o',
-      getOpenAiModel: 'o1',
+      getOpenAiModel: 'gpt-7-x',
     });
-    mockSettings.setOpenAiModel = jest.fn().mockRejectedValue(new Error('db'));
-    await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: DEFAULT_OPENAI_MODEL });
+    mockSettings.setOpenAiModel = jest.fn();
+
+    await expect(AiService.getAiConfig()).resolves.toMatchObject({
+      provider: 'openai',
+      model: 'gpt-7-x',
+    });
+    expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
   });
 });
 
@@ -330,16 +357,13 @@ describe('AiService Claude', () => {
     });
   });
 
-  it('replaces and saves a stored model that is not supported, keeps one that is', async () => {
+  it('uses the default for an unsupported stored model without saving it, and keeps a supported one', async () => {
     setSettings(
       { getClaudeApiKey: 'c' },
       { [ENABLE_CLAUDE_SETTING_TYPE]: true, [CLAUDE_MODEL_SETTING_TYPE]: 'claude-3-opus' }
     );
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: DEFAULT_CLAUDE_MODEL });
-    expect(mockSettings.set).toHaveBeenCalledWith(
-      expect.objectContaining({ type: CLAUDE_MODEL_SETTING_TYPE }),
-      DEFAULT_CLAUDE_MODEL
-    );
+    expect(mockSettings.set).not.toHaveBeenCalled();
 
     setSettings(
       { getClaudeApiKey: 'c' },

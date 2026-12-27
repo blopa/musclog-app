@@ -2,9 +2,9 @@
 /* eslint-disable no-undef */
 
 /**
- * Writes the files an external AI assistant reads to build workout or meal plans into `public/`, which
- * musclog.app serves: the exercise catalogue, each JSON Schema, and example plans. They are
- * built from the same contracts used by the app so the published schemas cannot drift.
+ * Writes the generated AI files into `public/`, which musclog.app serves: the exercise catalogue,
+ * JSON Schemas and example plans an external assistant reads, and the model list the app downloads.
+ * They are built from what the app itself uses so the published files cannot drift.
  *
  * Never hand-edit the output. It runs with `npm run web` and `npm run build-android-web`, and
  * `utils/aiWorkoutPlan/__tests__/publicResources.test.ts` fails when the committed files are stale.
@@ -21,6 +21,7 @@ function loadPublicResources() {
   return [
     ...jiti(path.join(ROOT, 'utils/aiWorkoutPlan/publicResources.ts')).buildPublicResources(),
     ...jiti(path.join(ROOT, 'utils/mealPlanPublicResources.ts')).buildMealPlanPublicResources(),
+    jiti(path.join(ROOT, 'utils/aiModelListResource.ts')).buildAiModelListResource(),
   ];
 }
 
@@ -28,6 +29,7 @@ function writePublicResources(publicDirectory = path.join(ROOT, 'public')) {
   return loadPublicResources().map((resource) => {
     const target = path.join(publicDirectory, resource.path);
     fs.mkdirSync(path.dirname(target), { recursive: true });
+    resource.check?.(fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null);
     fs.writeFileSync(target, resource.content);
     return resource.path;
   });

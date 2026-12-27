@@ -327,6 +327,15 @@ export default function Privacy() {
 
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
+                    {t('sections.collecting.modelList.title')}
+                  </h3>
+                  <p className="text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.modelList.content')}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.optionalAi.title')}
                   </h3>
                   <p className="mb-4 text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>

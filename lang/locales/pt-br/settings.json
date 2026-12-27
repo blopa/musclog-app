@@ -549,6 +549,10 @@
         "toggle": "Tentar o próximo se falhar",
         "toggleSubtitle": "Se o primeiro provedor não conseguir responder (sem conexão, tempo esgotado, cota esgotada), o mesmo pedido é enviado ao próximo da lista. Seu texto e as fotos, se houver, vão então para esse provedor. Só são usados os provedores que você ativou, e os planos nunca são enviados para a IA no dispositivo.",
         "used": "{{from}} não respondeu, então {{to}} respondeu."
+      },
+      "modelList": {
+        "toggle": "Atualizar a lista de modelos de IA automaticamente",
+        "toggleSubtitle": "Verifica em musclog.app cerca de uma vez por dia se há novos modelos Gemini, OpenAI e Claude enquanto você usa sua própria chave. Nenhum dado pessoal é enviado."
       }
     },
     "aiBehavior": {

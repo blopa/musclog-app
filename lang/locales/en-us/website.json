@@ -613,7 +613,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 22, 2026",
+      "lastUpdated": "Last updated: December 27, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -625,7 +625,7 @@
         },
         "security": {
           "title": "You Stay in Control",
-          "description": "Your records stay on your device. The app uses the internet for food search, exercise pictures, optional AI, Musclog Iron checks, model downloads and crash reports."
+          "description": "Your records stay on your device. The app uses the internet for food search, exercise pictures, optional AI, the AI model list, Musclog Iron checks, model downloads and crash reports."
         }
       },
       "intro": "This Privacy Policy describes Our policies and procedures on the collection, use, storage and disclosure of Your information when You use Musclog. It applies both to the Musclog application and to the Musclog website, although the categories of data processed in each context are different. This Privacy Policy also explains Your privacy rights and how the law protects You.",
@@ -711,6 +711,10 @@
               "Vibration and wake lock: for haptic feedback and to keep the screen on during workouts and timers."
             ]
           },
+          "modelList": {
+            "title": "AI model list updates",
+            "content": "While You use Your own Google Gemini, OpenAI or Anthropic Claude key, the application downloads a list of the available AI models from Musclog's website about once a day, so new models appear and retired ones are replaced without an application update. The request sends nothing about You or Your records; as with any download, Our web host receives Your IP address and basic technical details of the request. This is on by default, and You can turn it off in the application's settings under AI providers. The application also ships with its own copy of the list, which every application update refreshes."
+          },
           "optionalAi": {
             "title": "Optional AI Features",
             "content1": "The Musclog application can be used offline, except for food searches, exercise pictures, optional AI features, model downloads and crash reports. Musclog does not send Your workout, nutrition, health or profile data to Our servers, except when You use the free Musclog AI option or Musclog Iron, described below.",
@@ -769,7 +773,7 @@
           "items": [
             "With the providers You choose: food searches go to the food database You select, and AI requests go to the AI provider You configure.",
             "With Hugging Face, if You choose to download the on-device AI model or an offline speech recognition model: like any file download, the request tells Hugging Face Your device's IP address. The model then runs on Your device, and what You ask it, or say to it, stays on Your device.",
-            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's service that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), RevenueCat (supporter purchases), GitHub and Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
+            "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's service that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), RevenueCat (supporter purchases), Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
             "When required by law, as described in \"Disclosure of Your Personal Data\".",
             "With Your consent, for example when You export or share data yourself.",
             "We do not sell Your data or share it with advertisers or data brokers."
@@ -824,7 +828,7 @@
         },
         "analytics": {
           "title": "Website Analytics",
-          "content1": "The website is hosted on GitHub Pages and served through Cloudflare. Like any web server, they process the technical data every request carries (IP address, browser and requested page) to deliver the page and protect it from abuse. The website itself sets no cookies and uses no analytics until You accept them.",
+          "content1": "The website is hosted on Cloudflare Pages. Like any web server, Cloudflare processes the technical data every request carries (IP address, browser and requested page) to deliver the page and protect it from abuse. The website itself sets no cookies and uses no analytics until You accept them.",
           "content2": "This website also uses Google Analytics 4 (GA4), a service provided by Google LLC, to collect anonymized data about how visitors interact with the site. Analytics cookies are only set after you explicitly consent by clicking \"Accept\" in the cookie banner.",
           "content3": "When you consent to GA4, Google Analytics may collect:",
           "items": [
@@ -853,6 +857,7 @@
             "To show the price of a supporter purchase, confirm it and restore it: performing the contract You ask for (Art. 6(1)(b)).",
             "To send Your requests to the free Musclog AI option, to Musclog Iron or to a provider You configure: Your consent (Art. 6(1)(a)), given in the application before anything is sent. Where those requests contain health-related data, such as body measurements, nutrition or workouts, this is Your explicit consent (Art. 9(2)(a)). You can withdraw it by turning the feature off.",
             "Anonymous crash reports: Our legitimate interest in finding and fixing bugs (Art. 6(1)(f)). You can object by turning them off.",
+            "To download the list of available AI models: Our legitimate interest in keeping the AI features working (Art. 6(1)(f)). You can object by turning it off.",
             "Website analytics: Your consent (Art. 6(1)(a)), as described in \"Website Analytics\"."
           ]
         },
@@ -885,7 +890,7 @@
           "title": "On This Website",
           "summary": "The website processes a narrower set of data, primarily relating to website operation, language preference, analytics, and cookie consent management.",
           "items": [
-            "The website is hosted on GitHub Pages and served through Cloudflare, which process standard request data (such as IP address) to deliver pages.",
+            "The website is hosted on Cloudflare Pages, and Cloudflare processes standard request data (such as IP address) to deliver pages.",
             "This website uses Google Analytics 4 only after you provide explicit consent through the cookie banner.",
             "Your language preference is stored locally in your browser and is not transmitted to our servers.",
             "Your cookie consent choice is stored locally in your browser and is not transmitted to our servers."

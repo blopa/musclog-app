@@ -549,6 +549,10 @@
         "toggle": "Spróbuj następnego, gdy się nie uda",
         "toggleSubtitle": "Jeśli pierwszy dostawca nie może odpowiedzieć (brak połączenia, przekroczony czas, wyczerpany limit), to samo zapytanie zostaje wysłane do następnego na liście. Twój tekst i ewentualne zdjęcia trafiają wtedy do tego dostawcy. Używani są tylko włączeni dostawcy, a plany nigdy nie trafiają do AI na urządzeniu.",
         "used": "{{from}} nie odpowiedział, więc odpowiedział {{to}}."
+      },
+      "modelList": {
+        "toggle": "Automatycznie aktualizuj listę modeli AI",
+        "toggleSubtitle": "Raz dziennie w przybliżeniu sprawdza na musclog.app nowe modele Gemini, OpenAI i Claude, gdy korzystasz z własnego klucza. Nie są wysyłane żadne dane osobowe."
       }
     },
     "aiBehavior": {

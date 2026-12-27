@@ -18,24 +18,18 @@ import { ListRow } from '@/components/theme/ListRow';
 import { SecretInput } from '@/components/theme/SecretInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
-import {
-  CLAUDE_MODELS,
-  DEFAULT_CLAUDE_MODEL,
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_OPENAI_MODEL,
-  GEMINI_MODELS,
-  OPENAI_MODELS,
-} from '@/constants/ai';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
+import { useAiModelList } from '@/hooks/useAiModelList';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
+import { refreshAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
 import { inBackground } from '@/utils/inBackground';
@@ -296,7 +290,6 @@ const OWN_KEY_PROVIDERS = {
     menuTitle: 'settings.aiSettings.selectGeminiModel',
     menuSubtitle: 'settings.aiSettings.selectGeminiModelSubtitle',
     modelDescriptionPrefix: 'Google Gemini',
-    models: GEMINI_MODELS,
     iconTint: 'info',
     iconSize: 'lg',
     saveKey: (key: string) => SettingsService.setGoogleGeminiApiKey(key),
@@ -312,7 +305,6 @@ const OWN_KEY_PROVIDERS = {
     menuTitle: 'settings.aiSettings.selectOpenAiModel',
     menuSubtitle: 'settings.aiSettings.selectOpenAiModelSubtitle',
     modelDescriptionPrefix: 'OpenAI',
-    models: OPENAI_MODELS,
     iconTint: 'indigo',
     iconSize: 'md',
     saveKey: (key: string) => SettingsService.setOpenAiApiKey(key),
@@ -328,7 +320,6 @@ const OWN_KEY_PROVIDERS = {
     menuTitle: 'settings.aiSettings.selectClaudeModel',
     menuSubtitle: 'settings.aiSettings.selectClaudeModelSubtitle',
     modelDescriptionPrefix: 'Anthropic',
-    models: CLAUDE_MODELS,
     iconTint: 'indigo',
     iconSize: 'md',
     saveKey: (key: string) => SettingsService.setClaudeApiKey(key),
@@ -342,6 +333,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const settings = useSettings();
+  const modelList = useAiModelList();
   const [activeModelMenu, setActiveModelMenu] = useSubModalState<OwnKeyProvider | null>(
     visible,
     null
@@ -359,9 +351,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: settings.claudeApiKey ?? '',
   };
   const savedModels: Record<OwnKeyProvider, string> = {
-    gemini: settings.googleGeminiModel ?? DEFAULT_GEMINI_MODEL,
-    openai: settings.openAiModel ?? DEFAULT_OPENAI_MODEL,
-    claude: settings.claudeModel ?? DEFAULT_CLAUDE_MODEL,
+    gemini: settings.googleGeminiModel,
+    openai: settings.openAiModel,
+    claude: settings.claudeModel,
   };
   const resolvedLocalLlmApiKey = settings.localLlmApiKey ?? '';
   const resolvedLocalLlmModel = settings.localLlmModel ?? 'llama3';
@@ -373,6 +365,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     enableClaude: debouncedEnableClaude,
     enableLocalLlm: debouncedEnableLocalLlm,
     useMusclogFreeTier: debouncedUseMusclogFreeTier,
+    autoUpdateAiModels: debouncedAutoUpdateAiModels,
     thinkingLevel: debouncedThinkingLevel,
     flushAllPendingChanges,
     handleChange,
@@ -394,6 +387,12 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   );
   const musclogGatewayAvailable = isMusclogGatewayAvailable();
   const useMusclogGateway = effectiveUseMusclogGateway(debouncedUseMusclogFreeTier);
+
+  useEffect(() => {
+    if (visible) {
+      void refreshAiModelList();
+    }
+  }, [visible]);
 
   useEffect(() => {
     if (visible) {
@@ -457,7 +456,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const saveOwnKey = (provider: OwnKeyProvider) => {
     const key = localKeys[provider];
     const save = () => {
-      void OWN_KEY_PROVIDERS[provider].saveKey(key);
+      inBackground(
+        OWN_KEY_PROVIDERS[provider].saveKey(key).then(refreshAiModelList),
+        'AISettingsModal.saveOwnKey'
+      );
     };
 
     if (key.trim()) {
@@ -552,15 +554,13 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const ownKeyModelMenuItems = (provider: OwnKeyProvider): BottomPopUpMenuItem[] => {
     const config = OWN_KEY_PROVIDERS[provider];
-    const models: readonly { model: string }[] = Object.values(config.models);
-
-    return models.map((model) => ({
+    return modelList[provider].models.map((model) => ({
       icon: Bot,
-      selected: model.model === savedModels[provider],
-      title: model.model,
-      description: `${config.modelDescriptionPrefix} ${model.model}`,
+      selected: model === savedModels[provider],
+      title: model,
+      description: `${config.modelDescriptionPrefix} ${model}`,
       onPress: () => {
-        void config.selectModel(model.model);
+        void config.selectModel(model);
       },
     }));
   };
@@ -707,6 +707,18 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
             />
           </View>
         </View>
+
+        <ToggleInput
+          items={[
+            {
+              key: 'auto-update-ai-models',
+              label: t('settings.aiSettings.modelList.toggle'),
+              subtitle: t('settings.aiSettings.modelList.toggleSubtitle'),
+              value: debouncedAutoUpdateAiModels,
+              onValueChange: (value: boolean) => handleChange('autoUpdateAiModels', value),
+            },
+          ]}
+        />
 
         <ListRow
           variant="card"

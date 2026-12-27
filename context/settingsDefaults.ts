@@ -1,4 +1,3 @@
-import { DEFAULT_CLAUDE_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from '@/constants/ai';
 import {
   defaultSettings,
   type SettingName,
@@ -21,6 +20,7 @@ import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
 
 export const REGISTERED_SETTINGS = [
   'enableClaude',
+  'autoUpdateAiModels',
   'useHostedAi',
   'aiProviderOrder',
   'aiFallback',
@@ -154,11 +154,11 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   writeHealthData: false,
   anonymousBugReport: true,
   googleGeminiApiKey: '',
-  googleGeminiModel: DEFAULT_GEMINI_MODEL,
+  googleGeminiModel: '',
   openAiApiKey: '',
-  openAiModel: DEFAULT_OPENAI_MODEL,
+  openAiModel: '',
   claudeApiKey: '',
-  claudeModel: DEFAULT_CLAUDE_MODEL,
+  claudeModel: '',
   localLlmApiKey: '',
   localLlmModel: 'llama3',
   localLlmBaseUrl: 'http://localhost:11434/v1',

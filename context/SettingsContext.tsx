@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
-import { type AiProviderKind, DEFAULT_GEMINI_MODEL, DEFAULT_OPENAI_MODEL } from '@/constants/ai';
+import { type AiProviderKind } from '@/constants/ai';
 import { type HomeActionKey, parseHomeActions } from '@/constants/homeActions';
 import { isStaticExport } from '@/constants/platform';
 import {
@@ -87,6 +87,7 @@ import { database } from '@/database';
 import { isDbReady, waitForDbReady } from '@/database/dbReady';
 import Setting from '@/database/models/Setting';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useAiModelList } from '@/hooks/useAiModelList';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
 import { getInstallLook } from '@/services/installTheme';
@@ -206,15 +207,11 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     writeHealthData: getBoolean(map, WRITE_HEALTH_DATA_SETTING_TYPE),
     anonymousBugReport: getBoolean(map, ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
     googleGeminiApiKey: getString(map, GOOGLE_GEMINI_API_KEY_SETTING_TYPE),
-    googleGeminiModel: resolveGeminiModel(
-      getString(map, GOOGLE_GEMINI_MODEL_SETTING_TYPE, DEFAULT_GEMINI_MODEL)
-    ),
+    googleGeminiModel: getString(map, GOOGLE_GEMINI_MODEL_SETTING_TYPE),
     openAiApiKey: getString(map, OPENAI_API_KEY_SETTING_TYPE),
-    openAiModel: resolveOpenAiModel(
-      getString(map, OPENAI_MODEL_SETTING_TYPE, DEFAULT_OPENAI_MODEL)
-    ),
+    openAiModel: getString(map, OPENAI_MODEL_SETTING_TYPE),
     claudeApiKey: getString(map, CLAUDE_API_KEY_SETTING_TYPE),
-    claudeModel: resolveClaudeModel(readSetting(map, SETTINGS.claudeModel)),
+    claudeModel: readSetting(map, SETTINGS.claudeModel),
     localLlmApiKey: getString(map, LOCAL_LLM_API_KEY_SETTING_TYPE),
     localLlmModel: getString(map, LOCAL_LLM_MODEL_SETTING_TYPE, 'llama3'),
     localLlmBaseUrl: getString(map, LOCAL_LLM_BASE_URL_SETTING_TYPE, 'http://localhost:11434/v1'),
@@ -447,6 +444,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   );
 
   const appLockScopesPending = lockScopesUnknownAtMount && state.isLoading;
+  const aiModelList = useAiModelList();
 
   const value = useMemo(() => {
     const {
@@ -461,6 +459,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       openAiApiKey: decryptedApiKeys.openAiApiKey,
       claudeApiKey: decryptedApiKeys.claudeApiKey,
       localLlmApiKey: decryptedApiKeys.localLlmApiKey,
+      googleGeminiModel: resolveGeminiModel(state.googleGeminiModel, aiModelList),
+      openAiModel: resolveOpenAiModel(state.openAiModel, aiModelList),
+      claudeModel: resolveClaudeModel(state.claudeModel, aiModelList),
       homeActions,
       appLockScopes,
       appLockScopesPending,
@@ -475,6 +476,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [
     state,
     decryptedApiKeys,
+    aiModelList,
     homeActions,
     appLockScopes,
     appLockScopesPending,

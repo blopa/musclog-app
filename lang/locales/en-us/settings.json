@@ -549,6 +549,10 @@
         "toggle": "Try the next one if it fails",
         "toggleSubtitle": "If the first provider cannot answer (no connection, a timeout, a spent allowance), the same request is sent to the next one on the list. Your text, and any photos, then go to that provider instead. Only providers you have switched on are used, and plans are never handed to AI on this phone.",
         "used": "{{from}} did not answer, so {{to}} did."
+      },
+      "modelList": {
+        "toggle": "Update the AI model list automatically",
+        "toggleSubtitle": "Checks musclog.app about once a day for new Gemini, OpenAI and Claude models while you use your own key. No personal data is sent."
       }
     },
     "visualSettings": {
