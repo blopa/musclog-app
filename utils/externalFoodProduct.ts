@@ -327,16 +327,12 @@ export const EMPTY_PRODUCT_NUTRITION: ProductNutritionPer100g = {
   fiber: 0,
 };
 
-function statedAmount(value: number | null | undefined): number | undefined {
-  return statedNonNegativeNumber(value);
-}
-
 function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutritionPer100g {
   const n = getMusclogNutritionPer100g(product);
   const micros = definedMicros({
-    sugar: statedAmount(n.sugar),
-    saturatedFat: statedAmount(n.saturatedFat),
-    sodium: statedAmount(n.sodium),
+    sugar: statedNonNegativeNumber(n.sugar),
+    saturatedFat: statedNonNegativeNumber(n.saturatedFat),
+    sodium: statedNonNegativeNumber(n.sodium),
   });
 
   return {

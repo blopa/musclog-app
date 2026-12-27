@@ -2,7 +2,7 @@ import type { WeightGoal } from '@/database/models/User';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { DEFAULT_KCAL_PER_KG_LOSS } from '@/utils/nutritionCalculator';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { averagePointsByDay, type WeightPoint } from '@/utils/trendWeight';
+import type { WeightPoint } from '@/utils/trendWeight';
 
 const { weightNote, weightForecast, underweightBmi } = nutritionRules;
 
@@ -17,13 +17,13 @@ export type WeightForecast =
   | { status: 'notMoving'; targetKg: number }
   | { status: 'reached'; targetKg: number };
 
-export function findSuddenWeightChangeFromDaily(
-  days: WeightPoint[],
+export function findSuddenWeightChange(
+  dailyWeightsKg: WeightPoint[],
   todayKey: number,
   goal: WeightGoal
 ): SuddenWeightChange | null {
-  const latest = days[days.length - 1];
-  const previous = days[days.length - 2];
+  const latest = dailyWeightsKg[dailyWeightsKg.length - 1];
+  const previous = dailyWeightsKg[dailyWeightsKg.length - 2];
   if (!previous || latest.date !== todayKey) {
     return null;
   }
@@ -45,18 +45,6 @@ export function findSuddenWeightChangeFromDaily(
     sinceDayKey: previous.date,
     dayKeys: Array.from({ length: gapDays }, (_, day) => previous.date + day * MS_PER_SOLAR_DAY),
   };
-}
-
-export function findSuddenWeightChange(
-  weighInsKg: WeightPoint[],
-  todayKey: number,
-  goal: WeightGoal
-): SuddenWeightChange | null {
-  return findSuddenWeightChangeFromDaily(
-    averagePointsByDay(weighInsKg, { skipNonPositive: true }),
-    todayKey,
-    goal
-  );
 }
 
 export function foodLeavesChangeUnexplained(
@@ -84,7 +72,7 @@ function isEligibleForecastTarget(targetKg: number, heightCm: number | null): bo
   return targetKg > 0 && !(heightCm && targetKg / (heightCm / 100) ** 2 < underweightBmi);
 }
 
-export function forecastGoalWeightFromDaily({
+export function forecastGoalWeight({
   dailyWeightsKg,
   todayKey,
   targetKg,
@@ -139,27 +127,4 @@ export function forecastGoalWeightFromDaily({
   return daysAway > weightForecast.maxHorizonDays
     ? null
     : { status: 'onPace', targetKg, dayKey: todayKey + daysAway * MS_PER_SOLAR_DAY };
-}
-
-export function forecastGoalWeight({
-  weighInsKg,
-  todayKey,
-  targetKg,
-  heightCm,
-}: {
-  weighInsKg: WeightPoint[];
-  todayKey: number;
-  targetKg: number;
-  heightCm: number | null;
-}): WeightForecast | null {
-  if (!isEligibleForecastTarget(targetKg, heightCm)) {
-    return null;
-  }
-
-  return forecastGoalWeightFromDaily({
-    dailyWeightsKg: averagePointsByDay(weighInsKg, { skipNonPositive: true }),
-    todayKey,
-    targetKg,
-    heightCm,
-  });
 }

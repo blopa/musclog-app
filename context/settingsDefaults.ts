@@ -76,6 +76,32 @@ export const REGISTERED_SETTINGS = [
   'enableGoogleGemini',
   'enableOpenAi',
   'enableLocalLlm',
+  'connectHealthData',
+  'readHealthData',
+  'writeHealthData',
+  'notificationsWorkoutReminders',
+  'notificationsActiveWorkout',
+  'notificationsNutritionOverview',
+  'notificationsMenstrualCycle',
+  'notificationsRestTimer',
+  'notificationsWorkoutDuration',
+  'useOcrBeforeAi',
+  'useMusclogFreeTier',
+  'sendFoundationFoodsToLlm',
+  'showDailyMoodPrompt',
+  'showDailyWaterPrompt',
+  'showDailySupplementPrompt',
+  'alwaysAllowFoodEditing',
+  'showWeightPrediction',
+  'showDietBalance',
+  'requireExportEncryption',
+  'disableMinimumCalories',
+  'useBfForCalculations',
+  'intuitiveEatingMode',
+  'enableFastedDay',
+  'includeFiberInCarbs',
+  'advancedDataManagement',
+  'bleGenerateChartPayload',
 ] as const satisfies readonly SettingName[];
 
 export type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
@@ -83,24 +109,12 @@ export type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: 
 export type SettingsState = RegisteredSettings & {
   units: Units;
   theme: ThemeOption;
-  connectHealthData: boolean;
-  readHealthData: boolean;
-  writeHealthData: boolean;
   anonymousBugReport: boolean;
   encryptedSecretsRaw: string;
   dailyNutritionInsights: boolean;
   workoutInsights: boolean;
   notifications: boolean;
-  notificationsWorkoutReminders: boolean;
-  notificationsActiveWorkout: boolean;
-  notificationsNutritionOverview: boolean;
-  notificationsMenstrualCycle: boolean;
-  notificationsRestTimer: boolean;
-  notificationsWorkoutDuration: boolean;
-  useOcrBeforeAi: boolean;
   useOnDeviceAi: boolean;
-  useMusclogFreeTier: boolean;
-  sendFoundationFoodsToLlm: boolean;
   navSlot1: NavItemKey;
   navSlot2: NavItemKey;
   navSlot3: NavItemKey;
@@ -109,26 +123,12 @@ export type SettingsState = RegisteredSettings & {
   chartTooltipPosition: ChartTooltipPosition;
   language: string;
   maxAiMemories: number;
-  showDailyMoodPrompt: boolean;
-  showDailyWaterPrompt: boolean;
-  showDailySupplementPrompt: boolean;
-  alwaysAllowFoodEditing: boolean;
   showFoodWeightUnits: boolean;
-  showWeightPrediction: boolean;
-  showDietBalance: boolean;
-  requireExportEncryption: boolean;
-  disableMinimumCalories: boolean;
-  useBfForCalculations: boolean;
-  intuitiveEatingMode: boolean;
-  enableFastedDay: boolean;
   cycleQuickLogRaw: string;
   appLockScopesRaw: string;
-  includeFiberInCarbs: boolean;
   progressionMode: ProgressionMode;
   activeGymId: string;
   nutritionDisplay: string;
-  advancedDataManagement: boolean;
-  bleGenerateChartPayload: boolean;
   nutritionLogHistoryDays: NutritionLogHistoryDays;
   workoutHistoryDays: WorkoutHistoryDays;
   homeSummaryCard: HomeSummaryCard;
@@ -147,24 +147,12 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   language: 'en-US',
   units: 'metric',
   theme: 'system',
-  connectHealthData: false,
-  readHealthData: false,
-  writeHealthData: false,
   anonymousBugReport: true,
   encryptedSecretsRaw: '',
   dailyNutritionInsights: false,
   workoutInsights: false,
   notifications: true,
-  notificationsWorkoutReminders: false,
-  notificationsActiveWorkout: false,
-  notificationsNutritionOverview: false,
-  notificationsMenstrualCycle: false,
-  notificationsRestTimer: false,
-  notificationsWorkoutDuration: false,
-  useOcrBeforeAi: false,
   useOnDeviceAi: false,
-  useMusclogFreeTier: false,
-  sendFoundationFoodsToLlm: true,
   navSlot1: FOCUS_PRESETS.both.navSlot1,
   navSlot2: FOCUS_PRESETS.both.navSlot2,
   navSlot3: FOCUS_PRESETS.both.navSlot3,
@@ -172,26 +160,12 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   conversationContext: 'general',
   chartTooltipPosition: 'right',
   maxAiMemories: 50,
-  showDailyMoodPrompt: true,
-  showDailyWaterPrompt: true,
-  showDailySupplementPrompt: true,
-  alwaysAllowFoodEditing: false,
   showFoodWeightUnits: false,
-  showWeightPrediction: true,
-  showDietBalance: true,
-  requireExportEncryption: true,
-  disableMinimumCalories: false,
-  useBfForCalculations: false,
-  intuitiveEatingMode: false,
-  enableFastedDay: false,
   cycleQuickLogRaw: SETTINGS.cycleQuickLog.defaultValue,
   appLockScopesRaw: '',
-  includeFiberInCarbs: true,
   progressionMode: 'reps_first',
   activeGymId: '',
   nutritionDisplay: '11111',
-  advancedDataManagement: false,
-  bleGenerateChartPayload: false,
   nutritionLogHistoryDays: 'none',
   workoutHistoryDays: 'none',
   homeSummaryCard: 'daily_summary',

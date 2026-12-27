@@ -20,7 +20,6 @@ import {
   DietOpportunityCallout,
   DietScorePills,
   DietScoreReadout,
-  isScoredSummary,
 } from '@/components/progress/DietBalanceShared';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -48,7 +47,7 @@ function formatComponentTargetLine(
   fmt: Formatters,
   energy1000: string
 ): string | null {
-  if (!component.known || component.value === null) {
+  if (!component.known) {
     return null;
   }
 
@@ -120,8 +119,8 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = useFormatAppNumber();
-  const known = micro.known && micro.dailyIntakeDisplay !== null;
-  const percent = known ? Math.round((micro.adequacyRatio ?? 0) * 100) : 0;
+  const { known } = micro;
+  const percent = micro.known ? Math.round(micro.adequacyRatio * 100) : 0;
   const barWidth = Math.min(100, Math.max(0, percent));
 
   return (
@@ -135,7 +134,7 @@ function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
             known ? 'text-text-secondary' : 'text-text-tertiary'
           }`}
         >
-          {known && micro.dailyIntakeDisplay !== null
+          {micro.known
             ? t('dietBalance.detail.microValue', {
                 intake: formatMicroAmount(
                   micro.dailyIntakeDisplay,
@@ -174,7 +173,7 @@ function SummarySection({ comparison }: { comparison: DietQualityWeeklyCompariso
   const { formatInteger } = useFormatAppNumber();
   const { current, trend } = comparison;
 
-  if (isScoredSummary(current)) {
+  if (current.status === 'scored') {
     return (
       <GenericCard variant="flat">
         <View className="gap-3 p-4">

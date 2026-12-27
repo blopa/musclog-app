@@ -5,7 +5,12 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 
-import { APP_LOCK_SCOPES_SETTING_TYPE, UNITS_SETTING_TYPE } from '@/constants/settings';
+import {
+  APP_LOCK_SCOPES_SETTING_TYPE,
+  BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE,
+  SHOW_DIET_BALANCE_SETTING_TYPE,
+  UNITS_SETTING_TYPE,
+} from '@/constants/settings';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { useSettings } from '@/hooks/useSettings';
 
@@ -117,6 +122,23 @@ describe('useSettings', () => {
       expect(result.current.isLoading).toBe(false);
     });
     expect(result.current.units).toBe('metric');
+  });
+
+  it('reads registered boolean settings from the stored values', async () => {
+    mockQuery.observeWithColumns.mockReturnValue(
+      createMockObservable([
+        { id: '2', type: SHOW_DIET_BALANCE_SETTING_TYPE, updatedAt: 1, value: 'false' },
+        { id: '3', type: BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, updatedAt: 1, value: 'true' },
+      ])
+    );
+
+    const { result } = renderHook(() => useSettings(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.showDietBalance).toBe(false);
+    expect(result.current.bleGenerateChartPayload).toBe(true);
   });
 
   it('unsubscribes on unmount', async () => {

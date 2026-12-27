@@ -55,23 +55,22 @@ export type DietQualityMicroResult = {
   targetDisplay: number;
   targetGrams: number;
   coverageShare: number;
-  known: boolean;
-  dailyIntakeDisplay: number | null;
-  adequacyRatio: number | null;
-  cappedRatio: number | null;
-};
+} & (
+  | { known: true; dailyIntakeDisplay: number; adequacyRatio: number; cappedRatio: number }
+  | { known: false; dailyIntakeDisplay: null; adequacyRatio: null; cappedRatio: null }
+);
 
 export type DietQualityComponentResult = {
   id: DietQualityComponentId;
   maxPoints: number;
   coverageShare: number;
-  known: boolean;
-  earnedPoints: number | null;
-  value: number | null;
   proteinBasis?: 'grams_per_kg' | 'percent_energy';
   microsTrackedCount?: number;
   microsTotalCount?: number;
-};
+} & (
+  | { known: true; earnedPoints: number; value: number }
+  | { known: false; earnedPoints: null; value: null }
+);
 
 export type DietQualityMissingFood = {
   foodId?: string;
@@ -88,11 +87,7 @@ export type DietQualityLowMicroCallout = {
   unit: 'mg' | 'mcg';
 };
 
-export type DietQualityScoreSummary = {
-  status: DietQualityStatus;
-  score: number | null;
-  band: DietQualityBand | null;
-  coverageBadge: DietQualityCoverageBadge | null;
+type DietQualitySummaryDetails = {
   earnedPoints: number;
   judgedPoints: number;
   totalPossiblePoints: number;
@@ -107,6 +102,22 @@ export type DietQualityScoreSummary = {
   topMissingFoods: DietQualityMissingFood[];
   lowMicroCallouts: DietQualityLowMicroCallout[];
 };
+
+export type DietQualityScoredSummary = DietQualitySummaryDetails & {
+  status: 'scored';
+  score: number;
+  band: DietQualityBand;
+  coverageBadge: DietQualityCoverageBadge;
+};
+
+export type DietQualityScoreSummary =
+  | DietQualityScoredSummary
+  | (DietQualitySummaryDetails & {
+      status: Exclude<DietQualityStatus, 'scored'>;
+      score: null;
+      band: null;
+      coverageBadge: null;
+    });
 
 export type DietQualityTrend = {
   previousScore: number;

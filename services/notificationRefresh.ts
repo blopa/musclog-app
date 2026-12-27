@@ -86,20 +86,11 @@ export async function refreshNutritionOverview(): Promise<void> {
     SettingsService.getNotifications(),
     SettingsService.get(SETTINGS.notificationsNutritionOverview),
   ]);
-  if (!isNotificationsEnabled || !isOverviewEnabled) {
-    await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });
-    return;
-  }
+  const focus = isNotificationsEnabled && isOverviewEnabled ? await loadTrackingFocus() : null;
+  const backOff =
+    focus === null ||
+    !tracksNutrition(focus) ||
+    shouldBackOffReminders(await loadComebackContext(focus));
 
-  const focus = await loadTrackingFocus();
-  if (!tracksNutrition(focus)) {
-    await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });
-    return;
-  }
-
-  const backOff = shouldBackOffReminders(await loadComebackContext(focus));
-
-  await NutritionNotificationService.scheduleNutritionOverview({
-    backOff,
-  });
+  await NutritionNotificationService.scheduleNutritionOverview({ backOff });
 }

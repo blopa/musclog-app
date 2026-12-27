@@ -1408,13 +1408,13 @@ Evidence that a new-year start leads to more lasting success is unproven. "Quitt
 
 ## Diet Balance score (v1)
 
-Public, deterministic specification for the Progress screen's Diet Balance card (`components/progress/DietBalanceCard.tsx`, `components/progress/DietBalanceDetailModal.tsx`, `hooks/useDietQuality.ts`, `database/repositories/DietQualityRepository.ts`, `utils/dietQuality/`). All numeric constants live in `data/rules/nutrition.json` under `dietQuality`.
+Public, deterministic specification for the Progress screen's Diet Balance card (`components/progress/DietBalanceCard.tsx`, `components/progress/DietBalanceDetailModal.tsx`, `hooks/useDietQuality.ts`, `database/services/DietQualityService.ts`, `utils/dietQuality/`). All numeric constants live in `data/rules/nutrition.json` under `dietQuality`.
 
 ### Why this formula
 
-- **On-device and deterministic.** `scoreEntries`, `evaluateDietQualityWindow`, and `evaluateDietQualityWithTrend` (`utils/dietQuality/scoreDietQuality.ts`) run locally on decrypted diary data with zero AI calls and zero network requests.
+- **On-device and deterministic.** `evaluateDietQualityWindow` and `evaluateDietQualityWithTrend` (`utils/dietQuality/scoreDietQuality.ts`) run locally on decrypted diary data with zero AI calls and zero network requests.
 - **No moralizing labels or red badges.** Bands (`strong` ≥ 80, `solid` ≥ 60, `moderate` ≥ 40, `diversify` < 40) map to calm theme tones (`status.success`, `accent.primary`, `status.info`, `text.secondary` in `getBandToneColor` inside `components/progress/dietBalanceCopy.ts`), never error/danger red, and the lowest band reads `"Room to diversify"`.
-- **Weekly pooled window.** `buildDietQualityWindows` (`database/repositories/DietQualityRepository.ts`) evaluates the last 7 completed local days excluding today (`windowDays: 7`) and pools entries across days with at least `minDayCalories: 1000` kcal, requiring `minEligibleDays: 4` eligible days before showing a headline score. Pooling across 4–7 days dampens single-day meal variance (e.g., eating liver or takeout once). Today is excluded so an unfinished day never looks artificially poor.
+- **Weekly pooled window.** `buildDietQualityWindows` (`database/services/DietQualityService.ts`) evaluates the last 7 completed local days excluding today (`windowDays: 7`) and pools entries across days with at least `minDayCalories: 1000` kcal, requiring `minEligibleDays: 4` eligible days before showing a headline score. Pooling across 4–7 days dampens single-day meal variance (e.g., eating liver or takeout once). Today is excluded so an unfinished day never looks artificially poor.
 
 ### Components, weights, marks, and judgment calls vs. references
 

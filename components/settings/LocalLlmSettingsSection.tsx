@@ -16,11 +16,12 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import {
-  type CustomHeader,
+  type CustomHeaderDraft,
   type CustomHeaderProblem,
   findCustomHeaderProblem,
   parseCustomHeaders,
   serializeCustomHeaders,
+  toCustomHeaderDraft,
 } from '@/utils/customHeaders';
 import { inBackground } from '@/utils/inBackground';
 
@@ -60,13 +61,13 @@ export function LocalLlmSettingsSection({
     () => resolvedBaseUrl,
     [resolvedBaseUrl]
   );
-  const [localHeaders, setLocalHeaders] = useKeyedState<CustomHeader[]>(
-    () => parseCustomHeaders(resolvedHeaders),
+  const [localHeaders, setLocalHeaders] = useKeyedState<CustomHeaderDraft[]>(
+    () => parseCustomHeaders(resolvedHeaders).map(toCustomHeaderDraft),
     [resolvedHeaders]
   );
   const [customHeaderProblem, setCustomHeaderProblem] = useState<CustomHeaderProblem | null>(null);
 
-  const handleCustomHeadersChange = (headers: CustomHeader[]) => {
+  const handleCustomHeadersChange = (headers: CustomHeaderDraft[]) => {
     setLocalHeaders(headers);
     setCustomHeaderProblem(null);
   };

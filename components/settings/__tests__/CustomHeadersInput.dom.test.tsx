@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 
 import { CustomHeadersInput } from '@/components/settings/CustomHeadersInput';
-import type { CustomHeader } from '@/utils/customHeaders';
+import type { CustomHeaderDraft } from '@/utils/customHeaders';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 
-function ControlledCustomHeaders({ initialHeaders }: { initialHeaders: CustomHeader[] }) {
+function ControlledCustomHeaders({ initialHeaders }: { initialHeaders: CustomHeaderDraft[] }) {
   const [headers, setHeaders] = useState(initialHeaders);
   return <CustomHeadersInput headers={headers} onChange={setHeaders} />;
 }
@@ -14,13 +14,15 @@ function ControlledCustomHeaders({ initialHeaders }: { initialHeaders: CustomHea
 describe('CustomHeadersInput', () => {
   it('appends an empty header when add is pressed', () => {
     const onChange = jest.fn();
-    render(<CustomHeadersInput headers={[{ name: 'A', value: '1' }]} onChange={onChange} />);
+    render(
+      <CustomHeadersInput headers={[{ id: 'a', name: 'A', value: '1' }]} onChange={onChange} />
+    );
 
     fireEvent.click(screen.getByText('Add header'));
 
     expect(onChange).toHaveBeenCalledWith([
-      { name: 'A', value: '1' },
-      { name: '', value: '' },
+      { id: 'a', name: 'A', value: '1' },
+      { id: expect.any(String), name: '', value: '' },
     ]);
   });
 
@@ -29,8 +31,8 @@ describe('CustomHeadersInput', () => {
     render(
       <CustomHeadersInput
         headers={[
-          { name: 'A', value: '1' },
-          { name: 'B', value: '2' },
+          { id: 'a', name: 'A', value: '1' },
+          { id: 'b', name: 'B', value: '2' },
         ]}
         onChange={onChange}
       />
@@ -41,8 +43,8 @@ describe('CustomHeadersInput', () => {
     });
 
     expect(onChange).toHaveBeenCalledWith([
-      { name: 'A', value: '1' },
-      { name: 'C', value: '2' },
+      { id: 'a', name: 'A', value: '1' },
+      { id: 'b', name: 'C', value: '2' },
     ]);
   });
 
@@ -51,8 +53,8 @@ describe('CustomHeadersInput', () => {
     render(
       <CustomHeadersInput
         headers={[
-          { name: 'A', value: '1' },
-          { name: 'B', value: '2' },
+          { id: 'a', name: 'A', value: '1' },
+          { id: 'b', name: 'B', value: '2' },
         ]}
         onChange={onChange}
       />
@@ -60,15 +62,15 @@ describe('CustomHeadersInput', () => {
 
     fireEvent.click(screen.getAllByLabelText('Remove header')[0]);
 
-    expect(onChange).toHaveBeenCalledWith([{ name: 'B', value: '2' }]);
+    expect(onChange).toHaveBeenCalledWith([{ id: 'b', name: 'B', value: '2' }]);
   });
 
   it('keeps row 1 SecretInput masked when an unmasked row 0 is deleted', () => {
     render(
       <ControlledCustomHeaders
         initialHeaders={[
-          { name: 'X-First', value: 'secret-one' },
-          { name: 'X-Second', value: 'secret-two' },
+          { id: 'first', name: 'X-First', value: 'secret-one' },
+          { id: 'second', name: 'X-Second', value: 'secret-two' },
         ]}
       />
     );
@@ -91,5 +93,24 @@ describe('CustomHeadersInput', () => {
     expect(remainingInput.type).toBe('password');
     expect(screen.getByLabelText('Show value')).toBeTruthy();
     expect(screen.queryByLabelText('Hide value')).toBeNull();
+  });
+
+  it('keeps the other rows inputs when a middle row is removed', () => {
+    render(
+      <ControlledCustomHeaders
+        initialHeaders={[
+          { id: 'one', name: 'X-One', value: 'value-one' },
+          { id: 'two', name: 'X-Two', value: 'value-two' },
+          { id: 'three', name: 'X-Three', value: 'value-three' },
+        ]}
+      />
+    );
+
+    const thirdValueInput = screen.getByDisplayValue('value-three');
+    fireEvent.click(screen.getAllByLabelText('Remove header')[1]);
+
+    expect(screen.queryByDisplayValue('value-two')).toBeNull();
+    expect(screen.getByDisplayValue('value-one')).toBeTruthy();
+    expect(screen.getByDisplayValue('value-three')).toBe(thirdValueInput);
   });
 });

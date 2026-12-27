@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 
 import {
-  DietQualityRepository,
+  DietQualityService,
   type DietQualityWindowData,
-} from '@/database/repositories/DietQualityRepository';
+} from '@/database/services/DietQualityService';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { evaluateDietQualityWithTrend } from '@/utils/dietQuality/scoreDietQuality';
 import type { DietQualityWeeklyComparison } from '@/utils/dietQuality/types';
@@ -19,7 +19,7 @@ const DIET_QUALITY_TABLES = [
 const RELOAD_DEBOUNCE_MS = 300;
 
 async function readWindowData(): Promise<DietQualityWindowData | null> {
-  return DietQualityRepository.fetchWindowData();
+  return DietQualityService.fetchWindowData();
 }
 
 export interface UseDietQualityOptions {
@@ -31,11 +31,9 @@ export interface UseDietQualityResult {
   isLoading: boolean;
 }
 
-export function useDietQuality(
-  options: boolean | UseDietQualityOptions = true
-): UseDietQualityResult {
-  const enabled = typeof options === 'boolean' ? options : (options.enabled ?? true);
-
+export function useDietQuality({
+  enabled = true,
+}: UseDietQualityOptions = {}): UseDietQualityResult {
   const { data, isLoading } = useTableQuery<DietQualityWindowData | null>({
     tables: DIET_QUALITY_TABLES,
     load: readWindowData,

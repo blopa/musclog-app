@@ -6,82 +6,32 @@ import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
 import { SecretInput } from '@/components/theme/SecretInput';
 import { TextInput } from '@/components/theme/TextInput';
-import { useKeyedState } from '@/hooks/useKeyedState';
-import type { CustomHeader } from '@/utils/customHeaders';
+import {
+  type CustomHeader,
+  type CustomHeaderDraft,
+  toCustomHeaderDraft,
+} from '@/utils/customHeaders';
 
 type CustomHeadersInputProps = {
-  headers: CustomHeader[];
-  onChange: (headers: CustomHeader[]) => void;
+  headers: CustomHeaderDraft[];
+  onChange: (headers: CustomHeaderDraft[]) => void;
   error?: string;
-};
-
-type RowKeysState = {
-  nextId: number;
-  keys: string[];
 };
 
 export function CustomHeadersInput({ headers, onChange, error }: CustomHeadersInputProps) {
   const { t } = useTranslation();
-  const [rowState, setRowState] = useKeyedState<RowKeysState>(
-    (previous) => {
-      if (!previous) {
-        return {
-          nextId: headers.length,
-          keys: headers.map((_, index) => `header-${index}`),
-        };
-      }
-
-      const prev = previous.value;
-      if (prev.keys.length === headers.length) {
-        return prev;
-      }
-
-      if (headers.length > prev.keys.length) {
-        const added = headers.length - prev.keys.length;
-        return {
-          nextId: prev.nextId + added,
-          keys: [
-            ...prev.keys,
-            ...Array.from({ length: added }, (_, i) => `header-${prev.nextId + i}`),
-          ],
-        };
-      }
-
-      return {
-        nextId: prev.nextId,
-        keys: prev.keys.slice(0, headers.length),
-      };
-    },
-    [headers]
-  );
 
   const updateHeader = (index: number, patch: Partial<CustomHeader>) => {
     onChange(headers.map((header, i) => (i === index ? { ...header, ...patch } : header)));
   };
 
   const removeHeader = (index: number) => {
-    setRowState((prev) => ({
-      nextId: prev.nextId,
-      keys: prev.keys.filter((_, i) => i !== index),
-    }));
     onChange(headers.filter((_, i) => i !== index));
   };
 
   const addHeader = () => {
-    setRowState((prev) => ({
-      nextId: prev.nextId + 1,
-      keys: [...prev.keys, `header-${prev.nextId}`],
-    }));
-    onChange([...headers, { name: '', value: '' }]);
+    onChange([...headers, toCustomHeaderDraft({ name: '', value: '' })]);
   };
-
-  const keys =
-    rowState.keys.length >= headers.length
-      ? rowState.keys
-      : [
-          ...rowState.keys,
-          ...headers.slice(rowState.keys.length).map((_, offset) => `header-fallback-${offset}`),
-        ];
 
   return (
     <View className="flex-col gap-3">
@@ -95,7 +45,7 @@ export function CustomHeadersInput({ headers, onChange, error }: CustomHeadersIn
       </View>
 
       {headers.map((header, index) => (
-        <View key={keys[index]} className="flex-col gap-2">
+        <View key={header.id} className="flex-col gap-2">
           <View className="flex-row items-end gap-2">
             <View className="min-w-0 flex-1">
               <TextInput

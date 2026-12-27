@@ -147,3 +147,18 @@ describe('offMicrosPer100g', () => {
     expect(offMicrosPer100g(undefined)).toEqual({});
   });
 });
+
+describe('usdaMicrosPer100g nutrient priority', () => {
+  it('reads each nutrient from its first listed number, falling back in order', () => {
+    expect(usdaMicrosPer100g([{ nutrientNumber: '432', unitName: 'UG', value: 7 }]).folate).toBe(
+      0.000007
+    );
+    expect(
+      usdaMicrosPer100g([
+        { nutrientNumber: '432', unitName: 'UG', value: 7 },
+        { nutrientNumber: '417', unitName: 'UG', value: 3 },
+      ]).folate
+    ).toBeCloseTo(0.000003, 12);
+    expect(usdaMicrosPer100g([{ nutrientNumber: '269', unitName: 'G', value: 2 }]).sugar).toBe(2);
+  });
+});

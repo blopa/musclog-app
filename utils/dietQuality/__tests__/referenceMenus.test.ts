@@ -1,6 +1,6 @@
 import { type DietQualityRules, nutritionRules } from '@/utils/rules/nutrition';
 
-import { scoreEntries } from '../scoreDietQuality';
+import { evaluateDietQualityWindow } from '../scoreDietQuality';
 import { CORE_MICRO_KEYS, resolveMicroTargets } from '../targets';
 import type { DietQualityFoodEntry, DietQualityProfile } from '../types';
 
@@ -314,14 +314,24 @@ const FAST_FOOD_MENU: DietQualityFoodEntry[] = [
   },
 ];
 
+function scoreWeekOf(menu: DietQualityFoodEntry[], rules?: DietQualityRules) {
+  const dayKeys = Array.from(
+    { length: nutritionRules.dietQuality.minEligibleDays },
+    (_, index) => index + 1
+  );
+  const entries = dayKeys.flatMap((dayKey) => menu.map((entry) => ({ ...entry, dayKey })));
+
+  return evaluateDietQualityWindow(entries, dayKeys, PROFILE, rules);
+}
+
 describe('reference menus (research section 10)', () => {
   test('scores realistic whole-food menus >= 80, cut and bulk in 65-85, and fast food < 50', () => {
-    const med = scoreEntries(MEDITERRANEAN_MENU, PROFILE, 1);
-    const dash = scoreEntries(DASH_OMNIVORE_MENU, PROFILE, 1);
-    const vegan = scoreEntries(WHOLE_FOOD_VEGAN_MENU, PROFILE, 1);
-    const cut = scoreEntries(HIGH_PROTEIN_CUT_MENU, PROFILE, 1);
-    const bulk = scoreEntries(HIGH_CALORIE_BULK_MENU, PROFILE, 1);
-    const fast = scoreEntries(FAST_FOOD_MENU, PROFILE, 1);
+    const med = scoreWeekOf(MEDITERRANEAN_MENU);
+    const dash = scoreWeekOf(DASH_OMNIVORE_MENU);
+    const vegan = scoreWeekOf(WHOLE_FOOD_VEGAN_MENU);
+    const cut = scoreWeekOf(HIGH_PROTEIN_CUT_MENU);
+    const bulk = scoreWeekOf(HIGH_CALORIE_BULK_MENU);
+    const fast = scoreWeekOf(FAST_FOOD_MENU);
 
     expect(med.score).toBeGreaterThanOrEqual(80);
     expect(dash.score).toBeGreaterThanOrEqual(80);
@@ -356,12 +366,12 @@ describe('reference menus (research section 10)', () => {
           weights: perturbedWeights,
         };
 
-        const medScore = scoreEntries(MEDITERRANEAN_MENU, PROFILE, 1, perturbedRules).score!;
-        const dashScore = scoreEntries(DASH_OMNIVORE_MENU, PROFILE, 1, perturbedRules).score!;
-        const veganScore = scoreEntries(WHOLE_FOOD_VEGAN_MENU, PROFILE, 1, perturbedRules).score!;
-        const cutScore = scoreEntries(HIGH_PROTEIN_CUT_MENU, PROFILE, 1, perturbedRules).score!;
-        const bulkScore = scoreEntries(HIGH_CALORIE_BULK_MENU, PROFILE, 1, perturbedRules).score!;
-        const fastScore = scoreEntries(FAST_FOOD_MENU, PROFILE, 1, perturbedRules).score!;
+        const medScore = scoreWeekOf(MEDITERRANEAN_MENU, perturbedRules).score!;
+        const dashScore = scoreWeekOf(DASH_OMNIVORE_MENU, perturbedRules).score!;
+        const veganScore = scoreWeekOf(WHOLE_FOOD_VEGAN_MENU, perturbedRules).score!;
+        const cutScore = scoreWeekOf(HIGH_PROTEIN_CUT_MENU, perturbedRules).score!;
+        const bulkScore = scoreWeekOf(HIGH_CALORIE_BULK_MENU, perturbedRules).score!;
+        const fastScore = scoreWeekOf(FAST_FOOD_MENU, perturbedRules).score!;
 
         const minWholeFood = Math.min(medScore, dashScore, veganScore);
         const maxCutOrBulk = Math.max(cutScore, bulkScore);

@@ -1,5 +1,6 @@
 import { decryptJson, decryptNumber, decryptOptionalString } from '@/database/encryptionHelpers';
 import NutritionLog from '@/database/models/NutritionLog';
+import { handleError } from '@/utils/handleError';
 
 jest.mock('@nozbe/watermelondb', () => ({ Model: class {} }));
 jest.mock('@nozbe/watermelondb/decorators', () => ({
@@ -50,6 +51,17 @@ describe('NutritionLog.getNutrients', () => {
     expect(mockDecryptNumber).toHaveBeenCalledTimes(5);
     expect(decryptJson).toHaveBeenCalledTimes(1);
     expect(decryptOptionalString).not.toHaveBeenCalled();
+  });
+
+  it('never reads the current food for a snapshot that stored no micros', async () => {
+    const foodGetter = jest.fn(() => Promise.resolve({ micros: { alcohol: 40 } }));
+    const log = makeLog({ loggedCaloriesRaw: '0' });
+    Object.defineProperty(log, 'food', { get: foodGetter });
+
+    const nutrients = await log.getNutrients();
+
+    expect(nutrients).toMatchObject({ calories: 0, alcohol: 0 });
+    expect(foodGetter).not.toHaveBeenCalled();
   });
 
   it('multiplies per-serving snapshots by the serving count', async () => {
@@ -198,6 +210,28 @@ describe('NutritionLog.getConsumedMicros', () => {
     expect(decryptJson).toHaveBeenCalledTimes(1);
     expect(decryptOptionalString).not.toHaveBeenCalled();
     expect(portionGetter).not.toHaveBeenCalled();
+  });
+
+  it('shows the current food micros for a snapshot that stored none, and only there', async () => {
+    const log = makeLog({ loggedCaloriesRaw: '0' });
+
+    const consumed = await log.getNutrientsAndMicros({ micros: { alcohol: 40 } } as never, null);
+
+    expect(consumed).toMatchObject({
+      calories: 0,
+      alcohol: 0,
+      micros: { alcohol: 80 },
+      fromSnapshotMicros: false,
+    });
+  });
+
+  it('returns nothing and reports when neither a snapshot nor a food can be read', async () => {
+    mockDecryptNumber.mockResolvedValueOnce(Number.NaN);
+    const log = makeLog({});
+    Object.defineProperty(log, 'food', { get: () => Promise.reject(new Error('gone')) });
+
+    expect(await log.getConsumedMicros()).toEqual({});
+    expect(handleError).toHaveBeenCalledWith(expect.any(Error), expect.any(String));
   });
 
   it('scales per-serving snapshot micros and falls back to fallbackFood when snapshot is incomplete', async () => {

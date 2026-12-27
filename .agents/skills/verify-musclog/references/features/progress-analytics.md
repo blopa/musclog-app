@@ -28,7 +28,7 @@ sources:
   - database/services/ProgressService.ts
   - database/services/WorkoutAnalytics.ts
   - database/repositories/MuscleLoadRepository.ts
-  - database/repositories/DietQualityRepository.ts
+  - database/services/DietQualityService.ts
   - utils/dietQuality/
   - utils/muscleLoad.ts
   - utils/progressEmptyPeriod.ts
@@ -48,7 +48,7 @@ tests:
   - components/progress/__tests__/progressChartsBugs.dom.test.tsx
   - components/cards/__tests__/CaloriesBurnedCard.needsData.dom.test.tsx
   - utils/__tests__/progressEmptyPeriod.test.ts
-  - database/repositories/__tests__/DietQualityRepository.integration.test.ts
+  - database/services/__tests__/DietQualityService.integration.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
   - database/services/__tests__/ProgressService.bugs.test.ts
   - database/services/__tests__/WorkoutAnalytics.test.ts
@@ -125,13 +125,13 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Add a weigh-in on the body metrics editor, return: the weight trend end point moves. No write happens on the progress screen itself.
 - Locked scope: enabling the progress lock and reopening the screen hides every card behind the cover.
 - Health sync (device only): the menu row changes to "Syncing..." and then the affected cards show new imports.
-- Covered by tests: range and weight-history maths (`utils/__tests__/progress.test.ts`, `progressWeightHistory.test.ts`), muscle load (`muscleLoad.test.ts`, `MuscleLoadRepository.integration.test.ts`), strength tiers (`strengthLevel.test.ts`), Diet Balance scoring, reference menus, repository aggregation and card DOM states (`scoreDietQuality.test.ts`, `referenceMenus.test.ts`, `DietQualityRepository.integration.test.ts`, `DietBalanceCard.dom.test.tsx`), chart copy and weight model (`components/progress/__tests__/`). Not covered: the three-step reveal, the menu, and the lock cover on this screen.
+- Covered by tests: range and weight-history maths (`utils/__tests__/progress.test.ts`, `progressWeightHistory.test.ts`), muscle load (`muscleLoad.test.ts`, `MuscleLoadRepository.integration.test.ts`), strength tiers (`strengthLevel.test.ts`), Diet Balance scoring, reference menus, repository aggregation and card DOM states (`scoreDietQuality.test.ts`, `referenceMenus.test.ts`, `DietQualityService.integration.test.ts`, `DietBalanceCard.dom.test.tsx`), chart copy and weight model (`components/progress/__tests__/`). Not covered: the three-step reveal, the menu, and the lock cover on this screen.
 
 ## Implementation references
 
 - Screen: `app/app/(tabs)/progress.tsx` (orchestrates the phases, the menu and the lock gate).
 - Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `DietBalanceCard`, `DietBalanceDetailModal`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
-- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/repositories/DietQualityRepository.ts` and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
+- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/services/DietQualityService.ts` and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
 - Per-exercise history used by strength levels: `database/workoutSetHistory.ts` (shared, not claimed).
 
 ## Gotchas

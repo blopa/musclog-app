@@ -5,7 +5,6 @@ import i18n from '@/lang/lang';
 import { components } from '@/types/usda-types';
 
 import { totalCarbsForFoodSource } from './carbsConvention';
-import { CNF_MACRO_FIELDS, CNF_NUTRIENT_COLUMNS } from './cnf/cnfNutrients';
 import { formatEnergyWithUnitLabel } from './energyLabel';
 import { per100gDisplayAmount } from './foodDescriptionAmount';
 import { resolveRoundedPer100gCaloriesForDisplay } from './inferCaloriesFromMacros';
@@ -37,44 +36,48 @@ const UNIT_BY_USDA_NAME: Readonly<Record<string, string>> = {
   μg: 'Microgram',
 };
 
-const FDC_CODES_BY_CNF_CODE: Readonly<Record<number, readonly string[]>> = {
-  269: ['2000', 'sugars'],
-  221: ['1018'],
-  606: ['1258'],
-  645: ['1292'],
-  646: ['1293'],
-  605: ['1257'],
-  601: ['1253'],
-  307: ['1093'],
-  306: ['1092'],
-  301: ['1087'],
-  303: ['1089'],
-  304: ['1090'],
-  305: ['1091'],
-  309: ['1095'],
-  312: ['1098'],
-  315: ['1101'],
-  317: ['1103'],
-  320: ['1106'],
-  328: ['1114'],
-  323: ['1109'],
-  430: ['1185'],
-  401: ['1162'],
-  404: ['1165'],
-  405: ['1166'],
-  406: ['1167'],
-  410: ['1170'],
-  415: ['1175'],
-  416: ['1176'],
-  418: ['1178'],
-  431: ['1186'],
-  432: ['1187', '1177', '417'],
-  262: ['1057'],
-};
-
 const VITAMIN_D_IU_NUMBERS = ['1110', '324'] as const;
 
-const MACRO_FIELDS: ReadonlySet<string> = new Set(CNF_MACRO_FIELDS);
+type UsdaNutrientColumn = {
+  field: keyof MicrosData;
+  unit: string;
+  numbers: readonly string[];
+};
+
+const USDA_NUTRIENT_COLUMNS: readonly UsdaNutrientColumn[] = [
+  { field: 'sugar', unit: 'Gram', numbers: ['2000', 'sugars', '269'] },
+  { field: 'alcohol', unit: 'Gram', numbers: ['1018', '221'] },
+  { field: 'saturatedFat', unit: 'Gram', numbers: ['1258', '606'] },
+  { field: 'monounsaturatedFat', unit: 'Gram', numbers: ['1292', '645'] },
+  { field: 'polyFat', unit: 'Gram', numbers: ['1293', '646'] },
+  { field: 'transFat', unit: 'Gram', numbers: ['1257', '605'] },
+  { field: 'cholesterol', unit: 'Milligram', numbers: ['1253', '601'] },
+  { field: 'sodium', unit: 'Milligram', numbers: ['1093', '307'] },
+  { field: 'potassium', unit: 'Milligram', numbers: ['1092', '306'] },
+  { field: 'calcium', unit: 'Milligram', numbers: ['1087', '301'] },
+  { field: 'iron', unit: 'Milligram', numbers: ['1089', '303'] },
+  { field: 'magnesium', unit: 'Milligram', numbers: ['1090', '304'] },
+  { field: 'phosphorus', unit: 'Milligram', numbers: ['1091', '305'] },
+  { field: 'zinc', unit: 'Milligram', numbers: ['1095', '309'] },
+  { field: 'copper', unit: 'Milligram', numbers: ['1098', '312'] },
+  { field: 'manganese', unit: 'Milligram', numbers: ['1101', '315'] },
+  { field: 'selenium', unit: 'Microgram', numbers: ['1103', '317'] },
+  { field: 'vitaminA', unit: 'Microgram', numbers: ['1106', '320'] },
+  { field: 'vitaminD', unit: 'Microgram', numbers: ['1114', '328'] },
+  { field: 'vitaminE', unit: 'Milligram', numbers: ['1109', '323'] },
+  { field: 'vitaminK', unit: 'Microgram', numbers: ['1185', '430'] },
+  { field: 'vitaminC', unit: 'Milligram', numbers: ['1162', '401'] },
+  { field: 'thiamin', unit: 'Milligram', numbers: ['1165', '404'] },
+  { field: 'riboflavin', unit: 'Milligram', numbers: ['1166', '405'] },
+  { field: 'niacin', unit: 'Milligram', numbers: ['1167', '406'] },
+  { field: 'pantothenicAcid', unit: 'Milligram', numbers: ['1170', '410'] },
+  { field: 'vitaminB6', unit: 'Milligram', numbers: ['1175', '415'] },
+  { field: 'biotin', unit: 'Microgram', numbers: ['1176', '416'] },
+  { field: 'vitaminB12', unit: 'Microgram', numbers: ['1178', '418'] },
+  { field: 'folicAcid', unit: 'Microgram', numbers: ['1186', '431'] },
+  { field: 'folate', unit: 'Microgram', numbers: ['1187', '1177', '417', '432'] },
+  { field: 'caffeine', unit: 'Milligram', numbers: ['1057', '262'] },
+];
 
 function usdaNutrientNumber(nutrient: USDANutrient): string {
   const num =
@@ -119,13 +122,8 @@ export function usdaMicrosPer100g(nutrients: unknown): MicrosData {
   };
 
   const micros: MicrosData = {};
-  for (const { code, field, unit } of CNF_NUTRIENT_COLUMNS) {
-    if (MACRO_FIELDS.has(field)) {
-      continue;
-    }
-
-    const codes = [...(FDC_CODES_BY_CNF_CODE[code] ?? []), String(code)];
-    const amount = read(codes, unit);
+  for (const { field, unit, numbers } of USDA_NUTRIENT_COLUMNS) {
+    const amount = read(numbers, unit);
     if (amount !== undefined) {
       micros[field] = amount;
     }

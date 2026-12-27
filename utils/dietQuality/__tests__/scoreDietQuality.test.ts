@@ -1,11 +1,7 @@
-import { nutritionRules } from '@/utils/rules/nutrition';
+import { type DietQualityRules, nutritionRules } from '@/utils/rules/nutrition';
 
 import { sanitizeDietEntry } from '../sanitizeEntry';
-import {
-  evaluateDietQualityWindow,
-  evaluateDietQualityWithTrend,
-  scoreEntries,
-} from '../scoreDietQuality';
+import { evaluateDietQualityWindow, evaluateDietQualityWithTrend } from '../scoreDietQuality';
 import { CORE_MICRO_KEYS, resolveMicroTargets } from '../targets';
 import type {
   DietQualityComponentId,
@@ -41,6 +37,20 @@ function getComponent(summary: DietQualityScoreSummary, id: DietQualityComponent
     throw new Error(`Missing component ${id}`);
   }
   return found;
+}
+
+function scoreDay(
+  entries: DietQualityFoodEntry[],
+  profile: DietQualityProfile,
+  rules: DietQualityRules = nutritionRules.dietQuality
+) {
+  const dayKeys = [...new Set(entries.map((entry) => entry.dayKey))];
+
+  return evaluateDietQualityWindow(entries, dayKeys, profile, {
+    ...rules,
+    minEligibleDays: 1,
+    minDayCalories: 0,
+  });
 }
 
 describe('targets and age/sex brackets', () => {
@@ -157,7 +167,7 @@ describe('worked examples (research section 8)', () => {
   };
 
   test('matches exact component points for shipped rebalanced weights (25/20/15/20/10/10)', () => {
-    const balanced = scoreEntries([balancedOmnivore], MALE_30_75KG, 1);
+    const balanced = scoreDay([balancedOmnivore], MALE_30_75KG);
     expect(getComponent(balanced, 'fiber').earnedPoints).toBeCloseTo(25, 2);
     expect(getComponent(balanced, 'saturatedFat').earnedPoints).toBeCloseTo(15, 2);
     expect(getComponent(balanced, 'sodium').earnedPoints).toBeCloseTo(20, 2);
@@ -167,21 +177,21 @@ describe('worked examples (research section 8)', () => {
     expect(balanced.score).toBeCloseTo(100, 2);
     expect(balanced.band).toBe('strong');
 
-    const cut = scoreEntries([highProteinCut], MALE_30_75KG, 1);
+    const cut = scoreDay([highProteinCut], MALE_30_75KG);
     expect(getComponent(cut, 'fiber').earnedPoints).toBeCloseTo(25, 2);
     expect(getComponent(cut, 'saturatedFat').earnedPoints).toBeCloseTo(15, 2);
     expect(getComponent(cut, 'sodium').earnedPoints).toBeCloseTo(6.73, 2);
     expect(getComponent(cut, 'sugar').earnedPoints).toBeCloseTo(10, 2);
     expect(getComponent(cut, 'protein').earnedPoints).toBeCloseTo(10, 2);
 
-    const vegan = scoreEntries([wholeFoodVegan], MALE_30_75KG, 1);
+    const vegan = scoreDay([wholeFoodVegan], MALE_30_75KG);
     expect(getComponent(vegan, 'fiber').earnedPoints).toBeCloseTo(25, 2);
     expect(getComponent(vegan, 'saturatedFat').earnedPoints).toBeCloseTo(15, 2);
     expect(getComponent(vegan, 'sodium').earnedPoints).toBeCloseTo(20, 2);
     expect(getComponent(vegan, 'sugar').earnedPoints).toBeCloseTo(8.79, 2);
     expect(getComponent(vegan, 'protein').earnedPoints).toBeCloseTo(7.67, 2);
 
-    const fast = scoreEntries([fastFoodDay], MALE_30_75KG, 1);
+    const fast = scoreDay([fastFoodDay], MALE_30_75KG);
     expect(getComponent(fast, 'fiber').earnedPoints).toBeCloseTo(7.94, 2);
     expect(getComponent(fast, 'saturatedFat').earnedPoints).toBeCloseTo(5.63, 2);
     expect(getComponent(fast, 'sodium').earnedPoints).toBeCloseTo(6.58, 2);
@@ -202,10 +212,10 @@ describe('worked examples (research section 8)', () => {
       },
     };
 
-    const cut = scoreEntries([highProteinCut], MALE_30_75KG, 1, originalWeightRules);
+    const cut = scoreDay([highProteinCut], MALE_30_75KG, originalWeightRules);
     expect(getComponent(cut, 'sodium').earnedPoints).toBeCloseTo(5.05, 2);
 
-    const fast = scoreEntries([fastFoodDay], MALE_30_75KG, 1, originalWeightRules);
+    const fast = scoreDay([fastFoodDay], MALE_30_75KG, originalWeightRules);
     expect(getComponent(fast, 'fiber').earnedPoints).toBeCloseTo(6.35, 2);
     expect(getComponent(fast, 'sodium').earnedPoints).toBeCloseTo(4.94, 2);
   });
@@ -227,15 +237,14 @@ describe('sanitization: unknown vs zero, fiber rule, zero-macro inference, snaps
       }),
     };
 
-    const missingSodium = scoreEntries([base], MALE_30_75KG, 1);
+    const missingSodium = scoreDay([base], MALE_30_75KG);
     expect(getComponent(missingSodium, 'sodium').known).toBe(false);
     expect(getComponent(missingSodium, 'sodium').earnedPoints).toBeNull();
     expect(missingSodium.missingComponents).toContain('sodium');
 
-    const statedZeroSodium = scoreEntries(
+    const statedZeroSodium = scoreDay(
       [{ ...base, micros: { ...base.micros, sodium: 0 } }],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
     expect(getComponent(statedZeroSodium, 'sodium').known).toBe(true);
     expect(getComponent(statedZeroSodium, 'sodium').earnedPoints).toBe(20);
@@ -501,12 +510,12 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
       },
     ];
 
-    const justBelow = scoreEntries(makePair(699, 301), MALE_30_75KG, 1);
+    const justBelow = scoreDay(makePair(699, 301), MALE_30_75KG);
     expect(getComponent(justBelow, 'sodium').coverageShare).toBeCloseTo(0.699, 4);
     expect(getComponent(justBelow, 'sodium').known).toBe(false);
     expect(getComponent(justBelow, 'fiber').known).toBe(false);
 
-    const exactThreshold = scoreEntries(makePair(700, 300), MALE_30_75KG, 1);
+    const exactThreshold = scoreDay(makePair(700, 300), MALE_30_75KG);
     expect(getComponent(exactThreshold, 'sodium').coverageShare).toBeCloseTo(0.7, 4);
     expect(getComponent(exactThreshold, 'sodium').known).toBe(true);
     expect(getComponent(exactThreshold, 'fiber').known).toBe(true);
@@ -521,7 +530,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
     });
     knownMicros.calcium = targets.calcium.targetGrams * 1.5;
 
-    const summary = scoreEntries(
+    const summary = scoreDay(
       [
         {
           dayKey: 1,
@@ -544,8 +553,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: { saturatedFat: 2, sodium: 0.2, sugar: 5 },
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
 
     const potassium = summary.micros.find((m) => m.key === 'potassium')!;
@@ -567,7 +575,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
       fiveMicros[key] = targets[key].targetGrams;
     }
 
-    const withFive = scoreEntries(
+    const withFive = scoreDay(
       [
         {
           dayKey: 1,
@@ -580,8 +588,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: fiveMicros,
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
     expect(getComponent(withFive, 'micros').microsTrackedCount).toBe(5);
     expect(getComponent(withFive, 'micros').known).toBe(false);
@@ -592,7 +599,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
       ...fiveMicros,
       [CORE_MICRO_KEYS[5]]: targets[CORE_MICRO_KEYS[5]].targetGrams,
     };
-    const withSix = scoreEntries(
+    const withSix = scoreDay(
       [
         {
           dayKey: 1,
@@ -605,8 +612,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: sixMicros,
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
     expect(getComponent(withSix, 'micros').microsTrackedCount).toBe(6);
     expect(getComponent(withSix, 'micros').known).toBe(true);
@@ -628,7 +634,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
         sodium: 1.5,
       }),
     };
-    const judged65 = scoreEntries([missing35], MALE_30_75KG, 1);
+    const judged65 = scoreDay([missing35], MALE_30_75KG);
     expect(judged65.judgedPoints).toBe(65);
     expect(judged65.status).toBe('insufficient_coverage');
     expect(judged65.score).toBeNull();
@@ -638,12 +644,12 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
       ...missing35,
       micros: { ...missing35.micros, sugar: 20 },
     };
-    const judged75 = scoreEntries([missing25], MALE_30_75KG, 1);
+    const judged75 = scoreDay([missing25], MALE_30_75KG);
     expect(judged75.judgedPoints).toBe(75);
     expect(judged75.status).toBe('scored');
     expect(judged75.coverageBadge).toBe('partial');
 
-    const judged85 = scoreEntries(
+    const judged85 = scoreDay(
       [
         {
           dayKey: 1,
@@ -656,13 +662,12 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: buildFullMicros(MALE_30_75KG, 1.0, { sodium: 1.5, sugar: 20 }),
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
     expect(judged85.judgedPoints).toBe(85);
     expect(judged85.coverageBadge).toBe('partial');
 
-    const judged90 = scoreEntries(
+    const judged90 = scoreDay(
       [
         {
           dayKey: 1,
@@ -678,8 +683,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           }),
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
     expect(judged90.judgedPoints).toBe(90);
     expect(judged90.coverageBadge).toBe('high');
@@ -692,7 +696,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
       proteinReferenceWeightKg: null,
     };
 
-    const halfway = scoreEntries(
+    const halfway = scoreDay(
       [
         {
           dayKey: 1,
@@ -709,8 +713,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           }),
         },
       ],
-      noWeightProfile,
-      1
+      noWeightProfile
     );
 
     const protein = getComponent(halfway, 'protein');
@@ -731,7 +734,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
     partialMicros.calcium = targets.calcium.targetGrams * 0.5;
     delete partialMicros.iron;
 
-    const summary = scoreEntries(
+    const summary = scoreDay(
       [
         {
           dayKey: 1,
@@ -746,8 +749,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: partialMicros,
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
 
     expect(summary.lowMicroCallouts.map((c) => c.key)).toEqual(['vitaminD', 'potassium']);
@@ -764,7 +766,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
     });
     partialMicros.vitaminD = targets.vitaminD.targetGrams * 0.25;
 
-    const summary = scoreEntries(
+    const summary = scoreDay(
       [
         {
           dayKey: 1,
@@ -815,8 +817,7 @@ describe('gates, coverage, scaling, fallbacks, callouts, and trends', () => {
           micros: {},
         },
       ],
-      MALE_30_75KG,
-      1
+      MALE_30_75KG
     );
 
     expect(summary.lowMicroCallouts).toEqual([]);

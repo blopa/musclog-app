@@ -15,8 +15,6 @@ import {
   DietOpportunityCallout,
   DietScorePills,
   DietScoreReadout,
-  isScoredSummary,
-  type ScoredDietSummary,
   usePlatedOutline,
 } from '@/components/progress/DietBalanceShared';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
@@ -28,6 +26,7 @@ import { useHidesIntake } from '@/hooks/useHidesIntake';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type {
+  DietQualityScoredSummary,
   DietQualityScoreSummary,
   DietQualityTrend,
   DietQualityWeeklyComparison,
@@ -39,7 +38,7 @@ function ScoredBody({
   summary,
   trend,
 }: {
-  summary: ScoredDietSummary;
+  summary: DietQualityScoredSummary;
   trend: DietQualityTrend | null;
 }) {
   const { t } = useTranslation();
@@ -165,7 +164,7 @@ function InsufficientCoverageBody({ summary }: { summary: DietQualityScoreSummar
 function CardStateBody({ comparison }: { comparison: DietQualityWeeklyComparison }) {
   const { current, trend } = comparison;
 
-  if (isScoredSummary(current)) {
+  if (current.status === 'scored') {
     return <ScoredBody summary={current} trend={trend} />;
   }
 

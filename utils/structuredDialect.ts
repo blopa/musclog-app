@@ -3,6 +3,9 @@ export type StructuredDialect = 'openai' | 'gemini' | 'claude' | 'on-device' | '
 // Custom local servers enforce no schema, so a required field there costs a repair request.
 export type MealSchemaDialect = StructuredDialect | 'optional';
 
+export const isCloudDialect = (dialect: MealSchemaDialect): boolean =>
+  dialect === 'openai' || dialect === 'gemini' || dialect === 'claude';
+
 export function optionalSchemaProperty<T extends 'string' | 'number' | 'boolean'>(
   dialect: MealSchemaDialect,
   type: T,

@@ -2,7 +2,11 @@ import { FunctionDeclaration } from '@google/genai';
 import OpenAI from 'openai';
 
 import { microSchemaProperties, printedMicroSchemaProperties } from './aiMicros';
-import { type MealSchemaDialect, optionalSchemaProperty } from './structuredDialect';
+import {
+  isCloudDialect,
+  type MealSchemaDialect,
+  optionalSchemaProperty,
+} from './structuredDialect';
 
 export function foodLookupProperties(
   dialect: MealSchemaDialect,
@@ -29,7 +33,7 @@ export function foodLookupProperties(
       description:
         'The plain English name of this food (for example "broccoli", "chicken breast"), used only to look it up in a food database and never shown. The same as "name" when that is already English.',
     };
-    if (dialect === 'openai' || dialect === 'gemini' || dialect === 'claude') {
+    if (isCloudDialect(dialect)) {
       required.push('englishName');
     }
   }

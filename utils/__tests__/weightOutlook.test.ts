@@ -6,13 +6,13 @@ import { loadWeightOutlook } from '@/services/weightOutlook';
 import { MS_PER_SOLAR_DAY, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import * as trendWeight from '@/utils/trendWeight';
+import { averagePointsByDay } from '@/utils/trendWeight';
+import type { WeightGoal } from '@/database/models/User';
 import type { WeightPoint } from '@/utils/trendWeight';
 import {
   findSuddenWeightChange,
-  findSuddenWeightChangeFromDaily,
   foodLeavesChangeUnexplained,
   forecastGoalWeight,
-  forecastGoalWeightFromDaily,
   type SuddenWeightChange,
 } from '@/utils/weightOutlook';
 
@@ -37,45 +37,60 @@ function weighIn(dayOffset: number, kg: number): WeightPoint {
   return { date: TODAY + dayOffset * DAY, value: kg };
 }
 
+const dailyOf = (points: WeightPoint[]) => averagePointsByDay(points, { skipNonPositive: true });
+
+const suddenChangeFor = (points: WeightPoint[], todayKey: number, goal: WeightGoal) =>
+  findSuddenWeightChange(dailyOf(points), todayKey, goal);
+
+const forecastFor = ({
+  weighInsKg,
+  ...rest
+}: {
+  weighInsKg: WeightPoint[];
+  todayKey: number;
+  targetKg: number;
+  heightCm: number | null;
+}) => forecastGoalWeight({ dailyWeightsKg: dailyOf(weighInsKg), ...rest });
+
 describe('findSuddenWeightChange', () => {
   it('returns null when the latest weigh-in is not from today', () => {
     const points = [weighIn(-2, 80), weighIn(-1, 81.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'lose')).toBeNull();
   });
 
   it('returns null with only one weigh-in', () => {
-    expect(findSuddenWeightChange([weighIn(0, 81.5)], TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor([weighIn(0, 81.5)], TODAY, 'lose')).toBeNull();
   });
 
   it('returns null when the gap to the previous weigh-in is over maxGapDays', () => {
     const points = [weighIn(-(weightNote.maxGapDays + 1), 80), weighIn(0, 81.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'lose')).toBeNull();
   });
 
   it('still reports a change when the gap is exactly maxGapDays', () => {
     const points = [weighIn(-weightNote.maxGapDays, 80), weighIn(0, 81.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')?.changeKg).toBeCloseTo(1.5);
+    expect(suddenChangeFor(points, TODAY, 'lose')?.changeKg).toBeCloseTo(1.5);
   });
 
   it('returns null when the change is under minChangeKg', () => {
     const points = [weighIn(-1, 80), weighIn(0, 80 + weightNote.minChangeKg - 0.1)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'lose')).toBeNull();
   });
 
   it('returns null when the change is over maxChangeShare of the previous weight', () => {
     const points = [weighIn(-1, 80), weighIn(0, 82.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'lose')).toBeNull();
   });
 
   it('returns a change within maxChangeShare of the previous weight', () => {
     const points = [weighIn(-1, 80), weighIn(0, 82)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toEqual({
+    expect(suddenChangeFor(points, TODAY, 'lose')).toEqual({
       changeKg: 2,
       sinceDayKey: TODAY - DAY,
       dayKeys: [TODAY - DAY],
@@ -85,19 +100,19 @@ describe('findSuddenWeightChange', () => {
   it('returns null for a drop when the goal is to lose', () => {
     const points = [weighIn(-1, 80), weighIn(0, 78.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'lose')).toBeNull();
   });
 
   it('returns null for a rise when the goal is to gain', () => {
     const points = [weighIn(-1, 80), weighIn(0, 81.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'gain')).toBeNull();
+    expect(suddenChangeFor(points, TODAY, 'gain')).toBeNull();
   });
 
   it('reports a rise when the goal is to lose', () => {
     const points = [weighIn(-1, 80), weighIn(0, 81.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'lose')).toEqual({
+    expect(suddenChangeFor(points, TODAY, 'lose')).toEqual({
       changeKg: 1.5,
       sinceDayKey: TODAY - DAY,
       dayKeys: [TODAY - DAY],
@@ -107,7 +122,7 @@ describe('findSuddenWeightChange', () => {
   it('reports a drop when the goal is to gain', () => {
     const points = [weighIn(-1, 80), weighIn(0, 78.5)];
 
-    expect(findSuddenWeightChange(points, TODAY, 'gain')).toEqual({
+    expect(suddenChangeFor(points, TODAY, 'gain')).toEqual({
       changeKg: -1.5,
       sinceDayKey: TODAY - DAY,
       dayKeys: [TODAY - DAY],
@@ -115,8 +130,8 @@ describe('findSuddenWeightChange', () => {
   });
 
   it('reports a rise and a drop when maintaining', () => {
-    const rise = findSuddenWeightChange([weighIn(-1, 80), weighIn(0, 81.5)], TODAY, 'maintain');
-    const drop = findSuddenWeightChange([weighIn(-1, 80), weighIn(0, 78.5)], TODAY, 'maintain');
+    const rise = suddenChangeFor([weighIn(-1, 80), weighIn(0, 81.5)], TODAY, 'maintain');
+    const drop = suddenChangeFor([weighIn(-1, 80), weighIn(0, 78.5)], TODAY, 'maintain');
 
     expect(rise?.changeKg).toBeCloseTo(1.5);
     expect(drop?.changeKg).toBeCloseTo(-1.5);
@@ -125,7 +140,7 @@ describe('findSuddenWeightChange', () => {
   it('lists every day of the gap from the previous weigh-in up to yesterday', () => {
     const points = [weighIn(-3, 80), weighIn(0, 81.5)];
 
-    const change = findSuddenWeightChange(points, TODAY, 'lose') as SuddenWeightChange;
+    const change = suddenChangeFor(points, TODAY, 'lose') as SuddenWeightChange;
 
     expect(change.sinceDayKey).toBe(TODAY - 3 * DAY);
     expect(change.dayKeys).toEqual([TODAY - 3 * DAY, TODAY - 2 * DAY, TODAY - DAY]);
@@ -172,7 +187,7 @@ describe('forecastGoalWeight', () => {
   ): WeightPoint[] => offsets.map((offset) => weighIn(offset, kgToday + slopeKgPerDay * offset));
 
   it('projects the day a linear loss reaches the goal', () => {
-    const forecast = forecastGoalWeight({
+    const forecast = forecastFor({
       weighInsKg: linearSeries(-0.25, 80),
       todayKey: TODAY,
       targetKg: 75,
@@ -189,22 +204,22 @@ describe('forecastGoalWeight', () => {
   it('reports notMoving when the weight is flat', () => {
     const flat = [-21, -14, -7, 0].map((offset) => weighIn(offset, 80));
 
-    expect(
-      forecastGoalWeight({ weighInsKg: flat, todayKey: TODAY, targetKg: 75, heightCm: 180 })
-    ).toEqual({ status: 'notMoving', targetKg: 75 });
+    expect(forecastFor({ weighInsKg: flat, todayKey: TODAY, targetKg: 75, heightCm: 180 })).toEqual(
+      { status: 'notMoving', targetKg: 75 }
+    );
   });
 
   it('reports notMoving when the weight is heading away from the goal', () => {
     const rising = [-21, -14, -7, 0].map((offset) => weighIn(offset, 80 + 0.25 * offset));
 
     expect(
-      forecastGoalWeight({ weighInsKg: rising, todayKey: TODAY, targetKg: 75, heightCm: 180 })
+      forecastFor({ weighInsKg: rising, todayKey: TODAY, targetKg: 75, heightCm: 180 })
     ).toEqual({ status: 'notMoving', targetKg: 75 });
   });
 
   it('reports reached when the trend is within the tolerance of the goal', () => {
     expect(
-      forecastGoalWeight({
+      forecastFor({
         weighInsKg: linearSeries(-0.25, 80),
         todayKey: TODAY,
         targetKg: 80 + weightForecast.reachedToleranceKg - 0.1,
@@ -217,7 +232,7 @@ describe('forecastGoalWeight', () => {
     const three = [-14, -7, 0].map((offset) => weighIn(offset, 80 - 0.25 * offset));
 
     expect(
-      forecastGoalWeight({ weighInsKg: three, todayKey: TODAY, targetKg: 75, heightCm: 180 })
+      forecastFor({ weighInsKg: three, todayKey: TODAY, targetKg: 75, heightCm: 180 })
     ).toBeNull();
   });
 
@@ -225,13 +240,13 @@ describe('forecastGoalWeight', () => {
     const short = [-6, -4, -2, 0].map((offset) => weighIn(offset, 80 - 0.25 * offset));
 
     expect(
-      forecastGoalWeight({ weighInsKg: short, todayKey: TODAY, targetKg: 75, heightCm: 180 })
+      forecastFor({ weighInsKg: short, todayKey: TODAY, targetKg: 75, heightCm: 180 })
     ).toBeNull();
   });
 
   it('keeps a forecast when the latest weigh-in is within maxWeighInAgeDays', () => {
     expect(
-      forecastGoalWeight({
+      forecastFor({
         weighInsKg: linearSeries(-0.25, 80, [-28, -21, -14, -7]),
         todayKey: TODAY,
         targetKg: 75,
@@ -242,7 +257,7 @@ describe('forecastGoalWeight', () => {
 
   it('returns null when the latest weigh-in is older than maxWeighInAgeDays', () => {
     expect(
-      forecastGoalWeight({
+      forecastFor({
         weighInsKg: linearSeries(-0.25, 80, [-28, -24, -18, -12]),
         todayKey: TODAY,
         targetKg: 75,
@@ -255,7 +270,7 @@ describe('forecastGoalWeight', () => {
     const slow = [-21, -14, -7, 0].map((offset) => weighIn(offset, 80 - 0.02 * offset));
 
     expect(
-      forecastGoalWeight({ weighInsKg: slow, todayKey: TODAY, targetKg: 40, heightCm: null })
+      forecastFor({ weighInsKg: slow, todayKey: TODAY, targetKg: 40, heightCm: null })
     ).toBeNull();
   });
 
@@ -263,10 +278,10 @@ describe('forecastGoalWeight', () => {
     const series = linearSeries(-0.25, 80);
 
     expect(
-      forecastGoalWeight({ weighInsKg: series, todayKey: TODAY, targetKg: 0, heightCm: 180 })
+      forecastFor({ weighInsKg: series, todayKey: TODAY, targetKg: 0, heightCm: 180 })
     ).toBeNull();
     expect(
-      forecastGoalWeight({ weighInsKg: series, todayKey: TODAY, targetKg: -5, heightCm: 180 })
+      forecastFor({ weighInsKg: series, todayKey: TODAY, targetKg: -5, heightCm: 180 })
     ).toBeNull();
   });
 
@@ -276,7 +291,7 @@ describe('forecastGoalWeight', () => {
     const underweightTarget = underweightBmi * heightM * heightM - 1;
 
     expect(
-      forecastGoalWeight({
+      forecastFor({
         weighInsKg: series,
         todayKey: TODAY,
         targetKg: underweightTarget,
@@ -285,18 +300,18 @@ describe('forecastGoalWeight', () => {
     ).toBeNull();
   });
 
-  it('reuses pre-averaged daily points through the FromDaily helpers', () => {
+  it('takes pre-averaged daily points', () => {
     const dailyWeightsKg = linearSeries(-0.25, 80);
 
     expect(
-      findSuddenWeightChangeFromDaily([weighIn(-1, 80), weighIn(0, 81.5)], TODAY, 'lose')
+      findSuddenWeightChange(dailyOf([weighIn(-1, 80), weighIn(0, 81.5)]), TODAY, 'lose')
     ).toEqual({
       changeKg: 1.5,
       sinceDayKey: TODAY - DAY,
       dayKeys: [TODAY - DAY],
     });
     expect(
-      forecastGoalWeightFromDaily({ dailyWeightsKg, todayKey: TODAY, targetKg: 75, heightCm: 180 })
+      forecastGoalWeight({ dailyWeightsKg, todayKey: TODAY, targetKg: 75, heightCm: 180 })
     ).toEqual({
       status: 'onPace',
       targetKg: 75,

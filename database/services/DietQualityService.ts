@@ -53,7 +53,7 @@ export function buildDietQualityWindows(
   };
 }
 
-export class DietQualityRepository {
+export class DietQualityService {
   static async fetchWindowData(now: Date = new Date()): Promise<DietQualityWindowData> {
     const { currentWindowDayKeys, previousWindowDayKeys, startDate, endDate } =
       buildDietQualityWindows(now);

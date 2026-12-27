@@ -12,11 +12,10 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type {
-  DietQualityBand,
   DietQualityComponentId,
   DietQualityComponentResult,
-  DietQualityCoverageBadge,
   DietQualityMissingFood,
+  DietQualityScoredSummary,
   DietQualityScoreSummary,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
@@ -110,19 +109,18 @@ export function DietComponentRow({
 }) {
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
-  const known = component.known && component.earnedPoints !== null;
+  const { known } = component;
   const fillPercent =
-    known && component.earnedPoints !== null && component.maxPoints > 0
+    component.known && component.maxPoints > 0
       ? Math.min(100, Math.max(0, (component.earnedPoints / component.maxPoints) * 100))
       : 0;
 
-  const pointsText =
-    known && component.earnedPoints !== null
-      ? t('dietBalance.pointsPair', {
-          earned: formatRoundedDecimal(component.earnedPoints, 1),
-          max: formatInteger(component.maxPoints),
-        })
-      : t('dietBalance.notTracked');
+  const pointsText = component.known
+    ? t('dietBalance.pointsPair', {
+        earned: formatRoundedDecimal(component.earnedPoints, 1),
+        max: formatInteger(component.maxPoints),
+      })
+    : t('dietBalance.notTracked');
 
   const compactPointsClass = known
     ? 'shrink-0 text-xs tabular-nums text-text-secondary'
@@ -155,21 +153,6 @@ export function DietComponentRow({
   );
 }
 
-export type ScoredDietSummary = DietQualityScoreSummary & {
-  score: number;
-  band: DietQualityBand;
-  coverageBadge: DietQualityCoverageBadge;
-};
-
-export function isScoredSummary(summary: DietQualityScoreSummary): summary is ScoredDietSummary {
-  return (
-    summary.status === 'scored' &&
-    summary.score !== null &&
-    summary.band !== null &&
-    summary.coverageBadge !== null
-  );
-}
-
 export function DietScoreReadout({ score }: { score: number }) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
@@ -190,7 +173,7 @@ export function DietScorePills({
   summary,
   roomy = false,
 }: {
-  summary: ScoredDietSummary;
+  summary: DietQualityScoredSummary;
   roomy?: boolean;
 }) {
   const { t } = useTranslation();

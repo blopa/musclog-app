@@ -1,6 +1,14 @@
+import { randomUUID } from 'expo-crypto';
+
 import { isRecord } from '@/utils/isRecord';
 
 export type CustomHeader = { name: string; value: string };
+
+export type CustomHeaderDraft = CustomHeader & { id: string };
+
+export function toCustomHeaderDraft({ name, value }: CustomHeader): CustomHeaderDraft {
+  return { id: randomUUID(), name, value };
+}
 
 export type CustomHeaderProblem = 'name' | 'reserved' | 'repeated' | 'value';
 

@@ -100,6 +100,29 @@ const NUTRIENT_SPECS: Record<NutrientComponentId, NutrientSpec> = {
   },
 };
 
+function sumOverStated(
+  entries: readonly SanitizedDietEntry[],
+  pick: (entry: SanitizedDietEntry) => number | undefined,
+  totalKcal: number,
+  rules: DietQualityRules
+): { sum: number; statedKcal: number; coverageShare: number; isCovered: boolean } {
+  let sum = 0;
+  let statedKcal = 0;
+
+  for (const entry of entries) {
+    const amount = pick(entry);
+    if (amount !== undefined) {
+      sum += amount;
+      statedKcal += entry.calories;
+    }
+  }
+
+  const coverageShare = totalKcal > 0 ? statedKcal / totalKcal : 0;
+  const isCovered = totalKcal > 0 && statedKcal > 0 && coverageShare >= rules.minCoverageShare;
+
+  return { sum, statedKcal, coverageShare, isCovered };
+}
+
 function scoreNutrientComponent(
   id: NutrientComponentId,
   entries: readonly SanitizedDietEntry[],
@@ -108,25 +131,18 @@ function scoreNutrientComponent(
 ): DietQualityComponentResult {
   const spec = NUTRIENT_SPECS[id];
   const maxPoints = rules.weights[id];
-  let sumAmount = 0;
-  let knownKcal = 0;
+  const { sum, statedKcal, coverageShare, isCovered } = sumOverStated(
+    entries,
+    spec.amount,
+    totalKcal,
+    rules
+  );
 
-  for (const entry of entries) {
-    const amount = spec.amount(entry);
-    if (amount !== undefined) {
-      sumAmount += amount;
-      knownKcal += entry.calories;
-    }
-  }
-
-  const coverageShare = totalKcal > 0 ? knownKcal / totalKcal : 0;
-  const known = totalKcal > 0 && knownKcal > 0 && coverageShare >= rules.minCoverageShare;
-
-  if (!known) {
+  if (!isCovered) {
     return { id, maxPoints, coverageShare, known: false, earnedPoints: null, value: null };
   }
 
-  const value = spec.metric(sumAmount, knownKcal);
+  const value = spec.metric(sum, statedKcal);
   const earnedPoints = spec.ratio(value, rules.thresholds) * maxPoints;
 
   return { id, maxPoints, coverageShare, known: true, earnedPoints, value };
@@ -144,75 +160,46 @@ function scoreMicrosComponent(
   lowMicroCallouts: DietQualityLowMicroCallout[];
 } {
   const targets = resolveMicroTargets(profile.gender, profile.ageYears, rules);
-  const micros: DietQualityMicroResult[] = [];
 
-  for (const key of CORE_MICRO_KEYS) {
+  const micros = CORE_MICRO_KEYS.map((key): DietQualityMicroResult => {
     const meta = MICRO_UNIT_META[key];
-    const target = targets[key];
-    let knownMicroG = 0;
-    let knownKcal = 0;
+    const { targetDisplay, targetGrams } = targets[key];
+    const { sum, statedKcal, coverageShare, isCovered } = sumOverStated(
+      activeEntries,
+      (entry) => entry.micros[key],
+      totalKcal,
+      rules
+    );
+    const described = { key, unit: meta.unit, targetDisplay, targetGrams, coverageShare };
 
-    for (const entry of activeEntries) {
-      const amount = entry.micros[key];
-      if (amount !== undefined) {
-        knownMicroG += amount;
-        knownKcal += entry.calories;
-      }
-    }
-
-    const coverageShare = totalKcal > 0 ? knownKcal / totalKcal : 0;
-    const known =
-      totalKcal > 0 && knownKcal > 0 && dayCount > 0 && coverageShare >= rules.minCoverageShare;
-
-    if (!known) {
-      micros.push({
-        key,
-        unit: meta.unit,
-        targetDisplay: target.targetDisplay,
-        targetGrams: target.targetGrams,
-        coverageShare,
+    if (!isCovered || dayCount <= 0) {
+      return {
+        ...described,
         known: false,
         dailyIntakeDisplay: null,
         adequacyRatio: null,
         cappedRatio: null,
-      });
-      continue;
+      };
     }
 
-    const scaledDailyG = (knownMicroG / dayCount) * (totalKcal / knownKcal);
-    const dailyIntakeDisplay = scaledDailyG / meta.gramsPerUnit;
-    const adequacyRatio = scaledDailyG / target.targetGrams;
-    const cappedRatio = Math.min(rules.microCapRatio, Math.max(0, adequacyRatio));
+    const scaledDailyG = (sum / dayCount) * (totalKcal / statedKcal);
+    const adequacyRatio = scaledDailyG / targetGrams;
 
-    micros.push({
-      key,
-      unit: meta.unit,
-      targetDisplay: target.targetDisplay,
-      targetGrams: target.targetGrams,
-      coverageShare,
+    return {
+      ...described,
       known: true,
-      dailyIntakeDisplay,
+      dailyIntakeDisplay: scaledDailyG / meta.gramsPerUnit,
       adequacyRatio,
-      cappedRatio,
-    });
-  }
+      cappedRatio: Math.min(rules.microCapRatio, Math.max(0, adequacyRatio)),
+    };
+  });
 
   const knownMicros = micros.filter((micro) => micro.known);
   const microsTrackedCount = knownMicros.length;
   const microsTotalCount = CORE_MICRO_KEYS.length;
-  const componentKnown = microsTrackedCount >= rules.minMicrosTracked;
-  const coverageShare = microsTrackedCount / microsTotalCount;
-  const maxPoints = rules.weights.micros;
 
   const lowMicroCallouts: DietQualityLowMicroCallout[] = knownMicros
-    .filter(
-      (
-        micro
-      ): micro is DietQualityMicroResult & { adequacyRatio: number; dailyIntakeDisplay: number } =>
-        micro.adequacyRatio !== null &&
-        micro.dailyIntakeDisplay !== null &&
-        micro.adequacyRatio < rules.lowNutrientAlertShare
-    )
+    .filter((micro) => micro.adequacyRatio < rules.lowNutrientAlertShare)
     .sort((a, b) => a.adequacyRatio - b.adequacyRatio)
     .map((micro) => ({
       key: micro.key,
@@ -222,36 +209,31 @@ function scoreMicrosComponent(
       unit: micro.unit,
     }));
 
-  if (!componentKnown) {
+  const described = {
+    id: 'micros' as const,
+    maxPoints: rules.weights.micros,
+    coverageShare: microsTrackedCount / microsTotalCount,
+    microsTrackedCount,
+    microsTotalCount,
+  };
+
+  if (microsTrackedCount < rules.minMicrosTracked) {
     return {
-      component: {
-        id: 'micros',
-        maxPoints,
-        coverageShare,
-        known: false,
-        earnedPoints: null,
-        value: null,
-        microsTrackedCount,
-        microsTotalCount,
-      },
+      component: { ...described, known: false, earnedPoints: null, value: null },
       micros,
       lowMicroCallouts,
     };
   }
 
   const meanCapped =
-    knownMicros.reduce((sum, micro) => sum + (micro.cappedRatio ?? 0), 0) / microsTrackedCount;
+    knownMicros.reduce((sum, micro) => sum + micro.cappedRatio, 0) / microsTrackedCount;
 
   return {
     component: {
-      id: 'micros',
-      maxPoints,
-      coverageShare,
+      ...described,
       known: true,
-      earnedPoints: meanCapped * maxPoints,
+      earnedPoints: meanCapped * described.maxPoints,
       value: meanCapped * 100,
-      microsTrackedCount,
-      microsTotalCount,
     },
     micros,
     lowMicroCallouts,
@@ -353,7 +335,7 @@ function computeTopOpportunity(
   let maxLoss = TOP_OPPORTUNITY_MIN_LOSS;
 
   for (const component of components) {
-    if (!component.known || component.earnedPoints === null) {
+    if (!component.known) {
       continue;
     }
 
@@ -429,86 +411,53 @@ function computeTopMissingFoods(
     }));
 }
 
-function scoreSanitizedEntries(
-  sanitizedEntries: readonly SanitizedDietEntry[],
+function scorePooledEntries(
+  pooledEntries: readonly SanitizedDietEntry[],
   profile: DietQualityProfile,
   dayCount: number,
   rules: DietQualityRules
-): DietQualityScoreSummary {
-  let totalKcal = 0;
-  const distinctDays = new Set<number>();
-
-  for (const entry of sanitizedEntries) {
-    if (entry.calories > 0) {
-      totalKcal += entry.calories;
-      distinctDays.add(entry.dayKey);
-    }
-  }
-
+) {
+  const totalKcal = pooledEntries.reduce((sum, entry) => sum + Math.max(0, entry.calories), 0);
   const {
     component: microsComponent,
     micros,
     lowMicroCallouts,
-  } = scoreMicrosComponent(sanitizedEntries, totalKcal, profile, dayCount, rules);
+  } = scoreMicrosComponent(pooledEntries, totalKcal, profile, dayCount, rules);
 
   const components: DietQualityComponentResult[] = [
-    scoreNutrientComponent('fiber', sanitizedEntries, totalKcal, rules),
+    scoreNutrientComponent('fiber', pooledEntries, totalKcal, rules),
     microsComponent,
-    scoreNutrientComponent('saturatedFat', sanitizedEntries, totalKcal, rules),
-    scoreNutrientComponent('sodium', sanitizedEntries, totalKcal, rules),
-    scoreNutrientComponent('sugar', sanitizedEntries, totalKcal, rules),
-    scoreProteinComponent(sanitizedEntries, totalKcal, profile, dayCount, rules),
+    scoreNutrientComponent('saturatedFat', pooledEntries, totalKcal, rules),
+    scoreNutrientComponent('sodium', pooledEntries, totalKcal, rules),
+    scoreNutrientComponent('sugar', pooledEntries, totalKcal, rules),
+    scoreProteinComponent(pooledEntries, totalKcal, profile, dayCount, rules),
   ];
 
   let judgedPoints = 0;
   let earnedPoints = 0;
   for (const component of components) {
-    if (component.known && component.earnedPoints !== null) {
+    if (component.known) {
       judgedPoints += component.maxPoints;
       earnedPoints += component.earnedPoints;
     }
   }
 
-  const totalPossiblePoints = 100;
-  const hasEnoughCoverage = judgedPoints >= rules.minJudgedPoints;
-  const score = hasEnoughCoverage
-    ? Math.min(100, Math.max(0, (earnedPoints / judgedPoints) * 100))
-    : null;
-  const band = score !== null ? resolveBand(score, rules) : null;
-  const coverageBadge = hasEnoughCoverage ? resolveCoverageBadge(judgedPoints, rules) : null;
   const missingComponents = components
     .filter((component) => !component.known)
     .map((component) => component.id);
 
   return {
-    status: hasEnoughCoverage ? 'scored' : 'insufficient_coverage',
-    score,
-    band,
-    coverageBadge,
     earnedPoints,
     judgedPoints,
-    totalPossiblePoints,
-    eligibleDayCount: Math.max(0, dayCount),
-    minEligibleDays: rules.minEligibleDays,
-    loggedDayCount: distinctDays.size,
+    totalPossiblePoints: 100,
     totalEligibleCalories: totalKcal,
     components,
     micros,
     topOpportunity: computeTopOpportunity(components),
     missingComponents,
-    topMissingFoods: computeTopMissingFoods(sanitizedEntries, missingComponents),
+    topMissingFoods: computeTopMissingFoods(pooledEntries, missingComponents),
     lowMicroCallouts,
   };
-}
-
-export function scoreEntries(
-  entries: readonly DietQualityFoodEntry[],
-  profile: DietQualityProfile,
-  dayCount: number,
-  rules: DietQualityRules = nutritionRules.dietQuality
-): DietQualityScoreSummary {
-  const sanitized = entries.map(sanitizeDietEntry);
-  return scoreSanitizedEntries(sanitized, profile, dayCount, rules);
 }
 
 export function evaluateDietQualityWindow(
@@ -518,65 +467,55 @@ export function evaluateDietQualityWindow(
   rules: DietQualityRules = nutritionRules.dietQuality
 ): DietQualityScoreSummary {
   const windowSet = new Set(windowDayKeys);
-  const sanitizedWindow: SanitizedDietEntry[] = [];
+  const sanitizedWindow = entries
+    .filter((entry) => windowSet.has(entry.dayKey))
+    .map(sanitizeDietEntry);
+
   const dayCalories = new Map<number, number>();
-
-  for (const entry of entries) {
-    if (!windowSet.has(entry.dayKey)) {
-      continue;
-    }
-
-    const sanitized = sanitizeDietEntry(entry);
-    sanitizedWindow.push(sanitized);
-    if (sanitized.calories > 0) {
-      dayCalories.set(
-        sanitized.dayKey,
-        (dayCalories.get(sanitized.dayKey) ?? 0) + sanitized.calories
-      );
+  for (const entry of sanitizedWindow) {
+    if (entry.calories > 0) {
+      dayCalories.set(entry.dayKey, (dayCalories.get(entry.dayKey) ?? 0) + entry.calories);
     }
   }
 
+  const eligibleDayKeys = new Set(
+    [...dayCalories].flatMap(([dayKey, total]) => (total >= rules.minDayCalories ? [dayKey] : []))
+  );
   const loggedDayCount = dayCalories.size;
-  const eligibleDayKeys = new Set<number>();
-  for (const [dayKey, total] of dayCalories) {
-    if (total >= rules.minDayCalories) {
-      eligibleDayKeys.add(dayKey);
-    }
-  }
-
   const eligibleDayCount = eligibleDayKeys.size;
-  let pooledEntries: SanitizedDietEntry[];
-  let pooledDayCount: number;
+  const scores = scorePooledEntries(
+    eligibleDayCount > 0
+      ? sanitizedWindow.filter((entry) => eligibleDayKeys.has(entry.dayKey))
+      : sanitizedWindow,
+    profile,
+    eligibleDayCount || loggedDayCount,
+    rules
+  );
 
-  if (eligibleDayCount > 0) {
-    pooledEntries = sanitizedWindow.filter((entry) => eligibleDayKeys.has(entry.dayKey));
-    pooledDayCount = eligibleDayCount;
-  } else if (loggedDayCount > 0) {
-    pooledEntries = sanitizedWindow;
-    pooledDayCount = loggedDayCount;
-  } else {
-    pooledEntries = [];
-    pooledDayCount = 0;
-  }
-
-  const summary = scoreSanitizedEntries(pooledEntries, profile, pooledDayCount, rules);
+  const summary = {
+    ...scores,
+    eligibleDayCount,
+    loggedDayCount,
+    minEligibleDays: rules.minEligibleDays,
+  };
+  const unscored = { score: null, band: null, coverageBadge: null };
 
   if (eligibleDayCount < rules.minEligibleDays) {
-    return {
-      ...summary,
-      status: 'insufficient_days',
-      score: null,
-      band: null,
-      coverageBadge: null,
-      eligibleDayCount,
-      loggedDayCount,
-    };
+    return { ...summary, ...unscored, status: 'insufficient_days' };
   }
+
+  if (scores.judgedPoints < rules.minJudgedPoints) {
+    return { ...summary, ...unscored, status: 'insufficient_coverage' };
+  }
+
+  const score = Math.min(100, Math.max(0, (scores.earnedPoints / scores.judgedPoints) * 100));
 
   return {
     ...summary,
-    eligibleDayCount,
-    loggedDayCount,
+    status: 'scored',
+    score,
+    band: resolveBand(score, rules),
+    coverageBadge: resolveCoverageBadge(scores.judgedPoints, rules),
   };
 }
 
@@ -592,12 +531,7 @@ export function evaluateDietQualityWithTrend(
 
   let trend: DietQualityTrend | null = null;
 
-  if (
-    current.status === 'scored' &&
-    previous.status === 'scored' &&
-    current.score !== null &&
-    previous.score !== null
-  ) {
+  if (current.status === 'scored' && previous.status === 'scored') {
     const delta = current.score - previous.score;
     let direction: DietQualityTrendDirection;
 

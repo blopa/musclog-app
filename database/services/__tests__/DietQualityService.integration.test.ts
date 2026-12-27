@@ -15,8 +15,8 @@ import type UserMetric from '@/database/models/UserMetric';
 import * as queryByIds from '@/database/queryByIds';
 import {
   buildDietQualityWindows,
-  DietQualityRepository,
-} from '@/database/repositories/DietQualityRepository';
+  DietQualityService,
+} from '@/database/services/DietQualityService';
 import { localCalendarDayPlusDays, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { clearCurrentUserSyncId } from '@/utils/currentUserStorage';
 import { proteinReferenceWeightKg } from '@/utils/nutritionCalculator';
@@ -274,7 +274,7 @@ describe('buildDietQualityWindows', () => {
   });
 });
 
-describe('DietQualityRepository.fetchWindowData', () => {
+describe('DietQualityService.fetchWindowData', () => {
   it('fetches encrypted logs across 14 completed days, excludes today and deleted rows, and scales per-100g and per-serving snapshots', async () => {
     await seedFood({
       id: 'food-oats',
@@ -392,7 +392,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       deletedAt: NOW_MS,
     });
 
-    const result = await DietQualityRepository.fetchWindowData(NOW);
+    const result = await DietQualityService.fetchWindowData(NOW);
 
     expect(result.entries).toHaveLength(3);
 
@@ -464,7 +464,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       },
     });
 
-    const result = await DietQualityRepository.fetchWindowData(NOW);
+    const result = await DietQualityService.fetchWindowData(NOW);
 
     expect(result.entries).toHaveLength(1);
     const [entry] = result.entries;
@@ -538,7 +538,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       },
     });
 
-    const result = await DietQualityRepository.fetchWindowData(NOW);
+    const result = await DietQualityService.fetchWindowData(NOW);
 
     expect(fetchMapByIdsSpy).toHaveBeenCalledTimes(1);
     expect(fetchMapByIdsSpy).toHaveBeenCalledWith(
@@ -574,7 +574,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
 
   it('reads latest encrypted weight, height, and goal weight for proteinReferenceWeightKg, returns null without weight, and preserves null vs exact ageYears', async () => {
     // 1. No user, no weight -> default gender ('other'), ageYears: null, proteinReferenceWeightKg: null
-    const emptyProfileResult = await DietQualityRepository.fetchWindowData(NOW);
+    const emptyProfileResult = await DietQualityService.fetchWindowData(NOW);
     expect(emptyProfileResult.profile).toEqual({
       gender: 'other',
       ageYears: null,
@@ -583,7 +583,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
 
     // 2. User with unset dateOfBirth and no weight -> ageYears stays null
     await seedUser({ gender: 'female', dateOfBirth: null, syncId: 'sync-no-dob' });
-    const noDobResult = await DietQualityRepository.fetchWindowData(NOW);
+    const noDobResult = await DietQualityService.fetchWindowData(NOW);
     expect(noDobResult.profile).toEqual({
       gender: 'female',
       ageYears: null,
@@ -624,7 +624,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       date: localTimeOnOffsetDay(-10),
     });
 
-    const cappedWeightResult = await DietQualityRepository.fetchWindowData(NOW);
+    const cappedWeightResult = await DietQualityService.fetchWindowData(NOW);
     expect(cappedWeightResult.profile.gender).toBe('female');
     expect(cappedWeightResult.profile.ageYears).toBe(28);
     expect(cappedWeightResult.profile.proteinReferenceWeightKg).toBeCloseTo(
@@ -644,7 +644,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       createdAt: NOW_MS,
     });
 
-    const goalWeightResult = await DietQualityRepository.fetchWindowData(NOW);
+    const goalWeightResult = await DietQualityService.fetchWindowData(NOW);
     expect(goalWeightResult.profile.proteinReferenceWeightKg).toBe(82);
   });
 
@@ -675,7 +675,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
     const decryptNumberSpy = jest.spyOn(encryptionHelpers, 'decryptNumber');
     const decryptJsonSpy = jest.spyOn(encryptionHelpers, 'decryptJson');
 
-    const result = await DietQualityRepository.fetchWindowData(NOW);
+    const result = await DietQualityService.fetchWindowData(NOW);
 
     expect(result.entries).toHaveLength(1);
     expect(result.entries[0].foodName).toBe('Secret Oats');
@@ -729,7 +729,7 @@ describe('DietQualityRepository.fetchWindowData', () => {
       },
     });
 
-    const result = await DietQualityRepository.fetchWindowData(NOW);
+    const result = await DietQualityService.fetchWindowData(NOW);
 
     expect(result.entries).toHaveLength(2);
     expect(result.entries.map((e) => e.calories).sort((a, b) => a - b)).toEqual([120, 240]);

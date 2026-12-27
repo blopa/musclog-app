@@ -16,9 +16,9 @@ import { nutritionRules } from '@/utils/rules/nutrition';
 import { averagePointsByDay } from '@/utils/trendWeight';
 import { storedWeightToKg } from '@/utils/unitConversion';
 import {
-  findSuddenWeightChangeFromDaily,
+  findSuddenWeightChange,
   foodLeavesChangeUnexplained,
-  forecastGoalWeightFromDaily,
+  forecastGoalWeight,
   isCompleteIntakeDay,
   type SuddenWeightChange,
   type WeightForecast,
@@ -101,7 +101,7 @@ export async function loadWeightOutlook({
   ]);
 
   const dailyWeightsKg = averagePointsByDay(weighInsKg, { skipNonPositive: true });
-  const change = findSuddenWeightChangeFromDaily(
+  const change = findSuddenWeightChange(
     dailyWeightsKg,
     todayKey,
     goal?.eatingPhase ? PHASE_GOAL[goal.eatingPhase] : userGoal
@@ -119,7 +119,7 @@ export async function loadWeightOutlook({
     jump: unexplained ? { changeKg: change.changeKg, sinceDayKey: change.sinceDayKey } : null,
     forecast:
       includeForecast && goal?.targetWeight
-        ? forecastGoalWeightFromDaily({
+        ? forecastGoalWeight({
             dailyWeightsKg,
             todayKey,
             targetKg: goal.targetWeight,

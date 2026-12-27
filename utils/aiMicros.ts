@@ -4,7 +4,11 @@ import type { MicrosData } from '@/database/models/Food';
 import { definedMicros, MILLIGRAMS_PER_GRAM, statedNonNegativeNumber } from '@/utils/nutrientUnits';
 import { nutritionRules } from '@/utils/rules/nutrition';
 
-import { type MealSchemaDialect, optionalSchemaProperty } from './structuredDialect';
+import {
+  isCloudDialect,
+  type MealSchemaDialect,
+  optionalSchemaProperty,
+} from './structuredDialect';
 
 const ESTIMATED_MICROS = [
   {
@@ -36,14 +40,19 @@ const ESTIMATED_MICROS = [
 type MicroWireKey = (typeof ESTIMATED_MICROS)[number]['wireKey'];
 type MicroReply = Partial<Record<MicroWireKey, unknown>>;
 
-type EstimatedFood = {
-  kcal: number;
-  protein: number;
+const WIRE_KEYS: ReadonlySet<string> = new Set(ESTIMATED_MICROS.map(({ wireKey }) => wireKey));
+
+type MicroBearingFood = {
   carbs: number;
   fat: number;
   grams: number;
-  foodId?: string;
   microsPer100g?: MicrosData;
+};
+
+type EstimatedFood = MicroBearingFood & {
+  kcal: number;
+  protein: number;
+  foodId?: string;
 };
 
 const {
@@ -58,14 +67,11 @@ const MICRO_PROPERTIES: Record<string, object> = Object.fromEntries(
 );
 const MICRO_REQUIRED = ESTIMATED_MICROS.map(({ wireKey }) => wireKey);
 
-export const asksForMicros = (dialect: MealSchemaDialect): boolean =>
-  dialect === 'openai' || dialect === 'gemini' || dialect === 'claude';
-
 export function microSchemaProperties(dialect: MealSchemaDialect): {
   properties: Record<string, object>;
   required: string[];
 } {
-  return asksForMicros(dialect)
+  return isCloudDialect(dialect)
     ? { properties: MICRO_PROPERTIES, required: MICRO_REQUIRED }
     : { properties: {}, required: [] };
 }
@@ -81,7 +87,7 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
   properties: Record<string, object>;
   required: string[];
 } {
-  if (!asksForMicros(dialect)) {
+  if (!isCloudDialect(dialect)) {
     return { properties: {}, required: [] };
   }
 
@@ -117,36 +123,28 @@ export function plausibleMicrosPer100g(
   });
 }
 
-export function withPlausibleMicros<T extends EstimatedFood>(food: T): T {
-  if (!food.microsPer100g) {
+export function withPlausibleMicros<T extends MicroBearingFood>(food: T): T {
+  const { microsPer100g, ...rest } = food;
+  if (!microsPer100g) {
     return food;
   }
 
   const per100g = (amount: number) => (amount / food.grams) * 100;
   const plausible =
     food.grams > 0
-      ? plausibleMicrosPer100g(food.microsPer100g, {
+      ? plausibleMicrosPer100g(microsPer100g, {
           fat: per100g(food.fat),
           carbs: per100g(food.carbs),
         })
       : undefined;
 
-  const copy: T = Object.assign({}, food);
-  if (plausible) {
-    const asEstimated: EstimatedFood = copy;
-    asEstimated.microsPer100g = plausible;
-  } else {
-    Reflect.deleteProperty(copy, 'microsPer100g');
-  }
-
-  return copy;
+  return (plausible ? { ...rest, microsPer100g: plausible } : rest) as T;
 }
 
 export function readEstimatedMicros<T extends EstimatedFood>(reply: T & MicroReply): T {
-  const food: T = Object.assign({}, reply);
-  for (const { wireKey } of ESTIMATED_MICROS) {
-    Reflect.deleteProperty(food, wireKey);
-  }
+  const food = Object.fromEntries(
+    Object.entries(reply).filter(([key]) => !WIRE_KEYS.has(key))
+  ) as T;
 
   const isDatabaseClaim =
     Boolean(food.foodId) && !(food.kcal > 0 || food.protein > 0 || food.carbs > 0 || food.fat > 0);
@@ -154,7 +152,7 @@ export function readEstimatedMicros<T extends EstimatedFood>(reply: T & MicroRep
     return food;
   }
 
-  const per100g = (value: unknown, unitsPerGram = 1): number | undefined => {
+  const per100g = (value: unknown, unitsPerGram: number): number | undefined => {
     const amount = statedNonNegativeNumber(value);
 
     return amount === undefined ? undefined : ((amount / food.grams) * 100) / unitsPerGram;
@@ -170,12 +168,7 @@ export function readEstimatedMicros<T extends EstimatedFood>(reply: T & MicroRep
     )
   );
 
-  if (microsPer100g) {
-    const asEstimated: EstimatedFood = food;
-    asEstimated.microsPer100g = microsPer100g;
-  }
-
-  return withPlausibleMicros(food);
+  return microsPer100g ? withPlausibleMicros({ ...food, microsPer100g }) : food;
 }
 
 export function medianMicros(

@@ -306,7 +306,7 @@ function withEstimatedMacros(
 ): TrackMealIngredient {
   const { microsPer100g: _, ...rest } = target;
 
-  return {
+  return withPlausibleMicros({
     ...rest,
     kcal: estimate.kcal,
     protein: estimate.protein,
@@ -314,7 +314,7 @@ function withEstimatedMacros(
     fat: estimate.fat,
     fiber: estimate.fiber,
     ...(estimate.microsPer100g ? { microsPer100g: estimate.microsPer100g } : {}),
-  };
+  });
 }
 
 async function estimateIngredients(
@@ -392,12 +392,10 @@ async function recheckImplausibleIngredients(
       (ingredient, estimate) => {
         const better = estimate ? withEstimatedMacros(ingredient, estimate) : ingredient;
 
-        return withPlausibleMicros(
-          reconcileIngredientMacros(
-            ingredientMacroProblems(better).length < ingredientMacroProblems(ingredient).length
-              ? better
-              : ingredient
-          )
+        return reconcileIngredientMacros(
+          ingredientMacroProblems(better).length < ingredientMacroProblems(ingredient).length
+            ? better
+            : ingredient
         );
       }
     ),
