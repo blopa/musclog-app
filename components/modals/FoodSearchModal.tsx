@@ -53,7 +53,7 @@ import { useIntakeMask } from '@/hooks/useIntakeMask';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useLocalFoodResult } from '@/hooks/useLocalFoodResult';
+import { useLocalFoodResult, useRecentFoodResults } from '@/hooks/useLocalFoodResult';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
@@ -433,14 +433,7 @@ export function FoodSearchModal({
     enableReactivity: true,
   });
 
-  const recentFoods = useMemo(
-    () =>
-      (recentFoodsRaw || []).map((item) => ({
-        ...localFoodResult(item.food, portion100gName),
-        lastGramWeight: item.lastGramWeight,
-      })),
-    [recentFoodsRaw, localFoodResult, portion100gName]
-  );
+  const recentFoods = useRecentFoodResults(recentFoodsRaw, portion100gName);
 
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
     if (

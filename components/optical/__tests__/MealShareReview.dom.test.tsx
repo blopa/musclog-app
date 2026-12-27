@@ -248,17 +248,19 @@ describe('MealShareReview', () => {
   it('replaces an ingredient with the picked food when it resolves', async () => {
     mockIngredientFromPickedFood.mockResolvedValue({
       ok: true,
-      ingredient: {
-        name: 'Oats',
-        foodId: 'local-oats',
-        grams: 50,
-        kcal: 190,
-        protein: 7,
-        carbs: 33,
-        fat: 3,
-        fiber: 5,
+      value: {
+        row: {
+          name: 'Oats',
+          foodId: 'local-oats',
+          grams: 50,
+          kcal: 190,
+          protein: 7,
+          carbs: 33,
+          fat: 3,
+          fiber: 5,
+        },
+        microsPer100g: { iron: 4 },
       },
-      microsPer100g: { iron: 4 },
     });
     render(<MealShareReview envelope={envelope()} onEdit={jest.fn()} />);
 

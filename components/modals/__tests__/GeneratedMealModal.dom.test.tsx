@@ -248,7 +248,7 @@ describe('GeneratedMealModal', () => {
 
   it('lets a food be replaced from its details and merges edit functionally', async () => {
     const eggs = { ...rice, foodId: 'p1' };
-    jest.mocked(ingredientFromPickedFood).mockResolvedValue({ ok: true, ingredient: eggs });
+    jest.mocked(ingredientFromPickedFood).mockResolvedValue({ ok: true, value: { row: eggs } });
     const { onChange } = renderModal(
       session({
         review: {

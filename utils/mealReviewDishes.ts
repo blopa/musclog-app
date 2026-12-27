@@ -178,9 +178,7 @@ export function withTypedName(
 }
 
 export type ReplacementPlan = {
-  grams: number;
   keepsGrams: boolean;
-  tag: TrackMealItem | undefined;
   base: TrackMealIngredient;
 };
 
@@ -191,19 +189,20 @@ export function planReplacement(
   const [first] = positions;
   const dish = wholeDishAt(rows, positions);
   const grams = dishGrams(rows, positions);
-  const tag = rows[first].item;
+  const { item } = rows[first];
   const base: TrackMealIngredient =
     positions.length > 1
       ? {
-          name: tag?.name ?? rows[first].name,
+          name: item?.name ?? rows[first].name,
           grams,
           kcal: 0,
           protein: 0,
           carbs: 0,
           fat: 0,
           fiber: 0,
+          item,
         }
       : { ...rows[first], grams, mealId: undefined };
 
-  return { grams, keepsGrams: !dish?.tag || dish.tag.said, tag, base };
+  return { keepsGrams: !dish?.tag || dish.tag.said, base };
 }

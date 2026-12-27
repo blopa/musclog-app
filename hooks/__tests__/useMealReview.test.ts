@@ -3,11 +3,11 @@ import { act, renderHook } from '@testing-library/react';
 import type Meal from '@/database/models/Meal';
 import { useMealReview } from '@/hooks/useMealReview';
 import type { MealReviewEdit } from '@/hooks/useMealReviewFoods';
-import { useGuardedPick } from '@/hooks/usePickedFoodReplacement';
+import { useGuardedPick } from '@/hooks/useGuardedPick';
 import { savedRow } from '@/services/savedItemMatch';
 import { draftFromTracked } from '@/utils/trackedIngredientDraft';
 
-jest.mock('@/hooks/usePickedFoodReplacement', () => {
+jest.mock('@/hooks/useGuardedPick', () => {
   const runPick = jest.fn();
 
   return { useGuardedPick: () => runPick };

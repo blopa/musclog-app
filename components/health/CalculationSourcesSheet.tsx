@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { CALCULATION_SOURCE_TOPICS } from '@/components/health/calculationSources';
+import { HealthDisclaimer } from '@/components/HealthDisclaimer';
 import { ListRow } from '@/components/theme/ListRow';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useTheme } from '@/hooks/useTheme';

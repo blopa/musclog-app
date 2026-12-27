@@ -36,12 +36,15 @@ const perGram = (grams: number): TrackMealIngredient => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockFromFood.mockImplementation(async (row) => ({ ok: true, ingredient: perGram(row.grams) }));
+  mockFromFood.mockImplementation(async (row) => ({
+    ok: true,
+    value: { row: perGram(row.grams) },
+  }));
 });
 
 describe('pickedRow', () => {
   it('keeps the amount the person had', async () => {
-    const result = await pickedRow(food, { base, keptGrams: 80 });
+    const result = await pickedRow(food, { base, keepsGrams: true });
 
     expect(result).toMatchObject({ ok: true, value: { row: { grams: 80 } } });
     expect(mockSavedRow).not.toHaveBeenCalled();
@@ -50,7 +53,7 @@ describe('pickedRow', () => {
   it('takes the usual amount of a food when nothing was said', async () => {
     mockSavedRow.mockResolvedValue(perGram(40));
 
-    const result = await pickedRow(food, { base, keptGrams: undefined });
+    const result = await pickedRow(food, { base, keepsGrams: false });
 
     expect(mockSavedRow).toHaveBeenCalledWith({ kind: 'food', id: 'food-1' }, undefined, undefined);
     expect(result).toMatchObject({ ok: true, value: { row: { grams: 40 } } });
@@ -59,7 +62,7 @@ describe('pickedRow', () => {
   it('refuses a meal that cannot be read', async () => {
     mockSavedRow.mockResolvedValue(null);
 
-    await expect(pickedRow(meal, { base, keptGrams: 80 })).resolves.toEqual({
+    await expect(pickedRow(meal, { base, keepsGrams: true })).resolves.toEqual({
       ok: false,
       reason: 'mealUnusable',
     });

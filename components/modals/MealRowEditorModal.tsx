@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import type Meal from '@/database/models/Meal';
+import { useGuardedPick } from '@/hooks/useGuardedPick';
 import type { MealRowEditorState } from '@/hooks/useMealReviewFoods';
-import { useGuardedPick } from '@/hooks/usePickedFoodReplacement';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { pickedDraft } from '@/services/pickedRow';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';

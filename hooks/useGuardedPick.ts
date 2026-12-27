@@ -2,8 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSnackbar } from '@/context/SnackbarContext';
-import { REFUSED_PICKS } from '@/services/pickedFoodIngredient';
-import type { PickedResolution } from '@/services/pickedRow';
+import { type PickedResolution, REFUSED_PICKS } from '@/services/pickedFoodIngredient';
 import { handleError } from '@/utils/handleError';
 
 export function useGuardedPick() {

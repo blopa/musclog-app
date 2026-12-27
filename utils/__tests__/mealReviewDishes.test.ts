@@ -157,11 +157,15 @@ describe('planReplacement', () => {
 
     const plan = planReplacement(rows, [0, 1]);
 
-    expect(plan.grams).toBe(300);
     expect(plan.keepsGrams).toBe(true);
-    expect(plan.tag).toEqual({ index: 0, name: 'Dish 0', said: true });
     expect(plan.base).toEqual(
-      expect.objectContaining({ name: 'Dish 0', grams: 300, kcal: 0, protein: 0 })
+      expect.objectContaining({
+        name: 'Dish 0',
+        grams: 300,
+        kcal: 0,
+        protein: 0,
+        item: { index: 0, name: 'Dish 0', said: true },
+      })
     );
   });
 
@@ -170,10 +174,10 @@ describe('planReplacement', () => {
 
     const plan = planReplacement(rows, [1]);
 
-    expect(plan.grams).toBe(40);
     expect(plan.keepsGrams).toBe(false);
-    expect(plan.tag).toEqual(dish(1));
-    expect(plan.base).toEqual(expect.objectContaining({ name: 'Bread', grams: 40, kcal: 200 }));
+    expect(plan.base).toEqual(
+      expect.objectContaining({ name: 'Bread', grams: 40, kcal: 200, item: dish(1) })
+    );
   });
 
   it('keeps the grams of a dish the person named an amount for', () => {

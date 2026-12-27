@@ -5,6 +5,7 @@ import { attempt } from '@/utils/attempt';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { kgToDisplay } from '@/utils/unitConversion';
+import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet, type WorkoutSetCompletionStatus } from '@/utils/workoutSetCompletion';
 
 export function buildWorkoutSummaryFromDetails(
@@ -49,7 +50,7 @@ export function buildWorkoutSummaryFromDetails(
   }
 
   const totalVolumeKg = workoutLog.totalVolume ?? 0;
-  const totalVolumeWithUnit = `${formatDisplayWeightKg(locale, units, totalVolumeKg)} ${units === 'imperial' ? 'lbs' : 'kg'}`;
+  const totalVolumeWithUnit = `${formatDisplayWeightKg(locale, units, totalVolumeKg)} ${getWeightUnit(units)}`;
 
   const workoutData = {
     title: workoutLog.workoutName,

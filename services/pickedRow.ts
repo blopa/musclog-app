@@ -1,47 +1,37 @@
-import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood, type REFUSED_PICKS } from '@/services/pickedFoodIngredient';
+import {
+  ingredientFromPickedFood,
+  type PickedResolution,
+  type PickedRow,
+} from '@/services/pickedFoodIngredient';
 import { savedRow } from '@/services/savedItemMatch';
-import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachAI';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
+import type { ReplacementPlan } from '@/utils/mealReviewDishes';
 import { draftFromTracked, type ReviewOrigin } from '@/utils/trackedIngredientDraft';
 
 export type MealPick = { food: UnifiedFoodResult } | { meal: Meal };
 
-export type PickedResolution<T> =
-  { ok: true; value: T } | { ok: false; reason: keyof typeof REFUSED_PICKS };
-
-type PickedRow = { row: TrackMealIngredient; microsPer100g?: MicrosData };
-
-type PickedRowOptions = {
-  base: TrackMealIngredient;
-  keptGrams: number | undefined;
-  tag?: TrackMealItem;
-};
-
 export async function pickedRow(
   pick: MealPick,
-  { base, keptGrams, tag }: PickedRowOptions
+  { base, keepsGrams }: ReplacementPlan
 ): Promise<PickedResolution<PickedRow>> {
   if ('meal' in pick) {
-    const row = await savedRow({ kind: 'meal', id: pick.meal.id }, keptGrams, tag);
+    const grams = keepsGrams ? base.grams : undefined;
+    const row = await savedRow({ kind: 'meal', id: pick.meal.id }, grams, base.item);
 
     return row ? { ok: true, value: { row } } : { ok: false, reason: 'mealUnusable' };
   }
 
-  const result = await ingredientFromPickedFood({ ...base, item: tag }, pick.food);
-  if (!result.ok) {
+  const result = await ingredientFromPickedFood(base, pick.food);
+  if (!result.ok || keepsGrams || !result.value.row.foodId) {
     return result;
   }
 
-  const { ingredient, microsPer100g } = result;
-  const usual =
-    keptGrams === undefined && ingredient.foodId
-      ? await savedRow({ kind: 'food', id: ingredient.foodId }, undefined, tag)
-      : null;
+  const usual = await savedRow({ kind: 'food', id: result.value.row.foodId }, undefined, base.item);
 
-  return { ok: true, value: { row: usual ?? ingredient, microsPer100g } };
+  return usual ? { ok: true, value: { ...result.value, row: usual } } : result;
 }
 
 export async function pickedDraft(
@@ -49,7 +39,7 @@ export async function pickedDraft(
   base: TrackMealIngredient,
   sourceLabel: string
 ): Promise<PickedResolution<IngredientDraft<ReviewOrigin>>> {
-  const result = await pickedRow(pick, { base, keptGrams: base.grams, tag: base.item });
+  const result = await pickedRow(pick, { base, keepsGrams: true });
   if (!result.ok) {
     return result;
   }

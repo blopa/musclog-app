@@ -10,8 +10,8 @@ import type { IngredientReviewItem } from '@/components/nutrition/IngredientRevi
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useGuardedPick } from '@/hooks/useGuardedPick';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { useGuardedPick } from '@/hooks/usePickedFoodReplacement';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { pickedDraft } from '@/services/pickedRow';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';

@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { type FoodSearchItem, FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { Button } from '@/components/theme/Button';
 import { MealType } from '@/database/models';
-import { useLocalFoodResult } from '@/hooks/useLocalFoodResult';
+import { useRecentFoodResults } from '@/hooks/useLocalFoodResult';
 import { useRecentFoodHistory } from '@/hooks/useRecentFoodHistory';
 import { useTheme } from '@/hooks/useTheme';
 import { inBackground } from '@/utils/inBackground';
@@ -29,20 +28,12 @@ export function RecentNutritionHistoryModal({
 }: RecentNutritionHistoryModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const localFoodResult = useLocalFoodResult();
   const { entries, isLoading, isLoadingMore, hasMore, loadMore } = useRecentFoodHistory(
     visible,
     mealType
   );
 
-  const foods = useMemo(
-    () =>
-      entries.map((item) => ({
-        ...localFoodResult(item.food, portion100gName),
-        lastGramWeight: item.lastGramWeight,
-      })),
-    [entries, localFoodResult, portion100gName]
-  );
+  const foods = useRecentFoodResults(entries, portion100gName);
 
   const renderRecentFoods = () => {
     if (isLoading) {

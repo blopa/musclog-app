@@ -12,7 +12,6 @@ import {
 import { mapCnfProductToUnified } from '@/utils/cnf/cnfMapper';
 import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
-import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { getMassUnit } from '@/utils/units';
@@ -374,20 +373,7 @@ export function useUnifiedFoodSearch({
 
     const massUnit = getMassUnit(units);
 
-    return localFoods.map((food) => {
-      const displayCalories = resolveRoundedPer100gCaloriesForDisplay({
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        fiber: food.fiber,
-      });
-
-      return {
-        ...localFoodResult(food, `100 ${massUnit}`),
-        calories: displayCalories > 0 ? displayCalories : food.calories,
-      };
-    });
+    return localFoods.map((food) => localFoodResult(food, `100 ${massUnit}`));
   }, [localFoods, includeLocal, units, localFoodResult]);
 
   const apiResultsFormatted = useMemo(() => {

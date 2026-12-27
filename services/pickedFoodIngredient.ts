@@ -15,9 +15,10 @@ export const REFUSED_PICKS = {
   mealUnusable: 'food.estimateReview.mealUnusable',
 } as const;
 
-export type PickedFoodReplacement =
-  | { ok: true; ingredient: TrackMealIngredient; microsPer100g?: MicrosData }
-  | { ok: false; reason: 'perServing' | 'noNutrition' };
+export type PickedResolution<T> =
+  { ok: true; value: T } | { ok: false; reason: keyof typeof REFUSED_PICKS };
+
+export type PickedRow = { row: TrackMealIngredient; microsPer100g?: MicrosData };
 
 export async function savePickedFood(
   picked: UnifiedFoodResult
@@ -69,7 +70,7 @@ export async function savePickedFood(
 export async function ingredientFromPickedFood(
   ingredient: TrackMealIngredient,
   picked: UnifiedFoodResult
-): Promise<PickedFoodReplacement> {
+): Promise<PickedResolution<PickedRow>> {
   const food = await savePickedFood(picked);
   if (food === 'noNutrition') {
     return { ok: false, reason: 'noNutrition' };
@@ -83,8 +84,8 @@ export async function ingredientFromPickedFood(
     return { ok: false, reason: 'perServing' };
   }
 
-  const [replacement] = await NutritionService.normalizeAiMealIngredients([
+  const [row] = await NutritionService.normalizeAiMealIngredients([
     { ...ingredient, foodId: food.id },
   ]);
-  return { ok: true, ingredient: replacement, microsPer100g: food.micros };
+  return { ok: true, value: { row, microsPer100g: food.micros } };
 }
