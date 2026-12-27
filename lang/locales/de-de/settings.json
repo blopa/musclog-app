@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Beim Erfassen von Lebensmitteln Gramm oder Unzen wählen.",
       "showWeightPrediction": "Gewichtsprognose anzeigen",
       "showWeightPredictionSubtitle": "Zeigt auf dem Profilbildschirm eine Gewichtsprognose, wenn seit 4 Tagen kein Gewicht erfasst wurde",
+      "showDietBalance": "Ernährungsbalance anzeigen",
+      "showDietBalanceSubtitle": "Zeigt eine 7-Tage-Übersicht deiner Nährstoffbalance auf dem Fortschritt-Bildschirm",
       "intuitiveEatingMode": "Intuitiver Tracking-Modus",
       "intuitiveEatingModeSubtitle": "Erfasste Mengen in der Tageskarte ausblenden und stattdessen ?? statt genauer Werte zeigen",
       "nutrition": "Ernährung",

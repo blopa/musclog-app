@@ -64,6 +64,7 @@ import {
   SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE,
   SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE,
   SHOW_DAILY_WATER_PROMPT_SETTING_TYPE,
+  SHOW_DIET_BALANCE_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
   THEME_SETTING_TYPE,
   type ThemeOption,
@@ -610,6 +611,14 @@ export class SettingsService {
 
   static async setShowWeightPrediction(value: boolean) {
     await SettingsService.setBooleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, value);
+  }
+
+  static async getShowDietBalance(): Promise<boolean> {
+    return SettingsService.getBooleanSetting(SHOW_DIET_BALANCE_SETTING_TYPE, true);
+  }
+
+  static async setShowDietBalance(value: boolean) {
+    await SettingsService.setBooleanSetting(SHOW_DIET_BALANCE_SETTING_TYPE, value);
   }
 
   static async setRequireExportEncryption(value: boolean) {

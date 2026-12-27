@@ -1,0 +1,104 @@
+{
+  "dietBalance": {
+    "title": "Equilibrio alimentare",
+    "lastSevenDays": "Ultimi 7 giorni completati",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "Vedi dettagli",
+    "detailsTitle": "Equilibrio alimentare",
+    "detailsSubtitle": "Ultimi 7 giorni completati",
+    "bands": {
+      "strong": "Equilibrio elevato",
+      "solid": "Buon equilibrio",
+      "moderate": "Equilibrio moderato",
+      "diversify": "Spazio per variare"
+    },
+    "coverage": {
+      "high": "Copertura alta",
+      "partial": "Copertura parziale ({{judged}}/{{total}} pt rilevati)"
+    },
+    "trend": {
+      "up": "+{{points}} rispetto alla settimana scorsa",
+      "down": "-{{points}} rispetto alla settimana scorsa",
+      "similar": "Simile alla settimana scorsa"
+    },
+    "daysCount_one": "{{count}} giorno idoneo",
+    "daysCount_few": "{{count}} giorni idonei",
+    "daysCount_many": "{{count}} giorni idonei",
+    "daysCount_other": "{{count}} giorni idonei",
+    "notTracked": "Non registrato",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Dettaglio",
+    "components": {
+      "fiber": "Fibre",
+      "micros": "Vitamine e minerali",
+      "saturatedFat": "Grassi saturi",
+      "sodium": "Sodio",
+      "sugar": "Zuccheri totali",
+      "protein": "Proteine"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · obiettivo {{target}}+ g",
+      "micros": "media {{value}}% · {{tracked}} su {{total}} rilevati",
+      "saturatedFat": "{{value}}% dell'energia · obiettivo ≤{{target}}%",
+      "sodium": "{{value}} mg / {{energy}} · obiettivo ≤{{target}} mg",
+      "sugar": "{{value}}% dell'energia · obiettivo ≤{{target}}%",
+      "proteinPerKg": "{{value}} g/kg · obiettivo {{target}} g/kg",
+      "proteinPct": "{{value}}% dell'energia · obiettivo {{target}}%"
+    },
+    "componentCoverage": "Indicato nel {{percent}}% delle calorie",
+    "componentMicrosCoverage": "{{tracked}} su {{total}} nutrienti principali con copertura ≥{{minPercent}}%",
+    "opportunityPrefix": "Opportunità principale:",
+    "opportunities": {
+      "fiber": "Più alimenti ricchi di fibre (legumi, avena, verdure, frutta) aiuterebbero di più questo valore.",
+      "micros": "Una maggiore varietà di alimenti integrali ricchi di nutrienti migliorerebbe di più l'equilibrio di vitamine e minerali.",
+      "saturatedFat": "Sostituire parte dei grassi saturi con grassi insaturi aiuterebbe di più questo valore.",
+      "sodium": "Scegliere alimenti base o salse con meno sodio aiuterebbe di più questo valore.",
+      "sugar": "Ridurre bevande o snack zuccherati aiuterebbe di più questo valore.",
+      "protein": "Distribuire più proteine magre nei pasti aiuterebbe di più questo valore."
+    },
+    "insufficientDays": {
+      "title": "Non ci sono ancora abbastanza giorni registrati",
+      "progress": "{{current}} di {{required}} giorni con {{minEnergy}}+",
+      "body": "L'Equilibrio alimentare analizza gli ultimi 7 giorni completati (escluso oggi) e richiede almeno {{required}} giorni con almeno {{minEnergy}} registrate.",
+      "knownSoFar": "Rilevato finora"
+    },
+    "insufficientCoverage": {
+      "title": "Dati nutrizionali insufficienti",
+      "progress": "{{judged}} di {{required}} punti coperti",
+      "body": "Troppe calorie registrate non riportano i dettagli dei nutrienti per calcolare un punteggio settimanale affidabile. I componenti disponibili restano comunque visibili sotto.",
+      "missingNutrientsLabel": "Dettagli mancanti:",
+      "missingFoodsLabel": "Alimenti senza dettagli nutrizionali:",
+      "tip": "Cerca alimenti in USDA o Canadian Nutrient File, oppure modifica i tuoi alimenti frequenti per aggiungere i valori mancanti dall'etichetta."
+    },
+    "detail": {
+      "howItWorksTitle": "Come funziona l'Equilibrio alimentare",
+      "howItWorksBody": "Riassume il confronto tra i nutrienti registrati e gli intervalli di riferimento nutrizionali pubblici negli ultimi 7 giorni completati (escluso oggi). Calcolato sul tuo dispositivo senza IA; i campi mancanti restano sconosciuti e non vengono mai contati come zero.",
+      "scoredSummary": "Basato su {{days}} giorni completi ({{judged}}/{{total}} punti rilevati).",
+      "microsHeading": "Micronutrienti principali ({{tracked}}/{{total}} rilevati)",
+      "microsEmpty": "Registra alimenti con dati su vitamine e minerali che coprano almeno il {{percent}}% delle calorie per vedere i singoli micronutrienti.",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}}%)",
+      "lowCalloutsHeading": "Più bassi questa settimana",
+      "lowCalloutsNote": "Micronutrienti monitorati con una media inferiore al {{percent}}% dei valori giornalieri di riferimento nei giorni registrati.",
+      "lowCalloutRow": "{{name}} ha raggiunto in media il {{percent}}% del valore di riferimento ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "Puoi nascondere l'Equilibrio alimentare in qualsiasi momento in Impostazioni → Preferenze di monitoraggio."
+    },
+    "microNames": {
+      "potassium": "Potassio",
+      "calcium": "Calcio",
+      "iron": "Ferro",
+      "magnesium": "Magnesio",
+      "zinc": "Zinco",
+      "vitaminA": "Vitamina A",
+      "vitaminC": "Vitamina C",
+      "vitaminD": "Vitamina D",
+      "vitaminE": "Vitamina E",
+      "vitaminK": "Vitamina K",
+      "vitaminB12": "Vitamina B12",
+      "folate": "Folato"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "dietBalance": {
+    "title": "Ernährungsbalance",
+    "lastSevenDays": "Letzte 7 abgeschlossene Tage",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "Details ansehen",
+    "detailsTitle": "Ernährungsbalance",
+    "detailsSubtitle": "Letzte 7 abgeschlossene Tage",
+    "bands": {
+      "strong": "Starke Balance",
+      "solid": "Solide Balance",
+      "moderate": "Moderate Balance",
+      "diversify": "Spielraum für mehr Vielfalt"
+    },
+    "coverage": {
+      "high": "Hohe Abdeckung",
+      "partial": "Teilweise Abdeckung ({{judged}}/{{total}} Pkt. erfasst)"
+    },
+    "trend": {
+      "up": "+{{points}} zur Vorwoche",
+      "down": "-{{points}} zur Vorwoche",
+      "similar": "Ähnlich wie letzte Woche"
+    },
+    "daysCount_one": "{{count}} geeigneter Tag",
+    "daysCount_few": "{{count}} geeignete Tage",
+    "daysCount_many": "{{count}} geeignete Tage",
+    "daysCount_other": "{{count}} geeignete Tage",
+    "notTracked": "Nicht erfasst",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Aufschlüsselung",
+    "components": {
+      "fiber": "Ballaststoffe",
+      "micros": "Vitamine & Mineralstoffe",
+      "saturatedFat": "Gesättigte Fettsäuren",
+      "sodium": "Natrium",
+      "sugar": "Gesamtzucker",
+      "protein": "Protein"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · Ziel {{target}}+ g",
+      "micros": "{{value}} % Ø · {{tracked}} von {{total}} erfasst",
+      "saturatedFat": "{{value}} % der Energie · Ziel ≤{{target}} %",
+      "sodium": "{{value}} mg / {{energy}} · Ziel ≤{{target}} mg",
+      "sugar": "{{value}} % der Energie · Ziel ≤{{target}} %",
+      "proteinPerKg": "{{value}} g/kg · Ziel {{target}} g/kg",
+      "proteinPct": "{{value}} % der Energie · Ziel {{target}} %"
+    },
+    "componentCoverage": "{{percent}} % der Kalorien enthalten diese Angabe",
+    "componentMicrosCoverage": "{{tracked}} von {{total}} Kernnährstoffen mit {{minPercent}} %+ Abdeckung",
+    "opportunityPrefix": "Größter Hebel:",
+    "opportunities": {
+      "fiber": "Mehr ballaststoffreiche Lebensmittel (Hülsenfrüchte, Hafer, Gemüse, Obst) würden dies am stärksten anheben.",
+      "micros": "Eine größere Vielfalt nährstoffreicher Vollwertkost würde die Vitamin- und Mineralstoffbalance am stärksten anheben.",
+      "saturatedFat": "Einen Teil der gesättigten Fette durch ungesättigte Fette zu ersetzen, würde dies am stärksten anheben.",
+      "sodium": "Natriumärmere Grundnahrungsmittel oder Soßen zu wählen, würde dies am stärksten anheben.",
+      "sugar": "Zuckerhaltige Getränke oder Snacks zu reduzieren, würde dies am stärksten anheben.",
+      "protein": "Mehr mageres Protein über die Mahlzeiten zu verteilen, würde dies am stärksten anheben."
+    },
+    "insufficientDays": {
+      "title": "Noch nicht genug erfasste Tage",
+      "progress": "{{current}} von {{required}} Tagen mit {{minEnergy}}+",
+      "body": "Die Ernährungsbalance betrachtet die letzten 7 abgeschlossenen Tage (ohne heute) und benötigt mindestens {{required}} Tage mit {{minEnergy}} oder mehr erfasster Energie.",
+      "knownSoFar": "Bisher erfasst"
+    },
+    "insufficientCoverage": {
+      "title": "Nicht genug Nährstoffdaten",
+      "progress": "{{judged}} von {{required}} Punkten abgedeckt",
+      "body": "Zu vielen erfassten Kalorien fehlen Nährstoffangaben für einen verlässlichen Wochenwert. Bekannte Teilbereiche werden unten weiterhin angezeigt.",
+      "missingNutrientsLabel": "Fehlende Angaben:",
+      "missingFoodsLabel": "Lebensmittel ohne Nährstoffangaben:",
+      "tip": "Suche nach Lebensmitteln aus USDA oder Canadian Nutrient File, oder bearbeite deine häufigen Lebensmittel, um fehlende Nährwertangaben zu ergänzen."
+    },
+    "detail": {
+      "howItWorksTitle": "So funktioniert die Ernährungsbalance",
+      "howItWorksBody": "Fasst zusammen, wie deine erfassten Nährstoffe in den letzten 7 abgeschlossenen Tagen (ohne heute) im Vergleich zu öffentlichen Referenzbereichen liegen. Lokal auf deinem Gerät ohne KI berechnet; fehlende Felder bleiben unbekannt und zählen nie als null.",
+      "scoredSummary": "Basierend auf {{days}} vollständigen Tagen ({{judged}}/{{total}} Punkte erfasst).",
+      "microsHeading": "Wichtige Mikronährstoffe ({{tracked}}/{{total}} erfasst)",
+      "microsEmpty": "Erfasse Lebensmittel mit Vitamin- und Mineralstoffdaten für mindestens {{percent}} % der Kalorien, um einzelne Mikronährstoffe zu sehen.",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}} %)",
+      "lowCalloutsHeading": "Diese Woche niedriger",
+      "lowCalloutsNote": "Erfasste Mikronährstoffe, die an deinen erfassten Tagen im Schnitt unter {{percent}} % der täglichen Referenzbereiche lagen.",
+      "lowCalloutRow": "{{name}} lag im Schnitt bei {{percent}} % des Referenzbereichs ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "Du kannst die Ernährungsbalance jederzeit unter Einstellungen → Tracking-Einstellungen ausblenden."
+    },
+    "microNames": {
+      "potassium": "Kalium",
+      "calcium": "Calcium",
+      "iron": "Eisen",
+      "magnesium": "Magnesium",
+      "zinc": "Zink",
+      "vitaminA": "Vitamin A",
+      "vitaminC": "Vitamin C",
+      "vitaminD": "Vitamin D",
+      "vitaminE": "Vitamin E",
+      "vitaminK": "Vitamin K",
+      "vitaminB12": "Vitamin B12",
+      "folate": "Folat"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}

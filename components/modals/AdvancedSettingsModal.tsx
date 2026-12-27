@@ -8,6 +8,7 @@ import {
   Coffee,
   Droplets,
   Dumbbell,
+  Leaf,
   Pill,
   Scale,
   ScanLine,
@@ -48,6 +49,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
     showFoodWeightUnits: debouncedShowFoodWeightUnits,
     allInOneCamera: debouncedAllInOneCamera,
     showWeightPrediction: debouncedShowWeightPrediction,
+    showDietBalance: debouncedShowDietBalance,
     disableMinimumCalories: debouncedDisableMinimumCalories,
     useBfForCalculations: debouncedUseBfForCalculations,
     includeFiberInCarbs: debouncedIncludeFiberInCarbs,
@@ -196,6 +198,27 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       ),
       value: debouncedShowWeightPrediction,
       onValueChange: handleChange.bind(null, 'showWeightPrediction'),
+    },
+    {
+      key: 'show-diet-balance',
+      label: t('settings.advancedSettings.showDietBalance'),
+      subtitle: t('settings.advancedSettings.showDietBalanceSubtitle'),
+      icon: (
+        <View
+          style={{
+            width: theme.size['10'],
+            height: theme.size['10'],
+            borderRadius: theme.borderRadius.sm,
+            backgroundColor: theme.colors.tint.primary20,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Leaf size={theme.iconSize.xl} color={theme.colors.accent.primary} />
+        </View>
+      ),
+      value: debouncedShowDietBalance,
+      onValueChange: handleChange.bind(null, 'showDietBalance'),
     },
     {
       key: 'intuitive-eating-mode',

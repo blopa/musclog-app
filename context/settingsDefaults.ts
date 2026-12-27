@@ -119,6 +119,7 @@ export type SettingsState = RegisteredSettings & {
   alwaysAllowFoodEditing: boolean;
   showFoodWeightUnits: boolean;
   showWeightPrediction: boolean;
+  showDietBalance: boolean;
   requireExportEncryption: boolean;
   disableMinimumCalories: boolean;
   useBfForCalculations: boolean;
@@ -193,6 +194,7 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   alwaysAllowFoodEditing: false,
   showFoodWeightUnits: false,
   showWeightPrediction: true,
+  showDietBalance: true,
   requireExportEncryption: true,
   disableMinimumCalories: false,
   useBfForCalculations: false,

@@ -130,6 +130,199 @@ describe('nutrition rules', () => {
     expect(nutritionRules.foodAliases).toEqual({ maxPerTarget: 10, maxNameLength: 40 });
   });
 
+  it('pins the diet quality rules', () => {
+    expect(nutritionRules.dietQuality).toEqual({
+      windowDays: 7,
+      minEligibleDays: 4,
+      minDayCalories: 1000,
+      minCoverageShare: 0.7,
+      minJudgedPoints: 70,
+      highCoveragePoints: 90,
+      meaningfulChangePoints: 5,
+      minMicrosTracked: 6,
+      microCapRatio: 1,
+      lowNutrientAlertShare: 0.5,
+      weights: {
+        fiber: 25,
+        micros: 20,
+        saturatedFat: 15,
+        sodium: 20,
+        sugar: 10,
+        protein: 10,
+      },
+      thresholds: {
+        fiberGramsPer1000Kcal: { zero: 0, full: 14 },
+        saturatedFatPctEnergy: { full: 8, zero: 16 },
+        sodiumMgPer1000Kcal: { full: 1100, zero: 2000 },
+        sugarPctEnergy: { full: 10, zero: 25 },
+        proteinGramsPerKg: {
+          zero: 0,
+          midpoint: 0.8,
+          midpointWeightShare: 0.5,
+          full: 1.6,
+        },
+        proteinPctEnergyFallback: { zero: 0, full: 15 },
+      },
+      bands: {
+        strong: 80,
+        solid: 60,
+        moderate: 40,
+      },
+      microTargets: {
+        age16To18: {
+          male: {
+            potassiumMg: 3000,
+            calciumMg: 1300,
+            ironMg: 11,
+            magnesiumMg: 410,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 75,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2300,
+            calciumMg: 1300,
+            ironMg: 15,
+            magnesiumMg: 360,
+            zincMg: 9,
+            vitaminAMcg: 700,
+            vitaminCMg: 65,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 75,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age19To30: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 400,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1000,
+            ironMg: 18,
+            magnesiumMg: 310,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age31To50: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1000,
+            ironMg: 18,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age51To70: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1000,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 15,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+        age71Plus: {
+          male: {
+            potassiumMg: 3400,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 420,
+            zincMg: 11,
+            vitaminAMcg: 900,
+            vitaminCMg: 90,
+            vitaminDMcg: 20,
+            vitaminEMg: 15,
+            vitaminKMcg: 120,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+          female: {
+            potassiumMg: 2600,
+            calciumMg: 1200,
+            ironMg: 8,
+            magnesiumMg: 320,
+            zincMg: 8,
+            vitaminAMcg: 700,
+            vitaminCMg: 75,
+            vitaminDMcg: 20,
+            vitaminEMg: 15,
+            vitaminKMcg: 90,
+            vitaminB12Mcg: 2.4,
+            folateMcg: 400,
+          },
+        },
+      },
+    });
+  });
+
   it('pins the smart scale rules', () => {
     expect(nutritionRules.scale).toEqual({
       weightKg: { min: 20, max: 300 },
@@ -230,6 +423,68 @@ describe('nutrition rules', () => {
       (raw: any) => {
         raw.historicalNutrition.minDaysWithNutrition = raw.historicalNutrition.lookbackDays + 1;
       },
+    ],
+    ['diet quality weights not summing to 100', (raw: any) => (raw.dietQuality.weights.fiber = 30)],
+    [
+      'diet quality minEligibleDays above windowDays',
+      (raw: any) => (raw.dietQuality.minEligibleDays = raw.dietQuality.windowDays + 1),
+    ],
+    [
+      'diet quality minJudgedPoints above highCoveragePoints',
+      (raw: any) => (raw.dietQuality.minJudgedPoints = raw.dietQuality.highCoveragePoints + 1),
+    ],
+    ['diet quality minDayCalories below 500', (raw: any) => (raw.dietQuality.minDayCalories = 499)],
+    [
+      'diet quality minCoverageShare below 0.5',
+      (raw: any) => (raw.dietQuality.minCoverageShare = 0.49),
+    ],
+    [
+      'diet quality minCoverageShare above 1',
+      (raw: any) => (raw.dietQuality.minCoverageShare = 1.01),
+    ],
+    [
+      'diet quality inverted fiberGramsPer1000Kcal',
+      (raw: any) => {
+        raw.dietQuality.thresholds.fiberGramsPer1000Kcal.zero = 10;
+        raw.dietQuality.thresholds.fiberGramsPer1000Kcal.full = 10;
+      },
+    ],
+    [
+      'diet quality inverted saturatedFatPctEnergy',
+      (raw: any) => {
+        raw.dietQuality.thresholds.saturatedFatPctEnergy.full = 12;
+        raw.dietQuality.thresholds.saturatedFatPctEnergy.zero = 12;
+      },
+    ],
+    [
+      'diet quality inverted sodiumMgPer1000Kcal',
+      (raw: any) => {
+        raw.dietQuality.thresholds.sodiumMgPer1000Kcal.full = 1500;
+        raw.dietQuality.thresholds.sodiumMgPer1000Kcal.zero = 1500;
+      },
+    ],
+    [
+      'diet quality inverted sugarPctEnergy',
+      (raw: any) => {
+        raw.dietQuality.thresholds.sugarPctEnergy.full = 18;
+        raw.dietQuality.thresholds.sugarPctEnergy.zero = 18;
+      },
+    ],
+    [
+      'diet quality invalid proteinGramsPerKg',
+      (raw: any) => {
+        raw.dietQuality.thresholds.proteinGramsPerKg.midpoint = 1.2;
+        raw.dietQuality.thresholds.proteinGramsPerKg.full = 1.2;
+      },
+    ],
+    [
+      'diet quality inverted bands',
+      (raw: any) => (raw.dietQuality.bands.solid = raw.dietQuality.bands.strong),
+    ],
+    ['diet quality unknown key', (raw: any) => (raw.dietQuality.surprise = true)],
+    [
+      'diet quality out-of-range micronutrient target',
+      (raw: any) => (raw.dietQuality.microTargets.age19To30.male.ironMg = 100),
     ],
   ])('rejects %s', (_label, change) => {
     expect(() => parseNutritionRules(mutate(change))).toThrow();

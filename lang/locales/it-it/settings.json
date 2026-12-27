@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Scegli grammi o once quando registri gli alimenti.",
       "showWeightPrediction": "Mostra previsione del peso",
       "showWeightPredictionSubtitle": "Mostra nel profilo una scheda con il peso previsto quando non registri un peso da 4 giorni",
+      "showDietBalance": "Mostra Equilibrio alimentare",
+      "showDietBalanceSubtitle": "Mostra nella schermata Progressi un riepilogo di 7 giorni dell'equilibrio dei nutrienti",
       "intuitiveEatingMode": "Modalità di monitoraggio intuitivo",
       "intuitiveEatingModeSubtitle": "Nasconde le quantità registrate nella scheda del riepilogo giornaliero, mostrando ?? al posto dei valori esatti",
       "nutrition": "Alimentazione",

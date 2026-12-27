@@ -50,6 +50,7 @@ const DEBOUNCED_SETTINGS = {
   alwaysAllowFoodEditing: SETTINGS.alwaysAllowFoodEditing,
   showFoodWeightUnits: SETTINGS.showFoodWeightUnits,
   showWeightPrediction: SETTINGS.showWeightPrediction,
+  showDietBalance: SETTINGS.showDietBalance,
   requireExportEncryption: SETTINGS.requireExportEncryption,
   disableMinimumCalories: SETTINGS.disableMinimumCalories,
   useBfForCalculations: SETTINGS.useBfForCalculations,

@@ -257,8 +257,29 @@ export default class NutritionLog extends Model {
     fiber: number;
     alcohol: number;
   }> {
+    const { calories, protein, carbs, fat, fiber, alcohol } = await this.getNutrientsAndMicros();
+    return { calories, protein, carbs, fat, fiber, alcohol };
+  }
+
+  /**
+   * Decrypts nutrient and micronutrient snapshot columns in a single pass (never decrypts the food name).
+   * Pass a pre-fetched `fallbackFood` to avoid per-row DB lookups when falling back to food data.
+   */
+  async getNutrientsAndMicros(fallbackFood?: Food | null): Promise<{
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+    alcohol: number;
+    micros: MicrosData;
+    fromSnapshotMicros: boolean;
+  }> {
     const s = await this.getDecryptedNutrients();
     if (isCompleteSnapshot(s)) {
+      const hasSnapshotMicros = s.loggedMicros !== undefined;
+      const baseMicros = s.loggedMicros ?? fallbackFood?.micros ?? (await this.currentFoodMicros());
+
       if (this.snapshotBasis === 'per_serving') {
         const servings = this.amount;
         return {
@@ -267,13 +288,15 @@ export default class NutritionLog extends Model {
           carbs: Math.max(0, s.loggedCarbs ?? 0) * servings,
           fat: Math.max(0, s.loggedFat ?? 0) * servings,
           fiber: Math.max(0, s.loggedFiber ?? 0) * servings,
-          alcohol: Math.max(0, s.loggedMicros?.alcohol ?? 0) * servings,
+          alcohol: Math.max(0, baseMicros.alcohol ?? 0) * servings,
+          micros: scaleMicros(baseMicros, servings),
+          fromSnapshotMicros: hasSnapshotMicros,
         };
       }
 
       const totalGrams = await this.getGramWeight();
       const scale = totalGrams / 100;
-      const loggedAlcohol = s.loggedMicros?.alcohol ?? 0;
+      const loggedAlcohol = baseMicros.alcohol ?? 0;
 
       let caloriesPer100g = s.loggedCalories ?? 0;
       if (caloriesPer100g === 0 && loggedAlcohol > 0) {
@@ -293,11 +316,13 @@ export default class NutritionLog extends Model {
         fat: Math.max(0, s.loggedFat ?? 0) * scale,
         fiber: Math.max(0, s.loggedFiber ?? 0) * scale,
         alcohol: Math.max(0, loggedAlcohol) * scale,
+        micros: scaleMicros(baseMicros, scale),
+        fromSnapshotMicros: hasSnapshotMicros,
       };
     }
 
     try {
-      const food = await this.food;
+      const food = fallbackFood ?? (await this.food);
       if (!food) {
         throw new Error('Food not found for nutrition log');
       }
@@ -305,8 +330,14 @@ export default class NutritionLog extends Model {
       if (food.resolvedNutritionBasis === 'per_serving') {
         const nutrients = food.getNutrientsForServingCount(this.amount);
         return {
-          ...nutrients,
+          calories: nutrients.calories,
+          protein: nutrients.protein,
+          carbs: nutrients.carbs,
+          fat: nutrients.fat,
+          fiber: nutrients.fiber,
           alcohol: (food.micros?.alcohol ?? 0) * this.amount,
+          micros: scaleMicros(food.micros ?? {}, this.amount),
+          fromSnapshotMicros: false,
         };
       }
 
@@ -314,8 +345,14 @@ export default class NutritionLog extends Model {
       const scale = totalGrams / 100;
       const nutrients = food.getNutrientsForAmount(totalGrams);
       return {
-        ...nutrients,
+        calories: nutrients.calories,
+        protein: nutrients.protein,
+        carbs: nutrients.carbs,
+        fat: nutrients.fat,
+        fiber: nutrients.fiber,
         alcohol: (food.micros?.alcohol ?? 0) * scale,
+        micros: scaleMicros(food.micros ?? {}, scale),
+        fromSnapshotMicros: false,
       };
     } catch (error) {
       console.error('Error getting nutrients for nutrition log:', error);
@@ -326,6 +363,8 @@ export default class NutritionLog extends Model {
         fat: 0,
         fiber: 0,
         alcohol: 0,
+        micros: {},
+        fromSnapshotMicros: false,
       };
     }
   }

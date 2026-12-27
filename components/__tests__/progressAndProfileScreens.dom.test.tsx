@@ -60,6 +60,8 @@ jest.mock('@/hooks/useSettings', () => ({
     heightUnit: 'cm',
     chartTooltipPosition: 'top',
     showWeightPrediction: true,
+    showDietBalance: true,
+    trackingFocus: 'both',
   }),
 }));
 jest.mock('@/hooks/useSyncTracking', () => ({
@@ -142,6 +144,9 @@ jest.mock('@/components/progress/BodyMetricsCharts', () => ({
 }));
 jest.mock('@/components/progress/NutritionCharts', () => ({
   NutritionCharts: () => <div data-testid="nutrition-charts" />,
+}));
+jest.mock('@/components/progress/DietBalanceCard', () => ({
+  DietBalanceCard: () => <div data-testid="diet-balance-card" />,
 }));
 jest.mock('@/components/progress/WorkoutCharts', () => ({
   WorkoutCharts: () => <div data-testid="workout-charts" />,

@@ -133,6 +133,7 @@ export const ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE = 'always_allow_food_editing
 export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
 export const SHOW_WEIGHT_PREDICTION_SETTING_TYPE = 'show_weight_prediction';
+export const SHOW_DIET_BALANCE_SETTING_TYPE = 'show_diet_balance';
 
 export const REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE = 'require_export_encryption';
 

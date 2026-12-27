@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Wybierz gramy lub uncje podczas zapisywania jedzenia.",
       "showWeightPrediction": "Pokaż przewidywaną wagę",
       "showWeightPredictionSubtitle": "Pokaż na ekranie profilu kartę z przewidywaną wagą, gdy przez 4 dni nie zapisano wagi",
+      "showDietBalance": "Pokaż Równowagę diety",
+      "showDietBalanceSubtitle": "Pokaż na ekranie Postępy 7-dniowe podsumowanie równowagi składników odżywczych",
       "intuitiveEatingMode": "Tryb intuicyjnego śledzenia",
       "intuitiveEatingModeSubtitle": "Ukryj ilości w karcie dziennego podsumowania i pokaż ?? zamiast dokładnych wartości",
       "nutrition": "Odżywianie",

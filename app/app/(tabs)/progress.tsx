@@ -13,6 +13,7 @@ import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { AdherenceHistoryChart } from '@/components/progress/AdherenceHistoryChart';
 import { BodyCompProteinChart } from '@/components/progress/BodyCompProteinChart';
 import { BodyMetricsCharts } from '@/components/progress/BodyMetricsCharts';
+import { DietBalanceCard } from '@/components/progress/DietBalanceCard';
 import { MacroMuscleChart } from '@/components/progress/MacroMuscleChart';
 import { MenstrualPerformanceChart } from '@/components/progress/MenstrualPerformanceChart';
 import { MoodCaloriesChart } from '@/components/progress/MoodCaloriesChart';
@@ -79,7 +80,7 @@ export default function ProgressScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const { units, chartTooltipPosition } = useSettings();
+  const { units, chartTooltipPosition, showDietBalance, trackingFocus } = useSettings();
   const {
     data,
     allAggregationData,
@@ -219,6 +220,8 @@ export default function ProgressScreen() {
             setAdvancedSettingsVisible={setAdvancedSettingsVisible}
             showMenu={showMenu}
             setShowMenu={setShowMenu}
+            showDietBalance={showDietBalance}
+            trackingFocus={trackingFocus}
             t={t}
             theme={theme}
             units={units}
@@ -247,6 +250,8 @@ function ProgressScreenContent({
   setAdvancedSettingsVisible,
   showMenu,
   setShowMenu,
+  showDietBalance,
+  trackingFocus,
   t,
   theme,
   units,
@@ -323,6 +328,11 @@ function ProgressScreenContent({
                       weightHistory={data?.weightTrendHistory || []}
                       units={units}
                     />
+                    {showDietBalance && tracksNutrition(trackingFocus) ? (
+                      <View style={{ marginBottom: 16 }}>
+                        <DietBalanceCard />
+                      </View>
+                    ) : null}
                   </IntakeChart>
 
                   <UnlessLocked area="workout">

@@ -126,5 +126,195 @@
   "mealReview": {
     "minPortionGrams": 1,
     "maxPortionGrams": 9999
+  },
+  "dietQuality": {
+    "windowDays": 7,
+    "minEligibleDays": 4,
+    "minDayCalories": 1000,
+    "minCoverageShare": 0.7,
+    "minJudgedPoints": 70,
+    "highCoveragePoints": 90,
+    "meaningfulChangePoints": 5,
+    "minMicrosTracked": 6,
+    "microCapRatio": 1,
+    "lowNutrientAlertShare": 0.5,
+    "weights": {
+      "fiber": 25,
+      "micros": 20,
+      "saturatedFat": 15,
+      "sodium": 20,
+      "sugar": 10,
+      "protein": 10
+    },
+    "thresholds": {
+      "fiberGramsPer1000Kcal": { "zero": 0, "full": 14 },
+      "saturatedFatPctEnergy": { "full": 8, "zero": 16 },
+      "sodiumMgPer1000Kcal": { "full": 1100, "zero": 2000 },
+      "sugarPctEnergy": { "full": 10, "zero": 25 },
+      "proteinGramsPerKg": {
+        "zero": 0,
+        "midpoint": 0.8,
+        "midpointWeightShare": 0.5,
+        "full": 1.6
+      },
+      "proteinPctEnergyFallback": { "zero": 0, "full": 15 }
+    },
+    "bands": {
+      "strong": 80,
+      "solid": 60,
+      "moderate": 40
+    },
+    "microTargets": {
+      "age16To18": {
+        "male": {
+          "potassiumMg": 3000,
+          "calciumMg": 1300,
+          "ironMg": 11,
+          "magnesiumMg": 410,
+          "zincMg": 11,
+          "vitaminAMcg": 900,
+          "vitaminCMg": 75,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 75,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        },
+        "female": {
+          "potassiumMg": 2300,
+          "calciumMg": 1300,
+          "ironMg": 15,
+          "magnesiumMg": 360,
+          "zincMg": 9,
+          "vitaminAMcg": 700,
+          "vitaminCMg": 65,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 75,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        }
+      },
+      "age19To30": {
+        "male": {
+          "potassiumMg": 3400,
+          "calciumMg": 1000,
+          "ironMg": 8,
+          "magnesiumMg": 400,
+          "zincMg": 11,
+          "vitaminAMcg": 900,
+          "vitaminCMg": 90,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 120,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        },
+        "female": {
+          "potassiumMg": 2600,
+          "calciumMg": 1000,
+          "ironMg": 18,
+          "magnesiumMg": 310,
+          "zincMg": 8,
+          "vitaminAMcg": 700,
+          "vitaminCMg": 75,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 90,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        }
+      },
+      "age31To50": {
+        "male": {
+          "potassiumMg": 3400,
+          "calciumMg": 1000,
+          "ironMg": 8,
+          "magnesiumMg": 420,
+          "zincMg": 11,
+          "vitaminAMcg": 900,
+          "vitaminCMg": 90,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 120,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        },
+        "female": {
+          "potassiumMg": 2600,
+          "calciumMg": 1000,
+          "ironMg": 18,
+          "magnesiumMg": 320,
+          "zincMg": 8,
+          "vitaminAMcg": 700,
+          "vitaminCMg": 75,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 90,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        }
+      },
+      "age51To70": {
+        "male": {
+          "potassiumMg": 3400,
+          "calciumMg": 1000,
+          "ironMg": 8,
+          "magnesiumMg": 420,
+          "zincMg": 11,
+          "vitaminAMcg": 900,
+          "vitaminCMg": 90,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 120,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        },
+        "female": {
+          "potassiumMg": 2600,
+          "calciumMg": 1200,
+          "ironMg": 8,
+          "magnesiumMg": 320,
+          "zincMg": 8,
+          "vitaminAMcg": 700,
+          "vitaminCMg": 75,
+          "vitaminDMcg": 15,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 90,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        }
+      },
+      "age71Plus": {
+        "male": {
+          "potassiumMg": 3400,
+          "calciumMg": 1200,
+          "ironMg": 8,
+          "magnesiumMg": 420,
+          "zincMg": 11,
+          "vitaminAMcg": 900,
+          "vitaminCMg": 90,
+          "vitaminDMcg": 20,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 120,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        },
+        "female": {
+          "potassiumMg": 2600,
+          "calciumMg": 1200,
+          "ironMg": 8,
+          "magnesiumMg": 320,
+          "zincMg": 8,
+          "vitaminAMcg": 700,
+          "vitaminCMg": 75,
+          "vitaminDMcg": 20,
+          "vitaminEMg": 15,
+          "vitaminKMcg": 90,
+          "vitaminB12Mcg": 2.4,
+          "folateMcg": 400
+        }
+      }
+    }
   }
 }

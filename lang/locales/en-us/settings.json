@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Choose grams or ounces when logging food.",
       "showWeightPrediction": "Show weight prediction",
       "showWeightPredictionSubtitle": "Show a predicted weight card on the profile screen when no weight has been logged for 4 days",
+      "showDietBalance": "Show Diet Balance",
+      "showDietBalanceSubtitle": "Show a 7-day nutrient balance summary on the Progress screen",
       "intuitiveEatingMode": "Intuitive tracking mode",
       "intuitiveEatingModeSubtitle": "Hide tracked amounts in the daily summary card, showing ?? instead of exact values",
       "nutrition": "Nutrition",

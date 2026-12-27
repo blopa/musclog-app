@@ -1,0 +1,104 @@
+{
+  "dietBalance": {
+    "title": "Diet Balance",
+    "lastSevenDays": "Last 7 completed days",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "See breakdown",
+    "detailsTitle": "Diet Balance",
+    "detailsSubtitle": "Last 7 completed days",
+    "bands": {
+      "strong": "Strong balance",
+      "solid": "Solid balance",
+      "moderate": "Moderate balance",
+      "diversify": "Room to diversify"
+    },
+    "coverage": {
+      "high": "High coverage",
+      "partial": "Partial coverage ({{judged}}/{{total}} pts tracked)"
+    },
+    "trend": {
+      "up": "+{{points}} vs previous week",
+      "down": "-{{points}} vs previous week",
+      "similar": "Similar to last week"
+    },
+    "daysCount_one": "{{count}} eligible day",
+    "daysCount_few": "{{count}} eligible days",
+    "daysCount_many": "{{count}} eligible days",
+    "daysCount_other": "{{count}} eligible days",
+    "notTracked": "Not tracked",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Breakdown",
+    "components": {
+      "fiber": "Fiber",
+      "micros": "Vitamins & minerals",
+      "saturatedFat": "Saturated fat",
+      "sodium": "Sodium",
+      "sugar": "Total sugar",
+      "protein": "Protein"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · target {{target}}+ g",
+      "micros": "{{value}}% avg · {{tracked}} of {{total}} tracked",
+      "saturatedFat": "{{value}}% of energy · target ≤{{target}}%",
+      "sodium": "{{value}} mg / {{energy}} · target ≤{{target}} mg",
+      "sugar": "{{value}}% of energy · target ≤{{target}}%",
+      "proteinPerKg": "{{value}} g/kg · target {{target}} g/kg",
+      "proteinPct": "{{value}}% of energy · target {{target}}%"
+    },
+    "componentCoverage": "{{percent}}% of calories state this",
+    "componentMicrosCoverage": "{{tracked}} of {{total}} core nutrients at {{minPercent}}%+ coverage",
+    "opportunityPrefix": "Biggest opportunity:",
+    "opportunities": {
+      "fiber": "More fiber-rich foods (beans, oats, vegetables, fruit) would lift this most.",
+      "micros": "Wider variety of nutrient-dense whole foods would lift vitamin and mineral balance most.",
+      "saturatedFat": "Swapping some saturated fat for unsaturated fats would lift this most.",
+      "sodium": "Choosing lower-sodium staples or sauces would lift this most.",
+      "sugar": "Cutting back on sugary drinks or snacks would lift this most.",
+      "protein": "Adding lean protein across meals would lift this most."
+    },
+    "insufficientDays": {
+      "title": "Not enough logged days yet",
+      "progress": "{{current}} of {{required}} days with {{minEnergy}}+",
+      "body": "Diet Balance looks at the last 7 completed days (excluding today) and needs at least {{required}} days with {{minEnergy}} or more logged.",
+      "knownSoFar": "Tracked so far"
+    },
+    "insufficientCoverage": {
+      "title": "Not enough nutrient data",
+      "progress": "{{judged}} of {{required}} points covered",
+      "body": "Too many logged calories are missing nutrient details to calculate a reliable weekly score. Known components are still shown below.",
+      "missingNutrientsLabel": "Missing details:",
+      "missingFoodsLabel": "Foods missing nutrient details:",
+      "tip": "Search USDA or Canadian Nutrient File foods, or edit your frequent foods to add missing label values."
+    },
+    "detail": {
+      "howItWorksTitle": "How Diet Balance works",
+      "howItWorksBody": "Summarizes how your logged nutrients compare to public dietary reference ranges across the last 7 completed days (excluding today). Computed on your device with no AI; missing fields stay unknown and are never counted as zero.",
+      "scoredSummary": "Based on {{days}} complete days ({{judged}}/{{total}} points tracked).",
+      "microsHeading": "Core micronutrients ({{tracked}}/{{total}} tracked)",
+      "microsEmpty": "Log foods with vitamin and mineral data covering at least {{percent}}% of calories to see individual micronutrients.",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}}%)",
+      "lowCalloutsHeading": "Lower this week",
+      "lowCalloutsNote": "Tracked micronutrients averaging below {{percent}}% of daily reference ranges across your logged days.",
+      "lowCalloutRow": "{{name}} averaged {{percent}}% of the reference range ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "You can hide Diet Balance anytime in Settings → Tracking preferences."
+    },
+    "microNames": {
+      "potassium": "Potassium",
+      "calcium": "Calcium",
+      "iron": "Iron",
+      "magnesium": "Magnesium",
+      "zinc": "Zinc",
+      "vitaminA": "Vitamin A",
+      "vitaminC": "Vitamin C",
+      "vitaminD": "Vitamin D",
+      "vitaminE": "Vitamin E",
+      "vitaminK": "Vitamin K",
+      "vitaminB12": "Vitamin B12",
+      "folate": "Folate"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}

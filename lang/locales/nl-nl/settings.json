@@ -221,6 +221,8 @@
       "showFoodWeightUnitsSubtitle": "Kies gram of ounces bij het registreren van voeding.",
       "showWeightPrediction": "Voorspeld gewicht tonen",
       "showWeightPredictionSubtitle": "Toon een kaart met het voorspelde gewicht op het profielscherm als er 4 dagen geen gewicht is gelogd",
+      "showDietBalance": "Voedingsbalans tonen",
+      "showDietBalanceSubtitle": "Toon een 7-daags overzicht van je voedingsbalans op het Voortgang-scherm",
       "intuitiveEatingMode": "Intuïtieve volgmodus",
       "intuitiveEatingModeSubtitle": "Verberg bijgehouden hoeveelheden in de dagsamenvatting, toont ?? in plaats van exacte waarden",
       "nutrition": "Voeding",

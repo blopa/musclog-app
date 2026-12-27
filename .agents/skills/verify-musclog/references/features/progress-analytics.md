@@ -24,9 +24,12 @@ sources:
   - components/charts/StackedBarLineChart.web.tsx
   - hooks/useProgressData.ts
   - hooks/useMuscleLoad.ts
+  - hooks/useDietQuality.ts
   - database/services/ProgressService.ts
   - database/services/WorkoutAnalytics.ts
   - database/repositories/MuscleLoadRepository.ts
+  - database/repositories/DietQualityRepository.ts
+  - utils/dietQuality/
   - utils/muscleLoad.ts
   - utils/progressEmptyPeriod.ts
   - utils/strengthLevel.ts
@@ -36,18 +39,23 @@ tests:
   - utils/__tests__/progressWeightHistory.test.ts
   - utils/__tests__/muscleLoad.test.ts
   - utils/__tests__/strengthLevel.test.ts
+  - utils/dietQuality/__tests__/scoreDietQuality.test.ts
+  - utils/dietQuality/__tests__/referenceMenus.test.ts
+  - components/progress/__tests__/DietBalanceCard.dom.test.tsx
   - components/progress/__tests__/muscleLoadCopy.test.ts
   - components/progress/__tests__/weightTrendChartModel.test.ts
   - components/progress/__tests__/ProgressEmptyPeriodNotice.dom.test.tsx
   - components/progress/__tests__/progressChartsBugs.dom.test.tsx
   - components/cards/__tests__/CaloriesBurnedCard.needsData.dom.test.tsx
   - utils/__tests__/progressEmptyPeriod.test.ts
+  - database/repositories/__tests__/DietQualityRepository.integration.test.ts
   - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
   - database/services/__tests__/ProgressService.bugs.test.ts
   - database/services/__tests__/WorkoutAnalytics.test.ts
   - components/__tests__/progressAndProfileScreens.dom.test.tsx
-settings: [chart_tooltip_position, show_weight_prediction]
-tables: [user_metrics, nutrition_logs, workout_logs]
+testIds: [diet-balance-details-button]
+settings: [chart_tooltip_position, show_weight_prediction, show_diet_balance]
+tables: [user_metrics, nutrition_logs, workout_logs, foods, nutrition_goals]
 related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
 runtime: []
 ---
@@ -73,6 +81,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - `weight-forecast`: in the same sheet, on Progress only, when the nutrition goal has a target weight and Settings "Show weight prediction" is on, a line says "At your recent pace, you'd reach {weight} around {date}", or that the weight isn't moving toward it, or that you are at your goal weight. It is fitted over the last 28 days and needs at least 4 weigh-ins spanning 14 days with the newest no older than 10 days. A target under the underweight BMI or more than two years away shows nothing. Numbers are in `data/rules/nutrition.json` (`weightForecast`). It is separate from Profile's "Predicted weight" card.
 - `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no weight or height and not enough history there is no figure: the card says what is missing (weight and height) and offers "Finish setup" (`burned-finish-setup`) when there is no profile. Weight and height logged by hand are enough, with or without a profile: the formula figure uses the assumed gender, age, activity and experience. With a profile that lacks a weight or height (a restored or imported one) it offers "Open profile" (`burned-open-profile`) instead, which opens Profile and never restarts setup. The expenditure figures in the metabolic summary are left out the same way when unknown.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
+- `diet-balance`: "Diet Balance" card (`DietBalanceCard`) summarizing the fixed last 7 completed local days excluding today (independent of the Progress date range filter) across 6 components (Fiber, Vitamins & minerals, Saturated fat, Sodium, Total sugar, Protein) with unknown-vs-zero coverage gates (at least 4 eligible days of 1,000+ kcal, 70%+ energy coverage per component, 70/100+ judged points). Shows "Not enough logged days yet" or "Not enough nutrient data" (with missing components and top missing foods) when short. "See breakdown" (`diet-balance-details-button`) opens `DietBalanceDetailModal` with component targets, 12 micronutrients against NIH ODS sex/age ranges, "Lower this week" callouts (<50% adequacy), and `<HealthDisclaimer />`. Hidden when `show_diet_balance` is off, in intuitive eating mode, under the `nutrition` app lock, or when `tracking_focus` excludes nutrition.
 - `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period, grouped as chest, back, shoulders, arms, core, legs, glutes, full body, cardio and other. The monthly view of the cycle performance chart shows every month the period touches.
 - `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.
 - `strength-levels`: "Strength levels" card (`StrengthLevelsCard`) for the main lifts, using bodyweight and sex-adjusted tiers.
@@ -104,7 +113,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 ## Programmatic interaction
 
 - Route: `/app/progress`. On web the exported page is `dist/app/progress.html`; seed demo data first.
-- No `testID` values exist in this screen or its chart components. Locate controls by visible text: "Quick actions", "Weekly averages", "Custom", "Apply", "Manage metrics", "Strength levels", "Weight trend".
+- The only `testID` on this screen is `diet-balance-details-button` on `DietBalanceCard`'s "See breakdown" button; locate other controls by visible text: "Quick actions", "Weekly averages", "Custom", "Apply", "Manage metrics", "Strength levels", "Weight trend", "Diet Balance".
 - Required state: some weigh-ins, food logs and finished workouts for the charts to show values. An empty database shows the empty copy.
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route for the layout audit. No test drives the chart reveal.
 
@@ -116,18 +125,19 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Add a weigh-in on the body metrics editor, return: the weight trend end point moves. No write happens on the progress screen itself.
 - Locked scope: enabling the progress lock and reopening the screen hides every card behind the cover.
 - Health sync (device only): the menu row changes to "Syncing..." and then the affected cards show new imports.
-- Covered by tests: range and weight-history maths (`utils/__tests__/progress.test.ts`, `progressWeightHistory.test.ts`), muscle load (`muscleLoad.test.ts`, `MuscleLoadRepository.integration.test.ts`), strength tiers (`strengthLevel.test.ts`), chart copy and weight model (`components/progress/__tests__/`). Not covered: the three-step reveal, the menu, and the lock cover on this screen.
+- Covered by tests: range and weight-history maths (`utils/__tests__/progress.test.ts`, `progressWeightHistory.test.ts`), muscle load (`muscleLoad.test.ts`, `MuscleLoadRepository.integration.test.ts`), strength tiers (`strengthLevel.test.ts`), Diet Balance scoring, reference menus, repository aggregation and card DOM states (`scoreDietQuality.test.ts`, `referenceMenus.test.ts`, `DietQualityRepository.integration.test.ts`, `DietBalanceCard.dom.test.tsx`), chart copy and weight model (`components/progress/__tests__/`). Not covered: the three-step reveal, the menu, and the lock cover on this screen.
 
 ## Implementation references
 
 - Screen: `app/app/(tabs)/progress.tsx` (orchestrates the phases, the menu and the lock gate).
-- Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
-- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `utils/strengthLevel.ts`.
+- Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `DietBalanceCard`, `DietBalanceDetailModal`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
+- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `hooks/useDietQuality.ts` with `database/repositories/DietQualityRepository.ts` and `utils/dietQuality/` (`scoreDietQuality.ts`, `sanitizeEntry.ts`, `targets.ts`), `utils/strengthLevel.ts`.
 - Per-exercise history used by strength levels: `database/workoutSetHistory.ts` (shared, not claimed).
 
 ## Gotchas
 
-- Intended: in intuitive eating mode, or with the nutrition lock on, Progress leaves out the average intake card and every chart that plots food calories or macros (nutrition, volume and calories, body composition and protein, macros and muscle, mood and calories, mood and macros). Burned energy, body metrics and target weights stay.
+- Intended: in intuitive eating mode, or with the nutrition lock on, Progress leaves out the average intake card, the Diet Balance card, and every chart that plots food calories or macros (nutrition, volume and calories, body composition and protein, macros and muscle, mood and calories, mood and macros). Diet Balance is also hidden when `show_diet_balance` is off or `tracking_focus` excludes nutrition, which skips its database reads and decrypts. Burned energy, body metrics and target weights stay.
+- Intended: Diet Balance always covers the last 7 completed local days (excluding today), regardless of the Progress date range filter or Weekly averages toggle.
 - Intended: the page reveals in three steps on purpose (`chartPhase` 1, 2, 3, with a short timer between the last two) so the first cards paint quickly.
 - Intended: the spider chart (`components/charts/SpiderChart.tsx`) is used on the workout details, not on this screen. The activity heatmap lives on Home ([home](home.md)).
 - Intended: muscle load and weekly sets count training; the copy never says a muscle is recovered or ready.
@@ -136,6 +146,6 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 
 ## Verification status
 
-- Source: read the screen, its phase logic, the lock gate, the chart and card components, and the data hooks.
-- Tests: pure maths and copy tests exist (see Verification). No test drives the screen or the reveal.
+- Source: read the screen, its phase logic, the lock gate, the chart and card components (including `DietBalanceCard` and `DietBalanceDetailModal`), and the data hooks and Diet Balance scoring/repository code.
+- Tests: pure maths, repository integration, card DOM and copy tests exist (see Verification). No test drives the screen or the reveal.
 - Runtime: not exercised.

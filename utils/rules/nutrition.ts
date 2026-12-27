@@ -23,6 +23,120 @@ const range = (minLow: number, minHigh: number, maxLow: number, maxHigh: number)
     })
     .refine((bounds) => bounds.min < bounds.max, { message: 'min must be below max' });
 
+const microTargetSetSchema = z.strictObject({
+  potassiumMg: z.number().min(1000).max(6000),
+  calciumMg: z.number().min(500).max(2000),
+  ironMg: z.number().min(4).max(30),
+  magnesiumMg: z.number().min(150).max(600),
+  zincMg: z.number().min(4).max(25),
+  vitaminAMcg: z.number().min(400).max(1500),
+  vitaminCMg: z.number().min(30).max(200),
+  vitaminDMcg: z.number().min(5).max(50),
+  vitaminEMg: z.number().min(5).max(30),
+  vitaminKMcg: z.number().min(30).max(250),
+  vitaminB12Mcg: z.number().min(1).max(10),
+  folateMcg: z.number().min(200).max(800),
+});
+
+const sexMicroTargetPairSchema = z.strictObject({
+  male: microTargetSetSchema,
+  female: microTargetSetSchema,
+});
+
+const dietQualitySchema = z
+  .strictObject({
+    windowDays: z.number().int().min(3).max(28),
+    minEligibleDays: z.number().int().min(1).max(28),
+    minDayCalories: z.number().int().min(500).max(2000),
+    minCoverageShare: z.number().min(0.5).max(1),
+    minJudgedPoints: z.number().min(50).max(100),
+    highCoveragePoints: z.number().min(70).max(100),
+    meaningfulChangePoints: z.number().min(1).max(20),
+    minMicrosTracked: z.number().int().min(3).max(12),
+    microCapRatio: z.number().min(0.5).max(1.5),
+    lowNutrientAlertShare: z.number().min(0.1).max(0.9),
+    weights: z
+      .strictObject({
+        fiber: z.number().min(5).max(40),
+        micros: z.number().min(5).max(40),
+        saturatedFat: z.number().min(5).max(35),
+        sodium: z.number().min(5).max(35),
+        sugar: z.number().min(5).max(30),
+        protein: z.number().min(5).max(30),
+      })
+      .refine((w) => w.fiber + w.micros + w.saturatedFat + w.sodium + w.sugar + w.protein === 100, {
+        message: 'dietQuality weights must add up to 100',
+      }),
+    thresholds: z.strictObject({
+      fiberGramsPer1000Kcal: z
+        .strictObject({
+          zero: z.number().min(0).max(10),
+          full: z.number().min(5).max(30),
+        })
+        .refine((t) => t.zero < t.full, { message: 'fiber zero mark must be below full mark' }),
+      saturatedFatPctEnergy: z
+        .strictObject({
+          full: z.number().min(3).max(15),
+          zero: z.number().min(10).max(30),
+        })
+        .refine((t) => t.full < t.zero, {
+          message: 'saturated fat full mark must be below zero mark',
+        }),
+      sodiumMgPer1000Kcal: z
+        .strictObject({
+          full: z.number().min(500).max(1800),
+          zero: z.number().min(1200).max(3500),
+        })
+        .refine((t) => t.full < t.zero, { message: 'sodium full mark must be below zero mark' }),
+      sugarPctEnergy: z
+        .strictObject({
+          full: z.number().min(2).max(20),
+          zero: z.number().min(12).max(40),
+        })
+        .refine((t) => t.full < t.zero, { message: 'sugar full mark must be below zero mark' }),
+      proteinGramsPerKg: z
+        .strictObject({
+          zero: z.number().min(0).max(0.5),
+          midpoint: z.number().min(0.4).max(1.5),
+          midpointWeightShare: z.number().gt(0).lt(1),
+          full: z.number().min(1.0).max(2.5),
+        })
+        .refine((t) => t.zero < t.midpoint && t.midpoint < t.full, {
+          message: 'protein g/kg marks must satisfy zero < midpoint < full',
+        }),
+      proteinPctEnergyFallback: z
+        .strictObject({
+          zero: z.number().min(0).max(10),
+          full: z.number().min(8).max(30),
+        })
+        .refine((t) => t.zero < t.full, {
+          message: 'protein fallback zero mark must be below full mark',
+        }),
+    }),
+    bands: z
+      .strictObject({
+        strong: z.number().min(60).max(95),
+        solid: z.number().min(40).max(85),
+        moderate: z.number().min(20).max(70),
+      })
+      .refine((b) => b.moderate < b.solid && b.solid < b.strong, {
+        message: 'dietQuality bands must satisfy moderate < solid < strong',
+      }),
+    microTargets: z.strictObject({
+      age16To18: sexMicroTargetPairSchema,
+      age19To30: sexMicroTargetPairSchema,
+      age31To50: sexMicroTargetPairSchema,
+      age51To70: sexMicroTargetPairSchema,
+      age71Plus: sexMicroTargetPairSchema,
+    }),
+  })
+  .refine((rules) => rules.minEligibleDays <= rules.windowDays, {
+    message: 'minEligibleDays cannot exceed windowDays',
+  })
+  .refine((rules) => rules.minJudgedPoints <= rules.highCoveragePoints, {
+    message: 'minJudgedPoints cannot exceed highCoveragePoints',
+  });
+
 const nutritionRulesSchema = z.strictObject({
   minCalories: z.strictObject({
     female: z.number().int().min(1000).max(3000),
@@ -182,9 +296,12 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.minPortionGrams < rules.maxPortionGrams, {
       message: 'minPortionGrams must be below maxPortionGrams',
     }),
+  dietQuality: dietQualitySchema,
 });
 
 export type NutritionRules = z.infer<typeof nutritionRulesSchema>;
+export type DietQualityRules = NutritionRules['dietQuality'];
+export type DietQualityMicroTargetSet = z.infer<typeof microTargetSetSchema>;
 
 export function parseNutritionRules(input: unknown): NutritionRules {
   return nutritionRulesSchema.parse(input);

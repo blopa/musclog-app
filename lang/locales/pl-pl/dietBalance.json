@@ -1,0 +1,104 @@
+{
+  "dietBalance": {
+    "title": "Równowaga diety",
+    "lastSevenDays": "Ostatnie 7 pełnych dni",
+    "outOf100": "/ {{max}}",
+    "viewDetails": "Zobacz szczegóły",
+    "detailsTitle": "Równowaga diety",
+    "detailsSubtitle": "Ostatnie 7 pełnych dni",
+    "bands": {
+      "strong": "Silna równowaga",
+      "solid": "Solidna równowaga",
+      "moderate": "Umiarkowana równowaga",
+      "diversify": "Przestrzeń na urozmaicenie"
+    },
+    "coverage": {
+      "high": "Wysokie pokrycie danych",
+      "partial": "Częściowe pokrycie danych ({{judged}}/{{total}} pkt)"
+    },
+    "trend": {
+      "up": "+{{points}} względem poprzedniego tygodnia",
+      "down": "-{{points}} względem poprzedniego tygodnia",
+      "similar": "Podobnie jak w zeszłym tygodniu"
+    },
+    "daysCount_one": "{{count}} kwalifikujący się dzień",
+    "daysCount_few": "{{count}} kwalifikujące się dni",
+    "daysCount_many": "{{count}} kwalifikujących się dni",
+    "daysCount_other": "{{count}} kwalifikujących się dni",
+    "notTracked": "Nie śledzono",
+    "pointsPair": "{{earned}} / {{max}}",
+    "componentsHeading": "Podział",
+    "components": {
+      "fiber": "Błonnik",
+      "micros": "Witaminy i minerały",
+      "saturatedFat": "Tłuszcze nasycone",
+      "sodium": "Sód",
+      "sugar": "Cukry ogółem",
+      "protein": "Białko"
+    },
+    "componentTargets": {
+      "fiber": "{{value}} g / {{energy}} · cel {{target}}+ g",
+      "micros": "śr. {{value}}% · śledzone {{tracked}} z {{total}}",
+      "saturatedFat": "{{value}}% energii · cel ≤{{target}}%",
+      "sodium": "{{value}} mg / {{energy}} · cel ≤{{target}} mg",
+      "sugar": "{{value}}% energii · cel ≤{{target}}%",
+      "proteinPerKg": "{{value}} g/kg · cel {{target}} g/kg",
+      "proteinPct": "{{value}}% energii · cel {{target}}%"
+    },
+    "componentCoverage": "{{percent}}% kalorii zawiera tę informację",
+    "componentMicrosCoverage": "{{tracked}} z {{total}} głównych składników z pokryciem ≥{{minPercent}}%",
+    "opportunityPrefix": "Największa szansa:",
+    "opportunities": {
+      "fiber": "Więcej produktów bogatych w błonnik (strączki, owies, warzywa, owoce) najbardziej podniesie ten wynik.",
+      "micros": "Większa różnorodność pełnowartościowych produktów bogatych w składniki odżywcze najbardziej poprawi równowagę witamin i minerałów.",
+      "saturatedFat": "Zastąpienie części tłuszczów nasyconych nienasyconymi najbardziej podniesie ten wynik.",
+      "sodium": "Wybieranie podstawowych produktów lub sosów o niższej zawartości sodu najbardziej podniesie ten wynik.",
+      "sugar": "Ograniczenie słodzonych napojów lub przekąsek najbardziej podniesie ten wynik.",
+      "protein": "Dodanie chudego białka w posiłkach najbardziej podniesie ten wynik."
+    },
+    "insufficientDays": {
+      "title": "Za mało zapisanych dni",
+      "progress": "{{current}} z {{required}} dni z {{minEnergy}}+",
+      "body": "Równowaga diety analizuje ostatnie 7 pełnych dni (bez dzisiejszego) i potrzebuje co najmniej {{required}} dni z zapisanym co najmniej {{minEnergy}}.",
+      "knownSoFar": "Dotychczasowe dane"
+    },
+    "insufficientCoverage": {
+      "title": "Za mało danych o składnikach",
+      "progress": "Pokryto {{judged}} z {{required}} punktów",
+      "body": "Zbyt wiele zapisanych kalorii nie ma danych o składnikach odżywczych, aby obliczyć miarodajny wynik tygodniowy. Znane składowe nadal są pokazane poniżej.",
+      "missingNutrientsLabel": "Brakujące dane:",
+      "missingFoodsLabel": "Produkty bez szczegółów odżywczych:",
+      "tip": "Wyszukaj produkty w bazie USDA lub Canadian Nutrient File albo edytuj częste produkty, aby uzupełnić brakujące wartości z etykiety."
+    },
+    "detail": {
+      "howItWorksTitle": "Jak działa Równowaga diety",
+      "howItWorksBody": "Podsumowuje, jak zapisane składniki odżywcze wypadają na tle publicznych zakresów referencyjnych z ostatnich 7 pełnych dni (bez dzisiejszego). Obliczane na urządzeniu bez AI; brakujące pola pozostają nieznane i nigdy nie są liczone jako zero.",
+      "scoredSummary": "Na podstawie {{days}} pełnych dni ({{judged}}/{{total}} punktów z danymi).",
+      "microsHeading": "Główne mikroskładniki (śledzone {{tracked}}/{{total}})",
+      "microsEmpty": "Zapisuj produkty z danymi o witaminach i minerałach pokrywające co najmniej {{percent}}% kalorii, aby zobaczyć poszczególne mikroskładniki.",
+      "microValue": "{{intake}} / {{target}} {{unit}} ({{percent}}%)",
+      "lowCalloutsHeading": "Niższe w tym tygodniu",
+      "lowCalloutsNote": "Śledzone mikroskładniki ze średnią poniżej {{percent}}% dziennych wartości referencyjnych w zapisanych dniach.",
+      "lowCalloutRow": "{{name}} osiągnął średnio {{percent}}% zakresu referencyjnego ({{intake}} / {{target}} {{unit}}).",
+      "hideHint": "Możesz w każdej chwili ukryć Równowagę diety w Ustawienia → Preferencje śledzenia."
+    },
+    "microNames": {
+      "potassium": "Potas",
+      "calcium": "Wapń",
+      "iron": "Żelazo",
+      "magnesium": "Magnez",
+      "zinc": "Cynk",
+      "vitaminA": "Witamina A",
+      "vitaminC": "Witamina C",
+      "vitaminD": "Witamina D",
+      "vitaminE": "Witamina E",
+      "vitaminK": "Witamina K",
+      "vitaminB12": "Witamina B12",
+      "folate": "Folian"
+    },
+    "units": {
+      "mg": "mg",
+      "mcg": "µg"
+    }
+  }
+}
