@@ -7,7 +7,7 @@ platforms: [android, ios, web]
 status: shipped
 keywords: [api key, gemini, openai, claude, provider, thinking, tokenmaxxing, photo quality, ocr, consent, free tier]
 gates: [isAiConfigured]
-settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests, auto_update_ai_models]
+settings: [enable_google_gemini, enable_openai, enable_claude, enable_local_llm, local_llm_base_url, use_musclog_free_tier, use_hosted_ai, ai_provider_order, ai_fallback, use_thinking_mode, ai_image_quality, ai_meal_camera_flow, use_ocr_before_ai, send_foundation_foods_to_llm, max_ai_memories, daily_nutrition_insights, ai_consent_records, claude_api_key, google_gemini_api_key, openai_api_key, local_llm_api_key, local_llm_headers, claude_model, google_gemini_model, openai_model, local_llm_model, dump_llm_requests, auto_update_ai_models]
 routes:
   - /app/settings
 sources:
@@ -17,6 +17,8 @@ sources:
   - components/modals/AIBehaviorSettingsModal.tsx
   - components/modals/AiProviderConsentModal.tsx
   - components/settings/AiProviderOrderSection.tsx
+  - components/settings/CustomHeadersInput.tsx
+  - utils/customHeaders.ts
   - components/ai/ThinkingLevelPicker.tsx
   - components/ai/AiContextAndOcrControls.tsx
   - hooks/useAiConsentGate.ts
@@ -38,6 +40,8 @@ sources:
   - public/data/ai-models/
 tests:
   - utils/__tests__/aiConsent.test.ts
+  - utils/__tests__/customHeaders.test.ts
+  - components/settings/__tests__/CustomHeadersInput.dom.test.tsx
   - utils/__tests__/aiModels.test.ts
   - services/__tests__/AiService.test.ts
   - services/__tests__/AiService.hosted.test.ts
@@ -68,7 +72,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 
 - `musclog-free-tier`: Musclog's free tier (Google AI Studio model through the gateway). Its own switch, with consent.
 - `own-keys`: Google Gemini, OpenAI and Claude. Each has a key field, "Test key", a model picker and an enable switch.
-- `local-server`: a local OpenAI-compatible server (base URL, model, optional key).
+- `local-server`: a local OpenAI-compatible server (base URL, model, optional key, optional custom headers).
 - `on-device`: AI on this phone (Apple Intelligence or a downloaded model). Its section lives in AI providers and is described in [on-device-ai](on-device-ai.md).
 - `provider-order`: "Who answers first" list with move up/down and "Back to the default order"; `ai-fallback` ("Try the next one if it fails") lets the next provider answer a failed request.
 - `insights`: daily nutrition insights (`daily_nutrition_insights`, off by default) and workout insights.
@@ -89,13 +93,13 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Onboarding has its own AI steps (`app/app/onboarding/ai-*.tsx`, for example the Musclog AI step); those set the same settings. This document covers only the settings screens.
 - Leave: the close control of each full-screen modal.
 
-- Keys and models: each provider row lets you enter its key (stored encrypted on the device) and pick its model. `local_llm_api_key` is the optional key for a local server. Custom prompts are listed by `AiCustomPromptsModal` from AI behavior and edited in `AiCustomPromptEditModal`.
+- Keys and models: each provider row lets you enter its key (stored encrypted on the device) and pick its model. `local_llm_api_key` is the optional key for a local server. `local_llm_headers` holds its custom headers (`utils/customHeaders.ts`). Like the other providers' keys, both are stored encrypted and left out of backups, so they are entered again after a restore. A custom `Authorization` header replaces the one built from the key. Custom prompts are listed by `AiCustomPromptsModal` from AI behavior and edited in `AiCustomPromptEditModal`.
 
 ## User journeys
 
 1. Use your own Gemini key. Settings → AI providers → Google Gemini integration → paste "Google Gemini API key" → Test key. A result line (`ai-key-test-result`) reports the outcome. The "Enable Google Gemini" switch starts on (so do the OpenAI and Claude ones), so saving a key is what activates a provider. Saving a key, or turning a provider's switch on again after it was off, asks for consent first: the sheet "Send data to Google Gemini?" appears and "Agree and use it" saves the consent.
 2. Turn on the free tier. Musclog free tier card → "Use Musclog free tier LLM" → the sheet "Share data with Google?" → "Agree and enable". The note "Free tier is active. Your own API keys are not used." appears.
-3. Local server. "Enable local LLM" → set "Local LLM base URL" and "Local LLM model"; the consent sheet describes the server address you set.
+3. Local server. "Enable local LLM" → set "Local LLM base URL" and "Local LLM model", add any "Custom headers" and press "Save" (a name with spaces or one the app sets itself, such as `Host`, shows an error and nothing is saved); the consent sheet describes the server address you set.
 4. Change order. Under "Who answers first", use "Move ... up" or "Move ... down". "Back to the default order" restores it.
 5. Fallback. Turn on "Try the next one if it fails". When the first provider fails, a notice says which provider answered instead.
 6. Thinking level. AI behavior → "Thinking level" → pick Off, Medium, High or Tokenmaxxing. High or Tokenmaxxing with Musclog Iron asks "Use High thinking?" or "Use Tokenmaxxing?" first; Tokenmaxxing may ask you to confirm it is you.

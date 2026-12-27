@@ -21,6 +21,8 @@ describe('use_hosted_ai setting', () => {
   it('is never included in a backup', () => {
     expect(SETTINGS_EXCLUDED_TYPES).toContain(USE_HOSTED_AI_SETTING_TYPE);
     expect(SETTINGS_EXCLUDED_TYPES).toContain('claude_api_key');
+    expect(SETTINGS_EXCLUDED_TYPES).toContain('local_llm_api_key');
+    expect(SETTINGS_EXCLUDED_TYPES).toContain('local_llm_headers');
   });
 
   it('keeps the premium device state out of backups', () => {

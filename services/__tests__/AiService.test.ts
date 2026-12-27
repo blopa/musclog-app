@@ -57,6 +57,7 @@ function setSettings(values: Record<string, unknown>, definitions: Record<string
     getEnableLocalLlm: false,
     getLocalLlmBaseUrl: '',
     getLocalLlmApiKey: '',
+    getLocalLlmHeaders: '',
     getLocalLlmModel: '',
     getEnableGoogleGemini: false,
     getGoogleGeminiApiKey: '',
@@ -192,6 +193,18 @@ describe('AiService.getAiConfig', () => {
       provider: 'openai',
       apiKey: 'o',
       model: DEFAULT_OPENAI_MODEL,
+    });
+  });
+
+  it('sends the local server its custom headers', async () => {
+    setSettings({
+      getEnableLocalLlm: true,
+      getLocalLlmBaseUrl: 'http://x',
+      getLocalLlmHeaders: '[{"name":"X-Team","value":"gym"}]',
+    });
+
+    await expect(AiService.getAiConfig()).resolves.toMatchObject({
+      headers: [{ name: 'X-Team', value: 'gym' }],
     });
   });
 

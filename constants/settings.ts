@@ -70,6 +70,8 @@ export const LOCAL_LLM_MODEL_SETTING_TYPE = 'local_llm_model';
 
 export const LOCAL_LLM_API_KEY_SETTING_TYPE = 'local_llm_api_key';
 
+export const LOCAL_LLM_HEADERS_SETTING_TYPE = 'local_llm_headers';
+
 export const DAILY_NUTRITION_INSIGHTS_SETTING_TYPE = 'daily_nutrition_insights';
 
 export const WORKOUT_INSIGHTS_SETTING_TYPE = 'workout_insights';

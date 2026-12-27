@@ -377,6 +377,18 @@
       "localLlmApiKey": "Lokale LLM API-sleutel (optioneel)",
       "localLlmApiKeyHelper": "De meeste lokale LLM's vereisen geen API-sleutel, maar je kunt er een instellen indien nodig.",
       "localLlmHelp": "Hulp nodig? Bekijk de officiële gids",
+      "customHeaders": {
+        "title": "Eigen headers (optioneel)",
+        "helper": "Worden bij elk verzoek naar je server gestuurd, bijvoorbeeld om de inlog van een proxy te omzeilen. Ze worden versleuteld opgeslagen en niet meegenomen in back-ups.",
+        "add": "Header toevoegen",
+        "name": "Headernaam",
+        "value": "Waarde",
+        "remove": "Header verwijderen",
+        "errorName": "Een headernaam mag niet leeg zijn en geen spaties, dubbele punten of vergelijkbare symbolen bevatten.",
+        "errorReserved": "De app stelt die header zelf in, dus die kan niet worden gewijzigd.",
+        "errorRepeated": "Elke headernaam kan maar één keer worden gebruikt.",
+        "errorValue": "Een headerwaarde mag niet leeg zijn en mag alleen gewone Latijnse tekens gebruiken."
+      },
       "geminiModel": "Gemini Model",
       "openAiModel": "OpenAI Model",
       "selectModel": "Selecteer een model",

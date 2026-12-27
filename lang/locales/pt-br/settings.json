@@ -377,6 +377,18 @@
       "localLlmApiKey": "Chave de API do LLM Local (Opcional)",
       "localLlmApiKeyHelper": "A maioria dos LLMs locais não exige uma chave de API, mas você pode definir uma se necessário.",
       "localLlmHelp": "Precisa de ajuda? Confira o guia oficial",
+      "customHeaders": {
+        "title": "Cabeçalhos personalizados (opcional)",
+        "helper": "Enviados em cada solicitação ao seu servidor, por exemplo para passar pelo login de um proxy. São armazenados criptografados e não entram nos backups.",
+        "add": "Adicionar cabeçalho",
+        "name": "Nome do cabeçalho",
+        "value": "Valor",
+        "remove": "Remover cabeçalho",
+        "errorName": "O nome de um cabeçalho não pode estar vazio nem ter espaços, dois-pontos ou outros símbolos como estes.",
+        "errorReserved": "O app define esse cabeçalho sozinho, então ele não pode ser alterado.",
+        "errorRepeated": "Cada nome de cabeçalho só pode ser usado uma vez.",
+        "errorValue": "O valor de um cabeçalho não pode estar vazio e só pode usar caracteres latinos simples."
+      },
       "geminiModel": "Modelo Gemini",
       "openAiModel": "Modelo OpenAI",
       "selectModel": "Selecionar um modelo",

@@ -86,6 +86,7 @@ export type SettingsState = RegisteredSettings & {
   claudeApiKey: string;
   claudeModel: string;
   localLlmApiKey: string;
+  localLlmHeaders: string;
   localLlmModel: string;
   localLlmBaseUrl: string;
   enableGoogleGemini: boolean;
@@ -160,6 +161,7 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   claudeApiKey: '',
   claudeModel: '',
   localLlmApiKey: '',
+  localLlmHeaders: '',
   localLlmModel: 'llama3',
   localLlmBaseUrl: 'http://localhost:11434/v1',
   enableGoogleGemini: true,

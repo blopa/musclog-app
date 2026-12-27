@@ -7,6 +7,7 @@ import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
+import { CustomHeadersInput } from '@/components/settings/CustomHeadersInput';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
@@ -32,6 +33,13 @@ import { useTheme } from '@/hooks/useTheme';
 import { refreshAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
+import {
+  type CustomHeader,
+  type CustomHeaderProblem,
+  findCustomHeaderProblem,
+  parseCustomHeaders,
+  serializeCustomHeaders,
+} from '@/utils/customHeaders';
 import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
@@ -48,6 +56,13 @@ const AI_KEY_TEST_MESSAGE_KEYS = {
   rejected: 'errors.aiKeyTestRejected',
   network: 'errors.aiKeyTestNetwork',
 } as const satisfies Record<AiKeyTestResult, string>;
+
+const CUSTOM_HEADER_ERROR_KEYS = {
+  name: 'settings.aiSettings.customHeaders.errorName',
+  reserved: 'settings.aiSettings.customHeaders.errorReserved',
+  repeated: 'settings.aiSettings.customHeaders.errorRepeated',
+  value: 'settings.aiSettings.customHeaders.errorValue',
+} as const satisfies Record<CustomHeaderProblem, string>;
 
 function ModelSelectorRow({
   label,
@@ -143,7 +158,8 @@ function AIIntegrationCard({
   onModelPress,
   modelFallbackText,
   extraInputs,
-}: AIIntegrationCardProps & { extraInputs?: ReactNode }) {
+  afterApiKey,
+}: AIIntegrationCardProps & { extraInputs?: ReactNode; afterApiKey?: ReactNode }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [testResult, setTestResult] = useState<AiKeyTestResult | 'testing' | null>(null);
@@ -215,6 +231,8 @@ function AIIntegrationCard({
                 {apiKeyHelper}
               </Text>
             ) : null}
+
+            {afterApiKey}
 
             <View className="mb-2 mt-3">
               <Button
@@ -356,6 +374,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: settings.claudeModel,
   };
   const resolvedLocalLlmApiKey = settings.localLlmApiKey ?? '';
+  const resolvedLocalLlmHeaders = settings.localLlmHeaders ?? '';
   const resolvedLocalLlmModel = settings.localLlmModel ?? 'llama3';
   const resolvedLocalLlmBaseUrl = settings.localLlmBaseUrl ?? 'http://localhost:11434/v1';
 
@@ -414,6 +433,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         claude: savedKeys.claude,
       },
       llmApiKey: resolvedLocalLlmApiKey,
+      llmHeaders: resolvedLocalLlmHeaders,
       llmModel: resolvedLocalLlmModel,
       llmBaseUrl: resolvedLocalLlmBaseUrl,
     }),
@@ -422,6 +442,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       savedKeys.openai,
       savedKeys.claude,
       resolvedLocalLlmApiKey,
+      resolvedLocalLlmHeaders,
       resolvedLocalLlmModel,
       resolvedLocalLlmBaseUrl,
     ]
@@ -444,12 +465,24 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     [savedDraft]
   );
 
+  const [localStateLlmHeaders, setLocalStateLlmHeaders] = useKeyedState<CustomHeader[]>(
+    () => parseCustomHeaders(savedDraft.llmHeaders),
+    [savedDraft]
+  );
+  const [customHeaderProblem, setCustomHeaderProblem] = useState<CustomHeaderProblem | null>(null);
+
+  const handleCustomHeadersChange = (headers: CustomHeader[]) => {
+    setLocalStateLlmHeaders(headers);
+    setCustomHeaderProblem(null);
+  };
+
   const setLocalKey = (provider: OwnKeyProvider, value: string) => {
     setLocalKeys((previous) => ({ ...previous, [provider]: value }));
   };
 
   const hasLocalLlmChanges =
     localStateLlmApiKey !== resolvedLocalLlmApiKey ||
+    serializeCustomHeaders(localStateLlmHeaders) !== resolvedLocalLlmHeaders ||
     localStateLlmModel !== resolvedLocalLlmModel ||
     localStateLlmBaseUrl !== resolvedLocalLlmBaseUrl;
 
@@ -471,11 +504,19 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const saveLocalLlmConfig = () => {
     void SettingsService.setLocalLlmApiKey(localStateLlmApiKey);
+    void SettingsService.setLocalLlmHeaders(serializeCustomHeaders(localStateLlmHeaders));
     void SettingsService.setLocalLlmModel(localStateLlmModel);
     void SettingsService.setLocalLlmBaseUrl(localStateLlmBaseUrl);
   };
 
   const handleSaveLocalLlmConfig = () => {
+    const problem = findCustomHeaderProblem(localStateLlmHeaders);
+    setCustomHeaderProblem(problem);
+
+    if (problem) {
+      return;
+    }
+
     if (debouncedEnableLocalLlm) {
       inBackground(consent.request('local', saveLocalLlmConfig), 'AISettingsModal.consent.request');
     } else {
@@ -680,6 +721,17 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
               onApiKeyChange={setLocalStateLlmApiKey}
               apiKeyPlaceholder={t('settings.aiSettings.apiKeyPlaceholder')}
               apiKeyHelper={t('settings.aiSettings.localLlmApiKeyHelper')}
+              afterApiKey={
+                <CustomHeadersInput
+                  headers={localStateLlmHeaders}
+                  onChange={handleCustomHeadersChange}
+                  error={
+                    customHeaderProblem
+                      ? t(CUSTOM_HEADER_ERROR_KEYS[customHeaderProblem])
+                      : undefined
+                  }
+                />
+              }
               onSaveApiKey={handleSaveLocalLlmConfig}
               hasUnsavedChanges={hasLocalLlmChanges}
               modelLabel={t('settings.aiSettings.localLlmModel')}

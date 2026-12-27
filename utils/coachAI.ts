@@ -19,6 +19,7 @@ import {
 } from '@/utils/coachContext/contextSources';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
 import type { VolumeEntry } from '@/utils/foodVolume';
+import { type CustomHeader, customHeadersFetch } from '@/utils/customHeaders';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import type { CoachDataLabel } from '@/utils/rules/coach';
@@ -172,6 +173,7 @@ type CoachAIConfigFields = {
   model: string;
   baseUrl?: string;
   language?: string;
+  headers?: readonly CustomHeader[];
   signal?: AbortSignal;
   timeoutMs?: number;
   background?: boolean;
@@ -260,7 +262,7 @@ async function buildOpenAIClient(config: CoachAIConfig): Promise<OpenAI> {
     dangerouslyAllowBrowser: true,
     // Disable the SDK's own retries so withLlmRetry controls attempts.
     maxRetries: 0,
-    fetch: pinFetch,
+    fetch: pinFetch ?? customHeadersFetch(config.headers),
   });
 }
 
@@ -278,7 +280,10 @@ export async function logLlmDebugEvent(params: {
       direction: params.direction,
       operation: params.operation,
       payload: params.redact || params.config?.redactDump ? { redacted: true } : params.payload,
-      secrets: params.config?.apiKey ? [params.config.apiKey] : [],
+      secrets: [
+        ...(params.config?.apiKey ? [params.config.apiKey] : []),
+        ...(params.config?.headers ?? []).map(({ value }) => value),
+      ],
     });
   } catch (error) {
     console.warn('[coachAI] Failed to write debug dump:', error);

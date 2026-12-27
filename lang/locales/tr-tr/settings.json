@@ -377,6 +377,18 @@
       "localLlmApiKey": "Yerel LLM API anahtarı (isteğe bağlı)",
       "localLlmApiKeyHelper": "Çoğu yerel LLM API anahtarı gerektirmez, ama istersen bir anahtar ayarlayabilirsin.",
       "localLlmHelp": "Yardım mı lazım? Resmi rehbere bak",
+      "customHeaders": {
+        "title": "Özel başlıklar (isteğe bağlı)",
+        "helper": "Sunucunuza yapılan her istekle gönderilir, örneğin bir proxy'nin girişini aşmak için. Şifreli olarak saklanır ve yedeklemelere dahil edilmez.",
+        "add": "Başlık ekle",
+        "name": "Başlık adı",
+        "value": "Değer",
+        "remove": "Başlığı kaldır",
+        "errorName": "Bir başlık adı boş olamaz; boşluk, iki nokta üst üste ya da bunlar gibi simgeler içeremez.",
+        "errorReserved": "Bu başlığı uygulama kendisi ayarlar, bu yüzden değiştirilemez.",
+        "errorRepeated": "Her başlık adı yalnızca bir kez kullanılabilir.",
+        "errorValue": "Bir başlık değeri boş olamaz ve yalnızca sade Latin harflerini kullanabilir."
+      },
       "geminiModel": "Gemini modeli",
       "openAiModel": "OpenAI modeli",
       "selectModel": "Bir model seç",

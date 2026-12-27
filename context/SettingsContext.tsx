@@ -38,6 +38,7 @@ import {
   LANGUAGE_SETTING_TYPE,
   LOCAL_LLM_API_KEY_SETTING_TYPE,
   LOCAL_LLM_BASE_URL_SETTING_TYPE,
+  LOCAL_LLM_HEADERS_SETTING_TYPE,
   LOCAL_LLM_MODEL_SETTING_TYPE,
   MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
@@ -213,6 +214,7 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     claudeApiKey: getString(map, CLAUDE_API_KEY_SETTING_TYPE),
     claudeModel: readSetting(map, SETTINGS.claudeModel),
     localLlmApiKey: getString(map, LOCAL_LLM_API_KEY_SETTING_TYPE),
+    localLlmHeaders: getString(map, LOCAL_LLM_HEADERS_SETTING_TYPE),
     localLlmModel: getString(map, LOCAL_LLM_MODEL_SETTING_TYPE, 'llama3'),
     localLlmBaseUrl: getString(map, LOCAL_LLM_BASE_URL_SETTING_TYPE, 'http://localhost:11434/v1'),
     enableGoogleGemini: getBoolean(map, ENABLE_GOOGLE_GEMINI_SETTING_TYPE, true),
@@ -294,6 +296,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     openAiApiKey: '',
     claudeApiKey: '',
     localLlmApiKey: '',
+    localLlmHeaders: '',
   });
 
   useEffect(() => {
@@ -357,14 +360,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       SettingsService.getOpenAiApiKey(),
       SettingsService.getClaudeApiKey(),
       SettingsService.getLocalLlmApiKey(),
+      SettingsService.getLocalLlmHeaders(),
     ])
-      .then(([gemini, openAi, claude, localLlm]) => {
+      .then(([gemini, openAi, claude, localLlm, localLlmHeaders]) => {
         if (!cancelled) {
           setDecryptedApiKeys({
             googleGeminiApiKey: gemini,
             openAiApiKey: openAi,
             claudeApiKey: claude,
             localLlmApiKey: localLlm,
+            localLlmHeaders,
           });
         }
       })
@@ -378,6 +383,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     state.openAiApiKey,
     state.claudeApiKey,
     state.localLlmApiKey,
+    state.localLlmHeaders,
     state.isLoading,
     canReadSettingsDb,
   ]);
@@ -459,6 +465,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       openAiApiKey: decryptedApiKeys.openAiApiKey,
       claudeApiKey: decryptedApiKeys.claudeApiKey,
       localLlmApiKey: decryptedApiKeys.localLlmApiKey,
+      localLlmHeaders: decryptedApiKeys.localLlmHeaders,
       googleGeminiModel: resolveGeminiModel(state.googleGeminiModel, aiModelList),
       openAiModel: resolveOpenAiModel(state.openAiModel, aiModelList),
       claudeModel: resolveClaudeModel(state.claudeModel, aiModelList),

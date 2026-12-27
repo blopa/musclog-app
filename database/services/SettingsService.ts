@@ -35,6 +35,7 @@ import {
   LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
   LOCAL_LLM_API_KEY_SETTING_TYPE,
   LOCAL_LLM_BASE_URL_SETTING_TYPE,
+  LOCAL_LLM_HEADERS_SETTING_TYPE,
   LOCAL_LLM_MODEL_SETTING_TYPE,
   MAX_AI_MEMORIES_SETTING_TYPE,
   NAV_SLOT_1_SETTING_TYPE,
@@ -234,6 +235,10 @@ export class SettingsService {
     await SettingsService.setEncryptedStringSetting(LOCAL_LLM_API_KEY_SETTING_TYPE, value);
   }
 
+  static async setLocalLlmHeaders(value: string) {
+    await SettingsService.setEncryptedStringSetting(LOCAL_LLM_HEADERS_SETTING_TYPE, value);
+  }
+
   static async setLocalLlmModel(value: string) {
     await SettingsService.setStringSetting(LOCAL_LLM_MODEL_SETTING_TYPE, value);
   }
@@ -404,6 +409,10 @@ export class SettingsService {
 
   static async getLocalLlmApiKey(): Promise<string> {
     return SettingsService.getEncryptedStringSetting(LOCAL_LLM_API_KEY_SETTING_TYPE);
+  }
+
+  static async getLocalLlmHeaders(): Promise<string> {
+    return SettingsService.getEncryptedStringSetting(LOCAL_LLM_HEADERS_SETTING_TYPE);
   }
 
   static async getLocalLlmModel(): Promise<string> {

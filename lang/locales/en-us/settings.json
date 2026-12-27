@@ -377,6 +377,18 @@
       "localLlmApiKey": "Local LLM API key (optional)",
       "localLlmApiKeyHelper": "Most local LLMs don't require an API key, but you can set one if needed.",
       "localLlmHelp": "Need help? Check the official guide",
+      "customHeaders": {
+        "title": "Custom headers (optional)",
+        "helper": "Sent with every request to your server, for example to get past a proxy's login. They are stored encrypted and left out of backups.",
+        "add": "Add header",
+        "name": "Header name",
+        "value": "Value",
+        "remove": "Remove header",
+        "errorName": "A header name can't be empty or have spaces, colons or similar symbols.",
+        "errorReserved": "The app sets that header itself, so it can't be changed.",
+        "errorRepeated": "Each header name can only be used once.",
+        "errorValue": "A header value can't be empty and can only use plain Latin characters."
+      },
       "geminiModel": "Gemini model",
       "openAiModel": "OpenAI model",
       "selectModel": "Select a model",

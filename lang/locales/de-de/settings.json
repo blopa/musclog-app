@@ -377,6 +377,18 @@
       "localLlmApiKey": "API-Schlüssel des lokalen LLM (optional)",
       "localLlmApiKeyHelper": "Die meisten lokalen LLMs brauchen keinen API-Schlüssel, du kannst aber bei Bedarf einen festlegen.",
       "localLlmHelp": "Brauchst du Hilfe? Schau in die offizielle Anleitung",
+      "customHeaders": {
+        "title": "Eigene Header (optional)",
+        "helper": "Wird mit jeder Anfrage an deinen Server gesendet, zum Beispiel um die Anmeldung eines Proxys zu umgehen. Sie werden verschlüsselt gespeichert und nicht in Backups übernommen.",
+        "add": "Header hinzufügen",
+        "name": "Header-Name",
+        "value": "Wert",
+        "remove": "Header entfernen",
+        "errorName": "Ein Header-Name darf nicht leer sein und keine Leerzeichen, Doppelpunkte oder ähnliche Symbole enthalten.",
+        "errorReserved": "Diesen Header setzt die App selbst, er kann nicht geändert werden.",
+        "errorRepeated": "Jeder Header-Name kann nur einmal verwendet werden.",
+        "errorValue": "Ein Header-Wert darf nicht leer sein und nur einfache lateinische Zeichen verwenden."
+      },
       "geminiModel": "Gemini-Modell",
       "openAiModel": "OpenAI-Modell",
       "selectModel": "Modell auswählen",

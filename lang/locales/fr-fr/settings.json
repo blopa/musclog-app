@@ -377,6 +377,18 @@
       "localLlmApiKey": "Clé API du LLM local (facultative)",
       "localLlmApiKeyHelper": "La plupart des LLM locaux n'ont pas besoin de clé API, mais tu peux en définir une si besoin.",
       "localLlmHelp": "Besoin d'aide ? Consulte le guide officiel",
+      "customHeaders": {
+        "title": "En-têtes personnalisés (facultatif)",
+        "helper": "Envoyés avec chaque requête vers ton serveur, par exemple pour passer la connexion d'un proxy. Ils sont stockés chiffrés et exclus des sauvegardes.",
+        "add": "Ajouter un en-tête",
+        "name": "Nom de l'en-tête",
+        "value": "Valeur",
+        "remove": "Supprimer l'en-tête",
+        "errorName": "Le nom d'un en-tête ne peut pas être vide ni contenir d'espaces, de deux-points ou d'autres symboles de ce type.",
+        "errorReserved": "L'application définit elle-même cet en-tête, il ne peut donc pas être modifié.",
+        "errorRepeated": "Chaque nom d'en-tête ne peut être utilisé qu'une seule fois.",
+        "errorValue": "La valeur d'un en-tête ne peut pas être vide et ne peut utiliser que des caractères latins simples."
+      },
       "geminiModel": "Modèle Gemini",
       "openAiModel": "Modèle OpenAI",
       "selectModel": "Choisir un modèle",

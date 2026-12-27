@@ -377,6 +377,18 @@
       "localLlmApiKey": "Chiave API dell'LLM locale (facoltativa)",
       "localLlmApiKeyHelper": "La maggior parte degli LLM locali non richiede una chiave API, ma puoi impostarne una se serve.",
       "localLlmHelp": "Serve aiuto? Consulta la guida ufficiale",
+      "customHeaders": {
+        "title": "Intestazioni personalizzate (facoltativo)",
+        "helper": "Vengono inviate con ogni richiesta al tuo server, per esempio per superare il login di un proxy. Sono salvate cifrate e non vengono incluse nei backup.",
+        "add": "Aggiungi intestazione",
+        "name": "Nome intestazione",
+        "value": "Valore",
+        "remove": "Rimuovi intestazione",
+        "errorName": "Il nome di un'intestazione non può essere vuoto né contenere spazi, due punti o altri simboli come questi.",
+        "errorReserved": "Quell'intestazione è impostata dall'app stessa, quindi non può essere modificata.",
+        "errorRepeated": "Ogni nome di intestazione può essere usato una sola volta.",
+        "errorValue": "Il valore di un'intestazione non può essere vuoto e può usare solo caratteri latini semplici."
+      },
       "geminiModel": "Modello Gemini",
       "openAiModel": "Modello OpenAI",
       "selectModel": "Scegli un modello",

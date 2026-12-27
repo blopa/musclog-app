@@ -12,6 +12,7 @@ import { ensureFailoverNotice } from '@/utils/aiFailoverNotice';
 import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
 import { parseAiProviderOrder } from '@/utils/aiProviderOrder';
 import type { CoachAIConfig, CoachAIProvider } from '@/utils/coachAI';
+import { parseCustomHeaders } from '@/utils/customHeaders';
 import { handleError } from '@/utils/handleError';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
@@ -26,15 +27,17 @@ async function currentModel(
 }
 
 async function localConfig(baseUrl: string, language: string): Promise<CoachAIConfig> {
-  const [localKey, localModel] = await Promise.all([
+  const [localKey, localModel, localHeaders] = await Promise.all([
     SettingsService.getLocalLlmApiKey(),
     SettingsService.getLocalLlmModel(),
+    SettingsService.getLocalLlmHeaders(),
   ]);
   return {
     provider: 'local',
     apiKey: localKey.trim() || 'ollama',
     model: localModel || 'llama3',
     baseUrl,
+    headers: parseCustomHeaders(localHeaders),
     language,
   };
 }
