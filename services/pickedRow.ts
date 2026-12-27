@@ -8,7 +8,7 @@ import {
   resolvePickedFood,
 } from '@/services/pickedFoodIngredient';
 import { savedRow } from '@/services/savedItemMatch';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import type { ReplacementPlan } from '@/utils/mealReviewDishes';
 import { draftFromTracked, type ReviewOrigin } from '@/utils/trackedIngredientDraft';

@@ -1,7 +1,8 @@
 import { FunctionDeclaration } from '@google/genai';
 import OpenAI from 'openai';
 
-import { foodLookupProperties } from './prompts';
+import { foodLookupProperties } from '@/utils/aiToolSchemas';
+
 import type { MealSchemaDialect } from './structuredDialect';
 
 export const SAVED_ITEM_MATCH_REQUEST = 'Match the dishes.';

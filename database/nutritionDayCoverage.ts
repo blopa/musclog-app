@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { type DayKeyRange, utcNormalizedDayKey } from '@/utils/calendarDate';
@@ -37,7 +38,7 @@ export async function getNutritionDayCoverage(
   options: { range?: DayKeyRange; includeAllFastedDays?: boolean } = {}
 ): Promise<NutritionDayCoverage> {
   const effectiveDayKeys = loggedNutritionDayKeys(records);
-  const fastedDaysEnabled = await SettingsService.getEnableFastedDay();
+  const fastedDaysEnabled = await SettingsService.get(SETTINGS.enableFastedDay);
   const fastedDayKeys = fastedDaysEnabled ? await fastedDayKeysFor(options) : new Set<number>();
   for (const key of fastedDayKeys) {
     effectiveDayKeys.add(key);
@@ -78,7 +79,7 @@ export async function withFastedZeroDays<T extends { date: number }>(
   range: DayKeyRange,
   makeZeroDay: (dayKey: number) => T
 ): Promise<{ days: T[]; fastedDaysEnabled: boolean }> {
-  if (!(await SettingsService.getEnableFastedDay())) {
+  if (!(await SettingsService.get(SETTINGS.enableFastedDay))) {
     return { days, fastedDaysEnabled: false };
   }
 
@@ -106,7 +107,7 @@ export async function addFastedZeroDaysToMap<T>(
   range: DayKeyRange,
   zeroValue: T
 ): Promise<void> {
-  if (!(await SettingsService.getEnableFastedDay())) {
+  if (!(await SettingsService.get(SETTINGS.enableFastedDay))) {
     return;
   }
 

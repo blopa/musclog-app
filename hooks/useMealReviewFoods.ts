@@ -5,7 +5,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { useGuardedPick } from '@/hooks/useGuardedPick';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { type MealPick, pickedRow } from '@/services/pickedRow';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import {

@@ -72,11 +72,7 @@ function selectAgeBracket(ageYears: number | null): AgeBracketKey {
   return 'age71Plus';
 }
 
-/**
- * Resolves daily micronutrient reference targets (NIH ODS age/sex brackets) in both display
- * units and grams. When `ageYears` is null, silently defaults to the 19-30 adult table;
- * `'other'` gender uses the arithmetic midpoint of male and female targets.
- */
+// NIH Office of Dietary Supplements reference values: https://ods.od.nih.gov/
 export function resolveMicroTargets(
   gender: Gender,
   ageYears: number | null,

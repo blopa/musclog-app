@@ -324,25 +324,25 @@ describe('SettingsService', () => {
     it('defaults the fasting-day feature to off', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getEnableFastedDay()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(false);
     });
 
     it('round-trips a boolean through the string column', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setEnableFastedDay(true);
+      await SettingsService.set(SETTINGS.enableFastedDay, true);
 
       expect(valuesFor(rows, ENABLE_FASTED_DAY_SETTING_TYPE)).toEqual(['true']);
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
 
-      await SettingsService.setEnableFastedDay(false);
-      expect(await SettingsService.getEnableFastedDay()).toBe(false);
+      await SettingsService.set(SETTINGS.enableFastedDay, false);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(false);
     });
 
     it('keeps opt-out defaults true when unset (foundation foods)', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getSendFoundationFoodsToLlm()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)).toBe(true);
     });
 
     it('reads the most recently updated row when duplicates exist', async () => {
@@ -351,7 +351,7 @@ describe('SettingsService', () => {
         { type: ENABLE_FASTED_DAY_SETTING_TYPE, value: 'true', updatedAt: 200 },
       ]);
 
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
     });
 
     it('collapses duplicate rows on write, keeping the newest and soft-deleting the rest', async () => {
@@ -360,11 +360,11 @@ describe('SettingsService', () => {
         { id: 'newest', type: ENABLE_FASTED_DAY_SETTING_TYPE, value: 'false', updatedAt: 200 },
       ]);
 
-      await SettingsService.setEnableFastedDay(true);
+      await SettingsService.set(SETTINGS.enableFastedDay, true);
 
       expect(rows.find((row) => row.id === 'stale')?.deletedAt).not.toBeNull();
       expect(valuesFor(rows, ENABLE_FASTED_DAY_SETTING_TYPE)).toEqual(['true']);
-      expect(await SettingsService.getEnableFastedDay()).toBe(true);
+      expect(await SettingsService.get(SETTINGS.enableFastedDay)).toBe(true);
     });
 
     it('round-trips the theme preference and defaults to "system"', async () => {
@@ -544,7 +544,7 @@ describe('SettingsService', () => {
       expect(rows).toHaveLength(5);
       expect(await SettingsService.get(SETTINGS.thinkingLevel)).toBe('high');
       expect(rows.find((row) => row.type === SETTINGS.thinkingLevel.type)?.value).toBe('high');
-      expect(await SettingsService.getSendFoundationFoodsToLlm()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)).toBe(false);
       expect(await SettingsService.getNutritionLogHistoryDays()).toBe('30');
       expect(await SettingsService.getWorkoutHistoryDays()).toBe('7');
     });
@@ -568,10 +568,10 @@ describe('SettingsService', () => {
     it('never stores an API key in plaintext, and decrypts it on read', async () => {
       const rows = installSettingsTable();
 
-      await SettingsService.setOpenAiApiKey('sk-secret');
+      await SettingsService.set(SETTINGS.openAiApiKey, 'sk-secret');
 
       expect(valuesFor(rows, OPENAI_API_KEY_SETTING_TYPE)).toEqual(['enc(sk-secret)']);
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-secret');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-secret');
     });
 
     it('falls back to the raw value for legacy plaintext rows written before encryption', async () => {
@@ -579,13 +579,13 @@ describe('SettingsService', () => {
         { type: OPENAI_API_KEY_SETTING_TYPE, value: 'sk-legacy-plaintext', updatedAt: 1 },
       ]);
 
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-legacy-plaintext');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-legacy-plaintext');
     });
 
     it('returns an empty string without attempting decryption when no key is stored', async () => {
       installSettingsTable();
 
-      expect(await SettingsService.getOpenAiApiKey()).toBe('');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('');
       expect(decryptDatabaseValue).not.toHaveBeenCalled();
     });
 
@@ -635,7 +635,7 @@ describe('SettingsService', () => {
 
       expect(valuesFor(rows, OPENAI_API_KEY_SETTING_TYPE)).toEqual(['enc(sk-legacy)']);
       expect(valuesFor(rows, LOCAL_LLM_HEADERS_SETTING_TYPE)).toEqual([`enc(${headers})`]);
-      expect(await SettingsService.getOpenAiApiKey()).toBe('sk-legacy');
+      expect(await SettingsService.get(SETTINGS.openAiApiKey)).toBe('sk-legacy');
       expect(await SettingsService.get(SETTINGS.localLlmHeaders)).toBe(headers);
     });
 
@@ -679,7 +679,7 @@ describe('SettingsService', () => {
 
       expect(valuesFor(rows, REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE)).toEqual(['false']);
       expect(mockDatabase.write).not.toHaveBeenCalled();
-      expect(await SettingsService.getRequireExportEncryption()).toBe(false);
+      expect(await SettingsService.get(SETTINGS.requireExportEncryption)).toBe(false);
     });
   });
 
@@ -704,7 +704,7 @@ describe('SettingsService', () => {
     it('reads the default state when nothing is stored', async () => {
       installSettingsTable();
 
-      const state = await SettingsService.getComebackState();
+      const state = await SettingsService.get(SETTINGS.comebackState);
 
       expect(state.status).toBe('none');
       expect(state.minimumDays).toEqual([]);
@@ -724,7 +724,7 @@ describe('SettingsService', () => {
         })),
       ]);
 
-      const state = await SettingsService.getComebackState();
+      const state = await SettingsService.get(SETTINGS.comebackState);
       expect(state.minimumDays).toEqual(['2026-09-01', '2026-09-02']);
       expect(valuesFor(rows, COMEBACK_STATE_SETTING_TYPE)).toHaveLength(1);
     });

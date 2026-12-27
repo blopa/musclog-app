@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import MusclogApiScreen from '@/app/app/onboarding/musclog-api';
 import { AiChoiceFixtureContext } from '@/components/onboarding/aiChoiceFixture';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -46,7 +47,7 @@ jest.mock('@/context/SnackbarContext', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(async () => ({})),
-    setUseMusclogFreeTier: jest.fn(async () => undefined),
+    set: jest.fn(async () => undefined),
   },
 }));
 jest.mock('@/services/aiAccess', () => ({
@@ -109,9 +110,7 @@ jest.mock('@/components/theme/TextButton', () => ({
 
 const mockIsBlocked = isCloudAiBlockedForAge as jest.MockedFunction<typeof isCloudAiBlockedForAge>;
 const mockRecordConsent = recordAiConsent as jest.MockedFunction<typeof recordAiConsent>;
-const mockSetFreeTier = SettingsService.setUseMusclogFreeTier as jest.MockedFunction<
-  typeof SettingsService.setUseMusclogFreeTier
->;
+const mockSetFreeTier = SettingsService.set as jest.Mock;
 
 function renderScreen() {
   render(
@@ -147,7 +146,10 @@ describe('MusclogApiScreen free-tier AI consent', () => {
     expect(screen.getByText(/settings\.aiSettings\.musclogFreeTier\.consentBody/)).toBeTruthy();
     expect(screen.getByText(new RegExp(AI_ACCURACY_CONSENT_KEY))).toBeTruthy();
     expect(mockRecordConsent).not.toHaveBeenCalled();
-    expect(mockSetFreeTier).not.toHaveBeenCalled();
+    expect(mockSetFreeTier).not.toHaveBeenCalledWith(
+      SETTINGS.useMusclogFreeTier,
+      expect.anything()
+    );
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -167,7 +169,7 @@ describe('MusclogApiScreen free-tier AI consent', () => {
       expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
     expect(mockRecordConsent).toHaveBeenCalledWith('gateway');
-    expect(mockSetFreeTier).toHaveBeenCalledWith(true);
+    expect(mockSetFreeTier).toHaveBeenCalledWith(SETTINGS.useMusclogFreeTier, true);
   });
 
   it('does not record consent, enable free tier, or navigate when cancelled', async () => {
@@ -186,7 +188,10 @@ describe('MusclogApiScreen free-tier AI consent', () => {
       expect(screen.queryByText('settings.aiSettings.musclogFreeTier.consentTitle')).toBeNull();
     });
     expect(mockRecordConsent).not.toHaveBeenCalled();
-    expect(mockSetFreeTier).not.toHaveBeenCalled();
+    expect(mockSetFreeTier).not.toHaveBeenCalledWith(
+      SETTINGS.useMusclogFreeTier,
+      expect.anything()
+    );
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -202,7 +207,10 @@ describe('MusclogApiScreen free-tier AI consent', () => {
     });
     expect(screen.queryByText('settings.aiSettings.musclogFreeTier.consentTitle')).toBeNull();
     expect(mockRecordConsent).not.toHaveBeenCalled();
-    expect(mockSetFreeTier).not.toHaveBeenCalled();
+    expect(mockSetFreeTier).not.toHaveBeenCalledWith(
+      SETTINGS.useMusclogFreeTier,
+      expect.anything()
+    );
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

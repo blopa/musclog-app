@@ -100,7 +100,6 @@ const methods = {
     rawValues.set(NOTIFICATION_PREFERENCES_SETTING_TYPE, JSON.stringify(next));
     return next;
   },
-  getComebackState: async () => current(SETTINGS.comebackState),
   updateComebackState: (
     patchOrUpdater: Partial<ComebackState> | ((value: ComebackState) => ComebackState)
   ) =>

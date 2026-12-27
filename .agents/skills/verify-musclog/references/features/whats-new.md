@@ -45,7 +45,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Platforms: the tour is the same modal on Android, iOS and web.
 - The automatic tour runs only on Home, once per JavaScript session, after the database is ready and onboarding is complete. It is not shown while Home is unfocused or in a session that started the camera from the widget (`components/camera/CameraLaunch.tsx`).
 - The stored record is the version the person has seen through (`whatsNewSeenThroughVersion`). It only moves forward.
-- A page may be gated by a condition: `cycleTracking` (cycle tracking on) or `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)). A gated page is left out when its condition does not hold.
+- A page may be gated by a condition: `cycleTracking` (cycle tracking on), `premium` (`isPremiumUiEnabled()`, see [premium](premium.md)) or `dietBalance` (food tracking on and intuitive eating off, so the Diet Balance card can show). A gated page is left out when its condition does not hold.
 - Experimental status: none. Release content is data; no separate release-note screen exists.
 
 ## Sub-features
@@ -99,7 +99,7 @@ After an app update, Musclog shows a short tour of what changed: an intro page a
 - Modal and pages: `components/whatsNew/WhatsNewModal.tsx`, `components/whatsNew/WhatsNewIntro.tsx`, `components/whatsNew/WhatsNewBlockView.tsx`, `components/whatsNew/WhatsNewHero.tsx`, `components/whatsNew/WhatsNewPhrases.tsx`, `components/whatsNew/WhatsNewSteps.tsx`, `components/whatsNew/WhatsNewThemePreview.tsx` with `hooks/useThemePreview.ts`.
 - Auto prompt: `components/whatsNew/WhatsNewAutoPrompt.tsx`, `hooks/useWhatsNewAutoFlow.ts`.
 - Settings replay: `components/cards/WhatsNewCard.tsx` (rendered in `app/app/(tabs)/settings.tsx`).
-- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) and `data/whatsNew/2.22.2.json` (`mealPlanning`, `mealIdeas` and `foodQuickActions` pages).
+- Releases: `data/whatsNew/releases.ts` (explicit imports), one JSON per release including `data/whatsNew/2.20.16.json` (`trackingFocus` page), `data/whatsNew/2.20.19.json` (`themeStyle` page with `themePlated` and `themeBackground` boolean toggles) `data/whatsNew/2.22.2.json` (`mealPlanning`, `mealIdeas` and `foodQuickActions` pages) and `data/whatsNew/2.23.11.json` (`dietBalance` page).
 - Flow and rules: `utils/whatsNew/flow.ts` (selection, single-page tours), `utils/whatsNew/schema.ts`, `utils/whatsNew/storage.ts`, `utils/whatsNew/version.ts`, `utils/whatsNew/pageSwipe.ts` (swipe distance and direction rule, used by the pan in `WhatsNewModal.tsx`), `utils/whatsNew/catalog.ts` (`trackingFocus`, `themePlated`, `themeBackground` settings), `utils/whatsNew/settingIO.ts` (`trackingFocus` delegating to `setTrackingFocus`, `themePlated` and `themeBackground` backed by `SETTINGS.themePlated` / `SETTINGS.themeBackground` and `changeThemeAnimated`, `navCenterAction` reading `'auto'` as `'camera'`), `utils/whatsNew/context.ts`.
 - Debug: `app/app/test/debug.tsx`, `components/whatsNew/WhatsNewDebugSection.tsx`.
 

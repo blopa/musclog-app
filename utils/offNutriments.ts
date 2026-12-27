@@ -392,11 +392,7 @@ export function getNutrimentValue(
   return parseNumericNutriment(raw);
 }
 
-/**
- * Resolve OFF per-100g fiber: prefer the direct `fiber` nutriment, otherwise derive it from
- * `carbohydrates-total − carbohydrates` (OFF's `carbohydrates` is the net value when a separate
- * total is present). Always non-negative; falls back to 0 when neither path is available.
- */
+// OFF's carbohydrates is the net value when a separate carbohydrates-total is present.
 export function resolveOpenFoodFactsFiberPer100g(nutriments: Record<string, unknown>): number {
   const directFiber = getNutrimentValue(nutriments, 'fiber');
   if (directFiber !== undefined) {
@@ -412,10 +408,7 @@ export function resolveOpenFoodFactsFiberPer100g(nutriments: Record<string, unkn
   return 0;
 }
 
-/**
- * Resolve OFF per-100g sodium: prefer direct `sodium`, otherwise convert `salt` by dividing by 2.5
- * (table salt is ~40% sodium). Always finite and non-negative.
- */
+// OFF publishes salt, not sodium; table salt is about 40% sodium.
 export function resolveOpenFoodFactsSodiumPer100g(
   nutriments: Record<string, unknown>
 ): number | undefined {
@@ -428,9 +421,6 @@ export function resolveOpenFoodFactsSodiumPer100g(
   return salt !== undefined ? salt / SALT_G_PER_SODIUM_G : undefined;
 }
 
-/**
- * Resolve OFF per-100g alcohol in grams, rejecting `% vol` or unstated units.
- */
 export function resolveOpenFoodFactsAlcoholPer100g(
   nutriments: Record<string, unknown>
 ): number | undefined {

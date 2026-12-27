@@ -13,16 +13,10 @@ export const DIVISOR_BY_UNIT: Readonly<Record<string, number>> = {
   Microgram: MICROGRAMS_PER_GRAM,
 };
 
-/**
- * Returns `value` when it is a finite non-negative number, or `undefined` when missing/invalid/negative.
- */
 export function statedNonNegativeNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
-/**
- * Parses a numeric-or-string nutrient field into a finite non-negative number, or `undefined` when unstated.
- */
 export function parseStatedNonNegativeNumber(value: unknown): number | undefined {
   if (typeof value === 'number') {
     return statedNonNegativeNumber(value);
@@ -35,9 +29,6 @@ export function parseStatedNonNegativeNumber(value: unknown): number | undefined
   return undefined;
 }
 
-/**
- * Strips keys whose value is `undefined` from a `MicrosData` object; returns `undefined` when empty.
- */
 export function definedMicros(micros: MicrosData): MicrosData | undefined {
   const stated = Object.entries(micros).filter(([, value]) => value !== undefined);
   return stated.length > 0 ? Object.fromEntries(stated) : undefined;

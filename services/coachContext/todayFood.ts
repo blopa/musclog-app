@@ -1,6 +1,7 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
-import { readFoodEntries, toFoodItem, withNutrients } from '@/services/foodWindow';
 import { readNutrition } from '@/services/coachSnapshot';
+import { readFoodEntries, toFoodItem, withNutrients } from '@/services/foodWindow';
 import { attempt } from '@/utils/attempt';
 import { formatTodayFood } from '@/utils/coachContext/formatTodayFood';
 import type { FoodItem, Retriever } from '@/utils/coachContext/types';
@@ -19,7 +20,7 @@ async function readTodayItems(now: Date): Promise<{ items: FoodItem[]; omittedIt
 export const retrieveTodayFood: Retriever = async (request) => {
   const intuitive = await attempt(
     'todayFood.intuitive',
-    () => SettingsService.getIntuitiveEatingMode(),
+    () => SettingsService.get(SETTINGS.intuitiveEatingMode),
     true
   );
   if (intuitive) {

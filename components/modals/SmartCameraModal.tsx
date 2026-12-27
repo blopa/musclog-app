@@ -20,10 +20,11 @@ import {
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { ReadAsMealNotice } from '@/components/camera/ReadAsMealNotice';
+import { type CameraOverlay, resolveCameraModal } from '@/components/camera/resolveCameraModal';
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
 import { useLabelScanSession } from '@/components/camera/useLabelScanSession';
 import { useMealCameraSession } from '@/components/camera/useMealCameraSession';
-import { type PhotoChoice, usePhotoRouting } from '@/components/camera/usePhotoRouting';
+import { usePhotoRouting } from '@/components/camera/usePhotoRouting';
 import { CameraView, type CameraViewRef, type PermissionResponse } from '@/components/CameraView';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
@@ -34,7 +35,7 @@ import { aiSettingsHref } from '@/constants/aiSettingsRoute';
 import type { CameraSelection } from '@/constants/camera';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { type MealType } from '@/database/models';
-import { type MissingProduct, useBarcodeLookup } from '@/hooks/useBarcodeLookup';
+import { useBarcodeLookup } from '@/hooks/useBarcodeLookup';
 import {
   AI_PHOTO_QUALITY,
   BARCODE_PHOTO_QUALITY,
@@ -48,7 +49,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
@@ -60,14 +61,6 @@ import { FoodSearchModal } from './FoodSearchModal';
 import { LogMealModal } from './LogMealModal';
 import { SmartCameraShell } from './SmartCameraShell';
 import { useOpticalStreamOffer } from './useOpticalStreamOffer';
-
-type CameraOverlay =
-  | { kind: 'context' }
-  | { kind: 'modeMenu' }
-  | { kind: 'barcodeTextSearch' }
-  | { kind: 'newCustomFood'; name?: string; barcode?: string }
-  | { kind: 'foodSearch'; initialTab: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals' }
-  | { kind: 'aiLabelDetails'; product: AiLabelProduct };
 
 type CameraModalProps = {
   visible: boolean;
@@ -218,7 +211,7 @@ export default function SmartCameraModal({
 
   const { isDraftFull, openSheet } = meal;
 
-  const runCapture = async (capture: () => Promise<void>, context: string) => {
+  const runCapture = (capture: () => Promise<void>, context: string) => {
     if (isDraftFull) {
       openSheet();
 
@@ -230,13 +223,12 @@ export default function SmartCameraModal({
     }
 
     captureClaimRef.current = true;
-    try {
-      await capture();
-    } catch (error) {
-      handleError(error, context, { showSnackbar: false });
-    } finally {
-      captureClaimRef.current = false;
-    }
+    inBackground(
+      capture().finally(() => {
+        captureClaimRef.current = false;
+      }),
+      context
+    );
   };
 
   const handleShutterPress = () => runCapture(takePicture, 'SmartCameraModal.takePicture');
@@ -403,53 +395,22 @@ export default function SmartCameraModal({
     return meal.collectsPhotos ? null : mealGuessNotice;
   };
 
-  type ActiveModal =
-    | { kind: 'opticalReceiver' }
-    | { kind: 'photoChoice'; choice: PhotoChoice }
-    | Exclude<CameraOverlay, { kind: 'aiLabelDetails' }>
-    | { kind: 'foodDetails' }
-    | { kind: 'missingProduct'; product: MissingProduct }
-    | { kind: 'mealPhotos' }
-    | { kind: 'mealReview'; review: NonNullable<typeof meal.review> };
-
-  const activeModal: ActiveModal | null = (() => {
-    if (opticalOffer.isReceiveVisible) {
-      return { kind: 'opticalReceiver' };
-    }
-
-    if (routing.choice) {
-      return { kind: 'photoChoice', choice: routing.choice };
-    }
-
-    if (activeOverlay) {
-      return activeOverlay.kind === 'aiLabelDetails' ? { kind: 'foodDetails' } : activeOverlay;
-    }
-
-    if (barcode.detectedBarcode !== null) {
-      return { kind: 'foodDetails' };
-    }
-
-    if (barcode.missingProduct) {
-      return { kind: 'missingProduct', product: barcode.missingProduct };
-    }
-
-    if (meal.isSheetVisible) {
-      return { kind: 'mealPhotos' };
-    }
-
-    if (meal.review) {
-      return { kind: 'mealReview', review: meal.review };
-    }
-
-    return null;
-  })();
+  const activeModal = resolveCameraModal({
+    isReceivingOptical: opticalOffer.isReceiveVisible,
+    choice: routing.choice,
+    overlay: activeOverlay,
+    detectedBarcode: barcode.detectedBarcode,
+    missingProduct: barcode.missingProduct,
+    isMealSheetVisible: meal.isSheetVisible,
+    review: meal.review,
+  });
 
   const leaveChoiceFor = (next: () => void) => () => {
     routing.leave();
     next();
   };
 
-  const renderActiveModal = (modal: ActiveModal) => {
+  const renderActiveModal = (modal: NonNullable<typeof activeModal>) => {
     switch (modal.kind) {
       case 'opticalReceiver':
         return opticalOffer.receiver;

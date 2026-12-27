@@ -16,10 +16,8 @@ import {
   mealPlanNutritionSchema,
   type MealPlanV1,
 } from '@/utils/mealPlanContract';
-import {
-  type OpenFoodFactsNutritionProduct,
-  parseOpenFoodFactsNutritionPer100g,
-} from '@/utils/openFoodFactsMapper';
+import type { OpenFoodFactsNutritionProduct } from '@/utils/offNutriments';
+import { parseOpenFoodFactsNutritionPer100g } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { mapUSDANutritient } from '@/utils/usdaMapper';
 

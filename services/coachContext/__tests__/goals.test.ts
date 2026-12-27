@@ -1,11 +1,11 @@
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
-import { SettingsService } from '@/database/services/SettingsService';
 import { UserService } from '@/database/services/UserService';
 import { retrieveGoals } from '@/services/coachContext/goals';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/database/services/ExerciseGoalService', () => ({
   ExerciseGoalService: { getActiveGoals: jest.fn() },
 }));
@@ -19,7 +19,11 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn() },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+  },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
@@ -37,7 +41,6 @@ const request: RetrieveRequest = {
   leavesDevice: false,
 };
 
-const getIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;
 const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const resolve = NutritionTargetService.resolve as jest.Mock;
 const getCurrentUser = UserService.getCurrentUser as jest.Mock;
@@ -45,7 +48,7 @@ const getActiveGoals = ExerciseGoalService.getActiveGoals as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  getIntuitive.mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
   getCurrent.mockResolvedValue({ eatingPhase: 'cut' });
   resolve.mockResolvedValue({
     totalCalories: 2400,
@@ -72,7 +75,7 @@ describe('retrieveGoals', () => {
   });
 
   it('gives no calorie targets or phase in intuitive eating mode', async () => {
-    getIntuitive.mockResolvedValue(true);
+    mockIntuitiveEating.value = true;
 
     const block = await retrieveGoals(request);
 

@@ -3,7 +3,7 @@ import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrack
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 import { ingredientFromPickedFood, REFUSED_PICKS } from '../pickedFoodIngredient';
 

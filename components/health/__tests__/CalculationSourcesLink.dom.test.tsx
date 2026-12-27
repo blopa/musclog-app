@@ -1,9 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 
 import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { Modal } from '@/components/theme/Modal';
-import { HostModalVisibleContext } from '@/context/HostModalVisibleContext';
 
 const mockSheetMount = jest.fn();
 const mockSheetUnmount = jest.fn();
@@ -42,20 +40,6 @@ jest.mock('@/components/health/CalculationSourcesSheet', () => {
     },
   };
 });
-
-function HostContextHarness({
-  hostVisible,
-  children,
-}: {
-  hostVisible: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <HostModalVisibleContext.Provider value={hostVisible}>
-      {children}
-    </HostModalVisibleContext.Provider>
-  );
-}
 
 describe('CalculationSourcesLink', () => {
   beforeEach(() => {
@@ -107,33 +91,6 @@ describe('CalculationSourcesLink', () => {
       <Modal visible={true}>
         <CalculationSourcesLink />
       </Modal>
-    );
-    expect(screen.queryByTestId('calculation-sources-sheet')).toBeNull();
-    expect(mockSheetMount).toHaveBeenCalledTimes(1);
-  });
-
-  it('resets open state via HostModalVisibleContext even while the child stays mounted', () => {
-    const { rerender } = render(
-      <HostContextHarness hostVisible={true}>
-        <CalculationSourcesLink />
-      </HostContextHarness>
-    );
-
-    fireEvent.click(screen.getByTestId('calculation-sources-link'));
-    expect(screen.getByTestId('calculation-sources-sheet')).toBeTruthy();
-
-    rerender(
-      <HostContextHarness hostVisible={false}>
-        <CalculationSourcesLink />
-      </HostContextHarness>
-    );
-    expect(screen.queryByTestId('calculation-sources-sheet')).toBeNull();
-    expect(mockSheetUnmount).toHaveBeenCalledTimes(1);
-
-    rerender(
-      <HostContextHarness hostVisible={true}>
-        <CalculationSourcesLink />
-      </HostContextHarness>
     );
     expect(screen.queryByTestId('calculation-sources-sheet')).toBeNull();
     expect(mockSheetMount).toHaveBeenCalledTimes(1);

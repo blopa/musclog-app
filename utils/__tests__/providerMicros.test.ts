@@ -1,4 +1,4 @@
-import { offMicrosPer100g } from '@/utils/openFoodFactsMapper';
+import { offMicrosPer100g } from '@/utils/offNutriments';
 import { usdaMicrosPer100g } from '@/utils/usdaMapper';
 
 describe('usdaMicrosPer100g', () => {

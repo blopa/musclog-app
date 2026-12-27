@@ -96,9 +96,6 @@ export function printedMicroSchemaProperties(dialect: MealSchemaDialect): {
   };
 }
 
-export const statedAmount = statedNonNegativeNumber;
-export { definedMicros };
-
 const partOf = (amount: number | undefined, whole: number): number | undefined =>
   amount === undefined || amount > whole * (1 + MASS_TOLERANCE_SHARE) + MASS_SLACK_G
     ? undefined
@@ -107,9 +104,6 @@ const partOf = (amount: number | undefined, whole: number): number | undefined =
 const atMost = (amount: number | undefined, limit: number): number | undefined =>
   amount === undefined || amount > limit ? undefined : amount;
 
-/**
- * Clamps or discards implausible per-100g micronutrients against per-100g fat/carbs and upper bounds.
- */
 export function plausibleMicrosPer100g(
   micros: MicrosData,
   macrosPer100g: { fat: number; carbs: number }
@@ -161,7 +155,7 @@ export function readEstimatedMicros<T extends EstimatedFood>(reply: T & MicroRep
   }
 
   const per100g = (value: unknown, unitsPerGram = 1): number | undefined => {
-    const amount = statedAmount(value);
+    const amount = statedNonNegativeNumber(value);
 
     return amount === undefined ? undefined : ((amount / food.grams) * 100) / unitsPerGram;
   };

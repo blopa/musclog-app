@@ -6,32 +6,58 @@ import {
   DIET_BALANCE_BAND_KEYS,
   DIET_BALANCE_COMPONENT_KEYS,
   DIET_BALANCE_OPPORTUNITY_KEYS,
-  formatTrendText,
   getBandToneColor,
 } from '@/components/progress/dietBalanceCopy';
+import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type {
+  DietQualityBand,
   DietQualityComponentId,
   DietQualityComponentResult,
+  DietQualityCoverageBadge,
   DietQualityMissingFood,
   DietQualityScoreSummary,
-  DietQualityTrend,
 } from '@/utils/dietQuality/types';
+import { nutritionRules } from '@/utils/rules/nutrition';
+import { isPlated } from '@/utils/skin';
+
+export function usePlatedOutline() {
+  const { skin } = useTheme();
+
+  if (!isPlated(skin)) {
+    return undefined;
+  }
+
+  const borderColor = skin.tones.dark.outline;
+
+  return {
+    color: borderColor,
+    thin: { borderWidth: 1, borderColor },
+    regular: { borderWidth: skin.outline.regular, borderColor },
+    divider: { borderTopWidth: skin.outline.regular, borderTopColor: borderColor },
+  };
+}
+
+export function useMinDayEnergyLabel(): string {
+  const { formatEnergy, unitLabel } = useEnergyUnit();
+
+  return `${formatEnergy(nutritionRules.dietQuality.minDayCalories)} ${unitLabel}`;
+}
 
 export function DietBalanceBar({
   height = 'sm',
   fillPercent,
   known = true,
   fillColor,
-  platedOutline,
 }: {
   height?: 'sm' | 'md';
   fillPercent: number;
   known?: boolean;
   fillColor?: string;
-  platedOutline?: string;
 }) {
   const theme = useTheme();
+  const outline = usePlatedOutline();
 
   if (!known) {
     return (
@@ -57,13 +83,7 @@ export function DietBalanceBar({
           : 'h-1.5 w-full overflow-hidden rounded-full bg-bg-tint'
       }
       style={
-        platedOutline
-          ? {
-              borderWidth: 1,
-              borderColor: platedOutline,
-              backgroundColor: theme.colors.background.primary,
-            }
-          : undefined
+        outline ? { ...outline.thin, backgroundColor: theme.colors.background.primary } : undefined
       }
     >
       <View
@@ -82,19 +102,14 @@ export function DietComponentRow({
   compact = true,
   targetLine,
   coverageLine,
-  platedOutline,
-  formatInteger,
-  formatRoundedDecimal,
 }: {
   component: DietQualityComponentResult;
   compact?: boolean;
   targetLine?: string | null;
   coverageLine?: string | null;
-  platedOutline?: string;
-  formatInteger: (value: number) => string;
-  formatRoundedDecimal: (value: number, fractionDigits: number) => string;
 }) {
   const { t } = useTranslation();
+  const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
   const known = component.known && component.earnedPoints !== null;
   const fillPercent =
     known && component.earnedPoints !== null && component.maxPoints > 0
@@ -132,12 +147,7 @@ export function DietComponentRow({
         <Text className={pointsClass}>{pointsText}</Text>
       </View>
 
-      <DietBalanceBar
-        height={compact ? 'sm' : 'md'}
-        fillPercent={fillPercent}
-        known={known}
-        platedOutline={platedOutline}
-      />
+      <DietBalanceBar height={compact ? 'sm' : 'md'} fillPercent={fillPercent} known={known} />
 
       {targetLine ? <Text className="text-xs text-text-secondary">{targetLine}</Text> : null}
       {coverageLine ? <Text className="text-xs text-text-tertiary">{coverageLine}</Text> : null}
@@ -145,188 +155,185 @@ export function DietComponentRow({
   );
 }
 
-export function DietBalanceScoreHero({
-  summary,
-  trend,
-  variant,
-  formatInteger,
-  platedOutline,
-  children,
-}: {
-  summary: DietQualityScoreSummary;
-  trend: DietQualityTrend | null;
-  variant: 'card' | 'modal';
-  formatInteger: (value: number) => string;
-  platedOutline?: string;
-  children?: ReactNode;
-}) {
+export type ScoredDietSummary = DietQualityScoreSummary & {
+  score: number;
+  band: DietQualityBand;
+  coverageBadge: DietQualityCoverageBadge;
+};
+
+export function isScoredSummary(summary: DietQualityScoreSummary): summary is ScoredDietSummary {
+  return (
+    summary.status === 'scored' &&
+    summary.score !== null &&
+    summary.band !== null &&
+    summary.coverageBadge !== null
+  );
+}
+
+export function DietScoreReadout({ score }: { score: number }) {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const { formatInteger } = useFormatAppNumber();
 
-  if (
-    summary.status !== 'scored' ||
-    summary.score === null ||
-    summary.band === null ||
-    summary.coverageBadge === null
-  ) {
-    return null;
-  }
-
-  const bandColor = getBandToneColor(summary.band, theme);
-  const coverageLabel =
-    summary.coverageBadge === 'high'
-      ? t('dietBalance.coverage.high')
-      : t('dietBalance.coverage.partial', {
-          judged: formatInteger(Math.round(summary.judgedPoints)),
-          total: formatInteger(Math.round(summary.totalPossiblePoints)),
-        });
-
-  const calloutBorderStyle = platedOutline
-    ? {
-        borderWidth: theme.skin.outline.regular,
-        borderColor: platedOutline,
-      }
-    : undefined;
-
-  const scoreReadout = (
+  return (
     <View className="flex-row items-baseline gap-1">
       <Text className="text-4xl font-bold tabular-nums text-text-primary">
-        {formatInteger(Math.round(summary.score))}
+        {formatInteger(Math.round(score))}
       </Text>
       <Text className="text-sm font-medium text-text-secondary">
         {t('dietBalance.outOf100', { max: formatInteger(100) })}
       </Text>
     </View>
   );
+}
 
-  const pills = (
+export function DietScorePills({
+  summary,
+  roomy = false,
+}: {
+  summary: ScoredDietSummary;
+  roomy?: boolean;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const outline = usePlatedOutline();
+  const { formatInteger } = useFormatAppNumber();
+  const bandColor = getBandToneColor(summary.band, theme);
+  const pillClass = roomy
+    ? 'rounded-tag bg-bg-tint px-2.5 py-1'
+    : 'rounded-tag bg-bg-tint px-2 py-0.5';
+
+  return (
     <View className="flex-row flex-wrap items-center gap-1.5">
       <View
-        className={
-          variant === 'modal'
-            ? 'rounded-tag bg-bg-tint px-2.5 py-1'
-            : 'rounded-tag bg-bg-tint px-2 py-0.5'
-        }
-        style={{
-          borderWidth: 1,
-          borderColor: platedOutline ?? bandColor,
-        }}
+        className={pillClass}
+        style={{ borderWidth: 1, borderColor: outline?.color ?? bandColor }}
       >
         <Text className="text-xs font-semibold" style={{ color: bandColor }}>
           {t(DIET_BALANCE_BAND_KEYS[summary.band])}
         </Text>
       </View>
 
-      <View
-        className={
-          variant === 'modal'
-            ? 'rounded-tag bg-bg-tint px-2.5 py-1'
-            : 'rounded-tag bg-bg-tint px-2 py-0.5'
-        }
-        style={
-          platedOutline
-            ? {
-                borderWidth: 1,
-                borderColor: platedOutline,
-              }
-            : undefined
-        }
-      >
-        <Text className="text-xs font-medium text-text-secondary">{coverageLabel}</Text>
+      <View className={pillClass} style={outline?.thin}>
+        <Text className="text-xs font-medium text-text-secondary">
+          {summary.coverageBadge === 'high'
+            ? t('dietBalance.coverage.high')
+            : t('dietBalance.coverage.partial', {
+                judged: formatInteger(Math.round(summary.judgedPoints)),
+                total: formatInteger(Math.round(summary.totalPossiblePoints)),
+              })}
+        </Text>
       </View>
     </View>
   );
+}
 
-  const opportunityCallout =
-    summary.topOpportunity !== null ? (
-      <View className="gap-0.5 rounded-control bg-bg-tint p-3" style={calloutBorderStyle}>
-        <Text className="text-xs font-semibold text-text-primary">
-          {t('dietBalance.opportunityPrefix')}
-        </Text>
-        <Text className="text-xs leading-relaxed text-text-secondary">
-          {t(DIET_BALANCE_OPPORTUNITY_KEYS[summary.topOpportunity])}
-        </Text>
-      </View>
-    ) : null;
+export function DietOpportunityCallout({
+  componentId,
+}: {
+  componentId: DietQualityComponentId | null;
+}) {
+  const { t } = useTranslation();
+  const outline = usePlatedOutline();
 
-  if (variant === 'modal') {
-    return (
-      <View className="gap-3">
-        <View className="flex-row flex-wrap items-center justify-between gap-3">
-          {scoreReadout}
-          {pills}
-        </View>
-
-        {trend !== null ? (
-          <Text className="text-xs font-medium text-text-secondary">
-            {formatTrendText(trend, t, formatInteger)}
-          </Text>
-        ) : null}
-
-        <Text className="text-xs text-text-secondary">
-          {t('dietBalance.detail.scoredSummary', {
-            days: formatInteger(summary.eligibleDayCount),
-            judged: formatInteger(Math.round(summary.judgedPoints)),
-            total: formatInteger(Math.round(summary.totalPossiblePoints)),
-          })}
-        </Text>
-
-        {children}
-        {opportunityCallout}
-      </View>
-    );
+  if (componentId === null) {
+    return null;
   }
 
   return (
-    <View className="gap-4">
-      <View className="flex-row flex-wrap items-center gap-4">
-        {scoreReadout}
+    <View className="gap-0.5 rounded-control bg-bg-tint p-3" style={outline?.regular}>
+      <Text className="text-xs font-semibold text-text-primary">
+        {t('dietBalance.opportunityPrefix')}
+      </Text>
+      <Text className="text-xs leading-relaxed text-text-secondary">
+        {t(DIET_BALANCE_OPPORTUNITY_KEYS[componentId])}
+      </Text>
+    </View>
+  );
+}
 
-        <View className="min-w-0 flex-1 gap-1.5">
-          {pills}
+export function DietInsufficientDaysCopy({
+  summary,
+  children,
+}: {
+  summary: DietQualityScoreSummary;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
+  const minEnergy = useMinDayEnergyLabel();
 
-          <View className="flex-row flex-wrap items-center gap-x-2 gap-y-0.5">
-            {trend !== null ? (
-              <Text className="text-xs text-text-secondary">
-                {formatTrendText(trend, t, formatInteger)}
-              </Text>
-            ) : null}
-            <Text className="text-xs text-text-tertiary">
-              {t('dietBalance.daysCount', { count: summary.eligibleDayCount })}
-            </Text>
-          </View>
-        </View>
-      </View>
+  return (
+    <>
+      <Text className="text-base font-semibold text-text-primary">
+        {t('dietBalance.insufficientDays.title')}
+      </Text>
 
       {children}
-      {opportunityCallout}
-    </View>
+
+      <Text className="text-xs font-medium text-text-secondary">
+        {t('dietBalance.insufficientDays.progress', {
+          current: formatInteger(summary.eligibleDayCount),
+          required: formatInteger(summary.minEligibleDays),
+          minEnergy,
+        })}
+      </Text>
+
+      <Text className="text-xs leading-relaxed text-text-secondary">
+        {t('dietBalance.insufficientDays.body', {
+          required: formatInteger(summary.minEligibleDays),
+          minEnergy,
+        })}
+      </Text>
+    </>
+  );
+}
+
+export function DietInsufficientCoverageCopy({
+  summary,
+  children,
+}: {
+  summary: DietQualityScoreSummary;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
+
+  return (
+    <>
+      <Text className="text-base font-semibold text-text-primary">
+        {t('dietBalance.insufficientCoverage.title')}
+      </Text>
+
+      {children}
+
+      <Text className="text-xs font-medium text-text-secondary">
+        {t('dietBalance.insufficientCoverage.progress', {
+          judged: formatInteger(Math.round(summary.judgedPoints)),
+          required: formatInteger(nutritionRules.dietQuality.minJudgedPoints),
+        })}
+      </Text>
+
+      <Text className="text-xs leading-relaxed text-text-secondary">
+        {t('dietBalance.insufficientCoverage.body')}
+      </Text>
+    </>
   );
 }
 
 export function DietBalanceMissingFoodsList({
   missingComponents,
   topMissingFoods,
-  platedOutline,
 }: {
   missingComponents: DietQualityComponentId[];
   topMissingFoods: DietQualityMissingFood[];
-  platedOutline?: string;
 }) {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const outline = usePlatedOutline();
   const topMissing = topMissingFoods.slice(0, 3);
 
   if (missingComponents.length === 0 && topMissing.length === 0) {
     return null;
   }
-
-  const calloutBorderStyle = platedOutline
-    ? {
-        borderWidth: theme.skin.outline.regular,
-        borderColor: platedOutline,
-      }
-    : undefined;
 
   return (
     <>
@@ -352,7 +359,7 @@ export function DietBalanceMissingFoodsList({
             <View
               key={`${food.foodId ?? food.foodName}:${index}`}
               className="rounded-control bg-bg-tint px-2.5 py-1.5"
-              style={calloutBorderStyle}
+              style={outline?.regular}
             >
               <Text className="text-xs font-medium text-text-primary">{food.foodName}</Text>
               <Text className="text-xs text-text-tertiary">

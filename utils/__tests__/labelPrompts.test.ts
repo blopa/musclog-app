@@ -1,8 +1,5 @@
-import {
-  getEstimateMacrosFunctions,
-  getExtractMacrosFromLabelPrompt,
-  getExtractMacrosFromLabelTextPrompt,
-} from '../prompts';
+import { getEstimateMacrosFunctions } from '@/utils/aiToolSchemas';
+import { getExtractMacrosFromLabelPrompt, getExtractMacrosFromLabelTextPrompt } from '../prompts';
 import type { MealSchemaDialect } from '../structuredDialect';
 
 const builders = [

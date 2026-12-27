@@ -20,13 +20,14 @@ import {
   startCoachReply,
 } from '@/services/coachReplyStream';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
-import type { TrackMealResponse } from '@/utils/coachAI';
+import type { TrackMealResponse } from '@/utils/coachNutritionTypes';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
 
 const mockGetMessagesByContext = jest.fn();
 const mockSaveMessage = jest.fn();
 const mockGetAiConfig = jest.fn();
 
+const mockIntuitiveEating = { value: false };
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -70,7 +71,11 @@ jest.mock('@/database/services/NutritionService', () => ({
 }));
 jest.mock('@/database/services/NutritionTargetService', () => ({ NutritionTargetService: {} }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn().mockResolvedValue(false) },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+  },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({ UserMetricService: {} }));
 jest.mock('@/database/services/UserService', () => ({ UserService: {} }));

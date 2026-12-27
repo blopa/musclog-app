@@ -5,7 +5,7 @@ const mockHandleError = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getSendFoundationFoodsToLlm: (...args: unknown[]) => mockGetSendFoundationFoods(...args),
+    get: (...args: unknown[]) => mockGetSendFoundationFoods(...args),
   },
 }));
 jest.mock('@/database/services/FoodService', () => ({

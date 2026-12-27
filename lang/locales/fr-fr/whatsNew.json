@@ -580,6 +580,34 @@
           "description": "Choisissez les trois boutons de l’écran Repas dans Paramètres → Apparence et accueil → Journal alimentaire. Choisissez une méthode dans Plus d'options et classez les boutons dans l’ordre souhaité."
         }
       },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Découvre l’équilibre alimentaire",
+          "description": "Une note sur 100 pour ce que tu as mangé au cours des 7 derniers jours complets. Tu la trouveras sur l’écran Progression.",
+          "items": {
+            "score": {
+              "label": "Six éléments, une seule note",
+              "description": "Fibres, vitamines et minéraux, graisses saturées, sodium, sucres totaux et protéines."
+            },
+            "opportunity": {
+              "label": "Ta meilleure piste d’amélioration",
+              "description": "Vois lequel ferait le plus monter ta note."
+            },
+            "missing": {
+              "label": "Absent ne veut pas dire zéro",
+              "description": "Si tes aliments n’indiquent pas un nutriment, il apparaît comme Non suivi et ne compte pas contre toi."
+            },
+            "private": {
+              "label": "Calculé sur ton téléphone",
+              "description": "Aucune IA n’est impliquée. Tu peux masquer la carte dans Réglages, sous Préférences de suivi."
+            }
+          },
+          "action": {
+            "label": "Voir mon équilibre alimentaire",
+            "description": "Une note demande au moins 4 jours entièrement saisis."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Une caméra pour les gouverner toutes",

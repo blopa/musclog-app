@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { VOLUME_UNIT_IDS } from '@/utils/foodVolume';
 import type { Ingredient } from '@/utils/mealIngredients';
 import { ADDED_FAT_LEVELS, MEAL_ORIGINS } from '@/utils/mealPhotoDraft';

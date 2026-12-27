@@ -88,6 +88,7 @@ export function WhatsNewDebugSection() {
                   premium: true,
                   onDeviceAiPossible: true,
                   supporter: true,
+                  dietBalance: true,
                 },
               })
             )

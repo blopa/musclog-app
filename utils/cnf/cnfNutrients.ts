@@ -4,8 +4,6 @@ import { DIVISOR_BY_UNIT } from '@/utils/nutrientUnits';
 
 import { CNF_NUTRIENT_FIELDS, type CnfNutrientField, type CnfNutrition } from './cnfTypes';
 
-export { DIVISOR_BY_UNIT };
-
 const FIELD_NAMES: ReadonlySet<string> = new Set(CNF_NUTRIENT_FIELDS);
 
 export const CNF_NUTRIENT_COLUMNS: readonly {

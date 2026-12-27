@@ -800,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Apparence",
-      "sectionSubtitle": "Choisis l'apparence de Musclog. Système suit le réglage de ton appareil.",
       "popupTitle": "Apparence",
       "popupSubtitle": "Sélectionne un thème",
       "picker": {

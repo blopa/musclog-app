@@ -1,13 +1,15 @@
 import i18n from '@/lang/lang';
 import {
-  extractLabelsFromOFFProduct,
   getNutrimentsWithFallback,
   getNutrimentValue,
+  resolveOpenFoodFactsFiberPer100g,
+} from '@/utils/offNutriments';
+import {
+  extractLabelsFromOFFProduct,
   getOffDisplayQuality,
   getProductName,
   mapOpenFoodFactsProduct,
   parseOpenFoodFactsNutritionPer100g,
-  resolveOpenFoodFactsFiberPer100g,
 } from '@/utils/openFoodFactsMapper';
 
 const carbsCase = (extra: Record<string, unknown>) => ({
@@ -165,7 +167,7 @@ describe('openFoodFactsMapper', () => {
       const { nutrition } = parseOpenFoodFactsNutritionPer100g({
         nutriments: { salt_100g: 1.2 },
       } as any);
-      expect(nutrition.sodium).toBeCloseTo(0.48, 6);
+      expect(nutrition.micros?.sodium).toBeCloseTo(0.48, 6);
       expect(nutrition.salt).toBe(1.2);
       expect(nutrition.micros?.sodium).toBeCloseTo(0.48, 6);
     });
@@ -181,7 +183,7 @@ describe('openFoodFactsMapper', () => {
           alcohol_unit: '% vol',
         },
       } as any);
-      expect(beer.nutrition.alcohol).toBeUndefined();
+      expect(beer.nutrition.micros?.alcohol).toBeUndefined();
       expect(beer.nutrition.micros).toBeUndefined();
 
       const spirits = parseOpenFoodFactsNutritionPer100g({
@@ -190,7 +192,7 @@ describe('openFoodFactsMapper', () => {
           alcohol_unit: 'g',
         },
       } as any);
-      expect(spirits.nutrition.alcohol).toBe(32);
+      expect(spirits.nutrition.micros?.alcohol).toBe(32);
       expect(spirits.nutrition.micros).toEqual({ alcohol: 32 });
     });
 

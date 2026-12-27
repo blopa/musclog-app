@@ -796,7 +796,6 @@
     },
     "theme": {
       "sectionTitle": "Appearance",
-      "sectionSubtitle": "Choose how Musclog looks. System follows your device setting.",
       "popupTitle": "Appearance",
       "popupSubtitle": "Select a theme",
       "picker": {

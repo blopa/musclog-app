@@ -41,10 +41,6 @@ function isExternalSnapshotEntry(entry: DietQualityFoodEntry): boolean {
   );
 }
 
-/**
- * Normalizes a single logged food entry for diet-quality scoring while preserving the
- * distinction between a true zero and an unknown/unstated nutrient value.
- */
 export function sanitizeDietEntry(entry: DietQualityFoodEntry): SanitizedDietEntry {
   const calories = sanitizeNonNegative(entry.calories) ?? 0;
   const protein = sanitizeNonNegative(entry.protein) ?? 0;
@@ -80,8 +76,6 @@ export function sanitizeDietEntry(entry: DietQualityFoodEntry): SanitizedDietEnt
     }
   }
 
-  // Zero-macro inference runs after source/snapshot unknown rules so 0 carbs or 0 fat
-  // still proves zero fiber, sugar, or saturated fat.
   if (carbs === 0) {
     if (fiber === undefined) {
       fiber = 0;

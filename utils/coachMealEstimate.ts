@@ -1,4 +1,6 @@
 import { DEFAULT_LANG } from '@/lang/lang';
+import { getTrackMealFunctions } from '@/utils/aiToolSchemas';
+import type { TrackMealResponse } from '@/utils/coachNutritionTypes';
 
 import { OnDeviceUnavailableError, rethrowUserFacingAiError } from './aiErrors';
 import { recordProviderFailure, runWithFailover, withFailover } from './aiFailover';
@@ -12,7 +14,6 @@ import {
   reportAiError,
   schemaOfFunction,
   thinkingLevelFor,
-  type TrackMealResponse,
 } from './coachAI';
 import { estimateWithSavedItems } from './coachMealItems';
 import { estimateMealFromPhotoOnDevice } from './coachMealPhotoOnDevice';
@@ -22,7 +23,7 @@ import type { MealEstimateProgressListener } from './mealEstimateProgress';
 import { MAX_MEAL_IMAGES, type MealImage, toMealImage, toMealImages } from './mealImages';
 import { getMultiPhotoMealNote } from './mealPassPrompts';
 import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
-import { getMealAnalysisPrompt, getTrackMealFunctions, withCustomPrompts } from './prompts';
+import { getMealAnalysisPrompt, withCustomPrompts } from './prompts';
 
 type MealEstimateRequest = {
   text: string;

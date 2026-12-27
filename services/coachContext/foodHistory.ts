@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { SettingsService } from '@/database/services/SettingsService';
 import { type HistoryReach, historyReach } from '@/services/coachContext/sharedHistory';
@@ -96,7 +97,7 @@ async function readWindow(
 export const retrieveFoodHistory: Retriever = async (request) => {
   const [reach, intuitive] = await Promise.all([
     historyReach(request, 'nutrition'),
-    attempt('foodHistory.intuitive', () => SettingsService.getIntuitiveEatingMode(), true),
+    attempt('foodHistory.intuitive', () => SettingsService.get(SETTINGS.intuitiveEatingMode), true),
   ]);
   if (intuitive) {
     return null;

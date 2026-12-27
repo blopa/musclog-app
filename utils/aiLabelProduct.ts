@@ -1,4 +1,7 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
+import type { MacroEstimate } from '@/utils/coachNutritionTypes';
+import type { ProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import { toFiniteMacro } from '@/utils/inferCaloriesFromMacros';
 import {
   definedMicros,
   MILLIGRAMS_PER_GRAM,
@@ -8,7 +11,6 @@ import {
 
 import { plausibleMicrosPer100g } from './aiMicros';
 import { totalCarbsForFoodSource } from './carbsConvention';
-import type { MacroEstimate } from './coachAI';
 import { readLabelEnergyKcal } from './labelEnergy';
 
 export type LabelReply = Omit<MacroEstimate, 'kcal' | 'saturatedFat' | 'sugar' | 'sodiumMg'> & {
@@ -24,16 +26,7 @@ export type AiLabelProduct = {
   code?: string;
   product_name: string;
   ingredients_text?: string;
-  nutriments: {
-    'energy-kcal_100g': number;
-    proteins_100g: number;
-    carbohydrates_100g: number;
-    fat_100g: number;
-    fiber_100g: number;
-    'saturated-fat_100g'?: number;
-    sugars_100g?: number;
-    sodium_100g?: number;
-  };
+  nutrition: ProductNutritionPer100g;
   serving_size: number;
 };
 
@@ -100,15 +93,13 @@ export function labelEstimateToProduct(estimate: MacroEstimate): AiLabelProduct 
     source: 'ai',
     ...(code ? { code } : {}),
     product_name: estimate.name,
-    nutriments: {
-      'energy-kcal_100g': kcal,
-      proteins_100g: protein,
-      carbohydrates_100g: carbs,
-      fat_100g: fat,
-      fiber_100g: fiber,
-      ...(micros?.saturatedFat === undefined ? {} : { 'saturated-fat_100g': micros.saturatedFat }),
-      ...(micros?.sugar === undefined ? {} : { sugars_100g: micros.sugar }),
-      ...(micros?.sodium === undefined ? {} : { sodium_100g: micros.sodium }),
+    nutrition: {
+      calories: toFiniteMacro(kcal),
+      protein: toFiniteMacro(protein),
+      carbs: toFiniteMacro(carbs),
+      fat: toFiniteMacro(fat),
+      fiber: toFiniteMacro(fiber),
+      ...(micros ? { micros } : {}),
     },
     serving_size: grams,
   };

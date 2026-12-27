@@ -1,3 +1,4 @@
+import { settingsGetMock } from './settingsGetMock';
 import { database } from '@/database/database-instance';
 import { NutritionGoalInput, NutritionGoalService } from '@/database/services/NutritionGoalService';
 
@@ -21,8 +22,7 @@ jest.mock('../NutritionCheckinService', () => ({
 
 jest.mock('../SettingsService', () => ({
   SettingsService: {
-    getDisableMinimumCalories: jest.fn(),
-    getUseBfForCalculations: jest.fn(),
+    get: require('./settingsGetMock').settingsGetMock(),
   },
 }));
 
@@ -477,8 +477,9 @@ describe('NutritionGoalService', () => {
           ? { find: jest.fn().mockResolvedValue(goal) }
           : { query: userMetricsQuery }) as never);
       (UserService.getCurrentUser as jest.Mock).mockResolvedValueOnce(null);
-      (SettingsService.getDisableMinimumCalories as jest.Mock).mockResolvedValue(false);
-      (SettingsService.getUseBfForCalculations as jest.Mock).mockResolvedValue(false);
+      (SettingsService.get as jest.Mock).mockImplementation(
+        settingsGetMock({ disableMinimumCalories: false, useBfForCalculations: false })
+      );
 
       await NutritionGoalService.regenerateCheckins(goal.id);
 

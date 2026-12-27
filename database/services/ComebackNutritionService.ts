@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { EatingPhase } from '@/database/models';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -39,7 +40,7 @@ export class ComebackNutritionService {
       UserMetricService.getLatest('weight'),
       UserMetricService.getLatest('height'),
       UserMetricService.getLatest('body_fat'),
-      SettingsService.getUseBfForCalculations(),
+      SettingsService.get(SETTINGS.useBfForCalculations),
       NutritionGoalService.getCurrent(),
     ]);
     if (!weight || !height) {
@@ -124,7 +125,7 @@ export class ComebackNutritionService {
         fiber: resolved.fiber,
       };
       if (applyDeficit) {
-        const state = await SettingsService.getComebackState();
+        const state = await SettingsService.get(SETTINGS.comebackState);
         const applied = state.appliedTargets;
         if (applied && Math.round(resolved.totalCalories) !== Math.round(applied.totalCalories)) {
           return { status: 'changedSince' };
@@ -159,12 +160,12 @@ export class ComebackNutritionService {
 
   static async setTrackingDepth(depth: ComebackTrackingDepth): Promise<void> {
     if (depth === 'mealsOnly') {
-      await SettingsService.setIntuitiveEatingMode(true);
+      await SettingsService.set(SETTINGS.intuitiveEatingMode, true);
 
       return;
     }
 
-    await SettingsService.setIntuitiveEatingMode(false);
+    await SettingsService.set(SETTINGS.intuitiveEatingMode, false);
     await SettingsService.setNutritionDisplay(
       depth === 'caloriesProtein' ? NUTRITION_DISPLAY_PROTEIN_ONLY : NUTRITION_DISPLAY_ALL
     );
@@ -172,7 +173,7 @@ export class ComebackNutritionService {
 
   static async currentTrackingDepth(): Promise<ComebackTrackingDepth> {
     const [intuitive, display] = await Promise.all([
-      SettingsService.getIntuitiveEatingMode(),
+      SettingsService.get(SETTINGS.intuitiveEatingMode),
       SettingsService.getNutritionDisplay(),
     ]);
     if (intuitive) {

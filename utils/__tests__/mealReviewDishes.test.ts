@@ -1,4 +1,4 @@
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import {
   groupDishes,
   planReplacement,

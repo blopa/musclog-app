@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { enableFreeTier, testAndSaveApiKey } from '@/services/aiProviderSetup';
 import { testApiKey } from '@/utils/aiKeyTest';
@@ -5,11 +6,7 @@ import { testApiKey } from '@/utils/aiKeyTest';
 jest.mock('@/utils/aiKeyTest', () => ({ testApiKey: jest.fn() }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    setGoogleGeminiApiKey: jest.fn(),
-    setEnableGoogleGemini: jest.fn(),
-    setOpenAiApiKey: jest.fn(),
-    setEnableOpenAi: jest.fn(),
-    setUseMusclogFreeTier: jest.fn(),
+    set: jest.fn(),
   },
 }));
 
@@ -24,9 +21,9 @@ describe('testAndSaveApiKey', () => {
     await expect(testAndSaveApiKey('gemini', '  AIza-key  ')).resolves.toBe('ok');
 
     expect(mockTest).toHaveBeenCalledWith('gemini', 'AIza-key');
-    expect(SettingsService.setGoogleGeminiApiKey).toHaveBeenCalledWith('AIza-key');
-    expect(SettingsService.setEnableGoogleGemini).toHaveBeenCalledWith(true);
-    expect(SettingsService.setOpenAiApiKey).not.toHaveBeenCalled();
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.googleGeminiApiKey, 'AIza-key');
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.enableGoogleGemini, true);
+    expect(SettingsService.set).not.toHaveBeenCalledWith(SETTINGS.openAiApiKey, expect.anything());
   });
 
   it('saves and enables an OpenAI key the provider accepted', async () => {
@@ -34,9 +31,12 @@ describe('testAndSaveApiKey', () => {
 
     await testAndSaveApiKey('openai', 'sk-key');
 
-    expect(SettingsService.setOpenAiApiKey).toHaveBeenCalledWith('sk-key');
-    expect(SettingsService.setEnableOpenAi).toHaveBeenCalledWith(true);
-    expect(SettingsService.setGoogleGeminiApiKey).not.toHaveBeenCalled();
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.openAiApiKey, 'sk-key');
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.enableOpenAi, true);
+    expect(SettingsService.set).not.toHaveBeenCalledWith(
+      SETTINGS.googleGeminiApiKey,
+      expect.anything()
+    );
   });
 
   it.each(['rejected', 'network'] as const)(
@@ -56,7 +56,10 @@ describe('testAndSaveApiKey', () => {
     mockTest.mockResolvedValue('rejected');
 
     await expect(testAndSaveApiKey('gemini', '   ')).resolves.toBe('rejected');
-    expect(SettingsService.setGoogleGeminiApiKey).not.toHaveBeenCalled();
+    expect(SettingsService.set).not.toHaveBeenCalledWith(
+      SETTINGS.googleGeminiApiKey,
+      expect.anything()
+    );
   });
 });
 
@@ -64,6 +67,6 @@ describe('enableFreeTier', () => {
   it('turns the free tier on', async () => {
     await enableFreeTier();
 
-    expect(SettingsService.setUseMusclogFreeTier).toHaveBeenCalledWith(true);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.useMusclogFreeTier, true);
   });
 });

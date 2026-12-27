@@ -800,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Оформление",
-      "sectionSubtitle": "Выберите, как выглядит Musclog. «Системная» следует настройке устройства.",
       "popupTitle": "Оформление",
       "popupSubtitle": "Выберите тему",
       "picker": {

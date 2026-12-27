@@ -84,7 +84,7 @@ export async function refreshNutritionOverview(): Promise<void> {
 
   const [isNotificationsEnabled, isOverviewEnabled] = await Promise.all([
     SettingsService.getNotifications(),
-    SettingsService.getNotificationsNutritionOverview(),
+    SettingsService.get(SETTINGS.notificationsNutritionOverview),
   ]);
   if (!isNotificationsEnabled || !isOverviewEnabled) {
     await NutritionNotificationService.scheduleNutritionOverview({ backOff: true });

@@ -6,7 +6,7 @@ import { FoodService } from '@/database/services/FoodService';
 import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
-import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
+import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachNutritionTypes';
 import { normalizeFoodName } from '@/utils/foodName';
 import {
   exactMatches,

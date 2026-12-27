@@ -71,11 +71,6 @@ jest.mock('../../constants/platform', () => ({
 jest.mock('../../database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn().mockResolvedValue(''),
-    getGoogleGeminiApiKey: jest.fn().mockResolvedValue(''),
-    getLocalLlmApiKey: jest.fn().mockResolvedValue(''),
-    getLocalLlmHeaders: jest.fn().mockResolvedValue(''),
-    getOpenAiApiKey: jest.fn().mockResolvedValue(''),
-    getClaudeApiKey: jest.fn().mockResolvedValue(''),
   },
 }));
 

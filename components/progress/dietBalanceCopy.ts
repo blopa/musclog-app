@@ -53,7 +53,6 @@ export const DIET_BALANCE_UNIT_KEYS = {
   mcg: 'dietBalance.units.mcg',
 } as const satisfies Record<'mg' | 'mcg', string>;
 
-/** Returns a calm, non-alarmist tone color for each Diet Balance band. */
 export function getBandToneColor(band: DietQualityBand, theme: Theme): string {
   switch (band) {
     case 'strong':

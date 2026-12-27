@@ -5,7 +5,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import type { USDAFood } from '@/utils/usdaMapper';

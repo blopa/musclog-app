@@ -13,15 +13,10 @@ import {
   type MusclogProduct,
 } from '@/utils/musclogProduct';
 import { definedMicros, statedNonNegativeNumber } from '@/utils/nutrientUnits';
+import { type OpenFoodFactsNutritionProduct } from '@/utils/offNutriments';
 import {
-  getNutrimentsWithFallback,
-  getNutrimentValue,
   getOffDisplayQuality,
-  offMicrosPer100g,
-  type OpenFoodFactsNutritionProduct,
   parseOpenFoodFactsNutritionPer100g,
-  resolveOpenFoodFactsFiberPer100g,
-  resolveOpenFoodFactsSodiumPer100g,
 } from '@/utils/openFoodFactsMapper';
 import { mapUSDANutritient, type USDAFood, usdaMicrosPer100g } from '@/utils/usdaMapper';
 
@@ -321,13 +316,6 @@ export type ProductNutritionPer100g = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
-  alcohol?: number;
-  potassium?: number;
-  magnesium?: number;
-  zinc?: number;
   micros?: MicrosData;
 };
 
@@ -339,41 +327,24 @@ export const EMPTY_PRODUCT_NUTRITION: ProductNutritionPer100g = {
   fiber: 0,
 };
 
-const MICRONUTRIENT_KEYS = [
-  'sugar',
-  'saturatedFat',
-  'sodium',
-  'alcohol',
-  'potassium',
-  'magnesium',
-  'zinc',
-] as const satisfies readonly (keyof ProductNutritionPer100g & keyof MicrosData)[];
-
 function statedAmount(value: number | null | undefined): number | undefined {
   return statedNonNegativeNumber(value);
 }
 
 function parseMusclogNutritionPer100g(product: MusclogProduct): ProductNutritionPer100g {
   const n = getMusclogNutritionPer100g(product);
-  const sugar = statedAmount(n.sugar);
-  const saturatedFat = statedAmount(n.saturatedFat);
-  const sodium = statedAmount(n.sodium);
   const micros = definedMicros({
-    ...(sugar !== undefined ? { sugar } : {}),
-    ...(saturatedFat !== undefined ? { saturatedFat } : {}),
-    ...(sodium !== undefined ? { sodium } : {}),
+    sugar: statedAmount(n.sugar),
+    saturatedFat: statedAmount(n.saturatedFat),
+    sodium: statedAmount(n.sodium),
   });
 
   return {
-    ...EMPTY_PRODUCT_NUTRITION,
     calories: toFiniteMacro(n.calories),
     protein: toFiniteMacro(n.protein),
     carbs: toFiniteMacro(n.carbs),
     fat: toFiniteMacro(n.fat),
     fiber: toFiniteMacro(n.fiber),
-    sugar,
-    saturatedFat,
-    sodium,
     ...(micros ? { micros } : {}),
   };
 }
@@ -405,13 +376,6 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
     carbs: totalCarbsForFoodSource('usda', { carbs, fiber }),
     fat: macro('1004', '204'),
     fiber,
-    sugar: micros?.sugar,
-    saturatedFat: micros?.saturatedFat,
-    sodium: micros?.sodium,
-    alcohol: micros?.alcohol,
-    potassium: micros?.potassium,
-    magnesium: micros?.magnesium,
-    zinc: micros?.zinc,
     ...(micros ? { micros } : {}),
   };
 }
@@ -422,19 +386,11 @@ function parseCnfNutritionPer100g(product: CnfProduct): ProductNutritionPer100g 
   const micros = definedMicros(cnfMicrosFromNutrition(n));
 
   return {
-    ...EMPTY_PRODUCT_NUTRITION,
     calories: toFiniteMacro(n.calories),
     protein: toFiniteMacro(n.protein),
     carbs: totalCarbsForFoodSource('cnf', { carbs: toFiniteMacro(n.carbs), fiber }),
     fat: toFiniteMacro(n.fat),
     fiber,
-    sugar: statedAmount(n.sugar),
-    saturatedFat: statedAmount(n.saturatedFat),
-    sodium: statedAmount(n.sodium),
-    alcohol: statedAmount(n.alcohol),
-    potassium: statedAmount(n.potassium),
-    magnesium: statedAmount(n.magnesium),
-    zinc: statedAmount(n.zinc),
     ...(micros ? { micros } : {}),
   };
 }
@@ -442,53 +398,6 @@ function parseCnfNutritionPer100g(product: CnfProduct): ProductNutritionPer100g 
 function parseOFFNutritionPer100g(product: OpenFoodFactsNutritionProduct): ProductNutritionPer100g {
   const { salt, ...nutrition } = parseOpenFoodFactsNutritionPer100g(product).nutrition;
   return nutrition;
-}
-
-export function parsePlainNutrimentsNutritionPer100g(
-  product: OpenFoodFactsNutritionProduct
-): ProductNutritionPer100g | null {
-  const nutrients = getNutrimentsWithFallback(product);
-  if (!nutrients) {
-    return null;
-  }
-
-  const num = (key: string) => toFiniteMacro(getNutrimentValue(nutrients, key) ?? 0);
-  const stated = (key: string) => statedAmount(getNutrimentValue(nutrients, key));
-  const fiber = resolveOpenFoodFactsFiberPer100g(nutrients);
-  const sugar = stated('sugars');
-  const saturatedFat = stated('saturated-fat');
-  const sodium = resolveOpenFoodFactsSodiumPer100g(nutrients);
-  const alcohol = stated('alcohol');
-  const potassium = stated('potassium');
-  const magnesium = stated('magnesium');
-  const zinc = stated('zinc');
-  const micros = definedMicros({
-    ...offMicrosPer100g(nutrients),
-    ...(sugar !== undefined ? { sugar } : {}),
-    ...(saturatedFat !== undefined ? { saturatedFat } : {}),
-    ...(sodium !== undefined ? { sodium } : {}),
-    ...(alcohol !== undefined ? { alcohol } : {}),
-    ...(potassium !== undefined ? { potassium } : {}),
-    ...(magnesium !== undefined ? { magnesium } : {}),
-    ...(zinc !== undefined ? { zinc } : {}),
-  });
-
-  return {
-    ...EMPTY_PRODUCT_NUTRITION,
-    calories: num('energy-kcal') || num('kcal'),
-    protein: num('proteins'),
-    carbs: num('carbohydrates'),
-    fat: num('fat'),
-    fiber,
-    sugar,
-    saturatedFat,
-    sodium,
-    alcohol,
-    potassium,
-    magnesium,
-    zinc,
-    ...(micros ? { micros } : {}),
-  };
 }
 
 export function parseProductNutritionPer100g(
@@ -514,24 +423,11 @@ export function parseProductNutritionPer100g(
 }
 
 export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): MicrosData {
-  const out: MicrosData = {};
-  if (n.micros) {
-    for (const [key, value] of Object.entries(n.micros)) {
-      const valid = statedNonNegativeNumber(value);
-      if (valid !== undefined) {
-        out[key] = valid;
-      }
-    }
-  }
-
-  for (const key of MICRONUTRIENT_KEYS) {
-    const valid = statedNonNegativeNumber(n[key]);
-    if (valid !== undefined) {
-      out[key] = valid;
-    }
-  }
-
-  return out;
+  return Object.fromEntries(
+    Object.entries(n.micros ?? {}).filter(
+      ([, value]) => statedNonNegativeNumber(value) !== undefined
+    )
+  );
 }
 
 export function reviewedMicrosFromNutrition(

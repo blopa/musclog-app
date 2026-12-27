@@ -3,8 +3,9 @@ import type Food from '@/database/models/Food';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
-import { reportAiError, type TrackMealIngredient } from './coachAI';
+import { reportAiError } from './coachAI';
 import { normalizeFoodName } from './foodName';
 import {
   decideFoodMatch,

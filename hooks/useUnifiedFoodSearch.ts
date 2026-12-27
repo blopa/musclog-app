@@ -12,7 +12,8 @@ import {
 import { mapCnfProductToUnified } from '@/utils/cnf/cnfMapper';
 import type { CnfSourceStatus } from '@/utils/cnf/cnfStatus';
 import type { CnfProduct } from '@/utils/cnf/cnfTypes';
-import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { getNutrimentsWithFallback } from '@/utils/offNutriments';
+import { mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
 import { getMassUnit } from '@/utils/units';
 import { mapUSDAFoodToUnified, type USDAFood } from '@/utils/usdaMapper';

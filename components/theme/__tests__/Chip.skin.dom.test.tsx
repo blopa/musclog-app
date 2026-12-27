@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { PlateSlot, SkinSurface } from '@/components/skin/SkinSurface';
+import { PlateSlot } from '@/components/skin/SkinSurface';
 import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
@@ -106,36 +106,15 @@ describe('Chip tab variant skin', () => {
   });
 });
 
-describe('SkinSurface reservePlate & PlateSlot', () => {
-  it('reserves plate padding on plated skins when plate is none and reservePlate is set without drawing a plate', () => {
-    mockedTheme.mockReturnValue(retro);
-    const { container } = render(
-      <SkinSurface plate="none" reservePlate="sm" testID="reserved">
-        <Text>Idle</Text>
-      </SkinSurface>
-    );
-
-    const surface = screen.getByTestId('reserved');
-    expect(surface.style.paddingRight).toBe(`${retro.skin.plateOffset.sm}px`);
-    expect(surface.style.paddingBottom).toBe(`${retro.skin.plateOffset.sm}px`);
-    expect(container.querySelector('svg')).toBeNull();
-    expect(surface.children).toHaveLength(1);
-  });
-
+describe('PlateSlot', () => {
   it('does not reserve plate padding on flat skins', () => {
     mockedTheme.mockReturnValue(depth);
     render(
-      <>
-        <SkinSurface plate="none" reservePlate="sm" testID="flat-surface">
-          <Text>Flat</Text>
-        </SkinSurface>
-        <PlateSlot reserve="sm" testID="flat-slot">
-          <View />
-        </PlateSlot>
-      </>
+      <PlateSlot reserve="sm" testID="flat-slot">
+        <View />
+      </PlateSlot>
     );
 
-    expect(screen.getByTestId('flat-surface').style.paddingRight).toBe('');
     expect(screen.getByTestId('flat-slot').style.paddingRight).toBe('');
   });
 

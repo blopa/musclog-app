@@ -580,6 +580,34 @@
           "description": "Besin ekranındaki üç düğmeyi Ayarlar → Görünüm ve ana ekran → Besin günlüğü bölümünden seçin. Diğer seçenekler arasından istediğiniz yöntemi belirleyin ve düğmeleri istediğiniz sıraya dizin."
         }
       },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Beslenme dengesini tanı",
+          "description": "Son 7 tam günde yediklerin için 100 üzerinden bir puan. Puanı İlerleme ekranında bulursun.",
+          "items": {
+            "score": {
+              "label": "Altı etken, tek bir puan",
+              "description": "Lif, vitamin ve mineraller, doymuş yağ, sodyum, toplam şeker ve protein."
+            },
+            "opportunity": {
+              "label": "En büyük fırsatın",
+              "description": "En çok neyin puanını yükselteceğini gör."
+            },
+            "missing": {
+              "label": "Eksik, sıfır demek değildir",
+              "description": "Yiyeceklerin bir besin öğesini belirtmiyorsa Takip edilmedi olarak görünür ve aleyhine sayılmaz."
+            },
+            "private": {
+              "label": "Telefonunda hesaplanır",
+              "description": "Yapay zekâ kullanılmaz. Kartı Ayarlar'da, Takip tercihleri altında gizleyebilirsin."
+            }
+          },
+          "action": {
+            "label": "Beslenme dengemi gör",
+            "description": "Puan için en az 4 tam kaydedilmiş gün gerekir."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Hepsine hükmedecek tek kamera",

@@ -1,3 +1,4 @@
+import { settingsGetMock } from './settingsGetMock';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { ProgressService } from '@/database/services/ProgressService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -34,7 +35,7 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
 }));
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getUseBfForCalculations: jest.fn() },
+  SettingsService: { get: require('./settingsGetMock').settingsGetMock() },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatestWeightKg: jest.fn() },
@@ -60,7 +61,9 @@ const startDate = new Date(2026, 0, 1).getTime();
 const endDate = new Date(2026, 1, 1).getTime();
 
 async function insightsFor({ heightCm, weightKg }: { heightCm: number; weightKg: number | null }) {
-  jest.mocked(SettingsService.getUseBfForCalculations).mockResolvedValue(false);
+  (SettingsService.get as jest.Mock).mockImplementation(
+    settingsGetMock({ useBfForCalculations: false })
+  );
   jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue(null);
   jest.mocked(UserMetricService.getLatestWeightKg).mockResolvedValue(weightKg);
 

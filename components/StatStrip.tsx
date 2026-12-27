@@ -16,11 +16,9 @@ export type StatStripItem = {
   value: string;
   unit?: string;
   label: string;
-  /** Applies to flat/ruled strips; plated tiles use `plateTone` and skin contrast inks. */
   valueColor?: string;
   blurStyle?: StyleProp<TextStyle>;
   plateTone?: ToneName;
-  /** `color` applies to flat/ruled strips; plated tiles tint the glyph with the band ink. */
   icon?: { Glyph: StatStripIcon; color: string };
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -188,8 +186,6 @@ function PlatedStatTiles({
     <FlexRules mode="strict">
       <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
         {items.map((item) => (
-          // Static neighbours reserve the same plate footprint as pressable tiles; PlatedStatTile
-          // ignores valueColor/icon.color in favour of plateTone + dark ink for guaranteed contrast.
           <PlateSlot
             key={item.key}
             reserve={hasPressable && !item.onPress ? 'sm' : 'none'}

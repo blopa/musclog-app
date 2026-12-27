@@ -44,6 +44,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isSuccessFoodDetailProductState, isSuccessStatus } from '@/types/guards/openFoodFacts';
+import type { AiLabelProduct } from '@/utils/aiLabelProduct';
 import {
   calendarDateFromRecordDay,
   localCalendarDayDate,
@@ -61,7 +62,6 @@ import {
   hasNoOffNutritionData,
   inferBarcodeNutritionSource,
   microsFromNutrition,
-  parsePlainNutrimentsNutritionPer100g,
   parseProductNutritionPer100g,
   parseServingSizeFromProduct,
   type ProductNutritionPer100g,
@@ -75,7 +75,8 @@ import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
-import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
+import { getNutrimentsWithFallback } from '@/utils/offNutriments';
+import { mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { overrideText, type ProductIdentity, productIdentity } from '@/utils/productIdentity';
 import { getProductName } from '@/utils/productName';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
@@ -606,7 +607,9 @@ export function FoodMealTrackingDetailsModal({
 
       const nutriments = productFromSearch ? getNutrimentsWithFallback(productFromSearch) : null;
       const carriesOwnNutrition =
-        productFromSearch?.source === 'usda' || isCnfProduct(productFromSearch);
+        productFromSearch?.source === 'usda' ||
+        productFromSearch?.source === 'ai' ||
+        isCnfProduct(productFromSearch);
 
       if (getProductName(productFromSearch).found && (nutriments || carriesOwnNutrition)) {
         setIsFoodDetailsModalVisible(true);
@@ -684,13 +687,7 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodLogDecrypted.loggedCarbs ?? 0,
         fat: foodLogDecrypted.loggedFat ?? 0,
         fiber: foodLogDecrypted.loggedFiber ?? 0,
-        sugar: foodLogDecrypted.loggedMicros?.sugar,
-        saturatedFat: foodLogDecrypted.loggedMicros?.saturatedFat,
-        sodium: foodLogDecrypted.loggedMicros?.sodium,
-        alcohol: foodLogDecrypted.loggedMicros?.alcohol,
-        potassium: foodLogDecrypted.loggedMicros?.potassium,
-        magnesium: foodLogDecrypted.loggedMicros?.magnesium,
-        zinc: foodLogDecrypted.loggedMicros?.zinc,
+        micros: foodLogDecrypted.loggedMicros,
       };
     }
 
@@ -702,13 +699,7 @@ export function FoodMealTrackingDetailsModal({
         carbs: foodData!.carbs || 0,
         fat: foodData!.fat || 0,
         fiber: foodData!.fiber || 0,
-        sugar: foodData!.micros?.sugar,
-        saturatedFat: foodData!.micros?.saturatedFat,
-        sodium: foodData!.micros?.sodium,
-        alcohol: foodData!.micros?.alcohol,
-        potassium: foodData!.micros?.potassium,
-        magnesium: foodData!.micros?.magnesium,
-        zinc: foodData!.micros?.zinc,
+        micros: foodData!.micros,
       };
     }
 
@@ -730,11 +721,8 @@ export function FoodMealTrackingDetailsModal({
       return parseProductNutritionPer100g('openfood', productFromSearch);
     }
 
-    if (productFromSearch) {
-      const plainNutrition = parsePlainNutrimentsNutritionPer100g(productFromSearch);
-      if (plainNutrition) {
-        return plainNutrition;
-      }
+    if (productFromSearch?.source === 'ai') {
+      return (productFromSearch as AiLabelProduct).nutrition;
     }
 
     return { ...EMPTY_PRODUCT_NUTRITION };

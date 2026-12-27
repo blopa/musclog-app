@@ -1,12 +1,9 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-import type {
-  GenerateWorkoutPlanResponse,
-  TrackedMeal,
-  TrackMealIngredient,
-} from '@/utils/coachAI';
+import type { GenerateWorkoutPlanResponse } from '@/utils/coachAI';
 import type { CoachContextReport } from '@/utils/coachContext/contextSources';
+import type { TrackedMeal, TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import type { MealPlanMealSummary, PreparedMealPlan } from '@/utils/nutritionAI';
 
 export type ChatSender = 'user' | 'coach';

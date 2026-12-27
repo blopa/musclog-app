@@ -68,6 +68,14 @@ export const REGISTERED_SETTINGS = [
   'writeHealthWorkouts',
   'trackingFocus',
   'guestUsername',
+  'googleGeminiModel',
+  'openAiModel',
+  'claudeModel',
+  'localLlmModel',
+  'localLlmBaseUrl',
+  'enableGoogleGemini',
+  'enableOpenAi',
+  'enableLocalLlm',
 ] as const satisfies readonly SettingName[];
 
 export type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };
@@ -79,19 +87,7 @@ export type SettingsState = RegisteredSettings & {
   readHealthData: boolean;
   writeHealthData: boolean;
   anonymousBugReport: boolean;
-  googleGeminiApiKey: string;
-  googleGeminiModel: string;
-  openAiApiKey: string;
-  openAiModel: string;
-  claudeApiKey: string;
-  claudeModel: string;
-  localLlmApiKey: string;
-  localLlmHeaders: string;
-  localLlmModel: string;
-  localLlmBaseUrl: string;
-  enableGoogleGemini: boolean;
-  enableOpenAi: boolean;
-  enableLocalLlm: boolean;
+  encryptedSecretsRaw: string;
   dailyNutritionInsights: boolean;
   workoutInsights: boolean;
   notifications: boolean;
@@ -155,19 +151,7 @@ export const DEFAULT_SETTINGS_STATE: SettingsState = {
   readHealthData: false,
   writeHealthData: false,
   anonymousBugReport: true,
-  googleGeminiApiKey: '',
-  googleGeminiModel: '',
-  openAiApiKey: '',
-  openAiModel: '',
-  claudeApiKey: '',
-  claudeModel: '',
-  localLlmApiKey: '',
-  localLlmHeaders: '',
-  localLlmModel: 'llama3',
-  localLlmBaseUrl: 'http://localhost:11434/v1',
-  enableGoogleGemini: true,
-  enableOpenAi: true,
-  enableLocalLlm: false,
+  encryptedSecretsRaw: '',
   dailyNutritionInsights: false,
   workoutInsights: false,
   notifications: true,

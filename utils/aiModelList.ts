@@ -90,10 +90,6 @@ export function subscribeAiModelList(listener: () => void): () => void {
   };
 }
 
-/**
- * Resolves a stored model name against the active (or supplied) model list for `provider`,
- * falling back to that provider's default when empty, unknown, or retired.
- */
 export function resolveAiModel(
   provider: ListedAiProvider,
   stored: string | null | undefined,
@@ -104,9 +100,6 @@ export function resolveAiModel(
   return model && models.includes(model) ? model : fallback;
 }
 
-/**
- * Ensures any change to the published model list is accompanied by a higher revision number.
- */
 export function assertAiModelListRevision(previous: string | null, next: string): void {
   if (previous === null || previous === next) {
     return;
@@ -120,9 +113,6 @@ export function assertAiModelListRevision(previous: string | null, next: string)
   }
 }
 
-/**
- * Builds the static JSON resource published at `AI_MODEL_LIST_PATH`.
- */
 export function buildAiModelListResource() {
   const content = `${JSON.stringify(BUNDLED_AI_MODEL_LIST, null, 2)}\n`;
 

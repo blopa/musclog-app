@@ -21,7 +21,7 @@ import type {
 import { type MealReviewEdit, useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useTheme } from '@/hooks/useTheme';
 import { rememberReviewPicks } from '@/services/reviewPicks';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 

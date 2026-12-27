@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useSettings } from '@/hooks/useSettings';
 import { NotificationService } from '@/services/NotificationService';
@@ -40,7 +41,7 @@ export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean
 
   const enable = async () => {
     await SettingsService.setNotifications(true);
-    await SettingsService.setNotificationsRestTimer(true);
+    await SettingsService.set(SETTINGS.notificationsRestTimer, true);
     await NotificationService.requestRestAlertAccess();
   };
 

@@ -1,4 +1,4 @@
-import type { TrackedMeal, TrackMealIngredient } from '../coachAI';
+import type { TrackedMeal, TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import {
   buildCandidateList,
   exactMatches,

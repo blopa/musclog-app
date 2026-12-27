@@ -182,6 +182,8 @@ export type SettingDefinition<T> = {
   encrypted?: true;
 };
 
+export type PlainSettingDefinition<T> = SettingDefinition<T> & { encrypted?: never };
+
 export type EncryptedSettingDefinition = SettingDefinition<string> & { encrypted: true };
 
 export type SettingWriteEntry = {
@@ -198,21 +200,21 @@ export function settingEntry<T>(setting: SettingDefinition<T>, value: T): Settin
   };
 }
 
-const booleanSetting = (type: string, defaultValue: boolean): SettingDefinition<boolean> => ({
+const booleanSetting = (type: string, defaultValue: boolean): PlainSettingDefinition<boolean> => ({
   type,
   defaultValue,
   parse: (raw) => raw === 'true',
   serialize: (value) => String(value),
 });
 
-const optionalBooleanSetting = (type: string): SettingDefinition<boolean | null> => ({
+const optionalBooleanSetting = (type: string): PlainSettingDefinition<boolean | null> => ({
   type,
   defaultValue: null,
   parse: (raw) => (raw === 'true' ? true : raw === 'false' ? false : null),
   serialize: (value) => (value === null ? '' : String(value)),
 });
 
-const textSetting = (type: string, defaultValue = ''): SettingDefinition<string> => ({
+const textSetting = (type: string, defaultValue = ''): PlainSettingDefinition<string> => ({
   type,
   defaultValue,
   parse: (raw) => raw,
@@ -230,7 +232,12 @@ const encryptedSetting = (type: string): EncryptedSettingDefinition => ({
 const choiceSetting = <T extends string>(
   type: string,
   parse: (raw: string) => T
-): SettingDefinition<T> => ({ type, defaultValue: parse(''), parse, serialize: (value) => value });
+): PlainSettingDefinition<T> => ({
+  type,
+  defaultValue: parse(''),
+  parse,
+  serialize: (value) => value,
+});
 
 const DEFAULT_REVIEW_WEEKDAY = 1;
 const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && value <= 6;
@@ -505,7 +512,7 @@ export function defaultSettings<N extends SettingName>(
   };
 }
 
-export function readSettings<N extends SettingName>(
+export function readSettings<N extends Exclude<SettingName, EncryptedSettingName>>(
   map: ReadonlyMap<string, string>,
   names: readonly N[]
 ): { [K in N]: SettingValue<K> } {
@@ -518,7 +525,7 @@ export function readSettings<N extends SettingName>(
 
 export function readSetting<T>(
   map: ReadonlyMap<string, string>,
-  setting: Pick<SettingDefinition<T>, 'type' | 'defaultValue' | 'parse'>
+  setting: Pick<PlainSettingDefinition<T>, 'type' | 'defaultValue' | 'parse' | 'encrypted'>
 ): T {
   const raw = map.get(setting.type);
   return raw === undefined ? setting.defaultValue : setting.parse(raw);

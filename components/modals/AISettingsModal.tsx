@@ -31,7 +31,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { refreshAiModelList, useAiModelList } from '@/services/aiModelList';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
-import { resolveAiModel } from '@/utils/aiModelList';
 import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
@@ -274,8 +273,8 @@ const OWN_KEY_PROVIDERS = {
     modelDescriptionPrefix: 'Google Gemini',
     iconTint: 'info',
     iconSize: 'lg',
-    saveKey: (key: string) => SettingsService.setGoogleGeminiApiKey(key),
-    selectModel: (model: string) => SettingsService.setGoogleGeminiModel(model),
+    saveKey: (key: string) => SettingsService.set(SETTINGS.googleGeminiApiKey, key),
+    selectModel: (model: string) => SettingsService.set(SETTINGS.googleGeminiModel, model),
   },
   openai: {
     sectionTitle: 'settings.aiSettings.openAiIntegration',
@@ -289,8 +288,8 @@ const OWN_KEY_PROVIDERS = {
     modelDescriptionPrefix: 'OpenAI',
     iconTint: 'indigo',
     iconSize: 'md',
-    saveKey: (key: string) => SettingsService.setOpenAiApiKey(key),
-    selectModel: (model: string) => SettingsService.setOpenAiModel(model),
+    saveKey: (key: string) => SettingsService.set(SETTINGS.openAiApiKey, key),
+    selectModel: (model: string) => SettingsService.set(SETTINGS.openAiModel, model),
   },
   claude: {
     sectionTitle: 'settings.aiSettings.claudeIntegration',
@@ -304,7 +303,7 @@ const OWN_KEY_PROVIDERS = {
     modelDescriptionPrefix: 'Anthropic',
     iconTint: 'indigo',
     iconSize: 'md',
-    saveKey: (key: string) => SettingsService.setClaudeApiKey(key),
+    saveKey: (key: string) => SettingsService.set(SETTINGS.claudeApiKey, key),
     selectModel: (model: string) => SettingsService.set(SETTINGS.claudeModel, model),
   },
 } as const;
@@ -390,14 +389,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const premium = usePremium({ load: visible });
   const isMusclogIronActive =
     premium.enabled && premium.view.phase === 'active' && premium.useHostedAi;
-  const [optimisticAutoUpdate, setOptimisticAutoUpdate] = useState<{
-    base: boolean;
-    value: boolean;
-  } | null>(null);
-  const autoUpdateAiModels =
-    optimisticAutoUpdate && optimisticAutoUpdate.base === settings.autoUpdateAiModels
-      ? optimisticAutoUpdate.value
-      : settings.autoUpdateAiModels;
+  const [autoUpdateAiModels, setAutoUpdateAiModels] = useKeyedState(
+    () => settings.autoUpdateAiModels,
+    [settings.autoUpdateAiModels]
+  );
 
   const savedKeys: Record<OwnKeyProvider, string> = {
     gemini: settings.googleGeminiApiKey ?? '',
@@ -405,9 +400,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: settings.claudeApiKey ?? '',
   };
   const savedModels: Record<OwnKeyProvider, string> = {
-    gemini: resolveAiModel('gemini', settings.googleGeminiModel, modelList),
-    openai: resolveAiModel('openai', settings.openAiModel, modelList),
-    claude: resolveAiModel('claude', settings.claudeModel, modelList),
+    gemini: settings.googleGeminiModel,
+    openai: settings.openAiModel,
+    claude: settings.claudeModel,
   };
 
   const {
@@ -605,7 +600,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
               subtitle: t('settings.aiSettings.modelList.toggleSubtitle'),
               value: autoUpdateAiModels,
               onValueChange: (value: boolean) => {
-                setOptimisticAutoUpdate({ base: settings.autoUpdateAiModels, value });
+                setAutoUpdateAiModels(value);
                 inBackground(
                   SettingsService.set(SETTINGS.autoUpdateAiModels, value).then(() =>
                     value ? refreshAiModelList({ force: true }) : undefined

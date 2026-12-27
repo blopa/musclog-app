@@ -454,7 +454,9 @@ it('counts flagged fasts as food days and points the review at the days it is mi
     expect(short.nutrition).toMatchObject({ foodDays: 4, weightDays: 0, canApply: false });
     expect(short.gaps).toEqual({ foodDay: day(4), weightDay: day(6) });
 
-    (SettingsService.getEnableFastedDay as jest.Mock).mockResolvedValue(true);
+    (SettingsService.get as jest.Mock).mockImplementation(
+      settingsGetMock({ workoutAutonomy: 'manual', reviewWeekday: 1, enableFastedDay: true })
+    );
     jest
       .spyOn(FastedDayRepository, 'getFastedDayKeysForRange')
       .mockResolvedValue(new Set([utcDayKeyFromLocalDate(new Date(day(4)))]));
@@ -477,7 +479,9 @@ it('counts flagged fasts as food days and points the review at the days it is mi
     expect(enough.gaps).toEqual({ foodDay: null, weightDay: null });
   } finally {
     (resolveWeeklyRecommendation as jest.Mock).mockResolvedValue(null);
-    (SettingsService.getEnableFastedDay as jest.Mock).mockResolvedValue(false);
+    (SettingsService.get as jest.Mock).mockImplementation(
+      settingsGetMock({ workoutAutonomy: 'manual', reviewWeekday: 1, enableFastedDay: false })
+    );
     jest.restoreAllMocks();
   }
 });

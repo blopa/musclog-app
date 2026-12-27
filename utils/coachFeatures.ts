@@ -6,6 +6,12 @@ import {
   getPeriodReviewPrompt,
   type ReviewPrompt,
 } from '@/services/coachReviewPrompts';
+import { getEstimateMacrosFunctions, getGenerateMealPlanFunctions } from '@/utils/aiToolSchemas';
+import type {
+  GenerateMealPlanResponse,
+  MacroEstimate,
+  NutritionEntry,
+} from '@/utils/coachNutritionTypes';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
@@ -27,13 +33,10 @@ import {
   type FollowUp,
   foundationFoodsFor,
   generateInsight,
-  type GenerateMealPlanResponse,
   generateStructured,
   generateWithImagesStructured,
   type GenerateWorkoutPlanResponse,
-  type MacroEstimate,
   mealSchemaDialect,
-  type NutritionEntry,
   type ParsedWorkout,
   reportAiError,
   schemaOfFunction,
@@ -48,10 +51,8 @@ import {
   createWorkoutPlanPrompt,
   getCalculateNextWorkoutVolumeFunctions,
   getCalculateNextWorkoutVolumePrompt,
-  getEstimateMacrosFunctions,
   getExtractMacrosFromLabelPrompt,
   getExtractMacrosFromLabelTextPrompt,
-  getGenerateMealPlanFunctions,
   getGenerateMealPlanPrompt,
   getGenerateWorkoutPlanFunctions,
   getNutritionInsightsPrompt,

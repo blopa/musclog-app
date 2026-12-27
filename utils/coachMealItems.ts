@@ -6,16 +6,14 @@ import {
   type SavedLibrary,
   savedRow,
 } from '@/services/savedItemMatch';
+import type {
+  TrackedMeal,
+  TrackMealIngredient,
+  TrackMealResponse,
+} from '@/utils/coachNutritionTypes';
 
 import { reportAiEvent } from './aiTelemetry';
-import {
-  type CoachAIConfig,
-  mealSchemaDialect,
-  schemaOfFunction,
-  type TrackedMeal,
-  type TrackMealIngredient,
-  type TrackMealResponse,
-} from './coachAI';
+import { type CoachAIConfig, mealSchemaDialect, schemaOfFunction } from './coachAI';
 import { bestEffort, generateMealStructured, reportMealProgress } from './coachMealSteps';
 import { defaultTrackedMealType } from './defaultMealType';
 import { normalizeFoodName } from './foodName';

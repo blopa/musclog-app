@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { Modal as RNModal, Platform, View } from 'react-native';
 
 import { SnackbarHost } from '@/components/SnackbarHost';
-import { HostModalVisibleContext } from '@/context/HostModalVisibleContext';
 import { useWebModalShellHost } from '@/context/WebModalShellContext';
 import { useWebDesktopPhoneFrame } from '@/utils/webPhoneFrame';
 
@@ -94,9 +93,7 @@ export function Modal({
           flexDirection: 'column',
         }}
       >
-        <HostModalVisibleContext.Provider value={visible}>
-          {children}
-        </HostModalVisibleContext.Provider>
+        {children}
         <SnackbarHost />
       </View>,
       hostElement
@@ -112,9 +109,7 @@ export function Modal({
       onShow={onShow}
       statusBarTranslucent={statusBarTranslucent}
     >
-      <HostModalVisibleContext.Provider value={visible}>
-        {children}
-      </HostModalVisibleContext.Provider>
+      {children}
       <SnackbarHost />
     </RNModal>
   );

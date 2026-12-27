@@ -1,12 +1,13 @@
+import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
 import { type DayKeyRange } from '@/utils/calendarDate';
 
-const mockGetEnableFastedDay = jest.fn();
+const mockSettingGet = jest.fn();
 const mockGetAllFastedDayKeys = jest.fn();
 const mockGetFastedDayKeysForRange = jest.fn();
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    getEnableFastedDay: (...args: unknown[]) => mockGetEnableFastedDay(...args),
+    get: (...args: unknown[]) => mockSettingGet(...args),
   },
 }));
 
@@ -32,7 +33,7 @@ const range = {} as DayKeyRange;
 describe('nutritionDayCoverage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetEnableFastedDay.mockResolvedValue(false);
+    mockSettingGet.mockImplementation(settingsGetMock());
     mockGetAllFastedDayKeys.mockResolvedValue(new Set<number>());
     mockGetFastedDayKeysForRange.mockResolvedValue(new Set<number>());
   });
@@ -49,7 +50,7 @@ describe('nutritionDayCoverage', () => {
   });
 
   it('unions logged and range fasted days without double-counting overlap', async () => {
-    mockGetEnableFastedDay.mockResolvedValue(true);
+    mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
     const loggedDay = day(2026, 0, 1);
     const fastedOnlyDay = day(2026, 0, 2);
     mockGetFastedDayKeysForRange.mockResolvedValue(new Set([loggedDay, fastedOnlyDay]));
@@ -63,7 +64,7 @@ describe('nutritionDayCoverage', () => {
   });
 
   it('can include all fasted days for streak calculations', async () => {
-    mockGetEnableFastedDay.mockResolvedValue(true);
+    mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
     const loggedDay = day(2026, 0, 1);
     const fastedDay = day(2026, 0, 2);
     mockGetAllFastedDayKeys.mockResolvedValue(new Set([fastedDay]));
@@ -74,7 +75,7 @@ describe('nutritionDayCoverage', () => {
   });
 
   it('injects fasted zero days into already-normalized daily series keys', async () => {
-    mockGetEnableFastedDay.mockResolvedValue(true);
+    mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
     const loggedDay = day(2026, 0, 1);
     const fastedOnlyDay = day(2026, 0, 2);
     mockGetFastedDayKeysForRange.mockResolvedValue(new Set([loggedDay, fastedOnlyDay]));
@@ -96,7 +97,7 @@ describe('nutritionDayCoverage', () => {
   });
 
   it('injects fasted zero values into day-key maps', async () => {
-    mockGetEnableFastedDay.mockResolvedValue(true);
+    mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
     const loggedDay = day(2026, 0, 1);
     const fastedOnlyDay = day(2026, 0, 2);
     mockGetFastedDayKeysForRange.mockResolvedValue(new Set([loggedDay, fastedOnlyDay]));
@@ -126,7 +127,7 @@ describe('nutritionDayCoverage', () => {
     });
 
     it('marks flagged days without food as fasted', async () => {
-      mockGetEnableFastedDay.mockResolvedValue(true);
+      mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
       const loggedDay = day(2026, 0, 1);
       const fastedDay = day(2026, 0, 2);
       mockGetFastedDayKeysForRange.mockResolvedValue(new Set([fastedDay]));
@@ -145,7 +146,7 @@ describe('nutritionDayCoverage', () => {
     });
 
     it('lets logged food win over a fasted flag on the same day', async () => {
-      mockGetEnableFastedDay.mockResolvedValue(true);
+      mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
       const sharedDay = day(2026, 0, 1);
       mockGetFastedDayKeysForRange.mockResolvedValue(new Set([sharedDay]));
 
@@ -158,7 +159,7 @@ describe('nutritionDayCoverage', () => {
     });
 
     it('leaves days with neither food nor a flag out of the result', async () => {
-      mockGetEnableFastedDay.mockResolvedValue(true);
+      mockSettingGet.mockImplementation(settingsGetMock({ enableFastedDay: true }));
 
       await expect(getNutritionDayStatuses([], range)).resolves.toEqual(new Map());
     });

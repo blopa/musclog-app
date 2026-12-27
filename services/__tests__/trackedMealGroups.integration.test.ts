@@ -13,7 +13,7 @@ import { database } from '@/database/database-instance';
 import Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { MealService } from '@/database/services/MealService';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { logTrackedMeal } from '../trackedMealLogging';

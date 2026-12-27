@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { AUTO_UPDATE_AI_MODELS_SETTING_TYPE } from '@/constants/settings';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,9 +19,6 @@ describe('services/aiModelList', () => {
   let waitForDbReady: jest.Mock;
   let settingsService: {
     get: jest.Mock;
-    getGoogleGeminiApiKey: jest.Mock;
-    getOpenAiApiKey: jest.Mock;
-    getClaudeApiKey: jest.Mock;
   };
   let asyncStorage: {
     getItem: jest.Mock;
@@ -31,6 +29,10 @@ describe('services/aiModelList', () => {
   function newerText(revisionOffset = 1): string {
     const bundled = utilsList.BUNDLED_AI_MODEL_LIST;
     return JSON.stringify({ ...bundled, revision: bundled.revision + revisionOffset });
+  }
+
+  function readsOf(type: string) {
+    return settingsService.get.mock.calls.filter(([definition]) => definition.type === type).length;
   }
 
   function setNow(time: number) {
@@ -56,12 +58,20 @@ describe('services/aiModelList', () => {
     };
     jest.doMock('@react-native-async-storage/async-storage', () => asyncStorage);
     settingsService = {
-      get: jest.fn(async (definition: { type: string }) =>
-        definition.type === AUTO_UPDATE_AI_MODELS_SETTING_TYPE ? settings.autoUpdate : true
-      ),
-      getGoogleGeminiApiKey: jest.fn(async () => settings.keys.gemini),
-      getOpenAiApiKey: jest.fn(async () => settings.keys.openai),
-      getClaudeApiKey: jest.fn(async () => settings.keys.claude),
+      get: jest.fn(async (definition: { type: string }) => {
+        switch (definition.type) {
+          case AUTO_UPDATE_AI_MODELS_SETTING_TYPE:
+            return settings.autoUpdate;
+          case SETTINGS.googleGeminiApiKey.type:
+            return settings.keys.gemini;
+          case SETTINGS.openAiApiKey.type:
+            return settings.keys.openai;
+          case SETTINGS.claudeApiKey.type:
+            return settings.keys.claude;
+          default:
+            return true;
+        }
+      }),
     };
     jest.doMock('@/database/services/SettingsService', () => ({
       SettingsService: settingsService,
@@ -211,19 +221,20 @@ describe('services/aiModelList', () => {
 
     await aiModelList.refreshAiModelList();
     expect(waitForDbReady).toHaveBeenCalledTimes(1);
-    expect(settingsService.getGoogleGeminiApiKey).toHaveBeenCalledTimes(1);
-    expect(settingsService.getOpenAiApiKey).toHaveBeenCalledTimes(1);
-    expect(settingsService.getClaudeApiKey).toHaveBeenCalledTimes(1);
+    expect(readsOf(SETTINGS.googleGeminiApiKey.type)).toBe(1);
+    expect(readsOf(SETTINGS.openAiApiKey.type)).toBe(1);
+    expect(readsOf(SETTINGS.claudeApiKey.type)).toBe(1);
     expect(storage[NEXT_CHECK_KEY]).toBe(String(NOW + DAY_MS));
+    const readsAfterFirst = settingsService.get.mock.calls.length;
 
     setNow(NOW + HOUR_MS);
     await aiModelList.refreshAiModelList();
 
     expect(waitForDbReady).toHaveBeenCalledTimes(1);
-    expect(settingsService.get).toHaveBeenCalledTimes(1);
-    expect(settingsService.getGoogleGeminiApiKey).toHaveBeenCalledTimes(1);
-    expect(settingsService.getOpenAiApiKey).toHaveBeenCalledTimes(1);
-    expect(settingsService.getClaudeApiKey).toHaveBeenCalledTimes(1);
+    expect(settingsService.get).toHaveBeenCalledTimes(readsAfterFirst);
+    expect(readsOf(SETTINGS.googleGeminiApiKey.type)).toBe(1);
+    expect(readsOf(SETTINGS.openAiApiKey.type)).toBe(1);
+    expect(readsOf(SETTINGS.claudeApiKey.type)).toBe(1);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

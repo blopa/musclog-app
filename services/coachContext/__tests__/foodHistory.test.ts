@@ -4,6 +4,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveFoodHistory } from '@/services/coachContext/foodHistory';
 import type { DateReference, RetrieveRequest } from '@/utils/coachContext/types';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/database/nutritionDayCoverage', () => ({
   getNutritionDayCoverage: jest.fn(),
 }));
@@ -13,7 +14,12 @@ jest.mock('@/database/services/NutritionService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getNutritionLogHistoryDays: jest.fn(), getIntuitiveEatingMode: jest.fn() },
+  SettingsService: {
+    getNutritionLogHistoryDays: jest.fn(),
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+  },
 }));
 
 const NOW = new Date(2026, 11, 3, 18, 0, 0);
@@ -56,14 +62,13 @@ function log(
 }
 
 const getHistoryDays = SettingsService.getNutritionLogHistoryDays as jest.Mock;
-const getIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;
 const getLogs = NutritionService.getNutritionLogsForDateRange as jest.Mock;
 const coverage = getNutritionDayCoverage as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
   getHistoryDays.mockResolvedValue('30');
-  getIntuitive.mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
   coverage.mockResolvedValue({ effectiveDayCount: 2 });
 });
 
@@ -84,7 +89,7 @@ describe('retrieveFoodHistory', () => {
   });
 
   it('returns null in intuitive eating mode', async () => {
-    getIntuitive.mockResolvedValue(true);
+    mockIntuitiveEating.value = true;
 
     await expect(retrieveFoodHistory(makeRequest(null))).resolves.toBeNull();
   });

@@ -1,6 +1,18 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { DEFAULT_LANG } from '@/lang/lang';
+import {
+  getEstimateMissingIngredientsFunctions,
+  getRecipeExtractionFunctions,
+} from '@/utils/aiToolSchemas';
+import type {
+  MissingIngredientMacrosResponse,
+  RecipeExtractionResponse,
+  RecipeIngredient,
+  TrackedMeal,
+  TrackMealIngredient,
+  TrackMealResponse,
+} from '@/utils/coachNutritionTypes';
 
 import type { AiTask } from './aiEffort';
 import { AiCancelledError } from './aiErrors';
@@ -15,15 +27,9 @@ import {
   generateStructured,
   generateWithImagesStructured,
   mealSchemaDialect,
-  type MissingIngredientMacrosResponse,
-  type RecipeExtractionResponse,
-  type RecipeIngredient,
   reportAiError,
   schemaOfFunction,
   thinkingLevelFor,
-  type TrackedMeal,
-  type TrackMealIngredient,
-  type TrackMealResponse,
 } from './coachAI';
 import { matchIngredientsToOwnFoods, withRememberedFoods } from './coachMealFoods';
 import { alignEstimates } from './foodName';
@@ -60,9 +66,7 @@ import {
 } from './onDeviceMacros';
 import {
   type FoundationFoodsPrompt,
-  getEstimateMissingIngredientsFunctions,
   getMissingIngredientsMacrosPrompt,
-  getRecipeExtractionFunctions,
   getRecipeExtractionPrompt,
   withCustomPrompts,
 } from './prompts';

@@ -6,10 +6,10 @@ describe('dev seeder screenshot mode', () => {
 
   it('disables the daily water prompt only when EXPO_PUBLIC_SCREENSHOT_MODE is 1', () => {
     const guarded = source.match(
-      /if \(process\.env\.EXPO_PUBLIC_SCREENSHOT_MODE === '1'\) \{\s*await SettingsService\.setShowDailyWaterPrompt\(false\);\s*\}/
+      /if \(process\.env\.EXPO_PUBLIC_SCREENSHOT_MODE === '1'\) \{\s*await SettingsService\.set\(SETTINGS\.showDailyWaterPrompt, false\);\s*\}/
     );
 
     expect(guarded).not.toBeNull();
-    expect(source.match(/setShowDailyWaterPrompt\(/g)).toHaveLength(1);
+    expect(source.match(/SETTINGS\.showDailyWaterPrompt/g)).toHaveLength(1);
   });
 });

@@ -261,10 +261,6 @@ export default class NutritionLog extends Model {
     return { calories, protein, carbs, fat, fiber, alcohol };
   }
 
-  /**
-   * Decrypts nutrient and micronutrient snapshot columns in a single pass (never decrypts the food name).
-   * Pass pre-fetched `fallbackFood` / `fallbackPortion` to avoid per-row DB lookups.
-   */
   async getNutrientsAndMicros(
     fallbackFood?: Food | null,
     fallbackPortion?: FoodPortion | null

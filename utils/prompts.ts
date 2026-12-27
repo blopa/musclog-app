@@ -4,6 +4,7 @@ import OpenAI from 'openai';
 
 import type { AiProviderKind } from '@/constants/ai';
 import type { ResolvedCoachPersona } from '@/constants/coachPersonas';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { LabelEnergyUnitChoice, Units } from '@/constants/settings';
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { User } from '@/database/models';
@@ -186,7 +187,7 @@ const INTUITIVE_EATING_RULE =
   'This person tracks food intuitively and has calorie and macro numbers hidden in the app. Do not state calorie, protein, carb, fat or fiber figures unless they ask for them; talk about foods, habits and how they feel instead.';
 
 const getIntuitiveEatingRule = async (): Promise<string | null> =>
-  (await SettingsService.getIntuitiveEatingMode()) ? INTUITIVE_EATING_RULE : null;
+  (await SettingsService.get(SETTINGS.intuitiveEatingMode)) ? INTUITIVE_EATING_RULE : null;
 
 export const getPersonaSystemPrompt = async (
   language: string = DEFAULT_LANG,
@@ -661,7 +662,7 @@ export const getNutritionInsightsPrompt = async (
 ): Promise<string> => {
   const [user, intuitiveEatingMode] = await Promise.all([
     UserService.getCurrentUser(),
-    SettingsService.getIntuitiveEatingMode(),
+    SettingsService.get(SETTINGS.intuitiveEatingMode),
   ]);
   const eatingPhaseResolved =
     eatingPhase ?? (await NutritionGoalService.getCurrent())?.eatingPhase ?? undefined;
@@ -1429,12 +1430,3 @@ export const getParseRetrospectiveNutritionFunctions = ():
 
 export const ENGLISH_NAME_PROMPT_NOTE =
   'Also give each ingredient "englishName": its plain English food name (for example "broccoli", "chicken breast"). It is used only to look the food up in a database and is never shown; when "name" is already English, repeat it.';
-
-export {
-  foodLookupProperties,
-  getEstimateMacrosFunctions,
-  getEstimateMissingIngredientsFunctions,
-  getGenerateMealPlanFunctions,
-  getRecipeExtractionFunctions,
-  getTrackMealFunctions,
-} from './aiToolSchemas';

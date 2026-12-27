@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { getWorkoutTemplates } from '@/data/workoutTemplates';
 import type { ComebackNutritionResult } from '@/database/services/ComebackNutritionService';
@@ -59,7 +60,7 @@ export async function startComeback(input: ComebackSetupInput): Promise<Comeback
   const today = localDayStartMs(new Date());
   const { track, answers } = input;
 
-  const previous = await SettingsService.getComebackState();
+  const previous = await SettingsService.get(SETTINGS.comebackState);
   await SettingsService.updateComebackState((current) =>
     startedState(current, { track, answers, today })
   );

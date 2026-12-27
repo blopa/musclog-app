@@ -77,8 +77,9 @@ import {
 } from '@/context/settingsDefaults';
 import { database } from '@/database';
 import { isDbReady, waitForDbReady } from '@/database/dbReady';
+import { decodeSetting } from '@/database/decodeSetting';
 import Setting from '@/database/models/Setting';
-import { SettingsService } from '@/database/services/SettingsService';
+import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
 import { useAiModelList } from '@/services/aiModelList';
@@ -198,19 +199,9 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     readHealthData: getBoolean(map, READ_HEALTH_DATA_SETTING_TYPE),
     writeHealthData: getBoolean(map, WRITE_HEALTH_DATA_SETTING_TYPE),
     anonymousBugReport: getBoolean(map, ANONYMOUS_BUG_REPORT_SETTING_TYPE, true),
-    googleGeminiApiKey: readSetting(map, SETTINGS.googleGeminiApiKey),
-    googleGeminiModel: readSetting(map, SETTINGS.googleGeminiModel),
-    openAiApiKey: readSetting(map, SETTINGS.openAiApiKey),
-    openAiModel: readSetting(map, SETTINGS.openAiModel),
-    claudeApiKey: readSetting(map, SETTINGS.claudeApiKey),
-    claudeModel: readSetting(map, SETTINGS.claudeModel),
-    localLlmApiKey: readSetting(map, SETTINGS.localLlmApiKey),
-    localLlmHeaders: readSetting(map, SETTINGS.localLlmHeaders),
-    localLlmModel: readSetting(map, SETTINGS.localLlmModel),
-    localLlmBaseUrl: readSetting(map, SETTINGS.localLlmBaseUrl),
-    enableGoogleGemini: readSetting(map, SETTINGS.enableGoogleGemini),
-    enableOpenAi: readSetting(map, SETTINGS.enableOpenAi),
-    enableLocalLlm: readSetting(map, SETTINGS.enableLocalLlm),
+    encryptedSecretsRaw: JSON.stringify(
+      ENCRYPTED_SETTING_NAMES.map((name) => map.get(SETTINGS[name].type) ?? null)
+    ),
     dailyNutritionInsights: getBoolean(map, DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, false),
     workoutInsights: getBoolean(map, WORKOUT_INSIGHTS_SETTING_TYPE),
     notifications: getBoolean(map, NOTIFICATIONS_SETTING_TYPE, true),
@@ -260,24 +251,40 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
   };
 }
 
-export type SettingsContextType = Omit<SettingsState, 'homeActionsRaw' | 'appLockScopesRaw'> & {
-  weightUnit: 'kg' | 'lbs';
-  heightUnit: 'cm' | 'in';
-  isAiConfigured: boolean;
-  isAiMealPhotoEnabled: boolean;
-  aiProvider: AiProviderKind | null;
-  aiProviderPriority: readonly AiProviderKind[];
-  aiUsableProviders: readonly AiProviderKind[];
-  homeActions: readonly HomeActionKey[];
-  appLockScopes: readonly AppLockScope[];
-  appLockScopesPending: boolean;
-};
-
 type DecryptedSecrets = Record<EncryptedSettingName, string>;
+
+export type SettingsContextType = Omit<
+  SettingsState,
+  'homeActionsRaw' | 'appLockScopesRaw' | 'encryptedSecretsRaw'
+> &
+  DecryptedSecrets & {
+    weightUnit: 'kg' | 'lbs';
+    heightUnit: 'cm' | 'in';
+    isAiConfigured: boolean;
+    isAiMealPhotoEnabled: boolean;
+    aiProvider: AiProviderKind | null;
+    aiProviderPriority: readonly AiProviderKind[];
+    aiUsableProviders: readonly AiProviderKind[];
+    homeActions: readonly HomeActionKey[];
+    appLockScopes: readonly AppLockScope[];
+    appLockScopesPending: boolean;
+  };
 
 const EMPTY_DECRYPTED_SECRETS = Object.fromEntries(
   ENCRYPTED_SETTING_NAMES.map((name) => [name, ''])
 ) as DecryptedSecrets;
+
+async function decryptSecrets(encryptedSecretsRaw: string): Promise<DecryptedSecrets> {
+  const values: (string | null)[] = JSON.parse(encryptedSecretsRaw);
+  const entries = await Promise.all(
+    ENCRYPTED_SETTING_NAMES.map(
+      async (name, index) =>
+        [name, await decodeSetting(SETTINGS[name], values[index] ?? undefined)] as const
+    )
+  );
+
+  return Object.fromEntries(entries) as DecryptedSecrets;
+}
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
@@ -288,10 +295,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     ...getSettingsMirror(),
   }));
   const [lockScopesUnknownAtMount] = useState(() => getSettingsMirror() === null && isDbReady());
-  const [canReadSettingsDb, setCanReadSettingsDb] = useState(false);
-  const [decryptedApiKeys, setDecryptedApiKeys] =
-    useState<DecryptedSecrets>(EMPTY_DECRYPTED_SECRETS);
-
   useEffect(() => {
     if (isStaticExport) {
       // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-initialize-state -- the exported HTML must render the same loading state as the browser's first render, so the static export leaves loading only after mount
@@ -309,7 +312,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setCanReadSettingsDb(true);
         const query = database.get<Setting>('settings').query(Q.where('deleted_at', Q.eq(null)));
         subscription = query.observeWithColumns(['value']).subscribe({
           next: (settings) => {
@@ -342,30 +344,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const encryptedRawSignature = JSON.stringify(ENCRYPTED_SETTING_NAMES.map((name) => state[name]));
-
-  useEffect(() => {
-    if (state.isLoading || !canReadSettingsDb) {
-      return;
-    }
-
-    let cancelled = false;
-    Promise.all(
-      ENCRYPTED_SETTING_NAMES.map(
-        async (name) => [name, await SettingsService.get(SETTINGS[name])] as const
-      )
-    )
-      .then((entries) => {
-        if (!cancelled) {
-          setDecryptedApiKeys(Object.fromEntries(entries) as DecryptedSecrets);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [encryptedRawSignature, state.isLoading, canReadSettingsDb]);
+  const secrets = useKeyedAsync(
+    state.encryptedSecretsRaw || null,
+    decryptSecrets,
+    EMPTY_DECRYPTED_SECRETS,
+    { scope: 'SettingsContext.decryptSecrets' }
+  );
+  const decryptedApiKeys = secrets.isLoading ? secrets.previous : secrets.value;
 
   const hostedOn = isPremiumUiEnabled() && state.useHostedAi;
 
@@ -435,6 +420,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const {
       homeActionsRaw: _homeActionsRaw,
       appLockScopesRaw: _appLockScopesRaw,
+      encryptedSecretsRaw: _encryptedSecretsRaw,
       ...publicState
     } = state;
 

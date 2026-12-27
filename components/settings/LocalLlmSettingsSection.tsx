@@ -48,8 +48,8 @@ export function LocalLlmSettingsSection({
 
   const resolvedApiKey = settings.localLlmApiKey ?? '';
   const resolvedHeaders = settings.localLlmHeaders ?? '';
-  const resolvedModel = settings.localLlmModel ?? 'llama3';
-  const resolvedBaseUrl = settings.localLlmBaseUrl ?? 'http://localhost:11434/v1';
+  const resolvedModel = settings.localLlmModel;
+  const resolvedBaseUrl = settings.localLlmBaseUrl;
 
   const [localApiKey, setLocalApiKey] = useKeyedState<string>(
     () => resolvedApiKey,
@@ -225,22 +225,6 @@ export function LocalLlmSettingsSection({
                 width="full"
                 variant={hasChanges ? 'accent' : 'outline'}
               />
-            </View>
-          </View>
-
-          <View className="flex-row items-center justify-between p-4">
-            <View className="min-w-0 flex-1">
-              <Text className="text-sm font-medium text-text-primary">
-                {t('settings.aiSettings.localLlmModel')}
-              </Text>
-              <Text
-                className="text-xs text-accent-primary"
-                style={{
-                  marginTop: theme.spacing.padding.xsHalf,
-                }}
-              >
-                {localModel}
-              </Text>
             </View>
           </View>
         </SkinBox>

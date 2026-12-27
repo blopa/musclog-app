@@ -11,36 +11,16 @@ import type { FoodDisplayQuality } from './foodDisplayQuality';
 import { resolveRoundedPer100gCaloriesForDisplay, toFiniteMacro } from './inferCaloriesFromMacros';
 import { definedMicros, statedNonNegativeNumber } from './nutrientUnits';
 import {
-  getNutrimentsFromV3Nutrition,
   getNutrimentsWithFallback,
   getNutrimentValue,
   mapAllNutriments,
-  NUTRIMENT_PROPERTIES,
-  OFF_MICRO_FIELDS,
   offMicrosPer100g,
   type OpenFoodFactsNutritionProduct,
-  parseNumericNutriment,
-  resolveOpenFoodFactsAlcoholPer100g,
   resolveOpenFoodFactsFiberPer100g,
   resolveOpenFoodFactsSodiumPer100g,
 } from './offNutriments';
 import { getProductName as _getProductName } from './productName';
 import { getMassUnitI18nKey } from './units';
-
-export type { OpenFoodFactsNutritionProduct } from './offNutriments';
-export type { ProductNameResult } from './productName';
-export {
-  getNutrimentsFromV3Nutrition,
-  getNutrimentsWithFallback,
-  getNutrimentValue,
-  NUTRIMENT_PROPERTIES,
-  OFF_MICRO_FIELDS,
-  offMicrosPer100g,
-  parseNumericNutriment,
-  resolveOpenFoodFactsAlcoholPer100g,
-  resolveOpenFoodFactsFiberPer100g,
-  resolveOpenFoodFactsSodiumPer100g,
-};
 
 export type OpenFoodFactsNutritionPer100g = {
   calories: number;
@@ -48,14 +28,7 @@ export type OpenFoodFactsNutritionPer100g = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
   salt?: number;
-  alcohol?: number;
-  potassium?: number;
-  magnesium?: number;
-  zinc?: number;
   micros?: MicrosData;
 };
 
@@ -79,10 +52,7 @@ const EMPTY_OPEN_FOOD_FACTS_NUTRITION: OpenFoodFactsNutritionPer100g = {
   fiber: 0,
 };
 
-/**
- * Canonical Open Food Facts nutrient parser. OFF's carbohydrate convention is mixed by region,
- * so every OFF save/display path must pass through this function before storing or comparing carbs.
- */
+// OFF's carbohydrate convention is mixed by region; every save and display path goes through this.
 export function parseOpenFoodFactsNutritionPer100g(
   product: OpenFoodFactsNutritionProduct
 ): ParsedOpenFoodFactsNutrition {
@@ -123,7 +93,6 @@ export function parseOpenFoodFactsNutritionPer100g(
   const saturatedFat = statedNonNeg('saturated-fat');
   const sodium = resolveOpenFoodFactsSodiumPer100g(nutriments);
   const salt = statedNonNeg('salt');
-  const alcohol = offMicros.alcohol;
 
   const carbs =
     availableCarbs !== undefined
@@ -135,7 +104,7 @@ export function parseOpenFoodFactsNutritionPer100g(
             statedKcalPer100g: numberFor('energy-kcal'),
             protein,
             fat,
-            alcohol,
+            alcohol: offMicros.alcohol,
           },
         })
       : 0;
@@ -162,15 +131,7 @@ export function parseOpenFoodFactsNutritionPer100g(
       carbs,
       fat,
       fiber,
-      sugar,
-      saturatedFat,
-      sodium,
       salt,
-      alcohol,
-      // OFF stores minerals in grams per 100g — no unit conversion needed.
-      potassium: offMicros.potassium,
-      magnesium: offMicros.magnesium,
-      zinc: offMicros.zinc,
       ...(micros ? { micros } : {}),
     },
     availability: {
@@ -345,8 +306,8 @@ export function mapOpenFoodFactsProduct(
         carbs,
         fat,
         fiber,
-        sugars: nutrition.sugar,
-        saturatedFat: nutrition.saturatedFat,
+        sugars: micros?.sugar,
+        saturatedFat: micros?.saturatedFat,
         transFat: micros?.transFat,
         polyunsaturatedFat: micros?.polyFat,
         monounsaturatedFat: micros?.monounsaturatedFat,
@@ -364,7 +325,7 @@ export function mapOpenFoodFactsProduct(
         magnesium: micros?.magnesium,
         potassium: micros?.potassium,
         zinc: micros?.zinc,
-        sodium: nutrition.sodium,
+        sodium: micros?.sodium,
       },
       scores: {
         nutritionScoreFr,

@@ -34,7 +34,7 @@ import type { ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type Food from '@/database/models/Food';
 import type NutritionLog from '@/database/models/NutritionLog';
 import type { GeneratedMeal, MealGenerationSession } from '@/hooks/useGenerateMealFromAi';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 import type { Ingredient } from '@/utils/mealIngredients';
 

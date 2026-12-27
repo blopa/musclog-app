@@ -1,11 +1,11 @@
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
-import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveTodayFood } from '@/services/coachContext/todayFood';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
 }));
@@ -19,7 +19,11 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn() },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+  },
 }));
 
 jest.mock('@/database/repositories/TrainingWeekRepository', () => ({
@@ -57,7 +61,6 @@ function log(overrides: {
   };
 }
 
-const getIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;
 const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const resolve = NutritionTargetService.resolve as jest.Mock;
 const getDaily = NutritionService.getDailyNutrients as jest.Mock;
@@ -65,7 +68,7 @@ const getLogs = NutritionService.getNutritionLogsForDateRange as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  getIntuitive.mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
   getCurrent.mockResolvedValue({ eatingPhase: 'maintain' });
   resolve.mockResolvedValue({
     totalCalories: 2200,
@@ -80,7 +83,7 @@ beforeEach(() => {
 
 describe('retrieveTodayFood', () => {
   it('returns null in intuitive eating mode', async () => {
-    getIntuitive.mockResolvedValue(true);
+    mockIntuitiveEating.value = true;
 
     await expect(retrieveTodayFood(request)).resolves.toBeNull();
     expect(getDaily).not.toHaveBeenCalled();

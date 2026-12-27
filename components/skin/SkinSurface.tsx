@@ -29,7 +29,6 @@ export type SkinSurfaceProps = {
   tone?: ToneName;
   plateTone?: ToneName;
   plate?: PlateSize | 'none';
-  reservePlate?: PlateSize;
   outline?: 'regular' | 'strong' | 'none';
   outlineColor?: string;
   tier?: 'rect' | 'slab';
@@ -62,7 +61,6 @@ function PlatedSurface({
   tone: toneName = 'dark',
   plateTone,
   plate = 'md',
-  reservePlate,
   outline = 'regular',
   outlineColor,
   tier = 'rect',
@@ -82,7 +80,6 @@ function PlatedSurface({
 }: PlatedSurfaceProps) {
   const tone = skin.tones[toneName];
   const offset = plate === 'none' ? 0 : skin.plateOffset[plate];
-  const reservedOffset = plate === 'none' && reservePlate ? skin.plateOffset[reservePlate] : offset;
   const outlineWidth = outline === 'none' ? 0 : skin.outline[outline];
   const plateFill = plateTone ? skin.tones[plateTone].fill : tone.plate;
   const travel = offset * skin.pressTravel;
@@ -130,7 +127,7 @@ function PlatedSurface({
     <FlexRules mode={constrainContent ? 'compatibility' : 'strict'}>
       <View
         className={className}
-        style={[{ paddingBottom: reservedOffset, paddingRight: reservedOffset }, style]}
+        style={[{ paddingBottom: offset, paddingRight: offset }, style]}
         testID={testID}
       >
         {offset > 0 && !drawn ? (

@@ -1,4 +1,4 @@
-import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
+import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachNutritionTypes';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';
 import { withTypedName } from '@/utils/mealReviewDishes';
 

@@ -8,9 +8,6 @@ import {
 } from '@google/genai';
 import type { ChatCompletionMessageParam } from 'openai/resources';
 
-import { loadStoredAiModelList } from '@/services/aiModelList';
-import { resolveAiModel } from '@/utils/aiModelList';
-
 import type { AiEffort } from './aiEffort';
 import { AiInvalidKeyError } from './aiErrors';
 import { reportMessage } from './sentry';
@@ -66,15 +63,13 @@ export const configureBasicGenAI = async (
   }: {
     apiKey?: string;
     httpOptions?: { baseUrl?: string; headers?: Record<string, string> };
-    model?: string;
+    model: string;
     generationConfig?: Record<string, unknown>;
     tools?: any[];
   },
   systemParts?: Part[]
 ) => {
   const genAI = await getGenerativeAI({ apiKey, httpOptions });
-  await loadStoredAiModelList();
-  const modelName = model?.trim() || resolveAiModel('gemini', model);
 
   const buildConfig = (abortSignal?: AbortSignal) => ({
     safetySettings,
@@ -91,14 +86,14 @@ export const configureBasicGenAI = async (
   return {
     generateContent: async (params: { contents: Content[]; abortSignal?: AbortSignal }) => {
       return genAI.models.generateContent({
-        model: modelName,
+        model,
         contents: params.contents,
         config: buildConfig(params.abortSignal),
       });
     },
     generateContentStream: async (params: { contents: Content[]; abortSignal?: AbortSignal }) => {
       return genAI.models.generateContentStream({
-        model: modelName,
+        model,
         contents: params.contents,
         config: buildConfig(params.abortSignal),
       });

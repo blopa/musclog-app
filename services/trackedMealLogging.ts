@@ -7,7 +7,7 @@ import {
   type TrackedLogGroup,
 } from '@/database/services/NutritionService';
 import { rememberReviewPicks, type ReviewedFoods } from '@/services/reviewPicks';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { groupDishes } from '@/utils/mealReviewDishes';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';

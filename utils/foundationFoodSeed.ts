@@ -68,10 +68,6 @@ export function parseFoundationFoodSeed(
   };
 }
 
-/**
- * Repairs USDA foundation food micronutrients stored with raw seed units or false zeros.
- * Returns the updated `MicrosData`, or `undefined` when no changes are needed.
- */
 export function repairUsdaSeedMicros(
   stored: MicrosData,
   row: FoundationFoodSeedRow

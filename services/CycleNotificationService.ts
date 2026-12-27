@@ -54,7 +54,7 @@ export class CycleNotificationService {
   static async getCycleDeliveryStatus(): Promise<CycleDeliveryStatus> {
     const [appEnabled, cycleEnabled] = await Promise.all([
       SettingsService.getNotifications(),
-      SettingsService.getNotificationsMenstrualCycle(),
+      SettingsService.get(SETTINGS.notificationsMenstrualCycle),
     ]);
     if (Platform.OS === 'web') {
       return { permission: 'unsupported', appEnabled, cycleEnabled };
@@ -79,7 +79,7 @@ export class CycleNotificationService {
     }
 
     await SettingsService.setNotifications(true);
-    await SettingsService.setNotificationsMenstrualCycle(true);
+    await SettingsService.set(SETTINGS.notificationsMenstrualCycle, true);
     await CycleNotificationService.scheduleMenstrualCycleNotifications();
     return true;
   }
@@ -185,7 +185,7 @@ export class CycleNotificationService {
     }
 
     const [isEnabled, isNotificationsEnabled] = await Promise.all([
-      SettingsService.getNotificationsMenstrualCycle(),
+      SettingsService.get(SETTINGS.notificationsMenstrualCycle),
       SettingsService.getNotifications(),
     ]);
 

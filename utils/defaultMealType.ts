@@ -1,6 +1,6 @@
 import type { MealType } from '@/database/models/NutritionLog';
+import type { TrackedMeal } from '@/utils/coachNutritionTypes';
 
-import type { TrackedMeal } from './coachAI';
 import { mealTypeForHour } from './mealTypeForHour';
 import { nutritionRules } from './rules/nutrition';
 

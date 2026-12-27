@@ -7,8 +7,6 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn(),
     set: jest.fn(),
-    getUseMusclogFreeTier: jest.fn(),
-    setUseMusclogFreeTier: jest.fn(),
   },
 }));
 jest.mock('@/database/services/UserService', () => ({
@@ -26,7 +24,6 @@ const yearsAgo = (years: number) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (SettingsService.getUseMusclogFreeTier as jest.Mock).mockResolvedValue(true);
   (SettingsService.get as jest.Mock).mockResolvedValue(true);
 });
 
@@ -37,7 +34,7 @@ describe('cloud AI for adults', () => {
     await expect(isCloudAiBlockedForAge()).resolves.toBe(true);
     await enforceCloudAiAge();
 
-    expect(SettingsService.setUseMusclogFreeTier).toHaveBeenCalledWith(false);
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.useMusclogFreeTier, false);
     expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.useHostedAi, false);
   });
 
@@ -47,7 +44,6 @@ describe('cloud AI for adults', () => {
       await enforceCloudAiAge();
     }
 
-    expect(SettingsService.setUseMusclogFreeTier).not.toHaveBeenCalled();
     expect(SettingsService.set).not.toHaveBeenCalled();
   });
 });

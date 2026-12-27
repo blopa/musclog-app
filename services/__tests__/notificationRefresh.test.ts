@@ -33,9 +33,12 @@ jest.mock('@/database/repositories/ActivityRepository', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: (setting: unknown) => mockSettingGet(setting),
+    get: (setting: { type: string }) =>
+      setting.type ===
+      require('@/constants/settingDefinitions').SETTINGS.notificationsNutritionOverview.type
+        ? mockOverviewEnabled()
+        : mockSettingGet(setting),
     getNotifications: () => mockNotificationsEnabled(),
-    getNotificationsNutritionOverview: () => mockOverviewEnabled(),
   },
 }));
 jest.mock('@/services/YearReviewNotificationService', () => ({

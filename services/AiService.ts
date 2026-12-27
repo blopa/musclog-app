@@ -28,9 +28,9 @@ async function currentModel(
 
 async function localConfig(baseUrl: string, language: string): Promise<CoachAIConfig> {
   const [localKey, localModel, localHeaders] = await Promise.all([
-    SettingsService.getLocalLlmApiKey(),
-    SettingsService.getLocalLlmModel(),
-    SettingsService.getLocalLlmHeaders(),
+    SettingsService.get(SETTINGS.localLlmApiKey),
+    SettingsService.get(SETTINGS.localLlmModel),
+    SettingsService.get(SETTINGS.localLlmHeaders),
   ]);
   return {
     provider: 'local',
@@ -107,7 +107,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
     };
   },
   gateway: async () =>
-    effectiveUseMusclogGateway(await SettingsService.getUseMusclogFreeTier())
+    effectiveUseMusclogGateway(await SettingsService.get(SETTINGS.useMusclogFreeTier))
       ? async (language) => GatewayService.buildGatewayConfig(language)
       : null,
   'on-device': async () =>
@@ -129,8 +129,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
       : null,
   local: async () => {
     const [enabled, baseUrlRaw] = await Promise.all([
-      SettingsService.getEnableLocalLlm(),
-      SettingsService.getLocalLlmBaseUrl(),
+      SettingsService.get(SETTINGS.enableLocalLlm),
+      SettingsService.get(SETTINGS.localLlmBaseUrl),
     ]);
     const baseUrl = baseUrlRaw.trim();
 
@@ -138,8 +138,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   },
   gemini: async () => {
     const [enabled, keyRaw] = await Promise.all([
-      SettingsService.getEnableGoogleGemini(),
-      SettingsService.getGoogleGeminiApiKey(),
+      SettingsService.get(SETTINGS.enableGoogleGemini),
+      SettingsService.get(SETTINGS.googleGeminiApiKey),
     ]);
     const key = keyRaw.trim();
 
@@ -147,8 +147,8 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   },
   openai: async () => {
     const [enabled, keyRaw] = await Promise.all([
-      SettingsService.getEnableOpenAi(),
-      SettingsService.getOpenAiApiKey(),
+      SettingsService.get(SETTINGS.enableOpenAi),
+      SettingsService.get(SETTINGS.openAiApiKey),
     ]);
     const key = keyRaw.trim();
 
@@ -157,7 +157,7 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
   claude: async () => {
     const [enabled, keyRaw] = await Promise.all([
       SettingsService.get(SETTINGS.enableClaude),
-      SettingsService.getClaudeApiKey(),
+      SettingsService.get(SETTINGS.claudeApiKey),
     ]);
     const key = keyRaw.trim();
 

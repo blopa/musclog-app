@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import convert from 'convert';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
 import NutritionLog from '@/database/models/NutritionLog';
@@ -722,7 +723,7 @@ export class ProgressService {
     const [user, currentGoal, useBfForCalculations] = await Promise.all([
       UserService.getCurrentUser(),
       NutritionGoalService.getCurrent(),
-      SettingsService.getUseBfForCalculations(),
+      SettingsService.get(SETTINGS.useBfForCalculations),
     ]);
     const eatingPhase = currentGoal?.eatingPhase || 'maintain';
 

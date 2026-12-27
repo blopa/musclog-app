@@ -15,6 +15,7 @@ import {
 } from '@/utils/aiModelList';
 import { handleError } from '@/utils/handleError';
 import { reportMessage } from '@/utils/sentry';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 export const AI_MODEL_LIST_URL = `https://musclog.app/${AI_MODEL_LIST_PATH}`;
 
@@ -23,19 +24,13 @@ const RETRY_INTERVAL_MS = 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 let loading: Promise<void> | null = null;
-let refreshing: Promise<void> | null = null;
-let forcedRefreshing: Promise<void> | null = null;
+const refreshQueue = createSerialQueue();
+const pendingRefreshes = new Map<boolean, Promise<void>>();
 
-/**
- * Subscribes a React component to updates to the active AI model list.
- */
 export function useAiModelList(): AiModelList {
   return useSyncExternalStore(subscribeAiModelList, getAiModelList, getAiModelList);
 }
 
-/**
- * Loads any downloaded AI model list from AsyncStorage once per session, retrying if a read fails.
- */
 export function loadStoredAiModelList(): Promise<void> {
   loading ??= AsyncStorage.getItem(AI_MODEL_LIST_STORAGE_KEY)
     .then((text) => applyDownloadedAiModelList(text ? parseAiModelList(text) : null))
@@ -48,9 +43,9 @@ export function loadStoredAiModelList(): Promise<void> {
 
 async function hasOwnAiKey(): Promise<boolean> {
   const keys = await Promise.all([
-    SettingsService.getGoogleGeminiApiKey(),
-    SettingsService.getOpenAiApiKey(),
-    SettingsService.getClaudeApiKey(),
+    SettingsService.get(SETTINGS.googleGeminiApiKey),
+    SettingsService.get(SETTINGS.openAiApiKey),
+    SettingsService.get(SETTINGS.claudeApiKey),
   ]);
   return keys.some((key) => key.trim() !== '');
 }
@@ -114,43 +109,17 @@ function runRefresh(force: boolean): Promise<void> {
   );
 }
 
-/**
- * Checks for a newer AI model list when due, or immediately when `force` is true.
- * A forced refresh waits for any in-flight non-forced pass and then runs a fresh check.
- */
-export function refreshAiModelList(options?: { force?: boolean }): Promise<void> {
-  const force = options?.force ?? false;
-  if (!force) {
-    if (refreshing) {
-      return refreshing;
-    }
+export function refreshAiModelList({ force = false }: { force?: boolean } = {}): Promise<void> {
+  const pending = pendingRefreshes.get(force);
+  if (pending) {
+    return pending;
+  }
 
-    const current = runRefresh(false).finally(() => {
-      if (refreshing === current) {
-        refreshing = null;
-      }
+  const current = refreshQueue
+    .run(() => runRefresh(force))
+    .finally(() => {
+      pendingRefreshes.delete(force);
     });
-    refreshing = current;
-    return current;
-  }
-
-  if (forcedRefreshing) {
-    return forcedRefreshing;
-  }
-
-  const previous = refreshing;
-  const current = (previous ? previous.then(() => runRefresh(true)) : runRefresh(true)).finally(
-    () => {
-      if (forcedRefreshing === current) {
-        forcedRefreshing = null;
-      }
-
-      if (refreshing === current) {
-        refreshing = null;
-      }
-    }
-  );
-  forcedRefreshing = current;
-  refreshing = current;
+  pendingRefreshes.set(force, current);
   return current;
 }

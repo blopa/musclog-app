@@ -68,9 +68,6 @@ jest.mock('@/database/services/CycleDayLogService', () => ({
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getNotifications: jest.fn(),
-    getNotificationsRestTimer: jest.fn(),
-    getNotificationsWorkoutReminders: jest.fn(),
-    getNotificationsMenstrualCycle: jest.fn(),
     get: jest.fn(),
     getNotificationPreferences: jest.fn(),
   },
@@ -112,7 +109,6 @@ async function flush() {
 }
 
 function installSettings(notificationsRead: Promise<boolean>) {
-  mockSettingsService.getNotificationsRestTimer.mockResolvedValue(true);
   mockSettingsService.getNotifications.mockReturnValue(notificationsRead);
   mockSettingsService.getNotificationPreferences.mockResolvedValue({
     ...DEFAULT_NOTIFICATION_PREFERENCES,
@@ -123,6 +119,9 @@ function installSettings(notificationsRead: Promise<boolean>) {
     }
     if (setting === SETTINGS.restHeadsUpSeconds) {
       return 0;
+    }
+    if (setting === SETTINGS.notificationsRestTimer) {
+      return true;
     }
     return undefined;
   });
@@ -170,16 +169,21 @@ describe('NotificationService timer schedules that are stopped while settings ar
     it('lets only the newer request schedule when an older read is released after a restart', async () => {
       const oldRead = deferred<boolean>();
       const newRead = deferred<boolean>();
-      mockSettingsService.getNotificationsRestTimer.mockResolvedValue(true);
       mockSettingsService.getNotifications
         .mockReturnValueOnce(oldRead.promise)
         .mockReturnValueOnce(newRead.promise);
       mockSettingsService.getNotificationPreferences.mockResolvedValue({
         ...DEFAULT_NOTIFICATION_PREFERENCES,
       });
-      mockSettingsService.get.mockImplementation(async (setting: unknown) =>
-        setting === SETTINGS.restAlertSound ? 'on' : 0
-      );
+      mockSettingsService.get.mockImplementation(async (setting: unknown) => {
+        if (setting === SETTINGS.restAlertSound) {
+          return 'on';
+        }
+        if (setting === SETTINGS.notificationsRestTimer) {
+          return true;
+        }
+        return 0;
+      });
 
       const oldScheduling = NotificationService.scheduleRestTimerNotification(30);
       await NotificationService.cancelRestTimerNotification();
@@ -234,7 +238,6 @@ describe('NotificationService timer schedules that are stopped while settings ar
     it('lets only the newer request schedule when an older read is released after a restart', async () => {
       const oldRead = deferred<boolean>();
       const newRead = deferred<boolean>();
-      mockSettingsService.getNotificationsRestTimer.mockResolvedValue(true);
       mockSettingsService.getNotifications
         .mockReturnValueOnce(oldRead.promise)
         .mockReturnValueOnce(newRead.promise);

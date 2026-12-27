@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { QUICK_SETUP_DATA, TEMP_NUTRITION_PLAN } from '@/constants/misc';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { FitnessGoal, Gender, WeightGoal } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -43,7 +44,7 @@ export async function buildQuickNutritionPlan(): Promise<NutritionPlan | null> {
     UserMetricService.getLatestHeightCm(),
     UserMetricService.getLatest('body_fat'),
     readQuickSetupData(),
-    SettingsService.getUseBfForCalculations(),
+    SettingsService.get(SETTINGS.useBfForCalculations),
   ]);
   if (!user || weightKg === null || heightCm === null) {
     return null;

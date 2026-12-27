@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -66,7 +67,7 @@ export const getDiaryCritiquePrompt = async (
   const [user, nutritionGoal, intuitiveEatingMode, entries] = await Promise.all([
     UserService.getCurrentUser(),
     NutritionGoalService.getCurrent(),
-    SettingsService.getIntuitiveEatingMode(),
+    SettingsService.get(SETTINGS.intuitiveEatingMode),
     readFoodEntries(dateObj, dateObj),
   ]);
   const userDetails = await getUserDetailsPrompt(user, nutritionGoal?.eatingPhase ?? undefined);
@@ -148,7 +149,7 @@ export const getPeriodReviewPrompt = async (
   const [user, nutritionGoal, intuitiveEatingMode] = await Promise.all([
     UserService.getCurrentUser(),
     NutritionGoalService.getCurrent(),
-    SettingsService.getIntuitiveEatingMode(),
+    SettingsService.get(SETTINGS.intuitiveEatingMode),
   ]);
   const userDetails = await getUserDetailsPrompt(user, nutritionGoal?.eatingPhase ?? undefined);
 

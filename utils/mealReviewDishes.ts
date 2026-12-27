@@ -1,5 +1,5 @@
 import { digestibleCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachAI';
+import type { TrackMealIngredient, TrackMealItem } from '@/utils/coachNutritionTypes';
 import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 export type ReviewDish = {

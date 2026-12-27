@@ -7,7 +7,7 @@ import { useMealReview } from '@/hooks/useMealReview';
 import type { MealReviewEditState } from '@/hooks/useMealReviewFoods';
 import type { TrackedMeal } from '@/services/trackedMealLogging';
 import { localCalendarDayDate } from '@/utils/calendarDate';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import type { MealType } from '@/utils/mealTypes';

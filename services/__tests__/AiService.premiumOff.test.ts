@@ -65,19 +65,19 @@ jest.mock('@/services/premium/premiumService', () => ({
 type Case = { name: string; settings: Record<string, unknown>; expected: string };
 
 const cases: Case[] = [
-  { name: 'gateway', settings: { getUseMusclogFreeTier: true }, expected: 'gateway' },
-  { name: 'on-device', settings: { getUseOnDeviceAi: true }, expected: 'on-device' },
+  { name: 'gateway', settings: { useMusclogFreeTier: true }, expected: 'gateway' },
+  { name: 'on-device', settings: { useOnDeviceAi: true }, expected: 'on-device' },
   {
     name: 'local',
-    settings: { getEnableLocalLlm: true, getLocalLlmBaseUrl: 'http://localhost:11434' },
+    settings: { enableLocalLlm: true, localLlmBaseUrl: 'http://localhost:11434' },
     expected: 'local',
   },
   {
     name: 'gemini',
-    settings: { getEnableGoogleGemini: true, getGoogleGeminiApiKey: 'g' },
+    settings: { enableGoogleGemini: true, googleGeminiApiKey: 'g' },
     expected: 'gemini',
   },
-  { name: 'openai', settings: { getEnableOpenAi: true, getOpenAiApiKey: 'o' }, expected: 'openai' },
+  { name: 'openai', settings: { enableOpenAi: true, openAiApiKey: 'o' }, expected: 'openai' },
 ];
 
 function load(settings: Record<string, unknown>, premium: { flag: boolean; hosted: boolean }) {
@@ -86,7 +86,14 @@ function load(settings: Record<string, unknown>, premium: { flag: boolean; hoste
   mockFlag = premium.flag;
   store[SETTINGS.useHostedAi.type] = premium.hosted;
   store[SETTINGS.enableClaude.type] = false;
-  Object.assign(named, { getLanguage: 'en-US', getClaudeApiKey: '' }, settings);
+  named.getLanguage = 'en-US';
+  for (const [key, value] of Object.entries(settings)) {
+    if (key === 'useOnDeviceAi') {
+      named.getUseOnDeviceAi = value;
+    } else {
+      store[SETTINGS[key as keyof typeof SETTINGS].type] = value;
+    }
+  }
 }
 
 describe('AiService with Premium off keeps the existing resolution', () => {
@@ -109,7 +116,7 @@ describe('AiService with Premium off keeps the existing resolution', () => {
 
   it('keeps the priority among existing providers when Premium is off', async () => {
     load(
-      { getUseMusclogFreeTier: true, getEnableGoogleGemini: true, getGoogleGeminiApiKey: 'g' },
+      { useMusclogFreeTier: true, enableGoogleGemini: true, googleGeminiApiKey: 'g' },
       { flag: false, hosted: true }
     );
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'gateway' });

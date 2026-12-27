@@ -2,7 +2,7 @@ import type Meal from '@/database/models/Meal';
 import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 

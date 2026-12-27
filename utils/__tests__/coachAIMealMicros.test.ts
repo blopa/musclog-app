@@ -28,8 +28,9 @@ jest.mock('@/database/services/AiCustomPromptService', () => ({
 }));
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    get: jest.fn(async () => mockLevel),
-    getSendFoundationFoodsToLlm: jest.fn(async () => false),
+    get: jest.fn(async (setting: { type: string }) =>
+      setting.type === 'send_foundation_foods_to_llm' ? false : mockLevel
+    ),
     getNutritionDisplay: jest.fn(async () => '11101'),
   },
 }));

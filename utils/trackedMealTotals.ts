@@ -1,5 +1,5 @@
 import { storedMealCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 export function singleFoodOf<T>(foods: readonly T[]): T | undefined {
   return foods.length === 1 ? foods[0] : undefined;

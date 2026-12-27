@@ -151,9 +151,9 @@ describe('theme controls', () => {
 
   it('inks the plated selected segment with selectedInk', () => {
     const source = code('components/theme/SegmentedControl.tsx');
-    expect(source).toContain('theme.skin.tones.primary.ink');
+    expect(source).toContain('skin.tones.primary.ink');
     expect(source).toMatch(
-      /const ink = isSelected \? appearance\.selectedInk : appearance\.idleInk;/
+      /const ink = isSelected \? selectedInk : theme\.colors\.text\.secondary;/
     );
     expect(source).toMatch(/<SegmentContent[\s\S]*color=\{ink\}/);
   });
@@ -161,7 +161,7 @@ describe('theme controls', () => {
   it('announces every segment as a radio, whatever the variant', () => {
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(2);
-    expect(source.match(/<SegmentOption\b/g)).toHaveLength(1);
+    expect(source.match(/<SegmentOption\b/g)).toHaveLength(2);
     expect(source.match(/<Pressable\b/g)).toHaveLength(1);
     expect(source).toContain('accessibilityRole="radio"');
     expect(source).toContain('checked: isSelected');

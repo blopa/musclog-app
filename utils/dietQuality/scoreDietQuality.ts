@@ -18,15 +18,6 @@ import type {
   DietQualityWeeklyComparison,
 } from './types';
 
-const COMPONENT_ORDER: readonly DietQualityComponentId[] = [
-  'fiber',
-  'micros',
-  'saturatedFat',
-  'sodium',
-  'sugar',
-  'protein',
-];
-
 const TOP_OPPORTUNITY_MIN_LOSS = 0.5;
 const TOP_MISSING_FOODS_LIMIT = 3;
 
@@ -77,21 +68,51 @@ function resolveCoverageBadge(
   return 'partial';
 }
 
-function scoreSimpleComponent(
-  id: Exclude<DietQualityComponentId, 'micros' | 'protein'>,
-  activeEntries: readonly SanitizedDietEntry[],
+type NutrientComponentId = Exclude<DietQualityComponentId, 'micros' | 'protein'>;
+
+type NutrientSpec = {
+  amount: (entry: SanitizedDietEntry) => number | undefined;
+  metric: (sumAmount: number, knownKcal: number) => number;
+  ratio: (metric: number, thresholds: DietQualityRules['thresholds']) => number;
+};
+
+const NUTRIENT_SPECS: Record<NutrientComponentId, NutrientSpec> = {
+  fiber: {
+    amount: (entry) => entry.fiber,
+    metric: (grams, kcal) => (grams / kcal) * 1000,
+    ratio: (density, { fiberGramsPer1000Kcal: { zero, full } }) => lerpUp(density, zero, full),
+  },
+  saturatedFat: {
+    amount: (entry) => entry.micros.saturatedFat,
+    metric: (grams, kcal) => ((grams * 9) / kcal) * 100,
+    ratio: (pctEnergy, { saturatedFatPctEnergy: { full, zero } }) =>
+      lerpDown(pctEnergy, full, zero),
+  },
+  sodium: {
+    amount: (entry) => entry.micros.sodium,
+    metric: (grams, kcal) => ((grams * 1000) / kcal) * 1000,
+    ratio: (densityMg, { sodiumMgPer1000Kcal: { full, zero } }) => lerpDown(densityMg, full, zero),
+  },
+  sugar: {
+    amount: (entry) => entry.micros.sugar,
+    metric: (grams, kcal) => ((grams * 4) / kcal) * 100,
+    ratio: (pctEnergy, { sugarPctEnergy: { full, zero } }) => lerpDown(pctEnergy, full, zero),
+  },
+};
+
+function scoreNutrientComponent(
+  id: NutrientComponentId,
+  entries: readonly SanitizedDietEntry[],
   totalKcal: number,
-  maxPoints: number,
-  minCoverageShare: number,
-  getAmount: (entry: SanitizedDietEntry) => number | undefined,
-  toMetric: (sumAmount: number, knownKcal: number) => number,
-  toRatio: (metric: number) => number
+  rules: DietQualityRules
 ): DietQualityComponentResult {
+  const spec = NUTRIENT_SPECS[id];
+  const maxPoints = rules.weights[id];
   let sumAmount = 0;
   let knownKcal = 0;
 
-  for (const entry of activeEntries) {
-    const amount = getAmount(entry);
+  for (const entry of entries) {
+    const amount = spec.amount(entry);
     if (amount !== undefined) {
       sumAmount += amount;
       knownKcal += entry.calories;
@@ -99,30 +120,16 @@ function scoreSimpleComponent(
   }
 
   const coverageShare = totalKcal > 0 ? knownKcal / totalKcal : 0;
-  const known = totalKcal > 0 && knownKcal > 0 && coverageShare >= minCoverageShare;
+  const known = totalKcal > 0 && knownKcal > 0 && coverageShare >= rules.minCoverageShare;
 
   if (!known) {
-    return {
-      id,
-      maxPoints,
-      coverageShare,
-      known: false,
-      earnedPoints: null,
-      value: null,
-    };
+    return { id, maxPoints, coverageShare, known: false, earnedPoints: null, value: null };
   }
 
-  const value = toMetric(sumAmount, knownKcal);
-  const earnedPoints = toRatio(value) * maxPoints;
+  const value = spec.metric(sumAmount, knownKcal);
+  const earnedPoints = spec.ratio(value, rules.thresholds) * maxPoints;
 
-  return {
-    id,
-    maxPoints,
-    coverageShare,
-    known: true,
-    earnedPoints,
-    value,
-  };
+  return { id, maxPoints, coverageShare, known: true, earnedPoints, value };
 }
 
 function scoreMicrosComponent(
@@ -326,28 +333,17 @@ function isEntryMissingComponent(
   entry: SanitizedDietEntry,
   componentId: DietQualityComponentId
 ): boolean {
-  switch (componentId) {
-    case 'fiber':
-      return entry.fiber === undefined;
-    case 'saturatedFat':
-      return entry.micros.saturatedFat === undefined;
-    case 'sodium':
-      return entry.micros.sodium === undefined;
-    case 'sugar':
-      return entry.micros.sugar === undefined;
-    case 'protein':
-      return false;
-    case 'micros': {
-      let present = 0;
-      for (const key of CORE_MICRO_KEYS) {
-        if (entry.micros[key] !== undefined) {
-          present += 1;
-        }
-      }
-
-      return present < CORE_MICRO_KEYS.length / 2;
-    }
+  if (componentId === 'protein') {
+    return false;
   }
+
+  if (componentId === 'micros') {
+    const present = CORE_MICRO_KEYS.filter((key) => entry.micros[key] !== undefined).length;
+
+    return present < CORE_MICRO_KEYS.length / 2;
+  }
+
+  return NUTRIENT_SPECS[componentId].amount(entry) === undefined;
 }
 
 function computeTopOpportunity(
@@ -372,7 +368,7 @@ function computeTopOpportunity(
 }
 
 function computeTopMissingFoods(
-  activeEntries: readonly SanitizedDietEntry[],
+  entries: readonly SanitizedDietEntry[],
   missingComponents: readonly DietQualityComponentId[]
 ): DietQualityMissingFood[] {
   if (missingComponents.length === 0) {
@@ -389,7 +385,7 @@ function computeTopMissingFoods(
     }
   >();
 
-  for (const entry of activeEntries) {
+  for (const entry of entries) {
     if (entry.calories <= 0) {
       continue;
     }
@@ -429,7 +425,7 @@ function computeTopMissingFoods(
       foodId: group.foodId,
       foodName: group.foodName,
       calories: group.calories,
-      missingComponents: COMPONENT_ORDER.filter((id) => group.missing.has(id)),
+      missingComponents: missingComponents.filter((id) => group.missing.has(id)),
     }));
 }
 
@@ -439,96 +435,29 @@ function scoreSanitizedEntries(
   dayCount: number,
   rules: DietQualityRules
 ): DietQualityScoreSummary {
-  const activeEntries = sanitizedEntries;
   let totalKcal = 0;
   const distinctDays = new Set<number>();
 
-  for (const entry of activeEntries) {
+  for (const entry of sanitizedEntries) {
     if (entry.calories > 0) {
       totalKcal += entry.calories;
       distinctDays.add(entry.dayKey);
     }
   }
 
-  const fiber = scoreSimpleComponent(
-    'fiber',
-    activeEntries,
-    totalKcal,
-    rules.weights.fiber,
-    rules.minCoverageShare,
-    (entry) => entry.fiber,
-    (sumFiber, knownKcal) => (sumFiber / knownKcal) * 1000,
-    (density) =>
-      lerpUp(
-        density,
-        rules.thresholds.fiberGramsPer1000Kcal.zero,
-        rules.thresholds.fiberGramsPer1000Kcal.full
-      )
-  );
-
   const {
     component: microsComponent,
     micros,
     lowMicroCallouts,
-  } = scoreMicrosComponent(activeEntries, totalKcal, profile, dayCount, rules);
-
-  const saturatedFat = scoreSimpleComponent(
-    'saturatedFat',
-    activeEntries,
-    totalKcal,
-    rules.weights.saturatedFat,
-    rules.minCoverageShare,
-    (entry) => entry.micros.saturatedFat,
-    (sumSatFatG, knownKcal) => ((sumSatFatG * 9) / knownKcal) * 100,
-    (pctEnergy) =>
-      lerpDown(
-        pctEnergy,
-        rules.thresholds.saturatedFatPctEnergy.full,
-        rules.thresholds.saturatedFatPctEnergy.zero
-      )
-  );
-
-  const sodium = scoreSimpleComponent(
-    'sodium',
-    activeEntries,
-    totalKcal,
-    rules.weights.sodium,
-    rules.minCoverageShare,
-    (entry) => entry.micros.sodium,
-    (sumSodiumG, knownKcal) => ((sumSodiumG * 1000) / knownKcal) * 1000,
-    (densityMg) =>
-      lerpDown(
-        densityMg,
-        rules.thresholds.sodiumMgPer1000Kcal.full,
-        rules.thresholds.sodiumMgPer1000Kcal.zero
-      )
-  );
-
-  const sugar = scoreSimpleComponent(
-    'sugar',
-    activeEntries,
-    totalKcal,
-    rules.weights.sugar,
-    rules.minCoverageShare,
-    (entry) => entry.micros.sugar,
-    (sumSugarG, knownKcal) => ((sumSugarG * 4) / knownKcal) * 100,
-    (pctEnergy) =>
-      lerpDown(
-        pctEnergy,
-        rules.thresholds.sugarPctEnergy.full,
-        rules.thresholds.sugarPctEnergy.zero
-      )
-  );
-
-  const protein = scoreProteinComponent(activeEntries, totalKcal, profile, dayCount, rules);
+  } = scoreMicrosComponent(sanitizedEntries, totalKcal, profile, dayCount, rules);
 
   const components: DietQualityComponentResult[] = [
-    fiber,
+    scoreNutrientComponent('fiber', sanitizedEntries, totalKcal, rules),
     microsComponent,
-    saturatedFat,
-    sodium,
-    sugar,
-    protein,
+    scoreNutrientComponent('saturatedFat', sanitizedEntries, totalKcal, rules),
+    scoreNutrientComponent('sodium', sanitizedEntries, totalKcal, rules),
+    scoreNutrientComponent('sugar', sanitizedEntries, totalKcal, rules),
+    scoreProteinComponent(sanitizedEntries, totalKcal, profile, dayCount, rules),
   ];
 
   let judgedPoints = 0;
@@ -567,15 +496,11 @@ function scoreSanitizedEntries(
     micros,
     topOpportunity: computeTopOpportunity(components),
     missingComponents,
-    topMissingFoods: computeTopMissingFoods(activeEntries, missingComponents),
+    topMissingFoods: computeTopMissingFoods(sanitizedEntries, missingComponents),
     lowMicroCallouts,
   };
 }
 
-/**
- * Scores a pre-pooled set of food entries over `dayCount` days without applying day-eligibility
- * filtering. Keeps unknown nutrient values distinct from zero points.
- */
 export function scoreEntries(
   entries: readonly DietQualityFoodEntry[],
   profile: DietQualityProfile,
@@ -586,10 +511,6 @@ export function scoreEntries(
   return scoreSanitizedEntries(sanitized, profile, dayCount, rules);
 }
 
-/**
- * Evaluates diet quality across a local-day window, pooling only eligible days
- * (>= `minDayCalories`, requiring >= `minEligibleDays` to produce a headline score).
- */
 export function evaluateDietQualityWindow(
   entries: readonly DietQualityFoodEntry[],
   windowDayKeys: readonly number[],
@@ -659,10 +580,6 @@ export function evaluateDietQualityWindow(
   };
 }
 
-/**
- * Evaluates current and previous windows and derives a week-over-week trend when both
- * windows achieve a valid headline score.
- */
 export function evaluateDietQualityWithTrend(
   entries: readonly DietQualityFoodEntry[],
   currentWindowDayKeys: readonly number[],

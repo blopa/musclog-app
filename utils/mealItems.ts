@@ -1,4 +1,5 @@
-import type { TrackedMeal } from './coachAI';
+import type { TrackedMeal } from '@/utils/coachNutritionTypes';
+
 import { alignEstimates, normalizeFoodName } from './foodName';
 import { isRecord } from './isRecord';
 import { nutritionRules } from './rules/nutrition';

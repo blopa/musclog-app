@@ -10,11 +10,6 @@ const WIDGET_ACTIONS = Object.freeze({
   LogFood: 'open-add-food',
 });
 
-/**
- * Build the deep-link URL for a widget action.
- * @param {string} action
- * @returns {string}
- */
 function widgetActionUrl(action) {
   return `${WIDGET_URL_SCHEME}://?action=${action}`;
 }

@@ -1,4 +1,5 @@
-import type { TrackedMeal, TrackMealIngredient } from './coachAI';
+import type { TrackedMeal, TrackMealIngredient } from '@/utils/coachNutritionTypes';
+
 import { normalizeFoodName } from './foodName';
 
 export type MealReviewItem = { name: string; grams: number; englishName?: string };

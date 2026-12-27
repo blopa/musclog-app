@@ -9,12 +9,18 @@ import {
   DIET_BALANCE_MICRO_KEYS,
   DIET_BALANCE_UNIT_KEYS,
   formatMicroAmount,
+  formatTrendText,
 } from '@/components/progress/dietBalanceCopy';
 import {
   DietBalanceBar,
   DietBalanceMissingFoodsList,
-  DietBalanceScoreHero,
   DietComponentRow,
+  DietInsufficientCoverageCopy,
+  DietInsufficientDaysCopy,
+  DietOpportunityCallout,
+  DietScorePills,
+  DietScoreReadout,
+  isScoredSummary,
 } from '@/components/progress/DietBalanceShared';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -26,7 +32,6 @@ import type {
   DietQualityWeeklyComparison,
 } from '@/utils/dietQuality/types';
 import { nutritionRules } from '@/utils/rules/nutrition';
-import { isPlated } from '@/utils/skin';
 
 type DietBalanceDetailModalProps = {
   visible: boolean;
@@ -34,18 +39,14 @@ type DietBalanceDetailModalProps = {
   comparison: DietQualityWeeklyComparison;
 };
 
-type Formatters = {
-  formatInteger: (value: number) => string;
-  formatGroupedInteger: (value: number) => string;
-  formatRoundedDecimal: (value: number, fractionDigits: number) => string;
-  energy1000: string;
-};
+type Formatters = ReturnType<typeof useFormatAppNumber>;
 
 function formatComponentTargetLine(
   component: DietQualityComponentResult,
   microsTotal: number,
   t: TFunction,
-  fmt: Formatters
+  fmt: Formatters,
+  energy1000: string
 ): string | null {
   if (!component.known || component.value === null) {
     return null;
@@ -57,7 +58,7 @@ function formatComponentTargetLine(
     case 'fiber':
       return t('dietBalance.componentTargets.fiber', {
         value: fmt.formatRoundedDecimal(component.value, 1),
-        energy: fmt.energy1000,
+        energy: energy1000,
         target: fmt.formatInteger(thresholds.fiberGramsPer1000Kcal.full),
       });
     case 'micros':
@@ -74,7 +75,7 @@ function formatComponentTargetLine(
     case 'sodium':
       return t('dietBalance.componentTargets.sodium', {
         value: fmt.formatGroupedInteger(Math.round(component.value)),
-        energy: fmt.energy1000,
+        energy: energy1000,
         target: fmt.formatGroupedInteger(thresholds.sodiumMgPer1000Kcal.full),
       });
     case 'sugar':
@@ -115,17 +116,10 @@ function formatComponentCoverageLine(
       });
 }
 
-function MicroDetailRow({
-  micro,
-  fmt,
-  platedOutline,
-}: {
-  micro: DietQualityMicroResult;
-  fmt: Formatters;
-  platedOutline?: string;
-}) {
+function MicroDetailRow({ micro }: { micro: DietQualityMicroResult }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = useFormatAppNumber();
   const known = micro.known && micro.dailyIntakeDisplay !== null;
   const percent = known ? Math.round((micro.adequacyRatio ?? 0) * 100) : 0;
   const barWidth = Math.min(100, Math.max(0, percent));
@@ -145,16 +139,16 @@ function MicroDetailRow({
             ? t('dietBalance.detail.microValue', {
                 intake: formatMicroAmount(
                   micro.dailyIntakeDisplay,
-                  fmt.formatGroupedInteger,
-                  fmt.formatRoundedDecimal
+                  formatGroupedInteger,
+                  formatRoundedDecimal
                 ),
                 target: formatMicroAmount(
                   micro.targetDisplay,
-                  fmt.formatGroupedInteger,
-                  fmt.formatRoundedDecimal
+                  formatGroupedInteger,
+                  formatRoundedDecimal
                 ),
                 unit: t(DIET_BALANCE_UNIT_KEYS[micro.unit]),
-                percent: fmt.formatInteger(percent),
+                percent: formatInteger(percent),
               })
             : t('dietBalance.notTracked')}
         </Text>
@@ -169,10 +163,71 @@ function MicroDetailRow({
               ? theme.colors.accent.primary
               : theme.colors.status.info
           }
-          platedOutline={platedOutline}
         />
       ) : null}
     </View>
+  );
+}
+
+function SummarySection({ comparison }: { comparison: DietQualityWeeklyComparison }) {
+  const { t } = useTranslation();
+  const { formatInteger } = useFormatAppNumber();
+  const { current, trend } = comparison;
+
+  if (isScoredSummary(current)) {
+    return (
+      <GenericCard variant="flat">
+        <View className="gap-3 p-4">
+          <View className="flex-row flex-wrap items-center justify-between gap-3">
+            <DietScoreReadout score={current.score} />
+            <DietScorePills summary={current} roomy />
+          </View>
+
+          {trend !== null ? (
+            <Text className="text-xs font-medium text-text-secondary">
+              {formatTrendText(trend, t, formatInteger)}
+            </Text>
+          ) : null}
+
+          <Text className="text-xs text-text-secondary">
+            {t('dietBalance.detail.scoredSummary', {
+              days: formatInteger(current.eligibleDayCount),
+              judged: formatInteger(Math.round(current.judgedPoints)),
+              total: formatInteger(Math.round(current.totalPossiblePoints)),
+            })}
+          </Text>
+
+          <DietOpportunityCallout componentId={current.topOpportunity} />
+        </View>
+      </GenericCard>
+    );
+  }
+
+  if (current.status === 'insufficient_days') {
+    return (
+      <GenericCard variant="flat">
+        <View className="gap-2 p-4">
+          <DietInsufficientDaysCopy summary={current} />
+        </View>
+      </GenericCard>
+    );
+  }
+
+  return (
+    <GenericCard variant="flat">
+      <View className="gap-2.5 p-4">
+        <DietInsufficientCoverageCopy summary={current} />
+
+        <DietBalanceMissingFoodsList
+          missingComponents={current.missingComponents}
+          topMissingFoods={current.topMissingFoods}
+        />
+
+        <Text className="text-xs leading-relaxed text-text-secondary">
+          {t('dietBalance.insufficientCoverage.tip')}
+        </Text>
+      </View>
+    </GenericCard>
   );
 }
 
@@ -182,8 +237,8 @@ export function DietBalanceDetailModal({
   comparison,
 }: DietBalanceDetailModalProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = useFormatAppNumber();
+  const fmt = useFormatAppNumber();
+  const { formatInteger, formatGroupedInteger, formatRoundedDecimal } = fmt;
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const hidesIntake = useHidesIntake();
 
@@ -191,99 +246,12 @@ export function DietBalanceDetailModal({
     return null;
   }
 
-  const platedOutline = isPlated(theme.skin) ? theme.skin.tones.dark.outline : undefined;
-  const { current, trend } = comparison;
+  const { current } = comparison;
   const rules = nutritionRules.dietQuality;
   const minCoveragePercent = Math.round(rules.minCoverageShare * 100);
   const lowAlertPercent = Math.round(rules.lowNutrientAlertShare * 100);
-  const minEnergyLabel = `${formatEnergy(rules.minDayCalories)} ${unitLabel}`;
   const energy1000 = `${formatEnergy(1000)} ${unitLabel}`;
-
-  const fmt: Formatters = {
-    formatInteger,
-    formatGroupedInteger,
-    formatRoundedDecimal,
-    energy1000,
-  };
-
   const trackedMicrosCount = current.micros.filter((micro) => micro.known).length;
-
-  const renderSummarySection = () => {
-    if (
-      current.status === 'scored' &&
-      current.score !== null &&
-      current.band !== null &&
-      current.coverageBadge !== null
-    ) {
-      return (
-        <GenericCard variant="flat">
-          <View className="gap-3 p-4">
-            <DietBalanceScoreHero
-              summary={current}
-              trend={trend}
-              variant="modal"
-              formatInteger={formatInteger}
-              platedOutline={platedOutline}
-            />
-          </View>
-        </GenericCard>
-      );
-    }
-
-    if (current.status === 'insufficient_days') {
-      return (
-        <GenericCard variant="flat">
-          <View className="gap-2 p-4">
-            <Text className="text-base font-semibold text-text-primary">
-              {t('dietBalance.insufficientDays.title')}
-            </Text>
-            <Text className="text-xs font-medium text-text-secondary">
-              {t('dietBalance.insufficientDays.progress', {
-                current: formatInteger(current.eligibleDayCount),
-                required: formatInteger(current.minEligibleDays),
-                minEnergy: minEnergyLabel,
-              })}
-            </Text>
-            <Text className="text-xs leading-relaxed text-text-secondary">
-              {t('dietBalance.insufficientDays.body', {
-                required: formatInteger(current.minEligibleDays),
-                minEnergy: minEnergyLabel,
-              })}
-            </Text>
-          </View>
-        </GenericCard>
-      );
-    }
-
-    return (
-      <GenericCard variant="flat">
-        <View className="gap-2.5 p-4">
-          <Text className="text-base font-semibold text-text-primary">
-            {t('dietBalance.insufficientCoverage.title')}
-          </Text>
-          <Text className="text-xs font-medium text-text-secondary">
-            {t('dietBalance.insufficientCoverage.progress', {
-              judged: formatInteger(Math.round(current.judgedPoints)),
-              required: formatInteger(rules.minJudgedPoints),
-            })}
-          </Text>
-          <Text className="text-xs leading-relaxed text-text-secondary">
-            {t('dietBalance.insufficientCoverage.body')}
-          </Text>
-
-          <DietBalanceMissingFoodsList
-            missingComponents={current.missingComponents}
-            topMissingFoods={current.topMissingFoods}
-            platedOutline={platedOutline}
-          />
-
-          <Text className="text-xs leading-relaxed text-text-secondary">
-            {t('dietBalance.insufficientCoverage.tip')}
-          </Text>
-        </View>
-      </GenericCard>
-    );
-  };
 
   return (
     <FullScreenModal
@@ -293,7 +261,7 @@ export function DietBalanceDetailModal({
       subtitle={t('dietBalance.detailsSubtitle')}
     >
       <View className="gap-5 px-4 pb-8 pt-2">
-        {renderSummarySection()}
+        <SummarySection comparison={comparison} />
 
         <GenericCard variant="flat">
           <View className="gap-4 p-4">
@@ -305,7 +273,13 @@ export function DietBalanceDetailModal({
                 key={component.id}
                 component={component}
                 compact={false}
-                targetLine={formatComponentTargetLine(component, current.micros.length, t, fmt)}
+                targetLine={formatComponentTargetLine(
+                  component,
+                  current.micros.length,
+                  t,
+                  fmt,
+                  energy1000
+                )}
                 coverageLine={formatComponentCoverageLine(
                   component,
                   current.micros.length,
@@ -313,9 +287,6 @@ export function DietBalanceDetailModal({
                   fmt,
                   minCoveragePercent
                 )}
-                platedOutline={platedOutline}
-                formatInteger={formatInteger}
-                formatRoundedDecimal={formatRoundedDecimal}
               />
             ))}
           </View>
@@ -375,12 +346,7 @@ export function DietBalanceDetailModal({
             ) : (
               <View className="gap-2.5">
                 {current.micros.map((micro) => (
-                  <MicroDetailRow
-                    key={micro.key}
-                    micro={micro}
-                    fmt={fmt}
-                    platedOutline={platedOutline}
-                  />
+                  <MicroDetailRow key={micro.key} micro={micro} />
                 ))}
               </View>
             )}

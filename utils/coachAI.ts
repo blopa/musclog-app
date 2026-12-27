@@ -775,20 +775,6 @@ export type ParsedWorkout = {
   }[];
 };
 
-export type {
-  GenerateMealPlanResponse,
-  MacroEstimate,
-  MissingIngredientMacrosResponse,
-  NutritionEntry,
-  RecipeExtractionResponse,
-  RecipeIngredient,
-  RecipeTrackedMeal,
-  TrackedMeal,
-  TrackMealIngredient,
-  TrackMealItem,
-  TrackMealResponse,
-} from './coachNutritionTypes';
-
 const baseSchemaProperties = {
   msg4User: {
     type: 'string',
@@ -1563,7 +1549,7 @@ export async function foundationFoodsFor(
     return null;
   }
 
-  return (await SettingsService.getSendFoundationFoodsToLlm())
+  return (await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm))
     ? getFoundationFoodsPrompt(style)
     : null;
 }

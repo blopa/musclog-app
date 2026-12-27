@@ -800,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Görünüm",
-      "sectionSubtitle": "Musclog'un nasıl görüneceğini seç. Sistem, cihazının ayarını takip eder.",
       "popupTitle": "Görünüm",
       "popupSubtitle": "Bir tema seç",
       "picker": {

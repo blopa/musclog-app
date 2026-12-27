@@ -580,6 +580,34 @@
           "description": "Escolha os três botões da tela Alimento em Configurações → Aparência e início → Diário alimentar. Selecione qualquer método em Mais Opções e organize os botões na ordem que preferir."
         }
       },
+      "v2_23_11": {
+        "dietBalance": {
+          "title": "Conheça o Equilíbrio alimentar",
+          "description": "Uma nota de 100 pontos para o que você comeu nos últimos 7 dias completos. Você a encontra na tela Progresso.",
+          "items": {
+            "score": {
+              "label": "Seis fatores, uma pontuação",
+              "description": "Fibras, vitaminas e minerais, gordura saturada, sódio, açúcares totais e proteína."
+            },
+            "opportunity": {
+              "label": "Sua maior oportunidade",
+              "description": "Veja qual elevaria mais a sua pontuação."
+            },
+            "missing": {
+              "label": "Não informado não é zero",
+              "description": "Se seus alimentos não trazem um nutriente, ele aparece como Não registrado e não conta contra você."
+            },
+            "private": {
+              "label": "Calculado no seu celular",
+              "description": "Nenhuma IA está envolvida. Você pode ocultar o cartão em Configurações, em Preferências de registro."
+            }
+          },
+          "action": {
+            "label": "Ver meu Equilíbrio alimentar",
+            "description": "A pontuação precisa de pelo menos 4 dias totalmente registrados."
+          }
+        }
+      },
       "v2_22_18": {
         "allInOneCamera": {
           "title": "Uma câmera para a todas governar",

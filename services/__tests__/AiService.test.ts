@@ -11,6 +11,7 @@ import {
   GOOGLE_GEMINI_MODEL_SETTING_TYPE,
   OPENAI_MODEL_SETTING_TYPE,
 } from '@/constants/settings';
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { applyDownloadedAiModelList, BUNDLED_AI_MODEL_LIST } from '@/utils/aiModelList';
 
 import AiService from '../AiService';
@@ -50,33 +51,40 @@ jest.mock('@/services/localModels/onDeviceStatusStore', () => {
 });
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-function setSettings(values: Record<string, unknown>, definitions: Record<string, unknown> = {}) {
-  const stored = { [ENABLE_CLAUDE_SETTING_TYPE]: false, ...definitions };
+type SettingOverrides = Partial<Record<keyof typeof SETTINGS, unknown>> & {
+  useOnDeviceAi?: boolean;
+};
+
+function setSettings(
+  { useOnDeviceAi = false, ...values }: SettingOverrides,
+  definitions: Record<string, unknown> = {}
+) {
+  const stored: Record<string, unknown> = { [ENABLE_CLAUDE_SETTING_TYPE]: false };
+  const defaults: SettingOverrides = {
+    useMusclogFreeTier: false,
+    enableLocalLlm: false,
+    localLlmBaseUrl: '',
+    localLlmApiKey: '',
+    localLlmHeaders: '',
+    localLlmModel: '',
+    enableGoogleGemini: false,
+    googleGeminiApiKey: '',
+    googleGeminiModel: '',
+    enableOpenAi: false,
+    openAiApiKey: '',
+    openAiModel: '',
+    claudeApiKey: '',
+  };
+  for (const [key, value] of Object.entries({ ...defaults, ...values })) {
+    stored[SETTINGS[key as keyof typeof SETTINGS].type] = value;
+  }
+  Object.assign(stored, definitions);
   mockSettings.get = jest.fn(async (definition: { type: string; defaultValue: unknown }) =>
     definition.type in stored ? stored[definition.type] : definition.defaultValue
   );
   mockSettings.set = jest.fn().mockResolvedValue(undefined);
-  const defaults: Record<string, unknown> = {
-    getUseMusclogFreeTier: false,
-    getUseOnDeviceAi: false,
-    getEnableLocalLlm: false,
-    getLocalLlmBaseUrl: '',
-    getLocalLlmApiKey: '',
-    getLocalLlmHeaders: '',
-    getLocalLlmModel: '',
-    getEnableGoogleGemini: false,
-    getGoogleGeminiApiKey: '',
-    getGoogleGeminiModel: '',
-    getEnableOpenAi: false,
-    getOpenAiApiKey: '',
-    getOpenAiModel: '',
-    getClaudeApiKey: '',
-    getLanguage: 'en-US',
-    ...values,
-  };
-  for (const [name, value] of Object.entries(defaults)) {
-    mockSettings[name] = jest.fn().mockResolvedValue(value);
-  }
+  mockSettings.getUseOnDeviceAi = jest.fn().mockResolvedValue(useOnDeviceAi);
+  mockSettings.getLanguage = jest.fn().mockResolvedValue('en-US');
 }
 
 describe('AiService.getAiConfig stored models', () => {
@@ -87,50 +95,50 @@ describe('AiService.getAiConfig stored models', () => {
   it('uses the default for an unsupported stored Gemini model and does not save it', async () => {
     setSettings(
       {
-        getEnableGoogleGemini: true,
-        getGoogleGeminiApiKey: 'g',
+        enableGoogleGemini: true,
+        googleGeminiApiKey: 'g',
       },
       { [GOOGLE_GEMINI_MODEL_SETTING_TYPE]: 'gemini-3-pro-preview' }
     );
-    mockSettings.setGoogleGeminiModel = jest.fn().mockResolvedValue(undefined);
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'gemini',
       model: DEFAULT_GEMINI_MODEL,
     });
-    expect(mockSettings.setGoogleGeminiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalledWith(
+      SETTINGS.googleGeminiModel,
+      expect.anything()
+    );
     expect(mockSettings.set).not.toHaveBeenCalled();
   });
 
   it('uses the default for an unsupported stored OpenAI model and does not save it', async () => {
     setSettings(
       {
-        getEnableOpenAi: true,
-        getOpenAiApiKey: 'o',
+        enableOpenAi: true,
+        openAiApiKey: 'o',
       },
       { [OPENAI_MODEL_SETTING_TYPE]: 'gpt-4o' }
     );
-    mockSettings.setOpenAiModel = jest.fn().mockResolvedValue(undefined);
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'openai',
       model: DEFAULT_OPENAI_MODEL,
     });
-    expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalledWith(SETTINGS.openAiModel, expect.anything());
     expect(mockSettings.set).not.toHaveBeenCalled();
   });
 
   it('keeps and does not rewrite a supported stored model', async () => {
     setSettings(
       {
-        getEnableOpenAi: true,
-        getOpenAiApiKey: 'o',
+        enableOpenAi: true,
+        openAiApiKey: 'o',
       },
       { [OPENAI_MODEL_SETTING_TYPE]: OPENAI_MODELS.GPT_6_3_ASTRA.value }
     );
-    mockSettings.setOpenAiModel = jest.fn();
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: 'gpt-6.3-astra' });
-    expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalledWith(SETTINGS.openAiModel, expect.anything());
   });
 
   it('uses a stored model that only a downloaded list contains', async () => {
@@ -144,44 +152,43 @@ describe('AiService.getAiConfig stored models', () => {
     });
     setSettings(
       {
-        getEnableOpenAi: true,
-        getOpenAiApiKey: 'o',
+        enableOpenAi: true,
+        openAiApiKey: 'o',
       },
       { [OPENAI_MODEL_SETTING_TYPE]: 'gpt-7-x' }
     );
-    mockSettings.setOpenAiModel = jest.fn();
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'openai',
       model: 'gpt-7-x',
     });
-    expect(mockSettings.setOpenAiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalledWith(SETTINGS.openAiModel, expect.anything());
   });
 });
 
 describe('AiService.getAiConfig', () => {
   it('prefers the gateway over every other provider', async () => {
     setSettings({
-      getUseMusclogFreeTier: true,
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: 'g',
+      useMusclogFreeTier: true,
+      enableGoogleGemini: true,
+      googleGeminiApiKey: 'g',
     });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'gateway' });
   });
 
   it('then on-device, then local, then Gemini, then OpenAI', async () => {
     setSettings({
-      getUseOnDeviceAi: true,
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: 'g',
+      useOnDeviceAi: true,
+      enableGoogleGemini: true,
+      googleGeminiApiKey: 'g',
     });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'on-device' });
 
     setSettings({
-      getEnableLocalLlm: true,
-      getLocalLlmBaseUrl: ' http://x ',
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: 'g',
+      enableLocalLlm: true,
+      localLlmBaseUrl: ' http://x ',
+      enableGoogleGemini: true,
+      googleGeminiApiKey: 'g',
     });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'local',
@@ -191,17 +198,17 @@ describe('AiService.getAiConfig', () => {
     });
 
     setSettings({
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: ' g ',
-      getEnableOpenAi: true,
-      getOpenAiApiKey: 'o',
+      enableGoogleGemini: true,
+      googleGeminiApiKey: ' g ',
+      enableOpenAi: true,
+      openAiApiKey: 'o',
     });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'gemini',
       apiKey: 'g',
     });
 
-    setSettings({ getEnableOpenAi: true, getOpenAiApiKey: 'o' });
+    setSettings({ enableOpenAi: true, openAiApiKey: 'o' });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'openai',
       apiKey: 'o',
@@ -211,9 +218,9 @@ describe('AiService.getAiConfig', () => {
 
   it('sends the local server its custom headers', async () => {
     setSettings({
-      getEnableLocalLlm: true,
-      getLocalLlmBaseUrl: 'http://x',
-      getLocalLlmHeaders: '[{"name":"X-Team","value":"gym"}]',
+      enableLocalLlm: true,
+      localLlmBaseUrl: 'http://x',
+      localLlmHeaders: '[{"name":"X-Team","value":"gym"}]',
     });
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
@@ -223,19 +230,21 @@ describe('AiService.getAiConfig', () => {
 
   it('builds only the winning provider, so a provider that loses never saves its model', async () => {
     setSettings({
-      getUseMusclogFreeTier: true,
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: 'g',
-      getGoogleGeminiModel: 'gemini-3-pro-preview',
+      useMusclogFreeTier: true,
+      enableGoogleGemini: true,
+      googleGeminiApiKey: 'g',
+      googleGeminiModel: 'gemini-3-pro-preview',
     });
-    mockSettings.setGoogleGeminiModel = jest.fn().mockResolvedValue(undefined);
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'gateway' });
-    expect(mockSettings.setGoogleGeminiModel).not.toHaveBeenCalled();
+    expect(mockSettings.set).not.toHaveBeenCalledWith(
+      SETTINGS.googleGeminiModel,
+      expect.anything()
+    );
   });
 
   it('is null when nothing is enabled with a key', async () => {
-    setSettings({ getEnableGoogleGemini: true, getGoogleGeminiApiKey: '   ' });
+    setSettings({ enableGoogleGemini: true, googleGeminiApiKey: '   ' });
     await expect(AiService.getAiConfig()).resolves.toBeNull();
   });
 
@@ -244,11 +253,15 @@ describe('AiService.getAiConfig', () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
     setSettings({});
-    mockSettings.getUseMusclogFreeTier = jest.fn(async () => {
-      order.push('start-gateway');
-      await gate;
-      order.push('end-gateway');
-      return false;
+    const readSetting = mockSettings.get;
+    mockSettings.get = jest.fn(async (definition: { type: string; defaultValue: unknown }) => {
+      if (definition === SETTINGS.useMusclogFreeTier) {
+        order.push('start-gateway');
+        await gate;
+        order.push('end-gateway');
+        return false;
+      }
+      return readSetting(definition);
     });
     mockSettings.getLanguage = jest.fn(async () => {
       order.push('start-language');
@@ -273,9 +286,9 @@ describe('AiService.getAiConfig', () => {
 describe('AiService.getAiConfigForProvider', () => {
   it('answers for the named provider even when another one wins the priority order', async () => {
     setSettings({
-      getUseMusclogFreeTier: true,
-      getEnableGoogleGemini: true,
-      getGoogleGeminiApiKey: ' g ',
+      useMusclogFreeTier: true,
+      enableGoogleGemini: true,
+      googleGeminiApiKey: ' g ',
     });
 
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'gateway' });
@@ -291,11 +304,11 @@ describe('AiService.getAiConfigForProvider', () => {
 
   it('builds each provider’s config the way getAiConfig does', async () => {
     setSettings({
-      getEnableLocalLlm: true,
-      getLocalLlmBaseUrl: ' http://x ',
-      getEnableOpenAi: true,
-      getOpenAiApiKey: 'o',
-      getUseOnDeviceAi: true,
+      enableLocalLlm: true,
+      localLlmBaseUrl: ' http://x ',
+      enableOpenAi: true,
+      openAiApiKey: 'o',
+      useOnDeviceAi: true,
     });
 
     await expect(AiService.getAiConfigForProvider('local')).resolves.toMatchObject({
@@ -319,20 +332,20 @@ describe('AiService.getAiConfigForProvider', () => {
   });
 
   it('is null when that provider is off, has no key, or is unavailable', async () => {
-    setSettings({ getEnableGoogleGemini: false, getGoogleGeminiApiKey: 'g' });
+    setSettings({ enableGoogleGemini: false, googleGeminiApiKey: 'g' });
     await expect(AiService.getAiConfigForProvider('gemini')).resolves.toBeNull();
 
-    setSettings({ getEnableOpenAi: true, getOpenAiApiKey: '  ' });
+    setSettings({ enableOpenAi: true, openAiApiKey: '  ' });
     await expect(AiService.getAiConfigForProvider('openai')).resolves.toBeNull();
 
-    setSettings({ getEnableLocalLlm: true, getLocalLlmBaseUrl: '   ' });
+    setSettings({ enableLocalLlm: true, localLlmBaseUrl: '   ' });
     await expect(AiService.getAiConfigForProvider('local')).resolves.toBeNull();
 
     setSettings({});
     await expect(AiService.getAiConfigForProvider('gateway')).resolves.toBeNull();
     await expect(AiService.getAiConfigForProvider('on-device')).resolves.toBeNull();
 
-    setSettings({ getUseOnDeviceAi: true });
+    setSettings({ useOnDeviceAi: true });
     await expect(AiService.getAiConfigForProvider('on-device')).resolves.toMatchObject({
       provider: 'on-device',
       engine: 'apple',
@@ -351,7 +364,7 @@ describe('AiService.getAiConfigForProvider', () => {
 
 describe('AiService Claude', () => {
   it('is used when enabled with a key, after OpenAI in the priority order', async () => {
-    setSettings({ getClaudeApiKey: ' c ' }, { [ENABLE_CLAUDE_SETTING_TYPE]: true });
+    setSettings({ claudeApiKey: ' c ' }, { [ENABLE_CLAUDE_SETTING_TYPE]: true });
     await expect(AiService.getAiConfig()).resolves.toMatchObject({
       provider: 'claude',
       apiKey: 'c',
@@ -359,25 +372,22 @@ describe('AiService Claude', () => {
     });
 
     setSettings(
-      { getClaudeApiKey: 'c', getEnableOpenAi: true, getOpenAiApiKey: 'o' },
+      { claudeApiKey: 'c', enableOpenAi: true, openAiApiKey: 'o' },
       { [ENABLE_CLAUDE_SETTING_TYPE]: true }
     );
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ provider: 'openai' });
   });
 
   it('is not used when switched off or without a key', async () => {
-    setSettings({ getClaudeApiKey: 'c' });
+    setSettings({ claudeApiKey: 'c' });
     await expect(AiService.getAiConfig()).resolves.toBeNull();
 
-    setSettings({ getClaudeApiKey: '  ' }, { [ENABLE_CLAUDE_SETTING_TYPE]: true });
+    setSettings({ claudeApiKey: '  ' }, { [ENABLE_CLAUDE_SETTING_TYPE]: true });
     await expect(AiService.getAiConfig()).resolves.toBeNull();
   });
 
   it('answers for Claude by name even while another provider would win', async () => {
-    setSettings(
-      { getClaudeApiKey: 'c', getUseOnDeviceAi: true },
-      { [ENABLE_CLAUDE_SETTING_TYPE]: true }
-    );
+    setSettings({ claudeApiKey: 'c', useOnDeviceAi: true }, { [ENABLE_CLAUDE_SETTING_TYPE]: true });
     await expect(AiService.getAiConfigForProvider('claude')).resolves.toMatchObject({
       provider: 'claude',
     });
@@ -385,14 +395,14 @@ describe('AiService Claude', () => {
 
   it('uses the default for an unsupported stored model without saving it, and keeps a supported one', async () => {
     setSettings(
-      { getClaudeApiKey: 'c' },
+      { claudeApiKey: 'c' },
       { [ENABLE_CLAUDE_SETTING_TYPE]: true, [CLAUDE_MODEL_SETTING_TYPE]: 'claude-3-opus' }
     );
     await expect(AiService.getAiConfig()).resolves.toMatchObject({ model: DEFAULT_CLAUDE_MODEL });
     expect(mockSettings.set).not.toHaveBeenCalled();
 
     setSettings(
-      { getClaudeApiKey: 'c' },
+      { claudeApiKey: 'c' },
       {
         [ENABLE_CLAUDE_SETTING_TYPE]: true,
         [CLAUDE_MODEL_SETTING_TYPE]: CLAUDE_MODELS.CLAUDE_HAIKU_5_5.value,

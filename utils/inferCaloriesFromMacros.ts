@@ -57,18 +57,12 @@ export type NutritionalDataShape = {
   carbs: number;
   fat: number;
   fiber: number;
-  sugar?: number;
-  saturatedFat?: number;
-  sodium?: number;
-  alcohol?: number;
-  potassium?: number;
-  magnesium?: number;
-  zinc?: number;
+  micros?: { alcohol?: number };
 };
 
-export function applyInferredCaloriesFromMacrosIfNeeded(
-  data: NutritionalDataShape
-): NutritionalDataShape {
+export function applyInferredCaloriesFromMacrosIfNeeded<T extends NutritionalDataShape>(
+  data: T
+): T {
   const cal = toFiniteMacro(data.calories);
   if (cal > 0 || !hasAnyMacroValue(data)) {
     return data;
@@ -79,7 +73,7 @@ export function applyInferredCaloriesFromMacrosIfNeeded(
     data.carbs,
     data.fat,
     data.fiber,
-    data.alcohol
+    data.micros?.alcohol
   );
   if (!Number.isFinite(inferred) || inferred <= 0) {
     return data;

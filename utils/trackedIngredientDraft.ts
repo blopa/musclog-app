@@ -1,5 +1,5 @@
 import { digestibleCarbs, storedMealCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { type IngredientDraft, portionNutrition } from '@/utils/ingredientDraft';
 import type { MealPlanNutritionPer100g } from '@/utils/mealPlanContract';

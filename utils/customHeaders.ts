@@ -101,10 +101,6 @@ export function parseCustomHeaders(stored: string): CustomHeader[] {
   });
 }
 
-/**
- * Wraps `baseFetch` (defaulting to global `fetch`) to apply custom headers on every request,
- * or returns `baseFetch` unchanged when no headers are configured.
- */
 export function customHeadersFetch(
   headers: readonly CustomHeader[] | undefined,
   baseFetch?: typeof fetch

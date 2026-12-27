@@ -11,7 +11,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { settingsGetMock } from '@/database/services/__tests__/settingsGetMock';
+import { settingsGetMock, type SettingValues } from '@/database/services/__tests__/settingsGetMock';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
@@ -27,6 +27,7 @@ import {
 } from '../prompts';
 import { providerPolicyFor } from '../providerPolicy';
 
+const mockSettings: SettingValues = {};
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 jest.mock('@/database/nutritionDayCoverage', () => ({
@@ -38,7 +39,7 @@ jest.mock('@/database/services/AiCustomPromptService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: jest.fn(), getIntuitiveEatingMode: jest.fn(), getUnits: jest.fn() },
+  SettingsService: { get: jest.fn(), getUnits: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
@@ -86,8 +87,9 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPrompts.mockImplementation(async () => [{ content: 'USER-CUSTOM-PROMPT' }]);
   mockMemories.mockResolvedValue([{ content: 'USER-MEMORY', createdAt: Date.now() }]);
-  SettingsService.get = settingsGetMock({ coachPersona: 'loggy' });
-  jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+  SettingsService.get = settingsGetMock(mockSettings);
+  mockSettings.coachPersona = 'loggy';
+  mockSettings.intuitiveEatingMode = false;
   jest.mocked(SettingsService.getUnits).mockResolvedValue('metric');
   jest.mocked(UserService.getCurrentUser).mockResolvedValue(null);
   jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue(null);
@@ -149,7 +151,7 @@ describe('getBaseSystemPrompt', () => {
 
 describe('getPersonaSystemPrompt', () => {
   it('speaks as the coach stored in the settings', async () => {
-    SettingsService.get = settingsGetMock({ coachPersona: 'sherlock' });
+    mockSettings.coachPersona = 'sherlock';
 
     const prompt = await getPersonaSystemPrompt('en-US', 'nutrition', 'gemini');
 
@@ -158,7 +160,7 @@ describe('getPersonaSystemPrompt', () => {
   });
 
   it('gives on-device AI Loggy and no injected memories, like the chat prompt', async () => {
-    SettingsService.get = settingsGetMock({ coachPersona: 'dracula' });
+    mockSettings.coachPersona = 'dracula';
 
     const prompt = await getPersonaSystemPrompt('en-US', 'nutrition', 'on-device');
 
@@ -171,13 +173,13 @@ describe('getPersonaSystemPrompt', () => {
 
     expect(await getPersonaSystemPrompt('en-US', 'nutrition', 'openai')).not.toContain(rule);
 
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    mockSettings.intuitiveEatingMode = true;
 
     expect(await getPersonaSystemPrompt('en-US', 'nutrition', 'openai')).toContain(rule);
   });
 
   it('matches what getActiveCoachPersona resolves for the same provider', async () => {
-    SettingsService.get = settingsGetMock({ coachPersona: 'cthulhu' });
+    mockSettings.coachPersona = 'cthulhu';
 
     const persona = await getActiveCoachPersona('openai');
 
@@ -244,14 +246,14 @@ describe('intuitive eating mode in nutrition insight prompts', () => {
       } as never,
     ]);
 
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    mockSettings.intuitiveEatingMode = false;
     const standard = await getNutritionInsightsPrompt('2026-11-09', '2026-11-10', 'en-US');
     expect(standard).toContain('Daily nutrition aggregates:');
     expect(standard).toContain('4137');
     expect(standard).toContain('211');
     expect(standard).toContain('enough protein');
 
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    mockSettings.intuitiveEatingMode = true;
     const intuitive = await getNutritionInsightsPrompt('2026-11-09', '2026-11-10', 'en-US');
     expect(intuitive).toContain('calorie and macro numbers hidden');
     expect(intuitive).toContain('Daily logged meals:');
@@ -281,7 +283,7 @@ describe('diary critique and period review prompts', () => {
   });
 
   it('lists the logged foods and the day totals in normal mode', async () => {
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    mockSettings.intuitiveEatingMode = false;
     jest
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
@@ -294,7 +296,7 @@ describe('diary critique and period review prompts', () => {
   });
 
   it('gives no calorie or macro figures in intuitive eating mode', async () => {
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    mockSettings.intuitiveEatingMode = true;
     jest
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
@@ -306,7 +308,7 @@ describe('diary critique and period review prompts', () => {
   });
 
   it('compares a meal in net carbs, the way the carbs target counts them', async () => {
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    mockSettings.intuitiveEatingMode = false;
     jest.mocked(NutritionGoalService.getCurrent).mockResolvedValue({
       eatingPhase: 'maintenance',
       totalCalories: 2450,
@@ -339,7 +341,7 @@ describe('diary critique and period review prompts', () => {
   });
 
   it('keeps a meal critique to that meal, and a group to its own foods', async () => {
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(false);
+    mockSettings.intuitiveEatingMode = false;
     jest
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([
@@ -363,7 +365,7 @@ describe('diary critique and period review prompts', () => {
   });
 
   it('keeps the weights and drops the figures of a meal in intuitive eating mode', async () => {
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    mockSettings.intuitiveEatingMode = true;
     jest
       .mocked(NutritionService.getNutritionLogsForDateRange)
       .mockResolvedValue([lunch('Salmon rice bowl')] as never);
@@ -390,7 +392,7 @@ describe('diary critique and period review prompts', () => {
     const standard = (await periodReviewPrompt('2026-11-01', '2026-11-07', areas)).prompt;
     expect(standard).toContain('Current daily targets: Calories 2450 kcal | Protein 165g');
 
-    jest.mocked(SettingsService.getIntuitiveEatingMode).mockResolvedValue(true);
+    mockSettings.intuitiveEatingMode = true;
     const intuitive = (await periodReviewPrompt('2026-11-01', '2026-11-07', areas)).prompt;
     expect(intuitive).not.toContain('Current daily targets:');
   });

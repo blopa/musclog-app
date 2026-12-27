@@ -110,14 +110,14 @@ Appearance is how Musclog looks and speaks: which colour palette it uses, whethe
 
 ## User navigation
 
-- Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section — its current-theme row opens the full-screen "Choose a theme" preview with "Plated style" and "Background pattern" toggles — and the "Loggy" section with "Show Loggy" and "Animated Loggy", followed by the "Haptics" section with "Haptic feedback".
+- Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section — its "Appearance" card, which names the current theme, opens the full-screen "Choose a theme" preview with "Plated style" and "Background pattern" toggles — and the "Loggy" section with "Show Loggy" and "Animated Loggy", followed by the "Haptics" section with "Haptic feedback".
 - Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization". Language can also be chosen from the Language icon at the top left of the onboarding landing screen.
 - The same modal also holds the navigation bar slots, center button (Automatic, Camera or Voice to text; Automatic follows the focus and what the phone can run), food diary layout, Food shortcuts and home heatmaps. See [navigation](navigation.md), [food diary](food-diary.md), [food logging](food-logging.md) and [home](home.md).
 - The website has its own language and theme popover (`WebsitePreferences`), which also exposes the plated style and background pattern toggles. It is documented on the website pages, not here.
 
 ## User journeys
 
-1. Change the theme. Settings → "Appearance and home" → tap the current theme. Swipe on the live sample, use the arrows, or open "Browse all themes". The sample uses the same fixed demo content in each theme. Change either style toggle to see it in the sample. Tap "Use [theme]" to save all three choices and close; Back discards the preview. On a short screen the body scrolls and the footer stays reachable.
+1. Change the theme. Settings → "Appearance and home" → tap the "Appearance" card. Swipe on the live sample, use the arrows, or open "Browse all themes". The sample uses the same fixed demo content in each theme. Change either style toggle to see it in the sample. Tap "Use [theme]" to save all three choices and close; Back discards the preview. On a short screen the body scrolls and the footer stays reachable.
 2. Switch to System. On Android and iOS, preview both Kinetic Light and Kinetic Depth. On web the sample follows the browser. Tap "Use System" to follow the device setting.
 3. Launcher icon, Android. Apply a new theme or a changed "Plated style". A snackbar says "The app icon will change when you leave the app." The new icon shows after the app goes to the background.
 4. Launcher icon, iOS. Apply a new theme or a changed "Plated style". The system asks to confirm the icon change; the app does not switch the icon on launch or after a restore.

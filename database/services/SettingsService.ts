@@ -6,6 +6,7 @@ import type { CustomCoachPersona } from '@/constants/coachPersonas';
 import { type HomeActionKey, MAX_HOME_ACTIONS } from '@/constants/homeActions';
 import {
   ENCRYPTED_SETTING_NAMES,
+  type PlainSettingDefinition,
   type SettingDefinition,
   settingEntry,
   SETTINGS,
@@ -49,6 +50,7 @@ import {
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations } from '@/database/dbReady';
+import { decodeSetting } from '@/database/decodeSetting';
 import { encryptOptionalString } from '@/database/encryptionHelpers';
 import { flushWebDatabase } from '@/database/flushWebDatabase';
 import Setting, { type SettingType } from '@/database/models/Setting';
@@ -150,54 +152,6 @@ export class SettingsService {
     return value;
   }
 
-  static setGoogleGeminiApiKey(value: string) {
-    return SettingsService.set(SETTINGS.googleGeminiApiKey, value);
-  }
-
-  static setGoogleGeminiModel(value: string) {
-    return SettingsService.set(SETTINGS.googleGeminiModel, value);
-  }
-
-  static setOpenAiApiKey(value: string) {
-    return SettingsService.set(SETTINGS.openAiApiKey, value);
-  }
-
-  static setOpenAiModel(value: string) {
-    return SettingsService.set(SETTINGS.openAiModel, value);
-  }
-
-  static setClaudeApiKey(value: string) {
-    return SettingsService.set(SETTINGS.claudeApiKey, value);
-  }
-
-  static setLocalLlmApiKey(value: string) {
-    return SettingsService.set(SETTINGS.localLlmApiKey, value);
-  }
-
-  static setLocalLlmHeaders(value: string) {
-    return SettingsService.set(SETTINGS.localLlmHeaders, value);
-  }
-
-  static setLocalLlmModel(value: string) {
-    return SettingsService.set(SETTINGS.localLlmModel, value);
-  }
-
-  static setLocalLlmBaseUrl(value: string) {
-    return SettingsService.set(SETTINGS.localLlmBaseUrl, value);
-  }
-
-  static setEnableGoogleGemini(value: boolean) {
-    return SettingsService.set(SETTINGS.enableGoogleGemini, value);
-  }
-
-  static setEnableOpenAi(value: boolean) {
-    return SettingsService.set(SETTINGS.enableOpenAi, value);
-  }
-
-  static setEnableLocalLlm(value: boolean) {
-    return SettingsService.set(SETTINGS.enableLocalLlm, value);
-  }
-
   static async setDailyNutritionInsights(value: boolean) {
     await SettingsService.setBooleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, value);
   }
@@ -210,36 +164,8 @@ export class SettingsService {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_SETTING_TYPE, value);
   }
 
-  static setNotificationsWorkoutReminders(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsWorkoutReminders, value);
-  }
-
-  static setNotificationsActiveWorkout(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsActiveWorkout, value);
-  }
-
-  static setNotificationsNutritionOverview(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsNutritionOverview, value);
-  }
-
-  static setNotificationsMenstrualCycle(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsMenstrualCycle, value);
-  }
-
-  static setNotificationsRestTimer(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsRestTimer, value);
-  }
-
-  static setNotificationsWorkoutDuration(value: boolean) {
-    return SettingsService.set(SETTINGS.notificationsWorkoutDuration, value);
-  }
-
   static async setCoachConversationContext(value: 'general' | 'exercise' | 'nutrition') {
     await SettingsService.setStringSetting(CONVERSATION_CONTEXT, value);
-  }
-
-  static setSendFoundationFoodsToLlm(value: boolean) {
-    return SettingsService.set(SETTINGS.sendFoundationFoodsToLlm, value);
   }
 
   static async setCoachQuickSettings(settings: CoachQuickSettingsUpdate) {
@@ -261,10 +187,6 @@ export class SettingsService {
     await SettingsService.setBooleanSetting(DUMP_LLM_REQUESTS_SETTING_TYPE, value);
   }
 
-  static setBleGenerateChartPayload(value: boolean) {
-    return SettingsService.set(SETTINGS.bleGenerateChartPayload, value);
-  }
-
   static async setLanguage(language: string) {
     await SettingsService.setStringSetting(LANGUAGE_SETTING_TYPE, language);
   }
@@ -273,80 +195,8 @@ export class SettingsService {
     return SettingsService.getStringSetting(LANGUAGE_SETTING_TYPE, DEFAULT_LANG);
   }
 
-  static getGoogleGeminiApiKey(): Promise<string> {
-    return SettingsService.get(SETTINGS.googleGeminiApiKey);
-  }
-
-  static getGoogleGeminiModel(): Promise<string> {
-    return SettingsService.get(SETTINGS.googleGeminiModel);
-  }
-
-  static getOpenAiApiKey(): Promise<string> {
-    return SettingsService.get(SETTINGS.openAiApiKey);
-  }
-
-  static getOpenAiModel(): Promise<string> {
-    return SettingsService.get(SETTINGS.openAiModel);
-  }
-
-  static getClaudeApiKey(): Promise<string> {
-    return SettingsService.get(SETTINGS.claudeApiKey);
-  }
-
-  static getLocalLlmApiKey(): Promise<string> {
-    return SettingsService.get(SETTINGS.localLlmApiKey);
-  }
-
-  static getLocalLlmHeaders(): Promise<string> {
-    return SettingsService.get(SETTINGS.localLlmHeaders);
-  }
-
-  static getLocalLlmModel(): Promise<string> {
-    return SettingsService.get(SETTINGS.localLlmModel);
-  }
-
-  static getLocalLlmBaseUrl(): Promise<string> {
-    return SettingsService.get(SETTINGS.localLlmBaseUrl);
-  }
-
-  static getEnableGoogleGemini(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.enableGoogleGemini);
-  }
-
-  static getEnableOpenAi(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.enableOpenAi);
-  }
-
-  static getEnableLocalLlm(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.enableLocalLlm);
-  }
-
   static async getNotifications(): Promise<boolean> {
     return SettingsService.getBooleanSetting(NOTIFICATIONS_SETTING_TYPE, false);
-  }
-
-  static getNotificationsWorkoutReminders(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsWorkoutReminders);
-  }
-
-  static getNotificationsActiveWorkout(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsActiveWorkout);
-  }
-
-  static getNotificationsNutritionOverview(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsNutritionOverview);
-  }
-
-  static getNotificationsMenstrualCycle(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsMenstrualCycle);
-  }
-
-  static getNotificationsRestTimer(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsRestTimer);
-  }
-
-  static getNotificationsWorkoutDuration(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.notificationsWorkoutDuration);
   }
 
   static async getNotificationPreferences(): Promise<NotificationPreferences> {
@@ -367,10 +217,6 @@ export class SettingsService {
     );
 
     return next;
-  }
-
-  static async getComebackState(): Promise<ComebackState> {
-    return SettingsService.get(SETTINGS.comebackState);
   }
 
   static async update<T>(setting: SettingDefinition<T>, updater: (current: T) => T): Promise<T> {
@@ -402,20 +248,8 @@ export class SettingsService {
     }));
   }
 
-  static getSendFoundationFoodsToLlm(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.sendFoundationFoodsToLlm);
-  }
-
-  static setIncludeFiberInCarbs(value: boolean) {
-    return SettingsService.set(SETTINGS.includeFiberInCarbs, value);
-  }
-
   static async getDumpLlmRequests(): Promise<boolean> {
     return SettingsService.getBooleanSetting(DUMP_LLM_REQUESTS_SETTING_TYPE, false);
-  }
-
-  static async getBleGenerateChartPayload(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.bleGenerateChartPayload);
   }
 
   static async getDailyNutritionInsights(): Promise<boolean> {
@@ -449,10 +283,6 @@ export class SettingsService {
     await SettingsService.setStringSetting(MAX_AI_MEMORIES_SETTING_TYPE, value.toString());
   }
 
-  static setShowDailyWaterPrompt(value: boolean) {
-    return SettingsService.set(SETTINGS.showDailyWaterPrompt, value);
-  }
-
   static async setLastHomeWaterPromptAnsweredDay(dayStartMs: number) {
     await SettingsService.setStringSetting(
       LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
@@ -477,26 +307,6 @@ export class SettingsService {
     }
   }
 
-  static getRequireExportEncryption(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.requireExportEncryption);
-  }
-
-  static getDisableMinimumCalories(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.disableMinimumCalories);
-  }
-
-  static getUseBfForCalculations(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.useBfForCalculations);
-  }
-
-  static setIntuitiveEatingMode(value: boolean) {
-    return SettingsService.set(SETTINGS.intuitiveEatingMode, value);
-  }
-
-  static getIntuitiveEatingMode(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.intuitiveEatingMode);
-  }
-
   static async resetCycleSettings() {
     await SettingsService.resetToDefaults([
       SETTINGS.cycleShowPredictions,
@@ -506,14 +316,6 @@ export class SettingsService {
       SETTINGS.cyclePinSuggested,
       SETTINGS.cycleVariabilityHintDismissed,
     ]);
-  }
-
-  static setEnableFastedDay(value: boolean) {
-    return SettingsService.set(SETTINGS.enableFastedDay, value);
-  }
-
-  static getEnableFastedDay(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.enableFastedDay);
   }
 
   static async getProgressionMode(): Promise<ProgressionMode> {
@@ -586,28 +388,14 @@ export class SettingsService {
   }
 
   static async get<T>(setting: SettingDefinition<T>): Promise<T> {
-    const raw = await SettingsService.getRawSetting(setting.type);
-    if (raw === undefined) {
-      return setting.defaultValue;
-    }
-
-    if (setting.encrypted) {
-      if (!raw) {
-        return setting.defaultValue;
-      }
-
-      const decrypted = await decryptDatabaseValue(raw);
-      return setting.parse(decrypted || raw);
-    }
-
-    return setting.parse(raw);
+    return decodeSetting(setting, await SettingsService.getRawSetting(setting.type));
   }
 
   static getRaw<T>(setting: SettingDefinition<T>): Promise<string | undefined> {
     return SettingsService.getRawSetting(setting.type);
   }
 
-  static observe<T>(setting: SettingDefinition<T>): Observable<T> {
+  static observe<T>(setting: PlainSettingDefinition<T>): Observable<T> {
     return database
       .get<Setting>('settings')
       .query(Q.where('type', setting.type), Q.where('deleted_at', Q.eq(null)))
@@ -723,14 +511,6 @@ export class SettingsService {
 
   static async getUseOnDeviceAi(): Promise<boolean> {
     return SettingsService.getBooleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, false);
-  }
-
-  static setUseMusclogFreeTier(value: boolean) {
-    return SettingsService.set(SETTINGS.useMusclogFreeTier, value);
-  }
-
-  static getUseMusclogFreeTier(): Promise<boolean> {
-    return SettingsService.get(SETTINGS.useMusclogFreeTier);
   }
 
   private static async setStringSetting(type: string, value: string) {

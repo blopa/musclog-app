@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
@@ -22,7 +23,7 @@ const FOUNDATION_FOODS_LIMIT = 200;
 export async function loadFoodLogInstructions(language: string): Promise<string> {
   let foundationFoods: FoundationFoodReference[] = [];
   try {
-    if (await SettingsService.getSendFoundationFoodsToLlm()) {
+    if (await SettingsService.get(SETTINGS.sendFoundationFoodsToLlm)) {
       const foods = await FoodService.getFoundationFoods(FOUNDATION_FOODS_LIMIT);
       foundationFoods = foods.map((food) => ({
         id: food.id,

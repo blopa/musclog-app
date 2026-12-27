@@ -33,25 +33,6 @@ interface DesiredOverviewNotification {
   body: string;
 }
 
-function scheduledTriggerTimestamp(notification: Notifications.NotificationRequest): number | null {
-  const trigger = notification.trigger as
-    { date?: Date | number; value?: number } | null | undefined;
-  if (trigger?.date instanceof Date) {
-    return trigger.date.getTime();
-  }
-
-  if (typeof trigger?.date === 'number') {
-    return trigger.date;
-  }
-
-  if (typeof trigger?.value === 'number') {
-    return trigger.value;
-  }
-
-  const dataTriggerAt = notification.content.data?.triggerAt;
-  return typeof dataTriggerAt === 'number' ? dataTriggerAt : null;
-}
-
 function isSameOverviewNotification(
   existing: Notifications.NotificationRequest,
   desired: DesiredOverviewNotification
@@ -60,7 +41,7 @@ function isSameOverviewNotification(
     existing.identifier === desired.identifier &&
     existing.content.title === desired.title &&
     existing.content.body === desired.body &&
-    scheduledTriggerTimestamp(existing) === desired.date.getTime()
+    existing.content.data?.triggerAt === desired.date.getTime()
   );
 }
 
@@ -70,7 +51,7 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
   }
 
   const [isEnabled, isNotificationsEnabled, scheduled] = await Promise.all([
-    SettingsService.getNotificationsNutritionOverview(),
+    SettingsService.get(SETTINGS.notificationsNutritionOverview),
     SettingsService.getNotifications(),
     Notifications.getAllScheduledNotificationsAsync(),
   ]);
@@ -114,12 +95,7 @@ async function replanNutritionOverview({ backOff }: { backOff?: boolean }) {
     const target = desiredById.get(notification.identifier);
     return !target || !isSameOverviewNotification(notification, target);
   });
-  const cancelledIds = new Set(toCancel.map((notification) => notification.identifier));
   const toSchedule = desired.filter((item) => {
-    if (cancelledIds.has(item.identifier)) {
-      return true;
-    }
-
     const existing = existingById.get(item.identifier);
     return !existing || !isSameOverviewNotification(existing, item);
   });
@@ -238,7 +214,7 @@ export class NutritionNotificationService {
       options.focus ?? SettingsService.get(SETTINGS.trackingFocus),
       Notifications.getAllScheduledNotificationsAsync(),
       NutritionGoalService.getCurrent(),
-      SettingsService.getIntuitiveEatingMode(),
+      SettingsService.get(SETTINGS.intuitiveEatingMode),
       database
         .get('workout_logs')
         .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))

@@ -7,7 +7,7 @@ import {
   useMealReviewFoods,
 } from '@/hooks/useMealReviewFoods';
 import { storedMealCarbs } from '@/utils/carbsConvention';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { mealNameFromFoods } from '@/utils/mealNameFromFoods';

@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { ComebackService } from '@/database/services/ComebackService';
 import { ComebackNutritionService } from '@/database/services/ComebackNutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
@@ -5,7 +6,7 @@ import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { updateComebackState: jest.fn(), getComebackState: jest.fn() },
+  SettingsService: { updateComebackState: jest.fn(), get: jest.fn() },
 }));
 jest.mock('@/database/services/ComebackProgressService', () => ({
   ComebackProgressService: { reconcile: jest.fn(async () => undefined) },
@@ -31,7 +32,9 @@ describe('ComebackService', () => {
       startedAt: day(0),
       baseBefore: day(0),
     };
-    (SettingsService.getComebackState as jest.Mock).mockImplementation(async () => stored);
+    (SettingsService.get as jest.Mock).mockImplementation(async (setting: unknown) =>
+      setting === SETTINGS.comebackState ? stored : undefined
+    );
     (SettingsService.updateComebackState as jest.Mock).mockImplementation(async (change) => {
       stored = typeof change === 'function' ? change(stored) : { ...stored, ...change };
       return stored;

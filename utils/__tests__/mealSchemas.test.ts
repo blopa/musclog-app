@@ -1,14 +1,16 @@
 import { FoodService } from '@/database/services/FoodService';
 
 import {
-  ENGLISH_NAME_PROMPT_NOTE,
   getEstimateMissingIngredientsFunctions,
-  getFoundationFoodsPrompt,
   getGenerateMealPlanFunctions,
-  getMealAnalysisPrompt,
   getRecipeExtractionFunctions,
-  getRecipeExtractionPrompt,
   getTrackMealFunctions,
+} from '@/utils/aiToolSchemas';
+import {
+  ENGLISH_NAME_PROMPT_NOTE,
+  getFoundationFoodsPrompt,
+  getMealAnalysisPrompt,
+  getRecipeExtractionPrompt,
 } from '../prompts';
 import { getMealReviewFunctions, getMealReviewPrompt } from '../mealPassPrompts';
 import type { MealSchemaDialect } from '../structuredDialect';

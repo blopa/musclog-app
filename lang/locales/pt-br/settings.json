@@ -800,7 +800,6 @@
     },
     "theme": {
       "sectionTitle": "Aparência",
-      "sectionSubtitle": "Escolha como o Musclog aparece. «Sistema» segue a configuração do seu dispositivo.",
       "popupTitle": "Aparência",
       "popupSubtitle": "Selecione um tema",
       "picker": {

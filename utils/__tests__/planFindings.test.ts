@@ -1,8 +1,5 @@
-import type {
-  CalculateVolumeResponse,
-  GenerateMealPlanResponse,
-  GenerateWorkoutPlanResponse,
-} from '../coachAI';
+import type { CalculateVolumeResponse, GenerateWorkoutPlanResponse } from '../coachAI';
+import type { GenerateMealPlanResponse } from '@/utils/coachNutritionTypes';
 import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from '../planFindings';
 
 const exercise = (exerciseId: string, sets = 3, reps = 8) => ({

@@ -8,6 +8,7 @@ import { assembleCoachContext, type AssembleDeps } from '@/services/coachContext
 import { retrieveBody } from '@/services/coachContext/body';
 import { retrieveGoals } from '@/services/coachContext/goals';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/database/services/ExerciseGoalService', () => ({
   ExerciseGoalService: { getActiveGoals: jest.fn() },
 }));
@@ -21,7 +22,12 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn(), getUnits: jest.fn() },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+    getUnits: jest.fn(),
+  },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
@@ -46,7 +52,7 @@ const metric = (date: Date, value: number) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
   (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
   (NutritionTargetService.resolve as jest.Mock).mockResolvedValue({
     totalCalories: 2400,

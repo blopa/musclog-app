@@ -1,7 +1,12 @@
 import { median } from 'simple-statistics';
 
+import type {
+  TrackedMeal,
+  TrackMealIngredient,
+  TrackMealResponse,
+} from '@/utils/coachNutritionTypes';
+
 import { medianMicros, withPlausibleMicros } from './aiMicros';
-import type { TrackedMeal, TrackMealIngredient, TrackMealResponse } from './coachAI';
 import { normalizeFoodName } from './foodName';
 import type { MealObservation } from './mealObservation';
 import { ingredientMacroProblems } from './mealPlausibility';

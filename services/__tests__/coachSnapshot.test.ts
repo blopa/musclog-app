@@ -8,6 +8,7 @@ import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepo
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
 import { handleError } from '@/utils/handleError';
 
+const mockIntuitiveEating = { value: false };
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
@@ -22,7 +23,12 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn(), getUnits: jest.fn() },
+  SettingsService: {
+    get: jest.fn(async (setting: { type: string; defaultValue: unknown }) =>
+      setting.type === 'intuitive_eating_mode' ? mockIntuitiveEating.value : setting.defaultValue
+    ),
+    getUnits: jest.fn(),
+  },
 }));
 
 jest.mock('@/database/services/UserMetricService', () => ({
@@ -43,7 +49,6 @@ const NOW = new Date(2026, 10, 22, 12, 0, 0);
 const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const getDailyNutrients = NutritionService.getDailyNutrients as jest.Mock;
 const resolve = NutritionTargetService.resolve as jest.Mock;
-const getIntuitiveEatingMode = SettingsService.getIntuitiveEatingMode as jest.Mock;
 const getUnits = SettingsService.getUnits as jest.Mock;
 const getLatest = UserMetricService.getLatest as jest.Mock;
 const getLatestOnOrBefore = UserMetricService.getLatestOnOrBefore as jest.Mock;
@@ -75,7 +80,7 @@ const DAILY = {
 };
 
 function setFullData() {
-  getIntuitiveEatingMode.mockResolvedValue(false);
+  mockIntuitiveEating.value = false;
   getCurrent.mockResolvedValue({ id: 'goal-1' });
   resolve.mockResolvedValue(TARGETS);
   getDailyNutrients.mockResolvedValue(DAILY);
@@ -100,7 +105,7 @@ describe('loadCoachSnapshot', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    getIntuitiveEatingMode.mockResolvedValue(false);
+    mockIntuitiveEating.value = false;
     getCurrent.mockResolvedValue(null);
     getDailyNutrients.mockResolvedValue({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
     resolve.mockResolvedValue(null);
@@ -142,7 +147,7 @@ describe('loadCoachSnapshot', () => {
 
   it('leaves out the nutrition line in intuitive eating mode and never reads goals or logs', async () => {
     setFullData();
-    getIntuitiveEatingMode.mockResolvedValue(true);
+    mockIntuitiveEating.value = true;
 
     const text = await loadCoachSnapshot(NOW);
 
@@ -154,7 +159,7 @@ describe('loadCoachSnapshot', () => {
   });
 
   it('says nothing is logged yet, with targets, when the day is empty and a goal exists', async () => {
-    getIntuitiveEatingMode.mockResolvedValue(false);
+    mockIntuitiveEating.value = false;
     getCurrent.mockResolvedValue({ id: 'goal-1' });
     resolve.mockResolvedValue(TARGETS);
     getDailyNutrients.mockResolvedValue({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });

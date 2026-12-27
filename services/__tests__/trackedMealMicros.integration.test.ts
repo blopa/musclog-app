@@ -10,7 +10,7 @@ import '@/database/services/__tests__/cycleTestSetup';
 import { database } from '@/database/database-instance';
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 import { logTrackedMeal } from '../trackedMealLogging';
 

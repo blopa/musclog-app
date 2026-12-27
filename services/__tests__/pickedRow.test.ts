@@ -8,7 +8,7 @@ import {
 } from '@/services/pickedFoodIngredient';
 import { pickedDraft, pickedRow } from '@/services/pickedRow';
 import { savedRow } from '@/services/savedItemMatch';
-import type { TrackMealIngredient } from '@/utils/coachAI';
+import type { TrackMealIngredient } from '@/utils/coachNutritionTypes';
 
 jest.mock('@/services/pickedFoodIngredient', () => ({
   ingredientFromPickedFood: jest.fn(),

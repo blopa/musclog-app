@@ -81,6 +81,9 @@ jest.mock('@/services/localModels/onDeviceStatusStore', () => {
   };
 });
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/utils/encryption', () => ({
+  decryptDatabaseValue: async (value: string) => value,
+}));
 
 type FakeSetting = { id: string; type: string; updatedAt: number; value: string };
 const mockRows: { current: FakeSetting[] } = { current: [] };
@@ -145,7 +148,14 @@ function apply(combo: Combo) {
   mockStore[SETTINGS.claudeApiKey.type] = combo.claude ? 'claude-key' : '';
   mockStore[SETTINGS.localLlmApiKey.type] = '';
   mockStore[SETTINGS.localLlmHeaders.type] = '';
-  mockRows.current = pairs.map(([type, value], index) => ({
+  mockStore[SETTINGS.googleGeminiModel.type] = '';
+  mockStore[SETTINGS.openAiModel.type] = '';
+  const keyPairs = [
+    SETTINGS.googleGeminiApiKey.type,
+    SETTINGS.openAiApiKey.type,
+    SETTINGS.claudeApiKey.type,
+  ].map((type): [string, string] => [type, String(mockStore[type])]);
+  mockRows.current = [...pairs, ...keyPairs].map(([type, value], index) => ({
     id: String(index),
     type,
     updatedAt: 1,
@@ -155,18 +165,7 @@ function apply(combo: Combo) {
   for (const key of Object.keys(mockNamed)) delete mockNamed[key];
   Object.assign(mockNamed, {
     getLanguage: 'en-US',
-    getUseMusclogFreeTier: combo.gateway,
     getUseOnDeviceAi: combo.onDevice,
-    getEnableLocalLlm: combo.local,
-    getLocalLlmBaseUrl: combo.local ? 'http://localhost:11434' : '',
-    getEnableGoogleGemini: combo.gemini,
-    getEnableOpenAi: combo.openai,
-    getGoogleGeminiApiKey: combo.gemini ? 'gemini-key' : '',
-    getOpenAiApiKey: combo.openai ? 'openai-key' : '',
-    getLocalLlmApiKey: '',
-    getClaudeApiKey: combo.claude ? 'claude-key' : '',
-    getGoogleGeminiModel: '',
-    getOpenAiModel: '',
   });
 }
 
