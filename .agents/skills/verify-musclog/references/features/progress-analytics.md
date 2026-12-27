@@ -65,7 +65,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 ## Sub-features
 
 - `date-range`: presets 7D, 30D, 90D, 6M, 1Y and All (`utils/historyPeriod.ts`), plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`). When a range other than All holds no weigh-ins or body fat, no food, or no workouts, a notice at the top of the scroll names each missing kind (`progress.emptyPeriod.*`) with a "Show all time" button (`ProgressEmptyPeriodNotice`).
-- `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it.
+- `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it, with "See sources" under them (see [nutrition-goals](nutrition-goals.md)).
 - `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no weight or height and not enough history there is no figure: the card says what is missing (weight and height) and offers "Finish setup" (`burned-finish-setup`) when there is no profile. Weight and height logged by hand are enough, with or without a profile: the formula figure uses the assumed gender, age, activity and experience. With a profile that lacks a weight or height (a restored or imported one) it offers "Open profile" (`burned-open-profile`) instead, which opens Profile and never restarts setup. The expenditure figures in the metabolic summary are left out the same way when unknown.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
 - `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period, grouped as chest, back, shoulders, arms, core, legs, glutes, full body, cardio and other. The monthly view of the cycle performance chart shows every month the period touches.
@@ -83,7 +83,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Date range row above the content: the preset chips and "Custom", "Start date", "End date", "Apply".
 - Back leaves to Home (tab back behavior).
 
-- The calories-burned card on Progress opens `CircadianScienceModal`, which explains the circadian burn model and shows a live counter. Advanced settings → Tooltip on left (`chart_tooltip_position`) moves chart tooltips to the top-left.
+- The calories-burned card on Progress opens `CircadianScienceModal`, which explains the circadian burn model, shows a live counter and links its sources. Advanced settings → Tooltip on left (`chart_tooltip_position`) moves chart tooltips to the top-left.
 
 ## User journeys
 

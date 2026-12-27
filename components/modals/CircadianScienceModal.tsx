@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
+import { CalculationSourcesLink } from '@/components/health/CalculationSourcesLink';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { BLOCK_FRACTIONS, type BlockKey } from '@/constants/circadian';
 import { useCircadianBurn } from '@/hooks/useCircadianBurn';
@@ -215,6 +216,7 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
               {t('progress.circadianModal.scienceNote')}
             </Text>
           </SkinBox>
+          <CalculationSourcesLink />
         </View>
       </ScrollView>
     </FullScreenModal>

@@ -36,9 +36,9 @@
       "confirm": "Musclog Iron verwenden",
       "cancel": "Nicht jetzt"
     },
-    "renewalDisclosure": "Musclog Iron ist ein monatliches Abo mit automatischer Verlängerung. Die Zahlung wird bei der Bestätigung deinem App-Store- bzw. Google-Play-Konto belastet. Das Abo verlängert sich, sofern du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalte oder kündige es in den Kontoeinstellungen deines Stores. Der angezeigte Preis ist der Preis, den der Store berechnet.",
+    "renewalDisclosure": "Musclog Iron ist ein monatliches Abo mit automatischer Verlängerung. Die Zahlung wird bei der Bestätigung deinem App-Store-Konto belastet. Das Abo verlängert sich, sofern du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalte oder kündige es in den Kontoeinstellungen deines Stores. Der angezeigte Preis ist der Preis, den der Store berechnet.",
     "devicesNote": "Ein Abo und ein Kontingent, gemeinsam genutzt von allen deinen Geräten.",
-    "platformsNote": "iOS- und Android-Abos sind getrennt.",
+    "platformsNote": "Ein Abo aus einem App Store gilt nicht für einen anderen.",
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutzerklärung",
     "card": {

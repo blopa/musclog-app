@@ -36,9 +36,9 @@
       "confirm": "Usar o Musclog Iron",
       "cancel": "Agora não"
     },
-    "renewalDisclosure": "O Musclog Iron é uma assinatura mensal com renovação automática. O pagamento é cobrado da sua conta da App Store ou do Google Play na confirmação. A assinatura se renova, a menos que você cancele pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nas configurações da sua conta na loja. O preço exibido é o que a loja cobra.",
+    "renewalDisclosure": "O Musclog Iron é uma assinatura mensal com renovação automática. O pagamento é cobrado da sua conta na loja de aplicativos na confirmação. A assinatura se renova, a menos que você cancele pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nas configurações da sua conta na loja. O preço exibido é o que a loja cobra.",
     "devicesNote": "Uma assinatura e uma única cota, compartilhadas por todos os seus dispositivos.",
-    "platformsNote": "As assinaturas de iOS e Android são separadas.",
+    "platformsNote": "Uma assinatura comprada em uma loja de aplicativos não é transferida para outra.",
     "terms": "Termos de uso",
     "privacy": "Política de privacidade",
     "card": {

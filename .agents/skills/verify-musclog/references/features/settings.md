@@ -58,7 +58,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
 - Group "Data": Backups and data (`DataSettingsModal`).
-- Group "About": Help & feedback, What's new, and the legal links card.
+- Group "About": Help & feedback (with a "Sources" row for the research behind the estimates, see [nutrition-goals](nutrition-goals.md)), What's new, and the legal links card.
 
 ## User navigation
 

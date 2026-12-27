@@ -36,9 +36,9 @@
       "confirm": "Musclog Iron YZ’sini kullan",
       "cancel": "Şimdi değil"
     },
-    "renewalDisclosure": "Musclog Iron, otomatik yenilenen aylık bir aboneliktir. Ödeme, onaylandığında App Store veya Google Play hesabınızdan tahsil edilir. Mevcut dönemin bitiminden en az 24 saat önce iptal etmezseniz abonelik yenilenir. Aboneliği mağaza hesabı ayarlarınızdan yönetebilir veya iptal edebilirsiniz. Gösterilen fiyat, mağazanın tahsil ettiği fiyattır.",
+    "renewalDisclosure": "Musclog Iron, otomatik yenilenen aylık bir aboneliktir. Ödeme, onaylandığında uygulama mağazası hesabınızdan tahsil edilir. Mevcut dönemin bitiminden en az 24 saat önce iptal etmezseniz abonelik yenilenir. Aboneliği mağaza hesabı ayarlarınızdan yönetebilir veya iptal edebilirsiniz. Gösterilen fiyat, mağazanın tahsil ettiği fiyattır.",
     "devicesNote": "Tek bir abonelik ve tek bir hak, tüm cihazlarınızla paylaşılır.",
-    "platformsNote": "iOS ve Android abonelikleri ayrıdır.",
+    "platformsNote": "Bir uygulama mağazasında alınan abonelik başka bir mağazaya aktarılmaz.",
     "terms": "Kullanım koşulları",
     "privacy": "Gizlilik politikası",
     "card": {

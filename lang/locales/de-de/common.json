@@ -242,6 +242,19 @@
       "cloudAi": "Musclog Iron und die kostenlose KI-Option sind für Menschen ab {{age}} Jahren gedacht."
     },
     "healthDisclaimer": "Kalorienziele, Gewichte und Pläne sind Schätzungen, keine medizinische Beratung. Wenn du schwanger bist oder stillst, eine Essstörung hast oder hattest oder eine Verletzung oder eine medizinische Erkrankung hast, sprich vor dem Befolgen mit einem Arzt oder einer anderen Fachperson.",
+    "sources": {
+      "title": "Quellen",
+      "subtitle": "Die Forschung hinter den Schätzungen, die Musclog macht.",
+      "link": "Quellen ansehen",
+      "topics": {
+        "energy": "Verbrannte Kalorien und Kalorienziele",
+        "weightChange": "Tempo der Gewichtsveränderung",
+        "macros": "Protein, Fett, Kohlenhydrate und Ballaststoffe",
+        "bodyComposition": "BMI und Index der fettfreien Masse",
+        "oneRepMax": "Schätzungen des Einwiederholungsmaximums (1RM)",
+        "dailyBurn": "Energieverbrauch im Tagesverlauf"
+      }
+    },
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",

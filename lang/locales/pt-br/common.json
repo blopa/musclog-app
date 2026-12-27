@@ -242,6 +242,19 @@
       "cloudAi": "O Musclog Iron e a opção gratuita de IA são para pessoas com {{age}} anos ou mais."
     },
     "healthDisclaimer": "As metas de calorias, os pesos e os planos são estimativas, não são conselho médico. Se você está grávida ou amamentando, tem ou já teve um transtorno alimentar, ou tem uma lesão ou uma condição médica, converse com um médico ou outro profissional antes de segui-los.",
+    "sources": {
+      "title": "Fontes",
+      "subtitle": "A pesquisa por trás das estimativas que o Musclog faz.",
+      "link": "Ver fontes",
+      "topics": {
+        "energy": "Calorias queimadas e metas calóricas",
+        "weightChange": "Ritmo de variação de peso",
+        "macros": "Proteína, gordura, carboidratos e fibra",
+        "bodyComposition": "IMC e índice de massa livre de gordura",
+        "oneRepMax": "Estimativas de 1RM",
+        "dailyBurn": "Gasto de energia ao longo do dia"
+      }
+    },
     "joinBullet": "{{first}} • {{second}}",
     "joinDot": "{{first}} · {{second}}",
     "macroSummaryRich": "<protein>{{protein}}</protein><separator> · </separator><carbs>{{carbs}}</carbs><separator> · </separator><fat>{{fat}}</fat>",

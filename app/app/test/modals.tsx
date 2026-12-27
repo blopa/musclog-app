@@ -7,6 +7,7 @@ import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal
 import { PhotoChoiceSheet } from '@/components/camera/PhotoChoiceSheet';
 import { useHasCamera } from '@/components/CameraView';
 import { CycleDaySheet } from '@/components/cycle/CycleDaySheet';
+import { CalculationSourcesSheet } from '@/components/health/CalculationSourcesSheet';
 import { AddExerciseModal } from '@/components/modals/AddExerciseModal';
 import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
 import { AddFoodItemToMealModal } from '@/components/modals/AddFoodItemToMealModal';
@@ -562,6 +563,7 @@ export default function ModalsTestScreen() {
   });
   const [premiumFixtureId, setPremiumFixtureId] = useState<string | null>(null);
   const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
+  const [sourcesFixtureVisible, setSourcesFixtureVisible] = useState(false);
 
   const [isReplaceExerciseVisible, setIsReplaceExerciseVisible] = useState(false);
 
@@ -2303,9 +2305,26 @@ export default function ModalsTestScreen() {
             />
           </View>
 
+          <View>
+            <Text className="mb-2 text-lg font-semibold text-text-primary">
+              Calculation Sources
+            </Text>
+            <Button
+              label="Open Calculation Sources Sheet"
+              variant="accent"
+              width="full"
+              onPress={() => setSourcesFixtureVisible(true)}
+            />
+          </View>
+
           <View className="h-8" />
         </View>
       </ScrollView>
+
+      <CalculationSourcesSheet
+        visible={sourcesFixtureVisible}
+        onClose={() => setSourcesFixtureVisible(false)}
+      />
 
       {cameraFixture === 'choice' ? (
         <PhotoChoiceSheet

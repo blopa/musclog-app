@@ -159,8 +159,26 @@ describe('iOS privacy configuration', () => {
 
   it('declares no remote-push background mode: every notification is scheduled locally', () => {
     expect(pluginOptions('expo-notifications')?.enableBackgroundRemoteNotifications).toBe(false);
-    expect(expo.ios.infoPlist.UIBackgroundModes).not.toContain('remote-notification');
+    expect(expo.ios.infoPlist.UIBackgroundModes ?? []).not.toContain('remote-notification');
     expect(read(INFO_PLIST)).not.toContain('<string>remote-notification</string>');
+  });
+
+  it('declares only the background mode the app uses, the Bluetooth sensor link', () => {
+    const modes = read(INFO_PLIST).match(
+      /<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/
+    );
+
+    expect([...(modes?.[1] ?? '').matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1])).toEqual(
+      ['bluetooth-central']
+    );
+    expect(read(INFO_PLIST)).not.toContain('BGTaskSchedulerPermittedIdentifiers');
+  });
+
+  it('asks for no HealthKit background delivery, which nothing registers', () => {
+    expect(pluginOptions('@kingstinct/react-native-healthkit')?.background).toBe(false);
+    expect(read('ios/MusclogLiftLogRepeat/MusclogLiftLogRepeat.entitlements')).not.toContain(
+      'healthkit.background-delivery'
+    );
   });
 
   it('declares the languages the app ships, so the App Store lists them', () => {

@@ -126,8 +126,8 @@
             "description": "Listas agrupadas simples em vez de pilhas de cartões, com as Configurações divididas em sete grupos mais claros."
           },
           "widgets": {
-            "label": "Widgets no iOS e no Android",
-            "description": "Progresso nutricional e Câmera inteligente agora também funcionam no iOS. No Android, remova os widgets antigos do Musclog e adicione-os novamente pelo seletor de widgets."
+            "label": "Widgets da tela inicial",
+            "description": "Progresso nutricional e Câmera inteligente são widgets da tela inicial. Se um widget antigo do Musclog parou de funcionar, remova-o e adicione-o novamente pelo seletor de widgets."
           },
           "lock": {
             "label": "Bloqueie partes do app",

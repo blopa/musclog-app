@@ -6,6 +6,18 @@ import { compareVersions, parseVersion } from '@/utils/whatsNew/version';
 const LATEST_RELEASE_URL = 'https://api.github.com/repos/blopa/musclog-app/releases/latest';
 const DISMISSED_VERSION_KEY = 'app_update_dismissed_version';
 
+export function isApkUpdateCheckEnabled({
+  platform,
+  flag,
+  dev,
+}: {
+  platform: string;
+  flag: string | undefined;
+  dev: boolean;
+}): boolean {
+  return platform === 'android' && flag === '1' && !dev;
+}
+
 export async function checkAppUpdate(signal: AbortSignal): Promise<string | null> {
   const response = await fetch(LATEST_RELEASE_URL, { signal });
   if (!response.ok) {

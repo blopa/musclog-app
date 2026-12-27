@@ -36,9 +36,9 @@
       "confirm": "Utiliser Musclog Iron",
       "cancel": "Pas maintenant"
     },
-    "renewalDisclosure": "Musclog Iron est un abonnement mensuel à renouvellement automatique. Le paiement est débité de votre compte App Store ou Google Play lors de la confirmation. L'abonnement se renouvelle sauf si vous le résiliez au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez-le dans les réglages de votre compte sur la boutique. Le prix affiché est celui que facture la boutique.",
+    "renewalDisclosure": "Musclog Iron est un abonnement mensuel à renouvellement automatique. Le paiement est débité de votre compte de la boutique d'applications lors de la confirmation. L'abonnement se renouvelle sauf si vous le résiliez au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez-le dans les réglages de votre compte sur la boutique. Le prix affiché est celui que facture la boutique.",
     "devicesNote": "Un abonnement et un seul quota, partagés par tous vos appareils.",
-    "platformsNote": "Les abonnements iOS et Android sont distincts.",
+    "platformsNote": "Un abonnement acheté dans une boutique d'applications ne se transfère pas à une autre.",
     "terms": "Conditions d'utilisation",
     "privacy": "Politique de confidentialité",
     "card": {

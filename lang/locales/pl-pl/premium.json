@@ -36,9 +36,9 @@
       "confirm": "Używaj AI w Musclog Iron",
       "cancel": "Nie teraz"
     },
-    "renewalDisclosure": "Musclog Iron to subskrypcja miesięczna, która odnawia się automatycznie. Płatność zostaje pobrana z Twojego konta App Store lub Google Play po potwierdzeniu. Subskrypcja odnawia się, chyba że anulujesz ją co najmniej 24 godziny przed końcem bieżącego okresu. Zarządzaj nią lub anuluj ją w ustawieniach konta w sklepie. Wyświetlana cena to kwota pobierana przez sklep.",
+    "renewalDisclosure": "Musclog Iron to subskrypcja miesięczna, która odnawia się automatycznie. Płatność zostaje pobrana z Twojego konta w sklepie z aplikacjami po potwierdzeniu. Subskrypcja odnawia się, chyba że anulujesz ją co najmniej 24 godziny przed końcem bieżącego okresu. Zarządzaj nią lub anuluj ją w ustawieniach konta w sklepie. Wyświetlana cena to kwota pobierana przez sklep.",
     "devicesNote": "Jedna subskrypcja i jeden limit, wspólne dla wszystkich Twoich urządzeń.",
-    "platformsNote": "Subskrypcje na iOS i Androida są oddzielne.",
+    "platformsNote": "Subskrypcja kupiona w jednym sklepie z aplikacjami nie przenosi się do innego.",
     "terms": "Warunki korzystania",
     "privacy": "Polityka prywatności",
     "card": {

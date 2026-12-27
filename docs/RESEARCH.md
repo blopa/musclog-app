@@ -101,7 +101,7 @@ provides none.
 - Thomas, Erdman, and Burke, Nutrition and Athletic Performance (2016):
   <https://pubmed.ncbi.nlm.nih.gov/26920240/>
 - Helms, Aragon, and Fitschen, natural bodybuilding recommendations (2014):
-  <https://pubmed.ncbi.nlm.nih.gov/25000063/>
+  <https://pubmed.ncbi.nlm.nih.gov/24864135/>
 - Hall, “What is the required energy deficit per unit weight loss?” (2008):
   <https://pubmed.ncbi.nlm.nih.gov/17848938/>
 - Müller et al., tissue loss and metabolic adaptation (2022):

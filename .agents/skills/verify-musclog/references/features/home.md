@@ -11,6 +11,7 @@ routes:
 sources:
   - app/app/(tabs)/index.tsx
   - components/home/
+  - services/appUpdate.ts
   - components/home/useHomeShell.tsx
   - components/home/HomeBody.tsx
   - hooks/useRestartSlot.ts
@@ -31,6 +32,7 @@ sources:
   - hooks/usePendingSupplements.ts
   - hooks/useWeeklyWorkoutProgress.ts
 tests:
+  - services/__tests__/appUpdate.test.ts
   - components/home/__tests__/homeActions.test.ts
   - components/home/__tests__/dailyHomeStats.test.ts
   - components/home/__tests__/homeHeatmaps.test.ts
@@ -68,6 +70,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak` (on `both` focus).
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
+- The update banner ("a new version is on GitHub") exists only in the sideload APK: `isApkUpdateCheckEnabled` needs Android, `EXPO_PUBLIC_APK_UPDATE_CHECK=1` (set only by the `production-apk` EAS profile) and a non-development build. Store builds, iOS, web and dev never ask GitHub.
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
 - Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 

@@ -126,8 +126,8 @@
             "description": "Proste, pogrupowane listy zamiast stosów kart, a ustawienia podzielone na siedem wyraźniejszych grup."
           },
           "widgets": {
-            "label": "Widżety na iOS i Androidzie",
-            "description": "Postęp odżywiania i Inteligentna kamera działają teraz też na iOS. Na Androidzie usuń stare widżety Musclog i dodaj je ponownie z wyboru widżetów."
+            "label": "Widżety na ekranie głównym",
+            "description": "Postęp odżywiania i Inteligentna kamera to widżety ekranu głównego. Jeśli stary widżet Musclog przestał działać, usuń go i dodaj ponownie z wyboru widżetów."
           },
           "lock": {
             "label": "Zablokuj części aplikacji",

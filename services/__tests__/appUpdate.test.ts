@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import fs from 'fs';
+import path from 'path';
 
-import { checkAppUpdate, dismissAppUpdate } from '@/services/appUpdate';
+import { checkAppUpdate, dismissAppUpdate, isApkUpdateCheckEnabled } from '@/services/appUpdate';
 
 jest.mock('@/utils/appVersion', () => ({ getAppVersion: () => '2.19.0' }));
 
@@ -46,4 +48,27 @@ test('propagates cancellation', async () => {
   const error = Object.assign(new Error('Aborted'), { name: 'AbortError' });
   fetchMock.mockRejectedValue(error);
   await expect(checkAppUpdate(signal)).rejects.toBe(error);
+});
+
+test('looks for a release on the sideloaded Android APK', () => {
+  expect(isApkUpdateCheckEnabled({ platform: 'android', flag: '1', dev: false })).toBe(true);
+});
+
+test.each([
+  ['iOS', 'ios', '1', false],
+  ['the web', 'web', '1', false],
+  ['a store build', 'android', undefined, false],
+  ['a development build', 'android', '1', true],
+] as const)('never looks for a release on %s', (_name, platform, flag, dev) => {
+  expect(isApkUpdateCheckEnabled({ platform, flag, dev })).toBe(false);
+});
+
+test('turns the check on in the APK build profile only', () => {
+  const { build } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../eas.json'), 'utf8')) as {
+    build: Record<string, { env?: Record<string, string> }>;
+  };
+
+  expect(
+    Object.keys(build).filter((name) => build[name].env?.EXPO_PUBLIC_APK_UPDATE_CHECK)
+  ).toEqual(['production-apk']);
 });

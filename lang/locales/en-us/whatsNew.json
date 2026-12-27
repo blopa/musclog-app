@@ -126,8 +126,8 @@
             "description": "Simple grouped lists instead of stacks of cards, with Settings split into seven clearer groups."
           },
           "widgets": {
-            "label": "Widgets on iOS and Android",
-            "description": "Nutrition Progress and Smart Camera now work on iOS too. On Android, remove your old Musclog widgets and add them again from the widget picker."
+            "label": "Home screen widgets",
+            "description": "Nutrition Progress and Smart Camera are home screen widgets. If a Musclog widget from before stopped working, remove it and add it again from the widget picker."
           },
           "lock": {
             "label": "Lock parts of the app",

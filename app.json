@@ -95,7 +95,6 @@
           }
         }
       ],
-      "expo-background-task",
       "expo-web-browser",
       [
         "expo-local-authentication",
@@ -187,7 +186,8 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
-          "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
+          "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export.",
+          "background": false
         }
       ],
       "expo-secure-store",
@@ -236,8 +236,7 @@
         "NSPhotoLibraryUsageDescription": "Allow Musclog to access your photos to select food images and exercise demonstrations.",
         "NSFaceIDUsageDescription": "Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.",
         "NSLocationWhenInUseUsageDescription": "Musclog never asks for your location. iOS requires this text because a bundled library contains location code that Musclog does not call.",
-        "NSLocalNetworkUsageDescription": "Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.",
-        "UIBackgroundModes": ["fetch"]
+        "NSLocalNetworkUsageDescription": "Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

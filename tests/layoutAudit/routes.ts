@@ -287,6 +287,7 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Plan Review Add Modal',
   'Open Photo Choice Sheet',
   'Open Camera Mode Menu',
+  'Open Calculation Sources Sheet',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [
@@ -298,6 +299,7 @@ export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/camera/PhotoChoiceSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
+  'components/health/CalculationSourcesSheet.tsx': { fixture: 'Open Calculation Sources Sheet' },
   'components/camera/PhotoRoutingSheet.tsx': { fixture: 'Open Photo Choice Sheet' },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },

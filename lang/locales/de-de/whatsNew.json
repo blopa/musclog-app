@@ -126,8 +126,8 @@
             "description": "Einfache gruppierte Listen statt Kartenstapel, die Einstellungen sind in sieben klarere Gruppen aufgeteilt."
           },
           "widgets": {
-            "label": "Widgets auf iOS und Android",
-            "description": "Ernährungsfortschritt und Smarte Kamera funktionieren jetzt auch auf iOS. Entferne auf Android deine alten Musclog-Widgets und füge sie im Widget-Auswahlmenü neu hinzu."
+            "label": "Widgets auf dem Startbildschirm",
+            "description": "Ernährungsfortschritt und Smarte Kamera sind Widgets für den Startbildschirm. Wenn ein Musclog-Widget von früher nicht mehr funktioniert, entferne es und füge es im Widget-Auswahlmenü neu hinzu."
           },
           "lock": {
             "label": "Teile der App sperren",

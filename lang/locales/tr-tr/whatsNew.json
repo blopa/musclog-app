@@ -126,8 +126,8 @@
             "description": "Kart yığınları yerine basit gruplanmış listeler; Ayarlar daha net yedi gruba ayrıldı."
           },
           "widgets": {
-            "label": "iOS ve Android'de widget'lar",
-            "description": "Beslenme İlerlemesi ve Akıllı Kamera artık iOS'ta da çalışıyor. Android'de eski Musclog widget'larını kaldır ve widget seçiciden yeniden ekle."
+            "label": "Ana ekran widget'ları",
+            "description": "Beslenme İlerlemesi ve Akıllı Kamera ana ekran widget'larıdır. Eski bir Musclog widget'ı çalışmayı bıraktıysa onu kaldırıp widget seçiciden yeniden ekle."
           },
           "lock": {
             "label": "Uygulamanın bölümlerini kilitle",

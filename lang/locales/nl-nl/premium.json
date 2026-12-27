@@ -36,9 +36,9 @@
       "confirm": "Musclog Iron gebruiken",
       "cancel": "Niet nu"
     },
-    "renewalDisclosure": "Musclog Iron is een maandabonnement dat automatisch wordt verlengd. De betaling wordt bij bevestiging afgeschreven van je App Store- of Google Play-account. Het abonnement verlengt zich tenzij je het minstens 24 uur voor het einde van de huidige periode opzegt. Beheer of zeg het op in de accountinstellingen van je store. De getoonde prijs is wat de store in rekening brengt.",
+    "renewalDisclosure": "Musclog Iron is een maandabonnement dat automatisch wordt verlengd. De betaling wordt bij bevestiging afgeschreven van je appstore-account. Het abonnement verlengt zich tenzij je het minstens 24 uur voor het einde van de huidige periode opzegt. Beheer of zeg het op in de accountinstellingen van je store. De getoonde prijs is wat de store in rekening brengt.",
     "devicesNote": "Eén abonnement en één tegoed, gedeeld door al je apparaten.",
-    "platformsNote": "iOS- en Android-abonnementen staan los van elkaar.",
+    "platformsNote": "Een abonnement dat in de ene appstore is gekocht, geldt niet in een andere.",
     "terms": "Gebruiksvoorwaarden",
     "privacy": "Privacybeleid",
     "card": {
