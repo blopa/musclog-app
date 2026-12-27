@@ -64,6 +64,20 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the meal review portion bounds', () => {
+    expect(nutritionRules.mealReview).toEqual({ minPortionGrams: 1, maxPortionGrams: 9999 });
+  });
+
+  it('refuses meal review bounds that do not form a range', () => {
+    expect(() =>
+      parseNutritionRules(
+        mutate((raw) => {
+          raw.mealReview.minPortionGrams = 9999;
+        })
+      )
+    ).toThrow();
+  });
+
   it('pins the frequent foods window', () => {
     expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
     expect(nutritionRules.healthPrefill).toEqual({

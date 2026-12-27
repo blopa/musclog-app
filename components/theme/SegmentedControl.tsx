@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
+import { Platform, Pressable, type PressableProps, Text, type TextStyle, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
@@ -188,7 +188,6 @@ function FlatSegmentedControl({
   const getContainerClass = (variant: SegmentedControlVariant): string => {
     switch (variant) {
       case 'elevated':
-        return `${containerBase} bg-bg-cardElevated`;
       case 'gradient':
         return `${containerBase} bg-bg-cardElevated`;
       case 'outline':
@@ -204,6 +203,9 @@ function FlatSegmentedControl({
   const labelSize = variant === 'gradient' ? 'text-xs' : 'text-sm';
 
   if (variant === 'pill') {
+    // Android pads the glyph box asymmetrically, which sat the label below the icon.
+    const pillLabelStyle: TextStyle = { includeFontPadding: false, textAlignVertical: 'center' };
+
     return (
       <View
         className={containerClass}
@@ -223,18 +225,13 @@ function FlatSegmentedControl({
               hitSlop={{ top: 4, bottom: 4 }}
               className={`min-h-9 min-w-0 flex-row items-center gap-1.5 overflow-hidden rounded-inner px-3 py-2 active:opacity-70 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
             >
-              {renderSegmentIcon(
-                option,
-                isSelected,
-                isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
-              )}
-              <Text
-                // Android pads the glyph box asymmetrically, which sat the label below the icon.
-                style={{ includeFontPadding: false, textAlignVertical: 'center' }}
-                className={`min-w-0 shrink text-center text-sm font-medium leading-5 ${isSelected ? 'text-text-on-accent' : 'text-text-secondary'}`}
-              >
-                {option.label}
-              </Text>
+              <SegmentContent
+                option={option}
+                isSelected={isSelected}
+                color={isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary}
+                labelClassName={`min-w-0 shrink text-center text-sm font-medium leading-5 ${isSelected ? 'text-text-on-accent' : 'text-text-secondary'}`}
+                labelStyle={pillLabelStyle}
+              />
             </SegmentOption>
           );
         })}
@@ -256,6 +253,8 @@ function FlatSegmentedControl({
     >
       {options.map((option) => {
         const isSelected = value === option.value;
+        const ink = isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary;
+        const labelClassName = `min-w-0 shrink text-center ${labelSize} ${isSelected ? 'font-semibold text-text-on-accent' : 'font-medium text-text-secondary'}`;
 
         return (
           <SegmentOption
@@ -281,30 +280,22 @@ function FlatSegmentedControl({
                 }}
               >
                 <View className="min-w-0 flex-row items-center justify-center gap-1.5 self-stretch">
-                  {renderSegmentIcon(
-                    option,
-                    isSelected,
-                    isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
-                  )}
-                  <Text
-                    className={`min-w-0 shrink text-center ${labelSize} font-semibold text-text-on-accent`}
-                  >
-                    {option.label}
-                  </Text>
+                  <SegmentContent
+                    option={option}
+                    isSelected={isSelected}
+                    color={ink}
+                    labelClassName={labelClassName}
+                  />
                 </View>
               </View>
             ) : (
               <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-                {renderSegmentIcon(
-                  option,
-                  isSelected,
-                  isSelected ? theme.colors.text.onAccent : theme.colors.text.secondary
-                )}
-                <Text
-                  className={`min-w-0 shrink text-center ${labelSize} font-medium text-text-secondary`}
-                >
-                  {option.label}
-                </Text>
+                <SegmentContent
+                  option={option}
+                  isSelected={isSelected}
+                  color={ink}
+                  labelClassName={labelClassName}
+                />
               </View>
             )}
             {option.badge ? <SegmentBadge badge={option.badge} /> : null}
@@ -429,21 +420,23 @@ function PlatedSegment({
           }}
         >
           <View className="min-w-0 flex-row items-center justify-center gap-1.5">
-            {renderSegmentIcon(option, isSelected, selectedInk)}
-            <Text
-              className="min-w-0 shrink text-center text-sm font-semibold"
-              style={{ color: selectedInk }}
-            >
-              {option.label}
-            </Text>
+            <SegmentContent
+              option={option}
+              isSelected={isSelected}
+              color={selectedInk}
+              labelClassName="min-w-0 shrink text-center text-sm font-semibold"
+              labelStyle={{ color: selectedInk }}
+            />
           </View>
         </SkinSurface>
       ) : (
         <View className="min-w-0 flex-row items-center justify-center gap-1.5 px-2 py-1.5">
-          {renderSegmentIcon(option, isSelected, secondaryInk)}
-          <Text className="min-w-0 shrink text-center text-sm font-medium text-text-secondary">
-            {option.label}
-          </Text>
+          <SegmentContent
+            option={option}
+            isSelected={isSelected}
+            color={secondaryInk}
+            labelClassName="min-w-0 shrink text-center text-sm font-medium text-text-secondary"
+          />
         </View>
       )}
       {option.badge ? <SegmentBadge badge={option.badge} /> : null}
@@ -451,6 +444,25 @@ function PlatedSegment({
   );
 }
 
-function renderSegmentIcon(option: Option, isSelected: boolean, color: string) {
-  return typeof option.icon === 'function' ? option.icon(isSelected, color) : option.icon;
+function SegmentContent({
+  option,
+  isSelected,
+  color,
+  labelClassName,
+  labelStyle,
+}: {
+  option: Option;
+  isSelected: boolean;
+  color: string;
+  labelClassName: string;
+  labelStyle?: TextStyle;
+}) {
+  return (
+    <>
+      {typeof option.icon === 'function' ? option.icon(isSelected, color) : option.icon}
+      <Text style={labelStyle} className={labelClassName}>
+        {option.label}
+      </Text>
+    </>
+  );
 }

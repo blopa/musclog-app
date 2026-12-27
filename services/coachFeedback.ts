@@ -1,6 +1,7 @@
 import type { ConversationContext } from '@/constants/chat';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import i18n from '@/lang/lang';
+import type { DiaryScope } from '@/services/coachReviewPrompts';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachAIConfig, CoachStream } from '@/utils/coachAI';
 import {
@@ -9,7 +10,6 @@ import {
   getPeriodReview,
   getRecentWorkoutInsights,
 } from '@/utils/coachFeatures';
-import type { DiaryScope } from '@/utils/coachReviewPrompts';
 import type { PeriodReviewAreas } from '@/utils/periodReviewRange';
 
 export type DiaryMeal = DiaryScope & { label: string };

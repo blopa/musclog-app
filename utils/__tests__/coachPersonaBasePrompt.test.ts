@@ -17,7 +17,7 @@ import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { coachRules } from '@/utils/rules/coach';
 
-import { getDiaryCritiquePrompt, getPeriodReviewPrompt } from '../coachReviewPrompts';
+import { getDiaryCritiquePrompt, getPeriodReviewPrompt } from '@/services/coachReviewPrompts';
 import {
   getBaseSystemPrompt,
   getChatReplyRules,
@@ -188,7 +188,7 @@ describe('getPersonaSystemPrompt', () => {
 });
 
 describe('which prompts carry a persona', () => {
-  const source = ['../prompts.ts', '../coachReviewPrompts.ts']
+  const source = ['../prompts.ts', '../../services/coachReviewPrompts.ts']
     .map((file) => fs.readFileSync(path.join(__dirname, file), 'utf8'))
     .join('\n');
   const bodyOf = (name: string) => {

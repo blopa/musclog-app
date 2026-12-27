@@ -363,7 +363,7 @@ function CreateWorkoutForm({
                 activeTab={workoutType}
                 onTabChange={setWorkoutType}
                 showContainer={false}
-                platedInactiveOutline
+                idleStyle="framed"
               />
             </SkinBox>
           </SurfaceColorProvider>

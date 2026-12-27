@@ -128,7 +128,6 @@ describe('plated layout rules', () => {
             accessibilityLabel: 'Carbs details',
           },
         ]}
-        palette={{ background: '#000', border: '#fff', label: '#fff', unit: '#fff' }}
       />
     );
 

@@ -490,8 +490,7 @@ export function FoodAmountInput({
           activeTab={String(value.amount)}
           onTabChange={(id) => emitMass(Number(id))}
           showContainer={false}
-          inactiveOnCard
-          platedInactiveOutline
+          idleStyle="framedOnTint"
           verticalPadding={theme.spacing.padding.xs}
         />
       ) : null}

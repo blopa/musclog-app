@@ -217,7 +217,6 @@ export function FoodDayReviewModal({
     value,
     label,
     plateTone,
-    valueColor: theme.colors.text.primary,
   });
   const macroTotal = (key: 'protein' | 'carbs' | 'fat') =>
     total(
@@ -252,7 +251,6 @@ export function FoodDayReviewModal({
         />
         {intake.isHidden ? null : (
           <StatStrip
-            boxed
             items={[
               total(
                 'energy',
@@ -264,12 +262,6 @@ export function FoodDayReviewModal({
               macroTotal('carbs'),
               macroTotal('fat'),
             ]}
-            palette={{
-              background: theme.colors.background.card,
-              border: theme.colors.border.light,
-              label: theme.colors.text.secondary,
-              unit: theme.colors.text.secondary,
-            }}
           />
         )}
         <AiOutputNotice kind="estimate" />

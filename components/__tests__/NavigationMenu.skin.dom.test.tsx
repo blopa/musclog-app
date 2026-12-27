@@ -114,10 +114,7 @@ describe('NavigationMenu skin', () => {
     (themeName) => {
       theme.mockReturnValue(THEMES[themeName]);
       mockSlots = { 1: 'workouts', 2: 'profile', 3: 'coach' };
-      const onCoachPress = jest.fn();
-      render(
-        <NavigationMenu onCoachPress={onCoachPress} onCameraPress={jest.fn()} frameHeight={800} />
-      );
+      render(<NavigationMenu />);
 
       for (const name of [
         'home.navigation.home',
@@ -130,15 +127,13 @@ describe('NavigationMenu skin', () => {
 
       expect(mockSelectionHaptic).toHaveBeenCalledTimes(4);
       expect(mockNavigate).toHaveBeenCalledTimes(2);
-      expect(onCoachPress).toHaveBeenCalledTimes(1);
+      expect(mockOpenCoach).toHaveBeenCalledTimes(1);
     }
   );
 
   it('keeps flat destinations and navigation', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);
-    const { container } = render(
-      <NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />
-    );
+    const { container } = render(<NavigationMenu />);
     expect(container.querySelector('svg')).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(4);
     fireEvent.click(screen.getByRole('button', { name: 'home.navigation.workouts' }));
@@ -147,7 +142,7 @@ describe('NavigationMenu skin', () => {
 
   it('ripples each flat destination as soon as it is touched', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);
-    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+    render(<NavigationMenu />);
 
     expect(pressRipple).toHaveBeenCalledTimes(4);
     expect(pressRipple).toHaveBeenCalledWith('neutral', { delayed: false });
@@ -156,7 +151,7 @@ describe('NavigationMenu skin', () => {
   it('draws the selected chip and retains navigation', () => {
     const retro = THEMES['kinetic-retro'];
     theme.mockReturnValue(retro);
-    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+    render(<NavigationMenu />);
     const home = screen.getByRole('button', { name: 'home.navigation.home' });
     expect(home.parentElement?.getAttribute('data-selected')).toBe('true');
     const label = screen.getByText('home.navigation.home');
@@ -179,7 +174,7 @@ describe('NavigationMenu skin', () => {
       'home.navigation.workouts': 'Тренировки',
       'home.navigation.food': 'Food',
     };
-    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+    render(<NavigationMenu />);
 
     const long = screen.getByText('Тренировки');
     expect(long.style.fontSize).toBe('10px');
@@ -195,7 +190,7 @@ describe('NavigationMenu skin', () => {
   it('leaves the flat labels at their class size', () => {
     theme.mockReturnValue(THEMES['kinetic-depth']);
     mockLabels = { 'home.navigation.workouts': 'Тренировки' };
-    render(<NavigationMenu onCoachPress={jest.fn()} onCameraPress={jest.fn()} frameHeight={800} />);
+    render(<NavigationMenu />);
 
     expect(screen.getByText('Тренировки').style.fontSize).toBe('');
   });

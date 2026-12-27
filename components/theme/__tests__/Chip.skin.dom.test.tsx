@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { Chip } from '@/components/theme/Chip';
+import { Chip, type ChipIdleStyle } from '@/components/theme/Chip';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
@@ -83,9 +83,9 @@ describe('Chip tab variant skin', () => {
     );
   });
 
-  it('leaves an idle tab bare on the memphis skin unless it is outlined', () => {
+  it('leaves an idle tab bare on the memphis skin unless it is framed', () => {
     mockedTheme.mockReturnValue(retro);
-    const tab = (outlinedIdle: boolean) => (
+    const tab = (idleStyle: ChipIdleStyle | undefined) => (
       <Chip
         variant="tab"
         label="Legs"
@@ -93,13 +93,13 @@ describe('Chip tab variant skin', () => {
         role="button"
         onPress={jest.fn()}
         testID="tab"
-        outlinedIdle={outlinedIdle}
+        idleStyle={idleStyle}
       />
     );
-    const { rerender } = render(tab(false));
+    const { rerender } = render(tab(undefined));
 
     expect(screen.queryByTestId('tab-surface')).toBeNull();
-    rerender(tab(true));
+    rerender(tab('framed'));
     expect(screen.getByTestId('tab-surface').style.paddingRight).toBe('0px');
   });
 });

@@ -26,7 +26,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
     key,
     value: formatInteger(value),
     label,
-    valueColor: theme.colors.text.primary,
   });
 
   return (
@@ -48,7 +47,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
         </View>
       </View>
       <StatStrip
-        boxed
         className="w-full"
         size="lg"
         items={[
@@ -56,12 +54,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
           stat('meals', summary.meals, t('food.externalMealPlan.statMeals')),
           stat('ingredients', summary.ingredients, t('food.externalMealPlan.statIngredients')),
         ]}
-        palette={{
-          background: theme.colors.background.card,
-          border: theme.colors.border.light,
-          label: theme.colors.text.secondary,
-          unit: theme.colors.text.secondary,
-        }}
       />
       {progress.total > 0 ? (
         <View className="w-full gap-2">

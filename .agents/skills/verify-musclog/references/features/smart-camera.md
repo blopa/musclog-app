@@ -149,7 +149,7 @@ A full-screen camera sheet the person opens to put food into the diary without t
 3. Meal, detailed flow. AI camera → "Snap your meal" → shutter. The photo joins the draft and the sheet "Your meal" opens with "Add a photo" (count shown as "1 of 5 photos"). Add more photos from the + tile or "Choose from gallery", fill the optional fields, then "Estimate". Expected: "AI is analyzing your meal..." then the review; the logged meal keeps the first photo.
 4. Meal, quick flow. Same, with `ai_meal_camera_flow` set to quick. Shutter goes straight to the estimate.
 5. Discard. In the "Your meal" sheet choose the close control: "Discard this meal?" with "Discard" or "Keep editing". Discard clears the draft.
-6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Failed to log meal. Please try again." appears and the review stays open so it can be retried.
+6. Error. A failed estimate shows "AI analysis failed. Please try again." and reopens the draft with its photos intact. If saving the reviewed meal fails, "Couldn't log the food. Try again." appears and the review stays open so it can be retried.
 7. No camera permission. The sheet shows "Requesting camera permission..." then "Grant permission"; denying leaves the gallery pick available where the mode has one.
 8. Camera failure. "Camera unavailable" with "Try again" (and "You can still choose a photo from your gallery." when the gallery works).
 9. All-in-one on. Settings → Tracking preferences → Nutrition → turn on "All-in-one camera" → Home → centre button (camera). Expected: the sheet opens with the title "Scan anything" and the "Auto" mode button.

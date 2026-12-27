@@ -31,6 +31,8 @@ export type UnifiedFoodResult = {
   name: string;
   description: string;
   brand?: string;
+  category?: string;
+  originSource?: string;
   imageUrl?: string;
   serving_size?: string;
   nutriments?: SuccessFoodProductState['product']['nutriments'] | MappedNutriments;
@@ -402,6 +404,7 @@ export function useUnifiedFoodSearch({
         fat: food.fat,
         fiber: food.fiber,
         source: 'local' as const,
+        originSource: food.source,
         _raw: food,
       };
     });

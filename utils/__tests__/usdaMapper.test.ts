@@ -122,6 +122,8 @@ describe('usdaMapper', () => {
       } as any);
       expect(neither.brand).toBeUndefined();
       expect(neither.description).toContain('Foundation');
+      expect(neither.category).toBe('Foundation');
+      expect(owner.category).toBeUndefined();
     });
 
     it('converts the gram serving in the description to oz for imperial users', () => {

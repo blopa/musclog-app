@@ -90,14 +90,12 @@ type ImportSummaryViewProps = {
 
 export function ImportSummaryView({ summary, skipped, pasted }: ImportSummaryViewProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
 
   const stat = (key: string, value: number, label: string): StatStripItem => ({
     key,
     value: formatInteger(value),
     label,
-    valueColor: theme.colors.text.primary,
   });
 
   const stats = [
@@ -129,18 +127,7 @@ export function ImportSummaryView({ summary, skipped, pasted }: ImportSummaryVie
           {t('workoutImport.summary.sessionsImported', { count: summary.sessionsImported })}
         </Text>
       </View>
-      <StatStrip
-        flat
-        boxed
-        size="lg"
-        items={stats}
-        palette={{
-          background: theme.colors.background.card,
-          border: theme.colors.border.light,
-          label: theme.colors.text.secondary,
-          unit: theme.colors.text.secondary,
-        }}
-      />
+      <StatStrip platedAs="box" size="lg" items={stats} />
       {summary.timedSets > 0 ? (
         <Text className="text-center text-base text-text-secondary">
           {t('workoutImport.summary.timedSets')}

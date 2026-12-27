@@ -79,6 +79,7 @@ export function RecentNutritionHistoryModal({
         fiber: food.fiber,
         imageUrl: food.imageUrl,
         source: 'local',
+        originSource: food.source,
         lastGramWeight: item.lastGramWeight,
         _raw: food,
       } as FoodItem;

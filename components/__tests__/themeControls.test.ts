@@ -149,10 +149,10 @@ describe('theme controls', () => {
     expect(source).not.toMatch(/\bicon\s*:/);
   });
 
-  it('passes selectedInk to renderSegmentIcon in the plated path', () => {
+  it('inks the plated selected segment with selectedInk', () => {
     const source = code('components/theme/SegmentedControl.tsx');
     const platedSource = source.slice(source.indexOf('function PlatedSegmentedControl'));
-    expect(platedSource).toMatch(/renderSegmentIcon\([^)]*selectedInk[^)]*\)/);
+    expect(platedSource).toMatch(/<SegmentContent\b[^/]*color=\{selectedInk\}/);
   });
 
   it('announces every segment as a radio, whatever the variant', () => {

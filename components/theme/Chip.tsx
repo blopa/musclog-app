@@ -14,6 +14,8 @@ export type ChipVariant = 'outline' | 'solid' | 'speech' | 'tab';
 
 export type ChipRole = ChoiceRole;
 
+export type ChipIdleStyle = 'framed' | 'framedOnTint';
+
 type ChipProps = {
   label: string;
   onPress?: () => void;
@@ -24,8 +26,7 @@ type ChipProps = {
   platedTone?: Exclude<ToneName, 'dark'>;
   disabled?: boolean;
   checkmark?: boolean;
-  outlinedIdle?: boolean;
-  idleOnCard?: boolean;
+  idleStyle?: ChipIdleStyle;
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -49,7 +50,7 @@ function FlatChip({
   icon: Icon,
   disabled = false,
   checkmark = false,
-  idleOnCard = false,
+  idleStyle,
   accessibilityLabel,
   testID,
 }: ChipProps) {
@@ -69,7 +70,7 @@ function FlatChip({
     ink = selected ? theme.colors.accent.primary : theme.colors.text.primary;
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';
   } else if (isTab) {
-    const idle = idleOnCard ? 'bg-bg-card' : 'bg-bg-tint';
+    const idle = idleStyle === 'framedOnTint' ? 'bg-bg-card' : 'bg-bg-tint';
     surface = selected ? 'border-transparent bg-accent-primary' : `border-border-light ${idle}`;
     ink = selected ? theme.colors.text.onAccent : theme.colors.text.secondary;
     textClass = selected ? 'text-text-on-accent' : 'text-text-secondary';
@@ -118,7 +119,7 @@ function PlatedChip({
   platedTone,
   disabled = false,
   checkmark = false,
-  outlinedIdle = false,
+  idleStyle,
   accessibilityLabel,
   testID,
 }: ChipProps) {
@@ -133,7 +134,7 @@ function PlatedChip({
   const ink = disabled && !platedTone ? theme.colors.text.tertiary : skin.tones[tone].ink;
   const plateOffset = theme.skin.plateOffset.sm;
 
-  if (isTab && !selected && !outlinedIdle) {
+  if (isTab && !selected && idleStyle === undefined) {
     const bareInk = disabled ? theme.colors.text.tertiary : theme.colors.text.secondary;
 
     return (

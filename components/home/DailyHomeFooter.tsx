@@ -82,17 +82,7 @@ export function DailyHomeFooter({
 
   return (
     <>
-      <StatStrip
-        boxed
-        className="mt-3"
-        items={items}
-        palette={{
-          background: theme.colors.background.card,
-          border: theme.colors.border.light,
-          label: theme.colors.text.tertiary,
-          unit: theme.colors.text.tertiary,
-        }}
-      />
+      <StatStrip className="mt-3" items={items} quiet />
 
       <UserMetricDataModal
         visible={isMetricHistoryVisible}

@@ -15,7 +15,7 @@ export type StatStripItem = {
   value: string;
   unit?: string;
   label: string;
-  valueColor: string;
+  valueColor?: string;
   blurStyle?: StyleProp<TextStyle>;
   plateTone?: ToneName;
   icon?: { Glyph: StatStripIcon; color: string };
@@ -23,20 +23,27 @@ export type StatStripItem = {
   accessibilityLabel?: string;
 };
 
-export type StatStripPalette = {
+export type StatStripSurface = 'card' | 'page' | 'colorfulCard';
+
+export type StatStripPlating = 'tiles' | 'strip' | 'box';
+
+type StatStripProps = {
+  items: StatStripItem[];
+  className?: string;
+  size?: 'md' | 'lg';
+  surface?: StatStripSurface;
+  quiet?: boolean;
+  platedAs?: StatStripPlating;
+};
+
+type ThemeColors = ReturnType<typeof useTheme>['colors'];
+
+type StatStripColors = {
   background: string;
   border: string;
   label: string;
   unit: string;
-};
-
-type StatStripProps = {
-  items: StatStripItem[];
-  palette: StatStripPalette;
-  className?: string;
-  size?: 'md' | 'lg';
-  boxed?: boolean;
-  flat?: boolean;
+  value: string;
 };
 
 const SIZE = {
@@ -44,13 +51,39 @@ const SIZE = {
   lg: { value: 'text-2xl', unit: 'text-sm', label: 'text-sm', cell: 'py-3' },
 } as const;
 
+function statStripColors(
+  colors: ThemeColors,
+  surface: StatStripSurface,
+  quiet: boolean
+): StatStripColors {
+  if (surface === 'colorfulCard') {
+    return {
+      background: colors.colorfulCard.panel,
+      border: colors.text.primary30,
+      label: colors.colorfulCard.inkSecondary,
+      unit: colors.colorfulCard.inkSecondary,
+      value: colors.colorfulCard.ink,
+    };
+  }
+
+  const secondary = quiet ? colors.text.tertiary : colors.text.secondary;
+
+  return {
+    background: surface === 'page' ? colors.background.primary : colors.background.card,
+    border: colors.border.light,
+    label: secondary,
+    unit: secondary,
+    value: colors.text.primary,
+  };
+}
+
 function StatStripBody({
   item,
-  palette,
+  colors,
   size,
 }: {
   item: StatStripItem;
-  palette: StatStripPalette;
+  colors: StatStripColors;
   size: NonNullable<StatStripProps['size']>;
 }) {
   const type = SIZE[size];
@@ -67,7 +100,7 @@ function StatStripBody({
           className={`tabular-nums ${type.value} font-semibold`}
           maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
           numberOfLines={1}
-          style={[{ color: item.valueColor }, item.blurStyle]}
+          style={[{ color: item.valueColor ?? colors.value }, item.blurStyle]}
         >
           {item.value}
         </Text>
@@ -75,7 +108,7 @@ function StatStripBody({
           <Text
             className={`ml-1 font-medium ${type.unit}`}
             maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-            style={{ color: palette.unit }}
+            style={{ color: colors.unit }}
           >
             {item.unit}
           </Text>
@@ -85,7 +118,7 @@ function StatStripBody({
         className={`mt-0.5 text-center font-medium ${type.label}`}
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         numberOfLines={2}
-        style={{ color: palette.label }}
+        style={{ color: colors.label }}
       >
         {item.label}
       </Text>
@@ -93,91 +126,116 @@ function StatStripBody({
   );
 }
 
-export function StatStrip({
-  boxed = false,
+function FlatStatStrip({
+  boxed,
   className,
+  colors,
   items,
-  palette,
-  flat = false,
-  size = 'md',
-}: StatStripProps) {
-  const theme = useTheme();
-  const plated = !flat && isPlated(theme.skin);
-
-  if (items.length === 0) {
-    return null;
-  }
-
-  const renderCell = (item: StatStripItem) => {
-    if (plated) {
-      return (
-        <PlatedStatTile
-          centered
-          compact={size !== 'lg'}
-          tone={item.plateTone ?? 'dark'}
-          icon={item.icon?.Glyph}
-          label={item.label}
-          value={item.value}
-          unit={item.unit}
-          blurStyle={item.blurStyle}
-          onPress={item.onPress}
-          accessibilityLabel={item.accessibilityLabel}
-          testID={`stat-${item.key}`}
-        />
-      );
-    }
-
-    const body = <StatStripBody item={item} palette={palette} size={size} />;
-
-    if (!item.onPress) {
-      return body;
-    }
-
-    return (
-      <Pressable
-        accessibilityLabel={item.accessibilityLabel}
-        accessibilityRole="button"
-        className="flex-1 flex-row"
-        onPress={item.onPress}
-      >
-        {body}
-      </Pressable>
-    );
-  };
-
-  if (plated) {
-    return (
-      <FlexRules mode="strict">
-        <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
-          {items.map((item) => (
-            <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
-              {renderCell(item)}
-            </View>
-          ))}
-        </View>
-      </FlexRules>
-    );
-  }
-
+  size,
+}: {
+  boxed: boolean;
+  className?: string;
+  colors: StatStripColors;
+  items: StatStripItem[];
+  size: NonNullable<StatStripProps['size']>;
+}) {
   const Container = boxed ? SkinBox : View;
 
   return (
     <Container
       className={`flex-row items-stretch overflow-hidden rounded-card ${className ?? ''}`}
       style={{
-        backgroundColor: palette.background,
-        borderColor: palette.border,
+        backgroundColor: colors.background,
+        borderColor: colors.border,
         borderWidth: 1,
       }}
     >
-      {items.map((item, index) => (
-        <View key={item.key} className="flex-1 flex-row items-stretch">
-          {index > 0 ? (
-            <View className="my-2.5 w-px" style={{ backgroundColor: palette.border }} />
-          ) : null}
-          {renderCell(item)}
-        </View>
-      ))}
+      {items.map((item, index) => {
+        const body = <StatStripBody item={item} colors={colors} size={size} />;
+
+        return (
+          <View key={item.key} className="flex-1 flex-row items-stretch">
+            {index > 0 ? (
+              <View className="my-2.5 w-px" style={{ backgroundColor: colors.border }} />
+            ) : null}
+            {item.onPress ? (
+              <Pressable
+                accessibilityLabel={item.accessibilityLabel}
+                accessibilityRole="button"
+                className="flex-1 flex-row"
+                onPress={item.onPress}
+              >
+                {body}
+              </Pressable>
+            ) : (
+              body
+            )}
+          </View>
+        );
+      })}
     </Container>
+  );
+}
+
+function PlatedStatTiles({
+  className,
+  items,
+  size,
+}: {
+  className?: string;
+  items: StatStripItem[];
+  size: NonNullable<StatStripProps['size']>;
+}) {
+  return (
+    <FlexRules mode="strict">
+      <View className={`flex-row items-stretch gap-1.5 ${className ?? ''}`}>
+        {items.map((item) => (
+          <View key={item.key} className="min-w-0 flex-1 flex-row items-stretch">
+            <PlatedStatTile
+              centered
+              compact={size !== 'lg'}
+              tone={item.plateTone ?? 'dark'}
+              icon={item.icon?.Glyph}
+              label={item.label}
+              value={item.value}
+              unit={item.unit}
+              blurStyle={item.blurStyle}
+              onPress={item.onPress}
+              accessibilityLabel={item.accessibilityLabel}
+              testID={`stat-${item.key}`}
+            />
+          </View>
+        ))}
+      </View>
+    </FlexRules>
+  );
+}
+
+export function StatStrip({
+  className,
+  items,
+  platedAs = 'tiles',
+  quiet = false,
+  size = 'md',
+  surface = 'card',
+}: StatStripProps) {
+  const { colors, skin } = useTheme();
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  if (isPlated(skin) && platedAs === 'tiles') {
+    return <PlatedStatTiles className={className} items={items} size={size} />;
+  }
+
+  return (
+    <FlatStatStrip
+      boxed={platedAs === 'box'}
+      className={className}
+      colors={statStripColors(colors, surface, quiet)}
+      items={items}
+      size={size}
+    />
   );
 }

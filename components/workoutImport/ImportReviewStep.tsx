@@ -78,7 +78,7 @@ export function ImportReviewStep(props: ImportReviewStepProps) {
     key,
     value: formatInteger(value),
     label,
-    valueColor: color ?? theme.colors.text.primary,
+    valueColor: color,
   });
 
   const stats = [
@@ -102,18 +102,7 @@ export function ImportReviewStep(props: ImportReviewStepProps) {
       {props.loading ? (
         <Text className="text-base text-text-secondary">{t('workoutImport.review.matching')}</Text>
       ) : (
-        <StatStrip
-          flat
-          boxed
-          size="lg"
-          items={stats}
-          palette={{
-            background: theme.colors.background.card,
-            border: theme.colors.border.light,
-            label: theme.colors.text.secondary,
-            unit: theme.colors.text.secondary,
-          }}
-        />
+        <StatStrip platedAs="box" size="lg" items={stats} />
       )}
       {props.skipped.length > 0 ? (
         <Text className="text-sm text-text-secondary">

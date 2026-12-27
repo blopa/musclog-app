@@ -104,5 +104,9 @@
     "labelMinAmounts": 3,
     "unsureMinNutrients": 2,
     "unsureMinWords": 20
+  },
+  "mealReview": {
+    "minPortionGrams": 1,
+    "maxPortionGrams": 9999
   }
 }

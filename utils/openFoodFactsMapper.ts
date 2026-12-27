@@ -719,6 +719,7 @@ export function mapOpenFoodFactsProduct(
         salt,
       },
     },
+    category: product.generic_name?.trim() || undefined,
     source: 'openfood' as const,
     nutriscore: nutriscoreGrade,
     ecoscore: ecoscoreGrade,

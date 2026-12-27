@@ -474,6 +474,7 @@ export function FoodSearchModal({
         fiber: food.fiber,
         imageUrl: food.imageUrl,
         source: 'local',
+        originSource: food.source,
         lastGramWeight: item.lastGramWeight,
         _raw: food,
       } as FoodItem;
@@ -624,6 +625,7 @@ export function FoodSearchModal({
         fat: f.fat,
         fiber: f.fiber,
         source: 'local',
+        originSource: f.source,
         imageUrl: f.imageUrl ? f.imageUrl : undefined,
         _raw: f,
       }) as FoodItem,

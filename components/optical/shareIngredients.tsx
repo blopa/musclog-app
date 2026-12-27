@@ -11,8 +11,9 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIntakeMask } from '@/hooks/useIntakeMask';
-import { resolvePickedFoodDraft, useGuardedPick } from '@/hooks/usePickedFoodReplacement';
+import { useGuardedPick } from '@/hooks/usePickedFoodReplacement';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
+import { pickedDraft } from '@/services/pickedRow';
 import { FOOD_NAME_MAX, GRAMS_RANGE } from '@/utils/aiFoodLog/contract';
 import type { IngredientDraft } from '@/utils/ingredientDraft';
 import type {
@@ -93,11 +94,10 @@ export function ShareIngredientModal({
 
   const replaceWith = (draft: IngredientDraft<ShareOrigin>, pick: UnifiedFoodResult) =>
     runPick('ShareIngredientModal.replace', () =>
-      resolvePickedFoodDraft(
+      pickedDraft(
+        { food: pick },
         { name: draft.name, grams: draft.grams, kcal: 0, protein: 0, carbs: 0, fat: 0 },
-        pick,
-        t(SOURCE_LABELS.yours.labelKey),
-        (foodId) => ({ foodId })
+        t(SOURCE_LABELS.yours.labelKey)
       )
     );
 

@@ -152,6 +152,14 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.unsureMinNutrients <= rules.labelMinNutrients, {
       message: 'an unsure photo cannot need more nutrients than a label',
     }),
+  mealReview: z
+    .strictObject({
+      minPortionGrams: z.number().min(1).max(100),
+      maxPortionGrams: z.number().min(100).max(100_000),
+    })
+    .refine((rules) => rules.minPortionGrams < rules.maxPortionGrams, {
+      message: 'minPortionGrams must be below maxPortionGrams',
+    }),
 });
 
 export type NutritionRules = z.infer<typeof nutritionRulesSchema>;

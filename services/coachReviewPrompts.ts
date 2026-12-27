@@ -11,19 +11,22 @@ import {
   withNutrients,
 } from '@/services/foodWindow';
 import { getNutritionPeriodData, getWorkoutsPeriodJson } from '@/services/periodPromptData';
+import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import { formatAppInteger } from '@/utils/formatAppNumber';
 import { MEAL_TYPE_ORDER } from '@/utils/mealTypes';
-
-import { formatLocalCalendarDayIso, parseLocalCalendarDate } from './calendarDate';
-import { formatAppInteger } from './formatAppNumber';
-import { type PeriodReviewAreas, periodReviewLimits, periodReviewStart } from './periodReviewRange';
+import {
+  type PeriodReviewAreas,
+  periodReviewLimits,
+  periodReviewStart,
+} from '@/utils/periodReviewRange';
 import {
   getPersonaSystemPrompt,
   getUserDetailsPrompt,
   type InsightPromptOptions,
   nutritionPeriodLines,
-} from './prompts';
-import type { ProviderPolicy } from './providerPolicy';
+} from '@/utils/prompts';
+import type { ProviderPolicy } from '@/utils/providerPolicy';
 
 type ReviewPromptOptions = Pick<InsightPromptOptions, 'context' | 'provider'>;
 

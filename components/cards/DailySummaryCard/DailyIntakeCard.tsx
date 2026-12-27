@@ -81,7 +81,6 @@ export function DailyIntakeCard({
         </View>
 
         <StatStrip
-          flat
           items={items
             .filter((item) => item.shown)
             .map((item) => ({
@@ -89,15 +88,10 @@ export function DailyIntakeCard({
               label: item.label,
               value: intake.mask(formatInteger(Math.round(macros[item.key]))),
               unit: t('common.units.g'),
-              valueColor: theme.colors.colorfulCard.ink,
               blurStyle: intake.blur,
             }))}
-          palette={{
-            background: theme.colors.colorfulCard.panel,
-            border: theme.colors.text.primary30,
-            label: theme.colors.colorfulCard.inkSecondary,
-            unit: theme.colors.colorfulCard.inkSecondary,
-          }}
+          platedAs="strip"
+          surface="colorfulCard"
         />
 
         {showAlcohol && roundedAlcohol > 0 ? (

@@ -21,6 +21,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatRoundedDecimal: (value: number) => String(value) }),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ intuitiveEatingMode: false }) }));
+jest.mock('@/services/savedItemMatch', () => ({ savedRow: jest.fn() }));
 jest.mock('@/services/pickedFoodIngredient', () => ({
   ingredientFromPickedFood: (...args: unknown[]) => mockIngredientFromPickedFood(...args),
   REFUSED_PICKS: {

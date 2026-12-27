@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LabelPhotoOptions } from '@/components/camera/useLabelScanSession';
-import type { ChangeOrigin, useMealCameraSession } from '@/components/camera/useMealCameraSession';
+import type { useMealCameraSession } from '@/components/camera/useMealCameraSession';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { recognizeText } from '@/services/OcrService';
 import { detectImageCodes } from '@/utils/barcodeScanner';
@@ -17,7 +17,7 @@ export type PhotoChoice = {
   uri: string;
   reason: PhotoChoiceReason;
   text?: string;
-  guessFrom?: ChangeOrigin;
+  isGuess?: boolean;
 };
 
 type PhotoFlow =
@@ -31,12 +31,12 @@ const IDLE: PhotoFlow = { kind: 'idle' };
 
 const asChoosing = (choice: PhotoChoice): PhotoFlow => ({ kind: 'choosing', ...choice });
 
-const afterChoice = ({ uri, guessFrom }: PhotoChoice): PhotoFlow =>
-  guessFrom ? { kind: 'mealGuess', uri } : IDLE;
+const afterChoice = ({ uri, isGuess }: PhotoChoice): PhotoFlow =>
+  isGuess ? { kind: 'mealGuess', uri } : IDLE;
 
 export type RoutedMeal = Pick<
   ReturnType<typeof useMealCameraSession>,
-  'takePhoto' | 'holdsOnlyThisPhoto' | 'suspend' | 'resume' | 'resumeKept' | 'abandon'
+  'takePhoto' | 'holdsOnlyThisPhoto' | 'resumeKept' | 'abandon'
 >;
 
 type UsePhotoRoutingOptions = PhotoRoutingAbilities & {
@@ -63,7 +63,7 @@ export function usePhotoRouting({
   const abortRef = useRef<AbortController | null>(null);
   const [flow, setFlow] = useSubModalState<PhotoFlow>(visible, IDLE);
   const choice = flow.kind === 'choosing' ? flow : null;
-  const hasMealGuess = flow.kind === 'mealGuess' || choice?.guessFrom !== undefined;
+  const hasMealGuess = flow.kind === 'mealGuess' || choice?.isGuess === true;
 
   useEffect(() => (visible ? () => abortRef.current?.abort() : undefined), [visible]);
 
@@ -88,13 +88,7 @@ export function usePhotoRouting({
 
     return meal.takePhoto(uri, {
       onFailure: (message) =>
-        setFlow(
-          asChoosing({
-            uri,
-            reason: { kind: 'failed', message },
-            guessFrom: isGuess ? 'camera' : undefined,
-          })
-        ),
+        setFlow(asChoosing({ uri, reason: { kind: 'failed', message }, isGuess })),
     });
   };
 
@@ -149,7 +143,7 @@ export function usePhotoRouting({
   };
 
   const leave = () => {
-    meal.abandon(choice?.guessFrom);
+    meal.abandon();
     setFlow(IDLE);
   };
 
@@ -170,26 +164,20 @@ export function usePhotoRouting({
     if (choice.reason.kind === 'change' && meal.resumeKept()) {
       setFlow(afterChoice(choice));
     } else {
-      void readMeal(choice.uri, choice.guessFrom !== undefined);
+      void readMeal(choice.uri, choice.isGuess === true);
     }
   };
 
-  const openChange = (origin: ChangeOrigin) => {
-    if (flow.kind !== 'mealGuess') {
-      return;
+  const openChange = () => {
+    if (flow.kind === 'mealGuess') {
+      setFlow(asChoosing({ uri: flow.uri, reason: { kind: 'change' }, isGuess: true }));
     }
-
-    meal.suspend(origin);
-    setFlow(asChoosing({ uri: flow.uri, reason: { kind: 'change' }, guessFrom: origin }));
   };
 
   const closeChoice = () => {
-    if (!choice) {
-      return;
+    if (choice) {
+      setFlow(afterChoice(choice));
     }
-
-    meal.resume(choice.guessFrom);
-    setFlow(afterChoice(choice));
   };
 
   const reset = () => {

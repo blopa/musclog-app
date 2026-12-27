@@ -26,14 +26,14 @@ export function buildWorkoutSummaryFromDetails(
       rirRecorded?: boolean;
       completionStatus?: WorkoutSetCompletionStatus;
     }[];
-    exercises: { id: string; name?: string; muscleGroup?: string }[];
+    exercises: { id: string; name?: string }[];
   },
-  units?: Units,
+  units: Units,
   locale: string = DEFAULT_LANG
 ): string {
   const { workoutLog, sets, exercises } = details;
   const exerciseMap = new Map(exercises.map((ex) => [ex.id, ex]));
-  const exercisesByName = new Map<string, { sets: typeof sets; exercise: (typeof exercises)[0] }>();
+  const exercisesByName = new Map<string, typeof sets>();
   for (const set of sets.filter(isWorkingSet)) {
     const exercise = exerciseMap.get(set.exerciseId ?? '');
     if (!exercise) {
@@ -42,17 +42,14 @@ export function buildWorkoutSummaryFromDetails(
 
     const name = exercise.name ?? 'Unknown';
     if (!exercisesByName.has(name)) {
-      exercisesByName.set(name, { sets: [], exercise });
+      exercisesByName.set(name, []);
     }
 
-    exercisesByName.get(name)!.sets.push(set);
+    exercisesByName.get(name)!.push(set);
   }
 
   const totalVolumeKg = workoutLog.totalVolume ?? 0;
-  const totalVolumeWithUnit =
-    units !== undefined
-      ? `${formatDisplayWeightKg(locale, units, totalVolumeKg)} ${units === 'imperial' ? 'lbs' : 'kg'}`
-      : totalVolumeKg;
+  const totalVolumeWithUnit = `${formatDisplayWeightKg(locale, units, totalVolumeKg)} ${units === 'imperial' ? 'lbs' : 'kg'}`;
 
   const workoutData = {
     title: workoutLog.workoutName,
@@ -63,26 +60,16 @@ export function buildWorkoutSummaryFromDetails(
     totalVolume: totalVolumeWithUnit,
     exhaustionLevel: workoutLog.exhaustionLevel,
     workoutScore: workoutLog.workoutScore,
-    exercises: Array.from(exercisesByName.entries()).map(([name, data]) => {
-      const base = {
-        name,
-        sets: data.sets.map((set) => ({
-          reps: set.reps,
-          weight:
-            units !== undefined && set.weight != null
-              ? roundToDecimalPlaces(kgToDisplay(set.weight, units), 1)
-              : set.weight,
-          partials: set.partials ?? 0,
-          repsInReserve: set.rirRecorded === false ? undefined : set.repsInReserve,
-        })),
-      };
-
-      if (units === undefined) {
-        return { ...base, muscleGroup: data.exercise.muscleGroup };
-      }
-
-      return base;
-    }),
+    exercises: Array.from(exercisesByName.entries()).map(([name, exerciseSets]) => ({
+      name,
+      sets: exerciseSets.map((set) => ({
+        reps: set.reps,
+        weight:
+          set.weight != null ? roundToDecimalPlaces(kgToDisplay(set.weight, units), 1) : set.weight,
+        partials: set.partials ?? 0,
+        repsInReserve: set.rirRecorded === false ? undefined : set.repsInReserve,
+      })),
+    })),
   };
   return JSON.stringify(workoutData);
 }

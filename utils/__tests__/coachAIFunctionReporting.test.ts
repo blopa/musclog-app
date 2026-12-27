@@ -34,7 +34,7 @@ jest.mock('@/database/services/SettingsService', () => ({
     getSendFoundationFoodsToLlm: jest.fn(async () => false),
   },
 }));
-jest.mock('../coachReviewPrompts', () => ({
+jest.mock('@/services/coachReviewPrompts', () => ({
   getDiaryCritiquePrompt: jest.fn(async () => ({ prompt: 'SYSTEM', sources: [] })),
 }));
 jest.mock('../prompts', () => ({

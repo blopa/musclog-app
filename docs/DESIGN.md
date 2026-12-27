@@ -663,16 +663,16 @@ copied.
 
 A row of small figures read side by side — today's energy under the home card, the weekly-average
 macros inside it — is always `components/StatStrip.tsx`: hairline-divided cells, the number first
-and its sentence-case label under it (`text-xs`, no tracking). The component reads no theme of its own; the caller passes a
-`StatStripPalette` so the same row works on a plain card and on the summary card. Do not draw a
-second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
+and its sentence-case label under it (`text-xs`, no tracking). The caller names the `surface` it
+sits on (a card, the page or the summary card) and the component picks the colours, so the same row
+works on each; `platedAs` says how a plated skin draws it. Do not draw a second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
 screen's main read: an import's results, where a lift stands against its next level.
 
 The figures along the foot of a list card (a meal's macros, a past workout, a template) are a different
 row, `components/cards/CardStatRow.tsx`: the label first, ruled from the card above it, and read from
 the theme in both skins. A card passes `labelColor` for a figure with its own colour on flat themes.
 
-On the summary card that palette's fill is `colorfulCard.panel`, the one translucent surface that
+On the summary card the strip's fill is `colorfulCard.panel`, the one translucent surface that
 sits on the card itself. It washes away from the ink — towards the scrim under light ink, towards
 white under dark ink — so an inset panel can never read worse than the bare card underneath it.
 

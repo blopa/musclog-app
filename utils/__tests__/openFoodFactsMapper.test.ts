@@ -257,6 +257,24 @@ describe('openFoodFactsMapper', () => {
   });
 
   describe('mapOpenFoodFactsProduct', () => {
+    it('sets the category from the generic name, trimmed, and omits it when empty', () => {
+      const withName = mapOpenFoodFactsProduct({
+        code: '1',
+        product_name: 'Porridge',
+        generic_name: '  Oat porridge ',
+        nutriments: { 'energy-kcal_100g': 370 },
+      } as any);
+      expect(withName.category).toBe('Oat porridge');
+
+      const blank = mapOpenFoodFactsProduct({
+        code: '2',
+        product_name: 'Porridge',
+        generic_name: '   ',
+        nutriments: { 'energy-kcal_100g': 370 },
+      } as any);
+      expect(blank.category).toBeUndefined();
+    });
+
     it('carries the normalised quality badges onto the unified result under the OFF source', () => {
       const result = mapOpenFoodFactsProduct({
         code: '1234',

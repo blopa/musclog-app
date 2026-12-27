@@ -39,10 +39,21 @@ describe('stat strip', () => {
     expect(labelIndex).toBeGreaterThan(valueIndex);
   });
 
-  it('takes every color from the caller, so it can sit on a card or on the hero card', () => {
-    expect(statStrip.match(/\btheme\.\w+/g)).toEqual(['theme.skin']);
-    for (const token of ['background', 'border', 'label', 'unit'] as const) {
-      expect(statStrip).toContain(`palette.${token}`);
+  it('takes every color from the theme for the surface it sits on', () => {
+    expect(statStrip).not.toContain('palette');
+    for (const token of [
+      'background.card',
+      'background.primary',
+      'border.light',
+      'text.secondary',
+      'text.tertiary',
+      'text.primary',
+      'text.primary30',
+      'colorfulCard.panel',
+      'colorfulCard.ink',
+      'colorfulCard.inkSecondary',
+    ]) {
+      expect(statStrip).toContain(`colors.${token}`);
     }
   });
 
@@ -53,7 +64,7 @@ describe('stat strip', () => {
 
 describe('plated stat-strip readouts', () => {
   it('draws every plated cell as a PlatedStatTile, pressable or not', () => {
-    expect(statStrip).toMatch(/if \(plated\)\s*\{\s*return \(\s*<PlatedStatTile/);
+    expect(statStrip).toMatch(/function PlatedStatTiles[\s\S]*?<PlatedStatTile\b/);
     expect(statStrip).toContain('onPress={item.onPress}');
     expect(statStrip).not.toContain('SkinSurface');
   });

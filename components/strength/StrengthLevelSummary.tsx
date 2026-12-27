@@ -77,7 +77,6 @@ export function StrengthLevelSummary({
       value: formatDecimal(kgToDisplay(estimated1RmKg, units), 1),
       unit,
       label: t('strengthLevels.estimated1rm'),
-      valueColor: theme.colors.text.primary,
     },
     ...(grade.nextLevel !== null && grade.nextLevelKg !== null
       ? [
@@ -92,8 +91,6 @@ export function StrengthLevelSummary({
         ]
       : []),
   ];
-
-  const borderColor = platedSkin ? platedSkin.tones.dark.outline : theme.colors.border.light;
 
   return (
     <View className="gap-3">
@@ -160,16 +157,7 @@ export function StrengthLevelSummary({
       {wording.kind === 'range' ? (
         <Text className="text-sm text-text-secondary">{t('strengthLevels.otherNote')}</Text>
       ) : null}
-      <StatStrip
-        size="lg"
-        items={stats}
-        palette={{
-          background: theme.colors.background.primary,
-          border: borderColor,
-          label: theme.colors.text.secondary,
-          unit: theme.colors.text.secondary,
-        }}
-      />
+      <StatStrip size="lg" items={stats} surface="page" />
     </View>
   );
 }

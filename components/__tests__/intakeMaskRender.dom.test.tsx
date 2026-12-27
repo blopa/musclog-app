@@ -313,7 +313,7 @@ describe('FoodSearchItemCard in intuitive eating mode', () => {
             carbs: macros.carbs,
             fat: macros.fat,
             source: 'local',
-            _raw: { source: 'foundation' },
+            originSource: 'foundation',
           } as never
         }
         onAddPress={jest.fn()}
@@ -334,7 +334,7 @@ describe('FoodSearchItemCard in intuitive eating mode', () => {
             carbs: macros.carbs,
             fat: macros.fat,
             source: 'cnf',
-            _raw: { groupName: 'Dairy and Egg Products' },
+            category: 'Dairy and Egg Products',
           } as never
         }
         onAddPress={jest.fn()}

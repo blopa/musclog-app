@@ -109,6 +109,7 @@ export function mapUSDAFoodToUnified(
         : undefined,
     fat: fat !== undefined ? Math.max(0, fat) : undefined,
     fiber: fiber !== undefined ? Math.max(0, fiber) : undefined,
+    category: food.dataType?.trim() || undefined,
     source: 'usda',
     _raw: food,
   };

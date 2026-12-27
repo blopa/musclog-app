@@ -1,5 +1,11 @@
 import type { LabelEnergyUnitChoice } from '@/constants/settings';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import {
+  type DiaryScope,
+  getDiaryCritiquePrompt,
+  getPeriodReviewPrompt,
+  type ReviewPrompt,
+} from '@/services/coachReviewPrompts';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
@@ -34,12 +40,6 @@ import {
   thinkingLevelFor,
 } from './coachAI';
 import type { CoachContextSource } from './coachContext/contextSources';
-import {
-  type DiaryScope,
-  getDiaryCritiquePrompt,
-  getPeriodReviewPrompt,
-  type ReviewPrompt,
-} from './coachReviewPrompts';
 import { combineExtractions } from './extractionConsensus';
 import { resolveFoundationRefsInMeals } from './foundationFoodList';
 import type { PeriodReviewAreas } from './periodReviewRange';

@@ -13,10 +13,11 @@ describe('SmartCameraModal logs an estimated meal food by food', () => {
     expect(source).not.toContain('groupId: randomUUID()');
   });
 
-  it('rethrows a failed save, so the review modal stays open with the estimate', () => {
+  it('lets a failed save reach the review modal, which keeps the estimate and says why', () => {
     expect(source).toMatch(
-      /meal\.logReview\(data\);.*?t\('food\.aiCamera\.mealLoggingFailed'\)\);.*?throw error;/
+      /const handleLogMeal = [^{]*\{ await meal\.logReview\(data\); showSnackbar\(/
     );
+    expect(source).not.toContain('mealLoggingFailed');
   });
 });
 
